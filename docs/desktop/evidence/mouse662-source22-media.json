@@ -1,0 +1,969 @@
+{
+  "schema": "mouse62-independent-media-retained-review/v1",
+  "source": "63af1244521a901dd308fa69061047ea545f2d01",
+  "run": "47650007166",
+  "attempt": "1",
+  "nativeJob": "146085671124",
+  "nativeArtifactId": "15989219118",
+  "method": "Read-only independent recalculation of source22 raw JSON, XML, logs and file digests; no test suite or CI rerun.",
+  "wholeSourceAccepted": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "sourceStageResult": {
+    "receiptSourceMatches": true,
+    "runMatches": true,
+    "passed": false,
+    "stageCount": 21,
+    "completedStageCount": 18,
+    "failedStages": [
+      "glass",
+      "layout",
+      "page-boundaries"
+    ],
+    "diagnosticsComplete": true,
+    "diagnosticFailures": [],
+    "stageTimings": [
+      {
+        "stage": "welcome",
+        "completed": true,
+        "elapsedSeconds": 63.38
+      },
+      {
+        "stage": "avatars",
+        "completed": true,
+        "elapsedSeconds": 64.233
+      },
+      {
+        "stage": "chrome",
+        "completed": true,
+        "elapsedSeconds": 20.825
+      },
+      {
+        "stage": "shorts-viewport",
+        "completed": true,
+        "elapsedSeconds": 138.692
+      },
+      {
+        "stage": "media-playback",
+        "completed": true,
+        "elapsedSeconds": 479.946
+      },
+      {
+        "stage": "prompt-presentation",
+        "completed": true,
+        "elapsedSeconds": 26.809
+      },
+      {
+        "stage": "glass",
+        "completed": false,
+        "elapsedSeconds": 187.618
+      },
+      {
+        "stage": "layout",
+        "completed": false,
+        "elapsedSeconds": 327.208
+      },
+      {
+        "stage": "page-boundaries",
+        "completed": false,
+        "elapsedSeconds": 327.107
+      },
+      {
+        "stage": "search",
+        "completed": true,
+        "elapsedSeconds": 214.711
+      },
+      {
+        "stage": "home",
+        "completed": true,
+        "elapsedSeconds": 293.107
+      },
+      {
+        "stage": "process-restart",
+        "completed": true,
+        "elapsedSeconds": 8.173
+      },
+      {
+        "stage": "credentials",
+        "completed": true,
+        "elapsedSeconds": 101.166
+      },
+      {
+        "stage": "web-files",
+        "completed": true,
+        "elapsedSeconds": 46.838
+      },
+      {
+        "stage": "tv-port",
+        "completed": true,
+        "elapsedSeconds": 163.438
+      },
+      {
+        "stage": "icons",
+        "completed": true,
+        "elapsedSeconds": 1.505
+      },
+      {
+        "stage": "update-policy",
+        "completed": true,
+        "elapsedSeconds": 8.786
+      },
+      {
+        "stage": "flash-durability",
+        "completed": true,
+        "elapsedSeconds": 1.98
+      },
+      {
+        "stage": "flash-process-restart",
+        "completed": true,
+        "elapsedSeconds": 3.544
+      },
+      {
+        "stage": "flash",
+        "completed": true,
+        "elapsedSeconds": 118.135
+      },
+      {
+        "stage": "update-button",
+        "completed": true,
+        "elapsedSeconds": 132.425
+      }
+    ]
+  },
+  "media": {
+    "rawEvidenceShaMatchesReceipt": true,
+    "rootAndScreensCopiesEqual": true,
+    "instrumentation": {
+      "file": "media-playback-instrumentation.txt",
+      "junitOk": true,
+      "tests": 1,
+      "elapsedSeconds": 460.594,
+      "instrumentationComplete": true
+    },
+    "fixtureLoadId": "0e8ad00b-3fc1-471f-bd1a-4c363e88391c",
+    "sourceIdentity": {
+      "sourceId": "a0e8524e-f1bb-4d5c-89fa-c7e06da556bd",
+      "windowId": "7ce428a1-5d27-4fc0-8f12-d88bdd3ac5b1",
+      "roomId": "bdd04ef0-3b38-4502-b7c6-b289ab63ad45",
+      "privateMode": false,
+      "title": "Mouse audio fixture",
+      "sourceTitle": "Mouse media fixture",
+      "sourceHost": "127.0.0.1"
+    },
+    "nativeMediaIdMatches": true,
+    "longLockedPlayback": {
+      "sampleCount": 13,
+      "observationMsRecorded": 360659,
+      "observationMsRecalculated": 360659,
+      "minimumDurationMs": 360000,
+      "audioFromSeconds": 105.210208,
+      "audioToSeconds": 465.963437,
+      "audioDeltaSeconds": 360.753229,
+      "probeElapsedMs": 360717,
+      "sequenceFrom": 139,
+      "sequenceTo": 1775,
+      "sameLoadId": true,
+      "sameTrack": true,
+      "hiddenPauseEventsFrom": 0,
+      "hiddenPauseEventsTo": 0,
+      "maximumProbeAgeMs": 238,
+      "minimumProbeAgeMs": 4,
+      "minimumAudioStepSeconds": 29.978958,
+      "minimumObservationStepMs": 30050,
+      "maximumObservationStepMs": 30082,
+      "allSequenceIncreasing": true,
+      "allSameSession": true,
+      "allSameLoadIdAndTrack0": true,
+      "allScreenOff": true,
+      "allNonInteractive": true,
+      "allForegroundServiceAndWakeHeld": true,
+      "allAndroidPlaying3": true,
+      "allHtmlPlayingAndVisible": true,
+      "allHiddenPauseCount0": true,
+      "allEmulatedBatteryPowered": true,
+      "deviceIdleValues": [
+        false
+      ],
+      "optimizationExemptValues": [
+        false
+      ],
+      "forcedDoze": false,
+      "remoteStreamingVerified": false,
+      "standaloneEqualsNestedObject": true,
+      "sampleObservedAtMs": [
+        394067,
+        424149,
+        454199,
+        484251,
+        514303,
+        544354,
+        574405,
+        604457,
+        634510,
+        664565,
+        694618,
+        724673,
+        754726
+      ],
+      "sampleAudioSeconds": [
+        105.210208,
+        135.190437,
+        165.200541,
+        195.466687,
+        225.453166,
+        255.433812,
+        285.41277,
+        315.675041,
+        345.67125,
+        375.681291,
+        405.802916,
+        435.802687,
+        465.963437
+      ]
+    },
+    "checkpoints": [
+      {
+        "name": "window",
+        "audioFromSeconds": 1.098791,
+        "audioToSeconds": 3.0375,
+        "audioDeltaSeconds": 1.938709,
+        "probeElapsedMs": 2119,
+        "sequenceFrom": 8,
+        "sequenceTo": 16,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "foregroundService": true,
+        "bothVisiblePlaying": true
+      },
+      {
+        "name": "room",
+        "audioFromSeconds": 93.057479,
+        "audioToSeconds": 94.691645,
+        "audioDeltaSeconds": 1.634166,
+        "probeElapsedMs": 1655,
+        "sequenceFrom": 86,
+        "sequenceTo": 93,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "foregroundService": true,
+        "bothVisiblePlaying": true
+      },
+      {
+        "name": "overview",
+        "audioFromSeconds": 94.960583,
+        "audioToSeconds": 96.61152,
+        "audioDeltaSeconds": 1.650937,
+        "probeElapsedMs": 1588,
+        "sequenceFrom": 95,
+        "sequenceTo": 102,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "foregroundService": true,
+        "bothVisiblePlaying": true
+      },
+      {
+        "name": "background",
+        "audioFromSeconds": 100.385166,
+        "audioToSeconds": 101.898083,
+        "audioDeltaSeconds": 1.512917,
+        "probeElapsedMs": 1741,
+        "sequenceFrom": 118,
+        "sequenceTo": 124,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "foregroundService": true,
+        "bothVisiblePlaying": true
+      },
+      {
+        "name": "locked",
+        "audioFromSeconds": 103.496729,
+        "audioToSeconds": 105.210208,
+        "audioDeltaSeconds": 1.713479,
+        "probeElapsedMs": 1758,
+        "sequenceFrom": 131,
+        "sequenceTo": 139,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "foregroundService": true,
+        "bothVisiblePlaying": true
+      }
+    ],
+    "transport": {
+      "audioFocus": {
+        "pause": {
+          "audioFromSeconds": 465.963437,
+          "audioToSeconds": 465.963437,
+          "audioDeltaSeconds": 0.0,
+          "probeElapsedMs": 2862,
+          "sequenceFrom": 1777,
+          "sequenceTo": 1780,
+          "sameLoadId": true,
+          "sameTrack": true,
+          "hiddenPauseEventsFrom": 0,
+          "hiddenPauseEventsTo": 0
+        },
+        "resume": {
+          "audioFromSeconds": 465.963437,
+          "audioToSeconds": 467.705333,
+          "audioDeltaSeconds": 1.741896,
+          "probeElapsedMs": 1732,
+          "sequenceFrom": 1780,
+          "sequenceTo": 1789,
+          "sameLoadId": true,
+          "sameTrack": true,
+          "hiddenPauseEventsFrom": 0,
+          "hiddenPauseEventsTo": 0
+        },
+        "pauseObservationMsRecorded": 2862,
+        "pauseObserved": true,
+        "resumedActualPlaying": true,
+        "pauseVisibility": [
+          false,
+          false,
+          "visible",
+          "visible"
+        ],
+        "resumedVisible": true,
+        "rawAndroidStateFields": {
+          "requestedGain": 2,
+          "requestResult": 1,
+          "abandonResult": 1,
+          "androidPausedState": 2,
+          "androidPlayingState": 3,
+          "screenOff": true
+        }
+      },
+      "nativeTransport": {
+        "pause": {
+          "audioFromSeconds": 467.786125,
+          "audioToSeconds": 467.786125,
+          "audioDeltaSeconds": 0.0,
+          "probeElapsedMs": 2995,
+          "sequenceFrom": 1792,
+          "sequenceTo": 1795,
+          "sameLoadId": true,
+          "sameTrack": true,
+          "hiddenPauseEventsFrom": 1,
+          "hiddenPauseEventsTo": 1
+        },
+        "resume": {
+          "audioFromSeconds": 467.786125,
+          "audioToSeconds": 469.526583,
+          "audioDeltaSeconds": 1.740458,
+          "probeElapsedMs": 1717,
+          "sequenceFrom": 1795,
+          "sequenceTo": 1805,
+          "sameLoadId": true,
+          "sameTrack": true,
+          "hiddenPauseEventsFrom": 1,
+          "hiddenPauseEventsTo": 1
+        },
+        "pauseObservationMsRecorded": 2995,
+        "pauseObserved": true,
+        "resumedActualPlaying": true,
+        "pauseVisibility": [
+          true,
+          true,
+          "hidden",
+          "hidden"
+        ],
+        "resumedVisible": true,
+        "rawAndroidStateFields": {
+          "androidPaused": true,
+          "androidPlaying": true
+        }
+      },
+      "inAppTransport": {
+        "pause": {
+          "audioFromSeconds": 477.483104,
+          "audioToSeconds": 477.483104,
+          "audioDeltaSeconds": 0.0,
+          "probeElapsedMs": 2952,
+          "sequenceFrom": 1842,
+          "sequenceTo": 1845,
+          "sameLoadId": true,
+          "sameTrack": true,
+          "hiddenPauseEventsFrom": 2,
+          "hiddenPauseEventsTo": 2
+        },
+        "resume": {
+          "audioFromSeconds": 477.483104,
+          "audioToSeconds": 478.939541,
+          "audioDeltaSeconds": 1.456437,
+          "probeElapsedMs": 1679,
+          "sequenceFrom": 1845,
+          "sequenceTo": 1854,
+          "sameLoadId": true,
+          "sameTrack": true,
+          "hiddenPauseEventsFrom": 2,
+          "hiddenPauseEventsTo": 2
+        },
+        "pauseObservationMsRecorded": 2952,
+        "pauseObserved": true,
+        "resumedActualPlaying": true,
+        "pauseVisibility": [
+          true,
+          true,
+          "hidden",
+          "hidden"
+        ],
+        "resumedVisible": true,
+        "rawAndroidStateFields": {
+          "androidPausedState": 2,
+          "androidPlayingState": 3
+        }
+      }
+    },
+    "seek": {
+      "method": "native-accessibility-set-progress/v1",
+      "control": "home_media_seek",
+      "actionId": 16908349,
+      "actionCount": 1,
+      "actionAccepted": true,
+      "sourceId": "a0e8524e-f1bb-4d5c-89fa-c7e06da556bd",
+      "windowId": "7ce428a1-5d27-4fc0-8f12-d88bdd3ac5b1",
+      "sameSession": true,
+      "requestedPositionMs": 90000,
+      "durationMs": 600000,
+      "rangeBefore": {
+        "type": 1,
+        "min": 0,
+        "max": 600000,
+        "current": 14464
+      },
+      "actualAudio": {
+        "audioFromSeconds": 15.125666,
+        "audioToSeconds": 90,
+        "audioDeltaSeconds": 74.874334,
+        "probeElapsedMs": 179,
+        "sequenceFrom": 70,
+        "sequenceTo": 72,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0
+      },
+      "observedActionElapsedMs": 215,
+      "sourceIdentityMatches": true,
+      "positionObservationCount": 2,
+      "rangePositionsMs": [
+        90072,
+        91081
+      ],
+      "audioPositionsSeconds": [
+        90.013395,
+        91.101729
+      ],
+      "observationTimesMs": [
+        378617,
+        379842
+      ],
+      "probeTimesMs": [
+        378597,
+        379662
+      ],
+      "positionErrorsMs": [
+        58.605,
+        20.729
+      ],
+      "rangeProgressMs": 1009,
+      "audioProgressMs": 1088.334,
+      "progressErrorMs": 79.334,
+      "allPositionObservationsSamePlayingSource": true
+    },
+    "sourceReturns": [
+      {
+        "name": "other",
+        "audioFromSeconds": 91.101729,
+        "audioToSeconds": 93.057479,
+        "audioDeltaSeconds": 1.95575,
+        "probeElapsedMs": 1994,
+        "sequenceFrom": 78,
+        "sequenceTo": 86,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "sourcePageVisible": true,
+        "playerHiddenOnOwnPage": true,
+        "sourceIdMatches": true,
+        "windowIdMatches": true,
+        "roomIdMatches": true,
+        "sameWindowAndSessionCounts": true
+      },
+      {
+        "name": "home",
+        "audioFromSeconds": 97.96375,
+        "audioToSeconds": 100.385166,
+        "audioDeltaSeconds": 2.421416,
+        "probeElapsedMs": 2439,
+        "sequenceFrom": 108,
+        "sequenceTo": 118,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 0,
+        "hiddenPauseEventsTo": 0,
+        "sameSession": true,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "sourcePageVisible": true,
+        "playerHiddenOnOwnPage": true,
+        "sourceIdMatches": true,
+        "windowIdMatches": true,
+        "roomIdMatches": true,
+        "sameWindowAndSessionCounts": true
+      },
+      {
+        "name": "after-controls",
+        "audioFromSeconds": 479.260562,
+        "audioToSeconds": 481.999708,
+        "audioDeltaSeconds": 2.739146,
+        "probeElapsedMs": 2794,
+        "sequenceFrom": 1856,
+        "sequenceTo": 1868,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 2,
+        "hiddenPauseEventsTo": 2,
+        "sameSession": true,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "sourcePageVisible": true,
+        "playerHiddenOnOwnPage": true,
+        "sourceIdMatches": true,
+        "windowIdMatches": true,
+        "roomIdMatches": true,
+        "sameWindowAndSessionCounts": true
+      },
+      {
+        "name": "notification",
+        "audioFromSeconds": 471.39902,
+        "audioToSeconds": 473.7895,
+        "audioDeltaSeconds": 2.39048,
+        "probeElapsedMs": 2655,
+        "sequenceFrom": 1814,
+        "sequenceTo": 1824,
+        "sameLoadId": true,
+        "sameTrack": true,
+        "hiddenPauseEventsFrom": 1,
+        "hiddenPauseEventsTo": 1,
+        "sameSession": true,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "sourcePageVisible": true,
+        "playerHiddenOnOwnPage": true,
+        "sourceIdMatches": true,
+        "windowIdMatches": true,
+        "roomIdMatches": true,
+        "sameWindowAndSessionCounts": true,
+        "method": "notification-content-intent-send-after-unlock/v1",
+        "systemUiTapVerified": false,
+        "senderBackgroundLaunchOptIn": true,
+        "screenWasOff": true,
+        "screenOnAfterUnlock": true,
+        "sessionActivityMatched": true,
+        "ownedIntent": true
+      }
+    ],
+    "playerCaptures": [
+      {
+        "name": "other",
+        "playing": true,
+        "recordedToggleText": "Pause",
+        "actualToggleNodeCount": 1,
+        "actualToggleTexts": [
+          "Pause"
+        ],
+        "expectedLabelInActualXml": true,
+        "footerGapPx": 11,
+        "pngDimensions": [
+          1080,
+          2400
+        ],
+        "files": [
+          {
+            "file": "home62-media-player-other.png",
+            "size": 70079,
+            "sha256": "d002aa648959495b0c6ed991768443983821ec309dffe966d3317f25ead5f730",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          },
+          {
+            "file": "home62-media-player-other.xml",
+            "size": 35139,
+            "sha256": "c16f7806a7d53150a6b727e5bb0f9b99efe5c51aac085c0d231d524f91c1ba7a",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          }
+        ]
+      },
+      {
+        "name": "home",
+        "playing": true,
+        "recordedToggleText": "Pause",
+        "actualToggleNodeCount": 1,
+        "actualToggleTexts": [
+          "Pause"
+        ],
+        "expectedLabelInActualXml": true,
+        "footerGapPx": 11,
+        "pngDimensions": [
+          1080,
+          2400
+        ],
+        "files": [
+          {
+            "file": "home62-media-player-home.png",
+            "size": 124038,
+            "sha256": "8fe9d3beb2707ddec8c04234e2939de1d12c82b235bc0880f241a2fc8467357e",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          },
+          {
+            "file": "home62-media-player-home.xml",
+            "size": 81801,
+            "sha256": "2533a620d8c32197b19d995cbdb4175bf53cb64a04fcaa55da067a560eb46b1f",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          }
+        ]
+      },
+      {
+        "name": "paused",
+        "playing": false,
+        "recordedToggleText": "Play",
+        "actualToggleNodeCount": 1,
+        "actualToggleTexts": [
+          "Play"
+        ],
+        "expectedLabelInActualXml": true,
+        "footerGapPx": 11,
+        "pngDimensions": [
+          1080,
+          2400
+        ],
+        "files": [
+          {
+            "file": "home62-media-player-paused.png",
+            "size": 124041,
+            "sha256": "745725b586ecfa525f7b9327e2d423ee8a0507e1c425bbdd65e8a3ba1109b71b",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          },
+          {
+            "file": "home62-media-player-paused.xml",
+            "size": 81790,
+            "sha256": "a7046974ac1b884fb95619f2a9f435ee188ba6d44a89e6fff419622875c90c10",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          }
+        ]
+      },
+      {
+        "name": "resumed",
+        "playing": true,
+        "recordedToggleText": "Pause",
+        "actualToggleNodeCount": 1,
+        "actualToggleTexts": [
+          "Pause"
+        ],
+        "expectedLabelInActualXml": true,
+        "footerGapPx": 11,
+        "pngDimensions": [
+          1080,
+          2400
+        ],
+        "files": [
+          {
+            "file": "home62-media-player-resumed.png",
+            "size": 123194,
+            "sha256": "791d4527e2a72b4551c02346b2d9efe3b57a300485be9723af55ca59c022e7a8",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          },
+          {
+            "file": "home62-media-player-resumed.xml",
+            "size": 81791,
+            "sha256": "298bec2a18b246353f3e3386ed9bc2c7601302a343c81d1b50f6ae4538dce1ee",
+            "matchesEvidence": true,
+            "rootAndScreensCopiesEqual": true
+          }
+        ]
+      }
+    ],
+    "notificationCaptureBindings": [
+      {
+        "file": "home62-media-source-notification.png",
+        "size": 43535,
+        "sha256": "8dca169c8d2b4ccf6f0b2cef829dfd06c58531d10fc574b0be313e778982e526",
+        "matchesEvidence": true
+      },
+      {
+        "file": "home62-media-source-notification.xml",
+        "size": 32559,
+        "sha256": "5317fe4ca2aab99d726624b3faff971f9595f4dfb31dccb665b8552cad2ef034",
+        "matchesEvidence": true
+      }
+    ],
+    "playlistHandoff": {
+      "before": {
+        "sequence": 1871,
+        "timeSeconds": 597,
+        "paused": false,
+        "receivedAtMs": 780839,
+        "durationSeconds": 600,
+        "loadId": "0e8ad00b-3fc1-471f-bd1a-4c363e88391c",
+        "track": 0,
+        "endedEvents": 0,
+        "hidden": false,
+        "visibilityState": "visible",
+        "hiddenPauseEvents": 2
+      },
+      "after": {
+        "sequence": 1906,
+        "timeSeconds": 1.675853,
+        "paused": false,
+        "receivedAtMs": 787627,
+        "durationSeconds": 600,
+        "loadId": "0e8ad00b-3fc1-471f-bd1a-4c363e88391c",
+        "track": 1,
+        "endedEvents": 1,
+        "hidden": false,
+        "visibilityState": "visible",
+        "hiddenPauseEvents": 2
+      },
+      "elapsedMs": 6788,
+      "sameLoadId": true,
+      "sameSession": true,
+      "foregroundService": true,
+      "screenOff": true,
+      "scope": "The fixture deliberately seeks to597s, then the real ended event advances to track1. This does not assert an unseeked full600s first track."
+    },
+    "cleanup": {
+      "closedSessionReleased": true,
+      "staleIntentDelivered": true,
+      "staleIntentObservationMs": 1102,
+      "presentationUnchanged": true,
+      "sessionRemainsClosed": true,
+      "notificationAbsent": true,
+      "pageLoads": 1,
+      "privateMetadataRedacted": true,
+      "privateClosedCleanup": true,
+      "privateProofScope": "Passing native assertions check actual private metadata plus absence of notification after closePrivate. Private probe history and a post-cleanup wake-lock sample are not present in the final JSON.",
+      "confirmedInterferenceWithLaterStages": false,
+      "interferenceConclusion": "No concrete residual media-service or focus interference is established by these raw files. Subsequent glass/layout/page-boundaries failures remain separate unresolved failures."
+    }
+  },
+  "retainedHome": {
+    "instrumentation": {
+      "file": "instrumentation.txt",
+      "junitOk": true,
+      "tests": 6,
+      "elapsedSeconds": 291.377,
+      "instrumentationComplete": true
+    },
+    "restartExpectedWindows": 4,
+    "restartExpectedTheme": "system",
+    "restartExpectedUrlPresentInActualXml": true,
+    "normalWorkspaceSurvivesProcessDeathReceipt": true,
+    "themeSurvivesProcessDeathReceipt": true,
+    "processRestartVisibleReceipt": true,
+    "rawReadbackScope": "The source runner compares persisted window IDs/URLs, activeWindow and theme after force-stop/relaunch. Its actual persisted workspace JSON is not separately archived; expectation plus resulting XML and successful stage receipt are available."
+  },
+  "updater": {
+    "fixture": true,
+    "publicRelease": false,
+    "physicalPhoneVerified": false,
+    "applicationId": "black.mouse.home.debug",
+    "sourceMatches": true,
+    "instrumentation": {
+      "file": "update-instrumentation.txt",
+      "junitOk": true,
+      "tests": 1,
+      "elapsedSeconds": 31.992,
+      "instrumentationComplete": true
+    },
+    "policyInstrumentation": {
+      "file": "update-policy-instrumentation.txt",
+      "junitOk": true,
+      "tests": 3,
+      "elapsedSeconds": 7.284,
+      "instrumentationComplete": true
+    },
+    "beforePackage": {
+      "appId": 10150,
+      "versionCode": 662,
+      "versionName": "6.0.62"
+    },
+    "afterPackage": {
+      "appId": 10150,
+      "versionCode": 663,
+      "versionName": "6.0.63"
+    },
+    "uidUnchangedFromRawDumpsys": true,
+    "processBefore": 10472,
+    "processAfter": 11200,
+    "oldProcessGone": true,
+    "oldPidofExitCode": 1,
+    "sameFixtureSigner": true,
+    "baselineMatchesNativeApk": true,
+    "installedCandidateSha256": "efbabfdf853e6edd4234b46be18319d3ec605ecd768b94fa36f19dd8cb08d0b9",
+    "candidateMatchesActualInstalled": true,
+    "installedApkSize": 298780653,
+    "actualCompleteHttpTransfer": true,
+    "actualSettingsAndInstallerActions": {
+      "actualSettingsCheck": true,
+      "actualSettingsDownload": true,
+      "verifiedReady": true,
+      "unknownSourcesGrantedThroughUI": true,
+      "actualInstallButton": true,
+      "actualSystemConfirmation": true,
+      "packageReplacedBySystemInstaller": true
+    },
+    "windowCountExpected": 7,
+    "windowCountRestored": 7,
+    "windowIdsRoomIdsUrlsDesktopModesMatch": true,
+    "roomCountExpected": 1,
+    "roomCountRestored": 1,
+    "roomsExactlyMatch": true,
+    "bookmarksExactlyMatch": true,
+    "activeWindowAndRoomThemeLanguageMatch": true,
+    "profileMatchesRawPreferences": true,
+    "welcomeMatchesRawPreferences": true,
+    "sentinelSizeAndHashMatch": true,
+    "sentinelPreferenceValueFoundInRawPreferences": true,
+    "scope": "Actual same-signer DEBUG black.mouse.home.debug662 to663 installation and preserved state. Not the published production661 to662 preparation gate."
+  },
+  "runtimeErrorFileBytes": 0,
+  "limitations": [
+    "Local HTML audio/WAV fixture on emulator; no physical phone, acoustic output, live YouTube or remote-streaming proof.",
+    "Six-minute lock observed with battery emulation unplugged, no forced Doze and deviceIdleMode false.",
+    "Notification return sends the owned content PendingIntent after unlock; systemUiTapVerified remains false.",
+    "This scoped review does not accept the complete source because three native stages failed."
+  ],
+  "rawBindings": [
+    {
+      "file": "receipt.json",
+      "size": 18089,
+      "sha256": "1fc97f790f12875c3bf048d8fae7178dfbd67292b3fc52a04ddcad6f8ada495e"
+    },
+    {
+      "file": "home62-media-playback.json",
+      "size": 40599,
+      "sha256": "8b9d4c881b4be83d313fdc50a26cf2d96bf5b52504971eb0b1dc8b09a3c46b46"
+    },
+    {
+      "file": "screens/home54-evidence/home62-media-long-locked.json",
+      "size": 9231,
+      "sha256": "3198ef8cbf8de14969b26eb3df66b4960ec1fb9124627118e2de441331795d9f"
+    },
+    {
+      "file": "media-playback-instrumentation.txt",
+      "size": 790,
+      "sha256": "335431308d4957f28e69c3cddcb9dca4b48111ac7fe578a43b2bc8e28e2a588a"
+    },
+    {
+      "file": "instrumentation.txt",
+      "size": 3777,
+      "sha256": "73cb99e04f0b7b312ff78883e59268e8b65d0d6cbc6bef0a0587a1639f6e486d"
+    },
+    {
+      "file": "screens/home54-evidence/restart-expectation.json",
+      "size": 1003,
+      "sha256": "54185274db1bd854ef1bc362f7f8cc47dce7541490999c5df75356d4935bfc26"
+    },
+    {
+      "file": "after-process-restart.xml",
+      "size": 8864,
+      "sha256": "50f9066888982cfb90f6d3c836f77e01345d7620c6673dfd3f9c4da08f6a28ef"
+    },
+    {
+      "file": "after-process-restart.png",
+      "size": 64383,
+      "sha256": "628a324c7e4a631f90e56271f8864eeb476713640cc125f8d4570f8daf670741"
+    },
+    {
+      "file": "update-native-install.json",
+      "size": 1782,
+      "sha256": "d6cddeaf232d022ec17b96d7873692b2b50dd7da3db9bcd8f68eeac0cd3b8094"
+    },
+    {
+      "file": "update-fixture.json",
+      "size": 718,
+      "sha256": "54cb9ce0a9040526e5b03851a424dab853ace15bd88b878b52729aa1fb20385e"
+    },
+    {
+      "file": "screens/home54-evidence/update-expectation.json",
+      "size": 2562,
+      "sha256": "c2fb8bfc600b3890035cf814b9fc2b5cb14ba208314e08599ed72421e685dd3c"
+    },
+    {
+      "file": "update-preserved-home.json",
+      "size": 2326,
+      "sha256": "d0db46cdbb8644fff09824c5f423e2b1a8faecfa6d679fdeda34ecc4671320d0"
+    },
+    {
+      "file": "update-restored-workspace.json",
+      "size": 4359,
+      "sha256": "433795f6cee3c4f15ee6edd21433f73362626a64ac51094fd4d0bc2e10ecf5c3"
+    },
+    {
+      "file": "update-restored-preferences.xml",
+      "size": 367,
+      "sha256": "6f3c631c684a4817206dc8b74fa9401ea809f709ee89db7d8fb3b5b9cc7c982b"
+    },
+    {
+      "file": "update-before-package.txt",
+      "size": 11962,
+      "sha256": "c25807618af3360f8a0feb9b1d4dad0a839e3a2fb53222e50a6b879f8c0e305b"
+    },
+    {
+      "file": "update-after-package.txt",
+      "size": 11544,
+      "sha256": "9340a8f67df7645a3e4be4d472a47134e229b2126c2a6f39c10e2f1b47dc74ba"
+    },
+    {
+      "file": "update-replaced-process.json",
+      "size": 88,
+      "sha256": "238de58aace769dd45b2a89a6e36f1de27e311a769f79fd2bb0c66e1ab23fc52"
+    },
+    {
+      "file": "update-http.json",
+      "size": 242,
+      "sha256": "87d497f4f778ec6b6a672edad48f08f4a612605c253bd23f74acc9f0eaf211a9"
+    },
+    {
+      "file": "update-instrumentation.txt",
+      "size": 712,
+      "sha256": "2d4a2718fec6f00de7e320564c77801bf7f4fc8df15217f5ff6749a40c0d7540"
+    },
+    {
+      "file": "update-policy-instrumentation.txt",
+      "size": 2241,
+      "sha256": "5c18ec336fa5dfda595406a1651f7b2fe5ffb14d271702a2a340028f24920a49"
+    },
+    {
+      "file": "runtime-errors.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

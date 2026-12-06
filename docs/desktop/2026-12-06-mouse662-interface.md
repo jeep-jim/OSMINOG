@@ -990,3 +990,76 @@ Source22 local readiness: независимый frozen-code review PASS;43 focu
 выполнен один раз. CLI output1700B/SHA9e602be344ffc43543445e8436cd311d468ace896dae1a5b62adbcf6ad7139a4;
 suite output143B/SHAb490641fe0f087f97ec223cf6bc11e8cb152907ea7d9835a4da13dc5fb79f64b.
 Это не новый native PASS; source21 FAILURE и его originals сохранены.
+
+
+### Source22 — Shorts/media приняты отдельно, три отказа retained UI
+
+Source `63af1244521a901dd308fa69061047ea545f2d01`, run47650007166/1:
+build146083637252 SUCCESS; native146085671124 FAILURE,12:41:05–13:28:59UTC
+(47м54с),18/21 групп PASS. Native artifact15989219118:60745261B/SHA256
+`4d03b810892e8f8479c043c65e0d03a9e2e538f2f3796cf8b6779450e64e84af`;
+925 members/77628754 expanded bytes, API size/digest, CRC, каждый member SHA и
+распакованные bytes проверены. [Общий отказ и исходные bindings](evidence/mouse662-source22-native.json).
+Этот source не принят для подписания; результаты отдельных групп этого не меняют.
+
+[Независимый Shorts review](evidence/mouse662-source22-shorts.json) подтвердил
+все8 primary PNG и frozen reader: JUnit1/105.947с, wrapper138.692с. В обеих темах
+first/advanced/next содержат видео под капсулами; по148 строкам каждой из двух
+боковых полос minchroma68/77, gray samples0. В first→advanced HTML clock вырос
+на5.728306/5.827999с, rawPTS на5.75/5.917с в одном цикле; meanRGBdifference
+92.06644144. Оба next —Card control2 с измеренной рамкой[270,728,810,864],
+snap920/920, один swipe, loads1. Authored dvh gray area остаётся содержимым
+fixture. Это реальные оригинальные изображения эмулятора, не проверка YouTube
+на физическом телефоне.
+
+[Media/Home/updater review](evidence/mouse662-source22-media.json):13 locked
+наблюдений за360659мс, audio105.210208→465.963437 (+360.753229с), maxprobeage238мс;
+одни session/load/track, screenOff/PLAYING/FGS/wake. Focus/native/app pause не
+продвигают clock, продолжение продвигает; seek к90с и live slider согласованы.
+Четыре source return сохраняют window/room/session и loads1; handoff работает
+при выключенном экране. Home6 и restart PASS. Debug662→663 сохраняет UID10150,
+7 окон/1 комнату/закладки/профиль/настройки и заменяет процесс10472→11200;
+actual installed APK совпал с candidate. Это не production661→662, не физический
+TECNO/YouTube/Doze и не тап по системной карточке.
+
+Три точных отказа:
+
+- Glass после обеих тем, четырёх contrast cases и12 search selections остановился
+  на account-password. `HomeNativeNavigation.action(home_menu)` после первого
+  отсутствующего header ждал только page window counter, хотя actual overview
+  уже открыт. Observer теперь в том же deadline повторно проверяет requested
+  header, затем реальную кнопку окна; максимум один drawer click.
+- Layout отказал в `@Before` перед телом narrow/keyboard test: новый guest не был
+  принят условием home_grid за15с. Старый TestWatcher снимал уже восстановленный
+  профиль после `@After`; его кадр не объясняет отказ нового гостя. Теперь setup
+  сохраняет собственный failure до cleanup и bounded80 trace. Те же15с начинаются
+  после прежнего avatar Skip; готовность проверяет actual profile/prefs/controller/
+  overview/focus/visible grid. Capture требует собственного пустого public guest,
+  unlocked/ready account, non-secure app window и повторной проверки владения.
+  При setup failure поздний legacy TestWatcher capture пропускается; восстановленный
+  original profile не снимается через этот путь. Body-failure поведение прежнее.
+- Boundaries прошёл11 cases, но первый tap12-го landscape-dark-fixed не дал нового
+  DOM click. Native/DOM bounds[159,79,2243,214] совпали; Activity/profile/URL/session
+  и focus были правильными, IME отсутствовала. Event-driven report остался sequence14.
+  Причина недоставки input/click/report не установлена. Теперь единственный физический
+  `device.click` записывает координаты/actual boolean/времена; отдельный passive
+  `/input` heartbeat и до12 trusted pointer/click events дают диагностику. Accepted
+  `/report`, все12 cases, geometry/IME и exact+1 guards сохранены.
+
+Layout readiness и Boundary tap временно отключают отдельные implicit idle waits
+в своих ограниченных по времени участках, с восстановлением прежнего Configurator
+в finally. [Семантика официального API](https://developer.android.com/reference/androidx/test/uiautomator/Configurator#setWaitForIdleTimeout(long)).
+Это устранение неявного дополнительного ожидания, а не установленная общая причина
+трёх отказов. Production runtime, APK, Shorts/media producers и release readers
+не менялись. Новые test-only правки ещё требуют компиляции и полного CI.
+
+Actual embedded Boundary JavaScript разобран `node --check` один раз: exit0,
+Nodev24.22.3, script3187B/SHA256
+`75b5ffbfeb6413bcf1bd1ea65af71eedf46bdd1a890ca3649d9ad90580b2814c`.
+Это только проверка синтаксиса; Android/native результат ещё не получен.
+Pins выключены. Следом — полный новый source/native, независимые raw/PNG reviews,
+затем signed661→662 и публикация тех же проверенных bytes.
+
+Три exact test-файла прошли root и независимый static review; найденный обход
+setup-capture исправлен до замораживания. Локальной Android-компиляции не было;
+новый полный CI остаётся обязательным.

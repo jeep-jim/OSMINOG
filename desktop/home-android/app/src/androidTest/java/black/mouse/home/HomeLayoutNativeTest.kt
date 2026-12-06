@@ -20,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.SearchCondition
 import androidx.test.uiautomator.UiDevice
@@ -49,6 +50,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 import org.xmlpull.v1.XmlPullParser
 import java.io.File
+import java.io.ByteArrayOutputStream
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.UUID
@@ -72,10 +74,19 @@ class HomeLayoutNativeTest {
     private var originalTheme = "system"
     private var originalLanguage = "en"
     private var originalWindows = emptyList<String>()
+    private var setupMethod = "unknown"
+    private var setupFailed = false
     private val headerFigmaExportSha256 = "a7af805b8359851624eed941281a9d68e4b1ec8dfbc45aea552d1768d7c0a5ad"
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     @get:Rule val failures = object : TestWatcher() {
+        override fun starting(description: Description) {
+            setupMethod = description.methodName
+            setupFailed = false
+        }
         override fun failed(error: Throwable, description: Description) {
+            // Setup already captured its guarded pre-cleanup state. A later
+            // screenshot would expose the restored original profile instead.
+            if (setupFailed) return
             runCatching { capture("home57-failed-${description.methodName}") }
         }
     }
@@ -547,23 +558,161 @@ class HomeLayoutNativeTest {
         }
     }
 
-    @Before fun isolatedGuestWorkspace() {
-        launchHome()
-        originalProfile = onMain { activity.home.profileKey }
-        originalTheme = onMain { activity.home.theme }
-        originalLanguage = onMain { activity.home.language }
-        originalWindows = windows()
-        // A new guest fixture gives the reference its empty grid. The prior profile is
-        // neither erased nor replaced and is restored, with every window checked, below.
-        onMain {
-            activity.controller.switchProfile(activity.home.newGuest())
-            activity.home.chooseTheme("dark")
-            activity.home.chooseLanguage("en")
+    /** Scalar-only setup observations: never record an earlier profile's identity,
+     * window URLs, titles, account details or accessibility text.
+     */
+    private fun guestSetupObservation(profile: String?, phase: String, started: Long): JSONObject {
+        val row = onMain {
+            val live = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull()
+            val valid = live != null && !live.isFinishing && !live.isDestroyed
+            val profileMatches = profile != null && valid && live?.home?.profileKey == profile
+            val preferenceMatches = profile != null &&
+                context.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null) == profile
+            val publicStartOnly = valid && live?.home?.let { home ->
+                !home.privateMode && home.windows.all { !it.privateMode && it.url == HomeUrls.START }
+            } == true
+            JSONObject().put("phase", phase).put("elapsedMs", SystemClock.elapsedRealtime() - started)
+                .put("resumedHome", valid).put("profileMatches", profileMatches).put("preferenceMatches", preferenceMatches)
+                .put("controllerReady", valid && live?.controller?.ready == true)
+                .put("overviewVisible", valid && live?.controller?.overviewVisible == true)
+                .put("accountReady", valid && live?.accountReady == true).put("startupLocked", live?.startupLocked ?: true)
+                .put("publicStartOnly", publicStartOnly).put("windowCount", live?.home?.windows?.size ?: 0)
+                .put("activeWindowPresent", valid && live?.home?.let { home -> home.windows.any { it.id == home.activeWindowId } } == true)
+                .put("trackedActivityMatches", ::activity.isInitialized && activity === live)
+                .put("decorShown", valid && live?.window?.decorView?.isShown == true)
+                .put("decorAttached", valid && live?.window?.decorView?.isAttachedToWindow == true)
+                .put("mainWindowFocused", valid && live?.window?.decorView?.hasWindowFocus() == true)
+                .put("secureWindow", live == null || live.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
         }
-        // This newly created profile has its own optional first choice, independently
-        // of the restored profile handled by launchHome(). Use the visible Skip.
-        HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = ::settleCompose)
-        assertTrue(await(Until.hasObject(By.res("home_grid")), 15000))
+        val cacheCleared = Build.VERSION.SDK_INT < 34 || instrumentation.uiAutomation.clearCache()
+        row.put("cacheClearRequired", Build.VERSION.SDK_INT >= 34).put("cacheCleared", cacheCleared)
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        try {
+            val refreshed = root?.refresh() == true
+            row.put("nativeRootRefreshed", refreshed).put("nativeRootOwned", refreshed && root?.packageName?.toString() == context.packageName)
+                .put("nativeRootVisible", refreshed && root?.isVisibleToUser == true)
+            val window = if (refreshed) root?.window else null
+            try {
+                row.put("nativeWindowActive", window?.isActive == true).put("nativeWindowFocused", window?.isFocused == true)
+                    .put("nativeApplicationWindow", window?.type == AccessibilityWindowInfo.TYPE_APPLICATION)
+            } finally { window?.recycle() }
+        } finally { root?.recycle() }
+        val grid = device.findObject(By.pkg(context.packageName).res("home_grid"))
+        try {
+            val rect = grid?.visibleBounds
+            row.put("gridPresent", grid != null).put("gridVisible", rect != null && rect.width() > 0 && rect.height() > 0)
+                .put("gridBounds", rect?.let(::bounds) ?: JSONObject.NULL)
+        } finally { grid?.recycle() }
+        row.put("avatarPickerPresent", device.hasObject(By.pkg(context.packageName).res("avatar_picker")))
+        val owned = listOf("profileMatches", "preferenceMatches", "publicStartOnly", "accountReady", "decorShown", "decorAttached",
+            "cacheCleared", "nativeRootRefreshed", "nativeRootOwned", "nativeRootVisible", "nativeWindowActive", "nativeApplicationWindow")
+            .all { row.optBoolean(it) } && !row.getBoolean("secureWindow") && !row.getBoolean("startupLocked")
+        return row.put("captureAllowed", owned).put("ready", owned && !row.getBoolean("startupLocked") &&
+            listOf("controllerReady", "overviewVisible", "accountReady", "activeWindowPresent", "mainWindowFocused",
+                "nativeWindowFocused", "gridVisible").all { row.optBoolean(it) } && !row.getBoolean("avatarPickerPresent"))
+    }
+
+    private fun captureGuestSetupFailure(profile: String?, failure: Throwable, phase: String, started: Long,
+                                         readinessStarted: Long?, trace: List<JSONObject>, attempts: Int) {
+        val name = "home62-layout-setup-failed-${setupMethod.replace(Regex("[^A-Za-z0-9_-]"), "_")}-${UUID.randomUUID()}"
+        val record = JSONObject().put("schema", "mouse-home62-layout-setup-failure/v1").put("fixture", true)
+            .put("beforeCleanup", true).put("physicalPhoneVerified", false).put("test", setupMethod)
+            .put("phase", phase).put("failure", failure.javaClass.name)
+            .put("stack", JSONArray(failure.stackTrace.take(12).map { it.toString() }))
+            .put("setupElapsedMs", SystemClock.elapsedRealtime() - started).put("readinessBudgetMs", 15000)
+            .put("readinessElapsedMs", readinessStarted?.let { SystemClock.elapsedRealtime() - it } ?: JSONObject.NULL)
+            .put("attemptCount", attempts).put("retainedAttemptLimit", 80).put("attemptsDropped", attempts - trace.size)
+            .put("attempts", JSONArray(trace))
+            .put("capturePrefix", name).put("rawCaptureSaved", false)
+        try {
+            val before = guestSetupObservation(profile, "failure-before-capture", started)
+            record.put("beforeCapture", before)
+            if (before.getBoolean("captureAllowed")) {
+                record.put("message", failure.message?.take(2000)).put("captureStartedElapsedMs", SystemClock.elapsedRealtime())
+                val bitmap = instrumentation.uiAutomation.takeScreenshot()
+                try {
+                    val xml = ByteArrayOutputStream()
+                    device.dumpWindowHierarchy(xml)
+                    val after = guestSetupObservation(profile, "failure-after-capture", started)
+                    record.put("afterCapture", after).put("captureFinishedElapsedMs", SystemClock.elapsedRealtime())
+                    // Keep the single failure pair only while the newly-created
+                    // empty public guest still owns the visible application window.
+                    if (bitmap != null && xml.size() <= 2 * 1024 * 1024 && after.getBoolean("captureAllowed")) {
+                        File(evidence, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                        File(evidence, "$name.xml").writeBytes(xml.toByteArray())
+                        record.put("rawCaptureSaved", true)
+                    } else record.put("captureSuppressed", "missing-bitmap-size-limit-or-ownership-changed")
+                } finally { bitmap?.recycle() }
+            } else record.put("captureSuppressed", "new-empty-public-guest-does-not-own-visible-application-window")
+        } catch (captureError: Throwable) {
+            record.put("captureError", captureError.javaClass.name)
+        } finally {
+            // A distinct filename preserves every earlier setup/body failure.
+            File(evidence, "$name.json").writeText(record.toString(2))
+        }
+    }
+
+    @Before fun isolatedGuestWorkspace() {
+        val started = SystemClock.elapsedRealtime()
+        val configurator = Configurator.getInstance()
+        val previousIdleTimeout = configurator.waitForIdleTimeout
+        var profile: String? = null
+        var phase = "launch"
+        var readinessStarted: Long? = null
+        val trace = mutableListOf<JSONObject>()
+        var attempts = 0
+        try {
+            launchHome()
+            originalProfile = onMain { activity.home.profileKey }
+            originalTheme = onMain { activity.home.theme }
+            originalLanguage = onMain { activity.home.language }
+            originalWindows = windows()
+            // Create once, and restore the original profile with every window checked below.
+            phase = "new-guest"
+            profile = onMain { activity.home.newGuest() }
+            onMain {
+                activity.controller.switchProfile(requireNotNull(profile))
+                activity.home.chooseTheme("dark")
+                activity.home.chooseLanguage("en")
+            }
+            phase = "optional-avatar-skip"
+            HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = ::settleCompose)
+            phase = "guest-grid-readiness"
+            val readinessStart = SystemClock.elapsedRealtime()
+            readinessStarted = readinessStart
+            val deadline = readinessStart + 15000
+            // UiAutomator has an implicit idle wait before native actions. Use the
+            // existing explicit 15s budget here; this is not a claimed source22 cause.
+            configurator.setWaitForIdleTimeout(0)
+            var ready = false
+            while (SystemClock.elapsedRealtime() < deadline) {
+                val iterationStarted = SystemClock.elapsedRealtime()
+                settleCompose()
+                val composeSettled = SystemClock.elapsedRealtime()
+                val observed = if (composeSettled < deadline) guestSetupObservation(profile, phase, started)
+                    else JSONObject().put("phase", "compose-settle-reached-deadline").put("ready", false)
+                observed.put("iterationStartedElapsedMs", iterationStarted - started)
+                    .put("composeSettledElapsedMs", composeSettled - started)
+                attempts++
+                if (trace.size == 80) trace.removeAt(1) // retain the first and latest samples
+                trace.add(observed)
+                ready = observed.getBoolean("ready") && SystemClock.elapsedRealtime() < deadline
+                if (ready) { current(); break }
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+            }
+            assertTrue("The new guest must own a ready, focused Home overview and visible grid within 15 seconds", ready)
+        } catch (failure: Throwable) {
+            setupFailed = true
+            // TestWatcher.failed runs after @After. Preserve this state first,
+            // without another profile switch, a new readiness budget or UI actions.
+            configurator.setWaitForIdleTimeout(0)
+            runCatching { captureGuestSetupFailure(profile, failure, phase, started, readinessStarted, trace, attempts) }
+            throw failure
+        } finally {
+            configurator.setWaitForIdleTimeout(previousIdleTimeout)
+        }
     }
 
     @After fun restoreExistingWorkspace() {

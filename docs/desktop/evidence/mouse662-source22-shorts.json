@@ -1,0 +1,1464 @@
+{
+  "schema": "mouse-home62-independent-shorts-visual-review/v1",
+  "source": "63af1244521a901dd308fa69061047ea545f2d01",
+  "run": "47650007166",
+  "attempt": "1",
+  "scope": "Eight original primary screenshots and raw observations of the deterministic local VP8 vertical-video fixture in light and dark themes. No media/player/Home-wide or whole-source acceptance in this review.",
+  "sourceAccepted": false,
+  "wholeSourceAccepted": false,
+  "wholeSourceFailedStages": [
+    "glass",
+    "layout",
+    "page-boundaries"
+  ],
+  "shortsObserverAndCapturesAccepted": true,
+  "manualVisualReview": true,
+  "reviewedOriginalPngCount": 8,
+  "physicalPhoneVerified": false,
+  "realYouTubeVerified": false,
+  "originalInputsModified": false,
+  "blockersInReviewedShortsScope": [],
+  "inputBindings": {
+    "proof": {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport.json",
+      "size": 71460,
+      "sha256": "31300a48e99c1dddeaa232174a229b00ffc2889c2c7ffe9675b2e93f2f76bfe4"
+    },
+    "proofCopiesByteIdentical": [
+      "native/home62-shorts-viewport.json",
+      "native/failed-stage-screens/glass/home54-evidence/home62-shorts-viewport.json",
+      "native/failed-stage-screens/layout/home54-evidence/home62-shorts-viewport.json",
+      "native/failed-stage-screens/page-boundaries/home54-evidence/home62-shorts-viewport.json"
+    ],
+    "receipt": {
+      "file": "native/receipt.json",
+      "size": 18089,
+      "sha256": "1fc97f790f12875c3bf048d8fae7178dfbd67292b3fc52a04ddcad6f8ada495e"
+    },
+    "instrumentation": {
+      "file": "native/shorts-viewport-instrumentation.txt",
+      "size": 789,
+      "sha256": "b03b9b8585ab5917e4bd83dea0d9a6b8ebb6d39b64f2a4c03d1684f4392e0454"
+    },
+    "reader": {
+      "file": "/workspace/scratch/8ed9cd45a922/mouse-android/tools/home62-shorts-evidence.py",
+      "size": 19660,
+      "sha256": "ca9f9410b4b3d0e448ce1c49d48d8c83bf8f344776420e4902a66d975051300e"
+    },
+    "producer": {
+      "file": "/workspace/scratch/8ed9cd45a922/mouse-android/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeShortsViewportNativeTest.kt",
+      "size": 40198,
+      "sha256": "3ef6ae86af73bbea7a10db32d2d8dee55ad70279b5db9cfa4ca0225698734706"
+    },
+    "videoAsset": {
+      "file": "/workspace/scratch/8ed9cd45a922/mouse-android/desktop/home-android/app/src/androidTest/assets/home62-shorts-viewport.webm",
+      "size": 54858,
+      "sha256": "459e0b31a16161adcc8a702ec491a591e3d64c041010c418e71f20086d83828e"
+    },
+    "identicalPngCopyDirectories": [
+      "native",
+      "native/failed-stage-screens/glass/home54-evidence",
+      "native/failed-stage-screens/layout/home54-evidence",
+      "native/failed-stage-screens/page-boundaries/home54-evidence"
+    ]
+  },
+  "scopedFrozenReader": {
+    "schema": "mouse-home62-shorts-viewport-review/v1",
+    "passed": true,
+    "fixture": true,
+    "physicalPhoneVerified": false,
+    "caseCount": 2,
+    "screenshots": [
+      {
+        "name": "home62-shorts-viewport-light-dvh.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-light-first.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-light-advanced.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-light-next.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-dvh.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-first.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-advanced.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-next.png",
+        "width": 1080,
+        "height": 2400
+      }
+    ],
+    "matchingReleaseCommit": "a4d019982a3107ed0501eaa2f798c873cea63481",
+    "readerSha256": "ca9f9410b4b3d0e448ce1c49d48d8c83bf8f344776420e4902a66d975051300e"
+  },
+  "instrumentation": {
+    "testClass": "black.mouse.home.HomeShortsViewportNativeTest",
+    "testMethod": "dynamicFullHeightVideoAndNativeSnapControls",
+    "tests": 1,
+    "passed": true,
+    "junitSeconds": 105.947,
+    "wrapperStageSeconds": 138.692
+  },
+  "recomputedObservationMaxima": {
+    "htmlVsDerivedFramePhaseSeconds": 0.14721799999999985,
+    "frameAgeAtReportMs": 238.03999999999996,
+    "receivedReportAgeAtAfterCaptureReadMs": 410
+  },
+  "measurementMethod": {
+    "rawFrameTime": "Preserve frame.mediaTime; independently compute phase=mediaTime%duration and cycle=floor(mediaTime/duration), requiring observed duration12 and the original fixture asset hash.",
+    "lowerBand": "Read original RGB PNG pixels at both x samples for every row of the recorded band. Compute chroma=maxRGB-minRGB per sample, channel range per column, and mean absolute RGB first-to-advanced difference.",
+    "controls": "Sample eight black border and four white inset locations derived from DOM; independently scan near the expected control for the actual black-border bounding box.",
+    "timing": "Use existing saved monotonic capture stamps and before/after raw observations. No new device capture, retries, playback commands or fixture runs."
+  },
+  "cases": [
+    {
+      "theme": "light",
+      "loadId": "8666bd21-e9dc-47de-91c2-7fdcb53676f8",
+      "loadsAtAllSnapshots": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "cycleBaselines": {
+        "fullViewportBaseline": {
+          "sequence": 39,
+          "htmlCurrentTimeSeconds": 4,
+          "frame": {
+            "presentedFrames": 48,
+            "mediaTime": 3.917,
+            "duration": 12,
+            "phaseTime": 3.917,
+            "cycle": 0,
+            "observedAtMs": 12911.3
+          },
+          "receivedAtMs": 235717,
+          "targetCycle": 1,
+          "naturalCycleAdvancedExactlyOne": true,
+          "targetRawPtsAdvanceSeconds": 10.083
+        },
+        "nextTapBaseline": {
+          "sequence": 118,
+          "htmlCurrentTimeSeconds": 1.167,
+          "frame": {
+            "presentedFrames": 18,
+            "mediaTime": 1.083,
+            "duration": 12,
+            "phaseTime": 1.083,
+            "cycle": 0,
+            "observedAtMs": 33621.24
+          },
+          "receivedAtMs": 256575,
+          "targetCycle": 1,
+          "naturalCycleAdvancedExactlyOne": true,
+          "targetRawPtsAdvanceSeconds": 13.0
+        }
+      },
+      "firstToAdvanced": {
+        "htmlCurrentTimeDeltaSeconds": 5.728306,
+        "rawPtsDeltaSeconds": 5.75,
+        "phaseDeltaSeconds": 5.75,
+        "sameCycle": true,
+        "presentedFramesDelta": 69,
+        "independentChannelRanges": [
+          185,
+          184,
+          187,
+          187
+        ],
+        "independentTemporalMeanDifference": 92.06644144144144
+      },
+      "dvhAuthoredGapSamples": [
+        {
+          "point": [
+            16,
+            2158
+          ],
+          "rgb": [
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "point": [
+            1063,
+            2158
+          ],
+          "rgb": [
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "snap": {
+        "measuredSwipe": {
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            300
+          ],
+          "steps": 30
+        },
+        "nextIndex": 1,
+        "scrollTop": 920,
+        "clientHeight": 920,
+        "snapErrorCssPx": 0,
+        "rootScrollY": 0,
+        "clicks": [
+          0,
+          1
+        ],
+        "controlAndVideoRectMatchFirst": true,
+        "passiveTouchCounts": {
+          "touchstart": 2,
+          "touchmove": 27,
+          "touchend": 2,
+          "touchcancel": 0
+        },
+        "passiveMaxScrollTop": 920
+      }
+    },
+    {
+      "theme": "dark",
+      "loadId": "392568d9-0f76-4266-8a99-e7f085d7b6e2",
+      "loadsAtAllSnapshots": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "cycleBaselines": {
+        "fullViewportBaseline": {
+          "sequence": 17,
+          "htmlCurrentTimeSeconds": 2.896704,
+          "frame": {
+            "presentedFrames": 33,
+            "mediaTime": 2.667,
+            "duration": 12,
+            "phaseTime": 2.667,
+            "cycle": 0,
+            "observedAtMs": 4933.58
+          },
+          "receivedAtMs": 275938,
+          "targetCycle": 1,
+          "naturalCycleAdvancedExactlyOne": true,
+          "targetRawPtsAdvanceSeconds": 10.916
+        },
+        "nextTapBaseline": {
+          "sequence": 90,
+          "htmlCurrentTimeSeconds": 1.583,
+          "frame": {
+            "presentedFrames": 23,
+            "mediaTime": 1.5,
+            "duration": 12,
+            "phaseTime": 1.5,
+            "cycle": 0,
+            "observedAtMs": 26519.96
+          },
+          "receivedAtMs": 296881,
+          "targetCycle": 1,
+          "naturalCycleAdvancedExactlyOne": true,
+          "targetRawPtsAdvanceSeconds": 12.583
+        }
+      },
+      "firstToAdvanced": {
+        "htmlCurrentTimeDeltaSeconds": 5.827999,
+        "rawPtsDeltaSeconds": 5.917,
+        "phaseDeltaSeconds": 5.917,
+        "sameCycle": true,
+        "presentedFramesDelta": 71,
+        "independentChannelRanges": [
+          186,
+          185,
+          187,
+          187
+        ],
+        "independentTemporalMeanDifference": 92.06644144144144
+      },
+      "dvhAuthoredGapSamples": [
+        {
+          "point": [
+            16,
+            2158
+          ],
+          "rgb": [
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "point": [
+            1063,
+            2158
+          ],
+          "rgb": [
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "snap": {
+        "measuredSwipe": {
+          "from": [
+            540,
+            1800
+          ],
+          "to": [
+            540,
+            300
+          ],
+          "steps": 30
+        },
+        "nextIndex": 1,
+        "scrollTop": 920,
+        "clientHeight": 920,
+        "snapErrorCssPx": 0,
+        "rootScrollY": 0,
+        "clicks": [
+          0,
+          1
+        ],
+        "controlAndVideoRectMatchFirst": true,
+        "passiveTouchCounts": {
+          "touchstart": 2,
+          "touchmove": 23,
+          "touchend": 2,
+          "touchcancel": 0
+        },
+        "passiveMaxScrollTop": 920
+      }
+    }
+  ],
+  "images": [
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-light-dvh.png",
+      "size": 355853,
+      "sha256": "8ad0f92e23dc0b21da11b45a865f993ab3679059cc26de3fb14d33467deea515",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "light",
+      "state": "dvh",
+      "visualFinding": "Authored dvh video ends above gray background; both original page buttons visible.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          242.8333282470703,
+          310.5,
+          294.8333282470703
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          633,
+          810,
+          769
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          633,
+          810,
+          769
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          0,
+          0
+        ],
+        "samplesAtOrBelowChroma24": 224,
+        "fullVideoRequired": false
+      },
+      "captureTiming": {
+        "startedAtMs": 231230,
+        "geometryReadyAtMs": 232221,
+        "screenshotStartedAtMs": 232858,
+        "screenshotFinishedAtMs": 234655,
+        "domReadAtMs": 234655,
+        "sequenceBefore": 30,
+        "timeBefore": 1.243622,
+        "geometryDurationMs": 991,
+        "readinessWaitAfterGeometryMs": 637,
+        "screenshotDurationMs": 1797,
+        "postCaptureReadDurationMs": 0
+      },
+      "observations": {
+        "before": {
+          "sequence": 30,
+          "htmlCurrentTimeSeconds": 1.243622,
+          "frame": {
+            "presentedFrames": 15,
+            "mediaTime": 1.167,
+            "duration": 12,
+            "phaseTime": 1.167,
+            "cycle": 0,
+            "observedAtMs": 9811.3
+          },
+          "reportedAtMs": 9971,
+          "receivedAtMs": 232772,
+          "recomputedPhaseSeconds": 1.167,
+          "recomputedCycle": 0,
+          "htmlPhaseDifferenceSeconds": 0.07662199999999997,
+          "frameAgeAtReportMs": 159.70000000000073
+        },
+        "after": {
+          "sequence": 35,
+          "htmlCurrentTimeSeconds": 2.738633,
+          "frame": {
+            "presentedFrames": 33,
+            "mediaTime": 2.667,
+            "duration": 12,
+            "phaseTime": 2.667,
+            "cycle": 0,
+            "observedAtMs": 11344.62
+          },
+          "reportedAtMs": 11534,
+          "receivedAtMs": 234571,
+          "recomputedPhaseSeconds": 2.667,
+          "recomputedCycle": 0,
+          "htmlPhaseDifferenceSeconds": 0.07163300000000028,
+          "frameAgeAtReportMs": 189.3799999999992
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          824.1666412353516
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 0,
+        "clientHeight": 775,
+        "index": 0,
+        "clicks": [
+          0,
+          0
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-light-first.png",
+      "size": 388376,
+      "sha256": "d0b4f87df8818fd15a399f8f64c4754f6690e92869345cd3a49bd27f2e861484",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "light",
+      "state": "first",
+      "visualFinding": "Full-height video continues behind and beside rounded glass capsules; Card control 1 is in the final rectangle.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          279.066650390625,
+          310.5,
+          331.066650390625
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          68,
+          77
+        ],
+        "samplesAtOrBelowChroma24": 0,
+        "fullVideoRequired": true
+      },
+      "captureTiming": {
+        "startedAtMs": 235889,
+        "geometryReadyAtMs": 236828,
+        "screenshotStartedAtMs": 244420,
+        "screenshotFinishedAtMs": 246150,
+        "domReadAtMs": 246151,
+        "sequenceBefore": 72,
+        "timeBefore": 0.802446,
+        "geometryDurationMs": 939,
+        "readinessWaitAfterGeometryMs": 7592,
+        "screenshotDurationMs": 1730,
+        "postCaptureReadDurationMs": 1
+      },
+      "observations": {
+        "before": {
+          "sequence": 72,
+          "htmlCurrentTimeSeconds": 0.802446,
+          "frame": {
+            "presentedFrames": 154,
+            "mediaTime": 12.75,
+            "duration": 12,
+            "phaseTime": 0.75,
+            "cycle": 1,
+            "observedAtMs": 21410.56
+          },
+          "reportedAtMs": 21499,
+          "receivedAtMs": 244295,
+          "recomputedPhaseSeconds": 0.75,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.05244599999999999,
+          "frameAgeAtReportMs": 88.43999999999869
+        },
+        "after": {
+          "sequence": 78,
+          "htmlCurrentTimeSeconds": 2.068785,
+          "frame": {
+            "presentedFrames": 169,
+            "mediaTime": 14,
+            "duration": 12,
+            "phaseTime": 2,
+            "cycle": 1,
+            "observedAtMs": 22674.4
+          },
+          "reportedAtMs": 22825,
+          "receivedAtMs": 245741,
+          "recomputedPhaseSeconds": 2,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.0687850000000001,
+          "frameAgeAtReportMs": 150.59999999999854
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 0,
+        "clientHeight": 920,
+        "index": 0,
+        "clicks": [
+          0,
+          0
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-light-advanced.png",
+      "size": 383778,
+      "sha256": "46bdf0d55ee87630f69bce22ecdd2a42360ea0fdd36d55fe41432329501be911",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "light",
+      "state": "advanced",
+      "visualFinding": "Full-height video continues behind and beside rounded glass capsules; Card control 1 is in the final rectangle.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          279.066650390625,
+          310.5,
+          331.066650390625
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          69,
+          77
+        ],
+        "samplesAtOrBelowChroma24": 0,
+        "fullVideoRequired": true
+      },
+      "captureTiming": {
+        "startedAtMs": 246384,
+        "geometryReadyAtMs": 246626,
+        "screenshotStartedAtMs": 250145,
+        "screenshotFinishedAtMs": 251671,
+        "domReadAtMs": 251671,
+        "sequenceBefore": 93,
+        "timeBefore": 6.531239,
+        "geometryDurationMs": 242,
+        "readinessWaitAfterGeometryMs": 3519,
+        "screenshotDurationMs": 1526,
+        "postCaptureReadDurationMs": 0
+      },
+      "observations": {
+        "before": {
+          "sequence": 93,
+          "htmlCurrentTimeSeconds": 6.531239,
+          "frame": {
+            "presentedFrames": 223,
+            "mediaTime": 18.5,
+            "duration": 12,
+            "phaseTime": 6.5,
+            "cycle": 1,
+            "observedAtMs": 27136.76
+          },
+          "reportedAtMs": 27137,
+          "receivedAtMs": 250018,
+          "recomputedPhaseSeconds": 6.5,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.03123900000000024,
+          "frameAgeAtReportMs": 0.2400000000016007
+        },
+        "after": {
+          "sequence": 97,
+          "htmlCurrentTimeSeconds": 7.797091,
+          "frame": {
+            "presentedFrames": 238,
+            "mediaTime": 19.75,
+            "duration": 12,
+            "phaseTime": 7.75,
+            "cycle": 1,
+            "observedAtMs": 28402.62
+          },
+          "reportedAtMs": 28425,
+          "receivedAtMs": 251506,
+          "recomputedPhaseSeconds": 7.75,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.047090999999999994,
+          "frameAgeAtReportMs": 22.38000000000102
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 0,
+        "clientHeight": 920,
+        "index": 0,
+        "clicks": [
+          0,
+          0
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-light-next.png",
+      "size": 388876,
+      "sha256": "ab3d846192147e16273da7c0a2b803fe3e749f9b2b3856b960ce3af915bdc40b",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "light",
+      "state": "next",
+      "visualFinding": "Full-height video continues behind and beside rounded glass capsules; Card control 2 is settled in the final rectangle.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          279.066650390625,
+          310.5,
+          331.066650390625
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          68,
+          77
+        ],
+        "samplesAtOrBelowChroma24": 0,
+        "fullVideoRequired": true
+      },
+      "captureTiming": {
+        "startedAtMs": 256662,
+        "geometryReadyAtMs": 257209,
+        "screenshotStartedAtMs": 268004,
+        "screenshotFinishedAtMs": 269889,
+        "domReadAtMs": 269890,
+        "sequenceBefore": 161,
+        "timeBefore": 0.815127,
+        "geometryDurationMs": 547,
+        "readinessWaitAfterGeometryMs": 10795,
+        "screenshotDurationMs": 1885,
+        "postCaptureReadDurationMs": 1
+      },
+      "observations": {
+        "before": {
+          "sequence": 161,
+          "htmlCurrentTimeSeconds": 0.815127,
+          "frame": {
+            "presentedFrames": 158,
+            "mediaTime": 12.75,
+            "duration": 12,
+            "phaseTime": 0.75,
+            "cycle": 1,
+            "observedAtMs": 45127.96
+          },
+          "reportedAtMs": 45206,
+          "receivedAtMs": 268002,
+          "recomputedPhaseSeconds": 0.75,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.06512700000000005,
+          "frameAgeAtReportMs": 78.04000000000087
+        },
+        "after": {
+          "sequence": 168,
+          "htmlCurrentTimeSeconds": 2.187798,
+          "frame": {
+            "presentedFrames": 174,
+            "mediaTime": 14.083,
+            "duration": 12,
+            "phaseTime": 2.083,
+            "cycle": 1,
+            "observedAtMs": 46554.2
+          },
+          "reportedAtMs": 46600,
+          "receivedAtMs": 269529,
+          "recomputedPhaseSeconds": 2.083,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.10479799999999972,
+          "frameAgeAtReportMs": 45.80000000000291
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 920,
+        "clientHeight": 920,
+        "index": 1,
+        "clicks": [
+          0,
+          1
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-dark-dvh.png",
+      "size": 345556,
+      "sha256": "6bcf4d23da49c3a11aa56ae9cfe5a144a6de0bb0af4a60dcef26ea4344404386",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "dark",
+      "state": "dvh",
+      "visualFinding": "Authored dvh video ends above gray background; both original page buttons visible.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          242.8333282470703,
+          310.5,
+          294.8333282470703
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          633,
+          810,
+          769
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          633,
+          810,
+          769
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          0,
+          0
+        ],
+        "samplesAtOrBelowChroma24": 224,
+        "fullVideoRequired": false
+      },
+      "captureTiming": {
+        "startedAtMs": 272529,
+        "geometryReadyAtMs": 273360,
+        "screenshotStartedAtMs": 273942,
+        "screenshotFinishedAtMs": 274656,
+        "domReadAtMs": 274656,
+        "sequenceBefore": 9,
+        "timeBefore": 1.083,
+        "geometryDurationMs": 831,
+        "readinessWaitAfterGeometryMs": 582,
+        "screenshotDurationMs": 714,
+        "postCaptureReadDurationMs": 0
+      },
+      "observations": {
+        "before": {
+          "sequence": 9,
+          "htmlCurrentTimeSeconds": 1.083,
+          "frame": {
+            "presentedFrames": 13,
+            "mediaTime": 1,
+            "duration": 12,
+            "phaseTime": 1,
+            "cycle": 0,
+            "observedAtMs": 3069.96
+          },
+          "reportedAtMs": 3308,
+          "receivedAtMs": 273861,
+          "recomputedPhaseSeconds": 1,
+          "recomputedCycle": 0,
+          "htmlPhaseDifferenceSeconds": 0.08299999999999996,
+          "frameAgeAtReportMs": 238.03999999999996
+        },
+        "after": {
+          "sequence": 12,
+          "htmlCurrentTimeSeconds": 1.833,
+          "frame": {
+            "presentedFrames": 22,
+            "mediaTime": 1.75,
+            "duration": 12,
+            "phaseTime": 1.75,
+            "cycle": 0,
+            "observedAtMs": 4069.16
+          },
+          "reportedAtMs": 4233,
+          "receivedAtMs": 274586,
+          "recomputedPhaseSeconds": 1.75,
+          "recomputedCycle": 0,
+          "htmlPhaseDifferenceSeconds": 0.08299999999999996,
+          "frameAgeAtReportMs": 163.84000000000015
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          824.1666412353516
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 0,
+        "clientHeight": 775,
+        "index": 0,
+        "clicks": [
+          0,
+          0
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-dark-first.png",
+      "size": 391299,
+      "sha256": "5364a2021d71aa0057957155e9a0502aa63181e960657d4765fada25cad1a698",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "dark",
+      "state": "first",
+      "visualFinding": "Full-height video continues behind and beside rounded glass capsules; Card control 1 is in the final rectangle.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          279.066650390625,
+          310.5,
+          331.066650390625
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          68,
+          77
+        ],
+        "samplesAtOrBelowChroma24": 0,
+        "fullVideoRequired": true
+      },
+      "captureTiming": {
+        "startedAtMs": 276029,
+        "geometryReadyAtMs": 276097,
+        "screenshotStartedAtMs": 285861,
+        "screenshotFinishedAtMs": 287177,
+        "domReadAtMs": 287177,
+        "sequenceBefore": 54,
+        "timeBefore": 1.202774,
+        "geometryDurationMs": 68,
+        "readinessWaitAfterGeometryMs": 9764,
+        "screenshotDurationMs": 1316,
+        "postCaptureReadDurationMs": 0
+      },
+      "observations": {
+        "before": {
+          "sequence": 54,
+          "htmlCurrentTimeSeconds": 1.202774,
+          "frame": {
+            "presentedFrames": 159,
+            "mediaTime": 13.167,
+            "duration": 12,
+            "phaseTime": 1.1669999999999998,
+            "cycle": 1,
+            "observedAtMs": 15350.82
+          },
+          "reportedAtMs": 15383,
+          "receivedAtMs": 285781,
+          "recomputedPhaseSeconds": 1.1669999999999998,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.035774000000000195,
+          "frameAgeAtReportMs": 32.18000000000029
+        },
+        "after": {
+          "sequence": 56,
+          "htmlCurrentTimeSeconds": 1.730218,
+          "frame": {
+            "presentedFrames": 164,
+            "mediaTime": 13.583,
+            "duration": 12,
+            "phaseTime": 1.5830000000000002,
+            "cycle": 1,
+            "observedAtMs": 15884.86
+          },
+          "reportedAtMs": 16087,
+          "receivedAtMs": 286952,
+          "recomputedPhaseSeconds": 1.5830000000000002,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.14721799999999985,
+          "frameAgeAtReportMs": 202.13999999999942
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 0,
+        "clientHeight": 920,
+        "index": 0,
+        "clicks": [
+          0,
+          0
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-dark-advanced.png",
+      "size": 386355,
+      "sha256": "f176e8f355d6a0381068f804caba4679143a2e5c125a4b6dac2cbd2f7f7c9827",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "dark",
+      "state": "advanced",
+      "visualFinding": "Full-height video continues behind and beside rounded glass capsules; Card control 1 is in the final rectangle.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          279.066650390625,
+          310.5,
+          331.066650390625
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          69,
+          77
+        ],
+        "samplesAtOrBelowChroma24": 0,
+        "fullVideoRequired": true
+      },
+      "captureTiming": {
+        "startedAtMs": 287403,
+        "geometryReadyAtMs": 287717,
+        "screenshotStartedAtMs": 291405,
+        "screenshotFinishedAtMs": 292172,
+        "domReadAtMs": 292173,
+        "sequenceBefore": 62,
+        "timeBefore": 6.626823,
+        "geometryDurationMs": 314,
+        "readinessWaitAfterGeometryMs": 3688,
+        "screenshotDurationMs": 767,
+        "postCaptureReadDurationMs": 1
+      },
+      "observations": {
+        "before": {
+          "sequence": 62,
+          "htmlCurrentTimeSeconds": 6.626823,
+          "frame": {
+            "presentedFrames": 223,
+            "mediaTime": 18.5,
+            "duration": 12,
+            "phaseTime": 6.5,
+            "cycle": 1,
+            "observedAtMs": 20667.68
+          },
+          "reportedAtMs": 20871,
+          "receivedAtMs": 291282,
+          "recomputedPhaseSeconds": 6.5,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.1268229999999999,
+          "frameAgeAtReportMs": 203.3199999999997
+        },
+        "after": {
+          "sequence": 66,
+          "htmlCurrentTimeSeconds": 7.558217,
+          "frame": {
+            "presentedFrames": 235,
+            "mediaTime": 19.5,
+            "duration": 12,
+            "phaseTime": 7.5,
+            "cycle": 1,
+            "observedAtMs": 21666.04
+          },
+          "reportedAtMs": 21719,
+          "receivedAtMs": 292022,
+          "recomputedPhaseSeconds": 7.5,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.05821699999999996,
+          "frameAgeAtReportMs": 52.95999999999913
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 0,
+        "clientHeight": 920,
+        "index": 0,
+        "clicks": [
+          0,
+          0
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    },
+    {
+      "file": "native/screens/home54-evidence/home62-shorts-viewport-dark-next.png",
+      "size": 391521,
+      "sha256": "59fb799777a8cb216b9a75454a603020cbd00247759d1bfd2c4b5cf8566fd12b",
+      "primaryOriginal": true,
+      "manualVisualReview": true,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "pngBoundToProofAndReceipt": true,
+      "theme": "dark",
+      "state": "next",
+      "visualFinding": "Full-height video continues behind and beside rounded glass capsules; Card control 2 is settled in the final rectangle.",
+      "control": {
+        "domCssRect": [
+          103.5,
+          279.066650390625,
+          310.5,
+          331.066650390625
+        ],
+        "expectedRoundedNativeRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "measuredBlackBorderRect": [
+          270,
+          728,
+          810,
+          864
+        ],
+        "blackSampleMaxChannel": 0,
+        "whiteInsetMinChannel": 255,
+        "blackSampleCount": 8,
+        "whiteSampleCount": 4
+      },
+      "lowerBand": {
+        "rect": [
+          0,
+          2114,
+          1080,
+          2262
+        ],
+        "xSamples": [
+          16,
+          1063
+        ],
+        "rowsPerColumn": 148,
+        "minimumChromaByColumn": [
+          68,
+          77
+        ],
+        "samplesAtOrBelowChroma24": 0,
+        "fullVideoRequired": true
+      },
+      "captureTiming": {
+        "startedAtMs": 296894,
+        "geometryReadyAtMs": 297041,
+        "screenshotStartedAtMs": 308369,
+        "screenshotFinishedAtMs": 309755,
+        "domReadAtMs": 309759,
+        "sequenceBefore": 137,
+        "timeBefore": 0.807682,
+        "geometryDurationMs": 147,
+        "readinessWaitAfterGeometryMs": 11328,
+        "screenshotDurationMs": 1386,
+        "postCaptureReadDurationMs": 4
+      },
+      "observations": {
+        "before": {
+          "sequence": 137,
+          "htmlCurrentTimeSeconds": 0.807682,
+          "frame": {
+            "presentedFrames": 158,
+            "mediaTime": 12.75,
+            "duration": 12,
+            "phaseTime": 0.75,
+            "cycle": 1,
+            "observedAtMs": 37797.26
+          },
+          "reportedAtMs": 37898,
+          "receivedAtMs": 308197,
+          "recomputedPhaseSeconds": 0.75,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.05768200000000001,
+          "frameAgeAtReportMs": 100.73999999999796
+        },
+        "after": {
+          "sequence": 142,
+          "htmlCurrentTimeSeconds": 2.170334,
+          "frame": {
+            "presentedFrames": 174,
+            "mediaTime": 14.083,
+            "duration": 12,
+            "phaseTime": 2.083,
+            "cycle": 1,
+            "observedAtMs": 39095.84
+          },
+          "reportedAtMs": 39191,
+          "receivedAtMs": 309550,
+          "recomputedPhaseSeconds": 2.083,
+          "recomputedCycle": 1,
+          "htmlPhaseDifferenceSeconds": 0.0873339999999998,
+          "frameAgeAtReportMs": 95.16000000000349
+        }
+      },
+      "geometry": {
+        "videoCssRect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewportCss": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "rootScrollY": 0,
+        "scrollTop": 920,
+        "clientHeight": 920,
+        "index": 1,
+        "clicks": [
+          0,
+          1
+        ]
+      },
+      "artifactMemberBindingMatched": true,
+      "identicalAdditionalPngCopies": 4
+    }
+  ],
+  "visualConclusions": [
+    "All six lvh primary PNGs contain colored video through the lower area beside and behind the rounded glass controls; no authored gray remainder appears there.",
+    "Both next-card PNGs visibly show Card control 2 at the same final rectangle as Card control 1; the prior mid-scroll capture mismatch is absent.",
+    "Both dvh PNGs retain the authored gray region below their measured video, without extending the final video row into that region.",
+    "First and advanced originals visibly use different video color phases in both themes.",
+    "Rounded controls retain local glass and the physical screen edges blend into the active light/dark theme in these original frames."
+  ],
+  "limits": [
+    "This proves this local deterministic VP8 fixture on the CI Android emulator, not physical TECNO/YouTube behavior or an arbitrary site.",
+    "RVFC timestamps are decoder observations, not an Android presentation fence. The independent original PNG checks supply the actual paint evidence at the sampled states.",
+    "The screenshot and DOM observations bracket a capture interval; this is not frame-perfect synchronization or continuous video recording.",
+    "The all-row pixel assertion covers the two recorded side columns of the lower band; manual inspection covers the complete eight original PNGs.",
+    "The complete source remains failed because glass, layout and page-boundaries gates failed; their diagnosis is outside this review."
+  ],
+  "artifact": {
+    "id": 15989219118,
+    "job": 146085671124,
+    "archiveSize": 60745261,
+    "archiveSha256": "4d03b810892e8f8479c043c65e0d03a9e2e538f2f3796cf8b6779450e64e84af",
+    "memberCount": 925,
+    "reviewedPrimaryMembersMatchArtifactManifest": true,
+    "transportVerificationRecord": "native-transport-review.json",
+    "transportRecordSha256": "6d38a8c9f925ff48bc2333f2ec54d5b57699e44494e9764e3070968be34236c4",
+    "transportVerificationPerformedByParent": true
+  },
+  "commonNativeGeometry": {
+    "root": [
+      0,
+      0,
+      1080,
+      2400
+    ],
+    "surface": [
+      0,
+      0,
+      1080,
+      2400
+    ],
+    "bar": [
+      0,
+      2106,
+      1080,
+      2274
+    ]
+  }
+}

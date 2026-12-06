@@ -1,0 +1,387 @@
+{
+  "schema": "mouse62-source22-independent-review/v1",
+  "reviewedAt": "2026-12-06T13:38:19.379099+00:00",
+  "source": "63af1244521a901dd308fa69061047ea545f2d01",
+  "sourceTree": "4d6f57d8b099de1d7dc60a366d9fa407341ae8f2",
+  "run": 47650007166,
+  "attempt": 1,
+  "workflowUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47650007166",
+  "wholeRunConclusion": "failure",
+  "passed": false,
+  "sourceAccepted": false,
+  "approvedForSigning": false,
+  "jobs": [
+    {
+      "id": 146083637252,
+      "name": "Android Mouse source, filters, vault and APK",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T12:34:14Z",
+      "completedAt": "2026-12-06T12:41:02Z"
+    },
+    {
+      "id": 146085671124,
+      "name": "Actual Android TV controller and retained Home",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T12:41:05Z",
+      "completedAt": "2026-12-06T13:28:59Z"
+    }
+  ],
+  "nativeTransport": {
+    "schema": "mouse62-source-transport-review/v1",
+    "source": "63af1244521a901dd308fa69061047ea545f2d01",
+    "run": 47650007166,
+    "attempt": 1,
+    "kind": "native",
+    "artifact": 15989219118,
+    "job": 146085671124,
+    "archiveSize": 60745261,
+    "archiveSha256": "4d03b810892e8f8479c043c65e0d03a9e2e538f2f3796cf8b6779450e64e84af",
+    "memberCount": 925,
+    "expandedBytes": 77628754,
+    "allMemberCrcAndSha256Verified": true,
+    "apiDigestAndSizeMatched": true,
+    "extractedMembersVerified": true,
+    "sourceAccepted": false
+  },
+  "stageCount": 21,
+  "passedStageCount": 18,
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 63.38
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 64.233
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 20.825
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": true,
+      "elapsedSeconds": 138.692
+    },
+    {
+      "stage": "media-playback",
+      "completed": true,
+      "elapsedSeconds": 479.946
+    },
+    {
+      "stage": "prompt-presentation",
+      "completed": true,
+      "elapsedSeconds": 26.809
+    },
+    {
+      "stage": "glass",
+      "completed": false,
+      "elapsedSeconds": 187.618
+    },
+    {
+      "stage": "layout",
+      "completed": false,
+      "elapsedSeconds": 327.208
+    },
+    {
+      "stage": "page-boundaries",
+      "completed": false,
+      "elapsedSeconds": 327.107
+    },
+    {
+      "stage": "search",
+      "completed": true,
+      "elapsedSeconds": 214.711
+    },
+    {
+      "stage": "home",
+      "completed": true,
+      "elapsedSeconds": 293.107
+    },
+    {
+      "stage": "process-restart",
+      "completed": true,
+      "elapsedSeconds": 8.173
+    },
+    {
+      "stage": "credentials",
+      "completed": true,
+      "elapsedSeconds": 101.166
+    },
+    {
+      "stage": "web-files",
+      "completed": true,
+      "elapsedSeconds": 46.838
+    },
+    {
+      "stage": "tv-port",
+      "completed": true,
+      "elapsedSeconds": 163.438
+    },
+    {
+      "stage": "icons",
+      "completed": true,
+      "elapsedSeconds": 1.505
+    },
+    {
+      "stage": "update-policy",
+      "completed": true,
+      "elapsedSeconds": 8.786
+    },
+    {
+      "stage": "flash-durability",
+      "completed": true,
+      "elapsedSeconds": 1.98
+    },
+    {
+      "stage": "flash-process-restart",
+      "completed": true,
+      "elapsedSeconds": 3.544
+    },
+    {
+      "stage": "flash",
+      "completed": true,
+      "elapsedSeconds": 118.135
+    },
+    {
+      "stage": "update-button",
+      "completed": true,
+      "elapsedSeconds": 132.425
+    }
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "failureFindings": {
+    "glass": {
+      "assertion": "The page window count is required to reveal Home management",
+      "phase": "account-password",
+      "producer": "HomeGlassNativeTest.kt:376 -> HomeNativeNavigation.kt:73",
+      "earlierChecks": "Both page themes, four contrast cases and all twelve search selections recorded before failure.",
+      "observedState": {
+        "overviewVisible": true,
+        "activityFocused": true,
+        "fixtureProfileActive": true,
+        "accountReady": true,
+        "startupLocked": false,
+        "imeVisible": false
+      },
+      "confirmedObserverDefect": "A single initial missing-header observation committed the helper to waiting only for the page window counter. It never reconsidered the header that the Home overview exposes after its sheet closes.",
+      "plannedCorrection": "Within the same deadline, observe the requested header first or the actual page counter; at most one counter click."
+    },
+    "layout": {
+      "assertion": "home_grid readiness within 15000 ms",
+      "producer": "HomeLayoutNativeTest.kt:566, @Before isolatedGuestWorkspace",
+      "test": "test03NarrowLargeTextAndKeyboard",
+      "bodyStarted": false,
+      "otherTestsPassed": [
+        "test01ReferenceGridAndBothThemes",
+        "test02WindowsRoomsFormsAndPrivateBoundary",
+        "testHomeAlignmentMaterialAndRoomSwipes"
+      ],
+      "failureImageScope": "TestWatcher captured PNG/XML after @After profile restoration; their visible grid does not establish the failed new guest state.",
+      "rootCauseEstablished": false,
+      "nextObservation": "Capture the owned fixture state and bounded setup timing before cleanup; observe readiness within the same 15-second post-avatar deadline."
+    },
+    "page-boundaries": {
+      "assertion": "A physical Android tap must reach the expected DOM control",
+      "producer": "HomePageBoundaryNativeTest.kt:258 -> 497",
+      "case": "landscape-dark-fixed",
+      "completedPriorCases": 11,
+      "key": "first",
+      "nativeBounds": [
+        159,
+        79,
+        2243,
+        214
+      ],
+      "domBounds": [
+        159,
+        79,
+        2243,
+        214
+      ],
+      "center": [
+        1201,
+        146
+      ],
+      "documentBounds": [
+        128,
+        63,
+        2274,
+        828
+      ],
+      "sequenceBeforeAndLast": 14,
+      "clicksBeforeAndLast": {
+        "first": 0,
+        "last": 0,
+        "fixed": 0
+      },
+      "currentActivityProfileUrlSessionFocused": true,
+      "imeVisible": false,
+      "rootCauseEstablished": false,
+      "diagnosticLimit": "The original fixture reports only on load/resize/scroll/style/click. Unchanged sequence cannot distinguish undelivered input, missing DOM click or absent HTTP report and does not prove a frozen engine.",
+      "source21Comparison": "The same final case had byte-equivalent initialNative and initialDom, then actual first click0->1.",
+      "nextObservation": "A single explicit native coordinate tap with return/timing plus bounded passive trusted-pointer/click diagnostics; original twelve cases, geometry, deadlines and exactly-one-click assertions stay required."
+    }
+  },
+  "unchangedSinceSource21": {
+    "productionMainAndThreeFailedProducersAndNavigationHelper": true,
+    "source21": "10fca2d8c4542390387c0fe83019175a5d43b156"
+  },
+  "shorts": {
+    "acceptedInScopedIndependentReview": true,
+    "primaryOriginalPngCount": 8,
+    "proofSha256": "31300a48e99c1dddeaa232174a229b00ffc2889c2c7ffe9675b2e93f2f76bfe4",
+    "scopedReview": "mouse662-source22-shorts.json",
+    "scopedReviewSha256": "0ad3a0d239f33c9a14a6ed468bb2b2667e029dba37404d0dfa477e9f0b615731",
+    "rootViewedOriginals": [
+      "home62-shorts-viewport-light-first.png",
+      "home62-shorts-viewport-dark-next.png"
+    ],
+    "allEightIndependentlyViewed": true,
+    "firstToAdvanced": [
+      {
+        "theme": "light",
+        "htmlCurrentTimeDeltaSeconds": 5.728306,
+        "rawPtsDeltaSeconds": 5.75,
+        "phaseDeltaSeconds": 5.75,
+        "sameCycle": true,
+        "presentedFramesDelta": 69,
+        "independentChannelRanges": [
+          185,
+          184,
+          187,
+          187
+        ],
+        "independentTemporalMeanDifference": 92.06644144144144
+      },
+      {
+        "theme": "dark",
+        "htmlCurrentTimeDeltaSeconds": 5.827999,
+        "rawPtsDeltaSeconds": 5.917,
+        "phaseDeltaSeconds": 5.917,
+        "sameCycle": true,
+        "presentedFramesDelta": 71,
+        "independentChannelRanges": [
+          186,
+          185,
+          187,
+          187
+        ],
+        "independentTemporalMeanDifference": 92.06644144144144
+      }
+    ]
+  },
+  "media": {
+    "acceptedInScopedIndependentReview": true,
+    "proofSha256": "8b9d4c881b4be83d313fdc50a26cf2d96bf5b52504971eb0b1dc8b09a3c46b46",
+    "lockedObservationMs": 360659,
+    "scopedReview": "mouse662-source22-media.json",
+    "scopedReviewSha256": "d1a3ebe7d0a095f3afd75bd180e6519059f8f2f02e943476adcd03ea64f3799f"
+  },
+  "inputBindings": [
+    {
+      "path": "terminal-run.json",
+      "size": 11854,
+      "sha256": "74bb43c9d91386555307bbf7e35a0586ac729af332284c6c2759312817e8dc06"
+    },
+    {
+      "path": "terminal-jobs.json",
+      "size": 11010,
+      "sha256": "7ab9bde79c26e025f476561b16fb7e338b0ee90e9e4cf42372e395615f5206d9"
+    },
+    {
+      "path": "terminal-artifacts.json",
+      "size": 3566,
+      "sha256": "dc3ee0501f0d38afd8b111b15f7c0e5ff8ccbbcc8db1be6eb72e01caaf0cb0bc"
+    },
+    {
+      "path": "terminal-native-job.log",
+      "size": 55093,
+      "sha256": "af2a7231cb3a21cd3c0db4a734471de0fd21d6c6c6bc4fe4c54e4ffa336e50cd"
+    },
+    {
+      "path": "native-api.json",
+      "size": 787,
+      "sha256": "dd7e019c5678e4fb7219bce33391098d0a45df54d9f1f83ec3f154f3f7de0a31"
+    },
+    {
+      "path": "native-transport-review.json",
+      "size": 521,
+      "sha256": "6d38a8c9f925ff48bc2333f2ec54d5b57699e44494e9764e3070968be34236c4"
+    },
+    {
+      "path": "native/receipt.json",
+      "size": 18089,
+      "sha256": "1fc97f790f12875c3bf048d8fae7178dfbd67292b3fc52a04ddcad6f8ada495e"
+    },
+    {
+      "path": "native/glass-instrumentation.txt",
+      "size": 2536,
+      "sha256": "510811fdb7a9152d92fbbca7cc5ad04b9c4ca9ee82c460318522c96700638940"
+    },
+    {
+      "path": "native/layout-instrumentation.txt",
+      "size": 3677,
+      "sha256": "f85b7db8d2192c600d2c713325d2d4005c643cb7ccee6a894416f31262d9f2ff"
+    },
+    {
+      "path": "native/boundaries-instrumentation.txt",
+      "size": 2512,
+      "sha256": "002e77101e22a8ebb88eca2fb6417be561423ea56fb9c1bb743375629aa3631c"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-glass-failed.json",
+      "size": 132903,
+      "sha256": "910a68f46b2dabb3a4f047e6f25cb5349da8d3c09464e21ce8529225a4890014"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-boundaries-failed.json",
+      "size": 69340,
+      "sha256": "06a5673b0695d5f040fbf2d1009e900d75620c7f34ef756e4595633ef1af25a1"
+    },
+    {
+      "path": "native/screens/home54-evidence/home57-failed-test03NarrowLargeTextAndKeyboard.png",
+      "size": 77398,
+      "sha256": "65617819635411cea0fe73a1997bc784ce54f63fac610e2eab3b3a0f62e812ea"
+    },
+    {
+      "path": "native/screens/home54-evidence/home57-failed-test03NarrowLargeTextAndKeyboard.xml",
+      "size": 70671,
+      "sha256": "8f69850ff5eae7cae5d9922f3b2294aa95648cad6d20e101cf0a673e125fc396"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-boundaries-failed.png",
+      "size": 72323,
+      "sha256": "98fadf77fcfe4949cd7b975249cd7b6db5209c4d7e589f7ad457fdc54c8a823f"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-boundaries-failed.xml",
+      "size": 29958,
+      "sha256": "e6d3cf82d127161dfa667bbeddc98a6679f190daaf4ae3d4f4750a8be486806a"
+    },
+    {
+      "path": "shorts-visual-review.json",
+      "size": 40922,
+      "sha256": "0ad3a0d239f33c9a14a6ed468bb2b2667e029dba37404d0dfa477e9f0b615731"
+    },
+    {
+      "path": "independent-media-retained-review.json",
+      "size": 29054,
+      "sha256": "d1a3ebe7d0a095f3afd75bd180e6519059f8f2f02e943476adcd03ea64f3799f"
+    }
+  ],
+  "limits": {
+    "physicalPhoneVerified": false,
+    "realYouTubeVerified": false,
+    "forcedDozeVerified": false,
+    "systemUiNotificationTapVerified": false,
+    "production61To62UpgradeVerified": false,
+    "lateRuntimeErrorsDiagnosed": false,
+    "commonCauseForThreeFailuresEstablished": false
+  },
+  "decision": "Source22 remains failed. Do not sign or publish it. Preserve its successful scoped observations and all failed originals; next source requires a complete native pass and independent review."
+}

@@ -68,10 +68,23 @@ object HomeNativeNavigation {
         refresh(settle)
         check(SystemClock.elapsedRealtime() < deadline) { "Visible navigation action missed its deadline: $tag" }
         val headerActions = setOf("home_menu", "home_burrow", "home_quick_flash", "home_quick_tv", "home_quick_theme", "home_toolbar")
-        if (tag in headerActions && !device.hasObject(tagged(tag))) {
-            val drawer = find(device, tagged("home_windows"), deadline, settle)
-                ?: error("The page window count is required to reveal Home management")
-            drawer.click(); device.waitForIdle(1000)
+        if (tag in headerActions) {
+            // Closing a sheet may expose Home after the first observation. Keep
+            // observing both real routes within the same deadline, preferring
+            // the requested header; an overview has no page window-count button.
+            var header: UiObject2? = null
+            var drawer: UiObject2? = null
+            val routeReady = until(deadline, settle) {
+                header = device.findObject(tagged(tag))
+                drawer = if (header == null) device.findObject(tagged("home_windows")) else null
+                header != null || drawer != null
+            }
+            if (!routeReady) {
+                header?.recycle(); drawer?.recycle()
+                error("Neither the visible header $tag nor the page window count appeared before the navigation deadline")
+            }
+            header?.let { return it }
+            requireNotNull(drawer).click(); device.waitForIdle(1000)
             refresh(settle)
         }
         if (tag == "home_back" || tag == "menu_reload") {

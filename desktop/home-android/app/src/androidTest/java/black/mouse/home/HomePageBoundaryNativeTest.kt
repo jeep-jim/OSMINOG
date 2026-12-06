@@ -50,6 +50,9 @@ class HomePageBoundaryNativeTest {
     private lateinit var activity: MainActivity
     private var lastControlObservation: JSONObject? = null
     private var lastNavigationObservation: JSONObject? = null
+    private var lastTapObservation: JSONObject? = null
+    private val controlTapDiagnostics = JSONArray()
+    private var tapObservationCount = 0
     private val issuedFixtureUrls = mutableSetOf<String>()
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private fun <T> onMain(block: () -> T): T {
@@ -233,6 +236,7 @@ class HomePageBoundaryNativeTest {
                     val caseId = phase
                     lastControlObservation = null
                     lastNavigationObservation = null
+                    lastTapObservation = null
                     onMain { activity.home.chooseTheme(theme) }
                     val fixtureUrl = server.url(caseId, kind)
                     issuedFixtureUrls.add(fixtureUrl)
@@ -335,6 +339,10 @@ class HomePageBoundaryNativeTest {
                 }
             }
             assertEquals(12, cases.length())
+            File(evidence, "home62-boundary-input-diagnostics.json").writeText(JSONObject()
+                .put("schema", "mouse-home62-boundary-input-diagnostics/v1").put("diagnosticOnly", true)
+                .put("fixture", true).put("physicalPhoneVerified", false)
+                .put("tapObservationCount", tapObservationCount).put("taps", controlTapDiagnostics).toString(2))
             proof.put("passed", true)
             File(evidence, "home62-boundaries.json").writeText(proof.toString(2))
         } catch (failure: Throwable) {
@@ -357,6 +365,10 @@ class HomePageBoundaryNativeTest {
                         .onFailure { diagnosticError("failureState", it) }.getOrNull() ?: JSONObject.NULL)
                     .put("lastControlObservation", lastControlObservation ?: JSONObject.NULL)
                     .put("lastNavigationObservation", lastNavigationObservation ?: JSONObject.NULL)
+                    .put("lastTapObservation", lastTapObservation ?: JSONObject.NULL)
+                    .put("tapObservationCount", tapObservationCount).put("tapDiagnostics", controlTapDiagnostics)
+                    .put("lastInputEventReport", runCatching { server.inputReport(phase.removeSuffix("-ime")) }
+                        .onFailure { diagnosticError("lastInputEventReport", it) }.getOrNull() ?: JSONObject.NULL)
                 val allowed = runCatching { failureCaptureAllowed(fixtureProfile, expectedFixtureUrl) }
                     .onFailure { diagnosticError("captureGuard", it) }.getOrDefault(false)
                 proof.put("failureCaptureAllowed", allowed)
@@ -481,25 +493,94 @@ class HomePageBoundaryNativeTest {
     }
 
     private fun tapPageControl(server: BoundaryPages, caseId: String, key: String, label: String): JSONObject {
-        eventually("The actual native $key control must be fully clear and enabled") { pageControlIsFullyClear(server, caseId, key, label) }
-        freshTree()
-        val button = requireNotNull(device.findObject(By.text(label).pkg(context.packageName)))
-        val nativeBounds = button.visibleBounds
-        val native = geometry()
-        val domBefore = requireNotNull(server.report(caseId))
-        val actualDom = physicalDomBounds(native, domBefore, key)
-        lastControlObservation = JSONObject().put("id", caseId).put("key", key).put("native", native).put("dom", domBefore)
-            .put("domBounds", array(actualDom)).put("nativeBounds", array(nativeBounds))
-        assertTrue("The whole real DOM control must be above search and below the status/cutout", rect(native.getJSONArray("documentBounds")).contains(actualDom))
-        assertTrue("Native accessibility must point at the real DOM control", actualDom.contains(nativeBounds.centerX(), nativeBounds.centerY()))
-        val previousClicks = domBefore.getJSONObject("clicks").getInt(key)
-        button.click()
-        eventually("A physical Android tap must reach the expected DOM control") {
-            server.report(caseId)?.getJSONObject("clicks")?.getInt(key) == previousClicks + 1
+        val configuration = Configurator.getInstance()
+        val previousIdleTimeout = configuration.waitForIdleTimeout
+        val started = SystemClock.elapsedRealtime()
+        val readyDeadline = started + 30000
+        val phases = JSONArray()
+        val observation = JSONObject().put("id", caseId).put("key", key).put("tapAttempted", false)
+            .put("ordinal", ++tapObservationCount).put("startedAtElapsedRealtime", started)
+            .put("readyDeadlineElapsedRealtime", readyDeadline)
+            .put("previousImplicitIdleTimeoutMs", previousIdleTimeout).put("implicitIdleTimeoutMs", 0)
+            .put("phases", phases)
+        lastTapObservation = observation
+        if (controlTapDiagnostics.length() >= 32) controlTapDiagnostics.remove(0)
+        controlTapDiagnostics.put(observation)
+        var phaseCount = 0
+        fun <T> measured(name: String, deadline: Long, operation: () -> T): T {
+            val before = SystemClock.elapsedRealtime()
+            assertTrue("The original control deadline must own $name", before < deadline)
+            try { return operation() } finally {
+                val after = SystemClock.elapsedRealtime()
+                if (phases.length() >= 64) phases.remove(0)
+                phases.put(JSONObject().put("operation", name).put("startedAfterMs", before - started)
+                    .put("elapsedMs", after - before).put("remainingMs", deadline - after))
+                observation.put("phaseObservationCount", ++phaseCount)
+            }
         }
-        return JSONObject().put("nativeBounds", array(nativeBounds)).put("domBounds", array(actualDom))
-            .put("documentBounds", native.getJSONArray("documentBounds"))
-            .put("clicksBefore", previousClicks).put("clicksAfter", previousClicks + 1).put("passed", true)
+        fun awaitPhase(message: String, name: String, deadline: Long, condition: () -> Boolean) {
+            while (SystemClock.elapsedRealtime() < deadline) {
+                val ready = measured(name, deadline, condition)
+                if (ready && SystemClock.elapsedRealtime() < deadline) return
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+            }
+            fail(message)
+        }
+        try {
+            // Only this tap observation owns the idle override. Geometry and the
+            // original two 30-second phases remain the readiness/acceptance gates.
+            configuration.setWaitForIdleTimeout(0L)
+            awaitPhase("The actual native $key control must be fully clear and enabled", "control readiness", readyDeadline) {
+                pageControlIsFullyClear(server, caseId, key, label)
+            }
+            measured("fresh accessibility tree", readyDeadline) { freshTree() }
+            val button = measured("current control lookup", readyDeadline) {
+                requireNotNull(device.findObject(By.text(label).pkg(context.packageName)))
+            }
+            val nativeBounds = measured("current control bounds", readyDeadline) { button.visibleBounds }
+            val native = measured("actual native geometry", readyDeadline) { geometry() }
+            val domBefore = measured("actual DOM report", readyDeadline) { requireNotNull(server.report(caseId)) }
+            val actualDom = physicalDomBounds(native, domBefore, key)
+            lastControlObservation = JSONObject().put("id", caseId).put("key", key).put("native", native).put("dom", domBefore)
+                .put("domBounds", array(actualDom)).put("nativeBounds", array(nativeBounds))
+            assertTrue("The whole real DOM control must be above search and below the status/cutout", rect(native.getJSONArray("documentBounds")).contains(actualDom))
+            assertTrue("Native accessibility must point at the real DOM control", actualDom.contains(nativeBounds.centerX(), nativeBounds.centerY()))
+            val previousClicks = domBefore.getJSONObject("clicks").getInt(key)
+            val x = nativeBounds.centerX(); val y = nativeBounds.centerY()
+            observation.put("nativeBounds", array(nativeBounds)).put("domBounds", array(actualDom))
+                .put("x", x).put("y", y).put("clicksBefore", previousClicks)
+                .put("domSequenceBefore", domBefore.getInt("sequence"))
+                .put("inputReportBefore", server.inputReport(caseId) ?: JSONObject.NULL)
+            val clicked = measured("single physical control tap", readyDeadline) {
+                observation.put("tapAttempted", true).put("tapStartedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                try {
+                    device.click(x, y).also { observation.put("androidClickResult", it).put("tapReturned", true) }
+                } finally {
+                    observation.put("tapFinishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                }
+            }
+            assertTrue("Android must accept the single physical control tap", clicked)
+            assertTrue("The single physical control tap must finish within its original readiness budget", SystemClock.elapsedRealtime() < readyDeadline)
+            val clickDeadline = SystemClock.elapsedRealtime() + 30000
+            observation.put("clickDeadlineElapsedRealtime", clickDeadline)
+            awaitPhase("A physical Android tap must reach the expected DOM control", "DOM click acknowledgement", clickDeadline) {
+                val report = server.report(caseId)
+                observation.put("lastDomSequence", report?.optInt("sequence") ?: JSONObject.NULL)
+                    .put("lastDomClicks", report?.optJSONObject("clicks") ?: JSONObject.NULL)
+                report?.getJSONObject("clicks")?.getInt(key) == previousClicks + 1
+            }
+            return JSONObject().put("nativeBounds", array(nativeBounds)).put("domBounds", array(actualDom))
+                .put("documentBounds", native.getJSONArray("documentBounds"))
+                .put("clicksBefore", previousClicks).put("clicksAfter", previousClicks + 1).put("passed", true)
+        } finally {
+            configuration.setWaitForIdleTimeout(previousIdleTimeout)
+            observation.put("finishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                .put("restoredImplicitIdleTimeoutMs", previousIdleTimeout)
+            runCatching { server.inputReport(caseId) }
+                .onSuccess { observation.put("inputReportAfter", it ?: JSONObject.NULL) }
+                .onFailure { observation.put("inputReportErrorType", it.javaClass.name) }
+        }
     }
 
     private fun geometry(): JSONObject = onMain {
@@ -563,6 +644,7 @@ class HomePageBoundaryNativeTest {
         private val failure = AtomicReference<Exception?>()
         @Volatile private var closed = false
         private val reports = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private val inputReports = java.util.concurrent.ConcurrentHashMap<String, String>()
         private fun checkHealthy() {
             failure.get()?.let { throw IllegalStateException("The owned boundary fixture request failed", it) }
         }
@@ -571,6 +653,7 @@ class HomePageBoundaryNativeTest {
             return "http://127.0.0.1:${socket.localPort}/page/$id/$kind"
         }
         fun report(id: String): JSONObject? { checkHealthy(); return reports[id]?.let(::JSONObject) }
+        fun inputReport(id: String): JSONObject? { checkHealthy(); return inputReports[id]?.let(::JSONObject) }
         init {
             workers.execute {
                 try {
@@ -664,6 +747,15 @@ class HomePageBoundaryNativeTest {
                     if (previous == null || parsed.getInt("sequence") > JSONObject(previous).getInt("sequence")) raw else previous
                 }
                 respond(connection, "ok", "text/plain")
+            } else if (path.startsWith("/input?data=") && path.length <= 8192) {
+                val parsed = JSONObject(URLDecoder.decode(path.substringAfter("/input?data="), "UTF-8"))
+                val id = parsed.getString("id")
+                check(parsed.getJSONArray("events").length() <= 12)
+                parsed.put("receivedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                if (id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)"))) inputReports.compute(id) { _, previous ->
+                    if (previous == null || parsed.getInt("sequence") > JSONObject(previous).getInt("sequence")) parsed.toString() else previous
+                }
+                respond(connection, "ok", "text/plain")
             } else if (path.startsWith("/page/")) {
                 val fields = path.split('/')
                 val id = fields.getOrNull(2).orEmpty(); val kind = fields.getOrNull(3).orEmpty()
@@ -704,6 +796,23 @@ class HomePageBoundaryNativeTest {
                 addEventListener('load',settled);addEventListener('resize',settled);addEventListener('scroll',settled);
                 if(visualViewport)visualViewport.addEventListener('resize',settled);
                 new MutationObserver(settled).observe(document.documentElement,{attributes:true,attributeFilter:['style']});settled();
+                // Passive diagnostics use a separate endpoint and never change the
+                // accepted DOM proof or dispatch any input/playback commands.
+                const inputEvents=[];let inputSequence=0,eventSequence=0;
+                function inputReport(){const value={id:'$id',sequence:++inputSequence,domSequence:sequence,
+                  observedAtMs:performance.now(),visibilityState:document.visibilityState,focused:document.hasFocus(),
+                  readyState:document.readyState,eventCount:eventSequence,events:inputEvents};
+                  fetch('/input?data='+encodeURIComponent(JSON.stringify(value)),{cache:'no-store'}).catch(()=>{});}
+                for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{
+                  const target=e.target;inputEvents.push({sequence:++eventSequence,type:e.type,isTrusted:e.isTrusted,
+                    target:target&&target.id?target.id:(target&&target.tagName?target.tagName:''),
+                    clientX:e.clientX,clientY:e.clientY,pageX:e.pageX,pageY:e.pageY,
+                    timeStamp:e.timeStamp,observedAtMs:performance.now()});
+                  if(inputEvents.length>12)inputEvents.shift();inputReport();
+                },{capture:true,passive:true});
+                // A fresh heartbeat distinguishes missing input from missing JS/HTTP
+                // observations without adding events to the accepted DOM report.
+                inputReport();setInterval(inputReport,250);
                 </script>""".trimIndent()
         }
         fun close() {
