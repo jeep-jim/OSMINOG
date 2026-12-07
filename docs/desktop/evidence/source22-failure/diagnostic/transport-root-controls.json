@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "kind": "mouse64-diagnostic-adapter-controlled-tests",
+  "runtime": "functions.exec V8",
+  "syntheticOnly": true,
+  "nodeExecuted": false,
+  "sourceAccepted": false,
+  "acceptanceVerified": false,
+  "tests": 15,
+  "passed": 15,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "Exact full diagnostic profile with original bytes and no acceptance",
+      "pass": true
+    },
+    {
+      "name": "Missing original END",
+      "pass": true
+    },
+    {
+      "name": "Duplicate original END",
+      "pass": true
+    },
+    {
+      "name": "Mismatched original MANIFEST",
+      "pass": true
+    },
+    {
+      "name": "Missing original MANIFEST",
+      "pass": true
+    },
+    {
+      "name": "Diagnostic refused after complete result",
+      "pass": true
+    },
+    {
+      "name": "Original END full fields are mandatory",
+      "pass": true
+    },
+    {
+      "name": "Wrong immutable failed source binding",
+      "pass": true
+    },
+    {
+      "name": "Success cannot replace failed source API",
+      "pass": true
+    },
+    {
+      "name": "Raw text is not substituted for byte-identical base64",
+      "pass": true
+    },
+    {
+      "name": "Raw selected SHA must equal original ZIP member",
+      "pass": true
+    },
+    {
+      "name": "One BOM immediately before exact timestamp preserves original log and payload",
+      "pass": true
+    },
+    {
+      "name": "BOM directly before marker without timestamp",
+      "pass": true
+    },
+    {
+      "name": "Two BOMs before timestamp",
+      "pass": true
+    },
+    {
+      "name": "BOM after timestamp before marker",
+      "pass": true
+    }
+  ]
+}
