@@ -820,3 +820,33 @@ Whole source Node/Python/Chromium/native on both Windows runners, the five compl
 ### Source24 activation — 08.12.2026, 03:03 KRAT
 
 Root assembled exact seven reviewed code/test blobs plus this branch's two owned documents on parent `540923b359a3c0aebfb967709559583be3229e1d`. Result `e96a54df1462b5c9eef016b396521bc0d92bbdc2`, tree `82c511f9afc770d7086305027cea2b6faa4f86ed`, exactly nine changed files. Fresh full readback of all nine and the unchanged workflow matched; all three packages received independent static peer approval. Root moved only `mouse/windows-parity64` with the exact parent lease and force=false at 20:03:12 UTC. Whole push run [47906824108/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47906824108), workflow443857995, registered for that exact head. Root fresh API observed public-readiness146933433169 SUCCESS and UI146933432438 in progress. No whole-source/native/archive/fresh/public acceptance is claimed.
+
+## Source24 terminal result — 08.12.2026, 03:26 KRAT
+
+Whole run [47906824108/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47906824108), exact source `e96a54df1462b5c9eef016b396521bc0d92bbdc2`, is **FAILURE**, not accepted. Public readiness146933433169 and UI146933432438 completed SUCCESS; mandatory Node/Python tests and all nine Chromium/raw-PNG families passed. Primary146937826690 compiled native components, passed core/dependency contracts and built the NSIS candidate, then failed installed step11 (20:12:31–20:26:00 UTC). Sealing/candidate upload were skipped; modern146949344369 was SKIPPED. No candidate or modern archive exists for this attempt.
+
+Root obtained the complete primary job log once: **109283 UTF-8 bytes**, SHA-256 `4d3f3e8af65b44a4d9fd7ea490917e30c742efb57c99abada0a22938e4f59624`. Original terminal log, run/jobs/artifacts API responses and manifest were saved, fully read back and made reachable at [checkpoint dcdf7b11](https://github.com/jeep-jim/OSMINOG/tree/dcdf7b11d8fcbc3623344003f5f9d3aee4d2b8b6/docs/desktop/evidence/source24-failure), branch `mouse/prepare64-source24-failure`. Original source ZIP bytes have not been independently read.
+
+| Available archive metadata only | ID | ZIP bytes | API SHA-256 |
+| --- | ---: | ---: | --- |
+| mouse64-windows-x64-verification-1 | 16100851011 | 117447414 | `c02db6230dc3623b45d13c9d993f1ba03753e76f8bd80ac03e1c54630981aefb` |
+| mouse64-windows-public-readiness-1 | 16099541464 | 470 | `bbcae160534d6fdb91174fb9a50d5428a64b00a1ccf4b1df9ebc750afc9a2307` |
+| mouse64-windows-ui-contracts-1 | 16099073527 | 27065383 | `0a15be2bf196a99224f4c6b3a3a6850c73d91bc00bd6cdddb866432a362ae561` |
+
+### Observed failure and the next narrow correction
+
+The exact terminal error is `MOUSE_625_SEARCH_FAILURE` at `desktop/mouse-625-search-smoke.cjs:100`, `selectWithKeyboard`, invoked at154 by `mouse-664-windows-retained-windows-smoke.cjs:329`. The old assertion expects ordered `google,bing,duckduckgo,yandex`; the observed real picker additionally contains `baidu,naver,seznam,coccoc,ecosia,brave,yahoo,yahoo-jp`. This failure occurs at the first Bing selection. Its original record contains four prior Google captures (home/address in normal/private mode), not the completed eight-capture search proof.
+
+The same original terminal log explicitly contains `MOUSE_632_DOCUMENTS_VIEW_ONLY_PASS` before the search failure, and both actual56 upgrade success markers with one-attempt cleanup (63ms/46ms). These are scoped emitted results from the failed run; they do not make the whole source successful or independently accept unread raw archives. The buffered terminal tail does not supply the absent full footer JSON or a complete search report; neither is invented.
+
+Source25 is limited to the current installed Win64 picker contract and a regression in an existing mandatory test file. The current owner must come from the installed app/platform and bind the actual renderer; the exact ordered twelve-provider catalog is required. The existing eight native submissions, loopback interception, real keyboard/input, normal persistence, private isolation, page/layout restoration, deadlines and historical branch remain. Existing protocol `SYNC_ENGINES` intentionally retains its four-provider schema boundary and is not a stale UI list. The bounded downstream scan found no additional search inventory assertion in the remaining actual retained phases/readers; the native reader still requires the original six search flags and raw report version6.0.25.
+
+### Durable final-audit tooling; acceptance remains pending
+
+Review preparation is now [416639e4](https://github.com/jeep-jim/OSMINOG-Releases/commit/416639e4db0058fed2fbe42416db5c2051b6bc54), tree `1ca88f7cf8d430c83e2f244d06a70b49679258d8`, after reviewed builder proposal `b1f103586d799aa9191dd9574e36dda4d8cb030d`. Frozen source/post helpers, workflows, decoder, final contract and publisher bytes are unchanged; both review specs remain null and publisher remains NOT_READY.
+
+New report assembler: `tools/mouse664-windows-final-audit.cjs`, 54158B / SHA-256 `50a43528c68f2ea9d5c5b12310abe07c3d8108985fe894399a3e9784229433eb`; test driver19819B/`1ebc12b812e9a80611649b921b762fe2a496de2377b39e37867eea4b498f3d52`; runbook11872B/`99a9bf5fff323137b715eaeb88c9c22e6dccc29aaa67cb2b7800cfe33a2931a0`; author report7089B/`4a88c31a1a2cf354d114039ad8dc546c26e8839b604a278756eb070d7d52bf69`. Independent peer corrected the readiness archive prefix and retained the frozen <= timestamp boundary, then approved exact final bytes.
+
+Author and root separately executed 55/55 controlled V8 cases successfully. Root's initial harness invocation omitted the four required helper/workflow dependencies (37 passed/18 refused); after providing their unchanged actual bytes, 55/55 passed in1969ms. Both original root outcomes and input identities are preserved in `tools/mouse664-windows-final-audit-root-controls.json`, 25557B / `6aae51a3742fbc40ed9144f40779564f2015f8c06bd8f465ec4f872c3ce69a6f`. No implementation was altered to make that incomplete invocation pass.
+
+The assembler retains original reader verdicts, checks cross-bindings and writes the final report from actual source9/post16 plus original external REST responses. It performs no download, native replay or publication; last post-review result ZIP remains explicitly metadata-only. Complete assembly with real successful evidence has not occurred. Source24 is failed; source/fresh/public acceptance and Windows64 publication remain pending. Mac64 publication and every foreign platform remain unchanged.
