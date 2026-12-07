@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.view.Choreographer
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +23,7 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mozilla.geckoview.GeckoSession
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
@@ -101,6 +103,7 @@ class HomeViewport63NativeTest {
         var phase = "setup"
         val scrollObservations = JSONArray()
         val tapObservations = JSONArray()
+        val paintObservers = mutableListOf<PagePaintObserver>()
         try {
             configurator.setWaitForIdleTimeout(0L)
             onMain {
@@ -119,7 +122,18 @@ class HomeViewport63NativeTest {
                     caseId = id
                     phase = "$id-open"
                     url = fixture.url(id)
-                    onMain { activity.controller.open(requireNotNull(url)) }
+                    val pageUrl = requireNotNull(url)
+                    val pageProfile = requireNotNull(profile)
+                    val paint = onMain {
+                        activity.controller.open(pageUrl)
+                        val session = requireNotNull(activity.controller.activeSession)
+                        // Install before returning to the UI loop: navigation
+                        // paint callbacks cannot race ahead of this observer.
+                        PagePaintObserver(id, pageUrl, session) {
+                            activity.home.profileKey == pageProfile && !activity.home.privateMode &&
+                                activity.home.current?.url == pageUrl && activity.controller.activeSession === session
+                        }.also { paintObservers.add(it) }
+                    }
                     await("Top controls must meet the fade and the footer must meet visible native chrome") {
                         val dom = fixture.report(id)
                         val native = geometry()
@@ -130,7 +144,7 @@ class HomeViewport63NativeTest {
                     val row = JSONObject().put("id", id).put("orientation", orientation).put("kind", kind)
                     cases.put(row)
                     phase = "$id-initial"
-                    row.put("initial", capture(id, "initial", requireNotNull(profile), requireNotNull(url), fixture))
+                    row.put("initial", capture(id, "initial", pageProfile, pageUrl, fixture, paint))
                     val document = rect(requireNotNull(geometry()).getJSONArray("documentBounds"))
                     assertTrue("Native swipe needs a clear page region", document.height() > 120)
                     val sequenceBeforeSwipe = requireNotNull(fixture.report(id)).getInt("sequence")
@@ -169,13 +183,19 @@ class HomeViewport63NativeTest {
                         }
                     }
                     phase = "$id-scrolled"
-                    row.put("scrolled", capture(id, "scrolled", requireNotNull(profile), requireNotNull(url), fixture))
+                    row.put("scrolled", capture(id, "scrolled", pageProfile, pageUrl, fixture, paint))
                     row.put("passed", true)
+                    onMain { paint.close() }
                 }
             }
             assertEquals(4, cases.length())
             proof.put("passed", true)
             File(evidence, "home63-viewport-proof.json").writeText(proof.toString(2))
+            File(evidence, "home63-viewport-paint-diagnostics.json").writeText(onMain {
+                JSONObject().put("schema", "mouse-home63-viewport-paint-diagnostics-v1")
+                    .put("fixture", true).put("physicalPhoneVerified", false)
+                    .put("cases", JSONArray(paintObservers.map { it.snapshot() })).toString(2)
+            })
         } catch (failure: Throwable) {
             proof.put("passed", false).put("failurePhase", phase).put("failureType", failure.javaClass.name)
                 .put("failure", failure.message ?: failure.javaClass.simpleName)
@@ -190,11 +210,13 @@ class HomeViewport63NativeTest {
                     .put("lastDom", caseId?.let { fixture.report(it) } ?: JSONObject.NULL)
                     .put("lastInput", caseId?.let { fixture.inputReport(it) } ?: JSONObject.NULL)
                     .put("scrollObservations", scrollObservations).put("tapObservations", tapObservations)
+                    .put("paintObservations", onMain { JSONArray(paintObservers.map { it.snapshot() }) })
                 File(evidence, "home63-viewport-failed.json").writeText(proof.toString(2))
             }.onFailure { failure.addSuppressed(it) }
             throw failure
         } finally {
             configurator.setWaitForIdleTimeout(previousIdle)
+            onMain { paintObservers.forEach { it.close() } }
             fixture.close()
             device.setOrientationNatural(); device.unfreezeRotation()
             onMain {
@@ -261,21 +283,27 @@ class HomeViewport63NativeTest {
             !activity.startupLocked && activity.hasWindowFocus() &&
             activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
     }
-    private fun capture(id: String, phase: String, profile: String, url: String, fixture: ViewportPages): JSONObject {
-        await("The geometry must settle before its one original capture") {
+    private fun capture(id: String, phase: String, profile: String, url: String, fixture: ViewportPages,
+                        paint: PagePaintObserver): JSONObject {
+        await("Current document paint and actual compositor draw must precede its one original capture") {
             val native = geometry(); val dom = fixture.report(id)
-            native != null && dom != null && matches(native, dom)
+            native != null && dom != null && matches(native, dom) && onMain { paint.ready() }
         }
         assertTrue("Only this owned public fixture is captured", captureAllowed(profile, url))
+        assertTrue("The current owned document must still be painted", onMain { paint.ready() })
         val native = requireNotNull(geometry())
         val before = requireNotNull(fixture.report(id))
         val image = File(evidence, "home63-viewport-$id-$phase.png")
+        onMain { paint.recordCapture(phase, "before", before.getInt("sequence")) }
         assertTrue(device.takeScreenshot(image))
-        if (!captureAllowed(profile, url)) { image.delete(); fail("The owned fixture changed during capture") }
+        if (!captureAllowed(profile, url) || !onMain { paint.ready() }) {
+            image.delete(); fail("The owned painted fixture changed during capture")
+        }
         await("A fresh real DOM observation must follow the screenshot") {
             (fixture.report(id)?.getInt("sequence") ?: 0) > before.getInt("sequence")
         }
         val after = requireNotNull(fixture.report(id))
+        onMain { paint.recordCapture(phase, "after", after.getInt("sequence")) }
         // Keep both unmodified observations even if a geometry/freshness
         // assertion below fails; a failed native run is never acceptance.
         val imageHash = sha256(image)
@@ -367,6 +395,126 @@ class HomeViewport63NativeTest {
                 abs(dom.getDouble(it)*scale-(surface.height()-native.getInt("bottomProtection"))) <= maxOf(4.0,scale)
             } && abs(layer.getDouble(1)) <= 1 && abs(layer.getDouble(3)-layer.getDouble(1)-dom.getDouble("visualHeight")) <= 2 &&
             listOf("nestedSticky","localFixed","viewportLayer").all { abs(styles.getJSONObject(it).getDouble("top")) < .1 }
+    }
+
+    /** Observe the existing Gecko161 callbacks without replacing their normal
+     * behavior or driving page pixels. DOM layout alone can precede presentation
+     * of the new document, leaving the previous page on the Android surface.
+     * All state and registration/cleanup below stay on the Android UI thread.
+     */
+    private class PagePaintObserver(
+        private val id: String,
+        private val url: String,
+        private val session: GeckoSession,
+        private val ownsPage: () -> Boolean
+    ) {
+        private val originalProgress = requireNotNull(session.progressDelegate)
+        private val originalContent = requireNotNull(session.contentDelegate)
+        private val compositor = session.compositorController
+        private val choreographer = Choreographer.getInstance()
+        private val events = JSONArray()
+        private var closed = false
+        private var navigation = 0
+        private var pageStarted = false
+        private var contentPaintAt = -1L
+        private var compositorDrawAt = -1L
+        private var androidFrameAt = -1L
+        private var frameCallback: Choreographer.FrameCallback? = null
+
+        private fun event(type: String): JSONObject {
+            if (events.length() >= 32) events.remove(0)
+            return JSONObject().put("type", type).put("navigation", navigation)
+                .put("elapsedRealtime", SystemClock.elapsedRealtime()).also { events.put(it) }
+        }
+        private fun resetPaint() {
+            contentPaintAt = -1; compositorDrawAt = -1; androidFrameAt = -1
+            frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
+        }
+        private val progress = object : GeckoSession.ProgressDelegate by originalProgress {
+            override fun onPageStart(s: GeckoSession, nextUrl: String) {
+                originalProgress.onPageStart(s, nextUrl)
+                if (closed || s !== session) return
+                navigation++; resetPaint()
+                pageStarted = nextUrl == url && ownsPage()
+                event("page-start").put("expectedUrl", nextUrl == url).put("owned", pageStarted)
+            }
+        }
+        private val content = object : GeckoSession.ContentDelegate by originalContent {
+            override fun onFirstComposite(s: GeckoSession) {
+                originalContent.onFirstComposite(s)
+                if (!closed && s === session) {
+                    // Gecko161 clears draw callbacks on compositor detach.
+                    // FIRST_PAINT dispatch is outside its draw-list iteration;
+                    // re-register exactly once after an attach/restart.
+                    compositor.removeDrawCallback(drawCallback)
+                    compositor.addDrawCallback(drawCallback)
+                    event("first-composite")
+                }
+            }
+            override fun onFirstContentfulPaint(s: GeckoSession) {
+                originalContent.onFirstContentfulPaint(s)
+                if (closed || s !== session || !pageStarted || !ownsPage()) return
+                frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
+                androidFrameAt = -1
+                contentPaintAt = SystemClock.elapsedRealtime()
+                event("first-contentful-paint")
+                schedulePresentationFrame()
+            }
+            override fun onPaintStatusReset(s: GeckoSession) {
+                originalContent.onPaintStatusReset(s)
+                if (!closed && s === session) { resetPaint(); event("paint-status-reset") }
+            }
+        }
+        private fun schedulePresentationFrame() {
+            if (contentPaintAt < 0 || compositorDrawAt < 0 || frameCallback != null || androidFrameAt >= 0) return
+            val expectedNavigation = navigation
+            val expectedPaint = contentPaintAt
+            val callback = Choreographer.FrameCallback { frameTime ->
+                frameCallback = null
+                if (!closed && navigation == expectedNavigation && contentPaintAt == expectedPaint &&
+                    pageStarted && ownsPage() && compositorDrawAt >= 0) {
+                    androidFrameAt = SystemClock.elapsedRealtime()
+                    event("android-frame-after-paint-and-draw").put("frameTimeNanos", frameTime)
+                }
+            }
+            frameCallback = callback
+            choreographer.postFrameCallback(callback)
+        }
+        private val drawCallback = Runnable {
+            if (!closed && pageStarted && ownsPage() && compositorDrawAt < 0) {
+                compositorDrawAt = SystemClock.elapsedRealtime()
+                event("compositor-draw")
+                // These independent Gecko notifications need not arrive in
+                // paint/draw order. A static document may draw only once.
+                schedulePresentationFrame()
+            }
+        }
+        init {
+            session.progressDelegate = progress
+            session.contentDelegate = content
+            compositor.addDrawCallback(drawCallback)
+            event("observer-installed")
+        }
+        fun ready() = !closed && pageStarted && ownsPage() && contentPaintAt >= 0 &&
+            compositorDrawAt >= 0 && androidFrameAt >= maxOf(contentPaintAt, compositorDrawAt)
+
+        fun recordCapture(phase: String, boundary: String, domSequence: Int) {
+            event("original-capture-$boundary").put("phase", phase).put("domSequence", domSequence).put("ready", ready())
+        }
+        fun snapshot() = JSONObject().put("id", id).put("navigation", navigation).put("pageStarted", pageStarted)
+            .put("contentPaintAtElapsedRealtime", contentPaintAt).put("compositorDrawAtElapsedRealtime", compositorDrawAt)
+            .put("androidFrameAtElapsedRealtime", androidFrameAt).put("closed", closed)
+            .put("events", JSONArray(events.toString()))
+
+        fun close() {
+            if (closed) return
+            closed = true
+            frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
+            compositor.removeDrawCallback(drawCallback)
+            if (session.progressDelegate === progress) session.progressDelegate = originalProgress
+            if (session.contentDelegate === content) session.contentDelegate = originalContent
+            event("observer-removed")
+        }
     }
 
     private class ViewportPages {
