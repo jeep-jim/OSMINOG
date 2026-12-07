@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const Room=require('./mouse/room-tabs.js'),L=require('./mouse/layout.js'),createDOM=require('./testfixtures/mouse-account-dom.cjs');
+const vm=require('node:vm'),{prepareLiteralRoomLocale}=require('../tools/mouse-room-tabs-ui-check.cjs');
 
 function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};}
 function model(){return{ready:true,desktopId:'desk-3',locale:'ru',theme:'dark',tree:L.preset(1),slots:{p1:'placed'},pinnedPanes:{},active:'p1',state:{desktopId:'desk-3',tabs:[{id:'placed',lane:'main',url:'https://placed.test'},{id:'outside',lane:'main',url:'https://outside.test'},{id:'side',lane:'side',url:'https://side.test'}],desktops:{items:[{id:'desk-3',name:'Стол 3'}]}}};}
@@ -84,4 +85,50 @@ test('list view reads no frames and tile requests remain bounded without changin
  f.api.setView('list');requests[0].resolve(cachedFrame('https://outside.test'));requests[1].resolve(cachedFrame('https://extra-0.test'));await microtasks();
  assert.equal(requests.length,2);assert.equal(f.panel.querySelectorAll('.room-tab-image').every(image=>image.src===''),true);
  assert.deepEqual(f.m,before);f.api.close();assert.deepEqual(f.errors,[]);
+});
+
+function literalLocalePage({host,localeError,waitError}={}){
+ const calls=[],model={locale:'ru',state:{tabs:[]}},integration={roomHost(operation,args){calls.push({operation,args:structuredClone(args)});return host();}};
+ const context=vm.createContext({integration,MouseTest:{model,setLocale(locale){calls.push({locale});if(localeError)throw localeError;model.locale=locale;}}});
+ const run=fn=>vm.runInContext('('+fn.toString()+')()',context);
+ const page={
+  async evaluate(fn){const value=run(fn);assert.ok(!value||typeof value.then!=='function','The driver must observe plain values rather than return an async task to CDP');return structuredClone(value);},
+  async waitForFunction(fn,...options){
+   assert.deepEqual(options,[],'The driver retains the page default timeout without overrides');if(waitError)throw waitError;
+   for(let turn=0;turn<100;turn++){if(run(fn))return;await microtasks();}
+   throw Error('Test fixture predicate did not settle');
+  }
+ };
+ return{page,calls,model,integration};
+}
+test('locale fixture driver retains its pending host task and waits for the exact tab before changing locale once',async()=>{
+ const gate=deferred(),f=literalLocalePage({host:()=>gate.promise}),action=prepareLiteralRoomLocale(f.page);
+ await microtasks();assert.equal(f.integration.literalLocaleFixture.status,'pending');assert.equal(typeof f.integration.literalLocaleFixture.promise.then,'function');
+ assert.deepEqual(f.calls,[{operation:'fixture-add',args:{id:'room-a-literal',title:'Настройки'}}]);assert.equal(f.model.locale,'ru');
+ gate.resolve({id:'room-a-literal'});await microtasks();assert.equal(f.integration.literalLocaleFixture.status,'fulfilled');assert.equal(f.model.locale,'ru');
+ f.model.state.tabs.push({id:'room-a-literal',title:'Wrong title'});await microtasks();assert.equal(f.model.locale,'ru');
+ f.model.state.tabs[0].title='Настройки';await action;
+ assert.deepEqual(f.calls,[{operation:'fixture-add',args:{id:'room-a-literal',title:'Настройки'}},{locale:'en'}]);
+ assert.equal(f.model.locale,'en');assert.equal(f.integration.literalLocaleFixture,undefined);
+});
+test('locale fixture driver propagates a delayed host rejection without retrying or changing locale',async()=>{
+ let reject;const pending=new Promise((resolve,no)=>{reject=no;}),failure=new Error('Owned host rejected fixture'),f=literalLocalePage({host:()=>pending});
+ const action=prepareLiteralRoomLocale(f.page),rejected=assert.rejects(action,{name:failure.name,message:failure.message,stack:failure.stack});
+ await microtasks();reject(failure);await rejected;
+ assert.equal(f.calls.length,1);assert.equal(f.model.locale,'ru');assert.equal(f.integration.literalLocaleFixture.status,'rejected');
+ assert.equal(f.integration.literalLocaleFixture.error.message,failure.message);
+});
+test('locale fixture driver propagates synchronous host and locale errors without retrying',async()=>{
+ const hostError=new Error('Owned host threw'),host=literalLocalePage({host:()=>{throw hostError;}});
+ await assert.rejects(prepareLiteralRoomLocale(host.page),{message:hostError.message,stack:hostError.stack});assert.equal(host.calls.length,1);assert.equal(host.model.locale,'ru');
+ const localeError=new Error('Owned locale threw'),locale=literalLocalePage({host:()=>({id:'room-a-literal'}),localeError});
+ locale.model.state.tabs.push({id:'room-a-literal',title:'Настройки'});
+ await assert.rejects(prepareLiteralRoomLocale(locale.page),error=>error===localeError);
+ assert.deepEqual(locale.calls,[{operation:'fixture-add',args:{id:'room-a-literal',title:'Настройки'}},{locale:'en'}]);assert.equal(locale.model.locale,'ru');
+});
+test('locale fixture driver cannot treat a pending task timeout or wrong host acknowledgement as success',async()=>{
+ const waitError=new Error('page.waitForFunction: Timeout 20000ms exceeded.'),pending=literalLocalePage({host:()=>new Promise(()=>{}),waitError});
+ await assert.rejects(prepareLiteralRoomLocale(pending.page),error=>error===waitError);assert.equal(pending.calls.length,1);assert.equal(pending.model.locale,'ru');assert.equal(pending.integration.literalLocaleFixture.status,'pending');
+ const wrong=literalLocalePage({host:()=>({id:'another-tab'})});
+ await assert.rejects(prepareLiteralRoomLocale(wrong.page),{name:'AssertionError'});assert.equal(wrong.calls.length,1);assert.equal(wrong.model.locale,'ru');
 });

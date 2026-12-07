@@ -120,6 +120,28 @@ async function openPanel(page){if(!await page.locator('#room-tabs-panel').evalua
 async function closePanel(page){if(await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);await settle(page);}
 const row=(page,id)=>page.locator('.room-tab-row[data-tab="'+id+'"]');
 
+async function prepareLiteralRoomLocale(page){
+ // Keep the host task owned by the page until its outcome has been read. The
+ // affected scenario must not leave a CDP-awaited async evaluation spanning
+ // both the exposed host binding and the synchronous locale DOM rewrite.
+ await page.evaluate(()=>{
+  if(integration.literalLocaleFixture)throw Error('Literal room fixture is already pending');
+  const task=integration.literalLocaleFixture={status:'pending',value:null,error:null};
+  task.promise=Promise.resolve().then(()=>integration.roomHost('fixture-add',{id:'room-a-literal',title:'Настройки'})).then(
+   value=>{task.value=value;task.status='fulfilled';},
+   error=>{task.error={name:error?.name||'Error',message:error?.message||String(error),stack:error?.stack||''};task.status='rejected';}
+  );
+ });
+ await page.waitForFunction(()=>['fulfilled','rejected'].includes(integration.literalLocaleFixture?.status));
+ const outcome=await page.evaluate(()=>{const {status,value,error}=integration.literalLocaleFixture;return{status,value,error};});
+ if(outcome.status==='rejected'){
+  const error=new Error(outcome.error.message);error.name=outcome.error.name;if(outcome.error.stack)error.stack=outcome.error.stack;throw error;
+ }
+ assert.equal(outcome.status,'fulfilled');assert.deepEqual(outcome.value,{id:'room-a-literal'});
+ await page.waitForFunction(()=>MouseTest.model.state.tabs.some(tab=>tab.id==='room-a-literal'&&tab.title==='Настройки'));
+ await page.evaluate(()=>{delete integration.literalLocaleFixture;MouseTest.setLocale('en');});
+}
+
 async function main(){
  const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');
  const {chromium}=require(modulePath),reports=[],errors=[];let browser,page,host=new RoomHost(),caseNumber=0;
@@ -258,7 +280,7 @@ async function main(){
   record('serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch',{tabs:saved.tabs.length,roomOrder:expectedOrder.length});
 
   await fresh({placed:1,extra:0,roomName:'Настройки'});
-  await page.evaluate(async()=>{await integration.roomHost('fixture-add',{id:'room-a-literal',title:'Настройки'});MouseTest.setLocale('en');});
+  await prepareLiteralRoomLocale(page);
   await openPanel(page);await settle(page);
   assert.equal(await page.locator('#room-tabs-title').textContent(),'Outside this room');
   assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки','Custom room name is literal in English UI');
@@ -282,4 +304,4 @@ async function main(){
  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
-module.exports={RoomHost,fixtureSource};
+module.exports={RoomHost,fixtureSource,prepareLiteralRoomLocale};
