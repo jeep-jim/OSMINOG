@@ -9,6 +9,12 @@ const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./m
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
 const REPORT='mouse-642-controls.json',SAMPLE='ghbvth ntrcnf lkz ltvjycnhfy=wbb yt dthyjq hfcrkflrb gjkmpjdfntkz -',EXPECTED='пример текста для демонстран=ции не верной раскладки пользователя -';
+function controlsPageHTML(html){
+ // Keep this owned field and its real anchored offer below both live color
+ // regions. The bottom margin also leaves the native pointer parking neutral.
+ const field='<input id="field"';assert.equal(html.split(field).length,2);
+ return html.replace(field,'<input style="position:fixed;left:14px;bottom:80px" id="field"');
+}
 function appearanceReadback(){const style=getComputedStyle(document.documentElement);return{appearance:structuredClone(MouseTest.model.appearance),stored:JSON.parse(localStorage.getItem('mouseAppearance')||'null'),theme:MouseTest.model.theme,white:MouseAppearance.whiteColor(MouseTest.model.appearance),black:MouseAppearance.blackColor(MouseTest.model.appearance),background:style.getPropertyValue('--bg').trim(),panel:style.getPropertyValue('--panel').trim(),quick:{whiteTone:Number(document.querySelector('#quick-white-tone').value),whiteTemperature:Number(document.querySelector('#quick-white-temperature').value),blackTone:Number(document.querySelector('#quick-black-tone').value),blackTemperature:Number(document.querySelector('#quick-black-temperature').value)},settings:{whiteTone:Number(document.querySelector('#settings-white-tone').value),whiteTemperature:Number(document.querySelector('#settings-white-temperature').value),blackTone:Number(document.querySelector('#settings-black-tone').value),blackTemperature:Number(document.querySelector('#settings-black-temperature').value)}};}
 module.exports=async ctx=>{
  const {app,win,browser,store}=ctx,read=process.argv.includes('--mouse-642-controls-read'),started=Date.now(),budget=read?90000:210000,exit=require('./mouse-smoke-exit.cjs')({app,win});
@@ -54,7 +60,7 @@ module.exports=async ctx=>{
   if(read){const previous=JSON.parse(await fs.readFile(REPORT,'utf8'));assert.equal(previous.writeComplete,true);assert.equal(previous.awaitingRestart,true);assert.notEqual(previous.pid,process.pid);assert.equal(previous.profile,facts.profile);facts={...previous,phase:'read',ok:false,restart:{pid:process.pid,startedAt:Date.now()}};}
   native=process.platform==='darwin'?require('./mouse-native-menu.node'):process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-linux-input.cjs').createLinuxInput();
   fixture=await createFixture({...ctx,nativeInput:native},'controls642-'+(read?'read':'write'),budget-15000);
-  server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(pageHTML(0).replace('</body>','<div id="editor" contenteditable="true" aria-label="Owned plain editor" style="position:fixed;left:20px;top:220px;width:360px;min-height:40px;border:1px solid #777"></div><input id="password" type="password" style="position:fixed;left:20px;top:285px;width:300px"><input id="mail" type="email" style="position:fixed;left:20px;top:325px;width:300px"></body>'));});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));facts.fixtureOrigin='http://127.0.0.1:'+server.address().port;const record=await fixture.open(facts.fixtureOrigin+'/page/0/',0);
+  server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(controlsPageHTML(pageHTML(0)).replace('</body>','<div id="editor" contenteditable="true" aria-label="Owned plain editor" style="position:fixed;left:20px;top:220px;width:360px;min-height:40px;border:1px solid #777"></div><input id="password" type="password" style="position:fixed;left:20px;top:285px;width:300px"><input id="mail" type="email" style="position:fixed;left:20px;top:325px;width:300px"></body>'));});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));facts.fixtureOrigin='http://127.0.0.1:'+server.address().port;const record=await fixture.open(facts.fixtureOrigin+'/page/0/',0);
   // This controls flow owns one ordinary page. The retained split-grid helper
   // intentionally accepts only two or four pages; use the actual classic view.
   assert.equal(await fixture.js(`MouseTest.showClassic(${JSON.stringify(record.id)})`),true);
@@ -110,4 +116,4 @@ module.exports=async ctx=>{
  finally{if(layoutFixture)try{await layoutFixture.restore();}catch(e){facts.restoreError=e.message;error||=e;}if(fixture)try{await fixture.cleanup();}catch(e){facts.cleanupError=e.message;error||=e;}if(server){server.closeAllConnections();await bounded(new Promise(resolve=>server.close(resolve)),2000,'642 owned server').catch(()=>{});}facts.elapsedMs=Date.now()-started;await save().catch(e=>{error||=e;});clearTimeout(watchdog);}
  const ok=!error&&(read?facts.ok:facts.writeComplete);console.log(ok?(read?'MOUSE_642_CONTROLS_NATIVE_PASS':'MOUSE_642_CONTROLS_WRITE_PASS'):'MOUSE_642_CONTROLS_FAILED '+(facts.error?.message||facts.restoreError||facts.cleanupError));exit(ok?0:1);
 };
-module.exports.fixtures={SAMPLE,EXPECTED,appearanceReadback};
+module.exports.fixtures={SAMPLE,EXPECTED,appearanceReadback,controlsPageHTML};

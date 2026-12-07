@@ -164,6 +164,29 @@ test('Mac bubble is ten CSS pixels above its own field or stays inside its own p
  for(const y of [50,180,480]){const p=place({field:{x:510,y,width:80,height:50},viewport:{...viewport,height:200}},size,screen);if(y>250){assert.equal(p,null);continue;}assert.ok(p.x>=508&&p.x+p.width<=912&&p.y>=58&&p.y+Math.min(size.height,p.maxHeight)<=242);}
  assert.equal(place({field:{x:0,y:200,width:100,height:40},viewport},size,screen),null);
 });
+test('Windows controls fixture keeps the real anchored offer clear of both live capture regions and pointer parking',()=>{
+ // Run the shipped HTML producers without starting their native smoke process.
+ const load=(name,resolve)=>{const module={exports:{}};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,name),'utf8'),{module,require:resolve});return module.exports;};
+ const builtins=name=>name.startsWith('node:')?require(name):{};
+ const helpers=load('mouse-631-smoke-helpers.cjs',builtins),controls=load('mouse-664-windows-retained-642-controls-smoke.cjs',name=>name==='./mouse-631-smoke-helpers.cjs'?helpers:builtins(name));
+ const original=helpers.pageHTML(0),html=controls.fixtures.controlsPageHTML(original),fieldTag=html.match(/<input\b[^>]*\bid="field"[^>]*>/)[0];
+ const style=Object.fromEntries(fieldTag.match(/style="([^"]+)"/)[1].split(';').map(value=>value.split(':'))),number=key=>Number.parseFloat(style[key]);assert.equal(style.position,'fixed');
+ const region=original.match(/\.region\{([^}]+)\}/)[1],top=Number(region.match(/top:(\d+)px/)[1]),height=Number(region.match(/height:(\d+)px/)[1]),widthFraction=Number(region.match(/width:(\d+)%/)[1])/100,inputFraction=Number(original.match(/input\{width:(\d+)%/)[1])/100;
+ assert.equal(html.replace(fieldTag,original.match(/<input\b[^>]*\bid="field"[^>]*>/)[0]),original,'Only this fixture field placement changes; both colored regions and page identity remain intact');
+ const {placeMouseInputBubble:place}=require('./mouse/input-language-ui.js'),overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+ // Source8 measured page/field and 360x172 popup reproduce the real left-strip occlusion.
+ const oldViewport={x:0,y:74,width:1200,height:712},old=place({field:{x:14,y:106,width:879,height:21},viewport:oldViewport},{width:360,height:172},{width:1200,height:820});
+ assert.ok(overlap({...old,height:172},{x:96,y:152,width:432,height:34}));assert.equal(old.placement,'below');
+ // Actual Source8 size and the 800x600 window's smaller page; taller text remains clear too.
+ for(const [width,pageHeight]of [[1200,712],[800,492]])for(const fieldHeight of [20,32])for(const bubbleHeight of [172,220]){
+  const viewport={x:0,y:74,width,height:pageHeight},field={x:number('left'),y:viewport.y+pageHeight-number('bottom')-fieldHeight,width:width*inputFraction,height:fieldHeight};
+  const placed=place({field,viewport},{width:360,height:bubbleHeight},{width,height:pageHeight+108});assert.ok(placed);assert.equal(placed.placement,'above');
+  const bubble={...placed,height:Math.min(bubbleHeight,placed.maxHeight)};assert.ok(bubble.y>=viewport.y+top+height+32,'Whole popup and shadow margin stay below both live color regions');
+  for(const left of [.08,.56])assert.equal(overlap(bubble,{x:width*left,y:viewport.y+top,width:width*widthFraction,height}),false);
+  assert.equal(overlap(field,{x:width/2,y:viewport.y+pageHeight-24,width:1,height:1}),false,'Native pointer parking remains outside the focused input');
+  assert.ok(field.y>=viewport.y&&field.y+field.height<=viewport.y+pageHeight);
+ }
+});
 for(const platform of ['darwin','win32']) test('Desktop forwards a bubble wheel only into the exact current visible page without focusing it'+' · '+platform,async()=>{
  const f=fixture({platform}),posted=[];f.wc.sendInputEvent=value=>posted.push(value);f.proposal({...value(),anchor:rawAnchor()});
  assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(posted,[{type:'mouseWheel',x:50,y:250,deltaX:-0,deltaY:-60}]);assert.equal(f.calls.length,0);
