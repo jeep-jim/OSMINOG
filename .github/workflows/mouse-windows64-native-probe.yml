@@ -52,7 +52,7 @@ jobs:
         $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
         node mouse-native-build.cjs *> "$env:RUNNER_TEMP/mouse64-native-build.log"
         if ($LASTEXITCODE -ne 0) { Get-Content "$env:RUNNER_TEMP/mouse64-native-build.log"; exit $LASTEXITCODE }
-        node --test mouse-windows-image-decoder.test.cjs mouse-heif-codec.test.cjs *> "$env:RUNNER_TEMP/mouse64-native-tests.log"
+        node --test mouse-windows-image-decoder.test.cjs mouse-heif-codec.test.cjs mouse-windows-color-picker.test.cjs *> "$env:RUNNER_TEMP/mouse64-native-tests.log"
         $testExit = $LASTEXITCODE
         Get-Content "$env:RUNNER_TEMP/mouse64-native-tests.log"
         exit $testExit

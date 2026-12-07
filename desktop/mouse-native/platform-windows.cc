@@ -21,6 +21,7 @@ napi_value mouseReleaseUpdateHelper(napi_env env,napi_callback_info info);
 napi_value mouseDecodeImage(napi_env env,napi_callback_info info);
 napi_value mouseWindowMaterialState(napi_env env,napi_callback_info info);
 void installMouseInputLanguage(napi_env env,napi_value exports);
+void installMouseColorSampler(napi_env env,napi_value exports);
 
 namespace {
 constexpr ULONG kOpen=1,kCreate=2,kSynchronous=0x20,kNonDirectory=0x40,kDeleteOnClose=0x1000,kReparse=0x200000;
@@ -161,6 +162,6 @@ napi_value init(napi_env env,napi_value exports){
   {"stopUpdateHelper",nullptr,mouseStopUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"releaseUpdateHelper",nullptr,mouseReleaseUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr}
  };
- napi_define_properties(env,exports,sizeof(properties)/sizeof(properties[0]),properties);installMouseInputLanguage(env,exports);installMousePrivateStorage(env,exports);return exports;
+ napi_define_properties(env,exports,sizeof(properties)/sizeof(properties[0]),properties);installMouseInputLanguage(env,exports);installMousePrivateStorage(env,exports);installMouseColorSampler(env,exports);return exports;
 }
 NAPI_MODULE(NODE_GYP_MODULE_NAME,init)
