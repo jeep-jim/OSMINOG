@@ -37,15 +37,21 @@ function dom(){
 }
 const image='data:image/png;base64,AA==',otherImage='data:image/png;base64,AQ==';
 const item=(id,extra={})=>({id,filename:id+'.png',type:'image',at:1700000000000,state:'completed',path:'/owned/'+id+'.png',received:10,total:10,...extra});
-function fixture({platform}={}){
+function fixture({platform,notebookService}={}){
  const {document,mutations}=dom(),data={downloads:[item('active',{state:'progressing',received:1,total:100}),item('file')],captures:[item('copy'),item('other')]},calls=[],errors=[],handlers=new Map(),observers=[];let changed,language='en';
  const invoke=async(group,action,args={})=>{calls.push({group,action,args:clone(args)});const custom=handlers.get(group+':'+action);if(custom)return custom(args);if(action==='state')return{enabled:false,count:data.captures.length,bytes:10,root:'/owned',folder:''};if(action==='list'){const rows=data[args.kind||'captures']||[];return{items:clone(rows.slice(args.offset,args.offset+100)),total:rows.length,removableTotal:rows.filter(row=>row.state==='completed').length};}if(action==='preview')return group==='archive'?{type:'image',title:args.id,src:image}:image;if(action==='icon')return '';};
  const N={platform,browser:async()=>{},onLibrary:fn=>changed=fn,library:(action,args)=>invoke('library',action,args),archive:(action,args)=>invoke('archive',action,args)};
  class IntersectionObserver{constructor(callback){this.callback=callback;this.targets=new Set();observers.push(this);}observe(node){this.targets.add(node);}unobserve(node){this.targets.delete(node);}disconnect(){this.targets.clear();}deliver(){this.callback([...this.targets].filter(node=>node.isConnected).map(target=>({target,isIntersecting:true})));}}
  const context={document,window:{addEventListener(){}},IntersectionObserver,setTimeout,clearTimeout,innerWidth:1200,innerHeight:800};vm.createContext(context);vm.runInContext(source,context);
- const ui=context.createMouseBrowsing({N,openPage:async()=>{},selected:()=>null,show:async dialog=>{const custom=handlers.get('ui:show');if(custom)return custom(dialog);dialog.show();},restore(){},status:message=>errors.push(message),locale:()=>language,onSidebar(){}});
+ let notebook;
+ if(notebookService){
+  const button=document.createElement('button');button.id='notebook-button';document.body.append(button);N.version='6.0.64';N.notebook=(action,args)=>notebookService.action(action,args);N.onNotebook=()=>{};
+  for(const name of ['notebook-core.js','notebook.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse',name),'utf8'),context);
+  notebook=context.createMouseNotebook({N,locale:()=>language,status:message=>errors.push(message)});
+ }
+ const ui=context.createMouseBrowsing({N,notebook,openPage:async()=>{},selected:()=>null,show:async dialog=>{const custom=handlers.get('ui:show');if(custom)return custom(dialog);dialog.show();},restore(){},status:message=>errors.push(message),locale:()=>language,onSidebar(){}});
  const flush=async()=>{await tick();for(const observer of observers)observer.deliver();await tick();};
- return{ui,data,calls,errors,handlers,document,mutations,locale:value=>language=value,$:selector=>document.querySelector(selector),row:id=>document.querySelectorAll('.library-row').find(row=>row.dataset.id===id),flush,async open(kind){await ui.open(kind);await flush();mutations.length=0;},async emit(){changed();await flush();}};
+ return{ui,data,calls,errors,handlers,document,mutations,...(notebookService?{notebook,context,N}:{}),locale:value=>language=value,$:selector=>document.querySelector(selector),row:id=>document.querySelectorAll('.library-row').find(row=>row.dataset.id===id),flush,async open(kind){await ui.open(kind);await flush();mutations.length=0;},async emit(){changed();await flush();}};
 }
 for(const kind of ['downloads','captures'])test(kind+' preserves live row, thumbnail, checkbox, focus and selection through background progress',async()=>{
  const f=fixture();await f.open(kind);const id=kind==='downloads'?'file':'copy',row=f.row(id),img=row.querySelector('img'),checkbox=row.querySelector('.library-check');checkbox.click();checkbox.focus();f.$('#library-rows').scrollTop=34;const loaded=img.src,start=f.calls.length;
@@ -189,4 +195,61 @@ test('current preview observer binds exact renderer scope while preserving other
   const after=clone(value);after.rows[0].thumbnail=true;after.rows[0].decoded=true;r.proof.assertStablePlaceholderGeometry(value,after,['copy'],scope);after.rows[0].image.x+=2;assert.throws(()=>r.proof.assertStablePlaceholderGeometry(value,after,['copy'],scope),/ image x/);
  }
  r.native.platform='darwin';assert.throws(()=>r.read(),/differs from the current Windows64 owner/);r.native.platform='win32';r.native.version='6.0.63';assert.throws(()=>r.read(),/differs from the current Windows64 owner/);
+});
+
+function libraryActionsProof(filename=path.join(__dirname,'mouse-637-library-actions-smoke.cjs')){
+ const module={exports:{}},sha256=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+ const load=name=>name==='electron'?{}:name==='./mouse-631-smoke-helpers.cjs'?{sha256,sleep:async()=>{}}:require(name);
+ new Function('require','module','exports','__dirname','__filename',fs.readFileSync(filename,'utf8'))(load,module,module.exports,path.dirname(filename),filename);return module.exports;
+}
+async function currentNotebook64Fixture(t,{open=false,empty=false,delayed=false}={}){
+ const files=require('node:fs/promises'),{EventEmitter}=require('node:events'),{randomUUID}=require('node:crypto'),root=await files.mkdtemp(path.join(require('node:os').tmpdir(),'mouse64-library-notebook-')),proof=libraryActionsProof(),scope={platform:'win32',version:'6.0.64'},held=deferred(),file={id:randomUUID(),title:'Mouse637 owned library text',type:'text/plain',kind:'captures'},archiveCalls=[],bridgeCalls=[],promptCalls=[];
+ const app={getPath:()=>root},win={isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send(){}}},dialog={showMessageBox:async(owner,options)=>{promptCalls.push({owner,options});return{response:0};}},archive={preview:async id=>{archiveCalls.push(id);assert.equal(id,file.id);if(delayed)await held.promise;return{type:'text',title:file.title,text:proof.TEXT};}};
+ const service=await require('./mouse-notebook.cjs').install({app,win,e:{dialog,powerMonitor:new EventEmitter(),clipboard:{}},ipcMain:{handle(){}},trusted(){},archive});
+ let original;
+ if(!empty){original=await service.book.create({title:'Original note <b>data</b>',text:'Original note content',sourceId:randomUUID()});await service.book.create({title:'Second unchanged note',text:'Another original entry'});await service.book.setUI({active:original.id,view:'preview',listOpen:false,rect:{x:80,y:90,width:740,height:480}});}
+ const f=fixture({platform:'win32',notebookService:service}),panel=f.$('#mouse-notebook'),button=f.$('#notebook-button'),close=panel.querySelector('[data-note-command=close]'),rect=(x,y,width,height)=>({x,y,width,height,left:x,top:y,right:x+width,bottom:y+height});
+ // Actual browsing/Notebook constructors and disk service run here. This host
+ // supplies only geometry/hit testing; it never claims native OS input.
+ f.$('#workspace').getBoundingClientRect=()=>rect(0,0,1200,800);panel.getBoundingClientRect=()=>rect(parseFloat(panel.style.left)||80,parseFloat(panel.style.top)||90,parseFloat(panel.style.width)||740,parseFloat(panel.style.height)||480);
+ close.getBoundingClientRect=()=>{const r=panel.getBoundingClientRect();return rect(r.right-36,r.top+4,28,28);};
+ const proto=Object.getPrototypeOf(panel);Object.defineProperty(proto,'ownerDocument',{get:()=>f.document});proto.getClientRects=function(){return[this.getBoundingClientRect()];};
+ const style=node=>({display:node.hidden||node.closest('#mouse-notebook')&&panel.hidden?'none':'block',visibility:'visible',opacity:'1',pointerEvents:'auto',overflowX:'visible',overflowY:'visible'});
+ f.document.defaultView={getComputedStyle:style,innerWidth:1200,innerHeight:800};f.document.elementFromPoint=(x,y)=>{const r=close.getBoundingClientRect();return!panel.hidden&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom?close:panel;};
+ f.N.notebook=(action,args)=>{bridgeCalls.push({action,args:clone(args||{})});return service.action(action,args);};
+ const saves=[];f.N.save=async(...args)=>saves.push(clone(args));Object.assign(f.context,{MouseNative:f.N,getComputedStyle:style,notebookUI:f.notebook,m:{ready:true,saveTimer:0},deskSwitch:Promise.resolve(),arrangement:null,endDrag(){},prefs:()=>({}),N:f.N});
+ const browser=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),flushLine=browser.split('\n').find(line=>line.trim().startsWith('globalThis.MouseFlush='));assert.ok(flushLine);vm.runInContext(flushLine,f.context);
+ await f.notebook.init();if(open)await button.onclick();await f.notebook.flush();
+ const installed={app,win,dialog,notebookService:service,js:async code=>{const result=await vm.runInContext(code,f.context);return result===undefined?undefined:clone(result);},until:async(predicate,label)=>{for(let n=0;n<20;n++){if(await predicate())return;await new Promise(resolve=>setImmediate(resolve));}throw Error(label);}};
+ const before=await proof.snapshotNotebook(installed);f.data.captures=[item(file.id,{title:file.title,type:'text',text:proof.TEXT})];await f.open('captures');
+ t.after(async()=>{await f.notebook.flush();await service.dispose();await files.rm(root,{recursive:true,force:true});});
+ const read=()=>clone(vm.runInContext('('+proof.notebookTextReadback.toString()+')('+require('./mouse-smoke-hit-target.cjs').nativeHitTarget.toString()+','+JSON.stringify(scope)+')',f.context));
+ return{f,proof,scope,file,service,installed,before,read,held,archiveCalls,bridgeCalls,promptCalls,original,saves,openText:()=>f.row(file.id).querySelector('.library-file-open').click()};
+}
+
+for(const open of [false,true])test('current Windows64 archive text uses actual Notebook and restores '+(open?'already-open':'closed')+' original notes/UI',async t=>{
+ const r=await currentNotebook64Fixture(t,{open,delayed:true}),pending=r.openText();await tick();assert.equal(r.archiveCalls.length,1);assert.equal(r.f.$('#local-preview-dialog').open,false);
+ // An already-open original note must not satisfy the owned-source waiter.
+ let first;const savedUntil=r.installed.until;r.installed.until=async(predicate,label)=>{first=await predicate();assert.equal(first,false);r.held.resolve();return savedUntil(predicate,label);};
+ const result=await r.proof.waitForOwnedNotebook(r.installed,r.file,r.scope);await pending;assert.equal(first,false);r.proof.assertNotebookText(result.state,r.file,result.note,r.scope);assert.equal(result.note.sourceId,r.file.id);assert.equal(result.state.nested,0);assert.deepEqual(r.archiveCalls,[r.file.id]);
+ assert.equal(r.f.$('#local-preview-dialog').open,false);assert.equal(result.state.close.hit.ready,true);assert.equal(r.f.$('#mouse-notebook .notebook-editor').value,r.proof.TEXT);assert.equal(r.f.$('#mouse-notebook .notebook-editor').children.length,0);
+ await r.f.$('#mouse-notebook [data-note-command=close]').onclick();assert.equal(r.f.$('#mouse-notebook').hidden,true);assert.equal((await r.service.book.get(result.note.id)).text,r.proof.TEXT);
+ const restored=await r.proof.restoreOwnedNotebook(r.installed,r.before,r.file);assert.equal(restored.restored,true);assert.equal(restored.fixtureCleanupOnly,true);assert.equal(restored.nativeInputClaimed,false);assert.deepEqual(restored.removedIds,[result.note.id]);assert.deepEqual(restored.notesAfter,restored.notesBefore);assert.deepEqual(restored.uiAfter,restored.uiBefore);assert.equal(restored.restoredOpen,open);assert.deepEqual(await r.service.book.state(),r.before.state);
+ assert.deepEqual(r.bridgeCalls.filter(row=>row.action==='remove').map(row=>row.args.id),[result.note.id]);assert.equal(r.promptCalls.length,0,'Only the narrowly owned cleanup consent is accepted');assert.deepEqual(r.f.errors,[]);
+});
+
+test('current Notebook proof refuses foreign source/text/identity/renderer and blocked native close targets',async t=>{
+ const r=await currentNotebook64Fixture(t);await r.openText();const state=r.read(),note=await r.service.book.get(state.id);r.proof.assertNotebookText(state,r.file,note,r.scope);
+ for(const mutate of [x=>x.state.text+='changed',x=>x.note.sourceId='foreign',x=>x.note.text+='changed',x=>x.state.id=r.original.id,x=>x.state.nested=1,x=>x.state.editor.hidden=true,x=>x.state.editor.disabled=true,x=>x.state.legacyPreviewOpen=true,x=>x.state.close.hit.ready=false,x=>x.state.version='6.0.63']){const x={state:clone(state),note:clone(note)};mutate(x);assert.throws(()=>r.proof.assertNotebookText(x.state,r.file,x.note,r.scope));}
+ for(const values of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:undefined}]){Object.assign(r.f.N,values);assert.throws(()=>r.read(),/owner mismatch/);}Object.assign(r.f.N,r.scope);
+ const saved=r.f.document.elementFromPoint;r.f.document.elementFromPoint=()=>r.f.document.body;assert.equal(r.read().close.hit.ready,false);assert.throws(()=>r.proof.assertNotebookText(r.read(),r.file,note,r.scope));r.f.document.elementFromPoint=saved;
+ assert.equal(r.proof.currentWindows64({platform:'darwin',version:'6.0.64'}),false);assert.equal(r.proof.currentWindows64({platform:'win32',version:'6.0.63'}),false);assert.equal(r.proof.currentWindows64(),false);
+ await r.proof.restoreOwnedNotebook(r.installed,r.before,r.file);assert.deepEqual(r.f.errors,[]);
+});
+
+test('Notebook cleanup handles an originally empty profile and refuses a pre-existing or changed note without deleting it',async t=>{
+ const r=await currentNotebook64Fixture(t,{empty:true});await r.openText();const state=r.read(),note=await r.service.book.get(state.id),prompt=r.installed.dialog.showMessageBox;
+ const forged={...r.before,notes:[note]};await assert.rejects(r.proof.restoreOwnedNotebook(r.installed,forged,r.file),/Never remove a pre-existing note/);assert.equal(r.installed.dialog.showMessageBox,prompt);assert.deepEqual(await r.service.book.get(note.id),note);
+ const badFile={...r.file,title:'Different owned title'};await assert.rejects(r.proof.restoreOwnedNotebook(r.installed,r.before,badFile));assert.equal(r.installed.dialog.showMessageBox,prompt);assert.deepEqual(await r.service.book.get(note.id),note);
+ const restored=await r.proof.restoreOwnedNotebook(r.installed,r.before,r.file);assert.deepEqual(await r.service.book.state(),r.before.state);assert.deepEqual(restored.notesAfter,[]);assert.equal(r.f.$('#notebook-button').getAttribute('aria-expanded'),'false');assert.equal(r.installed.dialog.showMessageBox,prompt);assert.deepEqual(r.f.errors,[]);
 });

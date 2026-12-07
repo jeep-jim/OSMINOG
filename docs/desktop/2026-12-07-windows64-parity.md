@@ -521,3 +521,80 @@ Combined manifest19372B/SHA256 `6871ed48a47b1710f9addd5d47fbdf31f2c9109208920995
 | desktop/mouse-library-ui.test.cjs | 36487 | `94ed191af1fafe9b46bf67c87f8f1bd39079ef741231a01f0f1b272fd8c79189` |
 
 Root переносит эти6 source files и только собственные2 docs на Source19. Следуют whole4 source jobs/5archives, полный независимый reader, fresh install frozen publisher и actual public EXE/feed/site checks. Windows56 остаётся опубликованным; source20/native/publisher/public ещё NOT_ACCEPTED, pin NOT_READY.
+
+## Source20 — terminal FAILURE, 08.12.2026 00:35 KRAT
+
+Exact source `78e22b15dcf1d2a90436440d19f66a50f4b34747`, tree `a0fa059b2881a6991012c3d8f3d1a857adcb7d10`; [run47875924869/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47875924869), whole FAILURE. Readiness146827445387 SUCCESS (17:12:42 UTC); UI146827444821 SUCCESS (17:19:53 UTC); primary146832747731 FAILURE (17:34:59 UTC); modern146843609868 SKIPPED (17:35:00 UTC). Primary installed step11 ran17:23:59–17:34:51 UTC. Candidate/modern acceptance and publisher READY remain absent.
+
+### Canonical evidence
+
+One copy of each ZIP was received and completely SHA256/CRC/member-map/nlink checked, with one canonical extraction:
+
+| Artifact | ID | Bytes | SHA256 | Members |
+|---|---:|---:|---|---:|
+| readiness |16083259792|469|`262dc541f7cc381ebd79ca7f230fbead780e6898c100c2fb604534c9bb86021b`|1|
+| UI |16085736649|27063331|`6c3fd14ee8b08811828d5c1d2978ec2dc107475725c18b52e1d3fcf55fe2bb97`|223|
+| primary native |16088240161|66492954|`a3f7e13b6459f36da2d31bb4f08edce165d50cb036875b2d8d50e63367dadbea`|567|
+
+UI unpacked33985758B, native109947422B. Root fetched the terminal primary job log exactly once and preserved original line endings:105654B/SHA256 `7d83dc8caff0dba0df1690fa16c9d3f3b4432aef6a2aa8c5ead00a3dcef40667`, canonical `/tmp/mouse64-win-source20/primary-job.log` plus pin. The buffered aggregate log timestamp is not the actual time of every native action. Existing expected negative privacy/pin/file-deletion diagnostics and listener warnings were retained.
+
+### Reached checks and actual first failure
+
+The installed CI producer completed all eight library light/dark × downloads/captures × list/grid scenes, file replacement/deletion and preview ordering, recording `MOUSE_635_LIBRARY_STABLE_PASS`. Raw library has `ok:true`, four actual preview-geometry checks with14 rows each and38 delayed reads. The current observer now records actual slot/natural-size fields. Agent removal, pinned panes and current636 search removal also emitted their PASS markers. Source20 therefore progressed beyond Source19's preview failure. Both56 upgrade markers and633/631/media producer/631 independent CI markers are in the original log.
+
+These are reached CI producer outcomes. A separate local pure-reader/pixel prefix replay had not completed when the executor disconnected; full independent635/owner/source acceptance is NOT claimed. Current615, later features637 and the three forward Source21 UI corrections were not reached in this run.
+
+Actual owner PID7740 failed at `desktop-performance`: `mouse-664-windows-retained-637-performance-smoke.cjs:103` compared actual baseline `6.0.56` against stale `6.0.46`. The current baseline collector already selects and pins published Windows56; the stale version map is also used by raw compareReports. No speed/latency conclusion follows from this early version refusal. Parent owner report1440817B/SHA256 `db0da7ee49a411a8957c1f3b2f4bbf86ac2adb45ba572ce0eef8536651f18`; performance report2096B/`4d78be0549bc111045c5d5330c4ee1dbf3e816886e0b528e02f1c2cb84b414d3`.
+
+Performance inputs are already bound in that failure report: baseline envelope14399B/`cb12dcf3ba686e795a1f01b65698ac0a50e0e8ee0e796d666d9795af68825fc7`; baseline raw stress1753596B/`ff3d03b708c7bb62a926a9ae4874e3b04f7d7aac9477253ddccea9ceb43ab002`; candidate stress1747843B/`95833586c7b3d1abfa86ac3ba0095eb372917de5771562b6058482677e36e70c`; candidate native562B/`9f3bb9331e4b0c94c6220526bde24079b9371051de5b03c13b58f66f910f008e`. The version correction must preserve median allowance1000/60ms, p95≤250ms, max≤600ms, actual same-run predecessor/PID/source/hash binding,20/50-page workload, document identities and no switch captures.
+
+### Source21 preparation and executor interruption
+
+Source21's separate six-file UI candidate addresses three statically proven later contracts: current captures menu includes Edit; text copies open Notebook with exact sourceId/text/title and owned cleanup; Windows64 update controls use the shipped annular layout and Information/Back path. Exact renderer platform/version binding was reviewed. All native action, identity, geometry, pixel and transport guards remain required. Reported applicable local tests:70 unique PASS on Node22.23.5 (58 affected tests after correcting two test-host omissions;12 unchanged archive tests from the first run). Original local test refusals and three exact Source20 counterexamples were preserved by the author. This is not native acceptance.
+
+The author froze UI manifest8550B/SHA256 `13ecddb90568878f483cbdaea180e88b6276c3b6128142b56244a9d0f010b0fc` and patch72846B/`62b0fcbca6b71889de7f08be18c8b6cc7af104f86a80a734c1d90a7fc3f75505`. The executor then went offline before root/final-peer reread of that packet and before the additional performance patch/test/replay could execute. Final packet rehash, performance correction and whole Source21 CI are not claimed. Recovery uses immutable Source20 plus the exact previously issued patch strings and recorded identities; any reconstructed bytes must match before reuse. No new source/publisher trigger or readiness approval has been issued.
+
+Before the outage, only two reproducible Source20 author worktrees were removed after all3017 files in each were compared twice to Git84052 plus committed78e changes, with all three agents confirming no active consumer. All canonical ZIPs/extractions, manifests, patches, witnesses, logs, Source21 tree and frozen tools were preserved. Cleanup record1198497B/SHA256 `b2267a05a22dafdf1a36b63a129525cf6aa1e64b568f52c38a4ed25b4469d6f6`, freed174391296B. This is unrelated to the subsequent executor transport disconnect. Windows56 remains public; full source/fresh/public gates and publisher pin NOT_READY are unchanged.
+
+## Source21 — eight-file current Windows64 proof correction, 08.12.2026 KRAT
+
+Parent is exact Source20 `78e22b15dcf1d2a90436440d19f66a50f4b34747`. Source20 remains whole FAILURE at the stale desktop-performance predecessor version; its reached producer outcomes and original reports are preserved above. Source21 changes eight code/test files and this branch's two own documentation files. Workflow, product UI/CSS, native input drivers, time limits, geometry/pixel tolerances and publication gates remain unchanged.
+
+### Current UI contracts
+
+The current Windows64 captures menu must contain exactly three disabled metadata rows, one separator, and Preview/Edit/Copy/Remove in that order with the actual RU/EN labels, visible/enabled roles and native menu input. Downloads and historical platform/version routes keep their prior contract.
+
+The native text-copy click must open the actual Notebook, with the owned random archive sourceId bound to the real persisted note, exact title/TEXT, safe textarea, edit mode, visible native close target and exact renderer platform/version. The waiter rejects an already-open unrelated note. The native close precedes existing OS file drags; all image-preview, drag bytes, clipboard, native page identity and library retention assertions remain.
+
+Notebook cleanup is explicitly fixture-only, using existing promise-returning DOM handlers and MouseFlush. Its confirmation is restricted to the precise newly created owned note; it deletes the actual service and renderer entry, flushes pending saves and restores original notes, UI and original open/closed state. It never removes a prior note. The sole main-process change passes the already existing notebookService through the existing test-only current-Win64 features dispatch; createFixture preserves that context. No new renderer API or product IPC was introduced.
+
+Update UI retains the existing strict annular geometry, hit tests, phases, colors and Information/Back path for exact Win64. Current scope rejects actual renderer platform/version mismatches and serializes the renderer's version. Existing Darwin and legacy/default routes remain intact. Update transport and installation are still separate mandatory real-process gates.
+
+### Actual Source20 performance refusal
+
+Only the current comparator's `BASELINE_VERSIONS.win32` changes from6.0.46 to6.0.56, matching the existing pinned collector/predecessor. The collector itself, exact package123386906B/SHA256 `baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a`, sourcec258f519, Darwin/Linux mappings, median allowance1000/60ms,250ms p95,600ms max, raw distributions,20/50-page workload, document identity, no switch captures, source/hash/job/attempt/host/PID bindings and original failure receipt remain unchanged.
+
+The new required `test_mouse664_windows_performance.py` is included by the existing unchanged `test_mouse664_windows*.py` wildcard. Four groups cover47 controlled contract cases, including original timing boundaries and explicit failure-origin binding: a negative case counts only an actual saved producer refusal, not a later test-harness assertion. An intentionally bypassed guard must produce an unmarked harness assertion. These fixtures are not native measurements.
+
+### Verification and byte-exact recovery
+
+Before executor loss, pinned Node22.23.5 ran70 UI tests: initial68 PASS/2 FAIL (two test-host omissions: empty Notebook rect restoration and modeled page.visible). After fixing them, both affected suites were fully rerun58/58 PASS in1078.842689ms; the unchanged archive suite's12/12 PASS remains applicable. This is70 unique applicable PASS, not a claimed single final70-test run. Three exact old Source20 predicates refused the actual production constructions; all three candidates accepted those same constructions, nativeExecution=false.
+
+Original observed log pins: first suite `6b29c6f14327d5af738ee4f89e96764d620547a19f88f04bf44b8935adc6151d`; affected rerun `5295837e17a42dd2f2686a48e9bb6fcb62e1146c52b69699c620c0da7bbdefb0`; old-counterexample log `70fa1fcc98261ff0de24de325ceb0309a0490d95ac6e58fb0f669d5c2650c192`; counterexample JSON `80764847a428c7796d559c0f56a5dc23ec0d79bdbe2a91a797225efad88db51c`. Raw local logs became inaccessible during the executor outage; their sizes and a post-outage independent rehash are not invented. Original UI manifest8550B/`13ecddb90568878f483cbdaea180e88b6276c3b6128142b56244a9d0f010b0fc`, patch72846B/`62b0fcbca6b71889de7f08be18c8b6cc7af104f86a80a734c1d90a7fc3f75505`.
+
+All six final UI files were reconstructed from immutable78e and the exact previously issued edits. Root and independent peer fetched the recovered Git objects, recomputed every UTF8 size/SHA256 and matched all pre-outage final identities. The consolidated [recovery checkpoint4cc6f74d](https://github.com/jeep-jim/OSMINOG/commit/4cc6f74d8d1a3b8a96300de16a80e4d7ecec5a90) is preserved on `mouse/prepare64-source21-recovery`, with an explicit evidence-boundary receipt. Its objects came from52365f3b (four files) and7320abb2 (two files), each with sole parent78e and no unrelated changes.
+
+Performance final object `eda8172369cf606e3e0605941e5a6e3012188481` has the same parent and exactly two files; root and two peers reviewed the one-value comparator change and the corrected required test. The earlier39e0 test object was superseded by ccc9 and is not used. Embedded JS syntax was checked in V8, but Python/Node execution of this new addendum and replay against Source20 raw timings were not completed during the outage. They remain pending mandatory CI; no runtime PASS is claimed here.
+
+| Exact Source21 file | Bytes | SHA256 |
+|---|---:|---|
+| desktop/mouse-637-library-actions-smoke.cjs | 34141 | `c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca` |
+| desktop/mouse-main.cjs | 69209 | `2811bddc0db0c73e7c2ff6ccb79ab3267df7f87c68a569ceae951e80d8c6892a` |
+| desktop/mouse-library-ui.test.cjs | 46892 | `92f5a96b4670d4f2e0bc555a73d911eb7b122b687a173ca2beba03fa1f8e440a` |
+| desktop/mouse-662-archive-edit.test.cjs | 10558 | `9ee5e01f0990875ca97c60175b09b539ae906690d7e4fc010ca9330ca27540a1` |
+| desktop/mouse-637-update-ui-smoke.cjs | 18349 | `5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380` |
+| desktop/mouse-659-glass-ui.test.cjs | 56710 | `e0dfffe8cd2be2d895ca1171df263df58caa8d0b8346c437bdad4a5acd6207bb` |
+| desktop/mouse-664-windows-retained-637-performance-smoke.cjs | 10110 | `1dac082593a26ab99d5be249e2e2ca372c5ecfdbfcb193c33c92be69789a763e` |
+| tools/test_mouse664_windows_performance.py | 14300 | `ccc9e4bd59b32eb44ed847d76ab8fb0c9c0ec4797128f99a9116340af5021fed` |
+
+All eight final code files have independent code/identity review. Root publishes only the exact reviewed source and own history additions. Whole four source jobs/five archives, complete independent acceptance, frozen publisher fresh Windows install, both published56 upgrades and new anonymous public GitHub/site full-byte checks remain mandatory. Windows56 is still public; Source21 and Windows publisher are NOT_ACCEPTED/NOT_READY.

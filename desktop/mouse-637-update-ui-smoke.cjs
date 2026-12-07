@@ -10,12 +10,14 @@ function snapshot(phase,version){
  assert.ok(PHASES.includes(phase));
  return{phase,currentVersion:version,latestVersion:version,availableVersion:phase==='current'?'':version,percent:phase==='downloading'?46:phase==='ready'||phase==='installing'?100:0,canInstall:phase==='ready'||phase==='installing',error:phase==='error'?'Owned visual fixture: update unavailable.':''};
 }
-function readback(hitTarget){
- const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'';
+function annularControls(value){return value.platform==='darwin'||value.platform==='win32'&&value.version==='6.0.64';}
+function readback(hitTarget,scope={}){
+ const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'',version=globalThis.MouseNative?.version||'',currentWindows64=scope.platform==='win32'&&scope.version==='6.0.64';
+ if(currentWindows64&&(platform!==scope.platform||version!==scope.version))throw Error('Windows64 update observer does not match its installed renderer');
  const rect=e=>{const b=e.getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}},visible=e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return!e.hidden&&c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)>0&&b.width>0&&b.height>0;};
- const selectors=['#update-download','#update-install','#update-open','#update-check','#update-minimize','#update-dialog [data-close-dialog]',...(platform==='darwin'?['#update-details-toggle']:[])];
+ const selectors=['#update-download','#update-install','#update-open','#update-check','#update-minimize','#update-dialog [data-close-dialog]',...(platform==='darwin'||currentWindows64?['#update-details-toggle']:[])];
  const body=d.querySelector('.dialog-content'),paragraphs=[...d.querySelectorAll('#update-status,.dialog-content>.hint')].filter(visible).map(rect),left=Math.min(...paragraphs.map(p=>p.x)),top=Math.min(...paragraphs.map(p=>p.y)),right=Math.max(...paragraphs.map(p=>p.x+p.width)),bottom=Math.max(...paragraphs.map(p=>p.y+p.height));
- return{open:d.open,modal:d.matches(':modal'),phase:d.dataset.phase,platform,textControls:d.dataset.textControls==='true',theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},bounds:rect(d),viewport:{width:innerWidth,height:innerHeight},radius:style.borderTopLeftRadius,
+ return{open:d.open,modal:d.matches(':modal'),phase:d.dataset.phase,platform,...(currentWindows64?{version}:{}),textControls:d.dataset.textControls==='true',theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},bounds:rect(d),viewport:{width:innerWidth,height:innerHeight},radius:style.borderTopLeftRadius,
   overflow:{clientWidth:d.clientWidth,clientHeight:d.clientHeight,scrollWidth:d.scrollWidth,scrollHeight:d.scrollHeight},backdrop:{backgroundColor:backdrop.backgroundColor,opacity:backdrop.opacity},surfaces:{ring:style.backgroundColor,core:getComputedStyle(d,'::before').backgroundColor},
   logo:{bounds:rect(logo),visible:visible(logo),complete:logo.complete,naturalWidth:logo.naturalWidth,naturalHeight:logo.naturalHeight,src:logo.getAttribute('src')},
   status:{text:d.querySelector('#update-status').textContent,bounds:rect(d.querySelector('#update-status')),color:getComputedStyle(d.querySelector('#update-status')).color},progress:{hidden:d.querySelector('#update-progress').hidden,value:d.querySelector('#update-progress').value},
@@ -27,10 +29,10 @@ function presentationWitnesses(value){
  const color=name=>{const match=value.surfaces[name].match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);assert.ok(match,'The existing update '+name+' surface is opaque');return match.slice(1).map(Number);},d=value.bounds;
  // Sample the real flat ring/core, clear of the logo, text, controls and shadows.
  // No witness element or artificial color is inserted into the production UI.
- return[{name:'update circle ring',point:value.platform==='darwin'?{x:d.x+d.width*.055,y:d.y+d.height*.5}:{x:d.x+d.width*.5,y:d.y+d.height*.055},expectedRGB:color('ring')},{name:'update circle core',point:{x:d.x+d.width*(value.description?.open ? .82 : .25),y:d.y+d.height*.5},expectedRGB:color('core')}];
+ return[{name:'update circle ring',point:annularControls(value)?{x:d.x+d.width*.055,y:d.y+d.height*.5}:{x:d.x+d.width*.5,y:d.y+d.height*.055},expectedRGB:color('ring')},{name:'update circle core',point:{x:d.x+d.width*(value.description?.open ? .82 : .25),y:d.y+d.height*.5},expectedRGB:color('core')}];
 }
 function assertPresentation(value,phase,theme){
- const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1.1,label+': '+a+' / '+b),d=value.bounds,textControls=value.platform==='darwin';
+ const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1.1,label+': '+a+' / '+b),d=value.bounds,textControls=annularControls(value);
  if(textControls)assert.equal(value.textControls,true,'Mac updater uses annular text controls');
  assert.equal(value.open,true);assert.equal(value.modal,true);assert.equal(value.phase,phase);assert.equal(value.theme,theme);assert.equal(value.appearance.paneMode,'square');assert.equal(value.appearance.whiteTone,0);
  assert.ok(d.width>=360&&d.height>=360);near(d.width,d.height,'The update window remains a circle in square workspace mode');
@@ -67,7 +69,7 @@ function assertPresentation(value,phase,theme){
 }
 function assertDescription(value){
  const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1.1,label+': '+a+' / '+b),d=value.bounds,description=value.description;
- assert.equal(value.platform,'darwin');assert.equal(description.open,true);assert.equal(description.expanded,'true');assert.equal(description.paragraphs,3);assert.equal(value.logo.visible,false);
+ assert.equal(annularControls(value),true,'Information uses the current annular desktop controls');assert.equal(description.open,true);assert.equal(description.expanded,'true');assert.equal(description.paragraphs,3);assert.equal(value.logo.visible,false);
  assert.ok(description.content&&description.content.width>0&&description.content.height>0,'Update description has visible content');
  for(const box of [description.body,description.content])near(box.x+box.width/2,d.x+d.width/2,'Description is horizontally centered in the circle');
  near(description.body.y+description.body.height/2,d.y+d.height/2,'Description viewport is vertically centered');
@@ -93,7 +95,7 @@ module.exports=async function verifyUpdateUI({app,updates,browser,fixture,click,
  const originalState=updates.state,savedState=structuredClone(originalState),candidate=updates.candidate,file=updates.file;
  const original=await fixture.js('({theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},dialogOpen:document.querySelector("#update-dialog").open,settingsOpen:document.querySelector("#settings-dialog").open})');assert.equal(original.dialogOpen,false);assert.equal(original.settingsOpen,false);assert.equal(original.appearance.paneMode,'square');
  const report={schema:1,version:app.getVersion(),source:'UI-owned state fixtures with real installed controls, trusted native open/close and OS screenshots',visualStateFixture:true,transportExercised:false,installationExercised:false,samples:[],restored:false,ok:false};facts.updateDialog=report;
- const read=()=>fixture.js('('+readback.toString()+')('+nativeHitTarget.toString()+')');
+ const scope={platform:process.platform,version:app.getVersion()},read=()=>fixture.js('('+readback.toString()+')('+nativeHitTarget.toString()+','+JSON.stringify(scope)+')');
  const present=async phase=>{updates.set(snapshot(phase,app.getVersion()));await fixture.until(()=>fixture.js('document.querySelector("#update-dialog").dataset.phase==='+JSON.stringify(phase)),'update visual fixture phase '+phase);await fixture.frame();};
  const live=()=>records.map(record=>{assert.equal(browser.get(record.id),record.page);const state=fixture.nativeState(record);for(const key of ['visible','parentVisible','cachedVisible','attached'])assert.equal(state[key],true);return state;});
  try{
@@ -105,7 +107,7 @@ module.exports=async function verifyUpdateUI({app,updates,browser,fixture,click,
     if(phase===(color==='light'?'available':'ready')){sample.capture={filename:'mouse-637-update-burrow-'+color+'.png',phase};await capture(sample.capture.filename,presentationWitnesses(value));}
     assert.equal(updates.task,null,'Visual state fixture never starts update transport or installation');assert.equal(updates.candidate,candidate);assert.equal(updates.file,file);
    }
-   if(sample.states.at(-1).platform==='darwin'){
+   if(annularControls(sample.states.at(-1))){
     sample.detailsInput=await click('#update-details-toggle');await fixture.until(()=>fixture.js('document.querySelector("#update-dialog").dataset.details==="true"'),'native update information opens');await fixture.frame();
     sample.description=assertDescription(await read());await capture('mouse-637-update-description-'+color+'.png',presentationWitnesses(sample.description));
     sample.backInput=await click('#update-details-toggle');await fixture.until(()=>fixture.js('document.querySelector("#update-dialog").dataset.details==="false"'),'native update information returns');await fixture.frame();assertPresentation(await read(),PHASES.at(-1),color);
@@ -126,4 +128,4 @@ module.exports=async function verifyUpdateUI({app,updates,browser,fixture,click,
  }
  report.ok=true;return report;
 };
-module.exports.fixtures={PHASES,ACTIONS,snapshot,readback,presentationWitnesses,assertPresentation,assertDescription,openUpdateFromSettings};
+module.exports.fixtures={PHASES,ACTIONS,snapshot,annularControls,readback,presentationWitnesses,assertPresentation,assertDescription,openUpdateFromSettings};

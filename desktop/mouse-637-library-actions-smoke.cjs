@@ -8,6 +8,81 @@ const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {metadata}=require('./mouse-637-library-actions.cjs');
 const {createNativeDrag}=require('./mouse-637-native-drag.cjs');
 const IMAGE_RGB=[218,55,96],DOWNLOAD_RGB=[37,143,191],TEXT='Mouse637 owned library text\nНастоящий текстовый файл — данные для переноса.';
+const currentWindows64=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';
+
+function assertFileMenu(entry,file,scope){
+ const current=currentWindows64(scope),captures=file.kind==='captures';
+ const actions=captures?['preview',...(current?['edit']:[]),'copy','remove']:['open','show','remove'];
+ assert.deepEqual(entry.items.filter(item=>item.enabled&&item.type!=='separator').map(item=>item.id),actions.map(id=>'mouse-library-'+id));
+ if(current&&captures){
+  assert.equal(entry.items.length,8,'Current capture menu has exactly three metadata rows, a separator and four actions');
+  assert.deepEqual(entry.items.slice(0,3).map(item=>item.id),['mouse-library-info-0','mouse-library-info-1','mouse-library-info-2']);
+  for(const item of entry.items.slice(0,3)){assert.equal(item.type,'normal');assert.equal(item.visible,true);assert.equal(item.enabled,false);}
+  assert.equal(entry.items[3].type,'separator');assert.equal(entry.items[3].visible,true);
+  const labels=entry.locale==='en'?['Preview','Edit','Copy','Delete local copy']:['Просмотр','Редактировать','Копировать','Удалить локальную копию'];
+  assert.deepEqual(entry.items.slice(4).map(item=>item.label),labels);
+  for(const item of entry.items.slice(4)){assert.equal(item.type,'normal');assert.equal(item.visible,true);assert.equal(item.enabled,true);}
+ }
+}
+
+function notebookTextReadback(hitTarget,scope){
+ if(scope?.platform!=='win32'||scope?.version!=='6.0.64'||globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version)throw Error('Current Windows64 notebook owner mismatch');
+ const panel=document.querySelector('#mouse-notebook'),editor=panel.querySelector('.notebook-editor'),title=panel.querySelector('.notebook-title'),close=panel.querySelector('[data-note-command=close]'),r=panel.getBoundingClientRect(),s=getComputedStyle(panel);
+ return{route:'windows64-notebook',platform:MouseNative.platform,version:MouseNative.version,open:!panel.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0,role:panel.getAttribute('role'),modal:panel.getAttribute('aria-modal'),id:panel.dataset.noteId,view:panel.dataset.view,title:title.value,text:editor.value,nested:editor.children.length,editor:{tag:editor.tagName,hidden:editor.hidden,disabled:editor.disabled===true,readOnly:editor.readOnly===true},legacyPreviewOpen:document.querySelector('#local-preview-dialog').open,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},expanded:document.querySelector('#notebook-button').getAttribute('aria-expanded'),close:{selector:'#mouse-notebook [data-note-command="close"]',label:close.getAttribute('aria-label'),hit:hitTarget(close,{})}};
+}
+
+function assertNotebookText(value,file,note,scope){
+ assert.equal(currentWindows64(scope),true);assert.equal(value.route,'windows64-notebook');assert.equal(value.platform,scope.platform);assert.equal(value.version,scope.version);assert.equal(value.open,true);assert.equal(value.role,'dialog');assert.equal(value.modal,'false');assert.equal(value.view,'edit');assert.equal(value.expanded,'true');assert.equal(value.legacyPreviewOpen,false);
+ assert.match(value.id,/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/);assert.equal(value.id,note.id);assert.equal(note.sourceId,file.id);assert.equal(note.title,file.title);assert.equal(note.text,TEXT);assert.equal(value.title,note.title);assert.equal(value.text,note.text);assert.equal(value.nested,0);assert.deepEqual(value.editor,{tag:'TEXTAREA',hidden:false,disabled:false,readOnly:false});
+ assert.ok(value.bounds.width>0&&value.bounds.height>0);assert.ok(typeof value.close.label==='string'&&value.close.label.trim());assert.equal(value.close.selector,'#mouse-notebook [data-note-command="close"]');assert.equal(value.close.hit.ready,true,'The actual Notebook close control is exposed to native input');
+}
+
+function notebookPanelState(){const panel=document.querySelector('#mouse-notebook');return{open:!panel.hidden,id:panel.dataset.noteId||'',view:panel.dataset.view||'',list:panel.dataset.list||''};}
+async function snapshotNotebook(fixture){
+ const book=fixture.notebookService?.book;assert.ok(book&&typeof book.get==='function'&&typeof book.setUI==='function','Current Windows64 fixture owns the actual notebook service');
+ assert.equal(path.resolve(book.profile),path.resolve(fixture.app.getPath('userData')),'Notebook belongs to the isolated installed profile');
+ await fixture.js('MouseFlush()');await book.flush();const state=await book.state(),notes=await Promise.all(state.notes.map(row=>book.get(row.id))),panel=await fixture.js('('+notebookPanelState.toString()+')()');
+ if(panel.open)assert.ok(notes.some(note=>note.id===panel.id),'The already-open Notebook has its actual original note');
+ return{state,notes,panel};
+}
+async function restoreOwnedNotebook(fixture,baseline,textFile){
+ const book=fixture.notebookService.book,dialog=fixture.dialog,originalPrompt=dialog.showMessageBox,removed=[];
+ await fixture.js('MouseFlush()');await book.flush();
+ const owned=textFile?(await book.state()).notes.filter(row=>row.sourceId===textFile.id):[];
+ assert.ok(owned.length<=1,'Only one note can belong to the owned random archive copy');
+ try{
+  for(const meta of owned){
+   const note=await book.get(meta.id);assert.equal(baseline.notes.some(row=>row.id===note.id),false,'Never remove a pre-existing note');assert.equal(note.sourceId,textFile.id);assert.equal(note.title,textFile.title);assert.equal(note.text,TEXT);
+   // Cleanup uses the real Notebook delete command, so its private records and
+   // list are removed together. This narrowly owned cleanup consent is not
+   // native-input evidence and never accepts a prompt for another note.
+   dialog.showMessageBox=async function(owner,options){
+    const actual=await book.get(note.id);assert.deepEqual(actual,note);
+    if(owner!==fixture.win||options.message!=='Удалить заметку «'+note.title+'»?'||JSON.stringify(options.buttons)!==JSON.stringify(['Отмена','Удалить заметку']))return Reflect.apply(originalPrompt,this,arguments);
+    assert.equal(options.defaultId,0);assert.equal(options.cancelId,0);assert.equal(options.detail,'Исходная копия из архива останется на месте.');return{response:1};
+   };
+   await fixture.js(`(async()=>{const panel=document.querySelector('#mouse-notebook'),id=${JSON.stringify(note.id)};if(panel.dataset.noteId!==id){const row=[...panel.querySelectorAll('.notebook-note')].find(row=>row.dataset.note===id);if(!row)throw Error('Owned notebook row missing during cleanup');await row.onclick();}if(panel.dataset.noteId!==id)throw Error('Owned notebook selection changed during cleanup');await panel.querySelector('[data-note-command="delete"]').onclick();await MouseFlush();})()`);
+   assert.equal((await book.state()).notes.some(row=>row.id===note.id),false,'The actual Notebook delete command removed the owned note');removed.push(note.id);
+  }
+ }finally{dialog.showMessageBox=originalPrompt;}
+ const originalId=baseline.panel.open?baseline.panel.id:baseline.state.ui.active;
+ await fixture.js(`(async()=>{const panel=document.querySelector('#mouse-notebook'),id=${JSON.stringify(originalId)},ui=${JSON.stringify(baseline.state.ui)};if(id){const row=[...panel.querySelectorAll('.notebook-note')].find(row=>row.dataset.note===id);if(!row)throw Error('Original notebook row missing during cleanup');await row.onclick();if(panel.dataset.noteId!==id)throw Error('Original notebook selection not restored');}if(${JSON.stringify(baseline.panel.open)}&&panel.hidden)await document.querySelector('#notebook-button').onclick();panel.querySelector('[data-note-view="'+ui.view+'"]').onclick();if(panel.dataset.list&&panel.dataset.list!==String(ui.listOpen))await panel.querySelector('[data-note-command="list"]').onclick();if(!${JSON.stringify(baseline.panel.open)})await panel.querySelector('[data-note-command="close"]').onclick();await MouseFlush();})()`);
+ // setUI merges preferences. An explicit undefined removes a rectangle that
+ // did not exist before this owned fixture first opened the Notebook.
+ await book.setUI({...baseline.state.ui,rect:baseline.state.ui.rect});await book.flush();const state=await book.state(),notes=await Promise.all(state.notes.map(row=>book.get(row.id))),panel=await fixture.js('('+notebookPanelState.toString()+')()');assert.deepEqual(notes,baseline.notes,'All original note entries are unchanged');assert.deepEqual(state,baseline.state,'Original Notebook metadata and UI are restored');assert.equal(panel.open,baseline.panel.open,'Notebook returns its original open/closed state');if(panel.open){assert.equal(panel.id,baseline.panel.id);assert.equal(panel.view,baseline.panel.view);assert.equal(panel.list,baseline.panel.list);}
+ return{fixtureCleanupOnly:true,nativeInputClaimed:false,removedIds:removed,notesBefore:baseline.notes.map(note=>({id:note.id,sha256:sha256(Buffer.from(JSON.stringify(note)))})),notesAfter:notes.map(note=>({id:note.id,sha256:sha256(Buffer.from(JSON.stringify(note)))})),uiBefore:baseline.state.ui,uiAfter:state.ui,originalOpen:baseline.panel.open,restoredOpen:panel.open,restored:true};
+}
+async function waitForOwnedNotebook(fixture,file,scope){
+ let result;
+ await fixture.until(async()=>{
+  const value=await fixture.js(`(${notebookTextReadback.toString()})(${nativeHitTarget.toString()},${JSON.stringify(scope)})`);
+  if(!value.open||!value.id||value.title!==file.title||value.text!==TEXT)return false;
+  const meta=(await fixture.notebookService.book.state()).notes.find(note=>note.id===value.id&&note.sourceId===file.id);if(!meta)return false;
+  const note=await fixture.notebookService.book.get(value.id);if(note.sourceId!==file.id||note.title!==file.title||note.text!==TEXT)return false;
+  assertNotebookText(value,file,note,scope);result={state:value,note};return true;
+ },'single click archived text selects its own actual Notebook note');
+ return result;
+}
 
 function readback(){
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}},dialog=document.querySelector('#library-dialog');
@@ -48,7 +123,7 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
  const report={schema:1,source:'Owned local files, native context menu and OS file drops into live panes',files:[],samples:[],menus:[],transfers:[],ok:false};facts.libraryActions=report;
  assert.equal(process.env.CI,'true');assert.equal(app.isPackaged,true);assert.equal(records.length,2);assert.equal(localCaptures.archive.enabled,false);
  const archive=localCaptures.archive,library=libraryService.library,archiveBefore=structuredClone(archive.items),downloadsBefore=structuredClone(library.data.downloads),readsBefore=archive.reads,ownedCaptureIds=[];
- const originalDrag=win.webContents.startDrag,originalPopup=Menu.prototype.popup,source=process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest';let folder,pendingDrag,pendingMenu,error,cleanupError;
+ const scope={platform:process.platform,version:app.getVersion()},current=currentWindows64(scope),originalDrag=win.webContents.startDrag,originalPopup=Menu.prototype.popup,source=process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest';let folder,pendingDrag,pendingMenu,error,cleanupError,notebookBefore;
  const selector=id=>'.library-row[data-id='+JSON.stringify(id)+'] .library-file-open',state=()=>fixture.js(`(${readback.toString()})()`),identities=()=>Promise.all(records.map(fixture.identity));
  const raw=new Map(),fileByKey=key=>report.files.find(file=>file.key===key);
  const solid=rgb=>{const data=Buffer.alloc(160*96*4);for(let i=0;i<data.length;i+=4){data[i]=rgb[2];data[i+1]=rgb[1];data[i+2]=rgb[0];data[i+3]=255;}return nativeImage.createFromBitmap(data,{width:160,height:96}).toPNG();};
@@ -78,7 +153,7 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
   await fixture.until(()=>entry.shownAt!==null&&!!service.lastMenu,'actual native file menu shown');const popup=service.lastMenu;entry.items=popup.items.map(item=>({id:item.id||'',label:item.label||'',type:item.type,enabled:item.enabled,visible:item.visible}));
   const events=await fixture.js('__mouse637LibraryInput.events');assert.ok(events.some(event=>event.type==='contextmenu'&&event.trusted&&event.matches));entry.input={selector:target,action:'context-menu',pid:process.pid,source,point,at:Date.now(),events};facts.nativeInputs.push(entry.input);
   entry.locale=await fixture.js('MouseTest.model.locale');const expected=metadata({...file,type:file.archiveType},file.kind,entry.locale);entry.metadata=expected;assert.deepEqual(entry.items.slice(0,3).map(item=>item.label),expected.labels);assert.ok(entry.items.slice(0,3).every(item=>!item.enabled));
-  assert.deepEqual(entry.items.filter(item=>item.enabled&&item.type!=='separator').map(item=>item.id),file.kind==='captures'?['mouse-library-preview','mouse-library-copy','mouse-library-remove']:['mouse-library-open','mouse-library-show','mouse-library-remove']);
+  assertFileMenu(entry,file,scope);
   if(captureName){entry.capture=captureName;entry.native=records.map(fixture.nativeState);await capture(captureName,[guestWitness()]);}
   for(const key of preview?['HOME','ENTER']:['ESC']){const linux={HOME:'Home',ENTER:'Return',ESC:'Escape'};assert.equal(await nativeInput.testKey(process.platform==='linux'?linux[key]:key),true);entry.keys.push({key,source,at:Date.now()});await sleep(45);}
   await fixture.until(()=>entry.closedAt!==null&&service.lastMenu===null,'native file menu closes');entry.previewSelected=preview;pendingMenu=null;await fixture.js('__mouse637LibraryInput.dispose()');
@@ -99,6 +174,7 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
   entry.after=await fixture.identity(target);fixture.assertIdentity(before,entry.after);entry.nativeAfter=fixture.nativeState(target);entry.clipboardAfter=sha256(Buffer.from(await clipboard.readText()));assert.equal(entry.clipboardAfter,clipBefore);entry.libraryStillOpen=(await state()).open;assert.equal(entry.libraryStillOpen,true);
  }
  try{
+  if(current)notebookBefore=await snapshotNotebook(fixture);
   await fixture.switchDesk(records[0].desk);await fixture.setLayout(records);report.pages={before:await identities()};for(const record of records)await fixture.pageJS(record,`(${installReceiver.toString()})()`);
   folder=await fs.mkdtemp(path.join(app.getPath('userData'),'mouse637-library-'));const query='Mouse637 owned library';report.query=query;
   for(const spec of [{key:'archive-image',kind:'captures',type:'image/png',title:query+' image',bytes:solid(IMAGE_RGB),filename:'mouse-637-library-source.png',rgb:IMAGE_RGB},{key:'archive-text',kind:'captures',type:'text/plain',title:query+' text',bytes:Buffer.from(TEXT),filename:'mouse-637-library-source.txt'},{key:'download-image',kind:'downloads',type:'image/png',title:query+' download.png',bytes:solid(DOWNLOAD_RGB),filename:'mouse-637-library-download.png',rgb:DOWNLOAD_RGB}]){
@@ -111,7 +187,11 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
    await theme(color);await captureSample('list',color);await captureSample('grid',color);
    if(color==='light')await menu(fileByKey('archive-image'),{preview:true,captureName:'mouse-637-library-context.png'});
   }
-  const textFile=fileByKey('archive-text');report.textPreview={input:await click(selector(textFile.id))};await fixture.until(()=>fixture.js('document.querySelector("#local-preview-dialog").open'),'single click text preview');report.textPreview.state=await fixture.js(`({title:document.querySelector('#local-preview-title').textContent,text:document.querySelector('.local-text-full').textContent,nested:document.querySelector('.local-text-full').children.length})`);assert.equal(report.textPreview.state.text,TEXT);assert.equal(report.textPreview.state.title,textFile.title);assert.equal(report.textPreview.state.nested,0);await click('#local-preview-dialog header button');
+  const textFile=fileByKey('archive-text');report.textPreview={input:await click(selector(textFile.id))};
+  if(current){
+   Object.assign(report.textPreview,await waitForOwnedNotebook(fixture,textFile,scope));assert.equal(notebookBefore.notes.some(note=>note.id===report.textPreview.note.id),false,'The selected random archive copy creates its own note');
+   report.textPreview.closeInput=await click('#mouse-notebook [data-note-command="close"]');await fixture.until(()=>fixture.js('document.querySelector("#mouse-notebook").hidden&&document.querySelector("#notebook-button").getAttribute("aria-expanded")==="false"'),'native Notebook close keeps the archived text');
+  }else{await fixture.until(()=>fixture.js('document.querySelector("#local-preview-dialog").open'),'single click text preview');report.textPreview.state=await fixture.js(`({title:document.querySelector('#local-preview-title').textContent,text:document.querySelector('.local-text-full').textContent,nested:document.querySelector('.local-text-full').children.length})`);assert.equal(report.textPreview.state.text,TEXT);assert.equal(report.textPreview.state.title,textFile.title);assert.equal(report.textPreview.state.nested,0);await click('#local-preview-dialog header button');}
   await click('#library-list');await transfer(fileByKey('archive-image'),records[0],0);await transfer(fileByKey('archive-text'),records[1],1);
   await click('[data-library=downloads]');await text('#library-query',query);await fixture.until(async()=>{const value=await state();return value.rows.length===1&&value.rows[0].image.loaded},'owned downloaded image ready');report.downloadState=await state();assert.equal(report.downloadState.rows[0].controls,0);await menu(fileByKey('download-image'));await transfer(fileByKey('download-image'),records[0],0);
   await click('#library-close');report.pages.after=await identities();for(let i=0;i<2;i++)fixture.assertIdentity(report.pages.before[i],report.pages.after[i]);report.pages.identityPreserved=true;
@@ -120,6 +200,7 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
   win.webContents.startDrag=originalDrag;Menu.prototype.popup=originalPopup;
   const cleanup=async fn=>{try{await fn();}catch(e){cleanupError||=e;}};
   await cleanup(async()=>{localCaptures.fileActions.lastMenu?.closePopup(win);libraryService.fileActions.lastMenu?.closePopup(win);await fixture.js('globalThis.__mouse637LibraryInput?.dispose();const p=document.querySelector("#local-preview-dialog");if(p.open)p.close();MouseTest.browsing.close();true');});
+  if(current&&notebookBefore)await cleanup(async()=>{report.notebookCleanup=await restoreOwnedNotebook(fixture,notebookBefore,fileByKey('archive-text'));});
   for(const record of records)await cleanup(()=>fixture.pageJS(record,'globalThis.__mouse637LibraryReceiver?.dispose();true'));
   await cleanup(async()=>{await archive.remove(ownedCaptureIds);assert.deepEqual(archive.items,archiveBefore);assert.equal(archive.enabled,false);assert.equal(archive.reads,readsBefore);library.data.downloads=downloadsBefore;await libraryService.flush();report.restored={archiveEntries:true,downloads:true,collectorUnchanged:true};});
   if(folder)await cleanup(()=>fs.rm(folder,{recursive:true,force:true}));await cleanup(()=>fixture.setLayout(records));
@@ -128,3 +209,4 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
  if(error||cleanupError)throw error||cleanupError;return report;
 };
 module.exports.readback=readback;module.exports.installReceiver=installReceiver;module.exports.libraryGuestWitness=libraryGuestWitness;module.exports.observeTransfer=observeTransfer;module.exports.assertRows=assertRows;module.exports.assertReceived=assertReceived;module.exports.IMAGE_RGB=IMAGE_RGB;module.exports.DOWNLOAD_RGB=DOWNLOAD_RGB;module.exports.TEXT=TEXT;
+module.exports.assertFileMenu=assertFileMenu;module.exports.notebookTextReadback=notebookTextReadback;module.exports.assertNotebookText=assertNotebookText;module.exports.currentWindows64=currentWindows64;module.exports.snapshotNotebook=snapshotNotebook;module.exports.restoreOwnedNotebook=restoreOwnedNotebook;module.exports.waitForOwnedNotebook=waitForOwnedNotebook;
