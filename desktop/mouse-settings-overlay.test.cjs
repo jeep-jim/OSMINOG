@@ -2,14 +2,20 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {install}=require('./mouse-settings-overlay.cjs');
 function fixture(material=()=>false){
- const win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),calls=[],colors=[],shellColors=[],cornerPaints=[],normalBrowser={id:'normal'},privateBrowser={id:'private'};let dark=false,fail=false,failAfterMove=false,destroyed=false,active=normalBrowser;
+ const win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),calls=[],colors=[],shellColors=[],cornerPaints=[],normalBrowser={id:'normal'},privateBrowser={id:'private'};let dark=false,fail=false,failAfterMove=false,destroyed=false,active=normalBrowser,currentFrame=true;
  const shell={id:'shell',setBackgroundColor:value=>shellColors.push(value)},first={id:'page-a',bounds:{x:0,y:68,width:600,height:700},webContents:{id:2}},second={id:'page-b',bounds:{x:600,y:68,width:680,height:700},webContents:{id:3}};
  const root={children:[shell,first,second],addChildView(view,index){if(fail)throw Error('Owned compositor unavailable');calls.push({view,index});const old=this.children.indexOf(view);if(old>=0)this.children.splice(old,1);this.children.splice(index===undefined?this.children.length:index,0,view);if(failAfterMove){failAfterMove=false;throw Error('Owned compositor failed after move');}},removeChildView(view){const at=this.children.indexOf(view);if(at>=0)this.children.splice(at,1);}};
  Object.assign(win,{webContents:wc,mouseShellView:shell,contentView:root,isDestroyed:()=>destroyed,getContentSize:()=>[1280,900],setBackgroundColor:value=>{colors.push(value);shell.setBackgroundColor(value);}});
- const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
- return{win,wc,api,root,shell,first,second,add,calls,colors,shellColors,cornerPaints,normalBrowser,privateBrowser,handlers,call:(value,event=wc)=>handlers.get('mouse:settings-overlay')(event,value),mask:(rects,owner=active)=>api.cornerMask(rects,owner),owner:value=>{active=value;},dark:()=>{dark=true;},destroy:()=>{destroyed=true;},fail:()=>{fail=true;},failAfterMoving:()=>{failAfterMove=true;}};
+ const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc||!currentFrame)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
+ return{win,wc,api,root,shell,first,second,add,calls,colors,shellColors,cornerPaints,normalBrowser,privateBrowser,handlers,call:(value,event=wc)=>handlers.get('mouse:settings-overlay')(event,value),mask:(rects,owner=active)=>api.cornerMask(rects,owner),owner:value=>{active=value;},dark:()=>{dark=true;},destroy:()=>{destroyed=true;},invalidateFrame:()=>{currentFrame=false;},fail:()=>{fail=true;},failAfterMoving:()=>{failAfterMove=true;}};
 }
 const open={open:true,anchor:{x:1240,y:880}};
+test('document readiness authenticates immediately and again after native load without changing surfaces',async()=>{
+ const f=fixture(),ready=f.handlers.get('mouse:settings-ready');assert.throws(()=>ready({}),/Untrusted frame/);assert.equal(ready(f.wc),true);
+ f.wc.emit('did-start-navigation',{},'file://shell',false,true);const pending=ready(f.wc);f.invalidateFrame();f.wc.emit('did-finish-load');
+ await assert.rejects(pending,/Untrusted frame/);assert.deepEqual(f.calls,[]);assert.deepEqual(f.colors,[]);assert.deepEqual(f.root.children,[f.shell,f.first,f.second]);
+ f.win.emit('closed');for(const name of ['did-start-navigation','did-finish-load','did-fail-load','render-process-gone'])assert.equal(f.wc.listenerCount(name),0,name+' listener cleanup');assert.equal(f.handlers.size,0);
+});
 test('opening and closing a quick overlay preserves active Glass and the live guest Views',()=>{
  let glass=true;const f=fixture(()=>glass),before=[f.first,f.second].map(view=>({view,bounds:{...view.bounds},wc:view.webContents}));
  f.api.backgroundChanged();assert.equal(f.colors.at(-1),'#00000000');assert.equal(f.shellColors.at(-1),'#00000000');

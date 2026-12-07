@@ -47,17 +47,17 @@ function dom(){
  document.body.innerHTML='<main id="workspace"></main><button id="settings-button"></button><dialog id="settings-dialog"><header></header><div class="dialog-content"></div></dialog>';
  return document;
 }
-function fixture({settings={},readState,settingsSet,profile,account,openFlash,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
+function fixture({settings={},readState,settingsSet,profile,account,openFlash,settingsReady,show,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
  const document=dom(),model={theme:'dark',locale:'ru',appearance:MouseAppearance.normalize(appearance),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{...settings}},calls=[],toneCalls=[],errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};let changed;
  const N={version:'6.0.38',platform:'darwin',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),onZoom(){},onUpdate(){},onSettings(){},onLibrary(){},settings:async(action,args)=>{calls.push({action,args:{...args}});if(settingsSet)return settingsSet(action,args);return{...model.controlSettings,...args};}};
- if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;
+ if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;if(settingsReady)N.settingsReady=settingsReady;
  if(!withoutAdBlock){N.adBlockState=readState||(async()=>({enabled:false,phase:'off',lists:0,rules:0,updatedAt:null}));N.onAdBlockState=callback=>changed=callback;}
  document.documentElement.dataset.theme=model.theme;N.appearance=async value=>toneCalls.push(JSON.parse(JSON.stringify(value)));
  const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,getComputedStyle:()=>({gridTemplateColumns:'90px 90px 90px 90px 90px'}),m:model,N,settingsUI:null,roomTabsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);if(withAvatarPicker)vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/avatar-picker.js'),'utf8'),context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
- const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,show:async dialog=>dialog.showModal(),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
+ const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,show:show||(async dialog=>dialog.showModal()),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
  function quickControls(){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup('quick');document.body.append(container);const controls=context.MouseToneControls.create({container,prefix:'quick',model,setAppearance});context.toneUI=controls;return controls;}
  return{ui,model,calls,toneCalls,errors,document,storage,quickControls,click:selector=>{const target=document.querySelector(selector);for(const callback of document.querySelector('#settings-dialog').events.get('click')||[])callback({target});},$:selector=>document.querySelector(selector),emit:state=>changed(state),locale:value=>context.MouseLocale.apply(value)};
 }
@@ -304,10 +304,10 @@ test('tone controls translate preset and range announcements without changing cu
  f.model.locale='ru';f.ui.sync();quick.sync();assert.equal(input.getAttribute('aria-valuetext'),'Холоднее 70');assert.equal(f.document.activeElement,input);
 });
 
-function avatarFixture({photo=false,skipped=false,fail=false,held}={}){
+function avatarFixture({photo=false,skipped=false,fail=false,held,settingsReady,show}={}){
  const catalogue=JSON.parse(fs.readFileSync(path.join(__dirname,'../shared/mouse-avatars/manifest.json'),'utf8'));
  const original='data:image/png;base64,aGVsbG8=';let state={name:'Mouse Test',avatar:photo?original:null,avatarPresetId:null,avatarChoicePending:!photo&&!skipped,mouseId:7,verified:true},unlocked=false;const actions=[];
- const f=fixture({withAvatarPicker:true,profile:async(action,args={})=>{
+ const f=fixture({withAvatarPicker:true,settingsReady,show,profile:async(action,args={})=>{
   actions.push({action,args:JSON.parse(JSON.stringify(args))});
   if(action==='state')return {...state};
   if(action==='avatar-catalog')return {...catalogue,available:true,unlockedPresetIds:catalogue.items.filter(item=>item.rarity==='common'||unlocked).map(item=>item.presetId),achievements:[{id:'two-devices',unlocked,progress:unlocked?2:1,target:2}]};
@@ -318,6 +318,45 @@ function avatarFixture({photo=false,skipped=false,fail=false,held}={}){
  }});
  f.model.ready=true;return {...f,actions,state:()=>({...state}),unlock:()=>unlocked=true};
 }
+// Real renderer prompt/picker plus the real native navigation guard. The window
+// compositor and DOM are controlled fixtures; installed User32 input remains a
+// separate required gate.
+function loadingAvatarFixture(){
+ const {EventEmitter}=require('node:events'),win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),writes=[];
+ const shell={setBackgroundColor:value=>writes.push(value)},page={id:'retained-page'},root={children:[shell,page],addChildView(view,index){this.children=this.children.filter(item=>item!==view);this.children.splice(index??this.children.length,0,view);}};
+ Object.assign(win,{webContents:wc,mouseShellView:shell,contentView:root,isDestroyed:()=>false,getContentSize:()=>[1280,900],setBackgroundColor:value=>writes.push(value)});
+ require('./mouse-settings-overlay.cjs').install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc)throw Error('Untrusted frame');}});
+ const open={open:true,anchor:{x:20,y:20}},invoke=(channel,...args)=>handlers.get(channel)(wc,...args);
+ wc.emit('did-start-navigation',{},'file://shell',false,true);
+ const f=avatarFixture({settingsReady:()=>invoke('mouse:settings-ready'),show:async dialog=>{invoke('mouse:settings-overlay',open);dialog.showModal();}});
+ return{...f,win,wc,handlers,writes,root,shell,page,forceOpen:()=>invoke('mouse:settings-overlay',open)};
+}
+test('automatic avatar offer waits for native did-finish-load and keeps the normal open guard',async()=>{
+ const f=loadingAvatarFixture(),before=f.state(),first=f.ui.promptAvatar(),duplicate=f.ui.promptAvatar();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(f.ui.avatarPicker.isOpen(),false);assert.deepEqual(f.actions,[]);assert.deepEqual(f.writes,[]);assert.deepEqual(f.root.children,[f.shell,f.page]);
+ assert.throws(f.forceOpen,/Settings document is navigating/);
+ f.wc.emit('did-start-navigation',{},'file://shell#hash',true,true);f.wc.emit('did-start-navigation',{},'https://owned.invalid',false,false);
+ await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(f.actions,[]);
+ f.wc.emit('did-finish-load');assert.equal(await first,true);assert.equal(await duplicate,false);
+ assert.equal(f.ui.avatarPicker.isOpen(),true);assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);assert.deepEqual(f.state(),before,'Readiness and opening cannot choose or skip an avatar');
+ assert.equal(f.actions.filter(call=>call.action==='avatar-catalog').length,1);assert.deepEqual(f.root.children,[f.page,f.shell]);assert.equal(await f.ui.promptAvatar(),false);
+ f.win.emit('closed');assert.equal(f.handlers.size,0);
+});
+test('a cancelled document readiness wait cannot open or consume the pending avatar offer',async()=>{
+ for(const reason of ['navigation','crash','load-failure','close','private']){
+  const f=loadingAvatarFixture(),before=f.state(),opening=f.ui.promptAvatar();await new Promise(resolve=>setImmediate(resolve));
+  if(reason==='navigation')f.wc.emit('did-start-navigation',{},'file://next-shell',false,true);
+  else if(reason==='crash')f.wc.emit('render-process-gone');
+  else if(reason==='load-failure')f.wc.emit('did-fail-load',{},-2,'Failed','file://shell',true);
+  else if(reason==='close')f.win.emit('closed');
+  else{f.model.privateMode=true;f.ui.sync();f.wc.emit('did-finish-load');}
+  assert.equal(await opening,false,reason);f.wc.emit('did-finish-load');await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.ui.avatarPicker.isOpen(),false,reason);assert.deepEqual(f.actions,[],reason);assert.deepEqual(f.state(),before,reason);assert.deepEqual(f.writes,[],reason);
+  if(reason==='navigation'){assert.equal(await f.ui.promptAvatar(),true,'A cancelled wait did not consume the one-shot offer');assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);}
+  if(reason!=='close')f.win.emit('closed');assert.equal(f.handlers.size,0);
+ }
+});
 test('first-run avatar choice shows all thirty characters, submits only the chosen ID, and does not repeat',async()=>{
  const f=avatarFixture();assert.equal(await f.ui.promptAvatar(),true);assert.equal(f.ui.avatarPicker.isOpen(),true);
  assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);

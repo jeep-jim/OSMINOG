@@ -12,12 +12,12 @@ function expose(platform,isMainFrame=true){
  return{native,invoked,listeners};
 }
 test('Mouse 645 offers matching native Mouse ID, profile and Flash APIs to Mac and Windows',async()=>{
- const names=['profile','account','onAccount','flashPanel','openFlash','settingsOverlay','passwords','onPasswords','onboarding','onOnboarding'];
+ const names=['profile','account','onAccount','flashPanel','openFlash','settingsOverlay','settingsReady','passwords','onPasswords','onboarding','onOnboarding'];
  for(const platform of ['darwin','win32']){
   const {native,invoked}=expose(platform);assert.equal(native.platform,platform);
   for(const name of names)assert.equal(typeof native[name],'function',platform+' missing '+name);
-  await native.account('state');await native.profile('state');await native.flashPanel('open',{visible:true});await native.openFlash();
-  assert.deepEqual(invoked.map(args=>args[0]),['mouse:account','mouse:profile','mouse:flash-panel','mouse:open-flash']);
+  await native.account('state');await native.profile('state');await native.flashPanel('open',{visible:true});await native.openFlash();await native.settingsReady();
+  assert.deepEqual(invoked.map(args=>args[0]),['mouse:account','mouse:profile','mouse:flash-panel','mouse:open-flash','mouse:settings-ready']);assert.deepEqual(invoked.at(-1),['mouse:settings-ready']);
  }
  const linux=expose('linux').native;
  for(const name of names)assert.equal(linux[name],undefined,'Linux unchanged: '+name);

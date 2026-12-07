@@ -5,6 +5,14 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
  const root=win.contentView,shell=win.mouseShellView;
  if(!root||!shell||!root.children.includes(shell))throw Error('Settings shell is not attached');
  let opened=false,disposed=false,navigatingMain=false,originalIndex=0,cornerOwner=null,cornerRects=[];
+ const documentWaiters=new Set();
+ function settleDocument(error){
+  const waiting=[...documentWaiters];documentWaiters.clear();
+  for(const waiter of waiting){
+   if(error){waiter.reject(error);continue;}
+   try{trusted(waiter.event);waiter.resolve(true);}catch(error){waiter.reject(error);}
+  }
+ }
  const copyCorners=rects=>rects.map(rect=>({...rect,...(rect?.gradient?{gradient:{...rect.gradient}}:{})}));
  function paintCurrentCorners(){
   const owner=activeBrowser();
@@ -59,6 +67,13 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
   return true;
  }
  ipcMain.handle('mouse:settings-overlay',(event,value)=>{trusted(event);return set(value);});
+ // Renderer initialization can finish before Electron's did-finish-load. A
+ // first-run offer must wait for this same native guard, not renderer onload.
+ ipcMain.handle('mouse:settings-ready',event=>{
+  trusted(event);if(disposed||win.isDestroyed())throw Error('Settings document is closed');
+  if(!navigatingMain)return true;
+  return new Promise((resolve,reject)=>documentWaiters.add({event,resolve,reject}));
+ });
  const reset=()=>{
   // A new shell/private context must receive fresh geometry from its actual
   // next layout, never a restored cache from the previous document.
@@ -67,11 +82,12 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
   try{if(opened)set({open:false});else paintCorners([]);}
   catch{opened=false;applyBackground(false);paintCorners([]);}
  };
- const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){navigatingMain=true;reset();}};
- const ready=()=>{navigatingMain=false;};
- const gone=()=>{navigatingMain=true;reset();};
- win.webContents.on('did-start-navigation',navigating);win.webContents.on('did-finish-load',ready);win.webContents.on('render-process-gone',gone);
- win.once('closed',()=>{reset();disposed=true;if(root.addChildView===addWithOverlay)root.addChildView=originalAdd;ipcMain.removeHandler('mouse:settings-overlay');win.webContents.removeListener('did-start-navigation',navigating);win.webContents.removeListener('did-finish-load',ready);win.webContents.removeListener('render-process-gone',gone);});
+ const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){settleDocument(Error('Settings document changed'));navigatingMain=true;reset();}};
+ const ready=()=>{navigatingMain=false;settleDocument();};
+ const gone=()=>{settleDocument(Error('Settings renderer exited'));navigatingMain=true;reset();};
+ const failed=(_event,_code,_description,_url,mainFrame)=>{if(mainFrame)settleDocument(Error('Settings document failed to load'));};
+ win.webContents.on('did-start-navigation',navigating);win.webContents.on('did-finish-load',ready);win.webContents.on('render-process-gone',gone);win.webContents.on('did-fail-load',failed);
+ win.once('closed',()=>{reset();disposed=true;settleDocument(Error('Settings document is closed'));if(root.addChildView===addWithOverlay)root.addChildView=originalAdd;ipcMain.removeHandler('mouse:settings-overlay');ipcMain.removeHandler('mouse:settings-ready');win.webContents.removeListener('did-start-navigation',navigating);win.webContents.removeListener('did-finish-load',ready);win.webContents.removeListener('render-process-gone',gone);win.webContents.removeListener('did-fail-load',failed);});
  return{set,cornerMask,get opened(){return opened;},backgroundChanged(){if(!disposed&&!win.isDestroyed())applyBackground(opened);}};
 }
 module.exports={install};

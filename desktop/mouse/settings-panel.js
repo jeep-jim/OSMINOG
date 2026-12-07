@@ -200,8 +200,8 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  }
  async function promptAvatar(){
   if(avatarPrompted||m.privateMode||!m.ready||!avatarPicker)return false;
-  avatarPrompted=true;const ticket=profileSerial;
-  try{const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode||!value?.avatarChoicePending||value.avatar)return false;profileState=value;renderProfile();return await avatarPicker.open({profile:value,firstRun:true});}
+  const ticket=profileSerial;
+  try{await N.settingsReady?.();if(avatarPrompted||ticket!==profileSerial||m.privateMode||!m.ready)return false;avatarPrompted=true;const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode||!value?.avatarChoicePending||value.avatar)return false;profileState=value;renderProfile();return await avatarPicker.open({profile:value,firstRun:true});}
   catch{return false;}
  }
  async function refreshProfile(){
