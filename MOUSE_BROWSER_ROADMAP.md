@@ -1,12 +1,12 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **6.0.64: Mac, затем Windows.** [Mac: задача и проверка](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
+07.12.2026 KRAT. **Mac6.0.64 опубликован; Windows6.0.64 в работе.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
-Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273): preflight/prepare/fresh/publish SUCCESS; website идёт. Чистая установка,63→64 и независимые raw readers PASS; весь выпуск ещё не закрыт.
+Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows source e641cb19/[47787417571/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47787417571) идёт. Source4: нет64 READY после56→64, причина неизвестна. Source5 добавляет bounded helper/startup diagnostics; продукт/READY/deadlines/gates неизменны. Failures сохранены; pin NOT_READY. Нужны оба native runners, actual56 upgrades, fresh install и сайт после Mac64.
+Windows Source5 e641cb19/[47787417571/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47787417571): native FAIL. NSIS/relaunch/MOUSE_READY64 PASS; avatar offer ошибочно идёт до did-finish-load. Исправляется порядок готовности; guard/installer/READY остаются. Failures сохранены; pin NOT_READY. Нужны полный source на двух runners, actual56 upgrades, fresh install и сайт.
 
-Предыдущий Mac63: [история](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Publisher0fecb8be/run47732284441/2:5/5 SUCCESS. Физические устройства не проверены; Mac ad-hoc.
+[Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
 ## Android62 — опубликован
 

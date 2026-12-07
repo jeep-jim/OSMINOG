@@ -1,0 +1,415 @@
+{
+  "schema": "mouse664-macos-publication-audit/v1",
+  "generatedAt": "2026-12-07T09:25:10.526213+00:00",
+  "status": "PUBLISHED_VERIFIED",
+  "version": "6.0.64",
+  "scope": "macos-arm64",
+  "source": {
+    "repository": "jeep-jim/OSMINOG",
+    "sha": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "branch": "mouse/macos-tools64",
+    "run": 47779692131,
+    "attempt": 1,
+    "workflow": ".github/workflows/mouse-macos-ui64.yml",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131",
+    "status": "completed",
+    "conclusion": "success",
+    "updatedAt": "2026-12-07T08:41:23Z",
+    "jobs": [
+      {
+        "id": 146495366610,
+        "name": "Mouse64 public identity and file rendezvous readiness",
+        "runner": "ubuntu-24.04",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131/job/146495366610"
+      },
+      {
+        "id": 146495366842,
+        "name": "Mouse64 glass chrome and retained profile contracts",
+        "runner": "ubuntu-24.04",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131/job/146495366842"
+      },
+      {
+        "id": 146498116356,
+        "name": "Mouse64 installed macOS arm64 editing tools",
+        "runner": "macos-26",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131/job/146498116356"
+      }
+    ],
+    "artifacts": {
+      "public-readiness": {
+        "id": 16041133187,
+        "name": "mouse64-public-readiness-1",
+        "job": "public-readiness",
+        "size": 469,
+        "sha256": "05531221f1bf26bc8dadb8f5cda428e1ed4e4dc6e1a50d592097f8246af00054",
+        "ordinaryMembers": 1,
+        "completeLocalZipCrcAndMemberAudit": true
+      },
+      "ui-contracts": {
+        "id": 16042147217,
+        "name": "mouse64-tv-contracts-1",
+        "job": "tv-contracts",
+        "size": 27098110,
+        "sha256": "3e5b516ac8415b2fc29ebe746bba14b3d427f8a7e47f5b6218f28622b2075766",
+        "ordinaryMembers": 243,
+        "completeLocalZipCrcAndMemberAudit": true
+      },
+      "macos": {
+        "id": 16042863712,
+        "name": "mouse64-macos-arm64-verification-1",
+        "job": "mouse-arm64",
+        "size": 28502507,
+        "sha256": "7939b41990e35dcd5cb8108e789797a569059ba8ec90237f25a1e24a62ba2432",
+        "ordinaryMembers": 279,
+        "completeLocalZipCrcAndMemberAudit": true
+      },
+      "macos-candidate": {
+        "id": 16043905670,
+        "name": "mouse64-macos-arm64-candidate",
+        "job": "mouse-arm64",
+        "size": 268495353,
+        "sha256": "a671968945e6a7e8128c2e51318d0157c7387e14dcc8e02f235dbf5ed0c91768",
+        "ordinaryMembers": 4,
+        "completeLocalZipCrcAndMemberAudit": true
+      }
+    },
+    "immutableFullMemberMap": "https://github.com/jeep-jim/OSMINOG-Releases/blob/e7189de4f62763215ad0aa8458922505db39636a/tools/mouse664-macos-pin.json"
+  },
+  "publisher": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "sha": "e7189de4f62763215ad0aa8458922505db39636a",
+    "branch": "mouse/publish64-macos-tools",
+    "run": 47783699273,
+    "attempt": 1,
+    "workflow": ".github/workflows/publish-mouse664-macos.yml",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273",
+    "status": "completed",
+    "conclusion": "success",
+    "updatedAt": "2026-12-07T09:20:27Z",
+    "jobs": [
+      {
+        "id": 146508569414,
+        "name": "preflight",
+        "runner": "ubuntu-24.04",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146508569414"
+      },
+      {
+        "id": 146508692529,
+        "name": "prepare",
+        "runner": "ubuntu-24.04",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146508692529"
+      },
+      {
+        "id": 146510932197,
+        "name": "fresh-macos",
+        "runner": "macos-26",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146510932197"
+      },
+      {
+        "id": 146520211657,
+        "name": "publish",
+        "runner": "ubuntu-24.04",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146520211657"
+      },
+      {
+        "id": 146523356318,
+        "name": "website",
+        "runner": "ubuntu-24.04",
+        "conclusion": "success",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146523356318"
+      }
+    ],
+    "artifacts": {
+      "prepared": {
+        "id": 16043003250,
+        "name": "mouse64-publisher-prepared-1",
+        "job": "prepare",
+        "size": 324156828,
+        "sha256": "b5c248b663000ad860003a5c47838ad7e7e5564dddc31013f5d3b5fb469b2375",
+        "localArchiveDownloaded": false,
+        "validation": "Exact API identity; consumed by successful fresh-macos and re-downloaded/hash-checked by successful publish job. The duplicate prepared ZIP was not downloaded locally."
+      },
+      "fresh-macos": {
+        "id": 16046165453,
+        "name": "mouse64-publisher-macos-1",
+        "job": "fresh-macos",
+        "size": 35141019,
+        "sha256": "a156f5d9f94ac04fc7951388b303ba77b974b93d5a5901f1c4056ecdbf554ee8",
+        "ordinaryMembers": 317,
+        "completeLocalZipCrcAndMemberAudit": true
+      },
+      "publication": {
+        "id": 16045014911,
+        "name": "mouse64-publication-1",
+        "job": "publish",
+        "size": 649432,
+        "sha256": "67d77eb4eedb34aa58a98a7075a2a548e57d1c80f8bbbaa907ca217694460e3e",
+        "ordinaryMembers": 2,
+        "completeLocalZipCrcAndMemberAudit": true
+      },
+      "website": {
+        "id": 16045672272,
+        "name": "mouse64-website-1",
+        "job": "website",
+        "size": 55842,
+        "sha256": "40d09ab214f982f288e1e534f2309af800f7b1b9c62e00858867760f8ec659ce",
+        "ordinaryMembers": 19,
+        "completeLocalZipCrcAndMemberAudit": true
+      }
+    }
+  },
+  "publicRelease": {
+    "id": 472043820,
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.64-arm64",
+    "target": "e7189de4f62763215ad0aa8458922505db39636a",
+    "prerelease": true,
+    "publishedAt": "2026-12-07T09:14:59Z",
+    "assetCount": 12,
+    "assets": [
+      {
+        "id": 844771091,
+        "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+        "size": 134499671,
+        "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c"
+      },
+      {
+        "id": 844770147,
+        "name": "Mouse-Browser-6.0.64-mac-arm64.zip",
+        "size": 134541986,
+        "sha256": "8fe1fdcb8889f5610c7b473c4314c7083cb61743df0cfaabf17024f367ed8978"
+      },
+      {
+        "id": 844770631,
+        "name": "mouse-build.json",
+        "size": 1892,
+        "sha256": "dc3877ceae28296c3c5a12cba7216a23652c4d8c52fb1c64c7963537302f5ece"
+      },
+      {
+        "id": 844770489,
+        "name": "mouse64-macos-publisher-evidence.zip",
+        "size": 35170458,
+        "sha256": "52dbf4a235a78a08c3a7a2d4b245d3b3eb7d175f19c06a0bc74fa13f838111ac"
+      },
+      {
+        "id": 844770064,
+        "name": "mouse64-macos-source-evidence.zip",
+        "size": 28537219,
+        "sha256": "022e6fc1881cd87d84acddf2c92139c3bb49cafa5b12d7e9fd718ff0a67098d7"
+      },
+      {
+        "id": 844771495,
+        "name": "mouse64-public-readiness-source-evidence.zip",
+        "size": 450,
+        "sha256": "f252f0fc0fec37235fc9648f3252332a2a31f299fb85a9f1104a0a73a3c38fe4"
+      },
+      {
+        "id": 844770931,
+        "name": "mouse64-ui-contracts-source-evidence.zip",
+        "size": 27079345,
+        "sha256": "bf3e6294902a362dc6fd65fd598709908a0bd2510bbe4087705397907e395929"
+      },
+      {
+        "id": 844770691,
+        "name": "Quadro-Browser-6.0.64-mac-arm64.dmg",
+        "size": 134499671,
+        "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c"
+      },
+      {
+        "id": 844771428,
+        "name": "README-Mouse-6.0.64.txt",
+        "size": 1554,
+        "sha256": "82bcb402b346a76705b7266f221aa4722e2e4757fcb996dbe1d3215ffcb0ef97"
+      },
+      {
+        "id": 844770445,
+        "name": "SHA256SUMS.txt",
+        "size": 1079,
+        "sha256": "c42f74aa83fcf1a832ecfe6bffa79fe9e6bd72c0538b9002c0e030ae77e6f806"
+      },
+      {
+        "id": 844770420,
+        "name": "source-SHA256SUMS.txt",
+        "size": 202,
+        "sha256": "9904c2d8e2552975ac9313643c1acf57e6caf8b1118d5174ac9d8da122bea4ac"
+      },
+      {
+        "id": 844771044,
+        "name": "verification-evidence.json",
+        "size": 115908,
+        "sha256": "a6c696eae23717e9ee734017ba87a55ba8aee937eeb9e2badedfd533d34a3db7"
+      }
+    ],
+    "snapshotSha256": "0525ff1224bd8f18b59b3e57d7b642a40bd08e7e02303d06f2fd3ff9979350c6"
+  },
+  "activation": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "mainCommit": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "onlyChangedFeed": "channels/mouse/macos-arm64.json",
+    "oldVersion": "6.0.63",
+    "newVersion": "6.0.64",
+    "oldBlob": "3499e8228ece69ba788af963f455a38d5c63da6d",
+    "newBlob": "6561e1de4df71f6475c48090257de3bfc5c429f8",
+    "protectedFeedsAndPredecessorsPreserved": true
+  },
+  "independentNativeAcceptance": {
+    "passed": true,
+    "exactSource": {
+      "attempt": "1",
+      "runId": "47779692131",
+      "sha": "e5c7d8a927fc320db8ff89d9599f438f136f3d23"
+    },
+    "separateExecution": {
+      "attempt": "1",
+      "runId": "47783699273",
+      "sha": "e7189de4f62763215ad0aa8458922505db39636a"
+    },
+    "readers": [
+      "installed-native",
+      "avatar",
+      "notebook-capture-controls",
+      "documents",
+      "actual63-upgrade"
+    ],
+    "originalEvidenceUnmodified": true,
+    "freshOrdinaryMembers": 317,
+    "actualPublished63To64Upgrade": true
+  },
+  "publicDelivery": {
+    "package": {
+      "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+      "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+      "size": 134499671
+    },
+    "github": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.64-arm64/Mouse-Browser-6.0.64-mac-arm64.dmg",
+      "anonymousFullGet": true,
+      "requestAuthorizationHeader": false,
+      "finalHost": "release-assets.githubusercontent.com",
+      "package": {
+        "size": 134499671,
+        "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c"
+      },
+      "completedAt": "2026-12-07T09:18:59.974095+00:00"
+    },
+    "site": {
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg",
+      "size": 134499671,
+      "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+      "anonymousFullGet": true,
+      "sameOriginNoRedirect": true,
+      "headVerified": true,
+      "rangeVerified": true,
+      "elapsedSeconds": 14.176
+    },
+    "pages": [
+      {
+        "url": "https://mouse.black/",
+        "sha256": "0e7aeac7e9d4a6bfa490c6fe07ed4d7443698939a8816460b617bf943b0deeb0",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/ru/",
+        "sha256": "0e7aeac7e9d4a6bfa490c6fe07ed4d7443698939a8816460b617bf943b0deeb0",
+        "visibleDownloadsVerified": true
+      },
+      {
+        "url": "https://mouse.black/en/",
+        "sha256": "592e90e676dc3764460edd0aee8db949008dad198917568f26b95d42aa24b8ab",
+        "visibleDownloadsVerified": true
+      }
+    ],
+    "catalogVerified": true,
+    "downloadScriptVerified": true,
+    "metadataRecheckedAfterFullDownloads": true
+  },
+  "preservedChannels": {
+    "windows": {
+      "version": "6.0.56",
+      "feed": "platforms/windows/mouse-x64/latest.json",
+      "beforeBlob": "073bdd823fab4dc37dcac312c6b11f9859506703",
+      "afterBlob": "073bdd823fab4dc37dcac312c6b11f9859506703",
+      "catalogPreserved": true
+    },
+    "linux": {
+      "version": "6.0.42",
+      "feed": "platforms/linux/mouse-x64/latest.json",
+      "beforeBlob": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+      "afterBlob": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+      "catalogPreserved": true
+    },
+    "android": {
+      "version": "6.0.62",
+      "feed": "channels/mouse/home-android.json",
+      "beforeBlob": "f4cea15a0d6e319dbf5c4d39c9b9bee4a0f7d98c",
+      "afterBlob": "f4cea15a0d6e319dbf5c4d39c9b9bee4a0f7d98c",
+      "catalogPreserved": true
+    },
+    "androidTv": {
+      "version": "1.0.1",
+      "feed": "platforms/android/mouse-tv/latest.json",
+      "beforeBlob": "c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea",
+      "afterBlob": "c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea",
+      "catalogPreserved": true
+    }
+  },
+  "receiptIdentities": {
+    "publicationReceipt": {
+      "size": 2860505,
+      "sha256": "57b5a05f269b44e14a608ab7edb4a5c156d61f659bb494688277c675b26adfc1"
+    },
+    "hostedWebsiteReceipt": {
+      "size": 2896,
+      "sha256": "39bdeb68b45d880583aeed693ed581d2717eddc64beea5e07e6079475a9af0cb"
+    },
+    "independentFreshNative": {
+      "size": 3030,
+      "sha256": "cc67ad992531cadec2b6ac684a0cb8d59ed8ec0249bf640f123833baa00bf10c"
+    },
+    "independentGitHubDmg": {
+      "size": 651,
+      "sha256": "0ef016351e518ff5bd9ddf33f30b604478e814ca6033d8ca67d7291b807785c7"
+    },
+    "independentWebsiteReadback": {
+      "size": 2693,
+      "sha256": "4c632bc01c59f4100654e147412ef4a3a2a09899a21da449589309e8cb077961"
+    },
+    "releaseSnapshot": {
+      "size": 7656,
+      "sha256": "03cc6d3e67cac487daa5ea28d180ff284bb6748fa6f1ea11007f21bc8f60934f"
+    }
+  },
+  "limits": {
+    "signing": "ad-hoc",
+    "notarized": false,
+    "physicalUserMacVerified": false,
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false,
+    "nativeEnvironment": "Hosted macos-26 Apple Silicon runner; source run and a separate publisher installation.",
+    "passiveObserver": {
+      "inputPosted": false,
+      "permissionRequested": false,
+      "nativeExitCode": 0,
+      "cleanupDiagnostics": [
+        {
+          "at": "2026-12-07T09:08:07.644131+00:00",
+          "message": "[Errno 1] Operation not permitted",
+          "phase": "observerGroupStop"
+        },
+        {
+          "at": "2026-12-07T09:08:07.898319+00:00",
+          "message": "[Errno 1] Operation not permitted",
+          "phase": "observerGroupKill"
+        }
+      ],
+      "role": "Diagnostic only; two observer-group EPERM cleanup records did not replace or weaken native acceptance."
+    }
+  }
+}

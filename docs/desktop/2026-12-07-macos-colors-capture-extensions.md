@@ -112,3 +112,62 @@ Source10 `ad7ff2db50e01422e0833ffd1154e4372b429dd9`, [run47776336371/1](https://
 DMG `Mouse-Browser-6.0.64-mac-arm64.dmg`:134499671B/SHA256 `a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c`. Publisher `e7189de4f62763215ad0aa8458922505db39636a`, [run47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273), branch `mouse/publish64-macos-tools`: preflight146508569414, prepare146508692529, fresh-macos146510932197 и publish146520211657 завершены SUCCESS; website146523356318 выполняется. Независимый fresh replay проверил полный artifact16046165453/35141019B,317members, unchanged inventories и все frozen raw readers, включая реальный63→64 и кнопку Update.
 
 Этот статус ещё не закрывает whole publisher/site/public-download acceptance. Сохраняются ad-hoc/no notarization и отсутствие физической приёмки на Mac владельца. Windows требует законченный Mac64 publisher/site и отдельные Windows source/fresh/56→64/public-byte gates.
+
+## 07.12.2026 — Mac 6.0.64 опубликован, native и публичная доставка подтверждены
+
+**Mac 6.0.64 для Apple Silicon опубликован.** Итоговый publisher run завершён `SUCCESS`; его `updated_at` — 2026-12-07T09:20:27Z (16:20:27 KRAT). [Скачать DMG с mouse.black](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg), [публичный релиз](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.64-arm64), [компактный audit JSON](evidence/mouse664-macos-publication.json).
+
+Принята точная сборка Source11 `e5c7d8a927fc320db8ff89d9599f438f136f3d23`, [run 47779692131, attempt 1](https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131), ветка `mouse/macos-tools64`. Независимая повторная установка и публикация выполнены publisher `e7189de4f62763215ad0aa8458922505db39636a`, [run 47783699273, attempt 1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273), ветка `mouse/publish64-macos-tools`. Все три source jobs и все пять publisher jobs успешны:
+
+| Прогон | Job | ID / журнал | Runner | Итог |
+| --- | --- | --- | --- | --- |
+| Source | Mouse64 public identity and file rendezvous readiness | [146495366610](https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131/job/146495366610) | ubuntu-24.04 | SUCCESS |
+| Source | Mouse64 glass chrome and retained profile contracts | [146495366842](https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131/job/146495366842) | ubuntu-24.04 | SUCCESS |
+| Source | Mouse64 installed macOS arm64 editing tools | [146498116356](https://github.com/jeep-jim/OSMINOG/actions/runs/47779692131/job/146498116356) | macos-26 | SUCCESS |
+| Publisher | preflight | [146508569414](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146508569414) | ubuntu-24.04 | SUCCESS |
+| Publisher | prepare | [146508692529](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146508692529) | ubuntu-24.04 | SUCCESS |
+| Publisher | fresh-macos | [146510932197](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146510932197) | macos-26 | SUCCESS |
+| Publisher | publish | [146520211657](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146520211657) | ubuntu-24.04 | SUCCESS |
+| Publisher | website | [146523356318](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273/job/146523356318) | ubuntu-24.04 | SUCCESS |
+
+Source и отдельный fresh publisher подтвердили установленный DMG: профиль и перезапуск, выбор аватара, блокнот, захват и редактирование изображений, цветовые controls, расширения, Finder/document viewers/ImageIO, реальный переход опубликованного 6.0.63 → 6.0.64 и кнопку обновления. Сохранены исправления равномерного затемнения окна выбора Мауса без дёргания открытых страниц при наведении; в загрузках показаны имя файла и один размер вверху слева рядом с отметкой выбора. Полный fresh архив независимо перечитан: **317 обычных файлов**, каждый CRC/размер/SHA256, все пять frozen source readers и точное совпадение upgrade receipt; исходные bytes после чтения не изменились.
+
+### Зафиксированные workflow archives
+
+Полные карты source members уже хранятся в [неизменяемом READY pin](https://github.com/jeep-jim/OSMINOG-Releases/blob/e7189de4f62763215ad0aa8458922505db39636a/tools/mouse664-macos-pin.json); здесь приведены только итоговые контейнеры.
+
+| Архив | Artifact ID | Размер, bytes | SHA256 ZIP |
+| --- | --- | ---: | --- |
+| Source: public-readiness | `16041133187` | 469 | `05531221f1bf26bc8dadb8f5cda428e1ed4e4dc6e1a50d592097f8246af00054` |
+| Source: ui-contracts | `16042147217` | 27,098,110 | `3e5b516ac8415b2fc29ebe746bba14b3d427f8a7e47f5b6218f28622b2075766` |
+| Source: macos | `16042863712` | 28,502,507 | `7939b41990e35dcd5cb8108e789797a569059ba8ec90237f25a1e24a62ba2432` |
+| Source: macos-candidate | `16043905670` | 268,495,353 | `a671968945e6a7e8128c2e51318d0157c7387e14dcc8e02f235dbf5ed0c91768` |
+| Publisher: prepared | `16043003250` | 324,156,828 | `b5c248b663000ad860003a5c47838ad7e7e5564dddc31013f5d3b5fb469b2375` |
+| Publisher: fresh-macos | `16046165453` | 35,141,019 | `a156f5d9f94ac04fc7951388b303ba77b974b93d5a5901f1c4056ecdbf554ee8` |
+| Publisher: publication | `16045014911` | 649,432 | `67d77eb4eedb34aa58a98a7075a2a548e57d1c80f8bbbaa907ca217694460e3e` |
+| Publisher: website | `16045672272` | 55,842 | `40d09ab214f982f288e1e534f2309af800f7b1b9c62e00858867760f8ec659ce` |
+
+Source archives проверены полностью локально (1 / 243 / 279 / 4 обычных members соответственно); fresh — 317, publication — 2, website — 19. `prepared` привязан к точному API record и использован успешными hosted jobs; publisher повторно загрузил и проверил его hash. Его дублирующий 324 MB ZIP локально не скачивался. Исходные неуспешные прогоны и их данные не переименованы в успешные.
+
+### Публичные bytes и каналы
+
+DMG `Mouse-Browser-6.0.64-mac-arm64.dmg`: **134,499,671 bytes**, SHA256 `a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c`. Полный анонимный GET с GitHub и отдельный полный GET с `mouse.black` совпали с точным пакетом, установленным в source/fresh CI. Для сайта также успешны `HEAD`, `Range`, доставка без redirect, `/`, `/ru/`, `/en/`, `downloads.json` и `downloads-current.js`; feeds/catalog повторно проверены после скачивания. Первые пять локальных чтений каталога видели предыдущую версию; итоговая проверка прошла после распространения 6.0.64 без ослабления условий.
+
+App ZIP `Mouse-Browser-6.0.64-mac-arm64.zip`: **134,541,986 bytes**, SHA256 `8fe1fdcb8889f5610c7b473c4314c7083cb61743df0cfaabf17024f367ed8978`. Release `472043820` содержит ровно **12** проверенных assets; tag `quadro-macos-v6.0.64-arm64` указывает на publisher `e7189de4f62763215ad0aa8458922505db39636a`. Release snapshot SHA256: `0525ff1224bd8f18b59b3e57d7b642a40bd08e7e02303d06f2fd3ff9979350c6`.
+
+Канал активирован отдельным commit `13ed6dddd0122a6454903eec72fc7d15dc5dc27a` в `OSMINOG-Releases/main`: изменён только `channels/mouse/macos-arm64.json`, прежний blob `3499e8228ece69ba788af963f455a38d5c63da6d` → `6561e1de4df71f6475c48090257de3bfc5c429f8`. Предыдущие releases/tags и остальные листья registry сохранены. Состояние остальных каналов в момент завершения Mac-публикации:
+
+| Канал | Публичная версия | Сохранённый feed blob |
+| --- | --- | --- |
+| windows | 6.0.56 | `073bdd823fab4dc37dcac312c6b11f9859506703` |
+| linux | 6.0.42 | `a2785eb072ab4e564d063e5618c2f5fb8c516da6` |
+| android | 6.0.62 | `f4cea15a0d6e319dbf5c4d39c9b9bee4a0f7d98c` |
+| androidTv | 1.0.1 | `c3c8e6fd5a6e8ecd82cb2c8f09c83b0d35b977ea` |
+
+Publication receipt: **2,860,505 bytes**, SHA256 `57b5a05f269b44e14a608ab7edb4a5c156d61f659bb494688277c675b26adfc1`. Hosted website receipt: **2,896 bytes**, SHA256 `39bdeb68b45d880583aeed693ed581d2717eddc64beea5e07e6079475a9af0cb`. Независимая полная проверка сайта: SHA256 `4c632bc01c59f4100654e147412ef4a3a2a09899a21da449589309e8cb077961`; полный GitHub DMG readback: SHA256 `0ef016351e518ff5bd9ddf33f30b604478e814ca6033d8ca67d7291b807785c7`. Проверенный Mac anchor для последующей Windows-публикации сформирован из этих итоговых receipts и принят существующими Windows pin/receipt validators.
+
+### Границы подтверждения
+
+Релиз имеет статус **prerelease**. Подпись Mac остаётся **ad-hoc**, notarization/Developer ID отсутствуют. Native-проверки выполнены на hosted `macos-26` Apple Silicon, включая отдельную fresh установку publisher; физический Mac владельца не проверен. `physicalPhoneVerified=false` и `fullAcceptance=false` в публичном receipt сохранены. Пассивный observer не отправлял ввод и не запрашивал разрешения; его два диагностических `EPERM` при завершении группы процессов записаны отдельно, native exit code — `0`. Native/public gates приняты по собственным исходным доказательствам.
+
+Эта запись закрывает только Mac64. Windows56 → Windows64 ведётся отдельной задачей; её текущую стадию следует отражать по собственному source/publisher прогону.
