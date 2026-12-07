@@ -1,10 +1,12 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac6.0.63 опубликован: исправлено мигание плашки раскладки при наборе.** [Задача/история](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json).
+07.12.2026 KRAT. **6.0.64: Mac, затем Windows.** [Mac: задача и проверка](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
-Source `3ef8811b` / [47729990625/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47729990625): 714 contracts и native PASS. Publisher `0fecb8be` / [47732284441/2](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47732284441): 5/5 SUCCESS; fresh install/62→63/сайт PASS. Release 471733670; feed 0c12a2f7. Полные 12 public GET / 447575441 B и DMG сайта совпали; 5122 остальных leaves сохранены.
+Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273): preflight/prepare/fresh/publish SUCCESS; website идёт. Чистая установка,63→64 и независимые raw readers PASS; весь выпуск ещё не закрыт.
 
-Плашка остаётся при незавершённом слове и обновлении редактора; Apply только к актуальному тексту. Пределы: ad-hoc, физический Mac и живой ChatGPT не проверены. История отказов сохранена в задаче. [Предыдущий Mac62](docs/desktop/2026-12-06-macos-notebook-files-ui.md), [Mac61](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Следующий шаг — обычное обновление на Mac владельца.
+Windows source e641cb19/[47787417571/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47787417571) идёт. Source4: нет64 READY после56→64, причина неизвестна. Source5 добавляет bounded helper/startup diagnostics; продукт/READY/deadlines/gates неизменны. Failures сохранены; pin NOT_READY. Нужны оба native runners, actual56 upgrades, fresh install и сайт после Mac64.
+
+Предыдущий Mac63: [история](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Publisher0fecb8be/run47732284441/2:5/5 SUCCESS. Физические устройства не проверены; Mac ad-hoc.
 
 ## Android62 — опубликован
 
@@ -14,7 +16,7 @@ Source `3ef8811b` / [47729990625/1](https://github.com/jeep-jim/OSMINOG/actions/
 
 [Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
 
-База сайта: Mac63/Win56/Linux42; [site audit (история62/63)](docs/website/2026-11-22-mouse-black-launch.md) 07.12 09:28, run47732284441/2, полный DMG GET PASS, 27/27 сверок feeds/catalog; прямой DNS blocked.
+История сайта: Mac63/Win56/Linux42; [site audit (история62/63)](docs/website/2026-11-22-mouse-black-launch.md) 07.12 09:28, run47732284441/2, полный DMG GET PASS, 27/27 сверок feeds/catalog; прямой DNS blocked.
 
 ## Предыдущая публичная база59
 
