@@ -937,3 +937,32 @@ The source workflow stays frozen at 15376 bytes / `2591265e0028a32c9d0d1f6a72071
 At 2026-12-07 21:26:07 UTC (08.12.2026 04:26:07 KRAT), root moved `mouse/windows-parity64` by a non-forced exact-head update from Source25 `3e5c908e5855fb7b0cb77de662ee1a2454c50bde` to `20dbedc7f7c0b91eda9587a4742a0545858d0e01` (tree `26e945b1a5ace5c2b69076b7eacc852cd765defb`). Full root readback verified all four implementation/test blobs, both task files, the unchanged 15376-byte workflow and the sole parent before activation. No branch merge into main was used.
 
 GitHub registered [whole source run 47922856489/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47922856489) at 21:26:09 UTC for this exact source and push event. Initial readback: public readiness job `146990251394` SUCCESS; UI job `146990251984` in progress. No whole-source, native, fresh-install or publication success is claimed at this stage. Source/publisher pins and protected public channels remain unchanged.
+
+
+## Source26 terminal failure and Source27 scope — 08.12.2026 KRAT
+
+[Whole source run 47922856489/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47922856489) for exact source `20dbedc7f7c0b91eda9587a4742a0545858d0e01` finished FAILURE. Public readiness job `146990251394` and UI job `146990251984` finished SUCCESS. The complete mandatory Node/Python step ran 21:26:37–21:27:21 UTC and all nine Chromium/raw-PNG families passed at 21:32:48 UTC. Primary job `146994796425` passed native compilation, core contracts/dependency audit and NSIS build; step11 ran 21:36:23–21:54:54 UTC and failed. Modern job `147009358941` was SKIPPED. No sealed candidate or modern archive was produced.
+
+The original primary terminal was fetched once by root: 107039 UTF-8 bytes / SHA-256 `02d2ca0d10270e5c13d6dfb493c5d5f18170bf8c755c6346d88dd79788368906`. It is retained byte-for-byte with original run/jobs/artifacts API responses and a bounded manifest in [checkpoint 9d2040aed9f48c43e7651c7b126669449a483717](https://github.com/jeep-jim/OSMINOG/tree/9d2040aed9f48c43e7651c7b126669449a483717/docs/desktop/evidence/source26-failure), reachable as `mouse/prepare64-source26-failure` (tree `d473196e705066e9b15d061268b699d5be1ebc57`). Root verified all five full file readbacks and the branch target.
+
+The terminal contains both actual published56 update markers, each with one cleanup attempt and 47 ms elapsed, followed by the completed retained installed wrapper. Current WRITE PID8184 exited0; READ PID8240 and second READ PID8336 exited0; profile/cookie restart and wheel tutorial restart markers are present. The retained wrapper printed `MOUSE_WINDOWS_INSTALLED_X64_VERIFICATION_PASS`. This does not establish whole native acceptance: the subsequent package inspection failed before `retained-features` and the avatar/notebook/documents/connections/tools native suites in `mouse664-windows-native.py`.
+
+Exact fatal condition: `Error: "mouse/avatars/manifest.json" was not found in this archive` from `@electron/asar.extractFile`, called by `tools/mouse664-windows-common.py:329` through `mouse664-windows-native.py:298`. No source26 raw ZIP/member inventory has been independently read. Existing MaxListeners and other historical diagnostics remain in the original terminal; they are not substituted for this fatal cause.
+
+### Artifact API observations only
+
+| Artifact | ID | ZIP bytes | API SHA-256 |
+|---|---:|---:|---|
+| `mouse64-windows-x64-verification-1` | 16108074645 | 131765006 | `1c18f9c4e364fa69e70eb6e1b93553a0040a3bc9ee02c89efb1cd4a364a593cd` |
+| `mouse64-windows-ui-contracts-1` | 16106981104 | 27061950 | `e44f71f9c2f2eb26aeca8074a11163084665f5c3a54bed938f23de34f9957b6c` |
+| `mouse64-windows-public-readiness-1` | 16104973119 | 470 | `93d8e31a5aa55dd005a6765b0144607b591ff375a7b07e3e91cc0fc5fd45c7e8` |
+
+### Source27 correction under review
+
+The locked dependency is `@electron/asar@3.4.1`, recorded in the exact source `desktop/package-lock.json` with integrity `sha512-i4/rNPRS84t0vSRa2HorerGRXWyF4vThfHesw0dmcWHp+cspK743UanA0suA5Q5y8kzY2y6YKrvbIUn69BCAiA==`. Its filesystem lookup follows the host path separator. The native inspector was passing canonical Git inventory names using forward slashes directly into that host-specific lookup. The runtime catalog and Windows builder use the real nested avatar directory; absence from the complete installed archive has not been established by the failed lookup.
+
+Windows author prepared object-only implementation `6110f85b2517a7005fe24fbf1136902a2de6f77d`, sole parent Source26, with one file: `tools/mouse664-windows-common.py`, 19713 bytes / SHA-256 `9da910f140115eb4f0d317e2451c9ae6093bd306d8bdeef1f433fe135458cbe4`, Git blob `e64622a5ef43d0e3ba9ad1b56d717d48f2bbf706`. The change imports `node:path` in the existing embedded Node inspection program and uses `path.normalize(n)` only at `extractFile`. Canonical inventory keys, every expected source hash, full package inventory, package/version, generated preload, retired-runtime refusal, ASAR and native-addon identities remain unchanged.
+
+Root independently fetched the complete implementation, matched the size/hash, reversed exactly those two substitutions to the entire original file and compiled the embedded JavaScript. The downstream native reader recomputes the same complete canonical `sourceFileHashes` map and compares unchanged ASAR/addon identities; the frozen publisher invokes this source-bound reader. No paired schema/reader or publisher change is needed for this lookup-boundary correction. A mandatory real-ASAR regression is being prepared; no actual new Node/Windows execution is claimed before that runs.
+
+Source26 is not accepted and no failed-source artifact is promoted. Source27 will retain the complete source workflow, two source Windows runners, independent full archive acceptance, fresh publisher installation and public byte/site gates. Publisher remains NOT_READY; public Windows56 and published Mac64/other channels remain unchanged.
