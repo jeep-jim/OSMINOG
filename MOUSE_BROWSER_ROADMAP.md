@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac64, затем Windows64 — в работе.** [Задача и доказательства](docs/desktop/2026-12-07-macos-colors-capture-extensions.md). Source8 cb354e62/run47771274724/1: UI и appearance обеих тем PASS; notebook FAIL при чтении уничтоженного extension view в fixture. Source9 удерживает actual WebContents до close;23JS/17Python PASS, native pending. Плавные края и активная вкладка готовы. Порядок: Mac native/fresh/public→публикация, затем Windows56→64. Windows HEIC fallback/WIC/P3 probe47773803682 идёт; каналы Mac63/Windows56.
+07.12.2026 KRAT. **Mac64, затем Windows64 — в работе.** [Задача и доказательства](docs/desktop/2026-12-07-macos-colors-capture-extensions.md). Source9 438109b6/run47773914931/1: UI FAIL на замере Settings800px; native skipped. Source10 ждёт новый viewport/layout и конец анимации; строгие границы сохранены. По новому поручению downloads: имя снизу, один размер сверху слева от checkbox. Порядок: Mac native/fresh/public→публикация, затем Windows56→64. Windows HEIC/WIC/P3 probe47773803682 PASS обоих runners; это component proof. Каналы Mac63/Windows56.
 
 **Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 

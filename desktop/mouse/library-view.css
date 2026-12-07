@@ -38,8 +38,8 @@
 #library-dialog[data-kind=downloads] #library-rows[data-view=list] .library-actions{grid-column:2/4;grid-row:2;justify-content:flex-start}
 #library-dialog[data-kind=downloads] #library-rows[data-view=list] .library-body{grid-column:2/4}
 #library-dialog[data-kind=downloads] #library-rows[data-view=list] .library-remove{margin-left:auto}
-/* Files open from their content; names and actions live in the native context
-   menu. Keep a fixed preview box so lazy decoding cannot move selection. */
+/* Files open from their content. Downloads retain a visible filename below
+   the fixed preview box so lazy decoding cannot move selection. */
 #library-dialog #library-rows .library-content-only .library-file-open{display:block;width:100%;min-height:0;padding:0;border:0;background:transparent;white-space:normal;text-align:left;-webkit-line-clamp:unset;cursor:pointer;user-select:none;touch-action:pan-y}
 #library-dialog #library-rows .library-content-only .library-file-open:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:5px}
 #library-dialog #library-rows .library-file-open .library-visual{width:100%;min-height:0;padding:0;display:flex}
@@ -52,6 +52,11 @@
 #library-dialog #library-rows[data-view=grid] .library-file-open .library-icon{width:100%;height:112px;box-sizing:border-box;object-fit:contain}
 #library-dialog #library-rows .library-file-open.library-text-preview{padding:8px;max-height:130px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 #library-dialog #library-rows[data-view=grid] .library-file-open.library-text-preview{margin-top:0;min-height:112px}
+#library-dialog[data-kind=downloads] #library-rows>.library-row{padding-top:34px}
+#library-dialog[data-kind=downloads] #library-rows>.library-row .library-check{position:absolute;top:8px;right:8px;margin:0}
+#library-dialog[data-kind=downloads] .library-file-size{position:absolute;top:8px;left:10px;right:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:10px;line-height:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+#library-dialog .library-filename{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;white-space:normal;min-height:36px;padding-top:4px;font-size:12px;line-height:1.5}
+#library-dialog [data-view=grid] .library-filename{text-align:center}
 
 /* Library641: the same glass, semantic color icons and quiet cards as Settings.
    Every existing row, checkbox and action keeps its original native binding.

@@ -120,3 +120,56 @@ test('an oversized or absent corner payload cannot replace the last active geome
  const f=fixture(),current=corners();f.mask(current);f.call(open);assert.equal(f.mask(null),false);assert.equal(f.mask(Array.from({length:101},()=>corners()[0])),false);
  f.call({open:false});assert.deepEqual(f.cornerPaints.at(-1),current);
 });
+
+const vm=require('node:vm'),{settledSettingsViewport,assertSettingsViewport}=require('../tools/mouse-settings-overlay-ui-check.cjs');
+function viewportFixture(stages,{failure}={}){
+ const target={width:800,height:650},guest={id:'owned-a',x:0,y:74,width:440,height:541};
+ const rect=values=>({...values,toJSON(){return{...values};}});
+ let state={viewport:{width:1440,height:960},layoutCount:7,box:{x:640,y:46,width:800,height:880,right:1440},transform:'none',opacity:'1',animations:[],panels:[{...guest,width:1080}]};
+ const model={slots:{p1:'owned-a'}},slot={id:'',closest:()=>({dataset:{pane:'p1'}}),getBoundingClientRect:()=>rect({x:guest.x,y:guest.y,width:guest.width,height:guest.height})};
+ const panel={open:true,getBoundingClientRect:()=>rect(state.box),getAnimations:()=>state.animations.map(playState=>({playState}))};
+ const context=vm.createContext({innerWidth:1440,innerHeight:960,MouseTest:{model},integration:{layouts:Array.from({length:7},()=>({panels:state.panels}))},document:{querySelector:selector=>{assert.equal(selector,'#settings-dialog');return panel;},querySelectorAll:selector=>{assert.equal(selector,'[data-settings-native-page]');return[slot];}},getComputedStyle:element=>{assert.equal(element,panel);return{transform:state.transform,opacity:state.opacity};}});
+ const calls=[],observations=[];let disposed=0;
+ const run=(fn,args)=>{context.args=args;return vm.runInContext('('+fn.toString()+')(args)',context);};
+ const settled={viewport:target,layoutCount:8,box:{x:280,y:46,width:520,height:569,right:800},transform:'none',opacity:'1',animations:[],panels:[guest]};
+ const page={
+  async evaluate(fn){return structuredClone(run(fn));},
+  async setViewportSize(value){calls.push(structuredClone(value));},
+  async waitForFunction(fn,args,...options){
+   assert.deepEqual(options,[],'Keep the existing page default 30s deadline without an override');if(failure)throw failure;
+   for(const change of stages){
+    state={...settled,...change};context.innerWidth=state.viewport.width;context.innerHeight=state.viewport.height;context.integration.layouts=Array.from({length:state.layoutCount},()=>({panels:state.panels}));
+    const value=run(fn,args);observations.push(structuredClone(value));
+    if(value)return{async jsonValue(){return structuredClone(value);},async dispose(){disposed++;}};
+   }
+   throw Error('Fixture has no settled viewport receipt');
+  }
+ };
+ return{page,target,calls,observations,disposed:()=>disposed};
+}
+test('minimum Settings measurement waits for the requested viewport, fresh matching guest receipt and finished entrance',async()=>{
+ const f=viewportFixture([
+  {viewport:{width:1440,height:960},box:{x:640,y:46,width:800,height:880,right:1440}},
+  {layoutCount:7},
+  {panels:[{id:'owned-a',x:0,y:74,width:1080,height:541}]},
+  {panels:[]},
+  {transform:'matrix(1, 0, 0, 1, 0.4, 0)',opacity:'0.99',animations:['running']},
+  {animations:['running']},
+  {}
+ ]);
+ const observed=await settledSettingsViewport(f.page,f.target);assertSettingsViewport(observed,f.target);
+ assert.deepEqual(f.calls,[f.target]);assert.deepEqual(f.observations.slice(0,-1),Array(6).fill(false));assert.equal(f.disposed(),1);
+ assert.deepEqual(observed.box,{x:280,y:46,width:520,height:569,right:800});assert.equal(observed.layoutCount,8);
+});
+test('settled Settings overflow is returned for a strict assertion, never hidden by a wait-for-valid-bounds loop',async()=>{
+ for(const box of [{x:-1,y:46,width:520,height:569,right:519},{x:0,y:46,width:800.01,height:569,right:800.01},{x:282,y:46,width:520,height:569,right:802}]){
+  const f=viewportFixture([{box}]),observed=await settledSettingsViewport(f.page,f.target);
+  assert.deepEqual(observed.box,box,'Keep the exact failing measurement for raw failure diagnostics');
+  assert.throws(()=>assertSettingsViewport(observed,f.target),error=>error.code==='ERR_ASSERTION'&&error.message.includes(JSON.stringify(observed)));
+  assert.equal(f.observations.length,1);assert.deepEqual(f.calls,[f.target]);assert.equal(f.disposed(),1);
+ }
+});
+test('a missing minimum-window layout receipt propagates the existing deadline without resizing again',async()=>{
+ const failure=new Error('page.waitForFunction: Timeout 30000ms exceeded.'),f=viewportFixture([],{failure});
+ await assert.rejects(settledSettingsViewport(f.page,f.target),error=>error===failure);assert.deepEqual(f.calls,[f.target]);assert.equal(f.disposed(),0);
+});

@@ -2,7 +2,6 @@
 // Runs the complete shipped shell. Native composition is a DI boundary here;
 // installed macOS acceptance separately proves the real surfaces and input.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),assert=require('node:assert/strict');
-const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');const {chromium}=require(modulePath);
 const root=path.resolve(__dirname,'../desktop/mouse'),output=path.resolve(process.env.MOUSE_SETTINGS_UI_OUTPUT||'mouse-settings-overlay-ui-evidence');
 const fixtureVersion=process.env.MOUSE_UI_VERSION||'6.0.61';assert.ok(['6.0.61','6.0.62','6.0.63','6.0.64'].includes(fixtureVersion),'unsupported settings fixture version');
 const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
@@ -20,6 +19,32 @@ const fixture='window.__mouseSettingsFixtureVersion='+JSON.stringify(fixtureVers
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<script src="ai-icons.js">','<script src="owned-overlay-fixture.js"></script><script src="ai-icons.js">');
 function checkpoint(stage,details={}){fs.writeFileSync(path.join(output,"progress.json"),JSON.stringify({stage,...details,at:new Date().toISOString()},null,2)+"\n");}
 function rectangles(){return{stage:document.querySelector('#stage').getBoundingClientRect().toJSON(),panes:[...document.querySelectorAll('.pane .page-slot')].map(e=>e.getBoundingClientRect().toJSON()),ai:document.querySelector('#ai-slot').getBoundingClientRect().toJSON()};}
+async function settledSettingsViewport(page,viewport){
+ const before=await page.evaluate(()=>integration.layouts.length);
+ await page.setViewportSize(viewport);
+ // setViewportSize's protocol acknowledgement is not a renderer layout
+ // receipt. Observe the requested viewport, the actual current guest bounds
+ // and the finished entrance together; never wait for the bounds assertion
+ // itself to become true. A settled overflow must still fail below.
+ const handle=await page.waitForFunction(({before,width,height})=>{
+  if(innerWidth!==width||innerHeight!==height||integration.layouts.length<=before)return false;
+  const panel=document.querySelector('#settings-dialog'),style=getComputedStyle(panel);
+  if(!panel.open||style.transform!=='none'||style.opacity!=='1'||panel.getAnimations().some(animation=>!['finished','idle'].includes(animation.playState)))return false;
+  const model=MouseTest.model,panels=integration.layouts.at(-1)?.panels||[];
+  const slots=[...document.querySelectorAll('[data-settings-native-page]')].map(slot=>{
+   const pane=slot.closest('.pane'),id=pane?(pane.dataset.pane==='p0'?model.classicTabId:model.slots[pane.dataset.pane]):slot.id==='ai-slot'?model.aiId:slot.id==='ai-preview-slot'?model.aiPreviewId:null;
+   return{id,bounds:slot.getBoundingClientRect().toJSON()};
+  });
+  if(!slots.length||slots.length!==panels.length||slots.some(slot=>!slot.id||!panels.some(panel=>panel.id===slot.id&&['x','y','width','height'].every(key=>panel[key]===slot.bounds[key]))))return false;
+  return{viewport:{width:innerWidth,height:innerHeight},box:panel.getBoundingClientRect().toJSON(),transform:style.transform,opacity:style.opacity,layoutCount:integration.layouts.length,panels,slots};
+ },{before,...viewport});
+ try{return await handle.jsonValue();}finally{await handle.dispose();}
+}
+function assertSettingsViewport(observed,viewport){
+ const box=observed.box;
+ assert.deepEqual(observed.viewport,viewport,'Settings measurement belongs to the requested viewport');
+ assert.ok(box.x>=0&&box.width<=viewport.width&&box.right<=viewport.width+1,'Settled Settings stays within the minimum window: '+JSON.stringify(observed));
+}
 async function pixels(page,png,points){
  return page.evaluate(async({base64,points})=>{
   const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
@@ -366,7 +391,7 @@ async function flashTransferLayout(browser,origin){
  }catch(error){await page.screenshot({path:path.join(output,'flash-transfers-failure.png'),fullPage:true}).catch(()=>{});throw error;}
  finally{await page.close();}
 }
-async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[],quickPanels=[],bars=[],settingsActions=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}if(name==='/mouse-flash-crypto.js'){res.setHeader('Content-Type','text/javascript');fs.createReadStream(path.resolve(root,'../mouse-flash-crypto.js')).pipe(res);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
+async function main(){const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');const {chromium}=require(modulePath);fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[],quickPanels=[],bars=[],settingsActions=[];let browser,page,minimumWindow;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}if(name==='/mouse-flash-crypto.js'){res.setHeader('Content-Type','text/javascript');fs.createReadStream(path.resolve(root,'../mouse-flash-crypto.js')).pipe(res);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
  try{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});page=await browser.newPage({viewport:{width:1440,height:960},hasTouch:true});page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(30000);checkpoint('page-boot');page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');
   // This explicit color fixture represents a page beneath the shell for DOM
   // composition checks. It is removed for the independent alpha assertion.
@@ -390,9 +415,10 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
   checkpoint('backing-boundaries');await page.locator('#settings-button').click();await page.waitForFunction(()=>document.querySelector('[data-settings-native-page]'));const backing=await backingBoundaries(page);
   await page.evaluate(()=>MouseTest.changeLayout(3));await page.waitForFunction(()=>document.querySelectorAll('.pane').length===3);assert.equal(await page.locator('#settings-dialog').evaluate(e=>e.open),true);assert.equal(await page.locator('.pane').count(),3);
   const emptyPane=await page.locator('[data-pane="p3"] .page-slot').evaluate(slot=>({marked:slot.hasAttribute('data-settings-native-page'),home:!!slot.querySelector('.home-page'),homeDisplay:slot.querySelector('.home-page')?getComputedStyle(slot.querySelector('.home-page')).display:null}));assert.equal(emptyPane.marked,false);assert.equal(emptyPane.home,true);assert.notEqual(emptyPane.homeDisplay,'none');backing.emptyPane=emptyPane;reports.push('A real grid preset change stays visible while Settings remains open');
-  await page.setViewportSize({width:800,height:650});await page.waitForFunction(()=>document.querySelector('#settings-dialog').getBoundingClientRect().right<=innerWidth+1);const box=await page.locator('#settings-dialog').boundingBox();assert.ok(box.x>=0&&box.width<=800);reports.push('800 px minimum window keeps the panel within bounds');
+  const minimumViewport={width:800,height:650};minimumWindow=await settledSettingsViewport(page,minimumViewport);backing.minimumWindow=minimumWindow;assertSettingsViewport(minimumWindow,minimumViewport);reports.push('800 px minimum window keeps the panel within bounds');
   for(const theme of ['light','dark']){await page.evaluate(value=>MouseTest.setTheme(value),theme);checkpoint('settings-actions',{theme,width:800});settingsActions.push(await settingsActionLayout(page,theme));}
   checkpoint('flash-transfers');const flashTransfers=await flashTransferLayout(browser,'http://127.0.0.1:'+server.address().port);reports.push('Flash transfer labels and actions stay readable at 300, 420 and 640 px in both themes; folder and delete actions keep their transfer identity');
   assert.deepEqual(errors,[]);checkpoint('complete');const summary={schema:1,version:fixtureVersion,passed:reports.length,reports,composition,corners,quickPanels,bars,backing,settingsActions,flashTransfers,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks','Flash native metadata and folder actions are fixtures; actual transfers are covered by separate native gates']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
- }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
-main().catch(error=>{console.error(error);process.exitCode=1;});
+ }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports,minimumWindow},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
+if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={settledSettingsViewport,assertSettingsViewport};
