@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "kind": "mouse64-source24-failure-checkpoint",
+  "source": "e96a54df1462b5c9eef016b396521bc0d92bbdc2",
+  "run": 47906824108,
+  "attempt": 1,
+  "primaryJob": 146937826690,
+  "conclusion": "failure",
+  "sourceAccepted": false,
+  "publisherReady": false,
+  "originalArchiveBytesRead": false,
+  "files": {
+    "primary-job.log": {
+      "size": 109283,
+      "sha256": "4d3f3e8af65b44a4d9fd7ea490917e30c742efb57c99abada0a22938e4f59624"
+    },
+    "run.json": {
+      "size": 11815,
+      "sha256": "66b697ad82c5be65464ff364db9a38be3c5572c59f4bf1cdb11f6b6a63f03649"
+    },
+    "jobs.json": {
+      "size": 10766,
+      "sha256": "488d40b5fbc385f2e762f6b807f8590f45152b3aa589d0288e1a7b5e4142e71f"
+    },
+    "artifacts.json": {
+      "size": 2168,
+      "sha256": "0afc611aff18304a4ae4a50256129e03a4c8f56bd4c575e99a8b902ba1963137"
+    }
+  },
+  "failure": {
+    "stage": "search625",
+    "file": "desktop/mouse-625-search-smoke.cjs",
+    "function": "selectWithKeyboard",
+    "line": 100,
+    "expected": [
+      "google",
+      "bing",
+      "duckduckgo",
+      "yandex"
+    ],
+    "actual": [
+      "google",
+      "bing",
+      "duckduckgo",
+      "yandex",
+      "baidu",
+      "naver",
+      "seznam",
+      "coccoc",
+      "ecosia",
+      "brave",
+      "yahoo",
+      "yahoo-jp"
+    ],
+    "originalRecord": {
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'google',\n    'bing',\n    'duckduckgo',\n    'yandex',\n+   'baidu',\n+   'naver',\n+   'seznam',\n+   'coccoc',\n+   'ecosia',\n+   'brave',\n+   'yahoo',\n+   'yahoo-jp'\n  ]\n",
+      "lastClick": {
+        "selector": ".pane .home-search-engine",
+        "stage": "native-click",
+        "control": {
+          "ok": true,
+          "reason": null,
+          "x": 205.5,
+          "y": 178.953125,
+          "bounds": {
+            "x": 184,
+            "y": 162.953125,
+            "width": 43,
+            "height": 32
+          },
+          "hitSelector": "span.home-search-provider-icon"
+        },
+        "target": {
+          "x": 214,
+          "y": 187
+        }
+      },
+      "lastInput": {
+        "selector": ".pane[data-pane=\"p0\"] .pane-address input",
+        "expected": "mouse625-search-1f1e8fd9-7518-4944-8459-62552cda9a19-private private default & coffee +",
+        "stage": "verified",
+        "observed": {
+          "found": true,
+          "focused": true,
+          "activeSelector": "input.",
+          "value": "mouse625-search-1f1e8fd9-7518-4944-8459-62552cda9a19-private private default & coffee +",
+          "selectionStart": 87,
+          "selectionEnd": 87,
+          "fullySelected": false
+        }
+      },
+      "actualInput": {
+        "found": true,
+        "focused": false,
+        "activeSelector": "button.",
+        "value": "",
+        "selectionStart": 0,
+        "selectionEnd": 0,
+        "fullySelected": false
+      },
+      "keyboard": [],
+      "captures": [
+        {
+          "scope": "normal",
+          "route": "home",
+          "engine": "google",
+          "url": "https://www.google.com/search?q=mouse625-search-1f1e8fd9-7518-4944-8459-62552cda9a19-normal%20normal%20default%20%26%20coffee%20%2B",
+          "stage": "make-before-loadURL"
+        },
+        {
+          "scope": "normal",
+          "route": "address",
+          "engine": "google",
+          "url": "https://www.google.com/search?q=mouse625-search-1f1e8fd9-7518-4944-8459-62552cda9a19-normal%20normal%20default%20%26%20coffee%20%2B",
+          "stage": "loadURL"
+        },
+        {
+          "scope": "private",
+          "route": "home",
+          "engine": "google",
+          "url": "https://www.google.com/search?q=mouse625-search-1f1e8fd9-7518-4944-8459-62552cda9a19-private%20private%20default%20%26%20coffee%20%2B",
+          "stage": "make-before-loadURL"
+        },
+        {
+          "scope": "private",
+          "route": "address",
+          "engine": "google",
+          "url": "https://www.google.com/search?q=mouse625-search-1f1e8fd9-7518-4944-8459-62552cda9a19-private%20private%20default%20%26%20coffee%20%2B",
+          "stage": "loadURL"
+        }
+      ],
+      "private": false
+    }
+  },
+  "actualMarkers": {
+    "documents": "MOUSE_632_DOCUMENTS_VIEW_ONLY_PASS",
+    "upgradeButton": "MOUSE_664_WINDOWS_REAL_656_TO_664_UPDATE_BUTTON_PASS",
+    "upgradeProfile": "MOUSE_664_WINDOWS_REAL_656_TO_664_PROFILE_PASS"
+  },
+  "limits": "Markers and original terminal failure are retained. Whole source failed; native ZIPs and complete raw reports have not been independently read. No missing footer composition measurements or successful search report are invented."
+}
