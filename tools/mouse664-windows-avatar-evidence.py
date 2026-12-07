@@ -46,8 +46,8 @@ def inspect_package(target, tree, output):
     need(manifest.get('schemaVersion') == 1 and len(manifest.get('items', [])) == 30, 'thirty-character catalogue required')
     names = [name for name in FILES if not name.endswith('.cc')] + ['mouse/avatars/' + item['path'] for item in manifest['items']]
     asar = target / 'resources/app.asar'
-    script = """const asar=require('@electron/asar'),crypto=require('node:crypto');
-const names=JSON.parse(process.argv[2]);console.log(JSON.stringify(Object.fromEntries(names.map(name=>[name,crypto.createHash('sha256').update(asar.extractFile(process.argv[1],name)).digest('hex')]))));"""
+    script = """const asar=require('@electron/asar'),crypto=require('node:crypto'),path=require('node:path');
+const names=JSON.parse(process.argv[2]);console.log(JSON.stringify(Object.fromEntries(names.map(name=>[name,crypto.createHash('sha256').update(asar.extractFile(process.argv[1],path.normalize(name))).digest('hex')]))));"""
     hashes = json.loads(subprocess.check_output(['node', '-e', script, str(asar), json.dumps(names)], cwd=tree / 'desktop', text=True, timeout=60))
     need(hashes == {name: digest(tree / 'desktop' / name) for name in names}, 'installed avatar source/assets differ from exact source')
     for item in manifest['items']:

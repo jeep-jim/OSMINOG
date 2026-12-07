@@ -81,7 +81,29 @@ def rgb(value):
     return tuple(map(int, match.groups()))
 
 
-def chrome(value, theme, mode, platform='darwin'):
+def windows_active_tab_paint(value, active):
+    # mac-workspace-polish.css owns this exact non-glass Win64 paint. Chromium
+    # serializes color-mix in sRGB; the six-decimal serialization error is at
+    # most 0.5e-6 per normalized channel, independently of native pixel limits.
+    need(value.get('renderer') == {'platform': 'win32', 'version': '6.0.64'},
+         'current active tab has no matching actual renderer identity')
+    need(active.get('background') == 'rgba(0, 0, 0, 0)' and active.get('opacity') == '1'
+         and active.get('titleWeight') == '600', 'current active tab base, opacity or title weight differs')
+    panel, ink = rgb(value.get('rootPanel')), rgb(value.get('rootText'))
+    need(all(0 <= channel <= 255 for color in (panel, ink) for channel in color)
+         and rgb(active.get('color')) == ink, 'current active tab no longer uses the root theme ink')
+    channel = r'(0(?:\.\d+)?|1(?:\.0+)?)'
+    match = re.fullmatch(
+        r'linear-gradient\((?:180deg )?in srgb, color\(srgb ' + channel + r' ' + channel + r' ' + channel
+        + r'\) calc\(100% - 8px\), rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)', active.get('image') or '')
+    need(match is not None, 'current active tab does not have its exact two-stop downward sRGB fade')
+    observed = tuple(float(value) for value in match.groups())
+    expected = tuple((4 * a + b) / (5 * 255) for a, b in zip(panel, ink))
+    need(all(abs(a - b) <= .000000500001 for a, b in zip(observed, expected)),
+         'current active tab surface is not the root panel/text 80/20 mix')
+
+
+def chrome(value, theme, mode, platform='darwin', *, version=None):
     need(platform in PLATFORMS, 'unsupported chrome platform')
     need(value.get('platform') == platform and value.get('theme') == theme and value.get('mode') == mode
          and value.get('appearance', {}).get('paneMode') == mode and value.get('flowCount') == 0,
@@ -93,8 +115,12 @@ def chrome(value, theme, mode, platform='darwin'):
     tabs = value.get('tabs', [])
     need(len(tabs) >= 2 and len({t.get('id') for t in tabs}) == len(tabs), 'actual top tabs missing')
     active = [t for t in tabs if t.get('active') is True]
-    need(len(active) == 1 and rgb(active[0].get('background')) == rgb(value.get('rootPanel')),
-         'active tab does not use the root page paint')
+    need(len(active) == 1, 'exactly one actual active top tab is required')
+    if platform == 'win32' and version == '6.0.64':
+        windows_active_tab_paint(value, active[0])
+    else:
+        need(rgb(active[0].get('background')) == rgb(value.get('rootPanel')),
+             'active tab does not use the root page paint')
     for tab in tabs:
         need(isinstance(tab.get('text'), str) and tab['text'] and tab.get('title') == tab['text']
              and tab.get('tooltip') == tab['text'], 'full actual tab title/hover text is missing')
@@ -135,9 +161,9 @@ def media(value, theme, *, initial=False):
     if initial: need(value.get('initial') is dark, 'new page received the wrong native theme at its first script')
 
 
-def traffic_hover(value, theme, platform, content_bounds):
+def traffic_hover(value, theme, platform, content_bounds, *, version=None):
     state, delivery, point = value.get('state', {}), value.get('delivery', {}), value.get('point', {})
-    chrome(state, theme, 'square', platform)
+    chrome(state, theme, 'square', platform, version=version)
     need(delivery.get('warpResult') == 0 and delivery.get('postAccess') is True
          and all(P.finite(point.get(k)) and P.finite(value.get('actual', {}).get(k))
                  and abs(value['actual'][k] - point[k]) <= 1 for k in ('x', 'y')),
@@ -510,7 +536,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     need([c.get('filename') for c in captures] == list(CAPTURES) and written.get('captures') == captures[:-1], 'native frame ledger differs')
     by_name = {c['filename']: c for c in captures}
     for row in rows:
-        chrome(row.get('state', {}), row['theme'], row['mode'], platform); media(row.get('media', {}), row['theme'])
+        chrome(row.get('state', {}), row['theme'], row['mode'], platform, version=facts['version']); media(row.get('media', {}), row['theme'])
         need(row.get('native') == {'source': row['theme'], 'dark': row['theme'] == 'dark'}, 'actual native theme differs')
         name = 'mouse-643-chrome-' + row['mode'] + '-' + row['theme'] + '.png'
         need(row.get('capture') == name, 'chrome is not bound to its actual frame')
@@ -518,7 +544,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         if row['mode'] == 'square':
             hover = row.get('hover', {}); name = 'mouse-643-traffic-' + row['theme'] + '.png'
             need(hover.get('capture') == name, 'traffic native frame missing')
-            traffic_hover(hover, row['theme'], platform, by_name[name].get('contentBounds'))
+            traffic_hover(hover, row['theme'], platform, by_name[name].get('contentBounds'), version=facts['version'])
             shell_capture(bound, by_name[name], name, '.traffic-space')
     drags = facts.get('drags', [])
     need(len(drags) == 3 and written.get('drags') == drags, 'native resize/title/favicon drags missing')

@@ -868,3 +868,98 @@ The current inline inspector and unchanged production hash comparison are extrac
 Pre-activation verification: both authors and root verified complete remote bytes and exact parents; root reversed the two implementation substitutions to the entire Source26 original, matched the exact old inline in the test and compiled both embedded JavaScript programs. Windows peer reviewed the complete regression and actual ASAR header/packed-byte call chain; Mac author checked the implementation delta. No new Python, Node, archive execution or Windows native run is claimed before the next mandatory CI. Prior Source26 mandatory Node/Python was successful, but did not include this new test.
 
 The source workflow remains 15376 bytes / SHA-256 `2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74`. Whole source, both Windows runners, complete independent archive acceptance, fresh publisher and public GitHub/site byte verification remain pending. No READY or publisher trigger is authorized by a failed-source marker; public channels remain on the previously accepted releases.
+
+
+
+### Source27 activation
+
+At 2026-12-07 22:08:27 UTC (08.12.2026 05:08:27 KRAT), root moved `mouse/windows-parity64` by a non-forced exact-head update from Source26 `20dbedc7f7c0b91eda9587a4742a0545858d0e01` to `d8af59902fe99ffc626a6376c66bf3fd8c277e5c` (tree `18f8710052776062a4139fa1df659c13e71e1c8f`). Full root readback verified both code/test blobs, both own task files, the unchanged workflow and the sole parent before activation. The source commit was not merged into main.
+
+GitHub registered [whole source run 47930768232/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47930768232) at 22:08:28 UTC for the exact source and push event. Initial run readback: public readiness job `147018251502` SUCCESS; UI job `147018250938` running mandatory Node/Python step7. The new ASAR regression has not yet been declared executed successfully at this observation. Whole-source, both native runners, independent ZIP acceptance, fresh publisher and public-byte/site acceptance remain pending.
+
+
+
+## Source27 withheld after a second ASAR separator contract was found
+
+Source27 `d8af59902fe99ffc626a6376c66bf3fd8c277e5c` / [run47930768232/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47930768232) passed public readiness, complete UI/Chromium, native compilation, core contracts and NSIS build. Mandatory Node/Python step7 ran successfully at 22:08:53–22:09:36 UTC, including the four new ASAR tests under the existing mandatory wildcard. The primary Windows job `147022343302` started native step11 at 22:17:22 UTC and was still in progress at the 22:30:21 UTC observation. No terminal native log or Source27 ZIP has been fetched by root at this point.
+
+A bounded source review found another concrete separator mismatch in the same package inspector. ASAR3.4.1 `Filesystem.listFiles` uses host `path.join(basePath, childPath)` starting from `'/'`. On Windows its raw list therefore uses backslash separators. The existing shared `mouse662-macos-native.py` retired-runtime expression is anchored at `^/` and uses slash-separated paths, while Source27 passed `a.listPackage(f)` names directly to that predicate. This can miss forbidden Windows-listed paths. It does not show that a forbidden payload is actually present in Source27.
+
+Source27 is withheld from candidate acceptance irrespective of its eventual CI result. Its already-running job continues as diagnostic evidence; no failed or incomplete source is promoted. The next source fixes the predicate boundary and retains the original raw listing. Existing workflow concurrency includes `github.sha`, so the new complete source run can execute separately without changing or cancelling the frozen workflow. Publisher remains NOT_READY.
+
+
+## Source27 terminal failure and exact archive diagnosis
+
+At 2026-12-07 22:34:47 UTC (08.12.2026 05:34:47 KRAT), root observed Source27 `d8af59902fe99ffc626a6376c66bf3fd8c277e5c` / [run47930768232/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47930768232) completed FAILURE. UI job147018250938 and readiness147018251502 succeeded. The primary Windows2022 job147022343302 passed compile/core/NSIS, then failed native step11 at22:33:37 UTC; modern runner147034478458 was skipped. There is no sealed candidate or whole-source acceptance.
+
+The original complete primary terminal was fetched once:122851 bytes / SHA-256 `ab6bd5954b1130aa264888e5f0c320525e14cccfef31667a595c8ae308e296d7`. Original terminal and exact run/jobs/artifacts JSONs are preserved in [failure checkpoint f7857829](https://github.com/jeep-jim/OSMINOG/tree/f7857829d0756c66372335c6f18d66495ada9e06/docs/desktop/evidence/source27-failure). Root fully re-read all five checkpoint files and the reachable branch. Public-readiness and whole UI, including the four mandatory real-ASAR regressions, succeeded. The native sequence completed the retained Windows wrapper and ASAR inspection, then actual645 account/UI acceptance. The retained643 polish process PID3088 failed during `native-theme-and-custom-header` with a generic Electron renderer-evaluation error. The terminal does not identify the exact failing expression; no unsupported cause is inferred. New avatar/notebook/documents/connections/tools suites had not run, so these are not declared accepted.
+
+The separately reviewed Source28 ASAR retired-path normalization and real-archive regression remain frozen as objects92601a38 and8df5c825. The initial assembled object12278cfd was not activated: source branch remains Source27 until the643 diagnosis/fix is included. This preserves the complete original failure rather than promoting a partial native marker.
+
+At22:48:07 UTC root activated diagnostic-only [Releases object1ece70b8](https://github.com/jeep-jim/OSMINOG-Releases/commit/1ece70b83963d4a775c69617c207111aa0bfd42a), sole parent10753ee8, after full root and independent peer review. The unchanged bounded inspector selects three actual retained JSON paths from exact artifact16111541368 (136435602 bytes / `1f401d00406edf30a553a1a344be7eb42d0b60501ab5b1be36f56f7f57f011a2`). This size/digest is currently API metadata; whole ZIP verification and raw643 receipt extraction are pending the diagnostic job. The inspector requires complete ZIP SHA/all-member hashes/CRC and exports original selected bytes with no native rerun, source acceptance or publication. Frozen publisher762624b9 remains NOT_READY; the public Windows channel stays56.
+
+
+### Complete Source27 diagnostic readback
+
+The exact diagnostic run [47937889246/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47937889246), head1ece70b83963d4a775c69617c207111aa0bfd42a, completed SUCCESS with sole job147043297957 on Ubuntu24.04. The immutable helper9781 bytes / `cd1bd4d1f4154e1526a9a15e85bab12e5187da45668170a44ca653ba48dda356` downloaded the original Source27 primary ZIP once, verified its complete136435602 bytes/SHA and all1018 member hashes/CRC, then exported three original retained JSONs. This is failed-source diagnostic evidence, never source acceptance.
+
+Root fetched the complete diagnostic terminal once (292329 bytes / `6d95900d9ec17d7d665d8351436d31ef531b770d4eea4e2748030dc9c916a740`) and preserved it before decoding. The separately rebound strict adapter verified canonical diagnostic237249 bytes / `9969d3998e0b21373a3f3099a79b4bad823879d7c662557091074bbce082f21a`, exact source/artifact/helper/execution bindings, and all original selected base64/text identities. Actual whole run/jobs and result-artifact API were independently checked. Four negative controls rejected wrong run identity, missing END, noncontiguous chunk index and modified payload with original hash. Result artifact16113391273 is pinned from API metadata only (64545 bytes / `e1ec9aa1ed70a4be0ee0a8bdaea4f504493cb9e25d7edd19d558315d3c1f6e3d`); no recursive download or physical-device claim is made.
+
+The [complete durable diagnostic checkpoint c552613c](https://github.com/jeep-jim/OSMINOG/tree/c552613c95de0a238cba5d577fae4967177ae78a/docs/desktop/evidence/source27-diagnostic) contains original terminal/APIs, separate adapter, canonical diagnostic, full member map, three byte-preserved raw reports and root observation. All files were fully re-read and the reachable branch verified. Raw643 receipt17440 bytes / `40cee31253b60019e60bd1183ed100315629af7673b38a9b53941909bf825cef` proves three trusted theme inputs and one complete rounded/light chrome row before any capture/drag. Initial appearance/layout/theme/readback succeeded; the following capture boundary is being investigated. No production error or exact thrown expression is inferred solely from the generic renderer exception. Frozen ASAR Source28 changes and unchanged native gates remain pending the corrected complete source.
+
+
+## Source28 package boundaries — common retired paths and separate avatar inspector
+
+The final Source28 package scope includes the previously reviewed common retired-runtime guard plus a second real native path boundary found before the avatar phase could execute. The initial two-file assembled object12278cfd was held before source activation after Source27 failed643; it is not the next candidate.
+
+| File | UTF-8 bytes | SHA-256 | Git blob |
+|---|---:|---|---|
+| `tools/mouse664-windows-common.py` |19732| `caa10e3e429ea4b86f9c471780172f80c0529c1ffcb495906c6b7f5663f66c7f` | `09adbbedd9fe19f18fb63a9f9da3bde0fc6f3a89` |
+| `tools/mouse664-windows-avatar-evidence.py` |16722| `d53adf310d07037dcc2939665543f3f5d235296db54dee54d5ad4bb69dec5ee9` | `1cefc8b4c55b4bee4e294f94a5bfb542a22d96a9` |
+| `tools/test_mouse664_windows_package.py` |24101| `1f8fc21995e1241745fd60480961edecfb33ae51aa8bb42ca8d02b7ccb6c838a` | `9b760f842365cf6430a888428d205c0228e6199f` |
+
+Common object92601a3807e222e00ff8e811d2896c8f0c4d2227 changes only the argument to the unchanged shared retired-runtime predicate: native ASAR listing separators are normalized there. Original raw listings, canonical hash keys, every expected source digest, package/preload/native identities, product and build configuration remain unchanged. The fifth real-archive test from object8df5c82515c63521a022c92aa4e8571e87975008 is preserved unchanged in the final package suite: inert forbidden root/nested fixtures are rejected for both native listing formats while the exact old Source27 predicate misses Windows listings.
+
+The separate avatar inspector in objectd536896694462c1167b5887c28188506937c1f76 had retained its own unnormalized `asar.extractFile(archive,name)` call. Its actual names include `mouse/avatars/manifest.json` and all30 avatar assets. ASAR3.4.1 uses host separators when traversing a multi-component parent; this is the same concrete lookup boundary exposed by Source26. It is a static downstream defect, not a claim that Source27 reached or failed the avatar phase. The two substitutions import Node's path API and normalize only the extraction argument. Source-map keys, all source/avatar hash equality checks, installed addon checks, process/native-input/pixel/restart gates remain byte-identical.
+
+The sixth mandatory package test extracts the actual avatar inline script, filename assignment and unchanged hash-comparison statement from its Python AST. The shared real-ASAR driver creates archives from the union of both actual source lists, then runs both inspectors with actual Node win32/posix path APIs and the locked ASAR implementation. It checks current canonical hashes, the exact old avatar inline's missing-manifest counterexample on Windows, unchanged POSIX output, missing entries, modified avatar bytes and noncanonical map keys. A single-level directory is not falsely treated as a guaranteed old-code failure: the counterexample selects the first name whose parent has multiple components. All five earlier method bodies are preserved byte-for-byte.
+
+Root verified complete remote files/soleparent/tree, exact reversal of both avatar implementation substitutions, preservation of the original five test methods and exact old inline, and compiled the embedded JavaScript. The new sixth test and complete Python suite have not yet executed; the next unchanged mandatory CI is required. This portable path bridge is not installed Windows acceptance. Every whole-source/native/archive/fresh-publication/public-download gate remains required.
+
+
+## Source28 current643 paint and capture contract
+
+The original Source27 failure is explained by actual saved state and the current call chain: `capture(records)` calls shared631 `captureContent`, which evaluates `staticThemeProbe`. With the custom top surface and translucent new-tab button, the old probe selects the active tab and requires an opaque, image-free background. The raw rounded/light row records a transparent base and the current downward gradient. That exact branch rejects the current active paint. Electron reports the renderer evaluation failure generically; the original raw receipt and log remain unchanged.
+
+The independent643 reader has the same older paint assumption. Reviewed objectaa04732882da453605fbb3bdf272fdf65c79e03f changes only current Windows64 paint acceptance and adds mandatory regression coverage:
+
+| File | UTF-8 bytes | SHA-256 | Git blob |
+|---|---:|---|---|
+| `tools/mouse664-windows-retained-643-polish-acceptance.py` |45225| `ffbf0a1b53bdb26d7292fa0860de86065661d18744f06846db320919a0262026` | `31496bc3086c394a50bbc50a35b8d07d506e6f30` |
+| `tools/test_mouse664_windows_native_contracts.py` |23151| `5106d0c11ac9321f64d6927d69685ef40099fff82ffafc8597a2cb3c9cef88e3` | `71fab7992010a5c00739b4a7e7f3ec00438a0ba1` |
+
+The current branch requires validated outer win32/6.0.64, exact actual renderer identity, transparent base, opacity1, title weight600 and root text ink. It accepts only the actual two-stop downward sRGB fade with the80/20 root panel/text mixture and exact lower stops at100%−8px and100%−1px. The normalized-channel serialization bound0.000000500001 accounts only for six-decimal computed-style rounding; native pixel tolerance remains2. Legacy and Mac paint predicates remain unchanged. Regular and hover rows receive the previously validated outer version, so report-local fields cannot select the new branch by themselves.
+
+Four new mandatory reader methods bind the exact shipped CSS recipe and original failed raw state, then cover positive light/dark and rounded/square unit inputs,31 paint/identity refusals, legacy scope, native geometry and trusted hover input. All six original methods remain byte-identical. The added renderer/opacity/weight data are explicitly modeled unit inputs; they are absent from the original Source27 evidence and are not backfilled into it. Root and independent release peer verified all remote bytes, parent/tree, preservation of prior tests and value-exact correspondence of the embedded original state to the decoded raw receipt. New Python execution and native acceptance remain pending.
+
+A bounded downstream source trace found no occurrence of this exact custom active-tab failure in current644/645 capture scenarios:644 uses its separate empty profile with default top surfaces or open settings; account/UI645 captures either precede custom top changes or occur while settings dim the outer chrome and select the existing heading witness. This is source analysis, not runtime acceptance; no additional644/645 changes are made for that branch.
+
+### Source28 current643 native capture producer
+
+Frozen producer/test object277bbe4fa648dac17d3db425e1a5f923493ea4b5 retains the independently reviewed implementation8359bb73a06d5145f90abf66c62d09268829650b and adds four tests in the existing mandatory suite.
+
+| File | UTF-8 bytes | SHA-256 | Git blob |
+|---|---:|---|---|
+| `desktop/mouse-664-windows-retained-643-polish-smoke.cjs` |38364| `9b18dc4c110a317597acdb3815f8a77a402be99322d43d6fabab36edc1586642` | `5168dac82668032a97cd06c9722bfdb8d7a5f60d` |
+| `desktop/mouse-631-smoke-helpers.cjs` |24671| `e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d` | `29f128b61e93cb14da77b3bdd4e5f7ab9b01ba49` |
+| `desktop/mouse-664-windows-window-capture.test.cjs` |21987| `c53b59c0de313ede8dbb7759795dda6b03df5f2eaef797eb41ff4ff9a5bc52ed` | `38f69d9fbcb0f4e3b2cfdcfcf4c52a4c68902eda` |
+
+Only trusted current Windows64 WRITE captures use the new real surface measurement. The probe requires the matching renderer, unchanged current CUSTOM solid appearance, visible opaque ancestors, an opaque computed toolbar background, a transparent tab strip, no generated overlay and no overlapping visible descendant, including pointer-transparent content. It derives a16×8 region inside the actual free strip after the measured tabs and checks five actual hit points. The returned color comes from computed toolbar CSS; no fixture paint or estimated composite color is inserted. The original native reference/full-display comparison, actual page probes, tolerance, retries and budgets are unchanged.
+
+Shared631 receives only an optional function callback. Omitted callbacks follow the original staticThemeProbe exactly; READ/restored captures still use that default after fixture cleanup restores the original appearance. The new callback is supplied only by current643 WRITE. Existing full display and actual HWND capture remain mandatory, with the measured theme region included in the original window-reference binding. Current chromeReadback records actual renderer platform/version, computed opacity and title weight for the paired independent reader.
+
+A separate concrete square/grid boundary is corrected in the same current fixture: Windows chrome reports inset0, and the shipped square/grid CSS stretches tabs to the full40px header. The old vertical inset2 clips those controls. Only the actual current Windows64 square/grid toolbar uses vertical inset0; rounded, traffic and legacy regions retain their earlier boundaries. Horizontal inset2, every visible-control containment check and all pixel comparisons remain intact.
+
+The four new mandatory Node tests execute the actual serialized probe, region and route bodies with an explicitly modeled DOM/computed-style host and real Appearance CSS. They retain the exact old capture function and reproduce its square clipping and original active-gradient probe rejection. They cover both themes/modes, strict owner/renderer/paint/gap/overlay refusals, full control coverage, legacy boundaries, WRITE/default routing and callback type validation. The original7493-byte test prefix is unchanged. Author bounded V8 execution reports four pure-body cases with133 assertions and46 expected refusals; this is not Node, browser or native acceptance. The host's traffic group was corrected to the actual126px group with3px padding during test preparation, before freezing.
+
+Root and Mac peer verified final full files, exact sole parent/tree, original test prefix and literal old capture function, renderer/reader linkage, unchanged native loops/budgets and complete JavaScript syntax. Both Node/Python test paths are already part of the unchanged15376-byte source workflow (SHA256 `2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74`). Final Source28 assembles eight reviewed code/test files and only its two task documents on soleparent Source27. No wholesale source merge into main or public-channel mutation occurs at preparation. Whole source, both native Windows runners, independent whole archives, fresh publisher and full public-download/site verification remain pending.

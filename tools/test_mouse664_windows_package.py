@@ -18,9 +18,17 @@ import unittest
 
 TREE = Path(__file__).resolve().parents[1]
 COMMON = TREE / 'tools/mouse664-windows-common.py'
+AVATAR = TREE / 'tools/mouse664-windows-avatar-evidence.py'
 MANIFEST = 'mouse/avatars/manifest.json'
 # Exact inline inspector from Source26 20dbedc7f7c0b91eda9587a4742a0545858d0e01.
 OLD_INSPECTOR = r"""const a=require('@electron/asar'),c=require('node:crypto');const f=process.argv[1],names=JSON.parse(require('node:fs').readFileSync(0,'utf8')),sha=b=>c.createHash('sha256').update(b).digest('hex'),p=a.extractFile(f,'page-pointer-preload.cjs');console.log(JSON.stringify({files:a.listPackage(f),hashes:Object.fromEntries(names.map(n=>[n,sha(a.extractFile(f,n))])),package:JSON.parse(a.extractFile(f,'package.json')),generatedPagePreload:{name:'page-pointer-preload.cjs',size:p.length,sha256:sha(p)}}));"""
+
+# Exact retired-path guard from Source27 d8af59902fe99ffc626a6376c66bf3fd8c277e5c.
+OLD_RETIRED_GUARD = "need(not any(retired(name) for name in data['files']), 'retired Port/Home Share runtime shipped')"
+
+# Exact avatar inline inspector from Source27 d8af59902fe99ffc626a6376c66bf3fd8c277e5c.
+OLD_AVATAR_INSPECTOR = r"""const asar=require('@electron/asar'),crypto=require('node:crypto');
+const names=JSON.parse(process.argv[2]);console.log(JSON.stringify(Object.fromEntries(names.map(name=>[name,crypto.createHash('sha256').update(asar.extractFile(process.argv[1],name)).digest('hex')]))));"""
 
 NODE_DRIVER = r"""
 'use strict';
@@ -60,7 +68,7 @@ function inspect(code,archive,names,style) {
   const stdin={...fs,readFileSync(file,...args){return file===0?JSON.stringify(names):fs.readFileSync(file,...args);}};
   const requireHere=id=>id==='@electron/asar'?actualAsar:
     id==='node:path'?style:id==='node:fs'?stdin:desktopRequire(id);
-  vm.runInNewContext(code,{require:requireHere,process:{argv:[process.execPath,archive]},
+  vm.runInNewContext(code,{require:requireHere,process:{argv:[process.execPath,archive,JSON.stringify(names)]},
     console:{log(line){lines.push(line);}}},{timeout:10000});
   assert.equal(lines.length,1);
   return JSON.parse(lines[0]);
@@ -75,13 +83,21 @@ function refusal(code,archive,names,style,lookup) {
 async function archive(kind) {
   const root=path.join(input.temporary,kind),source=path.join(root,'source');
   fs.mkdirSync(source,{recursive:true});
-  for(const name of input.names) {
+  for(const name of new Set([...input.names,...input.avatarNames])) {
     if(kind==='missing'&&name===input.manifest)continue;
     const target=path.join(source,...name.split('/'));
     fs.mkdirSync(path.dirname(target),{recursive:true});
     fs.copyFileSync(path.join(desktop,...name.split('/')),target);
     if(kind==='tampered'&&name===input.changed) {
       const bytes=fs.readFileSync(target);assert.ok(bytes.length>0);bytes[0]^=1;fs.writeFileSync(target,bytes);
+    }
+  }
+  if(kind==='forbidden') {
+    // Inert test-only files. They never enter the repository or shipped runtime.
+    for(const name of ['mouse-port-source28-fixture.cjs','mouse/flash/port-viewer-source28-fixture.js']) {
+      const target=path.join(source,...name.split('/'));
+      fs.mkdirSync(path.dirname(target),{recursive:true});
+      fs.writeFileSync(target,'// inert forbidden-path regression fixture\n');
     }
   }
   const config=desktopRequire('./mouse664-windows-build.cjs');
@@ -98,6 +114,7 @@ async function archive(kind) {
   assert.equal(path.win32.normalize(input.manifest),'mouse\\avatars\\manifest.json');
   assert.equal(path.posix.normalize(input.manifest),input.manifest);
   const valid=await archive('valid'),missing=await archive('missing'),tampered=await archive('tampered');
+  const forbidden=await archive('forbidden');
   const result={version:installed.version,modules,names:input.names,hostPlatform:process.platform,
     physicalWindowsExecution:process.platform==='win32',cases:{}};
   for(const kind of ['win32','posix']) {
@@ -110,7 +127,17 @@ async function archive(kind) {
     let old;
     if(kind==='win32')old={refused:refusal(input.oldCode,valid,input.names,style,input.manifest)};
     else old={data:inspect(input.oldCode,valid,input.names,style)};
-    result.cases[kind]={actual,damaged,absent,old};
+    const forbiddenData=inspect(input.code,forbidden,input.names,style);
+    assert.deepEqual(forbiddenData.hashes,actual.hashes);
+    const avatar={
+      actual:inspect(input.avatarCode,valid,input.avatarNames,style),
+      damaged:inspect(input.avatarCode,tampered,input.avatarNames,style),
+      absent:refusal(input.avatarCode,missing,input.avatarNames,style,style.normalize(input.manifest)),
+      old:kind==='win32'?{refused:refusal(input.oldAvatarCode,valid,input.avatarNames,style,input.avatarFirstNested)}:
+        {data:inspect(input.oldAvatarCode,valid,input.avatarNames,style)}
+    };
+    assert.deepEqual(Object.keys(avatar.actual),input.avatarNames);
+    result.cases[kind]={actual,damaged,absent,old,forbidden:forbiddenData,avatar};
   }
   assert.deepEqual(result.cases.win32.actual.hashes,result.cases.posix.actual.hashes);
   assert.deepEqual(result.cases.posix.actual,result.cases.posix.old.data);
@@ -138,6 +165,49 @@ def current_inspector():
     return codes[0], compile(ast.fix_missing_locations(gate), str(COMMON), 'exec')
 
 
+def current_retired_guard():
+    module = ast.parse(COMMON.read_text(encoding='utf-8'), filename=str(COMMON))
+    function = next(node for node in module.body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'inspect_package')
+    gates = [node for node in function.body
+             if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+             and isinstance(node.value.func, ast.Name) and node.value.func.id == 'need'
+             and len(node.value.args) == 2 and isinstance(node.value.args[1], ast.Constant)
+             and node.value.args[1].value == 'retired Port/Home Share runtime shipped']
+    if len(gates) != 1:
+        raise AssertionError('The actual installed-package retired-runtime guard is required')
+    gate = ast.Module(body=[copy.deepcopy(gates[0])], type_ignores=[])
+    return compile(ast.fix_missing_locations(gate), str(COMMON), 'exec')
+
+
+
+def current_avatar_inspector(manifest):
+    module = ast.parse(AVATAR.read_text(encoding='utf-8'), filename=str(AVATAR))
+    function = next(node for node in module.body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'inspect_package')
+    files = [ast.literal_eval(node.value) for node in module.body
+             if isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id == 'FILES' for target in node.targets)]
+    codes = [node.value.value for node in function.body
+             if isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id == 'script' for target in node.targets)
+             and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)]
+    names = [node for node in function.body
+             if isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id == 'names' for target in node.targets)]
+    gates = [node for node in function.body
+             if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+             and isinstance(node.value.func, ast.Name) and node.value.func.id == 'need'
+             and len(node.value.args) == 2 and isinstance(node.value.args[1], ast.Constant)
+             and node.value.args[1].value == 'installed avatar source/assets differ from exact source']
+    if len(files) != 1 or len(codes) != 1 or len(names) != 1 or len(gates) != 1:
+        raise AssertionError('The actual avatar names, inspector and exact source-byte gate are required')
+    scope = {'FILES': files[0], 'manifest': manifest}
+    assignment = ast.Module(body=[copy.deepcopy(names[0])], type_ignores=[])
+    exec(compile(ast.fix_missing_locations(assignment), str(AVATAR), 'exec'), scope)
+    gate = ast.Module(body=[copy.deepcopy(gates[0])], type_ignores=[])
+    return codes[0], scope['names'], compile(ast.fix_missing_locations(gate), str(AVATAR), 'exec')
+
 class Windows64PackagePathContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -149,6 +219,8 @@ class Windows64PackagePathContracts(unittest.TestCase):
         # Node and the locked dependency are mandatory; no unavailable-host skip.
         cls.packaged = cls.common.packaged_source_files(TREE)
         cls.manifest = json.loads((TREE / 'desktop' / MANIFEST).read_text(encoding='utf-8'))
+        cls.avatar_code, cls.avatar_names, cls.avatar_hash_gate = current_avatar_inspector(cls.manifest)
+        cls.avatar_expected = {name: cls.common.digest(TREE / 'desktop' / name) for name in cls.avatar_names}
         cls.names = [MANIFEST] + ['mouse/avatars/' + item['path'] for item in cls.manifest['items']]
         cls.names += ['mouse-main.cjs', 'mouse/index.html']
         cls.expected = {name: cls.common.digest(TREE / 'desktop' / name) for name in cls.names}
@@ -162,6 +234,9 @@ class Windows64PackagePathContracts(unittest.TestCase):
                     ['node', '-e', NODE_DRIVER],
                     input=json.dumps({'tree': str(TREE), 'temporary': temporary,
                                       'code': cls.code, 'oldCode': OLD_INSPECTOR,
+                                      'avatarCode': cls.avatar_code, 'oldAvatarCode': OLD_AVATAR_INSPECTOR,
+                                      'avatarNames': cls.avatar_names,
+                                      'avatarFirstNested': next(name for name in cls.avatar_names if name.count('/') > 1),
                                       'names': cls.names, 'manifest': MANIFEST,
                                       'changed': cls.names[1]}).encode('utf-8'),
                     cwd=TREE / 'desktop', timeout=90)
@@ -230,6 +305,82 @@ class Windows64PackagePathContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'installed runtime differs from every reviewed packaged source'):
             self.run_original_hash_gate(invalid)
 
+
+    def test_real_windows_listing_cannot_hide_forbidden_runtime_with_correct_hashes(self):
+        current = current_retired_guard()
+        original = compile(OLD_RETIRED_GUARD, '<exact Source27 retired guard>', 'exec')
+        retired = self.common.load('mouse662-macos-native.py', TREE).retired_runtime
+
+        def run_guard(gate, data):
+            exec(gate, {'need': self.common.need, 'retired': retired, 'data': data})
+
+        for platform, separator in (('win32', '\\'), ('posix', '/')):
+            with self.subTest(path_api=platform):
+                case = self.archive_result()['cases'][platform]
+                valid = case['actual']
+                raw_valid = copy.deepcopy(valid['files'])
+                self.run_original_hash_gate(valid)
+                run_guard(current, valid)
+                self.assertEqual(valid['files'], raw_valid)
+
+                forbidden = case['forbidden']
+                raw_files = copy.deepcopy(forbidden['files'])
+                self.assertTrue(all(name.startswith(separator) for name in raw_files))
+                for name in ('mouse-port-source28-fixture.cjs',
+                             'mouse/flash/port-viewer-source28-fixture.js'):
+                    self.assertIn(separator + name.replace('/', separator), raw_files)
+                # The archive still contains every exact expected source byte.
+                # Rejection must come from the actual retired-runtime guard.
+                self.run_original_hash_gate(forbidden)
+                if platform == 'win32':
+                    run_guard(original, forbidden)  # Exact Source27 missed these real Windows paths.
+                else:
+                    with self.assertRaisesRegex(ValueError, 'retired Port/Home Share runtime shipped'):
+                        run_guard(original, forbidden)
+                with self.assertRaisesRegex(ValueError, 'retired Port/Home Share runtime shipped'):
+                    run_guard(current, forbidden)
+                self.assertEqual(forbidden['files'], raw_files)
+
+
+
+    def test_actual_avatar_inspector_preserves_canonical_hashes_and_refuses_invalid_bytes(self):
+        self.assertEqual(len(self.avatar_names), len(set(self.avatar_names)))
+        self.assertTrue(all('\\' not in name and PurePosixPath(name).as_posix() == name
+                            and 'desktop/' + name in self.packaged for name in self.avatar_names))
+        self.assertIn(MANIFEST, self.avatar_names)
+        self.assertEqual({name for name in self.avatar_names if name.startswith('mouse/avatars/')},
+                         {name for name in self.names if name.startswith('mouse/avatars/')})
+        first_nested = next(name for name in self.avatar_names if name.count('/') > 1)
+
+        def run_gate(hashes):
+            # Execute the real avatar inspector's unchanged production statement.
+            exec(self.avatar_hash_gate, {'need': self.common.need, 'hashes': hashes,
+                 'names': self.avatar_names, 'digest': self.common.digest, 'tree': TREE})
+
+        for platform, missing in (('win32', 'mouse\\avatars\\manifest.json'), ('posix', MANIFEST)):
+            with self.subTest(path_api=platform):
+                case = self.archive_result()['cases'][platform]['avatar']
+                self.assertEqual(case['actual'], self.avatar_expected)
+                self.assertEqual(list(case['actual']), self.avatar_names)
+                run_gate(case['actual'])
+                self.assertEqual(case['absent'], '"' + missing + '" was not found in this archive')
+                if platform == 'win32':
+                    self.assertEqual(case['old']['refused'],
+                                     '"' + first_nested + '" was not found in this archive')
+                else:
+                    self.assertEqual(case['old']['data'], case['actual'])
+                damaged = case['damaged']
+                changed = self.names[1]
+                self.assertEqual(set(damaged), set(self.avatar_expected))
+                self.assertNotEqual(damaged[changed], self.avatar_expected[changed])
+                self.assertEqual({name: value for name, value in damaged.items() if name != changed},
+                                 {name: value for name, value in self.avatar_expected.items() if name != changed})
+                with self.assertRaisesRegex(ValueError, 'installed avatar source/assets differ from exact source'):
+                    run_gate(damaged)
+                invalid = copy.deepcopy(case['actual'])
+                invalid['mouse\\avatars\\manifest.json'] = invalid.pop(MANIFEST)
+                with self.assertRaisesRegex(ValueError, 'installed avatar source/assets differ from exact source'):
+                    run_gate(invalid)
 
 if __name__ == '__main__':
     unittest.main()

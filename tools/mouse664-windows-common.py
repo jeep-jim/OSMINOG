@@ -328,7 +328,7 @@ def inspect_package(target, tree, output):
     code = "const a=require('@electron/asar'),c=require('node:crypto'),path=require('node:path');const f=process.argv[1],names=JSON.parse(require('node:fs').readFileSync(0,'utf8')),sha=b=>c.createHash('sha256').update(b).digest('hex'),p=a.extractFile(f,'page-pointer-preload.cjs');console.log(JSON.stringify({files:a.listPackage(f),hashes:Object.fromEntries(names.map(n=>[n,sha(a.extractFile(f,path.normalize(n)))])),package:JSON.parse(a.extractFile(f,'package.json')),generatedPagePreload:{name:'page-pointer-preload.cjs',size:p.length,sha256:sha(p)}}));"
     data = strict_json(subprocess.check_output(['node', '-e', code, str(asar)], input=json.dumps(names).encode(), cwd=tree / 'desktop', timeout=60))
     retired = load('mouse662-macos-native.py', tree).retired_runtime
-    need(not any(retired(name) for name in data['files']), 'retired Port/Home Share runtime shipped')
+    need(not any(retired(name.replace('\\', '/')) for name in data['files']), 'retired Port/Home Share runtime shipped')
     need(data['package'].get('version') == VERSION and data['package'].get('main') == 'mouse-main.cjs', 'installed package identity differs')
     expected = {name.removeprefix('desktop/'): digest(tree / name) for name in packaged_source_files(tree)}
     need(data['hashes'] == expected, 'installed runtime differs from every reviewed packaged source')

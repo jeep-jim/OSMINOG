@@ -173,7 +173,8 @@ async function createFixture(ctx,name,budgetMs){
   await frame();const actual=screen.getCursorScreenPoint();assert.ok(Math.abs(actual.x-point.x)<=1&&Math.abs(actual.y-point.y)<=1,'Actual native pointer reached the owned fixture page');
   return{tabId:record.id,webContentsId:state.webContentsId,point,local,zoom,tag:target.tag,before,actual,native:result};
  }
- async function captureContent(filename,records,{shellRegions=[],shellWindowCapture=false}={}){
+ async function captureContent(filename,records,{shellRegions=[],shellWindowCapture=false,shellThemeProbe}={}){
+  if(shellThemeProbe!==undefined)assert.equal(typeof shellThemeProbe,'function','Shell theme probe callback must be a function');
   assert.equal(globalCapture.permission(),process.platform==='darwin'?'granted':'not-required');
   const contentBounds=win.getContentBounds(),display=screen.getDisplayMatching(win.getBounds()),states=records.map(nativeState);
   geometry.native=states;const fixtureGeometry=await recordGeometry('capture '+filename);
@@ -182,7 +183,7 @@ async function createFixture(ctx,name,budgetMs){
   const content=[];
   for(const record of records){const dom=await pageJS(record,'({index:mouse631.index,identity:mouse631.identity,regions:["a","b"].map(part=>{const element=document.querySelector("#region-"+part),r=element.getBoundingClientRect();return{part,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},color:getComputedStyle(element).backgroundColor};})})');assert.equal(dom.index,record.index);assert.equal(dom.identity,record.before.identity);content.push({tabId:record.id,...dom});}
   const pointerParking=shellRegions.length?await parkPointerForShellCapture(records[0],states[0],contentBounds):null;
-  const themeProbe=shellRegions.length?await js(`(${staticThemeProbe.toString()})()`):null;
+  const themeProbe=shellRegions.length?(shellThemeProbe?await shellThemeProbe():await js(`(${staticThemeProbe.toString()})()`)):null;
   const background=themeProbe?{...themeProbe,...cornerBackground(themeProbe.css)}:null;
   const attempts=[],begin=performance.now();let last;
   for await(const sequence of captureAttempts(begin)){

@@ -36,10 +36,34 @@ async function releaseNativeDrag({release,readEvents,until,dispose}){
   return await readEvents();
  }finally{await dispose();}
 }
-function polishCaptureRegion(selector,scope=globalThis){
+function polishThemeProbe(ownerScope,scope=globalThis){
+ if(!ownerScope||ownerScope.platform!=='win32'||ownerScope.version!=='6.0.64'||scope.MouseNative?.platform!==ownerScope.platform||scope.MouseNative?.version!==ownerScope.version)throw Error('643 toolbar paint requires the actual installed Windows64 owner and renderer');
+ const doc=scope.document,root=doc.documentElement,theme=root.dataset.theme,top=scope.MouseTest?.model?.appearance?.surfaces?.[theme]?.top,expected=theme==='light'?'#EACB92':theme==='dark'?'#1D4B5C':null;
+ if(root.dataset.platform!=='win32'||scope.MouseTest?.model?.theme!==theme||root.dataset.surfaceTop!=='custom'||root.dataset.glassTop==='true'||!expected||!top||top.mode!=='solid'||top.color!==expected||top.endColor!==expected||top.opacity!==100||top.angle!==0)throw Error('643 toolbar paint must be the unchanged current custom solid surface');
+ const toolbar=doc.querySelector('.toolbar'),strip=doc.querySelector('.toolbar #tabstrip');
+ if(!toolbar||!strip||strip.parentElement!==toolbar||!toolbar.isConnected||!strip.isConnected)throw Error('643 toolbar paint owner is missing');
+ const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},valid=r=>Object.values(r).every(Number.isFinite)&&r.width>0&&r.height>0,inside=(a,b)=>a.x>=b.x&&a.y>=b.y&&a.x+a.width<=b.x+b.width&&a.y+a.height<=b.y+b.height,intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+ const elementBounds=rect(toolbar),stripBounds=rect(strip),viewport={x:0,y:0,width:scope.innerWidth,height:scope.innerHeight};
+ if(!valid(elementBounds)||!valid(stripBounds)||!valid(viewport)||!inside(elementBounds,viewport)||!inside(stripBounds,elementBounds))throw Error('643 toolbar paint geometry is invalid');
+ const ts=scope.getComputedStyle(toolbar),ss=scope.getComputedStyle(strip),alpha=css=>{const m=/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i.exec(String(css));return m&&m.slice(1,4).every(v=>Number.isInteger(+v)&&+v>=0&&+v<=255)?{rgb:m.slice(1,4).map(Number),alpha:m[4]===undefined?1:+m[4]}:null;};
+ const paint=alpha(ts.backgroundColor),transparent=alpha(ss.backgroundColor),rgb=expected.slice(1).match(/../g).map(v=>parseInt(v,16));
+ if(!paint||paint.alpha!==1||!paint.rgb.every((v,i)=>v===rgb[i])||ts.backgroundImage!=='none'||!transparent||transparent.alpha!==0||ss.backgroundImage!=='none'||ss.boxShadow!=='none')throw Error('643 toolbar paint is not the measured opaque solid under a transparent strip');
+ for(const e of [root,doc.body,toolbar,strip]){
+  const s=scope.getComputedStyle(e);if(s.display==='none'||s.visibility!=='visible'||Number(s.opacity)!==1||s.filter!=='none')throw Error('643 toolbar paint is hidden, filtered or translucent');
+ }
+ for(const e of [toolbar,strip])for(const pseudo of ['::before','::after']){const s=scope.getComputedStyle(e,pseudo);if(s.content!=='none'&&s.content!=='normal'&&s.display!=='none')throw Error('643 toolbar paint has a generated overlay');}
+ const observed=[...toolbar.querySelectorAll('*')].filter(e=>e!==strip).map(e=>({e,bounds:rect(e),style:scope.getComputedStyle(e)})).filter(r=>valid(r.bounds)&&r.style.display!=='none'&&r.style.visibility==='visible'&&Number(r.style.opacity)>0);
+ const inset=8,last=Math.max(stripBounds.x,...observed.filter(r=>strip.contains(r.e)).map(r=>r.bounds.x+r.bounds.width)),bounds={x:last+inset,y:stripBounds.y+(stripBounds.height-8)/2,width:16,height:8};
+ if(!inside(bounds,{x:stripBounds.x+inset,y:stripBounds.y+4,width:stripBounds.width-inset*2,height:stripBounds.height-8})||observed.some(r=>intersects(r.bounds,bounds)))throw Error('643 toolbar has no unpainted owned gap');
+ const points=[[bounds.x+.5,bounds.y+.5],[bounds.x+bounds.width-.5,bounds.y+.5],[bounds.x+.5,bounds.y+bounds.height-.5],[bounds.x+bounds.width-.5,bounds.y+bounds.height-.5],[bounds.x+bounds.width/2,bounds.y+bounds.height/2]];
+ if(!points.every(([x,y])=>doc.elementFromPoint(x,y)===strip))throw Error('643 toolbar gap is covered or clipped');
+ return{source:'computed opaque custom toolbar through its empty tab strip',selector:'.toolbar #tabstrip',theme,renderer:{platform:scope.MouseNative.platform,version:scope.MouseNative.version},surface:{...top},elementBounds,stripBounds,inset,bounds,css:ts.backgroundColor,hitCount:points.length,observed:observed.map(r=>({tag:r.e.tagName,id:r.e.id||'',bounds:r.bounds}))};
+}
+function polishCaptureRegion(selector,scope=globalThis,ownerScope=null){
+ const current=ownerScope?.platform==='win32'&&ownerScope?.version==='6.0.64';if(current&&(scope.MouseNative?.platform!==ownerScope.platform||scope.MouseNative?.version!==ownerScope.version||scope.document.documentElement.dataset.platform!=='win32'))throw Error('643 capture region renderer differs from its installed owner');
  const node=scope.document.querySelector(selector);if(!node)throw Error('643 capture region is missing: '+selector);
  const windows=scope.MouseNative?.platform==='win32'||scope.document.documentElement?.dataset?.platform==='win32';
- const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},box=rect(node),chrome=selector==='.toolbar'||selector==='.traffic-space',insetX=selector==='.toolbar'?(windows?2:8):selector==='.traffic-space'?(windows?3:6):2,insetY=windows&&selector==='.traffic-space'?0:2;
+ const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},box=rect(node),chrome=selector==='.toolbar'||selector==='.traffic-space',insetX=selector==='.toolbar'?(windows?2:8):selector==='.traffic-space'?(windows?3:6):2,insetY=windows&&(selector==='.traffic-space'||(current&&selector==='.toolbar'&&scope.document.documentElement.dataset.paneMode==='square'&&scope.document.documentElement.dataset.viewMode==='grid'))?0:2;
  if(!Object.values(box).every(Number.isFinite)||box.width<=insetX*2||box.height<=insetY*2)throw Error('643 capture region has invalid bounds');
  // Native Mac root corners have a12px mask. The observed pixel(3,3) is
  // exterior antialiasing, absent from the DOM readback. Keep the full controls
@@ -55,10 +79,10 @@ function polishCaptureRegion(selector,scope=globalThis){
 }
 function chromeReadback(){
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
- const style=e=>{const s=getComputedStyle(e);return{bounds:rect(e),background:s.backgroundColor,image:s.backgroundImage,color:s.color,radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius],appRegion:s.webkitAppRegion,outline:s.outlineWidth};};
- return{theme:MouseTest.model.theme,appearance:structuredClone(MouseTest.model.appearance),platform:document.documentElement.dataset.platform,mode:document.documentElement.dataset.paneMode,rootPanel:getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(),rootText:getComputedStyle(document.documentElement).getPropertyValue('--text').trim(),
+ const style=e=>{const s=getComputedStyle(e);return{bounds:rect(e),background:s.backgroundColor,image:s.backgroundImage,color:s.color,radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius],appRegion:s.webkitAppRegion,outline:s.outlineWidth,opacity:s.opacity};};
+ return{renderer:{platform:MouseNative.platform,version:MouseNative.version},theme:MouseTest.model.theme,appearance:structuredClone(MouseTest.model.appearance),platform:document.documentElement.dataset.platform,mode:document.documentElement.dataset.paneMode,rootPanel:getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(),rootText:getComputedStyle(document.documentElement).getPropertyValue('--text').trim(),
   toolbar:style(document.querySelector('.toolbar')),workspace:style(document.querySelector('#workspace')),traffic:[...document.querySelectorAll('.traffic-space button')].map(e=>({action:e.dataset.window,...style(e)})),
-  tabs:[...document.querySelectorAll('#tabstrip .tab-item')].map(e=>({id:e.dataset.tab,active:e.classList.contains('active'),title:e.title,text:e.querySelector('.tab-title').textContent,tooltip:e.querySelector('.tab-title').title,buttons:[...e.children].map(b=>style(b)),...style(e)})),
+  tabs:[...document.querySelectorAll('#tabstrip .tab-item')].map(e=>({id:e.dataset.tab,active:e.classList.contains('active'),title:e.title,text:e.querySelector('.tab-title').textContent,tooltip:e.querySelector('.tab-title').title,titleWeight:getComputedStyle(e.querySelector('.tab-title')).fontWeight,buttons:[...e.children].map(b=>style(b)),...style(e)})),
   flowCount:document.querySelectorAll('.mouse-tab-flow').length,panes:[...document.querySelectorAll('#stage .pane')].map(e=>({id:e.dataset.pane,tab:MouseTest.model.slots[e.dataset.pane],...style(e)})),
   dividers:[...document.querySelectorAll('#stage .divider')].map(e=>({path:e.dataset.path,axis:e.dataset.axis,guide:(()=>{const g=getComputedStyle(e,'::before');return{width:g.width,height:g.height,left:g.left,top:g.top,transform:g.transform,borderRadius:g.borderRadius}})(),...style(e)})),slots:structuredClone(MouseTest.model.slots),tree:structuredClone(MouseTest.model.tree)};
 }
@@ -66,6 +90,8 @@ function schemeReadback(){return{dark:matchMedia('(prefers-color-scheme: dark)')
 module.exports=async ctx=>{
  const {app,win,browser,store,privateMode,startService,globalCapture}=ctx,read=process.argv.includes('--mouse-643-polish-read'),started=Date.now(),budget=read?90000:270000,exit=require('./mouse-smoke-exit.cjs')({app,win});
  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],drags:[],captures:[]},fixture,native,server,base,error,wrappedWC,originalLoad,originalMake;
+ const ownerScope={platform:process.platform,version:app.getVersion()},currentWrite=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64'&&!read;
+ const readThemeProbe=()=>fixture.js(currentWrite?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
  const httpHits=[],save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),2500,'643 receipt');
  const watchdog=setTimeout(()=>{facts.error={stage:facts.stage,message:'643 fixed native budget exceeded'};void save().finally(()=>exit(1));},budget);
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_643_POLISH_STAGE '+name);return work();};
@@ -79,10 +105,10 @@ module.exports=async ctx=>{
  }
  async function theme(value){await click('#temperature-button');await click('#temperature-panel [data-tone-theme='+value+']');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'643 actual selected theme');await click('#temperature-panel .mouse-quick-close');assert.equal(nativeTheme.themeSource,value);assert.equal(nativeTheme.shouldUseDarkColors,value==='dark');}
  async function capture(name,selector,records,{keepPointer=false}={}){
-  const filename='mouse-643-'+name+'.png';await fixture.frame();const regions=await fixture.js(`[(${polishCaptureRegion.toString()})(${JSON.stringify(selector)})]`);let shot;
-  if(records)shot=await fixture.captureContent(filename,records,{shellRegions:regions,shellWindowCapture:process.platform==='win32'});
+  const filename='mouse-643-'+name+'.png';await fixture.frame();const regions=await fixture.js(`[(${polishCaptureRegion.toString()})(${JSON.stringify(selector)},globalThis,${JSON.stringify(ownerScope)})]`);let shot;
+  if(records)shot=await fixture.captureContent(filename,records,{shellRegions:regions,shellWindowCapture:process.platform==='win32',...(currentWrite?{shellThemeProbe:readThemeProbe}:{})});
   else{
-   const display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds(),probe=await fixture.js(`(${staticThemeProbe.toString()})()`),background={...probe,...cornerBackground(probe.css)},attempts=[];let png,full,reference;
+   const display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds(),probe=await readThemeProbe(),background={...probe,...cornerBackground(probe.css)},attempts=[];let png,full,reference;
    if(!keepPointer)await native.testPointer(contentBounds.x+contentBounds.width-3,contentBounds.y+contentBounds.height-3);await fixture.frame();
    for(let attempt=1;attempt<=6;attempt++){
     assert.deepEqual(win.getContentBounds(),contentBounds);reference=await bounded(staticShellReadback(win.webContents,{windowCapture:process.platform==='win32'?{win,regions:[...regions,{label:'current opaque theme',bounds:background.bounds}]}:null}),3500,'643 shell reference');const frame=await bounded(globalCapture.acquire(display),4500,'643 OS display');assert.equal(frame.kind,'screen');assert.ok(frame.backend);
@@ -162,4 +188,4 @@ module.exports=async ctx=>{
  if(!error){if(!read){await win.webContents.executeJavaScript('MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)');await store.queue;facts.write.persistedTheme='light';facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_643_POLISH_NATIVE_PASS':'MOUSE_643_POLISH_WRITE_PASS');return exit(0);}
  facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.error(error);return exit(1);
 };
-module.exports.chromeReadback=chromeReadback;module.exports.schemeReadback=schemeReadback;
+module.exports.chromeReadback=chromeReadback;module.exports.schemeReadback=schemeReadback;module.exports.polishThemeProbe=polishThemeProbe;module.exports.polishCaptureRegion=polishCaptureRegion;

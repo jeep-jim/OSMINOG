@@ -14,6 +14,39 @@ def load(name):
     return module
 
 
+# This unmodified row is from the original failed Source27 receipt, commit
+# c552613c95de0a238cba5d577fae4967177ae78a, mouse-643-polish.json
+# (17,440 bytes; SHA256 40cee31253b60019e60bd1183ed100315629af7673b38a9b53941909bf825cef).
+# New renderer/opacity/titleWeight fields below are explicit unit fixture inputs,
+# never additions to that original evidence or a claim of native acceptance.
+SOURCE27_POLISH_CHROME = json.loads(r'''{"theme":"light","appearance":{"paneMode":"rounded","whiteTone":55,"surfaces":{"light":{"top":{"mode":"solid","color":"#EACB92","endColor":"#EACB92","angle":0,"opacity":100}},"dark":{"top":{"mode":"solid","color":"#1D4B5C","endColor":"#1D4B5C","angle":0,"opacity":100}}}},"platform":"win32","mode":"rounded","rootPanel":"#ffffff","rootText":"#172033","toolbar":{"bounds":{"x":0,"y":0,"width":1200,"height":40},"background":"rgb(234, 203, 146)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"drag","outline":"3px"},"workspace":{"bounds":{"x":0,"y":40,"width":1200,"height":752},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"none","outline":"3px"},"traffic":[{"action":"minimize","bounds":{"x":1077,"y":4,"width":40,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"action":"zoom","bounds":{"x":1117,"y":4,"width":40,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"action":"quit","bounds":{"x":1157,"y":4,"width":40,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"}],"tabs":[{"id":"8259650f-61b7-43ef-ba3b-a3762f8fafbb","active":true,"title":"Mouse631 page 0","text":"Mouse631 page 0","tooltip":"Mouse631 page 0","buttons":[{"bounds":{"x":37,"y":4,"width":20,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":66,"y":12,"width":16,"height":16},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":86,"y":4,"width":186,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":0,"y":0,"width":0,"height":0},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["6px","6px","6px","6px"],"appRegion":"no-drag","outline":"3px"}],"bounds":{"x":42,"y":4,"width":230,"height":32},"background":"rgba(0, 0, 0, 0)","image":"linear-gradient(in srgb, color(srgb 0.818039 0.825098 0.84) calc(100% - 8px), rgba(0, 0, 0, 0) calc(100% - 1px))","color":"rgb(23, 32, 51)","radii":["9px","9px","9px","9px"],"appRegion":"no-drag","outline":"3px"},{"id":"49ca194a-8af6-4b76-9e07-ed10def6e2f2","active":false,"title":"Mouse631 page 1","text":"Mouse631 page 1","tooltip":"Mouse631 page 1","buttons":[{"bounds":{"x":268,"y":4,"width":20,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":297,"y":12,"width":16,"height":16},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":317,"y":4,"width":186,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":0,"y":0,"width":0,"height":0},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["6px","6px","6px","6px"],"appRegion":"no-drag","outline":"3px"}],"bounds":{"x":273,"y":4,"width":230,"height":32},"background":"rgba(248, 250, 255, 0.96)","image":"none","color":"rgb(23, 32, 51)","radii":["9px","9px","9px","9px"],"appRegion":"no-drag","outline":"3px"}],"flowCount":0,"panes":[{"id":"p1","tab":"8259650f-61b7-43ef-ba3b-a3762f8fafbb","bounds":{"x":0,"y":46,"width":597,"height":740},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["12px","12px","12px","12px"],"appRegion":"none","outline":"3px"},{"id":"p2","tab":"49ca194a-8af6-4b76-9e07-ed10def6e2f2","bounds":{"x":603,"y":46,"width":597,"height":740},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["12px","12px","12px","12px"],"appRegion":"none","outline":"3px"}],"dividers":[{"path":"","axis":"x","guide":{"width":"2px","height":"auto","left":"50%","top":"min(12px, 20%)","transform":"none","borderRadius":"0px"},"bounds":{"x":597,"y":46,"width":6,"height":740},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"none","outline":"3px"}],"slots":{"p1":"8259650f-61b7-43ef-ba3b-a3762f8fafbb","p2":"49ca194a-8af6-4b76-9e07-ed10def6e2f2"},"tree":{"axis":"x","ratio":0.5,"a":{"id":"p1"},"b":{"id":"p2"}}}''')
+
+
+def polish_state(theme='light', mode='rounded'):
+    state = copy.deepcopy(SOURCE27_POLISH_CHROME)
+    state.update(theme=theme, mode=mode, renderer={'platform': 'win32', 'version': '6.0.64'})
+    state['appearance']['paneMode'] = mode
+    # These are the shipped browser.css root palettes at the fixture's tone55.
+    panel, ink = ((255, 255, 255), (23, 32, 51)) if theme == 'light' else ((25, 33, 46), (212, 212, 212))
+    state['rootPanel'] = '#' + ''.join(format(channel, '02x') for channel in panel)
+    state['rootText'] = '#' + ''.join(format(channel, '02x') for channel in ink)
+    active = next(tab for tab in state['tabs'] if tab['active'])
+    active.update(opacity='1', titleWeight='600', color='rgb(' + ', '.join(map(str, ink)) + ')')
+    mix = ['{:.6f}'.format((4 * a + b) / (5 * 255)).rstrip('0').rstrip('.') for a, b in zip(panel, ink)]
+    active['image'] = ('linear-gradient(in srgb, color(srgb ' + ' '.join(mix)
+                       + ') calc(100% - 8px), rgba(0, 0, 0, 0) calc(100% - 1px))')
+    if mode == 'square':
+        for tab in state['tabs']:
+            for element in (tab, *tab['buttons']):
+                element['radii'] = ['0px'] * 4
+        for divider in state['dividers']:
+            axis = 'width' if divider['axis'] == 'x' else 'height'
+            offset = 'left' if axis == 'width' else 'top'
+            divider['bounds'][axis] = 1
+            divider['guide'].update({axis: '1px', offset: '0px', 'transform': 'none'})
+    return state
+
+
 class Windows64NativeContracts(unittest.TestCase):
     def test_source_and_publisher_execution_cannot_be_inferred_from_report(self):
         common = load('mouse664-windows-common.py')
@@ -105,6 +138,133 @@ class Windows64NativeContracts(unittest.TestCase):
         value['nativeInputs'][0]['source'] = 'CGEvent'
         with self.assertRaises(ValueError):
             reader.validate_inputs(value, 'read')
+
+    def test_windows_643_current_fade_matches_actual_css_and_original_raw_counterexample(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        css = (Path(__file__).resolve().parents[1] / 'desktop/mouse/mac-workspace-polish.css').read_text(encoding='utf-8')
+        selector = ':root:is([data-platform=darwin],[data-platform=win32])[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active'
+        self.assertIn('--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 80%,var(--text) 20%)', css)
+        block = css.split(selector + '{', 1)[1].split('}', 1)[0]
+        self.assertIn('background:linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) calc(100% - 8px),transparent calc(100% - 1px))!important;', block)
+        self.assertIn('opacity:1;', block)
+        self.assertIn(selector + ' .tab-title{font-weight:600}', css)
+        raw = copy.deepcopy(SOURCE27_POLISH_CHROME)
+        self.assertNotIn('renderer', raw)
+        active = [tab for tab in raw['tabs'] if tab['active']]
+        self.assertNotIn('opacity', active[0])
+        self.assertNotIn('titleWeight', active[0])
+        # Exact Source27 predicate fails on its original transparent active tab.
+        original_predicate = """need(len(active) == 1 and rgb(active[0].get('background')) == rgb(value.get('rootPanel')),
+     'active tab does not use the root page paint')"""
+        with self.assertRaisesRegex(ValueError, 'expected an opaque computed color'):
+            exec(original_predicate, {'need': reader.need, 'rgb': reader.rgb, 'active': active, 'value': raw})
+        # The new identity fields cannot be silently backfilled into old raw proof.
+        with self.assertRaisesRegex(ValueError, 'actual renderer identity'):
+            reader.chrome(raw, 'light', 'rounded', 'win32', version='6.0.64')
+        self.assertEqual(next(tab for tab in polish_state()['tabs'] if tab['active'])['image'], active[0]['image'])
+        for theme in ('light', 'dark'):
+            for mode in ('rounded', 'square'):
+                with self.subTest(theme=theme, mode=mode):
+                    state = polish_state(theme, mode)
+                    reader.chrome(state, theme, mode, 'win32', version='6.0.64')
+                    next(tab for tab in state['tabs'] if tab['active'])['image'] = next(tab for tab in state['tabs'] if tab['active'])['image'].replace('linear-gradient(in srgb', 'linear-gradient(180deg in srgb')
+                    reader.chrome(state, theme, mode, 'win32', version='6.0.64')
+
+    def test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        def active(state):
+            return next(tab for tab in state['tabs'] if tab['active'])
+        changes = (
+            ('missing renderer', lambda s: s.pop('renderer')),
+            ('renderer platform', lambda s: s['renderer'].update(platform='darwin')),
+            ('renderer version', lambda s: s['renderer'].update(version='6.0.63')),
+            ('unbound renderer data', lambda s: s['renderer'].update(source='claimed')),
+            ('wrong DOM platform', lambda s: s.update(platform='darwin')),
+            ('wrong theme', lambda s: s.update(theme='dark')),
+            ('opaque base', lambda s: active(s).update(background='rgb(255, 255, 255)')),
+            ('partial base', lambda s: active(s).update(background='rgba(0, 0, 0, 0.1)')),
+            ('missing opacity', lambda s: active(s).pop('opacity')),
+            ('partial opacity', lambda s: active(s).update(opacity='0.9')),
+            ('missing weight', lambda s: active(s).pop('titleWeight')),
+            ('normal weight', lambda s: active(s).update(titleWeight='400')),
+            ('numeric weight is not a computed style', lambda s: active(s).update(titleWeight=600)),
+            ('wrong ink', lambda s: active(s).update(color='rgb(234, 203, 146)')),
+            ('wrong root panel', lambda s: s.update(rootPanel='#fefefe')),
+            ('wrong root ink', lambda s: s.update(rootText='#172034')),
+            ('invalid root channel', lambda s: s.update(rootPanel='rgb(999, 255, 255)')),
+            ('absent fade', lambda s: active(s).update(image='none')),
+            ('wrong mix', lambda s: active(s).update(image=active(s)['image'].replace('0.818039', '0.818041'))),
+            ('wrong lower color', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgba(1, 0, 0, 0)'))),
+            ('opaque end', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'))),
+            ('partial end', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.1)'))),
+            ('upward fade', lambda s: active(s).update(image=active(s)['image'].replace('linear-gradient(in srgb', 'linear-gradient(0deg in srgb'))),
+            ('sideways fade', lambda s: active(s).update(image=active(s)['image'].replace('linear-gradient(in srgb', 'linear-gradient(90deg in srgb'))),
+            ('other color space', lambda s: active(s).update(image=active(s)['image'].replace('in srgb', 'in oklab'))),
+            ('wrong plateau', lambda s: active(s).update(image=active(s)['image'].replace('100% - 8px', '100% - 7px'))),
+            ('wrong bottom inset', lambda s: active(s).update(image=active(s)['image'].replace('100% - 1px', '100% - 0px'))),
+            ('extra stop', lambda s: active(s).update(image=active(s)['image'].replace(', rgba', ', rgb(0, 0, 0) 80%, rgba'))),
+            ('extra layer', lambda s: active(s).update(image=active(s)['image'] + ', linear-gradient(red, blue)')),
+            ('alpha mix', lambda s: active(s).update(image=active(s)['image'].replace('0.84)', '0.84 / 0.5)'))),
+            ('nonfinite color', lambda s: active(s).update(image=active(s)['image'].replace('0.818039', 'NaN'))),
+        )
+        for name, change in changes:
+            with self.subTest(name=name):
+                state = polish_state()
+                change(state)
+                with self.assertRaises(ValueError):
+                    reader.chrome(state, 'light', 'rounded', 'win32', version='6.0.64')
+
+    def test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        legacy = copy.deepcopy(SOURCE27_POLISH_CHROME)
+        next(tab for tab in legacy['tabs'] if tab['active']).update(background='rgb(255, 255, 255)', image='none')
+        reader.chrome(legacy, 'light', 'rounded', 'win32')
+        reader.chrome(legacy, 'light', 'rounded', 'win32', version='6.0.63')
+        mac = copy.deepcopy(legacy)
+        mac['platform'] = 'darwin'
+        mac['traffic'] = [mac['traffic'][2], mac['traffic'][0], mac['traffic'][1]]
+        for control in mac['traffic']:
+            control['bounds'].update(width=13, height=13)
+            control['radii'] = ['50%'] * 4
+        reader.chrome(mac, 'light', 'rounded', 'darwin', version='6.0.64')
+        with self.assertRaisesRegex(ValueError, 'actual renderer identity'):
+            reader.chrome(legacy, 'light', 'rounded', 'win32', version='6.0.64')
+        for name, change in (
+            ('multiple active', lambda s: s['tabs'][1].update(active=True)),
+            ('duplicate identity', lambda s: s['tabs'][1].update(id=s['tabs'][0]['id'])),
+            ('lost title', lambda s: s['tabs'][0].update(tooltip='shortened')),
+            ('rounded square child', lambda s: s['tabs'][0]['buttons'][0].update(radii=['1px'] * 4)),
+            ('thick divider', lambda s: s['dividers'][0]['bounds'].update(width=2)),
+            ('changed native width', lambda s: s['traffic'][0]['bounds'].update(width=39)),
+        ):
+            with self.subTest(name=name):
+                state = polish_state('light', 'square')
+                change(state)
+                with self.assertRaises(ValueError):
+                    reader.chrome(state, 'light', 'square', 'win32', version='6.0.64')
+
+    def test_windows_643_hover_uses_the_same_trusted_current_fade_contract(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        state = polish_state('light', 'square')
+        state['traffic'][2].update(background='rgb(196, 43, 28)', color='rgb(255, 255, 255)')
+        point = {'x': 1177, 'y': 20}
+        hover = {'state': state, 'action': 'quit', 'point': point, 'actual': dict(point),
+                 'delivery': {'warpResult': 0, 'postAccess': True},
+                 'events': [{'type': 'pointermove', 'trusted': True, 'matches': True}]}
+        bounds = {'x': 0, 'y': 0, 'width': 1200, 'height': 800}
+        reader.traffic_hover(hover, 'light', 'win32', bounds, version='6.0.64')
+        for name, change in (
+            ('renderer', lambda h: h['state']['renderer'].update(version='6.0.63')),
+            ('paint', lambda h: h['state']['tabs'][0].update(image='none')),
+            ('native pointer', lambda h: h['events'][0].update(trusted=False)),
+            ('wrong actual point', lambda h: h['actual'].update(x=0)),
+            ('close feedback', lambda h: h['state']['traffic'][2].update(background='rgb(0, 0, 0)')),
+        ):
+            with self.subTest(name=name):
+                invalid = copy.deepcopy(hover)
+                change(invalid)
+                with self.assertRaises(ValueError):
+                    reader.traffic_hover(invalid, 'light', 'win32', bounds, version='6.0.64')
 
 
 if __name__ == '__main__':
