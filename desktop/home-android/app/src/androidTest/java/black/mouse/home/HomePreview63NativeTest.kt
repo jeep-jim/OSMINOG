@@ -16,7 +16,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import black.mouse.home.engine.HomePreviewKey
 import black.mouse.home.engine.HomePreviewStore
 import black.mouse.home.engine.previewSha
@@ -48,6 +50,7 @@ class HomePreview63NativeTest {
     private lateinit var activity: MainActivity
     private var fixtureBase = ""
     private val fixtureProfiles = mutableSetOf<String>()
+    private var lastEditorObservation = JSONObject()
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private val store get() = HomePreviewStore(File(context.noBackupFilesDir, "home-previews-v1"))
     private fun <T> onMain(action: () -> T): T {
@@ -124,7 +127,7 @@ class HomePreview63NativeTest {
             "samePresentation" to (activity.controller.overviewVisible == expected.overview),
             "sameWorkspace" to (activity.home.windows.filterNot { it.privateMode }
                 .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() == expected.windows),
-            "ownedFixtureUrl" to (expected.url == HomeUrls.START || Regex(Regex.escape(fixtureBase) + "/preview-[abc]").matches(expected.url)),
+            "ownedFixtureUrl" to (expected.url == HomeUrls.START || Regex(Regex.escape(fixtureBase) + "/preview-[abcd]").matches(expected.url)),
             "pageSessionBound" to (expected.overview || (activity.controller.activeSession != null &&
                 activity.controller.visibleBrowserView()?.session === activity.controller.activeSession)))
         JSONObject(values).put("allowed", values.values.all { it })
@@ -200,24 +203,125 @@ class HomePreview63NativeTest {
         return try { binding(file, bitmap).put("probes", probes(bitmap, Rect(0, 0, bitmap.width, bitmap.height))) }
         finally { bitmap.recycle() }
     }
+    /** Gecko exposes native text, description and hint separately. Observe
+     * the real owned EditText; a value fallback must identify exactly one node.
+     */
+    private fun realEditor(expectedValue: String? = null): UiObject2? {
+        val owner = freezeOwner()
+        val allowed = guard(owner).getBoolean("allowed") && !owner.overview
+        lastEditorObservation = JSONObject().put("ownerExactFixture", allowed).put("matched", false)
+        if (!allowed) return null
+        val configurator = Configurator.getInstance()
+        val previousIdle = configurator.waitForIdleTimeout
+        configurator.setWaitForIdleTimeout(0L)
+        try {
+            if (Build.VERSION.SDK_INT >= 34) assertTrue(instrumentation.uiAutomation.clearCache())
+            val page = owner.url.substringAfterLast("/preview-")
+            fun ownedValue(value: String?): Boolean = value != null && value.length <= 128 &&
+                (Regex("retained-" + Regex.escape(page) + "-[1-9][0-9]{0,8}").matches(value) ||
+                    (page == "a" && value in setOf("unsent-preview-a", "unsent-during-queue")))
+            val candidates = device.findObjects(By.pkg(context.packageName).clazz("android.widget.EditText")).filter {
+                val value = it.text
+                it.resourceName.orEmpty().substringAfterLast('/') !in setOf("home_address", "home_address_bar") &&
+                    !it.visibleBounds.isEmpty && ownedValue(value) && (expectedValue == null || value == expectedValue)
+            }
+            val labelled = candidates.filter { it.contentDescription == "Retained preview text" }
+            val node = if (labelled.size == 1) labelled.single() else if (labelled.isEmpty() && candidates.size == 1) candidates.single() else null
+            val stillOwned = guard(owner).getBoolean("allowed")
+            lastEditorObservation = JSONObject().put("ownerExactFixture", stillOwned)
+                .put("labelMatches", labelled.size).put("valueMatches", candidates.size)
+                .put("expectedValue", expectedValue ?: JSONObject.NULL).put("matched", node != null && stillOwned)
+            if (node == null || !stillOwned) return null
+            lastEditorObservation.put("matchedBy", if (labelled.size == 1) "label" else "unique-native-value")
+                .put("class", node.className).put("value", node.text).put("focused", node.isFocused)
+            return node
+        } finally { configurator.setWaitForIdleTimeout(previousIdle) }
+    }
+
+    private fun firstPageReady(fixture: PreviewPages, windowId: String, trace: MutableList<JSONObject>): Boolean {
+        val observed = onMain {
+            val view = activity.controller.visibleBrowserView()
+            val session = activity.controller.activeSession
+            JSONObject().put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+                .put("loading", activity.controller.currentStatus.loading).put("pageErrorPresent", activity.controller.currentStatus.error != null)
+                .put("visibleBrowserView", view != null).put("activeSessionPresent", session != null)
+                .put("activeSessionId", session?.let(System::identityHashCode) ?: JSONObject.NULL)
+                .put("visibleViewSessionId", view?.session?.let(System::identityHashCode) ?: JSONObject.NULL)
+                .put("viewMatchesActiveSession", view != null && session != null && view.session === session)
+                .put("expectedWindowSelected", activity.home.activeWindowId == windowId)
+        }
+        val editor = realEditor("retained-a-1")
+        val failed = listOfNotNull(
+            "pageStillLoading".takeIf { observed.getBoolean("loading") },
+            "visibleBrowserViewMissing".takeIf { !observed.getBoolean("visibleBrowserView") },
+            "expectedWindowNotSelected".takeIf { !observed.getBoolean("expectedWindowSelected") },
+            "realExpectedEditorMissing".takeIf { editor == null })
+        observed.put("editor", JSONObject(lastEditorObservation.toString())).put("pageGets", fixture.count("a"))
+            .put("lastFalseConditions", JSONArray(failed))
+        trace.add(observed)
+        while (trace.size > 32) trace.removeAt(0)
+        return failed.isEmpty()
+    }
+
+    /** Failure evidence is captured before cleanup, only while the exact
+     * disposable public fixture still owns the focused native window.
+     */
+    private fun failureDiagnostics(fixture: PreviewPages, trace: List<JSONObject>) {
+        val png = File(evidence, "home63-preview-failure.png")
+        val xml = File(evidence, "home63-preview-failure.xml")
+        png.delete(); xml.delete()
+        val owner = freezeOwner()
+        fun captureGuard(): JSONObject = guard(owner)
+        fun exactFixture(value: JSONObject): Boolean = value.keys().asSequence()
+            .filterNot { it in setOf("allowed", "controllerReady") }.all { value.getBoolean(it) } &&
+            owner.windows.all { row -> row.substringAfterLast('\u0000').let { url ->
+                url == HomeUrls.START || Regex(Regex.escape(fixtureBase) + "/preview-[abcd]").matches(url) } }
+        val before = captureGuard()
+        val record = JSONObject().put("schema", "mouse-home63-preview-failure-diagnostics/v1")
+            .put("fixture", true).put("physicalPhoneVerified", false).put("passed", false)
+            .put("captureGuardBefore", before).put("metadataOnly", true)
+            .put("firstPageObservations", JSONArray(trace.takeLast(32)))
+            .put("lastFalseConditions", trace.lastOrNull()?.optJSONArray("lastFalseConditions") ?: JSONArray())
+            .put("fixtureRequests", fixture.diagnostics())
+        if (exactFixture(before)) {
+            record.put("profile", owner.profile).put("windowId", owner.window).put("url", owner.url).put("overview", owner.overview)
+            try {
+                val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                try {
+                    check(exactFixture(captureGuard()))
+                    png.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                    check(exactFixture(captureGuard()))
+                    device.dumpWindowHierarchy(xml)
+                    val after = captureGuard(); check(exactFixture(after))
+                    record.put("captureGuardAfter", after).put("metadataOnly", false)
+                        .put("screenshot", binding(png, bitmap)).put("hierarchy", binding(xml))
+                } finally { bitmap.recycle() }
+            } catch (error: Throwable) {
+                png.delete(); xml.delete()
+                record.put("captureErrorClass", error.javaClass.name).put("metadataOnly", true)
+            }
+        }
+        val bytes = record.toString(2).toByteArray(Charsets.UTF_8)
+        check(bytes.size <= 512 * 1024)
+        File(evidence, "home63-preview-failure-diagnostics.json").writeBytes(bytes)
+    }
+
     private fun form(value: String? = null): String {
-        val node = device.findObject(By.desc("Retained preview text"))
-            ?: device.findObject(By.clazz("android.widget.EditText").textStartsWith("retained-"))
-            ?: error("The real Gecko form is missing")
+        val node = realEditor() ?: error("The real Gecko form is missing")
         if (value != null) {
             node.click()
             eventually("The real page editor and keyboard must be focused") {
-                device.findObject(By.desc("Retained preview text"))?.isFocused == true && onMain {
+                realEditor()?.isFocused == true && onMain {
                     ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
                 }
             }
-            requireNotNull(device.findObject(By.desc("Retained preview text"))).text = value
+            requireNotNull(realEditor()).text = value
             device.pressBack()
             eventually("The keyboard must close without navigating the page") {
                 onMain { ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == false }
             }
         }
-        return requireNotNull(requireNotNull(device.findObject(By.desc("Retained preview text")) ?: device.findObject(By.text(value ?: node.text))).text)
+        return requireNotNull(realEditor(value)?.text)
     }
 
     @Test fun lastPagePreviewsSurviveAndFillBeforeSelection() {
@@ -234,13 +338,14 @@ class HomePreview63NativeTest {
             .put("package", context.packageName).put("versionCode", BuildConfig.VERSION_CODE).put("sdk", Build.VERSION.SDK_INT)
             .put("passed", false)
         val frames = JSONArray()
+        val firstPageObservations = mutableListOf<JSONObject>()
         try {
             val fixtureProfile = onMain { activity.home.newGuest().also { fixtureProfiles.add(it); activity.controller.switchProfile(it) }
                 .also { activity.home.chooseTheme("light"); activity.home.chooseLanguage("en") } }
             HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = { compose.waitForIdle() })
             onMain { activity.controller.open(fixture.url("a")) }
             val a = onMain { activity.home.activeWindowId }
-            eventually("The actual first page must finish") { onMain { !activity.controller.currentStatus.loading && activity.controller.visibleBrowserView() != null } && device.hasObject(By.desc("Retained preview text")) }
+            eventually("The actual first page must finish") { firstPageReady(fixture, a, firstPageObservations) }
             assertEquals("unsent-preview-a", form("unsent-preview-a"))
             val originalSession = onMain { requireNotNull(activity.controller.activeSession) }
             val getsBeforeHome = fixture.count("a"); assertEquals(1, getsBeforeHome)
@@ -249,7 +354,7 @@ class HomePreview63NativeTest {
             eventually("Home must retain the first real page image") { preview(a) != null && encoded(a) != null }
             frames.put(frame("home", listOf(a to "a")))
             click("home_grid_window_$a")
-            eventually("The old page must return without a new session") { onMain { activity.controller.visibleBrowserView()?.session === originalSession } && device.hasObject(By.desc("Retained preview text")) }
+            eventually("The old page must return without a new session") { onMain { activity.controller.visibleBrowserView()?.session === originalSession } && realEditor("unsent-preview-a") != null }
             assertEquals("unsent-preview-a", form())
             proof.put("retainedForm", JSONObject().put("valueBefore", "unsent-preview-a").put("valueAfter", form())
                 .put("sessionBefore", System.identityHashCode(originalSession)).put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) })
@@ -280,7 +385,7 @@ class HomePreview63NativeTest {
             // Keep one real user form alive while the other cards fill. It must
             // retain its exact session, current selection and unsent value.
             click("home_grid_window_$a")
-            eventually("The explicitly selected page must be usable") { onMain { !activity.controller.currentStatus.loading && activity.controller.visibleBrowserView() != null } && device.hasObject(By.desc("Retained preview text")) }
+            eventually("The explicitly selected page must be usable") { onMain { !activity.controller.currentStatus.loading && activity.controller.visibleBrowserView() != null } && realEditor("retained-a-2") != null }
             assertEquals("unsent-during-queue", form("unsent-during-queue"))
             val userSession = onMain { requireNotNull(activity.controller.activeSession) }
             click("home_burrow")
@@ -307,7 +412,7 @@ class HomePreview63NativeTest {
                 .put("preloadedIds", JSONArray(listOf(b.id, c.id))).put("pageGets", JSONObject().put("b", fixture.count("b")).put("c", fixture.count("c")))
                 .put("maximumConcurrentPageRequests", fixture.maxConcurrent()).put("requests", fixture.requests()))
             click("home_grid_window_${b.id}")
-            eventually("Selecting a filled card must transfer its exact session") { onMain { activity.controller.visibleBrowserView()?.session === bSession } && device.hasObject(By.desc("Retained preview text")) }
+            eventually("Selecting a filled card must transfer its exact session") { onMain { activity.controller.visibleBrowserView()?.session === bSession } && realEditor("retained-b-1") != null }
             assertEquals("retained-b-1", form())
             assertEquals(1, fixture.count("b"))
             eventually("An explicit tap must persist the completed page B visit") {
@@ -323,7 +428,7 @@ class HomePreview63NativeTest {
                 .put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) }).put("pageGetsBefore", getsBeforeSelection)
                 .put("pageGetsAfter", fixture.count("b")).put("formValue", form()))
             onMain { activity.controller.select(a) }
-            eventually("The queued work must preserve the original user form") { device.hasObject(By.desc("Retained preview text")) && onMain { activity.controller.visibleBrowserView()?.session === userSession } }
+            eventually("The queued work must preserve the original user form") { realEditor("unsent-during-queue") != null && onMain { activity.controller.visibleBrowserView()?.session === userSession } }
             assertEquals("unsent-during-queue", form())
             proof.getJSONObject("queue").put("retainedFormAfter", form())
 
@@ -356,7 +461,7 @@ class HomePreview63NativeTest {
             eventually("Selecting the stopped card must load its second response in the same session") {
                 onMain { activity.home.activeWindowId == d.id && activity.controller.visibleBrowserView()?.session === dSession &&
                     !activity.controller.currentStatus.loading } &&
-                    device.findObject(By.desc("Retained preview text"))?.text == "retained-d-2"
+                    realEditor("retained-d-2") != null
             }
             val timeoutSessionAfter = onMain { activity.controller.activeSession }
             val timeoutFormValue = form()
@@ -369,7 +474,7 @@ class HomePreview63NativeTest {
             onMain { activity.controller.select(a) }
             eventually("The original user session must return after the retry case") {
                 onMain { activity.controller.visibleBrowserView()?.session === userSession } &&
-                    device.findObject(By.desc("Retained preview text"))?.text == "unsent-during-queue"
+                    realEditor("unsent-during-queue") != null
             }
             assertSame(userSession, onMain { activity.controller.activeSession })
             assertEquals("unsent-during-queue", form())
@@ -415,6 +520,9 @@ class HomePreview63NativeTest {
             proof.put("frames", frames).put("passed", true)
             File(evidence, "home63-window-previews.json").writeText(proof.toString(2))
         } catch (error: Throwable) {
+            runCatching { failureDiagnostics(fixture, firstPageObservations) }.onFailure {
+                proof.put("diagnosticErrorClass", it.javaClass.name)
+            }
             proof.put("frames", frames).put("errorClass", error.javaClass.name).put("errorMessage", error.message ?: JSONObject.NULL)
             File(evidence, "home63-window-previews-failed.json").writeText(proof.toString(2))
             throw error
@@ -447,6 +555,9 @@ class HomePreview63NativeTest {
         @Synchronized fun count(page: String) = counts[page] ?: 0
         @Synchronized fun maxConcurrent() = maximum
         @Synchronized fun requests() = JSONArray(log.map { JSONObject(it.toString()) })
+        @Synchronized fun diagnostics() = JSONObject().put("counts", JSONObject(counts.toMap()))
+            .put("requests", JSONArray(log.takeLast(32).map { JSONObject(it.toString()) }))
+            .put("requestLogTruncated", log.size > 32).put("activeRequests", concurrent)
         fun releaseFirstTimeoutResponse() = firstTimeoutRelease.countDown()
         fun firstTimeoutResponseFinished() = firstTimeoutFinished.count == 0L
         init { workers.execute { while (!server.isClosed) try {
