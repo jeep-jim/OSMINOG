@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cp=require('node:child_process'),vm=require('node:vm');
-const {observeTypingVisibility,observeTypedCharacters,validateVisibility,validateCharacter}=require('./mouse-663-input-typing-smoke.cjs').fixtures;
+const {observeTypingVisibility,observeTypedCharacters,validateVisibility,validateCharacter,matchesTypedValue,mappedTypingReplacement}=require('./mouse-663-input-typing-smoke.cjs').fixtures;
 
 // Execute the real portable native function body against a call ledger. This
 // verifies guards/allocation/pairs; only the installed Mac gate proves input.
@@ -79,7 +79,20 @@ test('guest typing observer serializes without lexical closures and validator re
  const listeners=new Map(),target={value:'',isContentEditable:false,contains:()=>false,addEventListener:(type,fn)=>listeners.set(type,fn),removeEventListener:type=>listeners.delete(type)},context={document:{querySelector:()=>target,activeElement:target},Date};
  vm.runInNewContext('('+observeTypedCharacters.toString()+')("#typing-control")',context);
  for(const type of ['keydown','beforeinput','input','keyup']){if(type==='input')target.value='g';listeners.get(type)({type,target,isTrusted:true,data:type.endsWith('input')?'g':null,key:type==='keydown'||type==='keyup'?'g':null,code:'KeyG',inputType:'insertText'});}
- const read=JSON.parse(JSON.stringify(context.__mouse663Typed.read())),step={posted:true,focused:true,character:'g',expected:'g',after:{value:'g',focused:true},events:read.events};validateCharacter(step);
+ const read=JSON.parse(JSON.stringify(context.__mouse663Typed.read())),step={index:0,posted:true,focused:true,character:'g',expected:'g',before:{value:'',focused:true},after:{value:'g',focused:true},events:read.events};validateCharacter(step);
  for(const change of [value=>{value.events[2].trusted=false;},value=>{value.events[2].inputType='insertFromPaste';},value=>{value.events.push({...value.events[3]});},value=>{value.events[0].key='h';}]){const copy=structuredClone(step);change(copy);assert.throws(()=>validateCharacter(copy));}
  context.__mouse663Typed.dispose();assert.equal(listeners.size,0);assert.equal(context.__mouse663Typed,undefined);
+});
+
+test('native editable evidence preserves one raw NBSP separator and its actual next-key rebalance, without normalizing textarea or other characters',()=>{
+ const step=(index,before,after)=>{const character='ghbdtn vbh'[index];return{index,character,expected:'ghbdtn vbh'.slice(0,index+1),posted:true,focused:true,before:{value:before,focused:true},after:{value:after,focused:true},events:['keydown','beforeinput','input','keyup'].map((type,i)=>({type,trusted:true,matches:true,focused:true,isComposing:false,meta:false,control:false,alt:false,shift:false,key:i===0||i===3?character:null,code:character===' '?'Space':'Key'+character.toUpperCase(),data:i===1||i===2?character:null,inputType:'insertText',value:i<2?before:after}))};};
+ const space=step(6,'ghbdtn','ghbdtn\u00a0'),next=step(7,'ghbdtn\u00a0','ghbdtn v');
+ validateCharacter(space,'contenteditable','ghbdtn');validateCharacter(next,'contenteditable','ghbdtn\u00a0');
+ assert.equal(space.events[2].data,' ');assert.equal(space.events[2].value,'ghbdtn\u00a0');
+ assert.equal(mappedTypingReplacement('contenteditable',6,space.after.value),'привет\u00a0');
+ assert.equal(mappedTypingReplacement('contenteditable',7,next.after.value),'привет м');
+ assert.throws(()=>validateCharacter(space,'textarea','ghbdtn'));
+ for(const raw of ['ghbdtn\t','ghbdtn\u202f','ghbdt\u00a0 ','ghbdtn  ','ghbdtn\n'])assert.equal(matchesTypedValue('contenteditable',6,raw),false);
+ const reverse=step(7,'ghbdtn ','ghbdtn\u00a0v');assert.throws(()=>validateCharacter(reverse,'contenteditable','ghbdtn '));
+ const fakeBefore=structuredClone(next);fakeBefore.events[1].value='ghbdtn ';assert.throws(()=>validateCharacter(fakeBefore,'contenteditable','ghbdtn\u00a0'));
 });

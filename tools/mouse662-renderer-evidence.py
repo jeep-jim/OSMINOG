@@ -451,17 +451,23 @@ def verify_typing(value, theme, calls):
         key, entry = events[index * 2:index * 2 + 2]
         need(key.get('trusted') is True and key.get('target') == 'editor' and key.get('key') == character
              and key.get('text') == typed, 'correction continuation is not a real key at the current editor caret')
-        typed += character
+        # Preserve Chromium's raw trailing NBSP from the space event and the
+        # following keydown. Only that observed intermediate representation
+        # varies; appending 'v' must produce the exact ASCII-space current text.
+        expected_text = 'ghbdtn' + ' vbh'[:index + 1]
+        allowed_texts = (expected_text, 'ghbdtn\u00a0') if index == 0 else (expected_text,)
         need(entry.get('trusted') is True and entry.get('target') == 'editor' and entry.get('inputType') == 'insertText'
-             and entry.get('data') == character and entry.get('text') == typed,
+             and entry.get('data') == character and entry.get('text') in allowed_texts,
              'correction continuation used paste, whole-field replacement or synthetic input')
+        typed = entry['text']
     timeline = value.get('timeline', {})
     frames, attributes = timeline.get('frames'), timeline.get('attributes')
     need(timeline.get('overflow') is False and type(frames) is list and 8 <= len(frames) <= 256
          and type(attributes) is list and len(attributes) <= 256,
          'bounded continuous bubble visibility ledger required')
-    translations = {'ghbdtn': 'привет', 'ghbdtn ': 'привет ', 'ghbdtn v': 'привет м',
+    translations = {'ghbdtn': 'привет', 'ghbdtn v': 'привет м',
                     'ghbdtn vb': 'привет ми', 'ghbdtn vbh': 'привет мир'}
+    translations[events[1]['text']] = 'привет\u00a0' if events[1]['text'] == 'ghbdtn\u00a0' else 'привет '
     previous_time, observed = -1, {}
     for index, row in enumerate(frames):
         need(type(row) is dict and row.get('phase') == ('start' if index == 0 else 'stop' if index == len(frames) - 1 else 'frame')

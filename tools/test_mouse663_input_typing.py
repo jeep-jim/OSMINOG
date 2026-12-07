@@ -9,7 +9,7 @@ READER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(READER)
 
 
-def fixture():
+def fixture(editable_space='ascii'):
     text, replacement, pid, wc = 'ghbdtn vbh', 'привет мир', 123, 7
     value = dict(schema=1, version='6.0.63', passed=True, fixtureOnly=True, actualInstalled=True,
                  physicalUserDeviceVerified=False, pid=pid, pageId='owned-page', webContentsId=wc,
@@ -19,14 +19,22 @@ def fixture():
     for case_index, (theme, kind, selector) in enumerate([('dark', 'textarea', '#typing-control'), ('light', 'contenteditable', '#typing-editable')]):
         state = dict(available=True, currentId='enabled-English', layouts=[dict(id='enabled-English', language='en', active=True)])
         row = dict(theme=theme, kind=kind, selector=selector, passed=True, inputSourceBefore=state,
-                   inputSourceSelected={**state, 'ok': True}, inputSource=state, steps=[], checkpoints=[])
+                   inputSourceSelected={**state, 'ok': True}, inputSource=state, steps=[], checkpoints=[], separatorTransitions=[])
+        def raw(index):
+            prefix = text[:index + 1]
+            if kind == 'contenteditable' and index >= 6 and (editable_space == 'nbsp' or editable_space == 'rebalanced' and index == 6):
+                return prefix[:6] + '\u00a0' + prefix[7:]
+            return prefix
+        def translated(index):
+            value = replacement[:index + 1]
+            return value[:6] + '\u00a0' + value[7:] if index >= 6 and raw(index)[6] == '\u00a0' else value
         row['click'] = dict(selector=selector, pid=pid, webContentsId=wc, source='CGEvent', posted=True,
                             events=[dict(type='click', trusted=True, matches=True)])
         for index, character in enumerate(text):
             start = case_index * 10000 + 1000 + index * 100
             if index > 7:
                 start += 320
-            prefix = text[:index + 1]
+            prefix, previous = raw(index), raw(index - 1)
             events = []
             for j, event_type in enumerate(['keydown', 'beforeinput', 'input', 'keyup']):
                 keyboard = event_type in ('keydown', 'keyup')
@@ -34,14 +42,16 @@ def fixture():
                                    isComposing=False, meta=False, control=False, alt=False, shift=False,
                                    key=character if keyboard else None, code=('Space' if character == ' ' else 'Key' + character.upper()) if keyboard else None,
                                    data=None if keyboard else character, inputType=None if keyboard else 'insertText',
-                                   value=text[:index] if j < 2 else prefix))
+                                   value=previous if j < 2 else prefix))
             after = dict(value=prefix, selector=selector, focused=True)
-            row['steps'].append(dict(index=index, character=character, expected=prefix, pid=pid, webContentsId=wc,
-                                     source='CGEvent', posted=True, focused=True, after=after, events=events,
+            row['steps'].append(dict(index=index, character=character, expected=text[:index + 1], pid=pid, webContentsId=wc,
+                                     source='CGEvent', posted=True, focused=True, before=dict(value=previous, selector=selector, focused=True), after=after, events=events,
                                      startedAt=start, completedAt=start + 5))
+            if index >= 7 and previous[6] != prefix[6]:
+                row['separatorTransitions'].append({'index': index, 'from': previous[6], 'to': prefix[6]})
             if index >= 5:
                 row['checkpoints'].append(dict(index=index, snapshot=dict(guest=after,
-                    shell=dict(theme=theme, suggestion=dict(token=f'{theme}-{index}', original=prefix, replacement=replacement[:index + 1])))))
+                    shell=dict(theme=theme, suggestion=dict(token=f'{theme}-{index}', original=prefix, replacement=translated(index))))))
         pause_start = row['steps'][7]['completedAt'] + 1
         row['pause'] = dict(startedAt=pause_start, completedAt=pause_start + 320,
                             snapshot=copy.deepcopy(row['checkpoints'][2]['snapshot']))
@@ -51,12 +61,12 @@ def fixture():
         for index, at, kind_of_sample in [(5, started, 'start'), (6, row['steps'][6]['completedAt'], 'frame'),
                                           (7, pause_start, 'frame'), (7, pause_start + 320, 'frame'), (9, finished, 'stop')]:
             samples.append(dict(at=at, kind=kind_of_sample, hidden=False, connected=True, visible=True, overlay=True,
-                                token=f'{theme}-{index}', original=text[:index + 1], replacement=replacement[:index + 1]))
+                                token=f'{theme}-{index}', original=raw(index), replacement=translated(index)))
         row['visibility'] = dict(schema=1, limit=1024, startedAt=started, finishedAt=finished,
                                  frames=3, mutations=0, overflow=False, samples=samples)
         row['apply'] = dict(selector='[data-input-correction=accept]', source='CGEvent', pid=pid, posted=True,
                              at=finished + 1, events=[dict(type='click', trusted=True, matches=True)])
-        row['accepted'] = dict(selector=selector, value=replacement)
+        row['accepted'] = dict(selector=selector, value=translated(len(text) - 1))
         shell_inputs.append(row['apply']); value['cases'].append(row)
     return value, shell_inputs
 
@@ -71,6 +81,43 @@ class NativeTyping(unittest.TestCase):
         value, inputs = fixture()
         self.assertEqual(READER.validate_typing.__globals__['support'].VERSION, '6.0.63')
         self.validate(value, inputs)
+
+    def test_raw_editable_nbsp_and_observed_rebalance_are_retained_without_claiming_an_unseen_conversion(self):
+        for mode, expected_transitions in [('ascii', []), ('nbsp', []), ('rebalanced', [{'index': 7, 'from': '\u00a0', 'to': ' '}])]:
+            value, inputs = fixture(mode)
+            with self.subTest(mode=mode):
+                self.validate(value, inputs)
+                row = value['cases'][1]
+                self.assertEqual(row['separatorTransitions'], expected_transitions)
+                if mode != 'ascii':
+                    self.assertEqual(row['steps'][6]['events'][2]['data'], ' ')
+                    self.assertEqual(row['steps'][6]['events'][2]['value'], 'ghbdtn\u00a0')
+                    self.assertEqual(row['checkpoints'][1]['snapshot']['shell']['suggestion']['original'], 'ghbdtn\u00a0')
+                    self.assertEqual(row['checkpoints'][1]['snapshot']['shell']['suggestion']['replacement'], 'привет\u00a0')
+
+    def test_other_whitespace_positions_raw_proposal_substitution_and_fabricated_rebalance_fail(self):
+        for raw in ['ghbdtn\t', 'ghbdtn\u202f', 'ghbdt\u00a0 ', 'ghbdtn  ', 'ghbdtn\n']:
+            value, inputs = fixture('rebalanced'); value['cases'][1]['steps'][6]['after']['value'] = raw
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                self.validate(value, inputs)
+        changes = [
+            lambda row: row['checkpoints'][1]['snapshot']['shell']['suggestion'].update(original='ghbdtn '),
+            lambda row: row['checkpoints'][1]['snapshot']['shell']['suggestion'].update(replacement='привет '),
+            lambda row: row['steps'][7]['before'].update(value='ghbdtn '),
+            lambda row: row['steps'][7]['events'][1].update(value='ghbdtn '),
+            lambda row: row.update(separatorTransitions=[]),
+        ]
+        for change in changes:
+            value, inputs = fixture('rebalanced'); change(value['cases'][1])
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.validate(value, inputs)
+        value, inputs = fixture(); value['cases'][1]['separatorTransitions'] = [{'index': 7, 'from': '\u00a0', 'to': ' '}]
+        with self.assertRaises(ValueError):
+            self.validate(value, inputs)
+        value, inputs = fixture(); row = value['cases'][0]
+        row['steps'][6]['after']['value'] = 'ghbdtn\u00a0'
+        with self.assertRaises(ValueError):
+            self.validate(value, inputs)
 
     def test_missing_or_unfinished_proof_fails_closed(self):
         for value in (None, {}, {'schema': 1, 'passed': True}):

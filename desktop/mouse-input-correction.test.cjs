@@ -379,12 +379,12 @@ test('a visible layout suggestion persists through typing and updates without a 
  assert.equal(f.notices.some(value=>value===null),false);assert.equal(f.notices.at(-1).replacement,'привет мир');assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.commands,0);
  assert.equal(f.controller.accept(f.notices.at(-1).token).ok,true);assert.equal(field.value,'привет мир');f.undo();assert.equal(field.value,'ghbdtn vbh');
 });
-function appendTrustedCharacter(f,field,character){
+function appendTrustedCharacter(f,field,character,observedValue){
  f.fire(field,'keydown',{key:character});f.fire(field,'beforeinput',{inputType:'insertText',data:character});
  if(field.tagName==='DIV'){
   const node=f.selection.anchorNode,offset=f.selection.anchorOffset;assert.equal(f.selection.focusNode,node);assert.equal(f.selection.focusOffset,offset);
-  node.replaceData(offset,0,character);f.caret(node,offset+character.length);
- }else{const offset=field.selectionStart;assert.equal(field.selectionEnd,offset);field.value=field.value.slice(0,offset)+character+field.value.slice(offset);field.setSelectionRange(offset+character.length,offset+character.length);}
+  if(observedValue===undefined)node.replaceData(offset,0,character);else node.data=observedValue;f.caret(node,offset+character.length);
+ }else{const offset=field.selectionStart;assert.equal(field.selectionEnd,offset);field.value=observedValue===undefined?field.value.slice(0,offset)+character+field.value.slice(offset):observedValue;field.setSelectionRange(offset+character.length,offset+character.length);}
  f.fire(field,'input',{inputType:'insertText',data:character});
 }
 function anchoredParagraph(){
@@ -422,6 +422,21 @@ test('Mac continued typing stays visible when an unfinished word temporarily mat
    assert.ok(fresh,`no hidden proposal at ${JSON.stringify(typed)}`);assert.equal(fresh.original,typed);assert.equal(fresh.replacement,tools.convert(typed,'en','ru'));assert.notEqual(fresh.token,previous.token);assert.deepEqual(f.controller.accept(previous.token),{ok:false,reason:'stale'});assert.equal(f.commands,0);previous=fresh;
   }
   assert.equal(f.notices.some(value=>value===null),false);assert.equal(previous.replacement,translated);assert.equal(f.controller.accept(previous.token).ok,true);assert.equal(current.textContent,translated);assert.equal(earlier.textContent,'Keep this paragraph');f.undo();assert.equal(current.textContent,'ghbdtn'+suffix);f.controller.dispose();
+ }
+});
+test('Mac editable continuation retains the observed trailing NBSP then authorizes its exact trusted append normalization',()=>{
+ const {f,host,current,earlier,first}=anchoredParagraph();
+ // Chromium151 records input.data=' ' but retains a trailing NBSP in normal
+ // contenteditable, then changes that one NBSP to ASCII while appending 'v'.
+ appendTrustedCharacter(f,host,' ','ghbdtn\u00a0');f.frame();const space=f.notices.at(-1);assert.ok(space);assert.equal(space.original,'ghbdtn\u00a0');assert.equal(space.replacement,'привет\u00a0');assert.notEqual(space.token,first.token);
+ appendTrustedCharacter(f,host,'v','ghbdtn v');f.frame();const fresh=f.notices.at(-1);assert.ok(fresh);assert.equal(fresh.original,'ghbdtn v');assert.equal(fresh.replacement,'привет м');assert.notEqual(fresh.token,space.token);assert.equal(f.notices.some(value=>value===null),false);
+ assert.deepEqual(f.controller.accept(space.token),{ok:false,reason:'stale'});assert.equal(f.commands,0);assert.equal(current.textContent,'ghbdtn v');assert.equal(f.controller.accept(fresh.token).ok,true);assert.equal(current.textContent,'привет м');assert.equal(earlier.textContent,'Keep this paragraph');f.undo();assert.equal(current.textContent,'ghbdtn v');f.controller.dispose();
+});
+test('Mac observed space normalization cannot rewrite other prefixes, earlier spaces or ordinary controls',()=>{
+ for(const [kind,before,after]of [['prefix','ghbdtn\u00a0','Ghbdtn v'],['earlier-space','ghbdtn\u00a0vbh\u00a0','ghbdtn vbh v'],['reverse','ghbdtn ','ghbdtn\u00a0v'],['control','ghbdtn\u00a0','ghbdtn v']]){
+  const context=kind==='control'?{f:fixture({anchored:true})}:anchoredParagraph(),f=context.f,field=context.host||f.control('');
+  if(kind==='control')f.type(field,before);else f.typeSegment(field,context.current.childNodes[0],before);f.frame();const first=f.notices.at(-1);assert.ok(first,kind);
+  appendTrustedCharacter(f,field,'v',after);f.frame();f.frame();assert.equal(f.notices.at(-1),null,kind);assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.commands,0);assert.equal(context.current?.textContent??field.value,after);f.controller.dispose();
  }
 });
 test('Mac late same-host text-node reconciliation preserves presentation and replaces snapshot authority',()=>{

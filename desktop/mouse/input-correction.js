@@ -173,7 +173,11 @@ function createMouseInputCorrectionTools(){
   function continuation(item,snapshot,start,caret){
    if(!item||item.start!==start||item.snapshot.start!==item.snapshot.end||snapshot.start!==snapshot.end||caret<=item.end||!sameEditSlot(item.snapshot,snapshot))return null;
    const before=item.snapshot.text,added=snapshot.text.slice(item.end,caret);
-   if(!added||/[\r\n\t]/.test(added)||snapshot.text!==before.slice(0,item.end)+added+before.slice(item.end))return null;
+   // Blink turns the trailing NBSP immediately before the caret into a space
+   // when appending the next character. Allow only that one editable-slot
+   // change; the fresh snapshot and consent still use the actual raw text.
+   const browserSpace=snapshot.kind==='editable'&&item.end>0&&before[item.end-1]==='\u00a0'&&snapshot.text===before.slice(0,item.end-1)+' '+added+before.slice(item.end);
+   if(!added||/[\r\n\t]/.test(added)||snapshot.text!==before.slice(0,item.end)+added+before.slice(item.end)&&!browserSpace)return null;
    // The exact recognized prefix supplies confidence while its last word is
    // still being typed. Full-phrase script, address/code and size vetoes and
    // completed source-word evidence remain; a new field never inherits it.

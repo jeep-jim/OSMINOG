@@ -65,14 +65,27 @@ function validateVisibility(proof){
  for(const row of proof.samples){assert.equal(row.visible,true,'Correction flickered during native typing');assert.equal(row.hidden,false);assert.equal(row.connected,true);assert.equal(row.overlay,true);assert.ok(row.token);}
 }
 
-function validateCharacter(step){
- assert.equal(step.posted,true);assert.equal(step.focused,true);assert.equal(step.after.value,step.expected);assert.equal(step.after.focused,true);
+function matchesTypedValue(kind,index,value){
+ if(!Number.isInteger(index)||index<0||index>=SAMPLE.length)return false;
+ const expected=SAMPLE.slice(0,index+1);
+ return value===expected||kind==='contenteditable'&&index>=6&&value===expected.slice(0,6)+'\u00a0'+expected.slice(7);
+}
+function mappedTypingReplacement(kind,index,value){
+ assert.ok(matchesTypedValue(kind,index,value),'Only the deliberate editable separator may be SP or NBSP');
+ const expected=REPLACEMENT.slice(0,index+1);
+ return index>=6&&value[6]==='\u00a0'?expected.slice(0,6)+'\u00a0'+expected.slice(7):expected;
+}
+function validateCharacter(step,kind='textarea',previous=''){
+ assert.equal(step.expected,SAMPLE.slice(0,step.index+1));assert.equal(step.character,SAMPLE[step.index]);
+ assert.equal(step.posted,true);assert.equal(step.focused,true);assert.ok(matchesTypedValue(kind,step.index,step.after.value));assert.equal(step.after.focused,true);
+ assert.equal(step.before.value,previous);assert.equal(step.before.focused,true);
  assert.deepEqual(step.events.map(event=>event.type),['keydown','beforeinput','input','keyup']);
  for(const event of step.events){assert.equal(event.trusted,true);assert.equal(event.matches,true);assert.equal(event.focused,true);assert.equal(event.isComposing,false);for(const key of ['meta','control','alt','shift'])assert.equal(event[key],false);}
  for(const event of [step.events[0],step.events[3]]){assert.equal(event.key,step.character);assert.equal(event.code,step.character===' '?'Space':'Key'+step.character.toUpperCase());}
  for(const event of [step.events[1],step.events[2]]){assert.equal(event.data,step.character);assert.equal(event.inputType,'insertText');}
- assert.equal(step.events[2].value,step.expected);
- assert.equal(step.events[0].value,step.expected.slice(0,-1));assert.equal(step.events[1].value,step.expected.slice(0,-1));assert.equal(step.events[3].value,step.expected);
+ assert.equal(step.events[2].value,step.after.value);
+ assert.equal(step.events[0].value,previous);assert.equal(step.events[1].value,previous);assert.equal(step.events[3].value,step.after.value);
+ if(step.index>=7&&previous[6]!==step.after.value[6]){assert.equal(kind,'contenteditable');assert.equal(previous[6],'\u00a0');assert.equal(step.after.value[6],' ');}
 }
 
 module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nativeState,snapshot,geometry,close,hidden,chooseTheme,click,result}){
@@ -81,7 +94,7 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
  const proof=result.typing={schema:1,version:'6.0.63',fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,
   source:'CGEventKeyboardSetUnicodeString one character per key pair',pid:process.pid,pageId:result.pageId,webContentsId:wc.id,sample:SAMPLE,replacement:REPLACEMENT,pauseMs:PAUSE,cases:[],passed:false};
  for(const [theme,kind,selector]of [['dark','textarea','#typing-control'],['light','contenteditable','#typing-editable']]){
-  const row={theme,kind,selector,steps:[],checkpoints:[],passed:false};proof.cases.push(row);
+  const row={theme,kind,selector,steps:[],checkpoints:[],separatorTransitions:[],passed:false};proof.cases.push(row);
   try{
    await close();await chooseTheme(theme);
    // Apply may have selected Russian in the previous case. Select an already
@@ -93,7 +106,7 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
    row.inputSourceSelected=await js('MouseNative.inputLanguage("select",{id:'+JSON.stringify(english.id)+'})');
    assert.equal(row.inputSourceSelected.ok,true);assert.equal(row.inputSourceSelected.currentId,english.id);
    row.inputSource=await js('MouseNative.inputLanguage("state")');assert.equal(row.inputSource.currentId,english.id);assert.equal(row.inputSource.available,true);
-   await guest(`(()=>{const e=document.createElement(${JSON.stringify(kind==='textarea'?'textarea':'div')});e.id=${JSON.stringify(selector.slice(1))};e.setAttribute('aria-label','Owned per-character fixture');${kind==='contenteditable'?'e.contentEditable="true";e.style.whiteSpace="pre-wrap";':''}document.querySelector('#message').before(e);scrollTo(0,0);e.scrollIntoView({block:'nearest',inline:'nearest'});return true})()`);
+   await guest(`(()=>{const e=document.createElement(${JSON.stringify(kind==='textarea'?'textarea':'div')});e.id=${JSON.stringify(selector.slice(1))};e.setAttribute('aria-label','Owned per-character fixture');${kind==='contenteditable'?'e.contentEditable="true";':''}document.querySelector('#message').before(e);scrollTo(0,0);e.scrollIntoView({block:'nearest',inline:'nearest'});return true})()`);
    await sleep(60);const field=await dom(selector),n=nativeState(),x=field.rect.x+field.rect.width/2,y=field.rect.y+field.rect.height/2;
    assert.equal(field.value,'');assert.equal(n.attached,true);assert.equal(n.visible,true);assert.equal(n.parentVisible,true);
    const point={x:Math.round(n.content.x+n.view.x+(n.parent?.x||0)+x*n.zoom),y:Math.round(n.content.y+n.view.y+(n.parent?.y||0)+y*n.zoom)};
@@ -103,21 +116,26 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
    const events=await until(async()=>{const events=await guest('__mouse633Input.read()');return events.some(event=>event.type==='click'&&event.trusted&&event.matches)?events:null;},'native typing field click');
    row.click={selector,pid:process.pid,webContentsId:wc.id,source:'CGEvent',point,posted,events};assert.equal((await dom(selector)).focused,true);
    await guest('('+observeTypedCharacters.toString()+')('+JSON.stringify(selector)+')');
-   let token='',offset=0;
+   let token='',offset=0,previous='';
    for(let index=0;index<SAMPLE.length;index++){
-    const character=SAMPLE[index],expected=SAMPLE.slice(0,index+1),step={index,character,expected,pid:process.pid,webContentsId:wc.id,source:'CGEvent',startedAt:Date.now(),focused:wc.isFocused()&&(await dom(selector)).focused};row.steps.push(step);
+    const character=SAMPLE[index],expected=SAMPLE.slice(0,index+1),before=await dom(selector),step={index,character,expected,pid:process.pid,webContentsId:wc.id,source:'CGEvent',startedAt:Date.now(),before,focused:wc.isFocused()&&before.focused};row.steps.push(step);
+    assert.equal(before.value,previous);
     assert.equal(step.focused,true);assert.equal(win.isFocused(),true);step.posted=native.testCharacter(character);assert.equal(step.posted,true);
-    const observed=await until(async()=>{const read=await guest('__mouse663Typed.read()');assert.equal(read.overflow,false);return read.value===expected&&read.events.slice(offset).some(event=>event.type==='keyup')?read:null;},'trusted native character '+index);
-    step.events=observed.events.slice(offset);offset=observed.events.length;step.after=await dom(selector);step.completedAt=Date.now();validateCharacter(step);
+    const observed=await until(async()=>{const read=await guest('__mouse663Typed.read()');assert.equal(read.overflow,false);return matchesTypedValue(kind,index,read.value)&&read.events.slice(offset).some(event=>event.type==='keyup')?read:null;},'trusted native character '+index);
+    step.events=observed.events.slice(offset);offset=observed.events.length;step.after=await dom(selector);step.completedAt=Date.now();validateCharacter(step,kind,previous);
+    if(index>=7&&previous[6]!==step.after.value[6])row.separatorTransitions.push({index,from:previous[6],to:step.after.value[6]});
+    previous=step.after.value;
     if(index>=5){
-     const current=await until(async()=>{const value=await snapshot(selector),p=value.shell.suggestion;if(!value.shell.visible||p?.original!==expected||p?.replacement!==REPLACEMENT.slice(0,index+1)||p?.token===token)return null;try{return geometry(value);}catch{return null;}},'fresh offer after native character '+index);
-     assert.equal(current.guest.value,expected);assert.equal(current.guest.focused,true);token=current.shell.suggestion.token;row.checkpoints.push({index,snapshot:current});
+     const raw=step.after.value,translated=mappedTypingReplacement(kind,index,raw);
+     const current=await until(async()=>{const value=await snapshot(selector),p=value.shell.suggestion;if(!value.shell.visible||p?.original!==raw||p?.replacement!==translated||p?.token===token)return null;try{return geometry(value);}catch{return null;}},'fresh offer after native character '+index);
+     assert.equal(current.guest.value,raw);assert.equal(current.guest.focused,true);token=current.shell.suggestion.token;row.checkpoints.push({index,snapshot:current});
      if(index===5)await js('('+observeTypingVisibility.toString()+')('+LIMIT+')');
-     if(index===7){const startedAt=Date.now();await sleep(PAUSE);const after=geometry(await snapshot(selector));assert.equal(after.shell.suggestion.token,token);assert.equal(after.shell.suggestion.original,expected);assert.equal(after.guest.value,expected);row.pause={startedAt,completedAt:Date.now(),snapshot:after};}
+     if(index===7){const startedAt=Date.now();await sleep(PAUSE);const after=geometry(await snapshot(selector));assert.equal(after.shell.suggestion.token,token);assert.equal(after.shell.suggestion.original,raw);assert.equal(after.shell.suggestion.replacement,translated);assert.equal(after.guest.value,raw);row.pause={startedAt,completedAt:Date.now(),snapshot:after};}
     }
    }
    row.visibility=await js('(()=>{const value=__mouse663Visibility.stop();delete globalThis.__mouse663Visibility;return value})()');validateVisibility(row.visibility);
-   row.apply=await click('[data-input-correction=accept]');await until(()=>dom(selector).then(value=>value.value===REPLACEMENT),'native Apply after typed continuation');await hidden();row.accepted=await dom(selector);assert.equal(row.accepted.value,REPLACEMENT);row.passed=true;
+   const replacement=mappedTypingReplacement(kind,SAMPLE.length-1,previous);
+   row.apply=await click('[data-input-correction=accept]');await until(()=>dom(selector).then(value=>value.value===replacement),'native Apply after typed continuation');await hidden();row.accepted=await dom(selector);assert.equal(row.accepted.value,replacement);row.passed=true;
   }finally{
    // Keep partial raw evidence on failure. Cleanup never posts another key or
    // repeats an input, and never replaces the original assertion.
@@ -128,4 +146,4 @@ module.exports=async function typingSmoke({win,wc,native,guest,js,until,dom,nati
  }
  proof.passed=true;return proof;
 };
-module.exports.fixtures={observeTypingVisibility,observeTypedCharacters,validateVisibility,validateCharacter};
+module.exports.fixtures={observeTypingVisibility,observeTypedCharacters,validateVisibility,validateCharacter,matchesTypedValue,mappedTypingReplacement};

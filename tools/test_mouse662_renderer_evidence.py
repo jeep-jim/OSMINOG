@@ -188,6 +188,27 @@ class RendererEvidenceTest(unittest.TestCase):
             with self.subTest(version=version), patch.object(READER.support, 'VERSION', version), self.assertRaisesRegex(ValueError, 'continuous'):
                 READER.verify_typing(None, 'dark', [])
 
+    def test_typing_preserves_only_the_observed_trailing_nbsp_then_exact_ascii_append(self):
+        value, calls = typing_fixture()
+        value['inputs'][1]['text'] = value['inputs'][2]['text'] = 'ghbdtn\u00a0'
+        intermediate = copy.deepcopy(value['timeline']['frames'][1])
+        intermediate.update(at=25, token='space-token', original='ghbdtn\u00a0', replacement='привет\u00a0')
+        value['timeline']['frames'].insert(2, intermediate)
+        self.assertEqual(READER.verify_typing(value, 'dark', calls)['frameCount'], 9)
+        changes = [lambda row: row['inputs'][1].update(text='ghbdtn\u00a0\u00a0'),
+                   lambda row: row['inputs'][1].update(text='ghb\u00a0dtn '),
+                   lambda row: row['inputs'][1].update(data='\u00a0'),
+                   lambda row: row['inputs'][2].update(text='ghbdtn '),
+                   lambda row: row['inputs'][3].update(text='ghbdtn\u00a0v'),
+                   lambda row: row['timeline']['frames'][2].update(original='ghbdtn ', replacement='привет '),
+                   lambda row: row['timeline']['frames'][2].update(original='ghb\u00a0dtn '),
+                   lambda row: row['timeline']['frames'][2].update(replacement='привет ')]
+        for change in changes:
+            invalid = copy.deepcopy(value)
+            change(invalid)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                READER.verify_typing(invalid, 'dark', calls)
+
     def test_typing_passed_flag_cannot_mask_flicker_synthetic_keys_stale_apply_or_changed_owner(self):
         mutations = [lambda value: value['timeline']['frames'][3].update(hidden=True),
                      lambda value: value['timeline']['attributes'].append({'name': 'hidden', 'oldValue': '', 'hidden': False, 'at': 35}),

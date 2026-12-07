@@ -287,6 +287,12 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
          and value.get('pageId') == page_id and value.get('webContentsId') == wc_id
          and value.get('source') == 'CGEventKeyboardSetUnicodeString one character per key pair', 'Mac63 native per-character proof missing')
     text, replacement = 'ghbdtn vbh', 'привет мир'
+    def raw_value(kind, index, value):
+        expected = text[:index + 1]
+        return value == expected or kind == 'contenteditable' and index >= 6 and value == expected[:6] + '\u00a0' + expected[7:]
+    def raw_replacement(index, value):
+        expected = replacement[:index + 1]
+        return expected[:6] + '\u00a0' + expected[7:] if index >= 6 and value[6] == '\u00a0' else expected
     need(value.get('sample') == text and value.get('replacement') == replacement and value.get('pauseMs') == 320,
          'native typing fixture or pause differs')
     cases = value.get('cases', [])
@@ -309,12 +315,16 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
              and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
                      for event in click.get('events', [])), 'native typing field was not really clicked')
         steps = row.get('steps', []); need(len(steps) == len(text), 'one native pair per fixture character is required')
+        previous_raw, transitions = '', []
         for index, step in enumerate(steps):
             prefix, character = text[:index + 1], text[index]
+            actual = step.get('after', {}).get('value')
             need(step.get('index') == index and step.get('character') == character and step.get('expected') == prefix
                  and step.get('pid') == pid and step.get('webContentsId') == wc_id and step.get('source') == 'CGEvent'
                  and step.get('posted') is True and step.get('focused') is True
-                 and step.get('after', {}).get('value') == prefix and step['after'].get('focused') is True
+                 and raw_value(row['kind'], index, actual) and step['after'].get('focused') is True
+                 and step.get('before', {}).get('value') == previous_raw and step['before'].get('focused') is True
+                 and step['before'].get('selector') == selector
                  and step['after'].get('selector') == selector, 'native character readback differs')
             events = step.get('events', [])
             need([event.get('type') for event in events] == ['keydown', 'beforeinput', 'input', 'keyup'],
@@ -325,18 +335,24 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
             need(all(event.get('key') == character and event.get('code') == ('Space' if character == ' ' else 'Key' + character.upper())
                      for event in (events[0], events[3]))
                  and all(event.get('data') == character and event.get('inputType') == 'insertText' for event in (events[1], events[2]))
-                 and events[0].get('value') == events[1].get('value') == text[:index]
-                 and events[2].get('value') == events[3].get('value') == prefix,
+                 and events[0].get('value') == events[1].get('value') == previous_raw
+                 and events[2].get('value') == events[3].get('value') == actual,
                  'actual typed character/keycode/input effect differs')
             need(type(step.get('startedAt')) is int and type(step.get('completedAt')) is int
                  and step['startedAt'] <= events[0].get('at', 0) <= events[-1].get('at', 0) <= step['completedAt'],
                  'native typing input chronology differs')
+            if index >= 7 and previous_raw[6] != actual[6]:
+                need(row['kind'] == 'contenteditable' and previous_raw[6] == '\u00a0' and actual[6] == ' ',
+                     'only an actual editable NBSP-to-SP separator rebalance is permitted')
+                transitions.append({'index': index, 'from': previous_raw[6], 'to': actual[6]})
+            previous_raw = actual
+        need(row.get('separatorTransitions') == transitions, 'separator transition claim differs from raw DOM/event strings')
         checkpoints = row.get('checkpoints', [])
         need([entry.get('index') for entry in checkpoints] == list(range(5, len(text))), 'each continuation prefix must have a fresh offer')
         tokens, allowed_texts = [], {}
         for entry in checkpoints:
             index, snapshot = entry['index'], entry['snapshot']; geometry(snapshot)
-            proposal = snapshot['shell']['suggestion']; prefix = text[:index + 1]; translated = replacement[:index + 1]
+            proposal = snapshot['shell']['suggestion']; prefix = steps[index]['after']['value']; translated = raw_replacement(index, prefix)
             need(snapshot['guest'].get('value') == prefix and snapshot['guest'].get('selector') == selector
                  and snapshot['guest'].get('focused') is True and snapshot['shell'].get('theme') == row['theme']
                  and proposal.get('original') == prefix and proposal.get('replacement') == translated
@@ -346,10 +362,10 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
         pause = row.get('pause', {}); paused = pause.get('snapshot', {}); geometry(paused)
         need(type(pause.get('startedAt')) is int and type(pause.get('completedAt')) is int
              and pause['completedAt'] - pause['startedAt'] >= 320
-             and paused['guest'].get('value') == text[:8] and paused['guest'].get('focused') is True
+             and paused['guest'].get('value') == steps[7]['after']['value'] and paused['guest'].get('focused') is True
              and paused['shell']['suggestion'].get('token') == tokens[2]
-             and paused['shell']['suggestion'].get('original') == text[:8]
-             and paused['shell']['suggestion'].get('replacement') == replacement[:8], 'partial-word pause lost its live offer')
+             and paused['shell']['suggestion'].get('original') == steps[7]['after']['value']
+             and paused['shell']['suggestion'].get('replacement') == raw_replacement(7, steps[7]['after']['value']), 'partial-word pause lost its live offer')
         visibility = row.get('visibility', {}); samples = visibility.get('samples', [])
         need(visibility.get('schema') == 1 and visibility.get('limit') == 1024 and visibility.get('overflow') is False
              and type(visibility.get('frames')) is int and visibility['frames'] >= 2
@@ -380,7 +396,7 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
         need(apply in shell_inputs and apply.get('selector') == '[data-input-correction=accept]'
              and apply.get('source') == 'CGEvent' and apply.get('pid') == pid and apply.get('posted') is True
              and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in apply.get('events', []))
-             and row.get('accepted', {}).get('value') == replacement and row['accepted'].get('selector') == selector,
+             and row.get('accepted', {}).get('value') == raw_replacement(len(text) - 1, previous_raw) and row['accepted'].get('selector') == selector,
              'typed continuation was not accepted by the real native button')
 
 

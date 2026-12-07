@@ -43,3 +43,13 @@
 ## Первый source CI
 
 Source `4ea1970768e6085d3c9badd09451e0a2147a0e8a`, [run 47728478636/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47728478636): public readiness SUCCESS (`146332124813`), UI contracts FAILURE (`146332125159`), Mac native SKIPPED (`146332637263`). Отказ UI возник в версии тестового макета настроек: его закрытый allowlist ещё допускал только 6.0.61 / 6.0.62. Для следующего запуска добавляется точное значение 6.0.63, без ослабления остальных проверок. Этот неуспешный запуск не является доказательством установленного Mac или публикации.
+
+## Второй source CI: реальное поведение contenteditable
+
+Source `ac4ec0bbad884eea4d6f14b0aeb515ebfa209721`, [run 47728887979/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47728887979): readiness SUCCESS (`146333418827`), UI FAILURE (`146333418560`), Mac native SKIPPED (`146334270624`). Settings version guard пройден. Новый посимвольный Chromium-сценарий действительно выполнился и остановился на `partial append` в тёмной теме.
+
+Полный UI artifact `16020816750`: 7 136 997 B, SHA-256 `250e909154459cf7f255c3474cefc185ef7b42818e3afab006471147bb7ae14e`, CRC и 116 members проверены. В `input-anchor/summary.json` сохранены trusted события: Space (`data = U+0020`) изменил `ghbdtn` в `ghbdtn` + U+00A0; следующее `v` изменило поле в `ghbdtn v`, одновременно заменив предыдущий U+00A0 на U+0020. После Space плашка оставалась видимой с новым token и точным raw original; после `v` появился hidden mutation и скрытый RAF. Это подтверждённая браузерная последовательность, а не предположение о содержимом пользовательского сайта.
+
+Продолжение того же ввода должно допускать именно эту локальную смену пробела у границы каретки в contenteditable. Произвольная замена префикса, другие позиции пробелов, textarea и изменения структуры не получают такого исключения. Применение по-прежнему проверяет точный новый raw snapshot. Регрессия добавляется до исправления. Renderer reader должен сохранять и проверять промежуточный raw U+00A0, а не требовать несуществующий ASCII-пробел и не нормализовать весь trace. Native typing fixture переводится с тестового pre-wrap на обычное contenteditable, чтобы также проверять обычный режим редактирования; реальный native результат ещё не получен.
+
+Подтверждённая NBSP-регрессия: на exact `ac4ec0bbad884eea4d6f14b0aeb515ebfa209721` новый focused набор дал 1 FAIL / 1 PASS, после узкой правки полный core suite 58/58 PASS. Runtime SHA-256 `7649831761c53c98c2047d4b3cbae89d2e183da56b98c063f62f0bd2aac30b3d`. Renderer reader 12/12, native driver 5/5 и native reader 7/7 PASS; это локальные проверки, не замена следующего Chromium/installed Mac запуска.
