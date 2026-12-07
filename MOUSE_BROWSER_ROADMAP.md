@@ -6,6 +6,8 @@ Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e71
 
 Windows Source6 4053fc6f/[47791587093/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47791587093) идёт. Native readiness исправляет раннее предложение аватара (Source5 FAIL);56/56 regressions PASS. Installer/READY/deadlines/gates сохранены; pin NOT_READY. Нужны оба runners,56→64,fresh/public/site.
 
+Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
+
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
 ## Android62 — опубликован
