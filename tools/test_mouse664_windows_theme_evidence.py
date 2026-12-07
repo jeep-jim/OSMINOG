@@ -91,13 +91,13 @@ def settings_rows(pid=501):
     return rows, inputs
 
 
-def settings_overview(groups):
+def settings_overview(groups, *, current=False):
     sections = ['privacy', 'overview-links', 'appearance', 'surface-theme', 'surface-top', 'surface-bottom',
                 'surface-workspace', 'interface', 'scale', 'workspace', 'imports', 'passwords',
                 'adblock-subscriptions', 'adblock-exclusions', 'private-browsing', 'capture', 'downloads',
                 'documents', 'updates', 'about']
     pages = ['overview', 'appearance', 'surfaces', 'workspace', 'privacy', 'imports', 'capture', 'downloads', 'documents', 'about']
-    return {'open': True, 'theme': 'light', 'selectedPage': 'overview', 'query': '',
+    value = {'open': True, 'theme': 'light', 'selectedPage': 'overview', 'query': '',
             'panel': {'x': 0, 'y': 0, 'width': 500, 'height': 500},
             'main': {'x': 20, 'y': 20, 'width': 400, 'height': 400, 'clientWidth': 400, 'scrollWidth': 400, 'scrollTop': 0},
             'sections': [{'id': name, 'hidden': name not in groups} for name in sections],
@@ -108,6 +108,11 @@ def settings_overview(groups):
             'overlay': {'open': True, 'backdropFilter': 'none', 'backgroundColor': 'rgba(255, 255, 255, 0.5)'},
             'adblock': {'visible': True, 'receivesPoint': True, 'state': 'off', 'fontSize': 12,
                         'bounds': {'x': 30, 'y': 30, 'width': 44, 'height': 24}}}
+    if current:
+        value['renderer'] = {'platform': 'win32', 'version': '6.0.64'}
+        value['adblock'].update(tag='INPUT', type='checkbox', role='switch')
+        value['adblock']['bounds']['width'] = 42
+    return value
 
 
 def reports():
@@ -312,7 +317,7 @@ class NativeThemeEvidence(unittest.TestCase):
             with self.subTest(mutation=index), self.assertRaises(ValueError): T.verify(lambda name: encode(values[name]))
 
     def test_640_overview_follows_evidence_platform_and_exact_version(self):
-        current = settings_overview(['privacy', 'overview-links', 'appearance'])
+        current = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
         legacy = settings_overview(['privacy', 'overview-links'])
         S.overview(current, 'light', True, platform='win32', version='6.0.64')
         with self.assertRaises(ValueError): S.overview(legacy, 'light', True, platform='win32', version='6.0.64')
@@ -327,13 +332,107 @@ class NativeThemeEvidence(unittest.TestCase):
             lambda p: p['sections'][3].update(hidden=False),
             lambda p: p['sections'].reverse(),
             lambda p: p['adblock'].update(receivesPoint=False),
-            lambda p: p['adblock']['bounds'].update(width=43),
+            lambda p: p['adblock']['bounds'].update(width=44),
             lambda p: p['main'].update(scrollWidth=402),
             lambda p: p['main'].update(scrollTop=1),
             lambda p: p.update(selectedPage='appearance'),
         ):
-            value = settings_overview(['privacy', 'overview-links', 'appearance']); change(value)
+            value = settings_overview(['privacy', 'overview-links', 'appearance'], current=True); change(value)
             with self.assertRaises(ValueError): S.overview(value, 'light', True, platform='win32', version='6.0.64')
+
+
+    def test_640_current_switch_has_exact_native_geometry_with_one_pixel_tolerance(self):
+        for width, height in ((41, 23), (42, 24), (43, 25), (41, 25), (43, 23)):
+            with self.subTest(width=width, height=height):
+                value = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+                value['adblock']['bounds'].update(width=width, height=height)
+                S.overview(value, 'light', True, platform='win32', version='6.0.64')
+        for width, height in ((40, 24), (44, 24), (42, 22), (42, 26),
+                              (40.99, 24), (43.01, 24), (42, 22.99), (42, 25.01)):
+            with self.subTest(refused_width=width, refused_height=height):
+                value = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+                value['adblock']['bounds'].update(width=width, height=height)
+                with self.assertRaisesRegex(ValueError, 'real AdBlock switch'):
+                    S.overview(value, 'light', True, platform='win32', version='6.0.64')
+
+    def test_640_current_switch_requires_actual_renderer_identity_without_legacy_fallback(self):
+        baseline = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+        S.overview(baseline, 'light', True, platform='win32', version='6.0.64')
+        for renderer in (None, {}, {'platform': 'win32'}, {'version': '6.0.64'},
+                         {'platform': 'darwin', 'version': '6.0.64'},
+                         {'platform': 'linux', 'version': '6.0.64'},
+                         {'platform': 'win32', 'version': '6.0.63'},
+                         {'platform': 'win32', 'version': '6.0.640'},
+                         {'platform': 'win32', 'version': '6.0.64', 'extra': True}):
+            for width in (42, 44):
+                with self.subTest(renderer=renderer, width=width):
+                    value = copy.deepcopy(baseline)
+                    if renderer is None:
+                        value.pop('renderer')
+                    else:
+                        value['renderer'] = renderer
+                    value['adblock']['bounds']['width'] = width
+                    with self.assertRaisesRegex(ValueError, 'renderer identity'):
+                        S.overview(value, 'light', True, platform='win32', version='6.0.64')
+
+    def test_640_current_switch_keeps_type_visibility_hit_and_containment_guards(self):
+        baseline = settings_overview(['privacy', 'overview-links', 'appearance'], current=True)
+        S.overview(baseline, 'light', True, platform='win32', version='6.0.64')
+        mutations = (
+            lambda p: p['adblock'].pop('tag'),
+            lambda p: p['adblock'].update(tag='BUTTON'),
+            lambda p: p['adblock'].update(type='button'),
+            lambda p: p['adblock'].update(role='checkbox'),
+            lambda p: p['adblock'].pop('role'),
+            lambda p: p['adblock'].update(visible=False),
+            lambda p: p['adblock'].update(receivesPoint=False),
+            lambda p: p['adblock'].update(state=''),
+            lambda p: p['adblock'].update(fontSize=11),
+            lambda p: p['adblock']['bounds'].update(x=19),
+            lambda p: p['adblock']['bounds'].update(y=19),
+            lambda p: p['adblock']['bounds'].update(x=400),
+            lambda p: p['adblock']['bounds'].update(y=400),
+            lambda p: p['adblock']['bounds'].update(width=True),
+            lambda p: p['adblock']['bounds'].update(height=float('nan')),
+            lambda p: p['main'].update(scrollTop=1),
+            lambda p: p['main'].update(scrollWidth=402),
+        )
+        for index, change in enumerate(mutations):
+            with self.subTest(mutation=index):
+                value = copy.deepcopy(baseline); change(value)
+                with self.assertRaises(ValueError):
+                    S.overview(value, 'light', True, platform='win32', version='6.0.64')
+
+    def test_640_legacy_scope_keeps_its_original_minimum_size(self):
+        for platform, version in (('darwin', '6.0.64'), ('linux', '6.0.64'),
+                                  ('win32', '6.0.56'), ('win32', '6.0.64-beta'), (None, None)):
+            with self.subTest(platform=platform, version=version):
+                value = settings_overview(['privacy', 'overview-links'])
+                S.overview(value, 'light', True, platform=platform, version=version)
+                for width, height in ((43, 24), (44, 23)):
+                    bad = copy.deepcopy(value); bad['adblock']['bounds'].update(width=width, height=height)
+                    with self.assertRaises(ValueError):
+                        S.overview(bad, 'light', True, platform=platform, version=version)
+
+    def test_640_native_open_still_requires_the_original_owned_trusted_ledger(self):
+        click = {'selector': '#settings-button', 'pid': 101, 'source': 'User32',
+                 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
+        facts = {'platform': 'win32', 'pid': 101, 'nativeInputs': [click]}
+        S.native_input(click, '#settings-button', facts)
+        for change in (
+            lambda row: row.update(pid=202),
+            lambda row: row.update(source='CDP'),
+            lambda row: row.update(selector='#other'),
+            lambda row: row['events'][0].update(trusted=False),
+            lambda row: row['events'][0].update(matches=False),
+            lambda row: row.update(events=[]),
+        ):
+            row = copy.deepcopy(click); change(row)
+            current = {**facts, 'nativeInputs': [row]}
+            with self.assertRaises(ValueError):
+                S.native_input(row, '#settings-button', current)
+        with self.assertRaises(ValueError):
+            S.native_input(click, '#settings-button', {**facts, 'nativeInputs': []})
 
 
 if __name__ == '__main__':

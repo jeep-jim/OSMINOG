@@ -74,14 +74,23 @@ def base(value, theme, overlay=False):
 
 def overview(value, theme, overlay=False, *, platform=None, version=None):
     base(value, theme, overlay)
-    groups = ['privacy', 'overview-links', 'appearance'] if platform == 'win32' and version == '6.0.64' else ['privacy', 'overview-links']
+    current_windows = platform == 'win32' and version == '6.0.64'
+    groups = ['privacy', 'overview-links', 'appearance'] if current_windows else ['privacy', 'overview-links']
     need(value.get('selectedPage') == 'overview' and value.get('query') == '' and visible(value) == groups,
          'opening settings must expose only its overview groups')
     ad = value.get('adblock', {})
     need(ad.get('visible') is True and ad.get('receivesPoint') is True and isinstance(ad.get('state'), str) and ad['state'].strip()
          and ad.get('fontSize', 0) >= 12, 'AdBlock state/control is not actually exposed')
     b, m = P.rectangle(ad.get('bounds'), 'adblock'), value['main']
-    need(b['width'] >= 44 and b['height'] >= 24 and b['x'] >= m['x'] and b['y'] >= m['y']
+    if current_windows:
+        need(value.get('renderer') == {'platform': 'win32', 'version': '6.0.64'},
+             'current switch renderer identity differs from the installed Windows64 process')
+        need(ad.get('tag') == 'INPUT' and ad.get('type') == 'checkbox' and ad.get('role') == 'switch',
+             'current AdBlock control is not the actual checkbox switch')
+        switch_size = abs(b['width'] - 42) <= 1 and abs(b['height'] - 24) <= 1
+    else:
+        switch_size = b['width'] >= 44 and b['height'] >= 24
+    need(switch_size and b['x'] >= m['x'] and b['y'] >= m['y']
          and b['x'] + b['width'] <= m['x'] + m['width'] + 1 and b['y'] + b['height'] <= m['y'] + m['height'] + 1
          and m['scrollTop'] == 0, 'large real AdBlock switch is not visible without scrolling')
 

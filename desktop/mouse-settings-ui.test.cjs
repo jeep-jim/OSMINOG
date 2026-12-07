@@ -446,8 +446,50 @@ test('Windows633 and640 exact overview contract follows the actual panel open an
  f.ui.selectPage('appearance');assert.ok(!visible().includes('privacy')&&visible().includes('appearance'));f.ui.selectPage('overview');assert.deepEqual(visible(),['privacy','overview-links','appearance']);
  for(const [platform,version]of [['darwin','6.0.64'],['win32','6.0.56'],['win32','6.0.64-beta'],[undefined,undefined]])assert.deepEqual(f.helpers.overviewSections(platform,version),['privacy','overview-links']);
  const {assertOverview,PAGES}=require('./mouse-664-windows-retained-640-settings-smoke.cjs').fixtures;
- const value={theme:'light',open:true,selectedPage:'overview',query:'',sections:f.document.querySelector('#settings-dialog').querySelectorAll('[data-settings-section]').map(section=>({id:section.dataset.settingsSection,hidden:section.hidden})),main:{x:0,y:0,width:400,height:400,clientWidth:400,scrollWidth:400,scrollTop:0},navigation:PAGES.map((id,i)=>({id,label:id,icon:{tone:String(i),viewBox:'0 0 24 24',paths:1,background:'linear-gradient(unit)'}})),surface:{backdropFilter:'none',backgroundColor:'rgba(255,255,255,.9)'},toolbar:{backgroundColor:'rgb(216,216,216)'},overlay:{open:true,backdropFilter:'none',backgroundColor:'rgba(255, 255, 255, 0.5)'},adblock:{visible:true,receivesPoint:true,bounds:{x:10,y:10,width:44,height:24},state:'off',fontSize:12}};
+ const value={renderer:{platform:f.context.MouseNative.platform,version:f.context.MouseNative.version},theme:'light',open:true,selectedPage:'overview',query:'',sections:f.document.querySelector('#settings-dialog').querySelectorAll('[data-settings-section]').map(section=>({id:section.dataset.settingsSection,hidden:section.hidden})),main:{x:0,y:0,width:400,height:400,clientWidth:400,scrollWidth:400,scrollTop:0},navigation:PAGES.map((id,i)=>({id,label:id,icon:{tone:String(i),viewBox:'0 0 24 24',paths:1,background:'linear-gradient(unit)'}})),surface:{backdropFilter:'none',backgroundColor:'rgba(255,255,255,.9)'},toolbar:{backgroundColor:'rgb(216,216,216)'},overlay:{open:true,backdropFilter:'none',backgroundColor:'rgba(255, 255, 255, 0.5)'},adblock:{tag:f.document.querySelector('[data-setting="blockAds"]').tagName,type:f.document.querySelector('[data-setting="blockAds"]').getAttribute('type'),role:f.document.querySelector('[data-setting="blockAds"]').getAttribute('role'),visible:true,receivesPoint:true,bounds:{x:10,y:10,width:42,height:24},state:'off',fontSize:12}};
  assertOverview(value,true,'win32','6.0.64');assert.throws(()=>assertOverview(value,true,'darwin','6.0.64'));
  const hidden=structuredClone(value);hidden.sections.find(row=>row.id==='appearance').hidden=true;assert.throws(()=>assertOverview(hidden,true,'win32','6.0.64'));
  await assert.rejects(f.click('#settings-dark'),/actual installed control is absent/i);assert.equal(f.inputs.length,0);
+});
+
+// The actual settings constructor supplies the input and all navigation. This
+// unit host models rectangles from the shipped switch rule; native pixels and
+// User32 events remain the installed application's separate acceptance gate.
+function windows640SwitchFixture(theme='light'){
+ const f=windows633ThemeFixture({theme}),helpers=require('./mouse-664-windows-retained-640-settings-smoke.cjs').fixtures,scope={platform:'win32',version:'6.0.64'};
+ const css=fs.readFileSync(path.join(__dirname,'mouse/settings-glass.css'),'utf8'),selector=':root:is([data-platform=darwin],[data-platform=win32]) input[role=switch] {',start=css.indexOf(selector);
+ assert.ok(start>=0);assert.match(fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8'),/href="settings-glass\.css"/);
+ const block=css.slice(start+selector.length,css.indexOf('}',start)),declarations=Object.fromEntries(block.split(';').filter(row=>row.trim()).map(row=>{const colon=row.indexOf(':');return[row.slice(0,colon).trim(),row.slice(colon+1).trim()];}));
+ const pixels=name=>{assert.match(declarations[name],/^\d+px$/);return Number(declarations[name].slice(0,-2));},size={width:pixels('--mouse-switch-width'),height:pixels('--mouse-switch-height')};
+ assert.deepEqual(size,{width:42,height:24});assert.equal(declarations['box-sizing'],'border-box !important');
+ for(const name of ['width','min-width','max-width'])assert.equal(declarations[name],'var(--mouse-switch-width) !important');
+ for(const name of ['height','min-height','max-height'])assert.equal(declarations[name],'var(--mouse-switch-height) !important');
+ assert.equal(declarations.flex,'0 0 var(--mouse-switch-width) !important');
+ const panel=f.document.querySelector('#settings-dialog'),main=panel.querySelector('.settings-main'),sidebar=panel.querySelector('.settings-sidebar'),input=panel.querySelector('[data-setting="blockAds"]'),toolbar=f.document.createElement('header'),rect=(x,y,width,height)=>({x,y,width,height,top:y,left:x,right:x+width,bottom:y+height}),hidden=node=>{for(let e=node;e;e=e.parentElement)if(e.hidden)return true;return false;};
+ toolbar.className='toolbar';f.document.body.append(toolbar);const geometry=new Map([[panel,rect(0,0,600,700)],[main,rect(180,50,400,600)],[sidebar,rect(0,50,170,600)]]);let blocked=false;
+ for(const node of f.document.querySelectorAll('*'))node.getBoundingClientRect=()=>hidden(node)?rect(0,0,0,0):node===input?rect(520,100,size.width,size.height):geometry.get(node)||rect(10,10,30,30);
+ Object.defineProperty(input,'type',{get:()=>input.getAttribute('type')});main.clientWidth=400;main.scrollWidth=400;main.scrollTop=0;
+ f.document.body.classList.toggle('settings-overlay-open',true);f.document.elementFromPoint=()=>blocked?f.document.body:input;
+ f.context.getComputedStyle=(node,pseudo)=>({visibility:hidden(node)?'hidden':'visible',fontSize:'12px',backgroundColor:node===f.document.body&&pseudo==='::after'?(theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)'):node===panel?(theme==='light'?'rgba(255, 255, 255, 0.9)':'rgba(20, 30, 40, 0.9)'):'rgb(216, 216, 216)',backgroundImage:'linear-gradient(white, black)',backdropFilter:'none'});
+ return{...f,helpers,scope,input,size,block:value=>blocked=value,readOverview:()=>f.read('('+helpers.readback.toString()+')('+JSON.stringify(scope)+')')};
+}
+
+test('Windows640 reads the actual labelled switch and shipped 42 by 24 rule in both themes',async()=>{
+ for(const theme of ['light','dark']){
+  const f=windows640SwitchFixture(theme);await f.ui.open();const value=await f.readOverview();
+  assert.deepEqual(value.renderer,f.scope);assert.deepEqual([value.adblock.tag,value.adblock.type,value.adblock.role],['INPUT','checkbox','switch']);assert.deepEqual([value.adblock.bounds.width,value.adblock.bounds.height],[42,24]);
+  assert.equal(f.input.closest('label').classList.contains('settings-switch-feature'),true);assert.equal(value.adblock.checked,false);assert.equal(value.adblock.disabled,false);
+  f.helpers.assertOverview(value,true,'win32','6.0.64');assert.deepEqual(f.errors,[]);
+ }
+});
+
+test('Windows640 refuses the retired width, hidden or blocked switches and foreign renderer identity',async()=>{
+ const f=windows640SwitchFixture();await f.ui.open();const valid=await f.readOverview(),check=value=>f.helpers.assertOverview(value,true,'win32','6.0.64');
+ for(const [width,height]of [[40,24],[44,24],[42,22],[42,26]]){Object.assign(f.size,{width,height});const value=await f.readOverview();assert.throws(()=>check(value),/42 by 24/);}Object.assign(f.size,{width:42,height:24});
+ f.input.hidden=true;const hidden=await f.readOverview();assert.equal(hidden.adblock.visible,false);assert.throws(()=>check(hidden));f.input.hidden=false;
+ f.block(true);const blocked=await f.readOverview();assert.equal(blocked.adblock.receivesPoint,false);assert.throws(()=>check(blocked));f.block(false);
+ for(const mutate of [v=>delete v.renderer,v=>v.renderer.platform='darwin',v=>v.renderer.version='6.0.63',v=>v.adblock.tag='SPAN',v=>v.adblock.type='text',v=>v.adblock.role='checkbox',v=>v.main.scrollTop=1,v=>v.adblock.bounds.x=v.main.x-1]){const value=structuredClone(valid);mutate(value);assert.throws(()=>check(value));}
+ for(const renderer of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:undefined}]){Object.assign(f.context.MouseNative,renderer);await assert.rejects(f.readOverview(),/renderer owner mismatch/);}Object.assign(f.context.MouseNative,f.scope);check(await f.readOverview());
+ const legacy=structuredClone(valid);delete legacy.renderer;legacy.sections.find(row=>row.id==='appearance').hidden=true;legacy.adblock.bounds.width=44;
+ f.helpers.assertOverview(legacy,true,'darwin','6.0.64');f.helpers.assertOverview(legacy,true,'win32','6.0.56');legacy.adblock.bounds.width=42;assert.throws(()=>f.helpers.assertOverview(legacy,true,'darwin','6.0.64'));
 });

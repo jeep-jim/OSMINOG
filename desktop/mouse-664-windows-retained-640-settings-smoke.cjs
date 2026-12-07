@@ -4,18 +4,20 @@
 // crop/hash records in the same evidence ledger as the existing feature gates.
 const assert=require('node:assert/strict');
 const PAGES=['overview','appearance','surfaces','workspace','privacy','imports','capture','downloads','documents','about'];
-function readback(){
+function readback(scope={}){
+ const renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
+ if(scope.platform==='win32'&&scope.version==='6.0.64'&&(renderer.platform!==scope.platform||renderer.version!==scope.version))throw Error('Windows64 settings renderer owner mismatch');
  const panel=document.querySelector('#settings-dialog'),main=panel.querySelector('.settings-main'),sidebar=panel.querySelector('.settings-sidebar'),input=panel.querySelector('[data-setting="blockAds"]');
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
  const visible=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=='hidden';
  const surface=e=>{const s=getComputedStyle(e);return{backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,backdropFilter:s.backdropFilter,color:s.color};};
  const bounds=rect(input),hit=document.elementFromPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2),label=input.closest('label'),style=getComputedStyle(label);
- return{overlay:{open:document.body.classList.contains('settings-overlay-open'),backgroundColor:getComputedStyle(document.body,'::after').backgroundColor,backdropFilter:getComputedStyle(document.body,'::after').backdropFilter},open:panel.open,theme:document.documentElement.dataset.theme,query:panel.querySelector('#settings-search').value,
+ return{renderer,overlay:{open:document.body.classList.contains('settings-overlay-open'),backgroundColor:getComputedStyle(document.body,'::after').backgroundColor,backdropFilter:getComputedStyle(document.body,'::after').backdropFilter},open:panel.open,theme:document.documentElement.dataset.theme,query:panel.querySelector('#settings-search').value,
   selectedPage:panel.querySelector('.settings-nav-item[aria-current="page"]')?.dataset.settingsPage||'',title:panel.querySelector('#settings-page-title').textContent,
   panel:rect(panel),main:{...rect(main),scrollWidth:main.scrollWidth,clientWidth:main.clientWidth,scrollTop:main.scrollTop},sidebar:rect(sidebar),surface:surface(panel),toolbar:surface(document.querySelector('.toolbar')),
   sections:[...panel.querySelectorAll('[data-settings-section]')].map(e=>({id:e.dataset.settingsSection,pages:e.dataset.pages,hidden:e.hidden,visible:visible(e)})),
   navigation:[...panel.querySelectorAll('.settings-nav-item')].map(e=>{const icon=e.querySelector('.settings-icon'),svg=icon?.querySelector('svg');return{id:e.dataset.settingsPage,current:e.getAttribute('aria-current'),label:e.querySelector('.settings-nav-label')?.textContent,icon:{tone:icon?.dataset.tone,viewBox:svg?.getAttribute('viewBox'),paths:svg?.children.length||0,background:icon?getComputedStyle(icon).backgroundImage:'none',bounds:icon?rect(icon):null},bounds:rect(e)};}),
-  adblock:{visible:visible(input),bounds,receivesPoint:hit===input,checked:input.checked,disabled:input.disabled,label:label.textContent.trim(),fontSize:parseFloat(style.fontSize),state:panel.querySelector('#settings-blockads-label').textContent.trim(),status:panel.querySelector('#settings-adblock-state').textContent.trim()},
+  adblock:{tag:input.tagName,type:input.type,role:input.getAttribute('role'),visible:visible(input),bounds,receivesPoint:hit===input,checked:input.checked,disabled:input.disabled,label:label.textContent.trim(),fontSize:parseFloat(style.fontSize),state:panel.querySelector('#settings-blockads-label').textContent.trim(),status:panel.querySelector('#settings-adblock-state').textContent.trim()},
   emptyVisible:visible(panel.querySelector('#settings-empty')),clearVisible:visible(panel.querySelector('#settings-search-clear')),focused:document.activeElement?.id||''};
 }
 function visibleSections(value){return value.sections.filter(row=>!row.hidden).map(row=>row.id);}
@@ -27,14 +29,20 @@ function assertBase(value,overlay=false){
 }
 function assertOverview(value,overlay=false,platform,version){
  assertBase(value,overlay);assert.equal(value.selectedPage,'overview');assert.equal(value.query,'');assert.deepEqual(visibleSections(value),platform==='win32'&&version==='6.0.64'?['privacy','overview-links','appearance']:['privacy','overview-links']);
- assert.equal(value.adblock.visible,true);assert.equal(value.adblock.receivesPoint,true);assert.ok(value.adblock.bounds.width>=44&&value.adblock.bounds.height>=24,'Real advertisement switch is a large exposed input');assert.ok(value.adblock.state.length>0);assert.ok(value.adblock.fontSize>=12);
+ assert.equal(value.adblock.visible,true);assert.equal(value.adblock.receivesPoint,true);
+ if(platform==='win32'&&version==='6.0.64'){
+  assert.deepEqual(value.renderer,{platform,version},'Current Windows64 settings readback belongs to the actual renderer');
+  assert.equal(value.adblock.tag,'INPUT');assert.equal(value.adblock.type,'checkbox');assert.equal(value.adblock.role,'switch');
+  assert.ok(Math.abs(value.adblock.bounds.width-42)<=1&&Math.abs(value.adblock.bounds.height-24)<=1,'Current Windows64 advertisement switch is 42 by 24 CSS pixels');
+ }else assert.ok(value.adblock.bounds.width>=44&&value.adblock.bounds.height>=24,'Real advertisement switch is a large exposed input');
+ assert.ok(value.adblock.state.length>0);assert.ok(value.adblock.fontSize>=12);
  const b=value.adblock.bounds,m=value.main;assert.ok(b.x>=m.x&&b.y>=m.y&&b.x+b.width<=m.x+m.width+1&&b.y+b.height<=m.y+m.height+1,'AdBlock is visible without scrolling');assert.equal(value.main.scrollTop,0);
 }
 module.exports=async function settingsAcceptance({win,fixture,click,text,capture,theme,facts}){
  const overlay=['darwin','win32'].includes(process.platform);
  const report={schema:1,overlay,version:(['darwin','win32'].includes(process.platform)?'6.0.64':'6.0.46'),source:'Installed app, trusted native controls and actual OS captures',samples:[],ok:false};facts.settings640=report;
  const originalWidth=await fixture.js('MouseTest.model.settingsWidth');
- const read=()=>fixture.js('('+readback.toString()+')()');
+ const scope={platform:process.platform,version:facts.version},read=()=>fixture.js('('+readback.toString()+')('+JSON.stringify(scope)+')');
  async function captureSettings(name,state){
   const icon=state.navigation.find(row=>row.id===state.selectedPage).icon.bounds,inset=4;
   const shellRegions=[{label:'active settings navigation icon',bounds:{x:icon.x+inset,y:icon.y+inset,width:icon.width-inset*2,height:icon.height-inset*2}}];
