@@ -441,6 +441,12 @@ class ControlsEvidence(unittest.TestCase):
                      lambda v: v['ownedPageCleanup'][0].update(id='original'),
                      lambda v: v['ownedPageCleanup'][0].update(inTabs=True),
                      lambda v: v['ownedPageCleanup'][1].update(inRoomMembers=True),
+                     lambda v: v['ownedPageCleanup'][0].update(destroyed=False),
+                     lambda v: v['ownedPageCleanup'][1].pop('destroyed'),
+                     lambda v: v['ownedPageCleanup'][0].update(destroyed=1),
+                     lambda v: v['ownedPageCleanup'][0].update(id=None),
+                     lambda v: v['ownedPageCleanup'][1].pop('webContentsId'),
+                     lambda v: v['ownedPageCleanup'][0].update(webContentsId=0),
                      lambda v: v['ownedPageCleanup'][0].update(extensionId='b'*32),
                      lambda v: v.update(originalPagesPreserved=False)]
         for index, mutate in enumerate(mutations):

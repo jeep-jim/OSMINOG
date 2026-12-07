@@ -29,6 +29,15 @@ function extensionLayout(){
   pinnedPanes:m.pinnedPanes,tabOrder:m.tabOrder,mode:m.mode,presetTabs:m.presetTabs,
   aiOpen:m.aiOpen,aiId:m.aiId,aiSessions:m.aiSessions,focusPane:m.focusPane,focusAI:m.focusAI};
 }
+function retainExtensionPage(page,desk){
+ // A closed WebContentsView can stop exposing webContents. Keep the live
+ // object so disappearance of that getter is never treated as destruction.
+ const webContents=page.view.webContents;
+ assert.ok(webContents,'The opened extension page exposes its live WebContents');
+ assert.equal(webContents.isDestroyed(),false);
+ assert.ok(Number.isInteger(webContents.id)&&webContents.id>0);
+ return{id:page.id,page,index:664,desk,webContents,webContentsId:webContents.id};
+}
 module.exports=async function extensions64(ctx){
  const {app,win,browser,extensions,dialog,fixture,click,capture,facts,save}=ctx;
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.64');
@@ -52,7 +61,7 @@ module.exports=async function extensions64(ctx){
  const openedPage=async()=>{
   await close();const before=new Set(browser.tabs.keys());await input('.mouse-extension-pin[data-id="'+id+'"]');let page;
   await until(()=>{page=[...browser.tabs.values()].find(value=>!before.has(value.id)&&value.managedExtension);return page&&page.visible&&!page.loading&&!page.error;},'real extension page opens');
-  const record={id:page.id,page,index:664,desk:browser.state().desktopId,webContentsId:page.view.webContents.id};
+  const record=retainExtensionPage(page,browser.state().desktopId);
   assert.equal(originalPages.has(page.id),false);assert.equal(page.project,browser.project);assert.equal(browser.mouseDesktops.bank.members[page.id],record.desk);ownedPages.push(record);
   await until(()=>js('MouseTest.model.classicTabId==='+JSON.stringify(page.id)),'public extension placement completes');
   await until(()=>fixture.pageJS(record,'!!globalThis.mouse664Extension'),'owned extension script executes');
@@ -86,13 +95,13 @@ module.exports=async function extensions64(ctx){
   output.pin=await read(id);assert.ok(output.pin.pin.image.rect.width>=16&&output.pin.pin.image.rect.height>=16);assert.equal(output.pin.pin.title,name);assert.equal(output.pin.pin.image.src,expectedIcon);
   output.pinCapture=await capture('mouse-664-extensions-pinned.png',{meta:{kind:'owned-extension-pin',id}});
   const first=await openedPage();output.firstPage=first.value;
-  await open();await input(selector('set-enabled'));await until(()=>state()?.enabled===false&&first.record.page.view.webContents.isDestroyed(),'disable closes real extension page');
+  await open();await input(selector('set-enabled'));await until(()=>state()?.enabled===false&&first.record.webContents.isDestroyed(),'disable closes real extension page');
   await until(async()=>!(await read(id)).pin,'disabled icon removed');output.disabled=await read(id);assert.equal(output.disabled.row.state,'disabled');
   await input(selector('set-enabled'));await until(()=>state()?.enabled===true,'reenable loads verified package');
   await input(selector('set-pinned'));await until(()=>state()?.pinned===false,'unpin persists');await until(async()=>!(await read(id)).pin,'unpin removes toolbar icon');
   await input(selector('set-pinned'));await until(()=>state()?.pinned===true,'repin persists');
   const second=await openedPage();output.secondPage=second.value;assert.notEqual(second.record.id,first.record.id);assert.notEqual(second.value.timeOrigin,first.value.timeOrigin);
-  await open();await input(selector('remove'));await until(()=>!state()&&second.record.page.view.webContents.isDestroyed(),'remove closes page and removes active registry');
+  await open();await input(selector('remove'));await until(()=>!state()&&second.record.webContents.isDestroyed(),'remove closes page and removes active registry');
   await until(async()=>{const value=await read(id);return!value.row&&!value.pin;},'removed identity leaves no stale UI');output.removed=true;await close();
  }finally{
   if(originalDialogs)Object.assign(dialog,originalDialogs);
@@ -105,10 +114,10 @@ module.exports=async function extensions64(ctx){
  output.workspaceAfter=await workspace();
  assert.deepEqual(output.workspaceAfter,output.workspaceBefore,'Extension lifecycle preserves the exact room layout and original page identities');
  for(const [pageId,page]of originalPages){assert.equal(browser.tabs.get(pageId),page);assert.equal(page.view.webContents.isDestroyed(),false);}
- output.ownedPageCleanup=ownedPages.map(({id:pageId,page,desk,webContentsId})=>({id:pageId,desk,extensionId:page.managedExtension,
-  webContentsId,destroyed:page.view.webContents.isDestroyed(),inTabs:browser.tabs.has(pageId),inRoomMembers:Object.hasOwn(browser.mouseDesktops.bank.members,pageId)}));
+ output.ownedPageCleanup=ownedPages.map(({id:pageId,page,desk,webContentsId,webContents})=>({id:pageId,desk,extensionId:page.managedExtension,
+  webContentsId,destroyed:webContents.isDestroyed(),inTabs:browser.tabs.has(pageId),inRoomMembers:Object.hasOwn(browser.mouseDesktops.bank.members,pageId)}));
  assert.equal(output.ownedPageCleanup.length,2);assert.ok(output.ownedPageCleanup.every(page=>page.destroyed&&!page.inTabs&&!page.inRoomMembers),'Both owned extension pages are removed without touching original pages');
  output.layoutPreserved=true;output.originalPagesPreserved=true;
  output.passed=true;await save();return output;
 };
-module.exports.fixtures={extensionReadback,assertCard,extensionLayout};
+module.exports.fixtures={extensionReadback,assertCard,extensionLayout,retainExtensionPage};

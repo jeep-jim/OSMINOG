@@ -141,17 +141,20 @@ test('restoration errors remain distinct from disabled extensions and explain re
 });
 test('trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions',async()=>{
  const {EventEmitter}=require('node:events'),vm=require('node:vm');
+ const {retainExtensionPage}=require('./mouse-664-extensions-smoke.cjs').fixtures;
  const ext='a'.repeat(32),url='chrome-extension://'+ext+'/ui/page.html',persisted=[];
  const session={extensions:{getExtension:id=>id===ext?{id}:undefined},setPermissionCheckHandler(){},
   setPermissionRequestHandler(handler){this.permission=handler},on(){}};
+ let nextContentsId=1;
  class Guest extends EventEmitter{
-  constructor(){super();this.navigationHistory={canGoBack:()=>false,canGoForward:()=>false};this.url='';}
+  constructor(){super();this.id=nextContentsId++;this.navigationHistory={canGoBack:()=>false,canGoForward:()=>false};this.url='';}
   async loadURL(url){this.url=url}
   getURL(){return this.url} isDestroyed(){return !!this.closed} close(){this.closed=true}
   setWindowOpenHandler(handler){this.popup=handler}
  }
  class View{
-  constructor(options){this.options=options;this.webContents=new Guest();}
+  constructor(options){this.options=options;this.contents=new Guest();}
+  get webContents(){return this.contents.isDestroyed()?undefined:this.contents;}
   setBounds(){}setVisible(){}
  }
  const win=new EventEmitter();
@@ -166,7 +169,8 @@ test('trusted managed extension guest reuses a pane tab and cannot persist, navi
  assert.throws(()=>address(url),/HTTP/);
  assert.throws(()=>b.openManagedExtension({url:'https://example.com/ui/page.html',extensionId:ext}),/адрес/);
  const result=b.openManagedExtension({url,extensionId:ext});
- const tab=b.tabs.get(result.id),wc=tab.view.webContents;
+ const tab=b.tabs.get(result.id),wc=tab.view.webContents,retained=retainExtensionPage(tab,'owned-room');
+ assert.equal(retained.webContents,wc);assert.equal(retained.webContentsId,wc.id);assert.equal(retained.webContents.isDestroyed(),false);
  assert.equal(b.openManagedExtension({url,extensionId:ext}).id,result.id);
  assert.equal(tab.view.options.webPreferences.session,session);
  assert.equal(tab.view.options.webPreferences.sandbox,true);
@@ -181,6 +185,26 @@ test('trusted managed extension guest reuses a pane tab and cannot persist, navi
  await assert.rejects(b.command('navigate',{id:result.id,url:'https://example.com'}),/изменить нельзя/);
  await b.save();assert.equal(JSON.stringify(persisted).includes('chrome-extension:'),false);
  b.closeManagedExtension(ext);assert.equal(b.tabs.size,0);assert.equal(wc.closed,true);
+ assert.equal(tab.view.webContents,undefined,'The real close path invalidates the view getter in this regression fixture');
+ assert.throws(()=>tab.view.webContents.isDestroyed(),TypeError,'The previous acceptance expression fails after closing');
+ assert.equal(retained.webContents.isDestroyed(),true,'Destruction is observed on the same object retained while alive');
+ assert.equal(retained.webContentsId,wc.id);
+ const second=b.openManagedExtension({url,extensionId:ext}),secondRecord=retainExtensionPage(b.tabs.get(second.id),'owned-room');
+ assert.notEqual(secondRecord.id,retained.id);assert.notEqual(secondRecord.webContentsId,retained.webContentsId);
+ assert.equal(secondRecord.webContents.isDestroyed(),false);b.closeManagedExtension(ext);
+ assert.equal(secondRecord.page.view.webContents,undefined);assert.equal(secondRecord.webContents.isDestroyed(),true);
+ assert.equal(b.tabs.size,0);
  const privateBrowser=new BrowserWorkspace(win,null,{session,privateMode:true});privateBrowser.project='owned';
  assert.throws(()=>privateBrowser.openManagedExtension({url,extensionId:ext}),/недоступно/);
+});
+
+test('a missing extension view getter alone never proves destruction of its retained WebContents',()=>{
+ const {retainExtensionPage}=require('./mouse-664-extensions-smoke.cjs').fixtures;
+ let exposed=true,destroyed=false;
+ const contents={id:17,isDestroyed:()=>destroyed},page={id:'owned-extension',view:{get webContents(){return exposed?contents:undefined;}}};
+ const record=retainExtensionPage(page,'owned-room');exposed=false;
+ assert.equal(page.view.webContents,undefined);assert.equal(record.webContents.isDestroyed(),false);
+ assert.throws(()=>retainExtensionPage(page,'owned-room'),/exposes its live WebContents/);
+ destroyed=true;assert.equal(record.webContents.isDestroyed(),true);
+ exposed=true;assert.throws(()=>retainExtensionPage(page,'owned-room'),assert.AssertionError);
 });

@@ -698,7 +698,8 @@ def validate_extension_workspace(extension):
     need(len(cleanup) == 2 and len({page.get('id') for page in cleanup}) == 2
          and len({page.get('webContentsId') for page in cleanup}) == 2, 'two distinct extension page lifecycles required')
     for page, key in zip(cleanup, ('firstPage', 'secondPage')):
-        need(page.get('id') not in ids and page.get('webContentsId') not in contents and page.get('desk') == before['layout']['desktopId']
+        need(type(page.get('id')) is str and page['id'] and type(page.get('webContentsId')) is int and page['webContentsId'] > 0
+             and page['id'] not in ids and page['webContentsId'] not in contents and page.get('desk') == before['layout']['desktopId']
              and re.fullmatch(r'[a-p]{32}', page.get('extensionId', ''))
              and extension.get(key, {}).get('url') == 'chrome-extension://'+page['extensionId']+'/panel.html'
              and page.get('destroyed') is True and page.get('inTabs') is False and page.get('inRoomMembers') is False,
