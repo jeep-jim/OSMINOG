@@ -4,24 +4,26 @@
 // This is not a claim about an external search engine's network response.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
 const {createHash}=require('node:crypto');
+const currentFooter=require('./mouse-664-windows-retained-footer.cjs'),{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const REMOVED_FILES=Object.freeze(['mouse-tile-search.cjs','mouse-search-service.cjs','mouse-search-native-source.cjs','mouse-search-native-dom.cjs','mouse-search-views.cjs','mouse-search-vision.cjs','mouse-search-page-preload.cjs','mouse-search-transport.cjs','mouse-search-ca.crt','mouse/search.js','mouse/search.css']);
 const RETIRED_SMOKES=Object.freeze(['mouse-634-smoke.cjs','mouse-634-search-smoke.cjs','mouse-635-smoke.cjs','mouse-635-search-smoke.cjs','mouse-635-public-search-smoke.cjs']);
 const ENGINES=Object.freeze({google:['www.google.com','/search','q'],bing:['www.bing.com','/search','q'],duckduckgo:['duckduckgo.com','/','q'],yandex:['yandex.ru','/search/','text']});
 const FOOTER=Object.freeze(['emoji','zoom','history','bookmarks','downloads','flash','screenshot']);
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-function uiReadback(){
+function uiReadback(readCurrentFooter=null,hitTarget=null){
  const $=selector=>document.querySelector(selector),footer=$('#footer-library');
+ const current=readCurrentFooter?readCurrentFooter(hitTarget):null;
  return{ready:!!globalThis.MouseTest&&typeof globalThis.MouseNative?.browser==='function'&&typeof globalThis.MouseNative?.start==='function',
   searchButton:!!$('#mouse-search-button,[data-action="tile-search"]'),workspace:!!$('#mouse-search-workspace'),
   script:[...document.scripts].some(node=>/\/search\.js(?:[?#]|$)/.test(node.src)),style:[...document.querySelectorAll('link[rel="stylesheet"]')].some(node=>/\/search\.css(?:[?#]|$)/.test(node.href)),
   api:typeof globalThis.MouseNative?.search!=='undefined',onSearch:typeof globalThis.MouseNative?.onSearch!=='undefined',globalController:typeof globalThis.MouseSearchUI!=='undefined',testController:typeof globalThis.MouseTest?.searchUI!=='undefined',bodyOpen:document.body.classList.contains('mouse-search-open'),
-  footer:footer?[...footer.querySelectorAll(':scope > button')].map(node=>node.id==='emoji-button'?'emoji':node.id==='global-zoom-button'?'zoom':node.dataset.action):[],footerLabel:footer?.getAttribute('aria-label'),addressInputs:document.querySelectorAll('.pane-address input').length};
+  footer:current?current.actions:footer?[...footer.querySelectorAll(':scope > button')].map(node=>node.id==='emoji-button'?'emoji':node.id==='global-zoom-button'?'zoom':node.dataset.action):[],footerLabel:footer?.getAttribute('aria-label'),addressInputs:document.querySelectorAll('.pane-address input').length,...(current?{currentWindows64:current}:{})};
 }
-function assertUI(ui){
+function assertUI(ui,scope={}){
  assert.equal(ui.ready,true,'The real shell and ordinary navigation APIs are ready');
  for(const key of ['searchButton','workspace','script','style','api','onSearch','globalController','testController','bodyOpen'])assert.equal(ui[key],false,'Removed tile search: '+key);
- assert.deepEqual(ui.footer,[...FOOTER]);assert.ok(ui.addressInputs>0,'Ordinary pane address inputs remain');
+ if(currentFooter.isCurrent(scope.platform,scope.version)){currentFooter.assertFooter(ui.currentWindows64,scope);assert.deepEqual(ui.footer,[...currentFooter.ORDER]);assert.equal(ui.footerLabel,ui.currentWindows64.label);}else assert.deepEqual(ui.footer,[...FOOTER]);assert.ok(ui.addressInputs>0,'Ordinary pane address inputs remain');
  assert.ok(['Эмодзи, масштаб, история, закладки, загрузки, Флэш и скриншот','Emoji, zoom, history, bookmarks, downloads, Flash and screenshot'].includes(ui.footerLabel));
 }
 function hostReadback({ipcMain,browser}){
@@ -85,13 +87,14 @@ function assertSubmission(row){
 
 module.exports=async(ctx,{fixture,click,nativeInput}={})=>{
  const {app,win,browser,store,ipcMain,privateMode}=ctx,electron=require('electron'),{pageHTML,bounded}=require('./mouse-631-smoke-helpers.cjs');
+ const footerScope={platform:process.platform,version:app.getVersion()},readUI=()=>fixture.js(`(${uiReadback.toString()})(${currentFooter.isCurrent(footerScope.platform,footerScope.version)?currentFooter.readFooter.toString()+','+nativeHitTarget.toString():''})`);
  const facts={schema:1,contract:'mouse636-search-removal-v1',version:app.getVersion(),platform:process.platform,arch:process.arch,pid:process.pid,packaged:app.isPackaged,profileIsolated:false,ok:false,restored:false,captures:[],ui:[],normalNavigation:{navigationMode:'owned-request-substitution',externalEngineVerified:false,cases:[]},cleanupErrors:[]};
  const filename='mouse-636-search-removal.json',save=()=>fs.writeFile(filename,JSON.stringify(facts,null,2)+'\n'),records=[],requests=[];let server,originalLoad,wrappedWC,observer,original,originalEngine,savedSearch,error;
  const native=nativeInput||ctx.nativeInput;
  try{
   assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.ok(['6.0.36','6.0.46','6.0.47','6.0.64'].includes(app.getVersion()),'Retained636 acceptance requires636 or637');assert.equal(privateMode?.current??null,null);assert.ok(fixture&&click&&native?.testKey);facts.profileIsolated=true;
   facts.packagedFiles=await packageReadback(__dirname);assertPackage(facts.packagedFiles);facts.host=hostReadback({ipcMain,browser});assertHost(facts.host);
-  facts.native={before:nativeInventory({browser,electron})};assertInventory(facts.native.before);facts.ui.push(await fixture.js(`(${uiReadback.toString()})()`));assertUI(facts.ui[0]);
+  facts.native={before:nativeInventory({browser,electron})};assertInventory(facts.native.before);facts.ui.push(await readUI());assertUI(facts.ui[0],footerScope);
   original=await fixture.js('MouseTest.prefs()');originalEngine=browser.mouseSearch.state().engine;savedSearch=await store.get('mouseSearch');
   server=http.createServer((req,res)=>{requests.push({method:req.method,url:req.url,at:Date.now()});const match=/^\/(?:page|captured)\/(60|61)(?:[/?]|$)/.exec(req.url);if(!match){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(pageHTML(Number(match[1])));});
   await bounded(new Promise(resolve=>server.listen(0,'127.0.0.1',resolve)),3000,'636 ordinary navigation fixture listen');const origin='http://127.0.0.1:'+server.address().port;facts.normalNavigation.fixtureOrigin=origin;
@@ -111,7 +114,7 @@ module.exports=async(ctx,{fixture,click,nativeInput}={})=>{
    row.keyboard=await fixture.js('globalThis.__mouse636OrdinaryInput.events');row.after=await fixture.identity(target);row.otherAfter=await fixture.identity(other);row.samePageObject=browser.get(target.id)===page;row.sameWebContents=page.view.webContents===wc;row.native=records.map(fixture.nativeState);assertSubmission(row);fixture.assertIdentity(row.otherBefore,row.otherAfter);assert.ok(row.native.every(value=>value.visible&&value.parentVisible&&value.attached&&value.cachedVisible));
    await fixture.js('globalThis.__mouse636OrdinaryInput.dispose();delete globalThis.__mouse636OrdinaryInput');active=null;await save();
   }
-  facts.captures.push(await fixture.captureContent('mouse-636-search-removal.png',records));facts.normalNavigation.requests=requests;facts.native.after=nativeInventory({browser,electron});assertInventory(facts.native.after);facts.ui.push(await fixture.js(`(${uiReadback.toString()})()`));assertUI(facts.ui.at(-1));facts.hostAfter=hostReadback({ipcMain,browser});assertHost(facts.hostAfter);
+  facts.captures.push(await fixture.captureContent('mouse-636-search-removal.png',records));facts.normalNavigation.requests=requests;facts.native.after=nativeInventory({browser,electron});assertInventory(facts.native.after);facts.ui.push(await readUI());assertUI(facts.ui.at(-1),footerScope);facts.hostAfter=hostReadback({ipcMain,browser});assertHost(facts.hostAfter);
  }catch(cause){error=cause;facts.error={message:cause.message,stack:cause.stack};if(cause.capture)facts.captures.push(cause.capture);}
  finally{
   const restore=async(label,action)=>{try{await action();}catch(cause){facts.cleanupErrors.push({label,message:cause.message});}};

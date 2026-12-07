@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createHash,randomUUID}=require('node:crypto');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const OWNED_PREVIEW_SIZE=Object.freeze({width:160,height:96});
 
 function installLibraryProbe(id){
  const list=document.querySelector('#library-rows'),row=[...list.querySelectorAll('.library-row')].find(node=>node.dataset.id===id);
@@ -28,18 +29,37 @@ function stable(before,after,{source=true,scroll=true,order=true}={}){
  if(order)assert.deepEqual(after.order,before.order);
 }
 
-function placeholderGeometry(ids){
+function placeholderGeometry(ids,scope){
  const list=document.querySelector('#library-rows'),box=node=>{if(!node)throw Error('Missing owned preview geometry');const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
- return{kind:document.querySelector('#library-dialog').dataset.kind,view:list.dataset.view,scrollTop:list.scrollTop,rows:ids.map(id=>{const row=[...list.querySelectorAll('.library-row')].find(node=>node.dataset.id===id),img=row?.querySelector('.library-icon');return{id,row:box(row),image:box(img),checkbox:box(row?.querySelector('.library-check')),thumbnail:img.classList.contains('library-thumbnail'),decoded:img.dataset.loaded==='true'&&img.naturalWidth>0};})};
+ const current=scope?.platform==='win32'&&scope?.version==='6.0.64';
+ if(current&&(globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version))throw Error('Preview renderer differs from the current Windows64 owner');
+ const insets=(style,prefix,suffix='')=>['Top','Right','Bottom','Left'].map(side=>parseFloat(style[prefix+side+suffix]));
+ return{kind:document.querySelector('#library-dialog').dataset.kind,view:list.dataset.view,scrollTop:list.scrollTop,...(current?{previewContract:{name:'windows64-natural-image-in-stable-slot',platform:MouseNative.platform,version:MouseNative.version}}:{}),rows:ids.map(id=>{const row=[...list.querySelectorAll('.library-row')].find(node=>node.dataset.id===id),img=row?.querySelector('.library-icon'),value={id,row:box(row),image:box(img),checkbox:box(row?.querySelector('.library-check')),thumbnail:img.classList.contains('library-thumbnail'),decoded:img.dataset.loaded==='true'&&img.naturalWidth>0};if(current){const visual=row.querySelector('.library-visual'),s=getComputedStyle(img),v=getComputedStyle(visual);Object.assign(value,{visual:box(visual),naturalSize:{width:img.naturalWidth,height:img.naturalHeight},previewStyle:{fit:s.objectFit,position:s.objectPosition,maxWidth:s.maxWidth,maxHeight:s.maxHeight,padding:insets(s,'padding')},visualStyle:{display:v.display,align:v.alignItems,justify:v.justifyContent,padding:insets(v,'padding'),border:insets(v,'border','Width')}});}return value;})};
 }
-function stablePlaceholderGeometry(before,after,delayedIds){
+function stablePlaceholderGeometry(before,after,delayedIds,scope){
+ const current=scope?.platform==='win32'&&scope?.version==='6.0.64';
  for(const key of ['kind','view'])assert.equal(after[key],before[key],'Preview completion keeps '+key);
  assert.equal(before.kind,'captures');assert.ok(['list','grid'].includes(before.view));assert.ok(delayedIds.length>0,'Actual archive reads were held');
  assert.deepEqual(after.rows.map(row=>row.id),before.rows.map(row=>row.id));assert.ok(Math.abs(after.scrollTop-before.scrollTop)<=1,'Preview completion keeps scroll position');
+ if(current){const expected={name:'windows64-natural-image-in-stable-slot',platform:scope.platform,version:scope.version};assert.deepEqual(before.previewContract,expected);assert.deepEqual(after.previewContract,expected);assert.equal(new Set(before.rows.map(row=>row.id)).size,before.rows.length,'Each measured archive row is unique');assert.equal(new Set(delayedIds).size,delayedIds.length,'Each held archive read is unique');}
  for(let i=0;i<before.rows.length;i++){
   const left=before.rows[i],right=after.rows[i];
-  for(const name of ['row','image','checkbox'])for(const key of ['x','y','width','height']){assert.ok(Number.isFinite(left[name][key])&&Number.isFinite(right[name][key]),'Measured native renderer geometry');assert.ok(Math.abs(right[name][key]-left[name][key])<=1,'Preview completion keeps '+left.id+' '+name+' '+key);}
+  const stableBoxes=current?['row','visual','checkbox',...(!right.decoded||left.decoded?['image']:[])]:['row','image','checkbox'];
+  for(const name of stableBoxes)for(const key of ['x','y','width','height']){assert.ok(Number.isFinite(left[name][key])&&Number.isFinite(right[name][key]),'Measured native renderer geometry');assert.ok(Math.abs(right[name][key]-left[name][key])<=1,'Preview completion keeps '+left.id+' '+name+' '+key);}
   assert.ok(left.image.width>0&&left.image.height>0&&left.checkbox.width>0&&left.checkbox.height>0,'Preview controls have real bounds');
+  if(current){
+   const height=before.view==='list'?108:112;
+   for(const sample of [left,right]){
+    assert.ok(sample.visual.width>0&&Math.abs(sample.visual.height-height)<=1,'The reserved preview slot keeps its list/grid height');assert.deepEqual(sample.visualStyle,{display:'flex',align:'center',justify:'center',padding:[0,0,0,0],border:[0,0,0,0]},'The measured slot has the actual unpadded centered layout');for(const key of ['x','y','width','height'])assert.ok(Number.isFinite(sample.image[key]),'Measured image bounds');
+    if(sample.decoded){
+     assert.equal(sample.thumbnail,true,'Decoded content is the real archive thumbnail');assert.deepEqual(sample.naturalSize,OWNED_PREVIEW_SIZE,'Decoded pixels belong to the owned fixture dimensions');
+     assert.deepEqual(sample.previewStyle,{fit:'contain',position:'50% 50%',maxWidth:'100%',maxHeight:height+'px',padding:[0,0,0,0]},'The current image keeps proportional containment');
+     const scale=Math.min(1,sample.visual.width/sample.naturalSize.width,sample.visual.height/sample.naturalSize.height),width=sample.naturalSize.width*scale,imageHeight=sample.naturalSize.height*scale,expected={x:sample.visual.x+(sample.visual.width-width)/2,y:sample.visual.y+(sample.visual.height-imageHeight)/2,width,height:imageHeight};
+     for(const key of ['x','y','width','height'])assert.ok(Math.abs(sample.image[key]-expected[key])<=1,'Decoded image keeps natural contained '+key);
+     assert.ok(sample.image.x>=sample.visual.x-1&&sample.image.y>=sample.visual.y-1&&sample.image.x+sample.image.width<=sample.visual.x+sample.visual.width+1&&sample.image.y+sample.image.height<=sample.visual.y+sample.visual.height+1,'Decoded image stays inside the reserved preview slot');
+    }else for(const key of ['x','y','width','height'])assert.ok(Math.abs(sample.image[key]-sample.visual[key])<=1,'Undecoded placeholder fills the reserved preview slot');
+   }
+  }
   if(delayedIds.includes(left.id)){assert.equal(left.thumbnail,false,'Held preview is still a placeholder');assert.equal(right.thumbnail,true,'The real preview replaced its placeholder');assert.equal(right.decoded,true,'The actual preview image decoded');}
  }
  for(const id of delayedIds)assert.ok(before.rows.some(row=>row.id===id),'Held preview belongs to the measured archive');
@@ -57,7 +77,7 @@ module.exports=async(ctx,{fixture,click,screenCapture,stage})=>{
  const probe=async id=>js(`(${installLibraryProbe.toString()})(${JSON.stringify(id)})`),sample=()=>js(`(${sampleLibraryProbe.toString()})()`);
  const stopProbe=()=>js('globalThis.mouse635LibraryProbe?.observer.disconnect();delete globalThis.mouse635LibraryProbe;true');
  const selector=id=>'.library-row[data-id='+JSON.stringify(id)+']';
- const image=seed=>{const width=160,height=96,bitmap=Buffer.alloc(width*height*4);for(let n=0;n<bitmap.length;n+=4){bitmap[n]=(seed*29+31)%220;bitmap[n+1]=(seed*47+57)%220;bitmap[n+2]=(seed*61+83)%220;bitmap[n+3]=255;}return nativeImage.createFromBitmap(bitmap,{width,height}).toPNG();};
+ const previewScope={platform:process.platform,version:app.getVersion()},image=seed=>{const {width,height}=OWNED_PREVIEW_SIZE,bitmap=Buffer.alloc(width*height*4);for(let n=0;n<bitmap.length;n+=4){bitmap[n]=(seed*29+31)%220;bitmap[n+1]=(seed*47+57)%220;bitmap[n+2]=(seed*61+83)%220;bitmap[n+3]=255;}return nativeImage.createFromBitmap(bitmap,{width,height}).toPNG();};
  const addCapture=async(type,data,title)=>{const row=await archive.add({type,data,title,source:'mouse635-owned-fixture'});assert.ok(row?.id);ownedCaptureIds.push(row.id);return row;};
  const hold=id=>{let release;const promise=new Promise(resolve=>release=resolve),gate={id,promise,release,entered:false};gates.set(id,gate);allGates.add(gate);return gate;};
  archive.preview=function(id){const sequence=++previewSequence,gate=gates.get(id),request={sequence,id,startedAt:Date.now(),controlledDelay:!!gate};facts.previewRequests.push(request);if(gate){gates.delete(id);gate.entered=true;gate.sequence=sequence;}
@@ -79,10 +99,10 @@ module.exports=async(ctx,{fixture,click,screenCapture,stage})=>{
     await js(`document.querySelector(${JSON.stringify(target)}).scrollIntoView({block:'center'});true`);
     if(placeholderGates.length){
      await fixture.until(()=>placeholderGates.some(gate=>gate.id===id&&gate.entered),'Owned capture enters controlled preview delay');await fixture.frame();
-     const ids=copies.map(row=>row.id),before=await js(`(${placeholderGeometry.toString()})(${JSON.stringify(ids)})`),entered=placeholderGates.filter(gate=>gate.entered),delayedIds=entered.map(gate=>gate.id),requestSequences=entered.map(gate=>gate.sequence);
+     const ids=copies.map(row=>row.id),before=await js(`(${placeholderGeometry.toString()})(${JSON.stringify(ids)},${JSON.stringify(previewScope)})`),entered=placeholderGates.filter(gate=>gate.entered),delayedIds=entered.map(gate=>gate.id),requestSequences=entered.map(gate=>gate.sequence);
      for(const gate of placeholderGates){if(gates.get(gate.id)===gate)gates.delete(gate.id);gate.release();}
      await fixture.until(()=>js(`(${JSON.stringify(delayedIds)}).every(id=>{const i=document.querySelector('.library-row[data-id="'+id+'"] .library-icon');return i?.dataset.loaded==='true'&&i.naturalWidth>0;})`),'Held real archive previews decoded');await fixture.frame();
-     const after=await js(`(${placeholderGeometry.toString()})(${JSON.stringify(ids)})`);placeholderReceipt={controlledDelay:true,before,after,delayedIds,requestSequences};facts.placeholderGeometryChecks.push({theme,...placeholderReceipt});await save();stablePlaceholderGeometry(before,after,delayedIds);
+     const after=await js(`(${placeholderGeometry.toString()})(${JSON.stringify(ids)},${JSON.stringify(previewScope)})`);placeholderReceipt={controlledDelay:true,before,after,delayedIds,requestSequences};facts.placeholderGeometryChecks.push({theme,...placeholderReceipt});await save();stablePlaceholderGeometry(before,after,delayedIds,previewScope);
     }
     await fixture.until(()=>js(`(()=>{const i=document.querySelector(${JSON.stringify(target+' .library-icon')});return i?.dataset.loaded==='true'&&i.naturalWidth>0;})()`),'Owned library thumbnail decoded');
     await click(target+' .library-check');await fixture.until(()=>js(`document.querySelector(${JSON.stringify(target+' .library-check')}).checked`),'Native checkbox selected');

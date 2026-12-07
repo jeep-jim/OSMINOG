@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9; publisher e7189de4/run47783699273:5/5 и public PASS. Windows Source18 6c30322c/run47859326512:7menu scenarios scoped PASS, wholeFAIL на media DOM isolation. Source19 исправляет повторные reload icon writes; Chromium before/after, Node22 19tests и peer PASS. Whole source2runners/fresh/public обязательны; pin NOT_READY.
+08.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9; publisher e7189de4/run47783699273:5/5 и public PASS. Windows Source19 84052d7e/run47867361512: media isolation scoped PASS, wholeFAIL на preview geometry. Source20: current preview-slot/footer contracts, Chromium4/4, Node22 library22/footer29 и peer PASS. Whole2runners/fresh/public обязательны; pin NOT_READY.
 
 **Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 

@@ -1,5 +1,66 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('./mouse/appearance.js'),schema=require('./mouse-sync-schema.cjs'),sync=require('./mouse-config-sync.cjs'),{create}=require('./mouse/chrome-glass.js');
+
+async function currentFooter64Fixture(){
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),document=require('./testfixtures/mouse-account-dom.cjs')();
+ const source=name=>fs.readFileSync(path.join(__dirname,name),'utf8'),html=source('mouse/index.html'),start=html.indexOf('<footer id="statusbar"'),end=html.indexOf('</footer>',start);assert.ok(start>=0&&end>start);
+ // Use the shipped footer markup and controller construction. Only DOM host
+ // primitives and geometry are modeled; installed geometry/pixels stay gated.
+ document.body.innerHTML='<main id="workspace"></main><div id="settings-document-actions"></div><div class="pane"><div class="pane-address"><input></div></div>'+html.slice(start,end+9);
+ const proto=Object.getPrototypeOf(document.body),oldQuery=proto.querySelectorAll;let covered=false;
+ proto.querySelectorAll=function(selector){if(selector===':scope > button')return this.children.filter(node=>node.tagName==='BUTTON');if(selector===':scope>svg')return this.children.filter(node=>node.tagName==='SVG');if(selector===':scope>.library-glyph>svg')return this.children.find(node=>node.className==='library-glyph')?.children.filter(node=>node.tagName==='SVG')||[];return oldQuery.call(this,selector);};
+ proto.insertBefore=function(node,before){if(node.parentElement)node.parentElement.children=node.parentElement.children.filter(child=>child!==node);node.parentElement=this;const at=before?this.children.indexOf(before):this.children.length;assert.ok(at>=0);this.children.splice(at,0,node);return node;};
+ proto.after=function(node){const parent=this.parentElement;parent.insertBefore(node,parent.children[parent.children.indexOf(this)+1]||null);};proto.prepend=function(node){this.insertBefore(node,this.children[0]||null);};
+ proto.contains=function(node){for(let item=node;item;item=item.parentElement)if(item===this)return true;return false;};proto.matches=function(selector){return selector[0]==='.'?this.className.split(/\s+/).includes(selector.slice(1)):false;};
+ Object.defineProperty(proto,'ownerDocument',{get:()=>document});Object.defineProperty(proto,'firstElementChild',{get(){return this.children.find(node=>node.nodeType===1)||null;}});
+ Object.defineProperty(proto,'classList',{get(){const node=this;return{contains:name=>node.className.split(/\s+/).includes(name),add:name=>{node.className=[...new Set([...node.className.split(/\s+/).filter(Boolean),name])].join(' ');},remove:name=>{node.className=node.className.split(/\s+/).filter(value=>value!==name).join(' ');}};}});
+ const rect=(x,y,width,height)=>({x,y,left:x,top:y,right:x+width,bottom:y+height,width,height});
+ proto.getBoundingClientRect=function(){if(this.id==='footer-library')return rect(200,860,224,28);if(this.id==='footer-left')return rect(0,860,80,28);if(this.id==='ai-toggle')return rect(442,860,28,28);if(this.id==='settings-button')return rect(752,860,28,28);if(this.parentElement?.id==='footer-library')return rect(200+28*this.parentElement.children.filter(node=>node.nodeType===1).indexOf(this),860,28,28);return rect(0,0,800,900);};proto.getClientRects=function(){return[this.getBoundingClientRect()];};
+ document.defaultView={innerWidth:800,innerHeight:900,getComputedStyle:node=>({display:node.hidden?'none':'block',visibility:'visible',pointerEvents:'auto',opacity:'1',overflowX:'visible',overflowY:'visible'})};
+ document.elementFromPoint=(x,y)=>covered?document.body:document.querySelectorAll('#footer-library button').find(button=>{const r=button.getBoundingClientRect();return x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom;})||document.body;
+ document.getElementById=id=>document.querySelector('#'+id);document.createTextNode=data=>({nodeType:3,data,children:[],parentElement:null});document.addEventListener=()=>{};document.scripts=[];document.documentElement.dataset.private='false';document.documentElement.lang='ru';
+ const footer=document.getElementById('statusbar');footer.scrollWidth=footer.clientWidth=800;
+ const N={platform:'win32',version:'6.0.64',notebook:async()=>({notes:[],ui:{}}),zoom:async()=>({factor:1}),onZoom(){},onNotebook(){},documents:async()=>({documents:[]}),browser(){},start(){}};
+ const context=vm.createContext({document,window:{addEventListener(){}},MouseNative:N,MouseTest:{},MouseChromeIcons:require('./mouse/chrome-icons.js'),MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,innerWidth:800,innerHeight:900});
+ require('./mouse/mouse-613-ui.js').moveLibraryControls(document);
+ for(const file of ['mouse/notebook-core.js','mouse/notebook.js','mouse/desktops.js','mouse/documents.js'])vm.runInContext(source(file),context);
+ const notebook=context.createMouseNotebook({N});context.createMouseDocumentsUI({N,active:()=>'',activate:()=>{},status(){}});context.createMouseZoomUI({N,layout(){},status:message=>{throw Error(message);}});vm.runInContext(source('mouse/chrome-icons-ui.js'),context);await Promise.resolve();await Promise.resolve();
+ const current=require('./mouse-664-windows-retained-footer.cjs'),hit=require('./mouse-smoke-hit-target.cjs').nativeHitTarget,removal=require('./mouse-664-windows-retained-636-search-removal-smoke.cjs'),scope={platform:'win32',version:'6.0.64'};
+ const js=async script=>JSON.parse(JSON.stringify(vm.runInContext(script,context))),read=()=>js('('+current.readFooter.toString()+')('+hit.toString()+')');
+ async function check615(input=source('mouse-664-windows-retained-615-smoke.cjs')){const begin=input.indexOf('    const g=await js('),end=input.indexOf('    const controls=',begin);assert.ok(begin>=0&&end>begin);const run=new Function('js','currentFooter','nativeHitTarget','footerScope','hasNotebook','tileSearchRemoved','hasFlash','assert','return(async()=>{'+input.slice(begin,end)+'return g;})()');return run(js,current,hit,scope,current.isCurrent(scope.platform,scope.version),true,true,assert);}
+ const read636=()=>js('('+removal.uiReadback.toString()+')('+current.readFooter.toString()+','+hit.toString()+')');
+ return{document,N,context,notebook,current,hit,removal,scope,source,js,read,check615,read636,cover:value=>{covered=value;}};
+}
+
+test('current Windows64 footer contracts read the actual post-arrangement Notebook and zoom construction',async()=>{
+ const f=await currentFooter64Fixture(),buttons=f.document.querySelectorAll('#footer-library button');assert.equal(buttons.length,8);assert.deepEqual(buttons.map(button=>button.id||button.dataset.action),['emoji-button','global-zoom-button','notebook-button','history-button','bookmarks','downloads-button','flash-button','screenshot-button']);
+ const value=await f.read();f.current.assertFooter(value,f.scope);assert.deepEqual((await f.check615()).actions,value.actions);f.removal.assertUI(await f.read636(),f.scope);
+ assert.equal(value.label,'Эмодзи, масштаб, история, закладки, загрузки, Флэш и скриншот','Keep the actual production group name');
+ const notebook=f.document.getElementById('notebook-button');assert.equal(notebook.querySelectorAll(':scope>svg').length,1);assert.equal(f.document.getElementById('global-zoom-button').querySelectorAll(':scope>svg').length,1);assert.equal(f.document.getElementById('global-zoom-button').querySelectorAll('svg').length,2,'T+ plus is nested, outside the original direct-child SVG geometry gate');
+ notebook.title='Блокнот · 12';notebook.setAttribute('aria-label',notebook.title);f.current.assertFooter(await f.read(),f.scope);
+ const panel=f.document.getElementById('mouse-notebook');panel.hidden=false;f.notebook.sync();const opened=await f.read();assert.equal(opened.notebook.expanded,'true');f.current.assertFooter(opened,f.scope);await f.check615();f.removal.assertUI(await f.read636(),f.scope);assert.throws(()=>f.current.assertFooter({...opened,notebook:{...opened.notebook,expanded:'false'}},f.scope));
+});
+
+test('current Windows64 footer refuses missing, reordered, duplicate, hidden, covered or unbound Notebook controls',async()=>{
+ const f=await currentFooter64Fixture(),button=f.document.getElementById('notebook-button'),footer=button.parentElement;
+ const cases=[
+  [()=>{button.hidden=true;},()=>{button.hidden=false;}],
+  [()=>{button.disabled=true;},()=>{button.disabled=false;}],
+  [()=>f.cover(true),()=>f.cover(false)],
+  [()=>{button.onclickSaved=button.onclick;button.onclick=null;},()=>{button.onclick=button.onclickSaved;}],
+  [()=>{f.N.savedNotebook=f.N.notebook;delete f.N.notebook;},()=>{f.N.notebook=f.N.savedNotebook;}],
+  [()=>footer.append(button),()=>footer.insertBefore(button,f.document.getElementById('history-button'))],
+  [()=>{footer.children=footer.children.filter(node=>node!==button);button.parentElement=null;},()=>footer.insertBefore(button,f.document.getElementById('history-button'))],
+  [()=>{const duplicate=f.document.createElement('button');duplicate.id='notebook-button';f.document.body.append(duplicate);},()=>{const duplicate=f.document.querySelectorAll('#notebook-button')[1];duplicate.parentElement.children=duplicate.parentElement.children.filter(node=>node!==duplicate);duplicate.parentElement=null;}]
+ ];
+ for(const [mutate,restore]of cases){mutate();const value=await f.read(),ui=await f.read636();assert.throws(()=>f.current.assertFooter(value,f.scope));await assert.rejects(f.check615());assert.throws(()=>f.removal.assertUI(ui,f.scope));restore();f.current.assertFooter(await f.read(),f.scope);}
+});
+
+test('the new footer contract is restricted to Windows64 and leaves historical636 inventories strict',async()=>{
+ const f=await currentFooter64Fixture(),value=await f.read();for(const [platform,version]of [['darwin','6.0.64'],['win32','6.0.56'],['win32','6.0.46'],['linux','6.0.64'],['win32','6.0.640']]){assert.equal(f.current.isCurrent(platform,version),false);assert.throws(()=>f.current.assertFooter(value,{platform,version}));}
+ const previous={ready:true,searchButton:false,workspace:false,script:false,style:false,api:false,onSearch:false,globalController:false,testController:false,bodyOpen:false,footer:[...f.removal.FOOTER],footerLabel:value.label,addressInputs:1};
+ f.removal.assertUI(previous);f.removal.assertUI(previous,{platform:'darwin',version:'6.0.64'});f.removal.assertUI(previous,{platform:'win32',version:'6.0.56'});assert.throws(()=>f.removal.assertUI(previous,f.scope));assert.throws(()=>f.removal.assertUI({...previous,footer:value.actions}));
+});
 const target=()=>{const values=new Map();return{dataset:{theme:'dark'},style:{getPropertyValue:key=>values.get(key)||'',setProperty:(key,value)=>values.set(key,value),removeProperty:key=>values.delete(key)}};};
 const memory=()=>{const values=new Map();return{getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};};
 test('Glass persists independently from colors, survives reload and remains private in incognito',()=>{

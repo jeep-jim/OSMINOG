@@ -130,3 +130,63 @@ for(const platform of ['darwin','win32'])test(platform+' Flash downloads retain 
  f.locale('ru');await f.ui.render();assert.deepEqual(f.row('received').querySelector('.library-actions').children.map(x=>x.textContent),['Открыть','Открыть папку']);
  const legacy=fixture({platform:'linux'});legacy.data.downloads.push(item('received',{source:'flash'}));await legacy.open('downloads');assert.equal(legacy.row('received').querySelector('.library-actions'),null);
 });
+
+async function currentPreview64Fixture(view){
+ const f=fixture({platform:'win32'}),held=deferred(),pending=deferred(),scope={platform:'win32',version:'6.0.64'},proof=require('./mouse-635-library-smoke.cjs');
+ f.data.captures=[item('copy'),item('already'),item('pending')];f.handlers.set('archive:preview',args=>args.id==='copy'?held.promise:args.id==='pending'?pending.promise:Promise.resolve({type:'image',src:image}));
+ await f.open('captures');await f.$('#library-'+view).click();f.$('#library-rows').scrollTop=708;
+ const css=fs.readFileSync(path.join(__dirname,'mouse/library-view.css'),'utf8'),rules=[...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].map(match=>({selector:match[1].trim(),body:match[2]}));
+ const rule=suffix=>{const found=rules.filter(row=>row.selector.endsWith(suffix));assert.equal(found.length,1);return Object.fromEntries(found[0].body.split(';').filter(Boolean).map(entry=>entry.split(':').map(s=>s.trim())));};
+ const placeholder=rule('#library-dialog #library-rows[data-view='+view+'] .library-file-open .library-icon'),decoded=rule('html:is([data-platform=darwin],[data-platform=win32]) #library-dialog:is([data-kind=downloads],[data-kind=captures]) #library-rows .library-thumbnail'),list=rule('html:is([data-platform=darwin],[data-platform=win32]) #library-dialog:is([data-kind=downloads],[data-kind=captures]) #library-rows[data-view=list] .library-thumbnail');
+ assert.equal(decoded.width,'auto');assert.equal(decoded.height,'auto');assert.equal(decoded.margin,'auto');assert.equal(decoded['object-position'],'center');assert.equal(decoded['object-fit'],'contain');assert.equal(decoded['max-width'],'100%');
+ const height=parseFloat(placeholder.height),maxHeight=view==='list'?list['max-height']:decoded['max-height'];assert.ok(height>0);assert.equal(parseFloat(maxHeight),height);
+ const styles=new WeakMap(),ids=f.data.captures.map(row=>row.id),nodes=[];
+ // The production controller creates and updates these exact nodes. This
+ // portable host models CSS geometry; installed pixels remain independently
+ // checked, and the actual shipped CSS is measured by the browser witness.
+ for(const [i,id]of ids.entries()){
+  const row=f.row(id),img=row.querySelector('.library-icon'),visual=row.querySelector('.library-visual'),check=row.querySelector('.library-check'),slot={x:846,y:300+i*(height+18),width:view==='list'?302:120,height};nodes.push({row,img,visual,check});
+  row.getBoundingClientRect=()=>({x:840,y:slot.y-9,width:340,height:height+18});visual.getBoundingClientRect=()=>({...slot});check.getBoundingClientRect=()=>({x:1166,y:slot.y+3,width:14,height:14});
+  Object.defineProperties(img,{naturalWidth:{get:()=>img.classList.contains('library-thumbnail')?160:32},naturalHeight:{get:()=>img.classList.contains('library-thumbnail')?96:40}});
+  img.getBoundingClientRect=()=>{if(!img.classList.contains('library-thumbnail'))return{...slot};const scale=Math.min(1,slot.width/img.naturalWidth,parseFloat(maxHeight)/img.naturalHeight),width=img.naturalWidth*scale,h=img.naturalHeight*scale;return{x:slot.x+(slot.width-width)/2,y:slot.y+(slot.height-h)/2,width,height:h};};
+  styles.set(visual,()=>({display:'flex',alignItems:'center',justifyContent:'center',paddingTop:'0px',paddingRight:'0px',paddingBottom:'0px',paddingLeft:'0px',borderTopWidth:'0px',borderRightWidth:'0px',borderBottomWidth:'0px',borderLeftWidth:'0px'}));
+  styles.set(img,()=>({objectFit:decoded['object-fit'],objectPosition:'50% 50%',maxWidth:img.classList.contains('library-thumbnail')?decoded['max-width']:'none',maxHeight:img.classList.contains('library-thumbnail')?maxHeight:'none',paddingTop:img.classList.contains('library-thumbnail')?'0px':'33px',paddingRight:'0px',paddingBottom:img.classList.contains('library-thumbnail')?'0px':'33px',paddingLeft:'0px'}));
+ }
+ const native={...scope},context=vm.createContext({document:f.document,MouseNative:native,getComputedStyle:node=>styles.get(node)()}),read=(value=scope)=>clone(vm.runInContext('('+proof.placeholderGeometry.toString()+')('+JSON.stringify(ids)+','+JSON.stringify(value)+')',context));
+ const before=read(),release=async()=>{held.resolve({type:'image',src:image});await f.flush();return read();};
+ return{f,scope,proof,before,read,release,native,nodes};
+}
+
+for(const view of ['list','grid'])test('current Windows64 '+view+' decode preserves actual reserved slots and natural centered previews',async()=>{
+ const r=await currentPreview64Fixture(view),after=await r.release();r.proof.assertStablePlaceholderGeometry(r.before,after,['copy'],r.scope);
+ assert.equal(r.before.rows[0].thumbnail,false);assert.equal(after.rows[0].thumbnail,true);assert.equal(after.rows[0].decoded,true);assert.deepEqual(after.rows[0].naturalSize,{width:160,height:96});
+ assert.deepEqual(after.rows.map(row=>row.visual),r.before.rows.map(row=>row.visual));assert.equal(after.scrollTop,708);assert.equal(after.rows[2].decoded,false);assert.deepEqual(after.rows[2].image,r.before.rows[2].image);
+ assert.throws(()=>r.proof.assertStablePlaceholderGeometry(r.before,after,['copy']),/ image [xy]/,'The exact default legacy predicate still rejects the changed image box');
+ for(const [i,id]of ['copy','already','pending'].entries()){assert.equal(r.f.row(id),r.nodes[i].row);assert.equal(r.f.row(id).querySelector('img'),r.nodes[i].img);assert.equal(r.f.row(id).querySelector('.library-check'),r.nodes[i].check);}
+ assert.deepEqual(r.f.errors,[]);
+});
+
+test('current preview contract refuses shifted slots, controls, pixels, scroll, wrong identities and false decode',async()=>{
+ const r=await currentPreview64Fixture('list'),after=await r.release(),check=(before,value,ids=['copy'])=>r.proof.assertStablePlaceholderGeometry(before,value,ids,r.scope);
+ const mutations=[
+  x=>{x.after.rows[0].visual.x+=2;},x=>{x.after.rows[0].visual.height+=2;},x=>{x.after.rows[1].row.y+=2;},x=>{x.after.rows[2].checkbox.y+=2;},x=>{x.after.scrollTop+=2;},
+  x=>{x.after.rows[0].image.x+=2;},x=>{x.after.rows[0].image.width+=2;},x=>{x.after.rows[0].naturalSize.width=32;},x=>{x.after.rows[0].previewStyle.fit='cover';},x=>{x.after.rows[0].visualStyle.padding[0]=1;},
+  x=>{x.after.rows[2].image.width+=2;},x=>{x.before.rows[1].image.x-=2;},x=>{x.before.rows[1].naturalSize.height=40;},x=>{x.after.rows[0].decoded=false;},x=>{x.before.rows[0].thumbnail=true;},
+  x=>{x.after.rows[1].id='foreign';},x=>{x.after.previewContract.version='6.0.63';},x=>{delete x.after.rows[0].visual;}
+ ];
+ for(const mutate of mutations){const value={before:clone(r.before),after:clone(after)};mutate(value);assert.throws(()=>check(value.before,value.after));}
+ assert.throws(()=>check(r.before,after,[]),/Actual archive reads were held/);assert.throws(()=>check(r.before,after,['foreign']));assert.throws(()=>check(r.before,after,['copy','copy']));
+ // Even a jointly shifted already-decoded image must fail the natural-fit
+ // check; equal before/after rectangles cannot launder a wrong baseline.
+ const value={before:clone(r.before),after:clone(after)};value.before.rows[1].image.x+=2;value.after.rows[1].image.x+=2;assert.throws(()=>check(value.before,value.after),/natural contained x/);
+ const tolerated=clone(after);tolerated.rows[0].image.x+=1;check(r.before,tolerated);tolerated.rows[0].image.x+=0.01;assert.throws(()=>check(r.before,tolerated));
+});
+
+test('current preview observer binds exact renderer scope while preserving other-platform and historical records',async()=>{
+ const r=await currentPreview64Fixture('list');
+ for(const scope of [undefined,{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:'6.0.640'}]){
+  const value=scope===undefined?r.read(null):r.read(scope);assert.equal(Object.hasOwn(value,'previewContract'),false);assert.equal(Object.hasOwn(value.rows[0],'visual'),false);
+  const after=clone(value);after.rows[0].thumbnail=true;after.rows[0].decoded=true;r.proof.assertStablePlaceholderGeometry(value,after,['copy'],scope);after.rows[0].image.x+=2;assert.throws(()=>r.proof.assertStablePlaceholderGeometry(value,after,['copy'],scope),/ image x/);
+ }
+ r.native.platform='darwin';assert.throws(()=>r.read(),/differs from the current Windows64 owner/);r.native.platform='win32';r.native.version='6.0.63';assert.throws(()=>r.read(),/differs from the current Windows64 owner/);
+});
