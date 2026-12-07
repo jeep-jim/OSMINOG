@@ -388,3 +388,13 @@ test('avatar keyboard navigation preserves one selected option and private mode 
  const saving=f.$('[data-avatar-action="choose"]').onclick();f.model.privateMode=true;f.ui.sync();assert.equal(f.ui.avatarPicker.isOpen(),false);held.resolve();await saving;
  assert.equal(f.ui.avatarPicker.isOpen(),false);assert.equal(f.$('#settings-profile-photo').getAttribute('src'),null);assert.equal(f.$('#settings-profile-name').textContent,'Инкогнито');
 });
+
+test('Windows shell keeps the Mouse title across locales and preserves functional Home and custom names',()=>{
+ const document=dom(),initialTitle=fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8').match(/<title>([^<]*)<\/title>/)?.[1];
+ assert.equal(initialTitle,'Mouse');document.title=initialTitle;
+ const home=document.createElement('h2'),custom=document.createElement('span');home.textContent='О браузере';custom.className='pane-title';custom.textContent='Mouse Browser — мой Дом';document.body.append(home,custom);
+ const context=vm.createContext({document,MouseNative:{platform:'win32'},NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask});vm.runInContext(locale,context);
+ for(const [value,label]of [['ru','О Доме'],['en','About Home'],['ru','О Доме']]){
+  context.MouseLocale.apply(value);assert.equal(document.title,'Mouse');assert.equal(document.documentElement.lang,value);assert.equal(home.textContent,label);assert.equal(custom.textContent,'Mouse Browser — мой Дом');
+ }
+});
