@@ -873,3 +873,34 @@ A new full source attempt must execute the actual Node/Python/Chromium and both 
 ### Source25 full activation — 08.12.2026, 03:42 KRAT
 
 Root assembled commit `3e5c908e5855fb7b0cb77de662ee1a2454c50bde`, tree `16f9da339fb2b05783eeae41ff19f2b88654ec6b`, sole parent `e96a54df1462b5c9eef016b396521bc0d92bbdc2`: exactly the two reviewed search files plus the two branch-owned documents. Both independent peers approved exact73ab00f; root full readback of all four files and the unchanged workflow matched. Root also reversed the narrow producer additions and recovered the original entire625 bytes. At20:42:48 UTC root non-force CAS moved only `mouse/windows-parity64` with exact e96a lease. Whole push run [47914561248/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47914561248), workflow443857995, registered at20:42:50 UTC for exact3e5c908e. UI146960790768 and readiness146960791138 are the initial jobs; actual full Node/URL/renderer/native/archive/fresh/public results remain pending. Review preparation remains416639e4 with null specs; frozen publisher762624 remains NOT_READY.
+
+## Source25 terminal result — 08.12.2026, 04:09 KRAT
+
+Whole [run47914561248/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47914561248), exact source `3e5c908e5855fb7b0cb77de662ee1a2454c50bde`, completed **FAILURE**. Readiness146960791138 and UI146960790768 are SUCCESS; the actual mandatory Node/Python step passed, including the new twelve-provider URL test, and all nine Chromium/raw-PNG families passed. Primary146964972844 compiled native components, passed core/dependency contracts and built NSIS, then failed installed step11 (20:52:49–21:09:20 UTC). Modern146978826024 was SKIPPED. Candidate sealing/upload did not occur; source/fresh/public acceptance remains pending and publisher remains NOT_READY.
+
+Root fetched the complete primary job log once: **106298 UTF-8 bytes**, SHA-256 `615987391ce3dad8f184f84d3b7ddbd52cc00a8865187e7b8cb4a0fc269c2b14`. Original terminal log, run/jobs/artifacts API and manifest are durable at [checkpoint39955a03](https://github.com/jeep-jim/OSMINOG/tree/39955a0350c6ab1963aff8dc11ecc7ea46277507/docs/desktop/evidence/source25-failure), branch `mouse/prepare64-source25-failure`. All five full readbacks and the resulting branch ref were verified. The original source ZIP bytes have not been independently read.
+
+| Available archive metadata only | ID | ZIP bytes | API SHA-256 |
+| --- | ---: | ---: | --- |
+| mouse64-windows-x64-verification-1 | 16103939463 | 119133169 | `fb89561dda579b85c45a8a7fc1f700563fb7a2ea5a6944da077c77106e79167f` |
+| mouse64-windows-public-readiness-1 | 16102822005 | 470 | `81e1a7e2b52250a5ff560a4b85bb8b6c7c85b47f2084b40ba69a9cd9c21089f2` |
+| mouse64-windows-ui-contracts-1 | 16101962777 | 27066410 | `53ec6780e1618c929f2f7e18d64ae6ccb79c5f1dabf238508db9d2a0520c3fc6` |
+
+### Exact observed SVG fill failure
+
+The later Windows write process (PID6304) reached `noraForeground` and failed with:
+`The computed --line must resolve to an opaque RGB theme colour: url("#mouse-room-surface-1-edge")`.
+
+The parser is `desktop/mouse-628-ui-smoke.cjs:42 cornerBackground`; the actual caller is `mouse-664-windows-retained-630-nora-smoke.cjs:47 foreground`, through fractionalLayout85/main105 and the current Windows driver332. The caller reads **computed fill of #mouse-dock-fill**, not border stroke. The old error text calls it --line, but the production outline remains separately forbidden (stroke:none). The original terminal tail does not provide live gradient-stop measurements; none are invented.
+
+The complete terminal log explicitly contains both actual56 upgrade success markers (one-attempt cleanup31ms each), plus scoped markers for627 native metadata work,628 per-pane progress,630 download activity, private download scope and capture feedback. These are outputs from a failed whole run, not complete independent native acceptance. The buffered tail begins after the search stage; no absent complete search report or raw picker receipt is claimed.
+
+### Source26 scope established from exact production and callers
+
+The actual `desktop/mouse/room-surface.js` creates an owned local horizontal SVG linearGradient (objectBoundingBox, sRGB) and CSS assigns that URL to the Nora fill. The exact current chain has three obsolete scalar readers: current630-nora46–47, current629-ui148/152 and shared628 armPanelCapture257/262. The last two parse digits from a fill string before checking actual pixels. A bounded scan found no further same-paint predicate in630 gestures; existing shared628 corner checks use workspaceSeamToken and remain separate.
+
+Production supports spatial/custom/transparent surfaces. A scalar RGB is permissible only after observing the actual owned gradient and proving all stops uniform and opaque; a generic URL cannot be replaced with a fabricated colour. The source trace shows this fixture starts from a separate fresh base profile, prior scenarios restore appearance, and default light/dark constructor output has uniform opaque edge stops (216,216,216 and53,67,87). This is source/constructor evidence, not recovered Source25 raw stop data. New code must still fail closed on different real paint and must not mutate appearance to make a check pass.
+
+The shared motion fixture arms before opening. While a drawer is hidden, zero-width painting can retain previous-theme stops; the corrected readback must therefore verify the live current paint at the existing measure boundary during actual opening. Original animations, native capture, frame history, freshness/foreground/geometry checks, pixel tolerances, deadlines and historical branches must stay. No production style or independent-reader weakening is authorized. Implementation and an additive mandatory actual-surface regression are in progress; Source26 has not yet been activated.
+
+Mac64 remains published and frozen. Review preparation416639e4, frozen source/post helpers, null review specs and publisher762624 remain unchanged and NOT_READY for Windows publication.
