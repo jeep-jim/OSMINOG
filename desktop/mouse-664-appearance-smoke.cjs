@@ -14,6 +14,38 @@ function settingsSnapshot(){
   fields:[...d.querySelectorAll('[data-surface-hex]')].map(input=>({id:input.id,value:input.value,invalid:input.getAttribute('aria-invalid'),focused:document.activeElement===input})),
   sections:[...d.querySelectorAll('[data-settings-section]')].filter(section=>!section.hidden).map(section=>{const box=section.getBoundingClientRect();return{id:section.dataset.settingsSection,y:box.y,height:box.height,display:getComputedStyle(section).display,contentVisibility:getComputedStyle(section).contentVisibility};})};
 }
+async function cancelNativeSampler({native,until,snapshot,readPage,color,capture,sampling,save=async()=>{}}){
+ const cancellation=sampling.cancellation={source:'AppKit NSColorSampler cancelled by one CGEvent Escape',name:'ESC',pid:process.pid,point:{...sampling.point},passed:false};
+ const observe=async()=>({settings:await snapshot(),page:await readPage(),color:await color(),native:native.state(),at:Date.now()});
+ const pending=value=>{
+  assert.equal(value.native.colorSamplerActive,true);assert.equal(value.settings.open,true);assert.equal(value.settings.picking,true);
+  assert.equal(value.settings.visibility,'hidden');assert.equal(value.settings.dimDisplay,'none');
+  assert.deepEqual({...value.settings,picking:false,visibility:sampling.after.visibility,dimDisplay:sampling.after.dimDisplay},sampling.after);
+  assert.deepEqual(value.page,sampling.pageAfter);assert.equal(value.color,sampling.color);
+ };
+ try{
+  await until(()=>native.state().colorSamplerActive===true,'native sampler opens for cancel');
+  cancellation.opened=await observe();pending(cancellation.opened);
+  cancellation.pointer=native.testPointer(sampling.point.x,sampling.point.y);assert.equal(cancellation.pointer.postAccess,true);assert.equal(cancellation.pointer.warpResult,0);
+  // showSamplerWithSelectionHandler returns without a presentation-ready signal.
+  // Use the same real pointer/capture sequence as selection before one Escape.
+  // This capture is an observation barrier, not a claim that AppKit exposes a
+  // ready signal. Only its actual completion callback can pass the wait below.
+  cancellation.captureStartedAt=Date.now();
+  cancellation.undimmed=await capture('appearance-'+sampling.theme+'-cancel-sampling');
+  cancellation.captureCompletedAt=Date.now();cancellation.before=await observe();pending(cancellation.before);await save();
+  cancellation.postedAt=Date.now();cancellation.posted=native.testKey('ESC');assert.equal(cancellation.posted,true);
+  cancellation.after=await until(async()=>{
+   const value={settings:await snapshot(),native:native.state(),at:Date.now()};cancellation.lastObserved=value;
+   return !value.settings.picking&&value.native.colorSamplerActive===false?value:null;
+  },'native Escape cancels sampler');
+  cancellation.after.page=await readPage();cancellation.after.color=await color();
+  assert.deepEqual(cancellation.after.settings,sampling.after);assert.deepEqual(cancellation.after.page,sampling.pageAfter);assert.equal(cancellation.after.color,sampling.color);
+  sampling.cancelled=cancellation.after.settings;cancellation.passed=true;
+ }catch(error){cancellation.failure={name:error.name,message:error.message};throw error;}
+ finally{await save();}
+ return cancellation;
+}
 module.exports=async function appearanceSmoke({app,win,browser,native,js,until,click,key,paste,capture,clipboard,facts,fixture,output,save=async()=>{}}){
  assert.equal(process.platform,'darwin');assert.equal(process.env.CI,'true');assert.equal(app.getVersion(),'6.0.64');assert.equal(app.isPackaged,true);
  assert.ok(path.isAbsolute(output));
@@ -22,7 +54,7 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
  const snapshot=()=>js('('+settingsSnapshot.toString()+')()');
  const surface=(name,field)=>js(`MouseAppearance.getSurface(MouseTest.model.appearance,MouseTest.model.theme,${JSON.stringify(name)})[${JSON.stringify(field)}]`);
  const close=async()=>{if((await snapshot()).open){await click('#settings-dialog .settings-close');await until(async()=>!(await snapshot()).open,'settings closed');}};
- const readPage=async page=>({bounds:page.view.getBounds(),parent:page.clipView?.getBounds()||null,zoom:page.view.webContents.getZoomFactor(),state:await page.view.webContents.executeJavaScript('({timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,x:scrollX,y:scrollY})')});
+ const readPage=async page=>({id:page.id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),bounds:page.view.getBounds(),parent:page.clipView?.getBounds()||null,zoom:page.view.webContents.getZoomFactor(),state:await page.view.webContents.executeJavaScript('({timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,x:scrollX,y:scrollY})')});
  try{
   await close();
   for(const theme of ['dark','light']){
@@ -75,8 +107,9 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
    sampling.after=await until(async()=>{const value=await snapshot();return !value.picking&&native.state().colorSamplerActive===false?value:null;},'native sampled color restored settings');
    sampling.color=await surface('top','color');sampling.actualRGB=rgb(sampling.color);assert.ok(sampling.actualRGB.every((channel,index)=>Math.abs(channel-expected[index])<=2),'Sampler returns undimmed original pixels, allowing 8-bit color-space rounding');
    sampling.pageAfter=await readPage(page);assert.deepEqual(sampling.pageAfter,pageBefore);assert.equal(sampling.after.open,true);assert.equal(sampling.after.visibility,'visible');assert.equal(sampling.after.scrollTop,sampling.before.scrollTop);
-   const unchanged=sampling.color;await click('[data-surface="top"][data-surface-pick="color"]');await until(()=>native.state().colorSamplerActive===true,'native sampler opens for cancel');assert.equal(native.testKey('ESC'),true);
-   sampling.cancelled=await until(async()=>{const value=await snapshot();return !value.picking&&native.state().colorSamplerActive===false?value:null;},'native Escape cancels sampler');assert.equal(await surface('top','color'),unchanged);sampling.restored=await capture('appearance-'+theme+'-restored');await save();await close();
+   await click('[data-surface="top"][data-surface-pick="color"]');
+   await cancelNativeSampler({native,until,snapshot,readPage:()=>readPage(page),color:()=>surface('top','color'),capture,sampling,save});
+   sampling.restored=await capture('appearance-'+theme+'-restored');await save();await close();
 
    const readLight=()=>js(`(()=>{const b=document.querySelector('.traffic-space [data-window="zoom"]'),s=getComputedStyle(b),g=b.querySelector('svg'),r=g.getBoundingClientRect(),p=g.querySelector('path').getBBox();return{color:s.color,opacity:Number(s.opacity),hover:b.closest('.traffic-space').matches(':hover'),path:g.querySelector('path').getAttribute('d'),viewBox:g.getAttribute('viewBox'),width:r.width,height:r.height,pathBounds:{x:p.x,y:p.y,width:p.width,height:p.height}}})()`);
    const position=selector=>js(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
@@ -94,4 +127,4 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
  proof.passed=true;await save();
  return proof;
 };
-module.exports.fixtures={settingsSnapshot};
+module.exports.fixtures={settingsSnapshot,cancelNativeSampler};

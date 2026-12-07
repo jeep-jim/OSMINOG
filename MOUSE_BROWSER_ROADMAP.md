@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac64 — цвета, снимки и расширения, в работе.** [Поручение, исправления и исходные failures](docs/desktop/2026-12-07-macos-colors-capture-extensions.md). Только Mac; `mouse/macos-tools64`. Source3b114011/run47750822752/1: readiness/unit PASS, renderer FAILURE на потерянном async promise при смене языка, Mac SKIPPED. Исправлены native geometry/owner-sentinel; добавлено явное ожидание fixture. Нужен полный source/fresh publisher/public-byte прогон; канал остаётся63.
+07.12.2026 KRAT. **Mac64 — цвета, снимки и расширения, в работе.** [Поручение, новые gradients/presets/tab и история failures](docs/desktop/2026-12-07-macos-colors-capture-extensions.md). Только Mac; `mouse/macos-tools64`. Source4 81dfeca/run47751697787/1: UI, native UI, Finder и63→64/button PASS; whole run FAILURE на sampler ESC. Исправляются native cancel/scroll paint, добавляются плавные края панелей и заметная активная вкладка; light default серо-белый, сиреневый — пресет. Требуется полный source/fresh publisher/public-byte прогон; канал63.
 
 **Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 

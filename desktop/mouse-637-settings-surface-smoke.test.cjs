@@ -19,6 +19,12 @@ function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=(vers
  const html={tag:'html',id:'',classes:[],attrs:{'data-theme':theme,'data-platform':platform}},body={tag:'body',id:'',classes:overlay?['settings-overlay-open','sidebar-dimmed']:[],attrs:{},parent:html};
  body.classList={contains:name=>body.classes.includes(name)};
  const workspace={tag:'main',id:'workspace',classes:[],attrs:{},parent:body},settings={tag:'dialog',id:'settings-dialog',classes:[],attrs:{open:''},parent:workspace},toolbar={tag:'header',id:'',classes:['toolbar'],attrs:{},parent:body};
+ const settingsMain={tag:'div',id:'',classes:['settings-main'],attrs:{},parent:settings};
+ const settingsSidebar={tag:'aside',id:'',classes:['settings-sidebar'],attrs:{},parent:settings};
+ const controlBackdrops=(tag,parent=settingsMain)=>{
+  const values=declarations({tag,id:'',classes:[],attrs:{},parent});
+  return ['backdrop-filter','-webkit-backdrop-filter'].map(property=>values.get(property)?.value??'none');
+ };
  function simple(selector,node){
   if(!node)return false;let valid=true;
   selector=selector.replace(/:root/g,()=>{valid&&=node===html;return'';});
@@ -68,8 +74,22 @@ function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=(vers
   return{backgroundImage:values.get('background-image')?.value??'none',backgroundColor:pseudo?backgroundColor.replace(/^rgba\(([^)]+)\)$/,(_,channels)=>'rgba('+channels.split(',').map(channel=>String(Number(channel.trim()))).join(', ')+')'):backgroundColor,backdropFilter:values.get('backdrop-filter')?.value??'none'};
  }
  const readback=()=>vm.runInNewContext('('+settingsSurfaceReadback.toString()+')()',{MouseNative:{version,platform},MouseTest:{model:{theme}},document:{body,querySelector:selector=>selector==='#settings-dialog'?settings:selector==='.toolbar'?toolbar:null},getComputedStyle:style});
- return{readback,check:()=>assertSettingsSurface(readback())};
+ return{readback,check:()=>assertSettingsSurface(readback()),controlBackdrops,
+  sidebarBackdrops:()=>controlBackdrops('button',settingsSidebar)};
 }
+
+test('Mac scrolling controls avoid their own backdrop layers while the panel and other platforms retain their surfaces',()=>{
+ for(const platform of ['darwin','win32','linux'])for(const theme of ['dark','light']){
+  const scene=cssScene({platform,theme,version:'6.0.64',overlay:platform!=='linux'});
+  const expected=platform==='darwin'?'none':'blur(14px) saturate(1.15)';
+  for(const tag of ['button','select'])assert.deepEqual(scene.controlBackdrops(tag),[expected,expected],platform+' '+theme+' '+tag);
+  assert.deepEqual(scene.controlBackdrops('input'),['none','none']);
+  assert.deepEqual(scene.sidebarBackdrops(),['blur(14px) saturate(1.15)','blur(14px) saturate(1.15)']);
+  const panel=scene.readback().settings;
+  assert.equal(panel.backdropFilter,platform==='linux'?'blur(28px) saturate(135%)':'none');
+  assert.equal(panel.backgroundColor,theme==='dark'?'rgba(21, 29, 42, .95)':'rgba(247, 249, 253, .94)');
+ }
+});
 
 test('loaded640 settings uses the designed translucent glass in both themes',()=>{
  for(const theme of ['dark','light']){

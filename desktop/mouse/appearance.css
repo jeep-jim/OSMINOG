@@ -57,6 +57,13 @@
 
 /* User surface colors are typed RGB/gradient parameters. Alpha belongs only to
    the background paint; labels, controls and native page contents stay opaque. */
+:root[data-platform=darwin][data-theme=light]:not([data-surface-workspace=custom]) #workspace,
+:root[data-platform=darwin][data-theme=light]:not([data-surface-workspace=custom]) #workspace :is(#stage,.branch,.split,.pane,.mouse-pane-downloads),
+:root[data-platform=darwin][data-theme=light]:not([data-surface-workspace=custom]) #workspace .split>.divider{background:var(--mouse-grid-seam,#D8D8D8)}
+:root[data-platform=darwin]:not([data-surface-top=custom]):not([data-glass-top=true]) .toolbar{
+ background:var(--mouse-top-default-background,linear-gradient(180deg in srgb,var(--panel),var(--mouse-grid-seam,var(--line))))!important;
+ background-color:var(--bg)!important;
+}
 :root[data-surface-top=custom] .toolbar {
  --text:var(--mouse-top-ink);--muted:var(--mouse-top-ink);--panel:var(--mouse-top-control);--bg:var(--mouse-top-control);--line:var(--mouse-top-line);--hover:var(--mouse-top-hover);--glass:var(--mouse-top-control);--accent:var(--mouse-top-focus);
  background:var(--mouse-top-background)!important;color:var(--mouse-top-ink);color-scheme:var(--mouse-top-scheme);border-bottom-color:var(--mouse-top-line);

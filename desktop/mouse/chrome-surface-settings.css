@@ -5,6 +5,9 @@
 #settings-dialog .settings-card :is(.surface-theme-switch,.surface-mode)>button{display:flex;align-items:center;justify-content:center;flex:1;gap:7px;min-width:0;min-height:34px;border-color:transparent;background:transparent;box-shadow:none;padding:6px 9px;color:var(--settings-secondary)}
 #settings-dialog .settings-card :is(.surface-theme-switch,.surface-mode)>button[aria-pressed=true]{background:var(--settings-control);border-color:var(--settings-control-line);box-shadow:0 1px 4px rgba(12,24,42,.06);color:var(--settings-ink);font-weight:650}
 #settings-dialog .surface-theme-switch svg{width:17px;height:17px}
+:root[data-platform=darwin] #settings-dialog .surface-theme-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+:root[data-platform=darwin] #settings-dialog .surface-theme-presets>button{flex:1;min-height:32px;background:transparent;box-shadow:none;color:var(--settings-secondary);border-color:var(--settings-control-line)}
+:root[data-platform=darwin] #settings-dialog .surface-theme-presets>button[aria-pressed=true]{background:var(--settings-control);color:var(--settings-ink);border-color:var(--settings-focus);font-weight:600}
 #settings-dialog .surface-preview{display:grid;grid-template-rows:22px minmax(0,1fr) 18px;height:115px;margin-top:16px;border:1px solid var(--settings-control-line);border-radius:11px;overflow:hidden;background:#f3f5f9;box-shadow:0 4px 14px rgba(12,24,42,.06);isolation:isolate}
 #settings-dialog .surface-preview[data-theme=dark]{background:#10151e}
 #settings-dialog .surface-preview-top{display:flex;align-items:center;gap:4px;padding:0 9px;background:var(--preview-top)}

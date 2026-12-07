@@ -133,7 +133,35 @@ def validate_keys(keys, pid):
     need(pastes == [(selector, hashlib.sha256(value.encode()).hexdigest(), len(value)) for selector, value in expected], 'native pasted HEX source differs')
 
 
-def validate_sample(row, source_image):
+def validate_sampler_cancellation(row, pid):
+    cancel = row.get('cancellation', {})
+    need(cancel.get('source') == 'AppKit NSColorSampler cancelled by one CGEvent Escape'
+         and cancel.get('name') == 'ESC' and cancel.get('pid') == pid and cancel.get('posted') is True
+         and cancel.get('passed') is True and 'failure' not in cancel, 'one completed native sampler Escape required')
+    need(cancel.get('point') == row.get('point') and cancel.get('pointer', {}).get('postAccess') is True
+         and cancel['pointer'].get('warpResult') == 0, 'cancel pointer differs from the owned sample target')
+    opened, before, after = (cancel.get(key, {}) for key in ('opened', 'before', 'after'))
+    expected = row.get('after', {})
+    for value in (opened, before):
+        settings = value.get('settings', {})
+        need(value.get('native', {}).get('colorSamplerActive') is True and settings.get('open') is True
+             and settings.get('picking') is True and settings.get('visibility') == 'hidden'
+             and settings.get('dimDisplay') == 'none', 'cancel was posted without the pending undimmed sampler')
+        restored = {**settings, 'picking': False, 'visibility': expected.get('visibility'), 'dimDisplay': expected.get('dimDisplay')}
+        need(restored == expected and value.get('page') == row.get('pageAfter') and value.get('color') == row.get('color'),
+             'cancel capture changed the original color, page or settings')
+    need(after.get('native', {}).get('colorSamplerActive') is False and after.get('settings') == expected
+         and row.get('cancelled') == expected and after.get('page') == row.get('pageAfter')
+         and after.get('color') == row.get('color'), 'native cancellation did not restore the exact color, page and settings')
+    times = [opened.get('at'), cancel.get('captureStartedAt'), cancel.get('captureCompletedAt'),
+             before.get('at'), cancel.get('postedAt'), after.get('at')]
+    need(all(finite(value) and value > 0 for value in times) and times == sorted(times),
+         'native capture and pending state must precede the single Escape')
+    need(cancel.get('undimmed', {}).get('name') == 'appearance-'+row.get('theme', '')+'-cancel-sampling.png',
+         'raw pre-cancel native capture is missing')
+
+
+def validate_sample(row, source_image, pid):
     need(row.get('source') == 'AppKit NSColorSampler selected by one CGEvent click' and row.get('posted') is True
          and row.get('nativeActive') is True and row.get('pointer', {}).get('postAccess') is True
          and row['pointer'].get('warpResult') == 0, 'real native color sampler input missing')
@@ -154,8 +182,12 @@ def validate_sample(row, source_image):
     need(row.get('pageBefore') == row.get('pageAfter') and type(row.get('pageBefore')) is dict, 'sampling resized or reloaded original page')
     state = row['pageBefore'].get('state', {})
     need(all(finite(state.get(key)) for key in ('timeOrigin', 'width', 'height', 'x', 'y')) and state['width'] > 0 and state['height'] > 0, 'original page lifecycle missing')
+    page = row['pageBefore']
+    need(type(page.get('id')) is str and page['id'] and type(page.get('webContentsId')) is int and page['webContentsId'] > 0
+         and re.match(r'^http://127\.0\.0\.1:\d+/', page.get('url', '')), 'original owned page identity missing')
     need(all(finite(row.get('point', {}).get(key)) for key in ('x', 'y')), 'sampler screen position missing')
     need(row.get('field', {}).get('width', 0) >= 80 and row['field'].get('height', 0) >= 80, 'owned color target missing')
+    validate_sampler_cancellation(row, pid)
 
 
 def validate_bindings(value, notebook):
@@ -213,8 +245,10 @@ def verify(directory, notebook):
     for row in appearance['samples']:
         original = row.get('sourcePixel', {})
         need(original.get('name') == 'appearance-'+row['theme']+'-source-pixel.png' and original.get('source') == 'installed owned loopback WebContents.capturePage', 'original color witness source differs')
-        validate_sample(row, exact_png(directory, original))
-        image(row['undimmed']);image(row['restored'])
+        validate_sample(row, exact_png(directory, original), value['pid'])
+        image(row['undimmed']);image(row['cancellation']['undimmed']);image(row['restored'])
+        for key in ('bounds', 'contentBounds', 'shellZoom'):
+            need(row['cancellation']['undimmed'].get(key) == row['undimmed'].get(key), 'cancel capture changed native window geometry')
     need(counts['[data-surface="top"][data-surface-pick="color"]'] == 4, 'native selection/cancel actions missing')
     ink = []
     for group in appearance['scrolling']:

@@ -15,9 +15,10 @@
  function validatePaint(paint){
   if(!paint||!finite(paint.angle)||!['start','end'].every(key=>Array.isArray(paint[key])&&paint[key].length===4&&paint[key].every((v,i)=>finite(v)&&v>=0&&v<=(i===3?1:255)))||
    !(paint.base===null||Array.isArray(paint.base)&&paint.base.length===3&&paint.base.every(v=>finite(v)&&v>=0&&v<=255)))throw Error('Invalid room surface paint');
+  if(paint.edge!==undefined&&(!Array.isArray(paint.edge)||paint.edge.length<2||paint.edge.length>4||paint.edge[0].offset!==0||paint.edge.at(-1).offset!==1||paint.edge.some((stop,i)=>!finite(stop.offset)||stop.offset<0||stop.offset>1||i>0&&stop.offset<=paint.edge[i-1].offset||!Array.isArray(stop.rgba)||stop.rgba.length!==4||stop.rgba[3]!==1||stop.rgba.some((v,k)=>!finite(v)||v<0||v>(k===3?1:255)))))throw Error('Invalid room edge paint');
   return paint;
  }
- function canonicalPaint(A,settings,theme,{bg,panel,glass=false}={}){
+ function canonicalPaint(A,settings,theme,{bg,panel,seam,workspace,bounds,dpr,platform,glass=false}={}){
   const normalized=A.normalize(settings),palette=A.themePalette(normalized,theme),base=rgb(bg)||rgb(palette?.bg)||(theme==='dark'?[16,21,30]:[243,245,249]);
   const panelColor=rgb(panel)||rgb(palette?.panel)||(theme==='dark'?[25,33,46]:[255,255,255]);
   const custom=!!normalized.surfaces?.[theme]?.bottom,strength=glass ? .72 : 1;
@@ -25,11 +26,17 @@
    const s=A.getSurface(normalized,theme,'bottom'),alpha=s.opacity/100*strength,start=rgb(s.color),end=rgb(s.mode==='gradient'?s.endColor:s.color);
    return{angle:s.mode==='gradient'?s.angle:180,start:[...start,alpha],end:[...end,alpha],base:glass?null:base};
   }
+  if(platform==='darwin'&&!glass)return A.defaultChromePaint(normalized,theme,'bottom',{bg,panel,seam,workspace,bounds,dpr});
   return{angle:180,start:[...panelColor,.92*strength],end:[...base,.94*strength],base:glass?null:base};
  }
  const color=value=>'rgb('+value.slice(0,3).map(number).join(', ')+')';
  const rgba=value=>'rgba('+value.map(number).join(', ')+')';
- function footerCSS(paint){validatePaint(paint);return{image:`linear-gradient(${number(paint.angle)}deg in srgb, ${rgba(paint.start)}, ${rgba(paint.end)})`,base:paint.base?color(paint.base):'transparent'};}
+ function footerCSS(paint){
+  validatePaint(paint);const image=paint.edge?
+   `linear-gradient(${number(paint.angle)}deg in srgb, ${rgba(paint.start)} 1px, ${rgba([...paint.start.slice(0,3),0])} calc(100% - 1px)), linear-gradient(90deg in srgb, ${paint.edge.map(stop=>rgba(stop.rgba)+' '+number(stop.offset*100)+'%').join(', ')})`:
+   `linear-gradient(${number(paint.angle)}deg in srgb, ${rgba(paint.start)}, ${rgba(paint.end)})`;
+  return{image,base:paint.base?color(paint.base):'transparent'};
+ }
  function fraction(paint,{width,height},x,y){
   const angle=paint.angle*Math.PI/180,dx=Math.sin(angle),dy=-Math.cos(angle),length=Math.abs(width*dx)+Math.abs(height*dy);
   return .5+((x-width/2)*dx+(y-height/2)*dy)/length;
@@ -44,6 +51,13 @@
   if(![footer?.left,footer?.top,footer?.width,footer?.height,drawer?.left,drawer?.width,dpr].every(finite)||footer.width<=0||footer.height<=0||drawer.width<=0||dpr<=0)throw Error('Invalid room surface geometry');
   // Pixel centers, not an arbitrary midpoint of the full footer gradient.
   const y=clamp((Math.ceil(footer.top*dpr-1e-7)+.5)/dpr-footer.top,0,footer.height);
+  if(paint.edge){
+   const left=(drawer.left-footer.left)/footer.width,span=drawer.width/footer.width,positions=[0,1];
+   for(const stop of paint.edge){const offset=(stop.offset-left)/span;if(offset>0&&offset<1)positions.push(offset);}
+   const alpha=clamp((y-1)/Math.max(1,footer.height-2));
+   const at=offset=>{const p=clamp(offset);let a=paint.edge[0],b=paint.edge.at(-1);for(let i=1;i<paint.edge.length;i++)if(p<=paint.edge[i].offset){a=paint.edge[i-1];b=paint.edge[i];break;}const t=(p-a.offset)/(b.offset-a.offset||1);return[...a.rgba.slice(0,3).map((v,i)=>(v+(b.rgba[i]-v)*t)*(1-alpha)+paint.start[i]*alpha),1];};
+   return{y,stops:positions.sort((a,b)=>a-b).map(offset=>({offset,rgba:at(left+span*offset)}))};
+  }
   const start=fraction(paint,footer,drawer.left-footer.left,y),end=fraction(paint,footer,drawer.left+drawer.width-footer.left,y),positions=[0,1];
   if(Math.abs(end-start)>1e-12)for(const bound of [0,1]){const at=(bound-start)/(end-start);if(at>0&&at<1)positions.push(at);}
   return{y,stops:positions.sort((a,b)=>a-b).map(offset=>({offset,rgba:sample(paint,start+(end-start)*offset)}))};
@@ -56,9 +70,9 @@
  }
  let nextId=0;
  function create({document:doc=root.document,model,appearance:A=root.MouseAppearance,holdsNative=()=>false}){
-  const win=doc.defaultView||root,html=doc.documentElement,footer=doc.querySelector('#statusbar');
+  const win=doc.defaultView||root,html=doc.documentElement,footer=doc.querySelector('#statusbar'),header=doc.querySelector('.toolbar'),workspace=doc.querySelector('#workspace');
   if(!footer||!A||!model)throw Error('Room surface requires the owned footer and appearance');
-  const prefix='mouse-room-surface-'+(++nextId),masks=new Map(),savedFooter=new Map(),savedTray=new Map();
+  const prefix='mouse-room-surface-'+(++nextId),masks=new Map(),savedFooter=new Map(),savedHeader=new Map(),savedTray=new Map();
   let disposed=false,frame=0,maskSvg=null,maskDefs=null,gradient=null,gradientFill=null,gradientKey='',lastState=null;
   const svg=tag=>doc.createElementNS(NS,tag);
   const attr=(node,key,value)=>{const text=String(value);if(node.getAttribute(key)!==text)node.setAttribute(key,text);};
@@ -116,10 +130,16 @@
    if(opened&&requested){try{plan=planMasks(tray,fill);}catch{}if(!plan)material='opaque-fallback';}
    if(plan){try{applyMasks(plan);}catch{clearMasks();material='opaque-fallback';}}else clearMasks();
    const styles=win.getComputedStyle(html),theme=model.theme==='dark'?'dark':'light';
-   const paint=canonicalPaint(A,model.appearance,theme,{bg:styles.getPropertyValue('--bg'),panel:styles.getPropertyValue('--panel'),glass:material==='glass'}),css=footerCSS(paint);
+   const footerBounds=footer.getBoundingClientRect(),workspaceBounds=workspace?.getBoundingClientRect();
+   const options={bg:styles.getPropertyValue('--bg'),panel:styles.getPropertyValue('--panel'),seam:styles.getPropertyValue('--mouse-grid-seam')||styles.getPropertyValue('--line'),workspace:workspaceBounds,bounds:footerBounds,dpr:win.devicePixelRatio||1,platform:html.dataset.platform,glass:material==='glass'};
+   const paint=canonicalPaint(A,model.appearance,theme,options),css=footerCSS(paint);
+   if(header&&options.platform==='darwin'){
+    const image=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,theme,'top',{...options,bounds:header.getBoundingClientRect()}));
+    save(header,'--mouse-top-default-background',savedHeader);set(header,'--mouse-top-default-background',image);
+   }
    for(const [key,value]of [['--mouse-room-footer-image',css.image],['--mouse-room-footer-base',css.base]]){save(footer,key,savedFooter);set(footer,key,value);}
    attr(footer,'data-room-surface',material);
-   const edge=paintDrawer(tray,fill,paint,footer.getBoundingClientRect());if(tray&&edge)attr(tray,'data-room-surface',material);
+   const edge=paintDrawer(tray,fill,paint,footerBounds);if(tray&&edge)attr(tray,'data-room-surface',material);
    lastState={material,maskCount:masks.size,edge:edge||null};
    // WebAnimation transforms do not mutate the style attribute. Follow their
    // actual moving interval; a settled drawer is updated only by observers.
@@ -127,7 +147,7 @@
    if(moving&&doc.visibilityState!=='hidden')schedule();else if(frame){win.cancelAnimationFrame(frame);frame=0;}
    return lastState;
   }
-  const resize=new win.ResizeObserver(schedule);resize.observe(footer);const initialTray=doc.querySelector('#desktop-tray');if(initialTray)resize.observe(initialTray);
+  const resize=new win.ResizeObserver(schedule);resize.observe(footer);if(header)resize.observe(header);if(workspace)resize.observe(workspace);const initialTray=doc.querySelector('#desktop-tray');if(initialTray)resize.observe(initialTray);
   const rootChanges=new win.MutationObserver(schedule);rootChanges.observe(html,{attributes:true,attributeFilter:['data-theme','data-glass-bottom','data-native-glass','data-tone-surfaces','style']});
   const trayChanges=new win.MutationObserver(()=>{const tray=doc.querySelector('#desktop-tray');if(!tray?.open||tray.hidden)clearMasks();schedule();});
   if(initialTray)trayChanges.observe(initialTray,{attributes:true,subtree:true,attributeFilter:['open','hidden','data-motion','style','d','viewBox']});
@@ -137,7 +157,7 @@
   function destroy(){
    if(disposed)return;disposed=true;if(frame)win.cancelAnimationFrame(frame);frame=0;
    resize.disconnect();rootChanges.disconnect();trayChanges.disconnect();bodyChanges.disconnect();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('resize',schedule);win.removeEventListener('pagehide',destroy);
-   clearMasks();gradient?.remove();restore(footer,savedFooter);restoreAttribute(footer,'data-room-surface',oldFooterAttribute);
+   clearMasks();gradient?.remove();restore(footer,savedFooter);if(header)restore(header,savedHeader);restoreAttribute(footer,'data-room-surface',oldFooterAttribute);
    for(const [tray,old]of savedTray){restoreAttribute(tray,'data-room-surface',old.attribute);if(old.value)tray.style.setProperty('--mouse-room-fill',old.value,old.priority);else tray.style.removeProperty('--mouse-room-fill');}savedTray.clear();
   }
   win.addEventListener('pagehide',destroy,{once:true});sync();return{sync,destroy};

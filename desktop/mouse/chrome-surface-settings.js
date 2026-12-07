@@ -14,6 +14,11 @@
   {id:'forest',name:'Лес',light:['#CFEBDC','#D7E8CE'],dark:['#1E5148','#243C42']},
   {id:'sand',name:'Песок',light:['#F3E6CA','#F2DCC8'],dark:['#594B30','#403C3D']}
  ]);
+ const themePresets=Object.freeze([{id:'standard',label:'Стандартный',labelEn:'Standard'},{id:'lavender',label:'Сиреневый',labelEn:'Lavender'}]);
+ function lavenderSurfaces(theme){
+  const [panel,room]=theme==='dark'?['#222A3D','#3C3652']:['#CCD9FF','#E9D8FF'];
+  return{top:{mode:'gradient',color:panel,endColor:room,angle:180,opacity:100},bottom:{mode:'gradient',color:panel,endColor:room,angle:0,opacity:100},workspace:{mode:'solid',color:room,endColor:room,angle:180,opacity:100}};
+ }
  function parseHex(value){
   if(typeof value!=='string'||value.length>32)return null;
   const match=/^#?([a-f\d]{3}|[a-f\d]{6})$/i.exec(value.trim());
@@ -37,6 +42,7 @@
   return `<section class="settings-card surface-theme-card" data-settings-section="surface-theme" data-pages="surfaces" data-keywords="theme light dark темы светлая темная панели фон цвет" hidden>
    ${heading('surfaces','pink','Цвета для выбранной темы','Светлая и тёмная темы сохраняются отдельно.')}
    <div class="surface-theme-switch" role="group" aria-label="Тема для настройки"><button type="button" data-surface-theme="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg>Светлая</button><button type="button" data-surface-theme="dark" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"></path></svg>Тёмная</button><button type="button" data-surface-theme="glass" data-mac-glass aria-pressed="false">Стекло</button></div>
+   ${mac?`<div class="surface-theme-presets" role="group" aria-label="Оформление выбранной темы">${themePresets.map(p=>`<button type="button" data-surface-theme-preset="${p.id}" aria-pressed="false">${p.label}</button>`).join('')}</div>`:''}
    <div class="surface-preview" aria-label="Предпросмотр оформления" role="img"><div class="surface-preview-top"><i></i><i></i><span></span></div><div class="surface-preview-workspace"><i></i><i></i><i></i></div><div class="surface-preview-bottom"><i></i><i></i><span></span><i></i></div></div>
    <div class="surface-theme-footer"><p id="surface-theme-note" class="hint">Изменения сразу видны в Доме.</p><button type="button" id="surface-theme-reset">Сбросить эту тему</button></div>
   </section>${definitions.map(card).join('')}`;
@@ -46,13 +52,23 @@
   const doc=dialog.ownerDocument||root.document,view=doc?.defaultView||root;
   let revision=0,picking=false;
   const theme=()=>model.theme==='dark'?'dark':'light';
-  function change(name,values){setAppearance(A.changeSurface(model.appearance,theme(),name,values));sync();}
+  const surfaceOptions=name=>({platform:N.platform,workspace:doc?.querySelector('#workspace')?.getBoundingClientRect?.(),bounds:doc?.querySelector(name==='top'?'.toolbar':'#statusbar')?.getBoundingClientRect?.(),dpr:view.devicePixelRatio||1});
+  const surface=(selected,name)=>A.getSurface(model.appearance,selected,name,surfaceOptions(name));
+  function change(name,values){setAppearance(A.changeSurface(model.appearance,theme(),name,values,surfaceOptions(name)));sync();}
   function sync(){
    const selected=theme(),configured=!!model.appearance?.surfaces?.[selected];
    for(const button of $$('[data-surface-theme]'))button.setAttribute('aria-pressed',String(button.dataset.surfaceTheme===A.themeChoice(selected,model.appearance)));
+   const lavender=lavenderSurfaces(selected),saved=model.appearance?.surfaces?.[selected];
+   $('.surface-theme-presets')?.setAttribute('aria-label',model.locale==='en'?'Style for the selected theme':'Оформление выбранной темы');
+   for(const button of $$('[data-surface-theme-preset]')){
+    const p=themePresets.find(item=>item.id===button.dataset.surfaceThemePreset);
+    button.textContent=model.locale==='en'?p.labelEn:p.label;
+    const active=p.id==='standard'?!configured:definitions.every(({id})=>saved?.[id]&&Object.entries(lavender[id]).every(([key,value])=>saved[id][key]===value));
+    button.setAttribute('aria-pressed',String(active));
+   }
    const preview=$('.surface-preview');preview.dataset.theme=selected;
    for(const def of definitions){
-    const name=def.id,value=A.getSurface(model.appearance,selected,name),glass=A.glassSettings(model.appearance)[name]===true;const material=$('#surface-'+name+'-glass');if(material)material.checked=glass;const opacityLabel=$('[data-surface-opacity-label="'+name+'"]');if(opacityLabel)opacityLabel.textContent=glass?'Насыщенность цвета':'Непрозрачность';
+    const name=def.id,value=surface(selected,name),glass=A.glassSettings(model.appearance)[name]===true;const material=$('#surface-'+name+'-glass');if(material)material.checked=glass;const opacityLabel=$('[data-surface-opacity-label="'+name+'"]');if(opacityLabel)opacityLabel.textContent=glass?'Насыщенность цвета':'Непрозрачность';
     for(const button of $$('[data-surface="'+name+'"][data-surface-mode]'))button.setAttribute('aria-pressed',String(button.dataset.surfaceMode===value.mode));
     for(const element of $$('[data-surface-gradient="'+name+'"]'))element.hidden=value.mode!=='gradient';
     $('[data-surface-color-label="'+name+'"]').textContent=value.mode==='gradient'?'Первый цвет':'Цвет';
@@ -67,12 +83,18 @@
     for(const button of $$('[data-surface="'+name+'"][data-surface-preset]')){
      const p=presets.find(item=>item.id===button.dataset.surfacePreset),colors=p[selected];button.style.setProperty('--surface-swatch',A.surfaceCSS({...value,color:colors[0],endColor:colors[1],opacity:100}));button.setAttribute('aria-pressed',String(value.color===colors[0]&&(value.mode==='solid'||value.endColor===colors[1])));
     }
-    preview.style.setProperty('--preview-'+name,glass?A.glassCSS(model.appearance,selected,name):A.surfaceCSS(value));
+    let paint=glass?A.glassCSS(model.appearance,selected,name):A.surfaceCSS(value);
+    if(N.platform==='darwin'&&name!=='workspace'&&!glass&&!saved?.[name])paint=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,selected,name,{workspace:{left:0,top:22,width:300,height:75},bounds:{left:0,width:300}}));
+    preview.style.setProperty('--preview-'+name,paint);
    }
    $('#surface-theme-reset').disabled=!configured;
    $('#surface-theme-note').textContent=model.privateMode?'В инкогнито цвета действуют только в этой сессии.':configured?'Цвета настроены для этой темы.':'Используются стандартные цвета этой темы.';
   }
   for(const button of $$('[data-surface-theme]'))button.addEventListener('click',()=>{setTheme(button.dataset.surfaceTheme);sync();});
+  for(const button of $$('[data-surface-theme-preset]'))button.addEventListener('click',()=>{
+   const selected=theme(),id=button.dataset.surfaceThemePreset;
+   setAppearance(id==='standard'?A.resetSurfaces(model.appearance,selected):{surfaces:{...model.appearance?.surfaces,[selected]:lavenderSurfaces(selected)}});sync();
+  });
   for(const input of $$('[data-surface-glass]'))input.addEventListener('change',()=>{setAppearance({glass:{...A.glassSettings(model.appearance),[input.dataset.surfaceGlass]:input.checked}});sync();});
   for(const button of $$('[data-surface-mode]'))button.addEventListener('click',()=>change(button.dataset.surface,{mode:button.dataset.surfaceMode}));
   for(const button of $$('[data-surface-preset]'))button.addEventListener('click',()=>{const colors=presets.find(p=>p.id===button.dataset.surfacePreset)[theme()];change(button.dataset.surface,{color:colors[0],endColor:colors[1]});});
@@ -96,7 +118,7 @@
    input.addEventListener('change',()=>commit(input,{final:true}));
    input.addEventListener('keydown',event=>{
     if(event.key==='Enter'){event.preventDefault();event.stopPropagation();commit(input,{final:true});}
-    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();input.value=A.getSurface(model.appearance,theme(),input.dataset.surface)[input.dataset.surfaceHex];notice(input,'');}
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();input.value=surface(theme(),input.dataset.surface)[input.dataset.surfaceHex];notice(input,'');}
    });
   }
   async function clipboard(button,action){

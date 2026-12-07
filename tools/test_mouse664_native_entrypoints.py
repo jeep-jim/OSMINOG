@@ -1,7 +1,13 @@
 """Successor adapters must exercise their own fixed release and branch guards."""
 import importlib.util
+import binascii
+import copy
+import json
 from pathlib import Path
+import struct
+import tempfile
 import unittest
+import zlib
 
 
 def load(name):
@@ -47,7 +53,137 @@ class Mac64Entrypoints(unittest.TestCase):
         installed = set(module.packaged_source_files())
         self.assertIn('desktop/mouse-664-welcome-smoke.cjs', installed)
         self.assertIn('desktop/mouse-664-input-typing-smoke.cjs', installed)
+        self.assertIn('desktop/mouse/appearance.css', installed)
         self.assertNotIn('desktop/mouse664-build.cjs', installed)
+
+
+def chrome_case(theme='light', mode='rounded', dpr=1, definition='default'):
+    """Synthetic reader input only; never an installed or renderer receipt."""
+    reader = load('mouse664-renderer-evidence')
+    def rect(x, y, width, height):
+        return {'x': x, 'y': y, 'width': width, 'height': height, 'left': x, 'top': y, 'right': x + width, 'bottom': y + height}
+    state = {'toolbar': rect(0, 0, 1000, 48), 'workspace': rect(0, 48, 1000, 512), 'footer': rect(0, 560, 1000, 40),
+             'active': rect(80, 6, 180, 42), 'inactive': rect(268, 6, 180, 42), 'activeOpacity': '1', 'inactiveOpacity': '1', 'activeWeight': '600',
+             'stored': '{"paneMode":"rounded","whiteTone":55,"surfaces":{"dark":{"workspace":{"mode":"solid","color":"#765432","endColor":"#765432","angle":180,"opacity":100}}}}',
+             'appearance': reader.chrome_edge_appearance(theme, mode, definition),
+             'paint': {'toolbar': 'linear-gradient(180deg, white, gray)', 'workspace': 'rgb(220, 220, 220)', 'footer': 'linear-gradient(0deg, white, gray)'}}
+    points = {}
+    for index, x in enumerate((60, 500, 940)):
+        for key, y in (('topBar', 48 * dpr - 1), ('topWorkspace', 48 * dpr), ('bottomWorkspace', 560 * dpr - 1), ('bottomBar', 560 * dpr)):
+            points[key + str(index)] = {'x': x * dpr, 'y': y}
+    points.update(selectedTop={'x': 170 * dpr, 'y': 9 * dpr}, selectedBottom={'x': 170 * dpr, 'y': 48 * dpr - 1},
+                  inactiveTop={'x': 358 * dpr, 'y': 9 * dpr})
+    actual = {key: [220, 220, 220, 255] for key in points}
+    actual['selectedTop'] = [248, 248, 248, 255]
+    if definition == 'horizontal':
+        for key in ('topBar', 'topWorkspace', 'bottomWorkspace', 'bottomBar'):
+            actual[key + '0'] = [120, 140, 150, 255];actual[key + '2'] = [200, 180, 170, 255]
+    if definition == 'explicit-bars':
+        colors = ('D8DFE6', 'D6DCD4') if theme == 'light' else ('314657', '3B423C')
+        for key, color in zip(('topBar2', 'bottomBar2'), colors):
+            actual[key] = [int(color[index:index + 2], 16) for index in (0, 2, 4)] + [255]
+    under = copy.deepcopy(actual);under['selectedTop'] = [220, 220, 220, 255]
+    name = f'chrome-edges-{theme}-{mode}-dpr{dpr}-{definition}'
+    return {'name': name, 'theme': theme, 'mode': mode, 'dpr': dpr, 'definition': definition, 'state': state, 'points': points,
+            'actual': actual, 'under': under, 'screenshot': name + '.png', 'underScreenshot': name + '-under-tab.png'}
+
+
+def chrome_png(width, height, points, samples):
+    data = bytearray(bytes([220, 220, 220, 255]) * width * height)
+    for key, point in points.items():
+        offset = (point['y'] * width + point['x']) * 4;data[offset:offset + 4] = bytes(samples[key])
+    def chunk(kind, value):
+        return struct.pack('>I', len(value)) + kind + value + struct.pack('>I', binascii.crc32(kind + value) & 0xffffffff)
+    rows = b''.join(b'\0' + data[y * width * 4:(y + 1) * width * 4] for y in range(height))
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
+
+
+class ChromeEdgesReader(unittest.TestCase):
+    def setUp(self):
+        self.reader = load('mouse664-renderer-evidence')
+
+    def test_exact_48_theme_mode_dpr_definition_cases_required(self):
+        expected = [(theme, mode, dpr, definition) for dpr in (1, 2) for theme in ('light', 'dark') for mode in ('rounded', 'square')
+                    for definition in ('default', 'solid', 'horizontal', 'angled-alpha', 'tones', 'explicit-bars')]
+        self.assertEqual(len(expected), 48);self.assertEqual(self.reader.CHROME_EDGE_CASES, expected)
+        cases = [chrome_case(*item) for item in expected]
+        self.reader.validate_chrome_edge_matrix(cases)
+        mutations = [cases[:-1], cases + cases[:1], list(reversed(cases)), cases[:1] + cases[:1] + cases[2:]]
+        for value in mutations:
+            with self.assertRaises(ValueError):self.reader.validate_chrome_edge_matrix(value)
+        for key, value in (('theme', 'glass'), ('mode', 'tiled'), ('dpr', True), ('definition', 'default-copy')):
+            changed = copy.deepcopy(cases);changed[0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):self.reader.validate_chrome_edge_matrix(changed)
+
+    def test_case_points_are_derived_from_actual_edges_not_a_retargeted_flat_pixel(self):
+        row = chrome_case();self.reader.chrome_edge_points(row)
+        for change in (lambda v: v['points']['topBar0'].update(y=48), lambda v: v['points']['selectedBottom'].update(x=500),
+                       lambda v: v['state']['workspace'].update(bottom=559), lambda v: v['state']['active'].update(width=float('nan')),
+                       lambda v: v.update(dpr=2)):
+            other = copy.deepcopy(row);change(other)
+            with self.assertRaises(ValueError):self.reader.chrome_edge_points(other)
+
+    def test_source_run_every_loaded_css_and_honest_renderer_boundary_required(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp);tree = directory / 'tree';(tree / 'desktop/mouse').mkdir(parents=True)
+            sheets = ('appearance.css', 'room-surface.css', 'mac-workspace-polish.css', 'another-loaded.css')
+            (tree / 'desktop/mouse/index.html').write_text(''.join('<link rel="stylesheet" href="' + name + '">' for name in sheets))
+            for name in ('desktop/mouse-room-surface.test.cjs', 'desktop/mouse/appearance.js', 'desktop/mouse/room-surface.js', *('desktop/mouse/' + item for item in sheets)):
+                (tree / name).write_text('owned synthetic source ' + name)
+            binding = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+            value = {'schema': 1, 'fixtureOnly': True, 'nativeMaterialVerified': False, 'chromiumSandbox': True, 'pass': True,
+                     'errors': [], 'source': binding, 'sourceFiles': self.reader.chrome_edge_sources(tree), 'cases': []}
+            self.assertIn('desktop/mouse/another-loaded.css', value['sourceFiles'])
+            mutations = [lambda v: v['source'].update(runId='456'), lambda v: v['source'].update(attempt='2'),
+                         lambda v: v['source'].update(sha='b'*40), lambda v: v.update({'pass': False}),
+                         lambda v: v.update(errors=['page error']), lambda v: v.update(chromiumSandbox=False),
+                         lambda v: v.update(fixtureOnly=False), lambda v: v.update(nativeMaterialVerified=True),
+                         lambda v: v.update(actualNative=True), lambda v: v.update(actualInstalledMac=True),
+                         lambda v: v['sourceFiles'].pop('desktop/mouse/another-loaded.css'),
+                         lambda v: v['sourceFiles'].update({'desktop/mouse/appearance.css': '0'*64})]
+            for change in mutations:
+                other = copy.deepcopy(value);change(other);(directory / 'chrome-edges-raster.json').write_text(json.dumps(other))
+                with self.assertRaisesRegex(ValueError, 'source-bound|stylesheet hashes'):
+                    self.reader.verify_chrome_edges(directory, tree, binding)
+
+    def test_raw_png_pixels_and_crc_are_recomputed_before_sample_acceptance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp);row = chrome_case();expected = ('light', 'rounded', 1, 'default')
+            for key, samples in (('screenshot', row['actual']), ('underScreenshot', row['under'])):
+                (directory / row[key]).write_bytes(chrome_png(1000, 600, row['points'], samples))
+            result = self.reader.verify_chrome_edge_case(directory, row, expected)
+            self.assertEqual(result['edgeMaxDelta'], 0);self.assertEqual(len(result['screenshots']), 2)
+            changed = copy.deepcopy(row['actual']);changed['topBar0'][0] -= 20
+            (directory / row['screenshot']).write_bytes(chrome_png(1000, 600, row['points'], changed))
+            with self.assertRaisesRegex(ValueError, 'raw PNG pixels'):
+                self.reader.verify_chrome_edge_case(directory, row, expected)
+            broken = bytearray((directory / row['screenshot']).read_bytes());broken[-5] ^= 1
+            (directory / row['screenshot']).write_bytes(broken)
+            with self.assertRaisesRegex(ValueError, 'CRC'):
+                self.reader.verify_chrome_edge_case(directory, row, expected)
+
+    def test_matching_json_claims_cannot_hide_seams_invisible_tabs_flat_gradients_or_tinted_default(self):
+        mutations = [
+            ('default', lambda v: v['actual']['topBar0'].__setitem__(0, 218)),
+            ('default', lambda v: v['actual']['selectedBottom'].__setitem__(0, 218)),
+            ('default', lambda v: v['actual'].update(selectedTop=[227, 227, 227, 255])),
+            ('default', lambda v: v['actual'].update(inactiveTop=v['actual']['selectedTop'][:])),
+            ('default', lambda v: (v['actual'].update(topWorkspace1=[220, 225, 220, 255]), v['actual'].update(topBar1=[220, 225, 220, 255]))),
+            ('horizontal', lambda v: [v['actual'].update({key + '2': v['actual'][key + '0'][:]}) for key in ('topBar', 'topWorkspace', 'bottomWorkspace', 'bottomBar')]),
+            ('explicit-bars', lambda v: v['actual']['topBar2'].__setitem__(0, v['actual']['topBar2'][0] - 2)),
+            ('default', lambda v: v['actual']['topBar0'].__setitem__(3, 254)),
+        ]
+        for definition, change in mutations:
+            row = chrome_case(definition=definition);self.reader.validate_chrome_edge_samples(row, row['actual'], row['under']);change(row)
+            with self.subTest(definition=definition), self.assertRaises(ValueError):
+                self.reader.validate_chrome_edge_samples(row, row['actual'], row['under'])
+
+    def test_storage_definition_and_selected_text_are_not_replaced_to_make_pixels_pass(self):
+        for change in (lambda v: v['state'].update(stored='{}'), lambda v: v['state']['appearance'].update(paneMode='square'),
+                       lambda v: v['state'].update(activeOpacity='.5'), lambda v: v['state'].update(inactiveOpacity='.5'),
+                       lambda v: v['state'].update(activeWeight='400'), lambda v: v['state']['paint'].pop('footer')):
+            row = chrome_case();change(row)
+            with self.assertRaises(ValueError):self.reader.validate_chrome_edge_samples(row, row['actual'], row['under'])
 
 
 if __name__ == '__main__':

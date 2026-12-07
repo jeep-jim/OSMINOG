@@ -39,6 +39,36 @@ test('footer and drawer share exact default and custom color/opacity definitions
  const css=R.footerCSS(solid);assert.match(css.image,/^linear-gradient\(180deg in srgb, rgba\(/);assert.equal(css.base,'rgb(1, 2, 3)');
  settings.surfaces.dark.bottom.mode='gradient';const gradient=R.canonicalPaint(A,settings,'dark',{glass:true});assert.equal(gradient.angle,71);assert.deepEqual(gradient.end.slice(0,3),[238,255,170]);
 });
+test('default Mac bars join the complete workspace edge across gradient angle, alpha and display scale',()=>{
+ const workspace={left:12.25,top:49.2,width:831.5,height:481.2},bounds={left:0,width:900},base=[11,22,33];
+ for(const theme of ['light','dark'])for(const angle of [0,37,90,180,233,270])for(const opacity of [0,37,100])for(const dpr of [1,1.25,2])for(const name of ['top','bottom']){
+  const surface={mode:'gradient',color:'#E11355',endColor:'#0DB1F6',angle,opacity},settings={surfaces:{[theme]:{workspace:surface}}};
+  const paint=A.defaultChromePaint(settings,theme,name,{bg:'#0B1621',workspace,bounds,dpr});
+  const y=name==='top'?(Math.ceil(workspace.top*dpr-1e-7)+.5)/dpr-workspace.top:(Math.ceil((workspace.top+workspace.height)*dpr-1e-7)-.5)/dpr-workspace.top;
+  const original={angle,start:[225,19,85,opacity/100],end:[13,177,246,opacity/100],base};
+  assert.equal(paint.angle,name==='top'?180:0);assert.equal(paint.start[3],1);
+  for(const portion of [0,.06,.5,.94,1]){
+   const expected=oracle(original,workspace.width,workspace.height,bounds.left+bounds.width*portion-workspace.left,y),actual=interpolate(paint.edge,portion);
+   actual.forEach((value,i)=>near(value,expected[i]));
+  }
+ }
+ const light=A.defaultChromePaint({},'light','top');assert.deepEqual(light.start,[255,255,255,1]);assert.deepEqual(light.edge[0].rgba,[216,216,216,1]);
+ const dark=R.canonicalPaint(A,{},'dark',{platform:'darwin'});assert.equal(dark.angle,0);assert.deepEqual(dark.start,[25,33,46,1]);assert.deepEqual(dark.edge[0].rgba,[53,67,87,1]);
+ assert.equal(R.footerCSS(dark).image,A.defaultChromeCSS(dark),'The footer and header share the same layered paint definition');
+});
+test('Nora continues the exact spatial default footer edge without replacing explicit bars or glass',()=>{
+ const workspace={left:0,top:48,width:1000,height:724},footer={left:0,top:772,width:1000,height:28},drawer={left:183,width:617};
+ const settings={surfaces:{light:{workspace:{mode:'gradient',color:'#F01020',endColor:'#1030E0',angle:90,opacity:63}}}};
+ for(const dpr of [1,2]){
+  const paint=R.canonicalPaint(A,settings,'light',{platform:'darwin',workspace,bounds:footer,dpr}),edge=R.topEdge(paint,footer,drawer,dpr);
+  for(const portion of [0,.1,.5,.9,1]){
+   const expected=interpolate(paint.edge,(drawer.left+drawer.width*portion-footer.left)/footer.width),actual=interpolate(edge.stops,portion);actual.forEach((value,i)=>near(value,expected[i]));
+  }
+ }
+ settings.surfaces.light.bottom={mode:'gradient',color:'#112233',endColor:'#DDAABB',angle:73,opacity:37};
+ for(const glass of [false,true])assert.deepEqual(R.canonicalPaint(A,settings,'light',{platform:'darwin',workspace,bounds:footer,glass}),R.canonicalPaint(A,settings,'light',{glass}));
+ const valid=A.defaultChromePaint({},'light','bottom');for(const edge of [[],[{offset:0,rgba:[0,0,0,1]}],[{offset:0,rgba:[0,0,0,1]},{offset:1,rgba:[0,0,NaN,1]}]])assert.throws(()=>R.footerCSS({...valid,edge}));
+});
 test('clamped gradient ends and zero-opacity paints remain exact outside the footer span',()=>{
  const footer={left:0,top:100,width:100,height:28},drawer={left:-50,width:200},paint={angle:90,start:[255,0,0,1],end:[0,0,255,1],base:null};
  const edge=R.topEdge(paint,footer,drawer);assert.deepEqual(edge.stops.map(stop=>stop.offset),[0,.25,.75,1]);
@@ -224,4 +254,121 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium paints one continuous foot
   }
   report.pass=true;
  }finally{fs.writeFileSync(path.join(output,'room-surface-raster.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));}
+});
+
+// Use the shipped stylesheet order and real appearance/controller code. Only
+// fixture geometry is supplied here; no fixture rule may provide bar paint.
+if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and the selected tab into the actual workspace paint', {timeout:180000}, async()=>{
+ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),crypto=require('node:crypto');
+ const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');
+ const {chromium}=require(modulePath),root=path.join(__dirname,'mouse'),output=process.env.MOUSE_ROOM_RASTER_OUTPUT||path.join(os.tmpdir(),'mouse-room-raster');
+ fs.mkdirSync(output,{recursive:true});
+ const sheets=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link rel="stylesheet" href="([\w-]+\.css)">/g)].map(match=>match[1]);
+ const fixture=String.raw`
+ html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden}
+ .toolbar{position:absolute!important;inset:0 0 auto!important;width:100%!important;height:48px!important;box-sizing:border-box}
+ #tabstrip{max-width:540px}
+ #workspace{position:absolute!important;inset:48px 0 40px!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important}
+ #statusbar{position:absolute!important;inset:auto 0 0!important;width:100%!important;height:40px!important;box-sizing:border-box;margin:0!important}
+ `;
+ function boot(){
+  const model={theme:'light',appearance:{}},retained=localStorage.getItem('mouseAppearance');
+  const api=MouseRoomSurface.create({document,model,appearance:MouseAppearance});
+  globalThis.chromeEdgeFixture={api,model,retained,set({theme,mode,appearance}){
+   model.theme=theme;model.appearance=MouseAppearance.normalize({...appearance,paneMode:mode});
+   const html=document.documentElement;html.dataset.theme=theme;html.dataset.viewMode='grid';
+   html.dataset.glassTop='false';html.dataset.glassBottom='false';html.dataset.nativeGlass='false';
+   MouseAppearance.apply(model.appearance);api.sync();
+  },state(){
+   const rect=selector=>document.querySelector(selector).getBoundingClientRect().toJSON();
+   const active=document.querySelector('.tab-item.active'),inactive=document.querySelector('.tab-item:not(.active)');
+   return{toolbar:rect('.toolbar'),workspace:rect('#workspace'),footer:rect('#statusbar'),active:rect('.tab-item.active'),inactive:rect('.tab-item:not(.active)'),
+    stored:localStorage.getItem('mouseAppearance'),appearance:model.appearance,
+    activeOpacity:getComputedStyle(active).opacity,inactiveOpacity:getComputedStyle(inactive).opacity,
+    activeWeight:getComputedStyle(active.querySelector('.tab-title')).fontWeight,
+    paint:{toolbar:getComputedStyle(document.querySelector('.toolbar')).background,workspace:getComputedStyle(document.querySelector('#workspace')).background,footer:getComputedStyle(document.querySelector('#statusbar')).background}};
+  }};
+ }
+ const tabs='<nav id="tabstrip"><div class="tab-item active" data-tab="selected"><button class="tab-close">×</button><button class="tab-title">Selected tab</button><button class="tab-mute"></button></div><div class="tab-item" data-tab="retained"><button class="tab-close">×</button><button class="tab-title">Another tab</button><button class="tab-mute"></button></div></nav>';
+ const html='<!doctype html><html data-platform="darwin" data-theme="light" data-view-mode="grid"><head><meta charset="utf-8">'+sheets.map(name=>'<link rel="stylesheet" href="/'+name+'">').join('')+'<style>'+fixture+'</style></head><body><header class="toolbar">'+tabs+'</header><main id="workspace"></main><footer id="statusbar"></footer><script src="/appearance.js"></script><script src="/room-surface.js"></script><script src="/__edges.js"></script></body></html>';
+ const server=http.createServer((req,res)=>{
+  const name=new URL(req.url,'http://localhost').pathname;
+  if(name==='/'){res.setHeader('content-type','text/html');res.end(html);return;}
+  if(name==='/__edges.js'){res.setHeader('content-type','text/javascript');res.end('('+boot.toString()+')();');return;}
+  if(!/^\/[\w.-]+\.(?:css|js|svg|png|woff2)$/.test(name)){res.writeHead(404).end();return;}
+  const file=path.join(root,name.slice(1));if(!fs.existsSync(file)){res.writeHead(404).end();return;}
+  res.setHeader('content-type',name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.svg')?'image/svg+xml':'application/octet-stream');res.end(fs.readFileSync(file));
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
+ const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+ const report={schema:1,fixtureOnly:true,nativeMaterialVerified:false,chromiumSandbox:true,pass:false,
+  source:{sha:process.env.GITHUB_SHA||'',runId:process.env.GITHUB_RUN_ID||'',attempt:process.env.GITHUB_RUN_ATTEMPT||''},
+  sourceFiles:Object.fromEntries(['desktop/mouse-room-surface.test.cjs','desktop/mouse/index.html','desktop/mouse/appearance.js','desktop/mouse/room-surface.js',...sheets.map(name=>'desktop/mouse/'+name)].map(name=>[name,hash(path.join(__dirname,'..',name))])),cases:[],errors:[]};
+ const settled=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const pixels=(page,buffer,points)=>page.evaluate(async({base64,points})=>{
+  const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext('2d');context.drawImage(image,0,0);
+  return Object.fromEntries(Object.entries(points).map(([name,{x,y}])=>[name,Array.from(context.getImageData(x,y,1,1).data)]));
+ },{base64:buffer.toString('base64'),points});
+ const same=(a,b,label)=>a.forEach((channel,i)=>assert.ok(Math.abs(channel-b[i])<=1,label+' '+JSON.stringify({a,b})));
+ const difference=(a,b)=>Math.max(...a.slice(0,3).map((channel,i)=>Math.abs(channel-b[i])));
+ const surface=(color,endColor=color,mode='solid',angle=180,opacity=100)=>({mode,color,endColor,angle,opacity});
+ try{
+  browser=await chromium.launch({headless:true,chromiumSandbox:true,...(process.env.PLAYWRIGHT_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE}:{})});
+  for(const dpr of [1,2]){
+   const context=await browser.newContext({viewport:{width:1000,height:600},deviceScaleFactor:dpr}),page=await context.newPage();
+   page.on('pageerror',error=>report.errors.push(error.message));
+   const origin='http://127.0.0.1:'+server.address().port;await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+   await page.addInitScript(()=>localStorage.setItem('mouseAppearance',JSON.stringify({paneMode:'rounded',whiteTone:55,surfaces:{dark:{workspace:{mode:'solid',color:'#765432',endColor:'#765432',angle:180,opacity:100}}}})));
+   await page.goto(origin);await page.waitForFunction(()=>globalThis.chromeEdgeFixture);
+   const retained=await page.evaluate(()=>chromeEdgeFixture.retained);
+   for(const theme of ['light','dark'])for(const mode of ['rounded','square']){
+    const first=theme==='light'?'#91B8C4':'#274F67',last=theme==='light'?'#CC9C8E':'#5F3658';
+    const explicitTop=theme==='light'?'#D8DFE6':'#314657',explicitBottom=theme==='light'?'#D6DCD4':'#3B423C';
+    const definitions=[{id:'default',appearance:{}},
+     {id:'solid',appearance:{surfaces:{[theme]:{workspace:surface(first)}}}},
+     {id:'horizontal',appearance:{surfaces:{[theme]:{workspace:surface(first,last,'gradient',90)}}}},
+     {id:'angled-alpha',appearance:{surfaces:{[theme]:{workspace:surface(first,last,'gradient',37,63)}}}},
+     {id:'tones',appearance:{tones:theme==='light'?{whiteTemperature:50}:{blackTone:85,blackTemperature:-70}}},
+     {id:'explicit-bars',appearance:{surfaces:{[theme]:{workspace:surface(first,last,'gradient',37),top:surface(explicitTop),bottom:surface(explicitBottom)}}}}];
+    for(const definition of definitions){
+     const name='chrome-edges-'+theme+'-'+mode+'-dpr'+dpr+'-'+definition.id;
+     await page.evaluate(options=>chromeEdgeFixture.set(options),{theme,mode,appearance:definition.appearance});await settled(page);
+     const state=await page.evaluate(()=>chromeEdgeFixture.state());assert.equal(state.stored,retained,name+' retains saved appearance');
+     assert.equal(state.activeOpacity,'1');assert.equal(state.inactiveOpacity,'1');assert.ok(Number(state.activeWeight)>=600,name+' selected label weight');
+     assert.ok(state.active.width>40&&state.active.height>10&&state.inactive.width>40,name+' real visible tabs');
+     const points={};
+     for(const [i,portion]of [.06,.5,.94].entries()){
+      const x=Math.floor(state.workspace.width*portion*dpr);
+      points['topBar'+i]={x,y:Math.ceil(state.workspace.top*dpr)-1};points['topWorkspace'+i]={x,y:Math.ceil(state.workspace.top*dpr)};
+      points['bottomWorkspace'+i]={x,y:Math.ceil(state.workspace.bottom*dpr)-1};points['bottomBar'+i]={x,y:Math.ceil(state.workspace.bottom*dpr)};
+     }
+     points.selectedTop={x:Math.floor((state.active.left+state.active.width/2)*dpr),y:Math.floor((state.active.top+3)*dpr)};
+     points.selectedBottom={x:points.selectedTop.x,y:Math.ceil(state.active.bottom*dpr)-1};
+     points.inactiveTop={x:Math.floor((state.inactive.left+state.inactive.width/2)*dpr),y:Math.floor((state.inactive.top+3)*dpr)};
+     const buffer=await page.screenshot({scale:'device'});fs.writeFileSync(path.join(output,name+'.png'),buffer);
+     const actual=await pixels(page,buffer,points);
+     await page.locator('.tab-item.active').evaluate(node=>node.style.visibility='hidden');await settled(page);
+     const underBuffer=await page.screenshot({scale:'device'});fs.writeFileSync(path.join(output,name+'-under-tab.png'),underBuffer);
+     const under=await pixels(page,underBuffer,points);await page.locator('.tab-item.active').evaluate(node=>node.style.removeProperty('visibility'));await settled(page);
+     const entry={name,theme,mode,dpr,definition:definition.id,state,points,actual,under,screenshot:name+'.png',underScreenshot:name+'-under-tab.png'};report.cases.push(entry);
+     if(definition.id==='explicit-bars'){
+      const rgb=hex=>hex.slice(1).match(/../g).map(value=>parseInt(value,16));
+      same(actual.topBar2,[...rgb(explicitTop),255],name+' preserves explicit header');same(actual.bottomBar2,[...rgb(explicitBottom),255],name+' preserves explicit footer');
+      assert.deepEqual(state.appearance.surfaces[theme],definition.appearance.surfaces[theme]);
+     }else for(let i=0;i<3;i++){
+      same(actual['topBar'+i],actual['topWorkspace'+i],name+' top edge '+i);same(actual['bottomBar'+i],actual['bottomWorkspace'+i],name+' bottom edge '+i);
+     }
+     same(actual.selectedBottom,under.selectedBottom,name+' selected tab fades to local header');
+     assert.ok(difference(actual.selectedTop,under.selectedTop)>=8,name+' selected tab has visible upper contrast');
+     if(definition.id==='default'){
+      assert.ok(difference(actual.selectedTop,actual.inactiveTop)>=8,name+' selected tab differs from other tabs');
+      if(theme==='light')assert.ok(Math.max(...actual.topWorkspace1.slice(0,3))-Math.min(...actual.topWorkspace1.slice(0,3))<=4,name+' light default is neutral gray');
+     }
+     if(definition.id==='horizontal')assert.ok(difference(actual.topWorkspace0,actual.topWorkspace2)>=20,name+' preserves spatial workspace gradient');
+    }
+   }
+   await page.evaluate(()=>chromeEdgeFixture.api.destroy());await context.close();
+  }
+  assert.deepEqual(report.errors,[]);assert.equal(report.cases.length,48);report.pass=true;
+ }finally{fs.writeFileSync(path.join(output,'chrome-edges-raster.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));}
 });

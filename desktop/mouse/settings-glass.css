@@ -128,6 +128,9 @@ html[data-theme=dark] #workspace #settings-dialog {
    before movement, instead of repeatedly promoting it as new rows enter. */
 :root[data-platform=darwin] #settings-dialog .settings-main{will-change:scroll-position}
 :root[data-platform=darwin] #settings-dialog .settings-sections{transform:translateZ(0);backface-visibility:hidden;content-visibility:visible}
+/* Scrolling controls use the panel's existing surface. Do not inherit the
+   global Mac button backdrop filter into each newly revealed control. */
+:root[data-platform=darwin] #settings-dialog .settings-main :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
 #settings-dialog .settings-page-heading { margin: 0 0 20px; }
 #settings-dialog .settings-eyebrow {
   display: block;
