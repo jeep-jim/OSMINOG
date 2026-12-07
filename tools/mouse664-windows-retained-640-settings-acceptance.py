@@ -72,9 +72,10 @@ def base(value, theme, overlay=False):
     need(surface.get('backgroundColor') != value.get('toolbar', {}).get('backgroundColor'), 'settings still uses the old solid toolbar surface')
 
 
-def overview(value, theme, overlay=False):
+def overview(value, theme, overlay=False, *, platform=None, version=None):
     base(value, theme, overlay)
-    need(value.get('selectedPage') == 'overview' and value.get('query') == '' and visible(value) == ['privacy', 'overview-links'],
+    groups = ['privacy', 'overview-links', 'appearance'] if platform == 'win32' and version == '6.0.64' else ['privacy', 'overview-links']
+    need(value.get('selectedPage') == 'overview' and value.get('query') == '' and visible(value) == groups,
          'opening settings must expose only its overview groups')
     ad = value.get('adblock', {})
     need(ad.get('visible') is True and ad.get('receivesPoint') is True and isinstance(ad.get('state'), str) and ad['state'].strip()
@@ -171,7 +172,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     for sample in samples:
         theme = sample['theme']
         native_input(sample['openInput'], '#settings-button', facts)
-        overview(sample['overview'], theme, overlay)
+        overview(sample['overview'], theme, overlay, platform=platform, version=facts['version'])
         need([row.get('page') for row in sample.get('navigation', [])] == PAGES[1:], 'every category must receive a native click')
         for row in [*sample['navigation'], sample['appearance']]:
             page, state = row['page'], row['readback']
@@ -193,7 +194,7 @@ def verify(read, expected_platform=None, expected_arch=None):
              and clear.get('emptyVisible') is False, 'clearing search lost its category or keyboard focus')
         native_input(sample['narrowSelection']['input'], '#settings-dialog .settings-nav-item[data-settings-page="overview"]', facts)
         need(sample['narrowSelection']['readback'] == sample['narrow'], 'narrow selection receipt differs')
-        overview(sample['narrow'], theme, overlay); overview(sample['wide'], theme, overlay)
+        overview(sample['narrow'], theme, overlay, platform=platform, version=facts['version']); overview(sample['wide'], theme, overlay, platform=platform, version=facts['version'])
         need(sample['narrow']['panel']['width'] <= 421 and sample['narrow']['sidebar']['y'] < sample['narrow']['main']['y'], 'narrow layout did not move navigation above content')
         native_input(sample['closeInput'], '#settings-dialog [data-close-dialog]', facts)
         need(sample.get('closed') == {'open': False, 'focused': 'settings-button'}, 'closing settings lost focus restoration')

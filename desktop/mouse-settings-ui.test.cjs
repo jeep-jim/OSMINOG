@@ -398,3 +398,56 @@ test('Windows shell keeps the Mouse title across locales and preserves functiona
   context.MouseLocale.apply(value);assert.equal(document.title,'Mouse');assert.equal(document.documentElement.lang,value);assert.equal(home.textContent,label);assert.equal(custom.textContent,'Mouse Browser — мой Дом');
  }
 });
+
+// Current Windows633 uses the shipped settings markup, handlers and browser
+// controllers below. The click callback is a unit harness, not native proof.
+function windows633ThemeFixture({theme='light',glass={top:false,bottom:false},clock=Date}={}){
+ const document=dom(),originalQuery=document.querySelector.bind(document),brand=document.createElement('span'),icon=document.createElement('img'),favicon=document.createElement('link');brand.className='brand';brand.append(icon);favicon.setAttribute('rel','icon');document.body.append(brand,favicon);
+ document.querySelector=selector=>selector==='.brand img'?icon:selector.startsWith('#settings-dialog ')?originalQuery('#settings-dialog').querySelector(selector.slice(17)):originalQuery(selector);
+ const model={theme,locale:'ru',appearance:MouseAppearance.normalize({glass}),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{}},errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};
+ const N={version:'6.0.64',platform:'win32',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),settings:async()=>({}),appearance:async()=>{},onZoom(){},onUpdate(){},onSettings(){},onLibrary(){}};
+ document.documentElement.dataset.theme=theme;document.documentElement.dataset.platform='win32';
+ const context={document,MouseAppearance:{...MouseAppearance,apply:(value,target=document.documentElement)=>MouseAppearance.apply(value,target),update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,getComputedStyle:()=>({gridTemplateColumns:'90px 90px 90px 90px 90px'}),m:model,N,MouseNative:N,settingsUI:null,roomTabsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},save(){},setStatus:value=>errors.push(value)};
+ vm.createContext(context);for(const file of ['mouse/temperature.js','mouse/chrome-surface-settings.js','mouse/account-ui.js','mouse/settings-panel.js','mouse/i18n.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context);
+ const browser=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8');for(const name of ['setAppearance','setTheme'])vm.runInContext(browser.split('\n').find(line=>line.startsWith(' function '+name+'(')),context);
+ const ui=context.createMouseSettings({N,model,show:async dialog=>dialog.show(),action(){},setTheme:theme=>context.setTheme(theme),setLocale(){},setAppearance:changes=>context.setAppearance(changes),changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:value=>errors.push(value)});context.settingsUI=ui;context.MouseTest={model,settingsUI:ui};
+ const file=path.join(__dirname,'mouse-664-windows-retained-633-smoke.cjs'),source=fs.readFileSync(file,'utf8'),module={exports:{}},processMock={platform:'win32',pid:63364};
+ Function('require','module','exports','process','Date',source)(id=>id==='electron'||id.startsWith('./')?{}:require(id),module,module.exports,processMock,clock);const helpers=module.exports.fixtures,inputs=[],rows=[];
+ const read=async expression=>JSON.parse(JSON.stringify(vm.runInContext(expression,context)));
+ const click=async selector=>{const button=document.querySelector(selector);assert.ok(button,'Actual installed control is absent: '+selector);assert.equal(button.disabled,false);await button.onclick();const row={selector,pid:processMock.pid,source:'User32',navigates:false,point:{x:30,y:40},at:clock.now(),events:[{type:'click',trusted:true,matches:true,selector}]};inputs.push(row);return row;};
+ const until=async(check,label,ms=10000)=>{assert.ok(ms>0&&ms<=10000);assert.equal(await check(),true,label);};
+ return{document,model,ui,helpers,source,context,inputs,rows,errors,processMock,read,click,until,options:{app:{getVersion:()=>N.version},read,click,until,remainingMs:()=>240000,record:row=>rows.push(row)}};
+}
+
+test('Windows633 actual current driver uses explicit settings buttons and restores the base theme',async()=>{
+ for(const [theme,glass]of [['light',{top:false,bottom:false}],['dark',{top:false,bottom:false}],['light',{top:true,bottom:true}],['dark',{top:true,bottom:false}]]){
+  const f=windows633ThemeFixture({theme,glass});await f.ui.open();const initial={theme};
+  const source=process.env.MOUSE_633_NATIVE_TEST_SOURCE?fs.readFileSync(process.env.MOUSE_633_NATIVE_TEST_SOURCE,'utf8'):f.source,start=source.indexOf("   await selectCategory('appearance');const themeBefore=initial.theme;"),end=source.indexOf('\n   const searchInput=',start);assert.ok(start>=0&&end>start);
+  const facts={},captures=[],scope={process:f.processMock,app:f.options.app,initial,facts,selectSettingsTheme:f.helpers.selectSettingsTheme,remaining:f.options.remainingMs,click:f.click,fixture:{js:f.read,until:f.until},selectCategory:async page=>f.ui.selectPage(page),screenCapture:async(name,kind)=>{const state=await f.read('('+f.helpers.settingsThemeReadback.toString()+')()');f.helpers.checkedSettingsTheme(state);captures.push({name,kind,state});}};
+  await Function(...Object.keys(scope),'return (async()=>{'+source.slice(start,end)+'})()')(...Object.values(scope));
+  assert.equal(facts.settingsThemeSelections.length,3);assert.deepEqual(facts.settingsThemeSelections.map(row=>row.requested),['light','dark',theme]);assert.ok(facts.settingsThemeSelections.every(row=>row.ok&&row.budgetMs===10000));
+  assert.deepEqual(captures.map(row=>[row.name,row.state.choice]),[['mouse-633-settings-light.png','light'],['mouse-633-settings-dark.png','dark']]);assert.equal(f.model.theme,theme);assert.deepEqual(MouseAppearance.glassSettings(f.model.appearance),{top:false,bottom:false});
+  assert.ok(f.inputs.every(row=>/^#settings-dialog \[data-settings-theme="(?:light|dark)"\]$/.test(row.selector)));assert.equal(f.document.querySelector('#settings-dark'),null);assert.equal(f.errors.length,0);
+ }
+});
+
+test('Windows633 native selection refuses mismatched controls, foreign input and original deadline overrun',async()=>{
+ for(const mutation of ['pressed','pid','trusted','deadline']){
+  let now=1000;const f=windows633ThemeFixture({clock:{now:()=>now}});await f.ui.open();f.ui.selectPage('appearance');const options={...f.options};
+  if(mutation==='pressed')options.read=async expression=>{const value=await f.read(expression);value.controls[0].pressed='false';return value;};
+  else options.click=async selector=>{const value=await f.click(selector);if(mutation==='pid')value.pid++;if(mutation==='trusted')value.events[0].trusted=false;if(mutation==='deadline')now+=10001;return value;};
+  await assert.rejects(f.helpers.selectSettingsTheme('dark',options));assert.equal(f.rows.length,1);assert.equal(f.rows[0].ok,false);assert.ok(f.rows[0].error);
+ }
+});
+
+test('Windows633 and640 exact overview contract follows the actual panel open and filter behavior',async()=>{
+ const f=windows633ThemeFixture();await f.ui.open();const visible=()=>f.document.querySelector('#settings-dialog').querySelectorAll('[data-settings-section]').filter(section=>!section.hidden).map(section=>section.dataset.settingsSection);
+ assert.deepEqual(visible(),['privacy','overview-links','appearance']);assert.deepEqual(f.helpers.overviewSections('win32','6.0.64'),visible());
+ f.ui.selectPage('appearance');assert.ok(!visible().includes('privacy')&&visible().includes('appearance'));f.ui.selectPage('overview');assert.deepEqual(visible(),['privacy','overview-links','appearance']);
+ for(const [platform,version]of [['darwin','6.0.64'],['win32','6.0.56'],['win32','6.0.64-beta'],[undefined,undefined]])assert.deepEqual(f.helpers.overviewSections(platform,version),['privacy','overview-links']);
+ const {assertOverview,PAGES}=require('./mouse-664-windows-retained-640-settings-smoke.cjs').fixtures;
+ const value={theme:'light',open:true,selectedPage:'overview',query:'',sections:f.document.querySelector('#settings-dialog').querySelectorAll('[data-settings-section]').map(section=>({id:section.dataset.settingsSection,hidden:section.hidden})),main:{x:0,y:0,width:400,height:400,clientWidth:400,scrollWidth:400,scrollTop:0},navigation:PAGES.map((id,i)=>({id,label:id,icon:{tone:String(i),viewBox:'0 0 24 24',paths:1,background:'linear-gradient(unit)'}})),surface:{backdropFilter:'none',backgroundColor:'rgba(255,255,255,.9)'},toolbar:{backgroundColor:'rgb(216,216,216)'},overlay:{open:true,backdropFilter:'none',backgroundColor:'rgba(255, 255, 255, 0.5)'},adblock:{visible:true,receivesPoint:true,bounds:{x:10,y:10,width:44,height:24},state:'off',fontSize:12}};
+ assertOverview(value,true,'win32','6.0.64');assert.throws(()=>assertOverview(value,true,'darwin','6.0.64'));
+ const hidden=structuredClone(value);hidden.sections.find(row=>row.id==='appearance').hidden=true;assert.throws(()=>assertOverview(hidden,true,'win32','6.0.64'));
+ await assert.rejects(f.click('#settings-dark'),/actual installed control is absent/i);assert.equal(f.inputs.length,0);
+});

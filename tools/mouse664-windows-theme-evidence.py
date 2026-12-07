@@ -115,6 +115,79 @@ def verify_sequences(rows, inputs, phase_pids, budget_ms=10000):
     return {'selections': len(rows), 'clicks': len(indices), 'phases': sorted({row['phase'] for row in rows})}
 
 
+def settings_state(value):
+    fields = {'theme', 'domTheme', 'choice', 'glass', 'settingsOpen', 'panelOpen',
+              'appearanceVisible', 'selectedPage', 'controls'}
+    need(isinstance(value, dict) and set(value) == fields, '633 settings snapshot fields differ')
+    state({key: value[key] for key in ('theme', 'domTheme', 'choice', 'glass')})
+    need(value['settingsOpen'] is value['panelOpen'] is value['appearanceVisible'] is True
+         and value['selectedPage'] == 'appearance', '633 actual appearance controls are not open')
+    controls = value['controls']
+    need(isinstance(controls, list) and len(controls) == 3
+         and all(isinstance(button, dict) and set(button) == {'theme', 'pressed', 'disabled'} for button in controls)
+         and [button['theme'] for button in controls] == ['light', 'dark', 'glass'],
+         '633 settings theme controls are missing or replaced')
+    need(all(button['disabled'] is False and button['pressed'] ==
+             ('true' if button['theme'] == value['choice'] else 'false') for button in controls),
+         '633 actual pressed controls disagree with the selected theme')
+    return value
+
+
+def verify_settings_selections(rows, inputs, pid):
+    fields = {'schema', 'version', 'pid', 'source', 'phase', 'label', 'requested', 'budgetMs',
+              'startedAt', 'before', 'input', 'after', 'completedAt', 'ok'}
+    need(integer(pid, 1) and isinstance(rows, list) and len(rows) == 3
+         and isinstance(inputs, list) and len(inputs) <= 10000 and all(isinstance(item, dict) for item in inputs),
+         '633 selection ledger or process scope differs')
+    indices, previous_end, previous_after = [], None, None
+    for row in rows:
+        need(isinstance(row, dict) and set(row) == fields and type(row['schema']) is int and row['schema'] == 1
+             and row['version'] == VERSION and type(row['pid']) is int and row['pid'] == pid
+             and row['source'] == 'User32' and row['phase'] == 'write' and row['label'] == '633-settings'
+             and row['requested'] in ('light', 'dark') and row['ok'] is True,
+             '633 selection identity, scope or successful outcome differs')
+        need(type(row['budgetMs']) is int and row['budgetMs'] == 10000
+             and integer(row['startedAt'], 1) and integer(row['completedAt'], 1)
+             and 0 <= row['completedAt'] - row['startedAt'] <= 10000
+             and (previous_end is None or row['startedAt'] >= previous_end),
+             '633 native selection changed its original deadline or order')
+        previous_end = row['completedAt']
+        before, after = settings_state(row['before']), settings_state(row['after'])
+        need(previous_after is None or before == previous_after, '633 settings state changed between its native selections')
+        previous_after = after
+        need(selected(after, row['requested']), '633 explicit theme did not reach its real controls')
+        click = row['input']
+        if click is None:
+            need(selected(before, row['requested']) and after == before,
+                 '633 selection claimed a no-op while its actual appearance still differed')
+            continue
+        selector = '#settings-dialog [data-settings-theme="' + row['requested'] + '"]'
+        need(not selected(before, row['requested']) and isinstance(click, dict) and click.get('selector') == selector
+             and click.get('source') == 'User32' and type(click.get('pid')) is int and click['pid'] == pid
+             and click.get('navigates') is False and click.get('action', 'click') == 'click'
+             and click.get('tabId') is None and integer(click.get('at'), 1)
+             and row['startedAt'] <= click['at'] <= row['completedAt']
+             and isinstance(click.get('point'), dict) and set(click['point']) == {'x', 'y'}
+             and all(type(value) in (int, float) and math.isfinite(value) for value in click['point'].values())
+             and not any(click.get(key) for key in ('error', 'failure', 'observationError', 'inputReadbackError')),
+             '633 selection is not its single owned native settings click')
+        events = click.get('events')
+        need(isinstance(events, list) and 0 < len(events) <= 300 and all(isinstance(event, dict) for event in events)
+             and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
+                     and event.get('selector') == selector for event in events),
+             '633 settings click lacks its actual trusted control event')
+        matches = [index for index, original in enumerate(inputs) if original == click]
+        need(len(matches) == 1, '633 settings click is missing or duplicated in its original process ledger')
+        indices.append(matches[0])
+    actual = [index for index, click in enumerate(inputs) if 'data-settings-theme' in str(click.get('selector', ''))]
+    need(indices == sorted(set(indices)) == actual and not any(click.get('selector') == '#settings-dark' for click in inputs),
+         '633 native selection skipped, reused or replaced an actual settings input')
+    need([row['requested'] for row in rows[:2]] == ['light', 'dark']
+         and rows[-1]['requested'] == rows[0]['before']['theme'],
+         '633 light/dark selection or original base-theme restoration is missing')
+    return {'selections': 3, 'clicks': len(indices), 'phases': ['write']}
+
+
 def verify(read):
     """Add a mandatory current64 read without replacing any existing feature gate."""
     identities = {}
@@ -187,5 +260,44 @@ def verify(read):
          and len(rows) == 3 and rows[-1]['label'] == '637-removal-restore',
          '637 removal theme verification or original-theme restoration is missing')
     need(rows[-1]['requested'] == rows[0]['before']['theme'], '637 removal did not restore its original base theme')
+
+    capture_parent = load('mouse-636-retained-owner-feedback.json')
+    need(capture_parent.get('budgetMs') == 240000, '636 capture changed its original process deadline')
+    rows, child = capture_parent.get('themeSequences'), capture_parent.get('captureCorners', {})
+    result['636-capture-corners'] = verify_sequences(rows, capture_parent.get('nativeInputs'), {'write': capture_parent['pid']})
+    need([(row['label'], row['requested']) for row in rows] ==
+         [('636-capture-corners', 'light'), ('636-capture-corners', 'dark')]
+         and child.get('schema') == 1 and child.get('ok') is True and child.get('identityRestored') is True,
+         '636 original capture themes or completed child evidence differ')
+    need(rows[1]['before'] == rows[0]['after'], '636 theme changed between the two actual capture scenes')
+    scenes, captures = child.get('scenes', []), child.get('captures', [])
+    need(len(scenes) == 2 and [scene.get('theme') for scene in scenes] == ['light', 'dark']
+         and isinstance(captures, list) and len(captures) == 6, '636 two native theme capture scenes are incomplete')
+    for scene, selection in zip(scenes, rows):
+        theme = selection['requested']
+        need(scene.get('themeSelection') == selection and 'themeInput' not in scene
+             and scene.get('stage') == 'complete' and scene.get('preserved') is True
+             and scene.get('before', {}).get('geometry', {}).get('theme') == theme
+             and scene.get('after', {}).get('geometry', {}).get('theme') == theme,
+             '636 capture geometry is not bound to its actual native theme selection')
+        for phase in ('before', 'composed', 'after'):
+            filename = 'mouse-634-capture-corners-' + theme + '-' + phase + '.png'
+            actual_name = scene.get('composed') if phase == 'composed' else scene.get(phase, {}).get('capture')
+            matched = [capture for capture in captures if capture.get('filename') == filename]
+            need(actual_name == filename and len(matched) == 1 and matched[0].get('theme') == theme
+                 and matched[0].get('phase') == phase, '636 native capture belongs to another selected theme')
+
+    settings = load('mouse-633-owner-feedback.json')
+    need(settings.get('budgetMs') == 240000, '633 settings changed its original process deadline')
+    rows = settings.get('settingsThemeSelections')
+    result['633-settings'] = verify_settings_selections(rows, settings.get('nativeInputs'), settings['pid'])
+    need(settings.get('settings', {}).get('initial', {}).get('theme') == rows[0]['before']['theme'],
+         '633 original settings theme differs from its first native observation')
+    for row in rows[:2]:
+        theme = row['requested']; filename = 'mouse-633-settings-' + theme + '.png'
+        matched = [capture for capture in settings.get('captures', []) if capture.get('filename') == filename]
+        need(len(matched) == 1 and matched[0].get('kind') == 'settings ' + theme
+             and matched[0].get('source') == 'globalCapture.acquire(display)',
+             '633 selected theme lacks its original native settings capture')
     return {'schema': 1, 'version': VERSION, 'platform': 'win32', 'passed': True,
             'reports': result, 'artifacts': identities}

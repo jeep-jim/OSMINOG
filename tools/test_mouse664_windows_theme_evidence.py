@@ -10,6 +10,9 @@ import unittest
 spec = importlib.util.spec_from_file_location('theme_evidence', Path(__file__).with_name('mouse664-windows-theme-evidence.py'))
 T = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(T)
+settings_spec = importlib.util.spec_from_file_location('settings640_evidence', Path(__file__).with_name('mouse664-windows-retained-640-settings-acceptance.py'))
+S = importlib.util.module_from_spec(settings_spec)
+settings_spec.loader.exec_module(S)
 
 
 def state(theme='light', top=False, bottom=False):
@@ -63,6 +66,50 @@ def encode(value):
     return (json.dumps(value, sort_keys=True, ensure_ascii=True) + '\n').encode()
 
 
+def settings_snapshot(theme='light', top=False, bottom=False):
+    value = state(theme, top, bottom)
+    return {**value, 'settingsOpen': True, 'panelOpen': True, 'appearanceVisible': True,
+            'selectedPage': 'appearance', 'controls': [
+                {'theme': name, 'pressed': 'true' if name == value['choice'] else 'false', 'disabled': False}
+                for name in ('light', 'dark', 'glass')]}
+
+
+def settings_rows(pid=501):
+    rows, inputs, current = [], [], settings_snapshot()
+    for index, theme in enumerate(('light', 'dark', 'light')):
+        start = 1000 + index * 100; after = settings_snapshot(theme); click = None
+        if current != after:
+            selector = '#settings-dialog [data-settings-theme="' + theme + '"]'
+            click = {'selector': selector, 'source': 'User32', 'pid': pid, 'navigates': False,
+                     'point': {'x': 40, 'y': 50}, 'at': start + 5,
+                     'events': [{'type': 'click', 'trusted': True, 'matches': True, 'selector': selector}]}
+            inputs.append(click)
+        rows.append({'schema': 1, 'version': '6.0.64', 'pid': pid, 'source': 'User32', 'phase': 'write',
+                     'label': '633-settings', 'requested': theme, 'budgetMs': 10000, 'startedAt': start,
+                     'before': copy.deepcopy(current), 'input': click, 'after': after, 'completedAt': start + 20, 'ok': True})
+        current = after
+    return rows, inputs
+
+
+def settings_overview(groups):
+    sections = ['privacy', 'overview-links', 'appearance', 'surface-theme', 'surface-top', 'surface-bottom',
+                'surface-workspace', 'interface', 'scale', 'workspace', 'imports', 'passwords',
+                'adblock-subscriptions', 'adblock-exclusions', 'private-browsing', 'capture', 'downloads',
+                'documents', 'updates', 'about']
+    pages = ['overview', 'appearance', 'surfaces', 'workspace', 'privacy', 'imports', 'capture', 'downloads', 'documents', 'about']
+    return {'open': True, 'theme': 'light', 'selectedPage': 'overview', 'query': '',
+            'panel': {'x': 0, 'y': 0, 'width': 500, 'height': 500},
+            'main': {'x': 20, 'y': 20, 'width': 400, 'height': 400, 'clientWidth': 400, 'scrollWidth': 400, 'scrollTop': 0},
+            'sections': [{'id': name, 'hidden': name not in groups} for name in sections],
+            'navigation': [{'id': name, 'label': name, 'icon': {'tone': str(index), 'viewBox': '0 0 24 24',
+                            'paths': 1, 'background': 'linear-gradient(unit)'}} for index, name in enumerate(pages)],
+            'surface': {'backdropFilter': 'none', 'backgroundColor': 'rgba(255, 255, 255, 0.9)'},
+            'toolbar': {'backgroundColor': 'rgb(216, 216, 216)'},
+            'overlay': {'open': True, 'backdropFilter': 'none', 'backgroundColor': 'rgba(255, 255, 255, 0.5)'},
+            'adblock': {'visible': True, 'receivesPoint': True, 'state': 'off', 'fontSize': 12,
+                        'bounds': {'x': 30, 'y': 30, 'width': 44, 'height': 24}}}
+
+
 def reports():
     values = {}
     for index, stem in enumerate(('637-features', '638-feedback', '639-adblock', '641-workspace', '644-sync', '645-ui')):
@@ -96,6 +143,24 @@ def reports():
         'ok': True, 'nativeInputs': inputs,
         'agentRemoval': {**copy.deepcopy(child), 'reportFile': 'mouse-637-agent-removal.json',
                          'reportSha256': hashlib.sha256(encode(child)).hexdigest()}}
+    rows, inputs = chain(['light', 'dark'], pid=401, labels=['636-capture-corners'] * 2)
+    scenes, captures = [], []
+    for row in rows:
+        theme = row['requested']; prefix = 'mouse-634-capture-corners-' + theme
+        scenes.append({'theme': theme, 'themeSelection': copy.deepcopy(row), 'stage': 'complete', 'preserved': True,
+                       'before': {'geometry': {'theme': theme}, 'capture': prefix + '-before.png'},
+                       'after': {'geometry': {'theme': theme}, 'capture': prefix + '-after.png'}, 'composed': prefix + '-composed.png'})
+        captures.extend({'filename': prefix + '-' + phase + '.png', 'theme': theme, 'phase': phase}
+                        for phase in ('before', 'composed', 'after'))
+    values['mouse-636-retained-owner-feedback.json'] = {'version': '6.0.64', 'platform': 'win32', 'pid': 401,
+        'ok': True, 'budgetMs': 240000, 'themeSequences': rows, 'nativeInputs': inputs,
+        'captureCorners': {'schema': 1, 'ok': True, 'identityRestored': True, 'scenes': scenes, 'captures': captures}}
+    rows, inputs = settings_rows()
+    values['mouse-633-owner-feedback.json'] = {'version': '6.0.64', 'platform': 'win32', 'pid': 501,
+        'ok': True, 'budgetMs': 240000, 'settingsThemeSelections': rows, 'nativeInputs': inputs,
+        'settings': {'initial': {'theme': 'light'}}, 'captures': [
+            {'filename': 'mouse-633-settings-' + theme + '.png', 'kind': 'settings ' + theme,
+             'source': 'globalCapture.acquire(display)'} for theme in ('light', 'dark')]}
     return values
 
 
@@ -171,10 +236,10 @@ class NativeThemeEvidence(unittest.TestCase):
         with self.assertRaises(ValueError): T.verify_sequences(rows[:-1], inputs, {'write': 101})
         with self.assertRaises(ValueError): T.verify_sequences(list(reversed(rows)), inputs, {'write': 101})
 
-    def test_all_seven_reports_writer_prefixes_and_scoped_header_links(self):
+    def test_all_nine_reports_writer_prefixes_and_scoped_theme_links(self):
         values = reports(); before = copy.deepcopy(values)
         result = T.verify(lambda name: encode(values[name]))
-        self.assertEqual(len(result['reports']), 7)
+        self.assertEqual(len(result['reports']), 9)
         self.assertTrue(result['passed'])
         self.assertEqual(values, before)
 
@@ -213,6 +278,62 @@ class NativeThemeEvidence(unittest.TestCase):
         ):
             values = reports(); change(values)
             with self.assertRaises(ValueError): T.verify(lambda name: encode(values[name]))
+
+    def test_636_capture_scenes_require_original_native_plan_and_every_theme_attachment(self):
+        for change in (
+            lambda p: p['captureCorners']['scenes'][0].pop('themeSelection'),
+            lambda p: p['captureCorners']['scenes'][0].update(themeInput={}),
+            lambda p: p['captureCorners']['scenes'][1]['after']['geometry'].update(theme='light'),
+            lambda p: p['captureCorners']['captures'][1].update(theme='dark'),
+            lambda p: p['themeSequences'][0].update(label='unrelated'),
+            lambda p: p['nativeInputs'][0].pop('pid'),
+            lambda p: p['captureCorners']['scenes'].pop(),
+        ):
+            values = reports(); change(values['mouse-636-retained-owner-feedback.json'])
+            with self.assertRaises(ValueError): T.verify(lambda name: encode(values[name]))
+
+    def test_633_requires_real_pressed_controls_exact_ledger_and_original_deadlines(self):
+        mutations = [
+            lambda p: p['settingsThemeSelections'][0]['after']['controls'][0].update(pressed='false'),
+            lambda p: p['settingsThemeSelections'][1]['before'].update(panelOpen=False),
+            lambda p: p['settingsThemeSelections'][0]['before']['glass'].update(top=True),
+            lambda p: p['settingsThemeSelections'][1].update(input=None),
+            lambda p: p['settingsThemeSelections'][1].update(completedAt=11101),
+            lambda p: p['settingsThemeSelections'][1].update(budgetMs=12000),
+            lambda p: p['nativeInputs'][0].pop('pid'),
+            lambda p: p['nativeInputs'][0]['events'][0].update(trusted=False),
+            lambda p: p['nativeInputs'][0].update(selector='#settings-dark'),
+            lambda p: p['nativeInputs'].append(copy.deepcopy(p['nativeInputs'][0])),
+            lambda p: p['settingsThemeSelections'].pop(),
+            lambda p: p['captures'].pop(),
+        ]
+        for index, change in enumerate(mutations):
+            values = reports(); change(values['mouse-633-owner-feedback.json'])
+            with self.subTest(mutation=index), self.assertRaises(ValueError): T.verify(lambda name: encode(values[name]))
+
+    def test_640_overview_follows_evidence_platform_and_exact_version(self):
+        current = settings_overview(['privacy', 'overview-links', 'appearance'])
+        legacy = settings_overview(['privacy', 'overview-links'])
+        S.overview(current, 'light', True, platform='win32', version='6.0.64')
+        with self.assertRaises(ValueError): S.overview(legacy, 'light', True, platform='win32', version='6.0.64')
+        for platform, version in [('darwin', '6.0.64'), ('win32', '6.0.56'), ('win32', '6.0.64-beta'), (None, None)]:
+            with self.subTest(platform=platform, version=version):
+                S.overview(legacy, 'light', True, platform=platform, version=version)
+                with self.assertRaises(ValueError): S.overview(current, 'light', True, platform=platform, version=version)
+
+    def test_640_overview_still_requires_exact_groups_visible_native_control_and_no_overflow(self):
+        for change in (
+            lambda p: p['sections'][0].update(hidden=True),
+            lambda p: p['sections'][3].update(hidden=False),
+            lambda p: p['sections'].reverse(),
+            lambda p: p['adblock'].update(receivesPoint=False),
+            lambda p: p['adblock']['bounds'].update(width=43),
+            lambda p: p['main'].update(scrollWidth=402),
+            lambda p: p['main'].update(scrollTop=1),
+            lambda p: p.update(selectedPage='appearance'),
+        ):
+            value = settings_overview(['privacy', 'overview-links', 'appearance']); change(value)
+            with self.assertRaises(ValueError): S.overview(value, 'light', True, platform='win32', version='6.0.64')
 
 
 if __name__ == '__main__':

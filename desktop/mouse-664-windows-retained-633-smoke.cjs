@@ -12,6 +12,37 @@ const {zoomPresentation,presentationSettled}=require('./mouse-664-windows-retain
 const SETTINGS=['showFavicons','syncWebsiteTheme','desktopGestures','downloadBounce','downloadBadge'];
 const SECTIONS=['privacy','overview-links','appearance','surface-theme','surface-top','surface-bottom','surface-workspace','interface','scale','workspace','imports','passwords','adblock-subscriptions','adblock-exclusions','private-browsing','capture','downloads','documents','updates','about'];
 const clone=value=>structuredClone(value);
+function overviewSections(platform,version){return platform==='win32'&&version==='6.0.64'?['privacy','overview-links','appearance']:['privacy','overview-links'];}
+
+function settingsThemeReadback(){
+ const m=MouseTest.model,panel=document.querySelector('#settings-dialog'),section=panel?.querySelector('[data-settings-section="appearance"]'),glass=MouseAppearance.glassSettings(m.appearance);
+ return{theme:m.theme,domTheme:document.documentElement.dataset.theme,choice:MouseAppearance.themeChoice(m.theme,m.appearance),glass:{top:glass.top,bottom:glass.bottom},settingsOpen:MouseTest.settingsUI.isOpen(),panelOpen:panel?.open===true,appearanceVisible:!!section&&!section.hidden,selectedPage:panel?.querySelector('.settings-nav-item[aria-current="page"]')?.dataset.settingsPage,controls:[...(panel?.querySelectorAll('[data-settings-theme]')||[])].map(button=>({theme:button.dataset.settingsTheme,pressed:button.getAttribute('aria-pressed'),disabled:button.disabled===true}))};
+}
+function checkedSettingsTheme(value){
+ assert.ok(value&&['light','dark'].includes(value.theme)&&value.domTheme===value.theme,'633 settings theme model and document agree');
+ assert.equal(typeof value.glass?.top,'boolean');assert.equal(typeof value.glass?.bottom,'boolean');assert.equal(value.choice,value.glass.top&&value.glass.bottom?'glass':value.theme);
+ assert.ok(value.settingsOpen===true&&value.panelOpen===true&&value.appearanceVisible===true&&value.selectedPage==='appearance','633 actual appearance controls remain open');
+ assert.deepEqual(value.controls.map(button=>button.theme),['light','dark','glass']);
+ for(const button of value.controls){assert.equal(button.disabled,false);assert.equal(button.pressed,String(button.theme===value.choice),'633 actual theme button pressed state agrees');}
+ return value;
+}
+function settingsThemeSelected(value,theme){return value.theme===theme&&value.domTheme===theme&&value.choice===theme&&!value.glass.top&&!value.glass.bottom;}
+async function selectSettingsTheme(theme,{app,read,click,until,remainingMs,record}){
+ assert.equal(process.platform,'win32');assert.equal(app.getVersion(),'6.0.64');assert.ok(['light','dark'].includes(theme));
+ const budgetMs=10000,startedAt=Date.now(),deadline=startedAt+Math.min(budgetMs,remainingMs()),row={schema:1,version:app.getVersion(),pid:process.pid,source:'User32',phase:'write',label:'633-settings',requested:theme,budgetMs,startedAt,before:null,input:null,after:null,ok:false};record(row);
+ const remaining=()=>{const value=Math.min(deadline-Date.now(),remainingMs());assert.ok(Number.isFinite(value)&&value>0,'633 native settings selection kept its original aggregate deadline');return value;};
+ const sample=async()=>{remaining();const value=checkedSettingsTheme(await read('('+settingsThemeReadback.toString()+')()'));remaining();return value;};
+ try{
+  row.before=await sample();const selector='#settings-dialog [data-settings-theme="'+theme+'"]';
+  if(!settingsThemeSelected(row.before,theme)){
+   remaining();row.input=await click(selector);remaining();
+   assert.ok(row.input?.selector===selector&&row.input.source==='User32'&&row.input.pid===process.pid&&row.input.navigates===false&&row.input.events?.some(event=>event.type==='click'&&event.trusted===true&&event.matches===true),'633 settings selection requires its actual owned native button click');
+   await until(async()=>{const value=await sample();assert.ok(JSON.stringify(value)===JSON.stringify(row.before)||settingsThemeSelected(value,theme),'633 settings theme changed outside the explicit native selection');return settingsThemeSelected(value,theme);},'633 explicit native settings theme '+theme,remaining());
+  }
+  row.after=await sample();assert.ok(settingsThemeSelected(row.after,theme));if(!row.input)assert.deepEqual(row.after,row.before);
+  row.completedAt=Date.now();row.ok=true;return row;
+ }catch(error){row.error={message:String(error.message||error)};row.completedAt=Date.now();throw error;}
+}
 
 module.exports=async ctx=>{
  const {app,win,browser,store,libraryService,overlayGate,globalCapture,privateMode,settingsService,importService}=ctx;
@@ -31,7 +62,7 @@ module.exports=async ctx=>{
   await focus();await fixture.js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();let hit;
   await fixture.until(async()=>{hit=await fixture.js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),${JSON.stringify({xFraction,yFraction})})`);return hit.ready;},'exposed native target '+selector);
   await fixture.js(`__mouse633Input.begin(${JSON.stringify(selector)})`);const origin=win.getContentBounds(),point={x:Math.round(origin.x+hit.x),y:Math.round(origin.y+hit.y)},at=Date.now();assert.equal(await nativeInput.testClick(point.x,point.y),true,'Native click posted');
-  const result={selector,source:inputSource(),point,at,navigates};facts.nativeInputs.push(result);
+  const result={selector,source:inputSource(),point,at,navigates,pid:process.pid};facts.nativeInputs.push(result);
   if(!navigates){let events;await fixture.until(async()=>{events=await fixture.js('__mouse633Input.read()');return events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'trusted click received '+selector);result.events=events;await fixture.frame();}
   return result;
  }
@@ -80,8 +111,12 @@ module.exports=async ctx=>{
   fixture.records=[];for(let i=0;i<2;i++)fixture.records.push(await fixture.open(base+'/page/'+i+'/',i));await fixture.setLayout(fixture.records);await fixture.js('MouseTest.model.aiId="";MouseTest.model.aiSessions={};MouseTest.save()');await fixture.js('MouseNative.zoom("set",{factor:1})');
 
   await stage('settings',async()=>{
-   const before=await identities(),nativeBefore=fixture.records.map(fixture.nativeState),viewportsBefore=await Promise.all(fixture.records.map(record=>fixture.pageJS(record,'({width:innerWidth,height:innerHeight})')));await openSettings();const initial=await fixture.js(`(${settingsReadback.toString()})()`);assertBranding(initial,app.getVersion());assert.equal(initial.rightmostGear,true);assert.equal(initial.gearCount,1);assert.equal(initial.nonmodal,true);assert.equal(initial.inWorkspace,true);assert.equal(initial.gearExpanded,'true');assert.ok(Math.abs(initial.panel.right-initial.workspace.right)<=2);assert.deepEqual(initial.sections.map(row=>row.name),SECTIONS);assert.equal(initial.selectedPage,'overview');assert.deepEqual(initial.sections.filter(row=>!row.hidden).map(row=>row.name),['privacy','overview-links']);const live=await liveAfter(before);if(['darwin','win32'].includes(process.platform)&&app.getVersion()==='6.0.64'){assert.deepEqual(live.native,nativeBefore,'Settings overlays every unchanged native page');assert.deepEqual(await Promise.all(fixture.records.map(record=>fixture.pageJS(record,'({width:innerWidth,height:innerHeight})'))),viewportsBefore,'Settings never resize website viewports');}else assert.ok(live.native.every(row=>row.bounds.x+row.bounds.width<=initial.panel.x+2),'Retained sidebar reserves its old width');
-   await selectCategory('appearance');const themeBefore=initial.theme;for(const theme of ['light','dark']){if(await fixture.js('MouseTest.model.theme')!==theme)await click('#settings-dark');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(theme)}`),'native theme toggle');await screenCapture('mouse-633-settings-'+theme+'.png','settings '+theme);}if(await fixture.js('MouseTest.model.theme')!==themeBefore)await click('#settings-dark');
+   const before=await identities(),nativeBefore=fixture.records.map(fixture.nativeState),viewportsBefore=await Promise.all(fixture.records.map(record=>fixture.pageJS(record,'({width:innerWidth,height:innerHeight})')));await openSettings();const initial=await fixture.js(`(${settingsReadback.toString()})()`);assertBranding(initial,app.getVersion());assert.equal(initial.rightmostGear,true);assert.equal(initial.gearCount,1);assert.equal(initial.nonmodal,true);assert.equal(initial.inWorkspace,true);assert.equal(initial.gearExpanded,'true');assert.ok(Math.abs(initial.panel.right-initial.workspace.right)<=2);assert.deepEqual(initial.sections.map(row=>row.name),SECTIONS);assert.equal(initial.selectedPage,'overview');assert.deepEqual(initial.sections.filter(row=>!row.hidden).map(row=>row.name),overviewSections(process.platform,app.getVersion()));const live=await liveAfter(before);if(['darwin','win32'].includes(process.platform)&&app.getVersion()==='6.0.64'){assert.deepEqual(live.native,nativeBefore,'Settings overlays every unchanged native page');assert.deepEqual(await Promise.all(fixture.records.map(record=>fixture.pageJS(record,'({width:innerWidth,height:innerHeight})'))),viewportsBefore,'Settings never resize website viewports');}else assert.ok(live.native.every(row=>row.bounds.x+row.bounds.width<=initial.panel.x+2),'Retained sidebar reserves its old width');
+   await selectCategory('appearance');const themeBefore=initial.theme;
+   if(process.platform==='win32'&&app.getVersion()==='6.0.64'){
+    const choose=theme=>selectSettingsTheme(theme,{app,read:source=>fixture.js(source),click,until:(...args)=>fixture.until(...args),remainingMs:remaining,record:row=>(facts.settingsThemeSelections||=[]).push(row)});
+    for(const theme of ['light','dark']){await choose(theme);await screenCapture('mouse-633-settings-'+theme+'.png','settings '+theme);}await choose(themeBefore);
+   }else{for(const theme of ['light','dark']){if(await fixture.js('MouseTest.model.theme')!==theme)await click('#settings-dark');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(theme)}`),'native theme toggle');await screenCapture('mouse-633-settings-'+theme+'.png','settings '+theme);}if(await fixture.js('MouseTest.model.theme')!==themeBefore)await click('#settings-dark');}
    const searchInput=await textInput('#settings-search','Загрузки'),filtered=await fixture.js(`(${settingsReadback.toString()})()`);assert.deepEqual(filtered.sections.filter(row=>!row.hidden).map(row=>row.name),['downloads']);await textInput('#settings-search','');
    const toggles=[];for(const name of SETTINGS){await setControl(name,!originalControls[name]);toggles.push({key:name,before:originalControls[name],changed:settingsService.state()[name]});}const persisted=(await store.get('mouseControlSettings')).mouseControlSettings;for(const row of toggles)assert.equal(persisted[row.key],row.changed);
    const reload=await reloadShell();await openSettings();const afterReload=await fixture.js(`(${settingsReadback.toString()})()`);assertBranding(afterReload,app.getVersion());for(const row of toggles){const actual=afterReload.toggles.find(item=>item.key===row.key);assert.equal(actual.checked,row.changed);row.afterReload=actual.checked;await setControl(row.key,row.before);row.restored=settingsService.state()[row.key];}
@@ -159,3 +194,4 @@ module.exports=async ctx=>{
  }
  if(facts.ok){if(vaultOnMac){require('./mouse-647-passwords-smoke.cjs').assertVaultProof(facts.vault647);console.log('MOUSE_647_NATIVE_PASSWORD_VAULT_PASS');}console.log('MOUSE_633_OWNER_FEEDBACK_PASS');exit(0);}else{console.error('MOUSE_633_OWNER_FEEDBACK_FAILED '+facts.error?.message+' '+(facts.cleanupError?.message||''));exit(1);}
 };
+module.exports.fixtures={overviewSections,settingsThemeReadback,checkedSettingsTheme,settingsThemeSelected,selectSettingsTheme};

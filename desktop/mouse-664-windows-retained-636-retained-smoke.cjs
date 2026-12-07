@@ -23,13 +23,14 @@ module.exports=async ctx=>{
  const streams=new Map(),downloads=new Map(),timers=new Set(),servers=[],requests=[];
  const inputSource=()=>process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest';
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_636_RETAINED_STAGE '+name);return work();};
+ const selectCaptureTheme=process.platform==='win32'&&app.getVersion()==='6.0.64'?value=>require('./mouse-664-windows-native-theme.cjs').select(value,{app,read:source=>fixture.js(source),click,until:fixture.until,record:row=>(facts.themeSequences||=[]).push(row),phase:'write',label:'636-capture-corners',budgetMs:10000,remainingMs:()=>started+budgetMs-Date.now()}):null;
  async function shellReady(){await fixture.until(()=>fixture.js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest').catch(()=>false),'634 ready shell',15000);await fixture.js(`(${installInputProbe.toString()})()`);}
  async function focus(){return focusNativeInputWindow({app,win,until:fixture.until});}
  async function click(selector,{navigates=false,xFraction=.5,yFraction=.5}={}){
   await focus();await fixture.js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();let hit;
   await fixture.until(async()=>{hit=await fixture.js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),${JSON.stringify({xFraction,yFraction})})`);return hit.ready;},'634 native target '+selector);
   await fixture.js(`__mouse633Input.begin(${JSON.stringify(selector)})`);const origin=win.getContentBounds(),point={x:Math.round(origin.x+hit.x),y:Math.round(origin.y+hit.y)};
-  assert.equal(await nativeInput.testClick(point.x,point.y),true);const result={selector,source:inputSource(),point,at:Date.now(),navigates};facts.nativeInputs.push(result);
+  assert.equal(await nativeInput.testClick(point.x,point.y),true);const result={selector,source:inputSource(),pid:process.pid,point,at:Date.now(),navigates};facts.nativeInputs.push(result);
   if(!navigates){await fixture.until(async()=>{result.events=await fixture.js('__mouse633Input.read()');return result.events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'634 trusted click '+selector);await fixture.frame();}
   return result;
  }
@@ -103,7 +104,7 @@ module.exports=async ctx=>{
    fixture.records=[...mains,chat,preview];Object.assign(ai,{ok:true,mainTabsUnchanged:true,previewSource:'explicit existing-preview fixture',chatRestored:true});await save();
    facts.aiPreview.downloads=await require('./mouse-634-download-widget-smoke.cjs')({fixture,browser,win,libraryService,guestClick,screenCapture,streams,downloads,base,records:[chat,preview],names:['chat','preview'],downloadOrigins:[base,previewBase],filePrefix:'mouse-634-ai-download-widget'});
    const targets=[...mains.map((record,i)=>({id:record.id,role:'main',slotSelector:'.pane[data-pane="p'+(i+1)+'"] .page-slot',paneSelector:'.pane[data-pane="p'+(i+1)+'"]',backgroundRGB:[243,240,232]})),{id:chat.id,role:'ai-chat',slotSelector:'#ai-slot',paneSelector:'#ai-chat-pane',backgroundRGB:[243,240,232]},{id:preview.id,role:'ai-preview',slotSelector:'#ai-preview-slot',paneSelector:'#ai-preview-pane',backgroundRGB:[243,240,232]}];
-   facts.captureCorners=await stage('capture-rounded-corners',()=>require('./mouse-634-capture-corners.cjs')({win,browser,globalCapture,overlayGate,fixture,click,screenCapture,targets}));
+   facts.captureCorners=await stage('capture-rounded-corners',()=>require('./mouse-634-capture-corners.cjs')({win,browser,globalCapture,overlayGate,fixture,click,screenCapture,targets,selectTheme:selectCaptureTheme}));
   });
   facts.focusedChrome=await stage('focused-chrome',()=>require('./mouse-634-focused-chrome-smoke.cjs')({fixture,browser,win,click,screenCapture}));
   facts.requests=requests;facts.elapsedMs=Date.now()-started;

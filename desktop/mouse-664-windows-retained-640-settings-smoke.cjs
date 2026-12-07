@@ -25,8 +25,8 @@ function assertBase(value,overlay=false){
  for(const row of value.navigation){assert.equal(row.icon.viewBox,'0 0 24 24');assert.ok(row.icon.paths>0);assert.ok(row.label?.trim());assert.match(row.icon.background,/gradient/);}
  const blur=value.surface.backdropFilter.match(/blur\(([0-9.]+)px\)/);if(overlay){assert.equal(value.surface.backdropFilter,'none');assert.equal(value.overlay.open,true);assert.equal(value.overlay.backdropFilter,'none');assert.equal(value.overlay.backgroundColor,value.theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)');}else assert.ok(blur&&Number(blur[1])>=16);assert.notEqual(value.surface.backgroundColor,value.toolbar.backgroundColor);
 }
-function assertOverview(value,overlay=false){
- assertBase(value,overlay);assert.equal(value.selectedPage,'overview');assert.equal(value.query,'');assert.deepEqual(visibleSections(value),['privacy','overview-links']);
+function assertOverview(value,overlay=false,platform,version){
+ assertBase(value,overlay);assert.equal(value.selectedPage,'overview');assert.equal(value.query,'');assert.deepEqual(visibleSections(value),platform==='win32'&&version==='6.0.64'?['privacy','overview-links','appearance']:['privacy','overview-links']);
  assert.equal(value.adblock.visible,true);assert.equal(value.adblock.receivesPoint,true);assert.ok(value.adblock.bounds.width>=44&&value.adblock.bounds.height>=24,'Real advertisement switch is a large exposed input');assert.ok(value.adblock.state.length>0);assert.ok(value.adblock.fontSize>=12);
  const b=value.adblock.bounds,m=value.main;assert.ok(b.x>=m.x&&b.y>=m.y&&b.x+b.width<=m.x+m.width+1&&b.y+b.height<=m.y+m.height+1,'AdBlock is visible without scrolling');assert.equal(value.main.scrollTop,0);
 }
@@ -45,16 +45,16 @@ module.exports=async function settingsAcceptance({win,fixture,click,text,capture
  try{
   for(const color of ['light','dark']){
    await theme(color);const openInput=await click('#settings-button');await fixture.until(()=>fixture.js('document.querySelector("#settings-dialog").open'),'640 Settings opens');
-   const sample={theme:color,openInput,overview:await read(),navigation:[],search:[],captures:{}};report.samples.push(sample);assertOverview(sample.overview,overlay);
+   const sample={theme:color,openInput,overview:await read(),navigation:[],search:[],captures:{}};report.samples.push(sample);assertOverview(sample.overview,overlay,process.platform,facts.version);
    sample.captures.overview=(await captureSettings('mouse-637-settings-overview-'+color+'.png',sample.overview)).filename;
    for(const page of PAGES.slice(1)){const state=await select(page);assertBase(state.readback,overlay);assert.equal(state.readback.query,'');assert.ok(state.readback.sections.some(row=>row.pages.split(' ').includes(page)&&!row.hidden));assert.ok(state.readback.sections.every(row=>row.hidden||row.pages.split(' ').includes(page)));sample.navigation.push(state);}
    sample.appearance=await select('appearance');sample.captures.appearance=(await captureSettings('mouse-637-settings-appearance-'+color+'.png',sample.appearance.readback)).filename;
    const adblock=await search('AdBlock');sample.search.push(adblock);assert.deepEqual(visibleSections(adblock.readback),['privacy','adblock-subscriptions','adblock-exclusions']);assert.equal(adblock.readback.adblock.receivesPoint,true);assert.equal(adblock.readback.clearVisible,true);
    const empty=await search('mouse-no-such-setting-640');sample.empty=empty;assert.deepEqual(visibleSections(empty.readback),[]);assert.equal(empty.readback.emptyVisible,true);
    sample.clearInput=await click('#settings-search-clear');sample.cleared=await read();assert.equal(sample.cleared.selectedPage,'appearance');assert.equal(sample.cleared.query,'');assert.equal(sample.cleared.emptyVisible,false);assert.equal(sample.cleared.focused,'settings-search');
-   await fixture.js('MouseTest.model.settingsWidth=420;MouseTest.applySide();true');await fixture.frame();sample.narrowSelection=await select('overview');sample.narrow=sample.narrowSelection.readback;assertOverview(sample.narrow,overlay);assert.ok(sample.narrow.panel.width<=421);assert.ok(sample.narrow.sidebar.y<sample.narrow.main.y,'Compact navigation moves above the setting groups');
+   await fixture.js('MouseTest.model.settingsWidth=420;MouseTest.applySide();true');await fixture.frame();sample.narrowSelection=await select('overview');sample.narrow=sample.narrowSelection.readback;assertOverview(sample.narrow,overlay,process.platform,facts.version);assert.ok(sample.narrow.panel.width<=421);assert.ok(sample.narrow.sidebar.y<sample.narrow.main.y,'Compact navigation moves above the setting groups');
    sample.captures.narrow=(await captureSettings('mouse-637-settings-narrow-'+color+'.png',sample.narrow)).filename;
-   await fixture.js(`MouseTest.model.settingsWidth=${JSON.stringify(originalWidth)};MouseTest.applySide();true`);await fixture.frame();sample.wide=await read();assertOverview(sample.wide,overlay);
+   await fixture.js(`MouseTest.model.settingsWidth=${JSON.stringify(originalWidth)};MouseTest.applySide();true`);await fixture.frame();sample.wide=await read();assertOverview(sample.wide,overlay,process.platform,facts.version);
    sample.closeInput=await click('#settings-dialog [data-close-dialog]');await fixture.until(()=>fixture.js('!document.querySelector("#settings-dialog").open'),'640 Settings closes');sample.closed=await fixture.js('({open:document.querySelector("#settings-dialog").open,focused:document.activeElement?.id})');assert.equal(sample.closed.focused,'settings-button');
   }
   report.ok=true;

@@ -72,7 +72,7 @@ function nativeThemeFixture({base='light',top=false,bottom=false,privateMode=fal
  };
  const until=async(check,label,ms)=>{waits.push({label,ms});if(await check())return;now+=ms;assert.equal(await check(),true,'Native theme acknowledgement did not arrive');};
  const options={app:{getVersion:()=>version},read,click,until,record:row=>rows.push(row),phase:'write',label:'native-theme-regression',remainingMs:()=>phaseRemaining};
- return{rows,clicks,waits,context,node,model,read,action:()=>vm.runInContext('action("theme")',context),select:(theme,extra={})=>module.exports.select(theme,{...options,...extra}),time:()=>now,advance:ms=>{now+=ms;},readCount:()=>reads};
+ return{rows,clicks,waits,context,node,model,read,nativeOptions:options,action:()=>vm.runInContext('action("theme")',context),select:(theme,extra={})=>module.exports.select(theme,{...options,...extra}),time:()=>now,advance:ms=>{now+=ms;},readCount:()=>reads};
 }
 test('Windows64 native theme selection follows the actual shipped cycle from every base/material state',async()=>{
  for(const base of ['light','dark'])for(const top of [false,true])for(const bottom of [false,true])for(const requested of ['light','dark']){
@@ -121,4 +121,65 @@ test('the helper keeps current private routing and never changes the preserved n
 test('the native helper is limited to the current Windows package before any read or input',async()=>{
  for(const options of [{platform:'darwin'},{platform:'linux'},{version:'6.0.56'}]){const f=nativeThemeFixture(options);await assert.rejects(f.select('dark'));assert.equal(f.readCount(),0);assert.equal(f.clicks.length,0);}
  const f=nativeThemeFixture();await assert.rejects(f.select('dark',{budgetMs:20000}));assert.equal(f.readCount(),0);
+});
+
+function captureThemeRouteFixture(options={}){
+ const fs=require('node:fs'),vm=require('node:vm'),f=nativeThemeFixture(options),saved=[],observed=[],legacyClicks=[],stop=Error('Reached unchanged native capture geometry');
+ const parent=fs.readFileSync(require.resolve('./mouse-664-windows-retained-636-retained-smoke.cjs'),'utf8'),shared=fs.readFileSync(require.resolve('./mouse-634-capture-corners.cjs'),'utf8'),module={exports:{}};
+ const html=fs.readFileSync(require.resolve('./mouse/index.html'),'utf8'),footer=html.match(/<footer\b[^>]*\bid="statusbar"[^>]*>([\s\S]*?)<\/footer>/);
+ assert.ok(footer);assert.match(footer[1],/<button\b(?=[^>]*\bid="theme-button")(?=[^>]*\bdata-action="theme")[^>]*>/,'The footer selector remains an existing alias of the current native theme button');
+ new Function('require','module',shared)(id=>id==='electron'?{nativeImage:{}}:id==='node:fs/promises'?{writeFile:async(name,bytes)=>saved.push({name,value:JSON.parse(bytes)})}:require(id),module);
+ vm.runInContext('MouseTest.capture={isOpen:()=>false};MouseTest.setTheme=setTheme',f.context);
+ const fixture={records:[{id:'owned'}],until:async(check,label,ms=10000)=>{try{return await f.nativeOptions.until(check,label,ms);}catch(error){error.message=label+': '+error.message;throw error;}},frame:async()=>{},js:async script=>{
+  if(script.startsWith('(function captureReadback(')){observed.push({theme:f.model.theme,glass:A.glassSettings(f.model.appearance)});throw stop;}
+  return f.read(script);
+ }};
+ const click=async selector=>{
+  if(selector==='#statusbar [data-action="theme"]'){
+   legacyClicks.push(selector);await f.action();return{selector,source:options.platform==='darwin'?'CGEvent':options.platform==='linux'?'XTest':'User32',events:[{type:'click',trusted:true,matches:true}]};
+  }
+  return f.nativeOptions.click(selector);
+ };
+ const facts={themeSequences:f.rows},app={getVersion:()=>options.version||'6.0.64'},platform=options.platform||'win32';
+ const declaration=parent.match(/^ const selectCaptureTheme=.*;$/m)?.[0],invocation=parent.match(/^   facts\.captureCorners=await stage\('capture-rounded-corners'.*;$/m)?.[0];
+ assert.ok(declaration&&invocation,'The actual retained owner must opt in its current native theme callback');
+ const select=new Function('process','app','fixture','click','facts','started','budgetMs','Date','require',declaration+'\nreturn selectCaptureTheme;')({platform},app,fixture,click,facts,1000,240000,{now:f.time},id=>{assert.equal(id,'./mouse-664-windows-native-theme.cjs');return{select:(value,extra)=>f.select(value,extra)};});
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const invoke=new AsyncFunction('facts','stage','require','win','browser','globalCapture','overlayGate','fixture','click','screenCapture','targets','selectCaptureTheme',invocation);
+ const run=(selected=select)=>invoke(facts,async(_name,work)=>work(),id=>{assert.equal(id,'./mouse-634-capture-corners.cjs');return module.exports;},{},{},{},{blocked:false},fixture,click,()=>{throw Error('Capture started before geometry validation');},[{id:'owned'}],selected);
+ // Exercise both real scene-selection prefixes without inventing a successful
+ // screenshot or bypassing a production selector. The full-entry tests above
+ // stop at the unchanged geometry boundary; pixels remain an installed gate.
+ const begin=shared.indexOf("   const scene={theme,stage:'before'};"),end=shared.indexOf('   assert.equal(overlayGate.blocked,false)',begin);assert.ok(begin>=0&&end>begin);
+ const selectScene=new AsyncFunction('theme','facts','fixture','click','selectTheme',shared.slice(begin,end)+'\nreturn scene;');
+ return{f,select,run,scene:(theme,selected=select)=>selectScene(theme,{scenes:[]},fixture,click,selected),saved,observed,legacyClicks,stop,facts};
+}
+test('the actual current636 owner selects its opaque capture theme before any native geometry or pixels',async()=>{
+ for(const [options,clicks]of [[{base:'dark'},1],[{base:'light',top:true},3],[{base:'light'},0]]){
+  const r=captureThemeRouteFixture(options);await assert.rejects(r.run(),error=>error===r.stop);
+  assert.equal(r.f.clicks.length,clicks);assert.deepEqual(r.legacyClicks,[]);assert.deepEqual(r.observed,[{theme:'light',glass:{top:false,bottom:false}}]);
+  const selection=r.f.rows[0],scene=r.saved[0].value.scenes[0];assert.equal(selection.label,'636-capture-corners');assert.equal(selection.phase,'write');assert.equal(selection.budgetMs,10000);assert.equal(selection.pid,2468);
+  assert.deepEqual(scene.themeSelection,selection);assert.equal(scene.themeInput,undefined);assert.equal(selection.ok,true);
+ }
+});
+test('shared capture waits for the opted-in native selection and never validates pixels after a refused receipt',async()=>{
+ const r=captureThemeRouteFixture({base:'dark'});let release;const gate=new Promise(resolve=>{release=resolve;});
+ const pending=r.run(async theme=>{await gate;return r.select(theme);}).then(()=>null,error=>error);
+ await new Promise(setImmediate);assert.deepEqual(r.observed,[]);assert.equal(r.f.clicks.length,0);release();assert.equal(await pending,r.stop);assert.equal(r.observed.length,1);
+ const denied=captureThemeRouteFixture({base:'dark',receiptChange:row=>{row.pid++;}});await assert.rejects(denied.run(),/actual owned native button click/);
+ assert.equal(denied.observed.length,0);assert.equal(denied.f.clicks.length,1);assert.equal(denied.f.rows[0].ok,false);assert.equal(denied.saved[0].value.scenes[0].themeSelection,undefined);
+});
+test('the existing footer alias enters real glass from light, while both current capture scenes reach their requested opaque themes',async()=>{
+ const old=captureThemeRouteFixture({base:'light'});await assert.rejects(old.scene('dark',null),/634 capture theme dark/);
+ assert.deepEqual(old.legacyClicks,['#statusbar [data-action="theme"]']);assert.equal(old.f.model.theme,'light');assert.deepEqual(A.glassSettings(old.f.model.appearance),{top:true,bottom:true});assert.equal(old.f.waits.at(-1).ms,10000);
+ const fixed=captureThemeRouteFixture({base:'light'}),light=await fixed.scene('light'),dark=await fixed.scene('dark');
+ assert.equal(light.themeSelection.plan.length,0);assert.deepEqual(dark.themeSelection.plan.map(state=>state.choice),['glass','dark']);assert.equal(fixed.f.clicks.length,2);assert.deepEqual(fixed.legacyClicks,[]);
+ assert.equal(dark.themeSelection,fixed.f.rows[1]);assert.equal(fixed.f.model.theme,'dark');assert.equal(fixed.f.node.dataset.theme,'dark');assert.deepEqual(A.glassSettings(fixed.f.model.appearance),{top:false,bottom:false});
+});
+test('the capture opt-in keeps other platforms and retained versions on their unchanged legacy route',async()=>{
+ for(const options of [{platform:'darwin'},{platform:'linux'},{platform:'win32',version:'6.0.56'}]){
+  const r=captureThemeRouteFixture({...options,base:'dark'});assert.equal(r.select,null);await assert.rejects(r.run(),error=>error===r.stop);
+  assert.deepEqual(r.legacyClicks,['#statusbar [data-action="theme"]']);assert.equal(r.f.rows.length,0);assert.equal(r.f.clicks.length,0);assert.equal(r.saved[0].value.scenes[0].themeSelection,undefined);
+  assert.equal(r.saved[0].value.scenes[0].themeInput.selector,'#statusbar [data-action="theme"]');
+ }
 });
