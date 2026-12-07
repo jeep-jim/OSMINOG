@@ -129,86 +129,91 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
     val latestInkBounds by rememberUpdatedState(inkBounds)
     LaunchedEffect(activity, state.profileKey, page?.id, page?.url, state.privateMode, enabled) {
         if (!enabled || state.privateMode) return@LaunchedEffect
-        activity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            try {
-                var lastSampleFrame = 0L
-                while (isActive) {
-                    // The display clock paces work; one awaited PixelCopy and one
-                    // bounded blur are in flight. Slow devices drop work instead
-                    // of queuing old frames. There is no 200ms sample/delay cycle.
-                    val frameTime = nextBrowserFrameNanos()
-                    if (frameTime - lastSampleFrame < MIN_SAMPLE_FRAME_NANOS) continue
-                    val profile = state.profileKey
-                    val windowId = state.activeWindowId
-                    val epoch = controller.documentEpoch
-                    fun valid() = enabled && !state.privateMode && state.profileKey == profile && state.activeWindowId == windowId &&
-                        controller.documentEpoch == epoch && activity.accountReady && !activity.startupLocked &&
-                        !controller.overviewVisible && activity.hasWindowFocus() &&
-                        activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
-                        activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-                    val view = controller.visibleBrowserView()
-                    val area = latestBounds
-                    val regions = latestInkBounds
-                    if (valid() && view != null && area != null && !area.isEmpty) {
-                        val surface = findSurface(view)
-                        if (surface != null && surface.holder.surface.isValid) {
-                            val location = IntArray(2); surface.getLocationInWindow(location)
-                            val width = surface.width; val height = surface.height
-                            val target = Rect(area)
-                            val intersects = target.intersect(location[0], location[1], location[0] + width, location[1] + height)
-                            fun sameGeometry(): Boolean {
-                                val current = IntArray(2); surface.getLocationInWindow(current)
-                                val holder = surface.holder.surfaceFrame
-                                return surface.width == width && surface.height == height &&
-                                    holder.width() == width && holder.height() == height && current.contentEquals(location) &&
-                                    latestBounds == area && latestInkBounds == regions
-                            }
-                            if (intersects && sameGeometry()) {
-                                lastSampleFrame = frameTime
-                                val sampledAt = SystemClock.elapsedRealtimeNanos()
-                                val source = Rect(target).apply { offset(-location[0], -location[1]) }
-                                val scale = minOf(1f, 384f / target.width(), 192f / target.height())
-                                val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
-                                val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
-                                // Copy the real 2D document behind search. No edge-row extension.
-                                val bitmap = copySurface(surface, source, sampleWidth, sampleHeight)
-                                if (bitmap != null) {
-                                    var before = 0.0; var after = 0.0
-                                    var foreground = Color(0xFF202126)
-                                    var regionalInk = emptyList<GlassInk>()
-                                    var signature = 1L
-                                    val rendered = try { withContext(Dispatchers.Default) {
-                                        val pixels = IntArray(sampleWidth * sampleHeight)
-                                        bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
-                                        before = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
-                                        GlassPixels.blur(pixels, sampleWidth, sampleHeight, 3)
-                                        after = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
-                                        foreground = glassForeground(pixels)
-                                        for (index in pixels.indices step maxOf(1, pixels.size / 64))
-                                            signature = signature * 31 + pixels[index]
-                                        fun Rect.region() = GlassSampleRegion(left, top, right, bottom)
-                                        regionalInk = regions.mapNotNull { regionBounds ->
-                                            val region = PageControlsInk.sampleRegion(target.region(), regionBounds.region(), sampleWidth, sampleHeight)
-                                                ?: return@mapNotNull null
-                                            GlassInk(Rect(regionBounds), Color(PageControlsInk.foreground(pixels, sampleWidth, sampleHeight,
-                                                region.left, region.top, region.right, region.bottom)))
-                                        }
-                                        // Reuse the copy destination. Once published it is immutable;
-                                        // Compose/Android retain it until their old display list is done.
-                                        bitmap.setPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
-                                        bitmap
-                                    } } catch (failure: Throwable) { bitmap.recycle(); throw failure }
-                                    if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
-                                        GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
-                                        frames.address.value = GlassFrame(rendered.asImageBitmap(), target, foreground, regionalInk,
-                                            GlassDiagnostics.frames, sampledAt, SystemClock.elapsedRealtimeNanos(), signature)
-                                    } else { rendered.recycle(); frames.address.value = null }
+        // Lifecycle blocks retain the caller's coroutine context. Bind every
+        // View/Choreographer access and post-blur publication to Android Main,
+        // including when a Compose test continuation resumes on a worker.
+        withContext(Dispatchers.Main.immediate) {
+            activity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                try {
+                    var lastSampleFrame = 0L
+                    while (isActive) {
+                        // The display clock paces work; one awaited PixelCopy and one
+                        // bounded blur are in flight. Slow devices drop work instead
+                        // of queuing old frames. There is no 200ms sample/delay cycle.
+                        val frameTime = nextBrowserFrameNanos()
+                        if (frameTime - lastSampleFrame < MIN_SAMPLE_FRAME_NANOS) continue
+                        val profile = state.profileKey
+                        val windowId = state.activeWindowId
+                        val epoch = controller.documentEpoch
+                        fun valid() = enabled && !state.privateMode && state.profileKey == profile && state.activeWindowId == windowId &&
+                            controller.documentEpoch == epoch && activity.accountReady && !activity.startupLocked &&
+                            !controller.overviewVisible && activity.hasWindowFocus() &&
+                            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
+                            activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                        val view = controller.visibleBrowserView()
+                        val area = latestBounds
+                        val regions = latestInkBounds
+                        if (valid() && view != null && area != null && !area.isEmpty) {
+                            val surface = findSurface(view)
+                            if (surface != null && surface.holder.surface.isValid) {
+                                val location = IntArray(2); surface.getLocationInWindow(location)
+                                val width = surface.width; val height = surface.height
+                                val target = Rect(area)
+                                val intersects = target.intersect(location[0], location[1], location[0] + width, location[1] + height)
+                                fun sameGeometry(): Boolean {
+                                    val current = IntArray(2); surface.getLocationInWindow(current)
+                                    val holder = surface.holder.surfaceFrame
+                                    return surface.width == width && surface.height == height &&
+                                        holder.width() == width && holder.height() == height && current.contentEquals(location) &&
+                                        latestBounds == area && latestInkBounds == regions
                                 }
-                            } else frames.address.value = null
+                                if (intersects && sameGeometry()) {
+                                    lastSampleFrame = frameTime
+                                    val sampledAt = SystemClock.elapsedRealtimeNanos()
+                                    val source = Rect(target).apply { offset(-location[0], -location[1]) }
+                                    val scale = minOf(1f, 384f / target.width(), 192f / target.height())
+                                    val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
+                                    val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
+                                    // Copy the real 2D document behind search. No edge-row extension.
+                                    val bitmap = copySurface(surface, source, sampleWidth, sampleHeight)
+                                    if (bitmap != null) {
+                                        var before = 0.0; var after = 0.0
+                                        var foreground = Color(0xFF202126)
+                                        var regionalInk = emptyList<GlassInk>()
+                                        var signature = 1L
+                                        val rendered = try { withContext(Dispatchers.Default) {
+                                            val pixels = IntArray(sampleWidth * sampleHeight)
+                                            bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
+                                            before = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
+                                            GlassPixels.blur(pixels, sampleWidth, sampleHeight, 3)
+                                            after = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
+                                            foreground = glassForeground(pixels)
+                                            for (index in pixels.indices step maxOf(1, pixels.size / 64))
+                                                signature = signature * 31 + pixels[index]
+                                            fun Rect.region() = GlassSampleRegion(left, top, right, bottom)
+                                            regionalInk = regions.mapNotNull { regionBounds ->
+                                                val region = PageControlsInk.sampleRegion(target.region(), regionBounds.region(), sampleWidth, sampleHeight)
+                                                    ?: return@mapNotNull null
+                                                GlassInk(Rect(regionBounds), Color(PageControlsInk.foreground(pixels, sampleWidth, sampleHeight,
+                                                    region.left, region.top, region.right, region.bottom)))
+                                            }
+                                            // Reuse the copy destination. Once published it is immutable;
+                                            // Compose/Android retain it until their old display list is done.
+                                            bitmap.setPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
+                                            bitmap
+                                        } } catch (failure: Throwable) { bitmap.recycle(); throw failure }
+                                        if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
+                                            GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
+                                            frames.address.value = GlassFrame(rendered.asImageBitmap(), target, foreground, regionalInk,
+                                                GlassDiagnostics.frames, sampledAt, SystemClock.elapsedRealtimeNanos(), signature)
+                                        } else { rendered.recycle(); frames.address.value = null }
+                                    }
+                                } else frames.address.value = null
+                            } else { frames.address.value = null; delay(100) }
                         } else { frames.address.value = null; delay(100) }
-                    } else { frames.address.value = null; delay(100) }
-                }
-            } finally { frames.address.value = null }
+                    }
+                } finally { frames.address.value = null }
+            }
         }
     }
     return frames
