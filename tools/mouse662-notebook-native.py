@@ -36,6 +36,8 @@ def module(name, filename):
 
 
 support = module('mouse662_notebook_support', 'mouse662-macos-native.py')
+MAX_FILES = 50
+WRITE_TIMEOUT = 300
 pixels = module('mouse662_notebook_png', 'mouse660-avatar-pixels.py')
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
 TITLE = 'Mouse62 owned native note'
@@ -113,7 +115,7 @@ def inventory(output):
             continue
         need(file.stat().st_size <= 32 * 1024**2, 'bounded notebook evidence required')
         result.append(identity(file))
-    need(10 <= len(result) <= 50, 'incomplete or bloated notebook evidence')
+    need(10 <= len(result) <= MAX_FILES, 'incomplete or bloated notebook evidence')
     return result
 
 
@@ -281,7 +283,7 @@ def validate_correction_composite(output, row, pid, page_id, wc_id):
 
 def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
     """Independently replay raw Mac63 keys and continuous visible observations."""
-    need(isinstance(value, dict) and value.get('schema') == 1 and value.get('version') == '6.0.63'
+    need(isinstance(value, dict) and value.get('schema') == 1 and value.get('version') == support.VERSION
          and value.get('passed') is True and value.get('fixtureOnly') is True and value.get('actualInstalled') is True
          and value.get('physicalUserDeviceVerified') is False and value.get('pid') == pid
          and value.get('pageId') == page_id and value.get('webContentsId') == wc_id
@@ -477,7 +479,7 @@ def validate_correction(value, pid, shell_inputs, output):
         need(proof.get('selector') == selector and proof.get('pid') == pid and proof.get('webContentsId') == wc_id and proof.get('source') == 'CGEvent'
              and proof.get('posted') is True and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in proof.get('events', [])), 'actual guest field click is missing')
     counts = Counter(proof.get('selector') for proof in shell_inputs)
-    typing_required = support.VERSION == '6.0.63'
+    typing_required = support.VERSION in ('6.0.63', '6.0.64')
     need(counts['[data-input-correction=accept]'] == (8 if typing_required else 6)
          and counts['[data-input-correction=reject]'] == 4, 'native consent button count differs')
     if typing_required:
@@ -662,13 +664,15 @@ def run(args):
         write(config_file, {'schema': 1, 'fixtureOnly': True, 'profile': str(profile), 'output': str(output), 'source': binding,
                             'execution': execution, 'package': summary['package'], **seeded, **fixture})
         env.update({'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile), 'MOUSE_662_NOTEBOOK_CONFIG': str(config_file), 'MOUSE_660_NATIVE_CONFIG': str(config_file)})
-        for mode, flag, timeout in [('write', '--mouse-662-notebook-smoke', 300), ('read', '--mouse-662-notebook-read', 100)]:
+        for mode, flag, timeout in [('write', '--mouse-662-notebook-smoke', WRITE_TIMEOUT), ('read', '--mouse-662-notebook-read', 100)]:
             summary['processes'][mode] = support.command([executable, flag], output, env, output, 'notebook-' + mode, timeout, 'MOUSE_662_NOTEBOOK_' + mode.upper() + '_PASS')
         shutil.copyfile(profile / 'mouse-notebook/notes.json', output / 'notebook-profile-readback.json')
         result = read(output / 'notebook-write.json'); deleted = result['checks']['archive']['deletedId']
         index = read(profile / 'capture-archive-test/index.json')
         write(output / 'notebook-archive-readback.json', {'ids': sorted(row['id'] for row in index['items']), 'deletedId': deleted, 'deletedExists': (profile / 'capture-archive-test' / (deleted + '.png')).exists()})
         shutil.copyfile(profile / 'mouse-660-welcome-receipt.json', output / 'mouse-660-welcome-receipt.json')
+        if support.VERSION == '6.0.64':
+            summary['tools64'] = {name: identity(output / name) for name in ('tools64-capture.json', 'tools64-controls.json')}
         summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
         write(output / 'notebook-summary.json', summary); verify(output, package, tree, binding, execution)
         print('MOUSE_662_NOTEBOOK_NATIVE_PASS', args.source, args.run, args.attempt, flush=True)

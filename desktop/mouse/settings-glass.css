@@ -123,6 +123,11 @@ html[data-theme=dark] #workspace #settings-dialog {
   scrollbar-color: var(--settings-control-line) transparent;
   scroll-padding-block: 22px;
 }
+/* Mac's transparent shell is composed above live WebContentsViews. Retain a
+   raster layer for the already-built section content and prepare scrolling
+   before movement, instead of repeatedly promoting it as new rows enter. */
+:root[data-platform=darwin] #settings-dialog .settings-main{will-change:scroll-position}
+:root[data-platform=darwin] #settings-dialog .settings-sections{transform:translateZ(0);backface-visibility:hidden;content-visibility:visible}
 #settings-dialog .settings-page-heading { margin: 0 0 20px; }
 #settings-dialog .settings-eyebrow {
   display: block;

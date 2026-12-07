@@ -1,8 +1,8 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac63 — исправление мигания плашки раскладки, в работе.** [Задача/точный repro](docs/desktop/2026-12-07-macos-input-correction-stability.md). Владелец сообщил о hide/show при наборе; подтверждён сброс на неполном слове в anchored Mac-пути. Ветка `mouse/macos-input-stable63` от опубликованного2035505a. Новые unit/посимвольные renderer/native проверки и62→63 требуются до публикации; текущий канал остаётся62.
+07.12.2026 KRAT. **Mac64 — цвета, скриншоты и расширения, в работе.** [Поручение/приёмка](docs/desktop/2026-12-07-macos-colors-capture-extensions.md). Только Mac: HEX/пипетка без затемнения, прокрутка настроек, текст по месту/палитра/пиксельная лупа/верхние инструменты снимка, иконки расширений, кнопка окна. Ветка `mouse/macos-tools64` от опубликованного3ef8811b. Нативная приёмка и63→64 обязательны; канал остаётся63.
 
-**Mac6.0.62 опубликован:** source2035505a/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47687344913), publisherdafae798/[47689921789/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47689921789): SUCCESS. [Задача/история](docs/desktop/2026-12-06-macos-notebook-files-ui.md), [audit](docs/desktop/evidence/mouse662-macos-publication.json). Дом/комнаты/уведомления, Блокнот, файлы и UI включены. Пределы: ad-hoc, физический Mac не проверен; один fresh HEIC кадр NOT_CONFIRMED при правильных decoded данных и видимом Source14 кадре. [История61](docs/desktop/2026-12-06-macos-room-tabs-ui.md).
+**Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 
 ## Android62 — опубликован
 
@@ -12,7 +12,7 @@
 
 [Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
 
-База сайта: Mac62/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 07.12, независимый полный DMG GET PASS, все три feed blobs совпали; прямой DNS blocked.
+База сайта: Mac63/Win56/Linux42; [site audit (история62/63)](docs/website/2026-11-22-mouse-black-launch.md) 07.12 09:28, run47732284441/2, полный DMG GET PASS, 27/27 сверок feeds/catalog; прямой DNS blocked.
 
 ## Предыдущая публичная база59
 

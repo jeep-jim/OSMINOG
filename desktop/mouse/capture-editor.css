@@ -13,3 +13,36 @@
 #capture-palette .capture-hex-label{margin-top:12px}#capture-palette #capture-hex{flex:1 1 0;width:auto;min-width:9ch;height:30px;padding:4px 7px;font:12px ui-monospace,monospace;text-transform:uppercase}#capture-hex[aria-invalid=true]{border-color:#ee364b}
 #capture-color-error{display:block;margin-top:6px;font-size:11px;line-height:1.4;color:var(--text)}#capture-color-error[hidden]{display:none}#capture-palette :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #capture-dialog [data-tool=move] svg{display:block;pointer-events:none}
+
+/* macOS: one compact toolbar, the remaining viewport belongs to the bitmap. */
+#capture-dialog[data-capture-mac=true]{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-sizing:border-box}
+#capture-dialog[data-capture-mac=true]>header{position:relative;z-index:12;display:flex;align-items:center;gap:8px;min-height:46px;height:auto;padding:5px 8px;flex:none;-webkit-app-region:no-drag;box-sizing:border-box}
+#capture-dialog[data-capture-mac=true]>header>strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#capture-dialog[data-capture-mac=true] #capture-status{position:absolute;left:10px;top:calc(100% + 5px);max-width:calc(100% - 20px);padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--panel) 94%,transparent);font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:7}
+#capture-dialog[data-capture-mac=true] .capture-tools{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0;border:0;min-width:0}
+#capture-dialog[data-capture-mac=true] .capture-tools button{height:30px;min-height:30px;padding:3px 7px;white-space:nowrap}
+#capture-dialog[data-capture-mac=true] .capture-tools [data-tool]{width:30px;padding:3px}
+#capture-dialog[data-capture-mac=true] #capture-close{flex:none;align-self:flex-start;width:30px;height:30px;min-height:30px;padding:0;margin:2px 0}
+#capture-dialog[data-capture-mac=true] .capture-stage{padding:0;overflow:hidden;isolation:isolate}
+#capture-dialog[data-capture-mac=true]>footer{display:none}
+#capture-dialog[data-capture-mac=true] #capture-text{display:none}
+#capture-dialog[data-capture-mac=true] .capture-size-control{display:flex;flex-direction:column;justify-content:center;gap:0;width:72px;height:34px;margin:0 3px;padding:0;flex:none}
+#capture-dialog[data-capture-mac=true] #capture-width-value{font-size:10px;line-height:13px;text-align:center;color:var(--text);white-space:nowrap}
+#capture-dialog[data-capture-mac=true] #capture-width{width:72px;height:17px;min-height:17px;padding:0;margin:0}
+#capture-dialog[data-capture-mac=true] #capture-font{width:48px;height:30px;min-height:30px}
+#capture-dialog[data-capture-mac=true][data-tool=text] #capture-canvas{cursor:text}
+#capture-dialog[data-capture-mac=true][data-picking=true] #capture-canvas{cursor:crosshair}
+#capture-dialog[data-capture-mac=true] #capture-palette{z-index:30}
+#capture-dialog[data-capture-mac=true] .capture-palette-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+#capture-dialog[data-capture-mac=true] .capture-palette-actions button{flex:1;font-size:11px;height:30px;min-height:30px;padding:4px}
+#capture-dialog[data-capture-mac=true] .capture-inline-text{position:absolute;z-index:10;box-sizing:content-box;display:block;resize:none;overflow:auto;margin:0;padding:0;border:0;border-radius:2px;outline:1px dashed var(--accent);outline-offset:3px;background:color-mix(in srgb,var(--panel) 86%,transparent);font-family:-apple-system,Arial,sans-serif;font-weight:400;font-style:normal;font-variant:normal;line-height:1.2;letter-spacing:normal;white-space:pre;min-width:0;min-height:0;text-align:left;text-transform:none;box-shadow:none;-webkit-user-select:text;user-select:text}
+#capture-dialog[data-capture-mac=true] .capture-text-hint{position:absolute;z-index:10;pointer-events:none;font-size:10px;line-height:16px;padding:2px 5px;background:var(--panel);color:var(--text);border-radius:4px;white-space:nowrap}
+#capture-dialog[data-capture-mac=true] .capture-inline-text[hidden],#capture-dialog[data-capture-mac=true] .capture-text-hint[hidden],#capture-pixel-lens[hidden]{display:none}
+#capture-pixel-lens{position:absolute;z-index:11;pointer-events:none;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;width:170px;padding:7px;border:1px solid #ffffff8c;border-radius:9px;background:#142034;color:#fff;box-shadow:0 5px 22px #0006;font-size:10px;line-height:1.3}
+#capture-pixel-lens canvas{display:block;width:132px;height:132px;align-self:center;image-rendering:pixelated;border:1px solid #ffffff80;border-radius:0}
+#capture-pixel-lens .capture-lens-size{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#capture-pixel-lens .capture-lens-color{font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#capture-dialog[data-capture-mac=true] .capture-shutter-feedback:is([data-kind=save],[data-kind=copy]) .capture-feedback-badge{flex-direction:column;gap:10px;padding:24px 34px;border:0;border-radius:22px;box-shadow:0 10px 44px #0005}
+#capture-dialog[data-capture-mac=true] .capture-shutter-feedback:is([data-kind=save],[data-kind=copy]) .capture-feedback-badge svg{width:76px;height:76px;stroke-width:2.3}
+#capture-dialog[data-capture-mac=true] .capture-shutter-feedback:is([data-kind=save],[data-kind=copy]) .capture-feedback-badge strong{font-size:20px}
+@media(max-width:800px){#capture-dialog[data-capture-mac=true] .capture-tools{gap:3px}#capture-dialog[data-capture-mac=true] #capture-all{font-size:11px}}

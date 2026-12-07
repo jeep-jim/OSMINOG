@@ -14,6 +14,8 @@ static void clearPaneTrim();
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
 static BOOL hasSaved=NO,menuHeld=NO;
+static NSColorSampler* mouseActiveColorSampler=nil;
+static BOOL mouseColorSamplerActive=NO;
 static NSApplicationPresentationOptions savedOptions,hoverOptions;
 static NSHashTable<NSView*>* hiddenTitleViews;
 static NSHashTable<NSWindow*>* hiddenTitleWindows;
@@ -134,7 +136,7 @@ static void boolean(napi_env e,napi_value o,const char* k,bool x){napi_value v;n
 static void number(napi_env e,napi_value o,const char* k,double x){napi_value v;napi_create_double(e,x,&v);napi_set_named_property(e,o,k,v);}
 static napi_value state(napi_env e,napi_callback_info info){
  suppressTitleChrome();napi_value o;napi_create_object(e,&o);NSWindow* w=mouseWindow;auto p=NSApp.currentSystemPresentationOptions;
- boolean(e,o,"attached",w!=nil);boolean(e,o,"fullscreen",fullscreen());boolean(e,o,"appActive",NSApp.active);boolean(e,o,"keyWindow",w.keyWindow);boolean(e,o,"held",menuHeld);boolean(e,o,"titled",(w.styleMask&NSWindowStyleMaskTitled)!=0);number(e,o,"styleMask",w.styleMask);
+ boolean(e,o,"colorSamplerActive",mouseColorSamplerActive);boolean(e,o,"attached",w!=nil);boolean(e,o,"fullscreen",fullscreen());boolean(e,o,"appActive",NSApp.active);boolean(e,o,"keyWindow",w.keyWindow);boolean(e,o,"held",menuHeld);boolean(e,o,"titled",(w.styleMask&NSWindowStyleMaskTitled)!=0);number(e,o,"styleMask",w.styleMask);
  boolean(e,o,"menuVisible",NSMenu.menuBarVisible);boolean(e,o,"menuHidden",(p&NSApplicationPresentationHideMenuBar)!=0);boolean(e,o,"appleMenuDisabled",(p&NSApplicationPresentationDisableAppleMenu)!=0);
  boolean(e,o,"systemDark",[[NSUserDefaults.standardUserDefaults stringForKey:@"AppleInterfaceStyle"] isEqualToString:@"Dark"]);
  number(e,o,"presentation",NSApp.presentationOptions);number(e,o,"systemPresentation",p);number(e,o,"activationPolicy",NSApp.activationPolicy);
@@ -448,6 +450,7 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;
  else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"PASTE")){code=9;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"COPY")){code=8;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"SAVE")){code=1;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"FIND")){code=3;modifiers=kCGEventFlagMaskCommand;}else valid=false;
  if(!valid){napi_throw_error(e,nullptr,"Unsupported native menu key");return nullptr;}
@@ -459,7 +462,7 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 static bool nativeTypingProbeAllowed(){
- const char* typing=std::getenv("MOUSE_663_NATIVE_TYPING");
+ const char* typing=std::getenv([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.64"]?"MOUSE_664_NATIVE_TYPING":"MOUSE_663_NATIVE_TYPING");
  return nativeInputProbeAllowed()&&typing&&std::strcmp(typing,"1")==0&&
   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]&&
   NSThread.isMainThread&&NSApp.isActive&&mouseWindow&&mouseWindow.isKeyWindow&&NSApp.keyWindow==mouseWindow;
@@ -612,7 +615,9 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
  if(destination)CFRelease(destination);if(encoded)CFRelease(encoded);if(image)CGImageRelease(image);if(properties)CFRelease(properties);if(source)CFRelease(source);if(data)CFRelease(data);
  if(failure){napi_throw_error(e,nullptr,failure);return nullptr;}return result;
 }
+#include "mouse-native/color-sampler-napi.h"
 static napi_value init(napi_env e,napi_value exports){
+ napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
  napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;

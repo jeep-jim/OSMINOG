@@ -46,6 +46,7 @@
 :root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) [data-window=minimize]{color:#985700}
 :root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) [data-window=zoom]{color:#006500}
 :root[data-platform=darwin] .toolbar .traffic-space button svg{display:block;width:9px;height:9px;flex:none;pointer-events:none}
+:root[data-platform=darwin] .toolbar .traffic-space [data-window=zoom] svg{width:10px;height:10px}
 .mouse-fullscreen-glyph{display:block;margin:auto;flex:none;pointer-events:none}
 
 /* Mac header/footer tools share the bar's surface until hovered. Tab cards and

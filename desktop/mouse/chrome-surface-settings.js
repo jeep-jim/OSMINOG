@@ -14,13 +14,23 @@
   {id:'forest',name:'Лес',light:['#CFEBDC','#D7E8CE'],dark:['#1E5148','#243C42']},
   {id:'sand',name:'Песок',light:['#F3E6CA','#F2DCC8'],dark:['#594B30','#403C3D']}
  ]);
- function markup({heading}){
+ function parseHex(value){
+  if(typeof value!=='string'||value.length>32)return null;
+  const match=/^#?([a-f\d]{3}|[a-f\d]{6})$/i.exec(value.trim());
+  return match?'#'+(match[1].length===3?Array.from(match[1],c=>c+c).join(''):match[1]).toUpperCase():null;
+ }
+ function markup({heading,platform}){
+  const mac=platform==='darwin';
+  const colorControl=(def,field,label)=>{
+   const suffix=field==='endColor'?'end-color':'color',id='surface-'+def.id+'-'+suffix,value=field==='endColor'?'#121B2A':'#253144',title=label+': '+def.title;
+   return `<div class="surface-color-field" ${field==='endColor'?`data-surface-gradient="${def.id}"`:''}><label for="${id}-value" ${field==='color'?`data-surface-color-label="${def.id}"`:''}>${label}</label><div class="surface-color-control"><input type="color" id="${id}" data-surface="${def.id}" data-surface-field="${field}" value="${value}" aria-label="${title}"><input type="text" class="surface-color-code" id="${id}-value" data-surface="${def.id}" data-surface-hex="${field}" value="${value}" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="HEX · ${title}" aria-describedby="${id}-hint"><button type="button" class="surface-color-pick" data-surface="${def.id}" data-surface-pick="${field}" title="Взять цвет с экрана" aria-label="Пипетка · ${title}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M12 7l5 5-8 8H4v-5Z"/><path d="m15 6 3-3a2.1 2.1 0 0 1 3 3l-3 3"/></svg></button></div><div class="surface-color-actions"><button type="button" data-surface="${def.id}" data-surface-copy="${field}">Копировать</button><button type="button" data-surface="${def.id}" data-surface-paste="${field}">Вставить</button></div><small id="${id}-hint" class="surface-color-hint" aria-live="polite"></small></div>`;
+  };
   const card=def=>`<section class="settings-card chrome-surface-card" data-settings-section="surface-${def.id}" data-pages="surfaces" data-keywords="${def.id} color gradient opacity цвет градиент прозрачность непрозрачность панель фон" hidden>
    ${heading(def.icon,def.tone,def.title,def.hint)}
    ${def.id==='workspace'?'':`<label class="settings-switch surface-glass-toggle" data-mac-glass><span class="settings-control-copy"><strong>Применить стекло</strong><small>Сохраняет выбранный цвет и добавляет прозрачность.</small></span><input id="surface-${def.id}-glass" type="checkbox" role="switch" data-surface-glass="${def.id}"></label>`}
    <div class="surface-mode" role="group" aria-label="Заливка: ${def.title}"><button type="button" data-surface="${def.id}" data-surface-mode="solid" aria-pressed="true">Один цвет</button><button type="button" data-surface="${def.id}" data-surface-mode="gradient" aria-pressed="false">Градиент</button></div>
    <div class="surface-presets" role="group" aria-label="Палитры: ${def.title}">${presets.map(p=>`<button type="button" class="surface-swatch" data-surface="${def.id}" data-surface-preset="${p.id}" aria-label="${p.name}: ${def.title}" title="${p.name}"><span aria-hidden="true"></span></button>`).join('')}</div>
-   <div class="surface-colors"><label for="surface-${def.id}-color"><span data-surface-color-label="${def.id}">Цвет</span><span class="surface-color-control"><input type="color" id="surface-${def.id}-color" data-surface="${def.id}" data-surface-field="color" value="#253144"><output id="surface-${def.id}-color-value" for="surface-${def.id}-color">#253144</output></span></label><label for="surface-${def.id}-end-color" data-surface-gradient="${def.id}"><span>Второй цвет</span><span class="surface-color-control"><input type="color" id="surface-${def.id}-end-color" data-surface="${def.id}" data-surface-field="endColor" value="#121B2A"><output id="surface-${def.id}-end-color-value" for="surface-${def.id}-end-color">#121B2A</output></span></label></div>
+   <div class="surface-colors">${mac?colorControl(def,'color','Цвет')+colorControl(def,'endColor','Второй цвет'):`<label for="surface-${def.id}-color"><span data-surface-color-label="${def.id}">Цвет</span><span class="surface-color-control"><input type="color" id="surface-${def.id}-color" data-surface="${def.id}" data-surface-field="color" value="#253144"><output id="surface-${def.id}-color-value" for="surface-${def.id}-color">#253144</output></span></label><label for="surface-${def.id}-end-color" data-surface-gradient="${def.id}"><span>Второй цвет</span><span class="surface-color-control"><input type="color" id="surface-${def.id}-end-color" data-surface="${def.id}" data-surface-field="endColor" value="#121B2A"><output id="surface-${def.id}-end-color-value" for="surface-${def.id}-end-color">#121B2A</output></span></label>`}</div>
    <div class="surface-slider" data-surface-gradient="${def.id}"><label for="surface-${def.id}-angle">Направление</label><output id="surface-${def.id}-angle-value" for="surface-${def.id}-angle">135°</output><input type="range" id="surface-${def.id}-angle" data-surface="${def.id}" data-surface-field="angle" min="0" max="359" step="1" value="135"></div>
    ${def.id==='workspace'?'':`<div class="surface-slider"><label for="surface-${def.id}-opacity" data-surface-opacity-label="${def.id}">Непрозрачность</label><output id="surface-${def.id}-opacity-value" for="surface-${def.id}-opacity">100%</output><input type="range" id="surface-${def.id}-opacity" data-surface="${def.id}" data-surface-field="opacity" min="0" max="100" step="1" value="100" aria-describedby="surface-${def.id}-opacity-hint"><small id="surface-${def.id}-opacity-hint">Прозрачность фона; текст и кнопки остаются читаемыми.</small></div>`}
   </section>`;
@@ -31,8 +41,10 @@
    <div class="surface-theme-footer"><p id="surface-theme-note" class="hint">Изменения сразу видны в Доме.</p><button type="button" id="surface-theme-reset">Сбросить эту тему</button></div>
   </section>${definitions.map(card).join('')}`;
  }
- function create({dialog,model,setAppearance,setTheme}){
+ function create({dialog,model,setAppearance,setTheme,N={},status=()=>{}}){
   const A=root.MouseAppearance,$=selector=>dialog.querySelector(selector),$$=selector=>dialog.querySelectorAll(selector);
+  const doc=dialog.ownerDocument||root.document,view=doc?.defaultView||root;
+  let revision=0,picking=false;
   const theme=()=>model.theme==='dark'?'dark':'light';
   function change(name,values){setAppearance(A.changeSurface(model.appearance,theme(),name,values));sync();}
   function sync(){
@@ -47,7 +59,10 @@
     for(const field of ['color','endColor','angle','opacity']){
      const suffix=field==='endColor'?'end-color':field,input=$('#surface-'+name+'-'+suffix),output=$('#surface-'+name+'-'+suffix+'-value');if(!input)continue;
      const string=String(value[field]);if(input.value.toUpperCase()!==string.toUpperCase())input.value=string;
-     output.textContent=string+(field==='angle'?'°':field==='opacity'?'%':'');
+     if(output?.dataset?.surfaceHex){
+      if(doc.activeElement!==output||output.dataset.colorTheme!==selected){output.value=string;output.setAttribute('aria-invalid','false');}
+      output.dataset.colorTheme=selected;
+     }else if(output)output.textContent=string+(field==='angle'?'°':field==='opacity'?'%':'');
     }
     for(const button of $$('[data-surface="'+name+'"][data-surface-preset]')){
      const p=presets.find(item=>item.id===button.dataset.surfacePreset),colors=p[selected];button.style.setProperty('--surface-swatch',A.surfaceCSS({...value,color:colors[0],endColor:colors[1],opacity:100}));button.setAttribute('aria-pressed',String(value.color===colors[0]&&(value.mode==='solid'||value.endColor===colors[1])));
@@ -62,9 +77,68 @@
   for(const button of $$('[data-surface-mode]'))button.addEventListener('click',()=>change(button.dataset.surface,{mode:button.dataset.surfaceMode}));
   for(const button of $$('[data-surface-preset]'))button.addEventListener('click',()=>{const colors=presets.find(p=>p.id===button.dataset.surfacePreset)[theme()];change(button.dataset.surface,{color:colors[0],endColor:colors[1]});});
   for(const input of $$('[data-surface-field]'))input.addEventListener('input',()=>change(input.dataset.surface,{[input.dataset.surfaceField]:input.type==='range'?Number(input.value):input.value}));
+  const code=(name,field)=>$('#surface-'+name+'-'+(field==='endColor'?'end-color':'color')+'-value');
+  function notice(input,text,error=false){
+   const hint=$('#'+input.id.replace(/-value$/,'-hint'));if(hint)hint.textContent=text;
+   input.setAttribute('aria-invalid',String(error));
+  }
+  function commit(input,{final=false}={}){
+   const value=parseHex(input.value);
+   if(!value){if(final)notice(input,'Введите HEX: #A1B2C3',true);return false;}
+   change(input.dataset.surface,{[input.dataset.surfaceHex]:value});notice(input,'');
+   if(final)input.value=value;
+   return true;
+  }
+  const context=()=>({theme:theme(),privateMode:model.privateMode,epoch:model.state?.snapshot?.epoch,revision});
+  const current=saved=>saved.revision===revision&&saved.theme===theme()&&saved.privateMode===model.privateMode&&saved.epoch===model.state?.snapshot?.epoch&&dialog.open;
+  for(const input of $$('[data-surface-hex]')){
+   input.addEventListener('input',()=>commit(input));
+   input.addEventListener('change',()=>commit(input,{final:true}));
+   input.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();event.stopPropagation();commit(input,{final:true});}
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();input.value=A.getSurface(model.appearance,theme(),input.dataset.surface)[input.dataset.surfaceHex];notice(input,'');}
+   });
+  }
+  async function clipboard(button,action){
+   const field=button.dataset[action==='copy'?'surfaceCopy':'surfacePaste'],input=code(button.dataset.surface,field),saved=context(),draft=input.value;
+   try{
+    if(typeof N.colorClipboard!=='function')throw Error('Буфер обмена недоступен. Используйте ⌘C и ⌘V в поле цвета.');
+    if(action==='copy'&&!commit(input,{final:true}))return;
+    const result=await N.colorClipboard(action,action==='copy'?parseHex(input.value):undefined);
+    if(!current(saved)||action==='paste'&&input.value!==draft)return;
+    if(action==='paste'){
+     const value=parseHex(result?.color);if(!value)throw Error('В буфере нужен HEX: #A1B2C3');
+     input.value=value;commit(input,{final:true});input.focus({preventScroll:true});input.select();
+    }
+    notice(input,action==='copy'?'Скопировано':'Цвет вставлен');
+   }catch(error){if(current(saved)){notice(input,error.message,true);status(error.message);}}
+  }
+  for(const button of $$('[data-surface-copy]'))button.addEventListener('click',()=>void clipboard(button,'copy'));
+  for(const button of $$('[data-surface-paste]'))button.addEventListener('click',()=>void clipboard(button,'paste'));
+  async function pick(button){
+   if(picking||typeof N.pickColor!=='function')return;
+   const field=button.dataset.surfacePick,input=code(button.dataset.surface,field),saved=context(),main=$('.settings-main'),scrollTop=main?.scrollTop;
+   picking=true;doc.body.classList.add('surface-color-picking');button.disabled=true;notice(input,'');
+   const escape=event=>{if(event.key==='Escape')event.stopPropagation();};doc.addEventListener('keydown',escape,true);
+   try{
+    // Let the transparent shell paint once with Settings and its scrim absent.
+    // Native sampling then sees the original page/chrome, without resizing it.
+    await new Promise(resolve=>view.requestAnimationFrame(()=>view.requestAnimationFrame(resolve)));
+    if(!current(saved))return;
+    const result=await N.pickColor();
+    if(!current(saved)||result?.cancelled)return;
+    const value=parseHex(result?.color);if(!value)throw Error('Не удалось получить цвет.');
+    input.value=value;commit(input,{final:true});notice(input,'Цвет выбран');
+   }catch(error){if(current(saved)){notice(input,error.message,true);status(error.message);}}
+   finally{
+    doc.body.classList.remove('surface-color-picking');doc.removeEventListener('keydown',escape,true);button.disabled=false;picking=false;
+    if(current(saved)){if(main)main.scrollTop=scrollTop;button.focus({preventScroll:true});}
+   }
+  }
+  for(const button of $$('[data-surface-pick]')){button.disabled=typeof N.pickColor!=='function';button.addEventListener('click',()=>void pick(button));}
   $('#surface-theme-reset').addEventListener('click',()=>{setAppearance(A.resetSurfaces(model.appearance,theme()));sync();});
-  sync();return Object.freeze({sync});
+  sync();return Object.freeze({sync,cancel(){revision++;}});
  }
- const api=Object.freeze({page,definitions,presets,markup,create});
+ const api=Object.freeze({page,definitions,presets,markup,create,parseHex});
  if(typeof module==='object'&&module.exports)module.exports=api;else root.MouseChromeSurfaceSettings=api;
 })(globalThis);

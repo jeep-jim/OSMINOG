@@ -21,7 +21,7 @@ test('build and IPC isolate the manager to the persistent page session and trust
  assert.match(preload,/extensions:\(action,args\)=>ipcRenderer\.invoke\('mouse:extensions',action,args\)/);
  assert.match(build,/'mouse-extensions\.cjs'/);
 });
-function storeManagerFixture(){
+function storeManagerFixture({platform='linux'}={}){
  const vm=require('node:vm');
  class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.textContent='';this.className='';this.isConnected=true;this.listeners={};this.open=false;}
@@ -29,7 +29,8 @@ function storeManagerFixture(){
   setAttribute(name,value){this.attributes[name]=value}addEventListener(event,fn){this.listeners[event]=fn}focus(){}cloneNode(){return new Element(this.tagName)}
   close(){this.open=false;this.listeners.close?.()}
   querySelector(selector){return this.querySelectorAll(selector)[0]||null}
-  querySelectorAll(selector){return this.children.flatMap(child=>[...(selector==='svg'?child.tagName==='SVG':child.className.split(' ').includes(selector.slice(1)))?[child]:[],...child.querySelectorAll(selector)])}
+  getBoundingClientRect(){return{x:40,y:50,width:100,height:30}}
+  querySelectorAll(selector){return this.children.flatMap(child=>[...(/^[a-z]+$/.test(selector)?child.tagName===selector.toUpperCase():child.className.split(' ').includes(selector.slice(1)))?[child]:[],...child.querySelectorAll(selector)])}
  }
  const nodes=new Map(['tray','button','pins','dialog','list','install','status','title','note'].map(id=>['mouse-extensions-'+id,new Element()]));
  nodes.get('mouse-extensions-button').append(new Element('svg'));
@@ -39,7 +40,7 @@ function storeManagerFixture(){
   result:{result:'user_cancelled',extensions:[]},flush:()=>new Promise(resolve=>setImmediate(resolve)),observe:()=>observer()};
  const context=vm.createContext({document,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
  vm.runInContext(read('mouse/extensions.js'),context);
- context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{extensions:async(action,args)=>{
+ context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{platform,extensions:async(action,args)=>{
   calls.push({action,args});if(action==='store-page')return typeof f.page==='function'?f.page(args):f.page;
   if(action==='install-store-page')return typeof f.result==='function'?f.result(args):f.result;
   return f.entries;
@@ -48,6 +49,30 @@ function storeManagerFixture(){
  f.open=async()=>{nodes.get('mouse-extensions-button').onclick();await f.flush()};
  return f;
 }
+test('Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource',async()=>{
+ const f=storeManagerFixture({platform:'darwin'}),icon='data:image/png;base64,'+'A'.repeat(50000);
+ f.entries.push({id:'a'.repeat(32),name:'Long extension name with visible identity',version:'12.3',source:'chrome-web-store',enabled:true,pinned:true,browserAction:true,optionsPage:true,icon});
+ await f.flush();await f.open();
+ const row=f.nodes.get('mouse-extensions-list').children[0],heading=row.querySelector('.mouse-extension-heading'),actions=row.querySelector('.mouse-extension-actions');
+ assert.ok(heading);assert.notEqual(heading,actions);assert.equal(heading.querySelector('strong').textContent,f.entries[0].name);
+ assert.equal(heading.querySelector('img').src,icon);assert.match(heading.querySelector('.mouse-extension-detail').textContent,/12\.3 · Chrome Web Store · Включено/);
+ const pin=f.nodes.get('mouse-extensions-pins').children[0];assert.equal(pin.querySelector('img').src,icon);assert.equal(pin.attributes['aria-label'],f.entries[0].name);
+ const options=actions.children.find(b=>b.dataset.action==='options');assert.ok(options);options.onclick();await f.flush();
+ const call=f.calls.find(c=>c.action==='open-page');assert.equal(call.args.id,f.entries[0].id);assert.equal(call.args.kind,'options');
+});
+test('Mac icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load',async()=>{
+ const f=storeManagerFixture({platform:'darwin'});f.entries.push({id:'a'.repeat(32),name:'Owned image fallback',enabled:true,pinned:true,icon:'https://untrusted.example/icon.png'});
+ await f.flush();await f.open();
+ let icon=f.nodes.get('mouse-extensions-list').children[0].querySelector('.mouse-extension-icon');assert.equal(icon.querySelector('img'),null);assert.equal(icon.dataset.fallback,'true');assert.ok(icon.querySelector('svg'));
+ f.nodes.get('mouse-extensions-dialog').close();f.entries[0].icon='data:image/png;base64,AAAA';await f.open();
+ icon=f.nodes.get('mouse-extensions-list').children[0].querySelector('.mouse-extension-icon');assert.ok(icon.querySelector('img'));icon.querySelector('img').onerror();assert.equal(icon.querySelector('img'),null);assert.equal(icon.dataset.fallback,'true');
+});
+test('Mac disabled and failed extensions keep identity but cannot open or expose settings',async()=>{
+ const f=storeManagerFixture({platform:'darwin'});f.entries.push({id:'a'.repeat(32),name:'Owned disabled extension',version:'1',enabled:false,pinned:true,browserAction:true,optionsPage:true,source:'chrome-web-store'});
+ await f.flush();await f.open();const row=f.nodes.get('mouse-extensions-list').children[0],actions=row.querySelector('.mouse-extension-actions').children;
+ assert.equal(f.nodes.get('mouse-extensions-pins').children.length,0);assert.equal(row.querySelector('.mouse-extension-name').textContent,f.entries[0].name);
+ assert.equal(actions.some(b=>['options','activate'].includes(b.dataset.action)),false);assert.equal(actions.find(b=>b.dataset.action==='set-pinned').disabled,true);
+});
 test('the browser install control appears only for a verified current store page and reports the real result',async()=>{
  const f=storeManagerFixture();await f.flush();assert.equal(f.install.hidden,true);
  f.page=null;await f.open();assert.equal(f.install.hidden,true);

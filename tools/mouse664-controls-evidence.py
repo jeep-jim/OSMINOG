@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Recompute Mac64 screen-color/settings/extension evidence from installed bytes.
+
+The reader consumes the additional controls ledger from the same installed
+process as notebook WRITE. It accepts neither a passed flag nor screenshots
+alone: native inputs, exact bindings, source pixels, geometry and visible ink
+must agree. Physical trackpad/device and Store compatibility stay unverified.
+"""
+from __future__ import annotations
+import base64
+from collections import Counter
+import hashlib
+import importlib.util
+import json
+import math
+from pathlib import Path
+import re
+
+
+def need(condition, message):
+    if not condition:
+        raise ValueError('Mouse64 controls: ' + message)
+
+
+def finite(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+spec = importlib.util.spec_from_file_location('mouse664_controls_png', Path(__file__).with_name('mouse660-avatar-pixels.py'))
+pixels = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pixels)
+
+
+def bounded_json(file):
+    need(file.is_file() and not file.is_symlink() and file.stat().st_size <= 32 * 1024**2, 'bounded regular JSON required')
+    return json.loads(file.read_text())
+
+
+def exact_png(directory, proof):
+    need(type(proof) is dict and re.fullmatch(r'[a-z0-9-]+\.png', proof.get('name', '')), 'flat named PNG required')
+    file = directory / proof['name']
+    need(file.is_file() and not file.is_symlink() and file.stat().st_size <= 16 * 1024**2, 'bounded regular PNG required')
+    raw = file.read_bytes()
+    need(proof.get('size') == len(raw) and proof.get('sha256') == hashlib.sha256(raw).hexdigest(), 'PNG bytes differ: ' + proof['name'])
+    image = pixels.decode_png(raw)
+    need(proof.get('width') == image['width'] and proof.get('height') == image['height'], 'PNG dimensions differ')
+    return image
+
+
+def rect(value):
+    need(type(value) is dict and all(finite(value.get(key)) for key in ('x', 'y', 'width', 'height'))
+         and value['width'] > 0 and value['height'] > 0, 'finite positive rectangle required')
+    return value
+
+
+def map_css(image, proof, box):
+    bounds, content, box = rect(proof.get('bounds')), rect(proof.get('contentBounds')), rect(box)
+    zoom = proof.get('shellZoom')
+    need(finite(zoom) and .25 <= zoom <= 5, 'native shell zoom missing')
+    sx, sy = image['width']/bounds['width'], image['height']/bounds['height']
+    need(.5 <= sx <= 4 and .5 <= sy <= 4 and abs(sx-sy) <= 1/min(bounds['width'], bounds['height']), 'PNG/native scale differs')
+    x = (content['x']-bounds['x']+box['x']*zoom)*sx
+    y = (content['y']-bounds['y']+box['y']*zoom)*sy
+    result = {'x': math.ceil(x), 'y': math.ceil(y), 'width': math.floor(box['width']*zoom*sx)-2,
+              'height': math.floor(box['height']*zoom*sy)-2}
+    need(result['x'] >= 0 and result['y'] >= 0 and result['width'] > 0 and result['height'] > 0
+         and result['x']+result['width'] <= image['width'] and result['y']+result['height'] <= image['height'], 'mapped controls outside actual window PNG')
+    return result
+
+
+def sample(image, x, y):
+    need(0 <= x < image['width'] and 0 <= y < image['height'], 'pixel outside image')
+    offset = (y*image['width']+x)*4
+    return image['data'][offset:offset+4]
+
+
+def scroll_ink(first, settled, area):
+    """Require the first capture to contain the settled view's visible edges.
+
+    Sampling every second pixel bounds the work. A solid-color first frame or
+    cropped-out lower rows cannot pass just because background pixels agree.
+    """
+    need((first['width'], first['height']) == (settled['width'], settled['height']), 'scroll capture size changed')
+    edges, matches, compared, changed = 0, 0, 0, 0
+    for y in range(area['y']+3, area['y']+area['height']-3, 2):
+        for x in range(area['x']+3, area['x']+area['width']-14, 2):
+            actual, reference = sample(first, x, y), sample(settled, x, y)
+            need(actual[3] >= 250 and reference[3] >= 250, 'transparent settings raster')
+            difference = max(abs(actual[c]-reference[c]) for c in range(3))
+            compared += 1
+            changed += difference > 36
+            adjacent = (sample(settled, x+2, y), sample(settled, x, y+2))
+            if max(abs(reference[c]-other[c]) for other in adjacent for c in range(3)) >= 45:
+                edges += 1
+                matches += difference <= 36
+    need(compared >= 2000 and edges >= 80, 'settings capture contains insufficient visible controls/ink')
+    need(matches/edges >= .94 and changed/compared <= .025, 'first scroll capture is missing settled content or paints a different frame')
+    return {'comparedPixels': compared, 'edgeSamples': edges, 'matchingEdges': matches,
+            'edgeRecall': matches/edges, 'changedFraction': changed/compared}
+
+
+def native_input(row, pid):
+    need(type(row) is dict and row.get('source') == 'CGEvent' and row.get('pid') == pid and row.get('posted') is True,
+         'installed Quartz click binding differs')
+    need(type(row.get('webContentsId')) is int and row['webContentsId'] > 0
+         and type(row.get('selector')) is str and row['selector'], 'input target identity missing')
+    need(any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
+             for event in row.get('events', [])), 'native click has no trusted target delivery')
+    need(all(finite(row.get('point', {}).get(axis)) for axis in ('x', 'y')), 'native click point missing')
+
+
+def validate_keys(keys, pid):
+    expected = []
+    for theme in ('dark', 'light'):
+        colors = ('#253149', '#30455E', '#182635') if theme == 'dark' else ('#E5EDF8', '#CCDDEF', '#F3F5FA')
+        expected.extend(('#surface-'+name+'-color-value', value) for name, value in zip(('top', 'bottom', 'workspace'), colors))
+        expected.append(('#surface-top-color-value', 'invalid'))
+    need(Counter(row.get('name') for row in keys) == {'SELECT_ALL': 8, 'PASTE': 8, 'ESC': 2}, 'native HEX key scenarios differ')
+    pastes = []
+    for row in keys:
+        need(row.get('pid') == pid and row.get('source') == 'CGEvent' and row.get('posted') is True, 'native HEX keyboard owner differs')
+        if row['name'] == 'SELECT_ALL':
+            selection = row.get('selection', {})
+            need(selection.get('focused') is True and selection.get('start') == 0
+                 and type(selection.get('length')) is int and selection['length'] > 0 and selection.get('end') == selection['length'], 'Select All did not select the actual code field')
+            need(any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get('meta') is True
+                     and all(event.get(key) is False for key in ('control', 'alt', 'shift')) for event in row.get('nativeEvents', [])), 'Cmd+A was not observed natively')
+        else:
+            kind = 'input' if row['name'] == 'PASTE' else 'keydown'
+            need(any(event.get('type') == kind and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', [])), 'native code field key was not delivered')
+        if row['name'] == 'PASTE':
+            pastes.append((row.get('selector'), row.get('textSha256'), row.get('bytes')))
+    need(pastes == [(selector, hashlib.sha256(value.encode()).hexdigest(), len(value)) for selector, value in expected], 'native pasted HEX source differs')
+
+
+def validate_sample(row, source_image):
+    need(row.get('source') == 'AppKit NSColorSampler selected by one CGEvent click' and row.get('posted') is True
+         and row.get('nativeActive') is True and row.get('pointer', {}).get('postAccess') is True
+         and row['pointer'].get('warpResult') == 0, 'real native color sampler input missing')
+    need(1 <= source_image['width'] <= 4 and 1 <= source_image['height'] <= 4, 'original pixel capture is not a one-point sample')
+    rgba = sample(source_image, 0, 0)
+    need(rgba[3] == 255 and row.get('expectedRGB') == list(rgba[:3]), 'expected color not derived from exact source PNG')
+    need(re.fullmatch(r'#[0-9A-F]{6}', row.get('color', '')), 'sampler color is not normalized RGB')
+    actual = [int(row['color'][index:index+2], 16) for index in (1, 3, 5)]
+    need(row.get('actualRGB') == actual and all(abs(a-b) <= 2 for a, b in zip(actual, rgba[:3])), 'sampler read dimmed or different pixels')
+    before, after, cancel = row.get('before', {}), row.get('after', {}), row.get('cancelled', {})
+    need(before.get('picking') is True and before.get('visibility') == 'hidden' and before.get('dimDisplay') == 'none', 'settings scrim/panel still covered original pixels')
+    for value in (after, cancel):
+        need(value.get('open') is True and value.get('picking') is False and value.get('visibility') == 'visible'
+             and value.get('theme') == row.get('theme'), 'picker failed to restore the same settings')
+        field = next((field for field in value.get('fields', []) if field.get('id') == 'surface-top-color-value'), {})
+        need(field.get('value') == row['color'], 'selection/cancellation changed the chosen color')
+    need(after.get('scrollTop') == before.get('scrollTop'), 'picker reset settings scroll')
+    need(row.get('pageBefore') == row.get('pageAfter') and type(row.get('pageBefore')) is dict, 'sampling resized or reloaded original page')
+    state = row['pageBefore'].get('state', {})
+    need(all(finite(state.get(key)) for key in ('timeOrigin', 'width', 'height', 'x', 'y')) and state['width'] > 0 and state['height'] > 0, 'original page lifecycle missing')
+    need(all(finite(row.get('point', {}).get(key)) for key in ('x', 'y')), 'sampler screen position missing')
+    need(row.get('field', {}).get('width', 0) >= 80 and row['field'].get('height', 0) >= 80, 'owned color target missing')
+
+
+def validate_bindings(value, notebook):
+    need(value.get('schema') == 1 and value.get('version') == '6.0.64' and value.get('passed') is True
+         and value.get('fixtureOnly') is True and value.get('actualInstalled') is True
+         and value.get('physicalUserDeviceVerified') is False and 'failure' not in value, 'complete installed Mac64 ledger required')
+    need(type(value.get('pid')) is int and value['pid'] > 0, 'process identity missing')
+    for key in ('version', 'pid', 'source', 'execution', 'package'):
+        need(value.get(key) == notebook.get(key) and value.get(key) is not None, 'tools/notebook exact '+key+' binding differs')
+
+
+def verify(directory, notebook):
+    directory = Path(directory)
+    value = bounded_json(directory / 'tools64-controls.json')
+    validate_bindings(value, notebook)
+    inputs, keys, captures = value.get('nativeInputs', []), value.get('keys', []), value.get('screenshots', [])
+    need(50 <= len(inputs) <= 160 and 20 <= len(captures) <= 45, 'bounded complete controls scenario required')
+    for row in inputs:
+        native_input(row, value['pid'])
+    validate_keys(keys, value['pid'])
+    registered = {row.get('name'): row for row in captures}
+    need(len(registered) == len(captures), 'duplicate controls screenshot names')
+    decoded = {}
+    window_numbers = set()
+    def image(proof):
+        need(type(proof) is dict and registered.get(proof.get('name')) == proof, 'capture is not bound to the raw ledger')
+        need(proof.get('source') == 'macOS screencapture of owned NSWindow' and proof.get('pid') == value['pid']
+             and proof.get('permissionRequested') is False and type(proof.get('windowNumber')) is int and proof['windowNumber'] > 0, 'capture is not pre-authorized own native window')
+        window_numbers.add(proof['windowNumber'])
+        if proof['name'] not in decoded:
+            decoded[proof['name']] = exact_png(directory, proof)
+        need(decoded[proof['name']]['width'] >= 800 and decoded[proof['name']]['height'] >= 600, 'native controls image is undersized')
+        return decoded[proof['name']]
+    for proof in captures:
+        image(proof)
+    need(len(window_numbers) == 1, 'controls captures changed native windows')
+    appearance = value.get('appearance', {})
+    need(appearance.get('schema') == 1 and appearance.get('passed') is True and appearance.get('actualInstalled') is True
+         and appearance.get('fixtureOnly') is True and appearance.get('physicalUserDeviceVerified') is False
+         and appearance.get('before') == appearance.get('restored') and type(appearance.get('before')) is dict, 'appearance checks or exact restoration missing')
+    need(appearance.get('keys') == [key for key in keys if key.get('name') == 'ESC'], 'Escape code-edit proofs are unbound')
+    for field in ('themes', 'samples', 'scrolling', 'lights'):
+        need([row.get('theme') for row in appearance.get(field, [])] == ['dark', 'light'], 'both appearance themes required: '+field)
+    counts = Counter(row['selector'] for row in inputs)
+    for theme in appearance['themes']:
+        need(theme.get('passed') is True and [row.get('name') for row in theme.get('fields', [])] == ['top', 'bottom', 'workspace'], 'all three editable surfaces required')
+        colors = ('#253149', '#30455E', '#182635') if theme['theme'] == 'dark' else ('#E5EDF8', '#CCDDEF', '#F3F5FA')
+        for row, color in zip(theme['fields'], colors):
+            need(row.get('color') == row.get('systemClipboard') == color and row.get('endColor') == ('#10151E' if theme['theme'] == 'dark' else '#DEE6F1')
+                 and row.get('keyboardPaste') is True and row.get('buttonPaste') is True, 'surface code/copy/paste result differs')
+            for action, field in (('mode', 'gradient'), ('paste', 'endColor'), ('copy', 'color')):
+                need(counts['[data-surface="'+row['name']+'"][data-surface-'+action+'="'+field+'"]'] >= 2, 'surface action lacks native delivery')
+        need(theme.get('after', {}).get('open') is True and theme['after'].get('theme') == theme['theme'], 'edited theme observation missing')
+        image(theme['screenshot'])
+    for row in appearance['samples']:
+        original = row.get('sourcePixel', {})
+        need(original.get('name') == 'appearance-'+row['theme']+'-source-pixel.png' and original.get('source') == 'installed owned loopback WebContents.capturePage', 'original color witness source differs')
+        validate_sample(row, exact_png(directory, original))
+        image(row['undimmed']);image(row['restored'])
+    need(counts['[data-surface="top"][data-surface-pick="color"]'] == 4, 'native selection/cancel actions missing')
+    ink = []
+    for group in appearance['scrolling']:
+        need(group.get('source') == 'Electron WebContents.sendInputEvent mouseWheel' and group.get('syntheticNativeEvent') is True
+             and group.get('physicalTrackpadVerified') is False and 2 <= len(group.get('steps', [])) <= 4, 'bounded honest wheel scenario required')
+        need(len(group.get('events', [])) >= len(group['steps']) and all(event.get('trusted') is True and finite(event.get('deltaY'))
+             and event['deltaY'] > 0 for event in group['events']), 'real Chromium wheel delivery missing')
+        for index, step in enumerate(group['steps']):
+            need(step.get('index') == index and step.get('input', {}).get('type') == 'mouseWheel' and step['input'].get('deltaY', 0) < 0, 'wheel input order differs')
+            before, after, final = step['before'], step['after'], step['final']
+            need(after['scrollTop'] > before['scrollTop'] and final['scrollTop'] == after['scrollTop'] and final['sections'] == after['sections'], 'wheel revealed late/moving section geometry')
+            need(len(after['sections']) == 4 and all(section['display'] != 'none' and section['contentVisibility'] == 'visible' and section['height'] > 0 for section in after['sections']), 'settings content was not already laid out')
+            first, settled = image(step['immediate']), image(step['settled'])
+            for key in ('bounds', 'contentBounds', 'shellZoom'):
+                need(step['immediate'].get(key) == step['settled'].get(key), 'scroll capture geometry changed')
+            area = map_css(settled, step['settled'], after['rect'])
+            ink.append({'theme': group['theme'], 'index': index, **scroll_ink(first, settled, area)})
+    for row in appearance['lights']:
+        idle, hover = row.get('idle', {}), row.get('hover', {})
+        need(idle.get('hover') is False and idle.get('color') == 'rgba(0, 0, 0, 0)' and .1 <= idle.get('opacity', 0) < .8, 'traffic glyph is not muted/hidden at rest')
+        need(hover.get('hover') is True and hover.get('opacity') == 1 and hover.get('viewBox') == '0 0 12 12' and hover.get('width') == hover.get('height') == 10
+             and all(8 <= hover.get('pathBounds', {}).get(key, 0) <= 9 for key in ('width', 'height')), 'compact Mac green glyph geometry differs')
+        image(row['screenshot'])
+    extensions = verify_extensions(value.get('extensions64'), value, image)
+    return {'schema': 1, 'passed': True, 'nativeInputs': len(inputs), 'keyboardInputs': len(keys), 'nativePNGs': len(captures),
+            'appearanceThemes': 2, 'samplerCases': 2, 'scrollInk': ink, 'extensions': extensions,
+            'physicalUserDeviceVerified': False, 'physicalTrackpadVerified': False, 'chromeWebStoreVerified': False}
+
+
+def validate_extension_workspace(extension):
+    before, after = extension.get('workspaceBefore'), extension.get('workspaceAfter')
+    need(type(before) is dict and before == after and type(before.get('layout')) is dict
+         and isinstance(before['layout'].get('desktopId'), str) and before['layout']['desktopId']
+         and type(before['layout'].get('slots')) is dict and type(before.get('pages')) is list
+         and before['pages'], 'extension lifecycle changed or omitted original room state')
+    pages = before['pages']
+    need(all(type(page.get('id')) is str and page['id'] and type(page.get('desk')) is str and page['desk']
+             and type(page.get('webContentsId')) is int and page['webContentsId'] > 0 and page.get('destroyed') is False
+             for page in pages), 'original room page identity missing')
+    ids, contents = {page['id'] for page in pages}, {page['webContentsId'] for page in pages}
+    need(len(ids) == len(contents) == len(pages), 'original room page identities duplicated')
+    cleanup = extension.get('ownedPageCleanup', [])
+    need(len(cleanup) == 2 and len({page.get('id') for page in cleanup}) == 2
+         and len({page.get('webContentsId') for page in cleanup}) == 2, 'two distinct extension page lifecycles required')
+    for page, key in zip(cleanup, ('firstPage', 'secondPage')):
+        need(page.get('id') not in ids and page.get('webContentsId') not in contents and page.get('desk') == before['layout']['desktopId']
+             and re.fullmatch(r'[a-p]{32}', page.get('extensionId', ''))
+             and extension.get(key, {}).get('url') == 'chrome-extension://'+page['extensionId']+'/panel.html'
+             and page.get('destroyed') is True and page.get('inTabs') is False and page.get('inRoomMembers') is False,
+             'extension guest was retained or cleanup touched an original page')
+    need(extension.get('layoutPreserved') is True and extension.get('originalPagesPreserved') is True,
+         'extension room/object preservation assertions missing')
+
+
+def verify_extensions(extension, parent, image):
+    need(type(extension) is dict and extension.get('passed') is True and extension.get('fixtureOnly') is True
+         and extension.get('chromeWebStoreVerified') is False and extension.get('physicalUserDeviceVerified') is False
+         and extension.get('version') == parent['version'] and extension.get('pid') == parent['pid'], 'owned installed extension scenario missing')
+    need(re.fullmatch(r'[a-f0-9-]{36}', extension.get('id', '')) and extension.get('removed') is True, 'extension registry lifecycle missing')
+    validate_extension_workspace(extension)
+    need([row.get('kind') for row in extension.get('dialogs', [])] == ['folder', 'consent']
+         and all(row.get('fixtureResponse') is True for row in extension['dialogs']), 'fixture install consent must stay explicitly labeled')
+    need(extension['dialogs'][1].get('response') == 1, 'fixture extension was not authorized')
+    need(len(extension.get('inputs', [])) >= 12 and all(row in parent['nativeInputs'] for row in extension['inputs']), 'extension native actions are not bound to common ledger')
+    need([row.get('theme') for row in extension.get('cards', [])] == ['dark', 'light'] and len(extension.get('captures', [])) == 2, 'extension cards in both themes missing')
+    files = {row.get('name'): row for row in extension.get('fixtureFiles', [])}
+    need(set(files) == {'manifest.json', 'icon.png', 'panel.html', 'panel.js'}, 'owned extension fixture inventory differs')
+    name = 'Mouse 664 — owned extension icon and page'
+    def icon(record, capture, minimum):
+        need(record and record.get('complete') is True and record.get('width') == record.get('height') == 32
+             and record['rect']['width'] >= minimum and record['rect']['height'] >= minimum, 'extension icon did not decode/render at a usable size')
+        source = record.get('src', '')
+        need(source.startswith('data:image/png;base64,') and len(source) < 128000, 'extension icon is not bounded native PNG data')
+        raw = base64.b64decode(source.split(',', 1)[1], validate=True)
+        need(len(raw) == files['icon.png']['bytes'] and hashlib.sha256(raw).hexdigest() == files['icon.png']['sha256'], 'extension UI icon differs from installed fixture PNG')
+        canonical, actual = pixels.decode_png(raw), image(capture)
+        need(canonical['width'] == canonical['height'] == 32, 'fixture icon dimensions differ')
+        area = map_css(actual, capture, record['rect'])
+        for u, v in ((.22, .25), (.5, .5), (.78, .75)):
+            a = sample(actual, area['x']+int(area['width']*u), area['y']+int(area['height']*v))
+            b = sample(canonical, int(32*u), int(32*v))
+            need(a[3] >= 250 and all(abs(a[c]-b[c]) <= 12 for c in range(3)), 'installed extension icon pixels absent/inverted in native screenshot')
+    for card, capture in zip(extension['cards'], extension['captures']):
+        row = card.get('row', {})
+        need(card.get('open') is True and row.get('name', {}).get('text') == name and row['name']['rect']['width'] >= 100
+             and row['name']['rect']['height'] >= 12 and row['actions']['y'] >= row['heading']['y']+row['heading']['height']-1,
+             'extension identity collapsed below action controls')
+        outer = rect(row['rect'])
+        need(len(row.get('controls', [])) >= 4, 'extension manager actions missing')
+        for control in row['controls']:
+            box = rect(control['rect'])
+            need(box['height'] >= 28 and box['x'] >= outer['x']-1 and box['y'] >= outer['y']-1
+                 and box['x']+box['width'] <= outer['x']+outer['width']+1 and box['y']+box['height'] <= outer['y']+outer['height']+1,
+                 'extension action escaped its card')
+        icon(row.get('image'), capture, 24)
+    pinned = extension.get('pin', {}).get('pin', {})
+    need(pinned.get('title') == name, 'pinned extension identity missing')
+    icon(pinned.get('image'), extension.get('pinCapture'), 16)
+    need(extension.get('disabled', {}).get('pin') is None and extension['disabled'].get('row', {}).get('state') == 'disabled', 'disabled extension kept active toolbar icon')
+    for key in ('firstPage', 'secondPage'):
+        page = extension.get(key, {})
+        need(page.get('clicks') == 1 and page.get('trusted') is True and finite(page.get('timeOrigin'))
+             and re.fullmatch(r'chrome-extension://[a-p]{32}/panel\.html', page.get('url', '')), 'real installed extension action page did not execute trusted input')
+    need(extension['firstPage']['timeOrigin'] != extension['secondPage']['timeOrigin'], 'reenabled extension did not open a fresh real page')
+    need(sum(row.get('selector') == '#owned-extension-action' for row in parent['nativeInputs']) == 2, 'extension page clicks missing')
+    return {'installedFixture': True, 'iconThemes': 2, 'pinnedIcon': True, 'nativeActions': len(extension['inputs']),
+            'realPageExecutions': 2, 'removed': True, 'chromeWebStoreVerified': False}

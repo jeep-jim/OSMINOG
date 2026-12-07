@@ -173,7 +173,7 @@ def packaged_source_files():
     return [name for name in OWNED_FILES if name.startswith('desktop/')
             and not name.endswith('.test.cjs')
             and name not in ('desktop/mouse660-build.cjs', 'desktop/mouse661-build.cjs',
-                             'desktop/mouse662-build.cjs', 'desktop/mouse663-build.cjs', 'desktop/package-lock.json',
+                             'desktop/mouse662-build.cjs', 'desktop/mouse663-build.cjs', 'desktop/mouse664-build.cjs', 'desktop/mouse-native/color-sampler-napi.h', 'desktop/package-lock.json',
                              'desktop/mouse-build.cjs', 'desktop/mouse-native-build.cjs', 'desktop/mouse-page-preload.cjs',
                              'desktop/mouse-page-activity.cjs',
                              'desktop/mouse-native-menu.mm')]

@@ -3,8 +3,8 @@
  // Draw both states explicitly. Font-dependent diagonal arrow characters can
  // render nearly identically, particularly at the compact pane button size.
  function fullscreenGlyph(active,traffic=false){
-  const path=traffic?(active?'M3 11h8V3ZM21 13h-8v8Z':'M3 3h8L3 11ZM21 21h-8l8-8Z'):(active?'M4 10h6V4m0 6L4 4m16 10h-6v6m0-6 6 6':'M10 4H4v6m0-6 6 6m4 10h6v-6m0 6-6-6');
-  return '<svg class="mouse-fullscreen-glyph" data-fullscreen-icon="'+(active?'restore':'expand')+'" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" '+(traffic?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"')+'><path d="'+path+'"/></svg>';
+  const path=traffic?(active?'M1.8 6.4h4.6V1.8ZM10.2 5.6H5.6v4.6Z':'M1.8 1.8h4.6L1.8 6.4ZM10.2 10.2H5.6l4.6-4.6Z'):(active?'M4 10h6V4m0 6L4 4m16 10h-6v6m0-6 6 6':'M10 4H4v6m0-6 6 6m4 10h6v-6m0 6-6-6');
+  return '<svg class="mouse-fullscreen-glyph" data-fullscreen-icon="'+(active?'restore':'expand')+'" viewBox="0 0 '+(traffic?'12 12':'24 24')+'" width="16" height="16" aria-hidden="true" '+(traffic?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"')+'><path d="'+path+'"/></svg>';
  }
  function renderFullscreen(button,active){
   const state=active?'restore':'expand',traffic=button.dataset.window==='zoom';

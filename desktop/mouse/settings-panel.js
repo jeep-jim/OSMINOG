@@ -84,7 +84,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
      <div class="mouse-tone-controls">${MouseToneControls.markup('settings')}</div>
      <p id="settings-appearance-private" class="hint" hidden>В инкогнито изменения действуют только до выхода.</p>
     </section>
-    ${MouseChromeSurfaceSettings.markup({heading})}
+    ${MouseChromeSurfaceSettings.markup({heading,platform:N.platform})}
     <section class="settings-card" data-settings-section="interface" data-pages="appearance" data-keywords="язык русский english language logo favicon" hidden>
      ${heading('settings','blue','Детали интерфейса')}
      <label class="settings-field"><span>Язык интерфейса</span><select id="settings-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
@@ -146,7 +146,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  const $=s=>d.querySelector(s);let opened=false,serial=0,queryTimer,credentialOffset=0,adBlockSerial=0,selectedPage='overview',lastAdBlockState;
  let profileState=null,profileSerial=0,profileBusy=false,profileEditing=false,profilePrivate=!!m.privateMode,avatarPrompted=false;
  $('[data-setting="blockAds"]').setAttribute('aria-describedby','settings-adblock-state');
- const surfaceSettingsUI=MouseChromeSurfaceSettings.create({dialog:d,model:m,setAppearance,setTheme});
+ const surfaceSettingsUI=MouseChromeSurfaceSettings.create({dialog:d,model:m,setAppearance,setTheme,N,status});
  const toneControls=MouseToneControls.create({container:$('.mouse-tone-controls'),prefix:'settings',model:m,setAppearance});
  const adBlockExceptionsUI=globalThis.createMouseAdBlockExceptions?.({N,model:m,container:$('[data-settings-section=adblock-exclusions]'),status});
  const adBlockSubscriptionsUI=globalThis.createMouseAdBlockSubscriptions?.({N,model:m,container:$('[data-settings-section=adblock-subscriptions]'),status});
@@ -295,7 +295,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;
   await accountUI.open({mode});return opened&&!m.privateMode;
  }
- function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
+ function close(){opened=false;surfaceSettingsUI.cancel();serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
  d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
  for(const button of d.querySelectorAll('[data-settings-theme]'))button.onclick=()=>{setTheme(button.dataset.settingsTheme);sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
