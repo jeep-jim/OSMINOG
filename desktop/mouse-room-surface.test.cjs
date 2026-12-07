@@ -451,3 +451,153 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and 
   assert.deepEqual(report.errors,[]);assert.equal(report.cases.length,48);report.pass=true;
  }finally{fs.writeFileSync(path.join(output,'chrome-edges-raster.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));}
 });
+
+
+// The real room-surface factory creates every gradient and stop below. The
+// portable host supplies DOM/CSS APIs; native compositor pixels remain the
+// installed foreground and motion gates, never this modeled host.
+function installedUniformRoomFillFixture({theme='light',appearance={},dpr=1}={}){
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),f=domFixture(),source=fs.readFileSync(path.join(__dirname,'mouse-628-ui-smoke.cjs'),'utf8'),module={exports:{}};
+ Function('require','module','exports',source)(id=>id.startsWith('node:')?require(id):id==='./mouse/appearance.js'?A:id==='./mouse/room-surface.js'?R:{},module,module.exports);
+ const api=module.exports,scope={platform:'win32',version:'6.0.64'},renderer={...scope},proto=f.Element.prototype,NS='http://www.w3.org/2000/svg';
+ const descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
+ const matches=(node,selector)=>{
+  if(selector==='*')return true;
+  if(selector[0]==='#')return node.id===selector.slice(1);
+  const attr=/^\[([a-zA-Z-]+)(?:=["']([^"']*)["'])?\]$/.exec(selector);if(attr)return attr[2]===undefined?node.getAttribute(attr[1])!==null:node.getAttribute(attr[1])===attr[2];
+  return node.tagName.toLowerCase()===selector.toLowerCase();
+ };
+ proto.querySelectorAll=function(selector){return descendants(this).filter(node=>selector.split(',').some(part=>matches(node,part.trim())));};
+ proto.querySelector=function(selector){return this.querySelectorAll(selector)[0]||null;};
+ proto.contains=function(node){for(let current=node;current;current=current.parentNode)if(current===this)return true;return false;};
+ proto.closest=function(selector){for(let current=this;current;current=current.parentNode)if(matches(current,selector))return current;return null;};
+ Object.defineProperties(proto,{localName:{get(){return ['svg','defs','lineargradient','stop','path','mask','rect'].includes(this.tagName.toLowerCase())?this.tagName:this.tagName.toLowerCase();}},parentElement:{get(){return this.parentNode;}},ownerDocument:{get:()=>f.doc},namespaceURI:{get(){return ['svg','defs','lineargradient','stop','path','mask','rect'].includes(this.tagName.toLowerCase())?NS:'http://www.w3.org/1999/xhtml';}}});
+ const originalQueryAll=f.doc.querySelectorAll;
+ f.doc.querySelectorAll=selector=>selector==='#workspace,.mouse-floating-snapshot,#mouse-dock-scrim,#mouse-desktop-transition'?originalQueryAll(selector):f.body.querySelectorAll(selector);
+ f.doc.getElementById=id=>f.body.querySelector('#'+id);
+ const surface=f.fill.ownerSVGElement;surface.id='mouse-dock-surface';surface.bounds={...f.tray.bounds};f.fill.bounds={...f.tray.bounds};
+ f.html.dataset.platform='win32';f.html.dataset.theme=theme;f.html.dataset.glassBottom='false';f.html.dataset.nativeGlass='false';f.model.theme=theme;f.model.appearance=A.normalize(appearance);f.win.devicePixelRatio=dpr;
+ f.html.style.setProperty('--bg',theme==='light'?'#F3F5F9':'#10151E');f.html.style.setProperty('--panel',theme==='light'?'#FFFFFF':'#19212E');f.html.style.setProperty('--mouse-grid-seam',theme==='light'?'#D8D8D8':'#354357');
+ const originalStyle=f.win.getComputedStyle;
+ f.win.getComputedStyle=node=>{
+  if(node===f.html)return originalStyle(node);
+  const computed={opacity:'1',fillOpacity:'1',stroke:'none',filter:'none',display:'inline',visibility:'visible',mixBlendMode:'normal',maskImage:'none',clipPath:'none',colorInterpolation:'srgb',
+   fill:node===f.fill?f.tray.style.getPropertyValue('--mouse-room-fill'):'rgb(0, 0, 0)',stopColor:node.getAttribute('stop-color')||'rgb(0, 0, 0)',stopOpacity:node.getAttribute('stop-opacity')||'1',
+   getPropertyValue(key){if(key==='color-interpolation')return this.colorInterpolation;if(key==='--mouse-room-fill')return f.tray.style.getPropertyValue(key);return node.style.getPropertyValue(key);}};
+  return Object.assign(computed,node.paintOverride||{});
+ };
+ f.tray.open=true;f.tray.hidden=false;f.tray.dataset.motion='open';f.hold(true);const actualState=f.api.sync();
+ const context=vm.createContext({document:f.doc,MouseNative:renderer,MouseTest:{model:f.model},MouseAppearance:A,MouseRoomSurface:R,getComputedStyle:node=>f.win.getComputedStyle(node)}),clone=value=>JSON.parse(JSON.stringify(value));
+ const read=(owner=scope)=>clone(vm.runInContext('('+api.roomFillReadback.toString()+')(owner)',Object.assign(context,{owner})));
+ const verify=(owner=scope,selectedTheme=theme)=>api.assertUniformRoomFill(read(owner),owner,selectedTheme);
+ const gradient=surface.querySelector('linearGradient'),stops=()=>gradient.querySelectorAll('stop');
+ return{...f,materialAPI:f.api,api,scope,renderer,surface,gradient,stops,actualState,read,verify,source,context,execute:script=>clone(vm.runInContext(script,context))};
+}
+
+
+test('current Windows64 Nora derives its uniform pixel oracle from the actual owned room gradient',()=>{
+ for(const theme of ['light','dark'])for(const dpr of [1,2]){
+  const f=installedUniformRoomFillFixture({theme,dpr}),expected=theme==='light'?[216,216,216]:[53,67,87],result=f.verify();
+  assert.equal(f.actualState.material,'opaque');assert.equal(result.contract,'owned-uniform-room-fill-664');
+  assert.match(result.css,/^url\(["']?#mouse-room-surface-\d+-edge["']?\)$/);assert.deepEqual(result.rgb,expected);
+  assert.deepEqual(f.actualState.edge.stops.map(stop=>stop.rgba),[[...expected,1],[...expected,1]]);
+  assert.deepEqual(f.stops().map(stop=>[stop.getAttribute('offset'),stop.getAttribute('stop-color'),stop.getAttribute('stop-opacity')]),[['0','rgb('+expected.join(', ')+')','1'],['1','rgb('+expected.join(', ')+')','1']]);
+  // The unchanged historical parser demonstrates the actual reported failure:
+  // a live SVG paint server is not an opaque CSS RGB literal.
+  assert.throws(()=>f.api.cornerBackground(result.css),/must resolve to an opaque RGB/);
+  assert.deepEqual(f.api.cornerBackground('rgb('+expected.join(', ')+')').rgb,expected);
+  const oldNumericReadback=result.css.match(/[\d.]+/g).slice(0,3).map(Number);
+  assert.notDeepEqual(oldNumericReadback,expected,'The former motion/629 regex reads the gradient ID, not its painted color');
+  f.materialAPI.destroy();
+ }
+});
+
+test('current Windows64 room fill rejects stale hidden paint until the real factory updates the newly opened theme',()=>{
+ const f=installedUniformRoomFillFixture(),light=f.verify(),before=f.stops().map(stop=>stop.getAttribute('stop-color'));
+ f.tray.open=false;f.tray.hidden=true;f.model.theme='dark';f.html.dataset.theme='dark';
+ f.html.style.setProperty('--bg','#10151E');f.html.style.setProperty('--panel','#19212E');f.html.style.setProperty('--mouse-grid-seam','#354357');
+ f.materialAPI.sync();assert.deepEqual(f.stops().map(stop=>stop.getAttribute('stop-color')),before,'A hidden drawer has no width and retains the old live paint server');
+ assert.throws(()=>f.verify(f.scope,'dark'),error=>error.code==='MOUSE_ROOM_FILL_THEME_PENDING');
+ f.tray.hidden=false;f.tray.open=true;
+ assert.throws(()=>f.verify(f.scope,'dark'),error=>error.code==='MOUSE_ROOM_FILL_THEME_PENDING','A visible but not yet refreshed old-theme gradient is still stale');
+ const current=f.materialAPI.sync(),dark=f.verify(f.scope,'dark');
+ assert.equal(dark.css,light.css,'The same factory-owned gradient updates in place');assert.deepEqual(dark.rgb,[53,67,87]);
+ assert.deepEqual(current.edge.stops.map(stop=>stop.rgba),[[53,67,87,1],[53,67,87,1]]);
+ f.materialAPI.destroy();
+});
+
+test('current Windows64 room fill refuses spatial, translucent, foreign and broken paint instead of inventing a solid fallback',()=>{
+ const spatial=installedUniformRoomFillFixture({appearance:{surfaces:{light:{bottom:{mode:'gradient',color:'#E11355',endColor:'#0DB1F6',angle:90,opacity:100}}}}});
+ assert.notDeepEqual(spatial.actualState.edge.stops[0].rgba,spatial.actualState.edge.stops.at(-1).rgba);assert.throws(()=>spatial.verify());spatial.materialAPI.destroy();
+ const glass=installedUniformRoomFillFixture();glass.html.dataset.glassBottom='true';glass.html.dataset.nativeGlass='true';glass.model.appearance=A.normalize({glass:{top:false,bottom:true}});
+ const glassState=glass.materialAPI.sync();assert.equal(glassState.material,'glass');assert.ok(glassState.edge.stops.some(stop=>stop.rgba[3]<1));assert.throws(()=>glass.verify());glass.materialAPI.destroy();
+ const f=installedUniformRoomFillFixture(),gradient=f.gradient,defs=gradient.parentNode,first=f.stops()[0],last=f.stops().at(-1),originalColor=first.getAttribute('stop-color');
+ const attribute=(node,name,value)=>{const previous=node.getAttribute(name);return[()=>node.setAttribute(name,value),()=>previous===null?node.removeAttribute(name):node.setAttribute(name,previous)];};
+ const cases=[
+  [()=>{f.renderer.version='6.0.63';},()=>{f.renderer.version='6.0.64';}],
+  [()=>{f.renderer.platform='darwin';},()=>{f.renderer.platform='win32';}],
+  [()=>{delete f.renderer.version;},()=>{f.renderer.version='6.0.64';}],
+  attribute(gradient,'gradientUnits','userSpaceOnUse'),attribute(gradient,'x1','1'),attribute(gradient,'y2','1'),
+  attribute(gradient,'color-interpolation','linearRGB'),attribute(gradient,'gradientTransform','rotate(90)'),attribute(gradient,'spreadMethod','repeat'),
+  attribute(gradient,'href','#foreign'),attribute(gradient,'xlink:href','#foreign'),
+  attribute(first,'offset','.1'),attribute(last,'offset','.9'),attribute(first,'stop-opacity','.5'),attribute(last,'stop-color','rgb(1, 2, 3)'),
+  [()=>{first.paintOverride={stopColor:'rgb(1, 2, 3)'};},()=>{delete first.paintOverride;}],
+  [()=>{first.paintOverride={stopOpacity:'.5'};},()=>{delete first.paintOverride;}],
+  [()=>{gradient.paintOverride={colorInterpolation:'linearRGB'};},()=>{delete gradient.paintOverride;}],
+  [()=>{f.fill.paintOverride={opacity:'.5'};},()=>{delete f.fill.paintOverride;}],
+  [()=>{f.fill.paintOverride={fillOpacity:'.5'};},()=>{delete f.fill.paintOverride;}],
+  [()=>{f.fill.paintOverride={filter:'blur(1px)'};},()=>{delete f.fill.paintOverride;}],
+  [()=>{f.fill.paintOverride={stroke:'rgb(1, 2, 3)'};},()=>{delete f.fill.paintOverride;}],
+  [()=>{f.fill.paintOverride={fill:'url("https://foreign.invalid/#'+gradient.id+'")'};},()=>{delete f.fill.paintOverride;}],
+  [()=>{f.fill.paintOverride={fill:'rgb(216, 216, 216)'};},()=>{delete f.fill.paintOverride;}],
+  [()=>{first.setAttribute('stop-color','rgb(1, 2, 3)');last.setAttribute('stop-color','rgb(1, 2, 3)');},()=>{first.setAttribute('stop-color',originalColor);last.setAttribute('stop-color',originalColor);}],
+  [()=>gradient.remove(),()=>defs.append(gradient)]
+ ];
+ for(const [mutate,restore]of cases){mutate();assert.throws(()=>f.verify());restore();assert.deepEqual(f.verify().rgb,[216,216,216]);}
+ const duplicate=new f.Element('path','mouse-dock-fill');f.surface.append(duplicate);assert.throws(()=>f.verify());duplicate.remove();
+ const duplicateGradient=new f.Element('linearGradient',gradient.id);defs.append(duplicateGradient);assert.throws(()=>f.verify());duplicateGradient.remove();
+ const foreignSurface=new f.Element('svg','foreign-surface'),foreignDefs=new f.Element('defs');foreignSurface.append(foreignDefs);f.body.append(foreignSurface);foreignDefs.append(gradient);assert.throws(()=>f.verify());defs.append(gradient);foreignSurface.remove();
+ assert.deepEqual(f.verify().rgb,[216,216,216]);
+ for(const scope of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.56'},{platform:'win32',version:'6.0.64-beta'},null])assert.throws(()=>f.verify(scope));
+ assert.throws(()=>f.verify(f.scope,'dark'));assert.throws(()=>f.verify(f.scope,'unknown'));
+ const query=f.doc.querySelector;f.doc.querySelector=()=>{throw Error('Foreign renderer must be rejected before DOM access');};f.renderer.version='6.0.63';assert.throws(()=>f.read(),/does not match its installed owner/);f.renderer.version='6.0.64';f.doc.querySelector=query;
+ f.materialAPI.destroy();
+});
+
+
+test('installed motion measurement keeps stale prearm bytes unaccepted until real opening paint and propagates other failures',async()=>{
+ const f=installedUniformRoomFillFixture(),light=f.verify(),sample={height:f.tray.bounds.height,width:f.tray.bounds.width,left:f.tray.bounds.left,baseline:f.footer.bounds.top};
+ f.context.MouseTest.desktopUI={motion:{sample:()=>({...sample})}};
+ f.tray.open=false;f.tray.hidden=true;f.tray.dataset.motion='closed';f.model.theme='dark';f.html.dataset.theme='dark';
+ f.html.style.setProperty('--bg','#10151E');f.html.style.setProperty('--panel','#19212E');f.html.style.setProperty('--mouse-grid-seam','#354357');f.materialAPI.sync();
+ const geometry={ready:true,fill:null,roomFillBefore:f.read()},armStart=f.source.indexOf('  if(currentRoomPaint){if(state===\'opening\')'),armEnd=f.source.indexOf('\n',armStart);
+ assert.ok(armStart>=0&&armEnd>armStart);
+ Function('currentRoomPaint','state','geometry','assertUniformRoomFill','chromeScope','theme',f.source.slice(armStart,armEnd))(true,'opening',geometry,f.api.assertUniformRoomFill,f.scope,'dark');
+ assert.equal(geometry.ready,false);assert.equal(geometry.fill,null);
+ const startToken='const armed={capture,geometry,async measure(){',start=f.source.indexOf(startToken),bodyStart=start+startToken.length,end=f.source.indexOf('},last:()=>last,clear:',bodyStart);
+ assert.ok(start>=0&&end>bodyStart);const body=f.source.slice(bodyStart,end);
+ const measured=Function('until','js','currentRoomPaint','roomFillReadback','assertUniformRoomFill','chromeScope','theme','geometry','return(async()=>{'+body+'})()');
+ const execute=(until,current=true,target=geometry)=>measured(until,async script=>f.execute(script),current,f.api.roomFillReadback,f.api.assertUniformRoomFill,f.scope,'dark',target);
+ const steps=[];await execute(async(check,label)=>{
+  assert.equal(label,'content-sized opening geometry is measured');
+  steps.push(await check());assert.equal(geometry.ready,false);assert.equal(geometry.fill,null);
+  f.tray.open=true;f.tray.hidden=false;f.tray.dataset.motion='opening';
+  steps.push(await check());assert.equal(geometry.roomPaintPending,1);assert.equal(geometry.ready,false);assert.equal(geometry.fill,null);
+  f.materialAPI.sync();steps.push(await check());
+  assert.deepEqual(steps,[false,false,true]);
+ });
+ assert.equal(geometry.roomFillBefore.css,light.css);assert.equal(geometry.roomFillBefore.gradient.stops[0].computedColor,'rgb(216, 216, 216)');
+ assert.equal(geometry.roomFill.gradient.stops[0].computedColor,'rgb(53, 67, 87)');
+ assert.deepEqual(geometry.fill,[53,67,87]);assert.equal(geometry.ready,true);assert.deepEqual(geometry.measuredAtOpening,sample);
+ for(const stop of f.stops())stop.setAttribute('stop-color','rgb(1, 2, 3)');
+ const invalid={ready:false,fill:null};let checks=0;
+ await assert.rejects(()=>execute(async check=>{checks++;await check();},true,invalid),error=>error.code==='ERR_ASSERTION'&&/actual default room edge belongs to the requested theme/.test(error.message));
+ assert.equal(checks,1);assert.equal(invalid.ready,false);assert.equal(invalid.fill,null);assert.equal(invalid.roomPaintPending,undefined);
+ f.materialAPI.sync(); // The factory caches unchanged paint, so restore the
+ // deliberately tampered DOM bytes before exercising the historical route.
+ for(const stop of f.stops())stop.setAttribute('stop-color','rgb(53, 67, 87)');
+ const legacy={ready:false,fill:[199,207,223]};let legacyChecks=0;
+ await execute(async check=>{legacyChecks++;assert.equal(await check(),true);},false,legacy);
+ assert.equal(legacyChecks,1);assert.deepEqual(legacy.fill,[199,207,223]);assert.equal(legacy.ready,true);assert.equal(legacy.roomFill,undefined);
+ f.materialAPI.destroy();
+});

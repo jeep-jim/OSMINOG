@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9/publisher e7189de4:5/5 и public PASS. Windows Source24 e96a54df/run47906824108: readiness/UI/core/build PASS, native FAIL на старом списке4 поисковиков при actual12. Source25: exact Win64 picker12, реальные owner/renderer и регрессии; native8 submissions и private/persistence gates прежние. Whole source/fresh/public pending; Win56 публичный, pin NOT_READY.
+08.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9/publisher e7189de4:5/5 и public PASS. Windows Source25 3e5c908e/run47914561248: readiness/UI/core/build PASS, native FAIL на SVG fill Nora. Source26: чтение actual owned stops, строгая однородность/непрозрачность, ожидание реального paint при открытии и обязательные регрессии. Pixel/capture/deadline gates сохранены. Whole source/fresh/public pending; Win56 публичный, pin NOT_READY.
 
 **Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 

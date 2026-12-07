@@ -762,3 +762,60 @@ Three regression tests were appended to the existing mandatory `mouse-659-home-r
 Root fetched both complete files and verified hashes and JavaScript syntax. Independent release peer approved the exact frozen pair and its source/service/reader linkage. The existing source workflow already runs this test file; its unchanged bytes remain15376B/SHA-256 `2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74`.
 
 A new full source attempt must execute the actual Node/Python/Chromium and both Windows-native jobs. No Source24 artifacts are reused as acceptance evidence. Whole source, independent full archive reading, publisher fresh install and public verification remain pending; publisher remains NOT_READY.
+
+## Source25 terminal result — 08.12.2026, 04:09 KRAT
+
+Whole [run47914561248/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47914561248), exact source `3e5c908e5855fb7b0cb77de662ee1a2454c50bde`, completed **FAILURE**. Readiness146960791138 and UI146960790768 are SUCCESS; the actual mandatory Node/Python step passed, including the new twelve-provider URL test, and all nine Chromium/raw-PNG families passed. Primary146964972844 compiled native components, passed core/dependency contracts and built NSIS, then failed installed step11 (20:52:49–21:09:20 UTC). Modern146978826024 was SKIPPED. Candidate sealing/upload did not occur; source/fresh/public acceptance remains pending and publisher remains NOT_READY.
+
+Root fetched the complete primary job log once: **106298 UTF-8 bytes**, SHA-256 `615987391ce3dad8f184f84d3b7ddbd52cc00a8865187e7b8cb4a0fc269c2b14`. Original terminal log, run/jobs/artifacts API and manifest are durable at [checkpoint39955a03](https://github.com/jeep-jim/OSMINOG/tree/39955a0350c6ab1963aff8dc11ecc7ea46277507/docs/desktop/evidence/source25-failure), branch `mouse/prepare64-source25-failure`. All five full readbacks and the resulting branch ref were verified. The original source ZIP bytes have not been independently read.
+
+| Available archive metadata only | ID | ZIP bytes | API SHA-256 |
+| --- | ---: | ---: | --- |
+| mouse64-windows-x64-verification-1 | 16103939463 | 119133169 | `fb89561dda579b85c45a8a7fc1f700563fb7a2ea5a6944da077c77106e79167f` |
+| mouse64-windows-public-readiness-1 | 16102822005 | 470 | `81e1a7e2b52250a5ff560a4b85bb8b6c7c85b47f2084b40ba69a9cd9c21089f2` |
+| mouse64-windows-ui-contracts-1 | 16101962777 | 27066410 | `53ec6780e1618c929f2f7e18d64ae6ccb79c5f1dabf238508db9d2a0520c3fc6` |
+
+### Exact observed SVG fill failure
+
+The later Windows write process (PID6304) reached `noraForeground` and failed with:
+`The computed --line must resolve to an opaque RGB theme colour: url("#mouse-room-surface-1-edge")`.
+
+The parser is `desktop/mouse-628-ui-smoke.cjs:42 cornerBackground`; the actual caller is `mouse-664-windows-retained-630-nora-smoke.cjs:47 foreground`, through fractionalLayout85/main105 and the current Windows driver332. The caller reads **computed fill of #mouse-dock-fill**, not border stroke. The old error text calls it --line, but the production outline remains separately forbidden (stroke:none). The original terminal tail does not provide live gradient-stop measurements; none are invented.
+
+The complete terminal log explicitly contains both actual56 upgrade success markers (one-attempt cleanup31ms each), plus scoped markers for627 native metadata work,628 per-pane progress,630 download activity, private download scope and capture feedback. These are outputs from a failed whole run, not complete independent native acceptance. The buffered tail begins after the search stage; no absent complete search report or raw picker receipt is claimed.
+
+### Source26 scope established from exact production and callers
+
+The actual `desktop/mouse/room-surface.js` creates an owned local horizontal SVG linearGradient (objectBoundingBox, sRGB) and CSS assigns that URL to the Nora fill. The exact current chain has three obsolete scalar readers: current630-nora46–47, current629-ui148/152 and shared628 armPanelCapture257/262. The last two parse digits from a fill string before checking actual pixels. A bounded scan found no further same-paint predicate in630 gestures; existing shared628 corner checks use workspaceSeamToken and remain separate.
+
+Production supports spatial/custom/transparent surfaces. A scalar RGB is permissible only after observing the actual owned gradient and proving all stops uniform and opaque; a generic URL cannot be replaced with a fabricated colour. The source trace shows this fixture starts from a separate fresh base profile, prior scenarios restore appearance, and default light/dark constructor output has uniform opaque edge stops (216,216,216 and53,67,87). This is source/constructor evidence, not recovered Source25 raw stop data. New code must still fail closed on different real paint and must not mutate appearance to make a check pass.
+
+The shared motion fixture arms before opening. While a drawer is hidden, zero-width painting can retain previous-theme stops; the corrected readback must therefore verify the live current paint at the existing measure boundary during actual opening. Original animations, native capture, frame history, freshness/foreground/geometry checks, pixel tolerances, deadlines and historical branches must stay. No production style or independent-reader weakening is authorized. Implementation and an additive mandatory actual-surface regression are in progress; Source26 has not yet been activated.
+
+Mac64 remains published and frozen. Review preparation416639e4, frozen source/post helpers, null review specs and publisher762624 remain unchanged and NOT_READY for Windows publication.
+
+
+## Source26 — actual owned Nora fill, 2026-12-08 04:25 KRAT
+
+Source25 `3e5c908e5855fb7b0cb77de662ee1a2454c50bde` / run `47914561248/1` is FAILURE and is not a candidate. Its terminal failure and original evidence remain in the preceding record and reachable checkpoint `39955a0350c6ab1963aff8dc11ecc7ea46277507`. The failing value was the computed **fill** of `#mouse-dock-fill`, `url("#mouse-room-surface-1-edge")`; it was not an outline stroke.
+
+This correction binds three retained native pixel oracles to the real owned SVG paint server for the actual installed Windows 6.0.64 owner. Implementation object `09a8df6b5a8fe4942a97d7ab9842ed68daf8c470` and mandatory-test object `cff378acb362c6a16729455e4098c1d5df4a891c` each have Source25 as their sole parent. Root assembles only the following four blobs and its two task-document edits on the Source25 tree:
+
+| File | UTF-8 bytes | SHA-256 |
+|---|---:|---|
+| `desktop/mouse-628-ui-smoke.cjs` | 119056 | `9da64f1671169eb6589e6e8ad7f352f13c5a52eaea9045fa27ab616e38cd6b57` |
+| `desktop/mouse-664-windows-retained-630-nora-smoke.cjs` | 28223 | `62f528964dbd6b3ed48ce3754f5cf7c5cc3d422467f3c18a31e52344d0f4a58e` |
+| `desktop/mouse-664-windows-retained-629-ui-smoke.cjs` | 30499 | `5926707298d949c94623d966afbba82b76fda5e6750970f6f8a4bf5648c52e5d` |
+| `desktop/mouse-room-surface.test.cjs` | 64976 | `3a553b22b827ff7c81b1510f4aa305367e7786a1229385a1a44c9fcff6b305f9` |
+
+The helper reads the actual renderer, model/theme/default appearance, tray ownership and local gradient reference, connected SVG/defs identity, exact gradient attributes, authored and computed endpoint colors, opacity/filter/stroke and interpolation. It accepts only two equal opaque default-theme stops belonging to that surface. Spatial, transparent, foreign, altered or malformed paint is refused; no URL-to-RGB guess, average, fallback color or appearance reset is used. Existing strict `cornerBackground` remains unchanged for literal RGB contracts and workspace corners.
+
+The default base profile is distinct from earlier owner/features/adblock/upgrade fixtures. Actual production Appearance and RoomSurface constructors produce [216,216,216] in light and [53,67,87] in dark for this default fixture; that constructor proof is not represented as recovered Source25 raw-gradient evidence. Actual runtime stops must still pass the strict helper.
+
+Opening motion retains the pre-arm raw readback with `ready=false` and `fill=null`. The existing measurement loop observes the real open/hidden/phase and motion sample before accepting current paint. Only the exact opposite-theme stale-paint error `MOUSE_ROOM_FILL_THEME_PENDING` waits within the existing deadline; arbitrary paint failures propagate. No forced opening, new sleep, enlarged timeout, discarded original capture or relaxed framebuffer tolerance was introduced. Native frames, retention budgets, selected motion boundaries, page identities and legacy platform expressions remain in place.
+
+The mandatory existing room-surface suite gains four additive cases using actual production constructors with a modeled DOM/CSS host: default light/dark at DPR 1/2; hidden stale paint followed by actual factory refresh; nonuniform/translucent/foreign and malformed paint refusal; the actual installed arm/measure body from closed through stale to refreshed paint, including immediate arbitrary-error propagation and legacy behavior. The historical RGB parser is retained as an explicit failing counterexample for an SVG URL.
+
+Verification before source activation: author controlled V8 execution of these four new callbacks against the final implementation 4/4 PASS; this was not the complete Node suite, browser rasterization or native execution. Root fetched all four complete Git blobs, matched all byte lengths/SHA-256 values, compiled all four files with V8, and confirmed the original mandatory test file is an exact unchanged prefix. Implementation peer review by release audit PASS; test integration peer reviews by Windows author and release audit PASS. Complete mandatory Node/Python, Chromium UI, installed primary Windows and modern-runner acceptance remain required in the next whole source workflow.
+
+The source workflow stays frozen at 15376 bytes / `2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74`. No READY pin, review trigger, publisher trigger, public feed or site is changed by this source preparation. Mac64 stays published; Windows56 stays public until the whole source, independent archive acceptance, fresh publisher and full public readbacks succeed.
