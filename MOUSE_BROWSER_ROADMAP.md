@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9; publisher e7189de4/run47783699273:5/5 и public PASS. Windows Source9 0db393cc/run47807574879: UI PASS; newRead exit1 — no-offer probe не дождался main startup. Source10 ждёт actual PID completion;11/11 regressions PASS. История1–9, controls642 fixture fix и все gates сохранены. Нужны оба Windows runners, fresh/public; pin NOT_READY.
+07.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9; publisher e7189de4/run47783699273:5/5 и public PASS. Windows Source10 472200dd/run47811357841: оба56 upgrades PASS; baseline package GET HTTP403, причина неизвестна. Повторный полный public GET56 PASS. Source11 меняет только3 Markdown для нового целого run; весь исполняемый код/gates прежний. Нужны оба Windows runners, fresh/public; pin NOT_READY.
 
 **Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 
