@@ -57,6 +57,84 @@ test('default Mac bars join the complete workspace edge across gradient angle, a
  const dark=R.canonicalPaint(A,{},'dark',{platform:'darwin'});assert.equal(dark.angle,0);assert.deepEqual(dark.start,[25,33,46,1]);assert.deepEqual(dark.edge[0].rgba,[53,67,87,1]);
  assert.equal(R.footerCSS(dark).image,A.defaultChromeCSS(dark),'The footer and header share the same layered paint definition');
 });
+
+// The computed strings below are the actual neutral Windows64 contract from
+// the shipped renderer. Native fullscreen and OS PNGs remain separate gates.
+function windowsFocusedFixture(theme='light',headerHeight=40,footerHeight=28){
+ const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),file=process.env.MOUSE_634_FOCUSED_TEST_SOURCE||path.join(__dirname,'mouse-634-focused-chrome-smoke.cjs'),ownedRequire=require('node:module').createRequire(file),module={exports:{}};
+ // Evaluate the real passive observer/assertion with unavailable native-only
+ // dependencies isolated. No Electron runtime or native input is simulated.
+ Function('require','module','exports',fs.readFileSync(file,'utf8'))(id=>id.startsWith('node:')||id==='./mouse-634-chrome-reference.cjs'||id==='./mouse-smoke-seam-palette.cjs'?ownedRequire(id):{},module,module.exports);const api=module.exports;
+ const outer=theme==='light'?'255, 255, 255':'25, 33, 46',edge=theme==='light'?'216, 216, 216':'53, 67, 87',base=theme==='light'?'243, 245, 249':'16, 21, 30';
+ const layer='rgb('+outer+') 1px, rgba('+outer+', 0) calc(100% - 1px)), linear-gradient(90deg, rgb('+edge+') 0%, rgb('+edge+') 100%)';
+ const styles={header:{backgroundImage:'linear-gradient('+layer,backgroundColor:'rgb('+base+')',backdropFilter:'none',opacity:'1'},footer:{backgroundImage:'linear-gradient(0deg, '+layer,backgroundColor:'rgb('+base+')',backdropFilter:'none',opacity:'1'}};
+ const rect=(x,y,width,height)=>({x,y,width,height,right:x+width,bottom:y+height}),node=(id,tagName,bounds)=>({id,tagName,getBoundingClientRect:()=>bounds,querySelectorAll:()=>[]});
+ const header=node('toolbar','HEADER',rect(0,0,1200,headerHeight)),footer=node('statusbar','FOOTER',rect(0,800-footerHeight,1200,footerHeight)),workspace=node('workspace','MAIN',rect(0,headerHeight,1200,800-headerHeight-footerHeight)),scrim=node('mouse-dock-scrim','DIV',rect(0,0,1200,800-footerHeight)),tray={id:'desktop-tray',open:false,dataset:{motion:'closed'}},flow=node('flow','svg',rect(30,4,250,headerHeight-4));
+ scrim.hidden=true;header.querySelectorAll=()=>[flow];
+ const nodes={'.toolbar':header,'#statusbar':footer,'#workspace':workspace,'#mouse-dock-scrim':scrim,'#desktop-tray':tray};
+ const document={querySelector:selector=>nodes[selector]||null,elementFromPoint:(x,y)=>tray.open?tray:y<headerHeight?header:footer};
+ const getComputedStyle=node=>node===header?styles.header:node===footer?styles.footer:node===flow?{display:'block',visibility:'visible',opacity:'1'}:node===workspace?{paddingTop:'6px',paddingBottom:'6px',paddingLeft:'0px',paddingRight:'0px'}:node===scrim?{opacity:tray.open?'0.24':'0',backgroundColor:'rgb(0, 0, 0)'}:{content:'none'};
+ const scope={platform:'win32',version:'6.0.64'},context={document,getComputedStyle,MouseTest:{model:{theme,slots:{}},progressUI:{panels:()=>[]}}};
+ const read=(reference=null,selectedScope=scope)=>JSON.parse(JSON.stringify(vm.runInNewContext('('+api.focusedChromeReadback.toString()+')(reference,scope)',{...context,reference,scope:selectedScope})));
+ return{api,scope,read,styles,tray,outer,edge,base};
+}
+
+test('Windows64 focused chrome follows actual opposite production ramps at both exposed levels',()=>{
+ for(const theme of ['light','dark'])for(const [headerHeight,footerHeight]of [[40,28],[48,40],[60,24]]){
+  const f=windowsFocusedFixture(theme,headerHeight,footerHeight),top=A.defaultChromePaint({},theme,'top'),bottom=R.canonicalPaint(A,{},theme,{platform:'win32'});
+  const raw=angle=>'linear-gradient('+angle+'deg in srgb, rgba('+f.outer+', 1) 1px, rgba('+f.outer+', 0) calc(100% - 1px)), linear-gradient(90deg in srgb, rgba('+f.edge+', 1) 0%, rgba('+f.edge+', 1) 100%)';
+  assert.equal(A.defaultChromeCSS(top),raw(180));assert.equal(R.footerCSS(bottom).image,raw(0));
+  const actual=f.read();f.api.assertChromeSurfaces(actual,f.scope);assert.equal(actual.chromeContract,'windows64-default-workspace-edges');
+  assert.deepEqual(actual.header.points.map(row=>row.fraction),[.1,.9]);assert.deepEqual(actual.footer.points.map(row=>row.fraction),[.1,.9]);
+  for(const [index,p]of [.1,.9].entries()){
+   const header=actual.header.points[index],footer=actual.footer.points[index];
+   near((header.point.y-actual.header.bounds.y-1)/(headerHeight-2),p);
+   near((footerHeight-1-(footer.point.y-actual.footer.bounds.y))/(footerHeight-2),p);
+   assert.ok(header.point.x>282,'A painted pointer-events:none tab remains excluded');
+   const channels=f.outer.split(', ').map(Number),workspace=f.edge.split(', ').map(Number),pixel=(which,row)=>{
+    const bounds=actual[which].bounds,y=Math.floor(row.point.y)+.5-bounds.y;
+    const alpha=Math.max(0,Math.min(1,(which==='header'?bounds.height-1-y:y-1)/(bounds.height-2)));
+    return channels.map((channel,i)=>Math.round(alpha*channel+(1-alpha)*workspace[i]));
+   };
+   const a=pixel('header',header),b=pixel('footer',footer);assert.ok(Math.max(...a.map((value,i)=>Math.abs(value-b[i])))<=2);
+   const oldA=pixel('header',{point:{y:actual.header.bounds.y+headerHeight*p}}),oldB=pixel('footer',{point:{y:actual.footer.bounds.y+footerHeight*p}});
+   assert.ok(Math.max(...oldA.map((value,i)=>Math.abs(value-oldB[i])))>6,'Old same-height pairs must fail the unchanged native tolerance');
+  }
+ }
+});
+
+test('Windows64 focused chrome refuses reversed paint, custom edges and stale geometric references',()=>{
+ for(const change of [
+  value=>{value.footer.backgroundImage=value.header.backgroundImage;},
+  value=>{value.header.backgroundImage=value.footer.backgroundImage;},
+  value=>{value.footer.backgroundImage=value.footer.backgroundImage.replace('216, 216, 216','215, 216, 216');},
+  value=>{value.header.backgroundImage=value.header.backgroundImage.replace(' 1px',' 2px');},
+  value=>{value.header.backgroundColor='rgba(243, 245, 249, 0.9)';},
+  value=>{value.footer.backdropFilter='blur(12px)';},
+  value=>{value.footer.opacity='.9';},
+  value=>{value.footer.points[0].point.y=value.footer.bounds.y+value.footer.bounds.height*.1;},
+  value=>{value.header.points.pop();},
+  value=>{delete value.chromeContract;},
+ ]){
+  const f=windowsFocusedFixture(),value=f.read();change(value);assert.throws(()=>f.api.assertChromeSurfaces(value,f.scope));
+ }
+ const f=windowsFocusedFixture(),value=f.read(),custom={surfaces:{light:{workspace:{mode:'gradient',color:'#91B8C4',endColor:'#CC9C8E',angle:37,opacity:63}}}};
+ assert.notEqual(A.defaultChromePaint(custom,'light','top').edge[0].rgba.join(),A.defaultChromePaint({},'light','top').edge[0].rgba.join());
+ value.footer.backgroundImage=value.footer.backgroundImage.replaceAll('216, 216, 216','181, 207, 216');assert.throws(()=>f.api.assertChromeSurfaces(value,f.scope));
+});
+
+test('Windows64 focused Nora retains pre-modal directional points while legacy routes retain their old geometry',()=>{
+ const f=windowsFocusedFixture(),before=f.read();f.tray.open=true;f.tray.dataset.motion='open';
+ const reference={name:'ai-restored-light',header:before.header,footer:before.footer},opened=f.read(reference);f.api.assertChromeSurfaces(opened,f.scope);
+ for(const name of ['header','footer'])assert.deepEqual(opened[name].points,before[name].points.map(row=>({...row,actualModalHit:'desktop-tray'})));
+ f.styles.footer.backgroundImage='none';assert.throws(()=>f.read(reference),/changed the measured underlying chrome/);
+ for(const scope of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.56'},{platform:'win32',version:'6.0.64-beta'},null]){
+  const old=windowsFocusedFixture();old.styles.footer.backgroundImage=old.styles.header.backgroundImage;
+  const value=old.read(null,scope);old.api.assertChromeSurfaces(value,scope);assert.equal(value.chromeContract,undefined);
+  for(const name of ['header','footer'])for(const row of value[name].points)assert.equal(row.point.y,value[name].bounds.y+value[name].bounds.height*row.fraction);
+ }
+});
+
 test('Nora continues the exact spatial default footer edge without replacing explicit bars or glass',()=>{
  const workspace={left:0,top:48,width:1000,height:724},footer={left:0,top:772,width:1000,height:28},drawer={left:183,width:617};
  const settings={surfaces:{light:{workspace:{mode:'gradient',color:'#F01020',endColor:'#1030E0',angle:90,opacity:63}}}};

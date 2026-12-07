@@ -5,6 +5,7 @@ const {bounded,sha256}=require('./mouse-631-smoke-helpers.cjs');
 const {downloadNativeBounds}=require('./mouse-630-feedback-smoke.cjs');
 const {pixelAt,probeDelta}=require('./mouse-634-download-widget-smoke.cjs');
 const {paletteForVersion}=require('./mouse-smoke-seam-palette.cjs');
+const {assertWindows64DefaultChrome}=require('./mouse-634-chrome-reference.cjs');
 
 // macOS Dock paints a shadow above its work-area boundary. The archived OS
 // frame was darker there while the same composed app pixels matched exactly.
@@ -21,7 +22,8 @@ function focusedProbeBounds(bounds,workArea,minimumSize,platform=process.platfor
  assert.ok(result.height>=minHeight&&result.x>=workArea.x&&result.y>=workArea.y&&result.x+result.width<=workArea.x+workArea.width&&result.y+result.height<=bottom,'Temporary native fixture remains inside the screen');return result;
 }
 
-function focusedChromeReadback(reference=null){
+function focusedChromeReadback(reference=null,scope=null){
+ const workspaceEdges=scope?.platform==='win32'&&scope?.version==='6.0.64';
  const modalOpen=document.querySelector('#desktop-tray').open;
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
  function chrome(selector){
@@ -36,7 +38,9 @@ function focusedChromeReadback(reference=null){
    for(const point of previous.points){const hit=document.elementFromPoint(point.point.x,point.point.y);points.push({...point,actualModalHit:hit?(hit.id||hit.tagName.toLowerCase()):null});}
   }
   for(const fraction of modalOpen?[]:[.1,.9]){
-   const y=bounds.y+bounds.height*fraction;let selected;
+   // Current Windows default bars face opposite workspace edges. Match the
+   // same progress between their real 1px gradient stops, not screen height.
+   const y=workspaceEdges?bounds.y+(selector==='.toolbar'?1+(bounds.height-2)*fraction:bounds.height-1-(bounds.height-2)*fraction):bounds.y+bounds.height*fraction;let selected;
    for(let x=bounds.x+100;x<bounds.right-100;x+=2){
     if(occluders.some(({bounds:r})=>x>=r.x-2&&x<=r.right+2&&y>=r.y-2&&y<=r.bottom+2))continue;
     let hit=document.elementFromPoint(x,y),surface=hit,path=[],valid=true;
@@ -53,7 +57,7 @@ function focusedChromeReadback(reference=null){
  }
  const scrim=document.querySelector('#mouse-dock-scrim'),scrimStyle=getComputedStyle(scrim);
  const m=MouseTest.model,workspace=document.querySelector('#workspace'),style=getComputedStyle(workspace),panels=MouseTest.progressUI.panels().filter(p=>p.kind==='page'&&p.content&&p.element.getBoundingClientRect().width>0).map(p=>{const s=getComputedStyle(p.element);return{key:p.key,tabId:p.tabId,pane:rect(p.element),slot:rect(p.content),radius:{topLeft:parseFloat(s.borderTopLeftRadius),topRight:parseFloat(s.borderTopRightRadius),bottomLeft:parseFloat(s.borderBottomLeftRadius),bottomRight:parseFloat(s.borderBottomRightRadius)}};});
- return{theme:m.theme,focusPane:m.focusPane||'',focusAI:!!m.focusAI,aiId:m.aiId,aiPreviewId:m.aiPreviewId||'',mainSlots:{...m.slots},workspace:rect(workspace),padding:{top:parseFloat(style.paddingTop),bottom:parseFloat(style.paddingBottom),left:parseFloat(style.paddingLeft),right:parseFloat(style.paddingRight)},header:chrome('.toolbar'),footer:chrome('#statusbar'),nora:{open:document.querySelector('#desktop-tray').open,motion:document.querySelector('#desktop-tray').dataset.motion,settingsButtonPresent:!!document.querySelector('#desk-settings'),scrim:{hidden:scrim.hidden,opacity:Number(scrimStyle.opacity),backgroundColor:scrimStyle.backgroundColor,bounds:rect(scrim)}},panels};
+ return{theme:m.theme,...(workspaceEdges?{chromeContract:'windows64-default-workspace-edges'}:{}),focusPane:m.focusPane||'',focusAI:!!m.focusAI,aiId:m.aiId,aiPreviewId:m.aiPreviewId||'',mainSlots:{...m.slots},workspace:rect(workspace),padding:{top:parseFloat(style.paddingTop),bottom:parseFloat(style.paddingBottom),left:parseFloat(style.paddingLeft),right:parseFloat(style.paddingRight)},header:chrome('.toolbar'),footer:chrome('#statusbar'),nora:{open:document.querySelector('#desktop-tray').open,motion:document.querySelector('#desktop-tray').dataset.motion,settingsButtonPresent:!!document.querySelector('#desk-settings'),scrim:{hidden:scrim.hidden,opacity:Number(scrimStyle.opacity),backgroundColor:scrimStyle.backgroundColor,bounds:rect(scrim)}},panels};
 }
 function assertFocusedGeometry(state,mode){
  const near=(a,b,label)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1/64,label+': '+a+' vs '+b),focused=mode!=='grid';
@@ -64,7 +68,17 @@ function assertFocusedGeometry(state,mode){
  else{assert.equal(state.focusPane,'');assert.equal(state.focusAI,false);}
  for(const row of state.panels){const lower=mode==='pane'||mode==='ai'&&row.tabId===(state.aiPreviewId||state.aiId),expected=lower?0:12;assert.equal(row.radius.topLeft,12);assert.equal(row.radius.topRight,12);assert.equal(row.radius.bottomLeft,expected);assert.equal(row.radius.bottomRight,expected);const native=state.native.find(item=>item.tabId===row.tabId);assert.ok(native&&native.visible&&native.attached&&native.parentVisible&&native.cachedVisible);assert.equal(native.roundBottom,expected);assert.deepEqual(native.bounds,downloadNativeBounds(row.slot,true));if(lower){near(row.pane.bottom,state.footer.bounds.y,'The expanded pane touches the footer');assert.equal(native.bounds.y+native.bounds.height,Math.round(state.footer.bounds.y));}}
 }
-function assertChromeSurfaces(state){
+function assertChromeSurfaces(state,scope=null){
+ if(scope?.platform==='win32'&&scope?.version==='6.0.64'){
+  assert.equal(state.chromeContract,'windows64-default-workspace-edges');
+  assertWindows64DefaultChrome({...state.header,background:state.header.backgroundColor},{...state.footer,background:state.footer.backgroundColor},state.theme);
+  for(const [name,row]of [['header',state.header],['footer',state.footer]]){
+   const b=row.bounds;assert.ok(b&&['x','y','width','height'].every(key=>Number.isFinite(b[key]))&&b.width>0&&b.height>2);
+   assert.deepEqual(row.points.map(point=>point.fraction),[.1,.9]);
+   for(const point of row.points){const y=b.y+(name==='header'?1+(b.height-2)*point.fraction:b.height-1-(b.height-2)*point.fraction);assert.ok(Number.isFinite(point.point.x)&&point.point.x>=b.x&&point.point.x<b.x+b.width&&Number.isFinite(point.point.y)&&Math.abs(point.point.y-y)<1e-8,'Actual chrome sample follows its directional 1px-stop ramp');}
+  }
+  return;
+ }
  assert.match(state.header.backgroundImage,/^linear-gradient\(/);assert.equal(state.footer.backgroundImage,state.header.backgroundImage);assert.equal(state.footer.backgroundColor,state.header.backgroundColor);assert.equal(state.footer.backdropFilter,state.header.backdropFilter);assert.equal(state.header.opacity,'1');assert.equal(state.footer.opacity,'1');assert.equal(state.header.points.length,2);assert.equal(state.footer.points.length,2);
 }
 
@@ -80,8 +94,8 @@ module.exports=async({fixture,browser,win,click,screenCapture})=>{
  const workArea=require('electron').screen.getDisplayMatching(originalBounds).workArea,minimumSize=win.getMinimumSize(),probeBounds=focusedProbeBounds(originalBounds,workArea,minimumSize),originalNative=records.map(record=>({...fixture.nativeState(record),roundBottom:record.page.captureGeometry?.roundBottom}));
  facts.probeWindow={originalBounds,workArea,minimumSize,minimumBottomClearance:process.platform==='darwin'?DOCK_CLEARANCE:0,adjustedBounds:probeBounds};
  let baseline;
- async function read(reference=null){const state=await fixture.js(`(${focusedChromeReadback.toString()})(${JSON.stringify(reference&&{name:reference.name,header:reference.header,footer:reference.footer})})`);return{...state,window:{bounds:win.getBounds(),contentBounds:win.getContentBounds(),fullscreen:win.isFullScreen()},native:records.map(record=>({...fixture.nativeState(record),roundBottom:record.page.captureGeometry?.roundBottom})),identities:await Promise.all(records.map(fixture.identity))};}
- async function settled(label,mode){let state;await fixture.until(async()=>{state=await read();if(state.window.fullscreen!==(mode!=='grid'))return false;if(mode==='grid'&&(state.focusPane||state.focusAI))return false;if(mode==='pane'&&!state.focusPane||mode==='ai'&&!state.focusAI)return false;for(const row of state.panels){const native=state.native.find(item=>item.tabId===row.tabId),expected=downloadNativeBounds(row.slot,true);if(!native?.visible||!['x','y','width','height'].every(key=>native.bounds[key]===expected[key]))return false;}return true;},'634 focused chrome '+label,15000);assertFocusedGeometry(state,mode);assertChromeSurfaces(state);assertNoraBackdrop(state);if(baseline){assert.deepEqual(state.mainSlots,baseline.mainSlots);for(let i=0;i<records.length;i++)fixture.assertIdentity(baseline.identities[i],state.identities[i]);}facts.stages.push({name:label,mode,...state});await save();return state;}
+ async function read(reference=null){const state=await fixture.js(`(${focusedChromeReadback.toString()})(${JSON.stringify(reference&&{name:reference.name,header:reference.header,footer:reference.footer})},${JSON.stringify({platform:facts.platform,version:facts.version})})`);return{...state,window:{bounds:win.getBounds(),contentBounds:win.getContentBounds(),fullscreen:win.isFullScreen()},native:records.map(record=>({...fixture.nativeState(record),roundBottom:record.page.captureGeometry?.roundBottom})),identities:await Promise.all(records.map(fixture.identity))};}
+ async function settled(label,mode){let state;await fixture.until(async()=>{state=await read();if(state.window.fullscreen!==(mode!=='grid'))return false;if(mode==='grid'&&(state.focusPane||state.focusAI))return false;if(mode==='pane'&&!state.focusPane||mode==='ai'&&!state.focusAI)return false;for(const row of state.panels){const native=state.native.find(item=>item.tabId===row.tabId),expected=downloadNativeBounds(row.slot,true);if(!native?.visible||!['x','y','width','height'].every(key=>native.bounds[key]===expected[key]))return false;}return true;},'634 focused chrome '+label,15000);assertFocusedGeometry(state,mode);assertChromeSurfaces(state,facts);assertNoraBackdrop(state);if(baseline){assert.deepEqual(state.mainSlots,baseline.mainSlots);for(let i=0;i<records.length;i++)fixture.assertIdentity(baseline.identities[i],state.identities[i]);}facts.stages.push({name:label,mode,...state});await save();return state;}
  async function nativeFullscreen(selector,active){
   const event=active?'enter-full-screen':'leave-full-screen';let handler;const completed=new Promise(resolve=>{handler=resolve;win.once(event,handler);});
   try{facts.nativeInputs.push(await click(selector));await bounded(completed,15000,'634 native '+event);await fixture.frame();if(!active)await fixture.until(()=>['x','y','width','height'].every(key=>win.getBounds()[key]===probeBounds[key]),'634 exact probe window restored',15000);}finally{win.removeListener(event,handler);}
@@ -109,7 +123,7 @@ module.exports=async({fixture,browser,win,click,screenCapture})=>{
    await fixture.js(`MouseTest.setTheme(${JSON.stringify(theme)})`);await capture('grid',await settled('grid-'+theme,'grid'));
    await nativeFullscreen(selector,true);await capture('pane-expanded',await settled('pane-expanded-'+theme,'pane'));await nativeFullscreen(selector,false);await settled('pane-restored-'+theme,'grid');
    await nativeFullscreen('[data-action="ai-fullscreen"]',true);await capture('ai-expanded',await settled('ai-expanded-'+theme,'ai'));await nativeFullscreen('[data-action="ai-fullscreen"]',false);await settled('ai-restored-'+theme,'grid');
-   facts.nativeInputs.push(await click('#desktops-button'));await fixture.until(()=>fixture.js('document.querySelector("#desktop-tray").dataset.motion==="open"'),'634 Nora open chrome');const open=await read(facts.stages.at(-1));assert.equal(open.nora.open,true);assertChromeSurfaces(open);assertNoraBackdrop(open);facts.stages.push({name:'nora-open-'+theme,mode:'nora',...open});await capture('nora-open',open,{corners:false});facts.nativeInputs.push(await click('#desks-close'));await fixture.until(()=>fixture.js('!MouseTest.desktopUI.holdsNative&&!document.querySelector("#desktop-tray").open'),'634 Nora closed chrome');await settled('nora-restored-'+theme,'grid');
+   facts.nativeInputs.push(await click('#desktops-button'));await fixture.until(()=>fixture.js('document.querySelector("#desktop-tray").dataset.motion==="open"'),'634 Nora open chrome');const open=await read(facts.stages.at(-1));assert.equal(open.nora.open,true);assertChromeSurfaces(open,facts);assertNoraBackdrop(open);facts.stages.push({name:'nora-open-'+theme,mode:'nora',...open});await capture('nora-open',open,{corners:false});facts.nativeInputs.push(await click('#desks-close'));await fixture.until(()=>fixture.js('!MouseTest.desktopUI.holdsNative&&!document.querySelector("#desktop-tray").open'),'634 Nora closed chrome');await settled('nora-restored-'+theme,'grid');
   }
   await fixture.js(`MouseTest.setTheme(${JSON.stringify(originalTheme)})`);const restored=await settled('restored','grid');assert.deepEqual(restored.window.bounds,probeBounds);facts.ok=true;await save();
  }catch(error){facts.error={message:error.message,stack:error.stack};throw error;}

@@ -144,6 +144,7 @@ module.exports=async({app,win,browser,store,privateMode,globalCapture,nativeInpu
  assert.ok(process.env.MOUSE_TEST_PROFILE);assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
  if(readMode)return verifyGestureRestart({app,win,browser,store,expectedSavedVersion});
  const js=source=>win.webContents.executeJavaScript(source),native=nativeInput||require('./mouse-native-menu.node'),debug=win.webContents.debugger;
+ const chromeScope={platform:process.platform,version:app.getVersion()};
  const bounds=win.getBounds(),originalFullscreen=win.isFullScreen(),original=await js('MouseTest.prefs()'),layout=()=>js(`Object.fromEntries(${JSON.stringify(layoutKeys)}.map(k=>[k,MouseTest.prefs()[k]]))`),beforeLayout=await layout();
  const allPages=()=>[...browser.tabs.values(),...browser.providers.values()];
  const pages=new Map(allPages().map(page=>[page.id,{page,wc:page.view.webContents,url:page.view.webContents.getURL(),epoch:page.navigationEpoch}]));
@@ -332,12 +333,12 @@ module.exports=async({app,win,browser,store,privateMode,globalCapture,nativeInpu
  async function footer(captured,baseline){
   const data=await js(`(()=>{const bar=document.querySelector('#statusbar'),r=bar.getBoundingClientRect(),style=getComputedStyle(bar),columns=[];for(let x=r.left+8;x<r.right-8;x+=4){if(Math.abs(x-innerWidth/2)<24)continue;const covered=[...bar.querySelectorAll('button,select,input')].some(e=>{const b=e.getBoundingClientRect();return x>=b.left&&x<=b.right&&b.top<=r.top+3;});if(!covered){columns.push(x);x+=20;}}return{x:r.x,y:r.y,width:r.width,height:r.height,viewport:{width:innerWidth,height:innerHeight},borderWidth:style.borderTopWidth,borderColor:style.borderTopColor,borderImage:style.borderImageSource,boxShadow:style.boxShadow,background:style.backgroundColor,columns:columns.slice(0,24)};})()`),image=captured||await win.capturePage(),size=image.getSize(),pixels=image.toBitmap(),sx=size.width/data.viewport.width,sy=size.height/data.viewport.height;
   assert.equal(parseFloat(data.borderWidth),0,'Footer has no top border');assert.equal(data.borderImage,'none');assert.equal(data.boxShadow,'none');assert.ok(data.columns.length>=4,'There are exposed native footer pixels to verify');
-  const offsets=[.5,1.5,2.5],reference=await js(`(${chromeGradientReference.toString()})(${JSON.stringify(offsets)})`);assert.equal(data.background,reference.header.background);
+  const offsets=[.5,1.5,2.5],reference=await js(`(${chromeGradientReference.toString()})(${JSON.stringify(offsets)},${JSON.stringify(chromeScope)})`);assert.equal(data.background,reference.header.background);
   if(baseline){
    const modal=await js('(()=>{const tray=document.querySelector("#desktop-tray");return{open:tray.open,hidden:tray.hidden,phase:tray.dataset.motion};})()');
    assert.deepEqual(data.viewport,baseline.viewport,'Nora uses a reference from the same measured viewport');
-   data.chromeReference=reusePreModalChromeReference(baseline.reference,reference,modal,offsets);
-  }else{assertChromeReference(reference,offsets);data.chromeReference=sampleChromeReference(image,data.viewport,reference);}
+   data.chromeReference=reusePreModalChromeReference(baseline.reference,reference,modal,offsets,chromeScope);
+  }else{assertChromeReference(reference,offsets,chromeScope);data.chromeReference=sampleChromeReference(image,data.viewport,reference);}
   data.pixels=data.columns.map(x=>({x,samples:offsets.map((offset,referenceIndex)=>{const pixelX=Math.floor(x*sx),pixelY=Math.floor((data.y+offset)*sy),i=(pixelY*size.width+pixelX)*4,rgba=[pixels[i+2],pixels[i+1],pixels[i],pixels[i+3]],expected=data.chromeReference.references[referenceIndex].rgba.slice(0,3);assert.ok(expected.every((v,c)=>Math.abs(rgba[c]-v)<=2)&&rgba[3]===255,'Footer edge matches the actual toolbar gradient, without a one-pixel seam: '+JSON.stringify({x,offset,expected,rgba}));return{offset,pixelX,pixelY,rgba,referenceIndex};})}));return data;
  }
  async function footerBaseline(theme,viewport){

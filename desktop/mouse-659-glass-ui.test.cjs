@@ -183,3 +183,85 @@ test('the capture opt-in keeps other platforms and retained versions on their un
   assert.equal(r.saved[0].value.scenes[0].themeInput.selector,'#statusbar [data-action="theme"]');
  }
 });
+
+function chromeReference64Fixture({theme='light',headerHeight=40,footerHeight=28,scope={platform:'win32',version:'6.0.64'}}={}){
+ const vm=require('node:vm'),reference=require('./mouse-634-chrome-reference.cjs'),width=400,height=800;
+ const rect=(x,y,w,h)=>({x,y,left:x,top:y,width:w,height:h,right:x+w,bottom:y+h});
+ const make=(id,tagName,bounds)=>({id,tagName,childNodes:[],getBoundingClientRect:()=>bounds,querySelectorAll:()=>[]});
+ const header=make('toolbar','HEADER',rect(0,0,width,headerHeight)),footer=make('statusbar','FOOTER',rect(0,height-footerHeight,width,footerHeight)),flow=make('active-tab-flow','svg',rect(30,4,250,headerHeight-4)),tray={id:'desktop-tray',tagName:'DIALOG',open:false,hidden:true,dataset:{motion:'closed'},childNodes:[]};
+ header.querySelectorAll=selector=>selector==='.mouse-tab-flow'?[flow]:[];
+ const panel=theme==='light'?'255, 255, 255':'25, 33, 46',edge=theme==='light'?'216, 216, 216':'53, 67, 87',base=theme==='light'?'243, 245, 249':'16, 21, 30';
+ const layer='rgb('+panel+') 1px, rgba('+panel+', 0) calc(100% - 1px)), linear-gradient(90deg, rgb('+edge+') 0%, rgb('+edge+') 100%)';
+ const surface=angle=>({backgroundImage:'linear-gradient('+angle+layer,backgroundColor:'rgb('+base+')',backdropFilter:'none',opacity:'1',borderTopWidth:'0px',borderTopColor:'rgba(0, 0, 0, 0)',borderImageSource:'none',boxShadow:'none'});
+ const styles=new Map([[header,surface('')],[footer,surface('0deg, ')],[flow,{display:'block',visibility:'visible',opacity:'1'}],[tray,{backgroundColor:'rgb(255, 255, 255)',backgroundImage:'none'}]]);
+ const document={documentElement:{dataset:{theme}},querySelector:selector=>({'.toolbar':header,'#statusbar':footer,'#desktop-tray':tray})[selector],elementFromPoint:(_x,y)=>tray.open?tray:y<headerHeight?header:footer};
+ const context={document,MouseTest:{model:{theme}},innerWidth:width,innerHeight:height,getComputedStyle:(node,pseudo)=>pseudo?{content:'none'}:styles.get(node)};
+ const read=(offsets=[.5,1.5,2.5],requested=scope)=>JSON.parse(JSON.stringify(vm.runInNewContext('('+reference.chromeGradientReference.toString()+')(offsets,scope)',{...context,offsets,scope:requested})));
+ // Paint an independent unit bitmap from the shipped Appearance paint model
+ // at actual pixel centers. It is not an installed native screenshot verdict.
+ const bitmap=Buffer.alloc(width*height*4,255);
+ for(const [name,node]of [['top',header],['bottom',footer]]){
+  const paint=A.defaultChromePaint(A.DEFAULTS,theme,name),bounds=node.getBoundingClientRect();
+  assert.equal(paint.angle,name==='top'?180:0);assert.deepEqual(paint.base,base.split(', ').map(Number));assert.deepEqual(paint.edge.map(row=>row.rgba),[edge,edge].map(color=>[...color.split(', ').map(Number),1]));
+  for(let local=0;local<bounds.height;local++){
+   const depth=local+.5,progress=Math.max(0,Math.min(1,((name==='top'?depth:bounds.height-depth)-1)/(bounds.height-2))),rgb=paint.start.slice(0,3).map((n,c)=>Math.round(n+(paint.edge[0].rgba[c]-n)*progress));
+   for(let x=0;x<width;x++)bitmap.set([rgb[2],rgb[1],rgb[0],255],((bounds.y+local)*width+x)*4);
+  }
+ }
+ const png=Buffer.from('unit-only native-image stand-in; exact archived-byte binding'),image={getSize:()=>({width,height}),toBitmap:()=>bitmap,toPNG:()=>png};
+ return{reference,read,scope,context,styles,header,footer,flow,tray,bitmap,image,png,viewport:{width,height}};
+}
+test('current Windows footer depths map to the opposite real 1px ramp without moving the footer probes',()=>{
+ for(const theme of ['light','dark'])for(const [headerHeight,footerHeight]of [[40,28],[48,40]]){
+  const f=chromeReference64Fixture({theme,headerHeight,footerHeight}),value=f.read();f.reference.assertChromeReference(value,[.5,1.5,2.5],f.scope);
+  assert.equal(value.contract,'windows64-default-workspace-edges');assert.equal(value.theme,theme);assert.equal(value.domTheme,theme);
+  assert.deepEqual(value.references.map(row=>row.offset),[.5,1.5,2.5]);assert.equal(value.references[0].point.y,headerHeight-1);
+  assert.ok(value.references.every(row=>row.point.x===284&&row.point.y>headerHeight*.9),'Painted pointer-events:none tab-flow must be excluded even when hit testing returns HEADER');
+  const sampled=f.reference.sampleChromeReference(f.image,f.viewport,value),bitmap=f.image.toBitmap();
+  for(const row of sampled.references){const at=((800-footerHeight+Math.floor(row.offset))*400+8)*4,actual=[bitmap[at+2],bitmap[at+1],bitmap[at],bitmap[at+3]];assert.ok(actual.every((v,c)=>Math.abs(v-row.rgba[c])<=1));}
+ }
+});
+test('the current chrome oracle rejects wrong direction, stops, neutral edge, base, blur and incomplete reference geometry',()=>{
+ const f=chromeReference64Fixture(),original=f.read();
+ for(const alter of [
+  r=>{r.footer.backgroundImage=r.header.backgroundImage;},r=>{r.header.backgroundImage=r.footer.backgroundImage;},r=>{r.footer.backgroundImage=r.footer.backgroundImage.replace('1px','2px');},r=>{r.header.backgroundImage=r.header.backgroundImage.replaceAll('216, 216, 216','199, 207, 223');},
+  r=>{r.footer.background='rgb(255, 255, 255)';},r=>{r.header.backdropFilter='blur(12px)';},r=>{r.footer.opacity='.99';},r=>{r.domTheme='dark';},r=>{r.scope.version='6.0.56';},
+  r=>{r.references.pop();},r=>{r.references[1].point.y=r.header.bounds.height*r.references[1].fraction;},r=>{r.references[0].progress=.99;},r=>{r.references[0].point.x=100;},r=>{r.header.occluders[0].bounds.right++;}
+ ]){const changed=structuredClone(original);alter(changed);assert.throws(()=>f.reference.assertChromeReference(changed,[.5,1.5,2.5],f.scope));}
+ const explicit=structuredClone(original);explicit.header.backgroundImage=explicit.header.backgroundImage.replace('linear-gradient(','linear-gradient(180deg, ');f.reference.assertChromeReference(explicit,[.5,1.5,2.5],f.scope);
+});
+test('current references fail closed when every matching-ramp point is painted or the two gradient stops collapse',()=>{
+ const f=chromeReference64Fixture();f.flow.getBoundingClientRect=()=>({x:0,y:0,width:400,height:40,right:400,bottom:40});assert.equal(f.read().references.length,0);assert.throws(()=>f.reference.assertChromeReference(f.read(),[.5,1.5,2.5],f.scope));
+ for(const headerHeight of [1,2]){const small=chromeReference64Fixture({headerHeight});assert.throws(()=>small.read(),/two distinct 1px/);}
+});
+test('legacy platforms and retained versions preserve same-gradient relative-height references',()=>{
+ for(const scope of [null,{platform:'darwin',version:'6.0.64'},{platform:'linux',version:'6.0.64'},{platform:'win32',version:'6.0.56'}]){
+  const f=chromeReference64Fixture({scope});f.styles.set(f.footer,{...f.styles.get(f.header)});const value=f.read();f.reference.assertChromeReference(value,[.5,1.5,2.5],scope);
+  assert.equal(value.contract,'toolbar-gradient');assert.equal(value.scope,undefined);assert.equal(value.header.occluders,undefined);assert.equal(value.references[0].progress,undefined);
+  assert.deepEqual(value.references.map(row=>row.point.x),[100,100,100]);assert.deepEqual(value.references.map(row=>row.point.y),[40*(.5/28),40*(1.5/28),40*(2.5/28)]);
+  assert.throws(()=>f.reference.assertChromeReference(value,[.5,1.5,2.5],{platform:'win32',version:'6.0.64'}));
+ }
+});
+function retained628FooterFixture(options={}){
+ const fs=require('node:fs'),vm=require('node:vm'),f=chromeReference64Fixture(options),source=fs.readFileSync(require.resolve('./mouse-628-ui-smoke.cjs'),'utf8'),saved=new Map(),borderlessFacts={};
+ const declaration=source.match(/^ const chromeScope=.*;$/m)?.[0];assert.ok(declaration,'The installed628 caller must pass its actual process platform and app version');
+ const scope=new Function('process','app',declaration+'\nreturn chromeScope;')({platform:f.scope?.platform||'darwin'},{getVersion:()=>f.scope?.version||'6.0.64'});
+ const begin=source.indexOf(' async function footer(captured,baseline){'),end=source.indexOf(' async function captureTinyBurrow(',begin);assert.ok(begin>=0&&end>begin);
+ const js=async script=>JSON.parse(JSON.stringify(vm.runInNewContext(script,f.context)));
+ const api=new Function('chromeGradientReference','assertChromeReference','sampleChromeReference','reusePreModalChromeReference','chromeScope','assert','js','win','fs','createHash','borderlessFacts','painted',source.slice(begin,end)+'\nreturn {footer,footerBaseline};')(
+  ...['chromeGradientReference','assertChromeReference','sampleChromeReference','reusePreModalChromeReference'].map(key=>f.reference[key]),scope,assert,js,{capturePage:async()=>f.image},{writeFile:async(name,bytes)=>saved.set(name,Buffer.from(bytes))},require('node:crypto').createHash,borderlessFacts,async()=>{});
+ return{...f,api,saved,borderlessFacts};
+}
+test('the actual628 footer producer preserves exact archived references, original depths and tolerance of two per color channel',async()=>{
+ const f=retained628FooterFixture(),result=await f.api.footerBaseline('light','motion');assert.equal(result.baseline.capture,'mouse-628-footer-reference-motion-light.png');assert.deepEqual(f.saved.get(result.baseline.capture),f.png);assert.equal(result.baseline.sha256,require('node:crypto').createHash('sha256').update(f.png).digest('hex'));
+ assert.equal(f.borderlessFacts.footerReferences.length,1);assert.deepEqual(result.data.pixels[0].samples.map(row=>row.offset),[.5,1.5,2.5]);assert.equal(result.data.chromeReference.contract,'windows64-default-workspace-edges');
+ const sample=result.data.pixels[0].samples[0],at=(sample.pixelY*400+sample.pixelX)*4;f.bitmap[at+2]=sample.rgba[0]+3;await assert.rejects(f.api.footer(f.image),/Footer edge matches the actual toolbar gradient/);
+});
+test('the actual628 modal footer reuses its decoded baseline while requiring identical current paint and scope',async()=>{
+ const f=retained628FooterFixture(),{data,baseline}=await f.api.footerBaseline('light','motion');
+ f.tray.open=true;f.tray.hidden=false;f.tray.dataset.motion='open';f.bitmap.fill(0,0,400*40*4);
+ const opened=await f.api.footer(undefined,baseline);assert.deepEqual(opened,data,'The inert darkened toolbar cannot replace the original decoded reference');
+ for(const alter of [v=>{v.context.MouseTest.model.theme='dark';},v=>{v.context.document.documentElement.dataset.theme='dark';},v=>{v.styles.get(v.header).backgroundImage='none';},v=>{v.flow.getBoundingClientRect=()=>({x:31,y:4,width:250,height:36,right:281,bottom:40});},v=>{v.tray.dataset.motion='opening';}]){
+  const changed=retained628FooterFixture(),before=await changed.api.footerBaseline('light','motion');changed.tray.open=true;changed.tray.hidden=false;changed.tray.dataset.motion='open';alter(changed);await assert.rejects(changed.api.footer(undefined,before.baseline));
+ }
+});
