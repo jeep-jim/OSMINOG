@@ -9,7 +9,9 @@ module.exports=async function tools64({app,win,browser,extensions,config}){
  const native=require('./mouse-native-menu.node'),{clipboard,dialog}=require('electron');
  const facts={schema:1,version:app.getVersion(),pid:process.pid,fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,
   source:config.source,execution:config.execution,package:config.package,nativeInputs:[],keys:[],screenshots:[],passed:false};
- const save=()=>fs.writeFile(path.join(config.output,'tools64-controls.json'),JSON.stringify(facts,null,2)+'\n');
+ // Keep the complete native ledger inside the reader's existing 32 MiB bound;
+ // repeated hit-target snapshots need compact JSON, with no observations removed.
+ const save=()=>fs.writeFile(path.join(config.output,'tools64-controls.json'),JSON.stringify(facts)+'\n');
  const js=source=>win.webContents.executeJavaScript(source),until=async(check,label,ms=15000)=>{const end=Date.now()+ms;do{const value=await check();if(value)return value;await sleep(35);}while(Date.now()<end);throw Error('Tools64 timeout: '+label);};
  const inputProbe=require('./mouse-633-smoke-helpers.cjs').installInputProbe;
  const pageJS=(record,source)=>record.page.view.webContents.executeJavaScript(source);

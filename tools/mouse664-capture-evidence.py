@@ -44,9 +44,9 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def read(file):
+def read(file, *, max_bytes=8 * 1024**2):
     file = Path(file)
-    need(file.is_file() and not file.is_symlink() and file.stat().st_size <= 8 * 1024**2, 'bounded regular JSON required')
+    need(file.is_file() and not file.is_symlink() and file.stat().st_size <= max_bytes, 'bounded regular JSON required')
     return json.loads(file.read_text())
 
 
@@ -172,7 +172,9 @@ def validate_inputs(proof):
 
 def verify_native(directory, notebook):
     directory = Path(directory)
-    need(type(notebook) is dict and notebook == read(directory / 'notebook-write.json') and notebook.get('mode') == 'write'
+    # This shared ledger includes the retained notebook/native-input scenarios;
+    # use its existing inventory bound. Capture's own ledger stays at 8 MiB.
+    need(type(notebook) is dict and notebook == read(directory / 'notebook-write.json', max_bytes=32 * 1024**2) and notebook.get('mode') == 'write'
          and notebook.get('version') == '6.0.64' and notebook.get('passed') is True
          and notebook.get('platform') == 'darwin' and notebook.get('arch') == 'arm64'
          and notebook.get('packaged') is True and notebook.get('actualInstalled') is True, 'verified installed notebook WRITE binding required')

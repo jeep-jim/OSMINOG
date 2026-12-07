@@ -40,9 +40,11 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
-      PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse64-windows-playwright/node_modules/playwright
-      MOUSE_WINDOWS_RENDERER_OUTPUT: ${{ runner.temp }}/mouse64-windows-renderer
     steps:
+    - name: Configure paths after the runner is assigned
+      run: |
+        printf 'PLAYWRIGHT_MODULE=%s\n' "$RUNNER_TEMP/mouse64-windows-playwright/node_modules/playwright" >> "$GITHUB_ENV"
+        printf 'MOUSE_WINDOWS_RENDERER_OUTPUT=%s\n' "$RUNNER_TEMP/mouse64-windows-renderer" >> "$GITHUB_ENV"
     - uses: actions/checkout@v4
       with: {fetch-depth: 0, persist-credentials: false}
     - uses: actions/setup-node@v4
@@ -55,7 +57,7 @@ jobs:
       working-directory: desktop
       run: |
         mkdir -p "$RUNNER_TEMP/mouse64-windows-unit-logs"
-        node --test mouse-641-appearance.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-664-windows-connections.test.cjs mouse-664-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-664-windows-window-capture.test.cjs > "$RUNNER_TEMP/mouse64-windows-unit-logs/ui.log" 2>&1
+        node --test mouse-641-appearance.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-664-windows-connections.test.cjs mouse-664-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-664-windows-window-capture.test.cjs mouse664-windows-build.test.cjs > "$RUNNER_TEMP/mouse64-windows-unit-logs/ui.log" 2>&1
         python -B -m unittest discover -s ../tools -p 'test_mouse664_windows*.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/readers.log" 2>&1
         python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/retained-renderer.log" 2>&1
         python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/capture-reader.log" 2>&1
@@ -108,8 +110,9 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      MOUSE_664_WINDOWS_PROOF: ${{ runner.temp }}/mouse64-windows-proof
     steps:
+    - name: Configure the installed verification path
+      run: '"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
     - uses: actions/checkout@v4
       with: {fetch-depth: 0, persist-credentials: false}
     - uses: actions/setup-node@v4
@@ -189,8 +192,9 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
-      MOUSE_664_WINDOWS_PROOF: ${{ runner.temp }}/mouse64-windows-modern-proof
     steps:
+    - name: Configure the installed verification path
+      run: '"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-modern-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
     - uses: actions/checkout@v4
       with: {fetch-depth: 0, persist-credentials: false}
     - uses: actions/setup-node@v4

@@ -59,6 +59,31 @@ def inputs():
 
 
 class CaptureEvidenceTests(unittest.TestCase):
+    def test_shared_notebook_uses_its_existing_bound_without_widening_capture(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            file = Path(temporary) / 'notebook-write.json'
+            with file.open('wb') as stream:
+                stream.write(b'{"nativeInputs":[]}')
+                for _ in range(8):
+                    stream.write(b' ' * 1024**2)
+            with self.assertRaisesRegex(ValueError, 'bounded regular JSON required'):
+                reader.read(file)
+            self.assertEqual(reader.read(file, max_bytes=32 * 1024**2), {'nativeInputs': []})
+            with file.open('ab') as stream:
+                stream.truncate(32 * 1024**2 + 1)
+            with self.assertRaisesRegex(ValueError, 'bounded regular JSON required'):
+                reader.read(file, max_bytes=32 * 1024**2)
+
+    def test_shared_notebook_bound_still_refuses_symlinks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / 'source.json'
+            source.write_text('{}')
+            link = Path(temporary) / 'notebook-write.json'
+            link.symlink_to(source)
+            for maximum in (8 * 1024**2, 32 * 1024**2):
+                with self.assertRaisesRegex(ValueError, 'bounded regular JSON required'):
+                    reader.read(link, max_bytes=maximum)
+
     def test_exact_edit_move_and_native_events_are_accepted(self):
         value = inputs()
         reader.validate_states(value)

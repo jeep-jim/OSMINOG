@@ -126,3 +126,9 @@ Documents/Explorer phase сохранён `7abeb22a7f571db5535ffa9e4cea493802a05
 - root: финальный Mac source/publication, Windows publisher/site, HEIF fallback, integration, remote refs и live channel preservation.
 
 Local WIP commits только собственных файлов разрешены; staging чужих изменений не допускается. Root управляет remote refs. Новый полноценный Windows source/native run пока не завершён; native support и publication не объявлять по одним contract tests.
+
+## Восстановление CI после лимита чата
+
+Source `749a81d1bfad95beb55191fb0307e2b0b6f58357`, run47777559863/1 завершился FAILURE до создания jobs: в job-level env находились четыре выражения runner.temp, недоступные в этом контексте. Пути теперь определяются начальным шагом каждого соответствующего job через RUNNER_TEMP/GITHUB_ENV. Все четыре jobs, native runners, сроки, source/install/upgrade gates сохранены.
+
+В Windows включён Mac Source11 `e5c7d8a927fc320db8ff89d9599f438f136f3d23`: полная компактная запись controls ledger и canonical32MiB bound только для общего notebook JSON, при прежнем8MiB capture ledger. Независимый Windows controls adapter также пишет компактный JSON без удаления полей. Stale packaging assertion исправлен на фактический HEIF worker/decoder/profile/libheif/licenses contract и включён в portable CI. Локально Windows reader37/37 и packaging2/2 PASS; это не installed acceptance. Final Mac anchor будет принят только после полного source/fresh/public/site PASS. Публикация Windows по-прежнему следует за Mac64; другие каналы и данные сохраняются.

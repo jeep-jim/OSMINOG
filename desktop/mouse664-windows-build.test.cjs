@@ -15,6 +15,6 @@ test('Windows64 packages the complete new runtime and Windows addon while exclud
  const excluded=['mouse-native-menu.node','mouse-screen-capture.node','mouse-account-keychain.node','mouse-local-auth.node'];
  for(const file of mac.files.filter(file=>!excluded.includes(file)))assert.ok(current.files.includes(file),file);
  for(const file of excluded)assert.ok(!current.files.includes(file),file);
- for(const file of ['mouse-platform.node','mouse-notebook.cjs','mouse-document-drop.cjs','mouse-document-images.cjs','mouse-tray-notifications.cjs','mouse-color-picker.cjs','mouse-664-*.cjs','mouse-windows*.cjs','!mouse-port*.cjs','!mouse-home-share*.cjs'])assert.ok(current.files.includes(file),file);
- assert.deepEqual(current.asarUnpack,['mouse-platform.node']);assert.deepEqual(current.extraResources,[]);
+ for(const file of ['mouse-platform.node','mouse-notebook.cjs','mouse-document-drop.cjs','mouse-document-images.cjs','mouse-tray-notifications.cjs','mouse-color-picker.cjs','mouse-664-*.cjs','mouse-windows*.cjs','mouse-heif-worker.cjs','mouse-heif-decode.cjs','mouse-heif-color-profile.cjs','node_modules/libheif-js/**','third-party/mouse64-heif/**','!mouse-port*.cjs','!mouse-home-share*.cjs'])assert.ok(current.files.includes(file),file);
+ assert.deepEqual(current.asarUnpack,['mouse-platform.node','mouse-heif-worker.cjs','mouse-heif-decode.cjs','mouse-heif-color-profile.cjs','node_modules/libheif-js/**','third-party/mouse64-heif/**']);assert.deepEqual(current.extraResources,[]);
 });
