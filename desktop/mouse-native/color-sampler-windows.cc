@@ -134,7 +134,7 @@ LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wParam,LPARAM lParam)
  if(!request)return DefWindowProcW(window,message,wParam,lParam);
  if(message==WM_ERASEBKGND)return 1;
  if(message==WM_PAINT){paint(*request,window);return 0;}
- if(message==WM_SETCURSOR){SetCursor(LoadCursorW(nullptr,IDC_CROSS));return TRUE;}
+ if(message==WM_SETCURSOR){SetCursor(LoadCursor(nullptr,IDC_CROSS));return TRUE;}
  if(message==WM_MOUSEMOVE&&request->gesture.ready&&!request->finishing){
   const RECT before=request->loupe;
   if(!sample(*request)){finish(request,true,"screen-point-unavailable",true);return 0;}
@@ -187,7 +187,7 @@ napi_value pick(napi_env env,napi_callback_info info){
  auto* retained=new(std::nothrow) std::shared_ptr<Request>(request);if(!retained)return fail(env,"The color sampler could not retain its request");
  if(napi_create_threadsafe_function(env,nullptr,nullptr,name,1,1,retained,[](napi_env,void* data,void*){delete static_cast<std::shared_ptr<Request>*>(data);},request.get(),resultOnJS,&request->tsfn)!=napi_ok){delete retained;return nullptr;}
  request->serial=++requestedSerial;active=request;
- WNDCLASSEXW type{};type.cbSize=sizeof(type);type.lpfnWndProc=procedure;type.hInstance=GetModuleHandleW(nullptr);type.hCursor=LoadCursorW(nullptr,IDC_CROSS);type.lpszClassName=windowClass;
+ WNDCLASSEXW type{};type.cbSize=sizeof(type);type.lpfnWndProc=procedure;type.hInstance=GetModuleHandleW(nullptr);type.hCursor=LoadCursor(nullptr,IDC_CROSS);type.lpszClassName=windowClass;
  if(!RegisterClassExW(&type)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS){finish(request,true,"native-window-class-unavailable",true);return promise;}
  const auto& bounds=request->capture;
  request->window=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_TOPMOST,windowClass,L"Mouse color sampler",WS_POPUP,bounds.x,bounds.y,bounds.width,bounds.height,owner,nullptr,type.hInstance,request.get());
