@@ -1079,3 +1079,12 @@ GitHub registered [whole source run47942323457/1](https://github.com/jeep-jim/OS
 
 
 At23:16:00 UTC root observed mandatory Node/Python step7 of UI job147058758055 completed SUCCESS (23:14:25–23:15:13 UTC). This executes the newly extended real-ASAR package suite and current643 producer/reader regressions through the unchanged required commands. UI step9 is now running all nine renderer families and independent raw-PNG checks. Native installed acceptance has not yet started; no whole-source success is claimed.
+
+
+## Source29 — recovery continued, 08.12.2026 06:54 KRAT
+
+Source28 finished FAILURE at native643. Its complete primary ZIP (artifact16116277727,135691550 bytes, SHA2564713888e9155aa7989681c683dc78479ef08a0974ffc09f0fc9bef50d23b30f0) and all1018 members were read and checked. [Original failure checkpoint and raw files](https://github.com/jeep-jim/OSMINOG/tree/4f474be6690727827114b21b7edc8c6b8ad00880/docs/desktop/evidence/source28-failure) are preserved with the source; the generic Electron renderer error is not rewritten into a more specific runtime claim.
+
+Source29 `4f474be6690727827114b21b7edc8c6b8ad00880`, tree `f4151f2b8157e8eb129ed2878ba0d9f06bf8afdf`, sole parent Source28, corrects three reproducible proof mismatches: the fitted tabstrip has no empty tail; the current dark home favicon uses invert(1); extension screenshot callers supplied metadata rejected by the strict common capture wrapper. Six code/test files were reviewed by their authors, root and an independent peer. Root's Node24.22.3 run passed28/28 and Python3.12 passed13/13; these are portable checks. Native capture, pixels, native input, source identity, workflow and published56 upgrade gates are unchanged. [Full change record](https://github.com/jeep-jim/OSMINOG/blob/4f474be6690727827114b21b7edc8c6b8ad00880/docs/desktop/2026-12-07-windows64-parity.md).
+
+The non-forced update of mouse/windows-parity64 used expected Source28. Root verified the remote commit/tree/parent and fetched it back, matching the complete reviewed local tree. [Whole source run47948857302/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47948857302) began23:54:42UTC with the exact source. It is still in progress; all four jobs/five archives, independent source review, fresh publisher and public GitHub/site verification remain pending. No source code is merged into main by this documentation record; Windows56 stays public and publisher pin stays NOT_READY.
