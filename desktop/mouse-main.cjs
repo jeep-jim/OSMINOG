@@ -405,6 +405,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  if(test&&isWindows&&app.getVersion()==='6.0.64'){
   const avatarSmoke=require('./mouse-664-windows-avatar-smoke.cjs'),avatarContext={expectedVersion:'6.0.64',app,win,profileService,profileContext};
   await avatarSmoke.normal(avatarContext);
+  log('MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE '+process.pid);
   if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await avatarSmoke.run(avatarContext);return;}
  }
  if(test&&isWindows&&app.getVersion()==='6.0.64'){

@@ -17,6 +17,12 @@ async function evaluate(client,expression){const result=await client.send('Runti
 function avatarStartupSnapshot(){
  return MouseNative.profile('state').then(value=>({pending:value.avatarChoicePending,open:document.querySelector('#mouse-avatar-picker')?.open}));
 }
+function avatarStartupMonitor(child){
+ assert.ok(Number.isSafeInteger(child.pid)&&child.pid>0,'Owned native browser PID required');
+ const limit=1024*1024,marker='MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE '+child.pid;let bytes=Buffer.alloc(0);
+ child.stdout.on('data',chunk=>{if(bytes.length<=limit)bytes=Buffer.concat([bytes,Buffer.from(chunk).subarray(0,limit+1-bytes.length)]);});
+ return{completed(){assert.ok(bytes.length<=limit,'Bounded owned startup stdout required');return bytes.toString('utf8').split(/\r?\n/).slice(0,-1).includes(marker);}};
+}
 function validateAvatarPrompt(value,pid){
  assert.ok(value?.schema===1&&value.fixtureOnly===true&&value.packaged===true&&value.version==='6.0.64'&&value.pid===pid&&value.passed===true,'Actual successful avatar prompt receipt required');
  assert.equal(value.before?.avatarChoicePending,true);assert.equal(value.after?.avatarChoicePending,false);
@@ -27,9 +33,9 @@ function validateAvatarPrompt(value,pid){
  assert.ok(click.events?.some(event=>event.type==='click'&&event.trusted===true&&event.matches===true&&event.selector===selector),'Trusted avatar skip event required');
  return value;
 }
-async function waitForAvatarStartup(client,input,pid,alive,facts){
+async function waitForAvatarStartup(client,input,pid,alive,facts,startup){
  const filename='mouse-660-avatar-prompt-'+pid+'.json',file=path.join(input.profile,filename);
- Object.assign(facts,{required:false,ready:false,last:null});
+ Object.assign(facts,{required:false,mainCompleted:false,ready:false,last:null});
  await until(async()=>{
   assert.equal(alive(),true,'Installed app closed before its native avatar startup');
   const state=await evaluate(client,'('+avatarStartupSnapshot.toString()+')()');facts.last=state;
@@ -42,7 +48,8 @@ async function waitForAvatarStartup(client,input,pid,alive,facts){
    await fs.writeFile(path.join(input.output,copy),bytes);facts.receipt={name:copy,size:bytes.length,sha256:hash(bytes)};
    validateAvatarPrompt(JSON.parse(bytes),pid);facts.required=true;
   }
-  if(state.pending||state.open||facts.required&&!info)return false;
+  facts.mainCompleted=startup.completed();
+  if(state.pending||state.open||facts.required&&!info||!facts.mainCompleted)return false;
   facts.ready=true;return true;
  },'native avatar startup settled');
 }
@@ -166,6 +173,7 @@ async function main(){
  const env={...process.env,CI:'true',MOUSE_TEST_PROFILE:input.profile};for(const key of ['ELECTRON_RUN_AS_NODE','APPIMAGE','APPDIR','GH_TOKEN','GITHUB_TOKEN'])delete env[key];
  const launchedImage=process.platform==='linux'&&input.packageFormat==='appimage'?await appImageReceipt(input.executable,process.getuid()):null;
  const child=cp.spawn(input.executable,['--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
+ const startup=avatarStartupMonitor(child);
  let shell,page,closed=false;const exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{closed=true;resolve({code,signal});});});
  const facts={ok:false,mode:input.mode,version:input.version,platform:process.platform,arch:process.arch,pid:child.pid,launcherPid:child.pid,reportPrefix:prefix,source:'real installed executable and owned loopback CDP fixture',physicalUserInputVerified:false};
  const save=()=>fs.writeFile(path.join(input.output,prefix+'-'+input.mode+'.json'),JSON.stringify(facts,null,2)+'\n');
@@ -176,7 +184,8 @@ async function main(){
   const identity=await evaluate(shell,'({version:MouseNative.version,platform:MouseNative.platform,arch:MouseNative.arch,test:MouseNative.test})');assert.equal(identity.version,input.version);assert.equal(identity.platform,process.platform);assert.equal(identity.arch,process.arch);assert.equal(identity.test,true);facts.identity=identity;
   // Renderer readiness precedes the main-process native first-offer fixture.
   // Do not navigate/focus a guest or save/quit while it owns the shell input.
-  if(input.version==='6.0.64'){facts.avatarStartup={};await waitForAvatarStartup(shell,input,child.pid,()=>!closed,facts.avatarStartup);}
+  // An already handled profile must also finish normal() before any quit.
+  if(input.version==='6.0.64'){facts.avatarStartup={};await waitForAvatarStartup(shell,input,child.pid,()=>!closed,facts.avatarStartup,startup);}
   if(process.platform==='linux'){facts.processIdentity={};await linuxProcessIdentity(port,input,child.pid,launchedImage,facts.processIdentity);facts.pid=facts.processIdentity.pid;}
   let pageId;
   if(input.mode==='write'){
@@ -204,5 +213,5 @@ async function main(){
  }catch(error){facts.error={message:error.message,stack:error.stack};await save();throw error;}
  finally{shell?.close();page?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));if(!closed){child.kill();await Promise.race([exited,sleep(5000)]);if(!closed)child.kill('SIGKILL');}if(!log.writableEnded)await new Promise(resolve=>log.end(resolve));}
 }
-module.exports={validateProfileVersion,avatarStartupSnapshot,validateAvatarPrompt,waitForAvatarStartup,profileDocumentSnapshot,profileDocumentReady,waitForProfileDocument,reportPrefix,processId,mountForExecutable,validateLinuxProcessIdentity,appImageReceipt};
+module.exports={validateProfileVersion,avatarStartupSnapshot,avatarStartupMonitor,validateAvatarPrompt,waitForAvatarStartup,profileDocumentSnapshot,profileDocumentReady,waitForProfileDocument,reportPrefix,processId,mountForExecutable,validateLinuxProcessIdentity,appImageReceipt};
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});

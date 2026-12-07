@@ -39,7 +39,7 @@ class Windows64UpgradeContracts(unittest.TestCase):
             profile, output = root / 'profile', root / 'evidence'
             profile.mkdir(); output.mkdir()
             script = r"""
-const assert=require('node:assert/strict'),fs=require('node:fs/promises'),vm=require('node:vm'),path=require('node:path');
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),vm=require('node:vm'),path=require('node:path'),{EventEmitter}=require('node:events');
 const input=JSON.parse(require('node:fs').readFileSync(0,'utf8')),probe=require(process.argv[1]);
 const {guardedNativeInput}=require(process.argv[2]);
 const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
@@ -53,15 +53,20 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
  const box={x:0,y:0,width:800,height:600},win={isDestroyed:()=>false,isVisible:()=>true,isFocused:()=>true,webContents:{isFocused:()=>focused},getContentBounds:()=>box};
  const native=guardedNativeInput({win,workArea:box,nativeInput:{testClick(){clicks++;return true;}}});
  focused=false;assert.throws(()=>native.testClick(20,20),'A premature guest focus still fails the real native guard');focused=true;
- const facts={},work=probe.waitForAvatarStartup(client,input,73,()=>true,facts).then(()=>{proceeded=true;focused=false;});
+ const child={pid:73,stdout:new EventEmitter(),stderr:new EventEmitter()},startup=probe.avatarStartupMonitor(child);
+ const facts={},work=probe.waitForAvatarStartup(client,input,73,()=>true,facts,startup).then(()=>{proceeded=true;focused=false;});
  await pause();assert.equal(proceeded,false);assert.equal(clicks,0);
  open=true;await pause();assert.equal(proceeded,false);assert.equal(native.testClick(20,20),true);
  pending=false;open=false;await pause();assert.equal(proceeded,false,'Pending work needs the completed native receipt, not only the renderer flag');
  const raw=JSON.stringify(input.receipt)+String.fromCharCode(10);await fs.writeFile(path.join(input.profile,'mouse-660-avatar-prompt-73.json'),raw);
- await work;assert.equal(facts.required,true);assert.equal(facts.ready,true);assert.equal(clicks,1);assert.equal(focused,false);
+ await pause();assert.equal(proceeded,false,'The native receipt alone does not finish the main startup continuation');
+ child.stdout.emit('data',Buffer.from('MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 73\n'));
+ await work;assert.equal(facts.required,true);assert.equal(facts.mainCompleted,true);assert.equal(facts.ready,true);assert.equal(clicks,1);assert.equal(focused,false);
  assert.equal(await fs.readFile(path.join(input.output,facts.receipt.name),'utf8'),raw);
  assert.equal(await fs.readFile(path.join(input.profile,'mouse-660-avatar-prompt-73.json'),'utf8'),raw,'Readiness never changes the source receipt');
- const skipped={};await probe.waitForAvatarStartup(client,input,74,()=>true,skipped);assert.equal(skipped.required,false);assert.equal(skipped.ready,true);assert.equal(skipped.receipt,undefined,'Already skipped Update-button read needs no new-PID offer');
+ const handled={pid:74,stdout:new EventEmitter(),stderr:new EventEmitter()},handledStartup=probe.avatarStartupMonitor(handled);
+ handled.stdout.emit('data',Buffer.from('MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 74\n'));
+ const skipped={};await probe.waitForAvatarStartup(client,input,74,()=>true,skipped,handledStartup);assert.equal(skipped.required,false);assert.equal(skipped.mainCompleted,true);assert.equal(skipped.ready,true);assert.equal(skipped.receipt,undefined,'Already skipped Update-button read needs no new-PID offer');
  for(const change of [v=>v.pid=74,v=>v.version='6.0.56',v=>v.passed=false,v=>v.after.nameSha256='b'.repeat(64),v=>v.selectorAfter={guest:'other'},v=>v.nativeInputs[0].source='CGEvent',v=>v.nativeInputs[0].posted=false,v=>v.nativeInputs[0].events[0].trusted=false]){
   const bad=structuredClone(input.receipt);change(bad);assert.throws(()=>probe.validateAvatarPrompt(bad,73));
  }
@@ -75,6 +80,59 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
                                                       'reportPrefix': 'mouse-637-upgrade', 'receipt': self.avatar_receipt(73)}),
                                     text=True, check=True, capture_output=True, timeout=20)
             self.assertIn('OWNED_AVATAR_STARTUP_ORDERING_FIXTURE_PASS', result.stdout)
+
+    def test_handled_profile_waits_for_successful_main_startup_before_quit(self):
+        # Run the shipped Windows64 main block and exported read-only barrier.
+        # The real profile availability guard must still reject a later quit.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            profile, output = root / 'profile', root / 'evidence'
+            profile.mkdir(); output.mkdir()
+            script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{EventEmitter}=require('node:events');
+const input=JSON.parse(fs.readFileSync(0,'utf8')),probe=require(process.argv[1]),main=fs.readFileSync(process.argv[2],'utf8');
+const {MouseProfile}=require(path.join(path.dirname(process.argv[2]),'mouse-profile.cjs'));
+const start=main.indexOf(" if(test&&isWindows&&app.getVersion()==='6.0.64'){\n  const avatarSmoke"),end=main.indexOf('\n }',start);
+assert.ok(start>=0&&end>start);const block=main.slice(start,end+3);
+const owned=pid=>({pid,stdout:new EventEmitter(),stderr:new EventEmitter()});
+const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
+(async()=>{
+ let closing=false;const profile=new MouseProfile({directory:path.join(input.profile,'mouse-profile'),avatarCatalog:{},canUse:()=>!closing});await profile.ready;profile.value.avatarChoiceVersion=1;
+ const runMain=(child,normal,options={})=>vm.runInNewContext('(async()=>{'+block+'})()',{
+  test:options.test??true,isWindows:options.isWindows??true,app:{getVersion:()=>options.version||'6.0.64'},win:{},profileService:profile,profileContext:{},
+  process:{pid:child.pid,argv:[]},require:name=>{assert.equal(name,'./mouse-664-windows-avatar-smoke.cjs');return{normal};},
+  log:line=>child.stdout.emit('data',Buffer.from(line+'\n'))});
+ const child=owned(74),startup=probe.avatarStartupMonitor(child);let release;const waiting=new Promise(resolve=>{release=resolve;});
+ const mainWork=runMain(child,async context=>{await waiting;assert.equal((await context.profileService.state()).avatarChoicePending,false);return false;});
+ const client={send:async(method,args)=>{
+  assert.equal(method,'Runtime.evaluate');const state=await vm.runInNewContext(args.expression,{MouseNative:{profile:action=>{assert.equal(action,'state');return profile.state();}},document:{querySelector:()=>({open:false})}});return{result:{value:state}};
+ }};
+ const facts={},work=probe.waitForAvatarStartup(client,input,74,()=>true,facts,startup).then(()=>{closing=true;});
+ await pause();assert.equal(closing,false,'An already handled profile cannot quit before normal() completes');assert.equal(facts.ready,false);assert.equal(facts.mainCompleted,false);
+ release();await mainWork;await work;assert.equal(facts.required,false);assert.equal(facts.mainCompleted,true);assert.equal(facts.ready,true);assert.equal(facts.receipt,undefined);
+ await assert.rejects(profile.state(),/Профиль недоступен/,'The production closing guard remains enforced');
+ const other=owned(75),observed=probe.avatarStartupMonitor(other),marker='MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 75';
+ other.stderr.emit('data',Buffer.from(marker+'\n'));assert.equal(observed.completed(),false,'stderr is not the owned startup stdout');
+ other.stdout.emit('data',Buffer.from('MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 74\n'));assert.equal(observed.completed(),false,'Another PID is not completion');
+ other.stdout.emit('data',Buffer.from(marker));assert.equal(observed.completed(),false,'Only a complete terminated line is accepted');
+ other.stdout.emit('data',Buffer.from('\r\n'));assert.equal(observed.completed(),true);
+ const failed=owned(76),failedStartup=probe.avatarStartupMonitor(failed),original=Error('actual normal failure');
+ await assert.rejects(runMain(failed,async()=>{throw original;}),error=>error===original);assert.equal(failedStartup.completed(),false,'Rejected normal() never emits completion');
+ for(const options of [{test:false},{isWindows:false},{version:'6.0.56'}]){
+  const excluded=owned(77),excludedStartup=probe.avatarStartupMonitor(excluded);let calls=0;
+  await runMain(excluded,async()=>{calls++;},options);assert.equal(calls,0);assert.equal(excludedStartup.completed(),false);
+ }
+ const tooLarge=owned(78),bounded=probe.avatarStartupMonitor(tooLarge);tooLarge.stdout.emit('data',Buffer.alloc(1024*1024+1));assert.throws(()=>bounded.completed(),/Bounded owned startup stdout/);
+ console.log('OWNED_HANDLED_PROFILE_STARTUP_COMPLETION_FIXTURE_PASS');
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+            result = subprocess.run(['node', '-e', script,
+                                     str(Path(__file__).with_name('mouse664-windows-profile-upgrade.cjs')),
+                                     str(Path(__file__).resolve().parents[1] / 'desktop/mouse-main.cjs')],
+                                    input=json.dumps({'profile': str(profile), 'output': str(output),
+                                                      'reportPrefix': 'mouse-637-upgrade'}),
+                                    text=True, check=True, capture_output=True, timeout=20)
+            self.assertIn('OWNED_HANDLED_PROFILE_STARTUP_COMPLETION_FIXTURE_PASS', result.stdout)
 
     def test_fresh_normal_launch_waits_for_native_avatar_before_window_controls(self):
         driver = load('mouse664-windows-retained.py')
