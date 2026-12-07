@@ -3,6 +3,7 @@ package black.mouse.home
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
@@ -106,6 +107,7 @@ class HomeViewport63NativeTest {
         var phase = "setup"
         val scrollObservations = JSONArray()
         val tapObservations = JSONArray()
+        val gestureObservations = JSONArray()
         val paintObservers = mutableListOf<PagePaintObserver>()
         try {
             configurator.setWaitForIdleTimeout(0L)
@@ -151,8 +153,35 @@ class HomeViewport63NativeTest {
                     val document = rect(requireNotNull(geometry()).getJSONArray("documentBounds"))
                     assertTrue("Native swipe needs a clear page region", document.height() > 120)
                     val sequenceBeforeSwipe = requireNotNull(fixture.report(id)).getInt("sequence")
-                    assertTrue("The document must receive a real Android swipe", device.swipe(document.centerX(),
-                        document.top + document.height() * 3 / 4, document.centerX(), document.top + document.height() / 3, 24))
+                    phase = "$id-swipe"
+                    val start = Point(document.centerX(), document.top + document.height() * 3 / 4)
+                    val end = Point(document.centerX(), document.top + document.height() / 3)
+                    val points = arrayOf(start, end, Point(end))
+                    val stepsPerSegment = 101
+                    // UiAutomator 2.3 emits 100 MOVE events with 5ms sleeps per
+                    // segment, including a zero-length segment. Keep this one
+                    // real scroll gesture stationary for >=500ms before its
+                    // one UP; the later single control tap must not stop it.
+                    val gestureStarted = SystemClock.elapsedRealtime()
+                    val gesture = JSONObject().put("id", id).put("api", "UiDevice.swipe(Point[], int)")
+                        .put("points", JSONArray(points.map { JSONArray(listOf(it.x, it.y)) }))
+                        .put("documentBounds", array(document)).put("sequenceBeforeSwipe", sequenceBeforeSwipe)
+                        .put("stepsPerSegment", stepsPerSegment).put("movesPerSegment", stepsPerSegment-1)
+                        .put("nominalStepSleepMs", 5).put("stationarySegmentSleepMs", (stepsPerSegment-1)*5)
+                        .put("startedAtElapsedRealtime", gestureStarted)
+                    gestureObservations.put(gesture)
+                    try {
+                        val injected = device.swipe(points, stepsPerSegment)
+                        gesture.put("androidSwipeResult", injected)
+                        assertTrue("The document must receive one real Android scroll-and-hold gesture", injected)
+                    } finally {
+                        val finished = SystemClock.elapsedRealtime()
+                        gesture.put("finishedAtElapsedRealtime", finished).put("actualDurationMs", finished-gestureStarted)
+                        File(evidence, "home63-viewport-gesture-diagnostics.json").writeText(JSONObject()
+                            .put("schema", "mouse-home63-viewport-gesture-diagnostics-v1")
+                            .put("fixture", true).put("physicalPhoneVerified", false)
+                            .put("gestures", gestureObservations).toString(2))
+                    }
                     row.put("swipes", 1)
                     phase = "$id-scroll-readiness"
                     awaitStableScroll(id, sequenceBeforeSwipe, fixture,
@@ -213,6 +242,7 @@ class HomeViewport63NativeTest {
                     .put("lastDom", caseId?.let { fixture.report(it) } ?: JSONObject.NULL)
                     .put("lastInput", caseId?.let { fixture.inputReport(it) } ?: JSONObject.NULL)
                     .put("scrollObservations", scrollObservations).put("tapObservations", tapObservations)
+                    .put("gestureObservations", gestureObservations)
                     .put("paintObservations", onMain { JSONArray(paintObservers.map { it.snapshot() }) })
                 File(evidence, "home63-viewport-failed.json").writeText(proof.toString(2))
             }.onFailure { failure.addSuppressed(it) }
