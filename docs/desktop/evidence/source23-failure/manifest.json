@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "kind": "Source23-terminal-failure",
+  "source": "540923b359a3c0aebfb967709559583be3229e1d",
+  "run": 47898608175,
+  "attempt": 1,
+  "primaryJob": 146911342782,
+  "sourceAccepted": false,
+  "publisherReady": false,
+  "originalArchiveBytesRead": false,
+  "sourceArchiveMetadata": {
+    "id": 16097555395,
+    "node_id": "MDg6QXJ0aWZhY3QxNjA5NzU1NTM5NQ==",
+    "name": "mouse64-windows-x64-verification-1",
+    "size_in_bytes": 115506026,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16097555395",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16097555395/zip",
+    "expired": false,
+    "digest": "sha256:87122b1608522de396a12a7953376c4b2c1498d8940393e41a51258ca94dca35",
+    "created_at": "2026-12-07T19:31:37Z",
+    "updated_at": "2026-12-07T19:31:37Z",
+    "expires_at": "2026-12-21T19:31:32Z",
+    "workflow_run": {
+      "id": 47898608175,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/windows-parity64",
+      "head_sha": "540923b359a3c0aebfb967709559583be3229e1d"
+    }
+  },
+  "logIdentity": {
+    "size": 106640,
+    "sha256": "dc8eb2794390a5569dbca86c96a9caf9dee8af63e1ac7b16c655bd1a1e3fb776"
+  },
+  "failure": {
+    "stage": "Windows footer632",
+    "message": "Footer icon is visually centred",
+    "measurement": {
+      "theme": "light",
+      "width": 800,
+      "id": "global-zoom-button",
+      "action": null,
+      "label": "Масштаб всех вкладок",
+      "icon": {
+        "x": 450.015625,
+        "y": 878.5,
+        "width": 15,
+        "height": 15,
+        "right": 465.015625
+      },
+      "button": {
+        "x": 448.015625,
+        "y": 875,
+        "width": 25,
+        "height": 22,
+        "right": 473.015625
+      }
+    },
+    "centerDeltaCSSPixels": {
+      "x": -3,
+      "y": 0
+    },
+    "stack": "desktop/mouse-664-windows-retained-615-smoke.cjs:50:203; desktop/mouse-664-windows-retained-windows-smoke.cjs:328:4"
+  },
+  "records": [
+    {
+      "path": "docs/desktop/evidence/source23-failure/primary-job.log",
+      "size": 106640,
+      "sha256": "dc8eb2794390a5569dbca86c96a9caf9dee8af63e1ac7b16c655bd1a1e3fb776"
+    },
+    {
+      "path": "docs/desktop/evidence/source23-failure/run.json",
+      "size": 11818,
+      "sha256": "670ed71ffdd145a52e0afda0c4a1b58a37ea200d2d6bfdbebeda2b7e53f48e67"
+    },
+    {
+      "path": "docs/desktop/evidence/source23-failure/jobs.json",
+      "size": 10767,
+      "sha256": "433dbc6e9a6ef2b082fdbc1c1faee77c323e27cfd4bb02a5158cdcaa29a2f9de"
+    },
+    {
+      "path": "docs/desktop/evidence/source23-failure/artifacts.json",
+      "size": 2169,
+      "sha256": "f068f7615d7dcdc443f63c97746070e859dc09ac6b6d7822dc9467389db9a6d9"
+    }
+  ]
+}
