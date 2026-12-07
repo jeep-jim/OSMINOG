@@ -525,3 +525,42 @@ Scoped report `source19-scoped-native-diagnosis.json`11495B/SHA256 `e8154fadf1e0
 Параллельный bounded source audit до terminal обнаружил ещё два concrete current Win64 footer predicates: current615 и current636-search-removal ожидают7 без Notebook, тогда как actual production construction (HTML →613 moveLibraryControls →Notebook/Documents/Zoom) даёт8 в порядке emoji,zoom,notebook,history,bookmarks,downloads,flash,screenshot. **Source19 до этих footer assertions не дошёл; runtime footer failure не заявляется.** Изолированные4 footer files уже peer-reviewed/frozen: manifest6940B/SHA256 `591aef8b0086aa2c57a0f5a58e16a370c344e1d2b799f4710a0b15b9853d62d7`, patch33503B/`29fe07622959104c29365a70c2887c243e9260c14f612a8431c90292c58d6cf1`. PinnedNode22.23.5 mandatory29/29 PASS607.667729ms, полный log8375B/`3ee8ffc0e42f3be9bb5f43d3727d08a7bbbca1bd3881a8dbbd43896075c5d61c`; old Source19 two-caller counterexample4007B/`be42e5392e30c5c6dfc40edeb5b489217adb835188ef3c49d40d4839be634a76`. Existing geometry/SVG15px/native/spacing/removal guards и production UI не меняются. Notebook expanded связан с actual panel.hidden, оба согласованных состояния допустимы.
 
 Source20 **ещё не committed/pushed**. Frozen footer tree/manifest/evidence остаются неизменными; отдельное `/tmp/mouse64-source20-library` готовится от точного Source19 с byte-exact footer4 и новой library correction/regression. Это позволит проверить combined source до следующего полного запуска. Required whole4 source/5archives, independent acceptance, fresh publisher installation, actual public bytes/site gates остаются обязательными.
+
+## Source20 — current Windows64 footer и стабильная область предпросмотра, 08.12.2026 KRAT
+
+Родитель — Source19 `84052d7e5810bb5250f0fa5782af28f00e760740`, завершившийся whole FAILURE. Исправление меняет шесть файлов проверок; production DOM/CSS/controllers, workflow, native-input/identity/removal assertions и временные бюджеты сохранены. Проверен полный diff и точные before/after bytes; независимый peer не нашёл блокирующих замечаний. Это ещё не установленная Windows-приёмка.
+
+### Actual library635 failure и точный контракт
+
+Source19 raw `mouse-635-library.json` (48415 B / SHA256 `69f9013f5706338ce900a7065c02b5e5d5c2ad3f5f972bdd7c734d60b59b83ae`) содержит unchanged row/checkbox rectangles и scrollTop708, но сравнивает сам img до/после decode: 302×108 → 160×96, x+71/y+6. Он НЕ записал visual-slot/natural-size; эти поля не добавлялись задним числом, Source19 FAIL сохранён.
+
+Текущий shipped CSS задаёт неизменную область предпросмотра 108px в списке и112px в сетке, а decoded image имеет естественный размер с proportional containment и центрированием. Новый observer для exact `win32 /6.0.64` записывает actual `.library-visual`, natural dimensions и computed style, связывая renderer platform/version с owner. Validator сохраняет допуск≤1px для строк/checkbox/slot/scroll и уже decoded images, проверяет owned160×96 fixture, proportional no-upscale fit/центровку/containment и корректность обеих сторон уже decoded baseline. Ещё pending placeholders обязаны заполнять slot и оставаться стабильными. Default и все остальные platform/version сохраняют исходный img-rectangle invariant; owned IDs, actual held reads и uniqueness проверяются.
+
+Отдельный Chromium156 witness на Linux с renderer Win64 (НЕ installed Windows) исполняет shipped CSS/browsing.js и exact serialized observer: четыре light/dark×list/grid случая,56 row/checkbox/slot records, максимальная дельта0px, scroll и DOM identity сохранены; old predicate4/4 refusals, candidate4/4 PASS. Максимальная погрешность natural fit0.015625px при прежнем допуске1px. Old witness187495B/SHA256 `9bf3280979104a8a34a0f0975e5b9c3f961619715c662310c288ce287b050510`; candidate301107B/`1a00e8dd3c19dfa30802242f1aaea15904de8e74120159e368ab6d4435d289ae`; comparison4561B/`fbac96a5a10b50596420114d1131088d175e2184e196026da196e00a7399da60`.
+
+### Footer615/636
+
+До нового прогона статически найден достижимый старый контракт7 кнопок в current615 и current636. Production создаёт8: emoji,zoom,notebook,history,bookmarks,downloads,flash,screenshot. Source19 остановился раньше; наблюдавшийся native footer FAIL не заявляется. Новый exactWin64 helper требует этот порядок, уникальные IDs/data-actions/direct parents, реальные handlers/hit readiness, связанный panel role/id, согласованные aria-expanded/panel.hidden, SVG и Notebook label/title с допустимым счётчиком. Оба согласованных open/closed состояния Notebook разрешены. Исторический7-кнопочный маршрут сохранён; group aria label и production DOM не менялись. 615 icon15×15/центровка/spacing/overflow/privacy/native-input и636 search-removal/package/host/native-identity проверки остаются.
+
+Обязательные portable suites выполнены pinned Node22.23.5: footer29/29 PASS607.667729ms; library22/22 PASS415.183987ms. Library regression использует настоящий constructor/deferred bridge и exact observer, проверяя list/grid, pending/already-decoded и18 negative mutations. Портативная геометрия явно моделируется; native pixels этим не объявляются принятыми. Footer log8375B/SHA256 `3ee8ffc0e42f3be9bb5f43d3727d08a7bbbca1bd3881a8dbbd43896075c5d61c`; library log6182B/`04f8301e8800ccc1519097f5a1f3ee303238c160c26fbff3d06d6ede1c9fed95`. Frozen footer4 files не изменены и повторно не запускались. Исторический standalone635 smoke-test, содержащий несовместимый с текущим CSS blanket запрет `.library-visual:has`, не запускался и текущей приёмкой не объявляется; новые регрессии входят в обязательный `mouse-library-ui.test.cjs` workflow.
+
+### Exact packet
+
+Combined manifest19372B/SHA256 `6871ed48a47b1710f9addd5d47fbdf31f2c910920892099560ecf6185a13e4eb`; patch54076B/`1856495cbf71487af0b96530019574d0c4c7c43e4dc5ae8f6163e8b5bb2e9ec8`. Footer manifest6940B/`591aef8b0086aa2c57a0f5a58e16a370c344e1d2b799f4710a0b15b9853d62d7`, patch33503B/`29fe07622959104c29365a70c2887c243e9260c14f612a8431c90292c58d6cf1`. Peer проверил все6 before/after,73 неизменённых production/gate files и94 файловые идентичности без дополнительных запусков.
+
+| Файл | Bytes | SHA256 |
+|---|---:|---|
+| desktop/mouse-664-windows-retained-footer.cjs | 3606 | `17c3129a5153fd68e172f06137544f29eeceaeca14b3e2b309c4b6cc583c7a31` |
+| desktop/mouse-664-windows-retained-615-smoke.cjs | 12893 | `68b20b5c31a7fe7bff6ffa7b9c190a95b01e48c51529e02dcc8de31067b98d40` |
+| desktop/mouse-664-windows-retained-636-search-removal-smoke.cjs | 19093 | `311222f6dbd685622020a1cfd5fbc4223fb6f4c7b1bdbc5fa240a8fb0728f991` |
+| desktop/mouse-659-glass-ui.test.cjs | 42584 | `d7ab97b3ab201995df6fe2db3286086a7061008e5dd33413daaaa1118a28ee70` |
+| desktop/mouse-635-library-smoke.cjs | 26063 | `285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024` |
+| desktop/mouse-library-ui.test.cjs | 36487 | `94ed191af1fafe9b46bf67c87f8f1bd39079ef741231a01f0f1b272fd8c79189` |
+
+Root переносит эти6 source files и только собственные2 docs на Source19. Следуют whole4 source jobs/5archives, полный независимый reader, fresh install frozen publisher и actual public EXE/feed/site checks. Windows56 остаётся опубликованным; source20/native/publisher/public ещё NOT_ACCEPTED, pin NOT_READY.
+
+### Source20 — отправлен exact commit и запущен whole source
+
+08.12.2026, 00:13 KRAT: source `78e22b15dcf1d2a90436440d19f66a50f4b34747`, tree `a0fa059b2881a6991012c3d8f3d1a857adcb7d10`, sole parent `84052d7e5810bb5250f0fa5782af28f00e760740`. Root проверил remote content и Git blob identity всех8 файлов (6 проверок+2 собственных docs), commit/tree/parent и fresh expected ref, затем выполнил nonforce CAS branch. Root checkout clean; опубликованный Mac64 `e5c7d8a927fc320db8ff89d9599f438f136f3d23` подтверждён ancestor. Содержимое product source не объединялось с main; здесь сохраняются только own docs additions поверх fresh main.
+
+[Source20 run47875924869/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47875924869), workflow443857995, push `mouse/windows-parity64`, exact head78e22b15: in progress. Readiness/UI/Windows2022/Windows-latest и точные5 canonical ZIPs обязательны; успешные local suites не объявлены full source acceptance. Публичный Windows остаётся56, publisher pin NOT_READY. После whole source SUCCESS выполняются независимые frozen readers, fresh publisher installation, публикация тех же EXE bytes и новые anonymous public GitHub/site full-stream проверки.

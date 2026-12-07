@@ -1,10 +1,10 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac6.0.64 опубликован; Windows6.0.64 в работе.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
+08.12.2026 KRAT. **Mac6.0.64 опубликован; Windows6.0.64 в работе.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source19 84052d7e/[47867361512/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47867361512): wholeFAIL на preview geometry; media4scenarios scoped PASS. Source20 объединяет footer и preview contracts. История в задаче; Win56 публичный, pin NOT_READY; source/fresh/public обязательны.
+Windows Source20 78e22b15/[47875924869/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47875924869): CI идёт. Preview-slot/footer: Node22 library22/footer29, Chromium4/4 и peer PASS. Source19 wholeFAIL сохранён. Win56 публичный; source2runners/fresh/public обязательны, pin NOT_READY.
 
 Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
 
