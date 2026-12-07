@@ -6,7 +6,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Choreographer
-import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -39,11 +38,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
 import black.mouse.home.engine.browserEdgeFadeExtent
+import black.mouse.home.media.MediaGeckoSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import org.mozilla.geckoview.GeckoDisplay
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.math.ceil
@@ -145,7 +146,7 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                 try {
                     var lastSampleFrame = 0L
                     while (isActive) {
-                        // The display clock paces work; one awaited PixelCopy and one
+                        // The display clock paces work; one awaited page copy and one
                         // bounded blur are in flight. Slow devices drop work instead
                         // of queuing old frames. There is no 200ms sample/delay cycle.
                         val frameTime = nextBrowserFrameNanos()
@@ -159,9 +160,11 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                             activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
                             activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                         val view = controller.visibleBrowserView()
+                        val session = view?.session as? MediaGeckoSession
+                        val display = session?.captureDisplay()
                         val area = latestBounds
                         val regions = latestInkBounds
-                        if (valid() && view != null && area != null && !area.isEmpty) {
+                        if (valid() && view != null && session != null && session.isOpen && display != null && area != null && !area.isEmpty) {
                             val surface = findSurface(view)
                             if (surface != null && surface.holder.surface.isValid) {
                                 val location = IntArray(2); surface.getLocationInWindow(location)
@@ -171,7 +174,11 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                 fun sameGeometry(): Boolean {
                                     val current = IntArray(2); surface.getLocationInWindow(current)
                                     val holder = surface.holder.surfaceFrame
-                                    return surface.width == width && surface.height == height &&
+                                    val painted = Rect(); session.getSurfaceBounds(painted)
+                                    return view.session === session && session.isOpen && session.captureDisplay() === display &&
+                                        painted.left == 0 && painted.right == width && painted.bottom == height &&
+                                        target.top - location[1] >= painted.top &&
+                                        surface.width == width && surface.height == height &&
                                         holder.width() == width && holder.height() == height && current.contentEquals(location) &&
                                         latestBounds == area && latestInkBounds == regions
                                 }
@@ -183,9 +190,12 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
                                     val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
                                     // Copy the real 2D document behind search. No edge-row extension.
-                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight)
+                                    val copied = copyPage(display, source, sampleWidth, sampleHeight)
                                     if (copied != null) {
                                         val bitmap = copied.bitmap
+                                        if (!valid() || !sameGeometry() || controller.visibleBrowserView() !== view) {
+                                            bitmap.recycle(); frames.address.value = null; continue
+                                        }
                                         var before = 0.0; var after = 0.0
                                         var foreground = Color(0xFF202126)
                                         var regionalInk = emptyList<GlassInk>()
@@ -257,27 +267,32 @@ private fun findSurface(view: View): SurfaceView? {
     return null
 }
 
-/** The callback time includes PixelCopy's main-handler dispatch, not just GPU work. */
+/** The callback time includes GeckoResult's main-handler dispatch, not just GPU work. */
 private data class GlassSurfaceCopy(val bitmap: Bitmap, val requestedAtNanos: Long, val completedAtNanos: Long)
 
-private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, height: Int): GlassSurfaceCopy? =
+private suspend fun copyPage(display: GeckoDisplay, source: Rect, width: Int, height: Int): GlassSurfaceCopy? =
     suspendCancellableCoroutine { continuation ->
+        if (!continuation.isActive) return@suspendCancellableCoroutine
         if (!pageCopyPending.compareAndSet(false, true)) {
             continuation.resume(null); return@suspendCancellableCoroutine
         }
-        val destination = try { Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888) }
-            catch (failure: Throwable) { pageCopyPending.set(false); throw failure }
+        // Cancelling our coroutine does not cancel a Gecko native readback.
+        // Keep the global flight until its actual value/error callback; native
+        // pause/detach rejects pending results. Never queue replacement copies.
         try {
             val requestedAt = SystemClock.elapsedRealtimeNanos()
-            PixelCopy.request(surface, source, destination, { result ->
+            display.screenshot().source(source).size(width, height).capture().withHandler(glassMainHandler).accept({ bitmap ->
                 val completedAt = SystemClock.elapsedRealtimeNanos()
                 pageCopyPending.set(false)
-                if (result == PixelCopy.SUCCESS && continuation.isActive)
-                    continuation.resume(GlassSurfaceCopy(destination, requestedAt, completedAt)) { _, resource, _ -> resource?.bitmap?.recycle() }
-                else { destination.recycle(); if (continuation.isActive) continuation.resume(null) }
-            }, glassMainHandler)
+                if (bitmap != null && bitmap.width == width && bitmap.height == height && continuation.isActive)
+                    continuation.resume(GlassSurfaceCopy(bitmap, requestedAt, completedAt)) { _, resource, _ -> resource?.bitmap?.recycle() }
+                else { bitmap?.recycle(); if (continuation.isActive) continuation.resume(null) }
+            }, {
+                pageCopyPending.set(false)
+                if (continuation.isActive) continuation.resume(null)
+            })
         } catch (failure: Throwable) {
-            pageCopyPending.set(false); destination.recycle()
+            pageCopyPending.set(false)
             if (failure is IllegalArgumentException) { if (continuation.isActive) continuation.resume(null) }
             else throw failure
         }

@@ -223,7 +223,7 @@ class HomeGlassMotion63NativeTest {
         val trace = JSONObject().put("schema", "mouse-home63-motion-phases/v1").put("diagnosticOnly", true)
             .put("fixture", true).put("physicalPhoneVerified", false).put("theme", theme)
             .put("startedAtNanos", start).put("endedAtNanos", end)
-            .put("copyCompletedMeaning", "PixelCopy main-handler callback entry, including callback dispatch")
+            .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
             .put("samples", JSONArray(rows.map { row -> sample(row)
                 .put("copyRequestedAtNanos", row.copyRequestedAtNanos).put("copyCompletedAtNanos", row.copyCompletedAtNanos)
                 .put("processingStartedAtNanos", row.processingStartedAtNanos).put("blurStartedAtNanos", row.blurStartedAtNanos)

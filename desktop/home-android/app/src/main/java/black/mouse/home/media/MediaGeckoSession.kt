@@ -2,6 +2,7 @@ package black.mouse.home.media
 
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.GeckoDisplay
 
 /**
  * Keep a user-started player active while its display is detached. GeckoView's
@@ -12,6 +13,19 @@ import org.mozilla.geckoview.GeckoSessionSettings
  */
 internal class MediaGeckoSession(settings: GeckoSessionSettings) : GeckoSession(settings) {
     private val visibility = MediaVisibilityPolicy()
+    private var acquiredDisplay: GeckoDisplay? = null
+
+    // GeckoView and the preview surface remain the display owners. Observe their
+    // normal public acquisition/release so a bounded page copy can borrow the
+    // actual current handle without acquiring a second display or moving it.
+    @Synchronized override fun acquireDisplay(): GeckoDisplay = super.acquireDisplay().also { acquiredDisplay = it }
+
+    @Synchronized override fun releaseDisplay(display: GeckoDisplay) {
+        super.releaseDisplay(display)
+        if (acquiredDisplay === display) acquiredDisplay = null
+    }
+
+    @Synchronized internal fun captureDisplay(): GeckoDisplay? = acquiredDisplay.takeUnless { visibility.closed }
 
     @Synchronized override fun setActive(active: Boolean) {
         if (visibility.closed) return
@@ -25,6 +39,7 @@ internal class MediaGeckoSession(settings: GeckoSessionSettings) : GeckoSession(
 
     @Synchronized override fun close() {
         if (visibility.closed) return
+        acquiredDisplay = null
         visibility.close()
         super.setActive(false)
         super.close()
