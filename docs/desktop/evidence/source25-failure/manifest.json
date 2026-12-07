@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "mouse64-source25-failure-checkpoint",
+  "source": "3e5c908e5855fb7b0cb77de662ee1a2454c50bde",
+  "run": 47914561248,
+  "attempt": 1,
+  "primaryJob": 146964972844,
+  "conclusion": "failure",
+  "sourceAccepted": false,
+  "publisherReady": false,
+  "originalArchiveBytesRead": false,
+  "files": {
+    "primary-job.log": {
+      "size": 106298,
+      "sha256": "615987391ce3dad8f184f84d3b7ddbd52cc00a8865187e7b8cb4a0fc269c2b14"
+    },
+    "run.json": {
+      "size": 11819,
+      "sha256": "43128739fbf562668fce4bdbe61c351eb0b2729ba4f2f1fe8094a30cb5ec69a6"
+    },
+    "jobs.json": {
+      "size": 10766,
+      "sha256": "554ea494562c47a2c8c0f5c12d71fdf626b0a8b265fe01da8faedf3f2eb17485"
+    },
+    "artifacts.json": {
+      "size": 2168,
+      "sha256": "8bea2f934f4245db8110aeee7329bdd9f3425f2fb1a7115f2f67ca9ead149153"
+    }
+  },
+  "failure": {
+    "stage": "noraForeground",
+    "pid": 6304,
+    "message": "The computed --line must resolve to an opaque RGB theme colour: url(\"#mouse-room-surface-1-edge\")",
+    "computedFill": "url(\"#mouse-room-surface-1-edge\")",
+    "observation": "The caller reads computed FILL of #mouse-dock-fill; the historical error text says --line. This is not a measured border-stroke failure.",
+    "parser": "desktop/mouse-628-ui-smoke.cjs:42 cornerBackground",
+    "caller": "desktop/mouse-664-windows-retained-630-nora-smoke.cjs:47 foreground; :85 fractionalLayout; :105 main",
+    "driver": "desktop/mouse-664-windows-retained-windows-smoke.cjs:332"
+  },
+  "actualMarkers": [
+    "MOUSE_664_WINDOWS_REAL_656_TO_664_UPDATE_BUTTON_PASS",
+    "MOUSE_664_WINDOWS_REAL_656_TO_664_PROFILE_PASS",
+    "MOUSE_627_NATIVE_METADATA_WORKLOAD_PRESERVES_LIVE_PAGES_PASS",
+    "MOUSE_628_PER_PANE_PROGRESS_NATIVE_PASS",
+    "MOUSE_630_DOWNLOAD_ACTIVITY_PASS",
+    "MOUSE_630_PRIVATE_DOWNLOAD_SCOPE_PASS",
+    "MOUSE_630_CAPTURE_FEEDBACK_PASS"
+  ],
+  "limits": "The complete primary terminal log contains a buffered native tail. No absent full Nora/search reports, gradient-stop readbacks or original native ZIP members are invented. Native phase failed and the second Windows job was skipped."
+}
