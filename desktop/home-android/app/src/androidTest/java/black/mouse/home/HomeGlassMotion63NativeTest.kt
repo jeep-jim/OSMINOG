@@ -2,6 +2,8 @@ package black.mouse.home
 
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,6 +27,9 @@ import java.net.SocketTimeoutException
 import java.net.URLDecoder
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
 
 /** Actual compositor-copy and glass-draw timings. The AVD result is not a
@@ -251,6 +256,117 @@ class HomeGlassMotion63NativeTest {
         }
         File(evidence, "home63-motion-$theme-pipeline.json").writeBytes(bytes)
     }
+    private val referenceMain = Handler(Looper.getMainLooper())
+    private fun <T> referenceOnMain(deadlineNanos: Long, block: () -> T): T {
+        if (SystemClock.elapsedRealtimeNanos() >= deadlineNanos) throw TimeoutException()
+        val task = FutureTask<T> { block() }
+        check(referenceMain.post(task))
+        try {
+            val remaining = deadlineNanos - SystemClock.elapsedRealtimeNanos()
+            if (remaining <= 0) throw TimeoutException()
+            return task.get(remaining, TimeUnit.NANOSECONDS)
+        }
+        finally { if (!task.isDone) task.cancel(false) }
+    }
+    /** Failure-only reference: original acceptance is already over and remains failed.
+     * Waiting for Main is bounded; the cleanup reset stays queued even after timeout.
+     */
+    private fun referenceAfterFailure(theme: String, profile: String, url: String, windowId: String,
+        fixture: MotionPage, originalFailure: AssertionError) {
+        val began = SystemClock.elapsedRealtimeNanos()
+        val pauseDeadline = began + 6_000_000_000L
+        val deadline = began + 11_000_000_000L
+        val waits = JSONArray()
+        val trace = JSONObject().put("schema", "mouse-home63-motion-reference/v1")
+            .put("diagnosticOnly", true).put("fixture", true).put("physicalPhoneVerified", false)
+            .put("referenceCannotPassOriginalGate", true).put("theme", theme)
+            .put("originalAssertionClass", originalFailure.javaClass.name.take(160))
+            .put("diagnosticStartedAtNanos", began).put("deadlineNanos", deadline)
+            .put("pauseDeadlineNanos", pauseDeadline).put("referenceDurationNanos", 4_200_000_000L)
+            .put("completed", false).put("pauseObservations", waits)
+        try {
+            val beforePause = referenceOnMain(pauseDeadline) {
+                val moment = pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), profile, url, windowId)
+                if (moment.getJSONObject("owner").getBoolean("allowed")) {
+                    GlassDiagnostics.setPauseForFixture(true)
+                    moment.put("pauseSetAtNanos", SystemClock.elapsedRealtimeNanos())
+                }
+                moment
+            }
+            trace.put("beforePause", beforePause)
+            check(beforePause.getJSONObject("owner").getBoolean("allowed"))
+            var quiescent: JSONObject? = null
+            while (SystemClock.elapsedRealtimeNanos() < pauseDeadline && waits.length() < 64) {
+                val observation = referenceOnMain(pauseDeadline) {
+                    pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), profile, url, windowId)
+                }
+                waits.put(observation)
+                check(sameOwner(beforePause.getJSONObject("owner"), observation.getJSONObject("owner")))
+                val counters = observation.getJSONObject("counters")
+                if (counters.getLong("fixturePauseRequested") == 1L &&
+                    counters.getLong("fixturePauseObserved") == 1L && counters.getLong("activeRequestId") == 0L) {
+                    quiescent = observation; break
+                }
+                val remainingMs = (pauseDeadline - SystemClock.elapsedRealtimeNanos()) / 1_000_000
+                if (remainingMs > 0) SystemClock.sleep(minOf(100L, remainingMs))
+            }
+            trace.put("pauseWaitEndedAtNanos", SystemClock.elapsedRealtimeNanos())
+                .put("pauseAcknowledged", quiescent != null)
+            val before = quiescent ?: throw TimeoutException()
+            trace.put("beforeReference", before)
+            val firstDom = fixture.latest()
+            val firstDomRead = SystemClock.elapsedRealtimeNanos()
+            trace.put("sourceBefore", firstDom ?: JSONObject.NULL).put("sourceBeforeReadAtNanos", firstDomRead)
+                .put("sourceBeforeAgeNanos", firstDom?.let { firstDomRead - it.getLong("receivedAtNanos") } ?: JSONObject.NULL)
+            val start = SystemClock.elapsedRealtimeNanos()
+            val endAt = start + 4_200_000_000L
+            if (endAt >= deadline) throw TimeoutException()
+            trace.put("startedAtNanos", start)
+            while (SystemClock.elapsedRealtimeNanos() < endAt) {
+                val remainingMs = (endAt - SystemClock.elapsedRealtimeNanos()) / 1_000_000
+                if (remainingMs > 0) SystemClock.sleep(minOf(50L, remainingMs))
+            }
+            val end = SystemClock.elapsedRealtimeNanos()
+            val lastDom = fixture.latest()
+            val lastDomRead = SystemClock.elapsedRealtimeNanos()
+            trace.put("endedAtNanos", end).put("sourceAfter", lastDom ?: JSONObject.NULL)
+                .put("sourceAfterReadAtNanos", lastDomRead)
+                .put("sourceAfterAgeNanos", lastDom?.let { lastDomRead - it.getLong("receivedAtNanos") } ?: JSONObject.NULL)
+            val after = referenceOnMain(deadline) {
+                pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), profile, url, windowId)
+            }
+            val beforeCounters = before.getJSONObject("counters"); val afterCounters = after.getJSONObject("counters")
+            val same = sameOwner(before.getJSONObject("owner"), after.getJSONObject("owner"))
+            trace.put("afterReference", after).put("sameOwnerAcrossReference", same)
+                .put("requestsStartedDelta", afterCounters.getLong("requestsStarted") - beforeCounters.getLong("requestsStarted"))
+                .put("publishedDelta", afterCounters.getLong("published") - beforeCounters.getLong("published"))
+                .put("counterDeltaScope", "Actual quiescent Main snapshot to actual post-reference Main snapshot")
+                .put("samplerStayedQuiescent", afterCounters.getLong("fixturePauseRequested") == 1L &&
+                    afterCounters.getLong("fixturePauseObserved") == 1L && afterCounters.getLong("activeRequestId") == 0L &&
+                    afterCounters.getLong("requestsStarted") == beforeCounters.getLong("requestsStarted") &&
+                    afterCounters.getLong("published") == beforeCounters.getLong("published"))
+                .put("completed", true)
+        } catch (failure: Throwable) {
+            trace.put("diagnosticErrorClass", failure.javaClass.name.take(160))
+        } finally {
+            // Do not cancel this reset if Main is busy: it must execute when Main resumes.
+            val reset = FutureTask<JSONObject> {
+                GlassDiagnostics.setPauseForFixture(false)
+                pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), profile, url, windowId)
+            }
+            val posted = referenceMain.post(reset)
+            trace.put("resumeEnqueued", posted)
+            if (posted) {
+                val remaining = deadline - SystemClock.elapsedRealtimeNanos()
+                if (remaining > 0) try { trace.put("afterResume", reset.get(remaining, TimeUnit.NANOSECONDS)) }
+                catch (failure: Throwable) { trace.put("resumeObservationErrorClass", failure.javaClass.name.take(160)) }
+            }
+            trace.put("diagnosticFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
+            val bytes = trace.toString().toByteArray(Charsets.UTF_8)
+            check(bytes.size <= 512 * 1024) { "Motion reference diagnostics exceed their archive bound" }
+            File(evidence, "home63-motion-$theme-reference.json").writeBytes(bytes)
+        }
+    }
     private fun percentile(values: List<Double>, proportion: Double): Double {
         val sorted = values.sorted()
         return sorted[kotlin.math.ceil(sorted.size * proportion).toInt().coerceIn(1, sorted.size) - 1]
@@ -364,16 +480,21 @@ class HomeGlassMotion63NativeTest {
                     .put("sameOwnerThroughFinalCapture", sameOwner(afterMeasurement.getJSONObject("owner"),
                         afterFinalCapture.getJSONObject("owner")))
                 persistPipeline(theme, pipeline)
-                assertTrue("Frame-paced glass must exceed the old 5Hz polling cadence", rows.size >= 40)
-                assertTrue("Draw intervals must be positive", intervals.all { it > 0 })
-                assertTrue("Actual displayed page samples must change", rows.map { it.signature }.distinct().size >= 12)
-                assertTrue("At least 90 percent of glass draw intervals must be <=120ms on this AVD",
-                    percentile(intervals, .90) <= 120)
-                assertTrue("At least 90 percent of displayed copies must be <=120ms old on this AVD",
-                    percentile(ages, .90) <= 120)
-                assertTrue("A real swipe must move the document",
-                    lastDom.getDouble("scroll") - firstDom.getDouble("scroll") > 40)
-                assertTrue("The original page animation must continue", lastDom.getInt("frame") > firstDom.getInt("frame") + 20)
+                try {
+                    assertTrue("Frame-paced glass must exceed the old 5Hz polling cadence", rows.size >= 40)
+                    assertTrue("Draw intervals must be positive", intervals.all { it > 0 })
+                    assertTrue("Actual displayed page samples must change", rows.map { it.signature }.distinct().size >= 12)
+                    assertTrue("At least 90 percent of glass draw intervals must be <=120ms on this AVD",
+                        percentile(intervals, .90) <= 120)
+                    assertTrue("At least 90 percent of displayed copies must be <=120ms old on this AVD",
+                        percentile(ages, .90) <= 120)
+                    assertTrue("A real swipe must move the document",
+                        lastDom.getDouble("scroll") - firstDom.getDouble("scroll") > 40)
+                    assertTrue("The original page animation must continue", lastDom.getInt("frame") > firstDom.getInt("frame") + 20)
+                } catch (originalFailure: AssertionError) {
+                    runCatching { referenceAfterFailure(theme, fixtureProfile, fixture.url, windowId, fixture, originalFailure) }
+                    throw originalFailure
+                }
                 row.put("p90DrawIntervalMs", percentile(intervals, .90))
                     .put("p90SampleAgeMs", percentile(ages, .90)).put("passed", true)
             }

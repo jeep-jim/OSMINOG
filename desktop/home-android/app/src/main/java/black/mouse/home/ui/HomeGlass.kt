@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import black.mouse.home.BuildConfig
 import black.mouse.home.MainActivity
 import black.mouse.home.engine.browserEdgeFadeExtent
 import black.mouse.home.media.MediaGeckoSession
@@ -92,6 +93,11 @@ internal object GlassDiagnostics {
     val bottomLuminance = 0.0
     private val presentations = ArrayDeque<GlassPresentation>(480)
     private var lastPresented = 0L
+    internal fun setPauseForFixture(paused: Boolean) {
+        check(BuildConfig.DEBUG && Looper.myLooper() === Looper.getMainLooper())
+        GlassSamplerTrace.fixturePauseRequested = if (paused) 1L else 0L
+        if (!paused) GlassSamplerTrace.fixturePauseObserved = 0L
+    }
     internal fun samplerSnapshot(): Map<String, Any> = GlassSamplerTrace.snapshot()
     internal fun presentationSnapshot(afterSequence: Long) = presentations.filter { it.sequence > afterSequence }
     internal fun presented(frame: GlassFrame) {
@@ -115,6 +121,7 @@ internal object GlassDiagnostics {
 
 /** Passive Main-thread pipeline counters. No page data, Compose state or retained resources. */
 private object GlassSamplerTrace {
+    var fixturePauseRequested = 0L; var fixturePauseObserved = 0L
     var loopStarts = 0L; var loopStops = 0L; var frameTicks = 0L
     var ownerRejects = 0L; var sourceMissing = 0L; var boundsMissing = 0L
     var geometryRejects = 0L; var surfaceMissing = 0L; var busySkips = 0L
@@ -151,6 +158,7 @@ private object GlassSamplerTrace {
     }
     fun snapshot(): Map<String, Any> = linkedMapOf(
         "observedAtNanos" to SystemClock.elapsedRealtimeNanos(),
+        "fixturePauseRequested" to fixturePauseRequested, "fixturePauseObserved" to fixturePauseObserved,
         "loopStarts" to loopStarts, "loopStops" to loopStops, "frameTicks" to frameTicks,
         "ownerRejects" to ownerRejects, "sourceMissing" to sourceMissing, "boundsMissing" to boundsMissing,
         "geometryRejects" to geometryRejects, "surfaceMissing" to surfaceMissing, "busySkips" to busySkips,
@@ -220,6 +228,15 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                         // of queuing old frames. There is no 200ms sample/delay cycle.
                         val frameTime = nextBrowserFrameNanos()
                         GlassSamplerTrace.frameTicks++
+                        if (BuildConfig.DEBUG && GlassSamplerTrace.fixturePauseRequested == 1L) {
+                            // Reaching the next loop frame means this sampler's
+                            // previous awaited copy, processing and publish finished.
+                            // An older cancelled sampler may still own the global copy.
+                            GlassSamplerTrace.fixturePauseObserved = if (pageCopyPending.get()) 0L else 1L
+                            delay(100)
+                            continue
+                        }
+                        if (BuildConfig.DEBUG) GlassSamplerTrace.fixturePauseObserved = 0L
                         if (frameTime - lastSampleFrame < MIN_SAMPLE_FRAME_NANOS) continue
                         val profile = state.profileKey
                         val windowId = state.activeWindowId

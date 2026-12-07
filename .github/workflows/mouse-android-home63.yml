@@ -154,7 +154,7 @@ jobs:
           profile: pixel_6
           avd-name: mouse-home60-source
           force-avd-creation: true
-          emulator-options: -no-window -gpu software -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu swiftshader -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: python3 -B tools/mouse663-android-native.py --apks "$RUNNER_TEMP/mouse-home63-apks" --output "$RUNNER_TEMP/mouse-home63-native"
       - uses: actions/upload-artifact@v4
         if: always()
