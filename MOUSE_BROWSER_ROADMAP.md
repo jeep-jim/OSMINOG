@@ -4,7 +4,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source27 d8af5990/[47930768232/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47930768232): CI запущен с ASAR path adapter и real-archive regression. Source26 failure сохранён. Whole source/fresh/public pending; Win56 публичный, pin NOT_READY.
+Windows Source27 d8af5990/[47930768232/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47930768232): native643 FAILURE; UI/build/retained прошли. Source28: ASAR guard готов,643 разбирается по ZIP. Полная приёмка/публикация pending; Win56 публичный, pin NOT_READY.
 
 Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
 
