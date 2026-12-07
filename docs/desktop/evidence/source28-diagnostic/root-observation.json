@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "diagnosticOnly": true,
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "wholeDiagnosticRunAndJobVerified": true,
+  "diagnosticHead": "6201bcc933d7b71a3f8a3821c1f95fc96d48757e",
+  "run": 47948834917,
+  "attempt": 1,
+  "job": 147081264006,
+  "originalTerminal": {
+    "size": 294372,
+    "sha256": "ddf313675854b319fb4142e2b963a482cc56382be489d8a443ba3fc11ce1d13a"
+  },
+  "helper": {
+    "path": "tools/mouse664-windows-native-diagnostics.py",
+    "size": 9781,
+    "sha256": "2cabfc5dfb75665e007748fda95c9af06b599aee097378359866fb5341fbbb0a"
+  },
+  "workflow": {
+    "path": ".github/workflows/inspect-mouse664-windows-native.yml",
+    "size": 1846,
+    "sha256": "caf097ffb38d45bca64957854ab574843cc046521b13329d5be8056b0ae0fbd5"
+  },
+  "transportVerified": true,
+  "sourceArchive": {
+    "id": 16116277727,
+    "size": 135691550,
+    "sha256": "4713888e9155aa7989681c683dc78479ef08a0974ffc09f0fc9bef50d23b30f0",
+    "wholeZipVerifiedByBoundHelper": true,
+    "allMemberHashesAndCRCVerifiedByBoundHelper": true,
+    "memberCount": 1018
+  },
+  "resultArtifact": {
+    "id": 16118222239,
+    "name": "mouse64-windows-native-diagnostics-1",
+    "size": 64438,
+    "sha256": "f37a00cff66c2a3e80b86b56f51e0070177e36c3efb3fd79e321d3df773a7ba7",
+    "metadataOnly": true,
+    "archiveDownloaded": false
+  },
+  "rawFiles": {
+    "mouse64-native/retained/mouse-643-polish.json": {
+      "size": 18182,
+      "sha256": "6e29f9407cff48b86793d73d56578bc850543b3b846a7255a0ca00cafc3960b9"
+    },
+    "mouse64-native/retained/mouse-645-windows.json": {
+      "size": 585,
+      "sha256": "21b2d958fc46072308a297b7fb1a31e4c13e936b68c7ef24f3f56ce5e152c8e8"
+    },
+    "mouse64-native/retained/mouse-645-acceptance.json": {
+      "size": 4935,
+      "sha256": "f9530db6b3232011871c1b73cda17e0bf5699b7d3d49a0f030eaf75ea45e90bc"
+    }
+  },
+  "physicalUserDeviceVerified": false
+}

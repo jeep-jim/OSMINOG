@@ -1,0 +1,643 @@
+{
+  "schema": 1,
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "packaged": true,
+  "profile": "D:\\a\\_temp\\Mouse645 native cjhhbe4z\\Chrome and search profile",
+  "pid": 7824,
+  "writePid": 7824,
+  "phase": "write",
+  "ok": false,
+  "writeComplete": false,
+  "awaitingRestart": false,
+  "physicalUserDeviceVerified": false,
+  "nativeInputs": [
+    {
+      "selector": "#temperature-button",
+      "pid": 7824,
+      "source": "User32",
+      "point": {
+        "x": 1067,
+        "y": 810
+      },
+      "at": 1796687169379,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#temperature-button",
+          "target": "svg",
+          "key": null,
+          "at": 1796687169584,
+          "x": 1063,
+          "y": 806
+        }
+      ]
+    },
+    {
+      "selector": "#temperature-panel [data-tone-theme=light]",
+      "pid": 7824,
+      "source": "User32",
+      "point": {
+        "x": 764,
+        "y": 504
+      },
+      "at": 1796687169677,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#temperature-panel [data-tone-theme=light]",
+          "target": "BUTTON",
+          "key": null,
+          "at": 1796687169886,
+          "x": 760,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "selector": "#temperature-panel .mouse-quick-close",
+      "pid": 7824,
+      "source": "User32",
+      "point": {
+        "x": 1052,
+        "y": 463
+      },
+      "at": 1796687169973,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#temperature-panel .mouse-quick-close",
+          "target": "svg",
+          "key": null,
+          "at": 1796687170169,
+          "x": 1048,
+          "y": 459
+        }
+      ]
+    }
+  ],
+  "drags": [],
+  "captures": [],
+  "fixtureOrigin": "http://127.0.0.1:57898",
+  "write": {
+    "pid": 7824,
+    "startedAt": 1796687169269,
+    "chrome": [
+      {
+        "mode": "rounded",
+        "theme": "light",
+        "state": {
+          "renderer": {
+            "platform": "win32",
+            "version": "6.0.64"
+          },
+          "theme": "light",
+          "appearance": {
+            "paneMode": "rounded",
+            "whiteTone": 55,
+            "surfaces": {
+              "light": {
+                "top": {
+                  "mode": "solid",
+                  "color": "#EACB92",
+                  "endColor": "#EACB92",
+                  "angle": 0,
+                  "opacity": 100
+                }
+              },
+              "dark": {
+                "top": {
+                  "mode": "solid",
+                  "color": "#1D4B5C",
+                  "endColor": "#1D4B5C",
+                  "angle": 0,
+                  "opacity": 100
+                }
+              }
+            }
+          },
+          "platform": "win32",
+          "mode": "rounded",
+          "rootPanel": "#ffffff",
+          "rootText": "#172033",
+          "toolbar": {
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1200,
+              "height": 40
+            },
+            "background": "rgb(234, 203, 146)",
+            "image": "none",
+            "color": "rgb(23, 32, 51)",
+            "radii": [
+              "0px",
+              "0px",
+              "0px",
+              "0px"
+            ],
+            "appRegion": "drag",
+            "outline": "3px",
+            "opacity": "1"
+          },
+          "workspace": {
+            "bounds": {
+              "x": 0,
+              "y": 40,
+              "width": 1200,
+              "height": 752
+            },
+            "background": "rgb(216, 216, 216)",
+            "image": "none",
+            "color": "rgb(23, 32, 51)",
+            "radii": [
+              "0px",
+              "0px",
+              "0px",
+              "0px"
+            ],
+            "appRegion": "none",
+            "outline": "3px",
+            "opacity": "1"
+          },
+          "traffic": [
+            {
+              "action": "minimize",
+              "bounds": {
+                "x": 1077,
+                "y": 4,
+                "width": 40,
+                "height": 32
+              },
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "0px",
+                "0px",
+                "0px",
+                "0px"
+              ],
+              "appRegion": "no-drag",
+              "outline": "3px",
+              "opacity": "1"
+            },
+            {
+              "action": "zoom",
+              "bounds": {
+                "x": 1117,
+                "y": 4,
+                "width": 40,
+                "height": 32
+              },
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "0px",
+                "0px",
+                "0px",
+                "0px"
+              ],
+              "appRegion": "no-drag",
+              "outline": "3px",
+              "opacity": "1"
+            },
+            {
+              "action": "quit",
+              "bounds": {
+                "x": 1157,
+                "y": 4,
+                "width": 40,
+                "height": 32
+              },
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "0px",
+                "0px",
+                "0px",
+                "0px"
+              ],
+              "appRegion": "no-drag",
+              "outline": "3px",
+              "opacity": "1"
+            }
+          ],
+          "tabs": [
+            {
+              "id": "a8d85f17-d9f9-424c-bbc4-b1b8a6543d71",
+              "active": true,
+              "title": "Mouse631 page 0",
+              "text": "Mouse631 page 0",
+              "tooltip": "Mouse631 page 0",
+              "titleWeight": "600",
+              "buttons": [
+                {
+                  "bounds": {
+                    "x": 37,
+                    "y": 4,
+                    "width": 20,
+                    "height": 32
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "7px",
+                    "7px",
+                    "7px",
+                    "7px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "0"
+                },
+                {
+                  "bounds": {
+                    "x": 66,
+                    "y": 12,
+                    "width": 16,
+                    "height": 16
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "0px",
+                    "0px",
+                    "0px",
+                    "0px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "1"
+                },
+                {
+                  "bounds": {
+                    "x": 86,
+                    "y": 4,
+                    "width": 186,
+                    "height": 32
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "7px",
+                    "7px",
+                    "7px",
+                    "7px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "1"
+                },
+                {
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 0,
+                    "height": 0
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "6px",
+                    "6px",
+                    "6px",
+                    "6px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "1"
+                }
+              ],
+              "bounds": {
+                "x": 42,
+                "y": 4,
+                "width": 230,
+                "height": 32
+              },
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "linear-gradient(in srgb, color(srgb 0.818039 0.825098 0.84) calc(100% - 8px), rgba(0, 0, 0, 0) calc(100% - 1px))",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "9px",
+                "9px",
+                "9px",
+                "9px"
+              ],
+              "appRegion": "no-drag",
+              "outline": "3px",
+              "opacity": "1"
+            },
+            {
+              "id": "85888bcf-bda6-4df9-9435-67712a15be54",
+              "active": false,
+              "title": "Mouse631 page 1",
+              "text": "Mouse631 page 1",
+              "tooltip": "Mouse631 page 1",
+              "titleWeight": "400",
+              "buttons": [
+                {
+                  "bounds": {
+                    "x": 268,
+                    "y": 4,
+                    "width": 20,
+                    "height": 32
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "7px",
+                    "7px",
+                    "7px",
+                    "7px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "0"
+                },
+                {
+                  "bounds": {
+                    "x": 297,
+                    "y": 12,
+                    "width": 16,
+                    "height": 16
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "0px",
+                    "0px",
+                    "0px",
+                    "0px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "1"
+                },
+                {
+                  "bounds": {
+                    "x": 317,
+                    "y": 4,
+                    "width": 186,
+                    "height": 32
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "7px",
+                    "7px",
+                    "7px",
+                    "7px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "1"
+                },
+                {
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 0,
+                    "height": 0
+                  },
+                  "background": "rgba(0, 0, 0, 0)",
+                  "image": "none",
+                  "color": "rgb(23, 32, 51)",
+                  "radii": [
+                    "6px",
+                    "6px",
+                    "6px",
+                    "6px"
+                  ],
+                  "appRegion": "no-drag",
+                  "outline": "3px",
+                  "opacity": "1"
+                }
+              ],
+              "bounds": {
+                "x": 273,
+                "y": 4,
+                "width": 230,
+                "height": 32
+              },
+              "background": "rgba(248, 250, 255, 0.96)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "9px",
+                "9px",
+                "9px",
+                "9px"
+              ],
+              "appRegion": "no-drag",
+              "outline": "3px",
+              "opacity": "1"
+            }
+          ],
+          "flowCount": 0,
+          "panes": [
+            {
+              "id": "p1",
+              "tab": "a8d85f17-d9f9-424c-bbc4-b1b8a6543d71",
+              "bounds": {
+                "x": 0,
+                "y": 46,
+                "width": 597,
+                "height": 740
+              },
+              "background": "rgb(216, 216, 216)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "12px",
+                "12px",
+                "12px",
+                "12px"
+              ],
+              "appRegion": "none",
+              "outline": "3px",
+              "opacity": "1"
+            },
+            {
+              "id": "p2",
+              "tab": "85888bcf-bda6-4df9-9435-67712a15be54",
+              "bounds": {
+                "x": 603,
+                "y": 46,
+                "width": 597,
+                "height": 740
+              },
+              "background": "rgb(216, 216, 216)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "12px",
+                "12px",
+                "12px",
+                "12px"
+              ],
+              "appRegion": "none",
+              "outline": "3px",
+              "opacity": "1"
+            }
+          ],
+          "dividers": [
+            {
+              "path": "",
+              "axis": "x",
+              "guide": {
+                "width": "2px",
+                "height": "auto",
+                "left": "50%",
+                "top": "min(12px, 20%)",
+                "transform": "none",
+                "borderRadius": "0px"
+              },
+              "bounds": {
+                "x": 597,
+                "y": 46,
+                "width": 6,
+                "height": 740
+              },
+              "background": "rgb(216, 216, 216)",
+              "image": "none",
+              "color": "rgb(23, 32, 51)",
+              "radii": [
+                "0px",
+                "0px",
+                "0px",
+                "0px"
+              ],
+              "appRegion": "none",
+              "outline": "3px",
+              "opacity": "1"
+            }
+          ],
+          "slots": {
+            "p1": "a8d85f17-d9f9-424c-bbc4-b1b8a6543d71",
+            "p2": "85888bcf-bda6-4df9-9435-67712a15be54"
+          },
+          "tree": {
+            "axis": "x",
+            "ratio": 0.5,
+            "a": {
+              "id": "p1"
+            },
+            "b": {
+              "id": "p2"
+            }
+          }
+        },
+        "pages": [
+          {
+            "id": "a8d85f17-d9f9-424c-bbc4-b1b8a6543d71",
+            "index": 0,
+            "desk": "desk-3",
+            "webContentsId": 3,
+            "url": "http://127.0.0.1:57898/page/0/",
+            "navigationEpoch": 1,
+            "identity": "883ab647-715d-446b-b123-819861b37c96",
+            "timeOrigin": 1796687168906.8,
+            "field": "preserved-0-данные",
+            "scrollX": 0,
+            "scrollY": 130,
+            "cookie": "mouse631_0=883ab647-715d-446b-b123-819861b37c96",
+            "ticks": 11,
+            "stream": null
+          },
+          {
+            "id": "85888bcf-bda6-4df9-9435-67712a15be54",
+            "index": 1,
+            "desk": "desk-3",
+            "webContentsId": 4,
+            "url": "http://127.0.0.1:57898/page/1/",
+            "navigationEpoch": 1,
+            "identity": "1a63b599-ce7d-4d79-88f6-16173cd9c2a9",
+            "timeOrigin": 1796687169079,
+            "field": "preserved-1-данные",
+            "scrollX": 0,
+            "scrollY": 131,
+            "cookie": "mouse631_1=1a63b599-ce7d-4d79-88f6-16173cd9c2a9",
+            "ticks": 10,
+            "stream": null
+          }
+        ],
+        "media": {
+          "dark": false,
+          "light": true,
+          "initial": false,
+          "changes": [],
+          "background": "rgb(241, 244, 249)",
+          "identity": "883ab647-715d-446b-b123-819861b37c96",
+          "timeOrigin": 1796687168906.8,
+          "url": "http://127.0.0.1:57898/page/0/"
+        },
+        "native": {
+          "source": "light",
+          "dark": false
+        }
+      }
+    ],
+    "search": [],
+    "scheme": [],
+    "address": {},
+    "fixtureOnly": true,
+    "fixtureOrigin": "http://127.0.0.1:57898",
+    "externalSearchProviderVerified": false,
+    "httpHits": [
+      {
+        "path": "/page/0/",
+        "query": null,
+        "method": "GET",
+        "at": 1796687169010
+      },
+      {
+        "path": "/page/1/",
+        "query": null,
+        "method": "GET",
+        "at": 1796687169095
+      },
+      {
+        "path": "/icon.png",
+        "query": null,
+        "method": "GET",
+        "at": 1796687169212
+      },
+      {
+        "path": "/icon.png",
+        "query": null,
+        "method": "GET",
+        "at": 1796687170393
+      }
+    ]
+  },
+  "stage": "native-theme-and-custom-header",
+  "error": {
+    "stage": "native-theme-and-custom-header",
+    "message": "Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.",
+    "stack": "Error: Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.\n    at node:electron/js2c/sandbox_bundle:2:98605\n    at IpcRendererInternal.<anonymous> (node:electron/js2c/sandbox_bundle:2:93432)\n    at IpcRendererInternal.emit (node:electron/js2c/sandbox_bundle:2:35958)\n    at Object.onMessage (node:electron/js2c/sandbox_bundle:2:92646)"
+  },
+  "cleanup": {
+    "restored": true,
+    "ownedPagesClosed": 2,
+    "originalPagesPreserved": 0,
+    "desktopStateRestored": true
+  },
+  "elapsedMs": 1723
+}
