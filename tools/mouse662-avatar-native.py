@@ -35,8 +35,8 @@ FILES = ['mouse-main.cjs', 'mouse-native-menu.mm', 'mouse-profile.cjs', 'mouse-a
 def execution_identity(binding, environment):
     execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
     repository, ref = environment.get('GITHUB_REPOSITORY'), environment.get('GITHUB_REF')
-    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/mouse/macos-room-views62' and execution == binding
-    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish62-macos-ui'
+    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/' + support.SOURCE_BRANCH and execution == binding
+    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/' + support.PUBLISHER_BRANCH
     need(source_run or publisher_run, 'only the exact source or frozen Mouse62 publisher workflow may install the avatar fixture')
     return execution
 

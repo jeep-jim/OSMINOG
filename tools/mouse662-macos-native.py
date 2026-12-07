@@ -30,6 +30,8 @@ import uuid
 
 VERSION = '6.0.62'
 PACKAGE = 'Mouse-Browser-6.0.62-mac-arm64.dmg'
+SOURCE_BRANCH = 'mouse/macos-room-views62'
+PUBLISHER_BRANCH = 'mouse/publish62-macos-ui'
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-main-window.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs', 'desktop/mouse-desktops.cjs', 'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse660-build.cjs', 'desktop/mouse-660-ui-smoke.cjs', 'desktop/mouse-660-glass-smoke.cjs', 'desktop/mouse-662-welcome-smoke.cjs', 'desktop/mouse-660-glass-capture.cjs', 'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-smoke-hit-target.cjs', 'desktop/mouse-633-smoke-helpers.cjs', 'desktop/mouse/index.html', 'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js', 'desktop/mouse/appearance.js', 'desktop/mouse/chrome-glass.js', 'desktop/mouse/chrome-glass.css', 'desktop/mouse/room-surface.js', 'desktop/mouse/room-surface.css', 'desktop/mouse/chrome-surface-settings.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/mouse-616-ui.js', 'desktop/mouse/mac-workspace-polish.css', 'desktop/mouse/settings-overlay.js', 'desktop/mouse/settings-overlay.css', 'desktop/package-lock.json', 'tools/mouse662-macos-native.py', 'desktop/mouse-662-connections-smoke.cjs', 'desktop/mouse-flash.cjs', 'desktop/mouse-flash-preload.cjs', 'desktop/mouse-flash-files.cjs', 'desktop/mouse-flash-accounts.cjs', 'desktop/mouse-flash-contacts.cjs', 'desktop/mouse-flash-inbox.cjs', 'desktop/mouse-flash-request-crypto.cjs', 'desktop/mouse-flash-request-store.cjs', 'desktop/mouse-flash-requests.cjs', 'desktop/mouse-account-client.cjs', 'desktop/mouse-646-downloads.cjs', 'desktop/mouse-browsing.cjs', 'desktop/mouse/browsing.js', 'desktop/mouse-settings-overlay.cjs', 'desktop/mouse-config-sync.cjs', 'desktop/mouse-sync-schema.cjs', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/i18n.js', 'desktop/mouse/layout-history.js', 'desktop/mouse/address-tools.js', 'desktop/mouse/chrome-icons.js', 'desktop/mouse/chrome-icons-ui.js', 'desktop/mouse/icons/mingcute-sources.json', 'desktop/mouse/icons/mingcute-LICENSE.txt', 'desktop/mouse/icons/mingcute-NOTICE.txt', 'desktop/mouse/connections-inbox.js', 'desktop/mouse/connections-inbox.css', 'desktop/mouse/flash/flash.js', 'desktop/mouse/flash/index.html', 'desktop/mouse/flash/connection-ui.js', 'desktop/mouse/flash/connection-ui.css', 'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-fixture.cjs', 'desktop/mouse-search.cjs', 'desktop/mouse-search-suggestions.cjs', 'desktop/mouse/account-ui.js', 'desktop/mouse/search-suggestions.js', 'desktop/mouse/start.js']
 RETIRED_RUNTIME = re.compile(r'^/(?:mouse-(?:port|tv|home-share)[^/]*|mouse/(?:port[^/]*|home-share-indicator[^/]*)(?:/|$)|mouse/tv(?:[-.]|/|$)|mouse/flash/(?:home-share|port-viewer)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
 
@@ -171,7 +173,7 @@ def packaged_source_files():
     return [name for name in OWNED_FILES if name.startswith('desktop/')
             and not name.endswith('.test.cjs')
             and name not in ('desktop/mouse660-build.cjs', 'desktop/mouse661-build.cjs',
-                             'desktop/mouse662-build.cjs', 'desktop/package-lock.json',
+                             'desktop/mouse662-build.cjs', 'desktop/mouse663-build.cjs', 'desktop/package-lock.json',
                              'desktop/mouse-build.cjs', 'desktop/mouse-native-build.cjs', 'desktop/mouse-page-preload.cjs',
                              'desktop/mouse-page-activity.cjs',
                              'desktop/mouse-native-menu.mm')]
@@ -223,8 +225,8 @@ def material_fixture(output):
          and os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted',
          'material fixture requires actual arm64 macOS on ephemeral GitHub-hosted CI')
     need((os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')) in (
-        ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-views62'),
-        ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish62-macos-ui')),
+        ('jeep-jim/OSMINOG', 'refs/heads/' + SOURCE_BRANCH),
+        ('jeep-jim/OSMINOG-Releases', 'refs/heads/' + PUBLISHER_BRANCH)),
         'material fixture requires the guarded source or publisher workflow')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
     original = material_snapshot()
@@ -1327,8 +1329,8 @@ def run(args):
     need(subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source, 'checkout differs from source')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
     repository, ref = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')
-    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/mouse/macos-room-views62' and execution == binding
-    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish62-macos-ui'
+    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/' + SOURCE_BRANCH and execution == binding
+    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/' + PUBLISHER_BRANCH
     need(source_run or publisher_run, 'only the exact source or frozen Mouse62 publisher workflow may install the fixture')
     need(not output.exists(), 'fresh evidence output required')
     output.mkdir(parents=True)

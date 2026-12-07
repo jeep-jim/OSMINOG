@@ -458,6 +458,28 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
+static bool nativeTypingProbeAllowed(){
+ const char* typing=std::getenv("MOUSE_663_NATIVE_TYPING");
+ return nativeInputProbeAllowed()&&typing&&std::strcmp(typing,"1")==0&&
+  [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]&&
+  NSThread.isMainThread&&NSApp.isActive&&mouseWindow&&mouseWindow.isKeyWindow&&NSApp.keyWindow==mouseWindow;
+}
+static napi_value testCharacter(napi_env e,napi_callback_info info){
+ if(!nativeTypingProbeAllowed()){napi_throw_error(e,nullptr,"Character probe is Mac63 notebook CI-only in its focused window");return nullptr;}
+ size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char text[3];
+ if(n!=1||napi_get_value_string_utf8(e,args[0],text,sizeof(text),&size)!=napi_ok||size!=1||!(text[0]==' '||(text[0]>='a'&&text[0]<='z'))){napi_throw_error(e,nullptr,"Character probe requires one lowercase fixture letter or space");return nullptr;}
+ if(!CGPreflightPostEventAccess()){napi_throw_error(e,nullptr,"Character event access was not previously granted");return nullptr;}
+ static const CGKeyCode letters[26]={0,11,8,2,14,3,5,4,34,38,40,37,46,45,31,35,12,15,1,17,32,9,13,7,16,6};
+ const CGKeyCode code=text[0]==' '?49:letters[text[0]-'a'];const UniChar character=static_cast<UniChar>(text[0]);
+ CGEventRef events[2]={CGEventCreateKeyboardEvent(nullptr,code,true),CGEventCreateKeyboardEvent(nullptr,code,false)};
+ if(!events[0]||!events[1]){for(CGEventRef event:events)if(event)CFRelease(event);napi_throw_error(e,nullptr,"Native character pair unavailable");return nullptr;}
+ // A real Quartz key pair, never paste or a DOM InputEvent. Apple documents
+ // that frameworks may translate the keycode themselves, so the fixture must
+ // independently observe the actual trusted character and field readback.
+ // https://developer.apple.com/documentation/coregraphics/cgevent/keyboardsetunicodestring(stringlength:unicodestring:)?language=objc
+ for(CGEventRef event:events){CGEventSetFlags(event,0);CGEventKeyboardSetUnicodeString(event,1,&character);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}
+ napi_value value;napi_get_boolean(e,true,&value);return value;
+}
 // A noninteractive native chrome overlay paints only the tiny corner cut-outs.
 // It sits above Chromium's compositor, not in the website DOM, and never changes
 // the page viewport, scroll position, event routing or a hosted view's layers.
@@ -592,7 +614,7 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 }
 static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
- napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

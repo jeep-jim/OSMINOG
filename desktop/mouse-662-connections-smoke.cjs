@@ -60,9 +60,9 @@ function observeMainGeometry({window,screen,ownedWindows=()=>[window],record={},
  return{initial,checkpoint,stop(){if(stopped)return;checkpoint('observer-stop');stopped=true;for(const[event,fn]of listeners)window.removeListener(event,fn);
   if(window.setBounds===wrapped){if(descriptor)Object.defineProperty(window,'setBounds',descriptor);else delete window.setBounds;}record.stopped=true;}};
 }
-module.exports=async function run({app,win,browser,store,desktopService,flashService,libraryService}){
+module.exports=async function run({app,win,browser,store,desktopService,flashService,libraryService,expectedVersion='6.0.62'}){
  const mode=process.argv.includes('--mouse-660-connections-read')?'read':'write',electron=require('electron'),{safeStorage,shell}=electron;
- assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&path.isAbsolute(process.env.MOUSE_660_NATIVE_CONFIG||''));
  const config=JSON.parse(await fs.readFile(process.env.MOUSE_660_NATIVE_CONFIG,'utf8'));
  assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.equal(config.profile,path.resolve(process.env.MOUSE_TEST_PROFILE));assert.ok(path.isAbsolute(config.output)&&/^[a-f0-9]{40}$/.test(config.source.sha));

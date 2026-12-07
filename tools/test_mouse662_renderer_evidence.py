@@ -21,6 +21,42 @@ def fixture_png(width, height):
             + chunk(b'IDAT', zlib.compress((b'\0' + bytes([30, 90, 180]) * width) * height)) + chunk(b'IEND', b''))
 
 
+def typing_fixture(theme='dark'):
+    colors = {'dark': [('rgb(74, 53, 103)', 'rgb(247, 240, 255)'), ('rgb(142, 200, 165)', 'rgb(21, 53, 33)'), ('rgb(223, 177, 137)', 'rgb(69, 41, 19)')],
+              'light': [('rgb(232, 218, 250)', 'rgb(45, 33, 69)'), ('rgb(185, 225, 200)', 'rgb(23, 60, 39)'), ('rgb(243, 206, 176)', 'rgb(86, 50, 21)')]}[theme]
+    def snapshot(original, replacement, token):
+        field, viewport = {'x': 614, 'y': 300, 'width': 484, 'height': 48}, {'x': 590, 'y': 50, 'width': 540, 'height': 700}
+        style = {'background': colors[0][0], 'color': colors[0][1], 'border': '0px'}
+        for key, text, pair in zip(('accept', 'reject'), ('Применить', 'Отменить'), colors[1:]):
+            style[key] = {'text': text, 'background': pair[0], 'color': pair[1], 'border': '0px'}
+        return {'visible': True, 'field': field, 'viewport': viewport, 'placement': 'above', 'style': style,
+                'bubble': {'x': 620, 'y': 150, 'width': 360, 'height': 140},
+                'proposal': {'source': 'page', 'pageId': 'guest1', 'desktopId': 'fixture-room', 'token': token,
+                             'original': original, 'replacement': replacement, 'anchor': {'field': field, 'viewport': viewport}}}
+    value = {'theme': theme, 'stage': 'passed', 'inputMethod': 'Playwright keyboard.type, trusted per-character insertText',
+             'initial': snapshot('ghbdtn', 'привет', 'initial'), 'partial': snapshot('ghbdtn v', 'привет м', 'partial'),
+             'complete': snapshot('ghbdtn vbh', 'привет мир', 'complete'), 'reconciled': snapshot('ghbdtn vbh', 'привет мир', 'reconciled'),
+             'staleInitial': {'ok': False, 'reason': 'stale-target'}, 'staleReconciled': {'ok': False, 'reason': 'stale-target'},
+             'accepted': 'привет мир', 'undo': 'ghbdtn vbh', 'applyClick': {'trusted': True, 'token': 'reconciled', 'original': 'ghbdtn vbh'},
+             'untouched': {'before': ['Other page', 'Other field'], 'after': ['Other page', 'Other field']},
+             'reconciledNode': {'before': 'ghbdtn vbh', 'after': 'ghbdtn vbh', 'text': 'ghbdtn vbh', 'oldConnected': False,
+                                'sameHost': True, 'sameParent': True, 'parent': 'P', 'index': 0, 'offset': 10}, 'inputs': []}
+    text = 'ghbdtn'
+    for character in ' vbh':
+        value['inputs'].append({'type': 'keydown', 'trusted': True, 'target': 'editor', 'key': character, 'text': text})
+        text += character
+        value['inputs'].append({'type': 'input', 'trusted': True, 'target': 'editor', 'inputType': 'insertText', 'data': character, 'text': text})
+    frames = []
+    for index, key in enumerate(('initial', 'initial', 'partial', 'partial', 'complete', 'complete', 'reconciled', 'reconciled')):
+        proposal = value[key]['proposal']
+        frames.append({'phase': 'start' if index == 0 else 'stop' if index == 7 else 'frame', 'at': index * 17,
+                       'sameNode': True, 'hidden': False, 'display': 'flex', 'visibility': 'visible', 'opacity': 1,
+                       'width': 360, 'height': 140, **{key: proposal[key] for key in ('token', 'original', 'replacement', 'pageId', 'desktopId')}})
+    value['timeline'] = {'frames': frames, 'attributes': [], 'overflow': False}
+    calls = [{'action': 'accept', 'args': {'token': name}} for name in ('initial', 'complete', 'reconciled')]
+    return value, calls
+
+
 class RendererEvidenceTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -138,6 +174,49 @@ class RendererEvidenceTest(unittest.TestCase):
                 change(invalid)
                 with self.subTest(theme=theme, change=change), self.assertRaises(ValueError):
                     READER.input_snapshot(invalid, theme, 'guest0', 'ghbdtn vbh', 'привет мир')
+
+    def test_continuous_typing_requires_four_real_keys_new_authority_and_visible_frame_receipts(self):
+        for theme in ('dark', 'light'):
+            value, calls = typing_fixture(theme)
+            self.assertEqual(READER.verify_typing(value, theme, calls),
+                             {'passed': True, 'keyCount': 4, 'frameCount': 8, 'reconciled': True})
+
+    def test_mac63_requires_new_typing_receipts_while_retained_mac62_evidence_stays_supported(self):
+        with patch.object(READER.support, 'VERSION', '6.0.62'):
+            self.assertIsNone(READER.verify_typing(None, 'dark', []))
+        for version in ('6.0.63', '6.0.64'):
+            with self.subTest(version=version), patch.object(READER.support, 'VERSION', version), self.assertRaisesRegex(ValueError, 'continuous'):
+                READER.verify_typing(None, 'dark', [])
+
+    def test_typing_passed_flag_cannot_mask_flicker_synthetic_keys_stale_apply_or_changed_owner(self):
+        mutations = [lambda value: value['timeline']['frames'][3].update(hidden=True),
+                     lambda value: value['timeline']['attributes'].append({'name': 'hidden', 'oldValue': '', 'hidden': False, 'at': 35}),
+                     lambda value: value['timeline']['frames'][3].update(pageId='guest0'),
+                     lambda value: value['timeline']['frames'][3].update(sameNode=False),
+                     lambda value: value['timeline']['frames'][3].update(token='initial'),
+                     lambda value: value['timeline'].update(overflow=True),
+                     lambda value: value['inputs'][1].update(inputType='insertFromPaste'),
+                     lambda value: value['inputs'][3].update(trusted=False),
+                     lambda value: value['inputs'][1].update(data='ghbdtn ', text='ghbdtn '),
+                     lambda value: value['inputs'].pop(),
+                     lambda value: value['staleInitial'].update(ok=True),
+                     lambda value: value['applyClick'].update(trusted=False),
+                     lambda value: value['applyClick'].update(token='complete'),
+                     lambda value: value['reconciled']['proposal'].update(token='complete'),
+                     lambda value: value['reconciledNode'].update(sameParent=False),
+                     lambda value: value['reconciledNode'].update(offset=0),
+                     lambda value: value['untouched']['after'].__setitem__(0, 'Changed'),
+                     lambda value: value.update(undo='Different text')]
+        for change in mutations:
+            value, calls = typing_fixture()
+            value['passed'] = True
+            change(value)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                READER.verify_typing(value, 'dark', calls)
+        value, calls = typing_fixture()
+        for invalid in (calls[:-1], calls[::-1], calls + calls[-1:]):
+            with self.subTest(calls=invalid), self.assertRaisesRegex(ValueError, 'Apply calls'):
+                READER.verify_typing(value, 'dark', invalid)
 
 
 if __name__ == '__main__':

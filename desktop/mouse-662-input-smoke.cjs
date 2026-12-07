@@ -132,6 +132,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  try{
   assert.equal(await guest('globalThis.mouse660Fixture===true'),true);
   await guest(`(()=>{document.body.innerHTML='<div style="height:340px"></div><textarea id="message" aria-label="Owned message"></textarea><div id="editor" contenteditable="true"><p></p></div><input id="password" type="password">';const style=document.createElement('style');style.textContent='html,body{margin:0!important;padding:0!important;background:#edf1f7!important;color:#172030!important;font:18px system-ui!important}body{height:1800px!important}textarea,[contenteditable],input{box-sizing:border-box;display:block;margin:0 24px 24px;width:calc(100% - 48px);height:56px;min-height:56px;background:#fff;color:#172030;border:1px solid #697385;font:18px system-ui}#editor{height:70px}#editor p{margin:0}';document.head.append(style);scrollTo(0,0);return true})()`);
+  if(report.version==='6.0.63')await require('./mouse-663-input-typing-smoke.cjs')({win,wc,native,guest,js,until,dom,nativeState,snapshot,geometry,close,hidden,chooseTheme,click,result});
   for(const theme of ['dark','light']){
    await close();wc.setZoomFactor(originalZoom);win.setBounds(originalBounds);await stableGrid('restored grid before '+theme+' input');await chooseTheme(theme);
    // Each theme owns a fresh fixture field. A prior explicit Cancel must keep

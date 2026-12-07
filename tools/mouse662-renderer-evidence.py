@@ -413,6 +413,82 @@ def input_snapshot(value, theme, page_id, original, replacement):
              'lavender borderless bubble or readable green/orange action colors differ')
 
 
+def verify_typing(value, theme, calls):
+    """Replay the Mac63 continuous-typing receipts, never a passed label alone."""
+    if value is None and tuple(int(part) for part in support.VERSION.split('.')) < (6, 0, 63):
+        return None
+    need(type(value) is dict and value.get('theme') == theme and value.get('stage') == 'passed'
+         and value.get('inputMethod') == 'Playwright keyboard.type, trusted per-character insertText',
+         'continuous trusted-keyboard correction evidence required')
+    expected = [('initial', 'ghbdtn', 'привет'), ('partial', 'ghbdtn v', 'привет м'),
+                ('complete', 'ghbdtn vbh', 'привет мир'), ('reconciled', 'ghbdtn vbh', 'привет мир')]
+    tokens = []
+    for name, original, replacement in expected:
+        input_snapshot(value.get(name), theme, 'guest1', original, replacement)
+        tokens.append(value[name]['proposal']['token'])
+    need(len(set(tokens)) == 4, 'every current typing/reconciliation snapshot needs new authority')
+    for key in ('staleInitial', 'staleReconciled'):
+        need(value.get(key) == {'ok': False, 'reason': 'stale-target'}, 'an old correction token remained actionable')
+    need(value.get('accepted') == 'привет мир' and value.get('undo') == 'ghbdtn vbh'
+         and value.get('applyClick') == {'trusted': True, 'token': tokens[3], 'original': 'ghbdtn vbh'},
+         'fresh current proposal needs a trusted Apply and native editing undo')
+    untouched = value.get('untouched', {})
+    need(type(untouched.get('before')) is list and len(untouched['before']) == 2
+         and all(type(text) is str for text in untouched['before']) and untouched.get('after') == untouched['before'],
+         'correction changed another field or page')
+    node = value.get('reconciledNode', {})
+    need(node.get('before') == node.get('after') == node.get('text') == 'ghbdtn vbh'
+         and node.get('oldConnected') is False and node.get('sameHost') is True and node.get('sameParent') is True
+         and node.get('parent') in ('DIV', 'P') and type(node.get('index')) is int and 0 <= node['index'] < 512
+         and type(node.get('offset')) is int and node['offset'] == 10,
+         'late editor reconciliation did not preserve the exact text slot and caret')
+    events = value.get('inputs', [])
+    need(type(events) is list and len(events) == 8
+         and [row.get('type') for row in events] == ['keydown', 'input'] * 4,
+         'continuous typing requires four separate keyboard/input event pairs')
+    typed = 'ghbdtn'
+    for index, character in enumerate(' vbh'):
+        key, entry = events[index * 2:index * 2 + 2]
+        need(key.get('trusted') is True and key.get('target') == 'editor' and key.get('key') == character
+             and key.get('text') == typed, 'correction continuation is not a real key at the current editor caret')
+        typed += character
+        need(entry.get('trusted') is True and entry.get('target') == 'editor' and entry.get('inputType') == 'insertText'
+             and entry.get('data') == character and entry.get('text') == typed,
+             'correction continuation used paste, whole-field replacement or synthetic input')
+    timeline = value.get('timeline', {})
+    frames, attributes = timeline.get('frames'), timeline.get('attributes')
+    need(timeline.get('overflow') is False and type(frames) is list and 8 <= len(frames) <= 256
+         and type(attributes) is list and len(attributes) <= 256,
+         'bounded continuous bubble visibility ledger required')
+    translations = {'ghbdtn': 'привет', 'ghbdtn ': 'привет ', 'ghbdtn v': 'привет м',
+                    'ghbdtn vb': 'привет ми', 'ghbdtn vbh': 'привет мир'}
+    previous_time, observed = -1, {}
+    for index, row in enumerate(frames):
+        need(type(row) is dict and row.get('phase') == ('start' if index == 0 else 'stop' if index == len(frames) - 1 else 'frame')
+             and number(row.get('at')) and row['at'] >= previous_time and row.get('sameNode') is True and row.get('hidden') is False
+             and row.get('display') not in (None, '', 'none') and row.get('visibility') == 'visible'
+             and number(row.get('opacity')) and 0 < row['opacity'] <= 1
+             and number(row.get('width')) and 0 < row['width'] <= 1200 and number(row.get('height')) and 0 < row['height'] <= 900
+             and row.get('pageId') == 'guest1' and row.get('desktopId') == 'fixture-room',
+             'a typing frame hid, replaced or reassigned the visible correction bubble')
+        token, original = row.get('token'), row.get('original')
+        need(type(token) is str and 0 < len(token) <= 128 and original in translations
+             and row.get('replacement') == translations[original], 'visible correction no longer describes the typed phrase')
+        need(token not in observed or observed[token] == original, 'a correction token was reused for different text')
+        observed[token], previous_time = original, row['at']
+    need(frames[0]['token'] == tokens[0] and frames[-1]['token'] == tokens[3]
+         and all(token in observed for token in tokens), 'typing snapshots are not present in the frame ledger')
+    for row in attributes:
+        need(type(row) is dict and row.get('name') == 'hidden' and row.get('oldValue') is None and row.get('hidden') is False
+             and number(row.get('at')) and frames[0]['at'] <= row['at'] <= frames[-1]['at'],
+             'a hidden/show cycle occurred even between animation frames')
+    need(type(calls) is list, 'correction service action receipts required')
+    selected = [row.get('args', {}).get('token') for row in calls if row.get('action') == 'accept'
+                and row.get('args', {}).get('token') in (tokens[0], tokens[2], tokens[3])]
+    need(selected == [tokens[0], tokens[2], tokens[3]], 'stale/current Apply calls do not match their actual proposal tokens')
+    return {'passed': True, 'keyCount': 4, 'frameCount': len(frames), 'reconciled': True}
+
+
 def verify_input_correction(directory, tree, binding):
     value = read(regular(directory, 'summary.json'))
     need(value.get('schema') == 'mouse62-input-anchor-renderer/v1' and value.get('passed') is True
@@ -456,6 +532,7 @@ def verify_input_correction(directory, tree, binding):
                      and (event['type'] != 'keydown' or event['trusted']) for event in events)
              and any(event.get('type') == 'input' and event.get('trusted') is True and event.get('target') in ('field', 'editor') for event in events) for events in inputs),
              'two real Chromium editable frames require trusted typed-input receipts')
+        verify_typing(case.get('continuousTyping'), theme, value.get('calls'))
     calls = value.get('calls', [])
     need(type(calls) is list and sum(row.get('action') == 'accept' for row in calls) >= 8
          and sum(row.get('action') == 'reject' for row in calls) == 2, 'native-service correction action coverage missing')

@@ -109,8 +109,8 @@ function validDocument(value,kind){
  if(kind==='xlsx')return value.sheet==='true'&&value.cells.A1==='2'&&value.cells.A2==='3'&&value.cells.B1==='Shared original retained'&&value.cells.D1==='5';
  return kind==='image'&&value.image?.complete&&value.image.naturalWidth>0&&value.image.naturalHeight>0&&['true','false'].includes(value.image.fit)&&value.image.pixels.some((value,index)=>index%4!==3&&value>0);
 }
-module.exports=async function({app,win,browser,desktopService,documentService}){
- assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(process.env.CI,'true');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
+module.exports=async function({app,win,browser,desktopService,documentService,expectedVersion='6.0.62'}){
+ assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(process.env.CI,'true');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  const config=JSON.parse(await fs.readFile(process.env.MOUSE_662_DOCUMENTS_CONFIG,'utf8'));
  assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.equal(path.resolve(config.profile),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.ok(path.isAbsolute(config.output)&&path.isAbsolute(config.driver));
  assert.deepEqual(config.execution,{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT});assert.equal(hash(await fs.readFile(config.driver)),config.driverSha256);

@@ -151,7 +151,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
     await startupGate.showStartupGate({electron:require('electron'),account:accountClient,onboarding:onboardingService,onWindow:value=>{welcomeWindow=value;},onReady:async gate=>{
      if(test&&process.argv.includes('--mouse-645-account-smoke')&&initial.blocked)await require(isMac&&app.getVersion()==='6.0.58'?'./mouse-658-account-smoke.cjs':'./mouse-645-account-smoke.cjs').recordStartupGuard({app,profileContext,accountState:accountClient.state(),gate,onboarding:onboardingService});
      if(test&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
-     if(test&&!initial.blocked)await require(isMac&&app.getVersion()==='6.0.62'?'./mouse-662-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.61'?'./mouse-660-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.59'?'./mouse-659-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.58'?'./mouse-658-welcome-smoke.cjs':'./mouse-656-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
+     if(test&&!initial.blocked)await require(isMac&&app.getVersion()==='6.0.63'?'./mouse-663-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.62'?'./mouse-662-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.61'?'./mouse-660-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.59'?'./mouse-659-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.58'?'./mouse-658-welcome-smoke.cjs':'./mouse-656-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
     }});
    }
   }
@@ -382,14 +382,14 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   if(process.argv.some(flag=>['--mouse-660-ui-smoke','--mouse-660-ui-read'].includes(flag)))await require('./mouse-660-ui-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService});
   if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-660-connections-smoke.cjs')({app,win,browser,store,desktopService,flashService,libraryService});
  }
- if(test&&isMac&&app.getVersion()==='6.0.62'){
-  const avatarSmoke=require('./mouse-662-avatar-smoke.cjs'),avatarContext={app,win,profileService,profileContext};
+ if(test&&isMac&&['6.0.62','6.0.63'].includes(app.getVersion())){
+  const avatarSmoke=require('./mouse-662-avatar-smoke.cjs'),avatarContext={expectedVersion:app.getVersion(),app,win,profileService,profileContext};
   await avatarSmoke.normal(avatarContext);
   if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await avatarSmoke.run(avatarContext);return;}
-  if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-662-notebook-smoke.cjs')({app,win,browser,store,desktopService,notebookService,localCaptures});
-  if(process.argv.includes('--mouse-662-documents-smoke'))await require('./mouse-662-documents-smoke.cjs')({app,win,browser,desktopService,documentService});
-  if(process.argv.some(flag=>['--mouse-660-ui-smoke','--mouse-660-ui-read'].includes(flag)))await require('./mouse-660-ui-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService});
-  if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-662-connections-smoke.cjs')({app,win,browser,store,desktopService,flashService,libraryService});
+  if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-662-notebook-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,desktopService,notebookService,localCaptures});
+  if(process.argv.includes('--mouse-662-documents-smoke'))await require('./mouse-662-documents-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,desktopService,documentService});
+  if(process.argv.some(flag=>['--mouse-660-ui-smoke','--mouse-660-ui-read'].includes(flag)))await require('./mouse-660-ui-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,privateMode,desktopService,flashService,libraryService});
+  if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-662-connections-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,desktopService,flashService,libraryService});
  }
  if(test&&(isMac||isWindows)&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs').normal({app,win,onboarding:onboardingService,profileContext,account:accountClient});
  if(test&&isWindows&&process.argv.some(flag=>['--mouse-656-parity-smoke','--mouse-656-parity-read'].includes(flag)))await require('./mouse-656-parity-smoke.cjs')({app,win,browser,store,profileContext});

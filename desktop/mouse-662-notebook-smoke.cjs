@@ -14,9 +14,9 @@ async function readClipboardPNG(clipboard){
  const item=(await clipboard.read()).find(item=>item.types.includes('image/png'));
  return item?Buffer.from(await(await item.getType('image/png')).arrayBuffer()):null;
 }
-module.exports=async function notebookSmoke({app,win,browser,store,desktopService,notebookService,localCaptures}){
+module.exports=async function notebookSmoke({app,win,browser,store,desktopService,notebookService,localCaptures,expectedVersion='6.0.62'}){
  const mode=process.argv.includes('--mouse-662-notebook-read')?'read':'write';
- assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&path.isAbsolute(process.env.MOUSE_662_NOTEBOOK_CONFIG||''));
  const config=JSON.parse(await fs.readFile(process.env.MOUSE_662_NOTEBOOK_CONFIG,'utf8'));
  assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.equal(config.profile,path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.getPath('userData'),config.profile);assert.ok(path.isAbsolute(config.output));

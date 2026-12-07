@@ -52,8 +52,8 @@ def source_hashes(tree):
 def execution_identity(binding, environment):
     execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
     scope = environment.get('GITHUB_REPOSITORY'), environment.get('GITHUB_REF')
-    need(scope == ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-views62') and execution == binding
-         or scope == ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish62-macos-ui'),
+    need(scope == ('jeep-jim/OSMINOG', 'refs/heads/' + support.SOURCE_BRANCH) and execution == binding
+         or scope == ('jeep-jim/OSMINOG-Releases', 'refs/heads/' + support.PUBLISHER_BRANCH),
          'only exact source or frozen publisher may run document acceptance')
     return execution
 
@@ -153,7 +153,7 @@ def verify(output, package, tree, binding, execution):
          and process.get('requiredMarker') == 'MOUSE_662_DOCUMENTS_NATIVE_PASS'
          and process.get('logSha256') == digest(output / 'documents-installed.log')
          and 'MOUSE_662_DOCUMENTS_NATIVE_PASS' in (output / 'documents-installed.log').read_text().splitlines(), 'actual installed process marker missing')
-    need(value.get('schema') == 1 and value.get('pass') is True and value.get('version') == '6.0.62'
+    need(value.get('schema') == 1 and value.get('pass') is True and value.get('version') == support.VERSION
          and value.get('platform') == 'darwin' and value.get('arch') == 'arm64'
          and value.get('actualInstalled') is True and value.get('fixtureOnly') is True and value.get('physicalOwnerMacVerified') is False
          and value.get('source') == binding and value.get('execution') == execution and value.get('package') == identity(package)
@@ -216,7 +216,7 @@ def verify(output, package, tree, binding, execution):
     need((views.get('actual', {}).get('image', {}).get('width'), views.get('actual', {}).get('image', {}).get('height')) == (1080, 1920)
          and views.get('light', {}).get('image', {}).get('complete') is True, '100% or light image view missing')
     welcome = read(output / 'documents-welcome.json')
-    need(welcome.get('completed') is True and welcome.get('packaged') is True and welcome.get('version') == '6.0.62'
+    need(welcome.get('completed') is True and welcome.get('packaged') is True and welcome.get('version') == support.VERSION
          and welcome.get('pid') == value['pid'] and welcome.get('executableSha256') == summary['installed']['executableSha256']
          and welcome.get('action') == 'dismiss' and welcome.get('nonGateWebContents') == 0
          and welcome.get('selectorBefore') == welcome.get('selectorAfter'), 'fresh document welcome was bypassed')

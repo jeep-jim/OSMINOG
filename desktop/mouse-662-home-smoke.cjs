@@ -47,8 +47,8 @@ function assertCreated(before,after,created,room,source){
  assert.equal(before.active,source);assert.equal(after.active,room);assert.equal(after.ui.desktopId,room);assert.equal(after.ui.classic,created.id);assert.equal(after.ui.homeOpen,false);
  assert.deepEqual(after.members,{...before.members,[created.id]:room});
 }
-module.exports=async function homeSmoke({app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report}){
- assert.equal(process.platform,'darwin');assert.equal(app.getVersion(),'6.0.62');
+module.exports=async function homeSmoke({app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report,expectedVersion='6.0.62'}){
+ assert.equal(process.platform,'darwin');assert.ok(['6.0.62','6.0.63'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  const bank=desktopService.bank,original=copy(bank.snapshot()),globals=copy(bank.global),originalPrefs=await js('MouseTest.prefs()'),room='desk-5',target='desk-1',initialIds=new Set(Object.keys(bank.members)),fixtureIds=[];
  const facts=report.checks.homeOverview={schema:1,fixtureOnly:true,actualCGEvent:true,afterRelaunch:mode==='read',room,source:original.active,views:[],cachedImages:[],nativeInputs:[],drags:[],contextMenus:[],lifecycle:{},restored:false};
  const driver=require('./mouse-645-account-smoke.cjs'),hit=require('./mouse-smoke-hit-target.cjs').nativeHitTarget;

@@ -77,8 +77,8 @@ def source_hashes(tree):
 def execution_identity(binding, environment):
     execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
     scope = environment.get('GITHUB_REPOSITORY'), environment.get('GITHUB_REF')
-    need(scope == ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-views62') and execution == binding
-         or scope == ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish62-macos-ui'),
+    need(scope == ('jeep-jim/OSMINOG', 'refs/heads/' + support.SOURCE_BRANCH) and execution == binding
+         or scope == ('jeep-jim/OSMINOG-Releases', 'refs/heads/' + support.PUBLISHER_BRANCH),
          'only exact source or frozen publisher may run the notebook fixture')
     return execution
 
@@ -279,6 +279,111 @@ def validate_correction_composite(output, row, pid, page_id, wc_id):
          'accepted composite and diagnostic shell images are not distinguished')
 
 
+def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
+    """Independently replay raw Mac63 keys and continuous visible observations."""
+    need(isinstance(value, dict) and value.get('schema') == 1 and value.get('version') == '6.0.63'
+         and value.get('passed') is True and value.get('fixtureOnly') is True and value.get('actualInstalled') is True
+         and value.get('physicalUserDeviceVerified') is False and value.get('pid') == pid
+         and value.get('pageId') == page_id and value.get('webContentsId') == wc_id
+         and value.get('source') == 'CGEventKeyboardSetUnicodeString one character per key pair', 'Mac63 native per-character proof missing')
+    text, replacement = 'ghbdtn vbh', 'привет мир'
+    need(value.get('sample') == text and value.get('replacement') == replacement and value.get('pauseMs') == 320,
+         'native typing fixture or pause differs')
+    cases = value.get('cases', [])
+    need([(row.get('theme'), row.get('kind'), row.get('selector')) for row in cases]
+         == [('dark', 'textarea', '#typing-control'), ('light', 'contenteditable', '#typing-editable')],
+         'native typing must cover the actual textarea and editable field')
+    for row in cases:
+        need(row.get('passed') is True, 'native typing case did not finish')
+        selector = row['selector']
+        before, selected, current = (row.get(key, {}) for key in ('inputSourceBefore', 'inputSourceSelected', 'inputSource'))
+        english = next((item for item in before.get('layouts', []) if item.get('id') == current.get('currentId')), None)
+        need(before.get('available') is True and current.get('available') is True and selected.get('ok') is True
+             and selected.get('currentId') == current.get('currentId') and english is not None
+             and re.split('[-_]', english.get('language', ''))[0] == 'en'
+             and {item['id'] for item in before['layouts']} == {item['id'] for item in current.get('layouts', [])},
+             'native typing did not select an already enabled English source')
+        click = row.get('click', {})
+        need(click.get('selector') == selector and click.get('pid') == pid and click.get('webContentsId') == wc_id
+             and click.get('source') == 'CGEvent' and click.get('posted') is True
+             and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
+                     for event in click.get('events', [])), 'native typing field was not really clicked')
+        steps = row.get('steps', []); need(len(steps) == len(text), 'one native pair per fixture character is required')
+        for index, step in enumerate(steps):
+            prefix, character = text[:index + 1], text[index]
+            need(step.get('index') == index and step.get('character') == character and step.get('expected') == prefix
+                 and step.get('pid') == pid and step.get('webContentsId') == wc_id and step.get('source') == 'CGEvent'
+                 and step.get('posted') is True and step.get('focused') is True
+                 and step.get('after', {}).get('value') == prefix and step['after'].get('focused') is True
+                 and step['after'].get('selector') == selector, 'native character readback differs')
+            events = step.get('events', [])
+            need([event.get('type') for event in events] == ['keydown', 'beforeinput', 'input', 'keyup'],
+                 'typing used paste, synthetic input, repeated keys or incomplete key delivery')
+            need(all(event.get('trusted') is True and event.get('matches') is True and event.get('focused') is True
+                     and all(event.get(key) is False for key in ('isComposing', 'meta', 'control', 'alt', 'shift'))
+                     for event in events), 'typing event is not trusted unmodified input in the exact field')
+            need(all(event.get('key') == character and event.get('code') == ('Space' if character == ' ' else 'Key' + character.upper())
+                     for event in (events[0], events[3]))
+                 and all(event.get('data') == character and event.get('inputType') == 'insertText' for event in (events[1], events[2]))
+                 and events[0].get('value') == events[1].get('value') == text[:index]
+                 and events[2].get('value') == events[3].get('value') == prefix,
+                 'actual typed character/keycode/input effect differs')
+            need(type(step.get('startedAt')) is int and type(step.get('completedAt')) is int
+                 and step['startedAt'] <= events[0].get('at', 0) <= events[-1].get('at', 0) <= step['completedAt'],
+                 'native typing input chronology differs')
+        checkpoints = row.get('checkpoints', [])
+        need([entry.get('index') for entry in checkpoints] == list(range(5, len(text))), 'each continuation prefix must have a fresh offer')
+        tokens, allowed_texts = [], {}
+        for entry in checkpoints:
+            index, snapshot = entry['index'], entry['snapshot']; geometry(snapshot)
+            proposal = snapshot['shell']['suggestion']; prefix = text[:index + 1]; translated = replacement[:index + 1]
+            need(snapshot['guest'].get('value') == prefix and snapshot['guest'].get('selector') == selector
+                 and snapshot['guest'].get('focused') is True and snapshot['shell'].get('theme') == row['theme']
+                 and proposal.get('original') == prefix and proposal.get('replacement') == translated
+                 and isinstance(proposal.get('token'), str) and proposal['token'] and proposal['token'] not in tokens,
+                 'native typing offer is stale or differs from the complete current text')
+            tokens.append(proposal['token']); allowed_texts[proposal['token']] = (prefix, translated)
+        pause = row.get('pause', {}); paused = pause.get('snapshot', {}); geometry(paused)
+        need(type(pause.get('startedAt')) is int and type(pause.get('completedAt')) is int
+             and pause['completedAt'] - pause['startedAt'] >= 320
+             and paused['guest'].get('value') == text[:8] and paused['guest'].get('focused') is True
+             and paused['shell']['suggestion'].get('token') == tokens[2]
+             and paused['shell']['suggestion'].get('original') == text[:8]
+             and paused['shell']['suggestion'].get('replacement') == replacement[:8], 'partial-word pause lost its live offer')
+        visibility = row.get('visibility', {}); samples = visibility.get('samples', [])
+        need(visibility.get('schema') == 1 and visibility.get('limit') == 1024 and visibility.get('overflow') is False
+             and type(visibility.get('frames')) is int and visibility['frames'] >= 2
+             and type(visibility.get('startedAt')) is int and type(visibility.get('finishedAt')) is int
+             and visibility['startedAt'] <= pause['startedAt'] < pause['completedAt'] <= visibility['finishedAt']
+             and steps[5]['completedAt'] <= visibility['startedAt'] <= steps[6]['startedAt']
+             and steps[-1]['completedAt'] <= visibility['finishedAt']
+             and 2 < len(samples) <= 1024 and samples[0].get('kind') == 'start' and samples[-1].get('kind') == 'stop',
+             'continuous native typing visibility trace is incomplete')
+        need(samples[0].get('token') == tokens[0] and samples[-1].get('token') == tokens[-1],
+             'visibility trace does not span the full append sequence')
+        need(Counter(sample.get('kind') for sample in samples)
+             == Counter({'start': 1, 'stop': 1, 'frame': visibility['frames'], 'attribute': visibility.get('mutations', 0)}),
+             'visibility frame/mutation ledger is truncated')
+        previous_at = visibility['startedAt']
+        for sample in samples:
+            need(type(sample.get('at')) is int and previous_at <= sample['at'] <= visibility['finishedAt'], 'visibility chronology differs')
+            previous_at = sample['at']
+            need(sample.get('visible') is True and sample.get('hidden') is False and sample.get('connected') is True
+                 and sample.get('overlay') is True and sample.get('token') in tokens
+                 and (sample.get('original'), sample.get('replacement')) == allowed_texts.get(sample.get('token')),
+                 'correction flickered or displayed an unrelated offer during native typing')
+            if sample.get('kind') == 'attribute' and sample.get('attribute') == 'hidden':
+                need(sample.get('value') is None, 'intermediate hidden attribute reveals a hide/show flicker')
+            if sample.get('kind') == 'attribute' and sample.get('attribute') == 'class':
+                need(isinstance(sample.get('value'), str), 'raw class mutation is missing')
+        apply = row.get('apply', {})
+        need(apply in shell_inputs and apply.get('selector') == '[data-input-correction=accept]'
+             and apply.get('source') == 'CGEvent' and apply.get('pid') == pid and apply.get('posted') is True
+             and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in apply.get('events', []))
+             and row.get('accepted', {}).get('value') == replacement and row['accepted'].get('selector') == selector,
+             'typed continuation was not accepted by the real native button')
+
+
 def validate_correction(value, pid, shell_inputs, output):
     need(value.get('schema') == 1 and value.get('passed') is True and value.get('actualInstalled') is True
          and value.get('fixtureOnly') is True and value.get('physicalUserDeviceVerified') is False
@@ -356,7 +461,13 @@ def validate_correction(value, pid, shell_inputs, output):
         need(proof.get('selector') == selector and proof.get('pid') == pid and proof.get('webContentsId') == wc_id and proof.get('source') == 'CGEvent'
              and proof.get('posted') is True and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in proof.get('events', [])), 'actual guest field click is missing')
     counts = Counter(proof.get('selector') for proof in shell_inputs)
-    need(counts['[data-input-correction=accept]'] == 6 and counts['[data-input-correction=reject]'] == 4, 'native consent button count differs')
+    typing_required = support.VERSION == '6.0.63'
+    need(counts['[data-input-correction=accept]'] == (8 if typing_required else 6)
+         and counts['[data-input-correction=reject]'] == 4, 'native consent button count differs')
+    if typing_required:
+        # Mandatory even in portable verify-only/publisher replay, where the
+        # generation-only CI environment opt-in is intentionally absent.
+        validate_typing(value.get('typing'), pid, page_id, wc_id, shell_inputs, geometry)
     wheels = value.get('wheels', []); need(len(wheels) == 2, 'zoomed nested scroller not tested in both themes')
     for wheel in wheels:
         geometry(wheel['before']); geometry(wheel['after'])

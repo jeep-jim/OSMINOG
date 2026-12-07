@@ -40,9 +40,9 @@ async function waitForNativeGrid({expected,read,until,label='restored native gri
  },label,15000);
 }
 
-module.exports=async function smoke({app,win,browser,store,desktopService,libraryService}){
+module.exports=async function smoke({app,win,browser,store,desktopService,libraryService,expectedVersion='6.0.62'}){
  const mode=process.argv.includes('--mouse-660-ui-read')?'read':'write';
- assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&path.isAbsolute(process.env.MOUSE_660_NATIVE_CONFIG||''));
  const config=JSON.parse(await fs.readFile(process.env.MOUSE_660_NATIVE_CONFIG,'utf8'));
  assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.equal(config.profile,path.resolve(process.env.MOUSE_TEST_PROFILE));
@@ -157,7 +157,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
    const snapshot=async()=>({webContentsId:page.view.webContents.id,bounds:page.view.getBounds(),cachedBounds:{...page.bounds},visible:page.view.getVisible(),
     page:await page.view.webContents.executeJavaScript('({width:innerWidth,height:innerHeight,scrollX,scrollY,token:mouse660UiToken,marker:localStorage.getItem("mouse660Owned")})')});
    const before=await snapshot(),cases=[];assert.equal(before.visible,true);assert.equal(before.page.marker,config.marker);
-   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu'],['#room-tabs-button','#room-tabs-panel'],...(app.getVersion()==='6.0.62'?[[".pane.active .pane-address-menu","#mouse-address-pages"]]:[])]){
+   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu'],['#room-tabs-button','#room-tabs-panel'],...(['6.0.62','6.0.63'].includes(app.getVersion())?[[".pane.active .pane-address-menu","#mouse-address-pages"]]:[])]){
     await click(button);
     const visible=panel==='#mouse-address-pages'?`document.querySelector(${JSON.stringify(panel)}).matches(':popover-open')`:`document.querySelector(${JSON.stringify(panel)}).open`;
     await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js(`(${visible})&&document.body.classList.contains('quick-overlay-open')`),'native quick panel is above the live page');
@@ -338,7 +338,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   report.checks.roomTabs=await roomTabs();
   report.checks.switchesAndArchive=await switchesAndArchive();
   const beforeHome=(await js('('+readGridLayout.toString()+')()')).layout;
-  await require('./mouse-662-home-smoke.cjs')({app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report});
+  await require('./mouse-662-home-smoke.cjs')({expectedVersion,app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report});
   await waitForNativeGrid({expected:beforeHome,until,label:'restored native grid after Home overview',read:async()=>({before:await nativeWorkspaceSnapshot(),dom:await js('('+readGridLayout.toString()+')()')})});
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
   assert.equal(initialGreen.state,'expand');assert.equal(initialPane.state,'expand');

@@ -1,12 +1,8 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac6.0.62 — комнаты, Блокнот, файлы и UI.** [Задача/проверка](docs/desktop/2026-12-06-macos-notebook-files-ui.md). Продолжение «публикуй», только macOS; ветка `mouse/macos-room-views62` от опубликованного61. Публикация62 PENDING.
+07.12.2026 KRAT. **Mac63 — исправление мигания плашки раскладки, в работе.** [Задача/точный repro](docs/desktop/2026-12-07-macos-input-correction-stability.md). Владелец сообщил о hide/show при наборе; подтверждён сброс на неполном слове в anchored Mac-пути. Ветка `mouse/macos-input-stable63` от опубликованного2035505a. Новые unit/посимвольные renderer/native проверки и62→63 требуются до публикации; текущий канал остаётся62.
 
-Source13 `908f66be069c362ce0d455a81fe2eb2e5bea2e2e`, [47685713729/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47685713729): 683 tests, основной UI/профиль,61→62 PASS; весь source FAILURE. Notebook: snapshot до подъёма overlay;5Finder drops PASS, HEIC viewer принят до готовности fit. Исправляются только ожидания fixture/readers; полный source и независимый publisher обязательны. История failures — в задаче.
-
-## Опубликованный Mac61
-
-Source `6b2ef131a0a2b21885f0d585c060c4d3e94de36e`, [47643135792/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47643135792) SUCCESS. Publisher `4fbdea9fdb61c9da09893c5d7f7400a73f34f728`, [47645209676/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47645209676): все5jobs SUCCESS; release471142923, feed `b03a58ee9b5043a457cd1cd041e8fdda4fbcdf38`. [Audit](docs/desktop/evidence/mouse661-macos-publication.json): GET12assets/сайт PASS. [История61](docs/desktop/2026-12-06-macos-room-tabs-ui.md); физический Mac владельца не проверен.
+**Mac6.0.62 опубликован:** source2035505a/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47687344913), publisherdafae798/[47689921789/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47689921789): SUCCESS. [Задача/история](docs/desktop/2026-12-06-macos-notebook-files-ui.md), [audit](docs/desktop/evidence/mouse662-macos-publication.json). Дом/комнаты/уведомления, Блокнот, файлы и UI включены. Пределы: ad-hoc, физический Mac не проверен; один fresh HEIC кадр NOT_CONFIRMED при правильных decoded данных и видимом Source14 кадре. [История61](docs/desktop/2026-12-06-macos-room-tabs-ui.md).
 
 ## Android62 — опубликован
 
@@ -16,7 +12,7 @@ Source `6b2ef131a0a2b21885f0d585c060c4d3e94de36e`, [47643135792/1](https://githu
 
 [Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
 
-База сайта: Mac61/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 06.12 PASS, direct DNS blocked.
+База сайта: Mac62/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 07.12, независимый полный DMG GET PASS, все три feed blobs совпали; прямой DNS blocked.
 
 ## Предыдущая публичная база59
 

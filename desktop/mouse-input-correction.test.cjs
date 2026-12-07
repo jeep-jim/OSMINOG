@@ -379,6 +379,85 @@ test('a visible layout suggestion persists through typing and updates without a 
  assert.equal(f.notices.some(value=>value===null),false);assert.equal(f.notices.at(-1).replacement,'привет мир');assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.commands,0);
  assert.equal(f.controller.accept(f.notices.at(-1).token).ok,true);assert.equal(field.value,'привет мир');f.undo();assert.equal(field.value,'ghbdtn vbh');
 });
+function appendTrustedCharacter(f,field,character){
+ f.fire(field,'keydown',{key:character});f.fire(field,'beforeinput',{inputType:'insertText',data:character});
+ if(field.tagName==='DIV'){
+  const node=f.selection.anchorNode,offset=f.selection.anchorOffset;assert.equal(f.selection.focusNode,node);assert.equal(f.selection.focusOffset,offset);
+  node.replaceData(offset,0,character);f.caret(node,offset+character.length);
+ }else{const offset=field.selectionStart;assert.equal(field.selectionEnd,offset);field.value=field.value.slice(0,offset)+character+field.value.slice(offset);field.setSelectionRange(offset+character.length,offset+character.length);}
+ f.fire(field,'input',{inputType:'insertText',data:character});
+}
+function anchoredParagraph(){
+ const f=fixture({anchored:true}),host=f.editable(''),earlier=f.paragraph('Keep this paragraph'),current=f.paragraph('ghbdtn');f.append(host,earlier,current);f.typeSegment(host,current.childNodes[0]);f.frame();
+ return{f,host,earlier,current,first:f.notices.at(-1)};
+}
+function replaceCurrentText(f,current,text=current.textContent){
+ const previous=current.childNodes[0],replacement=f.textNode(text,current);current.childNodes[0]=replacement;previous.parentElement=null;previous.isConnected=false;f.caret(replacement,text.length);
+ f.mutation(current.parentElement,[{type:'childList',target:current,addedNodes:[replacement],removedNodes:[previous]}]);return replacement;
+}
+test('Mac anchored suggestions stay visible through every real append event and authorize only the fresh partial snapshot',()=>{
+ for(const kind of ['input','paragraph']){
+  const context=kind==='paragraph'?anchoredParagraph():{f:fixture({anchored:true})},f=context.f,field=context.host||f.control();
+  if(kind==='input'){f.type(field);f.frame();}
+  const first=f.notices.at(-1);assert.equal(first.original,'ghbdtn');let previous=first,typed='ghbdtn';
+  for(const character of ' vbh'){
+   appendTrustedCharacter(f,field,character);typed+=character;assert.equal(f.notices.at(-1)?.token,previous.token,'typing keeps the current presentation until its frame');f.frame();
+   const fresh=f.notices.at(-1);assert.ok(fresh,`${kind}: no hidden proposal at ${JSON.stringify(typed)}`);assert.equal(fresh.original,typed);assert.equal(fresh.replacement,tools.convert(typed,'en','ru'));assert.notEqual(fresh.token,previous.token);
+   assert.deepEqual(f.controller.accept(previous.token),{ok:false,reason:'stale'});assert.equal(f.commands,0);assert.equal(kind==='input'?field.value:context.current.textContent,typed);previous=fresh;
+  }
+  assert.equal(f.notices.some(value=>value===null),false);assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.controller.accept(previous.token).ok,true);
+  assert.equal(kind==='input'?field.value:context.current.textContent,'привет мир');if(context.earlier)assert.equal(context.earlier.textContent,'Keep this paragraph');f.undo();assert.equal(kind==='input'?field.value:context.current.textContent,'ghbdtn vbh');f.controller.dispose();
+ }
+});
+test('Mac stopping on a partially typed continuation applies that fresh partial text with native undo',()=>{
+ const {f,host,current,first}=anchoredParagraph();for(const character of ' v'){appendTrustedCharacter(f,host,character);f.frame();}
+ const fresh=f.notices.at(-1);assert.ok(fresh);assert.equal(fresh.original,'ghbdtn v');assert.equal(fresh.replacement,'привет м');assert.notEqual(fresh.token,first.token);assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.commands,0);
+ assert.equal(f.controller.accept(fresh.token).ok,true);assert.equal(current.textContent,'привет м');f.undo();assert.equal(current.textContent,'ghbdtn v');f.controller.dispose();
+});
+test('Mac continued typing stays visible when an unfinished word temporarily matches an English word',()=>{
+ for(const [suffix,translated]of [[' heccrbq','привет русский'],[' he;','привет руж']]){
+  const {f,host,current,earlier,first}=anchoredParagraph();let typed='ghbdtn',previous=first;
+  for(const character of suffix){
+   appendTrustedCharacter(f,host,character);typed+=character;f.frame();const fresh=f.notices.at(-1);
+   assert.ok(fresh,`no hidden proposal at ${JSON.stringify(typed)}`);assert.equal(fresh.original,typed);assert.equal(fresh.replacement,tools.convert(typed,'en','ru'));assert.notEqual(fresh.token,previous.token);assert.deepEqual(f.controller.accept(previous.token),{ok:false,reason:'stale'});assert.equal(f.commands,0);previous=fresh;
+  }
+  assert.equal(f.notices.some(value=>value===null),false);assert.equal(previous.replacement,translated);assert.equal(f.controller.accept(previous.token).ok,true);assert.equal(current.textContent,translated);assert.equal(earlier.textContent,'Keep this paragraph');f.undo();assert.equal(current.textContent,'ghbdtn'+suffix);f.controller.dispose();
+ }
+});
+test('Mac late same-host text-node reconciliation preserves presentation and replaces snapshot authority',()=>{
+ const {f,host,earlier,current,first}=anchoredParagraph(),replacement=replaceCurrentText(f,current);assert.equal(f.notices.at(-1)?.token,first.token);
+ f.frame();f.frame();const fresh=f.notices.at(-1);assert.ok(fresh);assert.equal(f.notices.some(value=>value===null),false);assert.notEqual(fresh.token,first.token);assert.equal(fresh.original,'ghbdtn');assert.equal(fresh.replacement,'привет');
+ assert.deepEqual(f.controller.accept(first.token),{ok:false,reason:'stale'});assert.equal(f.commands,0);assert.equal(f.doc.activeElement,host);assert.equal(f.controller.accept(fresh.token).ok,true);assert.equal(replacement.data,'привет');assert.equal(earlier.textContent,'Keep this paragraph');f.undo();assert.equal(replacement.data,'ghbdtn');f.controller.dispose();
+});
+test('Mac typing and reconciliation invalidate old Apply authority before their settling frame',()=>{
+ for(const change of ['append','reconcile']){
+  const {f,host,current,first}=anchoredParagraph();if(change==='append')appendTrustedCharacter(f,host,' ');else replaceCurrentText(f,current);
+  const text=current.textContent;assert.deepEqual(f.controller.accept(first.token),{ok:false,reason:'stale'});assert.equal(f.commands,0);assert.equal(current.textContent,text);
+  f.frame();f.frame();assert.equal(f.notices.at(-1),null,'a rejected stale Apply must not reopen via a queued frame');assert.equal(current.textContent,text);f.controller.dispose();
+ }
+});
+test('Mac late reconciliation cannot authorize text, caret, wrapper, earlier paragraph or owner changes',()=>{
+ for(const change of ['text','caret','wrapper','earlier','owner']){
+  const {f,host,earlier,current,first}=anchoredParagraph();
+  if(change==='text')replaceCurrentText(f,current,'ghbdtn v');else{
+   replaceCurrentText(f,current);
+   if(change==='caret')f.caret(current.childNodes[0],2);
+   if(change==='wrapper')current.setAttribute('data-editor-state','changed');
+   if(change==='earlier')earlier.childNodes[0].data='Different earlier paragraph';
+   if(change==='owner'){const other=f.control('Other');other.focus();f.fire(other,'focusin');}
+   f.mutation(host,[{type:'childList',target:current}]);
+  }
+  f.frame();f.frame();assert.equal(f.notices.at(-1),null,change);assert.deepEqual(f.controller.accept(first.token),{ok:false,reason:'stale'},change);assert.equal(f.commands,0,change);f.controller.dispose();
+ }
+});
+test('Mac continuation keeps hard source-language and unsafe-text exclusions',()=>{
+ for(const suffix of [' hello ',' hello!',' привет','@example.org',' => 1']){
+  const {f,host,current,first}=anchoredParagraph();for(const character of suffix)appendTrustedCharacter(f,host,character);f.frame();f.frame();
+  assert.equal(f.notices.at(-1),null,suffix);assert.equal(current.textContent,'ghbdtn'+suffix);assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.commands,0);f.controller.dispose();
+ }
+ assert.equal(tools.detect('ghbdtn hello'),null);
+ for(const text of ['hello','hello world','ghbdtn hello']){const f=fixture({anchored:true}),field=f.control('');f.type(field,text);f.frame();assert.equal(f.notices.length,0,text);assert.equal(field.value,text);assert.equal(f.commands,0);f.controller.dispose();}
+});
 test('closing a suggestion suppresses the current draft until it is cleared',()=>{
  const f=fixture(),field=f.control(),first=f.type(field);f.controller.reject(first.token);const count=f.notices.length;f.type(field,'ghbdtn vbh');assert.equal(f.notices.length,count);
  f.type(field,'');f.type(field,'ghbdtn');assert.equal(f.notices.at(-1).replacement,'привет');
