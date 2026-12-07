@@ -1,10 +1,10 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac6.0.62 опубликован.** [Задача/история](docs/desktop/2026-12-06-macos-notebook-files-ui.md), [audit](docs/desktop/evidence/mouse662-macos-publication.json).
+07.12.2026 KRAT. **Mac6.0.63 опубликован: исправлено мигание плашки раскладки при наборе.** [Задача/история](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json).
 
-Source `2035505a`, [47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47687344913):685/685 и native PASS. Publisher `dafae798`, [47689921789/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47689921789):5/5 SUCCESS, fresh install/61→62/сайт PASS. Release471469340; feed95bc2e3. Полные12 public GET/447317487B и DMG сайта совпали;5122 остальных leaves сохранены.
+Source `3ef8811b` / [47729990625/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47729990625): 714 contracts и native PASS. Publisher `0fecb8be` / [47732284441/2](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47732284441): 5/5 SUCCESS; fresh install/62→63/сайт PASS. Release 471733670; feed 0c12a2f7. Полные 12 public GET / 447575441 B и DMG сайта совпали; 5122 остальных leaves сохранены.
 
-Дом/комнаты/уведомления, Блокнот, файлы и UI включены. Пределы: ad-hoc, физический Mac не проверен; один fresh HEIC кадр NOT_CONFIRMED при правильных decoded данных и видимом Source14 кадре. [История61](docs/desktop/2026-12-06-macos-room-tabs-ui.md) сохранена. Следующий шаг — обновление на Mac владельца.
+Плашка остаётся при незавершённом слове и обновлении редактора; Apply только к актуальному тексту. Пределы: ad-hoc, физический Mac и живой ChatGPT не проверены. История отказов сохранена в задаче. [Предыдущий Mac62](docs/desktop/2026-12-06-macos-notebook-files-ui.md), [Mac61](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Следующий шаг — обычное обновление на Mac владельца.
 
 ## Android62 — опубликован
 
