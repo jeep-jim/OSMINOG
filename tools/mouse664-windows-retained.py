@@ -914,6 +914,43 @@ def install(installer: Path, target: Path, env: dict, log: Path) -> dict:
             "executableSha256": sha256(executable), "unicodeAndSpaces": True}
 
 
+def native_avatar_prompt(profile: Path, pid: int, output: Path):
+    """Read only the existing normal fixture's actual per-process completion."""
+    file = profile / f'mouse-660-avatar-prompt-{pid}.json'
+    try:
+        info = file.lstat()
+    except FileNotFoundError:
+        return None
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
+            getattr(info, 'st_file_attributes', 0) & 0x400 or not 0 < info.st_size <= 1024 * 1024):
+        raise RuntimeError('Ordinary bounded native avatar receipt required')
+    with file.open('rb') as stream:
+        raw = stream.read(1024 * 1024 + 1)
+    if len(raw) != info.st_size:
+        raise RuntimeError('Native avatar receipt changed while reading')
+    copy = output / 'mouse-windows-normal-avatar.json'
+    copy.write_bytes(raw)
+    value = json.loads(raw)
+    if not (value.get('schema') == 1 and value.get('fixtureOnly') is True and value.get('packaged') is True
+            and value.get('version') == VERSION and value.get('pid') == pid and value.get('passed') is True):
+        raise RuntimeError('Actual successful avatar prompt receipt required')
+    before, after = value.get('before', {}), value.get('after', {})
+    if (before.get('avatarChoicePending') is not True or after.get('avatarChoicePending') is not False
+            or {**after, 'avatarChoicePending': True} != before or value.get('selectorAfter') != value.get('selectorBefore')):
+        raise RuntimeError('Native avatar skip changed existing profile identity')
+    selector = '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]'
+    inputs = value.get('nativeInputs', [])
+    if len(inputs) != 1:
+        raise RuntimeError('One actual native avatar skip required')
+    click = inputs[0]
+    if not (click.get('pid') == pid and click.get('source') == 'User32' and click.get('action') == 'click'
+            and click.get('posted') is True and click.get('selector') == selector and any(
+                event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
+                and event.get('selector') == selector for event in click.get('events', []))):
+        raise RuntimeError('Actual trusted User32 avatar skip required')
+    return {'name': copy.name, 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'pid': pid}
+
+
 def normal_launch(executable: Path, env: dict, output: Path) -> dict:
     spec = importlib.util.spec_from_file_location('mouse656_normal_welcome', Path(__file__).with_name('mouse664-windows-fixture.py'))
     fixture = importlib.util.module_from_spec(spec)
@@ -926,7 +963,7 @@ def normal_launch(executable: Path, env: dict, output: Path) -> dict:
     with log_path.open("w", encoding="utf-8") as log:
         process = subprocess.Popen([str(executable)], env=env, cwd=output, stdout=log, stderr=subprocess.STDOUT)
         try:
-            window = None
+            window, avatar = None, None
             deadline = started + 60
             while time.monotonic() < deadline:
                 if process.poll() is not None:
@@ -934,8 +971,13 @@ def normal_launch(executable: Path, env: dict, output: Path) -> dict:
                 candidates = [item for item in native_windows(api, process.pid)
                               if current_mouse_window(item, executable, expected_pid=process.pid, minimum_size=(800, 600))]
                 if candidates and startup.is_file() and f"MOUSE_READY {VERSION}" in startup.read_text(encoding="utf-8", errors="replace"):
-                    window = candidates[0]
-                    break
+                    # This caller owns a fresh profile. Its normal native first
+                    # offer must finish before minimize/restore/close can take
+                    # focus away; keep the same total sixty-second deadline.
+                    avatar = native_avatar_prompt(Path(env['MOUSE_TEST_PROFILE']), process.pid, output)
+                    if avatar is not None:
+                        window = candidates[0]
+                        break
                 time.sleep(0.1)
             if window is None:
                 raise RuntimeError("Ordinary installed launch has no visible ready Mouse Browser Win32 window")
@@ -958,7 +1000,7 @@ def normal_launch(executable: Path, env: dict, output: Path) -> dict:
             if process.returncode != 0:
                 raise RuntimeError("Ordinary native close did not exit successfully")
             second.pop("output")
-            return {"ok": True, "window": window, "secondInstance": second,
+            return {"ok": True, "window": window, "secondInstance": second, "avatarStartup": avatar,
                     "nativeCloseExitCode": process.returncode, "log": log_path.name,
                     "elapsedMs": round((time.monotonic() - started) * 1000)}
         finally:

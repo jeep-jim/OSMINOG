@@ -19,6 +19,118 @@ def load(name):
 
 
 class Windows64UpgradeContracts(unittest.TestCase):
+    @staticmethod
+    def avatar_receipt(pid):
+        selector = '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]'
+        before = {'avatarChoicePending': True, 'nameSha256': 'a' * 64, 'avatarSha256': None,
+                  'avatarPresetId': None, 'mouseId': None, 'verified': False}
+        return {'schema': 1, 'fixtureOnly': True, 'packaged': True, 'version': '6.0.64', 'pid': pid,
+                'passed': True, 'before': before, 'after': {**before, 'avatarChoicePending': False},
+                'selectorBefore': {'guest': 'owned'}, 'selectorAfter': {'guest': 'owned'},
+                'nativeInputs': [{'pid': pid, 'source': 'User32', 'action': 'click', 'posted': True,
+                                  'selector': selector, 'events': [{'type': 'click', 'trusted': True,
+                                                                 'matches': True, 'selector': selector}]}]}
+
+    def test_profile_probe_waits_for_actual_prompt_completion_before_guest_focus(self):
+        # These are controlled receipt/window fixtures, not native acceptance.
+        # The actual exported probe barrier and unchanged native focus guard run.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            profile, output = root / 'profile', root / 'evidence'
+            profile.mkdir(); output.mkdir()
+            script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),vm=require('node:vm'),path=require('node:path');
+const input=JSON.parse(require('node:fs').readFileSync(0,'utf8')),probe=require(process.argv[1]);
+const {guardedNativeInput}=require(process.argv[2]);
+const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
+(async()=>{
+ let pending=true,open=false,focused=true,proceeded=false,clicks=0;const calls=[];
+ const client={send:async(method,args)=>{
+  assert.equal(method,'Runtime.evaluate');
+  const state=await vm.runInNewContext(args.expression,{MouseNative:{profile:async action=>{assert.equal(action,'state');calls.push(action);return{avatarChoicePending:pending};}},document:{querySelector:selector=>{assert.equal(selector,'#mouse-avatar-picker');return{open};}}});
+  return{result:{value:state}};
+ }};
+ const box={x:0,y:0,width:800,height:600},win={isDestroyed:()=>false,isVisible:()=>true,isFocused:()=>true,webContents:{isFocused:()=>focused},getContentBounds:()=>box};
+ const native=guardedNativeInput({win,workArea:box,nativeInput:{testClick(){clicks++;return true;}}});
+ focused=false;assert.throws(()=>native.testClick(20,20),'A premature guest focus still fails the real native guard');focused=true;
+ const facts={},work=probe.waitForAvatarStartup(client,input,73,()=>true,facts).then(()=>{proceeded=true;focused=false;});
+ await pause();assert.equal(proceeded,false);assert.equal(clicks,0);
+ open=true;await pause();assert.equal(proceeded,false);assert.equal(native.testClick(20,20),true);
+ pending=false;open=false;await pause();assert.equal(proceeded,false,'Pending work needs the completed native receipt, not only the renderer flag');
+ const raw=JSON.stringify(input.receipt)+String.fromCharCode(10);await fs.writeFile(path.join(input.profile,'mouse-660-avatar-prompt-73.json'),raw);
+ await work;assert.equal(facts.required,true);assert.equal(facts.ready,true);assert.equal(clicks,1);assert.equal(focused,false);
+ assert.equal(await fs.readFile(path.join(input.output,facts.receipt.name),'utf8'),raw);
+ assert.equal(await fs.readFile(path.join(input.profile,'mouse-660-avatar-prompt-73.json'),'utf8'),raw,'Readiness never changes the source receipt');
+ const skipped={};await probe.waitForAvatarStartup(client,input,74,()=>true,skipped);assert.equal(skipped.required,false);assert.equal(skipped.ready,true);assert.equal(skipped.receipt,undefined,'Already skipped Update-button read needs no new-PID offer');
+ for(const change of [v=>v.pid=74,v=>v.version='6.0.56',v=>v.passed=false,v=>v.after.nameSha256='b'.repeat(64),v=>v.selectorAfter={guest:'other'},v=>v.nativeInputs[0].source='CGEvent',v=>v.nativeInputs[0].posted=false,v=>v.nativeInputs[0].events[0].trusted=false]){
+  const bad=structuredClone(input.receipt);change(bad);assert.throws(()=>probe.validateAvatarPrompt(bad,73));
+ }
+ assert.ok(calls.length>=4);console.log('OWNED_AVATAR_STARTUP_ORDERING_FIXTURE_PASS');
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+            result = subprocess.run(['node', '-e', script,
+                                     str(Path(__file__).with_name('mouse664-windows-profile-upgrade.cjs')),
+                                     str(Path(__file__).resolve().parents[1] / 'desktop/mouse-664-windows-avatar-smoke.cjs')],
+                                    input=json.dumps({'profile': str(profile), 'output': str(output),
+                                                      'reportPrefix': 'mouse-637-upgrade', 'receipt': self.avatar_receipt(73)}),
+                                    text=True, check=True, capture_output=True, timeout=20)
+            self.assertIn('OWNED_AVATAR_STARTUP_ORDERING_FIXTURE_PASS', result.stdout)
+
+    def test_fresh_normal_launch_waits_for_native_avatar_before_window_controls(self):
+        driver = load('mouse664-windows-retained.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            profile, output = root / 'fresh profile', root / 'evidence'
+            output.mkdir(); environment = {'CI': 'true', 'RUNNER_TEMP': str(root), 'MOUSE_TEST_PROFILE': str(profile)}
+            calls, minimized = [], [False]
+            receipt = self.avatar_receipt(73)
+            class Process:
+                pid, returncode = 73, 0
+                def poll(self):
+                    return None
+                def wait(self, timeout):
+                    self.timeout = timeout
+                    return 0
+            process = Process()
+            def launch(*args, **kwargs):
+                (profile / 'mouse-startup.log').write_text('MOUSE_READY 6.0.64\n')
+                return process
+            def settled(_delay):
+                self.assertEqual(calls, [], 'No native window control can precede the pending avatar receipt')
+                (profile / 'mouse-660-avatar-prompt-73.json').write_text(json.dumps(receipt))
+            def minimize(handle, command):
+                self.assertTrue((output / 'mouse-windows-normal-avatar.json').is_file())
+                self.assertEqual((handle, command), (17, 6))
+                calls.append('minimize'); minimized[0] = True
+            def second(*args, **kwargs):
+                self.assertEqual(calls, ['minimize']);calls.append('second-instance');minimized[0] = False
+                return {'output': '', 'exitCode': 0}
+            def close(*args):
+                self.assertEqual(calls, ['minimize', 'second-instance']);calls.append('close');return True
+            api = SimpleNamespace(ShowWindow=minimize, IsIconic=lambda _handle: minimized[0],
+                                  IsWindowVisible=lambda _handle: True, PostMessageW=close)
+            with patch.object(driver, 'user32', return_value=api), \
+                    patch.object(driver, 'native_windows', return_value=[{'handle': 17}]), \
+                    patch.object(driver, 'current_mouse_window', return_value=True), \
+                    patch.object(driver.subprocess, 'Popen', side_effect=launch), \
+                    patch.object(driver.time, 'sleep', side_effect=settled), \
+                    patch.object(driver, 'run_logged', side_effect=second), patch.object(driver, 'kill_owned_tree'):
+                result = driver.normal_launch(root / 'Mouse Browser.exe', environment, output)
+            self.assertTrue(result['ok']);self.assertEqual(result['avatarStartup']['pid'], 73)
+            self.assertEqual(calls, ['minimize', 'second-instance', 'close'])
+            self.assertEqual(process.timeout, 30)
+            original = profile / 'mouse-660-avatar-prompt-73.json'
+            self.assertEqual((output / result['avatarStartup']['name']).read_bytes(), original.read_bytes())
+            for change in ('pid', 'passed', 'trusted', 'identity'):
+                invalid = copy.deepcopy(receipt)
+                if change == 'pid': invalid['pid'] = 74
+                elif change == 'passed': invalid['passed'] = False
+                elif change == 'trusted': invalid['nativeInputs'][0]['events'][0]['trusted'] = False
+                else: invalid['after']['nameSha256'] = 'b' * 64
+                original.write_text(json.dumps(invalid))
+                with self.assertRaises(RuntimeError):
+                    driver.native_avatar_prompt(profile, 73, output)
+
     def test_exact_published_56_package_and_modules_remain_separate(self):
         upgrade = load('mouse664-windows-upgrade.py')
         self.assertEqual(set(upgrade.BASELINE_CASES), {'win32'})

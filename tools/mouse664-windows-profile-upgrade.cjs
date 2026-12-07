@@ -14,6 +14,38 @@ async function connect(url){
  return{close:()=>socket.close(),send:(method,params={})=>new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},10000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));})};
 }
 async function evaluate(client,expression){const result=await client.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value;}
+function avatarStartupSnapshot(){
+ return MouseNative.profile('state').then(value=>({pending:value.avatarChoicePending,open:document.querySelector('#mouse-avatar-picker')?.open}));
+}
+function validateAvatarPrompt(value,pid){
+ assert.ok(value?.schema===1&&value.fixtureOnly===true&&value.packaged===true&&value.version==='6.0.64'&&value.pid===pid&&value.passed===true,'Actual successful avatar prompt receipt required');
+ assert.equal(value.before?.avatarChoicePending,true);assert.equal(value.after?.avatarChoicePending,false);
+ assert.deepEqual({...value.after,avatarChoicePending:true},value.before);assert.deepEqual(value.selectorAfter,value.selectorBefore);
+ const selector='#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]';
+ assert.equal(value.nativeInputs?.length,1);const click=value.nativeInputs[0];
+ assert.ok(click.pid===pid&&click.source==='User32'&&click.action==='click'&&click.posted===true&&click.selector===selector,'Actual owned User32 avatar skip required');
+ assert.ok(click.events?.some(event=>event.type==='click'&&event.trusted===true&&event.matches===true&&event.selector===selector),'Trusted avatar skip event required');
+ return value;
+}
+async function waitForAvatarStartup(client,input,pid,alive,facts){
+ const filename='mouse-660-avatar-prompt-'+pid+'.json',file=path.join(input.profile,filename);
+ Object.assign(facts,{required:false,ready:false,last:null});
+ await until(async()=>{
+  assert.equal(alive(),true,'Installed app closed before its native avatar startup');
+  const state=await evaluate(client,'('+avatarStartupSnapshot.toString()+')()');facts.last=state;
+  assert.ok(typeof state?.pending==='boolean'&&typeof state.open==='boolean','Actual avatar startup state required');
+  facts.required ||= state.pending||state.open;
+  const info=await fs.lstat(file).catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+  if(info){
+   assert.ok(info.isFile()&&!info.isSymbolicLink()&&info.nlink===1&&info.size>0&&info.size<=1024*1024,'Ordinary bounded native avatar receipt required');
+   const bytes=await fs.readFile(file);assert.equal(bytes.length,info.size);const copy=reportPrefix(input,'win32')+'-avatar-startup-'+pid+'.json';
+   await fs.writeFile(path.join(input.output,copy),bytes);facts.receipt={name:copy,size:bytes.length,sha256:hash(bytes)};
+   validateAvatarPrompt(JSON.parse(bytes),pid);facts.required=true;
+  }
+  if(state.pending||state.open||facts.required&&!info)return false;
+  facts.ready=true;return true;
+ },'native avatar startup settled');
+}
 function profileDocumentSnapshot(){
  // This function runs in the selected page's current execution context. Target
  // metadata and a complete initial document do not prove navigation committed.
@@ -142,6 +174,9 @@ async function main(){
   const shellTarget=await until(async()=>(await targets()).find(target=>/\/mouse\/index\.html$/.test(target.url)),'native Mouse shell debugger');shell=await connect(shellTarget.webSocketDebuggerUrl);
   await until(()=>evaluate(shell,'document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'real installed shell ready');
   const identity=await evaluate(shell,'({version:MouseNative.version,platform:MouseNative.platform,arch:MouseNative.arch,test:MouseNative.test})');assert.equal(identity.version,input.version);assert.equal(identity.platform,process.platform);assert.equal(identity.arch,process.arch);assert.equal(identity.test,true);facts.identity=identity;
+  // Renderer readiness precedes the main-process native first-offer fixture.
+  // Do not navigate/focus a guest or save/quit while it owns the shell input.
+  if(input.version==='6.0.64'){facts.avatarStartup={};await waitForAvatarStartup(shell,input,child.pid,()=>!closed,facts.avatarStartup);}
   if(process.platform==='linux'){facts.processIdentity={};await linuxProcessIdentity(port,input,child.pid,launchedImage,facts.processIdentity);facts.pid=facts.processIdentity.pid;}
   let pageId;
   if(input.mode==='write'){
@@ -169,5 +204,5 @@ async function main(){
  }catch(error){facts.error={message:error.message,stack:error.stack};await save();throw error;}
  finally{shell?.close();page?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));if(!closed){child.kill();await Promise.race([exited,sleep(5000)]);if(!closed)child.kill('SIGKILL');}if(!log.writableEnded)await new Promise(resolve=>log.end(resolve));}
 }
-module.exports={validateProfileVersion,profileDocumentSnapshot,profileDocumentReady,waitForProfileDocument,reportPrefix,processId,mountForExecutable,validateLinuxProcessIdentity,appImageReceipt};
+module.exports={validateProfileVersion,avatarStartupSnapshot,validateAvatarPrompt,waitForAvatarStartup,profileDocumentSnapshot,profileDocumentReady,waitForProfileDocument,reportPrefix,processId,mountForExecutable,validateLinuxProcessIdentity,appImageReceipt};
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
