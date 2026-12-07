@@ -32,7 +32,9 @@ import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -325,6 +327,60 @@ class HomePreview63NativeTest {
             assertEquals("unsent-during-queue", form())
             proof.getJSONObject("queue").put("retainedFormAfter", form())
 
+            // Let the real preview deadline stop a never-painted page. Its
+            // first HTTP request remains unanswered until after that deadline;
+            // selecting the card must retry the same session exactly once.
+            click("home_burrow")
+            val d = HomeWindow(roomId = room, url = fixture.url("d"), title = "Preview D")
+            val timeoutStartedAt = SystemClock.elapsedRealtime()
+            onMain { activity.home.windows.add(d); activity.home.changed() }
+            eventually("The slow page must start its first real background request") {
+                fixture.count("d") == 1 && onMain { activity.controller.status[d.id]?.loading == true }
+            }
+            val dSession = onMain { requireNotNull(activity.controller.sessions[d.id]) }
+            eventually("The actual preview timeout must stop the unanswered page", 20000) {
+                onMain { activity.controller.status[d.id]?.loading == false }
+            }
+            val timeoutElapsedMs = SystemClock.elapsedRealtime() - timeoutStartedAt
+            assertTrue("An early cancellation cannot stand in for the real twelve-second timeout", timeoutElapsedMs >= 12000)
+            assertTrue(onMain { activity.controller.overviewVisible && activity.home.activeWindowId == a })
+            assertSame(userSession, onMain { activity.controller.activeSession })
+            assertSame(dSession, onMain { activity.controller.sessions[d.id] })
+            val timeoutGetsBefore = fixture.count("d")
+            assertEquals(1, timeoutGetsBefore); assertNull(preview(d.id)); assertNull(encoded(d.id))
+            val timeoutHistoryBefore = persistedHome(fixtureProfile)
+            assertEquals("The timed-out background request is not a visit", 0, historyCount(timeoutHistoryBefore, fixture.url("d")))
+            fixture.releaseFirstTimeoutResponse()
+            eventually("The unanswered first request must close before the tap") { fixture.firstTimeoutResponseFinished() }
+            click("home_grid_window_${d.id}")
+            eventually("Selecting the stopped card must load its second response in the same session") {
+                onMain { activity.home.activeWindowId == d.id && activity.controller.visibleBrowserView()?.session === dSession &&
+                    !activity.controller.currentStatus.loading } &&
+                    device.findObject(By.desc("Retained preview text"))?.text == "retained-d-2"
+            }
+            val timeoutSessionAfter = onMain { activity.controller.activeSession }
+            val timeoutFormValue = form()
+            assertSame(dSession, timeoutSessionAfter)
+            assertEquals(2, fixture.count("d")); assertEquals("retained-d-2", timeoutFormValue)
+            eventually("Only the successfully selected retry must persist a visit") {
+                historyCount(persistedHome(fixtureProfile), fixture.url("d")) == 1
+            }
+            val timeoutHistoryAfter = persistedHome(fixtureProfile)
+            onMain { activity.controller.select(a) }
+            eventually("The original user session must return after the retry case") {
+                onMain { activity.controller.visibleBrowserView()?.session === userSession } &&
+                    device.findObject(By.desc("Retained preview text"))?.text == "unsent-during-queue"
+            }
+            assertSame(userSession, onMain { activity.controller.activeSession })
+            assertEquals("unsent-during-queue", form())
+            File(evidence, "home63-preview-timeout-selection.json").writeText(JSONObject()
+                .put("schema", "mouse-home63-preview-timeout-selection/v1").put("fixture", true)
+                .put("physicalPhoneVerified", false).put("profile", fixtureProfile).put("windowId", d.id).put("url", fixture.url("d"))
+                .put("elapsedBeforeSelectionMs", timeoutElapsedMs).put("pageGetsBefore", timeoutGetsBefore).put("pageGetsAfter", fixture.count("d"))
+                .put("sessionBefore", System.identityHashCode(dSession)).put("sessionAfter", System.identityHashCode(timeoutSessionAfter))
+                .put("formValue", timeoutFormValue).put("historyBefore", timeoutHistoryBefore).put("historyAfter", timeoutHistoryAfter)
+                .put("originalUserSessionRestored", true).put("passed", true).toString(2))
+
             val privateId = onMain { activity.controller.open(fixture.url("private"), newWindow = true, isPrivate = true); activity.home.activeWindowId }
             eventually("The private fixture must own its real page") { onMain { activity.home.privateMode && !activity.controller.currentStatus.loading && activity.controller.activeSession != null } }
             val filesBeforePrivateCapture = File(context.noBackupFilesDir, "home-previews-v1").walkTopDown().count { it.isFile }
@@ -376,18 +432,23 @@ class HomePreview63NativeTest {
     private class PreviewPages {
         companion object { val colors = mapOf("a" to listOf(0xffd93f54.toInt(), 0xff2b6fd6.toInt()),
             "b" to listOf(0xff258b55.toInt(), 0xffefc440.toInt()), "c" to listOf(0xff8649ba.toInt(), 0xff32adbb.toInt()),
+            "d" to listOf(0xff258b55.toInt(), 0xffefc440.toInt()),
             "private" to listOf(0xffd93f54.toInt(), 0xff2b6fd6.toInt())) }
         private val server = ServerSocket(0)
         private val port = server.localPort
         private val workers = Executors.newCachedThreadPool()
         private val counts = mutableMapOf<String, Int>()
         private val log = mutableListOf<JSONObject>()
+        private val firstTimeoutRelease = CountDownLatch(1)
+        private val firstTimeoutFinished = CountDownLatch(1)
         private var concurrent = 0
         private var maximum = 0
         fun url(page: String) = "http://127.0.0.1:$port/preview-$page"
         @Synchronized fun count(page: String) = counts[page] ?: 0
         @Synchronized fun maxConcurrent() = maximum
         @Synchronized fun requests() = JSONArray(log.map { JSONObject(it.toString()) })
+        fun releaseFirstTimeoutResponse() = firstTimeoutRelease.countDown()
+        fun firstTimeoutResponseFinished() = firstTimeoutFinished.count == 0L
         init { workers.execute { while (!server.isClosed) try {
             val socket = server.accept(); workers.execute { runCatching { reply(socket) } }
         } catch (_: java.io.IOException) { break } } }
@@ -406,6 +467,10 @@ class HomePreview63NativeTest {
             val sequence = synchronized(this) { concurrent++; maximum = maxOf(maximum, concurrent)
                 ((counts[page] ?: 0) + 1).also { counts[page] = it } }
             try {
+                if (page == "d" && sequence == 1) {
+                    check(firstTimeoutRelease.await(25, TimeUnit.SECONDS)) { "The timeout fixture was not released" }
+                    return@use // No headers or body: the cancelled first load never succeeds.
+                }
                 if (page in listOf("b", "c")) SystemClock.sleep(400)
                 val pair = colors.getValue(page).map { "#%06x".format(it and 0xffffff) }
                 val html = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>" +
@@ -416,9 +481,12 @@ class HomePreview63NativeTest {
                 val data = html.toByteArray()
                 socket.getOutputStream().apply { write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${data.size}\r\n" +
                     "Cache-Control: no-store\r\nConnection: close\r\n\r\n").toByteArray()); write(data); flush() }
-            } finally { synchronized(this) { concurrent--; log.add(JSONObject().put("page", page).put("sequence", sequence)
-                .put("startedElapsedMs", started).put("finishedElapsedMs", SystemClock.elapsedRealtime())) } }
+            } finally {
+                synchronized(this) { concurrent--; log.add(JSONObject().put("page", page).put("sequence", sequence)
+                    .put("startedElapsedMs", started).put("finishedElapsedMs", SystemClock.elapsedRealtime())) }
+                if (page == "d" && sequence == 1) firstTimeoutFinished.countDown()
+            }
         }
-        fun close() { if (!server.isClosed) server.close(); workers.shutdownNow() }
+        fun close() { firstTimeoutRelease.countDown(); if (!server.isClosed) server.close(); workers.shutdownNow() }
     }
 }

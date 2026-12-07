@@ -1,6 +1,8 @@
 package black.mouse.home
 
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
@@ -38,6 +40,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Actual Gecko DOM, original Android PNGs and trusted touch events. The owned
@@ -277,18 +280,16 @@ class HomeViewport63NativeTest {
         fail("A real scroll must settle across three fresh observations before the single trusted tap")
     }
 
-    private fun captureAllowed(profile: String, url: String) = onMain {
+    private fun captureAllowedOnMain(profile: String, url: String) =
         activity.home.profileKey == profile && !activity.home.privateMode && activity.home.current?.url == url &&
             !activity.controller.overviewVisible && !activity.controller.fullScreen && activity.accountReady &&
             !activity.startupLocked && activity.hasWindowFocus() &&
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).contains(activity) &&
             activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
-    }
+    private fun captureAllowed(profile: String, url: String) = onMain { captureAllowedOnMain(profile, url) }
     private fun capture(id: String, phase: String, profile: String, url: String, fixture: ViewportPages,
                         paint: PagePaintObserver): JSONObject {
-        await("Current document paint, subsequent composition and two Android frames must precede its one original capture") {
-            val native = geometry(); val dom = fixture.report(id)
-            native != null && dom != null && matches(native, dom) && onMain { paint.ready() }
-        }
+        awaitVisibleGeometry(id, phase, profile, url, fixture, paint)
         assertTrue("Only this owned public fixture is captured", captureAllowed(profile, url))
         assertTrue("The current owned document must still be painted", onMain { paint.ready() })
         val native = requireNotNull(geometry())
@@ -301,6 +302,9 @@ class HomeViewport63NativeTest {
         }
         await("A fresh real DOM observation must follow the screenshot") {
             (fixture.report(id)?.getInt("sequence") ?: 0) > before.getInt("sequence")
+        }
+        if (!captureAllowed(profile, url) || !onMain { paint.ready() }) {
+            image.delete(); fail("The owned painted fixture changed while awaiting its capture observation")
         }
         val after = requireNotNull(fixture.report(id))
         onMain { paint.recordCapture(phase, "after", after.getInt("sequence")) }
@@ -325,6 +329,174 @@ class HomeViewport63NativeTest {
             assertEquals(1, after.getJSONObject("clicks").getInt("footer"))
         }
         return JSONObject().put("raw", raw.name).put("rawSha256", sha256(raw)).put("png", image.name).put("pngSha256", imageHash)
+    }
+
+    /** Layout/FCP callbacks can precede the Android presentation of late page
+     * insets. Observe actual Android pixels before making the separate original
+     * acceptance capture. Every owned observation, including a rejected frame,
+     * is retained unchanged and bound to its DOM/native/owner snapshots.
+     */
+    private fun awaitVisibleGeometry(id: String, phase: String, profile: String, url: String,
+                                     fixture: ViewportPages, paint: PagePaintObserver) {
+        val started = SystemClock.elapsedRealtime()
+        val deadline = started + 20000
+        val observations = JSONArray()
+        val trace = JSONObject().put("schema", "mouse-home63-viewport-visual-readiness-v1")
+            .put("fixture", true).put("physicalPhoneVerified", false).put("readinessOnly", true)
+            .put("id", id).put("phase", phase).put("ready", false)
+            .put("startedAtElapsedRealtime", started).put("deadlineElapsedRealtime", deadline)
+            .put("maximumObservations", 24).put("minimumCaptureIntervalMs", 500).put("rgbTolerance", 16)
+            .put("observations", observations)
+        val output = File(evidence, "home63-viewport-$id-$phase-readiness.json")
+        fun persist() {
+            val bytes = trace.toString().toByteArray(Charsets.UTF_8)
+            check(bytes.size <= 512 * 1024) { "Viewport readiness diagnostics exceed their archive bound" }
+            output.writeBytes(bytes)
+        }
+        fun owner() = onMain {
+            JSONObject().put("expectedProfile", profile).put("expectedUrl", url)
+                .put("profileMatches", activity.home.profileKey == profile)
+                .put("urlMatches", activity.home.current?.url == url)
+                .put("publicMode", !activity.home.privateMode)
+                .put("overviewVisible", activity.controller.overviewVisible)
+                .put("fullScreen", activity.controller.fullScreen).put("accountReady", activity.accountReady)
+                .put("startupLocked", activity.startupLocked).put("hasWindowFocus", activity.hasWindowFocus())
+                .put("resumed", ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).contains(activity))
+                .put("secure", activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                .put("captureAllowed", captureAllowedOnMain(profile, url)).put("paint", paint.readinessSnapshot())
+        }
+        fun current(value: JSONObject) = value.getBoolean("captureAllowed") && value.getJSONObject("paint").getBoolean("ready")
+        fun sameNavigation(before: JSONObject, after: JSONObject) = current(after) &&
+            before.getJSONObject("paint").getInt("navigation") == after.getJSONObject("paint").getInt("navigation") &&
+            before.getJSONObject("paint").getLong("contentPaintAtElapsedRealtime") ==
+                after.getJSONObject("paint").getLong("contentPaintAtElapsedRealtime")
+        var previousCaptureAt = -1L
+        try {
+            persist()
+            while (SystemClock.elapsedRealtime() < deadline && observations.length() < 24) {
+                val now = SystemClock.elapsedRealtime()
+                if (previousCaptureAt >= 0 && now - previousCaptureAt < 500) {
+                    if (now < deadline) SystemClock.sleep(minOf(80L, 500-(now-previousCaptureAt), deadline-now))
+                    continue
+                }
+                val native = geometry()
+                val before = fixture.report(id)
+                val ownerBefore = owner()
+                trace.put("lastNative", native ?: JSONObject.NULL).put("lastDom", before ?: JSONObject.NULL)
+                    .put("lastOwner", ownerBefore)
+                if (!ownerBefore.getBoolean("captureAllowed")) fail("The owned public fixture changed before visual readiness")
+                if (native == null || before == null || !matches(native, before) || !current(ownerBefore)) {
+                    val remaining = deadline-SystemClock.elapsedRealtime()
+                    if (remaining > 0) SystemClock.sleep(minOf(80L, remaining))
+                    continue
+                }
+                if (SystemClock.elapsedRealtime() >= deadline) break
+                val index = observations.length()+1
+                val image = File(evidence, "home63-viewport-$id-$phase-readiness-${index.toString().padStart(2, '0')}.png")
+                val row = JSONObject().put("index", index).put("screenshot", image.name)
+                    .put("nativeBefore", native).put("domBefore", before).put("ownerBefore", ownerBefore)
+                observations.put(row)
+                previousCaptureAt = SystemClock.elapsedRealtime()
+                row.put("captureStartedAtElapsedRealtime", previousCaptureAt)
+                val captured = device.takeScreenshot(image)
+                row.put("captureFinishedAtElapsedRealtime", SystemClock.elapsedRealtime()).put("androidCaptureResult", captured)
+                val immediateOwner = owner()
+                row.put("ownerImmediatelyAfter", immediateOwner)
+                if (!sameNavigation(ownerBefore, immediateOwner)) {
+                    image.delete(); row.put("screenshotDeleted", true)
+                    fail("The owned navigation changed during a visual readiness capture")
+                }
+                if (image.isFile) row.put("screenshotSize", image.length()).put("screenshotSha256", sha256(image))
+                persist()
+                assertTrue("The native visual readiness screenshot must be saved", captured && image.isFile)
+                var observedAfter = fixture.report(id)
+                while (SystemClock.elapsedRealtime() < deadline &&
+                    (observedAfter == null || observedAfter.getInt("sequence") <= before.getInt("sequence"))) {
+                    val remaining = deadline-SystemClock.elapsedRealtime()
+                    if (remaining > 0) SystemClock.sleep(minOf(80L, remaining))
+                    observedAfter = fixture.report(id)
+                }
+                val after = observedAfter
+                val nativeAfter = geometry()
+                val ownerAfter = owner()
+                row.put("nativeAfter", nativeAfter ?: JSONObject.NULL).put("domAfter", after ?: JSONObject.NULL)
+                    .put("ownerAfter", ownerAfter)
+                if (!sameNavigation(ownerBefore, ownerAfter)) {
+                    image.delete(); row.put("screenshotDeleted", true)
+                    fail("The owned navigation changed while observing a readiness capture")
+                }
+                val fresh = after != null && after.getInt("sequence") > before.getInt("sequence") &&
+                    after.getDouble("observedAtMs")-before.getDouble("observedAtMs") in 0.0..3000.0
+                val stable = after != null && before.getDouble("devicePixelRatio") == after.getDouble("devicePixelRatio") &&
+                    listOf("header", "footer", "viewportLayer").all { key ->
+                        val a = before.getJSONObject("elements").getJSONArray(key)
+                        val b = after.getJSONObject("elements").getJSONArray(key)
+                        (0..3).all { axis -> abs(a.getDouble(axis)-b.getDouble(axis))*after.getDouble("devicePixelRatio") <= 2 }
+                    }
+                val state = after != null && if (phase == "initial") abs(after.getDouble("scrollY")) <= 1 &&
+                    after.getJSONObject("clicks").getInt("header") == 0 && after.getJSONObject("clicks").getInt("footer") == 0
+                else after.getDouble("scrollY") > 0 && after.getJSONObject("clicks").getInt("header") == 1 &&
+                    after.getJSONObject("clicks").getInt("footer") == 1
+                val geometryMatches = nativeAfter != null && after != null && matches(native, after) && matches(nativeAfter, after) &&
+                    native.toString() == nativeAfter.toString()
+                val pixels = readinessPixels(image, native, after ?: before, id.substringAfter('-'))
+                val ready = fresh && stable && state && geometryMatches && pixels.getBoolean("matches") &&
+                    SystemClock.elapsedRealtime() < deadline
+                row.put("fresh", fresh).put("anchoredGeometryStable", stable).put("phaseStateMatches", state)
+                    .put("geometryMatches", geometryMatches).put("pixels", pixels).put("ready", ready)
+                    .put("finishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                persist()
+                if (ready) { trace.put("ready", true); return }
+            }
+            fail("Current owned Android pixels must display the measured header and footer within 20s and 24 observations")
+        } catch (failure: Throwable) {
+            trace.put("failureType", failure.javaClass.name).put("failure", failure.message ?: failure.javaClass.simpleName)
+            throw failure
+        } finally {
+            trace.put("finishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+            persist()
+        }
+    }
+
+    private fun readinessPixels(image: File, native: JSONObject, dom: JSONObject, kind: String): JSONObject {
+        require(image.length() in 1..(16L * 1024 * 1024))
+        val bitmap = requireNotNull(BitmapFactory.decodeFile(image.absolutePath)) { "Original readiness PNG must decode" }
+        try {
+            val root = rect(native.getJSONArray("rootBounds"))
+            val dimensionsMatch = root.left == 0 && root.top == 0 && bitmap.width == root.width() && bitmap.height == root.height()
+            val measurements = JSONArray()
+            var allMatch = dimensionsMatch
+            val surface = rect(native.getJSONArray("surfaceBounds"))
+            val scale = dom.getDouble("devicePixelRatio")
+            for (key in listOf("header", "footer")) {
+                val expected = if (key == "footer") listOf(174, 57, 221)
+                    else if (kind == "fixed") listOf(23, 198, 201) else listOf(255, 181, 27)
+                val css = dom.getJSONObject("elements").getJSONArray(key)
+                val box = listOf(surface.left+css.getDouble(0)*scale, surface.top+css.getDouble(1)*scale,
+                    surface.left+css.getDouble(2)*scale, surface.top+css.getDouble(3)*scale)
+                val points = JSONArray()
+                for (fx in listOf(.25, .75)) for (fy in listOf(.30, .50, .70)) {
+                    val x = floor(box[0]+(box[2]-box[0])*fx).toInt()
+                    val y = floor(box[1]+(box[3]-box[1])*fy).toInt()
+                    val inside = x in 0 until bitmap.width && y in 0 until bitmap.height
+                    val point = JSONObject().put("x", x).put("y", y).put("inside", inside)
+                    var matches = false
+                    if (inside) {
+                        val color = bitmap.getPixel(x, y)
+                        val rgba = listOf(Color.red(color), Color.green(color), Color.blue(color), Color.alpha(color))
+                        val delta = (0..2).maxOf { abs(rgba[it]-expected[it]) }
+                        matches = rgba[3] == 255 && delta <= 16
+                        point.put("rgba", JSONArray(rgba)).put("maximumRgbDelta", delta)
+                    }
+                    point.put("matches", matches); points.put(point)
+                    allMatch = allMatch && matches
+                }
+                measurements.put(JSONObject().put("element", key).put("expectedRgb", JSONArray(expected))
+                    .put("physicalBounds", JSONArray(box)).put("points", points))
+            }
+            return JSONObject().put("width", bitmap.width).put("height", bitmap.height)
+                .put("dimensionsMatch", dimensionsMatch).put("measurements", measurements).put("matches", allMatch)
+        } finally { bitmap.recycle() }
     }
 
     private fun geometry(): JSONObject? {
@@ -447,9 +619,8 @@ class HomeViewport63NativeTest {
                 originalContent.onFirstComposite(s)
                 if (!closed && s === session) {
                     event("first-composite")
-                    // In this owned fixture, content paint precedes the
-                    // composition that replaces the old Android surface.
-                    // Earlier composites of the same session are insufficient.
+                    // Passive timing only: this callback does not establish
+                    // that the latest DOM inset layout is already presented.
                     if (pageStarted && ownsPage() && contentPaintAt >= 0 && compositeAfterPaintAt < 0) {
                         compositeAfterPaintAt = SystemClock.elapsedRealtime()
                         presentationBarrierNanos = System.nanoTime()
@@ -496,8 +667,10 @@ class HomeViewport63NativeTest {
             session.contentDelegate = content
             event("observer-installed")
         }
-        fun ready() = !closed && pageStarted && ownsPage() && contentPaintAt >= 0 &&
-            compositeAfterPaintAt >= contentPaintAt && androidFramesAfterPaint == 2 && androidFrameAt >= compositeAfterPaintAt
+        fun ready() = !closed && pageStarted && ownsPage() && contentPaintAt >= 0
+
+        fun readinessSnapshot() = JSONObject().put("navigation", navigation).put("pageStarted", pageStarted)
+            .put("contentPaintAtElapsedRealtime", contentPaintAt).put("ready", ready())
 
         fun recordCapture(phase: String, boundary: String, domSequence: Int) {
             event("original-capture-$boundary").put("phase", phase).put("domSequence", domSequence).put("ready", ready())

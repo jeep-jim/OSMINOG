@@ -372,6 +372,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         // Selecting a card restores ordinary playback policy, but never sends
         // Play. The page and all of its retained state are the same session.
         warm.audio.muteAudio(false)
+        // A timed-out preview owns a stopped session, so merely attaching it
+        // cannot finish its first page. Explicit selection retries that same
+        // page once; open(input) already supplies its own navigation below.
+        if (recordVisit && warm.needsLoad && !warm.successfulLoad && warm.id == window.id &&
+            previewOwnerAllowed() && !overviewVisible && state.current == window &&
+            session.settings.contextId == state.profileKey && sessions[window.id] === session) {
+            warm.needsLoad = false
+            session.loadUri(window.url)
+        }
     }
     fun iconForUrl(url: String): Bitmap? = HomeUrls.origin(url)?.let(siteIcons::get)
     fun requestIcon(url: String, candidate: String? = null) {
