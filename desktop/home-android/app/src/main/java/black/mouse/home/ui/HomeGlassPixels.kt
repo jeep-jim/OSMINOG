@@ -72,19 +72,28 @@ internal object GlassPixels {
     private fun pass(source: IntArray, target: IntArray, width: Int, height: Int, radius: Int, horizontal: Boolean) {
         val lines = if (horizontal) height else width
         val length = if (horizontal) width else height
-        fun index(line: Int, position: Int) = if (horizontal) line * width + position else position * width + line
+        val stride = if (horizontal) 1 else width
         val count = radius * 2 + 1
         for (line in 0 until lines) {
+            val base = if (horizontal) line * width else line
             var a = 0; var r = 0; var g = 0; var b = 0
-            fun add(position: Int, sign: Int) {
-                val color = source[index(line, position.coerceIn(0, length - 1))]
-                a += (color ushr 24) * sign; r += ((color ushr 16) and 255) * sign
-                g += ((color ushr 8) and 255) * sign; b += (color and 255) * sign
+            // Keep the running sums as primitive locals. A captured add() helper
+            // boxes all four channels and accesses their fields for every pixel.
+            for (position in -radius..radius) {
+                val color = source[base + position.coerceIn(0, length - 1) * stride]
+                a += color ushr 24; r += (color ushr 16) and 255
+                g += (color ushr 8) and 255; b += color and 255
             }
-            for (position in -radius..radius) add(position, 1)
+            var targetIndex = base
             for (position in 0 until length) {
-                target[index(line, position)] = ((a / count) shl 24) or ((r / count) shl 16) or ((g / count) shl 8) or (b / count)
-                add(position - radius, -1); add(position + radius + 1, 1)
+                target[targetIndex] = ((a / count) shl 24) or ((r / count) shl 16) or ((g / count) shl 8) or (b / count)
+                val removed = source[base + (position - radius).coerceAtLeast(0) * stride]
+                val added = source[base + (position + radius + 1).coerceAtMost(length - 1) * stride]
+                a += (added ushr 24) - (removed ushr 24)
+                r += ((added ushr 16) and 255) - ((removed ushr 16) and 255)
+                g += ((added ushr 8) and 255) - ((removed ushr 8) and 255)
+                b += (added and 255) - (removed and 255)
+                targetIndex += stride
             }
         }
     }

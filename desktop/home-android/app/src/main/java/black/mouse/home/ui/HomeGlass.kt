@@ -55,7 +55,10 @@ internal data class GlassFrame(
     val image: ImageBitmap, val bounds: Rect, val foreground: Color,
     val regionalInk: List<GlassInk> = emptyList(),
     val sequence: Long = 0, val sampledAtNanos: Long = 0, val readyAtNanos: Long = 0,
-    val signature: Long = 0
+    val signature: Long = 0,
+    val copyRequestedAtNanos: Long = 0, val copyCompletedAtNanos: Long = 0,
+    val processingStartedAtNanos: Long = 0, val blurStartedAtNanos: Long = 0,
+    val blurFinishedAtNanos: Long = 0, val processingFinishedAtNanos: Long = 0
 )
 /** Keep changing pixels in the draw phase; do not recompose the browser/session
  * host, address editor and player for every copied compositor frame.
@@ -65,7 +68,10 @@ internal data class GlassFrame(
 }
 internal data class GlassPresentation(
     val sequence: Long, val sampledAtNanos: Long, val readyAtNanos: Long,
-    val drawnAtNanos: Long, val pixels: Int, val signature: Long
+    val drawnAtNanos: Long, val pixels: Int, val signature: Long,
+    val copyRequestedAtNanos: Long, val copyCompletedAtNanos: Long,
+    val processingStartedAtNanos: Long, val blurStartedAtNanos: Long,
+    val blurFinishedAtNanos: Long, val processingFinishedAtNanos: Long
 )
 
 internal object GlassDiagnostics {
@@ -90,7 +96,9 @@ internal object GlassDiagnostics {
         lastPresented = frame.sequence
         if (presentations.size == 480) presentations.removeFirst()
         presentations.addLast(GlassPresentation(frame.sequence, frame.sampledAtNanos, frame.readyAtNanos,
-            SystemClock.elapsedRealtimeNanos(), frame.image.width * frame.image.height, frame.signature))
+            SystemClock.elapsedRealtimeNanos(), frame.image.width * frame.image.height, frame.signature,
+            frame.copyRequestedAtNanos, frame.copyCompletedAtNanos, frame.processingStartedAtNanos,
+            frame.blurStartedAtNanos, frame.blurFinishedAtNanos, frame.processingFinishedAtNanos))
     }
     internal fun copied(pixels: Int, before: Double, after: Double) {
         frames++; maxSamplePixels = maxOf(maxSamplePixels, pixels); lastBlurredPixels = pixels
@@ -175,17 +183,23 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
                                     val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
                                     // Copy the real 2D document behind search. No edge-row extension.
-                                    val bitmap = copySurface(surface, source, sampleWidth, sampleHeight)
-                                    if (bitmap != null) {
+                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight)
+                                    if (copied != null) {
+                                        val bitmap = copied.bitmap
                                         var before = 0.0; var after = 0.0
                                         var foreground = Color(0xFF202126)
                                         var regionalInk = emptyList<GlassInk>()
                                         var signature = 1L
+                                        var processingStartedAt = 0L; var processingFinishedAt = 0L
+                                        var blurStartedAt = 0L; var blurFinishedAt = 0L
                                         val rendered = try { withContext(Dispatchers.Default) {
+                                            processingStartedAt = SystemClock.elapsedRealtimeNanos()
                                             val pixels = IntArray(sampleWidth * sampleHeight)
                                             bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
                                             before = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
+                                            blurStartedAt = SystemClock.elapsedRealtimeNanos()
                                             GlassPixels.blur(pixels, sampleWidth, sampleHeight, 3)
+                                            blurFinishedAt = SystemClock.elapsedRealtimeNanos()
                                             after = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
                                             foreground = glassForeground(pixels)
                                             for (index in pixels.indices step maxOf(1, pixels.size / 64))
@@ -200,12 +214,15 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                             // Reuse the copy destination. Once published it is immutable;
                                             // Compose/Android retain it until their old display list is done.
                                             bitmap.setPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
+                                            processingFinishedAt = SystemClock.elapsedRealtimeNanos()
                                             bitmap
                                         } } catch (failure: Throwable) { bitmap.recycle(); throw failure }
                                         if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
                                             GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
                                             frames.address.value = GlassFrame(rendered.asImageBitmap(), target, foreground, regionalInk,
-                                                GlassDiagnostics.frames, sampledAt, SystemClock.elapsedRealtimeNanos(), signature)
+                                                GlassDiagnostics.frames, sampledAt, SystemClock.elapsedRealtimeNanos(), signature,
+                                                copied.requestedAtNanos, copied.completedAtNanos, processingStartedAt,
+                                                blurStartedAt, blurFinishedAt, processingFinishedAt)
                                         } else { rendered.recycle(); frames.address.value = null }
                                     }
                                 } else frames.address.value = null
@@ -240,7 +257,10 @@ private fun findSurface(view: View): SurfaceView? {
     return null
 }
 
-private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, height: Int): Bitmap? =
+/** The callback time includes PixelCopy's main-handler dispatch, not just GPU work. */
+private data class GlassSurfaceCopy(val bitmap: Bitmap, val requestedAtNanos: Long, val completedAtNanos: Long)
+
+private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, height: Int): GlassSurfaceCopy? =
     suspendCancellableCoroutine { continuation ->
         if (!pageCopyPending.compareAndSet(false, true)) {
             continuation.resume(null); return@suspendCancellableCoroutine
@@ -248,10 +268,12 @@ private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, 
         val destination = try { Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888) }
             catch (failure: Throwable) { pageCopyPending.set(false); throw failure }
         try {
+            val requestedAt = SystemClock.elapsedRealtimeNanos()
             PixelCopy.request(surface, source, destination, { result ->
+                val completedAt = SystemClock.elapsedRealtimeNanos()
                 pageCopyPending.set(false)
                 if (result == PixelCopy.SUCCESS && continuation.isActive)
-                    continuation.resume(destination) { _, resource, _ -> resource?.recycle() }
+                    continuation.resume(GlassSurfaceCopy(destination, requestedAt, completedAt)) { _, resource, _ -> resource?.bitmap?.recycle() }
                 else { destination.recycle(); if (continuation.isActive) continuation.resume(null) }
             }, glassMainHandler)
         } catch (failure: Throwable) {

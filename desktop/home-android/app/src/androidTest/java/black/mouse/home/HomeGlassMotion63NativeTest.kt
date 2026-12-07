@@ -49,25 +49,46 @@ class HomeGlassMotion63NativeTest {
     }
     private fun digest(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
         .joinToString("") { "%02x".format(it.toInt() and 255) }
+    private fun owner(profile: String, url: String, windowId: String) = onMain {
+        val view = activity.controller.visibleBrowserView()
+        val bounds = activity.controller.browserBounds()
+        val allowed = !activity.isFinishing && !activity.isDestroyed && activity.accountReady && !activity.startupLocked &&
+            activity.home.profileKey == profile && !activity.home.privateMode &&
+            activity.home.activeWindowId == windowId && activity.home.current?.url == url &&
+            !activity.controller.overviewVisible && activity.hasWindowFocus() &&
+            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull() === activity &&
+            view != null && bounds != null
+        JSONObject().put("allowed", allowed).put("profileMatches", activity.home.profileKey == profile)
+            .put("windowMatches", activity.home.activeWindowId == windowId).put("urlMatches", activity.home.current?.url == url)
+            .put("publicMode", !activity.home.privateMode).put("focused", activity.hasWindowFocus())
+            .put("accountReady", activity.accountReady).put("startupLocked", activity.startupLocked)
+            .put("finishing", activity.isFinishing).put("destroyed", activity.isDestroyed)
+            .put("overviewVisible", activity.controller.overviewVisible)
+            .put("secure", activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            .put("resumed", ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull() === activity)
+            .put("visibleBoundBrowser", view != null)
+            .put("documentEpoch", activity.controller.documentEpoch)
+            .put("sessionId", view?.session?.let(System::identityHashCode) ?: 0)
+            .put("browserBounds", bounds?.let { JSONArray(listOf(it.left, it.top, it.right, it.bottom)) } ?: JSONObject.NULL)
+    }
+    private fun sameOwner(before: JSONObject, after: JSONObject) = before.getBoolean("allowed") &&
+        after.getBoolean("allowed") && before.getLong("documentEpoch") == after.getLong("documentEpoch") &&
+        before.getInt("sessionId") == after.getInt("sessionId") &&
+        before.getJSONArray("browserBounds").toString() == after.getJSONArray("browserBounds").toString()
     private fun capture(theme: String, profile: String, url: String, windowId: String): JSONObject {
         val tag = "home63-motion-" + theme
         val image = File(evidence, tag + ".png")
         val xml = File(evidence, tag + ".xml")
-        fun owned() = onMain {
-            !activity.isFinishing && !activity.isDestroyed && activity.accountReady && !activity.startupLocked &&
-                activity.home.profileKey == profile && !activity.home.privateMode &&
-                activity.home.activeWindowId == windowId && activity.home.current?.url == url &&
-                !activity.controller.overviewVisible && activity.hasWindowFocus() &&
-                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
-                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                    .filterIsInstance<MainActivity>().singleOrNull() === activity
-        }
+        val before = owner(profile, url, windowId)
         try {
-            check(owned()) { "The motion capture must own the public fixture window" }
+            check(before.getBoolean("allowed")) { "The motion capture must own the public fixture window" }
             assertTrue(device.takeScreenshot(image))
-            check(owned()) { "The motion capture changed owner during PNG capture" }
+            check(sameOwner(before, owner(profile, url, windowId))) { "The motion capture changed owner during PNG capture" }
             device.dumpWindowHierarchy(xml)
-            check(owned()) { "The motion capture changed owner during XML capture" }
+            check(sameOwner(before, owner(profile, url, windowId))) { "The motion capture changed owner during XML capture" }
         } catch (failure: Throwable) {
             image.delete(); xml.delete()
             throw failure
@@ -81,10 +102,136 @@ class HomeGlassMotion63NativeTest {
             .put("width", options.outWidth).put("height", options.outHeight)
             .put("glassBounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
     }
+    /** Observe a painted, current real page before starting the one measured
+     * interval. These original PNGs are diagnostics, never replacement finals.
+     */
+    private fun awaitVisibleMotion(theme: String, profile: String, url: String, windowId: String, fixture: MotionPage) {
+        val started = SystemClock.elapsedRealtime()
+        val deadline = started + 20_000
+        val observations = JSONArray()
+        val trace = JSONObject().put("schema", "mouse-home63-motion-visual-readiness/v1")
+            .put("fixture", true).put("physicalPhoneVerified", false).put("readinessOnly", true)
+            .put("theme", theme).put("ready", false).put("startedAtElapsedRealtime", started)
+            .put("deadlineElapsedRealtime", deadline).put("maximumObservations", 24)
+            .put("minimumCaptureIntervalMs", 500).put("rgbTolerance", 16)
+            .put("maximumReportAgeNanos", 1_000_000_000L).put("observations", observations)
+        val output = File(evidence, "home63-motion-$theme-readiness.json")
+        fun persist() {
+            val bytes = trace.toString().toByteArray(Charsets.UTF_8)
+            check(bytes.size <= 512 * 1024) { "Motion readiness trace exceeds its archive bound" }
+            output.writeBytes(bytes)
+        }
+        var previousCaptureAt = -1L
+        try {
+            while (SystemClock.elapsedRealtime() < deadline && observations.length() < 24) {
+                val now = SystemClock.elapsedRealtime()
+                if (now >= deadline) break
+                if (previousCaptureAt >= 0 && now - previousCaptureAt < 500) {
+                    SystemClock.sleep(minOf(80L, 500 - (now - previousCaptureAt), deadline - now))
+                    continue
+                }
+                val before = owner(profile, url, windowId)
+                trace.put("lastOwner", before)
+                check(before.getBoolean("allowed")) { "The public motion owner changed before visual readiness" }
+                val domBefore = fixture.latest()
+                val index = observations.length() + 1
+                val image = File(evidence, "home63-motion-$theme-readiness-${index.toString().padStart(2, '0')}.png")
+                val row = JSONObject().put("index", index).put("screenshot", image.name)
+                    .put("ownerBefore", before).put("domBefore", domBefore ?: JSONObject.NULL)
+                observations.put(row)
+                previousCaptureAt = SystemClock.elapsedRealtime()
+                val captureStarted = SystemClock.elapsedRealtimeNanos()
+                row.put("captureStartedAtNanos", captureStarted)
+                val captured = try { device.takeScreenshot(image) } catch (failure: Throwable) {
+                    image.delete(); row.put("screenshotDeleted", true); throw failure
+                }
+                row.put("captureFinishedAtNanos", SystemClock.elapsedRealtimeNanos()).put("androidCaptureResult", captured)
+                val immediateOwner = owner(profile, url, windowId)
+                row.put("ownerImmediatelyAfter", immediateOwner)
+                if (!sameOwner(before, immediateOwner)) {
+                    image.delete(); row.put("screenshotDeleted", true)
+                    fail("The public motion owner changed during visual readiness capture")
+                }
+                if (image.isFile) row.put("screenshotSize", image.length()).put("screenshotSha256", digest(image.readBytes()))
+                persist()
+                assertTrue("The actual motion readiness PNG must be saved", captured && image.isFile)
+                val reportDeadline = minOf(deadline, SystemClock.elapsedRealtime() + 1000)
+                var domAfter = fixture.latest()
+                fun newerReport() = domAfter != null && domBefore != null &&
+                    domAfter!!.getInt("frame") > domBefore.getInt("frame") &&
+                    domAfter!!.getLong("receivedAtNanos") >= captureStarted
+                while (!newerReport() && SystemClock.elapsedRealtime() < reportDeadline) {
+                    SystemClock.sleep(minOf(50L, reportDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(1L))
+                    domAfter = fixture.latest()
+                }
+                val after = owner(profile, url, windowId)
+                row.put("ownerAfter", after).put("domAfter", domAfter ?: JSONObject.NULL)
+                if (!sameOwner(before, after)) {
+                    image.delete(); row.put("screenshotDeleted", true)
+                    fail("The public motion owner changed while observing readiness")
+                }
+                val pixels = readinessPixels(image, before.getJSONArray("browserBounds"))
+                val reportAge = domAfter?.let { SystemClock.elapsedRealtimeNanos() - it.getLong("receivedAtNanos") }
+                val fresh = newerReport() && reportAge != null && reportAge in 0L..1_000_000_000L &&
+                    domAfter!!.getDouble("pageTimeMs") > domBefore!!.getDouble("pageTimeMs")
+                val ready = fresh && pixels.getBoolean("matches") && SystemClock.elapsedRealtime() < deadline
+                row.put("pixels", pixels).put("reportAgeNanos", reportAge ?: JSONObject.NULL)
+                    .put("fresh", fresh).put("ready", ready).put("finishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                persist()
+                if (ready) { trace.put("ready", true); return }
+            }
+            fail("Actual motion palette pixels and a fresh page report must appear within 20s and 24 observations")
+        } catch (failure: Throwable) {
+            trace.put("failureType", failure.javaClass.name).put("failure", failure.message ?: failure.javaClass.simpleName)
+            throw failure
+        } finally {
+            trace.put("finishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+            persist()
+        }
+    }
+    private fun readinessPixels(image: File, bounds: JSONArray): JSONObject {
+        require(image.length() in 1..(16L * 1024 * 1024))
+        val bitmap = requireNotNull(BitmapFactory.decodeFile(image.absolutePath))
+        try {
+            val left = bounds.getInt(0); val top = bounds.getInt(1)
+            val right = bounds.getInt(2); val bottom = bounds.getInt(3)
+            require(left >= 0 && top >= 0 && right <= bitmap.width && bottom <= bitmap.height && left < right && top < bottom)
+            val palette = listOf(intArrayOf(239, 68, 68), intArrayOf(34, 197, 94),
+                intArrayOf(59, 130, 246), intArrayOf(234, 179, 8))
+            val probes = JSONArray()
+            val colors = mutableSetOf<Int>()
+            var matched = 0
+            for (yp in listOf(25, 40, 55, 70)) for (xp in listOf(15, 25, 35, 45, 55, 65, 75, 85)) {
+                val x = left + (right - left) * xp / 100
+                val y = top + (bottom - top) * yp / 100
+                val color = bitmap.getPixel(x, y)
+                val rgb = intArrayOf((color ushr 16) and 255, (color ushr 8) and 255, color and 255)
+                val match = palette.indexOfFirst { expected -> (0..2).all { kotlin.math.abs(expected[it] - rgb[it]) <= 16 } }
+                if (match >= 0) { matched++; colors.add(match) }
+                probes.put(JSONObject().put("x", x).put("y", y).put("rgb", JSONArray(rgb.toList())).put("paletteIndex", match))
+            }
+            return JSONObject().put("width", bitmap.width).put("height", bitmap.height).put("probes", probes)
+                .put("matched", matched).put("distinctPaletteColors", colors.size)
+                .put("matches", matched >= 24 && colors.size >= 3)
+        } finally { bitmap.recycle() }
+    }
     private fun sample(row: GlassPresentation) = JSONObject()
         .put("sequence", row.sequence).put("sampledAtNanos", row.sampledAtNanos)
         .put("readyAtNanos", row.readyAtNanos).put("drawnAtNanos", row.drawnAtNanos)
         .put("pixels", row.pixels).put("signature", row.signature)
+    private fun phases(theme: String, start: Long, end: Long, rows: List<GlassPresentation>) {
+        val trace = JSONObject().put("schema", "mouse-home63-motion-phases/v1").put("diagnosticOnly", true)
+            .put("fixture", true).put("physicalPhoneVerified", false).put("theme", theme)
+            .put("startedAtNanos", start).put("endedAtNanos", end)
+            .put("copyCompletedMeaning", "PixelCopy main-handler callback entry, including callback dispatch")
+            .put("samples", JSONArray(rows.map { row -> sample(row)
+                .put("copyRequestedAtNanos", row.copyRequestedAtNanos).put("copyCompletedAtNanos", row.copyCompletedAtNanos)
+                .put("processingStartedAtNanos", row.processingStartedAtNanos).put("blurStartedAtNanos", row.blurStartedAtNanos)
+                .put("blurFinishedAtNanos", row.blurFinishedAtNanos).put("processingFinishedAtNanos", row.processingFinishedAtNanos) }))
+        val bytes = trace.toString().toByteArray(Charsets.UTF_8)
+        check(rows.size <= 480 && bytes.size <= 512 * 1024) { "Motion phase diagnostics exceed their archive bound" }
+        File(evidence, "home63-motion-$theme-phases.json").writeBytes(bytes)
+    }
     private fun percentile(values: List<Double>, proportion: Double): Double {
         val sorted = values.sorted()
         return sorted[kotlin.math.ceil(sorted.size * proportion).toInt().coerceIn(1, sorted.size) - 1]
@@ -137,7 +284,7 @@ class HomeGlassMotion63NativeTest {
                 eventually("The themed glass must publish real page copies") {
                     onMain { GlassDiagnostics.frames >= baseline + 3 }
                 }
-                val image = capture(theme, fixtureProfile, fixture.url, windowId)
+                awaitVisibleMotion(theme, fixtureProfile, fixture.url, windowId, fixture)
                 val start = SystemClock.elapsedRealtimeNanos()
                 val firstSequence = onMain { GlassDiagnostics.frames }
                 val firstDom = requireNotNull(fixture.latest())
@@ -153,11 +300,15 @@ class HomeGlassMotion63NativeTest {
                 val lastDom = requireNotNull(fixture.latest())
                 val intervals = rows.zipWithNext { a, b -> (b.drawnAtNanos - a.drawnAtNanos) / 1_000_000.0 }
                 val ages = rows.map { (it.drawnAtNanos - it.sampledAtNanos) / 1_000_000.0 }
-                val row = JSONObject().put("theme", theme).put("capture", image)
+                val row = JSONObject().put("theme", theme)
                     .put("startedAtNanos", start).put("endedAtNanos", end)
                     .put("sourceBefore", firstDom).put("sourceAfter", lastDom)
                     .put("samples", JSONArray(rows.map(::sample)))
                 cases.put(row)
+                phases(theme, start, end, rows)
+                // Capture the actual end state once, outside the measured interval,
+                // before any timing assertion can fail. Readiness PNGs stay separate.
+                row.put("capture", capture(theme, fixtureProfile, fixture.url, windowId))
                 assertTrue("Frame-paced glass must exceed the old 5Hz polling cadence", rows.size >= 40)
                 assertTrue("Draw intervals must be positive", intervals.all { it > 0 })
                 assertTrue("Actual displayed page samples must change", rows.map { it.signature }.distinct().size >= 12)
@@ -246,6 +397,10 @@ class HomeGlassMotion63NativeTest {
                                             .put("scroll", requireNotNull(values["scroll"]).toDouble())
                                             .put("pageTimeMs", requireNotNull(values["time"]).toDouble())
                                             .put("receivedAtNanos", SystemClock.elapsedRealtimeNanos())
+                                        for (key in listOf("layerTopCss", "layerBottomCss", "layerHeightCss", "innerHeightCss",
+                                            "visualHeightCss", "screenHeightCss", "devicePixelRatio")) {
+                                            observed.put(key, requireNotNull(values[key]).toDouble())
+                                        }
                                         report.set(observed.toString()); body = "ok"; type = "text/plain"
                                     } else { body = html; type = "text/html; charset=utf-8" }
                                     val bytes = body.toByteArray(Charsets.UTF_8)
@@ -265,18 +420,33 @@ class HomeGlassMotion63NativeTest {
         }
         private val html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mouse63 glass motion</title>
-<style>html,body{margin:0}body{min-height:900vh}h1{margin:0;padding:80px 16px;font:24px sans-serif;color:#111}
+<style>html,body{margin:0}body{min-height:900vh}
+#motion-viewport{position:fixed;inset:0;bottom:-25%;overflow:hidden;pointer-events:none;z-index:0}
+#motion-pattern{position:absolute;top:0;bottom:0;left:-384px;right:0;will-change:transform;transform:translate3d(0,0,0);animation:motion-pan 3072ms linear infinite;
+background:repeating-linear-gradient(90deg,#ef4444 0px,#ef4444 96px,#22c55e 96px,#22c55e 192px,#3b82f6 192px,#3b82f6 288px,#eab308 288px,#eab308 384px)}
+@keyframes motion-pan{from{transform:translate3d(0,0,0)}to{transform:translate3d(384px,0,0)}}
+main{position:relative;z-index:1}h1{margin:0;padding:80px 16px;font:24px sans-serif;color:#111}
 .mark{height:45vh;border-bottom:4px solid #222;font:20px sans-serif;padding-left:20px}</style>
-<h1>Mouse63 glass motion fixture</h1><div id="marks"></div>
+<div id="motion-viewport" aria-hidden="true"><div id="motion-pattern"></div></div>
+<main><h1>Mouse63 glass motion fixture</h1><div id="marks"></div></main>
 <script>
 const marks=document.getElementById('marks');
 for(let i=0;i<20;i++){const mark=document.createElement('div');mark.className='mark';mark.textContent='Real page row '+i;marks.append(mark);}
+const layer=document.getElementById('motion-viewport');
 let frame=0,lastReport=0;
 function tick(now){
   frame++;
-  const hue=(now/18)%360;
-  document.body.style.background='repeating-linear-gradient(90deg,hsl('+hue+',85%,60%) 0px,hsl('+hue+',85%,60%) 6px,hsl('+((hue+100)%360)+',80%,65%) 6px,hsl('+((hue+100)%360)+',80%,65%) 12px)';
-  if(now-lastReport>150){lastReport=now;fetch('/report?frame='+frame+'&scroll='+scrollY+'&time='+now,{cache:'no-store'}).catch(()=>{});}
+  // CSS moves the static texture without an inline-style mutation on each rAF.
+  // Its 25% bottom overscan covers the native glass below the fixed viewport;
+  // texture height stays 1.25 viewports, independent of the 900vh real document.
+  if(now-lastReport>150){
+    lastReport=now;
+    const rect=layer.getBoundingClientRect();
+    fetch('/report?frame='+frame+'&scroll='+scrollY+'&time='+now+
+      '&layerTopCss='+rect.top+'&layerBottomCss='+rect.bottom+'&layerHeightCss='+rect.height+
+      '&innerHeightCss='+innerHeight+'&visualHeightCss='+(visualViewport?visualViewport.height:innerHeight)+
+      '&screenHeightCss='+screen.height+'&devicePixelRatio='+devicePixelRatio,{cache:'no-store'}).catch(()=>{});
+  }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
