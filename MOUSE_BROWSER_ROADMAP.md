@@ -4,7 +4,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source23 540923b3/[47898608175/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47898608175) запущен. Source22: core/build PASS, native FAIL44px≠actual42×24; полный raw сохранён. Исправлены current switch contract/reader/tests. Source2runners/fresh/public pending; Win56 публичный, pin NOT_READY.
+Windows Source23 540923b3/[47898608175/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47898608175): readiness/UI SUCCESS; primary собирается. Source22 actual42×24 исправлен в switch contract/reader/tests, raw сохранён. Whole source2runners/fresh/public pending; Win56 публичный, pin NOT_READY.
 
 Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
 
