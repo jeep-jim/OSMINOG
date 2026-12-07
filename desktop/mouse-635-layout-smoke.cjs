@@ -6,10 +6,15 @@ const {Menu}=require('electron'),L=require('./mouse/layout.js');
 const {pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
 
+function currentWindows64(scope){return scope?.platform==='win32'&&scope?.version==='6.0.64';}
+function layoutMenuReadback(item,scope){const hasIcon=!!item.icon&&!item.icon.isEmpty();return{id:item.id,label:item.label,checked:item.checked,enabled:item.enabled,type:item.type,hasIcon,...(currentWindows64(scope)?{visible:item.visible,role:item.role||'',...(hasIcon?{icon:{logicalSize:item.icon.getSize()}}:{})}:{})};}
+function assertFooterMenu(row,scope){assert.equal(row.target.kind,'layout');if(currentWindows64(scope))require('./mouse-664-windows-retained-menu-contract.cjs').assertLayoutMenu(row.items,row.controls);else assert.equal(row.items.length,9);}
+
 module.exports=async(ctx,{fixture,nativeInput,click,screenCapture})=>{
  const {app,win,browser,store,libraryService,privateMode}=ctx,started=Date.now(),js=fixture.js,records=[],popups=[];
+ const menuScope={platform:process.platform,version:app.getVersion()},currentMenuContract=currentWindows64(menuScope)?require('./mouse-664-windows-retained-menu-contract.cjs'):null;
  const original=await js('JSON.parse(JSON.stringify(MouseTest.prefs()))'),originalBank=browser.mouseDesktops.bank;
- const facts={schema:1,source:'Installed native Electron Menu, live pane identities and explicit pin IPC',nativeLayoutMenu:false,actualPresetChecked:false,preservesTabOrder:false,pin:false,guards:{},freeSiblingEditable:false,persisted:false,desktopIsolation:false,privateIsolation:false,explicitUnpin:false,livePagePreserved:false,captures:[],menuSnapshots:[],guardResults:[],resizeInputs:[],fixtureFlow:[]};
+ const facts={schema:1,...(currentMenuContract?{...menuScope,pid:process.pid}:{}),source:'Installed native Electron Menu, live pane identities and explicit pin IPC',nativeLayoutMenu:false,actualPresetChecked:false,preservesTabOrder:false,pin:false,guards:{},freeSiblingEditable:false,persisted:false,desktopIsolation:false,privateIsolation:false,explicitUnpin:false,livePagePreserved:false,captures:[],menuSnapshots:[],guardResults:[],resizeInputs:[],fixtureFlow:[]};
  const save=()=>fs.writeFile('mouse-635-panes.json',JSON.stringify(facts,null,2)+'\n');
  const service=()=>privateMode.current?.libraryService.contextMenu||libraryService.contextMenu;
  const read=()=>js('JSON.parse(JSON.stringify((({desktopId,tree,slots,pinnedPanes,active})=>({desktopId,tree,slots,pinnedPanes,active}))(MouseTest.model)))');
@@ -23,9 +28,9 @@ module.exports=async(ctx,{fixture,nativeInput,click,screenCapture})=>{
   assert.equal(input.after.focused,true,'Keyboard resize keeps focus on the rebuilt divider');await save();
  }
  const popup=Menu.prototype.popup;let server,currentMenu=null;
- Menu.prototype.popup=function(options){if(service().lastMenu===this){const row={target:{...service().lastTarget},items:this.items.map(item=>({id:item.id,label:item.label,checked:item.checked,enabled:item.enabled,type:item.type,hasIcon:!!item.icon&&!item.icon.isEmpty()})),openedAt:null,closedAt:null};facts.menuSnapshots.push(row);this.once('menu-will-show',()=>{row.openedAt=Date.now();});this.once('menu-will-close',()=>{row.closedAt=Date.now();});currentMenu={menu:this,row};popups.push(currentMenu);}return Reflect.apply(popup,this,arguments);};
+ Menu.prototype.popup=function(options){if(service().lastMenu===this){const row={target:{...service().lastTarget},items:this.items.map(item=>layoutMenuReadback(item,menuScope)),openedAt:null,closedAt:null};facts.menuSnapshots.push(row);this.once('menu-will-show',()=>{row.openedAt=Date.now();});this.once('menu-will-close',()=>{row.closedAt=Date.now();});currentMenu={menu:this,row};popups.push(currentMenu);}return Reflect.apply(popup,this,arguments);};
  async function choose(id){const {menu,row}=currentMenu,choices=menu.items.filter(item=>item.visible&&item.enabled&&item.type!=='separator'),index=choices.findIndex(item=>item.id===id);assert.ok(index>=0,'Native menu target '+id);await key('HOME');for(let n=0;n<index;n++)await key('DOWN');await key('ENTER');await fixture.until(()=>row.closedAt!==null,'635 native menu selected '+id);currentMenu=null;}
- async function footer(){const count=popups.length;await click('#layout-menu-button');await fixture.until(()=>popups.length>count&&currentMenu?.row.openedAt!==null,'635 native footer layout popup');assert.equal(currentMenu.row.target.kind,'layout');assert.equal(currentMenu.row.items.length,9);return currentMenu.row;}
+ async function footer(){const count=popups.length;await click('#layout-menu-button');await fixture.until(()=>popups.length>count&&currentMenu?.row.openedAt!==null,'635 native footer layout popup');if(currentMenuContract)currentMenu.row.controls=currentMenuContract.layoutControls(privateMode.current?.browser||browser,{preserveOrder:true});assertFooterMenu(currentMenu.row,menuScope);return currentMenu.row;}
  async function context(record){await js('MouseFlush()');app.focus({steal:true});win.show();win.focus();record.page.view.webContents.focus();await fixture.until(()=>record.page.visible&&win.isFocused(),'635 pin native page visible');const b=record.page.bounds,o=win.getContentBounds(),point={x:Math.round(o.x+b.x+Math.min(60,b.width/2)),y:Math.round(o.y+b.y+Math.min(170,b.height/2))},count=popups.length;assert.equal(nativeInput.testRightClick(point.x,point.y),true);await fixture.until(()=>popups.length>count&&currentMenu?.row.openedAt!==null,'635 pane context popup');assert.equal(currentMenu.row.target.id,record.id);facts.nativeContextPoint=point;return currentMenu.row;}
  async function rejected(action,source){const result=await js(`(async()=>{try{await (${source});return{rejected:false};}catch(error){return{rejected:true,message:error.message};}})()`);assert.equal(result.rejected,true,'Pinned '+action+' is rejected');assert.match(result.message,/открепите|закреплен|Закрепление/i);facts.guardResults.push({action,...result});facts.guards[action]=true;}
  async function ready(){await fixture.until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest').catch(()=>false),'635 reloaded shell ready',15000);await js(`(${installInputProbe.toString()})()`);}
@@ -39,11 +44,11 @@ module.exports=async(ctx,{fixture,nativeInput,click,screenCapture})=>{
   records.push(await fixture.open(base+'/page/101/',101),await fixture.open(base+'/page/102/',102));await fixture.setLayout(records);await js('MouseFlush()');
   facts.pagesBefore=await Promise.all(records.map(fixture.identity));await flow('initial-layout');facts.layoutBefore=await read();const order=L.leaves(facts.layoutBefore.tree).map(id=>facts.layoutBefore.slots[id]);
   // Make the second pane active to prove the footer preserves visual order.
-  await js('MouseTest.model.active="p2";MouseTest.renderTree();MouseFlush()');let menu=await footer();assert.deepEqual(menu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-x']);assert.ok(menu.items.every(item=>item.hasIcon));
+  await js('MouseTest.model.active="p2";MouseTest.renderTree();MouseFlush()');let menu=await footer();assert.deepEqual(menu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-x']);if(!currentMenuContract)assert.ok(menu.items.every(item=>item.hasIcon));
   facts.captures.push((await screenCapture('mouse-635-layout-native-menu.png','Native layout menu, actual two-pane preset')).filename);
   await choose('mouse-context-layout-2-y');await fixture.until(()=>js('MouseTest.model.tree.axis==="y"'),'635 stacked native layout');let layout=await read();assert.deepEqual(L.leaves(layout.tree).map(id=>layout.slots[id]),order);
   menu=await footer();assert.deepEqual(menu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-y']);await choose('mouse-context-layout-2-x');await fixture.until(()=>js('MouseTest.model.tree.axis==="x"'),'635 horizontal native layout');
-  facts.resizePointer=await click('.divider[data-path=""]');facts.resizeAfterClick=await resizeState();await save();await resizeKey('RIGHT',.53);await resizeKey('LEFT',.5);await resizeKey('RIGHT',.53);await js('MouseFlush()');menu=await footer();assert.equal(menu.items.filter(item=>item.checked).length,0);await key('ESC');await fixture.until(()=>menu.closedAt!==null,'635 custom menu closes');currentMenu=null;
+  facts.resizePointer=await click('.divider[data-path=""]');facts.resizeAfterClick=await resizeState();await save();await resizeKey('RIGHT',.53);await resizeKey('LEFT',.5);await resizeKey('RIGHT',.53);await js('MouseFlush()');menu=await footer();if(currentMenuContract)assert.deepEqual(menu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);else assert.equal(menu.items.filter(item=>item.checked).length,0);await key('ESC');await fixture.until(()=>menu.closedAt!==null,'635 custom menu closes');currentMenu=null;
   await flow('custom-resize');facts.nativeLayoutMenu=true;facts.actualPresetChecked=true;facts.preservesTabOrder=true;
   menu=await context(records[1]);assert.equal(menu.items.find(item=>item.id==='mouse-context-pin').label,'Закрепить окно');await choose('mouse-context-pin');await fixture.until(()=>js(`MouseTest.model.pinnedPanes.p2===${JSON.stringify(records[1].id)}`),'635 selected pane becomes pinned');await js('MouseFlush()');
   facts.pinned=await read();facts.pinnedBoundsBefore=fixture.nativeState(records[1]);facts.pin=true;assert.equal(await js('document.querySelector(".pane[data-pane=p2] .pane-pin").hidden'),false);
@@ -73,3 +78,6 @@ module.exports=async(ctx,{fixture,nativeInput,click,screenCapture})=>{
   if(server){server.closeAllConnections();await bounded(new Promise(resolve=>server.close(resolve)),2500,'635 pinned pane HTTP cleanup');}
  }
 };
+
+module.exports.layoutMenuReadback=layoutMenuReadback;
+module.exports.assertFooterMenu=assertFooterMenu;

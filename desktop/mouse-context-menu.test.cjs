@@ -97,3 +97,65 @@ for(const platform of ['darwin','win32']) test('Desktop grid selection follows a
  }
  for(const tree of [{axis:'x',ratio:.42,a:{id:'p71'},b:{id:'p72'}},Layout.preset(5)]){f.prefs.tree=tree;f.prefs.active=Layout.leaves(tree)[0];const menu=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(f.item('mouse-context-layout-custom').click,undefined);f.service.lastMenu.closePopup();await menu;}
 });
+
+// Run the installed retained observers against the actual production menu
+// builders. Only Electron's object defaults are represented by this test host;
+// native input, popup rendering and persistence remain separate CI gates.
+function retainedMenuObserver(name){
+ const fs=require('node:fs'),filename=require.resolve(name),module={exports:{}};
+ const source=fs.readFileSync(filename,'utf8');
+ Function('require','module','exports',source)(id=>id==='electron'||['./mouse-631-smoke-helpers.cjs','./mouse-633-smoke-helpers.cjs'].includes(id)?{}:require(id),module,module.exports);
+ return module.exports;
+}
+const retained633=retainedMenuObserver('./mouse-633-context-smoke.cjs'),retained635=retainedMenuObserver('./mouse-635-layout-smoke.cjs'),retainedMenu=require('./mouse-664-windows-retained-menu-contract.cjs');
+const WIN64_MENU=Object.freeze({platform:'win32',version:'6.0.64'});
+function nativeMenuItems(templates){return templates.map(item=>{
+ const image=item.icon;
+ return{...item,id:item.id||'',type:item.type||(item.submenu?'submenu':'normal'),enabled:item.enabled!==false,visible:item.visible!==false,role:item.role||'',...(item.type==='checkbox'?{checked:item.checked===true}:{}),...(image?{icon:{isEmpty:()=>false,getSize:()=>({width:image.width/image.scaleFactor,height:image.height/image.scaleFactor})}}:{}),...(item.submenu?{submenu:{items:nativeMenuItems(item.submenu)}}:{})};
+});}
+function retainedGuestRows(items){return items.map(item=>({...retained633.menuItemReadback(item),...(item.icon?{icon:{logicalSize:item.icon.getSize()}}:{}),...(item.submenu?{submenu:retainedGuestRows(item.submenu.items)}:{})}));}
+async function retainedMenuFixture(t,{platform='win32',privateMode=false}={}){
+ const state={available:true,globalEnabled:false,back:false,forward:false},f=await fixture(t,{platform,privateMode,isAvailable:()=>state.available});
+ const {AdBlockExceptions}=require('./mouse-adblock-exceptions.cjs');f.browser.mouseAdBlockExceptions=await new AdBlockExceptions({store:f.store,isPrivate:()=>f.browser.privateMode}).initialize();f.browser.mouseAdBlockEnabled=()=>state.globalEnabled;
+ const wc=f.browser.tabs.get('a').view.webContents;wc.navigationHistory={canGoBack:()=>state.back,canGoForward:()=>state.forward};
+ const scope={platform,version:'6.0.64'};
+ function guest(){const legacy=require('./context-menu.cjs').template(wc,{});assert.equal(f.guest('a',legacy).shown,true);return{items:retainedGuestRows(nativeMenuItems(f.service.lastMenu.items)),controls:retained633.contextControls(f.browser,wc,scope)};}
+ async function footer(){const closed=f.open({kind:'layout',x:40,y:560}),row={target:f.service.lastTarget,items:nativeMenuItems(f.service.lastMenu.items).map(item=>retained635.layoutMenuReadback(item,scope)),controls:retainedMenu.layoutControls(f.browser,{preserveOrder:true})};f.service.lastMenu.closePopup();await closed;return row;}
+ return{...f,state,wc,scope,guest,footer};
+}
+test('Windows64 retained guest inventory follows the complete production menu and independent live controls',async t=>{
+ const f=await retainedMenuFixture(t),check=()=>{const value=f.guest();retained633.assertGuestMenu(value.items,value.controls,f.scope);return value;};
+ let value=check();assert.equal(value.items.length,13);assert.deepEqual(value.items.slice(9).map(item=>item.label),['','Назад','Вперёд','Обновить']);assert.equal(value.items[2].checked,true);assert.equal(value.items[3].checked,false);assert.equal(value.items[3].enabled,false);
+ f.item('mouse-context-bookmark').click();await f.library.flush();value=check();assert.equal(value.items[0].enabled,false);assert.equal(value.items[0].label,'Уже в избранном');
+ f.item('mouse-context-tray-notifications').click();await f.service.flush();f.wc.audioMuted=true;f.state.globalEnabled=true;value=check();assert.equal(value.items[1].checked,true);assert.equal(value.items[2].checked,false);assert.equal(value.items[3].checked,true);
+ await f.browser.mouseAdBlockExceptions.add('https://a.test/other');value=check();assert.equal(value.items[3].checked,false);assert.equal(value.items[3].enabled,true);
+ f.state.available=false;value=check();assert.equal(value.items[2].checked,false);assert.equal(value.items[2].enabled,false);f.state.available=true;
+ f.prefs.locale='en';f.state.back=true;f.state.forward=true;value=check();assert.deepEqual(value.items.slice(10).map(item=>item.label),['Back','Forward','Reload']);assert.deepEqual(value.items.slice(10).map(item=>item.enabled),[true,true,true]);
+ const privateWindow=await retainedMenuFixture(t,{privateMode:true});privateWindow.state.globalEnabled=true;const privateValue=privateWindow.guest();retained633.assertGuestMenu(privateValue.items,privateValue.controls,privateWindow.scope);assert.equal(privateValue.items[2].checked,true);assert.equal(privateValue.items[3].checked,true);assert.equal(privateValue.items[3].enabled,false);assert.equal(privateValue.controls.adBlock.privateMode,true);assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),false);
+});
+test('Windows64 retained guest inventory refuses missing, reordered, stale or malformed current menu evidence',async t=>{
+ const f=await retainedMenuFixture(t),value=f.guest(),reject=change=>{const altered=structuredClone(value);change(altered);assert.throws(()=>retained633.assertGuestMenu(altered.items,altered.controls,f.scope),assert.AssertionError);};
+ for(const change of [
+  v=>v.items.splice(2,1),v=>v.items.push({...v.items[12]}),v=>[v.items[2],v.items[3]]=[v.items[3],v.items[2]],v=>v.items[2].id='mouse-context-mute',
+  v=>v.items[2].checked=false,v=>v.items[2].enabled=false,v=>delete v.items[2].checked,v=>v.items[2].type='normal',v=>v.items[2].visible=false,v=>v.items[2].role='copy',
+  v=>v.items[1].checked=true,v=>v.items[3].checked=true,v=>v.items[3].enabled=true,v=>v.items[4].type='normal',v=>delete v.items[0].icon,v=>v.items[5].icon.logicalSize.width=32,
+  v=>v.items[8].submenu.pop(),v=>v.items[8].submenu[0].id='mouse-context-layout-2-x',v=>v.items[8].submenu[1].checked=false,v=>v.items[8].submenu[2].checked=true,
+  v=>v.items[8].submenu[9].checked=true,v=>v.items[8].submenu[9].enabled=true,v=>v.items[8].submenu[9].icon={logicalSize:{width:16,height:16}},v=>v.items[8].submenu[9].type='normal',
+  v=>delete v.items[8].submenu[3].icon,v=>v.items[8].submenu[3].icon.logicalSize.height=32,v=>v.controls.layout.preferences.tree.ratio=.53,
+  v=>v.items[9].type='normal',v=>v.items[10].enabled=true,v=>[v.items[10],v.items[11]]=[v.items[11],v.items[10]]
+ ])reject(change);
+});
+test('Windows64 retained footer and guest readers follow all actual presets, custom resize and pin geometry',async t=>{
+ const f=await retainedMenuFixture(t),presets=[{count:1},{count:2,axis:'x'},{count:2,axis:'y'},{count:3},{count:4},{count:6},{count:8},{count:9},{count:12}];
+ const setTree=tree=>{f.prefs.tree=tree;const panes=Layout.leaves(tree);f.prefs.slots=Object.fromEntries(panes.map((id,n)=>[id,n===0?'a':n===1?'home':'']));f.prefs.active=panes[0];f.prefs.pinnedPanes={};};
+ for(const preset of presets){let serial=40;const rename=node=>node.id?{id:'p'+(++serial)}:{...node,a:rename(node.a),b:rename(node.b)},tree=Layout.preset(preset.count);if(preset.axis)tree.axis=preset.axis;setTree(rename(tree));const footer=await f.footer();retained635.assertFooterMenu(footer,f.scope);assert.deepEqual(footer.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-'+preset.count+(preset.axis?'-'+preset.axis:'')]);assert.ok(footer.items.slice(0,9).every(item=>item.hasIcon));assert.equal(footer.items[9].hasIcon,false);const guest=f.guest();retained633.assertGuestMenu(guest.items,guest.controls,f.scope);}
+ for(const tree of [{axis:'x',ratio:.53,a:{id:'p1'},b:{id:'p2'}},Layout.preset(5)]){setTree(tree);const footer=await f.footer();retained635.assertFooterMenu(footer,f.scope);assert.deepEqual(footer.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(footer.items[9].enabled,false);const guest=f.guest();retained633.assertGuestMenu(guest.items,guest.controls,f.scope);const forged=structuredClone(footer);forged.items[9].checked=false;assert.throws(()=>retained635.assertFooterMenu(forged,f.scope),assert.AssertionError);}
+ setTree(Layout.preset(2));f.prefs.pinnedPanes={p1:'a'};const pinned=await f.footer();retained635.assertFooterMenu(pinned,f.scope);assert.equal(pinned.items[1].enabled,true);assert.equal(pinned.items[4].enabled,false);const guest=f.guest();retained633.assertGuestMenu(guest.items,guest.controls,f.scope);assert.equal(guest.items[6].enabled,false);assert.equal(guest.items[7].enabled,false);
+ for(const change of [v=>v.items.pop(),v=>v.items[9].enabled=true,v=>v.items[9].hasIcon=true,v=>v.items[0].hasIcon=false,v=>v.items[4].enabled=true,v=>v.items[0].role='copy',v=>v.items[0].visible=false]){const forged=structuredClone(pinned);change(forged);assert.throws(()=>retained635.assertFooterMenu(forged,f.scope),assert.AssertionError);}
+});
+test('Windows64 retained menu routing preserves historical inventories outside the exact platform and version',async t=>{
+ const f=await retainedMenuFixture(t,{platform:'linux'}),value=f.guest(),footer=await f.footer();
+ assert.equal(value.items.length,12);assert.equal(value.items[7].submenu.length,9);assert.equal(footer.items.length,9);
+ for(const scope of [undefined,{platform:'win32',version:'6.0.63'},{platform:'darwin',version:'6.0.64'},{platform:'linux',version:'6.0.64'}]){assert.deepEqual(retained633.contextControls(f.browser,f.wc,scope),value.controls);retained633.assertGuestMenu(value.items,value.controls,scope);retained635.assertFooterMenu(footer,scope);}
+ assert.throws(()=>retained633.assertGuestMenu(value.items,value.controls,WIN64_MENU),assert.AssertionError);assert.throws(()=>retained635.assertFooterMenu(footer,WIN64_MENU),assert.AssertionError);
+});
