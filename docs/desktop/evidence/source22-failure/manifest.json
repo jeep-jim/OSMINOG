@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "kind": "source22-failure-terminal-records",
+  "source": "9212b872787214f4750e8b43b4350d6da04485e9",
+  "run": 47890244170,
+  "attempt": 1,
+  "primaryJob": 146883175865,
+  "sourceAccepted": false,
+  "publisherReady": false,
+  "originalArchiveBytesRead": false,
+  "records": {
+    "primary-job.log": {
+      "size": 106945,
+      "sha256": "1634d5e7d66d59cd5c9545fe7556f0e28306fb1ad3f6dd912211491a2a8b7d74"
+    },
+    "run.json": {
+      "size": 11796,
+      "sha256": "489878e21fe3819f7b7688767d6f8f6ce1ca165e7acf8328590a28571b830d7e"
+    },
+    "jobs.json": {
+      "size": 10766,
+      "sha256": "463f60580637ef73b20ac8a5080526c860aba1faf54f7673ede367a5877621b8"
+    },
+    "artifacts.json": {
+      "size": 2167,
+      "sha256": "6e0068f4ef8fe8287f65b3e71906819335b1bd0aaffa41ea5e3931fee1335df9"
+    }
+  }
+}
