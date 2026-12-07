@@ -1,6 +1,100 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('./mouse/appearance.js'),schema=require('./mouse-sync-schema.cjs'),sync=require('./mouse-config-sync.cjs'),{create}=require('./mouse/chrome-glass.js');
 
+function currentUpdate64Fixture(platform='win32',version='6.0.64'){
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),document=require('./testfixtures/mouse-account-dom.cjs')(),source=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+ const html=source('mouse/index.html'),begin=html.indexOf('<dialog id="update-dialog"'),end=html.indexOf('</dialog>',begin);assert.ok(begin>=0&&end>begin);
+ document.body.innerHTML='<button id="version-button"></button><button id="settings-button"></button><dialog id="settings-dialog"><button data-close-dialog></button></dialog>'+html.slice(begin,end+9);
+ const proto=Object.getPrototypeOf(document.body),oldQuery=proto.querySelectorAll,dialog=document.querySelector('#update-dialog'),settings=document.querySelector('#settings-dialog'),body=dialog.querySelector('.dialog-content');
+ proto.querySelectorAll=function(selector){if(selector==='.dialog-content>.hint')return body.children.filter(node=>node.nodeType===1&&node.className==='hint');if(selector==='#update-status,.dialog-content>.hint')return[document.querySelector('#update-status'),...body.children.filter(node=>node.nodeType===1&&node.className==='hint')];return oldQuery.call(this,selector);};
+ Object.defineProperty(proto,'classList',{get(){const node=this;return{contains:name=>node.className.split(/\s+/).includes(name),add:(...names)=>{node.className=[...new Set([...node.className.split(/\s+/).filter(Boolean),...names])].join(' ');},remove:(...names)=>{node.className=node.className.split(/\s+/).filter(value=>!names.includes(value)).join(' ');}};}});
+ Object.defineProperty(proto,'ownerDocument',{get:()=>document});proto.contains=function(node){for(let item=node;item;item=item.parentElement)if(item===this)return true;return false;};
+ proto.matches=function(selector){return selector===':modal'?this===dialog&&dialog.open:selector[0]==='.'?this.classList.contains(selector.slice(1)):false;};
+ document.createElementNS=(_ns,tag)=>document.createElement(tag);document.documentElement.lang='ru';
+ const model={theme:'dark',appearance:{paneMode:'square',whiteTone:0}},box=(x,y,width,height)=>({x,y,left:x,top:y,right:x+width,bottom:y+height,width,height});let covered=false;
+ // Actual markup, SVG constructor, phase renderer and native hit observer run
+ // below. The DOM host supplies geometry/CSS; native pixels stay CI gates.
+ proto.getBoundingClientRect=function(){
+  const details=dialog.dataset.details==='true';
+  if(this===dialog)return box(300,100,600,600);
+  if(this===body)return details?box(432,232,336,336):box(300,100,600,600);
+  if(this.id==='update-mouse')return box(510,310,180,180);
+  if(['update-status','update-guidance','update-platform-note'].includes(this.id)){const i=['update-status','update-guidance','update-platform-note'].indexOf(this.id);return details?box(432,310+70*i,336,40):box(426,508,348,40);}
+  if(this.tagName==='BUTTON'&&this.style.width){return box(300+parseFloat(this.style.left)*6,100+parseFloat(this.style.top)*6,parseFloat(this.style.width)*6,parseFloat(this.style.height)*6);}
+  return box(0,0,1200,820);
+ };
+ proto.getClientRects=function(){return[this.getBoundingClientRect()];};
+ Object.defineProperties(body,{clientHeight:{get:()=>dialog.dataset.details==='true'?336:600},scrollHeight:{get:()=>dialog.dataset.details==='true'?336:600}});
+ dialog.clientWidth=dialog.clientHeight=dialog.scrollWidth=dialog.scrollHeight=600;
+ const logo=document.querySelector('#update-mouse');logo.complete=true;logo.naturalWidth=logo.naturalHeight=220;
+ const progress=document.querySelector('#update-progress');let progressValue=0;Object.defineProperty(progress,'value',{get:()=>progressValue,set:value=>{progressValue=Number(value);}});
+ const style=(node,pseudo)=>{
+  const dark=model.theme==='dark',base={display:node.hidden?'none':'block',visibility:node===logo&&dialog.dataset.details==='true'?'hidden':'visible',opacity:node.disabled?'.42':'1',pointerEvents:'auto',overflowX:'visible',overflowY:'visible',borderTopLeftRadius:node===dialog?'50%':node.classList.contains('update-ring-action')?'0px':'50%',clipPath:node.style.clipPath||'none',color:dark?'rgb(160, 160, 160)':'rgb(36, 40, 49)',backgroundColor:dark?'rgb(34, 40, 50)':'rgb(230, 232, 236)'};
+  if(pseudo==='::backdrop')return{...base,backgroundColor:'rgba(0, 0, 0, 0.82)'};
+  if(pseudo==='::before')return{...base,backgroundColor:dark?'rgb(21, 26, 34)':'rgb(250, 250, 250)'};
+  return base;
+ };
+ document.defaultView={innerWidth:1200,innerHeight:820,getComputedStyle:style};
+ document.elementFromPoint=(x,y)=>{
+  if(covered)return document.body;
+  for(const button of dialog.querySelectorAll('button')){
+   if(button.hidden)continue;const r=button.getBoundingClientRect();if(x<r.left||x>=r.right||y<r.top||y>=r.bottom)continue;
+   const polygon=button.style.clipPath;if(!polygon)return button;
+   const points=polygon.slice(8,-1).split(',').map(pair=>pair.trim().split(/\s+/).map(parseFloat));let inside=false;
+   for(let i=0,j=points.length-1;i<points.length;j=i++){const [xi,yi]=points[i],[xj,yj]=points[j],px=(x-r.x)/r.width*100,py=(y-r.y)/r.height*100;if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)inside=!inside;}
+   if(inside)return button;
+  }
+  return dialog;
+ };
+ const context=vm.createContext({document,MouseNative:{platform,version},MouseTest:{model,settingsUI:{close:()=>settings.close()}},MouseUpdateBadge:require('./mouse/mouse-update-badge.js'),ResizeObserver:class{observe(){}},innerWidth:1200,innerHeight:820,getComputedStyle:style});
+ for(const file of ['mouse/update-burrow.js','mouse/mouse-620-ui.js'])vm.runInContext(source(file),context);
+ const browser=source('mouse/browser.js'),renderBegin=browser.indexOf(' function renderUpdate(s){'),renderEnd=browser.indexOf("\n $('#update-install').onclick",renderBegin);assert.ok(renderBegin>=0&&renderEnd>renderBegin);
+ context.$=selector=>document.querySelector(selector);context.N=context.MouseNative;vm.runInContext(browser.slice(renderBegin,renderEnd),context);
+ const closeBegin=browser.indexOf(" document.querySelectorAll('[data-close-dialog]').forEach"),closeEnd=browser.indexOf("document.querySelectorAll('dialog').forEach",closeBegin);assert.ok(closeBegin>=0&&closeEnd>closeBegin);vm.runInContext(browser.slice(closeBegin,closeEnd),context);
+ const loaded={exports:{}};new Function('require','module','process',source('mouse-637-update-ui-smoke.cjs'))(require,loaded,{platform});const verify=loaded.exports,api=verify.fixtures,scope={platform,version},hit=require('./mouse-smoke-hit-target.cjs').nativeHitTarget;
+ const js=async script=>JSON.parse(JSON.stringify(vm.runInContext(script,context))),observe=(observer=api,selectedScope=scope)=>js('('+observer.readback.toString()+')('+hit.toString()+','+JSON.stringify(selectedScope)+')');
+ const set=(phase,theme='dark')=>{model.theme=theme;context.renderUpdate(api.snapshot(phase,version));};
+ const clicks=[],captures=[];const click=async selector=>{
+  if(selector==='#settings-button')settings.open=true;
+  else if(selector==='#settings-sidebar-update'){assert.equal(settings.open,true);dialog.open=true;}
+  else{const node=document.querySelector(selector);assert.ok(node,'Actual update control exists: '+selector);if(node.closest('#update-dialog'))assert.equal(hit(node,{}).ready,true,'Controlled event requires the shipped native hit observer');node.dispatch('click');node.onclick?.();}
+  const receipt={selector,source:'controlled unit event'};clicks.push(receipt);return receipt;
+ };
+ return{document,dialog,settings,model,source,context,verify,api,scope,observe,set,js,click,clicks,captures,cover:value=>{covered=value;},fixture:{js,frame:async()=>{},until:async(check,label)=>{assert.ok(await check(),label);},identity:async record=>({id:record.id,url:'https://owned.invalid/'}),assertIdentity:assert.deepEqual,nativeState:()=>({visible:true,parentVisible:true,cachedVisible:true,attached:true})}};
+}
+
+test('current Windows64 update observer follows the shipped annular constructor and phase renderer in both themes',async()=>{
+ for(const platform of ['win32','darwin']){
+  const f=currentUpdate64Fixture(platform);f.dialog.open=true;assert.equal(f.document.elementFromPoint(600,133).id,'update-minimize','The old top ring witness intersects the actual annular control');assert.equal(f.document.elementFromPoint(333,400),f.dialog,'The side witness clears the actual header and action sectors');
+  for(const theme of ['light','dark'])for(const phase of f.api.PHASES){f.set(phase,theme);const row=await f.observe();f.api.assertPresentation(row,phase,theme);assert.equal(row.controls.length,7);assert.equal(row.textControls,true);assert.deepEqual(f.api.presentationWitnesses(row).map(value=>value.point),[{x:333,y:400},{x:450,y:400}]);assert.equal(row.controls.find(control=>control.selector==='#update-details-toggle').arcLabel,'Информация');}
+  await f.click('#update-details-toggle');const details=await f.observe();f.api.assertDescription(details);assert.equal(details.controls.find(control=>control.selector==='#update-details-toggle').arcLabel,'Назад');assert.deepEqual(f.api.presentationWitnesses(details).map(value=>value.point),[{x:333,y:400},{x:792,y:400}]);
+  await f.click('#update-details-toggle');f.api.assertPresentation(await f.observe(),'error','dark');
+ }
+ const f=currentUpdate64Fixture();f.dialog.open=true;f.set('ready');const current=await f.observe();
+ for(const scope of [{platform:'win32',version:'6.0.63'},{platform:'win32',version:'6.0.640'},{platform:'linux',version:'6.0.64'},{platform:'darwin',version:'6.0.64'},{}]){const legacy=await f.observe(f.api,scope);assert.equal(legacy.controls.length,6);assert.equal(legacy.version,undefined);assert.equal(f.api.annularControls(legacy),false);assert.throws(()=>f.api.assertPresentation(legacy,'ready','dark'));}
+ assert.equal(current.version,'6.0.64');assert.equal(f.api.annularControls({platform:'darwin'}),true);assert.equal(f.api.annularControls({platform:'linux',version:'6.0.64'}),false);
+ for(const native of [{platform:'win32',version:'6.0.63'},{platform:'win32',version:'6.0.640'},{platform:'linux',version:'6.0.64'},{platform:'darwin',version:'6.0.64'},{platform:'win32'}]){f.context.MouseNative=native;await assert.rejects(f.observe(),/does not match its installed renderer/);}
+ f.context.MouseNative={platform:'win32',version:'6.0.64'};f.api.assertPresentation(await f.observe(),'ready','dark');
+});
+
+test('current Windows64 annular observer refuses covered, displaced, icon-only and incomplete information controls',async()=>{
+ const f=currentUpdate64Fixture();f.dialog.open=true;f.set('ready');const row=await f.observe(),info=value=>value.controls.find(control=>control.selector==='#update-details-toggle');
+ for(const change of [value=>value.textControls=false,value=>value.controls.pop(),value=>info(value).arcLabel='',value=>info(value).text='',value=>info(value).svgCount=2,value=>info(value).segment=false,value=>info(value).radius='50%',value=>info(value).clipPath='none',value=>info(value).visible=false,value=>info(value).hit.ready=false,value=>Object.assign(info(value).hit,{x:600,y:400}),value=>info(value).bounds.x=-1,value=>value.logo.bounds.x+=8,value=>value.meter.dasharray='46 100',value=>value.surfaces.ring='rgb(230, 232, 236)']){const changed=structuredClone(row);change(changed);assert.throws(()=>f.api.assertPresentation(changed,'ready','dark'));}
+ f.cover(true);const covered=await f.observe();assert.throws(()=>f.api.assertPresentation(covered,'ready','dark'));f.cover(false);
+ await f.click('#update-details-toggle');const details=await f.observe();f.api.assertDescription(details);
+ for(const change of [value=>value.platform='linux',value=>value.version='6.0.63',value=>value.description.paragraphs=2,value=>value.description.content.x+=8,value=>value.description.body.y+=8,value=>value.description.expanded='false',value=>value.logo.visible=true,value=>info(value).arcLabel='Информация',value=>info(value).hit.ready=false]){const changed=structuredClone(details);change(changed);assert.throws(()=>f.api.assertDescription(changed));}
+});
+
+test('installed update fixture includes actual information and Back events and restores updater state without transport',async()=>{
+ const f=currentUpdate64Fixture(),original={phase:'idle',percent:0,currentVersion:'6.0.64',availableVersion:'',owned:'preserved'},saved=structuredClone(original),candidate={},file={},page={visible:true},record={id:'owned-page',page};
+ const updates={state:original,candidate,file,task:null,set(value){Object.assign(this.state,value);f.context.renderUpdate(this.state);},run(){assert.fail('No updater transport from visual fixture');}};
+ const facts={},report=await f.verify({app:{getVersion:()=> '6.0.64'},updates,browser:{get:id=>{assert.equal(id,record.id);return page;}},fixture:f.fixture,click:f.click,capture:async(name,witnesses)=>f.captures.push({name,witnesses}),theme:async color=>{f.model.theme=color;},facts,records:[record]});
+ assert.equal(report.ok,true);assert.equal(report.restored,true);assert.equal(report.transportExercised,false);assert.equal(report.installationExercised,false);assert.equal(updates.state,original);assert.deepEqual(updates.state,saved);assert.equal(updates.candidate,candidate);assert.equal(updates.file,file);assert.equal(updates.task,null);
+ assert.deepEqual(report.samples.map(sample=>sample.states.length),[6,6]);assert.deepEqual(report.samples.map(sample=>sample.dismissAction),['close','minimize']);assert.equal(f.clicks.filter(value=>value.selector==='#update-details-toggle').length,4);
+ for(const sample of report.samples){assert.equal(sample.detailsInput.selector,'#update-details-toggle');assert.equal(sample.backInput.selector,'#update-details-toggle');f.api.assertDescription(sample.description);assert.deepEqual(sample.before.identities,sample.after.identities);assert.equal(sample.after.settingsOpen,false);}
+ assert.deepEqual(f.captures.map(value=>value.name),['mouse-637-update-burrow-light.png','mouse-637-update-description-light.png','mouse-637-update-burrow-dark.png','mouse-637-update-description-dark.png']);assert.equal(f.dialog.open,false);assert.equal(f.settings.open,false);
+});
+
 async function currentFooter64Fixture(){
  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),document=require('./testfixtures/mouse-account-dom.cjs')();
  const source=name=>fs.readFileSync(path.join(__dirname,name),'utf8'),html=source('mouse/index.html'),start=html.indexOf('<footer id="statusbar"'),end=html.indexOf('</footer>',start);assert.ok(start>=0&&end>start);

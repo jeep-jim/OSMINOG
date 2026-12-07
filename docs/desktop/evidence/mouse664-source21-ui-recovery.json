@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "status": "EXACT_UI_BYTES_RECOVERED_FULL_SOURCE_NOT_ACCEPTED",
+  "parent": "78e22b15dcf1d2a90436440d19f66a50f4b34747",
+  "source20Run": 47875924869,
+  "source20Attempt": 1,
+  "source20Conclusion": "failure",
+  "files": [
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "bytes": 34141,
+      "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca",
+      "gitBlob": "358322a9596236d843f643dfbc7054d7af517820",
+      "recoveryObjectCommit": "52365f3b215115d2e23e1a80cbda9170d2725d6f"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "bytes": 69209,
+      "sha256": "2811bddc0db0c73e7c2ff6ccb79ab3267df7f87c68a569ceae951e80d8c6892a",
+      "gitBlob": "9559d79f171133bd55617676e9b1e0f486d471ef",
+      "recoveryObjectCommit": "52365f3b215115d2e23e1a80cbda9170d2725d6f"
+    },
+    {
+      "path": "desktop/mouse-library-ui.test.cjs",
+      "bytes": 46892,
+      "sha256": "92f5a96b4670d4f2e0bc555a73d911eb7b122b687a173ca2beba03fa1f8e440a",
+      "gitBlob": "8de1d40805ebee70549b46f6d12bd10f30f6bd56",
+      "recoveryObjectCommit": "52365f3b215115d2e23e1a80cbda9170d2725d6f"
+    },
+    {
+      "path": "desktop/mouse-662-archive-edit.test.cjs",
+      "bytes": 10558,
+      "sha256": "9ee5e01f0990875ca97c60175b09b539ae906690d7e4fc010ca9330ca27540a1",
+      "gitBlob": "12c726a26fd898495027bbf4d4f037db907e90f5",
+      "recoveryObjectCommit": "52365f3b215115d2e23e1a80cbda9170d2725d6f"
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "bytes": 18349,
+      "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380",
+      "gitBlob": "49f4ff6ee0b72b50db871c6c2ef53c8be129499c",
+      "recoveryObjectCommit": "7320abb2daa328f297a8a4777e2f67d3eba72983"
+    },
+    {
+      "path": "desktop/mouse-659-glass-ui.test.cjs",
+      "bytes": 56710,
+      "sha256": "e0dfffe8cd2be2d895ca1171df263df58caa8d0b8346c437bdad4a5acd6207bb",
+      "gitBlob": "6d0e715a59ceb5887eb6e43945eefcb686c9a2fa",
+      "recoveryObjectCommit": "7320abb2daa328f297a8a4777e2f67d3eba72983"
+    }
+  ],
+  "rootIndependentSha256Verification": {
+    "performed": true,
+    "checks": [
+      "two known SHA256 vectors",
+      "all eight previously pinned Source20 UTF8 files",
+      "all six recovered UI file sizes and pre-outage SHA256 identities"
+    ],
+    "finalSixUiBytesExact": true
+  },
+  "originalPacket": {
+    "manifest": {
+      "bytes": 8550,
+      "sha256": "13ecddb90568878f483cbdaea180e88b6276c3b6128142b56244a9d0f010b0fc"
+    },
+    "patch": {
+      "bytes": 72846,
+      "sha256": "62b0fcbca6b71889de7f08be18c8b6cc7af104f86a80a734c1d90a7fc3f75505"
+    }
+  },
+  "observedBeforeOutage": {
+    "node": "22.23.5",
+    "firstRun": {
+      "tests": 70,
+      "pass": 68,
+      "fail": 2,
+      "durationMs": 1093.462807,
+      "sha256": "6b29c6f14327d5af738ee4f89e96764d620547a19f88f04bf44b8935adc6151d",
+      "failures": [
+        "test-host missing empty-baseline rect restore",
+        "test-host update page missing visible:true"
+      ]
+    },
+    "affectedSuitesAfterCorrections": {
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "durationMs": 1078.842689,
+      "sha256": "5295837e17a42dd2f2686a48e9bb6fcb62e1146c52b69699c620c0da7bbdefb0"
+    },
+    "unchangedArchiveTestsFromFirstRun": {
+      "tests": 12,
+      "pass": 12,
+      "changedAfterFirstRun": false
+    },
+    "applicableUniqueFinalTests": 70,
+    "singleFinal70TestRunClaimed": false,
+    "exactOldCounterexamples": {
+      "oldRefusals": 3,
+      "candidatePasses": 3,
+      "nativeExecution": false,
+      "jsonSha256": "80764847a428c7796d559c0f56a5dc23ec0d79bdbe2a91a797225efad88db51c",
+      "logSha256": "70fa1fcc98261ff0de24de325ceb0309a0490d95ac6e58fb0f669d5c2650c192"
+    }
+  },
+  "rawLocalLogsAvailableAfterOutage": false,
+  "rawLocalLogsIndependentlyRehashedAfterOutage": false,
+  "performanceAddendumExecuted": false,
+  "sourceAccepted": false,
+  "publisherReady": false
+}
