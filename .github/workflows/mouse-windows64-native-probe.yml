@@ -1,0 +1,52 @@
+name: Mouse64 Windows native component probe
+'on':
+  push:
+    branches: [mouse/windows64-native-probe]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: mouse64-windows-native-probe
+  cancel-in-progress: false
+jobs:
+  native-component:
+    name: Windows native codec probe (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Compile exact native source and run actual WIC and HWND checks
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        node mouse-native-build.cjs *> "$env:RUNNER_TEMP/mouse64-native-build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:RUNNER_TEMP/mouse64-native-build.log"; exit $LASTEXITCODE }
+        node --test mouse-windows-image-decoder.test.cjs *> "$env:RUNNER_TEMP/mouse64-native-tests.log"
+        $testExit = $LASTEXITCODE
+        Get-Content "$env:RUNNER_TEMP/mouse64-native-tests.log"
+        exit $testExit
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse64-native-probe-${{ matrix.os }}-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/mouse64-native-build.log
+          ${{ runner.temp }}/mouse64-native-tests.log
+        if-no-files-found: warn
+        retention-days: 14

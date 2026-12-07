@@ -18,6 +18,8 @@ napi_value mouseLaunchUpdateHelper(napi_env env,napi_callback_info info);
 napi_value mouseUpdateHelperStatus(napi_env env,napi_callback_info info);
 napi_value mouseStopUpdateHelper(napi_env env,napi_callback_info info);
 napi_value mouseReleaseUpdateHelper(napi_env env,napi_callback_info info);
+napi_value mouseDecodeImage(napi_env env,napi_callback_info info);
+napi_value mouseWindowMaterialState(napi_env env,napi_callback_info info);
 void installMouseInputLanguage(napi_env env,napi_value exports);
 
 namespace {
@@ -150,6 +152,8 @@ napi_value init(napi_env env,napi_value exports){
   {"holdDirectory",nullptr,holdDirectory,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"openRead",nullptr,openRead,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"primaryDown",nullptr,primaryDown,nullptr,nullptr,nullptr,napi_default,nullptr},
+  {"decodeImage",nullptr,mouseDecodeImage,nullptr,nullptr,nullptr,napi_default,nullptr},
+  {"windowMaterialState",nullptr,mouseWindowMaterialState,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"paneCorners",nullptr,mousePaneCorners,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"paneCornersState",nullptr,mousePaneCornersState,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"launchUpdateHelper",nullptr,mouseLaunchUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr},

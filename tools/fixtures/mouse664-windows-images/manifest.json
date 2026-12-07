@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "fixtureOnly": true,
+  "generatedBy": "tools/mouse662-document-drop.swift image-fixtures (owned synthetic RGB gradient and checker pattern)",
+  "source": "81dfeca514c1c12b948ae74a8aaac2f963ef92b4",
+  "sourceRun": "47751697787",
+  "sourceAttempt": "1",
+  "rawDirectory": "mouse64-documents",
+  "width": 1080,
+  "height": 1920,
+  "orientation": 1,
+  "files": {
+    "portrait.heic": {
+      "size": 40499,
+      "sha256": "6511d48ef343ff0c29a17c75fee2886a3c5ca0a941cf870e9d64821493bee631"
+    },
+    "portrait.png": {
+      "size": 44687,
+      "sha256": "0d0ae03625aa9565ad0cc19601a85838a28783244911ef49519cdd8ef791f1d7"
+    }
+  },
+  "note": "These exact generated inputs are retained from raw CI evidence; that source run failed an unrelated notebook gate and is not a release anchor."
+}
