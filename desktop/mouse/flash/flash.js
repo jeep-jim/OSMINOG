@@ -518,7 +518,7 @@
   (async()=>{
     if(!N?.call||!C||!T)throw Error('Flash не удалось запустить. Откройте его снова из Mouse.');
     config=await call('config');config.device=identity(config.device);iceServers(config.stunServers);
-    if(config.platform==='darwin')document.documentElement.dataset.platform='darwin';
+    if(['darwin','win32'].includes(config.platform))document.documentElement.dataset.platform=config.platform;
     const appearance=value=>{if(['light','dark'].includes(value?.theme))document.documentElement.dataset.theme=value.theme;};
     appearance(config);N.onAppearance?.(appearance);document.documentElement.classList.toggle('panel',config.panel===true);
     if(!Number.isSafeInteger(config.freeLimitBytes)||config.freeLimitBytes<0||config.blockBytes!==T.constants.BLOCK_BYTES)throw Error('Настройки передачи Flash недоступны.');

@@ -15,48 +15,48 @@ function fixture(platform='darwin'){
  const context={document,MouseNative:{platform},NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask};
  vm.runInNewContext(source,context);return{document,element,locale:context.MouseLocale};
 }
-test('Mac visible rooms and Home labels survive Russian-English-Russian changes',()=>{
- const f=fixture(),rooms=f.element('Рабочие столы'),controls=f.element('Управление браузером',{'aria-label':'Закрыть браузер'}),history=f.element('История сетки');
+for(const platform of ['darwin','win32']) test('Desktop visible rooms and Home labels survive Russian-English-Russian changes'+' · '+platform,()=>{
+ const f=fixture(platform),rooms=f.element('Рабочие столы'),controls=f.element('Управление браузером',{'aria-label':'Закрыть браузер'}),history=f.element('История сетки');
  f.locale.apply('ru');assert.equal(rooms.textContent,'Комнаты');assert.equal(controls.textContent,'Управление Домом');assert.equal(controls.getAttribute('aria-label'),'Закрыть Дом');assert.equal(history.textContent,'История окон');assert.equal(f.document.title,'Дом Mouse');
  f.locale.apply('en');assert.equal(rooms.textContent,'Rooms');assert.equal(controls.textContent,'Home controls');assert.equal(controls.getAttribute('aria-label'),'Quit Home');assert.equal(history.textContent,'Window history');assert.equal(f.document.title,'Mouse Home');
  f.locale.apply('ru');assert.equal(rooms.textContent,'Комнаты');assert.equal(controls.getAttribute('aria-label'),'Закрыть Дом');assert.equal(history.textContent,'История окон');
 });
-test('only the exact saved default for the matching room id gets a display alias',()=>{
- const f=fixture(),saved={items:Array.from({length:5},(_,i)=>({id:'desk-'+(i+1),name:'Стол '+(i+1),layout:{slots:{p1:'tab-'+i}}}))},before=JSON.stringify(saved);
- for(const [i,room]of saved.items.entries()){assert.equal(f.locale.roomName(room),'Комната '+(i+1));assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'en'}),'Room '+(i+1));}
- for(const room of [{id:'desk-1',name:'Стол 2'},{id:'desk-1',name:'Стол 1 '},{id:'desk-6',name:'Стол 6'},{id:'desk-3',name:'Моя комната'},{id:'desk-4',name:'Rooms'}])assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'en'}),room.name);
+for(const platform of ['darwin','win32']) test('only the exact saved default for the matching room id gets a display alias'+' · '+platform,()=>{
+ const f=fixture(platform),saved={items:Array.from({length:5},(_,i)=>({id:'desk-'+(i+1),name:'Стол '+(i+1),layout:{slots:{p1:'tab-'+i}}}))},before=JSON.stringify(saved);
+ for(const [i,room]of saved.items.entries()){assert.equal(f.locale.roomName(room),'Комната '+(i+1));assert.equal(f.locale.roomName(room,{platform,locale:'en'}),'Room '+(i+1));}
+ for(const room of [{id:'desk-1',name:'Стол 2'},{id:'desk-1',name:'Стол 1 '},{id:'desk-6',name:'Стол 6'},{id:'desk-3',name:'Моя комната'},{id:'desk-4',name:'Rooms'}])assert.equal(f.locale.roomName(room,{platform,locale:'en'}),room.name);
  assert.equal(JSON.stringify(saved),before,'Names, ids and layouts are not migrated or saved by localization');
 });
-test('a real partial Mac bank creates localizable missing rooms and preserves its saved room across reload',()=>{
- const f=fixture(),preferences={tree:L.preset(2),slots:{p1:'owned-one',p2:'owned-two'},tabOrder:['owned-two','owned-one'],active:'p2',theme:'dark'};
- const seed=new DesktopBank(null,preferences,'darwin');seed.assign('owned-one');seed.assign('owned-two');
+for(const platform of ['darwin','win32']) test('a real partial Desktop bank creates localizable missing rooms and preserves its saved room across reload'+' · '+platform,()=>{
+ const f=fixture(platform),preferences={tree:L.preset(2),slots:{p1:'owned-one',p2:'owned-two'},tabOrder:['owned-two','owned-one'],active:'p2',theme:'dark'};
+ const seed=new DesktopBank(null,preferences,platform);seed.assign('owned-one');seed.assign('owned-two');
  const saved=seed.snapshot();saved.items=saved.items.filter(room=>room.id==='desk-3');saved.items[0].name='Mouse59 preserved room';const before=structuredClone(saved);
- const bank=new DesktopBank(saved,preferences,'darwin');assert.deepEqual(saved,before);assert.equal(bank.active,'desk-3');assert.deepEqual({...bank.members},before.members);assert.deepEqual(bank.items[0],before.items[0]);
+ const bank=new DesktopBank(saved,preferences,platform);assert.deepEqual(saved,before);assert.equal(bank.active,'desk-3');assert.deepEqual({...bank.members},before.members);assert.deepEqual(bank.items[0],before.items[0]);
  assert.deepEqual(bank.items.map(room=>room.id),['desk-3','desk-1','desk-2','desk-4','desk-5']);
  for(const room of bank.items){const number=room.id.slice(5),expected=room.id==='desk-3'?room.name:null;
-  assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'ru'}),expected||'Комната '+number);
-  assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'en'}),expected||'Room '+number);
+  assert.equal(f.locale.roomName(room,{platform,locale:'ru'}),expected||'Комната '+number);
+  assert.equal(f.locale.roomName(room,{platform,locale:'en'}),expected||'Room '+number);
  }
- const snapshot=bank.snapshot(),reloaded=new DesktopBank(snapshot,bank.preferences(),'darwin');assert.deepEqual(reloaded.snapshot(),snapshot);assert.deepEqual(reloaded.preferences(),bank.preferences());
+ const snapshot=bank.snapshot(),reloaded=new DesktopBank(snapshot,bank.preferences(),platform);assert.deepEqual(reloaded.snapshot(),snapshot);assert.deepEqual(reloaded.preferences(),bank.preferences());
 });
-test('padding never renames existing default-looking custom names or changes Windows/Linux defaults',()=>{
+test('padding preserves all saved names and retains legacy Linux defaults',()=>{
  const seed=new DesktopBank(null,{},'darwin').snapshot();seed.items=seed.items.filter(room=>['desk-1','desk-3'].includes(room.id));seed.items[0].name='Стол 2';seed.items[1].name='Комнаты';const before=structuredClone(seed);
  for(const platform of ['darwin','win32','linux']){
   const bank=new DesktopBank(seed,{},platform),f=fixture(platform);assert.deepEqual(seed,before);assert.deepEqual(bank.items.slice(0,2),before.items);assert.equal(bank.active,seed.active);
   assert.equal(f.locale.roomName(bank.items[0],{platform,locale:'en'}),'Стол 2');assert.equal(f.locale.roomName(bank.items[1],{platform,locale:'en'}),'Комнаты');
   const added=bank.items.slice(2);assert.deepEqual(added.map(room=>room.id),['desk-2','desk-4','desk-5']);
-  assert.deepEqual(added.map(room=>room.name),platform==='darwin'?['Стол 2','Стол 4','Стол 5']:['Стол 3','Стол 4','Стол 5']);
-  if(platform==='darwin')assert.deepEqual(added.map(room=>f.locale.roomName(room,{platform,locale:'en'})),['Room 2','Room 4','Room 5']);
+  assert.deepEqual(added.map(room=>room.name),['darwin','win32'].includes(platform)?['Стол 2','Стол 4','Стол 5']:['Стол 3','Стол 4','Стол 5']);
+  if(['darwin','win32'].includes(platform))assert.deepEqual(added.map(room=>f.locale.roomName(room,{platform,locale:'en'})),['Room 2','Room 4','Room 5']);
  }
 });
-test('custom room names are literal even when they match product labels',()=>{
- const f=fixture();for(const name of ['Рабочие столы','История сетки','Mouse Browser','Home','Комнаты']){const node=f.element('');f.locale.literalText(node,name);f.locale.literalAttribute(node,'aria-label',name+' — текущая комната');f.locale.apply('en');assert.equal(node.textContent,name);assert.equal(node.getAttribute('aria-label'),name+' — текущая комната');f.locale.apply('ru');assert.equal(node.textContent,name);}
+for(const platform of ['darwin','win32']) test('custom room names are literal even when they match product labels'+' · '+platform,()=>{
+ const f=fixture(platform);for(const name of ['Рабочие столы','История сетки','Mouse Browser','Home','Комнаты']){const node=f.element('');f.locale.literalText(node,name);f.locale.literalAttribute(node,'aria-label',name+' — текущая комната');f.locale.apply('en');assert.equal(node.textContent,name);assert.equal(node.getAttribute('aria-label'),name+' — текущая комната');f.locale.apply('ru');assert.equal(node.textContent,name);}
 });
-test('Windows and Linux keep their existing vocabulary and technical window title',()=>{
- for(const platform of ['win32','linux']){const f=fixture(platform),rooms=f.element('Рабочие столы'),controls=f.element('Управление браузером');f.locale.apply('ru');assert.equal(rooms.textContent,'Рабочие столы');f.locale.apply('en');assert.equal(rooms.textContent,'Desktops');assert.equal(controls.textContent,'Browser controls');assert.equal(f.document.title,'Technical bundle title');assert.equal(f.locale.roomName({id:'desk-1',name:'Стол 1'}),'Стол 1');}
+test('Linux keeps its existing vocabulary and technical window title',()=>{
+ for(const platform of ['linux']){const f=fixture(platform),rooms=f.element('Рабочие столы'),controls=f.element('Управление браузером');f.locale.apply('ru');assert.equal(rooms.textContent,'Рабочие столы');f.locale.apply('en');assert.equal(rooms.textContent,'Desktops');assert.equal(controls.textContent,'Browser controls');assert.equal(f.document.title,'Technical bundle title');assert.equal(f.locale.roomName({id:'desk-1',name:'Стол 1'}),'Стол 1');}
 });
-test('window history descriptions and new appearance labels have complete English text',()=>{
- const f=fixture(),label=text=>f.locale.label(text,{platform:'darwin',locale:'en'});
+for(const platform of ['darwin','win32']) test('window history descriptions and new appearance labels have complete English text'+' · '+platform,()=>{
+ const f=fixture(platform),label=text=>f.locale.label(text,{platform,locale:'en'});
  assert.equal(label('Предыдущая сетка · Размеры окон'),'Previous window arrangement · Window sizes');
  assert.equal(label('Повторить изменение · Режим стола'),'Redo window arrangement · Room mode');
  assert.equal(label('Комнаты и окна'),'Rooms and windows');assert.equal(label('Фон комнаты'),'Room background');

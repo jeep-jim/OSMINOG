@@ -47,19 +47,28 @@ test('empty or unbounded decoded images do not reach thumbnail serialization',as
  }
 });
 
-test('Mac previews use the proportional in-memory decoder and never the fixed-size OS thumbnail',async t=>{
+for(const platform of ['darwin','win32']){
+test(platform+' previews use the proportional in-memory decoder and never the fixed-size OS thumbnail',async t=>{
  const calls=[],nativeImage={createThumbnailFromPath:()=>{throw Error('Distorting OS thumbnail must not be used');},createFromBuffer:()=>{throw Error('Do not decode without EXIF orientation');}};
- const f=await fixture(t,nativeImage,{platform:'darwin',decodeImage:(bytes,options)=>{calls.push({bytes:Buffer.from(bytes),options});return{png:PNG,width:180,height:320,sourceWidth:1080,sourceHeight:1920,orientation:1};}});
+ const f=await fixture(t,nativeImage,{platform,decodeImage:async(bytes,options)=>{calls.push({bytes:Buffer.from(bytes),options});await new Promise(setImmediate);return{png:PNG,width:180,height:320,sourceWidth:1080,sourceHeight:1920,orientation:1};}});
  assert.equal(await f.icons.preview(f.row.id),'data:image/png;base64,'+PNG.toString('base64'));assert.deepEqual(calls,[{bytes:PNG,options:{maxWidth:480,maxHeight:320}}]);assert.deepEqual(await fs.readFile(f.file),PNG);
+ assert.equal(await f.icons.preview(f.row.id),'data:image/png;base64,'+PNG.toString('base64'));assert.equal(calls.length,1);
 });
-test('Mac thumbnail bounds and decoder failure cannot publish an invalid cached image',async t=>{
+test(platform+' thumbnail bounds and decoder failure cannot publish an invalid cached image',async t=>{
  for(const result of [{png:PNG,width:481,height:320},{png:PNG,width:180,height:321},{png:PNG,width:0,height:320},{png:Buffer.alloc(0),width:180,height:320},null]){
-  const f=await fixture(t,{}, {platform:'darwin',decodeImage:()=>result});assert.equal(await f.icons.preview(f.row.id),'');
+  const f=await fixture(t,{}, {platform,decodeImage:async()=>result});assert.equal(await f.icons.preview(f.row.id),'');
  }
- const f=await fixture(t,{}, {platform:'darwin',decodeImage:()=>{throw Error('Unsupported image');}});assert.equal(await f.icons.preview(f.row.id),'');
+ const f=await fixture(t,{}, {platform,decodeImage:async()=>{await new Promise(setImmediate);throw Error('Unsupported image');}});assert.equal(await f.icons.preview(f.row.id),'');
 });
-test('Mac thumbnail rejects a source replaced during decoding even with matching size and mtime',async t=>{
- const sync=require('node:fs');let f;
- f=await fixture(t,{}, {platform:'darwin',decodeImage:()=>{const before=sync.statSync(f.file),replacement=path.join(f.dir,'replacement.png');sync.writeFileSync(replacement,PNG);sync.utimesSync(replacement,before.atime,before.mtime);sync.renameSync(replacement,f.file);return{png:PNG,width:180,height:320};}});
+test(platform+' thumbnail rejects a source replaced during decoding even with matching size and mtime',async t=>{
+ let f;
+ f=await fixture(t,{}, {platform,decodeImage:async()=>{const before=await fs.stat(f.file),replacement=path.join(f.dir,'replacement.png');await fs.writeFile(replacement,PNG);await fs.utimes(replacement,before.atime,before.mtime);await fs.rename(replacement,f.file);return{png:PNG,width:180,height:320};}});
  assert.equal(await f.icons.preview(f.row.id),'');
 });
+test(platform+' extended image filenames use the same bounded decoder without admitting SVG or arbitrary files',async t=>{
+ let decodes=0;const f=await fixture(t,{}, {platform,decodeImage:async()=>{decodes++;return{png:PNG,width:180,height:320};}});
+ for(const extension of ['tiff','heic','heif','avif']){f.row.id='owned-'+extension;f.row.filename='picture.'+extension;assert.equal(await f.icons.preview(f.row.id),'data:image/png;base64,'+PNG.toString('base64'));}
+ for(const extension of ['svg','html','txt']){f.row.id='owned-'+extension;f.row.filename='picture.'+extension;assert.equal(await f.icons.preview(f.row.id),'');}
+ assert.equal(decodes,4);
+});
+}

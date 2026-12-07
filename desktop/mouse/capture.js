@@ -1,8 +1,8 @@
 'use strict';
 globalThis.createMouseCapture=({N,show,restore,locale})=>{
  const d=document.createElement('dialog');d.id='capture-dialog';d.innerHTML=`<header><strong data-i18n>Скриншот</strong><span id="capture-status" role="status"></span><button type="button" id="capture-close" title="Закрыть · Esc" aria-label="Закрыть скриншот">×</button></header><div class="capture-tools"><button data-tool="move" title="Выделить и переместить · стрелки, Shift+стрелки" aria-label="Выделить и переместить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3v16l5-5 4 7 3-2-4-7 7-1Z"/></svg></button><button data-tool="select" title="Выделить область заново">▧</button><button data-tool="arrow" title="Стрелка">↗</button><button data-tool="line" title="Линия">╱</button><button data-tool="text" title="Текст">T</button><button data-tool="ellipse" title="Круг">○</button><button data-tool="rect" title="Прямоугольник">□</button><button data-tool="pencil" title="Карандаш">✎</button><button data-tool="marker" title="Маркер">▰</button><button id="capture-color" type="button" value="#32c76a" title="Цвет инструмента" aria-label="Цвет инструмента" aria-expanded="false" aria-controls="capture-palette"><span></span></button><div id="capture-palette" hidden role="group" aria-label="Цвет инструмента"><strong class="capture-palette-heading">Любой цвет</strong><div id="capture-spectrum" tabindex="0" role="group" aria-label="Насыщенность и яркость" aria-describedby="capture-spectrum-help"><span id="capture-spectrum-thumb" aria-hidden="true"></span></div><small id="capture-spectrum-help">← → насыщенность · ↑ ↓ яркость</small><label class="capture-hue-label"><span>Оттенок</span><input id="capture-hue" type="range" min="0" max="359" step="1" value="142" aria-label="Оттенок цвета"></label><div class="capture-swatches" role="group" aria-label="Быстрые цвета"></div><label class="capture-hex-label">HEX <input id="capture-hex" value="#32c76a" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Цвет HEX, например #2A79C3" aria-describedby="capture-color-error"></label><small id="capture-color-error" role="status" hidden>Введите HEX: #2A79C3 или #ABC.</small></div><input id="capture-width" type="range" min="1" max="16" value="3" title="Толщина"><input id="capture-text" placeholder="Текст подписи" maxlength="500" aria-label="Текст подписи"><input id="capture-font" type="number" min="12" max="96" value="24" title="Размер текста"><button id="capture-undo" title="Отменить">↶</button><button id="capture-redo" title="Повторить">↷</button><button id="capture-all">Весь снимок</button><button id="capture-copy">Копировать</button><button id="capture-save" class="primary">Сохранить PNG</button></div><div class="capture-stage"><canvas id="capture-canvas" tabindex="0" aria-label="Выделение и разметка снимка"></canvas></div><footer><span>Выделите область. Стрелка-курсор выбирает разметку: двигайте мышью или клавишами, Shift — шаг 10 пикселей. Снимки никуда не отправляются.</span></footer>`;
- document.body.append(d);const $=s=>d.querySelector(s),c=$('#capture-canvas'),ctx=c.getContext('2d'),core=MouseCaptureCore,mac=N.platform==='darwin';
- if(mac)d.dataset.captureMac='true';
+ document.body.append(d);const $=s=>d.querySelector(s),c=$('#capture-canvas'),ctx=c.getContext('2d'),core=MouseCaptureCore,editingTools=['darwin','win32'].includes(N.platform);
+ if(editingTools)d.dataset.captureMac='true';
  let full,base,ops=[],undo=[],redo=[],current=null,start=null,tool='select',busy=false,opened=false,selected=-1,moving=null,exporting=false,session=0;
  let textEdit=null,textFocusTimer=0,picking=false,pickerSource=null,pickerPreviousTool='move';
  let archiveId='';const archiveSave=document.createElement('button');archiveSave.id='capture-save-copy';archiveSave.type='button';archiveSave.textContent='Сохранить копию';archiveSave.hidden=true;$('#capture-save').before(archiveSave);
@@ -11,25 +11,25 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
  const image=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Не удалось прочитать снимок'));i.src=src});
  async function compose(data){const bg=await image(data.base),out=document.createElement('canvas');out.width=bg.naturalWidth;out.height=bg.naturalHeight;if(out.width*out.height>40000000)throw Error('Снимок слишком большой');const x=out.getContext('2d');x.drawImage(bg,0,0);const sx=out.width/data.width,sy=out.height/data.height;for(const layer of data.layers){const im=await image(layer.src);core.drawLayer(x,im,layer,sx,sy)}return out;}
  const measure=(text,font)=>{ctx.save();ctx.font=`${font}px -apple-system,Arial,sans-serif`;const w=ctx.measureText(text).width;ctx.restore();return w;};
- function selectTool(value){if(mac){finishText();stopPicking();hideLens();}tool=value;moving=null;start=null;current=null;d.dataset.tool=tool;d.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));$('#capture-text').hidden=mac||tool!=='text';$('#capture-font').hidden=tool!=='text';if(tool!=='move')selected=-1;if(mac){sizeOutput();if(value!=='select'&&base)status(`${base.width} × ${base.height}`);}render();}
- function render(selection=true){if(!base)return;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(base,0,0);for(let i=0;i<ops.length;i++){if(selection&&textEdit?.index===i)continue;core.draw(ctx,ops[i]);}if(current&&tool!=='select'&&tool!=='move')core.draw(ctx,current);if(selection&&!textEdit&&(tool==='move'||mac&&ops[selected]?.tool==='text')&&ops[selected]){const b=core.bounds(ops[selected],measure),s=c.width/Math.max(1,c.clientWidth);ctx.save();ctx.strokeStyle='#32c76a';ctx.lineWidth=Math.max(1,s);ctx.setLineDash([5*s,3*s]);ctx.strokeRect(b.x,b.y,b.width,b.height);ctx.restore();}$('#capture-undo').disabled=!undo.length;$('#capture-redo').disabled=!redo.length;}
+ function selectTool(value){if(editingTools){finishText();stopPicking();hideLens();}tool=value;moving=null;start=null;current=null;d.dataset.tool=tool;d.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));$('#capture-text').hidden=editingTools||tool!=='text';$('#capture-font').hidden=tool!=='text';if(tool!=='move')selected=-1;if(editingTools){sizeOutput();if(value!=='select'&&base)status(`${base.width} × ${base.height}`);}render();}
+ function render(selection=true){if(!base)return;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(base,0,0);for(let i=0;i<ops.length;i++){if(selection&&textEdit?.index===i)continue;core.draw(ctx,ops[i]);}if(current&&tool!=='select'&&tool!=='move')core.draw(ctx,current);if(selection&&!textEdit&&(tool==='move'||editingTools&&ops[selected]?.tool==='text')&&ops[selected]){const b=core.bounds(ops[selected],measure),s=c.width/Math.max(1,c.clientWidth);ctx.save();ctx.strokeStyle='#32c76a';ctx.lineWidth=Math.max(1,s);ctx.setLineDash([5*s,3*s]);ctx.strokeRect(b.x,b.y,b.width,b.height);ctx.restore();}$('#capture-undo').disabled=!undo.length;$('#capture-redo').disabled=!redo.length;}
  function remember(change){undo.push(change);if(undo.length>100)undo.shift();redo=[];}
  function add(op){const index=ops.length;ops.push(op);remember({index,before:null,after:op});}
  function apply(change,forward){const value=forward?change.after:change.before,previous=forward?change.before:change.after;if(value===null)ops.splice(change.index,1);else if(previous===null)ops.splice(change.index,0,value);else ops[change.index]=value;selected=value===null?-1:change.index;if(tool==='move'&&value)setColor(value.color,undefined,false);render();}
- function reset(){if(mac){finishText();stopPicking();hideLens();}base=full;ops=[];undo=[];redo=[];current=null;start=null;selected=-1;c.width=base.width;c.height=base.height;selectTool('select');render();status('Выделите область мышью');}
- function crop(r){if(r.width<8||r.height<8)return;if(mac){finishText();stopPicking();hideLens();}const out=document.createElement('canvas');out.width=r.width;out.height=r.height;out.getContext('2d').drawImage(full,r.x,r.y,r.width,r.height,0,0,r.width,r.height);base=out;c.width=r.width;c.height=r.height;ops=[];undo=[];redo=[];selected=-1;selectTool('arrow');render();status(`${r.width} × ${r.height}`);}
+ function reset(){if(editingTools){finishText();stopPicking();hideLens();}base=full;ops=[];undo=[];redo=[];current=null;start=null;selected=-1;c.width=base.width;c.height=base.height;selectTool('select');render();status('Выделите область мышью');}
+ function crop(r){if(r.width<8||r.height<8)return;if(editingTools){finishText();stopPicking();hideLens();}const out=document.createElement('canvas');out.width=r.width;out.height=r.height;out.getContext('2d').drawImage(full,r.x,r.y,r.width,r.height,0,0,r.width,r.height);base=out;c.width=r.width;c.height=r.height;ops=[];undo=[];redo=[];selected=-1;selectTool('arrow');render();status(`${r.width} × ${r.height}`);}
  const pos=e=>{const r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(c.width,(e.clientX-r.x)*c.width/r.width)),y:Math.max(0,Math.min(c.height,(e.clientY-r.y)*c.height/r.height))};};
  c.onpointerdown=e=>{
   if(e.button!==0)return;e.preventDefault();closePalette();
-  if(mac&&picking){const p=pos(e),pixel=samplePixel(pickerSource,p);stopPicking();setColor(pixel.hex);c.focus();status('Цвет '+pixel.hex.toUpperCase());return;}
-  if(mac)finishText();c.focus();start=pos(e);
-  if(mac&&tool==='text'){
+  if(editingTools&&picking){const p=pos(e),pixel=samplePixel(pickerSource,p);stopPicking();setColor(pixel.hex);c.focus();status('Цвет '+pixel.hex.toUpperCase());return;}
+  if(editingTools)finishText();c.focus();start=pos(e);
+  if(editingTools&&tool==='text'){
    const hit=core.hit(ops,start,6*c.width/Math.max(1,c.clientWidth),measure);
    if(ops[hit]?.tool!=='text'){const p=start;start=null;beginText(-1,p);return;}
   }
-  c.setPointerCapture(e.pointerId);if(tool==='select'){if(mac)showLens(e,start);return;}
+  c.setPointerCapture(e.pointerId);if(tool==='select'){if(editingTools)showLens(e,start);return;}
   const hit=core.hit(ops,start,6*c.width/Math.max(1,c.clientWidth),measure);
-  if(tool==='move'||mac&&ops[hit]?.tool==='text'){
+  if(tool==='move'||editingTools&&ops[hit]?.tool==='text'){
    selected=hit;moving=ops[selected]?{index:selected,before:ops[selected],origin:start,dragged:false}:null;
    if(moving)setColor(moving.before.color,undefined,false);render();return;
   }
@@ -37,9 +37,9 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
   if(tool==='text'){if(!current.text.trim()){status('Введите текст подписи');current=null;start=null;$('#capture-text').focus();return;}add(current);current=null;start=null;render();}
  };
  c.onpointermove=e=>{
-  const p=pos(e);if(mac&&(tool==='select'||picking))showLens(e,p);if(!start)return;
+  const p=pos(e);if(editingTools&&(tool==='select'||picking))showLens(e,p);if(!start)return;
   if(moving||tool==='move'){
-   if(moving){const distance=Math.hypot(p.x-moving.origin.x,p.y-moving.origin.y)*c.clientWidth/Math.max(1,c.width);if(!mac||distance>=2)moving.dragged=true;if(moving.dragged)ops[moving.index]=core.translate(moving.before,p.x-moving.origin.x,p.y-moving.origin.y);}render();return;
+   if(moving){const distance=Math.hypot(p.x-moving.origin.x,p.y-moving.origin.y)*c.clientWidth/Math.max(1,c.width);if(!editingTools||distance>=2)moving.dragged=true;if(moving.dragged)ops[moving.index]=core.translate(moving.before,p.x-moving.origin.x,p.y-moving.origin.y);}render();return;
   }
   if(tool==='select'){render();const r=core.rect(start,p,c.width,c.height);ctx.save();ctx.fillStyle='#0007';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(full,r.x,r.y,r.width,r.height,r.x,r.y,r.width,r.height);ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,c.width/c.clientWidth);ctx.strokeRect(r.x,r.y,r.width,r.height);ctx.restore();return;}
   if(!current)return;if(['pencil','marker'].includes(tool)){if(current.points.length<4000)current.points.push(p);}else current.points=[start,p];render();
@@ -48,16 +48,16 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
   if(!start)return;const p=pos(e);
   if(moving||tool==='move'){
    const movement=moving;
-   if(moving){const after=mac&&!moving.dragged?moving.before:core.translate(moving.before,p.x-moving.origin.x,p.y-moving.origin.y);ops[moving.index]=after;if(after!==moving.before&&(p.x!==moving.origin.x||p.y!==moving.origin.y))remember({index:moving.index,before:moving.before,after});moving=null;}
-   start=null;render();if(mac&&movement?.before.tool==='text'&&!movement.dragged)beginText(movement.index);return;
+   if(moving){const after=editingTools&&!moving.dragged?moving.before:core.translate(moving.before,p.x-moving.origin.x,p.y-moving.origin.y);ops[moving.index]=after;if(after!==moving.before&&(p.x!==moving.origin.x||p.y!==moving.origin.y))remember({index:moving.index,before:moving.before,after});moving=null;}
+   start=null;render();if(editingTools&&movement?.before.tool==='text'&&!movement.dragged)beginText(movement.index);return;
   }
   if(tool==='select')crop(core.rect(start,p,c.width,c.height));else if(current){if(!['pencil','marker'].includes(tool))current.points=[start,p];add(current);current=null;render();}start=null;
  };
- c.onpointercancel=()=>{if(moving)ops[moving.index]=moving.before;moving=null;start=null;current=null;if(mac)hideLens();render();};
- c.addEventListener('pointerleave',()=>{if(mac&&!start)hideLens();});
- d.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.dataset.tool==='select')reset();else{selectTool(b.dataset.tool);if(tool==='text'&&!mac)$('#capture-text').focus();else c.focus();}});
+ c.onpointercancel=()=>{if(moving)ops[moving.index]=moving.before;moving=null;start=null;current=null;if(editingTools)hideLens();render();};
+ c.addEventListener('pointerleave',()=>{if(editingTools&&!start)hideLens();});
+ d.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.dataset.tool==='select')reset();else{selectTool(b.dataset.tool);if(tool==='text'&&!editingTools)$('#capture-text').focus();else c.focus();}});
  $('#capture-all').onclick=()=>crop({x:0,y:0,width:full.width,height:full.height});
- $('#capture-undo').onclick=()=>{if(mac)finishText();const change=undo.pop();if(change){redo.push(change);apply(change,false);}};$('#capture-redo').onclick=()=>{if(mac)finishText();const change=redo.pop();if(change){undo.push(change);apply(change,true);}};
+ $('#capture-undo').onclick=()=>{if(editingTools)finishText();const change=undo.pop();if(change){redo.push(change);apply(change,false);}};$('#capture-redo').onclick=()=>{if(editingTools)finishText();const change=redo.pop();if(change){undo.push(change);apply(change,true);}};
  const palette=$('#capture-palette'),color=$('#capture-color'),spectrum=$('#capture-spectrum'),thumb=$('#capture-spectrum-thumb'),hue=$('#capture-hue'),hex=$('#capture-hex'),colorError=$('#capture-color-error');
  let hsv={h:0,s:1,v:1},colorPointer=null,colorEdit=null;
  // The Mac editor keeps editing controls out of the bitmap. Pixel sampling
@@ -118,7 +118,7 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
   for(const value of favorites){const b=document.createElement('button');b.type='button';b.dataset.color=value;b.style.background=value;b.title=value.toUpperCase();b.setAttribute('aria-label','Избранный цвет '+value.toUpperCase());b.setAttribute('aria-pressed',String(color.value===value));b.onclick=()=>{setColor(value);closePalette();c.focus();};group.append(b);}
   $('#capture-pin-color').disabled=favorites.includes(color.value);
  }
- function setupMacEditor(){
+ function setupEditingTools(){
   const header=$('header'),tools=$('.capture-tools'),stage=$('.capture-stage');header.insertBefore(tools,$('#capture-close'));d.insertBefore(palette,stage);$('footer').hidden=true;$('#capture-text').hidden=true;
   const control=document.createElement('label');control.className='capture-size-control';control.setAttribute('aria-label','Толщина линии');widthOutput=document.createElement('output');widthOutput.id='capture-width-value';widthOutput.setAttribute('for','capture-width');$('#capture-width').before(control);control.append(widthOutput,$('#capture-width'));sizeOutput();$('#capture-width').oninput=sizeOutput;
   $('#capture-font').setAttribute('aria-label','Размер текста в пикселях');$('#capture-font').onchange=()=>{const font=Math.max(12,Math.min(96,Number($('#capture-font').value)||24));$('#capture-font').value=String(font);if(textEdit){textEdit.before={...textEdit.before,font};positionText();}else if(ops[selected]?.tool==='text'){const before=ops[selected],after={...before,font};ops[selected]=after;remember({index:selected,before,after});render();}};
@@ -141,8 +141,8 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
   value=core.normalizeColor(value);if(!value)return false;hsv=fromHSV||core.colorToHSV(value,hsv.h);
   color.value=value;color.querySelector('span').style.background=value;color.setAttribute('aria-label','Цвет инструмента '+value.toUpperCase());hex.value=value;hex.removeAttribute('aria-invalid');colorError.hidden=true;
   hue.value=String(Math.round(hsv.h));hue.setAttribute('aria-valuetext',Math.round(hsv.h)+'°');spectrum.style.setProperty('--capture-hue','hsl('+hsv.h+' 100% 50%)');thumb.style.left=(hsv.s*100)+'%';thumb.style.top=((1-hsv.v)*100)+'%';thumb.style.background=value;spectrum.setAttribute('aria-label','Цвет '+value.toUpperCase()+', насыщенность '+Math.round(hsv.s*100)+'%, яркость '+Math.round(hsv.v*100)+'%');
-  palette.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===value)));if(mac&&$('#capture-pin-color'))$('#capture-pin-color').disabled=favorites.includes(value);
-  if(applyToSelection&&(tool==='move'||mac&&ops[selected]?.tool==='text')&&ops[selected]&&ops[selected].color!==value){if(!colorEdit)colorEdit={index:selected,before:ops[selected]};ops[selected]={...ops[selected],color:value};render();}return true;
+  palette.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===value)));if(editingTools&&$('#capture-pin-color'))$('#capture-pin-color').disabled=favorites.includes(value);
+  if(applyToSelection&&(tool==='move'||editingTools&&ops[selected]?.tool==='text')&&ops[selected]&&ops[selected].color!==value){if(!colorEdit)colorEdit={index:selected,before:ops[selected]};ops[selected]={...ops[selected],color:value};render();}return true;
  }
  function chooseHSV(next){setColor(core.colorFromHSV(next),next);}
  function spectrumPoint(e){const r=spectrum.getBoundingClientRect();if(r.width<=0||r.height<=0)return;chooseHSV({...hsv,s:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),v:1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))});}
@@ -154,11 +154,11 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
  hex.oninput=()=>{hex.removeAttribute('aria-invalid');colorError.hidden=true;if(/^#?[0-9a-f]{6}$/i.test(hex.value.trim()))setColor(hex.value);};hex.onchange=commitHex;
  hex.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(commitHex()){closePalette();c.focus();}}};
  function positionPalette(){if(palette.hidden)return;const r=color.getBoundingClientRect(),dr=d.getBoundingClientRect();palette.style.left=Math.max(8,Math.min(d.clientWidth-palette.offsetWidth-8,r.left-dr.left-d.clientLeft))+'px';palette.style.top=Math.max(8,Math.min(d.clientHeight-palette.offsetHeight-8,r.bottom-dr.top-d.clientTop+6))+'px';}
- if(mac)setupMacEditor();setColor('#32c76a');color.onclick=()=>{if(!palette.hidden){closePalette();return;}if((tool==='move'||mac&&ops[selected]?.tool==='text')&&ops[selected])setColor(ops[selected].color,undefined,false);palette.hidden=false;positionPalette();color.setAttribute('aria-expanded','true');spectrum.focus();};
+ if(editingTools)setupEditingTools();setColor('#32c76a');color.onclick=()=>{if(!palette.hidden){closePalette();return;}if((tool==='move'||editingTools&&ops[selected]?.tool==='text')&&ops[selected])setColor(ops[selected].color,undefined,false);palette.hidden=false;positionPalette();color.setAttribute('aria-expanded','true');spectrum.focus();};
  window.addEventListener('resize',positionPalette);
  d.addEventListener('pointerdown',e=>{if(!palette.contains(e.target)&&!color.contains(e.target))closePalette();});
  async function exportImage(action){
-  if(exporting||!opened)return;if(mac){finishText();stopPicking();hideLens();}else if(tool==='select'){status('Сначала выделите область или нажмите «Весь снимок»');return;}
+  if(exporting||!opened)return;if(editingTools){finishText();stopPicking();hideLens();}else if(tool==='select'){status('Сначала выделите область или нажмите «Весь снимок»');return;}
   const owner=session;exporting=true;visualFeedback.clear();$('#capture-copy').disabled=true;$('#capture-save').disabled=true;archiveSave.disabled=true;status(action==='copy'?'Копируем снимок…':'Сохраняем PNG…');
   try{
    // Export only bitmap pixels. The shutter is a separate DOM sibling and starts
@@ -167,19 +167,19 @@ globalThis.createMouseCapture=({N,show,restore,locale})=>{
    if(owner!==session||!opened||!d.open)return result;
    if(result?.canceled){status('Сохранение отменено');return result;}
    if(result?.ok!==true)throw Error('Не удалось подтвердить сохранение снимка');
-   status(action==='copy'?'Скопировано':action==='archive'?'Копия сохранена в архиве':'PNG сохранён');visualFeedback.show(action==='archive'?'save':action);if(mac){const badge=$('.capture-feedback-badge strong');badge.textContent='OK · '+(action==='copy'?'Скопировано':action==='archive'?'Копия сохранена':'PNG сохранён');}return result;
+   status(action==='copy'?'Скопировано':action==='archive'?'Копия сохранена в архиве':'PNG сохранён');visualFeedback.show(action==='archive'?'save':action);if(editingTools){const badge=$('.capture-feedback-badge strong');badge.textContent='OK · '+(action==='copy'?'Скопировано':action==='archive'?'Копия сохранена':'PNG сохранён');}return result;
   }catch(e){if(owner===session&&opened){render();status(e.message);}return{error:e.message};}
   finally{if(owner===session){exporting=false;$('#capture-copy').disabled=false;$('#capture-save').disabled=false;archiveSave.disabled=false;}}
  }
  archiveSave.onclick=()=>exportImage('archive');
  $('#capture-copy').onclick=()=>exportImage('copy');$('#capture-save').onclick=()=>exportImage('save');$('#capture-close').onclick=e=>{e.preventDefault();e.stopPropagation();d.close();};
- d.addEventListener('cancel',e=>{e.preventDefault();if(mac&&picking){stopPicking();c.focus();return;}if(mac&&textEdit){finishText(false);c.focus();return;}if(!palette.hidden){closePalette();color.focus();}else if(tool==='move'&&selected>=0){selected=-1;render();}else d.close();});
- d.addEventListener('close',()=>{if(mac){finishText(false);stopPicking();hideLens();}closePalette();visualFeedback.clear();session++;exporting=false;$('#capture-copy').disabled=false;$('#capture-save').disabled=false;archiveSave.disabled=false;opened=false;archiveId='';archiveSave.hidden=true;full=null;base=null;ops=[];undo=[];redo=[];start=null;current=null;moving=null;selected=-1;c.width=1;c.height=1;restore();});
- d.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();closePalette();$(e.shiftKey?'#capture-redo':'#capture-undo').click();return;}if(!palette.hidden||picking||!ops[selected]||(tool!=='move'&&!(mac&&ops[selected].tool==='text')))return;const p={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(p){e.preventDefault();const step=e.shiftKey?10:1,before=ops[selected],after=core.translate(before,p[0]*step,p[1]*step);ops[selected]=after;remember({index:selected,before,after});render();}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();remember({index:selected,before:ops[selected],after:null});ops.splice(selected,1);selected=-1;render();}});
- function feedback(){if(!opened||!d.open)return;d.dataset.captured='true';visualFeedback.show('capture');status(mac?'Снимок готов · Выделите фрагмент или выберите инструмент':'Снимок готов — выделите область');}
+ d.addEventListener('cancel',e=>{e.preventDefault();if(editingTools&&picking){stopPicking();c.focus();return;}if(editingTools&&textEdit){finishText(false);c.focus();return;}if(!palette.hidden){closePalette();color.focus();}else if(tool==='move'&&selected>=0){selected=-1;render();}else d.close();});
+ d.addEventListener('close',()=>{if(editingTools){finishText(false);stopPicking();hideLens();}closePalette();visualFeedback.clear();session++;exporting=false;$('#capture-copy').disabled=false;$('#capture-save').disabled=false;archiveSave.disabled=false;opened=false;archiveId='';archiveSave.hidden=true;full=null;base=null;ops=[];undo=[];redo=[];start=null;current=null;moving=null;selected=-1;c.width=1;c.height=1;restore();});
+ d.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();closePalette();$(e.shiftKey?'#capture-redo':'#capture-undo').click();return;}if(!palette.hidden||picking||!ops[selected]||(tool!=='move'&&!(editingTools&&ops[selected].tool==='text')))return;const p={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(p){e.preventDefault();const step=e.shiftKey?10:1,before=ops[selected],after=core.translate(before,p[0]*step,p[1]*step);ops[selected]=after;remember({index:selected,before,after});render();}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();remember({index:selected,before:ops[selected],after:null});ops.splice(selected,1);selected=-1;render();}});
+ function feedback(){if(!opened||!d.open)return;d.dataset.captured='true';visualFeedback.show('capture');status(editingTools?'Снимок готов · Выделите фрагмент или выберите инструмент':'Снимок готов — выделите область');}
  async function open(kind='browser'){if(busy||opened)return;busy=true;try{const data=await N.capture(kind);full=await compose(data);await show(d);opened=true;reset();globalThis.MouseLocale?.apply(locale());c.focus();if(kind!=='initial')feedback();}finally{busy=false;}}
  async function openImage(value){
-  if(N.platform!=='darwin'||busy||opened)return;if(!value||typeof value.id!=='string'||!/^data:image\/png;base64,/.test(value.src||''))throw Error('Снимок недоступен');
+  if(!['darwin','win32'].includes(N.platform)||busy||opened)return;if(!value||typeof value.id!=='string'||!/^data:image\/png;base64,/.test(value.src||''))throw Error('Снимок недоступен');
   const owner=++session;busy=true;archiveId=value.id;
   try{const bitmap=await image(value.src);if(owner!==session)return;if(bitmap.naturalWidth*bitmap.naturalHeight>40000000)throw Error('Снимок слишком большой');
    full=document.createElement('canvas');full.width=bitmap.naturalWidth;full.height=bitmap.naturalHeight;full.getContext('2d').drawImage(bitmap,0,0);archiveId=value.id;archiveSave.hidden=false;

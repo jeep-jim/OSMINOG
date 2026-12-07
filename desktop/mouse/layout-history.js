@@ -14,7 +14,7 @@ globalThis.createMouseLayoutHistory=({N,model,header,before,restore,status,chang
  let info=null,busy=false,request=0,key='';
  function buttons(){back.disabled=busy||!info?.canUndo;forward.disabled=busy||!info?.canRedo;toggle.disabled=busy;for(const card of list.children)card.querySelector('.desk-history-restore').disabled=busy||card.dataset.position==='current';back.title=info?.canUndo?'Предыдущая сетка · '+(reasons[info.undoReason]||'Изменение'):'Предыдущих сеток пока нет';forward.title=info?.canRedo?'Повторить изменение · '+(reasons[info.redoReason]||'Изменение'):'Повторять пока нечего';}
  function draw(next){
-  info=next;buttons();const titleText=localized('История сетки')+' · '+roomName(model.state.desktops?.items.find(d=>d.id===model.desktopId));if(N.platform==='darwin'&&globalThis.MouseLocale?.literalText)MouseLocale.literalText(title,titleText);else title.textContent=titleText;
+  info=next;buttons();const titleText=localized('История сетки')+' · '+roomName(model.state.desktops?.items.find(d=>d.id===model.desktopId));if(['darwin','win32'].includes(N.platform)&&globalThis.MouseLocale?.literalText)MouseLocale.literalText(title,titleText);else title.textContent=titleText;
   if(!next?.entries)return;list.replaceChildren();
   for(const entry of next.entries){
    const card=make('article','desk-history-entry');card.dataset.historyId=entry.id;card.dataset.position=entry.position;card.setAttribute('role','listitem');
@@ -32,7 +32,7 @@ globalThis.createMouseLayoutHistory=({N,model,header,before,restore,status,chang
  async function change(action,id){if(busy)return;busy=true;buttons();try{const result=await restore(action,id);if(result?.history)draw(result.history);if(!panel.hidden)await refresh();}catch(error){status(error.message);}finally{busy=false;buttons();}}
  function hide(){++request;panel.hidden=true;toggle.setAttribute('aria-expanded','false');changed();}
  toggle.onclick=()=>{if(!panel.hidden){hide();return;}show?.();panel.hidden=false;toggle.setAttribute('aria-expanded','true');changed();void refresh(true);};close.onclick=hide;back.onclick=()=>void change('undo');forward.onclick=()=>void change('redo');
- if(N.platform==='darwin')globalThis.MouseLocale?.onChange(()=>{if(info&&!panel.hidden)draw(info);});
+ if(['darwin','win32'].includes(N.platform))globalThis.MouseLocale?.onChange(()=>{if(info&&!panel.hidden)draw(info);});
  function render(state){const next=state?.layoutHistory||state?.items?.find(d=>d.id===model.desktopId)?.history;const nextKey=JSON.stringify([model.desktopId,next?.currentId,next?.undoCount,next?.redoCount]);if(next)info=next;buttons();if(nextKey!==key){key=nextKey;if(!panel.hidden)void refresh();}}
  return{render,hide,refresh,panel};
 };

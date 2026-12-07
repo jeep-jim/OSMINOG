@@ -52,8 +52,8 @@
  function getSurface(value,theme,name,{platform=root.MouseNative?.platform||root.document?.documentElement?.dataset.platform,...geometry}={}){
   if(!THEMES.includes(theme)||!SURFACES.includes(name))throw Error('Некорректная поверхность');
   const configured=value?.surfaces?.[theme]?.[name];
-  if(!configured&&platform==='darwin'&&name==='workspace')return{...SURFACE_DEFAULTS[theme].workspace,color:defaultWorkspaceColor(value,theme,platform),endColor:defaultWorkspaceColor(value,theme,platform)};
-  if(!configured&&platform==='darwin'&&name!=='workspace'&&!glassSettings(value)[name]){
+  if(!configured&&['darwin','win32'].includes(platform)&&name==='workspace')return{...SURFACE_DEFAULTS[theme].workspace,color:defaultWorkspaceColor(value,theme,platform),endColor:defaultWorkspaceColor(value,theme,platform)};
+  if(!configured&&['darwin','win32'].includes(platform)&&name!=='workspace'&&!glassSettings(value)[name]){
    const paint=defaultChromePaint(value,theme,name,geometry);
    return{mode:'gradient',color:toHex(paint.start.slice(0,3)),endColor:toHex(paint.end.slice(0,3)),angle:paint.angle,opacity:100};
   }
@@ -82,7 +82,7 @@
   const shift=tones.blackTone<55?-16*(55-tones.blackTone)/55:10*(tones.blackTone-55)/45,weight=Math.abs(tones.blackTemperature)/100,offsets=tones.blackTemperature>=0?[9,2,-9]:[-5,-2,8];
   return Object.fromEntries(Object.entries(defaults).map(([key,base])=>[key,light?whiteTemperature(base,tones.whiteTemperature):toHex(rgb(base).map((n,i)=>clampByte(n+shift+offsets[i]*weight)))]));
  }
- function defaultWorkspaceColor(value,theme,platform){return platform==='darwin'&&theme==='light'?whiteTemperature('#D8D8D8',toneSettings(value).whiteTemperature):themePalette(value,theme)?.seam||SURFACE_DEFAULTS[theme].workspace.color;}
+ function defaultWorkspaceColor(value,theme,platform){return ['darwin','win32'].includes(platform)&&theme==='light'?whiteTemperature('#D8D8D8',toneSettings(value).whiteTemperature):themePalette(value,theme)?.seam||SURFACE_DEFAULTS[theme].workspace.color;}
  function surfaceSample(value,theme,name,fraction=.5){
   const s=getSurface(value,theme,name),a=rgb(s.color),b=rgb(s.mode==='gradient'?s.endColor:s.color),base=rgb(themePalette(value,theme)?.bg||(theme==='dark'?'#10151E':'#F3F5F9')),p=Math.max(0,Math.min(1,Number.isFinite(fraction)?fraction:.5)),alpha=s.opacity/100;
   return toHex(a.map((n,i)=>(n+(b[i]-n)*p)*alpha+base[i]*(1-alpha)));
@@ -143,7 +143,7 @@
    if(active){target.dataset[key]='custom';setStyle(target,prefix+'-background',surfaceCSS(getSurface(settings,theme,name)));if(name!=='workspace'){const palette=surfaceInk(settings,theme,name);target.dataset[key+'Scheme']=palette.scheme;for(const[k,v]of Object.entries(palette))setStyle(target,prefix+'-'+k,v);}}
    else{delete target.dataset[key];delete target.dataset[key+'Scheme'];for(const prop of ['background','ink','control','hover','line','focus','scheme'])clearStyle(target,prefix+'-'+prop);}
   }
-  if(settings.surfaces?.[theme]?.workspace){setStyle(target,'--mouse-grid-seam',surfaceSample(settings,theme,'workspace'));const s=getSurface(settings,theme,'workspace'),paint=surfaceCSS(s);setStyle(target,'--mouse-workspace-opaque-background',(s.mode==='gradient'?paint:'linear-gradient('+paint+', '+paint+'),')+(s.mode==='gradient'?',':'')+' '+(palette?.bg||(theme==='dark'?'#10151E':'#F3F5F9')));}else{clearStyle(target,'--mouse-workspace-opaque-background');const platform=target.dataset.platform||root.MouseNative?.platform;if(platform==='darwin'&&theme==='light')setStyle(target,'--mouse-grid-seam',defaultWorkspaceColor(settings,theme,platform));else if(palette)setStyle(target,'--mouse-grid-seam',palette.seam);else clearStyle(target,'--mouse-grid-seam');}
+  if(settings.surfaces?.[theme]?.workspace){setStyle(target,'--mouse-grid-seam',surfaceSample(settings,theme,'workspace'));const s=getSurface(settings,theme,'workspace'),paint=surfaceCSS(s);setStyle(target,'--mouse-workspace-opaque-background',(s.mode==='gradient'?paint:'linear-gradient('+paint+', '+paint+'),')+(s.mode==='gradient'?',':'')+' '+(palette?.bg||(theme==='dark'?'#10151E':'#F3F5F9')));}else{clearStyle(target,'--mouse-workspace-opaque-background');const platform=target.dataset.platform||root.MouseNative?.platform;if(['darwin','win32'].includes(platform)&&theme==='light')setStyle(target,'--mouse-grid-seam',defaultWorkspaceColor(settings,theme,platform));else if(palette)setStyle(target,'--mouse-grid-seam',palette.seam);else clearStyle(target,'--mouse-grid-seam');}
   return settings;
  }
  function validSurfaces(value){

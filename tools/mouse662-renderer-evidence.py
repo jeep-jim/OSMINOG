@@ -42,9 +42,11 @@ NOTE_CASES = ['real-keyboard-format-and-production-save', 'safe-markdown-and-nat
               'other-platform-notebook-ui-unchanged']
 SITE_CASES = [('mac-main', 'https://mouse.black', 'darwin', True),
               ('mac-www', 'https://www.mouse.black', 'darwin', True),
-              ('windows', 'https://mouse.black', 'win32', False), ('linux', 'https://mouse.black', 'linux', False),
+              ('windows', 'https://mouse.black', 'win32', True), ('windows-www', 'https://www.mouse.black', 'win32', True), ('linux', 'https://mouse.black', 'linux', False),
               ('lookalike', 'https://mouse.black.evil.invalid', 'darwin', False),
-              ('insecure', 'http://mouse.black', 'darwin', False)]
+              ('insecure', 'http://mouse.black', 'darwin', False),
+              ('windows-lookalike', 'https://mouse.black.evil.invalid', 'win32', False),
+              ('windows-insecure', 'http://mouse.black', 'win32', False)]
 ARCHIVE_ID = '65c0fc15-a14a-4d17-855e-c0d6bca81824'
 PORTRAIT_ID = '9da4dd04-34b5-4395-88c1-75b42166d97c'
 LANDSCAPE_ID = '138c82ae-46b9-4f54-a831-983573271823'
@@ -138,8 +140,18 @@ def verify_thumbnails(cases, directory, fixture_images):
                  'archive/download image stretched, enlarged or escaped its fixed slot')
 
 
-def verify_notebook(directory, tree, binding):
+def renderer_identity(value, renderer_platform):
+    need(renderer_platform in ('darwin', 'win32'), 'supported renderer platform required')
+    need(value.get('rendererPlatform', 'darwin') == renderer_platform
+         and value.get('actualNative', False) is False and value.get('actualInstalledWindows', False) is False
+         and value.get('actualWindowsInstalled', False) is False and value.get('actualInstalledMac', False) is False
+         and value.get('actualMacInstalled', False) is False,
+         'source-bound renderer platform differs or fixture claims native acceptance')
+
+
+def verify_notebook(directory, tree, binding, renderer_platform='darwin'):
     value = read(regular(directory, 'summary.json'))
+    renderer_identity(value, renderer_platform)
     need(value.get('schema') == 'mouse62-notebook-renderer/v1' and value.get('passed') is True
          and value.get('source') == binding and value.get('actualInstalledMac') is False and value.get('chromiumSandbox') is True
          and value.get('productionNotebook') is True and value.get('errors') == value.get('externalRequests') == [],
@@ -222,7 +234,7 @@ def verify_notebook(directory, tree, binding):
     need(final.get('v') == 1 and {row.get('id'): row.get('text') for row in final.get('notes', [])}
          == {first_id: text, second_id: RETRY_TEXT}, 'final durable notes differ from accepted retained edits')
     verify_thumbnails(thumbnails.get('cases'), directory, value.get('fixtureImages'))
-    need(windows == {'name': NOTE_CASES[-1], 'platform': 'win32', 'buttonVisible': False, 'panelCount': 0}, 'notebook UI escaped Mac scope')
+    need(windows == {'name': NOTE_CASES[-1], 'platform': 'linux', 'buttonVisible': False, 'panelCount': 0}, 'notebook UI escaped supported desktop scope')
     calls = value.get('calls', [])
     need(type(calls) is list and all(row.get('channel') in ('notebook', 'library', 'archive') for row in calls), 'owned renderer action ledger missing')
     actions = [row.get('action') for row in calls if row.get('channel') == 'notebook']
@@ -246,8 +258,9 @@ def appearance(value, theme, active):
          'actual website theme, background, text or adapter state differs')
 
 
-def verify_own_site(directory, tree, binding):
+def verify_own_site(directory, tree, binding, renderer_platform='darwin'):
     value = read(regular(directory, 'summary.json'))
+    renderer_identity(value, renderer_platform)
     need(value.get('schema') == 1 and value.get('passed') is True and value.get('fixtureOnly') is True
          and value.get('actualMacInstalled') is False and value.get('chromiumSandbox') is True and value.get('source') == binding
          and not value.get('error'), 'source-bound own-site renderer success required')
@@ -279,8 +292,8 @@ def verify_own_site(directory, tree, binding):
             appearance(case.get('disposed'), 'dark', False)
             need(case.get('persistentAfterDispose') == persistent and 'restored' not in case, 'excluded website/platform changed on disposal')
     captures = value.get('screenshots', [])
-    names = [name + '-' + theme + '.png' for name in ('mac-main', 'mac-www') for theme in ('light', 'dark')]
-    need(type(captures) is list and [row.get('name') for row in captures] == names, 'all four own-site theme screenshots required')
+    names = [name + '-' + theme + '.png' for name, _origin, _platform, adapted in SITE_CASES if adapted for theme in ('light', 'dark')]
+    need(type(captures) is list and [row.get('name') for row in captures] == names, 'all supported desktop own-site theme screenshots required')
     verified = [png(directory, row, name, 1000, 700, 'Chromium page screenshot') for row, name in zip(captures, names)]
     return {'passed': True, 'scenarioCount': len(cases), 'screenshots': verified, 'summary': identity(directory, 'summary.json')}
 
@@ -312,10 +325,11 @@ def document_view(value, kind, name):
              and any(pixel > 0 for index, pixel in enumerate(pixels) if index % 4 != 3), 'image pixels or natural proportions missing')
 
 
-def verify_documents(directory, tree, binding):
+def verify_documents(directory, tree, binding, renderer_platform='darwin'):
     value = read(regular(directory, 'documents-ui.json'))
+    renderer_identity(value, renderer_platform)
     need(value.get('schema') == 1 and value.get('pass') is True and value.get('fixtureOnly') is True
-         and value.get('platform') == 'darwin renderer' and value.get('nativeFinderVerified') is False
+         and value.get('platform') == renderer_platform + ' renderer' and value.get('nativeFinderVerified') is False
          and value.get('execution') == binding and value.get('chromiumSandbox') is True and value.get('errors') == []
          and value.get('svgScriptExecuted') is False and value.get('svgExternalResourceRequested') is False
          and value.get('originalFilesUnchanged') is True, 'source-bound sandboxed read-only document renderer evidence missing')
@@ -495,8 +509,9 @@ def verify_typing(value, theme, calls):
     return {'passed': True, 'keyCount': 4, 'frameCount': len(frames), 'reconciled': True}
 
 
-def verify_input_correction(directory, tree, binding):
+def verify_input_correction(directory, tree, binding, renderer_platform='darwin'):
     value = read(regular(directory, 'summary.json'))
+    renderer_identity(value, renderer_platform)
     need(value.get('schema') == 'mouse62-input-anchor-renderer/v1' and value.get('passed') is True
          and value.get('source') == value.get('execution') == binding and value.get('actualInstalledMac') is False
          and value.get('chromiumSandbox') is True and value.get('errors') == [], 'source-bound anchored input renderer evidence required')
@@ -555,15 +570,15 @@ def verify_input_correction(directory, tree, binding):
     return {'passed': True, 'scenarioCount': len(reports), 'screenshots': verified, 'summary': identity(directory, 'summary.json')}
 
 
-def verify(directory, tree, binding):
+def verify(directory, tree, binding, renderer_platform='darwin'):
     directory, tree = Path(directory), Path(tree)
     need(binding == support.source_identity(binding.get('sha'), binding.get('runId'), binding.get('attempt')), 'exact renderer source/run/attempt required')
-    return {'schema': 'mouse62-renderer-acceptance/v1', 'passed': True, 'source': binding, 'actualInstalledMac': False,
+    return {'schema': 'mouse62-renderer-acceptance/v1', 'passed': True, 'source': binding, 'rendererPlatform': renderer_platform, 'actualNative': False, 'actualInstalledWindows': False, 'actualInstalledMac': False,
             'reader': {'name': 'tools/mouse662-renderer-evidence.py', 'sha256': digest(tree / 'tools/mouse662-renderer-evidence.py')},
-            'notebook': verify_notebook(directory / 'notebook', tree, binding),
-            'ownSiteTheme': verify_own_site(directory / 'own-site-theme', tree, binding),
-            'documents': verify_documents(directory / 'documents', tree, binding),
-            'inputCorrection': verify_input_correction(directory / 'input-anchor', tree, binding)}
+            'notebook': verify_notebook(directory / 'notebook', tree, binding, renderer_platform),
+            'ownSiteTheme': verify_own_site(directory / 'own-site-theme', tree, binding, renderer_platform),
+            'documents': verify_documents(directory / 'documents', tree, binding, renderer_platform),
+            'inputCorrection': verify_input_correction(directory / 'input-anchor', tree, binding, renderer_platform)}
 
 
 def main():

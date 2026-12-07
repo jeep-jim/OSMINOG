@@ -3,6 +3,7 @@
 // The host transport owns fixture pages only. Native macOS elevation/compositing
 // must also pass in an installed-app gate; this check does not claim that proof.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),os=require('node:os'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const rendererPlatform=process.env.MOUSE_UI_PLATFORM||'darwin';assert.ok(['darwin','win32'].includes(rendererPlatform),'unsupported renderer fixture platform');
 const root=path.resolve(__dirname,'../desktop/mouse');
 const {DesktopBank}=require('../desktop/mouse-desktops.cjs');
 const L=require('../desktop/mouse/layout.js');
@@ -10,7 +11,7 @@ const clone=value=>structuredClone(value);
 const output=path.resolve(process.env.MOUSE_ROOM_TABS_UI_OUTPUT||path.join(os.tmpdir(),'mouse-room-tabs-ui'));
 
 class RoomHost {
- constructor({placed=12,panes=placed,extra=3,foreignExtra=4,pinned=[],platform='darwin',roomName,saved}={}){
+ constructor({placed=12,panes=placed,extra=3,foreignExtra=4,pinned=[],platform=rendererPlatform,roomName,saved}={}){
   this.platform=platform;this.epoch=crypto.randomUUID();this.revision=0;this.sequence=0;this.calls=[];this.frames=new Map();this.previewJPEG='';
   if(saved){this.tabs=clone(saved.tabs);this.bank=new DesktopBank(clone(saved.bank),clone(saved.preferences),platform);this.bank.reconcile(this.tabs);return;}
   this.tabs=[];this.bank=new DesktopBank(undefined,{theme:'light',locale:'ru'},platform);
@@ -91,7 +92,7 @@ function fixtureSource(){
  native.init=()=>call('init');native.save=(preferences,history)=>{integration.calls.push({method:'save',value:structuredClone(preferences)});return call('save',{preferences,history});};
  native.browser=(action,payload={})=>{integration.calls.push({method:'browser',action,args:structuredClone(payload)});if(action==='layout'){integration.layouts.push(structuredClone(payload));return Promise.resolve(true);}return call('browser',{action,payload});};
  native.desktops=(action,payload={})=>call('desktops',{action,payload});
- native.theme=async(theme,flags={top:false,bottom:false})=>({theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null});
+ native.theme=async(theme,flags={top:false,bottom:false})=>({theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?(native.platform==='win32'?'acrylic':'under-window'):null});
  native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value:structuredClone(value)});return true;};
  native.connectionInbox=async()=>({available:false,incoming:[],policy:null,error:''});
  native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'ru'});
@@ -105,13 +106,14 @@ async function settle(page){await page.evaluate(()=>new Promise(resolve=>request
 async function headerGeometry(page){
  await settle(page);
  const value=await page.evaluate(()=>{
-  const toolbar=document.querySelector('.toolbar'),button=document.querySelector('#room-tabs-button'),handle=toolbar.querySelector('.mouse-window-drag-handle');
-  const rect=node=>node.getBoundingClientRect().toJSON(),style=getComputedStyle(button);return{toolbar:rect(toolbar),button:rect(button),handle:rect(handle),strip:rect(document.querySelector('#tabstrip')),paddingRight:parseFloat(getComputedStyle(toolbar).paddingRight)||0,last:toolbar.lastElementChild===button,viewport:innerWidth,border:{style:style.borderTopStyle,width:parseFloat(style.borderTopWidth)}};
+  const toolbar=document.querySelector('.toolbar'),button=document.querySelector('#room-tabs-button'),handle=toolbar.querySelector('.mouse-window-drag-handle'),windows=document.documentElement.dataset.platform==='win32',controls=toolbar.querySelector('.traffic-space');
+  const rect=node=>node.getBoundingClientRect().toJSON(),style=getComputedStyle(button);return{toolbar:rect(toolbar),button:rect(button),handle:rect(handle),strip:rect(document.querySelector('#tabstrip')),paddingRight:parseFloat(getComputedStyle(toolbar).paddingRight)||0,last:windows?[...toolbar.children].filter(node=>node!==controls).at(-1)===button:toolbar.lastElementChild===button,controls:windows?rect(controls):null,viewport:innerWidth,border:{style:style.borderTopStyle,width:parseFloat(style.borderTopWidth)}};
  });
  assert.equal(value.last,true,'Outside-room counter is the final header control');
  assert.deepEqual(value.border,{style:'dashed',width:1},'The outlined room counter remains visible above general borderless toolbar rules');
  assert.ok(value.handle.right<=value.button.left+.5,'Counter follows the window drag handle');
  assert.ok(value.toolbar.right-value.button.right>=-.5&&value.toolbar.right-value.button.right<=value.paddingRight+8,'Counter remains at the right edge even with a short tab strip');
+ if(value.controls){assert.equal(value.controls.width,126);assert.ok(Math.abs(value.controls.right-value.toolbar.right)<=.5&&value.button.right<=value.controls.left+.5,'Windows counter stays before the separate native window-control area');}
  assert.ok(value.button.right<=value.viewport+.5,'Counter remains inside the viewport');
  return value;
 }
@@ -293,12 +295,12 @@ async function main(){
   assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки');
   record('english-controls-preserve-user-tab-title-and-custom-room-name');
 
-  await fresh({placed:2,extra:3,platform:'win32'});
+  await fresh({placed:2,extra:3,platform:'linux'});
   assert.equal(await page.locator('#room-tabs-button').isVisible(),false);assert.equal(await page.locator('#room-tabs-panel').isVisible(),false);
-  assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Windows retains its previous complete tab strip');
-  record('macos-only-feature-boundary-windows-tab-strip-preserved');
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Unsupported platforms retain their previous complete tab strip');
+  record('unsupported-platform-tab-strip-preserved');
   assert.deepEqual(errors,[],'Complete shipped shell must not emit uncaught page errors');
-  const summary={schema:1,pass:true,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native macOS elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html'].filter(name=>fs.existsSync(path.join(root,name))).map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+  const summary={schema:1,pass:true,rendererPlatform,actualNative:false,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native desktop elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html'].filter(name=>fs.existsSync(path.join(root,name))).map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_ROOM_TABS_UI_PASS '+reports.length);
  }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({pass:false,message:error.message,stack:error.stack,errors,reports},null,2)+'\n');throw error;}
  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

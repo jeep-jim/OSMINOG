@@ -18,7 +18,7 @@ function stunOnly(values) {
   });
 }
 class FlashService {
-  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, onReceivedFiles = null, receivedFiles = process.platform === 'darwin', getLocale = () => 'ru', surface = 'files', openSurface = null, connectionDirectory = null}) {
+  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, onReceivedFiles = null, receivedFiles = ['darwin','win32'].includes(process.platform), getLocale = () => 'ru', surface = 'files', openSurface = null, connectionDirectory = null}) {
     need(surface === 'files', 'Only file transfer is supported');
     this.e = electron; this.directory = directory; this.canOpen = canOpen;
     this.broker = broker; this.stunServers = stunOnly(stunServers); this.allowLoopback = allowLoopback;
@@ -228,7 +228,7 @@ class FlashService {
     }
     if (action === 'config') return {device: context.identity.identity, broker: this.broker, stunServers: this.stunServers, surface: this.surface,
       freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),
-      ...(process.platform === 'darwin' ? {platform:'darwin',locale:this.getLocale()==='en'?'en':'ru',flashPerformance:{version:1}} : {}), ...(this.receivedFiles ? {receivedFolder: true} : {}), ...(context.accounts.connections ? {connectionRequests:{version:1}} : {})};
+      ...(['darwin','win32'].includes(process.platform) ? {platform:process.platform,locale:this.getLocale()==='en'?'en':'ru',flashPerformance:{version:1}} : {}), ...(this.receivedFiles ? {receivedFolder: true} : {}), ...(context.accounts.connections ? {connectionRequests:{version:1}} : {})};
     if (['account-request-create','account-requests','account-request-decision','account-request-cancel','account-request-bind','account-policy'].includes(action)) {
       const requests = context.accounts.connections; need(requests, 'Подключение по Mouse ID сейчас недоступно. Используйте код приглашения.');
       if (action === 'account-request-create') {
@@ -293,11 +293,11 @@ class FlashService {
     if (action === 'choose-source' || action === 'choose-folder' || action === 'resume-source') {
       need(context.sourceIds.size === 0 && context.receiveIds.size === 0, 'Pause the previous selection first');
       const selected = action === 'resume-source' ? null : await this.select(context, action === 'choose-folder' ? 'folder' : 'source');
-      const started = process.platform === 'darwin' ? performance.now() : 0;
+      const started = ['darwin','win32'].includes(process.platform) ? performance.now() : 0;
       const result = action === 'resume-source' ? await context.files.resumeSource(payload.transferId) :
         await context.files.prepareSource(selected);
       context.sourceIds.add(result.sourceId);
-      return process.platform === 'darwin' ? {...result,preparationMs:Math.max(0,performance.now()-started)} : result;
+      return ['darwin','win32'].includes(process.platform) ? {...result,preparationMs:Math.max(0,performance.now()-started)} : result;
     }
     if (action === 'choose-destination') {
       need(context.receiveIds.size === 0 && context.sourceIds.size === 0, 'Pause the previous receive first');

@@ -1,6 +1,6 @@
 'use strict';
 globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefined})=>{
- const mac=N.platform==='darwin';
+ const mac=['darwin','win32'].includes(N.platform);
  const $=id=>document.getElementById(id);
  const tray=$('mouse-extensions-tray'),toggle=$('mouse-extensions-button'),pins=$('mouse-extensions-pins');
  const modal=$('mouse-extensions-dialog'),list=$('mouse-extensions-list'),install=$('mouse-extensions-install'),status=$('mouse-extensions-status');

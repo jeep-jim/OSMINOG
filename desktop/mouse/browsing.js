@@ -15,7 +15,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  async function fileAction(rowKind,item,action){
   if(kind!==rowKind||!d.open||!rowRecords.has(item.id)||rowKind==='captures'&&document.documentElement.dataset.private==='true')return;
   if(action==='preview'&&rowKind==='captures')return previewCapture(item);
-  if(action==='edit'&&rowKind==='captures'&&N.platform==='darwin')return item.type==='text'?previewCapture(item):editCaptureItem(item);
+  if(action==='edit'&&rowKind==='captures'&&['darwin','win32'].includes(N.platform))return item.type==='text'?previewCapture(item):editCaptureItem(item);
   if(action==='copy'&&rowKind==='captures')return N.archive('copy',{id:item.id});
   if(action==='remove'){const result=await library('remove',{kind:rowKind,id:item.id});if(result?.cleared===false)return;selection.delete(item.id);excluded.delete(item.id);await render();return;}
   if(rowKind==='downloads'&&['open','show','pause','resume','cancel','retry'].includes(action))return N.library('download',{id:item.id,action});
@@ -34,7 +34,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
   if(typeof editCapture!=='function')return;const serial=++previewGeneration,result=await N.archive('original',{id:item.id});if(!previewValid(item,serial))return;
   if(preview.open)preview.close();await editCapture({...result,id:item.id});
  }
- if(N.platform==='darwin'){
+ if(['darwin','win32'].includes(N.platform)){
   const actions=make('div','local-preview-actions');actions.setAttribute('role','toolbar');actions.setAttribute('aria-label',tr('Действия со снимком','Image actions'));
   for(const [name,ru,en]of [['copy','Скопировать','Copy'],['edit','Редактировать','Edit'],['remove','Удалить','Delete']]){
    const b=button(tr(ru,en),async()=>{const item=previewItem;if(!item)return;if(name==='edit')return editCaptureItem(item);const serial=previewGeneration,result=await N.archive(name,{id:item.id});if(!previewValid(item,serial)||previewItem?.id!==item.id)return;if(name==='copy')status(tr('Скопировано','Copied'));else if(result.cleared){preview.close();await render();}});b.dataset.previewAction=name;actions.append(b);
@@ -48,7 +48,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  }
  async function previewCapture(item){
   const serial=++previewGeneration;
-  if(N.platform==='darwin'&&item.type==='text'&&notebook){await notebook.openArchive(item,{valid:()=>previewValid(item,serial)});return;}
+  if(['darwin','win32'].includes(N.platform)&&item.type==='text'&&notebook){await notebook.openArchive(item,{valid:()=>previewValid(item,serial)});return;}
   const result=await N.archive('preview',{id:item.id});if(!previewValid(item,serial))return;const body=preview.querySelector('.local-preview-body');previewContentSerial=serial;previewItem=item;body.replaceChildren();preview.querySelector('strong').textContent=result.title;
   if(result.type==='text')body.append(make('pre','local-text-full',result.text));else{const img=make('img');img.src=result.src;img.alt=result.title;body.append(img);}if(!preview.open){preview.style.removeProperty('left');preview.style.removeProperty('top');preview.style.removeProperty('margin');await show(preview);}
   const invalidContext=kind!=='captures'||!d.open||document.documentElement.dataset.private==='true';
@@ -75,7 +75,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  function reconcile(list,nodes){const wanted=new Set(nodes);for(const child of [...list.children])if(!wanted.has(child))child.remove();let next=list.firstChild;for(const node of nodes){if(node===next)next=next.nextSibling;else list.insertBefore(node,next);}}
  function downloadProgress(row,item){
   const complete=item.state==='completed',size=row.querySelector('.library-file-size'),sizeText=complete?bytes(item.received||item.total):bytes(item.received)+(item.total?' / '+bytes(item.total):'');if(size.textContent!==sizeText)size.textContent=sizeText;
-  const detail=row.querySelector('.library-detail'),state=complete?'':({paused:tr('Пауза','Paused'),progressing:tr('Скачивается','Downloading'),cancelled:tr('Отменено','Cancelled'),interrupted:tr('Прервано','Interrupted')}[item.state]||item.state),text=[N.platform==='darwin'&&item.source==='flash'?tr('Флэш','Flash'):'',state].filter(Boolean).join(' · ');if(detail.textContent!==text)detail.textContent=text;detail.hidden=!text;
+  const detail=row.querySelector('.library-detail'),state=complete?'':({paused:tr('Пауза','Paused'),progressing:tr('Скачивается','Downloading'),cancelled:tr('Отменено','Cancelled'),interrupted:tr('Прервано','Interrupted')}[item.state]||item.state),text=[['darwin','win32'].includes(N.platform)&&item.source==='flash'?tr('Флэш','Flash'):'',state].filter(Boolean).join(' · ');if(detail.textContent!==text)detail.textContent=text;detail.hidden=!text;
   const progress=row.querySelector('progress');if(!progress)return;if(Number.isFinite(item.total)&&item.total>0){progress.max=item.total;progress.value=Math.min(item.total,Math.max(0,item.received||0));progress.removeAttribute('aria-valuetext');}else{progress.removeAttribute('value');progress.setAttribute('aria-valuetext',tr('Размер файла неизвестен','File size is unknown'));}
  }
  function resetSelection(){allSelected=false;selection.clear();excluded.clear();}
@@ -104,7 +104,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
    if(date!==day){day=date;const key=day+':'+days.size;days.add(key);let heading=dayRecords.get(key);if(!heading){heading=make('h3','library-day',day);dayRecords.set(key,heading);}nodes.push(heading);}
    const shape=JSON.stringify(rowKind==='downloads'?{...item,received:undefined,total:undefined}:item)+'|'+locale();let record=rowRecords.get(item.id);
    if(record&&record.shape===shape){record.item=item;if(rowKind==='downloads')downloadProgress(record.row,item);nodes.push(record.row);if(item.url||['downloads','captures'].includes(rowKind))icons.push(record);continue;}
-   const row=record?.row||make('article','library-row');row.dataset.id=item.id;const body=make('div','library-body'),actions=make('div','library-actions'),fileRow=['captures','downloads'].includes(rowKind),receivedFlash=rowKind==='downloads'&&N.platform==='darwin'&&item.source==='flash'&&item.state==='completed',contentOnly=rowKind==='captures'||rowKind==='downloads'&&item.state==='completed'&&!receivedFlash;row.classList.toggle('library-file-row',fileRow);row.classList.toggle('library-content-only',contentOnly);
+   const row=record?.row||make('article','library-row');row.dataset.id=item.id;const body=make('div','library-body'),actions=make('div','library-actions'),fileRow=['captures','downloads'].includes(rowKind),receivedFlash=rowKind==='downloads'&&['darwin','win32'].includes(N.platform)&&item.source==='flash'&&item.state==='completed',contentOnly=rowKind==='captures'||rowKind==='downloads'&&item.state==='completed'&&!receivedFlash;row.classList.toggle('library-file-row',fileRow);row.classList.toggle('library-content-only',contentOnly);
    const title=String(rowKind==='downloads'?(item.filename||item.title||item.url||''):(item.title||item.query||item.filename||item.url||'')),fileSize=rowKind==='downloads'?make('small','library-file-size'):null;
    const visual=make('span','library-visual'),img=record?.img||make('img','library-icon');if(!record){img.alt='';img.draggable=false;img.src=['downloads','captures'].includes(rowKind)?fileFallback:'globe.svg';}visual.append(img);
    if(rowKind==='downloads'){const ext=(item.filename||'').match(/\.([\p{L}\p{N}]{1,8})$/u)?.[1]||'FILE';visual.append(make('small','library-extension',ext.toUpperCase()));}

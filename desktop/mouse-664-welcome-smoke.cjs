@@ -3,12 +3,12 @@
 // CGEvent. They do not pre-create a completed marker or select a guest account.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs/promises'),{createHash}=require('node:crypto');
 const {pathToFileURL}=require('node:url');
-const FLAGS=new Set(['--mouse-662-documents-smoke','--mouse-662-notebook-smoke','--mouse-662-notebook-read','--mouse-660-connections-smoke','--mouse-660-connections-read','--mouse-660-avatar-smoke','--mouse-660-avatar-read','--mouse-660-ui-smoke','--mouse-660-ui-read','--mouse-660-parity-smoke','--mouse-660-parity-read','--mouse-660-flash-smoke','--mouse-645-account-smoke','--mouse-645-smoke','--mouse-645-read',
+const FLAGS=new Set(['--mouse-windows-smoke','--mouse-664-windows-documents-smoke','--mouse-662-documents-smoke','--mouse-662-notebook-smoke','--mouse-662-notebook-read','--mouse-660-connections-smoke','--mouse-660-connections-read','--mouse-660-avatar-smoke','--mouse-660-avatar-read','--mouse-660-ui-smoke','--mouse-660-ui-read','--mouse-660-parity-smoke','--mouse-660-parity-read','--mouse-660-flash-smoke','--mouse-645-account-smoke','--mouse-645-smoke','--mouse-645-read',
  '--mouse-644-sync-smoke','--mouse-644-sync-read','--mouse-643-polish-smoke','--mouse-643-polish-read','--mouse-642-controls-smoke','--mouse-642-controls-read',
  '--mouse-641-workspace-smoke','--mouse-641-workspace-read','--mouse-639-adblock-smoke','--mouse-639-adblock-read','--mouse-638-feedback-smoke','--mouse-638-feedback-restore-read',
  '--mouse-637-features-smoke','--mouse-637-features-restore-read','--mouse-637-smoke','--mouse-636-retained-smoke','--mouse-636-smoke','--mouse-633-smoke','--mouse-631-smoke',
  '--mouse-windows-smoke-write','--mouse-windows-smoke-read','--mouse-windows-update-smoke','--mouse-smoke-write','--mouse-smoke-read','--mouse-private-smoke','--mouse-private-close']);
-function enabled(){return process.env.CI==='true'&&process.platform==='darwin'&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&(process.argv.some(flag=>FLAGS.has(flag))||process.env.MOUSE_664_NATIVE_WELCOME==='1');}
+function enabled(){return process.env.CI==='true'&&['darwin','win32'].includes(process.platform)&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&(process.argv.some(flag=>FLAGS.has(flag))||process.env.MOUSE_664_NATIVE_WELCOME==='1');}
 module.exports=async function welcome({app,gate,onboarding,profileContext}){
  if(!enabled())return false;
  const before=onboarding.state();assert.equal(before.blocked,false,'A fresh-fixture welcome driver cannot choose another user for a locked account');

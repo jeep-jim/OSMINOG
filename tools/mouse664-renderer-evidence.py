@@ -144,10 +144,11 @@ def validate_chrome_edge_matrix(cases):
               'all 48 ordered chrome edge cases required')
 
 
-def verify_chrome_edges(directory, tree, binding):
+def verify_chrome_edges(directory, tree, binding, renderer_platform='darwin'):
     directory, tree = Path(directory), Path(tree)
     base.need(binding == base.support.source_identity(binding.get('sha'), binding.get('runId'), binding.get('attempt')), 'exact chrome renderer source/run/attempt required')
     value = base.read(base.regular(directory, 'chrome-edges-raster.json', 4 * 1024**2))
+    base.renderer_identity(value, renderer_platform)
     base.need(type(value.get('schema')) is int and value['schema'] == 1 and value.get('pass') is True
               and value.get('fixtureOnly') is True and value.get('nativeMaterialVerified') is False and value.get('chromiumSandbox') is True
               and value.get('actualNative', False) is False and value.get('actualInstalledMac', False) is False
@@ -163,15 +164,15 @@ def verify_chrome_edges(directory, tree, binding):
             'summary': base.identity(directory, 'chrome-edges-raster.json')}
 
 
-def verify(directory, tree, binding):
-    result = _original_verify(directory, tree, binding)
-    capture = _capture64.verify_renderer(Path(directory) / 'capture64')
+def verify(directory, tree, binding, renderer_platform='darwin'):
+    result = _original_verify(directory, tree, binding, renderer_platform)
+    capture = _capture64.verify_renderer(Path(directory) / 'capture64', renderer_platform)
     base.need(capture['source'] == binding, 'capture renderer source/run/attempt differs')
     base.need(capture['sourceFiles'] == {
         name: base.digest(Path(tree) / name) for name in capture['sourceFiles']
     }, 'capture renderer runtime and driver differ from pinned source')
     result['capture64'] = capture
-    result['chromeEdges64'] = verify_chrome_edges(Path(directory) / 'room-raster', tree, binding)
+    result['chromeEdges64'] = verify_chrome_edges(Path(directory) / 'room-raster', tree, binding, renderer_platform)
     result['tools64Reader'] = {
         name: base.digest(Path(tree) / name) for name in (
             'tools/mouse664-renderer-evidence.py', 'tools/mouse664-capture-evidence.py', 'tools/mouse660-avatar-pixels.py')

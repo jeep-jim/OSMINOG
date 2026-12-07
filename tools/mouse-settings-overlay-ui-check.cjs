@@ -2,17 +2,18 @@
 // Runs the complete shipped shell. Native composition is a DI boundary here;
 // installed macOS acceptance separately proves the real surfaces and input.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),assert=require('node:assert/strict');
+const rendererPlatform=process.env.MOUSE_UI_PLATFORM||'darwin';assert.ok(['darwin','win32'].includes(rendererPlatform),'unsupported renderer fixture platform');
 const root=path.resolve(__dirname,'../desktop/mouse'),output=path.resolve(process.env.MOUSE_SETTINGS_UI_OUTPUT||'mouse-settings-overlay-ui-evidence');
 const fixtureVersion=process.env.MOUSE_UI_VERSION||'6.0.61';assert.ok(['6.0.61','6.0.62','6.0.63','6.0.64'].includes(fixtureVersion),'unsupported settings fixture version');
 const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
 const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8'),begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;assert.ok(begin>=0&&end>begin);const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript');
-const fixture='window.__mouseSettingsFixtureVersion='+JSON.stringify(fixtureVersion)+';\n'+base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};").replace("if (typeof key === 'string' && /^on[A-Z]/.test(key))", "if (['port','onPort','onPortVideo','openPort','homeShare','onHomeShare'].includes(key)) return undefined; if (typeof key === 'string' && /^on[A-Z]/.test(key))")+String.raw`
-(() => {const native=MouseNative,read=native.browser,init=native.init;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
+const fixture='window.__mouseSettingsFixturePlatform='+JSON.stringify(rendererPlatform)+';\nwindow.__mouseSettingsFixtureVersion='+JSON.stringify(fixtureVersion)+';\n'+base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};").replace("if (typeof key === 'string' && /^on[A-Z]/.test(key))", "if (['port','onPort','onPortVideo','openPort','homeShare','onHomeShare'].includes(key)) return undefined; if (typeof key === 'string' && /^on[A-Z]/.test(key))")+String.raw`
+(() => {const native=MouseNative,read=native.browser,init=native.init;native.platform=window.__mouseSettingsFixturePlatform;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
  // Retired bridges are absent, as in the shipped60 preload. The real shell must boot without them.
  delete native.homeShare;delete native.onHomeShare;delete native.openPort;delete native.port;
  // Synthetic saved list metadata exercises the actual Settings checkbox rows.
  native.adBlockSubscriptions=async()=>({enabled:false,revision:1,subscriptions:['EasyList','RU AdList'].map((name,index)=>({id:'fixture-list-'+index,name,url:'https://fixture.invalid/list-'+index+'.txt',builtin:true,enabled:true,phase:'ready',origin:'cache',ruleCount:12}))});
- native.theme=async(theme,flags={top:false,bottom:false})=>{integration.calls.push({method:'theme',theme,flags});return{theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null};};
+ native.theme=async(theme,flags={top:false,bottom:false})=>{integration.calls.push({method:'theme',theme,flags});return{theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?(native.platform==='win32'?'acrylic':'under-window'):null};};
  native.onMaterial=()=>()=>{};
  native.connectionInbox=async action=>{integration.calls.push({method:'connectionInbox',action});return{available:false,incoming:[],policy:null,error:''};};native.onConnectionRequests=()=>()=>{};
  const augment=value=>{if(value&&Array.isArray(value.tabs)){value.tabs=tabs;value.desktops.items[0].tabs=tabs;value.desktops.items[0].count=3;}return value;};native.version=window.__mouseSettingsFixtureVersion;native.init=async()=>{const value=await init();value.state=augment(value.state);value.preferences={...value.preferences,tree:MouseLayout.preset(2),slots:{p1:'owned-a',p2:'owned-b'},aiOpen:true,aiId:'owned-ai',aiSessions:{'https://chat.deepseek.com/':'owned-ai'}};return value;};native.browser=async(action,args)=>augment(await read(action,args));native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value});return true;};native.inputLanguage=async(action,args)=>{integration.calls.push({method:'inputLanguage',action,args});return{available:false,layouts:[],currentId:'',ok:true};};native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'en'});})();`;
@@ -243,11 +244,22 @@ async function barPresentation(page,theme){
   const focus=await page.locator('#theme-button').evaluate(button=>({visible:button.matches(':focus-visible'),outline:getComputedStyle(button).outlineStyle,width:getComputedStyle(button).outlineWidth,background:getComputedStyle(button).backgroundColor}));
   assert.equal(focus.visible,true);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');assert.equal(focus.background,'rgba(0, 0, 0, 0)');
   await page.locator('#theme-button').evaluate(button=>button.blur());
+  let lights;
+  if(rendererPlatform==='darwin'){
   await page.waitForFunction(()=>[...document.querySelectorAll('.traffic-space [data-window]')].every(button=>Math.abs(Number(getComputedStyle(button).opacity)-.55)<.01));
-  const lights=await page.locator('.traffic-space [data-window]').evaluateAll(buttons=>buttons.map(button=>({action:button.dataset.window,color:getComputedStyle(button).backgroundColor,opacity:Number(getComputedStyle(button).opacity)})));
+  lights=await page.locator('.traffic-space [data-window]').evaluateAll(buttons=>buttons.map(button=>({action:button.dataset.window,color:getComputedStyle(button).backgroundColor,opacity:Number(getComputedStyle(button).opacity)})));
   assert.equal(lights.length,3);assert.equal(new Set(lights.map(light=>light.color)).size,3);
   await page.locator('.traffic-space').hover();await page.waitForFunction(()=>[...document.querySelectorAll('.traffic-space [data-window]')].every(button=>getComputedStyle(button).opacity==='1'));
   await page.mouse.move(5,200);await page.waitForFunction(()=>[...document.querySelectorAll('.traffic-space [data-window]')].every(button=>Math.abs(Number(getComputedStyle(button).opacity)-.55)<.01));
+  }else{
+   lights=await page.locator('.traffic-space [data-window]').evaluateAll(buttons=>buttons.map(button=>{const css=getComputedStyle(button),r=button.getBoundingClientRect();return{action:button.dataset.window,color:css.backgroundColor,opacity:Number(css.opacity),width:r.width,height:r.height,appRegion:css.webkitAppRegion};}));
+   assert.deepEqual(lights.map(light=>light.action),['minimize','zoom','quit']);
+   for(const light of lights){assert.equal(light.width,40);assert.equal(light.height,32);assert.equal(light.opacity,1);assert.equal(light.color,'rgba(0, 0, 0, 0)');assert.equal(light.appRegion,'no-drag');}
+   const controls=await page.locator('.traffic-space').evaluate(node=>({right:node.getBoundingClientRect().right,toolbarRight:node.closest('.toolbar').getBoundingClientRect().right,width:node.getBoundingClientRect().width}));
+   assert.ok(Math.abs(controls.right-controls.toolbarRight)<=1);assert.equal(controls.width,126);
+   await page.locator('.traffic-space [data-window=quit]').hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('.traffic-space [data-window=quit]')).backgroundColor==='rgb(196, 43, 28)');
+   await page.mouse.move(5,200);
+  }
   const icons=await page.evaluate(()=>Object.fromEntries(['flash-button','history-button','temperature-button','theme-button','settings-button'].map(id=>{const button=document.getElementById(id),svg=button.querySelector('svg');return[id,{visible:button.getBoundingClientRect().width>0,name:svg.dataset.mingcute,fill:getComputedStyle(svg).fill,stroke:getComputedStyle(svg).stroke,path:svg.querySelector('path')?.getAttribute('d')}];})));
   for(const [id,name]of Object.entries({'flash-button':'flash','history-button':'history','temperature-button':'temperature','theme-button':'theme','settings-button':'settings'})){assert.equal(icons[id].visible,true);assert.equal(icons[id].name,name);assert.equal(icons[id].stroke,'none');assert.ok(icons[id].path);}
   assert.equal(await page.locator('#port-button,[data-action="port"],#home-share-indicator').count(),0);
@@ -350,22 +362,22 @@ async function flashTransferLayout(browser,origin){
  const page=await browser.newPage({viewport:{width:420,height:1000}}),errors=[],cases=[];
  page.on('pageerror',error=>errors.push(error.message));
  try{
-  await page.addInitScript(()=>{
+  await page.addInitScript(platform=>{
    const calls=[],completedId='c'.repeat(32);let appearance;
    const history={send:[{transferId:'a'.repeat(32),fileCount:2,totalBytes:1200000}],receive:[{transferId:'b'.repeat(32),fileCount:3,totalBytes:2800000}]};
    let completed=[{transferId:completedId,fileCount:1,totalBytes:4200000,folderName:'Полученные фотографии из отпуска'}];
    window.flashLayoutFixture={calls,completedId,theme:value=>appearance?.({theme:value})};
    window.MouseFlashNative={onAppearance:listener=>{appearance=listener;return()=>{};},call:async(action,payload={})=>{
     calls.push({action,payload});
-    if(action==='config')return{platform:'darwin',panel:true,surface:'files',theme:'light',locale:'ru',device:{deviceId:'d'.repeat(32),name:'Layout fixture',publicKey:'cHVibGlj'},broker:null,stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,account:null,receivedFolder:true};
+    if(action==='config')return{platform,panel:true,surface:'files',theme:'light',locale:'ru',device:{deviceId:'d'.repeat(32),name:'Layout fixture',publicKey:'cHVibGlj'},broker:null,stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,account:null,receivedFolder:true};
     if(action==='list-resumable')return history;if(action==='list-completed')return completed;if(action==='list-contacts')return[];
     if(action==='open-received-folder')return{opened:true};
     if(action==='forget-transfer'){completed=completed.filter(item=>item.transferId!==payload.transferId);return{removed:true};}
     throw Error('Unexpected native action in layout fixture: '+action);
    }};
-  });
+  },rendererPlatform);
   await page.goto(origin+'/flash/index.html');await page.waitForFunction(()=>document.querySelectorAll('#resumable-list li').length===3);
-  assert.equal(await page.locator('html').getAttribute('data-platform'),'darwin');
+  assert.equal(await page.locator('html').getAttribute('data-platform'),rendererPlatform);
   for(const theme of ['light','dark'])for(const width of [300,420,640]){
    await page.setViewportSize({width,height:1000});await page.evaluate(value=>flashLayoutFixture.theme(value),theme);
    const rows=await page.locator('#resumable-list li').evaluateAll(items=>items.map(li=>{
@@ -418,7 +430,7 @@ async function main(){const modulePath=process.env.PLAYWRIGHT_MODULE||(process.e
   const minimumViewport={width:800,height:650};minimumWindow=await settledSettingsViewport(page,minimumViewport);backing.minimumWindow=minimumWindow;assertSettingsViewport(minimumWindow,minimumViewport);reports.push('800 px minimum window keeps the panel within bounds');
   for(const theme of ['light','dark']){await page.evaluate(value=>MouseTest.setTheme(value),theme);checkpoint('settings-actions',{theme,width:800});settingsActions.push(await settingsActionLayout(page,theme));}
   checkpoint('flash-transfers');const flashTransfers=await flashTransferLayout(browser,'http://127.0.0.1:'+server.address().port);reports.push('Flash transfer labels and actions stay readable at 300, 420 and 640 px in both themes; folder and delete actions keep their transfer identity');
-  assert.deepEqual(errors,[]);checkpoint('complete');const summary={schema:1,version:fixtureVersion,passed:reports.length,reports,composition,corners,quickPanels,bars,backing,settingsActions,flashTransfers,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks','Flash native metadata and folder actions are fixtures; actual transfers are covered by separate native gates']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
+  assert.deepEqual(errors,[]);checkpoint('complete');const summary={schema:1,rendererPlatform,actualNative:false,chromiumSandbox:true,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,version:fixtureVersion,passed:reports.length,reports,errors,composition,corners,quickPanels,bars,backing,settingsActions,flashTransfers,engine:await browser.version(),limitations:['Native surface elevation is mocked; installed desktop gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks','Flash native metadata and folder actions are fixtures; actual transfers are covered by separate native gates']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
  }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports,minimumWindow},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
 module.exports={settledSettingsViewport,assertSettingsViewport};

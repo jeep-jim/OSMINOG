@@ -18,7 +18,7 @@
  }
  const countLabel=count=>count>99?'99+':String(Math.max(0,count));
  function create({N,model:m,L,tabs,favicon,openTab,placeTab,closeTab,beforeOpen,layout,status,document:doc=document}){
-  if(N.platform!=='darwin')return null;
+  if(!['darwin','win32'].includes(N.platform))return null;
   const button=doc.querySelector('#room-tabs-button'),count=button.querySelector('.room-tabs-count');
   const make=(tag,className,text)=>{const node=doc.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
   const panel=make('dialog');panel.id='room-tabs-panel';panel.tabIndex=-1;panel.dataset.nonmodal='true';panel.hidden=true;panel.setAttribute('aria-labelledby','room-tabs-title');

@@ -1,0 +1,128 @@
+# Mouse6.0.64 — перенос функций Mac в Windows
+
+## Поручение и порядок
+
+07.12.2026 владелец явно поручил сначала исправить мигание/затемнение выбора аватара и опубликовать Mac64, затем перенести **всё реализованное для Mac** в Windows и опубликовать Windows. Это расширяет прежний Mac-only scope; старые запреты Windows из поручений47/58/59 не отменяют новое прямое поручение.
+
+Порядок остаётся строгим: законченный Mac source/native/upgrade → Mac publication/public-byte/site acceptance → окончательная Windows parity и source/native/upgrade → fresh Windows publisher install → те же Windows bytes в канале и на сайте. Предварительная разработка и отдельные component CI Windows разрешены до Mac publication; они не являются публикацией или полной приёмкой. Linux, Android и TV не пересобираются этим поручением; их свежие каналы сохраняются.
+
+Исходники: `jeep-jim/OSMINOG`, branch `mouse/windows-parity64`. Publisher: `jeep-jim/OSMINOG-Releases`, branch `mouse/publish64-windows-parity`. Windows должен содержать точный финальный опубликованный Mac64 source в истории. Source5 `c331c5e5e04416f0fabe3865a766c2d8e7155de0` использовался только для inventory. Восстановленный Windows worktree первоначально основан на Source6 `f6be014e5891b03bb8b282dcc9c5e70b60cb7f44`; затем перенесены Mac Source7 с avatar fix, Source8, Source9 и Source10. Merge `c019343c` содержит Source10 `ad7ff2db50e01422e0833ffd1154e4372b429dd9` с последним оформлением Downloads: имя снизу, один размер сверху слева рядом с checkbox. Это ещё не опубликованный Mac release anchor. После его окончательной проверки и публикации Windows source ancestor сверяется отдельно.
+
+## Неизменяемый Windows predecessor
+
+Проверенный опубликованный Windows56 — единственная опора production56→64:
+
+| Поле | Значение |
+|---|---|
+| Версия | 6.0.56 |
+| Package | `Mouse-Browser-6.0.56-Windows-x64.exe` |
+| Tag | `mouse-windows-v6.0.56-x64` |
+| Размер | 123386906 bytes |
+| SHA-256 package | `baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a` |
+| Product source | `c258f519821f5d3240463145c27f5c893dbf83a2` |
+| Source run/attempt | 46920857398/1 |
+| Publisher | `4a2124bff14e0545bd1dd94a50027cc014919a80` |
+| Installed `mouse-update.cjs` Git blob | `91ab363f926774825caf8055b2d3d81bf0d51264` |
+| Installed `mouse-install-update.cjs` Git blob | `8ca34a6e68975ff4775f2e3e753e7b237a4142a9` |
+| Installed `mouse-install-update.cjs` SHA-256 | `d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa` |
+
+Package digest и installed JS module digests — разные идентичности. Старые bytes и receipts не переписываются. Исторический Windows56 source имел успешный Windows subset при общем failed run; это исключение **не допускается** для Windows64: новый source run/attempt обязан завершиться целиком SUCCESS.
+
+Сохраняются `black.mouse.browser.windows`, `Mouse Browser.exe`, `%APPDATA%/Mouse Browser`, Chromium partitions/cookies, локальные данные/история/вкладки/комнаты, ключи DPAPI/vault и канал `platforms/windows/mouse-x64/latest.json`. NSIS остаётся per-user, без elevation и удаления AppData при uninstall. Пользовательский бренд Mouse сохраняет историческую техническую identity. Не обещать Authenticode/Windows Hello: фактический результат подписи снимается с конкретного EXE.
+
+## Полный объём parity
+
+Таблица задаёт обязательную работу/проверку, а не утверждает выполненную Windows приёмку. Mac guards должны расширяться осмысленно; массовая замена `darwin` на `win32` недопустима.
+
+| Область | Windows перенос и проверка |
+|---|---|
+| Упаковка и удаление Порта | `mouse664-windows-build.cjs` наследует полный финальный Mac64 runtime, исключает Mac .node и Port/Home Share runtime/resources. Проверять installed ASAR/file inventory и отсутствие активных UI/menu/IPC, не возвращать Порт ради старых56 gates. |
+| Флэш и входящие | Перенести files-only inbox, запросы/согласия/grants, pause/resume и полученные файлы/Explorer. Сохранить direct RTC integrity/final hashes, profile boundaries и лимиты. Никакого Home Share/screen mirror. |
+| Комнаты и вкладки | Перенести room tabs, overflow, переключение/закрытие/создание, геометрию и неперезагрузку живых страниц. Проверить actual User32 clicks и restarted profile. |
+| Обзор комнат | Превью6×2, снимки собственных страниц, свободные слоты и создание новых окон комнаты; ни thumbnails, ни metadata не должны оживлять/перезагружать скрытые страницы. |
+| Уведомления | Перенести счётчики и tray по сайтам/комнатам, late callbacks после privacy/profile switch должны отклоняться. |
+| Тема и поверхности | Нейтральный светлый фон, Standard/Lavender, ручные поверхности/градиенты, пространственные края панелей, active-tab fade; explicit saved preferences и свои room names сохраняются. |
+| Нативное стекло | Public Electron `setBackgroundMaterial` + read-only DWM собственного HWND. Effective только по фактическому composition/type readback; unsupported/reduced-transparency/high-contrast возвращают opaque. Mac adapter не менять. |
+| Window controls | Оставить Windows minimize/maximize/close, DPI/multi-monitor и User32 semantics; не рисовать Mac traffic lights вместо штатных Windows команд. |
+| HEX/clipboard/picker | Ручной HEX, copy/paste, system-wide user-initiated color SELECT/ESC; single-flight/context/close guards. Не объявлять outside-window поддержку Electron EyeDropper без actual native proof. |
+| Редактор снимков64 | Выбор области, обрезка, undo/redo, текст/размер/цвет/перетаскивание, карандаш/палитра и сохранённые PNG. Windows capture сохраняет собственный desktopCapturer backend; нет ScreenCaptureKit/private API. |
+| Архив | Переоткрытие/редактирование captures и текста, clipboard, safe local files, delete confirmation и restart. Не терять старые записи. |
+| Блокнот | Notes/canvas/images/text/selection/перетаскивание/экспорт/сохранение/повторный запуск. Проверить Windows ACL/reparse/hardlink/file sharing и поздние callbacks, не менять account partition. |
+| Документы | PDF/DOCX/XLSX/text/image viewers и реальные Explorer drops на shell/guest. Нужны trusted drop/file-list/host-opaque-record proofs; synthetic DOM drop не заменяет OS drag. |
+| Изображения и миниатюры | Windows WIC byte-only decoder, header40MP/16384 и input/output32MiB bounds, EXIF1…8, sRGB, пропорции. При отсутствии системного HEIF codec — bounded libheif worker, RGB ICC/SDR NCLX→ICC и финальное преобразование WIC. TIFF/HEIC component bytes проверены на двух Windows runners; установленный Documents/preview gate ещё обязателен. HDR16/18 без системного decoder отклоняется с ошибкой. |
+| Исправление раскладки | Сохранить per-character typing/selection/anchored suggestions и Windows input-language native adapter. Проверить physical key input, границы clipping/DPI и отсутствие потери текста. |
+| Расширения | Новый layout/card/icons/buttons, scroll и установки/удаления через прежний Web Store manager с подтверждением. |
+| UI61/62 | Connections, search suggestions, page themes только own HTTPS mouse.black, download activity, layout history, localization; не подменять custom labels. |
+| Avatar picker | Перенести финальный Mac avatar fix и gate после freeze, проверить первое открытие и сохранённую коллекцию в светлой/тёмной темах без flicker/dim regression. |
+| Retained Windows56 | Сохранить реальные controls, incognito, profile restart, DPAPI/ACL/vault migration/account/welcome, tabs/media/task/Flash/shortcut/capture и установщик. Retired Port assertions заменить removal proof, остальное не снимать молча. |
+| Production upgrade | Обе независимые проверки published56→64: verified package replacement и настоящий Settings→Update→Download→Install с stock predecessor updater/installer, отдельными processes, raw lifecycle и profile readback. |
+
+## Platform equivalents и ограничения
+
+WIC (`IWICImagingFactory`, metadata query, color transform, bitmap scaler/flip rotator, PNG encoder) принимает только bounded Buffer, не paths. EXIF transforms используют документированную последовательность flip-before-rotation; буферизация уже уменьшенных pixels избегает квадратичного WIC access. PNG после sRGB transform помечается native sRGB chunk: PNG `SetColorContexts` принимает ICC profile, поэтому EXIF context туда не передаётся.
+
+- [WIC metadata queries](https://learn.microsoft.com/en-us/windows/win32/wic/-wic-native-image-format-metadata-queries).
+- [WIC flip/rotate semantics](https://learn.microsoft.com/en-us/windows/win32/api/wincodec/nn-wincodec-iwicbitmapfliprotator).
+- [PNG color-context contract](https://learn.microsoft.com/en-us/windows/win32/api/wincodec/nf-wincodec-iwicbitmapframeencode-setcolorcontexts).
+- [DWM backdrop Get/Set and supported build](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute).
+- [DWM backdrop material types](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ne-dwmapi-dwm_systembackdrop_type).
+
+Native `windowMaterialState(Buffer)` проверяет pointer width, IsWindow и current-process PID до и после readback. Возвращает PID/HWND, actual composition HRESULT/value и backdrop HRESULT/type; иностранные окна отклоняются. System version — диагностическое поле, не доказательство стекла. Actual blur остаётся предметом native pixel proof.
+
+First-paint64 использует только существующий `globalCapture.acquire(display)` screen backend и unscaled crop собственного client HWND. До и после читаются actual User32 PID/foreground/client rectangle и bounded Z-order; видимый uncloaked window выше Mouse с пересечением client отклоняется. Иностранные titles/content не читаются и не сохраняются. Цепочка ограничена512 окнами и одной секундой; loop/destroyed handle/потерянный owner — отказ. Основание: public [GetTopWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-gettopwindow), [GetWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindow), [DwmGetWindowAttribute](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/nf-dwmapi-dwmgetwindowattribute). PrintWindow/repaint fallback не используется; прежний Windows56 capture helper не меняется. Сохраняются четыре correction frames/6000ms, capture2000/3500ms и исходные pixel thresholds.
+
+Windows HEIF codec нельзя предполагать установленным. Component workflow проверяет owned HEIC40499B/SHA256 `6511d48ef343ff0c29a17c75fee2886a3c5ca0a941cf870e9d64821493bee631` и paired PNG44687B/SHA256 `0d0ae03625aa9565ad0cc19601a85838a28783244911ef49519cdd8ef791f1d7`. Это generated fixtures из raw source4 `81dfeca514c1c12b948ae74a8aaac2f963ef92b4`/47751697787/1; тот run failed на отдельном notebook gate и не используется как release anchor. Probe2 показал отсутствие WIC HEIF на обоих runners при успешной native compilation. Поэтому добавлен bundled `libheif-js@1.23.7`: один ограниченный worker, FIFO и deadline, RGB ICC сохраняется; SDR NCLX преобразуется в matrix/TRC ICC перед WIC. HDR transfer16/18 без системного decoder отклоняется, не помечается ложным sRGB. Worker, decoder, profile builder, libheif и лицензии доступны обычными unpacked files; установка Store codec не требуется.
+
+[Probe3 run47773803682/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47773803682), commit `04267d026b4118ebaac1c0cb76ff5a26b1dfc89e`: оба jobs SUCCESS, по12 PASS/0 FAIL/1 Linux-only SKIP. Проверены восемь TIFF orientations, HEIC180×320, RGB ICC и NCLX Display P3 по независимому LittleCMS reference, ограничения inputs/dimensions и HWND negatives. Root проверил полные ZIP и четыре log members. Это component acceptance; она не заменяет установленный Documents/preview, полный native run или публикацию.
+
+## Frozen source/publisher contract
+
+Source workflow `.github/workflows/mouse-windows-ui64.yml`, name `Mouse64 Windows x64 parity`:
+
+| Job key | Name | Runner |
+|---|---|---|
+| public-readiness | Mouse64 public identity and file rendezvous readiness | ubuntu-24.04 |
+| ui-contracts | Mouse64 Windows renderer and retained profile contracts | ubuntu-24.04 |
+| mouse-windows-x64 | Mouse64 installed Windows x64 editing tools | windows-2022 |
+| mouse-windows-x64-modern | Mouse64 installed Windows x64 modern runner | windows-latest |
+
+Пять source artifacts: `mouse64-windows-x64-candidate`, `mouse64-windows-x64-verification-N`, `mouse64-windows-x64-modern-verification-N`, `mouse64-windows-ui-contracts-N`, `mouse64-windows-public-readiness-N`, где N — exact attempt. Primary собирает EXE; modern и fresh publisher ставят **те же bytes**, без rebuild.
+
+Candidate содержит ровно три ordinary files: `Mouse-Browser-6.0.64-Windows-x64.exe`, `mouse-windows-build.json`, `SHA256SUMS.txt`. Manifest связывает actualInstalled/actual56Upgrade и `{path,sha256,size}` для `mouse64-native/summary.json` и `mouse64-native/upgrades/windows56/upgrade-acceptance.json`. `publicChannelDownloadVerified=false` и `freshPublisherInstallVerified=false` на source этапе. Signing fields — только по actual signature measurement.
+
+Entry points:
+
+```text
+tools/mouse664-windows-native.py
+tools/mouse664-windows-renderer-evidence.py
+tools/mouse664-windows-upgrade-evidence.py
+tools/mouse664-windows-verify.py
+```
+
+Native command одинаков для source и fresh publisher:
+
+```text
+python -B tools/mouse664-windows-native.py --package EXE --output PATH/mouse64-native
+  --source-tree PATH/OSMINOG --source EXACT_PRODUCT_SHA --run SOURCE_RUN --attempt SOURCE_ATTEMPT
+```
+
+Portable mode добавляет `--verify-only`; API `verify(directory,package,source_tree,source,run,attempt,execution=None)`. Для source execution по умолчанию равен exact source tuple. Fresh publisher передаёт independently pinned execution явно; CLI использует все три `--execution-sha`, `--execution-run`, `--execution-attempt` вместе. При реальном запуске execution берётся из actual GitHub environment и проверяется по собственному repo/ref. Summary schema1/version6.0.64/platformwin32/archx64/statusPASS хранит **раздельные** product `source` и фактический `execution` (`sha`,`runId`,`attempt`, IDs — decimal strings), exact package/installed identity, scoped source hashes, phases, оба upgrades, полный raw inventory. Fresh execution принадлежит publisher SHA/run, product source остаётся Windows source. `physicalUserDeviceVerified=false`.
+
+Upgrade API `verify(Path(directory),Path(package))` заново читает обе native цепочки и сравнивает вычисленный dict с `upgrade-acceptance.json`. Только после строгого raw verify вычисляются `status:'PASS'`, `passed:true`, `actual56Upgrade:true`, `physicalUserDeviceVerified:false`; scope обязательно Windows56→64. Canonical shared sentinel `mouse637-update-owner.txt` и legacy raw637 prefixes сохраняются намеренно: это независимые guard/lifecycle contracts, не версия приложения. Version allowlist только Windows56/64; updater/installer predecessor modules дополнительно закреплены отдельно.
+
+Publisher `.github/workflows/publish-mouse664-windows.yml`, `tools/mouse664-windows-{pin,publish,site,publication-contract}` принадлежит root. Pin остаётся `NOT_READY` до проверенной публикации Mac64 и полного Windows source PASS. Перед CAS/readback заново читать Releases main/все channel leaves, сохранять свежий Android и опубликованный Mac anchor. После публикации нужны полные public asset bytes, release/feed readback, catalog/site cards и HEAD/Range.
+
+## Текущее выполнение и ownership
+
+После сбоя среды восстановлены точные10 WIC/native/test/fixture files из Git tree `fafbb955a540f6345be65b15a5b2d04baf1e38d0`, а также component workflow. Остальная подготовка выполнена заново и сохранена scoped WIP commits. `b5d66512` содержит source workflow, общий installed/portable envelope, candidate seal, notebook/tools/controls/input/security adapters, upgrade ABI и meaningful refusal tests. `6b91c303` сохраняет frozen native sampler helper/reader/tests; `09ba4a34` — HEIF/async product integration. Постоянная рабочая копия — `mouse64-windows` внутри текущего workspace; дорогой незакоммиченный код не хранить в /tmp или /dev/shm.
+
+Documents/Explorer phase сохранён `7abeb22a7f571db5535ffa9e4cea493802a056ff`: public Shell32/UIAutomation/SendInput driver, actual opaque host records, nine input originals, five image formats, семь rendered PNG, room/navigation cancellation и portable reader. Actual native Windows Documents acceptance ещё не получена.
+
+На этой стадии независимый Python Windows reader suite —37/37 PASS; он проверяет отказы/связность, не реальное native выполнение. Exact source UI Node command локально:422 tests,419 PASS,1 FAIL из-за отсутствующего `electron` dependency и2 Windows-only SKIP. В workflow перед этим обязателен locked `npm ci`; локальный общий результат не объявляется PASS. Полный installed workflow ещё не запускался. После независимого review passive first-paint adapter следующий обязательный шаг — весь source run на двух Windows runners. Не повышать candidate/publisher pin до READY по отдельному component или portable suite.
+
+- release_path: build, native WIC/DWM, Windows installed envelope/sourceworkflow/package binding, native phase adapters,56→64 upgrades и эта taskdoc.
+- room_tabs_failure: shared product/UI/host/preload platform gates, Windows material JS, renderer fixture runners/reader. Native test dispatch в main согласуется отдельно.
+- source_review: Windows sampler backend/native SELECT/ESC, Documents/Explorer driver и reader; export/build-file edits согласуются с release_path.
+- root: финальный Mac source/publication, Windows publisher/site, HEIF fallback, integration, remote refs и live channel preservation.
+
+Local WIP commits только собственных файлов разрешены; staging чужих изменений не допускается. Root управляет remote refs. Новый полноценный Windows source/native run пока не завершён; native support и publication не объявлять по одним contract tests.

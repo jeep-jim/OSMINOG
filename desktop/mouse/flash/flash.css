@@ -41,6 +41,6 @@ footer{font-size:12px;gap:5px}
 
 /* The narrow Mac sidebar keeps transfer details above their actions. A folder
    button must not take the entire flex row and squeeze the label to one letter. */
-:root[data-platform=darwin] .resume-list li{flex-wrap:wrap;align-items:flex-start}
-:root[data-platform=darwin] .resume-list li>.resume-entry{flex:1 1 100%;width:100%;max-width:100%}
-:root[data-platform=darwin] .resume-list li>button:not(.resume-entry){width:auto;max-width:100%;flex:0 1 auto;white-space:normal}
+:root:is([data-platform=darwin],[data-platform=win32]) .resume-list li{flex-wrap:wrap;align-items:flex-start}
+:root:is([data-platform=darwin],[data-platform=win32]) .resume-list li>.resume-entry{flex:1 1 100%;width:100%;max-width:100%}
+:root:is([data-platform=darwin],[data-platform=win32]) .resume-list li>button:not(.resume-entry){width:auto;max-width:100%;flex:0 1 auto;white-space:normal}

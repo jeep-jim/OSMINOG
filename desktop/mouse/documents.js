@@ -30,7 +30,7 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
    if(data.kind==='pdf')editor=await createMousePDFEditor(options);
    else if(data.kind==='docx'){editor=await createMouseWordEditor(options);status(r,'Word · Только просмотр');}
    else if(data.kind==='xlsx'){editor=await createMouseSheetEditor(options);status(r,'Excel · Только просмотр');}
-   else if(N.platform==='darwin'&&data.kind==='image')editor=createMouseDocumentImage(options);
+   else if(['darwin','win32'].includes(N.platform)&&data.kind==='image')editor=createMouseDocumentImage(options);
    else{const field=document.createElement('textarea');field.className='document-text';field.spellcheck=false;field.readOnly=true;field.setAttribute('aria-readonly','true');field.setAttribute('aria-label',data.name);field.value=new TextDecoder('utf-8',{fatal:true}).decode(data.bytes);r.host.append(field);editor={getView:()=>({top:field.scrollTop,left:field.scrollLeft,start:field.selectionStart,end:field.selectionEnd}),dispose:()=>field.remove()};if(r.view){field.scrollTop=r.view.top||0;field.scrollLeft=r.view.left||0;field.setSelectionRange(r.view.start||0,r.view.end||0);}status(r,'Текстовый документ · UTF-8 · Только просмотр');}
    if(records.get(r.id)!==r||token!==r.token){editor?.dispose();throw Error('Документ закрыт');}
    r.editor=editor;r.loadedRevision=data.revision;r.revision=data.revision;return editor;
@@ -54,7 +54,7 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  async function openFile(){
   if(blocked())return;document.querySelector('#settings-dialog[open]')?.close();busy++;draw();try{const info=await N.documents('open');if(!info)return;const r=record(info);Object.assign(r,info);await activate(info.id);await ensureEditor(r);return info;}finally{busy--;draw();}
  }
- if(N.platform==='darwin'&&N.dropDocuments&&N.onDocumentsOpened){
+ if(['darwin','win32'].includes(N.platform)&&N.dropDocuments&&N.onDocumentsOpened){
   const accepts=event=>event.isTrusted&&!event.defaultPrevented&&!(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input[type="file"],[data-native-file-drop="ignore"]'));
   window.addEventListener('dragover',event=>{if(accepts(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files')){event.preventDefault();event.dataTransfer.dropEffect=blocked()?'none':'copy';}});
   window.addEventListener('drop',event=>{if(!accepts(event))return;const files=Array.from(event.dataTransfer?.files||[]);if(!files.length)return;event.preventDefault();if(blocked()){browserStatus('Дождитесь завершения действия с документом');return;}void safe(()=>N.dropDocuments(files));});

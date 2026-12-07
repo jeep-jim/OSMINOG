@@ -1,6 +1,6 @@
 'use strict';
 (() => {
- if(globalThis.MouseNative?.platform!=='darwin')return;
+ if(!['darwin','win32'].includes(globalThis.MouseNative?.platform))return;
  const icons=globalThis.MouseChromeIcons,doc=document;
  const actions={back:'back',forward:'forward',reload:'reload','ai-back':'back','ai-forward':'forward','ai-reload':'reload','ai-preview-back':'back','ai-preview-forward':'forward','ai-preview-reload':'reload',history:'history',bookmarks:'bookmark',bookmark:'bookmark',downloads:'download',flash:'flash',screenshot:'capture',settings:'settings',theme:'theme','new-tab':'add','split-x':'splitX','split-y':'splitY','new-desktop':'addWindow',desktops:'windows','open-document':'folder'};
  const ids={'new-tab':'add','emoji-button':'emoji','global-zoom-button':'text','temperature-button':'temperature','input-language-more':'down','settings-profile-flash':'flash','mouse-account-flash':'flash','desk-history-button':'history','desk-history-back':'back','desk-history-forward':'forward','desks-close':'close','desk-add':'add','library-close':'close','library-list':'menu','library-grid':'grid','mouse-extensions-button':'extensions','update-minimize':'minimize','update-close':'close'};

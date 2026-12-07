@@ -118,14 +118,14 @@
  const added=new Set(),texts=new Set(),attributes=new Set();
  function translate(text){const trim=text.trim();let value=en[trim];if(!value&&/^Закладок: \d+\. Паролей: \d+\.$/.test(trim))value=trim.replace('Закладок:','Bookmarks:').replace('Паролей:','Passwords:');if(!value&&/^\d+ записей · Сбор (включён|выключен)$/.test(trim))value=trim.replace('записей · Сбор включён','entries · Collection on').replace('записей · Сбор выключен','entries · Collection off');if(!value&&trim.includes(' — новая вкладка · ')&&trim.endsWith(' — закрыть панель.'))value=trim.replace('новая вкладка','new tab').replace('адрес','address').replace('документ','document').replace('закрыть вкладку','close tab').replace('закрыть панель','close panel');if(!value&&/^(Control\+A включено\.|Ctrl\+Alt\+S включено\.|Глобальное сочетание выключено\.)/.test(trim))value=trim.replace('Control+A включено.','Control+A is on.').replace('Ctrl+Alt+S включено.','Ctrl+Alt+S is on.').replace('Глобальное сочетание выключено.','Global shortcut is off.').replace('Снимок создаётся только по вашей команде.','Screenshots are taken only on your command.').replace('Запись экрана разрешена.','Screen recording is allowed.').replace('macOS предложит выбрать экран для одного снимка.','macOS will ask you to select a screen for one screenshot.').replace('Нужно разрешение «Запись экрана» для установленного приложения.','The installed app needs Screen Recording permission.');if(!value&&/^Установлена актуальная версия [0-9.]+$/.test(trim))value=trim.replace('Установлена актуальная версия','You are up to date ·');if(!value&&/^Доступна версия [0-9.]+$/.test(trim))value=trim.replace('Доступна версия','Version available ·');if(!value&&/^Скачивание: [0-9]+%$/.test(trim))value=trim.replace('Скачивание:','Downloading:');if(!value&&/^v[0-9.]+ · Обновить$/.test(trim))value=trim.replace('Обновить','Update');if(!value&&trim.startsWith('Control+A —'))value='Control+A — Mac screen capture · ⌘A — select all · ⌘L — address · ⌘T — new tab · ⌘W — close tab · ⌃⌘F — full screen · Esc — exit full screen · ⌘Q — quit';return value?text.replace(trim,value):text}
  function canonical(text,platform=globalThis.MouseNative?.platform){
-  if(platform!=='darwin')return text;const trim=text.trim();let value=macAliases.get(trim);
+  if(!['darwin','win32'].includes(platform))return text;const trim=text.trim();let value=macAliases.get(trim);
   if(!value)for(const [old,next]of [['Раскладка текущего стола:','Расположение окон текущей комнаты:'],['Рабочие столы · Непрочитано по счётчикам сайтов:','Комнаты · Непрочитано по счётчикам сайтов:'],['Предыдущая сетка · ','Предыдущее расположение окон · '],['Повторить изменение · ','Повторить изменение расположения окон · ']])if(trim.startsWith(old)){value=next+canonical(trim.slice(old.length),platform);break;}
   return value?text.replace(trim,value):text;
  }
  function platformText(text,platform=globalThis.MouseNative?.platform){return platform==='win32'?text.replaceAll('⌃⌘F','F11').replaceAll('⌘⇧','Ctrl+Shift+').replaceAll('⌘','Ctrl+'):text;}
  function label(text,{platform=globalThis.MouseNative?.platform,locale=current}={}){
-  const source=canonical(String(text),platform),english=text=>{const trim=text.trim(),word=platform==='darwin'?macEnglish.get(trim):null;return word?text.replace(trim,word):translate(text);};let value=locale==='en'?english(source):source;
-  if(platform==='darwin'&&locale==='en'){
+  const source=canonical(String(text),platform),english=text=>{const trim=text.trim(),word=['darwin','win32'].includes(platform)?macEnglish.get(trim):null;return word?text.replace(trim,word):translate(text);};let value=locale==='en'?english(source):source;
+  if(['darwin','win32'].includes(platform)&&locale==='en'){
    const trim=source.trim();
    for(const [ru,english]of [['Расположение окон текущей комнаты:','Current room window arrangement:'],['Комнаты · Непрочитано по счётчикам сайтов:','Rooms · Unread from site counters:'],['Предыдущее расположение окон · ','Previous window arrangement · '],['Повторить изменение расположения окон · ','Redo window arrangement · '],['Окна: ','Windows: ']])if(trim.startsWith(ru)){value=source.replace(trim,english+label(trim.slice(ru.length),{platform,locale}));break;}
   }
@@ -134,7 +134,7 @@
  function roomName(room,{platform=globalThis.MouseNative?.platform,locale=current}={}){
   const name=String(room?.name||''),match=/^desk-([1-5])$/.exec(String(room?.id||''));
   // Old exact defaults are aliases on screen only, never a persisted rename.
-  return platform==='darwin'&&match&&name==='Стол '+match[1]?(locale==='en'?'Room ':'Комната ')+match[1]:name;
+  return ['darwin','win32'].includes(platform)&&match&&name==='Стол '+match[1]?(locale==='en'?'Room ':'Комната ')+match[1]:name;
  }
  function literalText(node,value){node.setAttribute('data-mouse-literal-text','');if(node.textContent!==value)node.textContent=value;}
  function literalAttribute(node,key,value){node.setAttribute('data-mouse-literal-'+key,'');if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
@@ -142,7 +142,7 @@
  function applyText(node){if(!node.parentElement?.closest(textExcluded))update(node,'text',node.data,value=>node.data=value);}
  function applyAttributes(node){if(node.closest('.pane-title,.tab-title'))return;for(const key of ['title','aria-label','placeholder'])if(node.hasAttribute(key)&&!node.hasAttribute('data-mouse-literal-'+key))update(node,key,node.getAttribute(key),value=>node.setAttribute(key,value));}
  function walkText(root){const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walk.nextNode()))applyText(node);}
- function apply(locale){globalThis.MouseDesktopSlide?.trace?.('locale.begin');try{const next=locale==='en'?'en':'ru',changed=next!==current;current=next;if(document.documentElement.lang!==current)document.documentElement.lang=current;if(globalThis.MouseNative?.platform==='darwin')document.title=current==='en'?'Mouse Home':'Дом Mouse';walkText(document.body);for(const node of document.querySelectorAll(attributeSelector))applyAttributes(node);if(changed)for(const listener of localeListeners)listener(current);}finally{globalThis.MouseDesktopSlide?.trace?.('locale.end');}}
+ function apply(locale){globalThis.MouseDesktopSlide?.trace?.('locale.begin');try{const next=locale==='en'?'en':'ru',changed=next!==current;current=next;if(document.documentElement.lang!==current)document.documentElement.lang=current;if(['darwin','win32'].includes(globalThis.MouseNative?.platform))document.title=current==='en'?'Mouse Home':'Дом Mouse';walkText(document.body);for(const node of document.querySelectorAll(attributeSelector))applyAttributes(node);if(changed)for(const listener of localeListeners)listener(current);}finally{globalThis.MouseDesktopSlide?.trace?.('locale.end');}}
  function covered(node,roots){for(let parent=node;parent;parent=parent.parentElement)if(roots.has(parent))return true;return false;}
  function flush(){
   pending=false;const roots=new Set([...added].filter(node=>document.body.contains(node))),changedText=[...texts],changedAttributes=[...attributes];added.clear();texts.clear();attributes.clear();

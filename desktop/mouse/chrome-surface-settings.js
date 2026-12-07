@@ -25,7 +25,7 @@
   return match?'#'+(match[1].length===3?Array.from(match[1],c=>c+c).join(''):match[1]).toUpperCase():null;
  }
  function markup({heading,platform}){
-  const mac=platform==='darwin';
+  const mac=['darwin','win32'].includes(platform);
   const colorControl=(def,field,label)=>{
    const suffix=field==='endColor'?'end-color':'color',id='surface-'+def.id+'-'+suffix,value=field==='endColor'?'#121B2A':'#253144',title=label+': '+def.title;
    return `<div class="surface-color-field" ${field==='endColor'?`data-surface-gradient="${def.id}"`:''}><label for="${id}-value" ${field==='color'?`data-surface-color-label="${def.id}"`:''}>${label}</label><div class="surface-color-control"><input type="color" id="${id}" data-surface="${def.id}" data-surface-field="${field}" value="${value}" aria-label="${title}"><input type="text" class="surface-color-code" id="${id}-value" data-surface="${def.id}" data-surface-hex="${field}" value="${value}" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="HEX · ${title}" aria-describedby="${id}-hint"><button type="button" class="surface-color-pick" data-surface="${def.id}" data-surface-pick="${field}" title="Взять цвет с экрана" aria-label="Пипетка · ${title}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M12 7l5 5-8 8H4v-5Z"/><path d="m15 6 3-3a2.1 2.1 0 0 1 3 3l-3 3"/></svg></button></div><div class="surface-color-actions"><button type="button" data-surface="${def.id}" data-surface-copy="${field}">Копировать</button><button type="button" data-surface="${def.id}" data-surface-paste="${field}">Вставить</button></div><small id="${id}-hint" class="surface-color-hint" aria-live="polite"></small></div>`;
@@ -84,11 +84,13 @@
      const p=presets.find(item=>item.id===button.dataset.surfacePreset),colors=p[selected];button.style.setProperty('--surface-swatch',A.surfaceCSS({...value,color:colors[0],endColor:colors[1],opacity:100}));button.setAttribute('aria-pressed',String(value.color===colors[0]&&(value.mode==='solid'||value.endColor===colors[1])));
     }
     let paint=glass?A.glassCSS(model.appearance,selected,name):A.surfaceCSS(value);
-    if(N.platform==='darwin'&&name!=='workspace'&&!glass&&!saved?.[name])paint=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,selected,name,{workspace:{left:0,top:22,width:300,height:75},bounds:{left:0,width:300}}));
+    if(['darwin','win32'].includes(N.platform)&&name!=='workspace'&&!glass&&!saved?.[name])paint=A.defaultChromeCSS(A.defaultChromePaint(model.appearance,selected,name,{workspace:{left:0,top:22,width:300,height:75},bounds:{left:0,width:300}}));
     preview.style.setProperty('--preview-'+name,paint);
    }
    $('#surface-theme-reset').disabled=!configured;
    $('#surface-theme-note').textContent=model.privateMode?'В инкогнито цвета действуют только в этой сессии.':configured?'Цвета настроены для этой темы.':'Используются стандартные цвета этой темы.';
+   const material=model.materialState,glass=A.glassSettings(model.appearance);
+   if(N.platform==='win32'&&(glass.top||glass.bottom)&&material&&!material.effective?.top&&!material.effective?.bottom)$('#surface-theme-note').textContent=material.reducedTransparency||material.highContrast?(model.locale==='en'?'Windows accessibility settings keep the panels opaque. Your colors are preserved.':'Настройки доступности Windows оставляют панели непрозрачными. Ваши цвета сохранены.'):(model.locale==='en'?'System glass is unavailable in this Windows session. Your colors are preserved.':'Системное стекло недоступно в этом сеансе Windows. Ваши цвета сохранены.');
   }
   for(const button of $$('[data-surface-theme]'))button.addEventListener('click',()=>{setTheme(button.dataset.surfaceTheme);sync();});
   for(const button of $$('[data-surface-theme-preset]'))button.addEventListener('click',()=>{
@@ -124,7 +126,7 @@
   async function clipboard(button,action){
    const field=button.dataset[action==='copy'?'surfaceCopy':'surfacePaste'],input=code(button.dataset.surface,field),saved=context(),draft=input.value;
    try{
-    if(typeof N.colorClipboard!=='function')throw Error('Буфер обмена недоступен. Используйте ⌘C и ⌘V в поле цвета.');
+    if(typeof N.colorClipboard!=='function')throw Error('Буфер обмена недоступен. Используйте '+(N.platform==='win32'?'Ctrl+C и Ctrl+V':'⌘C и ⌘V')+' в поле цвета.');
     if(action==='copy'&&!commit(input,{final:true}))return;
     const result=await N.colorClipboard(action,action==='copy'?parseHex(input.value):undefined);
     if(!current(saved)||action==='paste'&&input.value!==draft)return;

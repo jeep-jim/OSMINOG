@@ -33,23 +33,23 @@ async function roomSlotFixture({platform='darwin',configure=()=>{}}={}){
  const describe=desk=>service.state().desktops.items.find(item=>item.id===desk),request=(desk,position,extra={})=>({desk,from:service.bank.active,key:describe(desk)?.roomSlotKey,position,...extra}),call=args=>f.handlers.get('mouse:desktops')({trusted:true},'open-room-slot',args);
  return Object.assign(f,{service,describe,request,call});
 }
-test('Mac Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts',async()=>{
- const f=await roomSlotFixture(),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'}),initial=f.describe('desk-3').roomSlotKey,before=structuredClone(f.saved);
+for(const platform of ['darwin','win32']) test('Desktop Home slot keys ignore page titles and cached pixels but reject changed room, privacy and shell contexts'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'}),initial=f.describe('desk-3').roomSlotKey,before=structuredClone(f.saved);
  assert.match(initial,/^[a-f0-9]{64}$/);f.b.tabs.get(page.id).title='Different title';f.b.tabs.get(page.id).favicon='different-icon';
  assert.equal(f.describe('desk-3').roomSlotKey,initial);s.previews.cache.set('irrelevant',{bytes:0});assert.equal(f.describe('desk-3').roomSlotKey,initial);assert.deepEqual(f.saved,before);assert.deepEqual(f.layouts,[]);
  const stale=f.request('desk-3',0);s.previews.clear();await assert.rejects(f.call(stale),/Комната уже изменилась/);
  const afterClear=f.describe('desk-3').roomSlotKey;assert.notEqual(afterClear,initial);f.win.webContents.emit('did-start-navigation',{},'file://shell',false,true);assert.notEqual(f.describe('desk-3').roomSlotKey,afterClear);
  const afterNavigation=f.describe('desk-3').roomSlotKey;await f.handlers.get('mouse:desktops')({trusted:true},'switch',{id:'desk-1',from:'desk-3'});await f.handlers.get('mouse:desktops')({trusted:true},'switch',{id:'desk-3',from:'desk-1'});assert.notEqual(f.describe('desk-3').roomSlotKey,afterNavigation);
- const privateRoom=await roomSlotFixture();privateRoom.b.privateMode=true;assert.notEqual(privateRoom.describe('desk-3').roomSlotKey,f.describe('desk-3').roomSlotKey);await assert.rejects(privateRoom.call(f.request('desk-3',0)),/Комната уже изменилась/);privateRoom.b.dispose();f.b.dispose();
- for(const platform of ['linux','win32']){const other=await roomSlotFixture({platform});assert.equal(other.describe('desk-3').roomSlotKey,undefined);await assert.rejects(other.call({desk:'desk-3',from:'desk-3',key:'a'.repeat(64),position:0}),/Unknown desktop action/);assert.equal(other.b.tabs.size,0);other.b.dispose();}
+ const privateRoom=await roomSlotFixture({platform});privateRoom.b.privateMode=true;assert.notEqual(privateRoom.describe('desk-3').roomSlotKey,f.describe('desk-3').roomSlotKey);await assert.rejects(privateRoom.call(f.request('desk-3',0)),/Комната уже изменилась/);privateRoom.b.dispose();f.b.dispose();
+ for(const platform of ['linux']){const other=await roomSlotFixture({platform});assert.equal(other.describe('desk-3').roomSlotKey,undefined);await assert.rejects(other.call({desk:'desk-3',from:'desk-3',key:'a'.repeat(64),position:0}),/Unknown desktop action/);assert.equal(other.b.tabs.size,0);other.b.dispose();}
 });
-test('Mac Home context cleanup retains its shell emitter after the native window getter is destroyed',async()=>{
- const f=await roomSlotFixture(),shell=f.win.webContents;assert.ok(shell.listenerCount('did-start-navigation')>0);f.win.isDestroyed=()=>true;
+for(const platform of ['darwin','win32']) test('Desktop Home context cleanup retains its shell emitter after the native window getter is destroyed'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),shell=f.win.webContents;assert.ok(shell.listenerCount('did-start-navigation')>0);f.win.isDestroyed=()=>true;
  Object.defineProperty(f.win,'webContents',{get(){throw Error('Native BrowserWindow has been destroyed');}});
  assert.doesNotThrow(()=>f.b.dispose());assert.equal(f.b.disposed,true);assert.equal(shell.listenerCount('did-start-navigation'),0);assert.doesNotThrow(()=>f.b.dispose());
 });
-test('Mac Home fills exactly the selected empty room leaf without selecting it or displacing live windows',async()=>{
- const f=await roomSlotFixture(),s=f.service,current=await f.b.command('open',{url:'https://current.test/'}),placed=await f.b.command('open',{url:'https://placed.test/'}),outside=await f.b.command('open',{url:'https://outside.test/'}),side=await f.b.command('open',{url:'https://side.test/',lane:'side'});
+for(const platform of ['darwin','win32']) test('Desktop Home fills exactly the selected empty room leaf without selecting it or displacing live windows'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),s=f.service,current=await f.b.command('open',{url:'https://current.test/'}),placed=await f.b.command('open',{url:'https://placed.test/'}),outside=await f.b.command('open',{url:'https://outside.test/'}),side=await f.b.command('open',{url:'https://side.test/',lane:'side'});
  for(const page of [placed,outside,side])s.bank.members[page.id]='desk-1';s.state();const room=s.bank.items.find(d=>d.id==='desk-1');
  room.layout={...room.layout,tree:L.preset(3),slots:{p1:placed.id},pinnedPanes:{p1:placed.id},tabOrder:[outside.id,placed.id,side.id],active:'p1',aiOpen:true,aiId:side.id};await s.flush();
  const active=structuredClone(s.preferences()),tree=structuredClone(room.layout.tree),objects=new Map(f.b.tabs),emitted=[];f.b.emit=()=>{const state=f.b.state();emitted.push(state);return state;};
@@ -59,13 +59,13 @@ test('Mac Home fills exactly the selected empty room leaf without selecting it o
  for(const state of emitted){const target=state.desktops.items.find(d=>d.id==='desk-1');if(target.tabs.some(tab=>tab.id===result.created.id))assert.equal(target.slots.p2,result.created.id,'No emitted intermediate tab exists outside its requested slot');}
  assert.ok(result.state.snapshot.revision>emitted.at(-1).snapshot.revision);const restarted=new DesktopBank(f.saved.mouseDesktopsV1,f.saved.quadroPreferences,'darwin');assert.equal(restarted.members[result.created.id],'desk-1');assert.equal(restarted.items.find(d=>d.id==='desk-1').layout.slots.p2,result.created.id);assert.ok(!JSON.stringify(f.saved).includes('roomSlotKey'));assert.equal(s.bank.members[current.id],'desk-3');f.b.dispose();
 });
-test('Mac Home placeholder adds one leaf around an unpinned window and preserves all existing tree branches and outside tabs',async()=>{
- const f=await roomSlotFixture(),s=f.service,one=await f.b.command('open',{url:'https://one.test/'}),two=await f.b.command('open',{url:'https://two.test/'}),outside=await f.b.command('open',{url:'https://outside.test/'});
+for(const platform of ['darwin','win32']) test('Desktop Home placeholder adds one leaf around an unpinned window and preserves all existing tree branches and outside tabs'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),s=f.service,one=await f.b.command('open',{url:'https://one.test/'}),two=await f.b.command('open',{url:'https://two.test/'}),outside=await f.b.command('open',{url:'https://outside.test/'});
  await s.savePreferences({...s.preferences(),tree:{axis:'x',ratio:.31,a:{id:'p1'},b:{id:'p2'}},slots:{p1:one.id,p2:two.id},tabOrder:[two.id,outside.id,one.id]});await f.handlers.get('mouse:desktops')({trusted:true},'pin-pane',{pane:'p1',id:one.id,pinned:true});const before=structuredClone(s.preferences());
  const result=await f.call(f.request('desk-3',11,{preferences:s.preferences()})),p=s.preferences();assert.equal(L.leaves(p.tree).length,3);assert.equal(p.tree.axis,before.tree.axis);assert.equal(p.tree.ratio,before.tree.ratio);assert.deepEqual(p.tree.a,before.tree.a);assert.equal(p.slots.p1,one.id);assert.equal(p.slots.p2,two.id);assert.equal(p.slots[result.created.pane],result.created.id);assert.equal(p.tabOrder.length,4);assert.deepEqual(p.tabOrder.slice(0,3),before.tabOrder);assert.equal(p.active,result.created.pane);assert.ok(L.preservesPins(before,p));assert.ok(!Object.values(p.slots).includes(outside.id));assert.equal(f.b.tabs.size,4);f.b.dispose();
 });
-test('Mac Home rejects occupied, pinned, full, stale and forged slot requests without accepting side preferences',async()=>{
- const f=await roomSlotFixture(),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'});
+for(const platform of ['darwin','win32']) test('Desktop Home rejects occupied, pinned, full, stale and forged slot requests without accepting side preferences'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'});
  async function rejected(args,pattern){const before=s.bank.snapshot(),tabs=[...f.b.tabs.keys()],saved=structuredClone(f.saved);await assert.rejects(f.call(args),pattern);assert.deepEqual(s.bank.snapshot(),before);assert.deepEqual([...f.b.tabs.keys()],tabs);assert.deepEqual(f.saved,saved);}
  await s.savePreferences({...s.preferences(),slots:{p1:page.id}});await rejected(f.request('desk-3',0),/уже занято/);
  await s.savePreferences({...s.preferences(),slots:{}});await f.handlers.get('mouse:desktops')({trusted:true},'pin-pane',{pane:'p1',id:'',pinned:true});await rejected(f.request('desk-3',0),/открепите/);await rejected(f.request('desk-3',11),/нет свободного/);
@@ -78,39 +78,39 @@ test('Mac Home rejects occupied, pinned, full, stale and forged slot requests wi
  await rejected(f.request('desk-1',0,{position:1.5}),/Некорректное/);await rejected(f.request('desk-1',0,{key:'forged'}),/Некорректное/);
  await assert.rejects(f.handlers.get('mouse:desktops')({},'open-room-slot',f.request('desk-1',0)),/Untrusted/);f.b.dispose();
 });
-test('Mac Home serializes duplicate clicks and refuses a queued private or locked context before creating a page',async()=>{
- const f=await roomSlotFixture(),s=f.service,args=f.request('desk-1',0),results=await Promise.allSettled([f.call(args),f.call(args)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.match(results.find(r=>r.status==='rejected').reason.message,/Комната уже изменилась/);assert.equal(f.b.tabs.size,1);
+for(const platform of ['darwin','win32']) test('Desktop Home serializes duplicate clicks and refuses a queued private or locked context before creating a page'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),s=f.service,args=f.request('desk-1',0),results=await Promise.allSettled([f.call(args),f.call(args)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.match(results.find(r=>r.status==='rejected').reason.message,/Комната уже изменилась/);assert.equal(f.b.tabs.size,1);
  let release;const hold=new Promise(resolve=>release=resolve);s.previews.capture=()=>hold;const blocker=f.handlers.get('mouse:desktops')({trusted:true},'previews',{});await Promise.resolve();
  const queued=f.call(f.request('desk-2',0)),failure=assert.rejects(queued,/недоступно/);f.allowed=false;release();await blocker;await failure;assert.equal(f.b.tabs.size,1);assert.deepEqual(s.bank.items.find(d=>d.id==='desk-2').layout.slots,{});
  f.allowed=true;s.previews.lock();await assert.rejects(f.call(f.request('desk-2',0)),/недоступно/);s.previews.unlock();f.win.isVisible=()=>false;await assert.rejects(f.call(f.request('desk-2',0)),/недоступно/);f.b.dispose();
 });
-test('Mac Home rolls back a failed durable write including pending layout history and permits a later retry',async()=>{
- const f=await roomSlotFixture(),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'});await s.savePreferences({...s.preferences(),tree:L.preset(2),slots:{p1:page.id}},{reason:'resize',group:'drag',commit:false});
+for(const platform of ['darwin','win32']) test('Desktop Home rolls back a failed durable write including pending layout history and permits a later retry'+' · '+platform,async()=>{
+ const f=await roomSlotFixture({platform}),s=f.service,page=await f.b.command('open',{url:'https://owned.test/'});await s.savePreferences({...s.preferences(),tree:L.preset(2),slots:{p1:page.id}},{reason:'resize',group:'drag',commit:false});
  const before=s.bank.snapshot(),groups=structuredClone([...s.bank.historyGroups]),saved=structuredClone(f.saved),write=f.store.set;let fail=true;
  f.store.set=async value=>{if(fail){fail=false;throw Error('Disk unavailable');}return write(value);};await assert.rejects(f.call(f.request('desk-1',0,{preferences:s.preferences()})),/Disk unavailable/);
  assert.equal(f.b.tabs.size,1);assert.equal(f.b.tabs.get(page.id).url,'https://owned.test/');assert.deepEqual(s.bank.snapshot(),before);assert.deepEqual([...s.bank.historyGroups],groups);assert.deepEqual(f.saved,saved);const pending=s.bank.historyGroups.get('desk-3');assert.equal(pending.entry,s.bank.current().history.past.at(-1),'The restored gesture still points to its actual undo entry');
  const retry=await f.call(f.request('desk-1',0,{preferences:s.preferences()}));assert.equal(s.bank.items.find(room=>room.id==='desk-1').layout.slots.p1,retry.created.id);assert.equal(f.b.tabs.size,2);f.b.dispose();
 });
-test('Mac Home rollback retains unrelated windows opened or closed while the blank-page save awaits a context change',async()=>{
+for(const platform of ['darwin','win32']) test('Desktop Home rollback retains unrelated windows opened or closed while the blank-page save awaits a context change'+' · '+platform,async()=>{
  let release,started;const gate=new Promise(resolve=>release=resolve),began=new Promise(resolve=>started=resolve);
- const f=await roomSlotFixture({configure:f=>{const old=f.b.command;f.b.command=async function(action,args){const result=await old.call(this,action,args);if(action==='open'&&args.url==='mouse://start'){started();await gate;}return result;};}}),s=f.service,closing=await f.b.command('open',{url:'https://close.test/'}),keep=await f.b.command('open',{url:'https://keep.test/'});
+ const f=await roomSlotFixture({platform,configure:f=>{const old=f.b.command;f.b.command=async function(action,args){const result=await old.call(this,action,args);if(action==='open'&&args.url==='mouse://start'){started();await gate;}return result;};}}),s=f.service,closing=await f.b.command('open',{url:'https://close.test/'}),keep=await f.b.command('open',{url:'https://keep.test/'});
  await s.savePreferences({...s.preferences(),tree:L.preset(2),slots:{p1:keep.id}});const creation=f.call(f.request('desk-3',1,{preferences:s.preferences()})),failure=assert.rejects(creation,/недоступно|Комната уже изменилась/);await began;
  const pending=[...f.b.tabs.keys()].find(id=>![closing.id,keep.id].includes(id));await assert.rejects(f.b.command('navigate',{id:pending,url:'https://too-early.test/'}),/ещё выполняется/);await assert.rejects(f.b.command('close',{id:pending}),/ещё выполняется/);
  const concurrent=await f.b.command('open',{url:'https://concurrent.test/'});await f.b.command('close',{id:closing.id});f.allowed=false;s.previews.clear();release();await failure;
  assert.deepEqual(new Set(f.b.tabs.keys()),new Set([keep.id,concurrent.id]));assert.equal(s.bank.members[concurrent.id],'desk-3');assert.deepEqual(s.preferences().tree,L.preset(2));assert.deepEqual(s.preferences().slots,{p1:keep.id});assert.deepEqual(new Set(s.preferences().tabOrder),new Set([keep.id,concurrent.id]));assert.ok(!Object.values(s.preferences().slots).includes(concurrent.id));assert.equal(Object.keys(s.bank.members).length,2);f.b.dispose();
 });
-test('Mac tray state exposes only each live website explicit title count and respects site, room, lock and privacy policy',async()=>{
- const {TrayNotifications}=require('./mouse-tray-notifications.cjs'),f=await roomSlotFixture(),s=f.service;let available=true;f.b.mouseTrayNotifications=await new TrayNotifications({store:f.store,isAvailable:()=>available}).initialize();
+for(const platform of ['darwin','win32']) test('Desktop tray state exposes only each live website explicit title count and respects site, room, lock and privacy policy'+' · '+platform,async()=>{
+ const {TrayNotifications}=require('./mouse-tray-notifications.cjs'),f=await roomSlotFixture({platform}),s=f.service;let available=true;f.b.mouseTrayNotifications=await new TrayNotifications({store:f.store,isAvailable:()=>available}).initialize();
  const rows=[['https://mail.test/inbox','(12) Inbox',12],['https://mail.test/other','[3] Other inbox',3],['http://chat.test/','Chat (100)',100],['https://plain.test/','2026 Messages',0],['https://user:secret@private.test/','(8) Invalid URL',0],['mouse://start','(9) Internal',0]];
  const ids=[];for(const [url,title]of rows){const opened=await f.b.command('open',{url});f.b.tabs.get(opened.id).title=title;ids.push(opened.id);}s.bank.members[ids[1]]='desk-1';const before=s.bank.snapshot(),read=()=>new Map(s.state().desktops.items.flatMap(room=>room.tabs.map(tab=>[tab.id,{desk:room.id,count:tab.trayUnread}])));
  let counts=read();for(let i=0;i<ids.length;i++)assert.equal(counts.get(ids[i]).count,rows[i][2]);assert.equal(counts.get(ids[1]).desk,'desk-1');await f.b.mouseTrayNotifications.setEnabled('https://mail.test/any',false);counts=read();assert.equal(counts.get(ids[0]).count,0);assert.equal(counts.get(ids[1]).count,0);assert.equal(counts.get(ids[2]).count,100);
  s.previews.lock();assert.ok([...read().values()].every(tab=>tab.count===0));s.previews.unlock();assert.equal(read().get(ids[2]).count,100);available=false;f.b.tabs.get(ids[2]).title='(101) Chat';assert.ok([...read().values()].every(tab=>tab.count===0));available=true;assert.equal(read().get(ids[2]).count,101);
  assert.deepEqual(s.bank.snapshot().items.map(room=>room.layout.tree),before.items.map(room=>room.layout.tree));assert.deepEqual(f.layouts,[]);f.b.dispose();
- for(const platform of ['linux','win32']){const other=await roomSlotFixture({platform}),page=await other.b.command('open',{url:'https://mail.test/'});other.b.tabs.get(page.id).title='(4) Inbox';assert.ok(other.service.state().desktops.items.flatMap(room=>room.tabs).every(tab=>!Object.hasOwn(tab,'trayUnread')));other.b.dispose();}
+ for(const platform of ['linux']){const other=await roomSlotFixture({platform}),page=await other.b.command('open',{url:'https://mail.test/'});other.b.tabs.get(page.id).title='(4) Inbox';assert.ok(other.service.state().desktops.items.flatMap(room=>room.tabs).every(tab=>!Object.hasOwn(tab,'trayUnread')));other.b.dispose();}
 });
-test('Mac room-thumbnail IPC reads only its owned cache and never mutates layout or profile state',async()=>{
+for(const platform of ['darwin','win32']) test('Desktop room-thumbnail IPC reads only its owned cache and never mutates layout or profile state'+' · '+platform,async()=>{
  const f=fixture(),page=f.b.make();page.url='https://owned.test/';page.visible=false;
- const service=await install({...f,browser:f.b,platform:'darwin',trusted:event=>{if(event.trusted!==true)throw Error('Untrusted frame');}});
+ const service=await install({...f,browser:f.b,platform,trusted:event=>{if(event.trusted!==true)throw Error('Untrusted frame');}});
  service.previews.fromBitmap=()=>({toJPEG:()=>Buffer.from('owned cached pixels')});
  service.previews.rememberImage(page.id,{getSize:()=>({width:8,height:6}),resize:()=>({toBitmap:()=>Buffer.alloc(8*6*4)})},{page,epoch:0,url:page.url,desk:'desk-3'});
  service.previews.capture=service.previews.captureOne=()=>assert.fail('Room thumbnails are cache-only');
@@ -124,14 +124,14 @@ test('Mac room-thumbnail IPC reads only its owned cache and never mutates layout
  assert.deepEqual(await call({id:page.id,desk:'desk-3'}),result);service.previews.lock();assert.deepEqual(await call({id:page.id,desk:'desk-3'}),empty);
  f.b.dispose();await assert.rejects(call({id:page.id,desk:'desk-3'}),/закрыто/);
 });
-test('room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache',async()=>{
- for(const platform of ['win32','linux']){
-  const f=fixture(),service=await install({...f,browser:f.b,platform,trusted:()=>{}});service.previews.roomThumbnail=()=>assert.fail('Only Mac enables this action');
+for(const platform of ['darwin','win32']) test('room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache'+' · '+platform,async()=>{
+ for(const platform of ['linux']){
+  const f=fixture(),service=await install({...f,browser:f.b,platform,trusted:()=>{}});service.previews.roomThumbnail=()=>assert.fail('Only supported desktops enable this action');
   assert.deepEqual(await f.handlers.get('mouse:desktops')({},'room-thumbnail',{id:'p1',desk:'desk-3'}),{src:'',capturedAt:0,url:''});f.b.dispose();
  }
  const normal=fixture(),privateWorkspace=fixture(),nativeHandlers=new Map(),shell={},nativeIPC={handle:(name,handler)=>nativeHandlers.set(name,handler)},router=require('./mouse-private-core.cjs').installIPCSwitch(nativeIPC,()=>shell);
- const normalService=await install({...normal,browser:normal.b,platform:'darwin',ipcMain:nativeIPC,trusted:()=>{}});
- privateWorkspace.b.privateMode=true;const privateService=await install({...privateWorkspace,browser:privateWorkspace.b,platform:'darwin',trusted:()=>{}});
+ const normalService=await install({...normal,browser:normal.b,platform,ipcMain:nativeIPC,trusted:()=>{}});
+ privateWorkspace.b.privateMode=true;const privateService=await install({...privateWorkspace,browser:privateWorkspace.b,platform,trusted:()=>{}});
  normalService.previews.roomThumbnail=()=>({src:'normal',capturedAt:1,url:'normal'});privateService.previews.roomThumbnail=()=>({src:'private',capturedAt:2,url:'private'});
  const invoke=()=>nativeHandlers.get('mouse:desktops')({sender:shell},'room-thumbnail',{id:'same',desk:'desk-3'});
  assert.equal((await invoke()).src,'normal');router.use(privateWorkspace.handlers);assert.equal((await invoke()).src,'private');router.use(null);assert.equal((await invoke()).src,'normal');

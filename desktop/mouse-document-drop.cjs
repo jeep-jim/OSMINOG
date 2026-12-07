@@ -3,7 +3,7 @@ const path=require('node:path');
 const CHANNEL='mouse:document-drop',OPENED='mouse:documents-opened';
 const webURL=value=>typeof value==='string'&&/^https?:\/\//i.test(value);
 function install({win,ipcMain,trusted,documents,getBrowser,isTransition=()=>false,powerMonitor,platform=process.platform}){
- if(platform!=='darwin')return{dispose(){}};
+ if(!['darwin','win32'].includes(platform))return{dispose(){}};
  const shell=win.webContents;let disposed=false,locked=false,generation=0,pending=false;
  const live=()=>!disposed&&!locked&&!isTransition()&&!win.isDestroyed()&&!shell.isDestroyed()&&win.isVisible()&&!win.isMinimized?.();
  function owner(event){

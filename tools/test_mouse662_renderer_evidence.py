@@ -126,10 +126,10 @@ class RendererEvidenceTest(unittest.TestCase):
                 patch.object(READER, 'verify_input_correction', return_value={'passed': True}) as correction:
             result = READER.verify(self.root, self.root, binding)
             self.assertTrue(result['passed'])
-            notebook.assert_called_once_with(self.root / 'notebook', self.root, binding)
-            site.assert_called_once_with(self.root / 'own-site-theme', self.root, binding)
-            documents.assert_called_once_with(self.root / 'documents', self.root, binding)
-            correction.assert_called_once_with(self.root / 'input-anchor', self.root, binding)
+            notebook.assert_called_once_with(self.root / 'notebook', self.root, binding, 'darwin')
+            site.assert_called_once_with(self.root / 'own-site-theme', self.root, binding, 'darwin')
+            documents.assert_called_once_with(self.root / 'documents', self.root, binding, 'darwin')
+            correction.assert_called_once_with(self.root / 'input-anchor', self.root, binding, 'darwin')
             for bad in ({**binding, 'sha': 'short'}, {**binding, 'attempt': '0'}, {**binding, 'runId': 123}):
                 with self.subTest(binding=bad), self.assertRaises(ValueError):
                     READER.verify(self.root, self.root, bad)

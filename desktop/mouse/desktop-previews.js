@@ -59,7 +59,7 @@ globalThis.MouseDesktopPreview={
  },
  clearIcons(){mousePreviewIcons.clear();},
  render(host,desk,{N,large=false,tree=desk.tree,...options}={}){
-  if(N?.platform==='darwin'&&large){mousePreviewRoomGrid(host,desk,{N,...options});return;}
+  if(['darwin','win32'].includes(N?.platform)&&large){mousePreviewRoomGrid(host,desk,{N,...options});return;}
   host.classList.remove('desk-preview-room-grid');
   const panes=desk.preview?.panes||[],lookup=new Map(panes.map(p=>[p.pane,p]));
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};

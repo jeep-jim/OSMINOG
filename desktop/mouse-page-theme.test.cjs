@@ -156,10 +156,10 @@ test('generic sheets loaded later and adopted CSS activate on load without scann
  const old=f.replace({'data-theme':'dark','data-new-root':'true'});await f.flush();assert.equal(old.getAttribute('data-theme'),'dark');assert.equal(f.document.documentElement.getAttribute('data-theme'),'light');f.controller.dispose();
 });
 
-test('Mac owned HTTPS site follows both native themes with its actual dark-default CSS contract',async()=>{
+for(const platform of ['darwin','win32']) test('Desktop owned HTTPS site follows both native themes with its actual dark-default CSS contract'+' · '+platform,async()=>{
  for(const url of ['https://mouse.black/','https://www.mouse.black/en/?lang=en']){
   const authored={'data-theme':'dark',class:'site','data-static-language':'ru'};
-  const f=fixture({url,platform:'darwin',attrs:authored,sheets:[rules(':root',':root[data-theme="light"]')]}),root=f.document.documentElement;
+  const f=fixture({url,platform,attrs:authored,sheets:[rules(':root',':root[data-theme="light"]')]}),root=f.document.documentElement;
   assert.equal(f.writes(),0,'The preference remains disabled until native state enables it');
   f.controller.setEnabled(true);assert.equal(root.getAttribute('data-theme'),'light');
   f.setDark(true);assert.equal(root.getAttribute('data-theme'),'dark');
@@ -169,8 +169,8 @@ test('Mac owned HTTPS site follows both native themes with its actual dark-defau
  }
 });
 
-test('Mac owned-site adapter restores absent and latest authored themes across root replacement and page suspension',async()=>{
- const f=fixture({url:'https://mouse.black/',platform:'darwin',attrs:{class:'owned'}}),root=f.document.documentElement;
+for(const platform of ['darwin','win32']) test('Desktop owned-site adapter restores absent and latest authored themes across root replacement and page suspension'+' · '+platform,async()=>{
+ const f=fixture({url:'https://mouse.black/',platform,attrs:{class:'owned'}}),root=f.document.documentElement;
  f.controller.setEnabled(true);assert.equal(root.getAttribute('data-theme'),'light');
  f.controller.setEnabled(false);assert.deepEqual(root.snapshot(),{class:'owned'});
  f.controller.setEnabled(true);f.setDark(true);root.setAttribute('data-theme','light');await f.flush();
@@ -186,8 +186,8 @@ test('owned-site exception never expands to lookalike origins, credentials or ot
  const urls=['http://mouse.black/','https://mouse.black:444/','https://mouse.black.evil.example/',
   'https://www.mouse.black.evil.example/','https://evil.example/mouse.black','https://sub.mouse.black/',
   'https://mouse.black./','https://user@mouse.black/','https://mouse.black@evil.example/'];
- const cases=[...urls.map(url=>({url,platform:'darwin'})),
-  ...['win32','linux',undefined].map(platform=>({url:'https://mouse.black/',platform}))];
+ const cases=[...['darwin','win32'].flatMap(platform=>urls.map(url=>({url,platform}))),
+  ...['linux',undefined].map(platform=>({url:'https://mouse.black/',platform}))];
  for(const options of cases){
   const f=fixture({...options,attrs:{'data-theme':'dark'},sheets:[rules(':root',':root[data-theme="light"]')]});
   f.controller.setEnabled(true);f.setDark(true);f.setDark(false);await f.flush();
@@ -204,7 +204,7 @@ test('the shipped page preload forwards its native platform into the owned-site 
    require(name){assert.equal(name,'electron');return{contextBridge:{exposeInMainWorld(){assert.fail('No page-callable theme bridge');}},ipcRenderer:{send(){},
     invoke:async channel=>{invoked.push(channel);return{enabled:true,revision:0};},on:(name,fn)=>listeners.set(name,fn),removeListener:(name,fn)=>{if(listeners.get(name)===fn)listeners.delete(name);}}};}};
   vm.runInNewContext(source,context,{timeout:1000});await new Promise(setImmediate);await f.flush();
-  assert.deepEqual(invoked,[theme.CHANNEL]);assert.equal(f.document.documentElement.getAttribute('data-theme'),platform==='darwin'?'light':'dark');
+  assert.deepEqual(invoked,[theme.CHANNEL]);assert.equal(f.document.documentElement.getAttribute('data-theme'),['darwin','win32'].includes(platform)?'light':'dark');
   listeners.get(theme.CHANNEL)({}, {enabled:false,revision:1});assert.equal(f.document.documentElement.getAttribute('data-theme'),'dark');
   f.window.emit('pagehide');assert.equal(f.frames.size,0);
  }

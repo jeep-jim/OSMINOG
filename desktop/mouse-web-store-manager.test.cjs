@@ -4,15 +4,15 @@ const CRX=require('./mouse-extension-crx.cjs'),{packageZip}=require('./mouse-doc
 const {EventEmitter}=require('node:events'),{Readable}=require('node:stream');
 const {inspectStoreManifest}=require('./mouse-web-store-manager.cjs');
 const iconPNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jCSsAAAAASUVORK5CYII=','base64');
-test('Mac Store icons try verified action resources and valid fallback sizes without accepting outside paths',()=>{
+for(const platform of ['darwin','win32']) test('Desktop Store icons try verified action resources and valid fallback sizes without accepting outside paths'+' · '+platform,()=>{
  const manifest={manifest_version:3,name:'Owned icon fixture',version:'1',icons:{32:'missing.png',48:'safe.png'},action:{default_icon:{32:'../outside.png',48:'action.png'}}},files=new Map([['safe.png',iconPNG],['action.png',Buffer.from('not PNG')],['../outside.png',iconPNG]]);
- assert.equal(inspectStoreManifest(manifest,files,{platform:'darwin'}).icon,'data:image/png;base64,'+iconPNG.toString('base64'));
- assert.equal(inspectStoreManifest(manifest,files,{platform:'win32'}).icon,undefined,'Other desktop icon selection remains unchanged');
- files.set('action.png',Buffer.concat([iconPNG,Buffer.alloc(25000)]));assert.equal(inspectStoreManifest(manifest,files,{platform:'darwin'}).icon,'data:image/png;base64,'+files.get('action.png').toString('base64'));
+ assert.equal(inspectStoreManifest(manifest,files,{platform}).icon,'data:image/png;base64,'+iconPNG.toString('base64'));
+ assert.equal(inspectStoreManifest(manifest,files,{platform:'linux'}).icon,undefined,'Unsupported desktop icon selection remains unchanged');
+ files.set('action.png',Buffer.concat([iconPNG,Buffer.alloc(25000)]));assert.equal(inspectStoreManifest(manifest,files,{platform}).icon,'data:image/png;base64,'+files.get('action.png').toString('base64'));
  for(const bad of ['https://example.com/icon.png','file:///private/icon.png','/icon.png','a/../icon.png','a\\icon.png']){
-  assert.equal(inspectStoreManifest({...manifest,icons:{},action:{default_icon:bad}},new Map([[bad,iconPNG]]),{platform:'darwin'}).icon,undefined);
+  assert.equal(inspectStoreManifest({...manifest,icons:{},action:{default_icon:bad}},new Map([[bad,iconPNG]]),{platform}).icon,undefined);
  }
- const oversized=Buffer.concat([iconPNG,Buffer.alloc(128*1024)]);assert.equal(inspectStoreManifest({...manifest,icons:{32:'huge.png'},action:{}},new Map([['huge.png',oversized]]),{platform:'darwin'}).icon,undefined);
+ const oversized=Buffer.concat([iconPNG,Buffer.alloc(128*1024)]);assert.equal(inspectStoreManifest({...manifest,icons:{32:'huge.png'},action:{}},new Map([['huge.png',oversized]]),{platform}).icon,undefined);
 });
 // Only this unit harness admits a private developer signature. Production has
 // no injected verifier, no publisher bypass, and the native acceptance downloads
@@ -32,9 +32,9 @@ async function fixture(t,{files={},cleanupMetadata=false,platform=process.platfo
  const create=()=>module.exports.createStoreManager({session,dialog,storage:root,isAvailable:()=>available,onChanged:()=>onChanged(),chromeVersion:'152.0.0.0',request,platform});
  return{root,id:unit.id,bytes:unit.bytes,calls,loaded,create,requests,session,guard:()=>valid,set available(v){available=v;},set response(v){response=v;},set valid(v){valid=v;},set onConfirm(v){onConfirm=v;},set onRegistryWrite(v){onRegistryWrite=v;},set onChanged(v){onChanged=v;},set loadId(v){loadId=v;}};
 }
-test('Mac options action opens only the declared verified options resource and preserves popup defaults',async t=>{
+for(const platform of ['darwin','win32']) test('Desktop options action opens only the declared verified options resource and preserves popup defaults'+' · '+platform,async t=>{
  const manifest={manifest_version:3,name:'Owned settings fixture',version:'1.0',action:{default_popup:'popup.html',default_icon:'icon.png'},options_ui:{page:'settings/options.html'}};
- const f=await fixture(t,{platform:'darwin',files:{'manifest.json':JSON.stringify(manifest),'settings/options.html':'<title>Owned extension settings</title>','icon.png':iconPNG}}),manager=f.create();
+ const f=await fixture(t,{platform,files:{'manifest.json':JSON.stringify(manifest),'settings/options.html':'<title>Owned extension settings</title>','icon.png':iconPNG}}),manager=f.create();
  const [entry]=await manager.installStore(f.id);assert.equal(entry.optionsPage,true);assert.equal(entry.icon,'data:image/png;base64,'+iconPNG.toString('base64'));
  assert.equal((await manager.openPage(f.id,value=>value)).url,'chrome-extension://'+f.id+'/popup.html');
  assert.equal((await manager.openPage(f.id,value=>value,{kind:'options'})).url,'chrome-extension://'+f.id+'/settings/options.html');

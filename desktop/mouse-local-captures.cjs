@@ -31,8 +31,8 @@ async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test
   }
   if(command==='list')return archive.list(args.query,args.offset);
   if(command==='preview')return archive.preview(args.id);
-  if(command==='original'&&platform==='darwin')return archive.preview(args.id,{original:true});
-  if(command==='edited-copy'&&platform==='darwin'){
+  if(command==='original'&&['darwin','win32'].includes(platform))return archive.preview(args.id,{original:true});
+  if(command==='edited-copy'&&['darwin','win32'].includes(platform)){
    const row=archive.items.find(x=>x.id===args.id);if(!row||row.type!=='image')throw Error('Исходный снимок не найден');
    if(typeof args.src!=='string'||args.src.length>MAX_IMAGE*4/3+100||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(args.src))throw Error('Нужен снимок PNG');
    const data=Buffer.from(args.src.slice(args.src.indexOf(',')+1),'base64');if(data.length>MAX_IMAGE)throw Error('Снимок слишком большой');
@@ -45,7 +45,7 @@ async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test
    const valid=()=>archive.items.includes(row)&&!paused()&&!archive.closed;
    if(command==='drag')return fileActions.drag({filename:path.parse(row.title).name+(row.type==='text'?'.txt':'.png'),read:()=>readBounded(path.join(root,row.file),row.type==='text'?MAX_TEXT:MAX_IMAGE),valid});
    const locale=(await store.get('quadroPreferences')).quadroPreferences?.locale||'ru',en=locale==='en';deny();
-   return fileActions.menu({row,kind:'captures',locale,x:args.x,y:args.y,valid,actions:[{id:'preview',label:en?'Preview':'Просмотр'},...(platform==='darwin'?[{id:'edit',label:en?'Edit':'Редактировать'}]:[]),{id:'copy',label:en?'Copy':'Копировать'},{id:'remove',label:en?'Delete local copy':'Удалить локальную копию'}]});
+   return fileActions.menu({row,kind:'captures',locale,x:args.x,y:args.y,valid,actions:[{id:'preview',label:en?'Preview':'Просмотр'},...(['darwin','win32'].includes(platform)?[{id:'edit',label:en?'Edit':'Редактировать'}]:[]),{id:'copy',label:en?'Copy':'Копировать'},{id:'remove',label:en?'Delete local copy':'Удалить локальную копию'}]});
   }
   if(command==='remove'||command==='remove-selected'){
    const ids=command==='remove'?archive.selected({ids:[args.id]}):archive.selected(args);if(!ids.length)return{cleared:false,count:0};
@@ -59,7 +59,7 @@ async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test
   }
   throw Error('Unsupported local capture action');
  }
- ipcMain.handle('mouse:archive',async(event,command,args={})=>{trusted(event);if(!args||typeof args!=='object'||JSON.stringify(args).length>(command==='edited-copy'&&platform==='darwin'?MAX_IMAGE*4/3+1000:160000))throw Error('Invalid local archive request');return action(command,args);});
+ ipcMain.handle('mouse:archive',async(event,command,args={})=>{trusted(event);if(!args||typeof args!=='object'||JSON.stringify(args).length>(command==='edited-copy'&&['darwin','win32'].includes(platform)?MAX_IMAGE*4/3+1000:160000))throw Error('Invalid local archive request');return action(command,args);});
  const lock=()=>{locked=true;archive.epoch++;archive.wasPaused=true;archive.emit();},unlock=()=>{locked=false;archive.wasPaused=true;archive.emit();};
  e.powerMonitor.on('lock-screen',lock);e.powerMonitor.on('unlock-screen',unlock);e.powerMonitor.on('suspend',lock);e.powerMonitor.on('resume',unlock);
  archive.folder=settings.folder;

@@ -27,7 +27,7 @@
   return{left,width,toolsMaxWidth:Math.max(0,available-width-gap),scrollingTools:toolsWidth>available-width-gap};
  }
  function create({button,model:m,native:N,activate,status=()=>{},document:doc=button?.ownerDocument||root.document}){
-  if(N?.platform!=='darwin'||!button||!doc)return null;
+  if(!['darwin','win32'].includes(N?.platform)||!button||!doc)return null;
   const footer=button.closest('#statusbar'),tools=doc.querySelector('#footer-right'),view=doc.defaultView||root;
   if(!footer)return null;
   const make=(tag,cls)=>{const node=doc.createElement(tag);node.className=cls;return node;};
@@ -127,7 +127,7 @@
     if(changed){record.request++;record.iconState='idle';record.image.src='globe.svg';delete record.image.dataset.loaded;}
     record.button.dataset.room=item.desk;record.button.dataset.count=String(item.count);record.button.disabled=record.busy;
     if(record.badge.textContent!==countLabel(item.count))record.badge.textContent=countLabel(item.count);
-    const room=root.MouseLocale?.roomName(item.room,{platform:'darwin',locale:m.locale})||item.name||(english?'Room':'Комната');
+    const room=root.MouseLocale?.roomName(item.room,{platform:N.platform,locale:m.locale})||item.name||(english?'Room':'Комната');
     const label=(english?'Open window: ':'Открыть окно: ')+item.title+'\n'+room+' · '+item.site+'\n'+(english?'Number from the site title: ':'Число из заголовка сайта: ')+item.count;
     literal(record.button,'title',label);literal(record.button,'aria-label',label);
     if(tray.children[index]!==record.button)tray.insertBefore(record.button,tray.children[index]||null);

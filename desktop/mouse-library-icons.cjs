@@ -38,14 +38,14 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
  }
  async function preview(id){
   const row=(library.data.downloads||[]).find(x=>x.id===id);
-  if(!row||row.state!=='completed'||!row.path||!(platform==='darwin'?/\.(png|jpe?g|webp|gif|bmp|tiff?|heic|heif|avif)$/i:IMAGE).test(row.filename||row.path))return '';
+  if(!row||row.state!=='completed'||!row.path||!(['darwin','win32'].includes(platform)?/\.(png|jpe?g|webp|gif|bmp|tiff?|heic|heif|avif)$/i:IMAGE).test(row.filename||row.path))return '';
   const file=row.path,stat=await fs.lstat(file).catch(()=>null);if(!stat?.isFile()||stat.isSymbolicLink()||stat.size<=0||stat.size>MAX_IMAGE)return '';
   return cached('preview:'+JSON.stringify([row.id,file,stat.dev,stat.ino,stat.size,stat.mtimeMs,stat.ctimeMs]),async()=>{
-   if(platform==='darwin'){
+   if(['darwin','win32'].includes(platform)){
     // Keep the source ratio and EXIF orientation. A fixed OS-thumbnail size can
     // already have distorted the bitmap before CSS object-fit receives it.
-    const decode=decodeImage||require('./mouse-native-menu.node').decodeImage;
-    const bytes=await readBounded(file,MAX_IMAGE),result=decode(bytes,{maxWidth:480,maxHeight:320});
+    const decode=decodeImage||require(platform==='win32'?'./mouse-windows-image-codec.cjs':'./mouse-native-menu.node').decodeImage;
+    const bytes=await readBounded(file,MAX_IMAGE),result=await decode(bytes,{maxWidth:480,maxHeight:320});
     const after=await fs.lstat(file).catch(()=>null);if(!after?.isFile()||after.isSymbolicLink()||after.size!==stat.size||after.mtimeMs!==stat.mtimeMs||after.ctimeMs!==stat.ctimeMs||after.dev!==stat.dev||after.ino!==stat.ino)return '';
     if(!result||!Buffer.isBuffer(result.png)||!result.png.length||result.png.length>2*1024*1024||!Number.isInteger(result.width)||!Number.isInteger(result.height)||result.width<1||result.height<1||result.width>480||result.height>320)return '';
     return 'data:image/png;base64,'+result.png.toString('base64');

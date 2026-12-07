@@ -1,67 +1,67 @@
-html[data-platform=darwin] #notebook-button{position:relative}
-html[data-platform=darwin] #notebook-button[data-count]:not([data-count=""])::after{content:attr(data-count);position:absolute;right:-5px;top:-4px;min-width:11px;height:11px;padding:0 2px;border-radius:6px;background:var(--accent,#87aaff);color:var(--panel,#172032);font-size:8px;font-weight:700;line-height:11px;text-align:center;pointer-events:none}
-html[data-platform=darwin] .mouse-notebook{position:absolute;z-index:55;display:flex;flex-direction:column;margin:0;box-sizing:border-box;min-width:260px;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 18px 60px #0005;font-size:13px;isolation:isolate}
-html[data-platform=darwin] .mouse-notebook[hidden],html[data-platform=darwin] .mouse-notebook [hidden]{display:none!important}
-html[data-platform=darwin] .mouse-notebook button,html[data-platform=darwin] .mouse-notebook summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:auto;min-width:28px;height:28px;min-height:28px;padding:4px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font:inherit;line-height:1.2;cursor:pointer;white-space:nowrap;text-align:center}
-html[data-platform=darwin] .mouse-notebook button:hover,html[data-platform=darwin] .mouse-notebook summary:hover{background:var(--hover,#8092b21c)}
-html[data-platform=darwin] .mouse-notebook :is(button,input,textarea,summary,article,header):focus-visible{outline:2px solid var(--accent,#87aaff);outline-offset:2px}
-html[data-platform=darwin] .notebook-header{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--text) 3%,var(--panel));touch-action:none;user-select:none;cursor:move}
-html[data-platform=darwin] .notebook-header .notebook-heading{font-size:14px;line-height:1.3}
-html[data-platform=darwin] .notebook-header .notebook-local{flex:1;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-platform=darwin] .notebook-header button{width:27px;min-width:27px;padding:0;font-size:19px;line-height:1}
-html[data-platform=darwin] .notebook-mark{font-size:21px;color:var(--accent,#87aaff)}
-html[data-platform=darwin] .notebook-main{display:flex;flex:1;min-height:0;min-width:0}
-html[data-platform=darwin] .notebook-list{width:176px;min-width:140px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 9px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--text) 2%,var(--panel));overflow:hidden;box-sizing:border-box}
-html[data-platform=darwin] .notebook-list>[data-note-command=new]{height:32px;justify-content:flex-start;color:var(--accent,#87aaff);font-weight:600}
-html[data-platform=darwin] .notebook-notes{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
-html[data-platform=darwin] .notebook-notes .notebook-note{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:none;width:100%;height:auto;min-height:58px;padding:10px;text-align:left;white-space:normal;border-radius:9px}
-html[data-platform=darwin] .notebook-note[aria-current=true]{background:color-mix(in srgb,var(--accent,#87aaff) 14%,transparent);border-color:color-mix(in srgb,var(--accent,#87aaff) 24%,transparent)}
-html[data-platform=darwin] .notebook-note strong{font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-platform=darwin] .notebook-note small{font-size:11px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-html[data-platform=darwin] .notebook-document{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
-html[data-platform=darwin] .notebook-title-row{display:flex;align-items:center;gap:7px;padding:12px 16px 7px;min-width:0}
-html[data-platform=darwin] .notebook-title{box-sizing:border-box;min-width:0;width:100%;height:34px;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);font:600 17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-html[data-platform=darwin] .notebook-title:focus{border-color:var(--line)}
-html[data-platform=darwin] .notebook-menu{position:relative;flex:none}
-html[data-platform=darwin] .notebook-menu summary{list-style:none;letter-spacing:2px;padding:4px 6px}
-html[data-platform=darwin] .notebook-menu summary::-webkit-details-marker{display:none}
-html[data-platform=darwin] .notebook-menu>div{position:absolute;top:34px;right:0;z-index:3;display:flex;flex-direction:column;min-width:200px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 8px 28px #0004}
-html[data-platform=darwin] .notebook-menu>div button{justify-content:flex-start;height:34px;padding:7px 10px}
-html[data-platform=darwin] .notebook-danger{color:var(--danger,#e67478)!important}
-html[data-platform=darwin] .notebook-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 16px 10px;border-bottom:1px solid var(--line)}
-html[data-platform=darwin] .notebook-tools{display:flex;align-items:center;gap:1px;flex-wrap:wrap}
-html[data-platform=darwin] .notebook-tools .notebook-format{min-width:26px;width:26px;padding:2px;font-size:12px}
-html[data-platform=darwin] .notebook-format[data-note-format=bold]{font-weight:750}
-html[data-platform=darwin] .notebook-format[data-note-format=italic]{font-style:italic}
-html[data-platform=darwin] .notebook-format[data-note-format=strike]{text-decoration:line-through}
-html[data-platform=darwin] .notebook-views{display:flex;gap:2px;border:1px solid var(--line);padding:2px;border-radius:9px;margin-left:auto}
-html[data-platform=darwin] .notebook-views button{min-height:24px;height:24px;font-size:11px;padding:4px 8px}
-html[data-platform=darwin] .notebook-views button[aria-pressed=true]{background:color-mix(in srgb,var(--accent,#87aaff) 18%,transparent);color:var(--accent,#87aaff)}
-html[data-platform=darwin] .notebook-content{position:relative;flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}
-html[data-platform=darwin] .notebook-editor{box-sizing:border-box;display:block;flex:1;width:100%;height:100%;min-width:0;resize:none;margin:0;padding:18px 22px;border:0;border-radius:0;background:transparent;color:var(--text);font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2;outline:none;overflow:auto}
-html[data-platform=darwin] .notebook-editor:focus-visible{outline:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#87aaff) 30%,transparent)}
-html[data-platform=darwin] .notebook-preview{width:100%;min-width:0;overflow:auto;margin:0;padding:18px 24px;box-sizing:border-box;font-size:14px;line-height:1.65;overflow-wrap:anywhere;user-select:text}
-html[data-platform=darwin] .notebook-preview :is(h1,h2,h3,h4,h5,h6){font-weight:650;line-height:1.3;margin:1.15em 0 .55em}
-html[data-platform=darwin] .notebook-preview>:first-child{margin-top:0}
-html[data-platform=darwin] .notebook-preview h1{font-size:25px}html[data-platform=darwin] .notebook-preview h2{font-size:21px}html[data-platform=darwin] .notebook-preview h3{font-size:18px}
-html[data-platform=darwin] .notebook-preview p{margin:.6em 0}
-html[data-platform=darwin] .notebook-preview :is(ul,ol){padding-left:24px;margin:.6em 0}
-html[data-platform=darwin] .notebook-preview code{padding:2px 4px;border-radius:4px;background:color-mix(in srgb,var(--text) 7%,transparent);font-size:12px}
-html[data-platform=darwin] .notebook-preview pre{max-width:100%;overflow:auto;padding:14px;border-radius:9px;background:color-mix(in srgb,var(--text) 5%,transparent);white-space:pre;line-height:1.5}
-html[data-platform=darwin] .notebook-preview pre code{padding:0;background:none}
-html[data-platform=darwin] .notebook-preview blockquote{margin:14px 0;padding:2px 14px;border-left:3px solid var(--accent,#87aaff);color:var(--muted)}
-html[data-platform=darwin] .notebook-preview a{color:var(--accent,#87aaff);text-decoration:underline}
-html[data-platform=darwin] .notebook-preview hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
-html[data-platform=darwin] .notebook-preview .note-task{list-style:none;margin-left:-20px}
-html[data-platform=darwin] .note-task input{display:inline-block;appearance:auto;width:13px;height:13px;margin:0 8px 0 0;padding:0;vertical-align:middle;accent-color:#2cbf77}
-html[data-platform=darwin] .note-table{overflow:auto;max-width:100%}html[data-platform=darwin] .note-table table{border-collapse:collapse;font-size:13px}html[data-platform=darwin] .note-table :is(th,td){border:1px solid var(--line);padding:6px 10px;text-align:left;min-width:60px}
-html[data-platform=darwin] .notebook-preview-limit{color:var(--muted);font-size:12px;padding:9px;border:1px solid var(--line);border-radius:7px}
-html[data-platform=darwin] .notebook-footer{position:static;display:flex;align-items:center;gap:10px;min-height:32px;height:auto;padding:4px 26px 4px 18px;background:transparent;border-top:1px solid var(--line);font-size:11px;color:var(--muted);box-sizing:border-box}
-html[data-platform=darwin] .notebook-save-state{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-platform=darwin] .notebook-save-state[data-error=true]{color:var(--danger,#e67478)}
-html[data-platform=darwin] .notebook-count{flex:none;white-space:nowrap}
-html[data-platform=darwin] .mouse-notebook .notebook-resize{position:absolute;bottom:2px;right:2px;width:18px;min-width:18px;height:18px;min-height:18px;padding:0;border:0;background:linear-gradient(135deg,transparent 60%,var(--muted) 60% 65%,transparent 65% 76%,var(--muted) 76% 81%,transparent 81%);opacity:.45;cursor:nwse-resize;touch-action:none;border-radius:0}
-html[data-platform=darwin] .notebook-find{display:flex;gap:5px;padding:7px 16px;border-bottom:1px solid var(--line)}
-html[data-platform=darwin] .notebook-find input{flex:1;min-width:0;height:29px;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text)}
-@media(max-width:700px){html[data-platform=darwin] .notebook-list{width:140px;min-width:140px}html[data-platform=darwin] .notebook-toolbar{padding:0 10px 8px}html[data-platform=darwin] .notebook-title-row{padding:10px 8px 6px}html[data-platform=darwin] .notebook-editor,html[data-platform=darwin] .notebook-preview{padding:12px}}
-@media(forced-colors:active){html[data-platform=darwin] .mouse-notebook{border:1px solid CanvasText}html[data-platform=darwin] .mouse-notebook button[aria-pressed=true],html[data-platform=darwin] .notebook-note[aria-current=true]{outline:1px solid Highlight}}
+html:is([data-platform=darwin],[data-platform=win32]) #notebook-button{position:relative}
+html:is([data-platform=darwin],[data-platform=win32]) #notebook-button[data-count]:not([data-count=""])::after{content:attr(data-count);position:absolute;right:-5px;top:-4px;min-width:11px;height:11px;padding:0 2px;border-radius:6px;background:var(--accent,#87aaff);color:var(--panel,#172032);font-size:8px;font-weight:700;line-height:11px;text-align:center;pointer-events:none}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook{position:absolute;z-index:55;display:flex;flex-direction:column;margin:0;box-sizing:border-box;min-width:260px;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 18px 60px #0005;font-size:13px;isolation:isolate}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook[hidden],html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook [hidden]{display:none!important}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook button,html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook summary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:auto;min-width:28px;height:28px;min-height:28px;padding:4px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font:inherit;line-height:1.2;cursor:pointer;white-space:nowrap;text-align:center}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook button:hover,html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook summary:hover{background:var(--hover,#8092b21c)}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook :is(button,input,textarea,summary,article,header):focus-visible{outline:2px solid var(--accent,#87aaff);outline-offset:2px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-header{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--text) 3%,var(--panel));touch-action:none;user-select:none;cursor:move}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-header .notebook-heading{font-size:14px;line-height:1.3}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-header .notebook-local{flex:1;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-header button{width:27px;min-width:27px;padding:0;font-size:19px;line-height:1}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-mark{font-size:21px;color:var(--accent,#87aaff)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-main{display:flex;flex:1;min-height:0;min-width:0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-list{width:176px;min-width:140px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 9px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--text) 2%,var(--panel));overflow:hidden;box-sizing:border-box}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-list>[data-note-command=new]{height:32px;justify-content:flex-start;color:var(--accent,#87aaff);font-weight:600}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-notes{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-notes .notebook-note{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:none;width:100%;height:auto;min-height:58px;padding:10px;text-align:left;white-space:normal;border-radius:9px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-note[aria-current=true]{background:color-mix(in srgb,var(--accent,#87aaff) 14%,transparent);border-color:color-mix(in srgb,var(--accent,#87aaff) 24%,transparent)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-note strong{font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-note small{font-size:11px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-document{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-title-row{display:flex;align-items:center;gap:7px;padding:12px 16px 7px;min-width:0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-title{box-sizing:border-box;min-width:0;width:100%;height:34px;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--text);font:600 17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-title:focus{border-color:var(--line)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-menu{position:relative;flex:none}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-menu summary{list-style:none;letter-spacing:2px;padding:4px 6px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-menu summary::-webkit-details-marker{display:none}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-menu>div{position:absolute;top:34px;right:0;z-index:3;display:flex;flex-direction:column;min-width:200px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 8px 28px #0004}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-menu>div button{justify-content:flex-start;height:34px;padding:7px 10px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-danger{color:var(--danger,#e67478)!important}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-tools{display:flex;align-items:center;gap:1px;flex-wrap:wrap}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-tools .notebook-format{min-width:26px;width:26px;padding:2px;font-size:12px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-format[data-note-format=bold]{font-weight:750}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-format[data-note-format=italic]{font-style:italic}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-format[data-note-format=strike]{text-decoration:line-through}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-views{display:flex;gap:2px;border:1px solid var(--line);padding:2px;border-radius:9px;margin-left:auto}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-views button{min-height:24px;height:24px;font-size:11px;padding:4px 8px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-views button[aria-pressed=true]{background:color-mix(in srgb,var(--accent,#87aaff) 18%,transparent);color:var(--accent,#87aaff)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-content{position:relative;flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-editor{box-sizing:border-box;display:block;flex:1;width:100%;height:100%;min-width:0;resize:none;margin:0;padding:18px 22px;border:0;border-radius:0;background:transparent;color:var(--text);font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2;outline:none;overflow:auto}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-editor:focus-visible{outline:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#87aaff) 30%,transparent)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview{width:100%;min-width:0;overflow:auto;margin:0;padding:18px 24px;box-sizing:border-box;font-size:14px;line-height:1.65;overflow-wrap:anywhere;user-select:text}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview :is(h1,h2,h3,h4,h5,h6){font-weight:650;line-height:1.3;margin:1.15em 0 .55em}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview>:first-child{margin-top:0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview h1{font-size:25px}html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview h2{font-size:21px}html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview h3{font-size:18px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview p{margin:.6em 0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview :is(ul,ol){padding-left:24px;margin:.6em 0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview code{padding:2px 4px;border-radius:4px;background:color-mix(in srgb,var(--text) 7%,transparent);font-size:12px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview pre{max-width:100%;overflow:auto;padding:14px;border-radius:9px;background:color-mix(in srgb,var(--text) 5%,transparent);white-space:pre;line-height:1.5}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview pre code{padding:0;background:none}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview blockquote{margin:14px 0;padding:2px 14px;border-left:3px solid var(--accent,#87aaff);color:var(--muted)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview a{color:var(--accent,#87aaff);text-decoration:underline}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview .note-task{list-style:none;margin-left:-20px}
+html:is([data-platform=darwin],[data-platform=win32]) .note-task input{display:inline-block;appearance:auto;width:13px;height:13px;margin:0 8px 0 0;padding:0;vertical-align:middle;accent-color:#2cbf77}
+html:is([data-platform=darwin],[data-platform=win32]) .note-table{overflow:auto;max-width:100%}html:is([data-platform=darwin],[data-platform=win32]) .note-table table{border-collapse:collapse;font-size:13px}html:is([data-platform=darwin],[data-platform=win32]) .note-table :is(th,td){border:1px solid var(--line);padding:6px 10px;text-align:left;min-width:60px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview-limit{color:var(--muted);font-size:12px;padding:9px;border:1px solid var(--line);border-radius:7px}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-footer{position:static;display:flex;align-items:center;gap:10px;min-height:32px;height:auto;padding:4px 26px 4px 18px;background:transparent;border-top:1px solid var(--line);font-size:11px;color:var(--muted);box-sizing:border-box}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-save-state{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-save-state[data-error=true]{color:var(--danger,#e67478)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-count{flex:none;white-space:nowrap}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook .notebook-resize{position:absolute;bottom:2px;right:2px;width:18px;min-width:18px;height:18px;min-height:18px;padding:0;border:0;background:linear-gradient(135deg,transparent 60%,var(--muted) 60% 65%,transparent 65% 76%,var(--muted) 76% 81%,transparent 81%);opacity:.45;cursor:nwse-resize;touch-action:none;border-radius:0}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-find{display:flex;gap:5px;padding:7px 16px;border-bottom:1px solid var(--line)}
+html:is([data-platform=darwin],[data-platform=win32]) .notebook-find input{flex:1;min-width:0;height:29px;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text)}
+@media(max-width:700px){html:is([data-platform=darwin],[data-platform=win32]) .notebook-list{width:140px;min-width:140px}html:is([data-platform=darwin],[data-platform=win32]) .notebook-toolbar{padding:0 10px 8px}html:is([data-platform=darwin],[data-platform=win32]) .notebook-title-row{padding:10px 8px 6px}html:is([data-platform=darwin],[data-platform=win32]) .notebook-editor,html:is([data-platform=darwin],[data-platform=win32]) .notebook-preview{padding:12px}}
+@media(forced-colors:active){html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook{border:1px solid CanvasText}html:is([data-platform=darwin],[data-platform=win32]) .mouse-notebook button[aria-pressed=true],html:is([data-platform=darwin],[data-platform=win32]) .notebook-note[aria-current=true]{outline:1px solid Highlight}}

@@ -75,23 +75,23 @@ test('closed native window cleanup avoids its destroyed getter and still closes 
 });
 
 test('tab mute changes only its live WebContents and a stale menu cannot mute a newly navigated page',async t=>{const f=await fixture(t);f.guest('a');const control=f.item('mouse-context-mute'),wc=f.browser.tabs.get('a').view.webContents;assert.equal(control.checked,false);control.click();await settle();assert.equal(wc.isAudioMuted(),true);assert.equal(f.browser.tabs.get('b').view.webContents.isAudioMuted(),false);f.guest('a');const stale=f.item('mouse-context-mute');f.descriptors.get('a').url='https://next.test/';stale.click();await settle();assert.equal(wc.isAudioMuted(),true);f.guest('a');f.item('mouse-context-mute').click();await settle();assert.equal(wc.isAudioMuted(),false);});
-test('Mac tray checkbox persists per site beside mute and does not alter audio or another profile',async t=>{
- const f=await fixture(t),privateWindow=await fixture(t,{privateMode:true}),{KEY}=require('./mouse-tray-notifications.cjs');f.guest('a');const control=f.item('mouse-context-tray-notifications');assert.equal(control.type,'checkbox');assert.equal(control.checked,true);assert.equal(control.label,'Показывать уведомления в трее');control.click();await f.service.flush();
+for(const platform of ['darwin','win32']) test('Desktop tray checkbox persists per site beside mute and does not alter audio or another profile'+' · '+platform,async t=>{
+ const f=await fixture(t,{platform}),privateWindow=await fixture(t,{platform,privateMode:true}),{KEY}=require('./mouse-tray-notifications.cjs');f.guest('a');const control=f.item('mouse-context-tray-notifications');assert.equal(control.type,'checkbox');assert.equal(control.checked,true);assert.equal(control.label,'Показывать уведомления в трее');control.click();await f.service.flush();
  assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/another'),false);assert.deepEqual(f.saved[KEY],{schema:1,disabledSites:['a.test']});assert.equal(f.browser.tabs.get('a').view.webContents.isAudioMuted(),false);assert.ok(f.sent.some(row=>row[0]==='browser:state'));
  f.guest('a');assert.equal(f.item('mouse-context-tray-notifications').checked,false);f.descriptors.get('b').url='https://a.test/second-window';f.open({id:'b',x:30,y:10});assert.equal(f.item('mouse-context-tray-notifications').checked,false);
  privateWindow.guest('a');assert.equal(privateWindow.item('mouse-context-tray-notifications').checked,true);assert.equal(privateWindow.saved[KEY],undefined);f.prefs.locale='en';f.guest('a');assert.equal(f.item('mouse-context-tray-notifications').label,'Show notifications in tray');f.item('mouse-context-tray-notifications').click();await f.service.flush();assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),true);
 });
-test('Mac tray checkbox refuses stale URL, room, shell and privacy targets and is absent for internal pages or other platforms',async t=>{
- let available=true;const f=await fixture(t,{isAvailable:()=>available}),{KEY}=require('./mouse-tray-notifications.cjs');
+for(const platform of ['darwin','win32']) test('Desktop tray checkbox refuses stale URL, room, shell and privacy targets and is absent for internal pages or other platforms'+' · '+platform,async t=>{
+ let available=true;const f=await fixture(t,{platform,isAvailable:()=>available}),{KEY}=require('./mouse-tray-notifications.cjs');
  for(const mutate of [()=>{f.descriptors.get('a').url='https://changed.test/';},()=>{f.bank.active='other';},()=>{f.wc.emit('did-start-navigation',{},'about:blank',false,true);},()=>{available=false;}]){
   f.bank.active='desk';f.descriptors.get('a').url='https://a.test/';available=true;f.guest('a');const item=f.item('mouse-context-tray-notifications');mutate();item.click();await settle();assert.equal(f.saved[KEY],undefined);
  }
  assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),false);available=true;assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),true);
  f.bank.active='desk';f.open({id:'home',pane:'p2',x:2,y:2});assert.equal(f.item('mouse-context-tray-notifications'),undefined);f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:2,y:2});assert.equal(f.item('mouse-context-tray-notifications'),undefined);
- for(const platform of ['linux','win32']){const other=await fixture(t,{platform});other.guest('a');assert.equal(other.item('mouse-context-tray-notifications'),undefined);assert.equal(other.browser.mouseTrayNotifications,undefined);assert.equal(other.item('mouse-context-layout-custom'),undefined);assert.equal(other.item('mouse-context-grid').submenu.length,9);assert.equal(other.saved[KEY],undefined);}
+ for(const platform of ['linux']){const other=await fixture(t,{platform});other.guest('a');assert.equal(other.item('mouse-context-tray-notifications'),undefined);assert.equal(other.browser.mouseTrayNotifications,undefined);assert.equal(other.item('mouse-context-layout-custom'),undefined);assert.equal(other.item('mouse-context-grid').submenu.length,9);assert.equal(other.saved[KEY],undefined);}
 });
-test('Mac grid selection follows actual preset geometry and orientation regardless of leaf IDs, with one custom indicator',async t=>{
- const f=await fixture(t),{GRID}=require('./mouse-context-menu.cjs');
+for(const platform of ['darwin','win32']) test('Desktop grid selection follows actual preset geometry and orientation regardless of leaf IDs, with one custom indicator'+' · '+platform,async t=>{
+ const f=await fixture(t,{platform}),{GRID}=require('./mouse-context-menu.cjs');
  for(const preset of GRID){let serial=70;const rename=node=>node.id?{id:'p'+(++serial)}:{...node,a:rename(node.a),b:rename(node.b)};const tree=Layout.preset(preset.count);if(preset.count===2)tree.axis=preset.axis;f.prefs.tree=rename(tree);f.prefs.slots={};f.prefs.active=Layout.leaves(f.prefs.tree)[0];
   const menu=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-'+preset.count+(preset.axis?'-'+preset.axis:'')]);assert.equal(f.item('mouse-context-layout-custom').enabled,false);f.service.lastMenu.closePopup();await menu;
  }

@@ -26,7 +26,7 @@
  }
  function mount(document){
   const dialog=document.querySelector('#update-dialog');if(!dialog)return{render(){}};
-  const buttons=[...dialog.querySelectorAll('.update-ring-action')],meter=dialog.querySelector('#update-ring-meter'),info=dialog.querySelector('#update-details-toggle'),hints=[...dialog.querySelectorAll('.dialog-content>.hint')],textControls=globalThis.MouseNative?.platform==='darwin';let signature='';
+  const buttons=[...dialog.querySelectorAll('.update-ring-action')],meter=dialog.querySelector('#update-ring-meter'),info=dialog.querySelector('#update-details-toggle'),hints=[...dialog.querySelectorAll('.dialog-content>.hint')],textControls=['darwin','win32'].includes(globalThis.MouseNative?.platform);let signature='';
   const create=(tag,attributes={})=>{const node=document.createElementNS(NS,tag);for(const [name,value]of Object.entries(attributes))node.setAttribute(name,String(value));return node;};
   function drawing(button){
    const label=button.textContent.trim(),id=button.id+'-arc',svg=create('svg',{'aria-hidden':'true',focusable:'false',preserveAspectRatio:'xMidYMid meet'}),defs=create('defs'),arc=create('path',{id}),shape=create('path',{class:'update-segment-surface'}),text=create('text',{'text-anchor':'middle',dy:'.32em'}),textPath=create('textPath',{href:'#'+id,startOffset:'50%'});

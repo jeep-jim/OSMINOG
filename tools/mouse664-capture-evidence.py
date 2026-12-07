@@ -232,9 +232,11 @@ def verify_native(directory, notebook):
             'screenshots': [{key: row[key] for key in ('name', 'size', 'sha256', 'width', 'height')} for row in screenshots]}
 
 
-def verify_renderer(directory):
+def verify_renderer(directory, renderer_platform='darwin'):
     directory = Path(directory)
     proof = read(directory / 'summary.json')
+    need(renderer_platform in ('darwin', 'win32') and proof.get('rendererPlatform', 'darwin') == renderer_platform
+         and proof.get('actualNative', False) is False and proof.get('actualInstalledWindows', False) is False, 'capture renderer platform differs')
     need(proof.get('schema') == 'mouse64-capture-renderer/v1' and proof.get('passed') is True
          and proof.get('actualInstalledMac') is False and proof.get('chromiumSandbox') is True and proof.get('errors') == [], 'capture renderer identity/errors differ')
     need(proof.get('fixtureBoundaries') == ['capture image acquisition', 'clipboard/save/confirmation IPC'], 'renderer native boundary must remain explicit')
@@ -265,7 +267,7 @@ def verify_renderer(directory):
     need(cancel.get('width') == 7 and cancel.get('markerWidth') == 28
          and cancel['canceledText'].get('ops') == cancel.get('unchanged') == cases['inline-edit-and-move']['moved']['ops']
          and cancel['canceledText'].get('text') is None, 'cancel lost text or numeric sizes differ')
-    need(cases['other-platform-retains-text-workflow'] == {'name': 'other-platform-retains-text-workflow', 'platform': 'win32', 'topTextVisible': True, 'inlineCount': 0, 'mac': None}, 'other-platform capture UI changed')
+    need(cases['other-platform-retains-text-workflow'] == {'name': 'other-platform-retains-text-workflow', 'platform': 'linux', 'topTextVisible': True, 'inlineCount': 0, 'mac': None}, 'other-platform capture UI changed')
     events = proof.get('events', [])
     need(10 < len(events) <= 500 and all(e.get('trusted') is True for e in events)
          and sum(e.get('target') == 'capture-inline-text' and e.get('type') == 'input' for e in events) >= 3

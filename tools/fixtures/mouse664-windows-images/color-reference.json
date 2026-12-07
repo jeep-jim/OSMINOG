@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "fixtureOnly": true,
+  "generator": "generate_mouse664_color_fixture.py",
+  "reference": "LittleCMS matrix/TRC Display P3 D65 with sRGB transfer to sRGB",
+  "inputHeicSha256": "6511d48ef343ff0c29a17c75fee2886a3c5ca0a941cf870e9d64821493bee631",
+  "iccSha256": "3a2896375903203ba8dd52b9c6e7095f361427143eb6d01ab7d92ccc43a6a6b9",
+  "iccSize": 8796,
+  "samples": [
+    {
+      "x": 150,
+      "y": 150,
+      "sourceRGB": [
+        34,
+        20,
+        73
+      ],
+      "sRGB": [
+        36,
+        19,
+        76
+      ]
+    },
+    {
+      "x": 480,
+      "y": 780,
+      "sourceRGB": [
+        114,
+        103,
+        205
+      ],
+      "sRGB": [
+        116,
+        103,
+        212
+      ]
+    },
+    {
+      "x": 870,
+      "y": 1590,
+      "sourceRGB": [
+        204,
+        211,
+        72
+      ],
+      "sRGB": [
+        202,
+        211,
+        22
+      ]
+    },
+    {
+      "x": 540,
+      "y": 960,
+      "sourceRGB": [
+        125,
+        128,
+        71
+      ],
+      "sRGB": [
+        124,
+        128,
+        62
+      ]
+    }
+  ]
+}

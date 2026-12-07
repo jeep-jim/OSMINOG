@@ -3,10 +3,10 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
- ...(process.platform==='darwin'?{pickColor:()=>ipcRenderer.invoke('mouse:pick-color'),colorClipboard:(action,value)=>ipcRenderer.invoke('mouse:color-clipboard',action,value)}:{}),
- ...(process.platform==='darwin'?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
- ...(process.platform==='darwin'?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
- ...(process.platform==='darwin'?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{pickColor:()=>ipcRenderer.invoke('mouse:pick-color'),colorClipboard:(action,value)=>ipcRenderer.invoke('mouse:color-clipboard',action,value)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{profile:(action,args)=>ipcRenderer.invoke('mouse:profile',action,args),account:(action,args)=>ipcRenderer.invoke('mouse:account',action,args),onAccount:cb=>on('mouse:account-state',cb),flashPanel:(action,args)=>ipcRenderer.invoke('mouse:flash-panel',action,args),openFlash:()=>ipcRenderer.invoke('mouse:open-flash')}:{}),
  version:process.argv.find(x=>x.startsWith('--mouse-version='))?.split('=').slice(1).join('=')||'6.0.0',
@@ -21,11 +21,11 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  adBlockSubscriptions:(action,args)=>ipcRenderer.invoke('mouse:adblock-subscriptions',action,args),
  import:(action,args)=>ipcRenderer.invoke('mouse:import',action,args),
  documents:(action,args)=>ipcRenderer.invoke('mouse:documents',action,args),onDocuments:cb=>on('mouse:documents-state',cb),
- ...(process.platform==='darwin'?{dropDocuments:files=>{
+ ...(['darwin','win32'].includes(process.platform)?{dropDocuments:files=>{
   if(!Array.isArray(files)||!files.length||files.length>6)throw Error('Перетащите от одного до шести файлов');
   // Electron validates native File objects. A constructed File has no path;
   // paths never cross the bridge back into the document or website DOM.
-  const paths=files.map(file=>webUtils.getPathForFile(file));if(paths.some(path=>!path))throw Error('Нужны файлы, перетащенные из Finder');
+  const paths=files.map(file=>webUtils.getPathForFile(file));if(paths.some(path=>!path))throw Error('Нужны файлы, перетащенные из '+(process.platform==='win32'?'Проводника':'Finder'));
   ipcRenderer.send('mouse:document-drop',paths);
  },onDocumentsOpened:cb=>on('mouse:documents-opened',cb)}:{}),
  desktops:(action,args)=>ipcRenderer.invoke('mouse:desktops',action,args),

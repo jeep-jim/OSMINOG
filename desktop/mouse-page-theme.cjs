@@ -84,7 +84,7 @@ function createPageThemeTools(){
    // Our site uses a dark :root default and one explicit light selector.
    // Keep this contract local to Mac and the exact owned HTTPS origins; the
    // ordinary observer/restore path owns only this temporary root attribute.
-   if(platform==='darwin'&&isMouseSite(window.location?.href||document.URL))return{attributes:{'data-theme':value},classes:null};
+   if(['darwin','win32'].includes(platform)&&isMouseSite(window.location?.href||document.URL))return{attributes:{'data-theme':value},classes:null};
    if(!genericAttributes.some(name=>stateValue(root.getAttribute(name)))&&!originalClass&&!themeTokens(root).length)return{attributes:{},classes:null};
    if(!contracts)contracts=cssContracts(document);
    const desired={};

@@ -3,6 +3,7 @@
 // Every request is an owned local fixture response, including the HTTPS origin.
 // This checks rendering and restoration, not a website deployment or Mac OS.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const rendererPlatform=process.env.MOUSE_UI_PLATFORM||'darwin';assert.ok(['darwin','win32'].includes(rendererPlatform),'unsupported renderer fixture platform');
 const {createPageThemeTools}=require('../desktop/mouse-page-theme.cjs');
 const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');
 const {chromium}=require(modulePath),tree=path.resolve(__dirname,'..'),site=path.join(tree,'website');
@@ -27,13 +28,13 @@ async function run(){
  fs.mkdirSync(output,{recursive:true});
  fs.writeFileSync(path.join(output,'fixture.html'),html);
  const source=process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null;
- const report={schema:1,passed:false,fixtureOnly:true,actualMacInstalled:false,chromiumSandbox:true,source,sourceFiles:Object.fromEntries(['desktop/mouse-page-theme.cjs','desktop/mouse-page-preload.cjs','tools/mouse-own-site-theme-ui-check.cjs',...assets.map(name=>'website/'+name)].map(name=>{const bytes=fs.readFileSync(path.join(tree,name));return[name,{size:bytes.length,sha256:sha(bytes)}];})),fixtureHTML:{size:Buffer.byteLength(html),sha256:sha(Buffer.from(html))},cases:[],screenshots:[]};
+ const report={schema:1,passed:false,fixtureOnly:true,rendererPlatform,actualNative:false,actualWindowsInstalled:false,actualMacInstalled:false,chromiumSandbox:true,source,sourceFiles:Object.fromEntries(['desktop/mouse-page-theme.cjs','desktop/mouse-page-preload.cjs','tools/mouse-own-site-theme-ui-check.cjs',...assets.map(name=>'website/'+name)].map(name=>{const bytes=fs.readFileSync(path.join(tree,name));return[name,{size:bytes.length,sha256:sha(bytes)}];})),fixtureHTML:{size:Buffer.byteLength(html),sha256:sha(Buffer.from(html))},cases:[],screenshots:[]};
  const browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});
  try{
   for(const [name,origin,platform,adapted]of [
    ['mac-main','https://mouse.black','darwin',true],['mac-www','https://www.mouse.black','darwin',true],
-   ['windows','https://mouse.black','win32',false],['linux','https://mouse.black','linux',false],
-   ['lookalike','https://mouse.black.evil.invalid','darwin',false],['insecure','http://mouse.black','darwin',false]]){
+   ['windows','https://mouse.black','win32',true],['windows-www','https://www.mouse.black','win32',true],['linux','https://mouse.black','linux',false],
+   ['lookalike','https://mouse.black.evil.invalid','darwin',false],['insecure','http://mouse.black','darwin',false],['windows-lookalike','https://mouse.black.evil.invalid','win32',false],['windows-insecure','http://mouse.black','win32',false]]){
    const context=await browser.newContext({viewport:{width:1000,height:700},colorScheme:'light'}),page=await context.newPage(),errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await context.route('**/*',async route=>{

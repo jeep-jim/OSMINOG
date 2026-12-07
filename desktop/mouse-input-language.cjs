@@ -75,7 +75,7 @@ function proposal(value,convert,{anchored=false}={}){
 function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform=process.platform,powerMonitor,adapter,convert,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,setRepeat=setInterval,clearRepeat=clearInterval}={}){
  if(!win||!ipcMain?.on||!ipcMain?.handle||typeof trusted!=='function'||typeof getBrowser!=='function')throw Error('Input language requires a trusted browser context');
  adapter??=createAdapter({windowHandle:()=>win.getNativeWindowHandle()});convert??=require('./mouse/input-correction.js').convert;
- const shell=win.webContents,used=new Set(),anchored=platform==='darwin';let disposed=false,locked=false,current=null,lastTarget=null,lastState='';
+ const shell=win.webContents,used=new Set(),anchored=['darwin','win32'].includes(platform);let disposed=false,locked=false,current=null,lastTarget=null,lastState='';
  const live=()=>!disposed&&!locked&&!win.isDestroyed()&&!shell.isDestroyed()&&!isTransition();
  const send=(channel,value)=>{try{if(!win.isDestroyed()&&!shell.isDestroyed())shell.send(channel,value);}catch{}};
  function owner(event,{requireFocus=true}={}){

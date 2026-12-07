@@ -3,6 +3,7 @@
 // Electron clipboard/save/confirmation dialogs are owned fixture boundaries.
 // The installed Mac gates separately prove CGEvent, AppKit and Finder behavior.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const rendererPlatform=process.env.MOUSE_UI_PLATFORM||'darwin';assert.ok(['darwin','win32'].includes(rendererPlatform),'unsupported renderer fixture platform');
 const {EventEmitter}=require('node:events'),{execFileSync}=require('node:child_process');
 const {RoomHost,fixtureSource}=require('./mouse-room-tabs-ui-check.cjs');
 const {install:installNotebook}=require('../desktop/mouse-notebook.cjs');
@@ -104,7 +105,7 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
   })));
   await imagePage.close();for(const [name,image]of Object.entries(images))fs.writeFileSync(path.join(output,'fixture-'+name+'.png'),Buffer.from(image.src.split(',')[1],'base64'));
   host=new NotebookHost(profile,images);await host.start();
-  const fresh=async({platform='darwin',saved}={})=>{
+  const fresh=async({platform=rendererPlatform,saved}={})=>{
    await page?.close();room=new RoomHost({placed:2,extra:0,foreignExtra:0,platform,saved});
    page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});page.setDefaultTimeout(20000);
    page.on('pageerror',error=>errors.push(error.message));
@@ -228,11 +229,11 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
   }
   record('archive-download-thumbnails-preserve-natural-ratio',{cases:thumbnailCases});await page.locator('#library-close').click();
   const finalNotes=await host.service.book.state();assert.equal(finalNotes.notes.length,2);assert.equal(host.archive.size,3);assert.equal((await host.archiveAction('state')).enabled,false);
-  const finalLedger=host.calls.slice();await fresh({platform:'win32'});assert.equal(await page.locator('#notebook-button').isVisible(),false);assert.equal(await page.locator('#mouse-notebook').count(),0);record('other-platform-notebook-ui-unchanged',{platform:'win32',buttonVisible:await page.locator('#notebook-button').isVisible(),panelCount:await page.locator('#mouse-notebook').count()});
+  const finalLedger=host.calls.slice();await fresh({platform:'linux'});assert.equal(await page.locator('#notebook-button').isVisible(),false);assert.equal(await page.locator('#mouse-notebook').count(),0);record('other-platform-notebook-ui-unchanged',{platform:'linux',buttonVisible:await page.locator('#notebook-button').isVisible(),panelCount:await page.locator('#mouse-notebook').count()});
   assert.deepEqual(errors,[],'No shell runtime errors');assert.deepEqual(externalRequests,[],'Markdown and preview fixtures never fetch external content');
   const sources=['desktop/mouse/notebook.js','desktop/mouse/notebook-core.js','desktop/mouse/notebook.css','desktop/mouse-notebook.cjs','desktop/mouse-profile-context.cjs','desktop/mouse/browser.js','desktop/mouse/index.html','desktop/mouse/browsing.js','desktop/mouse/library-view.css','tools/mouse-notebook-ui-check.cjs','tools/mouse-room-tabs-ui-check.cjs','tools/mouse-port-ui-check.cjs'];
   const source=process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null;
-  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({schema:'mouse62-notebook-renderer/v1',passed:true,actualInstalledMac:false,chromiumSandbox:true,
+  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({schema:'mouse62-notebook-renderer/v1',passed:true,rendererPlatform,actualNative:false,actualInstalledWindows:false,actualInstalledMac:false,chromiumSandbox:true,
    fixtureBoundaries:['Electron clipboard/confirmation/save dialog','owned archive/download transport','owned room page transport'],
    productionNotebook:true,durableProfile:profile,source,profileFile:artifact(path.relative(output,host.service.book.file)),fixtureImages:[artifact('fixture-portrait.png'),artifact('fixture-landscape.png')],sourceFiles:Object.fromEntries(sources.map(name=>[name,sha(fs.readFileSync(path.join(tree,name)))])),
    reports,screenshots,calls:[...oldCalls,...finalLedger],errors,externalRequests},null,2)+'\n');

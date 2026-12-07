@@ -20,7 +20,7 @@ if(typeof module==='object'&&module.exports)module.exports={mouseInterfaceLangua
 globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
  const held=new Set(),live=new Set(),opening=new WeakMap();let sequence=0,last=false;
  const active=()=>held.size>0||!!document.querySelector('dialog[open]:not([data-nonmodal])');
- // The Mac avatar dialog uses the same raised shell as Settings. It remains
+ // The desktop avatar dialog uses the same raised shell as Settings. It remains
  // modal for DOM input/shortcuts, while its native pages stay live underneath.
  const blocksPages=()=>[...held].some(d=>!live.has(d))||[...document.querySelectorAll('dialog[open]:not([data-nonmodal])')].some(d=>!live.has(d));
  function publish(force=false){const blocked=blocksPages();if(!force&&blocked===last)return Promise.resolve();last=blocked;return N.overlay({sequence:++sequence,blocked}).catch(e=>{error(e.message);throw e;});}
@@ -34,7 +34,7 @@ globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
   if(prepare)await prepare();
   if(!current()){if(owns())opening.delete(d);return false;}
   bind(d);held.add(d);
-  const keepPages=N.platform==='darwin'&&d.id==='mouse-avatar-picker'&&typeof preservePages==='function';
+  const keepPages=['darwin','win32'].includes(N.platform)&&d.id==='mouse-avatar-picker'&&typeof preservePages==='function';
   if(keepPages){live.add(d);d.setAttribute('data-native-page-overlay','true');}
   try{
    if(keepPages){await publish();await preservePages();}else await publish(true);

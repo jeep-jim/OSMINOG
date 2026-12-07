@@ -12,7 +12,7 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  const button=document.querySelector('#input-language-button'),more=document.querySelector('#input-language-more'),menu=document.createElement('dialog'),bubble=document.createElement('section');
  menu.id='input-language-menu';menu.className='mouse-quick-panel';menu.dataset.nonmodal='true';menu.hidden=true;menu.innerHTML='<header><strong></strong><button type="button" class="mouse-quick-close">×</button></header><div class="input-language-list"></div><p class="input-language-note"></p>';
  bubble.id='input-correction-bubble';bubble.className='mouse-input-bubble';bubble.hidden=true;bubble.setAttribute('role','region');bubble.innerHTML='<div class="input-correction-copy" role="status" aria-live="polite"><strong></strong><p></p><blockquote></blockquote></div><div class="input-correction-actions"><button type="button" data-input-correction="accept" class="primary">ОК</button><button type="button" data-input-correction="reject"></button></div>';
- const anchored=N.platform==='darwin';if(anchored)bubble.dataset.anchor='field';
+ const anchored=['darwin','win32'].includes(N.platform);if(anchored)bubble.dataset.anchor='field';
  document.body.append(menu,bubble);let state={available:false,currentId:'',layouts:[]},proposal=null,closing=false,opening=false,openEpoch=0,busy=false,lastId='',preferred='';
  const en=()=>m.locale==='en',key='mousePreferredInputLayout';try{preferred=localStorage.getItem(key)||'';}catch{}
  const short=language=>typeof language==='string'&&language?language.split(/[-_]/)[0].toUpperCase().slice(0,3):'⌨';

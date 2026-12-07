@@ -35,7 +35,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  const frame=()=>{try{const value=shellContents.mainFrame;return{processId:value.processId,routingId:value.routingId};}catch{return null;}};
  const current=()=>!disposed&&!browser.disposed&&!win.isDestroyed()&&!shellContents.isDestroyed();
  const report=error=>{if(current())shellContents.send('browser:error',String(error?.message||error));};
- const tray=platform==='darwin'?await new (require('./mouse-tray-notifications.cjs').TrayNotifications)({store,isAvailable:()=>current()&&isAvailable()===true,notify:()=>{if(current())browser.emit();},report}).initialize():null;
+ const tray=['darwin','win32'].includes(platform)?await new (require('./mouse-tray-notifications.cjs').TrayNotifications)({store,isAvailable:()=>current()&&isAvailable()===true,notify:()=>{if(current())browser.emit();},report}).initialize():null;
  if(tray)browser.mouseTrayNotifications=tray;
  function invalidate(){generation++;try{lastMenu?.closePopup(win);}catch{}}
  shellContents.on('did-start-navigation',invalidate);
@@ -65,7 +65,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
    const candidate={tree,slots:Object.fromEntries(Layout.leaves(tree).map((id,i)=>[id,ordered[i]||'']))};
    return{id:'mouse-context-layout-'+item.count+(item.axis?'-'+item.axis:''),label:gridLabel(item,en),icon:icon('grid',item),type:'checkbox',checked:!!active&&active.count===item.count&&active.axis===item.axis,enabled:canLayout&&Layout.preservesPins(p,candidate),click:guarded(target,()=>shellContents.send('mouse:context-action',{desk:target.desk,id:preserveOrder?'':target.id,pane:target.pane,action:'layout',...item,...(preserveOrder?{preserveOrder:true}:{})}))};
   });
-  if(platform==='darwin')items.push({id:'mouse-context-layout-custom',label:en?'Custom grid':'Своя сетка',type:'checkbox',checked:!active,enabled:false});
+  if(['darwin','win32'].includes(platform))items.push({id:'mouse-context-layout-custom',label:en?'Custom grid':'Своя сетка',type:'checkbox',checked:!active,enabled:false});
   return items;
  }
  function template(target,legacy=[]){

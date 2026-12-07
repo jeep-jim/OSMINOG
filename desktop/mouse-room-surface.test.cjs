@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const rendererPlatform=process.env.MOUSE_UI_PLATFORM||'darwin';assert.ok(['darwin','win32'].includes(rendererPlatform),'unsupported renderer fixture platform');
 const A=require('./mouse/appearance.js'),R=require('./mouse/room-surface.js');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 function interpolate(stops,position){
@@ -184,7 +185,7 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium paints one continuous foot
    return api.sync();
   },geometry(){const f=document.querySelector('#statusbar').getBoundingClientRect(),d=tray.getBoundingClientRect();return{footer:f.toJSON(),drawer:d.toJSON(),dpr:devicePixelRatio};}};
  }
- const html='<!doctype html><html data-platform="darwin" data-theme="dark"><head><meta charset="utf-8">'+sheets.map(name=>'<link rel="stylesheet" href="/'+name+'">').join('')+'<style>'+fixture+'</style></head><body><div id="owned-material-plane"></div><main id="workspace"></main><img class="mouse-floating-snapshot" alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271%27 height=%271%27%3E%3Cpath fill=%27%2336bb68%27 d=%27M0 0H1V1H0Z%27/%3E%3C/svg%3E"><div id="mouse-dock-scrim"></div><footer id="statusbar"></footer><dialog id="desktop-tray"><div class="desk-burrow-panel"><svg id="mouse-dock-surface" class="desk-burrow-shape" preserveAspectRatio="none"><defs></defs><path id="mouse-dock-fill"></path></svg></div></dialog><script src="/appearance.js"></script><script src="/burrow-motion.js"></script><script src="/room-surface.js"></script><script src="/__fixture.js"></script></body></html>';
+ const html='<!doctype html><html data-platform="'+rendererPlatform+'" data-theme="dark"><head><meta charset="utf-8">'+sheets.map(name=>'<link rel="stylesheet" href="/'+name+'">').join('')+'<style>'+fixture+'</style></head><body><div id="owned-material-plane"></div><main id="workspace"></main><img class="mouse-floating-snapshot" alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271%27 height=%271%27%3E%3Cpath fill=%27%2336bb68%27 d=%27M0 0H1V1H0Z%27/%3E%3C/svg%3E"><div id="mouse-dock-scrim"></div><footer id="statusbar"></footer><dialog id="desktop-tray"><div class="desk-burrow-panel"><svg id="mouse-dock-surface" class="desk-burrow-shape" preserveAspectRatio="none"><defs></defs><path id="mouse-dock-fill"></path></svg></div></dialog><script src="/appearance.js"></script><script src="/burrow-motion.js"></script><script src="/room-surface.js"></script><script src="/__fixture.js"></script></body></html>';
  const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname;
   if(name==='/'){res.setHeader('content-type','text/html');res.end(html);return;}
@@ -194,7 +195,7 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium paints one continuous foot
   res.setHeader('content-type',name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.svg')?'image/svg+xml':'application/octet-stream');res.end(fs.readFileSync(file));
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
- const report={schema:1,fixtureOnly:true,nativeMaterialVerified:false,pass:false,cases:[],composition:[]};
+ const report={schema:1,fixtureOnly:true,rendererPlatform,actualNative:false,chromiumSandbox:true,source:{sha:process.env.GITHUB_SHA||'',runId:process.env.GITHUB_RUN_ID||'',attempt:process.env.GITHUB_RUN_ATTEMPT||''},nativeMaterialVerified:false,pass:false,cases:[],composition:[]};
  const pixels=async(page,buffer,points)=>page.evaluate(async({base64,points})=>{
   const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext('2d');context.drawImage(image,0,0);
   return Object.fromEntries(Object.entries(points).map(([name,{x,y}])=>[name,Array.from(context.getImageData(x,y,1,1).data)]));
@@ -290,7 +291,7 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and 
   }};
  }
  const tabs='<nav id="tabstrip"><div class="tab-item active" data-tab="selected"><button class="tab-close">×</button><button class="tab-title">Selected tab</button><button class="tab-mute"></button></div><div class="tab-item" data-tab="retained"><button class="tab-close">×</button><button class="tab-title">Another tab</button><button class="tab-mute"></button></div></nav>';
- const html='<!doctype html><html data-platform="darwin" data-theme="light" data-view-mode="grid"><head><meta charset="utf-8">'+sheets.map(name=>'<link rel="stylesheet" href="/'+name+'">').join('')+'<style>'+fixture+'</style></head><body><header class="toolbar">'+tabs+'</header><main id="workspace"></main><footer id="statusbar"></footer><script src="/appearance.js"></script><script src="/room-surface.js"></script><script src="/__edges.js"></script></body></html>';
+ const html='<!doctype html><html data-platform="'+rendererPlatform+'" data-theme="light" data-view-mode="grid"><head><meta charset="utf-8">'+sheets.map(name=>'<link rel="stylesheet" href="/'+name+'">').join('')+'<style>'+fixture+'</style></head><body><header class="toolbar">'+tabs+'</header><main id="workspace"></main><footer id="statusbar"></footer><script src="/appearance.js"></script><script src="/room-surface.js"></script><script src="/__edges.js"></script></body></html>';
  const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname;
   if(name==='/'){res.setHeader('content-type','text/html');res.end(html);return;}
@@ -301,7 +302,7 @@ if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium blends both bar edges and 
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
  const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
- const report={schema:1,fixtureOnly:true,nativeMaterialVerified:false,chromiumSandbox:true,pass:false,
+ const report={schema:1,fixtureOnly:true,rendererPlatform,actualNative:false,nativeMaterialVerified:false,chromiumSandbox:true,pass:false,
   source:{sha:process.env.GITHUB_SHA||'',runId:process.env.GITHUB_RUN_ID||'',attempt:process.env.GITHUB_RUN_ATTEMPT||''},
   sourceFiles:Object.fromEntries(['desktop/mouse-room-surface.test.cjs','desktop/mouse/index.html','desktop/mouse/appearance.js','desktop/mouse/room-surface.js',...sheets.map(name=>'desktop/mouse/'+name)].map(name=>[name,hash(path.join(__dirname,'..',name))])),cases:[],errors:[]};
  const settled=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

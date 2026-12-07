@@ -59,6 +59,6 @@
    Private artwork, loading/update mascot, footer brand and Dock are separate. */
 :root:not([data-private=true]) .favicon.mouse-logo{filter:none!important}
 /* Dark Mac chrome needs a light Mouse mark; white home tiles need black ink. */
-:root[data-platform=darwin][data-theme=dark]:not([data-private=true]) .favicon.mouse-logo,
-:root[data-platform=darwin][data-theme=dark] :is(.desk-favicon,.desk-chip-favicon)[src="mouse-head.svg"]{filter:invert(1)!important}
-:root[data-platform=darwin][data-theme=dark] .home-page .home-site-icon[data-mouse-site=true] img{filter:brightness(0)!important}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark]:not([data-private=true]) .favicon.mouse-logo,
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark] :is(.desk-favicon,.desk-chip-favicon)[src="mouse-head.svg"]{filter:invert(1)!important}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark] .home-page .home-site-icon[data-mouse-site=true] img{filter:brightness(0)!important}

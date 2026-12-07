@@ -28,11 +28,17 @@ function prepare(bytes,extension,decodeImage){
   valid=!/<!DOCTYPE|<!ENTITY/i.test(text)&&/^\s*(?:<\?xml\b[\s\S]*?\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?=[\s/>])/i.test(text);
  }else{
   let image;try{image=decodeImage?.(bytes,{maxWidth:MAX_EDGE,maxHeight:MAX_EDGE});}catch{}
-  if(!image||!Buffer.isBuffer(image.png))throw Error('Просмотр '+format+' недоступен: декодер этого Mac не прочитал файл. Откройте копию в PNG или JPEG');
+  if(!image||!Buffer.isBuffer(image.png))throw Error('Просмотр '+format+' недоступен: системный декодер не прочитал файл. Откройте копию в PNG или JPEG');
   size=dimensions(image.width,image.height);const converted=image.png;if(!converted.length||converted.length>MAX_BYTES)throw Error('Изображение после декодирования превышает 32 МБ');
   return{mime:'image/png',format,...size,converted};
  }
  if(!valid)throw Error('Содержимое изображения не совпадает с расширением файла');
  return{mime,format,...size};
 }
-module.exports={MIME,MAX_PIXELS,MAX_EDGE,prepare,dimensions};
+async function prepareAsync(bytes,extension,decodeImage){
+ if(!['.tif','.tiff','.heic','.heif'].includes(extension))return prepare(bytes,extension,decodeImage);
+ if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>MAX_BYTES)throw Error('Не удалось прочитать изображение');
+ let decoded;try{decoded=await decodeImage?.(bytes,{maxWidth:MAX_EDGE,maxHeight:MAX_EDGE});}catch{}
+ return prepare(bytes,extension,()=>decoded);
+}
+module.exports={MIME,MAX_PIXELS,MAX_EDGE,prepare,prepareAsync,dimensions};

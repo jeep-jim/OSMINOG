@@ -140,8 +140,8 @@ test('Mac anchor conversion uses real clipped view, guest zoom and shell CSS coo
  for(const anchor of [{...raw,viewportWidth:350},{...raw,x:2000},{...raw,width:0},{...raw,x:NaN},{...raw,extra:1}])assert.equal(I.projectAnchor(anchor,shape),null);
  assert.deepEqual(I.projectAnchor({...raw,x:100,offsetX:60,scale:1.5},shape)?.field,{x:400,y:424,width:528,height:56});
 });
-test('Mac page geometry moves a one-use offer without changing its token or another pane',async()=>{
- const f=fixture({platform:'darwin'}),raw=rawAnchor();f.proposal({...value(),anchor:raw});const first=f.messages.at(-1).data;
+for(const platform of ['darwin','win32']) test('Desktop page geometry moves a one-use offer without changing its token or another pane'+' · '+platform,async()=>{
+ const f=fixture({platform}),raw=rawAnchor();f.proposal({...value(),anchor:raw});const first=f.messages.at(-1).data;
  assert.equal(first.pageId,'page-a');assert.equal(first.desktopId,'desk-a');assert.deepEqual(first.anchor,{field:{x:440,y:260,width:220,height:40},viewport:{x:400,y:100,width:400,height:300}});
  f.ipc.emit(I.GEOMETRY,f.event,{token,anchor:{...raw,y:100}});assert.equal(f.messages.at(-1).data.anchor.field.y,200);assert.equal(f.messages.at(-1).data.token,token);
  const count=f.messages.length;f.ipc.emit(I.GEOMETRY,{...f.event,senderFrame:{}},{token,anchor:raw});f.ipc.emit(I.GEOMETRY,f.event,{token:'54b5536c-a89c-4487-80ee-224ad61f88c0',anchor:raw});assert.equal(f.messages.length,count);
@@ -149,13 +149,13 @@ test('Mac page geometry moves a one-use offer without changing its token or anot
  // The shell may own native focus for Apply; DOM authority remains the same.
  f.wc.isFocused=()=>false;const pending=f.command('accept',{token}),command=f.calls.find(x=>x.kind==='frame'&&x.data.action==='accept').data;f.ipc.emit(I.RESULT,f.event,{...command,result:{ok:true,from:'en',to:'ru',undoPreserved:true}});assert.equal((await pending).ok,true);assert.equal([...f.repeats.values()].some(item=>item.ms===100),false);f.service.dispose();
 });
-test('Mac stale/offscreen geometry hides its own offer and cannot be accepted at the footer',async()=>{
- const f=fixture({platform:'darwin'});f.proposal({...value(),anchor:rawAnchor()});f.ipc.emit(I.GEOMETRY,f.event,{token,anchor:{...rawAnchor(),y:-500}});assert.equal(f.messages.at(-1).data,null);assert.equal((await f.command('accept',{token})).ok,false);assert.equal(f.calls.some(x=>x.kind==='frame'&&x.data.action==='accept'),false);f.service.dispose();
- const g=fixture({platform:'darwin'});g.proposal({...value(),anchor:rawAnchor()});g.proposal({...value(),token:'54b5536c-a89c-4487-80ee-224ad61f88c0',anchor:{...rawAnchor(),y:5000}});assert.equal(g.messages.at(-1).data,null,'An offscreen successor cannot leave the earlier offer painted');g.service.dispose();
+for(const platform of ['darwin','win32']) test('Desktop stale/offscreen geometry hides its own offer and cannot be accepted at the footer'+' · '+platform,async()=>{
+ const f=fixture({platform});f.proposal({...value(),anchor:rawAnchor()});f.ipc.emit(I.GEOMETRY,f.event,{token,anchor:{...rawAnchor(),y:-500}});assert.equal(f.messages.at(-1).data,null);assert.equal((await f.command('accept',{token})).ok,false);assert.equal(f.calls.some(x=>x.kind==='frame'&&x.data.action==='accept'),false);f.service.dispose();
+ const g=fixture({platform});g.proposal({...value(),anchor:rawAnchor()});g.proposal({...value(),token:'54b5536c-a89c-4487-80ee-224ad61f88c0',anchor:{...rawAnchor(),y:5000}});assert.equal(g.messages.at(-1).data,null,'An offscreen successor cannot leave the earlier offer painted');g.service.dispose();
 });
-test('Mac disallows detached/background fields and invalidates consent on lock, account or room changes',async()=>{
- for(const change of [f=>{f.wc.isFocused=()=>false;},f=>{f.win.contentView.children=[];},f=>{f.page.clipView={children:[],getVisible:()=>true};f.win.contentView.children=[f.page.clipView];}]){const f=fixture({platform:'darwin'});change(f);f.proposal({...value(),anchor:rawAnchor()});assert.equal(f.messages.some(row=>row.channel===I.SUGGESTION&&row.data),false);f.service.dispose();}
- for(const [blocked,change]of [[true,f=>f.powerMonitor.emit('lock-screen')],[true,f=>f.transition(true)],[false,f=>{f.browser.mouseDesktops.bank.active='another';}]]){const f=fixture({platform:'darwin'});f.proposal({...value(),anchor:rawAnchor()});change(f);f.service.refresh();assert.equal(f.messages.filter(row=>row.channel===I.SUGGESTION).at(-1).data,null);if(blocked)await assert.rejects(f.command('accept',{token}),/unavailable/);else assert.equal((await f.command('accept',{token})).ok,false);f.service.dispose();}
+for(const platform of ['darwin','win32']) test('Desktop disallows detached/background fields and invalidates consent on lock, account or room changes'+' · '+platform,async()=>{
+ for(const change of [f=>{f.wc.isFocused=()=>false;},f=>{f.win.contentView.children=[];},f=>{f.page.clipView={children:[],getVisible:()=>true};f.win.contentView.children=[f.page.clipView];}]){const f=fixture({platform});change(f);f.proposal({...value(),anchor:rawAnchor()});assert.equal(f.messages.some(row=>row.channel===I.SUGGESTION&&row.data),false);f.service.dispose();}
+ for(const [blocked,change]of [[true,f=>f.powerMonitor.emit('lock-screen')],[true,f=>f.transition(true)],[false,f=>{f.browser.mouseDesktops.bank.active='another';}]]){const f=fixture({platform});f.proposal({...value(),anchor:rawAnchor()});change(f);f.service.refresh();assert.equal(f.messages.filter(row=>row.channel===I.SUGGESTION).at(-1).data,null);if(blocked)await assert.rejects(f.command('accept',{token}),/unavailable/);else assert.equal((await f.command('accept',{token})).ok,false);f.service.dispose();}
 });
 test('Mac bubble is ten CSS pixels above its own field or stays inside its own pane',()=>{
  const {placeMouseInputBubble:place}=require('./mouse/input-language-ui.js'),viewport={x:500,y:50,width:420,height:500},screen={width:1200,height:800},size={width:360,height:160};
@@ -164,10 +164,10 @@ test('Mac bubble is ten CSS pixels above its own field or stays inside its own p
  for(const y of [50,180,480]){const p=place({field:{x:510,y,width:80,height:50},viewport:{...viewport,height:200}},size,screen);if(y>250){assert.equal(p,null);continue;}assert.ok(p.x>=508&&p.x+p.width<=912&&p.y>=58&&p.y+Math.min(size.height,p.maxHeight)<=242);}
  assert.equal(place({field:{x:0,y:200,width:100,height:40},viewport},size,screen),null);
 });
-test('Mac forwards a bubble wheel only into the exact current visible page without focusing it',async()=>{
- const f=fixture({platform:'darwin'}),posted=[];f.wc.sendInputEvent=value=>posted.push(value);f.proposal({...value(),anchor:rawAnchor()});
+for(const platform of ['darwin','win32']) test('Desktop forwards a bubble wheel only into the exact current visible page without focusing it'+' · '+platform,async()=>{
+ const f=fixture({platform}),posted=[];f.wc.sendInputEvent=value=>posted.push(value);f.proposal({...value(),anchor:rawAnchor()});
  assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(posted,[{type:'mouseWheel',x:50,y:250,deltaX:-0,deltaY:-60}]);assert.equal(f.calls.length,0);
  for(const patch of [{x:200},{token:'54b5536c-a89c-4487-80ee-224ad61f88c0'}])assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60,...patch})).ok,false);
  await assert.rejects(f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:Infinity}),/Invalid/);f.page.visible=false;assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60})).ok,false);assert.equal(posted.length,1);f.service.dispose();
- const zoomed=fixture({platform:'darwin'}),events=[];zoomed.wc.getZoomFactor=()=>2;zoomed.wc.sendInputEvent=value=>events.push(value);zoomed.proposal({...value(),anchor:{...rawAnchor(),viewportWidth:200,viewportHeight:150,y:60,width:100}});assert.equal((await zoomed.command('scroll',{token,x:750,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(events,[{type:'mouseWheel',x:350,y:250,deltaX:-0,deltaY:-60}]);zoomed.service.dispose();
+ const zoomed=fixture({platform}),events=[];zoomed.wc.getZoomFactor=()=>2;zoomed.wc.sendInputEvent=value=>events.push(value);zoomed.proposal({...value(),anchor:{...rawAnchor(),viewportWidth:200,viewportHeight:150,y:60,width:100}});assert.equal((await zoomed.command('scroll',{token,x:750,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(events,[{type:'mouseWheel',x:350,y:250,deltaX:-0,deltaY:-60}]);zoomed.service.dispose();
 });

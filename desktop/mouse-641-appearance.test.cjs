@@ -5,24 +5,24 @@ const root=theme=>({dataset:{theme},style:{values:new Map(),getPropertyValue(nam
 const memory=()=>{const data=new Map();return{getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value)};};
 const write=(current,theme,name,changes,options)=>A.update(current,A.changeSurface(current,theme,name,changes),options).settings;
 
-test('Mac default bars and the light workspace expose their effective colors without rewriting saved appearance',()=>{
+for(const platform of ['darwin','win32']) test('Desktop default bars and the light workspace expose their effective colors without rewriting saved appearance'+' · '+platform,()=>{
  const saved={paneMode:'square',whiteTone:71,surfaces:{dark:{top:{mode:'gradient',color:'#654321',endColor:'#123456',angle:83,opacity:37}}}},storage=memory();storage.setItem(A.KEY,JSON.stringify(saved));
- const target=root('light');target.dataset.platform='darwin';const value=A.read(storage),before=storage.getItem(A.KEY);A.apply(value,target);
- const options={platform:'darwin'},workspace=A.getSurface(value,'light','workspace',options),top=A.getSurface(value,'light','top',options),bottom=A.getSurface(value,'light','bottom',options);
+ const target=root('light');target.dataset.platform=platform;const value=A.read(storage),before=storage.getItem(A.KEY);A.apply(value,target);
+ const options={platform},workspace=A.getSurface(value,'light','workspace',options),top=A.getSurface(value,'light','top',options),bottom=A.getSurface(value,'light','bottom',options);
  assert.equal(workspace.color,'#D8D8D8');assert.equal(target.style.getPropertyValue('--mouse-grid-seam'),workspace.color);
  assert.deepEqual(top,{mode:'gradient',color:'#FFFFFF',endColor:workspace.color,angle:180,opacity:100});assert.deepEqual(bottom,{...top,angle:0});
  assert.equal(target.dataset.surfaceWorkspace,undefined);assert.equal(target.dataset.surfaceTop,undefined);assert.equal(storage.getItem(A.KEY),before);assert.deepEqual(value,A.normalize(saved));
  assert.deepEqual(A.getSurface(value,'dark','top',options),saved.surfaces.dark.top,'Explicit surfaces remain byte-for-byte values');
  const warm={tones:{whiteTemperature:50}},warmRoom=A.getSurface(warm,'light','workspace',options);A.apply(warm,target);assert.equal(warmRoom.color,'#D8D1C8');assert.equal(target.style.getPropertyValue('--mouse-grid-seam'),warmRoom.color);assert.equal(A.getSurface(warm,'light','bottom',options).endColor,warmRoom.color);
  assert.equal(A.getSurface({},'dark','workspace',options).color,'#354357');assert.equal(A.getSurface({},'dark','bottom',options).endColor,'#354357');
- for(const platform of ['win32','linux',undefined]){
+ for(const platform of ['linux',undefined]){
   for(const theme of ['light','dark'])for(const name of A.SURFACES)assert.deepEqual(A.getSurface({},theme,name,{platform}),A.SURFACE_DEFAULTS[theme][name]);
   target.dataset.platform=platform;target.dataset.theme='light';A.apply({},target);assert.equal(target.style.getPropertyValue('--mouse-grid-seam'),'');
  }
 });
 
-test('editing one Mac bar starts from its current room and tone while preserving other surfaces',()=>{
- const options={platform:'darwin'},value=A.normalize({paneMode:'square',whiteTone:80,tones:{blackTone:85},surfaces:{dark:{workspace:{mode:'solid',color:'#29435E',endColor:'#29435E',angle:135,opacity:100}},light:{top:{mode:'solid',color:'#ABCDEF',endColor:'#ABCDEF',angle:180,opacity:100}}}});
+for(const platform of ['darwin','win32']) test('editing one Desktop bar starts from its current room and tone while preserving other surfaces'+' · '+platform,()=>{
+ const options={platform},value=A.normalize({paneMode:'square',whiteTone:80,tones:{blackTone:85},surfaces:{dark:{workspace:{mode:'solid',color:'#29435E',endColor:'#29435E',angle:135,opacity:100}},light:{top:{mode:'solid',color:'#ABCDEF',endColor:'#ABCDEF',angle:180,opacity:100}}}});
  const changed=A.changeSurface(value,'dark','bottom',{opacity:63},options),bar=changed.surfaces.dark.bottom;
  assert.equal(bar.color,A.themePalette(value,'dark').panel);assert.equal(bar.endColor,'#29435E');assert.equal(bar.angle,0);assert.equal(bar.opacity,63);
  assert.deepEqual(changed.surfaces.light,value.surfaces.light);assert.deepEqual(changed.surfaces.dark.workspace,value.surfaces.dark.workspace);assert.equal(value.surfaces.dark.bottom,undefined);

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "fixtureOnly": true,
+  "generatedBy": "tools/mouse662-document-drop.swift image-fixtures (owned synthetic RGB/checker image)",
+  "files": {
+    "portrait.png": {
+      "size": 44687,
+      "sha256": "0d0ae03625aa9565ad0cc19601a85838a28783244911ef49519cdd8ef791f1d7",
+      "sourceWidth": 1080,
+      "sourceHeight": 1920,
+      "orientation": 1,
+      "source": {
+        "sha": "81dfeca514c1c12b948ae74a8aaac2f963ef92b4",
+        "runId": "47751697787",
+        "attempt": "1"
+      }
+    },
+    "landscape.png": {
+      "size": 41317,
+      "sha256": "9cb6173f447a0efe38816ebcc98b8f1486cf6b7b97c7989f36645fdd39823492",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
+      "orientation": 1,
+      "source": {
+        "sha": "cb354e6232eef8998ba0c4c4a7efd08c5e49a3f3",
+        "runId": "47771274724",
+        "attempt": "1"
+      }
+    },
+    "oriented.jpg": {
+      "size": 246374,
+      "sha256": "ea78e3b3afd0f8c447a88e031bda1b96ca4ecd1ceddff2374e65a3b626753037",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
+      "orientation": 6,
+      "source": {
+        "sha": "cb354e6232eef8998ba0c4c4a7efd08c5e49a3f3",
+        "runId": "47771274724",
+        "attempt": "1"
+      }
+    },
+    "portrait.tiff": {
+      "size": 8295122,
+      "sha256": "68361000544eeb8b03abda0e4433507159fdfdc4a052b34cfed1ac5b758ecae7",
+      "sourceWidth": 1080,
+      "sourceHeight": 1920,
+      "orientation": 1,
+      "source": {
+        "sha": "cb354e6232eef8998ba0c4c4a7efd08c5e49a3f3",
+        "runId": "47771274724",
+        "attempt": "1"
+      }
+    },
+    "portrait.heic": {
+      "size": 40499,
+      "sha256": "6511d48ef343ff0c29a17c75fee2886a3c5ca0a941cf870e9d64821493bee631",
+      "sourceWidth": 1080,
+      "sourceHeight": 1920,
+      "orientation": 1,
+      "source": {
+        "sha": "81dfeca514c1c12b948ae74a8aaac2f963ef92b4",
+        "runId": "47751697787",
+        "attempt": "1"
+      }
+    }
+  },
+  "additionalInputsArchive": {
+    "id": 16039147255,
+    "size": 28662025,
+    "sha256": "257e3151b9bb87eabe0c312aacc7c406ef347e01daa3bc74383cc982bc1ae442"
+  },
+  "note": "Exact owned inputs retained from verified artifact bytes. Neither historical Mac source run is claimed as Windows acceptance or an accepted release anchor."
+}

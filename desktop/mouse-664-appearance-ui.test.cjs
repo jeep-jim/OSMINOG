@@ -9,14 +9,15 @@ const dom=vm.runInNewContext('('+domSource+')');
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
 const settled=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(native={}){
+ const platform=native.platform||'darwin';
  const doc=dom(),frames=[],listeners=new Map(),context=vm.createContext({document:doc,MouseAppearance:A});vm.runInContext(source,context);
  doc.defaultView={requestAnimationFrame:fn=>frames.push(fn)};
  doc.addEventListener=(name,fn)=>listeners.set(name,fn);doc.removeEventListener=(name,fn)=>{if(listeners.get(name)===fn)listeners.delete(name);};
  const classes=new Set();Object.defineProperty(doc.body,'classList',{value:{add:value=>classes.add(value),remove:value=>classes.delete(value),contains:value=>classes.has(value)}});
- doc.body.innerHTML='<dialog id="settings-dialog"><div class="settings-main">'+context.MouseChromeSurfaceSettings.markup({heading:()=>'',platform:'darwin'})+'</div></dialog>';
+ doc.body.innerHTML='<dialog id="settings-dialog"><div class="settings-main">'+context.MouseChromeSurfaceSettings.markup({heading:()=>'',platform})+'</div></dialog>';
  const dialog=doc.querySelector('#settings-dialog');dialog.ownerDocument=doc;dialog.open=true;
  const model={theme:'dark',privateMode:false,state:{snapshot:{epoch:'normal1'}},appearance:A.normalize({})},errors=[],calls=[],writes=[];
- const N={platform:'darwin',pickColor:async()=>({color:'#88aacc'}),colorClipboard:async(action,color)=>{calls.push({action,color});return{color:color||'#CCDDEE',copied:action==='copy'};},...native};
+ const N={platform,pickColor:async()=>({color:'#88aacc'}),colorClipboard:async(action,color)=>{calls.push({action,color});return{color:color||'#CCDDEE',copied:action==='copy'};},...native};
  const ui=context.MouseChromeSurfaceSettings.create({dialog,model,N,status:value=>errors.push(value),setAppearance:value=>{writes.push(JSON.parse(JSON.stringify(value)));model.appearance=A.normalize({...model.appearance,...value});},setTheme:value=>{model.theme=value;}});
  const $=selector=>dialog.querySelector(selector);
  for(const input of $('[data-surface-hex]')?dialog.querySelectorAll('[data-surface-hex]'):[])input.select=()=>{input.selected=true;};
@@ -24,33 +25,33 @@ function fixture(native={}){
  return{doc,dialog,model,ui,errors,calls,writes,frames,listeners,classes,$,fire,frame(){frames.shift()?.();},value(name='top',field='color'){return A.getSurface(model.appearance,model.theme,name)[field];}};
 }
 
-test('Mac HEX fields accept shorthand/pasted codes, retain editing selection and refuse arbitrary CSS',()=>{
- const f=fixture(),input=f.$('#surface-top-color-value');input.focus();input.value='  #aBc  ';f.fire(input,'input');assert.equal(f.value(),'#AABBCC');assert.equal(input.value,'  #aBc  ','live sync does not replace the focused draft');
+for(const platform of ['darwin','win32']) test('Desktop HEX fields accept shorthand/pasted codes, retain editing selection and refuse arbitrary CSS'+' · '+platform,()=>{
+ const f=fixture({platform}),input=f.$('#surface-top-color-value');input.focus();input.value='  #aBc  ';f.fire(input,'input');assert.equal(f.value(),'#AABBCC');assert.equal(input.value,'  #aBc  ','live sync does not replace the focused draft');
  f.fire(input,'change');assert.equal(input.value,'#AABBCC');
  for(const value of ['#12','transparent','rgb(1,2,3)','#AABBCCDD','url(javascript:alert(1))']){input.value=value;f.fire(input,'change');assert.equal(f.value(),'#AABBCC');assert.equal(input.getAttribute('aria-invalid'),'true');}
  const esc=f.fire(input,'keydown',{key:'Escape'});assert.equal(esc.prevented,true);assert.equal(esc.stopped,true);assert.equal(input.value,'#AABBCC');assert.equal(input.getAttribute('aria-invalid'),'false');
  input.value='123456';const enter=f.fire(input,'keydown',{key:'Enter'});assert.equal(enter.prevented,true);assert.equal(f.value(),'#123456');assert.equal(input.value,'#123456');
 });
 
-test('copy/paste buttons use only normalized colors and invalid or stale clipboard results never replace settings',async()=>{
- const f=fixture(),input=f.$('#surface-top-color-value');input.value='#1a2b3c';f.fire('[data-surface="top"][data-surface-copy="color"]','click');await settled();assert.deepEqual(f.calls,[{action:'copy',color:'#1A2B3C'}]);
+for(const platform of ['darwin','win32']) test('copy/paste buttons use only normalized colors and invalid or stale clipboard results never replace settings'+' · '+platform,async()=>{
+ const f=fixture({platform}),input=f.$('#surface-top-color-value');input.value='#1a2b3c';f.fire('[data-surface="top"][data-surface-copy="color"]','click');await settled();assert.deepEqual(f.calls,[{action:'copy',color:'#1A2B3C'}]);
  f.fire('[data-surface="top"][data-surface-paste="color"]','click');await settled();assert.equal(f.value(),'#CCDDEE');assert.equal(input.selected,true);
- const pending=deferred(),other=fixture({colorClipboard:()=>pending.promise}),before=other.value();other.fire('[data-surface="top"][data-surface-paste="color"]','click');other.model.privateMode=true;pending.resolve({color:'#112233'});await settled();assert.equal(other.value(),before);
- const invalid=fixture({colorClipboard:async()=>({color:'red; url(private)'})}),saved=invalid.value();invalid.fire('[data-surface="top"][data-surface-paste="color"]','click');await settled();assert.equal(invalid.value(),saved);assert.equal(invalid.errors.length,1);
- const slow=deferred(),editing=fixture({colorClipboard:()=>slow.promise});editing.fire('[data-surface="top"][data-surface-paste="color"]','click');const newer=editing.$('#surface-top-color-value');newer.value='#FFCC33';editing.fire(newer,'input');slow.resolve({color:'#001122'});await settled();assert.equal(editing.value(),'#FFCC33','A delayed paste cannot replace newer manual editing');
+ const pending=deferred(),other=fixture({platform,colorClipboard:()=>pending.promise}),before=other.value();other.fire('[data-surface="top"][data-surface-paste="color"]','click');other.model.privateMode=true;pending.resolve({color:'#112233'});await settled();assert.equal(other.value(),before);
+ const invalid=fixture({platform,colorClipboard:async()=>({color:'red; url(private)'})}),saved=invalid.value();invalid.fire('[data-surface="top"][data-surface-paste="color"]','click');await settled();assert.equal(invalid.value(),saved);assert.equal(invalid.errors.length,1);
+ const slow=deferred(),editing=fixture({platform,colorClipboard:()=>slow.promise});editing.fire('[data-surface="top"][data-surface-paste="color"]','click');const newer=editing.$('#surface-top-color-value');newer.value='#FFCC33';editing.fire(newer,'input');slow.resolve({color:'#001122'});await settled();assert.equal(editing.value(),'#FFCC33','A delayed paste cannot replace newer manual editing');
 });
 
-test('sampler waits for undim paint, restores scroll/focus and applies the returned original color',async()=>{
- const pending=deferred();let calls=0;const f=fixture({pickColor:()=>{calls++;assert.equal(f.classes.has('surface-color-picking'),true);return pending.promise;}}),button=f.$('[data-surface="bottom"][data-surface-pick="endColor"]'),main=f.$('.settings-main');main.scrollTop=812;
+for(const platform of ['darwin','win32']) test('sampler waits for undim paint, restores scroll/focus and applies the returned original color'+' · '+platform,async()=>{
+ const pending=deferred();let calls=0;const f=fixture({platform,pickColor:()=>{calls++;assert.equal(f.classes.has('surface-color-picking'),true);return pending.promise;}}),button=f.$('[data-surface="bottom"][data-surface-pick="endColor"]'),main=f.$('.settings-main');main.scrollTop=812;
  f.fire(button,'click');assert.equal(calls,0);assert.equal(button.disabled,true);assert.equal(f.classes.has('surface-color-picking'),true);
  f.frame();await settled();assert.equal(calls,0);f.frame();await settled();assert.equal(calls,1);
  f.fire(button,'click');await settled();assert.equal(calls,1,'single sampler at a time');
  main.scrollTop=0;pending.resolve({color:'#2a4c6e'});await settled();assert.equal(f.value('bottom','endColor'),'#2A4C6E');assert.equal(main.scrollTop,812);assert.equal(f.doc.activeElement,button);assert.equal(button.disabled,false);assert.equal(f.classes.size,0);assert.equal(f.listeners.has('keydown'),false);
 });
 
-test('sampler cancellation, rejection and closed/replaced contexts restore presentation without stale writes',async()=>{
+for(const platform of ['darwin','win32']) test('sampler cancellation, rejection and closed/replaced contexts restore presentation without stale writes'+' · '+platform,async()=>{
  for(const scenario of ['cancel','reject','close','theme','profile']){
-  const pending=deferred(),f=fixture({pickColor:()=>pending.promise}),before=JSON.stringify(f.model.appearance),button=f.$('[data-surface="top"][data-surface-pick="color"]');
+  const pending=deferred(),f=fixture({platform,pickColor:()=>pending.promise}),before=JSON.stringify(f.model.appearance),button=f.$('[data-surface="top"][data-surface-pick="color"]');
   f.fire(button,'click');f.frame();f.frame();await settled();
   if(scenario==='close'){f.ui.cancel();f.dialog.open=false;}if(scenario==='theme')f.model.theme='light';if(scenario==='profile')f.model.state.snapshot.epoch='normal2';
   if(scenario==='reject')pending.reject(Error('Sampler failed'));else pending.resolve(scenario==='cancel'?{cancelled:true}:{color:'#010203'});
@@ -58,16 +59,16 @@ test('sampler cancellation, rejection and closed/replaced contexts restore prese
  }
 });
 
-test('other platform surface controls retain their existing markup; only Mac receives screen sampling',()=>{
- const UI=require('./mouse/chrome-surface-settings.js');for(const platform of ['win32','linux',undefined]){const html=UI.markup({heading:()=>'',platform});assert.equal(html.includes('data-surface-hex'),false);assert.equal(html.includes('data-surface-pick'),false);assert.equal(html.includes('data-surface-theme-preset'),false);assert.ok(html.includes('<output id="surface-top-color-value"'));}
- const html=UI.markup({heading:()=>'',platform:'darwin'});assert.equal((html.match(/data-surface-pick=/g)||[]).length,6);assert.equal((html.match(/data-surface-hex=/g)||[]).length,6);
+test('unsupported platform surface controls retain their existing markup',()=>{
+ const UI=require('./mouse/chrome-surface-settings.js');for(const platform of ['linux',undefined]){const html=UI.markup({heading:()=>'',platform});assert.equal(html.includes('data-surface-hex'),false);assert.equal(html.includes('data-surface-pick'),false);assert.equal(html.includes('data-surface-theme-preset'),false);assert.ok(html.includes('<output id="surface-top-color-value"'));}
+ for(const platform of ['darwin','win32']){const html=UI.markup({heading:()=>'',platform});assert.equal((html.match(/data-surface-pick=/g)||[]).length,6);assert.equal((html.match(/data-surface-hex=/g)||[]).length,6);}
 });
 
-test('opening and switching the surface editor shows adaptive Mac defaults without applying a preset',()=>{
- const f=fixture();assert.equal(f.writes.length,0);assert.equal(f.dialog.querySelectorAll('[data-surface-theme-preset]').length,2);
+for(const platform of ['darwin','win32']) test('opening and switching the surface editor shows adaptive Desktop defaults without applying a preset'+' · '+platform,()=>{
+ const f=fixture({platform});assert.equal(f.writes.length,0);assert.equal(f.dialog.querySelectorAll('[data-surface-theme-preset]').length,2);
  for(const theme of ['dark','light']){
   f.fire('[data-surface-theme="'+theme+'"]','click');f.ui.sync();
-  const workspace=A.getSurface(f.model.appearance,theme,'workspace',{platform:'darwin'});
+  const workspace=A.getSurface(f.model.appearance,theme,'workspace',{platform});
   assert.equal(f.$('#surface-workspace-color-value').value,workspace.color);assert.equal(f.$('#surface-top-end-color-value').value,workspace.color);assert.equal(f.$('#surface-bottom-end-color-value').value,workspace.color);
   assert.equal(f.$('#surface-top-angle').value,'180');assert.equal(f.$('#surface-bottom-angle').value,'0');
   assert.equal(f.$('[data-surface-theme-preset="standard"]').getAttribute('aria-pressed'),'true');assert.equal(f.$('[data-surface-theme-preset="lavender"]').getAttribute('aria-pressed'),'false');
@@ -75,8 +76,8 @@ test('opening and switching the surface editor shows adaptive Mac defaults witho
  f.model.locale='en';f.ui.sync();assert.equal(f.$('[data-surface-theme-preset="lavender"]').textContent,'Lavender');assert.equal(f.writes.length,0);assert.deepEqual(f.model.appearance,A.normalize({}));
 });
 
-test('Lavender is an explicit current-theme choice; Standard restores adaptive defaults and retains other preferences',()=>{
- const f=fixture(),own={mode:'gradient',color:'#183958',endColor:'#9E7F62',angle:71,opacity:38};
+for(const platform of ['darwin','win32']) test('Lavender is an explicit current-theme choice; Standard restores adaptive defaults and retains other preferences'+' · '+platform,()=>{
+ const f=fixture({platform}),own={mode:'gradient',color:'#183958',endColor:'#9E7F62',angle:71,opacity:38};
  f.model.appearance=A.normalize({paneMode:'square',whiteTone:83,tones:{whiteTemperature:50,blackTone:85},glass:{top:true,bottom:false},surfaces:{light:{top:own},dark:{bottom:own}}});f.ui.sync();const original=structuredClone(f.model.appearance);
  assert.equal(f.writes.length,0);assert.equal(f.$('[data-surface-theme-preset="lavender"]').getAttribute('aria-pressed'),'false');
  f.fire('[data-surface-theme-preset="lavender"]','click');assert.equal(f.writes.length,1);
@@ -86,7 +87,7 @@ test('Lavender is an explicit current-theme choice; Standard restores adaptive d
  f.fire('[data-surface-theme-preset="lavender"]','click');assert.equal(f.writes.length,2);const light=f.model.appearance.surfaces.light;assert.equal(light.workspace.color,'#E9D8FF');assert.equal(light.top.color,'#CCD9FF');assert.deepEqual(f.model.appearance.surfaces.dark,dark);
  f.fire('[data-surface-theme-preset="standard"]','click');assert.equal(f.writes.length,3);assert.equal(f.model.appearance.surfaces.light,undefined);assert.deepEqual(f.model.appearance.surfaces.dark,dark);assert.equal(f.$('[data-surface-theme-preset="standard"]').getAttribute('aria-pressed'),'true');
  for(const key of ['paneMode','whiteTone','tones','glass'])assert.deepEqual(f.model.appearance[key],original[key]);
- f.ui.sync();assert.equal(f.writes.length,3);assert.equal(f.$('#surface-workspace-color-value').value,A.getSurface(f.model.appearance,'light','workspace',{platform:'darwin'}).color);
+ f.ui.sync();assert.equal(f.writes.length,3);assert.equal(f.$('#surface-workspace-color-value').value,A.getSurface(f.model.appearance,'light','workspace',{platform}).color);
 });
 
 // Exercise ordering and refusal in the installed driver with deferred fixture

@@ -47,25 +47,25 @@ class DocumentService{
  openingGuard(check=()=>{}){const epoch=this.epoch,privateMode=!!this.isPrivate();return()=>{if(this.disposed||this.epoch!==epoch||privateMode!==!!this.isPrivate())throw error('MOUSE_DOCUMENT_STALE','Режим изменился');check();};}
  async selectedFile(selected,check,staged=[]){
   check();
-  const file=await fs.realpath(selected);check();const extension=path.extname(file).toLowerCase(),images=this.platform==='darwin'?require('./mouse-document-images.cjs'):null,kind=FORMATS[extension]||(images?.MIME[extension]?'image':'');
-  if(!kind)throw Error(this.platform==='darwin'?'Поддерживаются PDF, DOCX, XLSX, текст и изображения. Старые DOC и XLS сохраните в DOCX или XLSX':'Поддерживаются PDF, DOCX, XLSX и текстовые файлы');
+  const file=await fs.realpath(selected);check();const extension=path.extname(file).toLowerCase(),images=['darwin','win32'].includes(this.platform)?require('./mouse-document-images.cjs'):null,kind=FORMATS[extension]||(images?.MIME[extension]?'image':'');
+  if(!kind)throw Error(['darwin','win32'].includes(this.platform)?'Поддерживаются PDF, DOCX, XLSX, текст и изображения. Старые DOC и XLS сохраните в DOCX или XLSX':'Поддерживаются PDF, DOCX, XLSX и текстовые файлы');
   const current=[...this.records.values(),...staged],privateMode=!!this.isPrivate(),existing=current.find(r=>(r.originalPath===file||r.savedPath===file)&&r.private===privateMode);if(existing)return existing;
   if(this.records.size+staged.length>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');
   const data=await readRegular(file);check();const size=r=>r.bytes.length+(r.image?.converted?.length||0),used=[...this.records.values(),...staged].reduce((n,r)=>n+size(r),0);if(used+data.bytes.length>MAX_TOTAL)throw Error('Закройте другие документы: общий размер открытых файлов ограничен 96 МБ');let archive,image;
   if(kind==='docx'||kind==='xlsx'){archive=this.zip().read(data.bytes);if(archive.kind!==kind)throw Error('Содержимое документа не совпадает с расширением файла');}else if(kind==='pdf'&&!data.bytes.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('Файл не является PDF');
-  else if(kind==='image')image=images.prepare(data.bytes,extension,this.decodeImage);
+  else if(kind==='image')image=await images.prepareAsync(data.bytes,extension,this.decodeImage);
   if(used+data.bytes.length+(image?.converted?.length||0)>MAX_TOTAL)throw Error('Закройте другие документы: общий размер открытых файлов ограничен 96 МБ');check();
   return{id:crypto.randomUUID(),name:path.basename(file),kind,originalPath:file,originalHash:data.hash,bytes:data.bytes,archive,image,revision:0,editGeneration:0,dirty:false,draft:null,private:privateMode,savedPath:'',savedHash:''};
  }
  async open(){
-  if(this.disposed)throw Error('Редактор закрыт');if(this.records.size>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');const check=this.openingGuard(),images=this.platform==='darwin'?Object.keys(require('./mouse-document-images.cjs').MIME).map(x=>x.slice(1)):[];
+  if(this.disposed)throw Error('Редактор закрыт');if(this.records.size>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');const check=this.openingGuard(),images=['darwin','win32'].includes(this.platform)?Object.keys(require('./mouse-document-images.cjs').MIME).map(x=>x.slice(1)):[];
   const selected=await this.dialog.showOpenDialog(this.win,{title:'Открыть документ в Mouse',properties:['openFile'],filters:[{name:images.length?'Документы и изображения':'Документы',extensions:['pdf','docx','xlsx','txt','md','csv','tsv','json',...images]},{name:'PDF',extensions:['pdf']},{name:'Word',extensions:['docx']},{name:'Excel',extensions:['xlsx']},...(images.length?[{name:'Изображения',extensions:images}]:[])]});
   if(selected.canceled||!selected.filePaths?.length)return null;check();const r=await this.selectedFile(selected.filePaths[0],check);check();if(!this.records.has(r.id)){this.records.set(r.id,r);this.changed();}return this.describe(r);
  }
  // Host-only entry: never add a path-taking action to the renderer API. Both
  // callers obtain paths from real File objects in the isolated native preload.
  async openDropped(paths,contextCheck){
-  if(this.platform!=='darwin'||typeof contextCheck!=='function'||!Array.isArray(paths)||!paths.length||paths.length>MAX_OPEN||paths.some(file=>typeof file!=='string'||!path.isAbsolute(file)||file.length>4096||file.includes('\0')))throw Error('Некорректные файлы для открытия');
+  if(!['darwin','win32'].includes(this.platform)||typeof contextCheck!=='function'||!Array.isArray(paths)||!paths.length||paths.length>MAX_OPEN||paths.some(file=>typeof file!=='string'||!path.isAbsolute(file)||file.length>4096||file.includes('\0')))throw Error('Некорректные файлы для открытия');
   if(this.preparing)throw Error('Завершите выбор сохранения документов');const check=this.openingGuard(contextCheck);check();
   const run=async()=>{check();if(this.preparing)throw Error('Завершите выбор сохранения документов');const staged=[],opened=[];
    for(const file of new Set(paths)){const r=await this.selectedFile(file,check,staged);if(!this.records.has(r.id)&&!staged.includes(r))staged.push(r);if(!opened.includes(r))opened.push(r);}

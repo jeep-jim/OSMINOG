@@ -1,6 +1,6 @@
 'use strict';
 globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},beforeOpen=async()=>{},openPage=async()=>{}})=>{
- if(N.platform!=='darwin'||typeof N.notebook!=='function')return null;
+ if(!['darwin','win32'].includes(N.platform)||typeof N.notebook!=='function')return null;
  const core=MouseNotebookCore,workspace=document.querySelector('#workspace'),button=document.querySelector('#notebook-button');
  const tr=(ru,en)=>locale()==='en'?en:ru,make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
  const panel=make('section','mouse-notebook');panel.id='mouse-notebook';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-label','Блокнот');

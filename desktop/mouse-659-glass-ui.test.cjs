@@ -24,21 +24,28 @@ test('native material stays local while the existing sync document remains compa
  assert.equal(imported.mouseAppearance.whiteTone,90);assert.deepEqual(imported.mouseAppearance.glass,{top:true,bottom:true});assert.deepEqual(imported.quadroPreferences.appearance,imported.mouseAppearance);
  assert.equal(sync.exportWorkspace(imported).appearance.glass,undefined);
 });
-function fixture(){
+function fixture(platform='darwin'){
  let changed;const calls=[],pending=[],node=target(),model={theme:'dark',locale:'en',appearance:{...A.DEFAULTS,glass:{top:true,bottom:true}}},failures=[];
- const ui=create({N:{platform:'darwin',theme:(theme,flags)=>new Promise(resolve=>{calls.push({theme,flags});pending.push(resolve);}),onMaterial:fn=>changed=fn},model,document:{documentElement:node},onFailure:text=>failures.push(text)});
- const state=(flags={top:true,bottom:true},reduced=false)=>({theme:'dark',colorScheme:'dark',requested:flags,effective:reduced?{top:false,bottom:false}:flags,reducedTransparency:reduced,material:!reduced&&(flags.top||flags.bottom)?'under-window':null});
+ const ui=create({N:{platform,theme:(theme,flags)=>new Promise(resolve=>{calls.push({theme,flags});pending.push(resolve);}),onMaterial:fn=>changed=fn},model,document:{documentElement:node},onFailure:text=>failures.push(text)});
+ const state=(flags={top:true,bottom:true},reduced=false)=>({theme:'dark',colorScheme:'dark',requested:flags,effective:reduced?{top:false,bottom:false}:flags,reducedTransparency:reduced,material:!reduced&&(flags.top||flags.bottom)?(platform==='win32'?'acrylic':'under-window'):null});
  return{ui,model,node,calls,pending,failures,state,emit:value=>changed(value)};
 }
-test('late native material replies cannot restore stale bars, while OS reduced transparency preserves the requested choice',async()=>{
- const f=fixture(),first=f.ui.sync();f.model.appearance.glass={top:false,bottom:true};const second=f.ui.sync();
+for(const platform of ['darwin','win32']) test('late native material replies cannot restore stale bars, while OS reduced transparency preserves the requested choice'+' · '+platform,async()=>{
+ const f=fixture(platform),first=f.ui.sync();f.model.appearance.glass={top:false,bottom:true};const second=f.ui.sync();
  f.pending[1](f.state({top:false,bottom:true}));await second;f.pending[0](f.state());await first;
  assert.equal(f.node.dataset.glassTop,'false');assert.equal(f.node.dataset.glassBottom,'true');
  f.emit(f.state({top:false,bottom:true},true));assert.equal(f.node.dataset.nativeGlass,'false');assert.equal(f.node.dataset.reducedTransparency,'true');assert.deepEqual(f.model.appearance.glass,{top:false,bottom:true});
  f.emit(f.state({top:false,bottom:true}));assert.equal(f.node.dataset.nativeGlass,'true');assert.equal(f.node.dataset.glassBottom,'true');assert.equal(f.failures.length,0);
 });
-test('missing or inconsistent native material never paints simulated glass as a successful result',async()=>{
- const f=fixture(),run=f.ui.sync();f.pending[0](true);await run;assert.equal(f.node.dataset.nativeGlass,'false');assert.equal(f.failures.length,1);
+for(const platform of ['darwin','win32']) test('missing or inconsistent native material never paints simulated glass as a successful result'+' · '+platform,async()=>{
+ const f=fixture(platform),run=f.ui.sync();f.pending[0](true);await run;assert.equal(f.node.dataset.nativeGlass,'false');assert.equal(f.failures.length,1);
  const before=structuredClone(f.model.materialState);assert.equal(f.ui.apply({...f.state(),material:null}),false);assert.deepEqual(f.model.materialState,before);
  assert.equal(f.ui.apply({...f.state(),reducedTransparency:true}),false);assert.equal(f.node.dataset.glassTop,'false');
+});
+
+test('Windows rejects a Mac material report and keeps its saved colors during opaque fallback',async()=>{
+ const f=fixture('win32'),run=f.ui.sync();const value={...f.state(),effective:{top:false,bottom:false},material:null,highContrast:false};f.pending[0](value);await run;
+ assert.equal(f.node.dataset.nativeGlass,'false');assert.equal(f.failures.length,0);assert.deepEqual(f.model.appearance.glass,{top:true,bottom:true});
+ assert.equal(f.ui.apply({...f.state(),material:'under-window'}),false);assert.equal(f.ui.apply({...f.state(),highContrast:true}),false);assert.equal(f.node.dataset.nativeGlass,'false');
+ f.emit(f.state());assert.equal(f.node.dataset.nativeGlass,'true');assert.equal(f.model.materialState.material,'acrylic');
 });
