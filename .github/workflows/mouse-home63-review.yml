@@ -1,0 +1,311 @@
+name: Android63 original artifact diagnostics only
+on:
+  push:
+    branches: [mouse/android63-artifact-review]
+    paths: [.github/workflows/mouse-home63-review.yml]
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: mouse-home63-artifact-readonly-review
+  cancel-in-progress: false
+jobs:
+  inspect:
+    name: Read pinned original artifacts without release acceptance
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-artifact-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Verify original artifacts and print bounded diagnostics
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_MANIFEST: >-
+            {"sourceCommit":"d802dcb9510e6ea4a0ac77d92faf1f888ae21e61","sourceTree":"69e4277828a4f16d7c28877cb897f1e052c8bfd0","sourceRunId":47800339529,"sourceRunAttempt":1,"sourceConclusion":"failure","artifacts":[{"role":"native","id":16052165768,"size":1791627,"sha":"061300061e72902288ec34355fa0cfc411f9d2129f982b869d38e4f4a604d499","name":"mouse-home63-native-1","job":146569315912,"jobName":"Actual Android TV controller and retained Home","conclusion":"failure"},{"role":"build","id":16050288877,"size":145326,"sha":"040e19583edc00694357dd3912916f0be3ea256b18f8262431631ea72580941b","name":"mouse-home63-build-reports-1","job":146564452591,"jobName":"Android Mouse source, filters, vault and APK","conclusion":"success"}]}
+        run: |
+          python3 -I -B - <<'PY'
+          import base64, collections, datetime, hashlib, json, os, pathlib, re, stat, tempfile, time, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET, zipfile, zlib
+          
+          REPO = "jeep-jim/OSMINOG"
+          REPO_ID = 1345931696
+          CONFIG = json.loads(os.environ["REVIEW_MANIFEST"])
+          HEAD, TREE = CONFIG["sourceCommit"], CONFIG["sourceTree"]
+          RUN, ATTEMPT, WORKFLOW = CONFIG["sourceRunId"], CONFIG["sourceRunAttempt"], 443564195
+          BASE = "https://api.github.com/repos/" + REPO
+          PREFIX = "MOUSE63_READONLY_REVIEW_V1 "
+          MAX_LOG, MAX_SELECTED = 6 * 1024**2, 3 * 1024**2
+          printed = 0
+          api_records = []
+          token = os.environ["GH_TOKEN"]
+          
+          class ReviewError(Exception):
+              pass
+          
+          def need(ok, code):
+              if not ok:
+                  raise ReviewError(code)
+          
+          def emit(kind, **fields):
+              global printed
+              line = PREFIX + json.dumps(dict(kind=kind, **fields), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+              printed += len(line) + 1
+              need(printed <= MAX_LOG, "bounded_log_limit")
+              print(line, flush=True)
+          
+          def original(label, data, **fields):
+              digest = hashlib.sha256(data).hexdigest()
+              chunks = [data[i:i+18000] for i in range(0, len(data), 18000)] or [b""]
+              emit("original", label=label, size=len(data), sha256=digest, chunks=len(chunks), encoding="base64", **fields)
+              for i, chunk in enumerate(chunks):
+                  emit("original_chunk", label=label, sha256=digest, index=i, data=base64.b64encode(chunk).decode("ascii"))
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          opener = urllib.request.build_opener(NoRedirect)
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Mouse63-readonly-diagnostics"}
+          
+          def api(path):
+              need(path.startswith("/"), "api_relative_path")
+              with opener.open(urllib.request.Request(BASE + path, headers=headers), timeout=30) as response:
+                  need(response.status == 200, "api_status")
+                  raw = response.read(4 * 1024**2 + 1)
+              need(len(raw) <= 4 * 1024**2, "api_size_limit")
+              value = json.loads(raw)
+              need(type(value) is dict, "api_object_required")
+              api_records.append((path, raw))
+              return value
+          
+          def pages(path, key):
+              items, count = [], None
+              for page in range(1, 21):
+                  body = api(path + "?per_page=100&page=" + str(page))
+                  need(type(body.get("total_count")) is int and type(body.get(key)) is list, "pagination_shape")
+                  count = body["total_count"] if count is None else count
+                  need(body["total_count"] == count and count <= 2000, "pagination_changed_or_unbounded")
+                  items.extend(body[key])
+                  if len(items) >= count:
+                      need(len(items) == count and len({item["id"] for item in items}) == count, "pagination_duplicates")
+                      return items
+                  need(bool(body[key]), "pagination_incomplete")
+              raise ReviewError("pagination_limit")
+          
+          def run_owner(run):
+              need(run.get("id") == RUN and run.get("run_attempt") == ATTEMPT and run.get("workflow_id") == WORKFLOW, "source_run_identity")
+              need(run.get("head_sha") == HEAD and run.get("head_branch") == "mouse/android63-viewport", "source_head_identity")
+              need(run.get("path") == ".github/workflows/mouse-android-home63.yml" and run.get("event") == "push", "source_workflow_identity")
+              for key in ("repository", "head_repository"):
+                  need(run.get(key, {}).get("id") == REPO_ID and run[key].get("full_name") == REPO, "source_repository_identity")
+              need(run.get("status") == "completed" and run.get("conclusion") == CONFIG["sourceConclusion"], "terminal_pinned_source_required")
+          
+          def stamp(value):
+              return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+          
+          def download(artifact, destination):
+              url = BASE + "/actions/artifacts/" + str(artifact["id"]) + "/zip"
+              end = time.monotonic() + 180
+              for hop in range(6):
+                  parsed = urllib.parse.urlsplit(url)
+                  need(parsed.scheme == "https" and not parsed.username and not parsed.password and parsed.port in (None, 443), "download_https_only")
+                  if hop == 0:
+                      need(parsed.hostname == "api.github.com", "download_initial_origin")
+                      request_headers = headers
+                  else:
+                      host = parsed.hostname or ""
+                      need(host.endswith(".blob.core.windows.net") or host.endswith(".githubusercontent.com"), "download_redirect_origin")
+                      request_headers = {"User-Agent": "Mouse63-readonly-diagnostics"}
+                  try:
+                      response = opener.open(urllib.request.Request(url, headers=request_headers), timeout=30)
+                  except urllib.error.HTTPError as error:
+                      response = error
+                  with response:
+                      if response.code in (301, 302, 303, 307, 308):
+                          url = urllib.parse.urljoin(url, response.headers["Location"])
+                          continue
+                      need(response.code == 200, "artifact_download_status")
+                      claimed = response.headers.get("Content-Length")
+                      need(claimed is None or int(claimed) == artifact["size_in_bytes"], "artifact_content_length")
+                      size, digest = 0, hashlib.sha256()
+                      with open(destination, "xb") as out:
+                          while True:
+                              need(time.monotonic() <= end, "artifact_download_deadline")
+                              block = response.read(1024 * 1024)
+                              if not block:
+                                  break
+                              size += len(block)
+                              need(size <= artifact["size_in_bytes"], "artifact_download_overflow")
+                              digest.update(block)
+                              out.write(block)
+                      need(size == artifact["size_in_bytes"] and "sha256:" + digest.hexdigest() == artifact["digest"], "artifact_zip_digest")
+                      return
+              raise ReviewError("artifact_redirect_limit")
+          
+          def keep_native(name):
+              base = name.rsplit("/", 1)[-1]
+              return (
+                  base in ("receipt.json", "home63-glass-motion.json", "diagnostic-collection.json", "runtime-errors.txt", "initial-launch.txt", "device-display.txt")
+                  or re.fullmatch(r"home63-motion-(light|dark)-(pipeline|reference|phases|readiness)\.json", base)
+                  or re.fullmatch(r"[a-z0-9-]+-(instrumentation|failure)\.txt", base)
+                  or re.fullmatch(r"[a-z0-9-]+-diagnostic-checkpoint\.json", base)
+                  or name.startswith(("environment/", "boot/")) and base.endswith(".json")
+              )
+          
+          def inspect_zip(path, role):
+              members, selected, names = [], {}, set()
+              expanded, selected_size = 0, 0
+              with zipfile.ZipFile(path) as archive:
+                  infos = archive.infolist()
+                  need(0 < len(infos) <= 4000, "zip_member_count")
+                  for info in infos:
+                      name = info.filename
+                      parts = name.rstrip("/").split("/")
+                      need(name == info.orig_filename and len(name) <= 512 and not name.startswith("/") and "\\" not in name and ":" not in name, "zip_path")
+                      need(all(p not in ("", ".", "..") for p in parts) and all(ord(c) >= 32 and ord(c) != 127 for c in name), "zip_path_components")
+                      canonical = "/".join(parts)
+                      need(canonical not in names, "zip_duplicate_member")
+                      names.add(canonical)
+                      mode = stat.S_IFMT(info.external_attr >> 16)
+                      need(mode in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG), "zip_special_member")
+                      need(not info.flag_bits & 1 and info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED), "zip_encoding")
+                      need(0 <= info.file_size <= 64 * 1024**2, "zip_member_size")
+                      expanded += info.file_size
+                      need(expanded <= 512 * 1024**2, "zip_expanded_size")
+                      retain = not info.is_dir() and (keep_native(name) if role == "native" else name.endswith(".xml"))
+                      if retain:
+                          need(info.file_size <= 2 * 1024**2, "selected_member_size")
+                      size, crc, digest, chunks = 0, 0, hashlib.sha256(), []
+                      with archive.open(info) as stream:
+                          while True:
+                              block = stream.read(1024 * 1024)
+                              if not block:
+                                  break
+                              size += len(block)
+                              need(size <= info.file_size, "zip_member_overflow")
+                              digest.update(block)
+                              crc = zlib.crc32(block, crc)
+                              if retain:
+                                  chunks.append(block)
+                      need(size == info.file_size and (crc & 0xffffffff) == info.CRC, "zip_member_crc")
+                      need(not info.is_dir() or size == 0, "zip_directory_payload")
+                      members.append({"path": name, "size": size, "sha256": digest.hexdigest(), "crc32": "%08x" % info.CRC, "compressedSize": info.compress_size})
+                      if retain:
+                          selected_size += size
+                          need(selected_size <= MAX_SELECTED, "selected_total_size")
+                          selected[name] = b"".join(chunks)
+              members.sort(key=lambda row: row["path"])
+              ledger = json.dumps(members, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+              emit("inventory", artifactRole=role, memberCount=len(members), expandedSize=expanded, canonicalFormat="sorted path list; compact sorted-key ASCII JSON", ledgerSha256=hashlib.sha256(ledger).hexdigest())
+              for row in members:
+                  emit("member", artifactRole=role, **row)
+              return selected
+          
+          def report_native(selected, native_conclusion):
+              receipt_raw = selected.get("receipt.json")
+              receipt = json.loads(receipt_raw) if receipt_raw else None
+              if receipt is not None:
+                  need(receipt.get("schema") == "mouse-home-android-native/v1" and receipt.get("source") == HEAD, "receipt_source")
+                  need(str(receipt.get("run")) == str(RUN) and str(receipt.get("attempt")) == str(ATTEMPT), "receipt_run")
+              groups = {}
+              for name, raw in sorted(selected.items()):
+                  key = (name.rsplit("/", 1)[-1], hashlib.sha256(raw).hexdigest())
+                  groups.setdefault(key, {"raw": raw, "paths": []})["paths"].append(name)
+              motion = []
+              for (base, digest), group in groups.items():
+                  raw = group["raw"]
+                  if base.endswith(".json"):
+                      parsed = json.loads(raw)
+                      need(type(parsed) in (dict, list), "original_json_shape")
+                      if base == "home63-glass-motion.json":
+                          motion.append({"paths": group["paths"], "sha256": digest, "originalPassed": parsed.get("passed")})
+                  original("native/" + base + "/" + digest, raw, memberPaths=group["paths"])
+              emit("source_execution", sourceRunConclusion=CONFIG["sourceConclusion"], nativeJobConclusion=native_conclusion, receiptPresent=receipt is not None,
+                   originalReceiptPassed=receipt.get("passed") if receipt else None,
+                   originalFailedStages=receipt.get("failedStages") if receipt else None,
+                   originalStageTimings=receipt.get("stageTimings") if receipt else None,
+                   motionProofVariants=motion, originalMotionProofPresent=bool(motion),
+                   diagnosticOnly=True, releaseAcceptanceEvaluated=False, fullAcceptance=False,
+                   referenceCannotPassOriginalGate=True, pngPixelsReviewed=False)
+          
+          def report_build(selected):
+              suites, lint = [], []
+              totals = dict(tests=0, failures=0, errors=0, skipped=0, actualTestcaseNodes=0)
+              for name, raw in sorted(selected.items()):
+                  base = name.rsplit("/", 1)[-1]
+                  if not (base.startswith("TEST-") or base.startswith("lint-results")):
+                      continue
+                  need(b"<!DOCTYPE" not in raw.upper() and b"<!ENTITY" not in raw.upper(), "xml_external_declaration")
+                  root = ET.fromstring(raw)
+                  binding = {"path": name, "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+                  if base.startswith("TEST-"):
+                      need(root.tag == "testsuite", "unit_suite_shape")
+                      counts = {key: int(root.attrib.get(key, "0")) for key in ("tests", "failures", "errors", "skipped")}
+                      need(all(value >= 0 for value in counts.values()), "unit_negative_count")
+                      nodes = len(root.findall("testcase"))
+                      for key, value in counts.items():
+                          totals[key] += value
+                      totals["actualTestcaseNodes"] += nodes
+                      suites.append(dict(binding, originalAttributes=dict(root.attrib), actualTestcaseNodes=nodes))
+                  else:
+                      need(root.tag == "issues", "lint_xml_shape")
+                      severity = collections.Counter(node.get("severity", "") for node in root.findall("issue"))
+                      lint.append(dict(binding, originalAttributes=dict(root.attrib), severityCounts=dict(severity), actualIssueNodes=len(root.findall("issue"))))
+                      original("build/" + name, raw, memberPaths=[name])
+              emit("build_report_statistics", suites=suites, calculatedTotals=totals, lint=lint, unitXmlPresent=bool(suites), lintXmlPresent=bool(lint), diagnosticOnly=True, releaseAcceptanceEvaluated=False)
+          
+          def main():
+              need(os.environ.get("GITHUB_REPOSITORY") == REPO and os.environ.get("GITHUB_REF") == "refs/heads/mouse/android63-artifact-review", "review_origin")
+              pins = CONFIG["artifacts"]
+              need(type(pins) is list and len(pins) == 2 and {pin["role"] for pin in pins} == {"native", "build"}, "artifact_roles")
+              for pin in pins:
+                  need(pin["id"] > 0 and 0 < pin["size"] <= 64 * 1024**2 and re.fullmatch("[0-9a-f]{64}", pin["sha"]), "artifact_pin")
+              source = api("/actions/runs/" + str(RUN))
+              attempt = api("/actions/runs/" + str(RUN) + "/attempts/" + str(ATTEMPT))
+              run_owner(source)
+              run_owner(attempt)
+              need(source.get("check_suite_id") == attempt.get("check_suite_id"), "run_attempt_check_suite")
+              commit = api("/git/commits/" + HEAD)
+              need(commit.get("sha") == HEAD and commit.get("tree", {}).get("sha") == TREE, "source_tree")
+              jobs = pages("/actions/runs/" + str(RUN) + "/attempts/" + str(ATTEMPT) + "/jobs", "jobs")
+              need({job["id"] for job in jobs} == {pin["job"] for pin in pins}, "exact_source_jobs")
+              artifacts = pages("/actions/runs/" + str(RUN) + "/artifacts", "artifacts")
+              chosen = []
+              for pin in pins:
+                  job = next(job for job in jobs if job["id"] == pin["job"])
+                  need(job.get("run_id") == RUN and job.get("run_attempt") == ATTEMPT and job.get("head_sha") == HEAD, "job_owner")
+                  need(job.get("name") == pin["jobName"] and job.get("status") == "completed" and job.get("conclusion") == pin["conclusion"], "job_outcome")
+                  listed = [item for item in artifacts if item["name"] == pin["name"]]
+                  need(len(listed) == 1 and listed[0]["id"] == pin["id"], "artifact_unique_name")
+                  artifact = api("/actions/artifacts/" + str(pin["id"]))
+                  need(artifact.get("id") == pin["id"] and artifact.get("name") == pin["name"] and artifact.get("expired") is False, "artifact_identity")
+                  need(artifact.get("size_in_bytes") == pin["size"] and artifact.get("digest") == "sha256:" + pin["sha"], "artifact_api_digest")
+                  for field in ("id", "name", "size_in_bytes", "digest", "created_at", "updated_at", "workflow_run"):
+                      need(artifact.get(field) == listed[0].get(field), "artifact_list_detail_mismatch")
+                  owner = artifact.get("workflow_run", {})
+                  need(owner.get("id") == RUN and owner.get("repository_id") == REPO_ID and owner.get("head_repository_id") == REPO_ID and owner.get("head_sha") == HEAD and owner.get("head_branch") == "mouse/android63-viewport", "artifact_run_owner")
+                  need(stamp(job["started_at"]) <= stamp(artifact["created_at"]) <= stamp(job["completed_at"]), "artifact_producer_time")
+                  need(any(step.get("conclusion") == "success" and "actions/upload-artifact" in step.get("name", "") for step in job.get("steps", [])), "producer_upload_step")
+                  chosen.append((pin, artifact))
+              for path, raw in api_records:
+                  original("github-api" + path, raw)
+              with tempfile.TemporaryDirectory(prefix="mouse63-readonly-") as work:
+                  for pin, artifact in chosen:
+                      target = pathlib.Path(work) / (pin["role"] + ".zip")
+                      download(artifact, target)
+                      emit("verified_zip", artifactRole=pin["role"], id=pin["id"], size=pin["size"], sha256=pin["sha"], expectedProducerJobId=pin["job"], producerBinding="pinned immutable source workflow artifact name and producer job time; artifact REST itself binds the run")
+                      selected = inspect_zip(target, pin["role"])
+                      if pin["role"] == "native":
+                          report_native(selected, pin["conclusion"])
+                      else:
+                          report_build(selected)
+              final = api("/actions/runs/" + str(RUN))
+              run_owner(final)
+              need(final.get("updated_at") == source.get("updated_at"), "source_run_changed_during_review")
+              emit("review_complete", transportVerified=True, diagnosticOnly=True, sourceCommit=HEAD, sourceRunId=RUN, sourceRunAttempt=ATTEMPT, sourceRunConclusion=CONFIG["sourceConclusion"], fullAcceptance=False, releaseAcceptanceEvaluated=False, publicationAuthorizedByThisReport=False, physicalPhoneVerified=False)
+          
+          try:
+              main()
+          except Exception as error:
+              emit("review_failed", errorClass=type(error).__name__, reason=str(error) if isinstance(error, ReviewError) else None, transportVerified=False, fullAcceptance=False)
+              raise SystemExit(1)
+          PY
