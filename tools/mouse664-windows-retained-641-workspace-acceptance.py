@@ -490,7 +490,106 @@ def verify_corners(rows, theme, appearance, captures):
                 need(actual[3] == 255 and all(abs(actual[i] - expected_rgb[i]) <= 3 for i in range(3)), 'actual native lower corner pixel is stale or differs from its workspace gradient')
 
 
-def verify_layout(value, platform, pid, inputs):
+def windows_placed_insertion(value, pid, inputs, initial):
+    """Bind the native split/choice to a reorder of three already placed pages."""
+    empty, choice, insertion = (value.get(key, {}) for key in ('empty', 'chooser', 'insertion'))
+    fixture = value.get('fixture', {}); origin = fixture.get('originDesk')
+    need(insertion.get('mode') == 'placed-tab-reorder', 'Windows64 requires its placed-tab insertion route')
+    need(isinstance(origin, str) and origin and isinstance(initial, list) and len(initial) == 2
+         and all(isinstance(row, dict) for row in initial), 'placed insertion lacks its two original live pages')
+    third = fixture.get('third', {})
+    pages = [*initial, third]
+    need(all(isinstance(row, dict) and isinstance(row.get('id'), str) and row['id']
+             and row.get('desk') == origin and type(row.get('webContentsId')) is int
+             and row['webContentsId'] > 0 for row in pages)
+         and len({row['id'] for row in pages}) == len({row['webContentsId'] for row in pages}) == 3,
+         'placed insertion needs three distinct live pages on its original desktop')
+    a, b, c = (row['id'] for row in pages)
+    need(choice.get('selectedId') == insertion.get('insertedId') == c
+         and choice.get('paneId') == empty.get('paneId') == 'p3', 'chooser and dragged third page differ')
+
+    def grid(state, count):
+        need(isinstance(state, dict), 'placed insertion grid is missing')
+        leaves = []
+        def visit(node, depth=0):
+            need(isinstance(node, dict) and depth < 12, 'placed insertion tree is invalid or unbounded')
+            if 'id' in node:
+                need(set(node) == {'id'} and isinstance(node['id'], str)
+                     and re.fullmatch(r'p[0-9]{1,8}', node['id']) and node['id'] not in leaves,
+                     'placed insertion tree has an invalid or duplicate pane')
+                leaves.append(node['id'])
+                need(len(leaves) <= count, 'placed insertion tree has extra panes')
+                return
+            need(set(node) == {'axis', 'ratio', 'a', 'b'} and node['axis'] in ('x', 'y')
+                 and P.finite(node['ratio']) and type(node['ratio']) in (int, float)
+                 and .08 <= node['ratio'] <= .92, 'placed insertion split differs from a real layout')
+            visit(node['a'], depth + 1); visit(node['b'], depth + 1)
+        visit(state.get('tree'))
+        slots, panes, pins = (state.get(key) for key in ('slots', 'panes', 'pinnedPanes'))
+        need(len(leaves) == count and isinstance(slots, dict) and set(slots) == set(leaves)
+             and all(isinstance(tab, str) for tab in slots.values())
+             and len([tab for tab in slots.values() if tab]) == len({tab for tab in slots.values() if tab})
+             and isinstance(panes, list) and all(isinstance(pane, dict) for pane in panes)
+             and [pane.get('id') for pane in panes] == leaves and all(pane.get('view') == 'grid' for pane in panes)
+             and isinstance(pins, dict) and set(pins) <= set(slots)
+             and all(pins[pane] == slots[pane] for pane in pins)
+             and state.get('desktopId') == origin and state.get('mode') == 'grid'
+             and state.get('classicTabId') == '' and state.get('returnVisible') is False,
+             'placed insertion tree, slots and visible grid panes disagree')
+        return leaves, [slots[pane] for pane in leaves]
+
+    before, blank, chosen, dragged, after = (empty.get('before'), empty.get('after'), choice.get('after'),
+                                            insertion.get('before'), insertion.get('after'))
+    need(grid(before, 2) == (['p1', 'p2'], [a, b]) and before.get('active') == 'p2'
+         and before['tree'].get('axis') == 'x', 'native split did not start with the two original panes and active p2')
+    need(grid(blank, 3) == (['p1', 'p2', 'p3'], [a, b, '']) and blank.get('active') == 'p3',
+         'native split did not create exactly one empty rightmost pane')
+    expected_split = {**before['tree'], 'b': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p2'}, 'b': {'id': 'p3'}}}
+    need(blank['tree'] == expected_split and blank['pinnedPanes'] == before['pinnedPanes'],
+         'native split changed an existing pane or split a different target')
+    need(grid(chosen, 3) == (['p1', 'p2', 'p3'], [a, b, c]) and chosen.get('active') == 'p3'
+         and chosen['tree'] == blank['tree'] and chosen['pinnedPanes'] == blank['pinnedPanes'],
+         'native chooser did not fill only the new empty pane')
+    need(any(row.get('id') == c and row.get('visible') is True for row in empty.get('home', {}).get('tabs', [])),
+         'third page was not a visible native empty-pane choice')
+    need(grid(dragged, 3) == (['p1', 'p2', 'p3'], [a, b, c])
+         and all(dragged.get(key) == chosen.get(key) for key in
+                 ('tree', 'slots', 'pinnedPanes', 'active', 'desktopId', 'classicTabId', 'mode')),
+         'layout was reset or replaced between native chooser and drag')
+    need(grid(after, 3) == (['p1', 'p3', 'p2'], [a, c, b]) and after.get('active') == 'p3'
+         and after['slots'] == dragged['slots'] and after['pinnedPanes'] == dragged['pinnedPanes']
+         and after['tree'] == {**before['tree'], 'b': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p2'}}}
+         and insertion.get('beforeOrder') == [a, b, c] and insertion.get('afterOrder') == [a, c, b],
+         'placed drag did not reorder the actual three-pane tree between its original neighbors')
+    held, affordance = insertion.get('whileHeld', {}), insertion.get('affordance', {})
+    need(affordance.get('target') == 'p2' and affordance.get('neighbor') == 'p1'
+         and held.get('affordance') == affordance and held.get('desktopId') == origin,
+         'held insertion affordance does not identify the original p1/p2 seam')
+
+    activation = empty.get('activationInput', {})
+    input_receipt(activation, 'win32', pid, inputs, selector='.pane[data-pane="p2"] .pane-address input')
+    sequence = [activation, empty['input'], choice['input'], insertion['input']]
+    ids = [row.get('id') for row in sequence]
+    need(all(isinstance(identity, str) and re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', identity)
+             for identity in ids) and len(set(ids)) == 4
+         and all(sum(candidate.get('id') == identity for candidate in inputs) == 1 for identity in ids),
+         'native activation/split/choice/drag input identities are missing or duplicated')
+    positions = [inputs.index(row) for row in sequence]
+    need(positions == sorted(positions) and len(set(positions)) == 4
+         and all(P.finite(row.get('at')) for row in sequence)
+         and [row['at'] for row in sequence] == sorted(row['at'] for row in sequence),
+         'native split/choice/drag input order differs from its actual process ledger')
+    before_ids, after_ids = insertion.get('identitiesBefore'), insertion.get('identitiesAfter')
+    need(isinstance(before_ids, list) and isinstance(after_ids, list) and len(before_ids) == len(after_ids) == 3
+         and all(isinstance(row, dict) for row in before_ids + after_ids)
+         and [row.get('id') for row in before_ids] == [row.get('id') for row in after_ids] == [a, b, c],
+         'placed drag lacks ordered before/after identities for all three live pages')
+    for old, entered, restored in zip(pages, before_ids, after_ids):
+        same_page(old, entered); same_page(entered, restored)
+    same_page(choice['identity'], before_ids[2])
+
+
+def verify_layout(value, platform, pid, inputs, initial=None):
     #The new installed flow supplies concrete ordered insertion, blank page
     #native drags, a still-held desktop-edge carry and tiny-header samples.
     need(value.get('schema') == 1 and value.get('ok') is True, '641 workspace layout flow missing')
@@ -508,8 +607,9 @@ def verify_layout(value, platform, pid, inputs):
          and affordance.get('target') and affordance.get('neighbor') and affordance['target'] != affordance['neighbor']
          and affordance.get('svg') is True and affordance.get('text', '').strip(), 'pane insertion did not show a visible split-gap affordance')
     before, after = insertion.get('beforeOrder', []), insertion.get('afterOrder', [])
-    need(len(before) == 2 and after == [before[0], insertion.get('insertedId'), before[1]]
-         and insertion.get('insertedId') not in before, 'new pane was not inserted between the existing panes')
+    if platform != 'win32':
+        need(len(before) == 2 and after == [before[0], insertion.get('insertedId'), before[1]]
+             and insertion.get('insertedId') not in before, 'new pane was not inserted between the existing panes')
     need(insertion.get('whileHeld', {}).get('active') is True and insertion['whileHeld'].get('ghost') is True
          and insertion['whileHeld'].get('bodyDragging') is True, 'gap affordance was not observed during the native drag')
     choice = value.get('chooser', {})
@@ -517,6 +617,8 @@ def verify_layout(value, platform, pid, inputs):
     need(choice.get('paneId') == empty['paneId'] and choice['input']['selector'] == '.pane[data-pane="' + empty['paneId'] + '"] [data-home-tab="' + choice.get('selectedId', '') + '"]'
          and choice.get('after', {}).get('slots', {}).get(empty['paneId']) == choice.get('selectedId'), 'open tab chooser did not fill the empty pane')
     same_page(value.get('fixture', {}).get('third', {}), choice.get('identity', {}))
+    if platform == 'win32':
+        windows_placed_insertion(value, pid, inputs, initial)
     for kind in ('blankDrag', 'edgeCarry'):
         row = value.get(kind, {})
         input_receipt(row.get('input', {}), platform, pid, inputs, action='drag')
@@ -629,7 +731,7 @@ def verify(read, expected_platform=None, expected_arch=None):
          and same.get('capture') in captures
          and all(P.finite(same.get('point', {}).get(axis)) for axis in ('x', 'y')),
          'actual same-site section navigation must keep the original tab and WebContents')
-    verify_layout(write.get('layout', {}), platform, pid, inputs)
+    verify_layout(write.get('layout', {}), platform, pid, inputs, initial)
     exclusions = write.get('exclusions', {}); http = json.loads(bound('mouse-641-http-write.json'))
     input_receipt(exclusions.get('enableInput', {}), platform, pid, inputs, selector='[data-setting="blockAds"]')
     cases = exclusions.get('cases', [])

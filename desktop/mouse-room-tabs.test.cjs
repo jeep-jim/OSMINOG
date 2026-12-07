@@ -55,6 +55,71 @@ test('placement fills empty unpinned panes, respects pins and cannot split beyon
  m.pinnedPanes={[last]:''};assert.equal(Room.placement(m,L),null);
 });
 
+async function installedPlacedTabFlow({insertionMode='placed-tab-reorder',platform='win32'}={}){
+ // Execute the shipped installed flow across a controlled input boundary. The
+ // visible source is selected by the actual production room partition; split
+ // and drop use the real layout model. Native OS delivery remains a CI gate.
+ const fs=require('node:fs'),module={exports:{}},document=createDOM(),events=new Map(),actions=[];
+ document.addEventListener=(type,fn)=>{if(!events.has(type))events.set(type,new Set());events.get(type).add(fn);};
+ document.removeEventListener=(type,fn)=>events.get(type)?.delete(fn);
+ const records=[{id:'a',index:0},{id:'b',index:1}],third={id:'c',index:4},all=[...records,third];
+ const m={...model(),tree:L.preset(2),slots:{p1:'a',p2:'b'},active:'p1',classicTabId:'',swapDrag:false,drag:false,switching:false};
+ m.state.tabs=all.map(record=>({...record,lane:'main'}));let down=false,sourceId=null,sourceNode=null;
+ document.body.classList={contains:()=>m.swapDrag};
+ document.body.innerHTML='<div id="tabstrip"></div><div id="mouse-drag-label"></div><div id="mouse-insert-indicator" data-axis="x"><span class="insert-badge"><svg></svg>Insert</span></div><div class="mouse-drop-insert" data-pane="p2" data-insert-edge="left"></div><div class="mouse-drop-neighbor" data-pane="p1"></div>';
+ const render=()=>{document.querySelector('#tabstrip').innerHTML=Room.partition(m,L,m.state.tabs).placed.map(row=>'<div class="tab-item" data-tab="'+row.id+'"><button class="tab-title">'+row.id+'</button></div>').join('');};render();
+ const context=vm.createContext({document,MouseTest:{model:m},getComputedStyle:()=>({visibility:'visible'}),Date});
+ const js=async script=>structuredClone(vm.runInContext(script,context));
+ const grid=async()=>({...structuredClone(m),panes:L.pixelLayout(m.tree,1200,700).panes.map(pane=>({id:pane.id,bounds:pane,home:{visible:!m.slots[pane.id],search:true,favorites:true,tabs:all.map(row=>({id:row.id,visible:true}))}}))});
+ const input=(selector,action='click')=>({selector,action,events:[{type:action==='click'?'click':'pointerdown',trusted:true,matches:true}]});
+ const click=async selector=>{
+  actions.push(selector);let match;
+  if((match=/^\.pane\[data-pane="(p[12])"\] \.pane-address input$/.exec(selector)))m.active=match[1];
+  else if(selector==='#footer-left [data-action="split-x"]'){const next=L.split(m.tree,m.active,'x');m.tree=next.tree;m.slots[next.id]='';m.active=next.id;}
+  else if((match=/^\.pane\[data-pane="(p\d+)"\] \[data-home-tab="c"\]$/.exec(selector))){assert.equal(m.slots[match[1]],'');m.slots[match[1]]=third.id;}
+  else assert.fail('Unexpected action before the held insertion: '+selector);
+  render();return input(selector);
+ };
+ const emit=type=>{for(const listener of events.get(type)||[])listener({type,isTrusted:true,target:sourceNode,clientX:500,clientY:20});};
+ const nativeInput={async testMouse(x,y,phase){
+  actions.push({phase,x,y});
+  if(phase===0){down=true;emit('pointerdown');}
+  else if(phase===1){assert.equal(down,true);m.swapDrag=true;emit('pointermove');}
+  else{assert.equal(phase,2);assert.equal(down,true);emit('pointerup');Object.assign(m,L.place(m,sourceId,'p2','left'));m.swapDrag=false;down=false;render();}
+  return true;
+ }};
+ const native={primaryDown:()=>down},stop=new Error('Insertion segment completed');
+ new Function('require','module','process','setTimeout',fs.readFileSync(require.resolve('./mouse-641-layout-flow.cjs'),'utf8'))(
+  name=>name==='./mouse-platform.node'?native:name==='./mouse/layout.js'?L:require(name),module,{platform,pid:864},fn=>{queueMicrotask(fn);});
+ const identity=async record=>({id:record.id,index:record.index,webContentsId:100+record.index,url:'http://owned/page/'+record.index,navigationEpoch:1,identity:'live-'+record.id,timeOrigin:1000+record.index,field:'saved-'+record.id,scrollX:0,scrollY:20,cookie:'cookie-'+record.id,desk:m.desktopId});
+ const fixture={open:async()=>third,identity,assertIdentity:(before,after)=>assert.deepEqual(after,before),frame:async()=>{},async setLayout(value){actions.push('setLayout');m.tree=L.preset(value.length);m.slots=Object.fromEntries(value.map((record,index)=>['p'+(index+1),record.id]));render();}};
+ const part={origin:'http://owned',inputs:[]},until=async(check,label)=>assert.equal(await check(),true,label);
+ const args={ctx:{app:{getVersion:()=> '6.0.64',focus(){}},win:{focus(){},webContents:{focus(){}},getContentBounds:()=>({x:0,y:0})},browser:{}},fixture,records,part,grid,click,nativeInput,source:'User32',until,js,
+  inputProbe:require('./mouse-664-windows-retained-641-workspace-smoke.cjs').fixtures.inputProbe,
+  async hit(selector){sourceNode=document.querySelector(selector);assert.ok(sourceNode,'The shipped room strip has no placed drag source: '+selector);sourceId=sourceNode.parentElement.dataset.tab;actions.push({hit:selector,placed:Room.partition(m,L,m.state.tabs).placed.map(row=>row.id)});return{x:500,y:20};},
+  capture:async name=>{if(name==='insert-gap-held')assert.equal(down,true);return name;},stage:name=>{if(name==='blank-drag-setup')throw stop;},insertionMode};
+ let error;try{await module.exports(args);}catch(cause){error=cause;}
+ return{actions,part,error,stop,model:m};
+}
+test('the Windows64 installed drag retains the native chooser placement so its source remains in the real room strip',async()=>{
+ const f=await installedPlacedTabFlow();assert.equal(f.error,f.stop);
+ const {empty,chooser,insertion}=f.part.layout;
+ assert.deepEqual(f.actions.filter(row=>typeof row==='string'),['.pane[data-pane="p2"] .pane-address input','#footer-left [data-action="split-x"]','.pane[data-pane="p3"] [data-home-tab="c"]']);
+ const order=value=>L.leaves(value.tree).map(id=>value.slots[id]||'');
+ assert.deepEqual(order(empty.before),['a','b']);assert.deepEqual(order(empty.after),['a','b','']);assert.deepEqual(order(chooser.after),['a','b','c']);
+ assert.deepEqual(f.actions.find(row=>row.hit)?.placed,['a','b','c']);assert.deepEqual(insertion.before,chooser.after);
+ assert.equal(insertion.mode,'placed-tab-reorder');assert.deepEqual(insertion.beforeOrder,['a','b','c']);assert.deepEqual(insertion.afterOrder,['a','c','b']);
+ assert.deepEqual(insertion.identitiesBefore.map(row=>row.id),['a','b','c']);assert.deepEqual(insertion.identitiesAfter,insertion.identitiesBefore);
+ assert.equal(insertion.input.released,true);assert.equal(insertion.whileHeld.active,true);assert.ok(insertion.input.events.some(row=>row.type==='pointerdown'&&row.trusted&&row.matches));
+ const caller=require('node:fs').readFileSync(require.resolve('./mouse-664-windows-retained-641-workspace-smoke.cjs'),'utf8');assert.match(caller,/insertionMode:'placed-tab-reorder'/);
+});
+test('the legacy fixture reset reproduces the missing drag source under the current placed-only room strip',async()=>{
+ const f=await installedPlacedTabFlow({insertionMode:'unplaced-tab'});
+ assert.match(f.error?.message||'',/no placed drag source/);assert.equal(f.part.layout.insertion,undefined);
+ assert.equal(f.actions.includes('setLayout'),true);assert.equal(f.actions.some(row=>row.phase===0),false,'Missing targets never receive native down');
+ assert.deepEqual(Room.partition(f.model,L,f.model.state.tabs).outside.map(row=>row.id),['c']);
+});
+
 const microtasks=()=>new Promise(resolve=>setImmediate(resolve));
 const cachedFrame=url=>({url,capturedAt:123,src:'data:image/jpeg;base64,YQ=='});
 for(const platform of ['darwin','win32']) test('late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer'+' · '+platform,async()=>{
