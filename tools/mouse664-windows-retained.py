@@ -861,7 +861,67 @@ def kill_owned_tree(process: subprocess.Popen) -> None:
         process.wait(timeout=10)
 
 
-def run_logged(args, env, output: Path, timeout: float | None) -> dict:
+def legacy_observation_stage(text: str) -> bool:
+    lines = [line.rstrip('\r\n') for line in text.splitlines(keepends=True) if line.endswith('\n')]
+    stages = [line for line in lines if line.startswith('MOUSE_WINDOWS_STEP ')]
+    return bool(stages and stages[-1] == 'MOUSE_WINDOWS_STEP agentPTYLocalMCP'
+                and not any(line.startswith('MOUSE_SMOKE_EXIT_REQUESTED ') for line in lines)
+                and 'MOUSE_WINDOWS_NATIVE_CLOSE_REQUESTED' not in lines)
+
+
+def start_legacy_observation(args, env: dict, output: Path, pid: int, deadline: float):
+    """Only the existing immutable29 WRITE caller may launch this observer."""
+    if (env.get('CI') != 'true' or type(args) is not list or len(args) != 2
+            or args[1] != '--mouse-windows-smoke-write' or output.name != 'mouse-629-write.log'
+            or not Path(args[0]).is_absolute() or Path(args[0]).name != 'Mouse Browser.exe'
+            or not Path(env.get('MOUSE_TEST_PROFILE', '')).is_absolute()
+            or type(pid) is not int or pid <= 0):
+        raise ValueError('Passive diagnostics require the exact owned published29 WRITE')
+    directory = output.parent / 'mouse-629-passive-observation'
+    directory.mkdir()
+    request = directory / 'request.json'
+    request.write_text(json.dumps({'schema': 1, 'diagnosticOnly': True, 'version': '6.0.29',
+                                   'pid': pid, 'executable': args[0],
+                                   'deadline': min(deadline, time.monotonic() + 60)}, allow_nan=False) + '\n', encoding='utf-8')
+    log = (directory / 'worker.log').open('w', encoding='utf-8')
+    try:
+        process = subprocess.Popen([sys.executable, str(Path(__file__).with_name('mouse664-windows-legacy-observer.py')), str(request)],
+                                   cwd=directory, env={key: value for key, value in env.items() if key not in ('GH_TOKEN', 'GITHUB_TOKEN')},
+                                   stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                   creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    except Exception:
+        log.close()
+        raise
+    return {'process': process, 'directory': directory, 'log': log}
+
+
+def stop_legacy_observation(observer) -> None:
+    """Stopping only the observer can never replace the native verdict."""
+    if observer is None:
+        return
+    process = observer['process']
+    try:
+        (observer['directory'] / 'stop').touch(exist_ok=True)
+        try:
+            process.wait(timeout=0.3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=1)
+    except Exception as error:
+        print('MOUSE_629_PASSIVE_DIAGNOSTIC_FAILED ' + type(error).__name__, flush=True)
+        try:
+            if process.poll() is None:
+                process.kill()
+        except Exception:
+            pass
+    finally:
+        try:
+            observer['log'].close()
+        except Exception as error:
+            print('MOUSE_629_PASSIVE_DIAGNOSTIC_FAILED ' + type(error).__name__, flush=True)
+
+
+def run_logged(args, env, output: Path, timeout: float | None, *, observe_legacy: bool = False) -> dict:
     if env.get("MOUSE_TEST_PROFILE"):
         spec = importlib.util.spec_from_file_location('mouse656_welcome_fixture', Path(__file__).with_name('mouse664-windows-fixture.py'))
         fixture = importlib.util.module_from_spec(spec)
@@ -871,7 +931,7 @@ def run_logged(args, env, output: Path, timeout: float | None) -> dict:
     with output.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(args, env=env, cwd=output.parent, stdout=log, stderr=subprocess.STDOUT)
         deadline = started + timeout if timeout is not None else float("inf")
-        exit_request = None
+        exit_request, observer, observation_attempted = None, None, False
         try:
             while process.poll() is None:
                 current = time.monotonic()
@@ -880,12 +940,28 @@ def run_logged(args, env, output: Path, timeout: float | None) -> dict:
                     if "MOUSE_SMOKE_EXIT_REQUESTED " in latest or "MOUSE_WINDOWS_NATIVE_CLOSE_REQUESTED" in latest.splitlines():
                         exit_request = current
                         deadline = min(deadline, current + 35)
+                    if observe_legacy and not observation_attempted and legacy_observation_stage(latest):
+                        observation_attempted = True
+                        try:
+                            observer = start_legacy_observation(args, env, output, process.pid, deadline)
+                        except Exception as error:
+                            print('MOUSE_629_PASSIVE_DIAGNOSTIC_FAILED ' + type(error).__name__, flush=True)
+                    if observer is not None and not observer.get('stopRequested') and not legacy_observation_stage(latest):
+                        observer['stopRequested'] = True
+                        try:
+                            (observer['directory'] / 'stop').touch(exist_ok=True)
+                        except Exception as error:
+                            print('MOUSE_629_PASSIVE_DIAGNOSTIC_FAILED ' + type(error).__name__, flush=True)
+                current = time.monotonic()
                 if current >= deadline:
                     reason = "did not exit within 35 seconds of its exit request" if exit_request else "exceeded its bounded smoke deadline"
                     raise RuntimeError(f"Native process {process.pid} {reason}")
                 time.sleep(0.15)
         finally:
-            kill_owned_tree(process)
+            try:
+                kill_owned_tree(process)
+            finally:
+                stop_legacy_observation(observer)
     text = output.read_text(encoding="utf-8", errors="replace")
     print(text, flush=True)
     if process.returncode != 0:
@@ -1094,7 +1170,7 @@ def version_upgrade(installer: Path, root: Path, env: dict, output: Path) -> dic
     before_install = install(baseline, target, old_env, directory / "mouse-629-install.log")
     executable = target / "Mouse Browser.exe"
     old_write = run_logged([str(executable), "--mouse-windows-smoke-write"], old_env,
-                           directory / "mouse-629-write.log", 1500)
+                           directory / "mouse-629-write.log", 1500, observe_legacy=True)
     verify_markers(old_write.pop("output"), BASELINE_629_WRITE_MARKERS)
     old_report_path = directory / "mouse-windows-smoke-write.json"
     old_report = json.loads(old_report_path.read_text(encoding="utf-8"))

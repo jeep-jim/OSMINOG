@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-07.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9; publisher e7189de4/run47783699273:5/5 и public PASS. Windows Source10 472200dd/run47811357841: оба56 upgrades PASS; baseline package GET HTTP403, причина неизвестна. Повторный полный public GET56 PASS. Source11 меняет только3 Markdown для нового целого run; весь исполняемый код/gates прежний. Нужны оба Windows runners, fresh/public; pin NOT_READY.
+07.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9; publisher e7189de4/run47783699273:5/5 и public PASS. Windows Source11 b6a2d438/run47815308090: оба56 upgrades PASS; immutable29 CDP click FAIL, причина неизвестна. Source12 diagnostics готовится; старыеbytes/все gates сохраняются. Нужны оба Windows runners,fresh/public; pin NOT_READY.
 
 **Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
 
