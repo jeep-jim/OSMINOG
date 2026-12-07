@@ -23,7 +23,7 @@
   if(button.id==='global-zoom-button'&&!button.querySelector('.mouse-text-plus')){
    const plus=doc.createElement('span');plus.className='mouse-text-plus';plus.setAttribute('aria-hidden','true');plus.innerHTML=icons.svg('add');button.append(plus);
   }
-  if(name==='reload')svg.classList.add('mouse-reload-glyph');
+  if(name==='reload'&&!svg.classList.contains('mouse-reload-glyph'))svg.classList.add('mouse-reload-glyph');
  }
  function apply(){
   for(const button of doc.querySelectorAll('[data-action],[data-settings-action]')){const action=button.dataset.action||button.dataset.settingsAction;if(actions[action])decorate(button,actions[action]);}
