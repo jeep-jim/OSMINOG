@@ -3,9 +3,11 @@ package black.mouse.home.ui
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Choreographer
+import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
@@ -44,7 +46,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.mozilla.geckoview.GeckoDisplay
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.math.ceil
@@ -125,6 +126,7 @@ private object GlassSamplerTrace {
     var activeRequestId = 0L; var activeRequestedAtNanos = 0L; var lastRequestedAtNanos = 0L
     var lastCallbackRequestId = 0L; var lastCallbackAtNanos = 0L
     var lastCallbackOutcome = ""; var lastErrorClass = ""
+    var lastPixelCopyResult = -1L
     var lastPublishedSequence = 0L; var lastPublishedAtNanos = 0L
     var lastPresentedSequence = 0L; var lastPresentedAtNanos = 0L
 
@@ -161,7 +163,8 @@ private object GlassSamplerTrace {
         "activeRequestId" to activeRequestId, "activeRequestedAtNanos" to activeRequestedAtNanos,
         "lastRequestedAtNanos" to lastRequestedAtNanos, "lastCallbackRequestId" to lastCallbackRequestId,
         "lastCallbackAtNanos" to lastCallbackAtNanos, "lastCallbackOutcome" to lastCallbackOutcome,
-        "lastErrorClass" to lastErrorClass, "lastPublishedSequence" to lastPublishedSequence,
+        "lastErrorClass" to lastErrorClass, "lastPixelCopyResult" to lastPixelCopyResult,
+        "lastPublishedSequence" to lastPublishedSequence,
         "lastPublishedAtNanos" to lastPublishedAtNanos, "lastPresentedSequence" to lastPresentedSequence,
         "lastPresentedAtNanos" to lastPresentedAtNanos
     )
@@ -170,6 +173,11 @@ private object GlassSamplerTrace {
 private val pageCopyPending = AtomicBoolean(false)
 private const val MIN_SAMPLE_FRAME_NANOS = 16_666_666L
 private val glassMainHandler = Handler(Looper.getMainLooper())
+// One process-owned callback thread; no Activity, View or bitmap is retained by it.
+// Keep it alive while a cancelled sampler's actual PixelCopy can still complete.
+private val glassCopyHandler by lazy {
+    Handler(HandlerThread("MouseGlassCopy").apply { start() }.looper)
+}
 
 /** Observe the actual Android display clock, including under native UI tests.
  * A Compose test clock must not advance an endless sampler ahead of the real
@@ -253,7 +261,7 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
                                     val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
                                     // Copy the real 2D document behind search. No edge-row extension.
-                                    val copied = copyPage(display, source, sampleWidth, sampleHeight)
+                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight)
                                     if (copied != null) {
                                         val bitmap = copied.bitmap
                                         if (!valid() || !sameGeometry() || controller.visibleBrowserView() !== view) {
@@ -342,44 +350,50 @@ private fun findSurface(view: View): SurfaceView? {
     return null
 }
 
-/** The callback time includes GeckoResult's main-handler dispatch, not just GPU work. */
+/** The callback time includes PixelCopy's worker-handler dispatch, not just GPU work. */
 private data class GlassSurfaceCopy(val bitmap: Bitmap, val requestedAtNanos: Long, val completedAtNanos: Long)
 
-private suspend fun copyPage(display: GeckoDisplay, source: Rect, width: Int, height: Int): GlassSurfaceCopy? =
+private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, height: Int): GlassSurfaceCopy? =
     suspendCancellableCoroutine { continuation ->
         if (!continuation.isActive) return@suspendCancellableCoroutine
         if (!pageCopyPending.compareAndSet(false, true)) {
             GlassSamplerTrace.busySkips++
             continuation.resume(null); return@suspendCancellableCoroutine
         }
-        // Cancelling our coroutine does not cancel a Gecko native readback.
-        // Keep the global flight until its actual value/error callback; native
-        // pause/detach rejects pending results. Never queue replacement copies.
+        // Cancelling our coroutine does not cancel PixelCopy. Keep the global
+        // flight and destination until the actual callback has reached Main.
+        // The worker timestamp separates copy completion from Main dispatch.
         val requestedAt = SystemClock.elapsedRealtimeNanos()
         val requestId = GlassSamplerTrace.requested(requestedAt)
+        var destination: Bitmap? = null
         try {
-            display.screenshot().source(source).size(width, height).capture().withHandler(glassMainHandler).accept({ bitmap ->
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            destination = bitmap
+            PixelCopy.request(surface, source, bitmap, { result ->
                 val completedAt = SystemClock.elapsedRealtimeNanos()
-                pageCopyPending.set(false)
-                GlassSamplerTrace.valueCallbacks++
-                GlassSamplerTrace.callback(requestId, completedAt, "value")
-                if (bitmap == null || bitmap.width != width || bitmap.height != height) GlassSamplerTrace.invalidBitmaps++
-                if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                if (bitmap != null && bitmap.width == width && bitmap.height == height && continuation.isActive)
-                    continuation.resume(GlassSurfaceCopy(bitmap, requestedAt, completedAt)) { _, resource, _ ->
-                        resource?.bitmap?.recycle(); GlassSamplerTrace.cancelledDelivery()
-                    }
-                else { bitmap?.recycle(); if (continuation.isActive) continuation.resume(null) }
-            }, { failure ->
-                pageCopyPending.set(false)
-                GlassSamplerTrace.errorCallbacks++
-                GlassSamplerTrace.callback(requestId, SystemClock.elapsedRealtimeNanos(), "error")
-                GlassSamplerTrace.lastErrorClass = failure?.javaClass?.name?.take(160).orEmpty()
-                if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                if (continuation.isActive) continuation.resume(null)
-            })
+                // Diagnostics and continuation delivery share Main; no Compose
+                // state or plain diagnostic counter is touched by this worker.
+                val delivered = glassMainHandler.post {
+                    pageCopyPending.set(false)
+                    GlassSamplerTrace.lastPixelCopyResult = result.toLong()
+                    if (result == PixelCopy.SUCCESS) GlassSamplerTrace.valueCallbacks++
+                    else GlassSamplerTrace.errorCallbacks++
+                    GlassSamplerTrace.callback(requestId, completedAt, if (result == PixelCopy.SUCCESS) "value" else "error")
+                    if (bitmap.width != width || bitmap.height != height) GlassSamplerTrace.invalidBitmaps++
+                    if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
+                    if (result == PixelCopy.SUCCESS && bitmap.width == width && bitmap.height == height && continuation.isActive)
+                        continuation.resume(GlassSurfaceCopy(bitmap, requestedAt, completedAt)) { _, resource, _ ->
+                            resource?.bitmap?.recycle(); GlassSamplerTrace.cancelledDelivery()
+                        }
+                    else { bitmap.recycle(); if (continuation.isActive) continuation.resume(null) }
+                }
+                if (!delivered) {
+                    // The Main looper is shutting down; no consumer can own this result.
+                    pageCopyPending.set(false); bitmap.recycle(); continuation.cancel()
+                }
+            }, glassCopyHandler)
         } catch (failure: Throwable) {
-            pageCopyPending.set(false)
+            pageCopyPending.set(false); destination?.recycle()
             GlassSamplerTrace.setupErrors++
             GlassSamplerTrace.lastSetupErrorAtNanos = SystemClock.elapsedRealtimeNanos()
             GlassSamplerTrace.lastErrorClass = failure.javaClass.name.take(160)

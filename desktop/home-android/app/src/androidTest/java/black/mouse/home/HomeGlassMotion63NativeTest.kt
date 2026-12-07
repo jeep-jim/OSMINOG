@@ -230,7 +230,7 @@ class HomeGlassMotion63NativeTest {
         val trace = JSONObject().put("schema", "mouse-home63-motion-phases/v1").put("diagnosticOnly", true)
             .put("fixture", true).put("physicalPhoneVerified", false).put("theme", theme)
             .put("startedAtNanos", start).put("endedAtNanos", end)
-            .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
+            .put("copyCompletedMeaning", "PixelCopy worker-handler callback entry, including callback dispatch")
             .put("samples", JSONArray(rows.map(::sampleWithPhases)))
         val bytes = trace.toString().toByteArray(Charsets.UTF_8)
         check(rows.size <= 480 && bytes.size <= 512 * 1024) { "Motion phase diagnostics exceed their archive bound" }
@@ -346,7 +346,7 @@ class HomeGlassMotion63NativeTest {
                     .put("sameOwnerAcrossMeasurement", sameOwner(beforeMeasurement.getJSONObject("owner"),
                         afterMeasurement.getJSONObject("owner")))
                     .put("unfilteredScope", "sequence > firstSequence; before interval timestamp filtering")
-                    .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
+                    .put("copyCompletedMeaning", "PixelCopy worker-handler callback entry, including callback dispatch")
                     .put("unfilteredPresentations", JSONArray(unfilteredRows.map(::sampleWithPhases)))
                     .put("filterCounts", JSONObject().put("unfiltered", unfilteredRows.size).put("accepted", rows.size)
                         .put("excludedAny", unfilteredRows.size - rows.size)
@@ -452,6 +452,8 @@ class HomeGlassMotion63NativeTest {
                                             .put("scroll", requireNotNull(values["scroll"]).toDouble())
                                             .put("pageTimeMs", requireNotNull(values["time"]).toDouble())
                                             .put("receivedAtNanos", SystemClock.elapsedRealtimeNanos())
+                                            .put("documentHidden", requireNotNull(values["documentHidden"]).toBooleanStrict())
+                                            .put("documentVisibilityState", requireNotNull(values["documentVisibilityState"]))
                                         for (key in listOf("layerTopCss", "layerBottomCss", "layerHeightCss", "innerHeightCss",
                                             "visualHeightCss", "screenHeightCss", "devicePixelRatio")) {
                                             observed.put(key, requireNotNull(values[key]).toDouble())
@@ -500,7 +502,8 @@ function tick(now){
     fetch('/report?frame='+frame+'&scroll='+scrollY+'&time='+now+
       '&layerTopCss='+rect.top+'&layerBottomCss='+rect.bottom+'&layerHeightCss='+rect.height+
       '&innerHeightCss='+innerHeight+'&visualHeightCss='+(visualViewport?visualViewport.height:innerHeight)+
-      '&screenHeightCss='+screen.height+'&devicePixelRatio='+devicePixelRatio,{cache:'no-store'}).catch(()=>{});
+      '&screenHeightCss='+screen.height+'&devicePixelRatio='+devicePixelRatio+
+      '&documentHidden='+document.hidden+'&documentVisibilityState='+encodeURIComponent(document.visibilityState),{cache:'no-store'}).catch(()=>{});
   }
   requestAnimationFrame(tick);
 }

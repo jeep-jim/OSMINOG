@@ -87,9 +87,9 @@ class Cleanup(unittest.TestCase):
                 self.assertEqual(checkpoints, failures)
                 self.assertEqual(bool(failures), bool(rejected))
                 self.assertEqual(receipt['failedStages'], failures)
-                new_early_gates = [('viewport63_tests', 'viewport63'),
-                                   ('previews63_tests', 'previews63'),
-                                   ('glass_motion63_tests', 'glass-motion63')]
+                new_early_gates = [('glass_motion63_tests', 'glass-motion63'),
+                                   ('viewport63_tests', 'viewport63'),
+                                   ('previews63_tests', 'previews63')]
                 for index, (operation_name, stage_name) in enumerate(new_early_gates):
                     if rejected == {operation_name}:
                         self.assertEqual(entered, ['welcome_tests', 'avatar_tests', 'chrome_tests'] +
@@ -102,7 +102,7 @@ class Cleanup(unittest.TestCase):
                     self.assertNotIn('media_playback_tests', entered)
                 if not rejected:
                     expected = ['welcome_tests', 'avatar_tests', 'chrome_tests',
-                                'viewport63_tests', 'previews63_tests', 'glass_motion63_tests',
+                                'glass_motion63_tests', 'viewport63_tests', 'previews63_tests',
                                 'shorts_viewport_tests', 'tv_tests', 'media_playback_tests',
                                 'prompt_presentation_tests', 'glass_tests', 'layout_tests',
                                 'boundary_tests', 'search_tests', 'home_tests', 'process_restart',

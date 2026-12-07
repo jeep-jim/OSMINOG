@@ -176,17 +176,27 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val key = previewKey(window) ?: return
         if (!previewOwnerReady() || capturePending || view.session !== session || view.width <= 0 || view.height <= 0 ||
             (currentStatus.loading && session !in contentPainted) || warmPreviews.containsKey(session)) return
+        val display = (session as? MediaGeckoSession)?.captureDisplay() ?: return
+        val sourceBounds = Rect().also { session.getSurfaceBounds(it) }
+        if (sourceBounds.width() <= 0 || sourceBounds.height() <= 0) return
+        // Request only the immutable thumbnail's eventual size. A full page
+        // bitmap would occupy the compositor queue and Main-thread readback
+        // before retainPreview immediately reduced it to this same budget.
+        val scale = minOf(1f, 360f / sourceBounds.width(), 720f / sourceBounds.height())
+        val captureWidth = (sourceBounds.width() * scale).toInt().coerceIn(1, 360)
+        val captureHeight = (sourceBounds.height() * scale).toInt().coerceIn(1, 720)
         val generation = imageGeneration
         capturePending = true
         try {
-            view.capturePixels().accept({ bitmap ->
+            display.screenshot().size(captureWidth, captureHeight).capture().accept({ bitmap ->
                 capturePending = false
                 if (bitmap != null) {
                     try {
                         // Home releases its view while the compositor result is
                         // in flight. Ownership belongs to profile/window/session,
                         // not the already detached AndroidView instance.
-                        if (generation == imageGeneration && ownsPreview(key) && sessions[window.id] === session)
+                        if (bitmap.width == captureWidth && bitmap.height == captureHeight &&
+                            generation == imageGeneration && ownsPreview(key) && sessions[window.id] === session)
                             retainPreview(key, bitmap, persist = true)
                     } finally { bitmap.recycle() }
                 }

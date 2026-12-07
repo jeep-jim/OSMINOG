@@ -1514,8 +1514,10 @@ def main():
         # The new release cannot inherit a pass without exercising every new
         # installed63 behavior. Fail early while preserving the original21
         # independent retained groups on a complete successful run.
-        for name, operation in (('viewport63', viewport63_tests), ('previews63', previews63_tests),
-                                ('glass-motion63', glass_motion63_tests)):
+        # Source19 localized the remaining failure to motion. Exercise that
+        # unchanged gate first; a successful source still runs all24 groups.
+        for name, operation in (('glass-motion63', glass_motion63_tests),
+                                ('viewport63', viewport63_tests), ('previews63', previews63_tests)):
             if not gate(name, operation):
                 receipt['failedStages'] = failures
                 raise AssertionError('Native ' + name + ' gate failed before remaining required groups')
