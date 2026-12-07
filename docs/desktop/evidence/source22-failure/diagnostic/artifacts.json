@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 16091964750,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA5MTk2NDc1MA==",
+      "name": "mouse64-windows-native-diagnostics-1",
+      "size_in_bytes": 495775,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/artifacts/16091964750",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/artifacts/16091964750/zip",
+      "expired": false,
+      "digest": "sha256:83f8ef0415ee433918c27cda926d7937d661ece6636936cc9e32ae8b9b37decf",
+      "created_at": "2026-12-07T18:54:16Z",
+      "updated_at": "2026-12-07T18:54:16Z",
+      "expires_at": "2026-12-21T18:54:14Z",
+      "workflow_run": {
+        "id": 47895922332,
+        "repository_id": 1352249842,
+        "head_repository_id": 1352249842,
+        "head_branch": "mouse/inspect64-windows-native",
+        "head_sha": "a0807b80a35c8e5ac4ae341f619f57c2657d96be"
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 146898327904,
+      "run_id": 47895922332,
+      "workflow_name": "Read-only Mouse64 Windows native failure inspection",
+      "head_branch": "mouse/inspect64-windows-native",
+      "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs/47895922332",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOUJmx8s8AAAAiM9KZYA",
+      "head_sha": "a0807b80a35c8e5ac4ae341f619f57c2657d96be",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/jobs/146898327904",
+      "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47895922332/job/146898327904",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T18:53:24Z",
+      "started_at": "2026-12-07T18:53:27Z",
+      "completed_at": "2026-12-07T18:54:20Z",
+      "name": "inspect-native",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T18:53:28Z",
+          "completed_at": "2026-12-07T18:53:29Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T18:53:29Z",
+          "completed_at": "2026-12-07T18:53:39Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T18:53:39Z",
+          "completed_at": "2026-12-07T18:53:52Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T18:53:52Z",
+          "completed_at": "2026-12-07T18:53:52Z"
+        },
+        {
+          "name": "Inspect the exact failed Source22 ZIP and three raw JSON reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T18:53:52Z",
+          "completed_at": "2026-12-07T18:54:14Z"
+        },
+        {
+          "name": "Preserve diagnostic output without accepting the source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T18:54:14Z",
+          "completed_at": "2026-12-07T18:54:16Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-07T18:54:16Z",
+          "completed_at": "2026-12-07T18:54:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-07T18:54:16Z",
+          "completed_at": "2026-12-07T18:54:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-07T18:54:16Z",
+          "completed_at": "2026-12-07T18:54:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-07T18:54:17Z",
+          "completed_at": "2026-12-07T18:54:17Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/check-runs/146898327904",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000058239,
+      "runner_name": "GitHub Actions 1000058239",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
