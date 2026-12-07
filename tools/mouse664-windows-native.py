@@ -140,6 +140,8 @@ def verify_retained(directory, target, arch, candidate, executable_hash, source_
         if filename is not None:
             saved = read(directory / filename)
             need(all(saved.get(key) == value for key, value in proven.items()), 'independent retained verdict differs: ' + name)
+    if target == 'win32':
+        load('mouse664-windows-theme-evidence.py', source_tree).verify(raw)
     node = shutil.which('node')
     need(node, 'Node22 required to re-read native account and artifact bindings')
     result = run_utf8_reader([node, str(Path(source_tree) / 'tools/mouse664-windows-retained-verify.cjs'), str(directory), target, arch],

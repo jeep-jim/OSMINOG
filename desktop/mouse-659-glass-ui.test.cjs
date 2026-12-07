@@ -49,3 +49,76 @@ test('Windows rejects a Mac material report and keeps its saved colors during op
  assert.equal(f.ui.apply({...f.state(),material:'under-window'}),false);assert.equal(f.ui.apply({...f.state(),highContrast:true}),false);assert.equal(f.node.dataset.nativeGlass,'false');
  f.emit(f.state());assert.equal(f.node.dataset.nativeGlass,'true');assert.equal(f.model.materialState.material,'acrylic');
 });
+
+function nativeThemeFixture({base='light',top=false,bottom=false,privateMode=false,platform='win32',version='6.0.64',clickMs=80,phaseRemaining=Infinity,change,receiptChange,readChange}={}){
+ const fs=require('node:fs'),vm=require('node:vm'),browser=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8'),node=target(),storage=memory(),rows=[],clicks=[],waits=[];
+ let now=1000,reads=0;node.dataset.theme=base;
+ const model={theme:base,appearance:{...A.DEFAULTS,glass:{top,bottom}},privateMode,focusAI:false,ready:false};
+ const document={documentElement:node,querySelectorAll:()=>[],querySelector:()=>({})};
+ const noop=()=>{},ui={sync:noop,close:noop},context=vm.createContext({m:model,MouseTest:{model},document,N:{platform:'win32',appearance:async()=>{}},
+  MouseAppearance:{...A,apply:value=>A.apply(value,node),update:(previous,changes,options)=>A.update(previous,changes,{...options,storage,target:node})},
+  roomSurfaceUI:ui,settingsUI:ui,toneUI:ui,roomTabsUI:ui,chromeControls:null,glassUI:{sync:async()=>{}},requestLayout:noop,save:noop,setStatus:message=>{throw Error(message);}});
+ const sourceFunction=(begin,end)=>{const start=browser.indexOf(begin),finish=browser.indexOf(end,start);assert.ok(start>=0&&finish>start);return browser.slice(start,finish);};
+ // These are the actual shipped action, setTheme and appearance mutations,
+ // not a second implementation of the three-state UI cycle.
+ vm.runInContext(sourceFunction('function setAppearance(','\n function controlSettings(')+'\n'+sourceFunction('function setTheme(','\n function renderUpdate(')+'\n'+sourceFunction('async function action(','\n document.querySelectorAll(\'[data-action]\')'),context);
+ const module={exports:{}};
+ new Function('require','module','process','Date',fs.readFileSync(require.resolve('./mouse-664-windows-native-theme.cjs'),'utf8'))(require,module,{platform,pid:2468},{now:()=>now});
+ const read=async script=>{reads++;const value=structuredClone(vm.runInContext(script,context));return readChange?readChange(value,reads):value;};
+ const click=async selector=>{
+  assert.equal(selector,'#theme-button');clicks.push({selector,planned:structuredClone(rows.at(-1)?.plan),at:now});now+=clickMs;
+  if(change)await change(context,clicks.length);else await vm.runInContext('action("theme")',context);
+  const result={selector,pid:2468,source:'User32',at:now,point:{x:40,y:50},events:[{type:'click',trusted:true,matches:true}]};receiptChange?.(result);return result;
+ };
+ const until=async(check,label,ms)=>{waits.push({label,ms});if(await check())return;now+=ms;assert.equal(await check(),true,'Native theme acknowledgement did not arrive');};
+ const options={app:{getVersion:()=>version},read,click,until,record:row=>rows.push(row),phase:'write',label:'native-theme-regression',remainingMs:()=>phaseRemaining};
+ return{rows,clicks,waits,context,node,model,read,action:()=>vm.runInContext('action("theme")',context),select:(theme,extra={})=>module.exports.select(theme,{...options,...extra}),time:()=>now,advance:ms=>{now+=ms;},readCount:()=>reads};
+}
+test('Windows64 native theme selection follows the actual shipped cycle from every base/material state',async()=>{
+ for(const base of ['light','dark'])for(const top of [false,true])for(const bottom of [false,true])for(const requested of ['light','dark']){
+  const f=nativeThemeFixture({base,top,bottom}),value=await f.select(requested);
+  assert.equal(value.ok,true);assert.deepEqual(value.after,{theme:requested,domTheme:requested,choice:requested,glass:{top:false,bottom:false}});
+  assert.equal(value.transitions.length,value.plan.length);assert.equal(f.clicks.length,value.plan.length);assert.ok(f.clicks.length<=3);
+  for(const click of f.clicks)assert.deepEqual(click.planned,value.plan,'The complete plan exists before the first posted input');
+  if(base===requested&&top!==bottom)assert.equal(f.clicks.length,3,'Partial glass needs the complete fixed cycle');
+  if(base===requested&&!top&&!bottom)assert.equal(f.clicks.length,0,'An already exact opaque choice needs no input');
+  assert.equal(f.model.theme,requested);assert.equal(f.node.dataset.theme,requested);
+ }
+});
+test('the old one-click light-to-dark assumption reaches real glass and leaves the base theme light',async()=>{
+ const f=nativeThemeFixture();await f.action();
+ assert.equal(f.model.theme,'light');assert.deepEqual(A.glassSettings(f.model.appearance),{top:true,bottom:true});assert.equal(A.themeChoice(f.model.theme,f.model.appearance),'glass');
+ assert.notEqual(f.model.theme,'dark');
+ const fixed=nativeThemeFixture(),result=await fixed.select('dark');assert.deepEqual(result.plan.map(state=>state.choice),['glass','dark']);
+});
+test('an undelivered or unexpected native transition fails once without extra clicks or a new plan',async()=>{
+ const missing=nativeThemeFixture({change:async()=>{}});await assert.rejects(missing.select('dark'),/deadline|acknowledgement/);assert.equal(missing.clicks.length,1);assert.equal(missing.rows[0].ok,false);
+ const wrong=nativeThemeFixture({change:async context=>{await require('node:vm').runInContext('action("theme");action("theme")',context);}});
+ await assert.rejects(wrong.select('dark'),/outside its planned native transition/);assert.equal(wrong.clicks.length,1);assert.equal(wrong.rows[0].transitions.length,1);
+});
+test('wrong PID, untrusted delivery and a different control are refused before the next planned input',async()=>{
+ for(const alter of [row=>{row.pid++;},row=>{row.events[0].trusted=false;},row=>{row.events[0].matches=false;},row=>{row.source='DOM';},row=>{row.selector='#other';}]){
+  const f=nativeThemeFixture({receiptChange:alter});await assert.rejects(f.select('dark'),/actual owned native button click/);assert.equal(f.clicks.length,1);assert.equal(f.rows[0].ok,false);
+ }
+});
+test('native theme selection includes input and read time in the original aggregate and phase deadlines',async()=>{
+ const f=nativeThemeFixture({clickMs:6000});await assert.rejects(f.select('dark'),/original aggregate deadline/);assert.equal(f.clicks.length,2);assert.equal(f.waits[0].ms,4000);assert.equal(f.rows[0].budgetMs,10000);
+ const phase=nativeThemeFixture({clickMs:80,phaseRemaining:120});await assert.rejects(phase.select('dark'),/original aggregate deadline/);assert.equal(phase.clicks.length,2);assert.equal(phase.waits[0].ms,40);
+ const slowRead=nativeThemeFixture({readChange:value=>{slowRead.advance(10000);return value;}});await assert.rejects(slowRead.select('dark'),/original aggregate deadline/);assert.equal(slowRead.clicks.length,0);
+ const workspace=nativeThemeFixture();const row=await workspace.select('dark',{budgetMs:12000});assert.equal(row.budgetMs,12000);assert.ok(workspace.waits.every(wait=>wait.ms<=12000));
+});
+test('inconsistent model/document/material observations never become a successful theme receipt',async()=>{
+ for(const change of [value=>({...value,domTheme:'dark'}),value=>({...value,choice:'glass'}),value=>({...value,glass:{top:'false',bottom:false}})]){
+  const f=nativeThemeFixture({readChange:change});await assert.rejects(f.select('dark'));assert.equal(f.clicks.length,0);assert.equal(f.rows[0].ok,false);
+ }
+});
+test('the helper keeps current private routing and never changes the preserved normal model',async()=>{
+ const f=nativeThemeFixture(),normal=f.model;await f.select('dark');const saved=structuredClone(normal);
+ const privateModel={...structuredClone(normal),privateMode:true,theme:'light',appearance:{...A.DEFAULTS,glass:{top:true,bottom:false}}};
+ f.context.m=privateModel;f.context.MouseTest.model=privateModel;f.node.dataset.theme='light';const value=await f.select('light',{phase:'read',label:'private-current-document'});
+ assert.equal(value.phase,'read');assert.equal(value.plan.length,3);assert.deepEqual(normal,saved);assert.equal(privateModel.theme,'light');assert.deepEqual(A.glassSettings(privateModel.appearance),{top:false,bottom:false});
+});
+test('the native helper is limited to the current Windows package before any read or input',async()=>{
+ for(const options of [{platform:'darwin'},{platform:'linux'},{version:'6.0.56'}]){const f=nativeThemeFixture(options);await assert.rejects(f.select('dark'));assert.equal(f.readCount(),0);assert.equal(f.clicks.length,0);}
+ const f=nativeThemeFixture();await assert.rejects(f.select('dark',{budgetMs:20000}));assert.equal(f.readCount(),0);
+});

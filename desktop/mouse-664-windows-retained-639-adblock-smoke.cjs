@@ -188,9 +188,9 @@ async function run(ctx){
   if(read){await probe('restart-enabled',true);await settingsShot('restored-enabled');await closeSettings();await changeEnabled('restore-initial-off',false);}
   else{
    const first=await probe('default-off',false);const initialUI=await settingsShot('initial-off');assert.equal(initialUI.checked,false);await closeSettings();
-   if(await js('MouseTest.model.theme')!=='dark'){await click('#theme-button');await until(()=>js('MouseTest.model.theme==="dark"'),'dark theme');}
+   const theme=value=>require('./mouse-664-windows-native-theme.cjs').select(value,{app,read:js,click,until,phase,label:facts.stage,remainingMs:()=>startedAt+budgetMs-Date.now(),record:row=>(part.themeSequences||=[]).push(row)});await theme('dark');
    await changeEnabled('enable-dark',true);await probe('enabled-first',true,browser,first);const retainedBefore=await fixture.pageJS(first,'({token:mouse639.token,timeOrigin:performance.timeOrigin})');
-   await click('#theme-button');await until(()=>js('MouseTest.model.theme==="light"'),'light theme');await settingsShot('enabled-light');await closeSettings();
+   await theme('light');await settingsShot('enabled-light');await closeSettings();
    const second=await probe('enabled-second-tab',true);assert.notEqual(second.page.view.webContents.id,first.page.view.webContents.id);
    const home=browser.mouseDesktops.bank.active,other=browser.mouseDesktops.bank.items.find(value=>value.id!==home).id;part.deskSwitch={from:home,to:other,input:(await switchDesk(other)).ticket};await probe('enabled-other-desktop',true);
    part.deskSwitch.returnInput=(await switchDesk(home)).ticket;part.private={enterInput:(await togglePrivate(true)).ticket};

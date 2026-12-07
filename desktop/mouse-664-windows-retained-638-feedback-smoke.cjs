@@ -34,8 +34,7 @@ module.exports=async ctx=>{
  }
  async function key(keyCode){win.webContents.sendInputEvent({type:'keyDown',keyCode});win.webContents.sendInputEvent({type:'keyUp',keyCode});await fixture.frame();}
  async function appearance(mode,tone,theme){
-  if(await js('MouseTest.model.theme')!==theme)await click('#theme-button');
-  await fixture.until(()=>js(`MouseTest.model.theme===${JSON.stringify(theme)}`),'638 theme '+theme);
+  await require('./mouse-664-windows-native-theme.cjs').select(theme,{app,read:js,click,until:(...args)=>fixture.until(...args),phase:read?'read':'write',label:facts.stage,remainingMs:()=>started+budgetMs-Date.now(),record:row=>(facts.themeSequences||=[]).push(row)});
   await click('#settings-button');await fixture.until(()=>js('document.querySelector("#settings-dialog").open'),'638 appearance settings');
   await click('#settings-dialog .settings-nav-item[data-settings-page=appearance]');await fixture.until(()=>js('!document.querySelector("[data-settings-section=appearance]").hidden'),'638 appearance category');
   if(await js('MouseTest.model.appearance.paneMode')!==mode)await click('#settings-square-grid');

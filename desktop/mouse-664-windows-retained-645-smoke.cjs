@@ -34,7 +34,7 @@ module.exports=async ctx=>{
   const content=win.getContentBounds(),point={x:Math.round(content.x+(viewBounds?.x||0)+hit.x),y:Math.round(content.y+(viewBounds?.y||0)+hit.y)},row={selector,pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,surface:contents===win.webContents?'shell':contents===flashService.window?.webContents?'flash':'page',point,at:Date.now()};facts.nativeInputs.push(row);assert.equal(await native.testClick(point.x,point.y),true);
   await fixture.until(async()=>{row.events=await js('__mouse633Input.read()');return row.events.some(e=>e.type==='click'&&e.trusted&&e.matches);},'645 trusted input '+selector);await fixture.frame();return row;
  }
- async function theme(value){if(await fixture.js('MouseTest.model.theme')!==value)await click('#theme-button');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'645 theme '+value);await fixture.frame();}
+ async function theme(value){const selection=await require('./mouse-664-windows-native-theme.cjs').select(value,{app,read:s=>fixture.js(s),click,until:(...args)=>fixture.until(...args),phase:read?'read':'write',label:facts.stage,remainingMs:()=>started+budget-Date.now(),record:row=>(facts.themeSequences||=[]).push(row)});await fixture.frame();return selection;}
  async function outsideFlash(record){
   const contents=record.page.view.webContents,selector='#region-a';app.focus({steal:true});win.show();win.focus();contents.focus();await fixture.until(()=>win.isFocused()&&contents.isFocused(),'646 outside input focus');
   const hit=await fixture.pageJS(record,`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);assert.equal(hit.ready,true);

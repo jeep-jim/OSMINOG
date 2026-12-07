@@ -43,7 +43,7 @@ module.exports=async ctx=>{
   const b=win.getContentBounds(),point={x:Math.round(b.x+hit.x),y:Math.round(b.y+hit.y)},row={selector,pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',point,at:Date.now()};facts.nativeInputs.push(row);
   assert.equal(await native.testClick(point.x,point.y),true);await fixture.until(async()=>{row.events=await fixture.js('__mouse633Input.read()');return row.events.some(e=>e.type==='click'&&e.trusted&&e.matches);},'644 trusted '+selector);await fixture.frame();return row;
  }
- async function theme(value){if(await fixture.js('MouseTest.model.theme')!==value)await click('#theme-button');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'644 selected theme');assert.equal(nativeTheme.themeSource,value);await fixture.frame();}
+ async function theme(value){const selection=await require('./mouse-664-windows-native-theme.cjs').select(value,{app,read:s=>fixture.js(s),click,until:(...args)=>fixture.until(...args),phase:read?'read':'write',label:facts.stage,remainingMs:()=>started+budget-Date.now(),record:row=>(facts.themeSequences||=[]).push(row)});assert.equal(nativeTheme.themeSource,value);await fixture.frame();return selection;}
  const pageTheme=record=>fixture.pageJS(record,'('+themeReadback.toString()+')()');
  async function settledTheme(record,value){await fixture.until(async()=>{const result=await pageTheme(record);return result.dark===(value==='dark')&&(record.index!==0||result.colorMode===value);},'644 page follows '+value);return pageTheme(record);}
  async function genericThemes(records,value,nativeValue=value){

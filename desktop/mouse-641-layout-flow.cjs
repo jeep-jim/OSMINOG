@@ -40,7 +40,7 @@ function assertHeader(pane){
 }
 const order=state=>L.leaves(state.tree).map(id=>state.slots[id]||'');
 
-module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hit,capture,nativeInput,source,until,js,inputProbe,stage=()=>{},remainingMs=()=>15000,insertionMode='unplaced-tab'}){
+module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hit,capture,nativeInput,source,until,js,inputProbe,stage=()=>{},remainingMs=()=>15000,insertionMode='unplaced-tab',selectTheme=null}){
  const {app,win,browser}=ctx,report={schema:1,source:'Installed native split, chooser, held drag and divider controls',ok:false,headers:[]};
  const reorderPlaced=insertionMode==='placed-tab-reorder';assert.ok(reorderPlaced||insertionMode==='unplaced-tab');
  if(reorderPlaced){assert.equal(process.platform,'win32');assert.equal(app.getVersion(),'6.0.64');}
@@ -151,12 +151,13 @@ module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hi
  // Both width and height are reduced with actual dividers, in each theme.
  const tree={axis:'x',ratio:.5,a:{id:'p1'},b:{axis:'y',ratio:.5,a:{id:'p2'},b:{id:'p3'}}},slots={p1:records[0].id,p2:records[1].id,p3:third.id};
  for(const theme of ['light','dark']){
-  if(await js('MouseTest.model.theme')!==theme)await click('#theme-button');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'641 header theme');
+  const themeSelection=selectTheme?await selectTheme(theme):null;
+  if(!selectTheme){if(await js('MouseTest.model.theme')!==theme)await click('#theme-button');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'641 header theme');}
   await js(`Object.assign(MouseTest.model,{tree:${JSON.stringify(tree)},slots:${JSON.stringify(slots)},active:'p3',classicTabId:'',aiOpen:false,focusPane:'',focusAI:false});MouseTest.renderTree();MouseTest.applySide();MouseTest.requestLayout();MouseTest.save();`);await fixture.frame();
   const stage=await js('(()=>{const r=document.querySelector("#stage").getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()');
   const tinyInputs=[await divider('',{x:stage.x+stage.width-140,y:stage.y+stage.height/2}),await divider('b',{x:stage.x+stage.width-70,y:stage.y+stage.height-100})];await fixture.frame();
-  let state=await grid(),pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);assert.ok(pane.bounds.width<=150&&pane.bounds.height<=110);report.headers.push({theme,stage:'tiny',inputs:tinyInputs,pane,native:fixture.nativeState(third),capture:await capture('header-tiny-'+theme)});
-  const resizedInputs=[await divider('',{x:stage.x+stage.width-210,y:stage.y+stage.height/2}),await divider('b',{x:stage.x+stage.width-105,y:stage.y+stage.height-140})];await fixture.frame();state=await grid();pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);report.headers.push({theme,stage:'resized',inputs:resizedInputs,pane,native:fixture.nativeState(third),capture:await capture('header-resized-'+theme)});
+  let state=await grid(),pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);assert.ok(pane.bounds.width<=150&&pane.bounds.height<=110);report.headers.push({theme,...(themeSelection?{themeSelection}:{}),stage:'tiny',inputs:tinyInputs,pane,native:fixture.nativeState(third),capture:await capture('header-tiny-'+theme)});
+  const resizedInputs=[await divider('',{x:stage.x+stage.width-210,y:stage.y+stage.height/2}),await divider('b',{x:stage.x+stage.width-105,y:stage.y+stage.height-140})];await fixture.frame();state=await grid();pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);report.headers.push({theme,...(themeSelection?{themeSelection}:{}),stage:'resized',inputs:resizedInputs,pane,native:fixture.nativeState(third),capture:await capture('header-resized-'+theme)});
  }
  await fixture.setLayout(records);report.ok=true;return report;
 };

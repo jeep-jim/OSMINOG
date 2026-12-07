@@ -123,7 +123,7 @@ module.exports=async ctx=>{
   if(await fixture.js('document.documentElement.lang')===code)return;
   const restore=await openLanguageChooser();await click('.language-chooser-row:has(bdi[lang="'+code+'"])');await fixture.until(()=>fixture.js(`document.documentElement.lang===${JSON.stringify(code)}&&!document.querySelector('#choice-dialog').open`),'locale '+code);await restore();
  }
- async function theme(value){if(await fixture.js('MouseTest.model.theme')!==value)await click('#theme-button');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'theme '+value)}
+ async function theme(value){return require('./mouse-664-windows-native-theme.cjs').select(value,{app,read:s=>fixture.js(s),click,until:(...args)=>fixture.until(...args),phase:read?'read':'write',label:facts.stage,remainingMs:()=>started+phaseBudget-Date.now(),record:row=>(facts.themeSequences||=[]).push(row)});}
  async function dragDivider(dx,dy,{square=false}={}){
   const selector='.divider[data-path=""]'+(square?' > .divider-hit':'');await focus();const hit=await fixture.js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)});return (${nativeHitTarget.toString()})(target,{yFraction:${square?'10/Math.max(1,target.getBoundingClientRect().height)':'.5'}})})()`);assert.equal(hit.ready,true);
   const entry={selector,action:'drag',pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',events:[]};facts.nativeInputs.push(entry);let failure;

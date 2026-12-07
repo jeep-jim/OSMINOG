@@ -24,7 +24,7 @@ module.exports=async ctx=>{
  async function focus(){app.focus({steal:true});win.show();win.focus();win.webContents.focus();await fixture.until(()=>win.isFocused(),'636 window focus');}
  async function click(selector,{navigates=false,xFraction=.5,yFraction=.5}={}){
   await focus();await fixture.js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);
-  const result={selector,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',navigates,readiness:{},clickRequested:false,clickCompleted:false};facts.nativeInputs.push(result);const ticket=facts.nativeInputs.length;
+  const result={selector,pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',navigates,readiness:{},clickRequested:false,clickCompleted:false};facts.nativeInputs.push(result);const ticket=facts.nativeInputs.length;
   const point=sample=>({x:Math.round(sample.native.contentBounds.x+sample.dom.point.x),y:Math.round(sample.native.contentBounds.y+sample.dom.point.y)});
   try{
    const prepared=await prepareOwnerClick({report:result.readiness,until:fixture.until,
@@ -62,7 +62,7 @@ module.exports=async ctx=>{
   fixture=await createFixture({...ctx,nativeInput},'owner636',budgetMs);
   await fixture.until(()=>fixture.js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'636 ready shell',15000);
   await fixture.js(`(${installInputProbe.toString()})()`);originalLibrary=structuredClone(libraryService.library.data);
-  const helpers={fixture,nativeInput,click,screenCapture,stage};
+  const helpers={fixture,nativeInput,click,screenCapture,stage,remainingMs:()=>started+budgetMs-Date.now()};
   facts.library=await stage('stable-file-library',()=>require('./mouse-635-library-smoke.cjs')(ctx,helpers));
   await save();
   facts.agentRemoval=await stage('agent-removed',()=>require('./mouse-664-windows-retained-637-agent-removal-smoke.cjs')(ctx,helpers));
