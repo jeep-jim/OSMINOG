@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "source": "20dbedc7f7c0b91eda9587a4742a0545858d0e01",
+  "run": 47922856489,
+  "attempt": 1,
+  "workflow": ".github/workflows/mouse-windows-ui64.yml",
+  "conclusion": "failure",
+  "primaryJob": 146994796425,
+  "readinessJob": 146990251394,
+  "uiJob": 146990251984,
+  "modernJob": 147009358941,
+  "logFetchCount": 1,
+  "sourceAccepted": false,
+  "rawArtifactZIPsRead": false,
+  "observedFailure": {
+    "stage": "post-retained installed package inspection",
+    "message": "Error: \"mouse/avatars/manifest.json\" was not found in this archive",
+    "stack": [
+      "tools/mouse664-windows-native.py:298 C.inspect_package",
+      "tools/mouse664-windows-common.py:329",
+      "@electron/asar.extractFile"
+    ],
+    "scopedMarkerBeforeFailure": "MOUSE_WINDOWS_INSTALLED_X64_VERIFICATION_PASS",
+    "causeStatus": "Builder/source-to-archive mapping under investigation; no missing-runtime or path-mismatch cause asserted yet"
+  },
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source26-failure/primary-job.log",
+      "size": 107039,
+      "sha256": "02d2ca0d10270e5c13d6dfb493c5d5f18170bf8c755c6346d88dd79788368906"
+    },
+    {
+      "path": "docs/desktop/evidence/source26-failure/run.json",
+      "size": 11782,
+      "sha256": "44e7833977b360d792d355f759226262685223239351e0264695e08e6de97281"
+    },
+    {
+      "path": "docs/desktop/evidence/source26-failure/jobs.json",
+      "size": 10766,
+      "sha256": "17309da7860808cf0cc840069dbaa356cb926969abaf4a3e88f16e9145f4be93"
+    },
+    {
+      "path": "docs/desktop/evidence/source26-failure/artifacts.json",
+      "size": 2168,
+      "sha256": "a5eed8761fca9d65f4f4cea0acb07a1187bbbb0b0e9a2af6bb7f299fd4c220ed"
+    }
+  ]
+}
