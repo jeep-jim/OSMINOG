@@ -40,11 +40,24 @@ class Windows64UpgradeContracts(unittest.TestCase):
         def stop(node, config, environment, output):
             captured.update(config=copy.deepcopy(config), env=dict(environment))
             raise StopBeforeNative()
+        retained_installer = button.U.sibling('mouse-windows-verify.py')
+        class FinishedInstaller:
+            pid, returncode = 101, 0
+            def poll(self):
+                return self.returncode
         def install(package, target, environment, log):
+            # Keep the real retained install/run_logged welcome preparation:
+            # it creates the profile before returning from silent NSIS setup.
+            captured['profile_before_install'] = Path(environment['MOUSE_TEST_PROFILE']).is_dir()
             target.mkdir(parents=True)
             executable = target / 'Mouse Browser.exe'
             executable.write_bytes(b'owned configuration fixture; not an application')
-            return {'executable': str(executable)}
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with patch.object(retained_installer.subprocess, 'Popen', return_value=FinishedInstaller()), \
+                    patch.object(retained_installer, 'pe_machine', return_value=0x8664):
+                result = retained_installer.install(package, target, environment, log)
+            self.assertTrue((Path(environment['MOUSE_TEST_PROFILE']) / 'mouse-656-native-welcome.json').is_file())
+            return result
         real_sibling = button.U.sibling
         def sibling(name):
             return SimpleNamespace(install=install) if name == 'mouse-windows-verify.py' else real_sibling(name)
@@ -60,6 +73,7 @@ class Windows64UpgradeContracts(unittest.TestCase):
                 with self.assertRaises(StopBeforeNative):
                     button.base.transition(candidate, root, root / 'evidence', 'node', {})
             config, environment = captured['config'], captured['env']
+            self.assertTrue(captured['profile_before_install'])
             request = {**config, 'action': 'witness-quit', 'excludePid': os.getpid()}
             self.assertEqual(window.configuration(request, environment)['profile'], config['profile'])
             sentinel = Path(config['profile']) / 'mouse637-update-owner.txt'
@@ -88,6 +102,24 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.64'
             sentinel.write_bytes(b'0' * 64)
             with self.assertRaisesRegex(RuntimeError, 'Owned profile sentinel differs'):
                 window.configuration(request, environment)
+
+    def test_updater_refuses_existing_profile_before_installation(self):
+        button = load('mouse664-windows-update-button.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            profile = root / 'Existing636 profile'
+            profile.mkdir()
+            sentinel = profile / 'existing-user-data.txt'
+            sentinel.write_bytes(b'existing profile must not be changed')
+            with patch.object(button.sys, 'platform', 'win32'), \
+                    patch.object(button.U, 'package_identity', return_value={'name': 'fixture'}), \
+                    patch.object(button.U, 'download_baseline', return_value=root / 'published56.exe'), \
+                    patch.object(button.U, 'sibling') as installer:
+                with self.assertRaisesRegex(RuntimeError, 'Refusing to use an existing updater profile'):
+                    button.base.transition(root / 'candidate.exe', root, root / 'evidence', 'node', {})
+                installer.assert_not_called()
+            self.assertEqual(sentinel.read_bytes(), b'existing profile must not be changed')
+            self.assertEqual({file.name for file in profile.iterdir()}, {sentinel.name})
 
     def test_welcome_drives_only_actual_56_and_64_without_completed_state(self):
         fixture = load('mouse664-windows-fixture.py')

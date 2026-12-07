@@ -344,6 +344,11 @@ def transition(candidate, root, output, node, facts):
         env.pop(key, None)
     format_ = 'appimage' if sys.platform == 'linux' else None
     prefix = 'mouse-637-update-button-profile' + ('-appimage' if format_ else '')
+    # Establish the fresh owned profile before the retained Windows installer
+    # prepares its welcome fixture. Its process wrapper also owns this path.
+    if sys.platform == 'win32':
+        profile.mkdir(parents=True)
+        U.sibling('mouse656-fixture.py').prepare_welcome(profile, env)
     if sys.platform == 'darwin':
         executable = U.mac_install(old, target, root, U.OLD_VERSION, 'button-old')
         facts['oldInstallation'] = {'version': U.OLD_VERSION, 'target': str(target), 'codesignVerified': True}
@@ -357,11 +362,9 @@ def transition(candidate, root, output, node, facts):
         facts['packageFormat'] = 'appimage'
         facts['debInstallation'] = 'manual package-manager path independently verified by mouse-637-upgrade.json'
         executable = target
-    # Own the empty profile before any native process starts, so the bundle
-    # inventory can verify its sentinel even during the initial writer.
-    profile.mkdir(parents=True)
-    if sys.platform == 'win32':
-        U.sibling('mouse656-fixture.py').prepare_welcome(profile, env)
+    # Bind the owned profile before the initial native writer starts.
+    if sys.platform != 'win32':
+        profile.mkdir(parents=True)
     sentinel = profile / 'mouse637-update-owner.txt'
     sentinel_bytes = os.urandom(32).hex().encode('ascii')
     with sentinel.open('xb') as stream:
