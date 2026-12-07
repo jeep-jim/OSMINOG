@@ -197,3 +197,106 @@ test('locale fixture driver cannot treat a pending task timeout or wrong host ac
  const wrong=literalLocalePage({host:()=>({id:'another-tab'})});
  await assert.rejects(prepareLiteralRoomLocale(wrong.page),{name:'AssertionError'});assert.equal(wrong.calls.length,1);assert.equal(wrong.model.locale,'ru');
 });
+
+
+// This models the host/input boundary only. The drawer, its handlers, the saved
+// preference reader and classic-window selection are the actual shipped code;
+// User32 delivery, live webContents and rendered geometry remain native gates.
+function currentRetainedRoomFixture({renderer={platform:'win32',version:'6.0.64'},afterOpen,afterClose}={}){
+ const fs=require('node:fs'),route=require('./mouse-664-windows-retained-room-route.cjs'),document=createDOM();
+ document.addEventListener=()=>{};document.defaultView={addEventListener(){}};
+ const proto=Object.getPrototypeOf(document.body);
+ proto.contains=function(node){for(let p=node;p;p=p.parentElement)if(p===this)return true;return false;};
+ proto.remove=function(){if(this.parentElement){this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.parentElement=null;}};
+ proto.insertBefore=function(node,anchor){node.remove?.();const index=anchor?this.children.indexOf(anchor):this.children.length;node.parentElement=this;this.children.splice(index<0?this.children.length:index,0,node);};
+ proto.prepend=function(...nodes){for(const node of [...nodes].reverse())this.insertBefore(node,this.children[0]||null);};
+ document.body.innerHTML='<button id="room-tabs-button"><span class="room-tabs-count"></span></button><div id="tabstrip"></div><div id="workspace"></div>';
+ const m={...model(),mode:'custom',presetTabs:{1:['placed']},tabOrder:['side','outside','other','placed'],pinnedPanes:{p1:'placed'},classicTabId:'',switching:false,focusPane:'',focusAI:false,aiId:'side',aiSessions:{side:'owned'},aiOpen:true,aiWidth:360,aiPreviewRatio:.4,aiSites:[]};
+ m.state.tabs.push({id:'other',lane:'main',url:'https://other.test'});m.state.tabs.find(tab=>tab.id==='outside').internal=true;
+ const source=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8'),lines=source.split('\n'),calls=[],errors=[],N={...renderer,window:async()=>{throw Error('Unexpected fullscreen restoration');}};
+ const prefsLine=lines.find(line=>line.startsWith(' const prefs=()=>')),classicLine=lines.find(line=>line.startsWith(' async function showClassic(')),visibleLine=lines.find(line=>line.startsWith('  const visible='));
+ assert.ok(prefsLine&&classicLine&&visibleLine,'Actual browser preference, classic selection and tab-strip population functions exist');
+ const context=vm.createContext({document,MouseNative:N,m,N,L,MouseRoomTabs:Room,MouseTabOrder:require('./mouse/mouse-613-ui.js'),tab:id=>m.state.tabs.find(tab=>tab.id===id),mainTabs:()=>m.state.tabs.filter(tab=>tab.lane!=='side'),renderTree(){},applySide(){},restorePane(){throw Error('Unexpected fullscreen restoration');}});
+ vm.runInContext(prefsLine+'\n'+classicLine+'\nglobalThis.actualPrefs=prefs;globalThis.actualShowClassic=showClassic;',context);
+ const visible=vm.runInContext('(()=>{'+visibleLine+';return visible;})()',context);
+ document.querySelector('#tabstrip').innerHTML=visible.map(tab=>'<div class="tab-item" data-tab="'+tab.id+'"><button class="tab-title"></button></div>').join('');
+ const api=Room.create({N,model:m,L,tabs:()=>m.state.tabs,document,favicon:()=>{const node=document.createElement('img');node.className='favicon';return node;},
+  openTab:async(id,desk)=>{calls.push({action:'open',id,desk});if(desk===m.desktopId)await context.actualShowClassic(id);afterOpen?.({m,document});},
+  closeTab:async(id,desk)=>{calls.push({action:'close',id,desk});assert.equal(desk,m.desktopId);m.switching=true;try{await Promise.resolve();m.state.tabs=m.state.tabs.filter(tab=>tab.id!==id);m.tabOrder=m.tabOrder.filter(value=>value!==id);if(m.classicTabId===id)m.classicTabId='';afterClose?.({m,document});}finally{m.switching=false;}},
+  placeTab(){assert.fail('The native outside-window route cannot place a tab');},beforeOpen:async()=>{},layout(){},status:message=>errors.push(message)});
+ context.MouseTest={model:m,roomTabsUI:api,prefs:context.actualPrefs};
+ const js=async script=>structuredClone(vm.runInContext(script,context));
+ const selectors=[],click=async selector=>{
+  selectors.push(selector);const node=document.querySelector(selector);
+  assert.ok(node?.isConnected,'A current visible native target must exist: '+selector);
+  for(let own=node;own;own=own.parentElement)assert.equal(own.hidden,false,'The requested native target is exposed');
+  assert.equal(node.disabled,false);assert.equal(typeof node.onclick,'function');
+  await node.onclick();assert.deepEqual(errors,[]);
+ };
+ const until=async(predicate,label)=>{for(let turn=0;turn<30;turn++){if(await predicate())return;await Promise.resolve();}throw Error('Controlled room wait failed: '+label);};
+ const controlsSource=fs.readFileSync(require.resolve('./mouse-632-controls-smoke.cjs'),'utf8');
+ const runControlsRoute=async(nativeScope={platform:'win32',version:'6.0.64'},id='outside',actualSource=controlsSource)=>{
+  const marker=actualSource.indexOf('//641 keeps New Tab outside the saved grid.'),end=actualSource.indexOf("  await until(()=>js(",marker),start=actualSource.indexOf('\n  ',actualSource.indexOf('// through',marker));
+  assert.ok(marker>=0&&start>marker&&end>start,'Installed return route has a bounded extraction');
+  const body=actualSource.slice(start,end);
+  const run=vm.runInNewContext('(async()=>{let roomReturn;'+body+';return roomReturn;})',{roomRoute:route,nativeScope,startId:id,js,click,until});
+  return run();
+ };
+ return{route,document,m,N,api,context,js,click,until,calls,selectors,errors,runControlsRoute,controlsSource};
+}
+test('Windows64 installed footer returns through the actual room drawer and preserves its saved grid',async()=>{
+ const f=currentRetainedRoomFixture(),scope={platform:'win32',version:'6.0.64'};
+ assert.equal(f.document.querySelector('#tabstrip .tab-item[data-tab="outside"] .tab-title'),null,'The actual current tab-strip partition excludes this new outside window');
+ const row=await f.runControlsRoute();
+ assert.equal(row.action,'open');assert.equal(row.id,'outside');assert.equal(f.m.classicTabId,'outside');
+ assert.deepEqual(row.before.grid,row.after.grid);assert.deepEqual(row.before.ids,row.after.ids);assert.deepEqual(row.before.tabOrder,row.after.tabOrder);
+ assert.deepEqual(f.selectors,['#room-tabs-button','#room-tabs-panel .room-tab-row[data-tab="outside"] [data-room-tab-open]']);
+ assert.deepEqual(f.calls,[{action:'open',id:'outside',desk:'desk-3'}]);
+ const closed=await f.route.currentRoomAction({...f,ownerScope:scope,id:'outside',action:'close'});
+ assert.equal(closed.after.ids.includes('outside'),false);assert.deepEqual(closed.after.ids,closed.before.ids.filter(id=>id!=='outside'));assert.deepEqual(closed.after.grid,closed.before.grid);
+ assert.deepEqual(f.selectors.slice(2),['#room-tabs-button','#room-tabs-panel .room-tab-row[data-tab="outside"] [data-room-tab-close]','#room-tabs-close']);
+ assert.equal(f.document.querySelector('#room-tabs-panel').open,false);assert.equal(f.document.querySelector('#room-tabs-panel').hidden,true);assert.deepEqual(f.errors,[]);
+ // The exact preserved noncurrent branch still uses its historical tab strip.
+ const old=f.controlsSource.replace(/if\(roomRoute\.isCurrentRoomOwner\(nativeScope\)\)roomReturn=await roomRoute\.currentRoomAction\([^;\n]+\);\s*else /,'');
+ const counter=currentRetainedRoomFixture();
+ await assert.rejects(counter.runControlsRoute(scope,'outside',old),/A current visible native target must exist: #tabstrip/);
+ assert.deepEqual(counter.calls,[]);assert.equal(counter.m.classicTabId,'');
+});
+test('Windows64 retained room route refuses foreign scope, missing controls and unrelated state changes',async()=>{
+ const scope={platform:'win32',version:'6.0.64'};
+ for(const renderer of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:'6.0.640'},{}]){
+  const f=currentRetainedRoomFixture({renderer});await assert.rejects(f.runControlsRoute(),/renderer does not match/);assert.deepEqual(f.selectors,[]);
+ }
+ for(const change of [
+  f=>{f.m.state.desktopId='another-desk';},
+  f=>{f.m.switching=true;},
+  f=>{f.m.state.tabs=f.m.state.tabs.filter(tab=>tab.id!=='outside');},
+  f=>{f.m.slots.p1='outside';},
+  f=>{f.context.MouseTest.roomTabsUI=null;},
+  f=>{f.document.querySelector('#room-tabs-button').remove();}
+ ]){
+  const f=currentRetainedRoomFixture();change(f);await assert.rejects(f.runControlsRoute());assert.deepEqual(f.selectors,[]);
+ }
+ for(const mutate of [
+  ({m})=>{m.tree=L.preset(2);},
+  ({m})=>{m.slots.p1='other';},
+  ({m})=>{m.pinnedPanes={};},
+  ({m})=>{m.tabOrder.reverse();},
+  ({m})=>{m.state.tabs=m.state.tabs.filter(tab=>tab.id!=='other');},
+  ({m})=>{m.classicTabId='other';}
+ ]){
+  const f=currentRetainedRoomFixture({afterOpen:mutate});await assert.rejects(f.runControlsRoute());assert.equal(f.calls.length,1);
+ }
+ const extraClose=currentRetainedRoomFixture({afterClose:({m})=>{m.state.tabs=m.state.tabs.filter(tab=>tab.id!=='other');}});
+ await assert.rejects(extraClose.route.currentRoomAction({...extraClose,ownerScope:scope,id:'outside',action:'close'}),/Only the requested outside window may close/);
+ assert.deepEqual(extraClose.calls,[{action:'close',id:'outside',desk:'desk-3'}]);
+});
+test('the installed native app selects the current room contract without a renderer fallback',()=>{
+ const route=require('./mouse-664-windows-retained-room-route.cjs'),app={getVersion:()=> '6.0.64'};
+ assert.deepEqual(route.nativeOwnerScope(app,'win32',{platform:'win32',version:'6.0.64'}),{platform:'win32',version:'6.0.64'});
+ for(const provided of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32'},null])
+  assert.throws(()=>route.nativeOwnerScope(app,'win32',provided),/supplied room owner/);
+ assert.throws(()=>route.nativeOwnerScope(null,'win32'),/actual installed app/);
+ for(const scope of [{platform:'darwin',version:'6.0.64'},{platform:'linux',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{}])assert.equal(route.isCurrentRoomOwner(scope),false);
+ assert.equal(route.isCurrentRoomOwner(route.nativeOwnerScope(app,'win32')),true);
+});

@@ -8,6 +8,7 @@ const {createFixtures,hash}=require('./mouse-document-fixtures.cjs');
 const {createFixture,pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {readNativeSidebar,nativeSidebarReceipt,sidebarClickTarget,clickNativeSidebar}=require('./mouse-664-windows-retained-632-native-sidebar.cjs');
+const {nativeOwnerScope,isCurrentRoomOwner,currentRoomAction}=require('./mouse-664-windows-retained-room-route.cjs');
 const documentCategory='#settings-dialog .settings-nav-item[data-settings-page=documents]';
 
 function viewerPDF(){
@@ -34,9 +35,71 @@ function installDocumentInputProbe(){
  globalThis.__mouse632DocumentInput={begin(){events.length=0;return state();},snapshot(){return{...state(),events:events.slice()};},dispose(){for(const type of types){document.removeEventListener(type,capture,true);document.removeEventListener(type,bubble);}if(button.onclick===handler)button.onclick=original;delete globalThis.__mouse632DocumentInput;}};
 }
 
+// The current room strip contains placed tabs only. An outside document is
+// opened through its existing room row, then dragged from its real classic
+// header. The production drag controller returns to the saved grid while held.
+function currentDocumentState(ownerScope,id){
+ if(ownerScope?.platform!=='win32'||ownerScope?.version!=='6.0.64'||globalThis.MouseNative?.platform!=='win32'||globalThis.MouseNative?.version!=='6.0.64')throw Error('Current document route requires the exact Windows64 owner and renderer');
+ const m=MouseTest.model,rows=m.state?.tabs||[],source=rows.filter(row=>row.id===id);
+ if(!m.ready||document.documentElement.dataset.mouseReady!=='true'||m.switching||m.state?.desktopId!==m.desktopId||source.length!==1||source[0].lane==='side')throw Error('Current document route lost its live room tab');
+ const value=source[0];
+ return{renderer:{platform:MouseNative.platform,version:MouseNative.version},desktopId:m.desktopId,private:!!m.privateMode,classicTabId:m.classicTabId||'',drag:!!m.swapDrag,prefs:MouseTest.prefs(),ids:rows.map(row=>row.id).sort(),source:{id:value.id,lane:value.lane||'main',documentId:value.documentId||'',url:value.url||'',private:!!value.private}};
+}
+function currentDocumentDragSource(ownerScope,id,hitTarget){
+ if(ownerScope?.platform!=='win32'||ownerScope?.version!=='6.0.64'||globalThis.MouseNative?.platform!=='win32'||globalThis.MouseNative?.version!=='6.0.64')throw Error('Current document drag requires the exact Windows64 owner and renderer');
+ if(MouseTest.model.classicTabId!==id||MouseTest.model.swapDrag)throw Error('The owned document must be the classic view before native drag');
+ const selector='.pane[data-pane="p0"] .pane-icon',node=document.querySelector(selector),point=hitTarget(node);
+ if(!point.ready)throw Error('The classic document header is not a visible native drag target');
+ const hit=document.elementFromPoint(point.x,point.y);
+ if(!hit||hit.closest('.pane')?.dataset.pane!=='p0'||!hit.closest('.pane-head')||hit.closest('button,input,form,select,a'))throw Error('The classic drag point is not an uncovered noninteractive pane header');
+ return{selector,point};
+}
+async function dragOutsideDocument({ownerScope,id,pane,js,click,until,frame,native,win,facts,roomAction,delay=sleep}){
+ const read=()=>js('('+currentDocumentState.toString()+')('+JSON.stringify(ownerScope)+','+JSON.stringify(id)+')'),before=await read();
+ assert.equal(before.classicTabId,'');assert.equal(before.drag,false);
+ assert.equal(Object.values(before.prefs.slots).includes(id),false,'This route starts with an outside live tab');
+ assert.ok(Object.hasOwn(before.prefs.slots,pane),'The exact saved destination pane exists');
+ assert.equal(Object.hasOwn(before.prefs.pinnedPanes||{},pane),false,'The destination is not pinned');
+ const route=await roomAction({js,click,until,ownerScope,id,action:'open'}),opened=await read();
+ assert.equal(opened.classicTabId,id);assert.equal(opened.desktopId,before.desktopId);assert.equal(opened.private,before.private);
+ assert.deepEqual(opened.prefs,before.prefs);assert.deepEqual(opened.ids,before.ids);assert.deepEqual(opened.source,before.source);
+ const from=await js('('+currentDocumentDragSource.toString()+')('+JSON.stringify(ownerScope)+','+JSON.stringify(id)+',('+nativeHitTarget.toString()+'))'),origin=win.getContentBounds();
+ assert.equal(win.isFocused(),true,'Native document drag retains the owned window focus');
+ const input={selector:from.selector,action:'drag-classic-tab-into-pane',pane,id,source:'User32',pid:process.pid,from:from.point,origin,route,before,opened,released:false};
+ facts.nativeInputs.push(input);await js('__mouse632DocumentInput.begin()');
+ const absolute=point=>({x:Math.round(origin.x+point.x),y:Math.round(origin.y+point.y)});
+ const start=absolute(from.point),warm={x:from.point.x+12,y:from.point.y},warmScreen=absolute(warm);let release=warmScreen;
+ assert.equal(native.testMouse(start.x,start.y,0),true);
+ try{
+  assert.equal(native.testMouse(warmScreen.x,warmScreen.y,1),true);input.warmup=warm;
+  await until(()=>js('MouseTest.model.swapDrag===true&&!MouseTest.model.classicTabId'),'the actual classic-header drag exposes the saved grid while held');await frame();
+  input.held=await read();assert.equal(input.held.drag,true);assert.equal(input.held.classicTabId,'');
+  assert.equal(input.held.desktopId,before.desktopId);assert.equal(input.held.private,before.private);assert.deepEqual(input.held.prefs,before.prefs);assert.deepEqual(input.held.ids,before.ids);assert.deepEqual(input.held.source,before.source);
+  assert.deepEqual(win.getContentBounds(),origin,'Drag coordinates retain the same owned content origin');
+  const target=await js('(()=>{const e=document.querySelector('+JSON.stringify('.pane[data-pane="'+pane+'"]')+');if(!e)throw Error("Saved target pane is absent during held drag");const r=e.getBoundingClientRect();return{pane:e.dataset.pane,x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,height:r.height};})()');
+  assert.equal(target.pane,pane);assert.ok([target.x,target.y,target.width,target.height].every(Number.isFinite));assert.ok(target.width>68&&target.height>68,'The centre is outside every insertion-edge zone');input.to=target;release=absolute(target);
+  for(let n=1;n<=10;n++){const point={x:warm.x+(target.x-warm.x)*n/10,y:warm.y+(target.y-warm.y)*n/10},screen=absolute(point);assert.equal(native.testMouse(screen.x,screen.y,1),true);await delay(25);}
+ }finally{assert.equal(native.testMouse(release.x,release.y,2),true);input.released=true;}
+ await until(()=>js('!MouseTest.model.swapDrag&&!MouseTest.model.switching&&MouseTest.model.slots['+JSON.stringify(pane)+']==='+JSON.stringify(id)),'native outside document is placed in '+pane);await frame();
+ input.after=await read();assert.equal(input.after.classicTabId,'');assert.equal(input.after.drag,false);
+ assert.equal(input.after.desktopId,before.desktopId);assert.equal(input.after.private,before.private);assert.deepEqual(input.after.ids,before.ids);assert.deepEqual(input.after.source,before.source);
+ for(const key of ['tree','pinnedPanes','aiOpen','aiWidth','aiId','aiSessions'])assert.deepEqual(input.after.prefs[key],before.prefs[key],'Native placement preserves '+key);
+ assert.deepEqual(input.after.prefs.slots,{...before.prefs.slots,[pane]:id});assert.equal(input.after.prefs.active,pane);
+ input.events=(await js('__mouse632DocumentInput.snapshot()')).events;
+ for(const [type,point]of [['pointerdown',from.point],['pointerup',input.to]])assert.ok(input.events.some(event=>event.phase==='capture'&&event.type===type&&event.trusted===true&&Math.abs(event.x-point.x)<=1&&Math.abs(event.y-point.y)<=1),'Actual trusted '+type+' reaches the owned shell point');
+ return input;
+}
+
+async function closeCurrentDocument({ownerScope,id,js,click,until,roomAction}){
+ const before=await js('('+currentDocumentState.toString()+')('+JSON.stringify(ownerScope)+','+JSON.stringify(id)+')');
+ if(!Object.values(before.prefs.slots).includes(id))return roomAction({js,click,until,ownerScope,id,action:'close'});
+ const selector='#tabstrip .tab-item[data-tab="'+id+'"] .tab-close';
+ await click(selector);return{kind:'placed-document-close',id,selector,before};
+}
+
 module.exports=async ctx=>{
  const {app,win,browser,store,documentService,privateMode}=ctx,native=ctx.nativeInput||(process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-native-menu.node'));
- const readNative=()=>readNativeSidebar(ctx),nativeState=()=>nativeSidebarReceipt(readNative());
+ const readNative=()=>readNativeSidebar(ctx),nativeState=()=>nativeSidebarReceipt(readNative()),ownerScope=nativeOwnerScope(app,process.platform);
  const facts={ok:false,version:app.getVersion(),platform:process.platform,arch:process.arch,budgetMs:120000,physicalUserDeviceVerified:false,restored:false,entry:{nora:false,settings:false,nativePicker:false,cancelPreserved:false,pickerSelection:'owned test dialog response'},formats:[],text:[],guards:{draftRejected:false,saveRejected:false,noSaveDialogs:false,noUnsavedPrompts:false,originalHashesUnchanged:false,rejections:[],originalFiles:[]},captures:[],nativeInputs:[],settingsBarriers:[]};
  const save=()=>fs.writeFile('mouse-632-documents.json',JSON.stringify(facts,null,2)+'\n');
  let fixture,server,directory,error,cleanupError,step='initialization';const originalDialog=documentService?.dialog,openChoices=[],ownedDocuments=new Set(),files=[],dialogCalls={open:0,save:0,message:0};
@@ -94,6 +157,7 @@ module.exports=async ctx=>{
    //641 top-tab clicks open a single-page view. Explicit placement uses the
    // same native drag a user uses, retaining the two-document grid contract.
    await returnToGrid();if(await js('MouseTest.model.slots['+JSON.stringify(pane)+']==='+JSON.stringify(id)))return;
+   if(isCurrentRoomOwner(ownerScope)&&!await js('Object.values(MouseTest.model.slots).includes('+JSON.stringify(id)+')'))return dragOutsideDocument({ownerScope,id,pane,js,click,until,frame,native,win,facts,roomAction:currentRoomAction});
    const selector='#tabstrip .tab-item[data-tab="'+id+'"] .tab-title';
    await js('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"nearest",inline:"nearest"})');await frame();
    const from=await js('('+nativeHitTarget.toString()+')(document.querySelector('+JSON.stringify(selector)+'))');assert.equal(from.ready,true);
@@ -105,7 +169,7 @@ module.exports=async ctx=>{
    await until(()=>js('!MouseTest.model.swapDrag&&MouseTest.model.slots['+JSON.stringify(pane)+']==='+JSON.stringify(id)),'native document tab is placed in '+pane);await frame();input.after=await js('MouseTest.prefs()');
   }
   async function restorePages(label){await returnToGrid();for(const [pane,id]of Object.entries(baseline.slots))await activateTab(id,pane);await click('.pane[data-pane="'+baseline.active+'"] .pane-icon');await until(()=>live.every(record=>record.page.visible),'retained webpages return');const current=await js('MouseTest.prefs()');for(const key of ['tree','slots','active','aiOpen','aiWidth','aiId','aiSessions'])assert.deepEqual(current[key],baseline[key],label+' keeps '+key);assert.deepEqual([...browser.tabs.keys()].sort(),nativeIDs);for(let i=0;i<live.length;i++)fixture.assertIdentity(identities[i],await fixture.identity(live[i]));}
-  async function close(id){await click('#tabstrip .tab-item[data-tab="'+id+'"] .tab-close');await until(()=>!describe(id),'clean viewer closes without a prompt');ownedDocuments.delete(id);assert.equal(dialogCalls.message,0);}
+  async function close(id){if(isCurrentRoomOwner(ownerScope))(facts.roomRoutes??=[]).push(await closeCurrentDocument({ownerScope,id,js,click,until,roomAction:currentRoomAction}));else await click('#tabstrip .tab-item[data-tab="'+id+'"] .tab-close');await until(()=>!describe(id),'clean viewer closes without a prompt');ownedDocuments.delete(id);assert.equal(dialogCalls.message,0);}
   async function guard(id){
    for(const action of ['draft','save']){
     const args=action==='draft'?{id,expectedRevision:0,draft:{forbidden:'must not be retained'}}:{id,expectedRevision:0,saveAs:true,bytes:new Uint8Array([1,2,3])};
@@ -165,3 +229,4 @@ module.exports=async ctx=>{
  if(error)throw error;if(cleanupError)throw cleanupError;console.log('MOUSE_632_DOCUMENTS_VIEW_ONLY_PASS');
 };
 module.exports.viewerPDF=viewerPDF;
+module.exports.fixtures={currentDocumentState,currentDocumentDragSource,dragOutsideDocument,closeCurrentDocument};

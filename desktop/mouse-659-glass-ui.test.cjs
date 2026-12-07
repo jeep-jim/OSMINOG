@@ -420,3 +420,70 @@ test('the actual628 modal footer reuses its decoded baseline while requiring ide
   const changed=retained628FooterFixture(),before=await changed.api.footerBaseline('light','motion');changed.tray.open=true;changed.tray.hidden=false;changed.tray.dataset.motion='open';alter(changed);await assert.rejects(changed.api.footer(undefined,before.baseline));
  }
 });
+
+
+async function currentFooterZoomGeometryFixture(){
+ const f=await currentFooter64Fixture(),api=require('./mouse-664-windows-retained-615-smoke.cjs'),css=f.source('mouse/mac-workspace-polish.css');
+ const rule=selector=>{const at=css.indexOf(selector+'{');assert.ok(at>=0,'The installed T+ CSS selector remains wired');const end=css.indexOf('}',at);return Object.fromEntries(css.slice(at+selector.length+1,end).split(';').filter(Boolean).map(value=>value.split(':').map(part=>part.trim())));};
+ const prefix=':root:is([data-platform=darwin],[data-platform=win32]) #statusbar ',buttonRule=rule(prefix+'#footer-library>#global-zoom-button'),spanRule=rule(prefix+'#global-zoom-button>.mouse-text-plus'),svgRule=rule(prefix+'#global-zoom-button>.mouse-text-plus>svg');
+ assert.ok(f.source('mouse/index.html').includes('href="mac-workspace-polish.css"'));
+ assert.equal(buttonRule.display,'inline-flex');assert.equal(buttonRule['align-items'],'center');assert.equal(buttonRule['justify-content'],'center');assert.equal(buttonRule.gap,'0');assert.equal(buttonRule.width,'25px');assert.equal(buttonRule['min-width'],'25px');assert.equal(buttonRule.padding,'0');
+ assert.equal(spanRule.display,'inline-flex');assert.equal(spanRule['align-items'],'center');assert.equal(spanRule.width,'8px');assert.equal(spanRule.height,'8px');assert.equal(spanRule['margin-left'],'-2px');assert.equal(spanRule['align-self'],'flex-start');assert.equal(spanRule['margin-top'],'3px');assert.equal(spanRule['pointer-events'],'none');
+ assert.equal(svgRule.display,'block');assert.equal(svgRule.width,'8px');assert.equal(svgRule.height,'8px');assert.equal(svgRule.flex,'none');
+ const button=f.document.getElementById('global-zoom-button'),main=button.querySelector(':scope>svg'),span=button.querySelector('.mouse-text-plus'),plus=span.querySelector('svg'),other=f.document.getElementById('history-button'),otherIcon=other.querySelector(':scope>svg');
+ assert.equal(main.getAttribute('data-mingcute'),'text');assert.equal(plus.getAttribute('data-mingcute'),'add');assert.equal(typeof button.onclick,'function');
+ const rect=(x,y,width,height)=>({x,y,left:x,top:y,width,height,right:x+width,bottom:y+height}),boxes=new Map(),set=(node,box)=>{boxes.set(node,box);node.getBoundingClientRect=()=>boxes.get(node);};
+ // Model layout from the actual flex composition. This host does not claim
+ // a Chromium/native measurement; the installed assertion records those.
+ const b=rect(448.015625,875,Number.parseFloat(buttonRule.width),22),size=15,small=Number.parseFloat(svgRule.width),overlap=Number.parseFloat(spanRule['margin-left']),unionWidth=size+small+overlap;
+ const m=rect(b.x+(b.width-unionWidth)/2,b.y+(b.height-size)/2,size,size),p=rect(m.right+overlap,b.y+Number.parseFloat(spanRule['margin-top']),small,small);
+ set(button,b);set(main,m);set(span,p);set(plus,p);set(other,rect(600,875,22,22));set(otherIcon,rect(603.5,878.5,15,15));
+ for(const [svg,box]of [[main,m],[plus,p]])for(const path of svg.querySelectorAll('path'))set(path,rect(box.x+1,box.y+1,box.width-2,box.height-2));
+ const style=f.document.defaultView.getComputedStyle;f.document.defaultView.getComputedStyle=node=>({...style(node),fill:'rgb(42, 53, 70)',...(node===span?{pointerEvents:spanRule['pointer-events']}:{}),...(node.paintStyle||{})});
+ const row=(node,svg)=>{const pick=r=>({x:r.x,y:r.y,width:r.width,height:r.height,right:r.right});return{id:node.id,action:node.getAttribute('data-action'),label:node.getAttribute('aria-label'),icon:pick(svg.getBoundingClientRect()),button:pick(node.getBoundingClientRect())};};
+ const controls=()=>({icons:[row(button,main),row(other,otherIcon)]});
+ async function installed(input=f.source('mouse-664-windows-retained-615-smoke.cjs'),scope=f.scope){
+  const begin=input.indexOf('    try{',input.indexOf('    const controls=')),end=input.indexOf('\n    catch(error){',begin);assert.ok(begin>=0&&end>begin);
+  const block=input.slice(begin,end);assert.ok(block.startsWith('    try{')&&block.endsWith('}'));
+  const run=new Function('js','controls','hasNotebook','footerScope','theme','width','readZoomComposition','nativeHitTarget','assertFooterIcons','assert','return(async()=>{'+block.slice('    try{'.length,-1)+'return controls;})()');
+  return run(f.js,controls(),f.current.isCurrent(scope.platform,scope.version),scope,'light',800,api.readZoomComposition,f.hit,api.assertFooterIcons,assert);
+ }
+ return{...f,api,button,main,span,plus,other,otherIcon,boxes,set,rect,controls,installed,read:()=>f.js('('+api.readZoomComposition.toString()+')('+f.hit.toString()+','+JSON.stringify(f.scope)+')')};
+}
+
+test('Windows64 installed footer centres the actual shipped T+ composition and retains the single-icon gate',async()=>{
+ const f=await currentFooterZoomGeometryFixture(),value=await f.installed(),z=value.zoomComposition;
+ assert.deepEqual(z.renderer,{platform:'win32',version:'6.0.64'});assert.equal(z.main.bounds.width,15);assert.equal(z.plus.bounds.width,8);assert.equal(z.plus.bounds.x-z.main.bounds.right,-2);assert.equal(z.union.width,21);assert.equal(z.hit.ready,true);
+ assert.equal(z.main.bounds.x+z.main.bounds.width/2-z.button.x-z.button.width/2,-3,'The direct T is intentionally left of the complete T+ centre');
+ assert.equal(z.union.x+z.union.width/2-z.button.x-z.button.width/2,0);assert.equal(z.main.paths[0].d, f.main.querySelector('path').getAttribute('d'));assert.equal(z.plus.paths[0].d,f.plus.querySelector('path').getAttribute('d'));
+ const owner=f.api.footerOwnerScope({getVersion:()=> '6.0.64'},'win32');assert.deepEqual(owner,f.scope);assert.throws(()=>f.api.footerOwnerScope(null,'win32'));
+ for(const scope of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.56'}])await assert.rejects(f.installed(undefined,scope),/Footer icon is visually centred/,'Historical single-icon geometry remains strict');
+ const controls=f.controls();for(const item of controls.icons){item.icon.x=item.button.x+(item.button.width-item.icon.width)/2;item.icon.right=item.icon.x+item.icon.width;}
+ f.api.assertFooterIcons(controls,{platform:'darwin',version:'6.0.64'},'light',800);
+ const original=f.boxes.get(f.otherIcon);f.set(f.otherIcon,f.rect(original.x+2,original.y,original.width,original.height));await assert.rejects(f.installed(),/Footer icon is visually centred/);
+});
+
+test('Windows64 T+ observer and installed geometry refuse missing, hidden, altered or unbound components',async()=>{
+ const f=await currentFooterZoomGeometryFixture(),mainBox=f.boxes.get(f.main),plusBox=f.boxes.get(f.plus),spanBox=f.boxes.get(f.span),mainPath=f.main.querySelector('path'),plusPath=f.plus.querySelector('path');
+ const cases=[
+  [()=>f.set(f.main,f.rect(mainBox.x,mainBox.y,14,15)),()=>f.set(f.main,mainBox)],
+  [()=>f.set(f.plus,f.rect(plusBox.x,plusBox.y,7,8)),()=>f.set(f.plus,plusBox)],
+  [()=>{f.set(f.plus,f.rect(plusBox.x+2,plusBox.y,8,8));f.set(f.span,f.rect(spanBox.x+2,spanBox.y,8,8));},()=>{f.set(f.plus,plusBox);f.set(f.span,spanBox);}],
+  [()=>{for(const node of [f.main,f.plus,f.span]){const b=f.boxes.get(node);f.set(node,f.rect(b.x+2,b.y,b.width,b.height));}},()=>{f.set(f.main,mainBox);f.set(f.plus,plusBox);f.set(f.span,spanBox);}],
+  [()=>{f.span.hidden=true;},()=>{f.span.hidden=false;}],
+  [()=>{f.plus.hidden=true;},()=>{f.plus.hidden=false;}],
+  [()=>{plusPath.hidden=true;},()=>{plusPath.hidden=false;}],
+  [()=>{mainPath.savedD=mainPath.getAttribute('d');mainPath.setAttribute('d','');},()=>mainPath.setAttribute('d',mainPath.savedD)],
+  [()=>{plusPath.paintStyle={fill:'none'};},()=>{delete plusPath.paintStyle;}],
+  [()=>{f.plus.setAttribute('data-mingcute','down');},()=>f.plus.setAttribute('data-mingcute','add')],
+  [()=>{f.span.children=f.span.children.filter(node=>node!==f.plus);f.plus.parentElement=null;},()=>f.span.append(f.plus)],
+  [()=>{f.button.children=f.button.children.filter(node=>node!==f.span);f.span.parentElement=null;},()=>f.button.append(f.span)],
+  [()=>{f.button.savedClick=f.button.onclick;f.button.onclick=null;},()=>{f.button.onclick=f.button.savedClick;}],
+  [()=>{f.button.disabled=true;},()=>{f.button.disabled=false;}],
+  [()=>f.cover(true),()=>f.cover(false)],
+  [()=>{f.N.platform='darwin';},()=>{f.N.platform='win32';}],
+  [()=>{f.N.version='6.0.63';},()=>{f.N.version='6.0.64';}]
+ ];
+ for(const [mutate,restore]of cases){mutate();await assert.rejects(f.installed());restore();await f.installed();}
+ const readBeforeDOM=f.api.readZoomComposition.toString();for(const owner of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.56'}])await assert.rejects(f.js('('+readBeforeDOM+')('+f.hit.toString()+','+JSON.stringify(owner)+')'),/does not match its installed owner/);
+});

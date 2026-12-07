@@ -23,8 +23,54 @@ function createPointerTools({js,sendInputEvent,wait=sleep}){
  };
  return{move,click};
 }
-module.exports=async({win,browser})=>{
- const version=await win.webContents.executeJavaScript('MouseNative.version'),tileSearchRemoved=searchRemovedForVersion(version),hasFlash=hasFlashForVersion(version),footerScope={platform:process.platform,version},hasNotebook=currentFooter.isCurrent(footerScope.platform,footerScope.version);
+
+// The owner is the packaged app passed by retained-windows, not renderer data.
+function footerOwnerScope(app,platform){
+ assert.equal(typeof app?.getVersion,'function','Footer geometry requires its installed app owner');
+ const version=app.getVersion();assert.equal(typeof version,'string');assert.ok(version.length>0);
+ return{platform,version};
+}
+// Serialized unchanged into the installed renderer. Measure both shipped
+// MingCute assets: the text SVG and the nested plus are one visible control.
+function readZoomComposition(hitTarget,owner){
+ const renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
+ if(owner?.platform!=='win32'||owner?.version!=='6.0.64'||renderer.platform!==owner.platform||renderer.version!==owner.version)throw Error('Windows64 footer renderer does not match its installed owner');
+ const nodes=[...document.querySelectorAll('#global-zoom-button')],button=nodes[0],view=document.defaultView;
+ const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+ const visible=e=>{if(!e)return false;const r=rect(e);if(!(r.width>0&&r.height>0))return false;for(let node=e;node&&node!==button?.parentElement;node=node.parentElement){const s=view.getComputedStyle(node);if(s.display==='none'||['hidden','collapse'].includes(s.visibility)||Number(s.opacity)<=0)return false;}return true;};
+ const children=button?[...button.children]:[],mainNodes=children.filter(e=>e.localName==='svg'),spans=children.filter(e=>e.localName==='span'&&e.classList.contains('mouse-text-plus')),span=spans[0],plusNodes=span?[...span.children].filter(e=>e.localName==='svg'):[];
+ const svg=e=>e?{tag:e.localName,mingcute:e.getAttribute('data-mingcute'),viewBox:e.getAttribute('viewBox'),ariaHidden:e.getAttribute('aria-hidden'),bounds:rect(e),visible:visible(e),paths:[...e.querySelectorAll('path')].map(p=>({d:p.getAttribute('d'),bounds:rect(p),visible:visible(p),fill:view.getComputedStyle(p).fill}))}:null;
+ const main=svg(mainNodes[0]),plus=svg(plusNodes[0]);let union=null;
+ if(main&&plus){const x=Math.min(main.bounds.x,plus.bounds.x),y=Math.min(main.bounds.y,plus.bounds.y),right=Math.max(main.bounds.right,plus.bounds.right),bottom=Math.max(main.bounds.bottom,plus.bounds.bottom);union={x,y,width:right-x,height:bottom-y,right,bottom};}
+ return{renderer,count:nodes.length,tag:button?.localName,type:button?.type,inLibrary:button?.parentElement===document.querySelector('#footer-library'),label:button?.getAttribute('aria-label'),handler:typeof button?.onclick==='function',button:rect(button),hit:hitTarget(button),mainCount:mainNodes.length,spanCount:spans.length,plusCount:plusNodes.length,svgCount:button?.querySelectorAll('svg').length,span:span?{tag:span.localName,ariaHidden:span.getAttribute('aria-hidden'),bounds:rect(span),visible:visible(span),pointerEvents:view.getComputedStyle(span).pointerEvents}:null,main,plus,union};
+}
+function assertZoomComposition(value,item,owner,diagnostic){
+ assert.equal(currentFooter.isCurrent(owner?.platform,owner?.version),true);
+ assert.deepEqual(value?.renderer,{platform:'win32',version:'6.0.64'});
+ assert.equal(value.count,1);assert.equal(value.tag,'button');assert.equal(value.type,'button');assert.equal(value.inLibrary,true);assert.equal(value.label,item.label);assert.equal(value.handler,true);assert.equal(value.hit?.ready,true,'T+ retains an exposed own-control native input target');
+ assert.equal(value.mainCount,1);assert.equal(value.spanCount,1);assert.equal(value.plusCount,1);assert.equal(value.svgCount,2);
+ const {main,plus,span,button,union}=value,finite=r=>{for(const key of ['x','y','width','height','right','bottom'])assert.equal(Number.isFinite(r?.[key]),true);assert.equal(r.right,r.x+r.width);assert.equal(r.bottom,r.y+r.height);};
+ for(const [node,name,size]of [[main,'text',15],[plus,'add',8]]){assert.equal(node?.tag,'svg');assert.equal(node.mingcute,name);assert.equal(node.viewBox,'0 0 24 24');assert.equal(node.ariaHidden,'true');assert.equal(node.visible,true);finite(node.bounds);assert.equal(node.bounds.width,size,diagnostic);assert.equal(node.bounds.height,size,diagnostic);assert.ok(node.paths.length>0);for(const p of node.paths){assert.equal(typeof p.d,'string');assert.ok(p.d.trim().length>0);assert.equal(p.visible,true);finite(p.bounds);assert.ok(p.bounds.width>0&&p.bounds.height>0);assert.ok(p.fill&&p.fill!=='none','Both T+ assets retain painted paths');}}
+ assert.equal(span?.tag,'span');assert.equal(span.ariaHidden,'true');assert.equal(span.visible,true);assert.equal(span.pointerEvents,'none');finite(span.bounds);assert.equal(span.bounds.width,8);assert.equal(span.bounds.height,8);assert.deepEqual(span.bounds,plus.bounds);
+ finite(button);for(const key of ['x','y','width','height','right']){assert.equal(main.bounds[key],item.icon[key],diagnostic);assert.equal(button[key],item.button[key],diagnostic);}
+ assert.equal(plus.bounds.x-main.bounds.right,-2,'The shipped T+ assets retain their two-pixel overlap');
+ const x=Math.min(main.bounds.x,plus.bounds.x),y=Math.min(main.bounds.y,plus.bounds.y),right=Math.max(main.bounds.right,plus.bounds.right),bottom=Math.max(main.bounds.bottom,plus.bounds.bottom);
+ assert.deepEqual(union,{x,y,width:right-x,height:bottom-y,right,bottom});assert.equal(union.width,21);
+ assert.ok(union.x>=button.x&&union.right<=button.right&&union.y>=button.y&&union.bottom<=button.bottom,'Both T+ assets remain inside their own control');
+ assert.ok(Math.abs(union.x+union.width/2-button.x-button.width/2)<=1&&Math.abs(union.y+union.height/2-button.y-button.height/2)<=1,'Footer T+ composition is visually centred: '+diagnostic);
+}
+function assertFooterIcons(controls,owner,theme,width){
+ const current=currentFooter.isCurrent(owner?.platform,owner?.version);
+ if(current)assert.equal(controls.icons.filter(item=>item.id==='global-zoom-button').length,1,'The current T+ control is measured exactly once');
+ for(const item of controls.icons){const {icon,button}=item,diagnostic=JSON.stringify({theme,width,...item});assert.equal(icon.width,15,diagnostic);assert.equal(icon.height,15,diagnostic);
+  if(current&&item.id==='global-zoom-button')assertZoomComposition(controls.zoomComposition,item,owner,diagnostic);
+  else assert.ok(Math.abs(icon.x+icon.width/2-button.x-button.width/2)<=1&&Math.abs(icon.y+icon.height/2-button.y-button.height/2)<=1,'Footer icon is visually centred: '+diagnostic);
+ }
+}
+
+module.exports=async({app,win,browser})=>{
+ const footerScope=footerOwnerScope(app,process.platform),version=await win.webContents.executeJavaScript('MouseNative.version'),tileSearchRemoved=searchRemovedForVersion(version),hasFlash=hasFlashForVersion(version),hasNotebook=currentFooter.isCurrent(footerScope.platform,footerScope.version);
+ if(hasNotebook)assert.equal(version,footerScope.version,'Footer renderer version matches its installed owner');
  const js=s=>win.webContents.executeJavaScript(s),bounds=win.getBounds(),theme=await js('MouseTest.model.theme'),beforeIds=new Set(browser.state().tabs.map(t=>t.id)),footerCases=[];
  const {move,click}=createPointerTools({js,sendInputEvent:event=>win.webContents.sendInputEvent(event)});
  try{
@@ -47,7 +93,7 @@ module.exports=async({win,browser})=>{
     assert.equal(controls.brand.width,19);assert.equal(controls.brand.height,17);assert.equal(controls.source,process.platform==='win32'?'mouse-head-smooth.svg':'mouse-head.svg');
     assert.ok(controls.leftBox.right<=controls.nora.x&&controls.nora.right<=controls.rightBox.x,'Neither group covers the central Nora control: '+JSON.stringify(controls));assert.ok(controls.groupGap>=4&&controls.groupSpace>=6,'Footer groups retain breathing room');
     assert.equal(controls.footerSettings,1);assert.equal(controls.footerClosePane,0);assert.equal(controls.footerDocuments,0);assert.equal(controls.footerFullscreen,0);assert.equal(controls.documentMenu,true);
-    try{for(const item of controls.icons){const {icon,button}=item,diagnostic=JSON.stringify({theme,width,...item});assert.equal(icon.width,15,diagnostic);assert.equal(icon.height,15,diagnostic);assert.ok(Math.abs(icon.x+icon.width/2-button.x-button.width/2)<=1&&Math.abs(icon.y+icon.height/2-button.y-button.height/2)<=1,'Footer icon is visually centred: '+diagnostic);}}
+    try{if(hasNotebook)controls.zoomComposition=await js(`(${readZoomComposition.toString()})(${nativeHitTarget.toString()},${JSON.stringify(footerScope)})`);assertFooterIcons(controls,footerScope,theme,width);}
     catch(error){await fs.writeFile('mouse-632-footer-failure.json',JSON.stringify({theme,width,...g,controls,error:error.message},null,2)+'\n');await fs.writeFile('mouse-632-footer-failure.png',(await win.capturePage()).toPNG());throw error;}
     footerCases.push({theme,width,...g,controls});await fs.writeFile('mouse-632-footer-'+theme+'-'+width+'.png',(await win.capturePage()).toPNG());
    }
@@ -60,7 +106,7 @@ module.exports=async({win,browser})=>{
   const tabIds=await js('MouseTest.model.state.tabs.map(t=>t.id)'),count=tabIds.length;await click('#new-tab');await until(()=>newStartTabReady({js,beforeIds:tabIds}),'burrow real pointer creates and selects start tab');
   assert.equal(await js('MouseTest.model.state.tabs.length'),count+1);
   assert.equal(await js('MouseTest.model.state.tabs.find(t=>t.id===MouseTest.model.classicTabId).internal'),true);
-  const interactions=await require('./mouse-632-controls-smoke.cjs')({win,browser,js,click,until});
+  const interactions=await require('./mouse-632-controls-smoke.cjs')({win,browser,js,click,until,ownerScope:footerScope});
   console.log('MOUSE_616_ARCH_PLUS_AND_SEPARATE_FOOTER_BOTH_THEMES_PASS');
   console.log('MOUSE_621_TOP_PLUS_BOTTOM_BURROW_BOTH_THEMES_PASS');
   await fs.writeFile('mouse-632-footer.json',JSON.stringify({version:await js('MouseNative.version'),platform:process.platform,arch:process.arch,...(tileSearchRemoved?{removedFeatures:['tile-search']}:{ }),screenshotOrder:true,balancedIconBoxes:true,groupsSeparated:true,narrowWindowFits:true,centerBurrowRetained:true,documentsInMenu:true,cases:footerCases,...interactions},null,2)+'\n');console.log('MOUSE_632_FOOTER_LAYOUT_BOTH_THEMES_PASS');
@@ -73,3 +119,6 @@ module.exports=async({win,browser})=>{
 module.exports.searchRemovedForVersion=searchRemovedForVersion;
 module.exports.hasFlashForVersion=hasFlashForVersion;
 module.exports.createPointerTools=createPointerTools;
+module.exports.footerOwnerScope=footerOwnerScope;
+module.exports.readZoomComposition=readZoomComposition;
+module.exports.assertFooterIcons=assertFooterIcons;
