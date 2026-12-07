@@ -187,6 +187,50 @@ test('native input field snapshots execute in a separate guest without main-proc
  }
 });
 
+function correctionGridFixture(){
+ const pages=[0,1].map(index=>{
+  const bounds={x:index*515,y:74,width:509,height:569};
+  return{id:'owned-'+index,webContentsId:index+3,bounds:{...bounds},cachedBounds:{...bounds},visible:true,parentBounds:null,parentVisible:true,attached:true,
+   page:{url:'http://127.0.0.1:49283/owned-profile',timeOrigin:1796617729674.4+index,width:509,height:569,scrollX:0,scrollY:0}};
+ });
+ pages[1].parentBounds={...pages[1].bounds};pages[1].bounds.x=0;pages[1].bounds.y=0;
+ return{ui:{desktopId:'desk-3',theme:'dark',appearance:{paneMode:'rounded',whiteTone:55},tree:{axis:'x',ratio:.5,a:{id:'p1'},b:{id:'p2'}},slots:{p1:'owned-0',p2:'owned-1'},active:'p1',classic:''},ids:['owned-0','owned-1','owned-background'],pages};
+}
+function correctionGridWithHost(){
+ const value=correctionGridFixture(),page=value.pages[0];page.parentBounds={...page.bounds};page.bounds.x=0;page.bounds.y=0;return value;
+}
+test('native correction preservation accepts only the observed full-pane host transition without rewriting raw snapshots',()=>{
+ const {requireCorrectionGridPreserved,correctionGridGeometry}=require('./mouse-662-input-smoke.cjs').fixtures;
+ // Source run 47748512468: these were the only two changed raw fields.
+ const before=correctionGridFixture(),after=correctionGridWithHost(),raw=structuredClone({before,after});
+ assert.notDeepEqual(before,after);assert.equal(before.pages[0].parentBounds,null);assert.equal(before.pages[0].bounds.y,74);assert.equal(after.pages[0].bounds.y,0);
+ assert.doesNotThrow(()=>requireCorrectionGridPreserved(before,after));
+ for(const value of [before,after])assert.doesNotThrow(()=>requireCorrectionGridPreserved(value,structuredClone(value)));
+ const observed=correctionGridGeometry(after).pages[0];assert.deepEqual(observed.bounds,before.pages[0].bounds);assert.deepEqual(observed.visibleBounds,before.pages[0].bounds);
+ assert.deepEqual({before,after},raw,'Validation must retain the exact original before/after observations');
+});
+test('native correction preservation rejects shifted, clipped, resized, hidden, detached or replaced panes',()=>{
+ const {requireCorrectionGridPreserved}=require('./mouse-662-input-smoke.cjs').fixtures;
+ const changes=[
+  ['parent shift',p=>{p.parentBounds.y++;}],['child shift',p=>{p.bounds.y++;}],
+  ['compensating offset',p=>{p.parentBounds.y++;p.bounds.y--;}],
+  ['offset inside larger host',p=>{p.parentBounds.y--;p.parentBounds.height+=2;p.bounds.y++;}],
+  ['smaller clip',p=>{p.parentBounds.height--;}],['larger host',p=>{p.parentBounds.height++;}],
+  ['actual pane shifted with cache',p=>{p.parentBounds.y++;p.cachedBounds.y++;}],
+  ['actual pane resized with cache and viewport',p=>{p.bounds.width--;p.parentBounds.width--;p.cachedBounds.width--;p.page.width--;}],
+  ['stale cache',p=>{p.cachedBounds.y++;}],['guest viewport',p=>{p.page.height--;}],
+  ['hidden view',p=>{p.visible=false;}],['hidden parent',p=>{p.parentVisible=false;}],['detached view',p=>{p.attached=false;}],
+  ['replacement WebContents',p=>{p.webContentsId++;}],['replacement page',p=>{p.id='replacement';}],
+  ['navigation',p=>{p.page.url+='?changed';}],['reload',p=>{p.page.timeOrigin++;}],
+  ['horizontal scroll',p=>{p.page.scrollX++;}],['vertical scroll',p=>{p.page.scrollY++;}]
+ ];
+ for(const [name,change]of changes){const before=correctionGridFixture(),after=correctionGridWithHost();change(after.pages[0]);assert.throws(()=>requireCorrectionGridPreserved(before,after),undefined,name);}
+ for(const change of [v=>{v.ui.active='p2';},v=>{v.ui.slots.p1='owned-1';},v=>{v.ids[2]='replacement';},v=>{v.pages.reverse();},v=>{v.pages[0].observedMetadata='unexpected';}]){
+  const before=correctionGridFixture(),after=correctionGridWithHost();change(after);assert.throws(()=>requireCorrectionGridPreserved(before,after));
+ }
+ for(const before of [correctionGridFixture(),correctionGridWithHost()]){const after=structuredClone(before);after.pages[0].page.scrollY=1;assert.throws(()=>requireCorrectionGridPreserved(before,after),'Same native representation still requires exact unchanged observations');}
+});
+
 test('native correction composites retain stale frames and reject a changed proposal before accepting pixels',async()=>{
  const {observeCorrectionComposite}=require('./mouse-662-input-smoke.cjs').fixtures;
  const expected={snapshot:{shell:{theme:'dark',suggestion:{token:'owned-first',pageId:'owned-page'},rect:{x:75,y:250,width:360,height:154}}},window:{pid:1,windowNumber:2}};

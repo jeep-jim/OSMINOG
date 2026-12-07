@@ -402,6 +402,45 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
              'typed continuation was not accepted by the real native button')
 
 
+def correction_grid_geometry(value):
+    need(type(value) is dict and type(value.get('pages')) is list and len(value['pages']) >= 2,
+         'complete native correction grid required')
+    def rect(value):
+        need(type(value) is dict and set(value) == {'x', 'y', 'width', 'height'}
+             and all(type(number) in (int, float) and math.isfinite(number) for number in value.values())
+             and value['width'] > 0 and value['height'] > 0, 'exact finite positive native correction rectangle required')
+        return dict(value)
+    pages = []
+    for page in value['pages']:
+        need(type(page) is dict and 'parentBounds' in page, 'native correction page/parent observation missing')
+        view, cached = rect(page.get('bounds')), rect(page.get('cachedBounds'))
+        parent = None if page['parentBounds'] is None else rect(page['parentBounds'])
+        bounds = {**view, 'x': view['x'] + (parent['x'] if parent else 0), 'y': view['y'] + (parent['y'] if parent else 0)}
+        clip = parent or bounds
+        x, y = max(bounds['x'], clip['x']), max(bounds['y'], clip['y'])
+        visible = {'x': x, 'y': y, 'width': max(0, min(bounds['x'] + bounds['width'], clip['x'] + clip['width']) - x),
+                   'height': max(0, min(bounds['y'] + bounds['height'], clip['y'] + clip['height']) - y)}
+        need(bounds == cached and visible == cached, 'actual correction pane moved or remains clipped')
+        # Independently reproduce nativeGridReady's full-pane host requirement.
+        # A retained identity host may replace direct attachment; partial or
+        # displaced clipping is never normalized into an accepted rectangle.
+        need(parent is None or view['x'] == view['y'] == 0 and parent == cached,
+             'restored correction host differs from its full pane')
+        need(all(page.get(key) is True for key in ('visible', 'parentVisible', 'attached')),
+             'native correction pane is hidden or detached')
+        guest = page.get('page', {})
+        need(type(guest) is dict and guest.get('width') == bounds['width'] and guest.get('height') == bounds['height'],
+             'native correction guest viewport differs')
+        state = {key: item for key, item in page.items() if key not in ('bounds', 'parentBounds')}
+        pages.append({'state': state, 'bounds': bounds, 'visibleBounds': visible})
+    return {**value, 'pages': pages}
+
+
+def validate_correction_grid(before, after):
+    need(correction_grid_geometry(before) == correction_grid_geometry(after),
+         'native correction changes the actual grid, page identity, viewport or scroll')
+
+
 def validate_correction(value, pid, shell_inputs, output):
     need(value.get('schema') == 1 and value.get('passed') is True and value.get('actualInstalled') is True
          and value.get('fixtureOnly') is True and value.get('physicalUserDeviceVerified') is False
@@ -409,8 +448,8 @@ def validate_correction(value, pid, shell_inputs, output):
     sample, replacement = 'ghbdtn vbh', 'привет мир'
     next_text, next_replacement = sample + ' gj;fkeqcnf', replacement + ' пожалуйста'
     need([value.get(key) for key in ('sample', 'replacement', 'next', 'nextReplacement')] == [sample, replacement, next_text, next_replacement], 'native input fixture text differs')
-    need(value.get('nativeBefore') == value.get('nativeAfter') and len(value['nativeBefore'].get('pages', [])) >= 2
-         and value.get('osBefore') == value.get('osAfter'), 'native correction changes the grid, page identity, scroll or original OS input source')
+    validate_correction_grid(value.get('nativeBefore'), value.get('nativeAfter'))
+    need(value.get('osBefore') == value.get('osAfter'), 'native correction changes the original OS input source')
     page_id, wc_id = value['pageId'], value['webContentsId']
     page = next((page for page in value['nativeBefore']['pages'] if page['id'] == page_id), None)
     need(page is not None and page['webContentsId'] == wc_id, 'correction used a foreign native pane')

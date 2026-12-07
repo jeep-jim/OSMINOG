@@ -31,7 +31,7 @@ function validateInput(input,platform=process.platform){
  const c=input.candidate;assert.ok(c);assert.equal(c.version,TO);assert.equal(c.name,'Mouse-Browser-'+TO+'-'+names[platform]);
  assert.equal(c.url,'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/'+tags[platform]+'/'+c.name);
  assert.ok(path.isAbsolute(c.path||''));assert.equal(path.basename(c.path),c.name);assert.ok(Number.isSafeInteger(c.size)&&c.size>0&&c.size<=512*1024*1024);assert.match(c.sha256,/^[a-f0-9]{64}$/);
- assert.equal(input.ownerSentinel?.name,'mouse647-update-owner.txt');assert.match(input.ownerSentinel?.sha256||'',/^[a-f0-9]{64}$/);
+ assert.equal(input.ownerSentinel?.name,'mouse637-update-owner.txt');assert.match(input.ownerSentinel?.sha256||'',/^[a-f0-9]{64}$/);
  assert.equal(input.baseline?.source,SOURCE);assert.equal(input.baseline?.updaterBlobSHA,UPDATER_BLOB);
  const reviewed=versionFor(platform);assert.equal(input.baseline?.sha256,reviewed.sha256);assert.equal(input.baseline?.size,reviewed.size);
  if(platform==='linux')assert.equal(input.packageFormat,'appimage');return true;

@@ -362,7 +362,8 @@ def transition(candidate, root, output, node, facts):
     profile.mkdir(parents=True)
     if sys.platform == 'win32':
         U.sibling('mouse664-fixture.py').prepare_welcome(profile, env)
-    sentinel = profile / 'mouse647-update-owner.txt'
+    # Shared mouse-637-update-window.py owns this exact protocol filename.
+    sentinel = profile / 'mouse637-update-owner.txt'
     sentinel_bytes = os.urandom(32).hex().encode('ascii')
     with sentinel.open('xb') as stream:
         stream.write(sentinel_bytes)

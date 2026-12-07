@@ -3,10 +3,12 @@ import importlib.util
 import ast
 import copy
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
 import struct
+import subprocess
 import unittest
 from unittest.mock import patch
 import zlib
@@ -135,6 +137,84 @@ class PredecessorPreparationContracts(unittest.TestCase):
 
 
 class UpgradeContracts(unittest.TestCase):
+    def test_emitted_updater_profile_passes_both_real_input_guards(self):
+        """Stop before native work; only the owned configuration is exercised."""
+        button = load('mouse664-update-button.py')
+        window = load('mouse-637-update-window.py')
+        baseline = button.U.BASELINE_CASES['darwin']['6.0.63']
+        captured = {}
+
+        class NativeBoundaryReached(Exception):
+            pass
+
+        def stop_before_native(config, env, output, root, facts, work):
+            captured.update(config=copy.deepcopy(config), env=dict(env))
+            raise NativeBoundaryReached()
+
+        def installed_fixture(old, target, root, version, label):
+            self.assertEqual(version, '6.0.63')
+            executable = target / 'Contents/MacOS/Mouse Browser'
+            executable.parent.mkdir(parents=True)
+            executable.write_bytes(b'configuration fixture, not an installed application')
+            return executable
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            candidate = root / PACKAGE['name']
+            # A sparse fixture exercises real package identity without a download.
+            with candidate.open('wb') as stream:
+                stream.truncate(50 * 1024**2)
+            with patch.object(button.sys, 'platform', 'darwin'), \
+                    patch.object(button.Path, 'home', return_value=root / 'home'), \
+                    patch.object(button.U, 'OLD_VERSION', '6.0.63'), \
+                    patch.object(button, 'SOURCE', baseline['source']), \
+                    patch.object(button.U, 'download_baseline', return_value=root / baseline['name']), \
+                    patch.object(button.U, 'mac_install', side_effect=installed_fixture), \
+                    patch.object(button, 'isolated_mac_native', side_effect=stop_before_native):
+                with self.assertRaises(NativeBoundaryReached):
+                    button.transition(candidate, root, root / 'evidence', 'node', {})
+
+            config, env = captured['config'], captured['env']
+            native = {**config, 'action': 'witness-quit', 'excludePid': os.getpid()}
+            self.assertEqual(window.configuration(native, env)['profile'], config['profile'])
+            witness = Path(config['profile']) / config['ownerSentinel']['name']
+            self.assertEqual(witness.stat().st_size, 64)
+            self.assertEqual(witness.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(button.U.sha256(witness), config['ownerSentinel']['sha256'])
+
+            # The CJS consumer must accept these same emitted bytes and retain
+            # its exact sentinel, candidate, path and predecessor checks.
+            script = """
+const assert = require('node:assert/strict');
+const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const driver = require(process.argv[1]);
+assert.equal(driver.validateInput(input, 'darwin'), true);
+for (const change of [
+  value => { value.ownerSentinel.name = 'mouse647-update-owner.txt'; },
+  value => { value.ownerSentinel.sha256 = 'invalid'; },
+  value => { value.profile = 'relative/profile'; },
+  value => { value.fromVersion = '6.0.62'; },
+  value => { value.candidate.version = '6.0.63'; },
+]) {
+  const altered = structuredClone(input); change(altered);
+  assert.throws(() => driver.validateInput(altered, 'darwin'));
+}
+"""
+            subprocess.run(['node', '-e', script, str(Path(__file__).with_name('mouse664-update-button.cjs'))],
+                           input=json.dumps(config), text=True, check=True, capture_output=True, timeout=20)
+
+            with self.assertRaisesRegex(RuntimeError, 'restricted to CI'):
+                window.configuration(native, {**env, 'CI': 'false'})
+            with self.assertRaisesRegex(RuntimeError, 'differs from the isolated runner profile'):
+                window.configuration(native, {**env, 'MOUSE_TEST_PROFILE': str(root)})
+            altered = {**native, 'ownerSentinel': {**native['ownerSentinel'], 'name': 'mouse647-update-owner.txt'}}
+            with self.assertRaisesRegex(RuntimeError, 'Exact owned profile sentinel'):
+                window.configuration(altered, env)
+            original = witness.read_bytes()
+            witness.write_bytes((b'1' if original[:1] != b'1' else b'2') + original[1:])
+            with self.assertRaisesRegex(RuntimeError, 'Owned profile sentinel differs'):
+                window.configuration(native, env)
+
     def test_native_updater_branding_dependency_matches_target_version(self):
         driver = Path(__file__).with_name('mouse664-update-button.py').read_text(encoding='utf-8')
         helpers = [node.args[0].value for node in ast.walk(ast.parse(driver))

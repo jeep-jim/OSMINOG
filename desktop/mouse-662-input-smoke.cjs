@@ -64,6 +64,35 @@ function readCorrectionShell(){
  const e=document.querySelector('#input-correction-bubble'),s=getComputedStyle(e),button=name=>{const e=document.querySelector('[data-input-correction='+name+']'),s=getComputedStyle(e);return{text:e.textContent,background:s.backgroundColor,color:s.color,border:s.borderWidth,rect:rect(e),paint:paint(e)};};
  return{theme:document.documentElement.dataset.theme,quickOverlay:document.body.classList.contains('quick-overlay-open'),visible:!e.hidden,suggestion:MouseTest.inputLanguageUI.suggestion,rect:rect(e),placement:e.dataset.placement,paint:paint(e),style:{background:s.backgroundColor,color:s.color,border:s.borderWidth,accept:button('accept'),reject:button('reject')}};
 }
+function correctionGridGeometry(value){
+ assert.ok(value&&Array.isArray(value.pages)&&value.pages.length>=2,'Complete native correction grid required');
+ const rect=(value,label)=>{
+  assert.ok(value&&typeof value==='object'&&!Array.isArray(value),'Native correction '+label+' missing');
+  assert.deepEqual(Object.keys(value).sort(),['height','width','x','y'],'Exact native correction rectangle required');
+  assert.ok(Object.values(value).every(Number.isFinite)&&value.width>0&&value.height>0,'Finite positive native correction rectangle required');
+  return{...value};
+ };
+ return{...value,pages:value.pages.map(page=>{
+  const view=rect(page.bounds,'view'),parent=page.parentBounds===null?null:rect(page.parentBounds,'parent'),cached=rect(page.cachedBounds,'cached bounds');
+  const bounds={...view,x:view.x+(parent?.x||0),y:view.y+(parent?.y||0)},clip=parent||bounds;
+  const x=Math.max(bounds.x,clip.x),y=Math.max(bounds.y,clip.y);
+  const visibleBounds={x,y,width:Math.max(0,Math.min(bounds.x+bounds.width,clip.x+clip.width)-x),height:Math.max(0,Math.min(bounds.y+bounds.height,clip.y+clip.height)-y)};
+  assert.deepEqual(bounds,cached,'Actual correction pane moved from its grid rectangle');
+  assert.deepEqual(visibleBounds,cached,'Actual correction pane is clipped');
+  // BrowserWorkspace retains a lazily created clipping host. Match the same
+  // full-pane geometry required by nativeGridReady, not that internal topology.
+  // Only an identity host is equivalent to a directly attached page here.
+  if(parent){assert.equal(view.x,0);assert.equal(view.y,0);assert.deepEqual(parent,cached,'Restored correction host differs from its full pane');}
+  for(const key of ['visible','parentVisible','attached'])assert.equal(page[key],true,'Native correction pane is hidden or detached');
+  assert.equal(page.page?.width,bounds.width,'Native correction guest viewport width differs');
+  assert.equal(page.page?.height,bounds.height,'Native correction guest viewport height differs');
+  const {bounds:rawView,parentBounds:rawParent,...state}=page;
+  return{state,bounds,visibleBounds};
+ })};
+}
+function requireCorrectionGridPreserved(before,after){
+ assert.deepEqual(correctionGridGeometry(after),correctionGridGeometry(before),'Native correction changed the actual grid, page identity, viewport or scroll');
+}
 module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipboard,js,until,click,capture,chooseTheme,stableGrid,report,output}){
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.ok(process.argv.includes('--mouse-662-notebook-smoke'));
  const page=browser.tabs.get(pageId),wc=page?.view.webContents;assert.ok(wc&&!wc.isDestroyed()&&page.visible);assert.equal(new URL(wc.getURL()).hostname,'127.0.0.1');
@@ -162,6 +191,6 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  }finally{
   await close();wc.setZoomFactor(originalZoom);win.setBounds(originalBounds);await guest('document.querySelector("#nested")?.remove();scrollTo(0,0);true');await chooseTheme(before.ui.theme);if(osBefore.available&&osBefore.currentId)await js('MouseNative.inputLanguage("select",{id:'+JSON.stringify(osBefore.currentId)+'})');
  }
- result.osAfter=await js('MouseNative.inputLanguage("state")');assert.deepEqual(result.osAfter,osBefore);result.nativeAfter=await stableGrid('grid after input correction');assert.deepEqual(result.nativeAfter,before);delete result.lastSnapshot;result.passed=true;return result;
+ result.osAfter=await js('MouseNative.inputLanguage("state")');assert.deepEqual(result.osAfter,osBefore);result.nativeAfter=await stableGrid('grid after input correction');requireCorrectionGridPreserved(before,result.nativeAfter);delete result.lastSnapshot;result.passed=true;return result;
 };
-module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels,requireCorrectionCompositor};
+module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels,requireCorrectionCompositor,correctionGridGeometry,requireCorrectionGridPreserved};

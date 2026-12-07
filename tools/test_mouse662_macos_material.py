@@ -419,6 +419,84 @@ class HomeOverviewEvidenceTest(unittest.TestCase):
                 NATIVE.verify_home_creation(changed, 'desk-5', 'desk-3')
 
 
+class CorrectionGridTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('mouse662_correction_grid', Path(__file__).with_name('mouse662-notebook-native.py'))
+        cls.native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.native)
+
+    def fixture(self, with_host=False):
+        pages = []
+        for index in range(2):
+            bounds = {'x': index * 515, 'y': 74, 'width': 509, 'height': 569}
+            pages.append({'id': 'owned-'+str(index), 'webContentsId': index+3, 'bounds': dict(bounds), 'cachedBounds': dict(bounds),
+                          'visible': True, 'parentBounds': None, 'parentVisible': True, 'attached': True,
+                          'page': {'url': 'http://127.0.0.1:49283/owned-profile', 'timeOrigin': 1796617729674.4+index,
+                                   'width': 509, 'height': 569, 'scrollX': 0, 'scrollY': 0}})
+        for index in (0, 1) if with_host else (1,):
+            pages[index]['parentBounds'] = dict(pages[index]['bounds'])
+            pages[index]['bounds'].update(x=0, y=0)
+        return {'ui': {'desktopId': 'desk-3', 'theme': 'dark', 'appearance': {'paneMode': 'rounded', 'whiteTone': 55},
+                       'tree': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
+                       'slots': {'p1': 'owned-0', 'p2': 'owned-1'}, 'active': 'p1', 'classic': ''},
+                'ids': ['owned-0', 'owned-1', 'owned-background'], 'pages': pages}
+
+    def test_actual_failure_geometry_accepts_only_identity_host_and_retains_raw_observations(self):
+        # Source run 47748512468 changed only these two raw topology fields.
+        before, after = self.fixture(), self.fixture(True)
+        raw = copy.deepcopy((before, after))
+        self.assertNotEqual(before, after)
+        self.assertIsNone(before['pages'][0]['parentBounds'])
+        self.assertEqual(before['pages'][0]['bounds']['y'], 74)
+        self.assertEqual(after['pages'][0]['bounds']['y'], 0)
+        self.native.validate_correction_grid(before, after)
+        for value in (before, after):
+            self.native.validate_correction_grid(value, copy.deepcopy(value))
+        geometry = self.native.correction_grid_geometry(after)['pages'][0]
+        self.assertEqual(geometry['bounds'], before['pages'][0]['bounds'])
+        self.assertEqual(geometry['visibleBounds'], before['pages'][0]['bounds'])
+        self.assertEqual((before, after), raw)
+
+    def test_displaced_clipped_resized_hidden_detached_and_replaced_pages_fail(self):
+        changes = [
+            ('parent shift', lambda p: p['parentBounds'].update(y=75)),
+            ('child shift', lambda p: p['bounds'].update(y=1)),
+            ('compensating offset', lambda p: (p['parentBounds'].update(y=75), p['bounds'].update(y=-1))),
+            ('offset inside larger host', lambda p: (p['parentBounds'].update(y=73, height=571), p['bounds'].update(y=1))),
+            ('smaller clip', lambda p: p['parentBounds'].update(height=568)),
+            ('larger host', lambda p: p['parentBounds'].update(height=570)),
+            ('actual pane shifted with cache', lambda p: (p['parentBounds'].update(y=75), p['cachedBounds'].update(y=75))),
+            ('actual pane resized with cache and viewport', lambda p: (p['bounds'].update(width=508), p['parentBounds'].update(width=508),
+                                                                     p['cachedBounds'].update(width=508), p['page'].update(width=508))),
+            ('stale cache', lambda p: p['cachedBounds'].update(y=75)),
+            ('guest viewport', lambda p: p['page'].update(height=568)),
+            ('hidden view', lambda p: p.update(visible=False)), ('hidden parent', lambda p: p.update(parentVisible=False)),
+            ('detached view', lambda p: p.update(attached=False)), ('replacement WebContents', lambda p: p.update(webContentsId=99)),
+            ('replacement page', lambda p: p.update(id='replacement')), ('navigation', lambda p: p['page'].update(url='http://127.0.0.1/changed')),
+            ('reload', lambda p: p['page'].update(timeOrigin=1)), ('horizontal scroll', lambda p: p['page'].update(scrollX=1)),
+            ('vertical scroll', lambda p: p['page'].update(scrollY=1)),
+        ]
+        for name, change in changes:
+            before, after = self.fixture(), self.fixture(True)
+            change(after['pages'][0])
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.native.validate_correction_grid(before, after)
+        for change in (lambda v: v['ui'].update(active='p2'), lambda v: v['ui']['slots'].update(p1='owned-1'),
+                       lambda v: v['ids'].append('replacement'), lambda v: v['pages'].reverse(),
+                       lambda v: v['pages'][0].update(observedMetadata='unexpected')):
+            before, after = self.fixture(), self.fixture(True)
+            change(after)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.native.validate_correction_grid(before, after)
+        for with_host in (False, True):
+            before = self.fixture(with_host)
+            after = copy.deepcopy(before)
+            after['pages'][0]['page']['scrollY'] = 1
+            with self.subTest(with_host=with_host), self.assertRaises(ValueError):
+                self.native.validate_correction_grid(before, after)
+
+
 class CorrectionCompositeTest(unittest.TestCase):
     def test_composite_requires_actual_computed_field_pixels_and_unchanged_binding(self):
         spec = importlib.util.spec_from_file_location('mouse662_correction_composite', Path(__file__).with_name('mouse662-notebook-native.py'))
