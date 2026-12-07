@@ -285,7 +285,7 @@ class HomeViewport63NativeTest {
     }
     private fun capture(id: String, phase: String, profile: String, url: String, fixture: ViewportPages,
                         paint: PagePaintObserver): JSONObject {
-        await("Current document paint and actual compositor draw must precede its one original capture") {
+        await("Current document paint and two subsequent Android frames must precede its one original capture") {
             val native = geometry(); val dom = fixture.report(id)
             native != null && dom != null && matches(native, dom) && onMain { paint.ready() }
         }
@@ -410,15 +410,15 @@ class HomeViewport63NativeTest {
     ) {
         private val originalProgress = requireNotNull(session.progressDelegate)
         private val originalContent = requireNotNull(session.contentDelegate)
-        private val compositor = session.compositorController
         private val choreographer = Choreographer.getInstance()
         private val events = JSONArray()
         private var closed = false
         private var navigation = 0
         private var pageStarted = false
         private var contentPaintAt = -1L
-        private var compositorDrawAt = -1L
         private var androidFrameAt = -1L
+        private var androidFramesAfterPaint = 0
+        private var lastAndroidFrameTimeNanos = -1L
         private var frameCallback: Choreographer.FrameCallback? = null
 
         private fun event(type: String): JSONObject {
@@ -427,7 +427,8 @@ class HomeViewport63NativeTest {
                 .put("elapsedRealtime", SystemClock.elapsedRealtime()).also { events.put(it) }
         }
         private fun resetPaint() {
-            contentPaintAt = -1; compositorDrawAt = -1; androidFrameAt = -1
+            contentPaintAt = -1; androidFrameAt = -1
+            androidFramesAfterPaint = 0; lastAndroidFrameTimeNanos = -1
             frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
         }
         private val progress = object : GeckoSession.ProgressDelegate by originalProgress {
@@ -442,20 +443,12 @@ class HomeViewport63NativeTest {
         private val content = object : GeckoSession.ContentDelegate by originalContent {
             override fun onFirstComposite(s: GeckoSession) {
                 originalContent.onFirstComposite(s)
-                if (!closed && s === session) {
-                    // Gecko161 clears draw callbacks on compositor detach.
-                    // FIRST_PAINT dispatch is outside its draw-list iteration;
-                    // re-register exactly once after an attach/restart.
-                    compositor.removeDrawCallback(drawCallback)
-                    compositor.addDrawCallback(drawCallback)
-                    event("first-composite")
-                }
+                if (!closed && s === session) event("first-composite")
             }
             override fun onFirstContentfulPaint(s: GeckoSession) {
                 originalContent.onFirstContentfulPaint(s)
                 if (closed || s !== session || !pageStarted || !ownsPage()) return
-                frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
-                androidFrameAt = -1
+                resetPaint()
                 contentPaintAt = SystemClock.elapsedRealtime()
                 event("first-contentful-paint")
                 schedulePresentationFrame()
@@ -466,51 +459,47 @@ class HomeViewport63NativeTest {
             }
         }
         private fun schedulePresentationFrame() {
-            if (contentPaintAt < 0 || compositorDrawAt < 0 || frameCallback != null || androidFrameAt >= 0) return
+            if (contentPaintAt < 0 || frameCallback != null || androidFramesAfterPaint >= 2) return
             val expectedNavigation = navigation
             val expectedPaint = contentPaintAt
             val callback = Choreographer.FrameCallback { frameTime ->
                 frameCallback = null
                 if (!closed && navigation == expectedNavigation && contentPaintAt == expectedPaint &&
-                    pageStarted && ownsPage() && compositorDrawAt >= 0) {
-                    androidFrameAt = SystemClock.elapsedRealtime()
-                    event("android-frame-after-paint-and-draw").put("frameTimeNanos", frameTime)
+                    pageStarted && ownsPage()) {
+                    if (frameTime > lastAndroidFrameTimeNanos) {
+                        lastAndroidFrameTimeNanos = frameTime
+                        androidFramesAfterPaint++
+                        androidFrameAt = SystemClock.elapsedRealtime()
+                        event("android-frame-after-content-paint").put("frameTimeNanos", frameTime)
+                            .put("ordinal", androidFramesAfterPaint)
+                    }
+                    schedulePresentationFrame()
                 }
             }
             frameCallback = callback
             choreographer.postFrameCallback(callback)
         }
-        private val drawCallback = Runnable {
-            if (!closed && pageStarted && ownsPage() && compositorDrawAt < 0) {
-                compositorDrawAt = SystemClock.elapsedRealtime()
-                event("compositor-draw")
-                // These independent Gecko notifications need not arrive in
-                // paint/draw order. A static document may draw only once.
-                schedulePresentationFrame()
-            }
-        }
         init {
             session.progressDelegate = progress
             session.contentDelegate = content
-            compositor.addDrawCallback(drawCallback)
             event("observer-installed")
         }
         fun ready() = !closed && pageStarted && ownsPage() && contentPaintAt >= 0 &&
-            compositorDrawAt >= 0 && androidFrameAt >= maxOf(contentPaintAt, compositorDrawAt)
+            androidFramesAfterPaint == 2 && androidFrameAt >= contentPaintAt
 
         fun recordCapture(phase: String, boundary: String, domSequence: Int) {
             event("original-capture-$boundary").put("phase", phase).put("domSequence", domSequence).put("ready", ready())
         }
         fun snapshot() = JSONObject().put("id", id).put("navigation", navigation).put("pageStarted", pageStarted)
-            .put("contentPaintAtElapsedRealtime", contentPaintAt).put("compositorDrawAtElapsedRealtime", compositorDrawAt)
-            .put("androidFrameAtElapsedRealtime", androidFrameAt).put("closed", closed)
+            .put("contentPaintAtElapsedRealtime", contentPaintAt).put("androidFrameAtElapsedRealtime", androidFrameAt)
+            .put("androidFramesAfterPaint", androidFramesAfterPaint).put("lastAndroidFrameTimeNanos", lastAndroidFrameTimeNanos)
+            .put("closed", closed)
             .put("events", JSONArray(events.toString()))
 
         fun close() {
             if (closed) return
             closed = true
             frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
-            compositor.removeDrawCallback(drawCallback)
             if (session.progressDelegate === progress) session.progressDelegate = originalProgress
             if (session.contentDelegate === content) session.contentDelegate = originalContent
             event("observer-removed")
