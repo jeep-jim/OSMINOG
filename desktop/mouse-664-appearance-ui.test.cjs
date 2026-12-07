@@ -91,45 +91,62 @@ test('Lavender is an explicit current-theme choice; Standard restores adaptive d
 
 // Exercise ordering and refusal in the installed driver with deferred fixture
 // observations. These unit cases do not claim AppKit or native pixel coverage.
-const {cancelNativeSampler}=require('./mouse-664-appearance-smoke.cjs').fixtures;
-function cancellationFixture(){
+const {selectNativeSampler,cancelNativeSampler}=require('./mouse-664-appearance-smoke.cjs').fixtures;
+function samplerFixture(mode='cancel'){
  const after={open:true,theme:'dark',appearance:{top:'#397AC5'},scrollTop:178,scrollHeight:1861,clientHeight:511,picking:false,visibility:'visible',dimDisplay:'block',
   rect:{x:471,y:132,width:553,height:511},selected:'surfaces',fields:[{id:'surface-top-color-value',value:'#397AC5',focused:false}],sections:[{id:'surface-top',y:330,height:529}]};
  const page={id:'owned-page',webContentsId:7,url:'http://127.0.0.1:1234/fixture',bounds:{x:0,y:0,width:509,height:569},parent:{x:0,y:74,width:509,height:569},zoom:1,
   state:{timeOrigin:12345678,width:509,height:569,x:0,y:0}};
- const sampling={theme:'dark',point:{x:88,y:193},color:'#397AC5',after:structuredClone(after),pageAfter:structuredClone(page)};
- const live={active:true,settings:{...structuredClone(after),picking:true,visibility:'hidden',dimDisplay:'none'},page:structuredClone(page),color:'#397AC5',posted:true};
- const barrier=deferred(),calls=[],saved=[];let onEscape=()=>{live.active=false;live.settings=structuredClone(after);};
- const options={sampling,native:{state:()=>({colorSamplerActive:live.active,attached:true}),testPointer:(x,y)=>{calls.push({action:'pointer',x,y});return{postAccess:true,warpResult:0};},
-  testKey:name=>{calls.push({action:'key',name});onEscape();return live.posted;}},
+ const sampling={source:'AppKit NSColorSampler selected by one CGEvent click',theme:'dark',point:{x:88,y:193},color:'#397AC5',expectedRGB:[57,122,197],after:structuredClone(after),pageBefore:structuredClone(page),pageAfter:structuredClone(page)};
+ const own={x:0,y:31,width:1024,height:677},appKit='/System/Library/Frameworks/AppKit.framework/Versions/C',bundle=appKit+'/XPCServices/ColorSampler.xpc',executable=bundle+'/Contents/MacOS/ColorSampler';
+ const live={active:false,shown:true,pointer:{x:719,y:638},settings:structuredClone(after),page:structuredClone(page),color:'#397AC5',posted:true,mutateProbe:()=>{}};
+ if(mode==='select'){live.color='#253149';live.settings.appearance.top=live.color;live.settings.fields[0].value=live.color;}
+ const barrier=deferred(),displayBarrier=deferred(),calls=[],saved=[];let holdDisplay=false;
+ const complete=()=>{live.active=false;live.settings=structuredClone(after);live.color='#397AC5';};let onEscape=complete,onClick=complete;
+ const presentation=()=>{
+  const value={pid:process.pid,windowNumber:11,point:{...sampling.point},pointer:{...live.pointer},ownBounds:{...own},active:live.active,captureAlreadyAllowed:true,helpersQuerySucceeded:true,helpersTruncated:false,
+   appKitBundlePath:appKit,appKitBundleIdentifier:'com.apple.AppKit',appKitExecutablePath:appKit+'/AppKit',expectedBundlePath:bundle,expectedBundleIdentifier:'com.apple.ColorSampler',
+   expectedExecutablePath:executable,expectedExecutableExists:true,expectedResourceWithinAppKit:true,target:{windowNumber:11,ownerPID:process.pid},helpers:(live.active||live.keepVisible)&&live.shown?[{windowNumber:77,ownerPID:process.pid+1000,ownerExecutablePath:executable,ownerExecutableQuerySucceeded:true,onScreen:true,alpha:1,layer:100,bounds:{x:25,y:130,width:160,height:160}}]:[]};
+  live.mutateProbe(value);return value;
+ };
+ const options={sampling,native:{state:()=>({colorSamplerActive:live.active,attached:true}),testColorSamplerPresentation:presentation,
+  testPointer:(x,y)=>{calls.push({action:'pointer',x,y});live.pointer={x,y};return{postAccess:true,warpResult:0};},
+  testKey:name=>{calls.push({action:'key',name});onEscape();return live.posted;},testClick:(x,y)=>{calls.push({action:'click',x,y});onClick();return live.posted;}},
+  open:async()=>{calls.push({action:'open'});live.active=true;live.settings={...live.settings,picking:true,visibility:'hidden',dimDisplay:'none'};},
   until:async(check,label)=>{for(let index=0;index<3;index++){const value=await check();if(value)return value;}throw Error('fixture timeout: '+label);},
   snapshot:async()=>structuredClone(live.settings),readPage:async()=>structuredClone(live.page),color:async()=>live.color,
-  capture:async name=>{calls.push({action:'capture-start',name});const value=await barrier.promise;calls.push({action:'capture-end'});return value;},
-  save:async()=>saved.push(structuredClone(sampling))};
- return{options,sampling,live,barrier,calls,saved,after,setOnEscape:fn=>onEscape=fn,start:()=>cancelNativeSampler(options),finishCapture:()=>barrier.resolve({name:'appearance-dark-cancel-sampling.png'})};
+  capture:async(name,options={})=>{
+   calls.push({action:'capture-start',name});if(!name.includes('-failed-display')){await barrier.promise;if(holdDisplay&&options.region)await displayBarrier.promise;}calls.push({action:'capture-end',name});
+   return{name:name+'.png',pid:process.pid,windowNumber:11,contentBounds:{...own},bounds:{...own},shellZoom:1,...(options.region?{region:options.region}:{}),source:options.region?'macOS screencapture of display region inside owned NSWindow':'macOS screencapture of owned NSWindow'};
+  },save:async()=>saved.push(structuredClone(sampling))};
+ return{options,sampling,live,barrier,calls,saved,after,setOnEscape:fn=>onEscape=fn,setOnClick:fn=>onClick=fn,
+  holdDisplay(){holdDisplay=true;},finishDisplay:()=>displayBarrier.resolve(),start:()=>mode==='select'?selectNativeSampler(options):cancelNativeSampler(options),finishCapture:()=>barrier.resolve()};
 }
+const cancellationFixture=()=>samplerFixture('cancel');
 
-test('native sampler cancellation waits for the capture and records pending state before one Escape',async()=>{
- const f=cancellationFixture(),pending=f.start();await settled();assert.deepEqual(f.calls.map(row=>row.action),['pointer','capture-start']);assert.equal(f.sampling.cancellation.passed,false);
- f.finishCapture();const result=await pending;
- assert.deepEqual(f.calls.map(row=>row.action),['pointer','capture-start','capture-end','key']);assert.equal(f.calls.at(-1).name,'ESC');
- assert.equal(result.opened.native.colorSamplerActive,true);assert.equal(result.before.native.colorSamplerActive,true);assert.equal(result.after.native.colorSamplerActive,false);
+test('native sampler cancellation observes the system helper and captures it before one Escape',async()=>{
+ const f=cancellationFixture();f.holdDisplay();const pending=f.start();await settled();assert.deepEqual(f.calls.map(row=>row.action),['open','pointer','capture-start']);assert.equal(f.sampling.cancellation.passed,false);
+ f.finishCapture();await settled();assert.equal(f.calls.some(row=>row.action==='key'),false,'the raw display capture must also finish');f.finishDisplay();const result=await pending;
+ assert.deepEqual(f.calls.map(row=>row.action),['open','pointer','capture-start','capture-end','capture-start','capture-end','key']);assert.equal(f.calls.at(-1).name,'ESC');
+ assert.equal(result.baseline.native.colorSamplerActive,false);assert.equal(result.opened.native.colorSamplerActive,true);assert.equal(result.before.native.colorSamplerActive,true);assert.equal(result.after.native.colorSamplerActive,false);
  assert.deepEqual(result.after.settings,f.after);assert.deepEqual(f.sampling.cancelled,f.after);assert.equal(result.passed,true);
  assert.equal(f.saved[0].cancellation.posted,undefined,'pending raw capture/state is saved before the Escape');assert.equal(f.saved.at(-1).cancellation.passed,true);
- assert.ok(result.captureCompletedAt<=result.before.at&&result.before.at<=result.postedAt&&result.postedAt<=result.after.at);
+ assert.ok(result.presentation.shownAt<=result.presentation.pointerAt&&result.captureCompletedAt<=result.before.at&&result.before.at<=result.postedAt&&result.postedAt<=result.after.at);
+ assert.equal(result.presentation.helper.windowNumber,77);assert.equal(result.presentation.before.target.windowNumber,11,'a click-through sampler need not be the hit-test window');
 });
 
 test('native sampler cancellation cannot send Escape after a failed capture or a completed sampler',async()=>{
  const f=cancellationFixture(),error=Error('native capture failed'),pending=f.start();await settled();f.barrier.reject(error);
  await assert.rejects(pending,value=>value===error);assert.equal(f.calls.some(row=>row.action==='key'),false);assert.equal(f.saved.at(-1).cancellation.failure.message,error.message);
  const changed=cancellationFixture(),other=changed.start();await settled();changed.live.active=false;changed.finishCapture();await assert.rejects(other);
- assert.equal(changed.calls.some(row=>row.action==='key'),false);assert.equal(changed.sampling.cancellation.before.native.colorSamplerActive,false);assert.equal(changed.sampling.cancellation.passed,false);
+ assert.equal(changed.calls.some(row=>row.action==='key'),false);assert.equal(changed.sampling.cancellation.presentation.before.active,false);assert.equal(changed.sampling.cancellation.passed,false);
 });
 
 test('missing native cancellation callback times out after one Escape without retry or success',async()=>{
  const f=cancellationFixture();f.setOnEscape(()=>{});const pending=f.start();await settled();f.finishCapture();await assert.rejects(pending,/native Escape cancels sampler/);
  assert.equal(f.calls.filter(row=>row.action==='key').length,1);assert.equal(f.sampling.cancellation.passed,false);assert.equal(f.sampling.cancelled,undefined);
  assert.equal(f.sampling.cancellation.lastObserved.native.colorSamplerActive,true);assert.equal(f.sampling.cancellation.lastObserved.settings.picking,true);
+ assert.equal(f.sampling.cancellation.failureBeforeCleanup.native.colorSamplerActive,true);assert.equal(f.sampling.cancellation.failureBeforeCleanup.settings.picking,true);
 });
 
 test('native cancellation refuses changed color, scroll, page identity, navigation and viewport',async()=>{
@@ -137,5 +154,40 @@ test('native cancellation refuses changed color, scroll, page identity, navigati
   live=>live.page.state.timeOrigin++,live=>live.page.state.width++,live=>live.settings.visibility='hidden',live=>live.settings.appearance.top='#000000']){
   const f=cancellationFixture();f.setOnEscape(()=>{f.live.active=false;f.live.settings=structuredClone(f.after);change(f.live);});const pending=f.start();await settled();f.finishCapture();
   await assert.rejects(pending);assert.equal(f.calls.filter(row=>row.action==='key').length,1);assert.equal(f.sampling.cancellation.passed,false);assert.ok(f.sampling.cancellation.failure);
+ }
+});
+
+test('unknown or unshown sampler fails before pointer, click and Escape while preserving pre-cleanup raw observations',async()=>{
+ for(const mode of ['select','cancel'])for(const mutate of [value=>{value.helpers=[];},value=>{value.helpers[0].ownerExecutablePath='/Applications/Unrelated.app/executable';},value=>{value.helpers[0].ownerExecutableQuerySucceeded=false;},value=>{value.helpers[0].onScreen=false;},value=>{value.helpers[0].alpha=0;}]){
+  const f=samplerFixture(mode);f.live.mutateProbe=value=>{if(value.active)mutate(value);};await assert.rejects(f.start(),/system sampler window/);
+  assert.equal(f.calls.some(row=>['pointer','click','key'].includes(row.action)),false);const proof=f.sampling[mode==='select'?'selection':'cancellation'];
+  assert.equal(proof.passed,false);assert.equal(proof.failureBeforeCleanup.native.colorSamplerActive,true);assert.ok(proof.failureImage.region.width<=256);assert.ok(proof.failureImage.region.x>=0);
+ }
+});
+
+test('sampler visible away from the owned crop cannot authorize selection or cancellation',async()=>{
+ for(const mode of ['select','cancel']){
+  const f=samplerFixture(mode);f.live.mutateProbe=value=>{if(value.active)value.helpers[0].bounds={x:600,y:500,width:50,height:50};};await assert.rejects(f.start(),/owned fixture point/);
+  assert.equal(f.calls.filter(row=>row.action==='pointer').length,1);assert.equal(f.calls.some(row=>['click','key'].includes(row.action)),false);
+ }
+});
+
+test('native selection retains exact observations and distinguishes a missing AppKit callback from pending renderer restoration',async()=>{
+ const f=samplerFixture('select'),pending=f.start();await settled();f.finishCapture();await pending;
+ assert.equal(f.calls.filter(row=>row.action==='click').length,1);assert.equal(f.sampling.color,'#397AC5');assert.deepEqual(f.sampling.pageAfter,f.sampling.pageBefore);assert.equal(f.sampling.selection.passed,true);
+ for(const active of [true,false]){
+  const other=samplerFixture('select');other.setOnClick(()=>{other.live.active=active;});const work=other.start();await settled();other.finishCapture();await assert.rejects(work,/native sampled color restored settings/);
+  const proof=other.sampling.selection;assert.equal(other.calls.filter(row=>row.action==='click').length,1);assert.equal(proof.passed,false);assert.equal(proof.lastObserved.native.colorSamplerActive,active);
+  assert.equal(proof.failureBeforeCleanup.native.colorSamplerActive,active);assert.equal(proof.failureBeforeCleanup.settings.picking,true);assert.ok(proof.failureImage.name.endsWith('-failed-display.png'));
+ }
+});
+
+
+test('sampler callback alone cannot pass while the observed system helper remains visible',async()=>{
+ for(const mode of ['select','cancel']){
+  const f=samplerFixture(mode);f.live.keepVisible=true;f.live.mutateProbe=value=>{if(!f.live.active&&f.calls.length===0)value.helpers=[];};
+  const work=f.start();await settled();f.finishCapture();await assert.rejects(work,/native (sampled color restored settings|Escape cancels sampler)/);
+  const action=f.sampling[mode==='select'?'selection':'cancellation'];assert.equal(action.passed,false);assert.equal(action.lastObserved.native.colorSamplerActive,false);
+  assert.equal(action.lastObserved.settings.picking,false);assert.equal(action.lastObserved.presentation.helpers.length,1);assert.equal(f.calls.filter(row=>row.action===(mode==='select'?'click':'key')).length,1);
  }
 });

@@ -54,11 +54,19 @@ module.exports=async function tools64({app,win,browser,extensions,config}){
   if(!name.endsWith('.png'))name+='.png';assert.match(name,/^[a-z0-9-]+\.png$/);const id=/^window:(\d+):/.exec(win.getMediaSourceId());assert.ok(id);
   const proof=require('./mouse-645-account-smoke.cjs').accountClickNativeState(win,native);assert.equal(proof.native.captureAlreadyAllowed,true);assert.equal(proof.native.pid,process.pid);assert.equal(proof.native.pointer.windowNumber,Number(id[1]));
   const bounds=win.getBounds(),contentBounds=win.getContentBounds(),shellZoom=win.webContents.getZoomFactor();
+  const region=options.region;
+  if(region){
+   assert.deepEqual(Object.keys(region).sort(),['height','width','x','y']);assert.ok(Object.values(region).every(Number.isSafeInteger));
+   assert.ok(region.width>0&&region.height>0&&region.x>=contentBounds.x&&region.y>=contentBounds.y&&region.x+region.width<=contentBounds.x+contentBounds.width&&region.y+region.height<=contentBounds.y+contentBounds.height,'Sampler capture stays inside the owned fixture window');
+   const {screen}=require('electron'),display=screen.getPrimaryDisplay();assert.equal(screen.getDisplayMatching(bounds).id,display.id);
+   assert.ok(region.x>=display.bounds.x&&region.y>=display.bounds.y&&region.x+region.width<=display.bounds.x+display.bounds.width&&region.y+region.height<=display.bounds.y+display.bounds.height);
+  }
   const target=path.join(config.output,name),execute=require('node:util').promisify(require('node:child_process').execFile);
-  await execute('/usr/sbin/screencapture',['-x','-o','-l',id[1],'-t','png',target],{timeout:5000,maxBuffer:32768});
+  const args=region?['-x','-R',[region.x,region.y,region.width,region.height].join(',')]:['-x','-o','-l',id[1]];
+  await execute('/usr/sbin/screencapture',[...args,'-t','png',target],{timeout:5000,maxBuffer:32768});
   const bytes=await fs.readFile(target);assert.ok(bytes.length>24&&bytes.length<32*1024*1024);assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.deepEqual(win.getBounds(),bounds);assert.deepEqual(win.getContentBounds(),contentBounds);assert.equal(win.webContents.getZoomFactor(),shellZoom);
-  const row={name,size:bytes.length,sha256:sha(bytes),width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),source:'macOS screencapture of owned NSWindow',pid:process.pid,windowNumber:Number(id[1]),permissionRequested:false,bounds,contentBounds,shellZoom,...options.meta};
+  const row={name,size:bytes.length,sha256:sha(bytes),width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),source:region?'macOS screencapture of display region inside owned NSWindow':'macOS screencapture of owned NSWindow',pid:process.pid,windowNumber:Number(id[1]),permissionRequested:false,bounds,contentBounds,shellZoom,...(region?{region}:{}),...options.meta};
   facts.screenshots.push(row);await save();return row;
  };
  const chooseTheme=async theme=>{await js('MouseTest.setTheme('+JSON.stringify(theme)+').then(()=>true)');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'fixture theme');};

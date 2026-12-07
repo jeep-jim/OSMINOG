@@ -18,11 +18,11 @@
 /* Keep the neutral surface behind the label, then fade only the lower edge
    into the exact local header, including custom gradients. */
 :root[data-platform=darwin]{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 80%,var(--text) 20%)}
-:root[data-platform=darwin][data-theme] .toolbar #tabstrip .tab-item.active{
+:root[data-platform=darwin][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active{
  background:linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) calc(100% - 8px),transparent calc(100% - 1px))!important;
  opacity:1;
 }
-:root[data-platform=darwin][data-theme] .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}
+:root[data-platform=darwin][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item :is(.tab-title,.tab-close,.tab-mute){color:inherit}
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-title{background:transparent!important;box-shadow:none}
 :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item,

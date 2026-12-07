@@ -296,6 +296,98 @@ static napi_value presentationWindowMetadata(napi_env e,NSInteger windowNumber){
  }@catch(NSException* error){boolean(e,result,"queryFailed",true);}
  return result;
 }
+static bool colorSamplerPresentationProbeAllowed(){
+ const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
+ return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
+  [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"];
+}
+static NSString* colorSamplerProcessExecutable(pid_t pid){
+ if(pid<=0)return nil;
+ NSRunningApplication* application=[NSRunningApplication runningApplicationWithProcessIdentifier:pid];
+ if(!application||application.processIdentifier!=pid||application.terminated||!application.executableURL.isFileURL)return nil;
+ return application.executableURL.path.stringByResolvingSymlinksInPath;
+}
+// Installed notebook CI only. Observe one requested point inside our own
+// content without moving the pointer. Only windows whose public executable
+// identity matches the installed AppKit helper are retained from the on-screen
+// list. Visibility is not an acknowledgement of input delivery.
+static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info info){
+ if(!colorSamplerPresentationProbeAllowed()||!NSThread.isMainThread||!mouseWindow||!mouseWindow.contentView){napi_throw_error(e,nullptr,"Color sampler presentation probe is owned notebook CI-only on the main thread");return nullptr;}
+ size_t n=3;napi_value args[3];double x=0,y=0;
+ if(napi_get_cb_info(e,info,&n,args,nullptr,nullptr)!=napi_ok||n!=2||napi_get_value_double(e,args[0],&x)!=napi_ok||napi_get_value_double(e,args[1],&y)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)){napi_throw_error(e,nullptr,"Invalid color sampler presentation point");return nullptr;}
+ NSWindow* w=mouseWindow;
+ const CGFloat primaryTop=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
+ const NSRect contentScreen=[w convertRectToScreen:[w.contentView convertRect:w.contentView.bounds toView:nil]];
+ const CGRect ownBounds=CGRectMake(NSMinX(contentScreen),primaryTop-NSMaxY(contentScreen),NSWidth(contentScreen),NSHeight(contentScreen));
+ if(!CGRectContainsPoint(ownBounds,CGPointMake(x,y))){napi_throw_error(e,nullptr,"Color sampler presentation point is outside the owned content");return nullptr;}
+ napi_value result,point,bounds,pointer;napi_create_object(e,&result);napi_create_object(e,&point);napi_create_object(e,&bounds);napi_create_object(e,&pointer);
+ number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);number(e,result,"windowNumber",w.windowNumber);number(e,result,"at",NSDate.date.timeIntervalSince1970*1000);
+ boolean(e,result,"active",mouseColorSamplerActive);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());
+ number(e,point,"x",x);number(e,point,"y",y);napi_set_named_property(e,result,"point",point);
+ number(e,bounds,"x",ownBounds.origin.x);number(e,bounds,"y",ownBounds.origin.y);number(e,bounds,"width",ownBounds.size.width);number(e,bounds,"height",ownBounds.size.height);napi_set_named_property(e,result,"ownBounds",bounds);
+ const NSPoint current=NSEvent.mouseLocation;number(e,pointer,"x",current.x);number(e,pointer,"y",primaryTop-current.y);napi_set_named_property(e,result,"pointer",pointer);
+ const NSInteger targetWindowNumber=[NSWindow windowNumberAtPoint:NSMakePoint(x,primaryTop-y) belowWindowWithWindowNumber:0];
+ napi_value target=presentationWindowMetadata(e,targetWindowNumber);
+ // Bind the process returned for this exact WindowServer window to its real
+ // executable. A process name, a requested-active flag or an unrelated Apple
+ // helper cannot substitute for this path readback.
+ int32_t ownerPID=0;napi_value owner;napi_get_named_property(e,target,"ownerPID",&owner);napi_get_value_int32(e,owner,&ownerPID);
+ // Retain the baseline's own target only. A different hit target may be an
+ // unrelated application, whose identity is not part of this fixture.
+ if(ownerPID!=NSProcessInfo.processInfo.processIdentifier){napi_create_object(e,&target);number(e,target,"requestedWindowNumber",targetWindowNumber);boolean(e,target,"found",false);boolean(e,target,"unrelatedOwner",true);}
+ NSString* actual=ownerPID==NSProcessInfo.processInfo.processIdentifier?colorSamplerProcessExecutable(ownerPID):nil;
+ napi_value actualPath;napi_create_string_utf8(e,actual.UTF8String?:"",NAPI_AUTO_LENGTH,&actualPath);napi_set_named_property(e,target,"ownerExecutablePath",actualPath);
+ boolean(e,target,"ownerExecutableQuerySucceeded",actual.length>0);
+ napi_set_named_property(e,result,"target",target);
+ // Read the installed AppKit resource through NSBundle; never construct an
+ // expected executable from a process name or assume a framework version.
+ // A changed/missing resource produces false/empty diagnostics and fails the
+ // caller's gate. This does not connect to, start, stop or message any service.
+ NSBundle* appKit=[NSBundle bundleForClass:NSColorSampler.class];
+ NSString* appKitPath=appKit.bundleURL.path.stringByResolvingSymlinksInPath;
+ NSString* appKitExecutable=appKit.executableURL.path.stringByResolvingSymlinksInPath;
+ NSString* resource=appKitExecutable.length?[[appKitExecutable stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"XPCServices/ColorSampler.xpc"]:nil;
+ NSBundle* helper=resource?[NSBundle bundleWithPath:resource]:nil;
+ NSString* helperPath=helper.bundleURL.path.stringByResolvingSymlinksInPath;
+ NSString* expected=helper.executableURL.path.stringByResolvingSymlinksInPath;
+ const BOOL insideAppKit=appKitPath.length&&helperPath.length&&[helperPath hasPrefix:[appKitPath stringByAppendingString:@"/"]];
+ const BOOL insideHelper=helperPath.length&&expected.length&&[expected hasPrefix:[helperPath stringByAppendingString:@"/"]];
+ const BOOL exists=insideAppKit&&insideHelper&&[NSFileManager.defaultManager isExecutableFileAtPath:expected];
+ NSDictionary* strings=@{@"appKitBundlePath":appKitPath?:@"",@"appKitBundleIdentifier":appKit.bundleIdentifier?:@"",@"appKitExecutablePath":appKitExecutable?:@"",@"expectedBundlePath":helperPath?:@"",@"expectedBundleIdentifier":helper.bundleIdentifier?:@"",@"expectedExecutablePath":expected?:@""};
+ for(NSString* key in strings){napi_value value;napi_create_string_utf8(e,[strings[key] UTF8String]?:"",NAPI_AUTO_LENGTH,&value);napi_set_named_property(e,result,key.UTF8String,value);}
+ boolean(e,result,"expectedExecutableExists",exists);boolean(e,result,"expectedResourceWithinAppKit",insideAppKit&&insideHelper);
+ napi_value helpers;napi_create_array(e,&helpers);uint32_t count=0;boolean(e,result,"helpersQuerySucceeded",false);boolean(e,result,"helpersTruncated",false);
+ if(exists){
+  @try{
+   // windowNumberAtPoint deliberately skips transparent/ignoresMouseEvents
+   // windows. A sampler can use such a window, so its presentation must be
+   // observed independently of hit testing. Never persist other owners,
+   // window titles or pixel content from this metadata-only list.
+   NSArray* rows=CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly|kCGWindowListExcludeDesktopElements,kCGNullWindowID));
+   boolean(e,result,"helpersQuerySucceeded",rows!=nil);boolean(e,result,"helpersTruncated",rows.count>512);
+   if(rows.count<=512)for(NSDictionary* row in rows){
+    if(![row isKindOfClass:NSDictionary.class])continue;
+    NSNumber* pid=row[(__bridge NSString*)kCGWindowOwnerPID];
+    if(![pid isKindOfClass:NSNumber.class]||pid.intValue<=0||pid.intValue==NSProcessInfo.processInfo.processIdentifier)continue;
+    NSString* executablePath=colorSamplerProcessExecutable(pid.intValue);
+    if(!executablePath.length||![executablePath isEqualToString:expected])continue;
+    NSNumber* window=row[(__bridge NSString*)kCGWindowNumber],*alpha=row[(__bridge NSString*)kCGWindowAlpha],*layer=row[(__bridge NSString*)kCGWindowLayer],*onScreen=row[(__bridge NSString*)kCGWindowIsOnscreen];
+    NSDictionary* frameRow=row[(__bridge NSString*)kCGWindowBounds];CGRect frame;
+    if(![window isKindOfClass:NSNumber.class]||window.longLongValue<=0||window.unsignedLongLongValue>UINT32_MAX||![alpha isKindOfClass:NSNumber.class]||![layer isKindOfClass:NSNumber.class]||![onScreen isKindOfClass:NSNumber.class]||!onScreen.boolValue||alpha.doubleValue<=0||![frameRow isKindOfClass:NSDictionary.class]||!CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)frameRow,&frame))continue;
+    if(!std::isfinite(frame.origin.x)||!std::isfinite(frame.origin.y)||!std::isfinite(frame.size.width)||!std::isfinite(frame.size.height)||frame.size.width<=0||frame.size.height<=0)continue;
+    if(count>=16){boolean(e,result,"helpersTruncated",true);break;}
+    napi_value item,frameValue,pathValue;napi_create_object(e,&item);napi_create_object(e,&frameValue);
+    number(e,item,"windowNumber",window.doubleValue);number(e,item,"ownerPID",pid.doubleValue);number(e,item,"alpha",alpha.doubleValue);number(e,item,"layer",layer.doubleValue);
+    boolean(e,item,"onScreen",true);boolean(e,item,"ownerExecutableQuerySucceeded",true);
+    napi_create_string_utf8(e,executablePath.UTF8String,NAPI_AUTO_LENGTH,&pathValue);napi_set_named_property(e,item,"ownerExecutablePath",pathValue);
+    number(e,frameValue,"x",frame.origin.x);number(e,frameValue,"y",frame.origin.y);number(e,frameValue,"width",frame.size.width);number(e,frameValue,"height",frame.size.height);napi_set_named_property(e,item,"bounds",frameValue);
+    napi_set_element(e,helpers,count++,item);
+   }
+  }@catch(NSException* error){boolean(e,result,"helpersQuerySucceeded",false);}
+ }
+ napi_set_named_property(e,result,"helpers",helpers);
+ return result;
+}
 // CI account-fixture observation only. Unlike state(), this never alters title
 // chrome, view geometry, focus, layers, scheduling or window presentation.
 static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
@@ -618,6 +710,7 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/color-sampler-napi.h"
 static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
+ napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
  napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;

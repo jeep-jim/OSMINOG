@@ -133,6 +133,139 @@ def validate_keys(keys, pid):
     need(pastes == [(selector, hashlib.sha256(value.encode()).hexdigest(), len(value)) for selector, value in expected], 'native pasted HEX source differs')
 
 
+def point_inside(box, point):
+    return (type(box) is dict and type(point) is dict and all(finite(box.get(k)) for k in ('x', 'y', 'width', 'height'))
+            and all(finite(point.get(k)) for k in ('x', 'y')) and box['width'] > 0 and box['height'] > 0
+            and box['x'] <= point['x'] < box['x'] + box['width'] and box['y'] <= point['y'] < box['y'] + box['height'])
+
+
+def sampler_identity(value, point, pid):
+    appkit = value.get('appKitBundlePath', '')
+    bundle = value.get('expectedBundlePath', '')
+    executable = value.get('expectedExecutablePath', '')
+    prefix = '/System/Library/Frameworks/AppKit.framework'
+    return (value.get('pid') == pid and type(value.get('windowNumber')) is int and value['windowNumber'] > 0
+            and value.get('point') == point and point_inside(value.get('ownBounds'), point)
+            and value.get('appKitBundleIdentifier') == 'com.apple.AppKit' and type(appkit) is str
+            and (appkit == prefix or appkit.startswith(prefix+'/')) and type(bundle) is str and bundle.startswith(appkit+'/')
+            and type(value.get('expectedBundleIdentifier')) is str and value['expectedBundleIdentifier'].startswith('com.apple.')
+            and type(executable) is str and executable.startswith(bundle+'/') and value.get('expectedExecutableExists') is True
+            and value.get('expectedResourceWithinAppKit') is True and value.get('captureAlreadyAllowed') is True
+            and value.get('helpersQuerySucceeded') is True and value.get('helpersTruncated') is False)
+
+
+def rectangles_intersect(a, b):
+    return (type(a) is dict and type(b) is dict and all(finite(v.get(k)) for v in (a, b) for k in ('x', 'y', 'width', 'height'))
+            and a['width'] > 0 and a['height'] > 0 and b['width'] > 0 and b['height'] > 0
+            and a['x'] < b['x']+b['width'] and b['x'] < a['x']+a['width'] and a['y'] < b['y']+b['height'] and b['y'] < a['y']+a['height'])
+
+
+def sampler_region(own, point):
+    left, top = max(math.ceil(own['x']), point['x']-128), max(math.ceil(own['y']), point['y']-128)
+    return {'x': left, 'y': top, 'width': min(point['x']+128, math.floor(own['x']+own['width']))-left,
+            'height': min(point['y']+128, math.floor(own['y']+own['height']))-top}
+
+
+def sampler_helper(value, target, point, pid, at_point):
+    return (type(target) is dict and type(target.get('windowNumber')) is int and target['windowNumber'] > 0 and target['windowNumber'] != value.get('windowNumber')
+            and type(target.get('ownerPID')) is int and target['ownerPID'] > 0 and target['ownerPID'] != pid
+            and target.get('ownerExecutablePath') == value.get('expectedExecutablePath') and target.get('ownerExecutableQuerySucceeded') is True
+            and target.get('onScreen') is True and finite(target.get('alpha')) and target['alpha'] > 0
+            and rectangles_intersect(target.get('bounds'), target.get('bounds'))
+            and (not at_point or rectangles_intersect(target.get('bounds'), sampler_region(value['ownBounds'], point))))
+
+
+def sampler_presented(value, point, baseline, pid, at_point=True):
+    identity = ('appKitBundlePath', 'appKitBundleIdentifier', 'appKitExecutablePath', 'expectedBundlePath', 'expectedBundleIdentifier', 'expectedExecutablePath')
+    return (sampler_identity(value, point, pid) and value.get('active') is True and (not at_point or value.get('pointer') == point)
+            and value.get('ownBounds') == baseline.get('ownBounds') and value.get('windowNumber') == baseline.get('windowNumber')
+            and all(value.get(k) == baseline.get(k) for k in identity)
+            and baseline.get('helpers') == [] and type(value.get('helpers')) is list
+            and any(sampler_helper(value, helper, point, pid, at_point) for helper in value['helpers']))
+
+
+def sampler_idle(value, point, baseline, pid):
+    identity = ('appKitBundlePath', 'appKitBundleIdentifier', 'appKitExecutablePath', 'expectedBundlePath', 'expectedBundleIdentifier', 'expectedExecutablePath')
+    return (sampler_identity(value, point, pid) and value.get('active') is False and value.get('helpers') == []
+            and value.get('windowNumber') == baseline.get('windowNumber') and value.get('ownBounds') == baseline.get('ownBounds')
+            and all(value.get(k) == baseline.get(k) for k in identity))
+
+
+def validate_sampler_presentation(action, row, pid, name):
+    proof, point = action.get('presentation', {}), row.get('point')
+    baseline = action.get('baseline', {})
+    base = proof.get('baseline', {})
+    need(proof.get('source') == 'public WindowServer observation at owned fixture point'
+         and base == baseline.get('presentation') and sampler_identity(base, point, pid)
+         and base.get('active') is False and base.get('target', {}).get('windowNumber') == base.get('windowNumber')
+         and base.get('target', {}).get('ownerPID') == pid, 'sampler baseline is not the owned fixture window and resolved AppKit helper')
+    ready, before, helper = proof.get('ready', {}), proof.get('before', {}), proof.get('helper', {})
+    last = action.get('before', {}).get('presentation', {})
+    need(sampler_presented(proof.get('shown', {}), point, base, pid, False)
+         and sampler_presented(ready, point, base, pid) and sampler_presented(before, point, base, pid)
+         and helper in ready.get('helpers', []) and sampler_helper(ready, helper, point, pid, True)
+         and helper in before.get('helpers', []) and helper in last.get('helpers', [])
+         and sampler_presented(last, point, base, pid),
+         'single sampler input lacks stable visible system helper at the original point')
+    times = [baseline.get('at'), action.get('opened', {}).get('at'), proof.get('shownAt'), proof.get('pointerAt'), proof.get('readyAt'), proof.get('captureStartedAt'),
+             proof.get('captureCompletedAt'), proof.get('beforeAt'), action.get('before', {}).get('at'), action.get('postedAt'), action.get('after', {}).get('at')]
+    need(all(finite(t) and t > 0 for t in times) and times == sorted(times)
+         and finite(proof.get('deadlineAt')) and proof['readyAt'] <= proof['deadlineAt'], 'native sampler presentation/input ordering differs')
+    image = proof.get('image', {})
+    need(image.get('name') == name+'-display.png'
+         and image.get('source') == 'macOS screencapture of display region inside owned NSWindow'
+         and image.get('pid') == pid and image.get('windowNumber') == base['windowNumber']
+         and image.get('permissionRequested') is False, 'real display region with system sampler missing')
+    own = rect(base.get('ownBounds'))
+    need(action.get('undimmed', {}).get('contentBounds') == own and image.get('contentBounds') == own, 'sampler native/crop content bounds differ')
+    region = sampler_region(own, point)
+    need(image.get('region') == region and point_inside(region, point), 'sampler display crop is not bound to the original fixture point')
+
+
+def sampler_overlay(image, proof, own_image, own_proof, helper):
+    region, window = rect(proof.get('region')), rect(own_proof.get('bounds'))
+    for key in ('pid', 'windowNumber', 'bounds', 'contentBounds', 'shellZoom'):
+        need(proof.get(key) == own_proof.get(key), 'sampler display/own-window identity or geometry differs')
+    sx, sy = image['width']/region['width'], image['height']/region['height']
+    need(sx == own_image['width']/window['width'] and sy == own_image['height']/window['height'], 'sampler display/window raster scales differ')
+    bounds = rect(helper.get('bounds'))
+    compared, changed = 0, 0
+    for y in range(image['height']):
+        screen_y = region['y']+(y+.5)/sy
+        if not bounds['y'] <= screen_y < bounds['y']+bounds['height']:
+            continue
+        for x in range(image['width']):
+            screen_x = region['x']+(x+.5)/sx
+            if not bounds['x'] <= screen_x < bounds['x']+bounds['width']:
+                continue
+            actual = sample(image, x, y)
+            original = sample(own_image, math.floor((screen_x-window['x'])*sx), math.floor((screen_y-window['y'])*sy))
+            need(actual[3] == original[3] == 255, 'sampler display or own-window pixels are transparent')
+            compared += 1
+            changed += actual[:3] != original[:3]
+    need(compared > 0 and changed > 0, 'display crop contains no visible sampler paint over the owned window')
+    return {'comparedPixels': compared, 'changedPixels': changed}
+
+
+def validate_sampler_selection(row, pid):
+    action = row.get('selection', {})
+    need(action.get('source') == row.get('source') and action.get('pid') == pid and action.get('point') == row.get('point')
+         and action.get('posted') is True and action.get('passed') is True and 'failure' not in action
+         and action.get('pointer') == row.get('pointer') and action.get('undimmed') == row.get('undimmed'), 'single native selection ledger missing')
+    baseline, opened, before, after = (action.get(k, {}) for k in ('baseline', 'opened', 'before', 'after'))
+    need(baseline.get('settings', {}).get('open') is True and baseline['settings'].get('picking') is False
+         and baseline.get('native', {}).get('colorSamplerActive') is False, 'selection was already pending before the picker action')
+    for value in (opened, before):
+        need(value.get('settings') == row.get('before') and value.get('page') == row.get('pageBefore')
+             and value.get('native', {}).get('colorSamplerActive') is True and value.get('color') == baseline.get('color'),
+             'sampling presentation changed the page, color or pending settings')
+    need(after.get('native', {}).get('colorSamplerActive') is False and sampler_idle(after.get('presentation', {}), row.get('point'), baseline.get('presentation', {}), pid)
+         and after.get('settings') == row.get('after') and after.get('page') == row.get('pageAfter')
+         and after.get('color') == row.get('color') and action.get('lastObserved') == after,
+         'actual sampler callback/restoration evidence missing')
+    validate_sampler_presentation(action, row, pid, 'appearance-'+row.get('theme', '')+'-sampling')
+
+
 def validate_sampler_cancellation(row, pid):
     cancel = row.get('cancellation', {})
     need(cancel.get('source') == 'AppKit NSColorSampler cancelled by one CGEvent Escape'
@@ -159,6 +292,11 @@ def validate_sampler_cancellation(row, pid):
          'native capture and pending state must precede the single Escape')
     need(cancel.get('undimmed', {}).get('name') == 'appearance-'+row.get('theme', '')+'-cancel-sampling.png',
          'raw pre-cancel native capture is missing')
+    baseline = cancel.get('baseline', {})
+    need(baseline.get('settings') == expected and baseline.get('page') == row.get('pageAfter') and baseline.get('color') == row.get('color')
+         and baseline.get('native', {}).get('colorSamplerActive') is False and sampler_idle(after.get('presentation', {}), row.get('point'), baseline.get('presentation', {}), pid)
+         and cancel.get('lastObserved') == after, 'native cancel baseline/callback evidence differs')
+    validate_sampler_presentation(cancel, row, pid, 'appearance-'+row.get('theme', '')+'-cancel-sampling')
 
 
 def validate_sample(row, source_image, pid):
@@ -187,6 +325,7 @@ def validate_sample(row, source_image, pid):
          and re.match(r'^http://127\.0\.0\.1:\d+/', page.get('url', '')), 'original owned page identity missing')
     need(all(finite(row.get('point', {}).get(key)) for key in ('x', 'y')), 'sampler screen position missing')
     need(row.get('field', {}).get('width', 0) >= 80 and row['field'].get('height', 0) >= 80, 'owned color target missing')
+    validate_sampler_selection(row, pid)
     validate_sampler_cancellation(row, pid)
 
 
@@ -214,12 +353,22 @@ def verify(directory, notebook):
     window_numbers = set()
     def image(proof):
         need(type(proof) is dict and registered.get(proof.get('name')) == proof, 'capture is not bound to the raw ledger')
-        need(proof.get('source') == 'macOS screencapture of owned NSWindow' and proof.get('pid') == value['pid']
+        region = proof.get('source') == 'macOS screencapture of display region inside owned NSWindow'
+        need((region or proof.get('source') == 'macOS screencapture of owned NSWindow') and proof.get('pid') == value['pid']
              and proof.get('permissionRequested') is False and type(proof.get('windowNumber')) is int and proof['windowNumber'] > 0, 'capture is not pre-authorized own native window')
         window_numbers.add(proof['windowNumber'])
         if proof['name'] not in decoded:
             decoded[proof['name']] = exact_png(directory, proof)
-        need(decoded[proof['name']]['width'] >= 800 and decoded[proof['name']]['height'] >= 600, 'native controls image is undersized')
+        if region:
+            need(re.fullmatch(r'appearance-(dark|light)-(cancel-)?sampling-display\.png', proof['name']), 'unexpected accepted display capture')
+            box, content = rect(proof.get('region')), rect(proof.get('contentBounds'))
+            need(all(type(box[k]) is int for k in ('x', 'y', 'width', 'height')) and box['width'] <= 256 and box['height'] <= 256
+                 and box['x'] >= content['x'] and box['y'] >= content['y'] and box['x']+box['width'] <= content['x']+content['width']
+                 and box['y']+box['height'] <= content['y']+content['height'], 'sampler display capture exceeds owned fixture content')
+            sx, sy = decoded[proof['name']]['width']/box['width'], decoded[proof['name']]['height']/box['height']
+            need(.5 <= sx <= 4 and .5 <= sy <= 4 and abs(sx-sy) <= 1/min(box['width'], box['height']), 'sampler region raster scale differs')
+        else:
+            need(decoded[proof['name']]['width'] >= 800 and decoded[proof['name']]['height'] >= 600, 'native controls image is undersized')
         return decoded[proof['name']]
     for proof in captures:
         image(proof)
@@ -242,11 +391,17 @@ def verify(directory, notebook):
                 need(counts['[data-surface="'+row['name']+'"][data-surface-'+action+'="'+field+'"]'] >= 2, 'surface action lacks native delivery')
         need(theme.get('after', {}).get('open') is True and theme['after'].get('theme') == theme['theme'], 'edited theme observation missing')
         image(theme['screenshot'])
+    sampler_paint = []
     for row in appearance['samples']:
         original = row.get('sourcePixel', {})
         need(original.get('name') == 'appearance-'+row['theme']+'-source-pixel.png' and original.get('source') == 'installed owned loopback WebContents.capturePage', 'original color witness source differs')
         validate_sample(row, exact_png(directory, original), value['pid'])
         image(row['undimmed']);image(row['cancellation']['undimmed']);image(row['restored'])
+        for action in ('selection', 'cancellation'):
+            current = row[action]
+            native_crop = current['presentation']['image']
+            sampler_paint.append({'theme': row['theme'], 'action': action,
+                                  **sampler_overlay(image(native_crop), native_crop, image(current['undimmed']), current['undimmed'], current['presentation']['helper'])})
         for key in ('bounds', 'contentBounds', 'shellZoom'):
             need(row['cancellation']['undimmed'].get(key) == row['undimmed'].get(key), 'cancel capture changed native window geometry')
     need(counts['[data-surface="top"][data-surface-pick="color"]'] == 4, 'native selection/cancel actions missing')
@@ -274,7 +429,7 @@ def verify(directory, notebook):
         image(row['screenshot'])
     extensions = verify_extensions(value.get('extensions64'), value, image)
     return {'schema': 1, 'passed': True, 'nativeInputs': len(inputs), 'keyboardInputs': len(keys), 'nativePNGs': len(captures),
-            'appearanceThemes': 2, 'samplerCases': 2, 'scrollInk': ink, 'extensions': extensions,
+            'appearanceThemes': 2, 'samplerCases': 2, 'samplerPaint': sampler_paint, 'scrollInk': ink, 'extensions': extensions,
             'physicalUserDeviceVerified': False, 'physicalTrackpadVerified': False, 'chromeWebStoreVerified': False}
 
 
