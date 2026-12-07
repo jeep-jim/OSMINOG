@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.WindowManager
 import android.view.ViewTreeObserver
 import androidx.compose.runtime.getValue
@@ -79,6 +80,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         var needsLoad = false
         var successfulLoad = false
         var loadedUrl: String? = null
+        var attempts = 0
+        var nullFrames = 0
+        var rejectedFrames = 0
+        var captureFailures = 0
+        var startedElapsedMs = 0L
+        var deadlineElapsedMs = 0L
     }
     // Only sessions created for still-empty cards enter this map. A user-owned
     // player/form/session is never repurposed, muted, stopped or reloaded here.
@@ -87,6 +94,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private var previewSurface: HomePreviewSurface? = null
     private var renderingCapturePending = false
     private var previewTimeout: Runnable? = null
+    private var previewCaptureRetry: Runnable? = null
     private var pagePreviewPending: Runnable? = null
     private val contentPainted = mutableSetOf<GeckoSession>()
     private val imagesScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -199,6 +207,22 @@ class HomeController(private val activity: Activity, val state: HomeState) {
 
     fun previewFor(window: HomeWindow): Bitmap? = if (previewOwnerAllowed() && previewKeys[window.id] == previewKey(window)) previews[window.id] else null
 
+    internal data class PreviewAttemptStatus(val attempts: Int, val nullFrames: Int, val rejectedFrames: Int,
+        val captureFailures: Int, val retained: Boolean, val startedElapsedMs: Long, val deadlineElapsedMs: Long,
+        val running: Boolean, val inFlight: Boolean, val retryPending: Boolean)
+    internal fun previewAttemptStatus(profile: String, windowId: String): PreviewAttemptStatus? {
+        if (profile != state.profileKey || !previewOwnerAllowed()) return null
+        val window = state.windows.firstOrNull { it.id == windowId } ?: return null
+        val key = previewKey(window) ?: return null
+        val session = sessions[windowId] ?: return null
+        val warm = warmPreviews[session] ?: return null
+        if (warm.id != windowId || session.settings.contextId != profile || !ownsStoredPreview(key)) return null
+        val running = renderingPreview === warm
+        return PreviewAttemptStatus(warm.attempts, warm.nullFrames, warm.rejectedFrames, warm.captureFailures,
+            previewKeys[windowId] == key && previews[windowId] != null, warm.startedElapsedMs, warm.deadlineElapsedMs,
+            running, running && renderingCapturePending, running && previewCaptureRetry != null)
+    }
+
     /** Cards first restore durable pixels, then queue only missing visible pages.
      * Adjacent pager pages never register, and only twelve cards are considered.
      */
@@ -246,8 +270,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         }
     }
 
-    private fun retainPreview(key: HomePreviewKey, bitmap: Bitmap, persist: Boolean) {
-        if (!ownsPreview(key) || bitmap.isRecycled || bitmap.width < 2 || bitmap.height < 2) return
+    private fun retainPreview(key: HomePreviewKey, bitmap: Bitmap, persist: Boolean): Boolean {
+        if (!ownsPreview(key) || bitmap.isRecycled || bitmap.width < 2 || bitmap.height < 2) return false
         val scale = minOf(1f, 360f / bitmap.width, 720f / bitmap.height)
         val width = (bitmap.width * scale).toInt().coerceAtLeast(1)
         val height = (bitmap.height * scale).toInt().coerceAtLeast(1)
@@ -257,8 +281,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val preview = try {
             val pixels = IntArray(width * height)
             scaled.getPixels(pixels, 0, width, 0, 0, width, height)
-            if (!previewHasContent(pixels)) return
-            scaled.copy(Bitmap.Config.ARGB_8888, false)
+            if (!previewHasContent(pixels)) return false
+            scaled.copy(Bitmap.Config.ARGB_8888, false) ?: return false
         } finally { if (scaled !== bitmap) scaled.recycle() }
         previews[key.window] = preview; previewKeys[key.window] = key
         previewOrder.remove(key.window); previewOrder.add(key.window)
@@ -277,6 +301,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                     withContext(previewIo) { previewStore.write(key, bytes) }
             }
         }
+        return true
     }
 
     private fun schedulePagePreview(delayMs: Long = 180) {
@@ -308,35 +333,83 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 val height = (metrics.heightPixels.toLong() * width / metrics.widthPixels.coerceAtLeast(1)).toInt().coerceIn(320, 2160)
                 renderingPreview = warm
                 previewSurface = HomePreviewSurface(session, width, height)
+                val batch = previewBatch
+                warm.attempts = 0; warm.nullFrames = 0; warm.rejectedFrames = 0; warm.captureFailures = 0
+                warm.startedElapsedMs = SystemClock.elapsedRealtime()
+                warm.deadlineElapsedMs = warm.startedElapsedMs + 12000
+                previewTimeout = Runnable { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }
+                    .also { previewHandler.postDelayed(it, 12000) }
                 session.setFocused(false)
                 warm.audio.muteAudio(true)
                 session.setActive(true)
-                val batch = previewBatch
-                previewTimeout = Runnable { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }
-                    .also { previewHandler.postDelayed(it, 12000) }
                 if (existing == null || warm.needsLoad) { warm.needsLoad = false; session.loadUri(window.url) }
-                else previewHandler.postDelayed({ captureRenderedPreview(session) }, 250)
+                else scheduleRenderedPreview(session)
                 return
             } catch (_: Exception) { finishPreview(stopLoading = true, advance = false) }
         }
     }
-    private fun captureRenderedPreview(session: GeckoSession) {
+    private fun ownedRenderingKey(warm: WarmPreview): HomePreviewKey? {
+        if (!ready || !overviewVisible || warmPreviews[warm.session] !== warm || sessions[warm.id] !== warm.session) return null
+        val window = state.windows.firstOrNull { it.id == warm.id } ?: return null
+        val key = previewKey(window) ?: return null
+        return key.takeIf { window.roomId == state.activeRoomId && it.profile == warm.session.settings.contextId && ownsPreview(it) }
+    }
+    private fun scheduleRenderedPreview(session: GeckoSession, delayMs: Long = 250) {
         val warm = renderingPreview ?: return
         val surface = previewSurface ?: return
-        val key = state.windows.firstOrNull { it.id == warm.id }?.let(::previewKey) ?: return
-        if (warm.session !== session || renderingCapturePending || !ownsPreview(key) || status[warm.id]?.loading != false) return
-        renderingCapturePending = true
+        if (warm.session !== session || renderingCapturePending || previewCaptureRetry != null) return
+        if (ownedRenderingKey(warm) == null) { finishPreview(stopLoading = true); return }
+        val remaining = warm.deadlineElapsedMs - SystemClock.elapsedRealtime()
+        if (remaining <= 0) { finishPreview(stopLoading = true); return }
         val batch = previewBatch
+        previewCaptureRetry = Runnable {
+            if (batch == previewBatch && renderingPreview === warm && previewSurface === surface) {
+                previewCaptureRetry = null
+                captureRenderedPreview(session)
+            }
+        }.also { previewHandler.postDelayed(it, minOf(delayMs, remaining)) }
+    }
+    private fun captureRenderedPreview(session: GeckoSession) {
+        val warm = renderingPreview ?: return
+        if (warm.session !== session || renderingCapturePending) return
+        val surface = previewSurface
+        val key = ownedRenderingKey(warm)
+        if (surface == null || key == null || SystemClock.elapsedRealtime() >= warm.deadlineElapsedMs) {
+            finishPreview(stopLoading = true); return
+        }
+        if (status[warm.id]?.loading != false) { scheduleRenderedPreview(session); return }
+        renderingCapturePending = true
+        warm.attempts++
+        val batch = previewBatch
+        fun current() = batch == previewBatch && renderingPreview === warm && previewSurface === surface
+        fun completed(retained: Boolean) {
+            if (!current()) return
+            renderingCapturePending = false
+            if (ownedRenderingKey(warm) == null) finishPreview(stopLoading = true)
+            else if (retained) finishPreview(stopLoading = false)
+            else scheduleRenderedPreview(session)
+        }
         try { surface.display.screenshot().aspectPreservingSize(360).capture().accept({ bitmap ->
-            if (bitmap != null) try {
-                if (batch == previewBatch && renderingPreview === warm && ownsPreview(key)) retainPreview(key, bitmap, persist = true)
-            } finally { bitmap.recycle() }
-            if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = false)
-        }, { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }) }
-        catch (_: Exception) { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }
+            var retained = false
+            try {
+                if (current() && ownedRenderingKey(warm) != null && SystemClock.elapsedRealtime() < warm.deadlineElapsedMs) {
+                    if (bitmap == null) warm.nullFrames++
+                    else {
+                        // A redirect can change the key while this capture is in flight.
+                        // Discard that old frame and retry the same current session.
+                        retained = ownedRenderingKey(warm) == key && status[warm.id]?.loading == false &&
+                            retainPreview(key, bitmap, persist = true)
+                        if (!retained) warm.rejectedFrames++
+                    }
+                }
+            } catch (_: Exception) { if (current()) warm.captureFailures++ }
+            finally { bitmap?.recycle(); completed(retained) }
+        }, { if (current()) { warm.captureFailures++; completed(false) } }) }
+        catch (_: Exception) { if (current()) { warm.captureFailures++; completed(false) } }
     }
     private fun finishPreview(stopLoading: Boolean, advance: Boolean = true) {
         previewTimeout?.let(previewHandler::removeCallbacks); previewTimeout = null
+        previewCaptureRetry?.let(previewHandler::removeCallbacks); previewCaptureRetry = null
         val warm = renderingPreview
         renderingPreview = null; renderingCapturePending = false
         runCatching { previewSurface?.close() }; previewSurface = null
@@ -621,7 +694,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 if (success) state.windows.firstOrNull { it.id == w.id }?.let {
                     if (!warmPreviews.containsKey(s)) state.rememberVisit(it)
                     if (!it.privateMode) requestIcon(it.url)
-                    if (renderingPreview?.session === s) previewHandler.postDelayed({ captureRenderedPreview(s) }, 350)
+                    if (renderingPreview?.session === s) scheduleRenderedPreview(s, 350)
                     else if (s === activeSession) schedulePagePreview(350)
                 }
                 if (!success && renderingPreview?.session === s) finishPreview(stopLoading = true)
@@ -631,12 +704,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         session.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onFirstComposite(s: GeckoSession) {
                 if (owns(s) && s === activeSession) { currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350) }
-                if (owns(s) && renderingPreview?.session === s) previewHandler.postDelayed({ captureRenderedPreview(s) }, 350)
+                if (owns(s) && renderingPreview?.session === s) scheduleRenderedPreview(s, 350)
             }
             override fun onFirstContentfulPaint(s: GeckoSession) {
                 if (owns(s)) contentPainted.add(s)
                 if (owns(s) && s === activeSession) { currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350) }
-                if (owns(s) && renderingPreview?.session === s) previewHandler.postDelayed({ captureRenderedPreview(s) }, 350)
+                if (owns(s) && renderingPreview?.session === s) scheduleRenderedPreview(s, 350)
             }
             override fun onTitleChange(s: GeckoSession, title: String?) {
                 if (owns(s)) {

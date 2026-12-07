@@ -447,7 +447,86 @@ class HomePreview63NativeTest {
             onMain { activity.home.windows.addAll(listOf(b, c)); activity.home.changed() }
             val beforeQueue = normalWindows()
             val selectedBeforeQueue = onMain { activity.home.activeWindowId }
-            eventually("Both never-selected visible pages must acquire real previews", 45000) { preview(b.id) != null && preview(c.id) != null && encoded(b.id) != null && encoded(c.id) != null }
+            val queueOwner = freezeOwner()
+            val retryObservations = mutableListOf<JSONObject>()
+            var rejectedBeforePaint: JSONObject? = null
+            var retainedAfterPaint: JSONObject? = null
+            var retrySession: GeckoSession? = null
+            var retryPassed = false
+            fun observeRetry(): JSONObject {
+                val before = guard(queueOwner)
+                val row = JSONObject().put("observedElapsedMs", SystemClock.elapsedRealtime())
+                    .put("captureGuardBefore", before).put("ownerExactFixture", false)
+                    .put("pageGets", fixture.count("c")).put("paintControl", fixture.paintDiagnostics())
+                if (!before.getBoolean("allowed")) return row
+                val state = onMain {
+                    val controller = activity.controller
+                    val status = controller.previewAttemptStatus(fixtureProfile, c.id)
+                    if (status == null) null else JSONObject()
+                        .put("sessionId", controller.sessions[c.id]?.let(System::identityHashCode) ?: JSONObject.NULL)
+                        .put("currentUrlMatchesFixture", activity.home.windows.singleOrNull { it.id == c.id }?.url == fixture.url("c"))
+                        .put("loading", controller.status[c.id]?.loading ?: JSONObject.NULL)
+                        .put("attempts", status.attempts).put("nullFrames", status.nullFrames)
+                        .put("rejectedFrames", status.rejectedFrames).put("captureFailures", status.captureFailures)
+                        .put("retained", status.retained).put("startedElapsedMs", status.startedElapsedMs)
+                        .put("deadlineElapsedMs", status.deadlineElapsedMs).put("running", status.running)
+                        .put("inFlight", status.inFlight).put("retryPending", status.retryPending)
+                }
+                val after = guard(queueOwner)
+                row.put("captureGuardAfter", after)
+                if (after.getBoolean("allowed")) row.put("ownerExactFixture", true).put("state", state ?: JSONObject.NULL)
+                return row
+            }
+            fun saveRetryDiagnostics() {
+                val bytes = JSONObject().put("schema", "mouse-home63-preview-retry-diagnostics/v1")
+                    .put("fixture", true).put("physicalPhoneVerified", false).put("passed", retryPassed)
+                    .put("profile", fixtureProfile).put("windowId", c.id)
+                    .put("rejectedBeforePaint", rejectedBeforePaint ?: JSONObject.NULL)
+                    .put("retainedAfterPaint", retainedAfterPaint ?: JSONObject.NULL)
+                    .put("observations", JSONArray(retryObservations)).put("paintControl", fixture.paintDiagnostics())
+                    .put("fixtureRequests", fixture.diagnostics()).toString(2).toByteArray(Charsets.UTF_8)
+                check(bytes.size <= 512 * 1024)
+                File(evidence, "home63-preview-retry-diagnostics.json").writeBytes(bytes)
+            }
+            try {
+                eventually("Both never-selected visible pages must acquire real previews", 45000) {
+                    val observed = observeRetry()
+                    retryObservations.add(observed)
+                    while (retryObservations.size > 32) retryObservations.removeAt(0)
+                    val state = observed.optJSONObject("state")
+                    val control = observed.getJSONObject("paintControl")
+                    if (rejectedBeforePaint == null && state != null && observed.getBoolean("ownerExactFixture") &&
+                        state.getBoolean("currentUrlMatchesFixture") && state.getInt("rejectedFrames") > 0 &&
+                        !state.getBoolean("loading") && state.getBoolean("running") &&
+                        control.getInt("requests") == 1 && control.getBoolean("waiting")) {
+                        assertFalse(state.getBoolean("retained")); assertNull(preview(c.id)); assertNull(encoded(c.id))
+                        rejectedBeforePaint = observed
+                        retrySession = onMain { requireNotNull(activity.controller.sessions[c.id]) }
+                        fixture.releasePaint()
+                    }
+                    preview(b.id) != null && preview(c.id) != null && encoded(b.id) != null && encoded(c.id) != null
+                }
+                retainedAfterPaint = observeRetry()
+                val before = requireNotNull(rejectedBeforePaint).getJSONObject("state")
+                val after = requireNotNull(retainedAfterPaint).getJSONObject("state")
+                assertTrue("A real rejected blank frame must be retried", after.getInt("attempts") >= 2 && after.getInt("rejectedFrames") > 0)
+                assertTrue(after.getBoolean("retained")); assertFalse(after.getBoolean("running"))
+                assertFalse(after.getBoolean("inFlight")); assertFalse(after.getBoolean("retryPending"))
+                assertEquals(12000L, before.getLong("deadlineElapsedMs") - before.getLong("startedElapsedMs"))
+                assertEquals(before.getLong("startedElapsedMs"), after.getLong("startedElapsedMs"))
+                assertEquals(before.getLong("deadlineElapsedMs"), after.getLong("deadlineElapsedMs"))
+                assertEquals(before.getInt("sessionId"), after.getInt("sessionId"))
+                assertSame(requireNotNull(retrySession), onMain { activity.controller.sessions[c.id] })
+                val control = fixture.paintDiagnostics()
+                assertEquals(1, fixture.count("c")); assertEquals(1, control.getInt("requests"))
+                assertEquals(200, control.getInt("responseStatus")); assertFalse(control.getBoolean("waiting"))
+                assertTrue(control.getLong("releasedElapsedMs") >= requireNotNull(rejectedBeforePaint).getLong("observedElapsedMs"))
+                assertTrue(control.getLong("finishedElapsedMs") >= control.getLong("releasedElapsedMs"))
+                assertTrue(control.getLong("finishedElapsedMs") < after.getLong("deadlineElapsedMs"))
+                retryPassed = true
+            } finally {
+                runCatching { saveRetryDiagnostics() }.onFailure { proof.put("retryDiagnosticErrorClass", it.javaClass.name) }
+            }
             assertEquals(beforeQueue, normalWindows())
             assertEquals(selectedBeforeQueue, onMain { activity.home.activeWindowId })
             assertSame(userSession, onMain { activity.controller.activeSession })
@@ -633,6 +712,13 @@ class HomePreview63NativeTest {
         private val log = mutableListOf<JSONObject>()
         private val firstTimeoutRelease = CountDownLatch(1)
         private val firstTimeoutFinished = CountDownLatch(1)
+        private val paintRelease = CountDownLatch(1)
+        private var paintRequests = 0
+        private var paintStartedMs = 0L
+        private var paintReleasedMs = 0L
+        private var paintFinishedMs = 0L
+        private var paintWaiting = false
+        private var paintResponseStatus = 0
         private var concurrent = 0
         private var maximum = 0
         fun url(page: String) = "http://127.0.0.1:$port/preview-$page"
@@ -644,6 +730,13 @@ class HomePreview63NativeTest {
             .put("requestLogTruncated", log.size > 32).put("activeRequests", concurrent)
         fun releaseFirstTimeoutResponse() = firstTimeoutRelease.countDown()
         fun firstTimeoutResponseFinished() = firstTimeoutFinished.count == 0L
+        @Synchronized fun paintDiagnostics() = JSONObject().put("requests", paintRequests).put("waiting", paintWaiting)
+            .put("startedElapsedMs", paintStartedMs).put("releasedElapsedMs", paintReleasedMs)
+            .put("finishedElapsedMs", paintFinishedMs).put("responseStatus", paintResponseStatus)
+        @Synchronized fun releasePaint() {
+            check(paintRequests == 1 && paintWaiting && paintReleasedMs == 0L)
+            paintReleasedMs = SystemClock.elapsedRealtime(); paintRelease.countDown()
+        }
         init { workers.execute { while (!server.isClosed) try {
             val socket = server.accept(); workers.execute { runCatching { reply(socket) } }
         } catch (_: java.io.IOException) { break } } }
@@ -653,6 +746,22 @@ class HomePreview63NativeTest {
             val request = input.readLine() ?: return@use
             var headerCount = 0; while (headerCount++ < 100 && !input.readLine().isNullOrEmpty()) { }
             val path = request.split(' ').getOrNull(1)?.substringBefore('?').orEmpty()
+            if (path == "/paint-c") {
+                // This control request starts after window.load. It cannot hold
+                // the page response open or count as another page navigation.
+                synchronized(this) { paintRequests++; paintStartedMs = SystemClock.elapsedRealtime(); paintWaiting = true }
+                try {
+                    val released = paintRelease.await(12, TimeUnit.SECONDS)
+                    val accepted = synchronized(this) { released && paintReleasedMs != 0L }
+                    val status = if (accepted) 200 else 504
+                    socket.getOutputStream().apply {
+                        write(("HTTP/1.1 $status ${if (accepted) "OK" else "Gateway Timeout"}\r\n" +
+                            "Content-Length: 0\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n").toByteArray()); flush()
+                    }
+                    synchronized(this) { paintResponseStatus = status }
+                } finally { synchronized(this) { paintWaiting = false; paintFinishedMs = SystemClock.elapsedRealtime() } }
+                return@use
+            }
             val page = path.removePrefix("/preview-")
             if (page !in colors) {
                 socket.getOutputStream().write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
@@ -668,11 +777,15 @@ class HomePreview63NativeTest {
                 }
                 if (page in listOf("b", "c")) SystemClock.sleep(400)
                 val pair = colors.getValue(page).map { "#%06x".format(it and 0xffffff) }
+                val delayedStyle = if (page == "c") "html{background:#fff}body{visibility:hidden}html.preview-painted body{visibility:visible}" else ""
+                val delayedPaint = if (page == "c") "<script>window.addEventListener('load',()=>setTimeout(()=>{" +
+                    "fetch('/paint-c',{cache:'no-store'}).then(response=>{if(response.ok)document.documentElement.classList.add('preview-painted')}).catch(()=>{});" +
+                    "},0),{once:true});</script>" else ""
                 val html = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>" +
                     "<title>Preview ${page.uppercase()}</title><style>html,body{margin:0;height:100%;font:18px sans-serif}" +
                     "body{background:linear-gradient(90deg,${pair[0]} 0%,${pair[0]} 50%,${pair[1]} 50%,${pair[1]} 100%)}" +
-                    "input{position:absolute;left:12px;top:125px;width:75%;font:18px sans-serif}h1{position:absolute;top:75px;left:12px;font-size:22px}</style>" +
-                    "<input aria-label='Retained preview text' value='retained-$page-$sequence'><h1>Preview ${page.uppercase()}</h1>"
+                    "input{position:absolute;left:12px;top:125px;width:75%;font:18px sans-serif}h1{position:absolute;top:75px;left:12px;font-size:22px}" + delayedStyle + "</style>" +
+                    "<input aria-label='Retained preview text' value='retained-$page-$sequence'><h1>Preview ${page.uppercase()}</h1>" + delayedPaint
                 val data = html.toByteArray()
                 socket.getOutputStream().apply { write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${data.size}\r\n" +
                     "Cache-Control: no-store\r\nConnection: close\r\n\r\n").toByteArray()); write(data); flush() }
@@ -682,6 +795,6 @@ class HomePreview63NativeTest {
                 if (page == "d" && sequence == 1) firstTimeoutFinished.countDown()
             }
         }
-        fun close() { firstTimeoutRelease.countDown(); if (!server.isClosed) server.close(); workers.shutdownNow() }
+        fun close() { firstTimeoutRelease.countDown(); paintRelease.countDown(); if (!server.isClosed) server.close(); workers.shutdownNow() }
     }
 }
