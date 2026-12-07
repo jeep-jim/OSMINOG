@@ -30,6 +30,7 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mozilla.geckoview.GeckoSession
 import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
@@ -263,6 +264,57 @@ class HomePreview63NativeTest {
         return failed.isEmpty()
     }
 
+    /** Passive metadata only. Before the tap, do not touch the warm session's
+     * lazy accessibility getter: the product must initialize its provider.
+     */
+    private fun selectionObservation(expected: GeckoSession, windowId: String, fixture: PreviewPages,
+                                     afterTap: Boolean): JSONObject {
+        val owner = freezeOwner()
+        val before = guard(owner)
+        fun owned(value: JSONObject) = value.keys().asSequence()
+            .filterNot { it in setOf("allowed", "controllerReady", "pageSessionBound") }
+            .all { value.getBoolean(it) } && owner.windows.all { row ->
+                row.substringAfterLast('\u0000').let { url -> url == HomeUrls.START ||
+                    Regex(Regex.escape(fixtureBase) + "/preview-[abcd]").matches(url) } }
+        val row = JSONObject().put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+            .put("afterTap", afterTap).put("captureGuardBefore", before)
+            .put("ownerExactFixture", false).put("pageGets", fixture.count("b"))
+        if (!owned(before)) return row
+        val state = onMain {
+            val controller = activity.controller
+            JSONObject().put("expectedSessionId", System.identityHashCode(expected))
+                .put("activeSessionId", controller.activeSession?.let(System::identityHashCode) ?: JSONObject.NULL)
+                .put("mappedSessionMatchesExpected", controller.sessions[windowId] === expected)
+                .put("expectedWindowSelected", activity.home.activeWindowId == windowId)
+                .put("overview", controller.overviewVisible).put("loading", controller.currentStatus.loading)
+                .put("expectedPageLoading", controller.status[windowId]?.loading ?: JSONObject.NULL)
+                .put("pageErrorPresent", controller.currentStatus.error != null).also { observed ->
+                    if (afterTap) {
+                        val view = controller.visibleBrowserView()
+                        val bound = view?.session
+                        observed.put("visibleBrowserView", view != null)
+                            .put("visibleViewSessionId", bound?.let(System::identityHashCode) ?: JSONObject.NULL)
+                            .put("viewMatchesExpectedSession", bound === expected)
+                        if (view != null && bound != null) {
+                            // setSession already initialized this bound provider;
+                            // observing its view neither primes nor replaces it.
+                            observed.put("providerViewMatchesVisible", bound.accessibility.view === view)
+                                .put("viewShown", view.isShown).put("viewAttached", view.isAttachedToWindow)
+                                .put("viewFocused", view.isFocused).put("viewWindowFocused", view.hasWindowFocus())
+                                .put("displayId", view.display?.displayId ?: JSONObject.NULL)
+                                .put("importantForAccessibility", view.importantForAccessibility)
+                                .put("importantForAutofill", view.importantForAutofill)
+                                .put("viewBounds", bounds(Rect().also { view.getGlobalVisibleRect(it) }))
+                        }
+                    }
+                }
+        }
+        val after = guard(owner)
+        row.put("captureGuardAfter", after)
+        if (owned(after)) row.put("ownerExactFixture", true).put("state", state)
+        return row
+    }
+
     /** Failure evidence is captured before cleanup, only while the exact
      * disposable public fixture still owns the focused native window.
      */
@@ -411,8 +463,39 @@ class HomePreview63NativeTest {
                 .put("sessionBefore", System.identityHashCode(userSession)).put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) })
                 .put("preloadedIds", JSONArray(listOf(b.id, c.id))).put("pageGets", JSONObject().put("b", fixture.count("b")).put("c", fixture.count("c")))
                 .put("maximumConcurrentPageRequests", fixture.maxConcurrent()).put("requests", fixture.requests()))
-            click("home_grid_window_${b.id}")
-            eventually("Selecting a filled card must transfer its exact session") { onMain { activity.controller.visibleBrowserView()?.session === bSession } && realEditor("retained-b-1") != null }
+            val beforeSelection = selectionObservation(bSession, b.id, fixture, afterTap = false)
+            val selectionObservations = mutableListOf<JSONObject>()
+            var selectionPassed = false
+            fun saveSelectionDiagnostics() {
+                val bytes = JSONObject().put("schema", "mouse-home63-preview-selection-diagnostics/v1")
+                    .put("fixture", true).put("physicalPhoneVerified", false).put("passed", selectionPassed)
+                    .put("beforeSelection", beforeSelection).put("observations", JSONArray(selectionObservations))
+                    .put("fixtureRequests", fixture.diagnostics()).toString(2).toByteArray(Charsets.UTF_8)
+                check(bytes.size <= 512 * 1024)
+                File(evidence, "home63-preview-selection-diagnostics.json").writeBytes(bytes)
+            }
+            saveSelectionDiagnostics()
+            try {
+                click("home_grid_window_${b.id}")
+                eventually("Selecting a filled card must transfer its exact session") {
+                    val sessionMatches = onMain { activity.controller.visibleBrowserView()?.session === bSession }
+                    val editorMatches = if (sessionMatches) realEditor("retained-b-1") != null else null
+                    val observed = selectionObservation(bSession, b.id, fixture, afterTap = true)
+                        .put("sessionPredicate", sessionMatches).put("editorPredicateEvaluated", sessionMatches)
+                        .put("editorPredicate", editorMatches ?: JSONObject.NULL)
+                    if (sessionMatches) observed.put("editor", JSONObject(lastEditorObservation.toString()))
+                    observed.put("lastFalseConditions", JSONArray(listOfNotNull(
+                        "expectedSessionNotBound".takeIf { !sessionMatches },
+                        "realExpectedEditorMissing".takeIf { editorMatches == false })))
+                    selectionObservations.add(observed)
+                    while (selectionObservations.size > 32) selectionObservations.removeAt(0)
+                    (sessionMatches && editorMatches == true).also { selectionPassed = it }
+                }
+            } finally {
+                runCatching { saveSelectionDiagnostics() }.onFailure {
+                    proof.put("selectionDiagnosticErrorClass", it.javaClass.name)
+                }
+            }
             assertEquals("retained-b-1", form())
             assertEquals(1, fixture.count("b"))
             eventually("An explicit tap must persist the completed page B visit") {

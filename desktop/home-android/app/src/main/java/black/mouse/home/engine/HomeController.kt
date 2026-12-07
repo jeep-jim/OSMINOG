@@ -539,6 +539,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val session = MediaGeckoSession(settings)
         sessions[w.id] = session
         if (forPreview) {
+            // Include the native accessibility provider when Gecko opens this
+            // background session. Its real view is bound only on selection.
+            session.accessibility
             val warm = WarmPreview(w.id, session)
             warmPreviews[session] = warm
             // Queue muting before loadUri, not after an autoplay event. The
