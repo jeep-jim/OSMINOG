@@ -4,7 +4,7 @@ const createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const source=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function settled(){for(let i=0;i<4;i++)await tick();}
-async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={},timerAPI=null,rtcPeer=undefined}={}){
+async function fixture({rendererSource=source,account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={},timerAPI=null,rtcPeer=undefined}={}){
   const document=createDOM(),make=document.createElement,calls=[],events=new Map();
   function decorate(element){
     element.classList={contains:name=>element.className.split(/\s+/).includes(name),add:name=>{if(!element.classList.contains(name))element.className+=' '+name;},remove:name=>{element.className=element.className.split(/\s+/).filter(item=>item!==name).join(' ');},toggle:(name,value)=>value?element.classList.add(name):element.classList.remove(name)};
@@ -26,10 +26,19 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
   },onAppearance(){}};
   const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseConnectionUI:connectionUIAPI,MouseFlashCrypto:cryptoAPI,MouseFlashTransfer:transferAPI||{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:timerAPI?.setTimeout||(()=>1),clearTimeout:timerAPI?.clearTimeout||(()=>{}),RTCPeerConnection:rtcPeer};
   // Fixture-only access to the real renderer class; the shipped renderer has no test entry point.
-  const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=role=>(session=new FlashSession(role));\n  controls();\n  (async()=>{');
-  assert.notEqual(inspectable,source);
+  const inspectable=rendererSource.replace(/  controls\(\);\r?\n  \(async\(\)=>\{/,'  globalThis.makeFixtureSession=role=>(session=new FlashSession(role));\n  controls();\n  (async()=>{');
+  assert.notEqual(inspectable,rendererSource);
   vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,events,session:context.makeFixtureSession,nativeCall:N.call};
 }
+test('the real Flash renderer fixture starts with both LF and Windows CRLF source files',async()=>{
+  for(const newline of ['\n','\r\n']){
+    const f=await fixture({rendererSource:source.replace(/\r?\n/g,newline)});
+    assert.equal(f.$('error').hidden,true);
+    assert.equal(f.session('host').purpose,'files');
+    await f.click('receive-mode');assert.equal(f.$('receive-panel').hidden,false);
+    await f.click('send-mode');assert.equal(f.$('send-panel').hidden,false);
+  }
+});
 test('Flash exposes only Send and Receive and starts without any Home Share runtime',async()=>{
   const f=await fixture();assert.deepEqual(['send','receive'].map(mode=>f.$(mode+'-mode').textContent),['Отправить','Принять']);
   for(const mode of ['receive','send']){

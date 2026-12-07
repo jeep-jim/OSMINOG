@@ -113,6 +113,10 @@ jobs:
     steps:
     - name: Configure the installed verification path
       run: '"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
+    - name: Preserve exact source bytes before Windows checkout
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - uses: actions/checkout@v4
       with: {fetch-depth: 0, persist-credentials: false}
     - uses: actions/setup-node@v4
@@ -127,16 +131,6 @@ jobs:
         if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/dependencies.log"; exit $LASTEXITCODE }
         npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$env:MOUSE_664_WINDOWS_PROOF/native-toolchain.log"
         if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-toolchain.log"; exit $LASTEXITCODE }
-    - name: Core retained contracts and production dependency audit
-      working-directory: desktop
-      run: |
-        $ErrorActionPreference = 'Stop'
-        npm test *> "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"
-        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"; exit $LASTEXITCODE }
-        node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"
-        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"; exit $LASTEXITCODE }
-        npm audit --omit=dev --audit-level=high --json > "$env:MOUSE_664_WINDOWS_PROOF/audit.json"
-        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/audit.json"; exit $LASTEXITCODE }
     - name: Prepare Windows runtime and compile actual native codec, input and material adapters
       working-directory: desktop
       run: |
@@ -151,6 +145,16 @@ jobs:
         if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-components.log"; exit $LASTEXITCODE }
         node mouse-windows-icon.cjs
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Core retained contracts and production dependency audit
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        npm test *> "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"; exit $LASTEXITCODE }
+        node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"; exit $LASTEXITCODE }
+        npm audit --omit=dev --audit-level=high --json > "$env:MOUSE_664_WINDOWS_PROOF/audit.json"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/audit.json"; exit $LASTEXITCODE }
     - name: Build the single Windows64 NSIS candidate
       working-directory: desktop
       run: |
@@ -195,6 +199,10 @@ jobs:
     steps:
     - name: Configure the installed verification path
       run: '"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-modern-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
+    - name: Preserve exact source bytes before Windows checkout
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - uses: actions/checkout@v4
       with: {fetch-depth: 0, persist-credentials: false}
     - uses: actions/setup-node@v4
