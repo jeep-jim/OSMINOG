@@ -21,6 +21,8 @@ import org.mozilla.geckoview.PanZoomController
 class HomeGeckoView(context: Context) : GeckoView(context) {
     var onViewportChanged: (() -> Unit)? = null
     internal var onBrowserInsetsChanged: ((BrowserViewportInsets, Int) -> Unit)? = null
+    internal var onPointerGestureChanged: ((Boolean) -> Unit)? = null
+    internal var pointerGestureActive = false; private set
     init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
     private var requestedBrowserInsets = BrowserViewportInsets()
     private var protectTopFade = false
@@ -84,6 +86,34 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         // invalidate delayed input. MotionEvent's native allocation is released
         // when the engine no longer retains this owned copy and GC collects it.
         return action(local)
+    }
+
+    /** Observe the real gesture without replacing listeners or changing input. */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN && !pointerGestureActive) {
+            pointerGestureActive = true
+            onPointerGestureChanged?.invoke(true)
+        }
+        var handled = false
+        try {
+            handled = super.dispatchTouchEvent(event)
+            return handled
+        } finally {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL ||
+                (action == MotionEvent.ACTION_DOWN && !handled)) {
+                val wasActive = pointerGestureActive
+                pointerGestureActive = false
+                if (wasActive) onPointerGestureChanged?.invoke(false)
+            }
+        }
+    }
+
+    internal fun clearPointerGestureObservation() { pointerGestureActive = false }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        if (!hasWindowFocus) clearPointerGestureObservation()
+        super.onWindowFocusChanged(hasWindowFocus)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = inSurfaceCoordinates(event) { super.onTouchEvent(it) }
@@ -259,6 +289,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     }
 
     override fun onDetachedFromWindow() {
+        clearPointerGestureObservation()
         if (viewTreeObserver.isAlive) viewTreeObserver.removeOnPreDrawListener(positionListener)
         removeCallbacks(accessibilityChange)
         pendingAccessibilitySession = null

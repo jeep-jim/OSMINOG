@@ -247,6 +247,7 @@ class HomeGlassMotion63NativeTest {
     private fun pipelineMomentOnMain(readAtNanos: Long, profile: String, url: String, windowId: String) =
         JSONObject().put("readAtNanos", readAtNanos)
             .put("counters", JSONObject(GlassDiagnostics.samplerSnapshot()))
+            .put("preview", JSONObject(activity.controller.previewSamplerSnapshot()))
             .put("owner", ownerOnMain(profile, url, windowId))
             .put("readFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
     private fun persistPipeline(theme: String, trace: JSONObject) {
