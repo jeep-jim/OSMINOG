@@ -4,7 +4,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source9 0db393cc/[47807574879/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47807574879) идёт. Source8: оба56 upgrades/retained29→64 PASS; controls642 FAIL — popup перекрыл5/10 меток. Owned field перенесён;29/29 Node PASS. Pin NOT_READY; нужны оба runners,fresh/public/site.
+Windows Source9 0db393cc/[47807574879/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47807574879): FAIL на newRead exit1 — no-offer probe не дождался main startup. Данные сохранены, UI/reader PASS; controls642 ещё не пройден. Исправляется ожидание PID completion. Pin NOT_READY; нужны оба runners,fresh/public/site.
 
 Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
 
