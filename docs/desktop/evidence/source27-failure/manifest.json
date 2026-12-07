@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "source": "d8af59902fe99ffc626a6376c66bf3fd8c277e5c",
+  "run": 47930768232,
+  "attempt": 1,
+  "conclusion": "failure",
+  "primaryJob": 147022343302,
+  "uiJob": 147018250938,
+  "readinessJob": 147018251502,
+  "modernJob": 147034478458,
+  "logFetchCount": 1,
+  "sourceAccepted": false,
+  "rawArtifactZIPsRead": false,
+  "observedFailure": {
+    "phase": "retained-features / mouse-643-polish-smoke write",
+    "pid": 3088,
+    "code": 1,
+    "stageMarker": "MOUSE_643_POLISH_STAGE native-theme-and-custom-header",
+    "message": "Error: Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.",
+    "causeStatus": "Exact renderer expression under source investigation; no missing-selector or product cause asserted yet."
+  },
+  "additionalSourceReviewFinding": "Native listPackage paths use backslashes; Source27 shared slash-only retired-runtime predicate can miss forbidden paths. A separate Source28 correction was prepared but not activated before this terminal failure.",
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source27-failure/primary-job.log",
+      "size": 122851,
+      "sha256": "ab6bd5954b1130aa264888e5f0c320525e14cccfef31667a595c8ae308e296d7"
+    },
+    {
+      "path": "docs/desktop/evidence/source27-failure/run.json",
+      "size": 11814,
+      "sha256": "f2bbd0e6979ecfd2830aa382c27e538029058e69b89bcd776dbc187dce1fd94d"
+    },
+    {
+      "path": "docs/desktop/evidence/source27-failure/jobs.json",
+      "size": 10766,
+      "sha256": "8b07a79e0082e22c501b2711ff9ed4008dae9718f2bef284e46af9e86047702e"
+    },
+    {
+      "path": "docs/desktop/evidence/source27-failure/artifacts.json",
+      "size": 2168,
+      "sha256": "d59d2b3aa62414e58a3ab31b2ac2939209b7e3c7311dd79d8beb885cb5912027"
+    }
+  ]
+}
