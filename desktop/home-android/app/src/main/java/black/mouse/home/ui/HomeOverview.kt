@@ -365,6 +365,13 @@ private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Col
     val s = activity.home
     val layout = RoomWindowLayout.from(roomWindows)
     val gridState = rememberLazyGridState()
+    val previewOwner = remember { Any() }
+    val previewWindows = layout.tiles
+    LaunchedEffect(currentPage, s.profileKey, s.privateMode, previewWindows.map { Triple(it.id, it.url, it.desktopMode) }) {
+        if (currentPage) activity.controller.observePreviewCards(previewOwner, previewWindows, preload = true)
+        else activity.controller.releasePreviewCards(previewOwner)
+    }
+    DisposableEffect(previewOwner) { onDispose { activity.controller.releasePreviewCards(previewOwner) } }
     val focus = LocalFocusManager.current
     val host = LocalView.current
     val itemViewConfiguration = LocalViewConfiguration.current
@@ -450,7 +457,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 
 @Composable private fun HomeWindowTile(activity: MainActivity, window: HomeWindow, radius: Dp, currentPage: Boolean,
     onClick: () -> Unit, onLongClick: () -> Unit) {
-    val preview = activity.controller.previews[window.id]
+    val preview = activity.controller.previewFor(window)
     val active = window.id == activity.home.activeWindowId
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val title = window.title.ifBlank { HomeUrls.host(window.url) }
@@ -467,7 +474,8 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
-            .clip(RoundedCornerShape((radius - 4.dp).coerceAtLeast(0.dp))), contentAlignment = Alignment.Center) {
+            .clip(RoundedCornerShape((radius - 4.dp).coerceAtLeast(0.dp)))
+            .currentPageTag(currentPage, "home_grid_preview_${window.id}"), contentAlignment = Alignment.Center) {
             if (preview != null) Image(preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
             else SiteIcon(activity, window.url, Modifier.size(28.dp))
         }
@@ -476,7 +484,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
 
 @Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
     onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit,
-    glassFrame: GlassFrame? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true) {
+    glassFrame: PageGlass? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true) {
     val s = activity.home; val c = activity.controller; val page = s.current
     var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue()) }
     var userEdited by remember(s.profileKey, page?.id) { mutableStateOf(false) }
@@ -616,7 +624,7 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     }
 }
 
-private fun Modifier.homeBarMaterial(overview: Boolean, frame: GlassFrame?, radius: Dp): Modifier =
+private fun Modifier.homeBarMaterial(overview: Boolean, frame: PageGlass?, radius: Dp): Modifier =
     if (overview) homeMaterialGlass(radius) else glassBackdrop(frame, Color.White.copy(alpha = .10f), radius)
 
 /** Translate only the old generated desk IDs/names for presentation. Storage, sync and custom names stay intact. */

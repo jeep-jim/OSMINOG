@@ -37,6 +37,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** Owned HTTP fixtures report their own DOM geometry and click events. The
@@ -303,7 +304,7 @@ class HomePageBoundaryNativeTest {
                             val matched = current.getBoolean("imeVisible") && current.getInt("imeBottom") > 0 &&
                                 rect(current.getJSONArray("hostBounds")).height() < rect(current.getJSONArray("rootBounds")).height() &&
                                 dom.getInt("sequence") > beforeImeSequence &&
-                                abs(dom.getDouble("rootPaddingBottom") * scale - current.getInt("bottomProtection")) <= maxOf(4.0, scale) &&
+                                abs(dom.getDouble("rootPaddingBottom") * scale - current.getInt("scrollBottomProtection")) <= maxOf(4.0, scale) &&
                                 abs(dom.getDouble("visualHeight") * scale - (rect(current.getJSONArray("surfaceBounds")).height() - current.getInt("bottomProtection"))) <= maxOf(4.0, scale)
                             if (matched) { reduced = current; reducedDom = dom }
                             matched
@@ -605,6 +606,9 @@ class HomePageBoundaryNativeTest {
             .put("edgeToEdge", true).put("rootBounds", array(bounds(root)))
             .put("safeTop", safe.top).put("safeLeft", safe.left).put("safeRight", safe.right)
             .put("bottomProtection", padding.bottom).put("footerGapPx", (32 * context.resources.displayMetrics.density).roundToInt())
+            .put("topProtection", padding.top).put("endScrollGapPx", padding.endScrollGap).put("scrollBottomProtection", padding.scrollBottom)
+            .put("fadeExtentPx", minOf(view.height / 3.0, maxOf(view.height * 70.0 / 1280.0, safe.top * 1.4)))
+            .put("addressTopPaddingPx", (8 * context.resources.displayMetrics.density).roundToInt())
             .put("imeVisible", insets.isVisible(WindowInsetsCompat.Type.ime())).put("imeBottom", insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             .put("surfaceValid", surface.holder.surface.isValid).put("sessionBound", view.session === activity.controller.activeSession)
     }.also {
@@ -621,12 +625,15 @@ class HomePageBoundaryNativeTest {
         return native.getBoolean("surfaceValid") && native.getBoolean("sessionBound") && scale.isFinite() && scale > 0 &&
             surface.top == host.top && surface.left == host.left + native.getInt("safeLeft") &&
             surface.right == host.right - native.getInt("safeRight") && surface.bottom == host.bottom &&
-            document.top == host.top + native.getInt("safeTop") &&
+            document.top == host.top + native.getInt("topProtection") &&
+            native.getInt("topProtection") == ceil(native.getDouble("fadeExtentPx")).toInt() &&
             document.bottom == host.bottom - native.getInt("bottomProtection") &&
             rect(native.getJSONArray("holderFrame")) == Rect(0, 0, surface.width(), surface.height()) &&
-            document.bottom == address.top - native.getInt("footerGapPx") &&
-            abs(dom.getDouble("rootPaddingTop") * scale - native.getInt("safeTop")) <= maxOf(4.0, scale) &&
-            abs(dom.getDouble("rootPaddingBottom") * scale - native.getInt("bottomProtection")) <= maxOf(4.0, scale) &&
+            document.bottom == address.top + native.getInt("addressTopPaddingPx") &&
+            native.getInt("endScrollGapPx") == native.getInt("footerGapPx") &&
+            native.getInt("scrollBottomProtection") == native.getInt("bottomProtection") + native.getInt("endScrollGapPx") &&
+            abs(dom.getDouble("rootPaddingTop") * scale - native.getInt("topProtection")) <= maxOf(4.0, scale) &&
+            abs(dom.getDouble("rootPaddingBottom") * scale - native.getInt("scrollBottomProtection")) <= maxOf(4.0, scale) &&
             abs(dom.getDouble("visualWidth") * scale - surface.width()) <= maxOf(4.0, scale) &&
             listOf("innerHeight", "clientHeight", "visualHeight").all { abs(dom.getDouble(it) * scale - (surface.height() - native.getInt("bottomProtection"))) <= maxOf(4.0, scale) }
     }

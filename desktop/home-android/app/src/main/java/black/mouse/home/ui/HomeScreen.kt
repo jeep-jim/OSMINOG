@@ -281,25 +281,30 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         WindowInsets.displayCutout.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
     val rightSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.systemBars.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr),
         WindowInsets.displayCutout.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
-    // The owner's green mark is end-of-scroll clearance, not a painted edge.
-    val footerGapPx = with(density) { 32.dp.roundToPx() }
+    // Keep normal-flow end clearance separate from fixed controls. The address
+    // row reports its outer 64dp bounds, including 8dp above the visible glass.
+    val endScrollGapPx = if (c.fullScreen) 0 else with(density) { 32.dp.roundToPx() }
+    val addressTopPaddingPx = with(density) { 8.dp.roundToPx() }
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
     // Before the measured bounds arrive, reserve the same two 48dp rows plus
     // 12dp inner and 4dp outer padding as the supported seek player.
     val mediaFallbackPx = if (visibleMedia == null) 0 else with(density) { (if (mediaHasSeek) 112.dp else 68.dp).roundToPx() }
-    val fallbackBottom = with(density) { 64.dp.roundToPx() } + footerGapPx + bottomSafe + mediaFallbackPx
+    val fallbackBottom = with(density) { 64.dp.roundToPx() } + bottomSafe + mediaFallbackPx -
+        if (visibleMedia == null) addressTopPaddingPx else 0
     val bottomOverlay = if (c.fullScreen) 0 else addressBounds?.let { bar ->
         // Keep the entire surface behind both controls, while the real document
         // footer and bottom-fixed controls remain reachable above their top edge.
-        val overlayTop = if (visibleMedia == null) bar.top else minOf(bar.top, mediaBounds?.top ?: (bar.top - mediaFallbackPx))
-        pageBounds?.let { page -> (page.bottom - overlayTop + footerGapPx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
+        val addressTop = bar.top + addressTopPaddingPx
+        val overlayTop = if (visibleMedia == null) addressTop else minOf(addressTop, mediaBounds?.top ?: (bar.top - mediaFallbackPx))
+        pageBounds?.let { page -> (page.bottom - overlayTop).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
     } ?: fallbackBottom
     val glassBounds = addressBounds?.let { bar -> Rect(bar).apply {
         if (visibleMedia != null) mediaBounds?.let { union(it) }
     } }
-    // One existing bounded sample serves search and the compact player. Captures
-    // remain capped at 384x192 and 5Hz; no second sampler or artwork request.
-    val glassFrames = rememberBrowserGlass(activity, glassBounds, enabled = !overview && !c.fullScreen)
+    // One bounded, frame-paced sample serves search and the compact player.
+    // Pixels invalidate drawing only; no second sampler or artwork request.
+    val glassFrames = rememberBrowserGlass(activity, glassBounds, enabled = !overview && !c.fullScreen,
+        inkBounds = listOfNotNull(addressBounds, mediaBounds.takeIf { visibleMedia != null }))
     val controlsGlass = rememberPageControlsGlass(glassFrames.address, addressBounds,
         mediaBounds.takeIf { visibleMedia != null })
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
@@ -336,8 +341,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         key(expectedSession) {
                             AndroidView(factory = { context -> HomeGeckoView(context).apply {
                                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-                                onBrowserInsetsChanged = { insets, width -> c.filter.setPageInsets(insets.top, insets.bottom, width) }
-                                setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay)
+                                onBrowserInsetsChanged = { insets, width -> c.filter.setPageInsets(insets.top, insets.scrollBottom, width) }
+                                setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay, endScrollGapPx, !c.fullScreen)
                                 c.attachView(this)
                                 // Replacing a focused page host can otherwise move Android
                                 // focus into the bottom address editor. Hand it to the newly
@@ -358,7 +363,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                                 update = { view ->
                                     c.attachView(view)
                                     if (view.session !== expectedSession) { view.releaseSession(); if (expectedSession != null) view.setSession(expectedSession) }
-                                    view.setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay)
+                                    view.setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay, endScrollGapPx, !c.fullScreen)
                                 },
                                 onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
                         }
@@ -439,6 +444,11 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
 
 @Composable internal fun WindowsPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
+    val previewOwner = remember { Any() }
+    LaunchedEffect(s.profileKey, s.privateMode, s.visibleWindows.take(12).map { Triple(it.id, it.url, it.desktopMode) }) {
+        c.observePreviewCards(previewOwner, s.visibleWindows, preload = false)
+    }
+    DisposableEffect(previewOwner) { onDispose { c.releasePreviewCards(previewOwner) } }
     var move by remember { mutableStateOf<HomeWindow?>(null) }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -463,7 +473,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
         items(s.visibleWindows, key = { it.id }) { w ->
             val selected = w.id == s.activeWindowId
-            val preview = c.previews[w.id]
+            val preview = c.previewFor(w)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f))
                 .border(if (selected) 1.5.dp else .7.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = .25f), RoundedCornerShape(14.dp))

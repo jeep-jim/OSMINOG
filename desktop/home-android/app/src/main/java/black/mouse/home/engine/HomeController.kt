@@ -2,14 +2,20 @@ package black.mouse.home.engine
 
 import android.app.Activity
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.view.WindowManager
+import android.view.ViewTreeObserver
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import black.mouse.home.HomeApplication
+import black.mouse.home.MainActivity
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
@@ -21,14 +27,21 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.UUID
 
 data class PageStatus(val back: Boolean = false, val forward: Boolean = false, val progress: Int = 0,
@@ -47,7 +60,35 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private val siteIcons = mutableStateMapOf<String, Bitmap>()
     private val attemptedIcons = mutableSetOf<String>()
     private val previewOrder = mutableListOf<String>()
+    private val previewKeys = mutableStateMapOf<String, HomePreviewKey>()
+    private val previewStore = HomePreviewStore(File(activity.noBackupFilesDir, "home-previews-v1"))
+    private val previewHandler = Handler(Looper.getMainLooper())
+    private data class PreviewCards(val keys: List<HomePreviewKey>, val preload: Boolean)
+    private val previewCards = linkedMapOf<Any, PreviewCards>()
+    private var requestedCards: PreviewCards? = null
+    private var previewRead: Job? = null
+    private var previewBatch = 0
+    private val attemptedPreviews = mutableSetOf<HomePreviewKey>()
+    private val waitingPreviews = ArrayDeque<HomePreviewKey>()
+    private class PreviewAudio(session: GeckoSession) : MediaSession(session)
+    private class WarmPreview(val id: String, val session: GeckoSession) {
+        val audio = PreviewAudio(session)
+        var handle: MediaSession? = null
+        var metadata: MediaSession.Metadata? = null
+        var features: Long? = null
+        var needsLoad = false
+    }
+    // Only sessions created for still-empty cards enter this map. A user-owned
+    // player/form/session is never repurposed, muted, stopped or reloaded here.
+    private val warmPreviews = linkedMapOf<GeckoSession, WarmPreview>()
+    private var renderingPreview: WarmPreview? = null
+    private var previewSurface: HomePreviewSurface? = null
+    private var renderingCapturePending = false
+    private var previewTimeout: Runnable? = null
+    private var pagePreviewPending: Runnable? = null
+    private val contentPainted = mutableSetOf<GeckoSession>()
     private val imagesScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val previewIo = Dispatchers.IO.limitedParallelism(1)
     private var imageGeneration = 0
     private var currentView: HomeGeckoView? = null
     private var capturePending = false
@@ -64,14 +105,21 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         private set
     fun showOverview() {
         captureCurrentPreview()
+        attemptedPreviews.clear()
         overviewVisible = true
         // select() and Home can run in one UI update without a GeckoView ever
         // attaching. Record the real presentation here, not only on view detach.
         // A genuinely playing/interrupted session retains its own media intent.
         sessions.values.forEach { it.setActive(false) }
         onPrivacyChanged?.invoke()
+        refreshPreviewCards(force = true)
     }
-    fun showCurrentPage() { overviewVisible = state.current == null || state.current?.url == HomeUrls.START }
+    fun showCurrentPage() {
+        // A tap can arrive during that card's first load. Transfer its display
+        // to the real view without stopping/reloading the selected document.
+        cancelPreviewWork(stopLoading = renderingPreview?.id != state.activeWindowId); attemptedPreviews.clear()
+        overviewVisible = state.current == null || state.current?.url == HomeUrls.START
+    }
     var documentEpoch: Long = 0
         private set
     private var disposed = false
@@ -87,9 +135,27 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var onDocumentChanged: (() -> Unit)? = null
     var onNotice: ((String) -> Unit)? = null
     val currentStatus get() = status[state.activeWindowId] ?: PageStatus()
-    init { filter.setProfile(state.profileKey) }
+    private val previewLifecycle = LifecycleEventObserver { _, event ->
+        if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+            pagePreviewPending?.let(previewHandler::removeCallbacks); pagePreviewPending = null
+            cancelPreviewWork()
+        }
+        if (event == Lifecycle.Event.ON_RESUME) { attemptedPreviews.clear(); refreshPreviewCards(force = true) }
+    }
+    private val previewFocus = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+        if (focused) { attemptedPreviews.clear(); refreshPreviewCards(force = true) }
+        else { pagePreviewPending?.let(previewHandler::removeCallbacks); pagePreviewPending = null; cancelPreviewWork() }
+    }
+    init {
+        filter.setProfile(state.profileKey)
+        (activity as? LifecycleOwner)?.lifecycle?.addObserver(previewLifecycle)
+        activity.window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(previewFocus)
+    }
 
-    fun attachView(view: HomeGeckoView) { currentView = view; view.onViewportChanged = { onVisibleViewportChanged?.invoke() } }
+    fun attachView(view: HomeGeckoView) {
+        if (currentView !== view) schedulePagePreview(350)
+        currentView = view; view.onViewportChanged = { onVisibleViewportChanged?.invoke() }
+    }
     fun detachView(view: HomeGeckoView) { view.onViewportChanged = null; if (currentView === view) { currentView = null; onVisibleViewportChanged?.invoke() } }
     fun visibleBrowserView(): HomeGeckoView? = currentView?.takeIf { it.isShown && it.session === activeSession }
     fun browserBounds(): Rect? = visibleBrowserView()?.let { view -> Rect().takeIf { view.getGlobalVisibleRect(it) && !it.isEmpty } }
@@ -97,28 +163,208 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun capturePreview(view: HomeGeckoView) {
         val window = state.current ?: return
         val session = activeSession ?: return
-        if (disposed || capturePending || view.session !== session || view.width <= 0 || view.height <= 0) return
+        val key = previewKey(window) ?: return
+        if (!previewOwnerReady() || capturePending || view.session !== session || view.width <= 0 || view.height <= 0 ||
+            (currentStatus.loading && session !in contentPainted) || warmPreviews.containsKey(session)) return
         val generation = imageGeneration
         capturePending = true
         try {
             view.capturePixels().accept({ bitmap ->
                 capturePending = false
                 if (bitmap != null) {
-                    var retained = false
                     try {
-                        if (!disposed && generation == imageGeneration && view.session === session &&
-                            sessions[window.id] === session && state.windows.any { it.id == window.id && it.url == window.url }) {
-                            val width = minOf(360, bitmap.width)
-                            val height = (bitmap.height.toLong() * width / bitmap.width).toInt().coerceAtLeast(1)
-                            val preview = Bitmap.createScaledBitmap(bitmap, width, height, true)
-                            previews[window.id] = preview; retained = preview === bitmap
-                            previewOrder.remove(window.id); previewOrder.add(window.id)
-                            while (previewOrder.size > 16) previews.remove(previewOrder.removeAt(0))
-                        }
-                    } finally { if (!retained) bitmap.recycle() }
+                        // Home releases its view while the compositor result is
+                        // in flight. Ownership belongs to profile/window/session,
+                        // not the already detached AndroidView instance.
+                        if (generation == imageGeneration && ownsPreview(key) && sessions[window.id] === session)
+                            retainPreview(key, bitmap, persist = true)
+                    } finally { bitmap.recycle() }
                 }
             }, { capturePending = false })
         } catch (_: Exception) { capturePending = false }
+    }
+
+    private fun previewKey(window: HomeWindow) = HomePreviewKey.of(state.profileKey, window)
+    private fun previewOwnerAllowed(): Boolean = !disposed && !activity.isFinishing && !activity.isDestroyed &&
+        !state.privateMode && state.welcomeComplete &&
+        (activity as? MainActivity)?.let { it.accountReady && !it.startupLocked } == true &&
+        (activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0
+    private fun previewOwnerReady(): Boolean = previewOwnerAllowed() && activity.hasWindowFocus() &&
+        (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
+    private fun ownsStoredPreview(key: HomePreviewKey): Boolean = previewOwnerAllowed() && key.profile == state.profileKey &&
+        state.windows.firstOrNull { it.id == key.window }?.let(::previewKey) == key
+    private fun ownsPreview(key: HomePreviewKey): Boolean = previewOwnerReady() && ownsStoredPreview(key)
+
+    fun previewFor(window: HomeWindow): Bitmap? = if (previewOwnerAllowed() && previewKeys[window.id] == previewKey(window)) previews[window.id] else null
+
+    /** Cards first restore durable pixels, then queue only missing visible pages.
+     * Adjacent pager pages never register, and only twelve cards are considered.
+     */
+    fun observePreviewCards(owner: Any, windows: List<HomeWindow>, preload: Boolean) {
+        previewCards[owner] = PreviewCards(windows.take(12).mapNotNull(::previewKey), preload)
+        refreshPreviewCards()
+    }
+    fun releasePreviewCards(owner: Any) { previewCards.remove(owner); refreshPreviewCards() }
+    private fun refreshPreviewCards(force: Boolean = false) {
+        val request = previewCards.values.lastOrNull()
+        if (!force && request == requestedCards) return
+        val rendering = renderingPreview?.id
+        val previous = requestedCards
+        // A normal redirect updates this same window's committed URL while its
+        // first page is loading. Keep that compositor, and bind the saved frame
+        // to the final URL instead of cancelling/reloading the real session.
+        if (!force && rendering != null && request != null && previous != null && request.preload == previous.preload &&
+            request.keys.size == previous.keys.size && request.keys.zip(previous.keys).all { (a, b) ->
+                a == b || (a.window == rendering && b.window == rendering && a.profile == b.profile && a.desktop == b.desktop)
+            }) { requestedCards = request; return }
+        cancelPreviewWork()
+        requestedCards = request
+        if (request == null || !previewOwnerReady()) return
+        val batch = previewBatch
+        previewRead = imagesScope.launch {
+            for (key in request.keys) {
+                if (batch != previewBatch || !ownsPreview(key)) return@launch
+                if (previewKeys[key.window] != key || previews[key.window] == null) {
+                    val bitmap = withContext(previewIo) {
+                        previewStore.read(key)?.let { bytes ->
+                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                            if (bounds.outWidth in 1..360 && bounds.outHeight in 1..720)
+                                BitmapFactory.decodeByteArray(bytes, 0, bytes.size) else null
+                        }
+                    }
+                    if (bitmap != null) try {
+                        if (batch == previewBatch && ownsPreview(key)) retainPreview(key, bitmap, persist = false)
+                    } finally { bitmap.recycle() }
+                }
+            }
+            if (batch != previewBatch || !request.preload || !overviewVisible || !previewOwnerReady()) return@launch
+            waitingPreviews.addAll(request.keys.filter { previewKeys[it.window] != it || previews[it.window] == null })
+            startNextPreview()
+        }
+    }
+
+    private fun retainPreview(key: HomePreviewKey, bitmap: Bitmap, persist: Boolean) {
+        if (!ownsPreview(key) || bitmap.isRecycled || bitmap.width < 2 || bitmap.height < 2) return
+        // Ignore transparent/empty compositor buffers without throwing away the
+        // last successful page. Coloured pages and real text remain admissible.
+        val colors = (1..5).flatMap { y -> (1..5).map { x -> bitmap.getPixel(bitmap.width * x / 6, bitmap.height * y / 6) } }
+        if (colors.all { android.graphics.Color.alpha(it) < 200 } || colors.all { it == android.graphics.Color.WHITE } ||
+            colors.all { it == android.graphics.Color.BLACK }) return
+        val scale = minOf(1f, 360f / bitmap.width, 720f / bitmap.height)
+        val width = (bitmap.width * scale).toInt().coerceAtLeast(1)
+        val height = (bitmap.height * scale).toInt().coerceAtLeast(1)
+        val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
+        // The source callback owns and recycles its bitmap. Compose keeps its
+        // own immutable copy until the cache entry naturally leaves memory.
+        val preview = scaled.copy(Bitmap.Config.ARGB_8888, false)
+        if (scaled !== bitmap) scaled.recycle()
+        previews[key.window] = preview; previewKeys[key.window] = key
+        previewOrder.remove(key.window); previewOrder.add(key.window)
+        while (previewOrder.size > 32) {
+            val id = previewOrder.removeAt(0); previews.remove(id); previewKeys.remove(id)
+        }
+        if (persist) {
+            val generation = imageGeneration
+            imagesScope.launch {
+                // Encoding has its own immutable source so memory eviction never
+                // recycles a bitmap while the IO dispatcher is reading it.
+                val bytes = withContext(previewIo) { ByteArrayOutputStream().use { out ->
+                    if (preview.compress(Bitmap.CompressFormat.PNG, 100, out)) out.toByteArray() else null
+                } }
+                if (bytes != null && generation == imageGeneration && ownsStoredPreview(key))
+                    withContext(previewIo) { previewStore.write(key, bytes) }
+            }
+        }
+    }
+
+    private fun schedulePagePreview(delayMs: Long = 180) {
+        pagePreviewPending?.let(previewHandler::removeCallbacks)
+        pagePreviewPending = Runnable { pagePreviewPending = null; if (!overviewVisible) captureCurrentPreview() }
+            .also { previewHandler.postDelayed(it, delayMs) }
+    }
+
+    private fun startNextPreview() {
+        if (renderingPreview != null || !ready || !overviewVisible || !previewOwnerReady()) return
+        while (waitingPreviews.isNotEmpty()) {
+            val key = waitingPreviews.removeFirst()
+            if (!ownsPreview(key) || !attemptedPreviews.add(key) || previewKeys[key.window] == key) continue
+            val existing = sessions[key.window]
+            // An existing user session may contain a form, scroll position or a
+            // playing video. Only untouched preview sessions can use this path.
+            if (existing != null && !warmPreviews.containsKey(existing)) continue
+            while (warmPreviews.size >= 12 && existing == null) {
+                val oldest = warmPreviews.entries.first()
+                sessions.remove(oldest.value.id); closeSession(oldest.key)
+            }
+            val window = state.windows.firstOrNull { it.id == key.window } ?: continue
+            if (window.roomId != state.activeRoomId) continue
+            val session = existing ?: create(window, true, forPreview = true)
+            val warm = warmPreviews[session] ?: continue
+            try {
+                val metrics = activity.resources.displayMetrics
+                val width = metrics.widthPixels.coerceIn(240, 1080)
+                val height = (metrics.heightPixels.toLong() * width / metrics.widthPixels.coerceAtLeast(1)).toInt().coerceIn(320, 2160)
+                renderingPreview = warm
+                previewSurface = HomePreviewSurface(session, width, height)
+                session.setFocused(false)
+                warm.audio.muteAudio(true)
+                session.setActive(true)
+                val batch = previewBatch
+                previewTimeout = Runnable { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }
+                    .also { previewHandler.postDelayed(it, 12000) }
+                if (existing == null || warm.needsLoad) { warm.needsLoad = false; session.loadUri(window.url) }
+                else previewHandler.postDelayed({ captureRenderedPreview(session) }, 250)
+                return
+            } catch (_: Exception) { finishPreview(stopLoading = true, advance = false) }
+        }
+    }
+    private fun captureRenderedPreview(session: GeckoSession) {
+        val warm = renderingPreview ?: return
+        val surface = previewSurface ?: return
+        val key = state.windows.firstOrNull { it.id == warm.id }?.let(::previewKey) ?: return
+        if (warm.session !== session || renderingCapturePending || !ownsPreview(key) || status[warm.id]?.loading != false) return
+        renderingCapturePending = true
+        val batch = previewBatch
+        try { surface.display.screenshot().aspectPreservingSize(360).capture().accept({ bitmap ->
+            if (bitmap != null) try {
+                if (batch == previewBatch && renderingPreview === warm && ownsPreview(key)) retainPreview(key, bitmap, persist = true)
+            } finally { bitmap.recycle() }
+            if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = false)
+        }, { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }) }
+        catch (_: Exception) { if (batch == previewBatch && renderingPreview === warm) finishPreview(stopLoading = true) }
+    }
+    private fun finishPreview(stopLoading: Boolean, advance: Boolean = true) {
+        previewTimeout?.let(previewHandler::removeCallbacks); previewTimeout = null
+        val warm = renderingPreview
+        renderingPreview = null; renderingCapturePending = false
+        runCatching { previewSurface?.close() }; previewSurface = null
+        if (warm != null && warmPreviews[warm.session] === warm) {
+            warm.audio.pause(); warm.audio.muteAudio(true)
+            if (stopLoading) { warm.needsLoad = true; warm.session.stop() }
+            warm.session.setActive(false)
+        }
+        if (advance) previewHandler.post { startNextPreview() }
+    }
+    private fun cancelPreviewWork(stopLoading: Boolean = true) {
+        previewBatch++; previewRead?.cancel(); previewRead = null; waitingPreviews.clear()
+        finishPreview(stopLoading = stopLoading, advance = false)
+    }
+    private fun promotePreview(window: HomeWindow, session: GeckoSession) {
+        if (renderingPreview?.session === session) cancelPreviewWork(stopLoading = false)
+        val warm = warmPreviews.remove(session) ?: return
+        session.settings.setSuspendMediaWhenInactive(false)
+        session.promptDelegate = promptDelegate; session.permissionDelegate = permissionDelegate
+        media.attach(session, window.id, window.privateMode, window.title, window.url)
+        val delegate = session.mediaSessionDelegate
+        warm.features?.let { features -> warm.handle?.let { delegate?.onFeatures(session, it, features) } }
+        warm.handle?.takeIf { it.isActive }?.let { handle ->
+            delegate?.onActivated(session, handle)
+            warm.metadata?.let { delegate?.onMetadata(session, handle, it) }
+        }
+        // Selecting a card restores ordinary playback policy, but never sends
+        // Play. The page and all of its retained state are the same session.
+        warm.audio.muteAudio(false)
     }
     fun iconForUrl(url: String): Bitmap? = HomeUrls.origin(url)?.let(siteIcons::get)
     fun requestIcon(url: String, candidate: String? = null) {
@@ -135,7 +381,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             }
         }
     }
-    private fun forgetImages(id: String) { previews.remove(id); icons.remove(id); previewOrder.remove(id) }
+    private fun forgetImages(id: String) {
+        previews.remove(id); previewKeys.remove(id); icons.remove(id); previewOrder.remove(id)
+        val profile = state.profileKey
+        imagesScope.launch(previewIo) { previewStore.remove(profile, id) }
+    }
 
     fun start() {
         if (disposed || ready || starting) return
@@ -145,7 +395,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         filter.install(runtime).accept({
             starting = false
             if (disposed) return@accept
-            ready = true; startupError = null; activate()
+            ready = true; startupError = null; activate(); refreshPreviewCards(force = true)
         }, {
             starting = false
             if (disposed) return@accept
@@ -167,6 +417,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             activeSession = null; fullScreen = false; return
         }
         val session = sessions[w.id] ?: create(w, true).also { it.loadUri(w.url) }
+        if (!overviewVisible) promotePreview(w, session)
         // Only hidden sessions become inactive. Do not suspend the selected
         // document immediately after loadUri, before its native host attaches.
         sessions.values.filter { it !== session }.forEach { it.setActive(false) }
@@ -176,25 +427,28 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun open(input: String, newWindow: Boolean = false, isPrivate: Boolean = state.privateMode) {
         val url = HomeUrls.address(input, state.searchEngine)
         if (url == null) { status[state.activeWindowId] = currentStatus.copy(error = state.text("Этот адрес нельзя открыть", "This address cannot be opened")); return }
+        captureCurrentPreview(); cancelPreviewWork(); attemptedPreviews.clear()
         if (newWindow || state.current == null) {
             if (!canAddWindow()) return
             state.newWindow(isPrivate)
         }
         documentEpoch++; onPrivacyChanged?.invoke()
         val id = state.activeWindowId
+        val oldUrl = state.current?.url
         state.updateWindow(id) { it.copy(url = url, title = "") }
         overviewVisible = url == HomeUrls.START
-        forgetImages(id)
+        if (oldUrl != url) forgetImages(id)
         manifests.remove(id)
         status[id] = PageStatus(loading = url != HomeUrls.START)
         if (url == HomeUrls.START) { sessions.remove(id)?.let(::closeSession); activeSession = null; fullScreen = false; return }
         if (!ready) return
         val w = state.current ?: return
         val session = sessions[id] ?: create(w, true)
+        promotePreview(w, session)
         session.loadUri(url); activate()
     }
-    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; state.newWindow(privateMode); overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
-    fun select(id: String) { state.selectWindow(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; captureCurrentPreview(); cancelPreviewWork(); attemptedPreviews.clear(); state.newWindow(privateMode); overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun select(id: String) { captureCurrentPreview(); state.selectWindow(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
     /** Reveal the exact existing player. A stale source never creates or reloads a window. */
     fun openMediaSource(sourceId: String): Boolean {
         if (disposed || !ready) return false
@@ -206,13 +460,16 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun selectRoom(id: String) {
         if (state.windows.none { !it.privateMode && it.roomId == id } && !canAddWindow()) return
+        captureCurrentPreview()
         state.selectRoom(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun close(id: String) {
+        if (renderingPreview?.id == id) cancelPreviewWork()
         sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id)
         state.closeWindow(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun closePrivate() {
+        cancelPreviewWork()
         state.windows.filter { it.privateMode }.map { it.id }.forEach { id -> sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id) }
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
@@ -220,9 +477,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun switchProfile(key: String) {
         if (disposed) return
+        cancelPreviewWork(); previewCards.clear(); requestedCards = null; attemptedPreviews.clear()
         val closing = sessions.values.toList()
         sessions.clear(); activeSession = null; status.clear(); manifests.clear()
-        imageGeneration++; previews.clear(); icons.clear(); siteIcons.clear(); attemptedIcons.clear(); previewOrder.clear()
+        imageGeneration++; previews.clear(); previewKeys.clear(); icons.clear(); siteIcons.clear(); attemptedIcons.clear(); previewOrder.clear()
         closing.forEach(::closeSession)
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
@@ -234,6 +492,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun forward() { activeSession?.goForward() }
     fun desktopMode(enabled: Boolean) {
         val id = state.activeWindowId; state.updateWindow(id) { it.copy(desktopMode = enabled) }
+        forgetImages(id)
         activeSession?.settings?.let { settings ->
             settings.userAgentMode = if (enabled) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE
             settings.viewportMode = if (enabled) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
@@ -241,29 +500,49 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         reload()
     }
     fun dispose() {
+        cancelPreviewWork(); pagePreviewPending?.let(previewHandler::removeCallbacks)
+        (activity as? LifecycleOwner)?.lifecycle?.removeObserver(previewLifecycle)
+        activity.window.decorView.viewTreeObserver.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(previewFocus)
         disposed = true
         media.dispose()
-        imageGeneration++; imagesScope.cancel(); previews.clear(); icons.clear(); siteIcons.clear(); currentView = null
+        imageGeneration++; imagesScope.cancel(); previews.clear(); previewKeys.clear(); previewCards.clear(); icons.clear(); siteIcons.clear(); currentView = null
         val closing = sessions.values.toList()
         state.persist(); sessions.clear(); activeSession = null
         closing.forEach(::closeSession)
         runtime.storageController.clearDataForSessionContext(privateContext)
     }
-    private fun create(w: HomeWindow, openNow: Boolean): GeckoSession {
+    private fun create(w: HomeWindow, openNow: Boolean, forPreview: Boolean = false): GeckoSession {
         val settings = GeckoSessionSettings.Builder()
             .contextId(if (w.privateMode) privateContext else state.profileKey)
             .usePrivateMode(w.privateMode)
             // Browsing another room or turning off the display must not suspend the player.
-            .suspendMediaWhenInactive(false)
+            .suspendMediaWhenInactive(forPreview)
             .userAgentMode(if (w.desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
             .viewportMode(if (w.desktopMode) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .build()
         val session = MediaGeckoSession(settings)
         sessions[w.id] = session
-        media.attach(session, w.id, w.privateMode, w.title, w.url)
+        if (forPreview) {
+            val warm = WarmPreview(w.id, session)
+            warmPreviews[session] = warm
+            // Queue muting before loadUri, not after an autoplay event. The
+            // delegate additionally pauses any script which attempts playback.
+            warm.audio.muteAudio(true)
+            session.mediaSessionDelegate = object : MediaSession.Delegate {
+                override fun onActivated(s: GeckoSession, media: MediaSession) {
+                    if (warmPreviews[s] === warm) { warm.handle = media; media.muteAudio(true); media.pause() }
+                }
+                override fun onDeactivated(s: GeckoSession, media: MediaSession) { if (warmPreviews[s] === warm) warm.handle = media }
+                override fun onPlay(s: GeckoSession, media: MediaSession) { if (warmPreviews[s] === warm) { media.muteAudio(true); media.pause() } }
+                override fun onMetadata(s: GeckoSession, media: MediaSession, meta: MediaSession.Metadata) { if (warmPreviews[s] === warm) warm.metadata = meta }
+                override fun onFeatures(s: GeckoSession, media: MediaSession, features: Long) { if (warmPreviews[s] === warm) warm.features = features }
+            }
+        } else media.attach(session, w.id, w.privateMode, w.title, w.url)
         fun owns(s: GeckoSession) = !disposed && sessions[w.id] === s
-        session.promptDelegate = promptDelegate
-        session.permissionDelegate = permissionDelegate
+        // No user-facing prompt or permission decision can originate in the
+        // preview queue. Normal delegates are restored only by selection.
+        session.promptDelegate = if (forPreview) null else promptDelegate
+        session.permissionDelegate = if (forPreview) null else permissionDelegate
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
                 if (owns(s) && url != null && HomeUrls.origin(url) != null) {
@@ -275,14 +554,16 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onCanGoForward(s: GeckoSession, canGoForward: Boolean) { if (owns(s)) update(w.id) { it.copy(forward = canGoForward) } }
             override fun onLoadRequest(s: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
                 if (!owns(s)) return GeckoResult.fromValue(AllowOrDeny.DENY)
+                if (warmPreviews.containsKey(s) && request.uri != "about:blank" && !HomeUrls.safeToRemember(request.uri))
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
                 val scheme = Uri.parse(request.uri).scheme?.lowercase()
                 if (scheme in setOf("https", "http") && HomeUrls.origin(request.uri) != null) return GeckoResult.fromValue(AllowOrDeny.ALLOW)
                 if (request.uri == "about:blank") return GeckoResult.fromValue(AllowOrDeny.ALLOW)
-                if (request.hasUserGesture && scheme in setOf("tel", "mailto", "sms", "geo", "market")) onExternalLink?.invoke(request.uri)
+                if (!warmPreviews.containsKey(s) && request.hasUserGesture && scheme in setOf("tel", "mailto", "sms", "geo", "market")) onExternalLink?.invoke(request.uri)
                 return GeckoResult.fromValue(AllowOrDeny.DENY)
             }
             override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
-                if (!owns(s) || (uri != "about:blank" && HomeUrls.origin(uri) == null) || state.windows.size >= 1000) return null
+                if (!owns(s) || warmPreviews.containsKey(s) || (uri != "about:blank" && HomeUrls.origin(uri) == null) || state.windows.size >= 1000) return null
                 val next = state.newWindow(w.privateMode, uri)
                 overviewVisible = false
                 documentEpoch++; onPrivacyChanged?.invoke()
@@ -303,25 +584,30 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             }
         }
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
-            override fun onPageStart(s: GeckoSession, url: String) { if (!owns(s)) return; if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
+            override fun onPageStart(s: GeckoSession, url: String) { if (!owns(s)) return; contentPainted.remove(s); if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
             override fun onProgressChange(s: GeckoSession, progress: Int) { if (owns(s)) update(w.id) { it.copy(progress = progress) } }
             override fun onPageStop(s: GeckoSession, success: Boolean) {
                 if (!owns(s)) return
                 update(w.id) { it.copy(loading = false, progress = 100) }
                 if (success) state.windows.firstOrNull { it.id == w.id }?.let {
-                    state.rememberVisit(it)
+                    if (!warmPreviews.containsKey(s)) state.rememberVisit(it)
                     if (!it.privateMode) requestIcon(it.url)
-                    if (s === activeSession) currentView?.postDelayed({ if (!disposed && s === activeSession) captureCurrentPreview() }, 350)
+                    if (renderingPreview?.session === s) previewHandler.postDelayed({ captureRenderedPreview(s) }, 350)
+                    else if (s === activeSession) schedulePagePreview(350)
                 }
+                if (!success && renderingPreview?.session === s) finishPreview(stopLoading = true)
             }
             override fun onSecurityChange(s: GeckoSession, securityInfo: GeckoSession.ProgressDelegate.SecurityInformation) { if (owns(s)) update(w.id) { it.copy(secure = securityInfo.isSecure && !securityInfo.isException) } }
         }
         session.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onFirstComposite(s: GeckoSession) {
-                if (owns(s) && s === activeSession) currentView?.notifyAccessibilitySubtreeChanged(s)
+                if (owns(s) && s === activeSession) { currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350) }
+                if (owns(s) && renderingPreview?.session === s) previewHandler.postDelayed({ captureRenderedPreview(s) }, 350)
             }
             override fun onFirstContentfulPaint(s: GeckoSession) {
-                if (owns(s) && s === activeSession) currentView?.notifyAccessibilitySubtreeChanged(s)
+                if (owns(s)) contentPainted.add(s)
+                if (owns(s) && s === activeSession) { currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350) }
+                if (owns(s) && renderingPreview?.session === s) previewHandler.postDelayed({ captureRenderedPreview(s) }, 350)
             }
             override fun onTitleChange(s: GeckoSession, title: String?) {
                 if (owns(s)) {
@@ -329,11 +615,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                     media.updateSource(s, title.orEmpty(), state.windows.firstOrNull { it.id == w.id }?.url.orEmpty())
                 }
             }
-            override fun onCloseRequest(s: GeckoSession) { if (owns(s)) close(w.id) }
+            override fun onCloseRequest(s: GeckoSession) { if (owns(s) && !warmPreviews.containsKey(s)) close(w.id) }
             override fun onFullScreen(s: GeckoSession, enabled: Boolean) { if (owns(s) && s === activeSession) fullScreen = enabled }
             override fun onExternalResponse(s: GeckoSession, response: WebResponse) {
                 val callback = onDownload
-                if (owns(s) && callback != null) callback(s, response) else response.body?.close()
+                if (owns(s) && !warmPreviews.containsKey(s) && callback != null) callback(s, response) else response.body?.close()
             }
             override fun onContextMenu(s: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) { if (owns(s) && s === activeSession) onContextMenu?.invoke(s, element) }
             override fun onWebAppManifest(s: GeckoSession, manifest: JSONObject) {
@@ -351,15 +637,24 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onCrash(s: GeckoSession) { if (owns(s)) broken(w.id) }
             override fun onKill(s: GeckoSession) { if (owns(s)) broken(w.id) }
         }
+        session.scrollDelegate = object : GeckoSession.ScrollDelegate {
+            override fun onScrollChanged(s: GeckoSession, scrollX: Int, scrollY: Int) {
+                if (owns(s) && s === activeSession && !overviewVisible) schedulePagePreview()
+            }
+        }
         if (openNow) session.open(runtime)
         return session
     }
     private fun broken(id: String) {
-        sessions.remove(id)?.let { media.detach(it); uploads.release(it) }
+        if (renderingPreview?.id == id) finishPreview(stopLoading = false)
+        sessions.remove(id)?.let { contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it) }
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
         if (state.activeWindowId == id) { activeSession = null; fullScreen = false }
     }
     private fun closeSession(session: GeckoSession) {
+        if (renderingPreview?.session === session) finishPreview(stopLoading = true, advance = false)
+        warmPreviews.remove(session)
+        contentPainted.remove(session)
         media.detach(session)
         session.close()
         uploads.release(session)

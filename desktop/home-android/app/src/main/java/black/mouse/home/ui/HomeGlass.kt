@@ -5,6 +5,7 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.Choreographer
 import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.View
@@ -37,20 +38,35 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
+import black.mouse.home.engine.browserEdgeFadeExtent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** One bounded actual page sample, drawn only inside the three floating capsules. */
-internal data class GlassFrame(val image: ImageBitmap, val bounds: Rect, val foreground: Color)
-internal data class BrowserGlassFrames(val address: GlassFrame? = null)
+internal data class GlassInk(val bounds: Rect, val foreground: Color)
+internal data class GlassFrame(
+    val image: ImageBitmap, val bounds: Rect, val foreground: Color,
+    val regionalInk: List<GlassInk> = emptyList(),
+    val sequence: Long = 0, val sampledAtNanos: Long = 0, val readyAtNanos: Long = 0,
+    val signature: Long = 0
+)
+/** Keep changing pixels in the draw phase; do not recompose the browser/session
+ * host, address editor and player for every copied compositor frame.
+ */
+@Stable internal class BrowserGlassFrames {
+    val address = mutableStateOf<GlassFrame?>(null)
+}
+internal data class GlassPresentation(
+    val sequence: Long, val sampledAtNanos: Long, val readyAtNanos: Long,
+    val drawnAtNanos: Long, val pixels: Int, val signature: Long
+)
 
 internal object GlassDiagnostics {
     var frames = 0L; private set
@@ -66,6 +82,16 @@ internal object GlassDiagnostics {
     val maxBarSamplePixels = 0
     val topLuminance = 0.0
     val bottomLuminance = 0.0
+    private val presentations = ArrayDeque<GlassPresentation>(480)
+    private var lastPresented = 0L
+    internal fun presentationSnapshot(afterSequence: Long) = presentations.filter { it.sequence > afterSequence }
+    internal fun presented(frame: GlassFrame) {
+        if (frame.sequence <= lastPresented) return
+        lastPresented = frame.sequence
+        if (presentations.size == 480) presentations.removeFirst()
+        presentations.addLast(GlassPresentation(frame.sequence, frame.sampledAtNanos, frame.readyAtNanos,
+            SystemClock.elapsedRealtimeNanos(), frame.image.width * frame.image.height, frame.signature))
+    }
     internal fun copied(pixels: Int, before: Double, after: Double) {
         frames++; maxSamplePixels = maxOf(maxSamplePixels, pixels); lastBlurredPixels = pixels
         sourceRoughness = before; blurredRoughness = after
@@ -73,24 +99,45 @@ internal object GlassDiagnostics {
 }
 
 private val pageCopyPending = AtomicBoolean(false)
-private val lastPageSampleAt = AtomicLong(0)
-private fun reserveSample(): Boolean {
-    val previous = lastPageSampleAt.get()
-    val now = SystemClock.elapsedRealtime()
-    return now - previous >= 200 && lastPageSampleAt.compareAndSet(previous, now)
+private const val MIN_SAMPLE_FRAME_NANOS = 16_666_666L
+private val glassMainHandler = Handler(Looper.getMainLooper())
+
+/** Observe the actual Android display clock, including under native UI tests.
+ * A Compose test clock must not advance an endless sampler ahead of the real
+ * Gecko compositor. Cancellation removes the one outstanding callback.
+ */
+private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine { continuation ->
+    val choreographer = Choreographer.getInstance()
+    val callback = Choreographer.FrameCallback { time ->
+        if (continuation.isActive) continuation.resume(time)
+    }
+    choreographer.postFrameCallback(callback)
+    continuation.invokeOnCancellation {
+        if (Looper.myLooper() === Looper.getMainLooper()) choreographer.removeFrameCallback(callback)
+        else glassMainHandler.post { choreographer.removeFrameCallback(callback) }
+    }
 }
 
-@Composable internal fun rememberBrowserGlass(activity: MainActivity, bounds: Rect?, enabled: Boolean): BrowserGlassFrames {
+@Composable internal fun rememberBrowserGlass(
+    activity: MainActivity, bounds: Rect?, enabled: Boolean, inkBounds: List<Rect> = emptyList()
+): BrowserGlassFrames {
     val state = activity.home
     val controller = activity.controller
     val page = state.current
-    var frames by remember(state.profileKey, page?.id, page?.url, state.privateMode, enabled) { mutableStateOf(BrowserGlassFrames()) }
+    val frames = remember(state.profileKey, page?.id, page?.url, state.privateMode, enabled) { BrowserGlassFrames() }
     val latestBounds by rememberUpdatedState(bounds)
+    val latestInkBounds by rememberUpdatedState(inkBounds)
     LaunchedEffect(activity, state.profileKey, page?.id, page?.url, state.privateMode, enabled) {
         if (!enabled || state.privateMode) return@LaunchedEffect
         activity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             try {
+                var lastSampleFrame = 0L
                 while (isActive) {
+                    // The display clock paces work; one awaited PixelCopy and one
+                    // bounded blur are in flight. Slow devices drop work instead
+                    // of queuing old frames. There is no 200ms sample/delay cycle.
+                    val frameTime = nextBrowserFrameNanos()
+                    if (frameTime - lastSampleFrame < MIN_SAMPLE_FRAME_NANOS) continue
                     val profile = state.profileKey
                     val windowId = state.activeWindowId
                     val epoch = controller.documentEpoch
@@ -101,6 +148,7 @@ private fun reserveSample(): Boolean {
                         activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                     val view = controller.visibleBrowserView()
                     val area = latestBounds
+                    val regions = latestInkBounds
                     if (valid() && view != null && area != null && !area.isEmpty) {
                         val surface = findSurface(view)
                         if (surface != null && surface.holder.surface.isValid) {
@@ -113,9 +161,11 @@ private fun reserveSample(): Boolean {
                                 val holder = surface.holder.surfaceFrame
                                 return surface.width == width && surface.height == height &&
                                     holder.width() == width && holder.height() == height && current.contentEquals(location) &&
-                                    latestBounds == area
+                                    latestBounds == area && latestInkBounds == regions
                             }
-                            if (intersects && sameGeometry() && reserveSample()) {
+                            if (intersects && sameGeometry()) {
+                                lastSampleFrame = frameTime
+                                val sampledAt = SystemClock.elapsedRealtimeNanos()
                                 val source = Rect(target).apply { offset(-location[0], -location[1]) }
                                 val scale = minOf(1f, 384f / target.width(), 192f / target.height())
                                 val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
@@ -125,6 +175,8 @@ private fun reserveSample(): Boolean {
                                 if (bitmap != null) {
                                     var before = 0.0; var after = 0.0
                                     var foreground = Color(0xFF202126)
+                                    var regionalInk = emptyList<GlassInk>()
+                                    var signature = 1L
                                     val rendered = try { withContext(Dispatchers.Default) {
                                         val pixels = IntArray(sampleWidth * sampleHeight)
                                         bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
@@ -132,22 +184,34 @@ private fun reserveSample(): Boolean {
                                         GlassPixels.blur(pixels, sampleWidth, sampleHeight, 3)
                                         after = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
                                         foreground = glassForeground(pixels)
-                                        Bitmap.createBitmap(pixels, sampleWidth, sampleHeight, Bitmap.Config.ARGB_8888)
-                                    } } finally { bitmap.recycle() }
+                                        for (index in pixels.indices step maxOf(1, pixels.size / 64))
+                                            signature = signature * 31 + pixels[index]
+                                        fun Rect.region() = GlassSampleRegion(left, top, right, bottom)
+                                        regionalInk = regions.mapNotNull { regionBounds ->
+                                            val region = PageControlsInk.sampleRegion(target.region(), regionBounds.region(), sampleWidth, sampleHeight)
+                                                ?: return@mapNotNull null
+                                            GlassInk(Rect(regionBounds), Color(PageControlsInk.foreground(pixels, sampleWidth, sampleHeight,
+                                                region.left, region.top, region.right, region.bottom)))
+                                        }
+                                        // Reuse the copy destination. Once published it is immutable;
+                                        // Compose/Android retain it until their old display list is done.
+                                        bitmap.setPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
+                                        bitmap
+                                    } } catch (failure: Throwable) { bitmap.recycle(); throw failure }
                                     if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
-                                        frames = BrowserGlassFrames(GlassFrame(rendered.asImageBitmap(), target, foreground))
                                         GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
-                                    } else { rendered.recycle(); frames = BrowserGlassFrames() }
+                                        frames.address.value = GlassFrame(rendered.asImageBitmap(), target, foreground, regionalInk,
+                                            GlassDiagnostics.frames, sampledAt, SystemClock.elapsedRealtimeNanos(), signature)
+                                    } else { rendered.recycle(); frames.address.value = null }
                                 }
-                            } else if (!intersects || !sameGeometry()) frames = BrowserGlassFrames()
-                        } else frames = BrowserGlassFrames()
-                    } else frames = BrowserGlassFrames()
-                    delay(200)
+                            } else frames.address.value = null
+                        } else { frames.address.value = null; delay(100) }
+                    } else { frames.address.value = null; delay(100) }
                 }
-            } finally { frames = BrowserGlassFrames() }
+            } finally { frames.address.value = null }
         }
     }
-    return if (enabled && !state.privateMode) frames else BrowserGlassFrames()
+    return frames
 }
 
 /** Opacity only at physical edges. No blur, copied website strips, hit targets,
@@ -157,9 +221,8 @@ private fun reserveSample(): Boolean {
     val background = MaterialTheme.colorScheme.background
     val color = if (background.luminance() < .3f) background else Color.White
     Box(modifier.testTag("home_page_edge_fade").drawBehind {
-        val reference = size.height * (70f / 1280f)
-        val top = maxOf(reference, topSafe * 1.4f).coerceAtMost(size.height / 3f)
-        val bottom = maxOf(reference, bottomSafe * 1.4f).coerceAtMost(size.height / 3f)
+        val top = browserEdgeFadeExtent(size.height, topSafe)
+        val bottom = browserEdgeFadeExtent(size.height, bottomSafe)
         drawRect(Brush.verticalGradient(0f to color, .5f to color, 1f to color.copy(alpha = 0f), endY = top), size = Size(size.width, top))
         drawRect(Brush.verticalGradient(0f to color.copy(alpha = 0f), .5f to color, 1f to color,
             startY = size.height - bottom, endY = size.height), topLeft = Offset(0f, size.height - bottom), size = Size(size.width, bottom))
@@ -185,7 +248,7 @@ private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, 
                 if (result == PixelCopy.SUCCESS && continuation.isActive)
                     continuation.resume(destination) { _, resource, _ -> resource?.recycle() }
                 else { destination.recycle(); if (continuation.isActive) continuation.resume(null) }
-            }, Handler(Looper.getMainLooper()))
+            }, glassMainHandler)
         } catch (failure: Throwable) {
             pageCopyPending.set(false); destination.recycle()
             if (failure is IllegalArgumentException) { if (continuation.isActive) continuation.resume(null) }
@@ -194,18 +257,20 @@ private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, 
     }
 
 /** The same ten-percent fill and directional edge as the Home glass. */
-internal fun Modifier.glassBackdrop(frame: GlassFrame?, tint: Color, radius: Dp = 0.dp): Modifier = composed {
+internal fun Modifier.glassBackdrop(frame: PageGlass?, tint: Color, radius: Dp = 0.dp): Modifier = composed {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { radius.toPx() }
     val fallback = MaterialTheme.colorScheme.background.copy(alpha = .78f)
     onGloballyPositioned { origin = it.positionInWindow() }.drawWithContent {
-        frame?.let {
+        val current = frame?.frame?.value
+        current?.let {
             drawImage(it.image, dstOffset = IntOffset((it.bounds.left - origin.x).roundToInt(), (it.bounds.top - origin.y).roundToInt()),
                 dstSize = IntSize(it.bounds.width(), it.bounds.height()))
+            GlassDiagnostics.presented(it)
         }
         // A private/secure or not-yet-painted frame cannot be sampled. A translucent
         // theme tint then keeps theme ink legible even on an opposite-color website.
-        drawRect(if (frame == null) fallback else tint.copy(alpha = .10f))
+        drawRect(if (current == null) fallback else tint.copy(alpha = .10f))
         if (radiusPx > 0f) drawRoundRect(Brush.linearGradient(listOf(Color.White.copy(alpha = .52f),
             Color.White.copy(alpha = .02f), Color.White.copy(alpha = .16f))),
             cornerRadius = CornerRadius(radiusPx), style = Stroke(width = .7.dp.toPx()))

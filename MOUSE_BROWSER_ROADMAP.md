@@ -1,30 +1,28 @@
 # Mouse — рабочая сводка
 
-06.12.2026 KRAT. **Поручение62 — Android UI по обратной связи владельца.** [Текущая задача](docs/desktop/2026-12-06-mouse662-interface.md). Mac/Windows/Linux/iOS/TV не менять и не выпускать.
+07.12.2026 KRAT. **Mac6.0.62 опубликован:** [задача](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/2026-12-06-macos-notebook-files-ui.md), [audit](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/evidence/mouse662-macos-publication.json), [история61](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/2026-12-06-macos-room-tabs-ui.md).
 
-## Android62 — в работе
+Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47687344913):685/685+native PASS. Publisher `dafae798`/[47689921789/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47689921789):5/5 SUCCESS; fresh install/61→62/сайт PASS. Release471469340/feed95bc2e3. 12 полных GET/447317487B + DMG сайта совпали;5122 прочих leaves сохранены.
 
-Ветка `mouse/android62-interface`,662/fixture663. FIG3/полный сайт/alpha-края/подвал/свайпы/стекло/outer40 сохранены. Фоновый звук: mediaPlayback/CPU lock,6мин locked gate и настройки батареи. Новое поручение: лёгкий стеклянный плеер с источником; шторка/lock-screen controls; открывать играющее окно без Дома.
+Дом/комнаты/уведомления, Блокнот/файлы/UI. Ad-hoc; физический Mac не проверен. Fresh HEIC кадр NOT_CONFIRMED, decoded верен; Source14 виден. Далее: Mac владельца.
 
-Source24 `8846898c`/run47657606046: 19/21 PASS, whole FAILURE (Shorts/TV); Source23 CANCELLED. [Raw review](docs/desktop/evidence/mouse662-source24-native.json). Source25: первый снимок видео после естественного цикла; idle=0 только вокруг timed HOME; оба блока проверяются до длинных групп. Production/readers прежние. Нужны полный native, signed661→662 и публикация; pins выключены.
+## Android63 — в работе
 
-## Android61 — опубликованная база
+[Задача63](docs/desktop/2026-12-07-mouse663-viewport-previews-glass.md): отступы fixed/sticky, превью окон, стекло при прокрутке. DOM/readers PASS; сборка/native/662→663/публикация PENDING. Только Android, публичная база62.
 
-6.0.61/code661 — public prerelease. Source `d63693a888a6fbbf08028ba05af4a2cd4cda4cfb`, run47533931518/1; prep47545701373/1; publish47548895310/1 — CI SUCCESS. [APK/подпись/upgrade/feed/site](docs/desktop/evidence/mouse661-final-publication.json), [история61](docs/desktop/2026-12-05-mouse661-android-figma-home.md). Mouse3 r40/r30;660→661 данные сохранены в AVD. YahooJP без подсказок. Подтверждение61 не доказывает новый контракт62.
+## Android62 — опубликован
 
-## Сохранённая база60
+06.12.2026,23:41 KRAT: Android6.0.62/code662 опубликован; source21/21/signed661→662/publisher/сайт PASS. [APK/хеши/история](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/2026-12-06-mouse662-android-publication.md), [audit](https://github.com/jeep-jim/OSMINOG/blob/9b43f4b09a1dd965427c5c3f0fb3f1c39eb77d9f/docs/desktop/evidence/mouse662-final-publication.json). Данные661 сохранены в AVD; полный public GET = signed APK. Release471349835, run47673021334/1. Mac61/Win56/Linux42/TV1.0.1 сохранены. Физические устройства не проверены; prerelease.
 
-Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+## Выпуск60
 
-Source21: Mac47467106644/1 + audit47468637487/1 PASS; Android47469164140/1 + audit47471118945/1 PASS. Оба релиза6.0.60, сайт, подпись и сохранение профиля приняты в CI/AVD. История failures сохранена; physical acceptance не заявлена.
+[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21/подпись/сайт/профиль PASS в CI/AVD; failures сохранены, физической приёмки нет.
 
-Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
+База сайта: Mac62/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 07.12, независимый полный DMG GET PASS, все три feed blobs совпали; прямой DNS blocked.
 
-Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md).
+## Выпуск59
 
-## Предыдущая публичная база59
-
-Предыдущие Mac/Android6.0.59 и TV1.0.1: [пакеты, подписи и история](docs/desktop/evidence/mouse659-final-publication.json). Старые bytes и остальные каналы сохранять.
+Mac/Android6.0.59, TV1.0.1. [Хеши, подписи, проверки и исходные failures](docs/desktop/evidence/mouse659-final-publication.json). Старые bytes/чужие каналы сохранять; CI/AVD — не физическая приёмка.
 
 Коллекция: 30 персонажей, 28 общих; Лев/Тая за второй ключ Mouse ID. Выбор/своё фото сохранять; официальный маскот исключён.
 
@@ -33,7 +31,7 @@ Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-l
 [Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
 
 - Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
-- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android61: 11 адаптеров подсказок; YahooJP — ручной поиск. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
+- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android: 11 адаптеров подсказок проверены на fixture; YahooJP — ручной поиск; native preview ещё открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
 - Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
 - Новая вкладка: страна → категории → сайты/иконки/партнёрки; draft/preview/publish/rollback, GLOBAL fallback/cache. Сохранять личные закладки/скрытия и явный выбор поиска.
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.

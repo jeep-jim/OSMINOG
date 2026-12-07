@@ -67,7 +67,7 @@ import kotlin.math.roundToInt
     activity: MainActivity,
     media: HomeMediaController.NowPlaying,
     overview: Boolean,
-    glassFrame: GlassFrame? = null,
+    glassFrame: PageGlass? = null,
     onBoundsChanged: (Rect) -> Unit = {}
 ) {
     val state = activity.home

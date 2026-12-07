@@ -1,0 +1,396 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
+import android.os.Build
+import android.os.SystemClock
+import android.view.WindowManager
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import black.mouse.home.engine.HomePreviewKey
+import black.mouse.home.engine.HomePreviewStore
+import black.mouse.home.engine.previewSha
+import black.mouse.home.model.HomeUrls
+import black.mouse.home.model.HomeWindow
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.UUID
+import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Actual Gecko pages and original native frames. No physical-phone acceptance. */
+@RunWith(AndroidJUnit4::class)
+class HomePreview63NativeTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private lateinit var activity: MainActivity
+    private var fixtureBase = ""
+    private val fixtureProfiles = mutableSetOf<String>()
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+    private val store get() = HomePreviewStore(File(context.noBackupFilesDir, "home-previews-v1"))
+    private fun <T> onMain(action: () -> T): T {
+        var value: Result<T>? = null
+        instrumentation.runOnMainSync { value = runCatching(action) }
+        return requireNotNull(value).getOrThrow()
+    }
+    private fun current(): MainActivity = onMain {
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            .filterIsInstance<MainActivity>().singleOrNull()?.takeUnless { it.isFinishing || it.isDestroyed }
+    }.let { requireNotNull(it) }.also { activity = it }
+    private fun eventually(message: String, timeout: Long = 20000, condition: () -> Boolean) {
+        val end = SystemClock.elapsedRealtime() + timeout
+        while (SystemClock.elapsedRealtime() < end) {
+            compose.waitForIdle()
+            if (condition()) return
+            SystemClock.sleep(100)
+        }
+        fail(message)
+    }
+    private fun click(tag: String) {
+        HomeNativeNavigation.action(device, tag, settle = { compose.waitForIdle() }).click()
+        compose.waitForIdle()
+    }
+    private fun window(id: String) = onMain { activity.home.windows.single { it.id == id } }
+    private fun normalWindows() = onMain { activity.home.windows.filterNot { it.privateMode }
+        .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() }
+    private fun preview(id: String) = onMain { activity.controller.previewFor(activity.home.windows.single { it.id == id }) }
+    private fun key(id: String) = requireNotNull(onMain { HomePreviewKey.of(activity.home.profileKey, activity.home.windows.single { it.id == id }) })
+    private fun encoded(id: String) = store.read(key(id))
+    private fun bounds(rect: Rect) = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))
+    private fun composeBounds(tag: String): Rect {
+        val r = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val offset = onMain { IntArray(2).also(activity.window.decorView::getLocationOnScreen) }
+        return Rect(r.left.roundToInt() + offset[0], r.top.roundToInt() + offset[1],
+            r.right.roundToInt() + offset[0], r.bottom.roundToInt() + offset[1])
+    }
+    private data class FrameOwner(val activity: MainActivity, val profile: String, val window: String, val url: String,
+                                  val overview: Boolean, val windows: List<String>)
+    private fun freezeOwner() = onMain { FrameOwner(activity, activity.home.profileKey, activity.home.activeWindowId,
+        activity.home.current?.url.orEmpty(), activity.controller.overviewVisible,
+        activity.home.windows.filterNot { it.privateMode }.map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted()) }
+    private fun guard(expected: FrameOwner): JSONObject = onMain {
+        val values = linkedMapOf(
+            "activityResumed" to (ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull() === activity),
+            "focused" to activity.hasWindowFocus(),
+            "sameProfile" to (activity.home.profileKey in fixtureProfiles),
+            "publicMode" to !activity.home.privateMode,
+            "nonSecure" to (activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0),
+            "accountUnlocked" to (activity.accountReady && !activity.startupLocked),
+            "controllerReady" to activity.controller.ready,
+            "sameActivity" to (activity === expected.activity),
+            "sameOwnerProfile" to (activity.home.profileKey == expected.profile),
+            "sameWindow" to (activity.home.activeWindowId == expected.window),
+            "sameUrl" to (activity.home.current?.url == expected.url),
+            "samePresentation" to (activity.controller.overviewVisible == expected.overview),
+            "sameWorkspace" to (activity.home.windows.filterNot { it.privateMode }
+                .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() == expected.windows),
+            "ownedFixtureUrl" to (expected.url == HomeUrls.START || Regex(Regex.escape(fixtureBase) + "/preview-[abc]").matches(expected.url)),
+            "pageSessionBound" to (expected.overview || (activity.controller.activeSession != null &&
+                activity.controller.visibleBrowserView()?.session === activity.controller.activeSession)))
+        JSONObject(values).put("allowed", values.values.all { it })
+    }
+    private fun binding(file: File, bitmap: Bitmap? = null): JSONObject = JSONObject()
+        .put("file", file.name).put("size", file.length()).put("sha256", previewSha(file.readBytes())).also {
+            if (bitmap != null) it.put("width", bitmap.width).put("height", bitmap.height)
+        }
+    private fun probes(bitmap: Bitmap, r: Rect): JSONArray = JSONArray().also { rows ->
+        for (y in listOf(55, 70, 85)) for (x in listOf(23, 77)) {
+            val px = r.left + r.width() * x / 100; val py = r.top + r.height() * y / 100
+            rows.put(JSONObject().put("x", px).put("y", py).put("argb", bitmap.getPixel(px, py)))
+        }
+    }
+    private fun matches(rows: JSONArray, page: String): Boolean {
+        val colors = PreviewPages.colors.getValue(page)
+        return (0 until rows.length()).all { index ->
+            val actual = rows.getJSONObject(index).getInt("argb"); val expected = colors[index % 2]
+            listOf(0, 8, 16, 24).all { shift -> abs((actual ushr shift and 255) - (expected ushr shift and 255)) <= 18 }
+        }
+    }
+    private fun frame(phase: String, cards: List<Pair<String, String>> = emptyList(),
+                      page: Pair<String, String>? = null, absent: Boolean = false): JSONObject {
+        val end = SystemClock.elapsedRealtime() + 15000
+        val expectedOwner = freezeOwner()
+        val png = File(evidence, "home63-preview-$phase.png"); val xml = File(evidence, "home63-preview-$phase.xml")
+        png.delete(); xml.delete()
+        while (SystemClock.elapsedRealtime() < end) {
+            compose.waitForIdle()
+            val before = guard(expectedOwner); check(before.getBoolean("allowed"))
+            val cardBounds = cards.map { (id, name) -> Triple(id, name,
+                composeBounds("home_grid_window_$id") to composeBounds("home_grid_preview_$id")) }
+            val pageBounds = if (page == null) null else onMain { requireNotNull(activity.controller.browserBounds()) }
+            val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+            try {
+                check(guard(expectedOwner).getBoolean("allowed"))
+                val rows = JSONArray()
+                var pixelsMatch = true
+                for ((id, name, rectangles) in cardBounds) {
+                    val samples = probes(bitmap, rectangles.second)
+                    val present = preview(id) != null
+                    pixelsMatch = pixelsMatch && present != absent && (matches(samples, name) != absent)
+                    rows.put(JSONObject().put("windowId", id).put("page", name).put("bounds", bounds(rectangles.first))
+                        .put("imageBounds", bounds(rectangles.second)).put("previewPresent", present).put("probes", samples))
+                }
+                val pageRow = page?.let { (id, name) ->
+                    val samples = probes(bitmap, requireNotNull(pageBounds))
+                    pixelsMatch = pixelsMatch && matches(samples, name)
+                    JSONObject().put("windowId", id).put("page", name).put("bounds", bounds(pageBounds)).put("probes", samples)
+                }
+                if (pixelsMatch && guard(expectedOwner).getBoolean("allowed")) {
+                    try {
+                        png.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                        check(guard(expectedOwner).getBoolean("allowed"))
+                        device.dumpWindowHierarchy(xml)
+                        check(guard(expectedOwner).getBoolean("allowed"))
+                        val result = JSONObject().put("phase", phase).put("screenshot", binding(png, bitmap)).put("hierarchy", binding(xml))
+                            .put("profile", expectedOwner.profile).put("activeWindowId", expectedOwner.window).put("url", expectedOwner.url)
+                            .put("windowSnapshot", JSONArray(expectedOwner.windows)).put("overview", expectedOwner.overview).put("captureGuard", before)
+                            .put("cards", rows).put("page", pageRow ?: JSONObject.NULL)
+                        check(guard(expectedOwner).getBoolean("allowed"))
+                        return result
+                    } catch (error: Throwable) { png.delete(); xml.delete(); throw error }
+                }
+            } finally { bitmap.recycle() }
+            SystemClock.sleep(100)
+        }
+        error("The real $phase frame never displayed its expected page pixels")
+    }
+    private fun cacheFile(name: String, bytes: ByteArray): JSONObject {
+        val file = File(evidence, "home63-preview-cache-$name.png").apply { writeBytes(bytes) }
+        val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+        return try { binding(file, bitmap).put("probes", probes(bitmap, Rect(0, 0, bitmap.width, bitmap.height))) }
+        finally { bitmap.recycle() }
+    }
+    private fun form(value: String? = null): String {
+        val node = device.findObject(By.desc("Retained preview text"))
+            ?: device.findObject(By.clazz("android.widget.EditText").textStartsWith("retained-"))
+            ?: error("The real Gecko form is missing")
+        if (value != null) {
+            node.click()
+            eventually("The real page editor and keyboard must be focused") {
+                device.findObject(By.desc("Retained preview text"))?.isFocused == true && onMain {
+                    ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+                }
+            }
+            requireNotNull(device.findObject(By.desc("Retained preview text"))).text = value
+            device.pressBack()
+            eventually("The keyboard must close without navigating the page") {
+                onMain { ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == false }
+            }
+        }
+        return requireNotNull(requireNotNull(device.findObject(By.desc("Retained preview text")) ?: device.findObject(By.text(value ?: node.text))).text)
+    }
+
+    @Test fun lastPagePreviewsSurviveAndFillBeforeSelection() {
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device, settle = { compose.waitForIdle() })
+        eventually("Unlocked Home must be ready") { runCatching { current(); onMain { activity.accountReady && !activity.startupLocked && activity.controller.ready } }.getOrDefault(false) }
+        val originalProfile = onMain { activity.home.profileKey }
+        val originalWindows = normalWindows()
+        val originalTheme = onMain { activity.home.theme }; val originalLanguage = onMain { activity.home.language }
+        val fixture = PreviewPages()
+        fixtureBase = fixture.url("a").substringBeforeLast('/')
+        val proof = JSONObject().put("schema", "mouse-home63-window-previews/v1").put("fixture", true)
+            .put("physicalPhoneVerified", false).put("actualNativeUi", true).put("nativeTestMethods", 1)
+            .put("package", context.packageName).put("versionCode", BuildConfig.VERSION_CODE).put("sdk", Build.VERSION.SDK_INT)
+            .put("passed", false)
+        val frames = JSONArray()
+        try {
+            val fixtureProfile = onMain { activity.home.newGuest().also { fixtureProfiles.add(it); activity.controller.switchProfile(it) }
+                .also { activity.home.chooseTheme("light"); activity.home.chooseLanguage("en") } }
+            HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = { compose.waitForIdle() })
+            onMain { activity.controller.open(fixture.url("a")) }
+            val a = onMain { activity.home.activeWindowId }
+            eventually("The actual first page must finish") { onMain { !activity.controller.currentStatus.loading && activity.controller.visibleBrowserView() != null } && device.hasObject(By.desc("Retained preview text")) }
+            assertEquals("unsent-preview-a", form("unsent-preview-a"))
+            val originalSession = onMain { requireNotNull(activity.controller.activeSession) }
+            val getsBeforeHome = fixture.count("a"); assertEquals(1, getsBeforeHome)
+            frames.put(frame("loaded", page = a to "a"))
+            click("home_burrow")
+            eventually("Home must retain the first real page image") { preview(a) != null && encoded(a) != null }
+            frames.put(frame("home", listOf(a to "a")))
+            click("home_grid_window_$a")
+            eventually("The old page must return without a new session") { onMain { activity.controller.visibleBrowserView()?.session === originalSession } && device.hasObject(By.desc("Retained preview text")) }
+            assertEquals("unsent-preview-a", form())
+            proof.put("retainedForm", JSONObject().put("valueBefore", "unsent-preview-a").put("valueAfter", form())
+                .put("sessionBefore", System.identityHashCode(originalSession)).put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) })
+                .put("pageGetsBefore", getsBeforeHome).put("pageGetsAfter", fixture.count("a")))
+            onMain { activity.controller.newWindow(false) }
+            val blank = onMain { activity.home.activeWindowId }
+            eventually("The retained cache must be durable") { encoded(a) != null }
+            val originalCache = requireNotNull(encoded(a))
+            val getsBeforeRecreate = fixture.count("a")
+            val oldActivity = activity
+            val oldController = onMain { activity.controller }
+            val restoreStart = SystemClock.elapsedRealtime()
+            onMain { activity.recreate() }
+            eventually("A new controller must restore Home from disk before selecting a page") {
+                runCatching { current(); activity !== oldActivity && onMain { activity.controller !== oldController &&
+                    activity.home.profileKey == fixtureProfile && activity.home.activeWindowId == blank && activity.controller.overviewVisible &&
+                    activity.accountReady && !activity.startupLocked && activity.controller.ready } && preview(a) != null }.getOrDefault(false)
+            }
+            val restoredCache = requireNotNull(encoded(a))
+            assertArrayEquals(originalCache, restoredCache)
+            assertEquals(getsBeforeRecreate, fixture.count("a"))
+            assertFalse(onMain { activity.controller.sessions.containsKey(a) })
+            frames.put(frame("restored", listOf(a to "a")))
+            proof.put("restore", JSONObject().put("newActivity", activity !== oldActivity).put("newController", onMain { activity.controller !== oldController })
+                .put("windowId", a).put("selectedWindowId", blank).put("pageGetsBefore", getsBeforeRecreate).put("pageGetsAfter", fixture.count("a"))
+                .put("pageSessionCreated", false).put("elapsedMs", SystemClock.elapsedRealtime() - restoreStart)
+                .put("original", cacheFile("original", originalCache)).put("restored", cacheFile("restored", restoredCache)))
+            // Keep one real user form alive while the other cards fill. It must
+            // retain its exact session, current selection and unsent value.
+            click("home_grid_window_$a")
+            eventually("The explicitly selected page must be usable") { onMain { !activity.controller.currentStatus.loading && activity.controller.visibleBrowserView() != null } && device.hasObject(By.desc("Retained preview text")) }
+            assertEquals("unsent-during-queue", form("unsent-during-queue"))
+            val userSession = onMain { requireNotNull(activity.controller.activeSession) }
+            click("home_burrow")
+            val room = onMain { activity.home.activeRoomId }
+            val b = HomeWindow(roomId = room, url = fixture.url("b"), title = "Preview B")
+            val c = HomeWindow(roomId = room, url = fixture.url("c"), title = "Preview C")
+            onMain { activity.home.windows.addAll(listOf(b, c)); activity.home.changed() }
+            val beforeQueue = normalWindows()
+            val selectedBeforeQueue = onMain { activity.home.activeWindowId }
+            eventually("Both never-selected visible pages must acquire real previews", 45000) { preview(b.id) != null && preview(c.id) != null && encoded(b.id) != null && encoded(c.id) != null }
+            assertEquals(beforeQueue, normalWindows())
+            assertEquals(selectedBeforeQueue, onMain { activity.home.activeWindowId })
+            assertSame(userSession, onMain { activity.controller.activeSession })
+            assertEquals(1, fixture.count("b")); assertEquals(1, fixture.count("c")); assertEquals(1, fixture.maxConcurrent())
+            frames.put(frame("preloaded", listOf(a to "a", b.id to "b", c.id to "c")))
+            val bSession = onMain { requireNotNull(activity.controller.sessions[b.id]) }
+            val getsBeforeSelection = fixture.count("b")
+            proof.put("queue", JSONObject().put("windowsBefore", JSONArray(beforeQueue)).put("windowsAfter", JSONArray(normalWindows()))
+                .put("selectedBefore", selectedBeforeQueue).put("selectedAfter", onMain { activity.home.activeWindowId })
+                .put("sessionBefore", System.identityHashCode(userSession)).put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) })
+                .put("preloadedIds", JSONArray(listOf(b.id, c.id))).put("pageGets", JSONObject().put("b", fixture.count("b")).put("c", fixture.count("c")))
+                .put("maximumConcurrentPageRequests", fixture.maxConcurrent()).put("requests", fixture.requests()))
+            click("home_grid_window_${b.id}")
+            eventually("Selecting a filled card must transfer its exact session") { onMain { activity.controller.visibleBrowserView()?.session === bSession } && device.hasObject(By.desc("Retained preview text")) }
+            assertEquals("retained-b-1", form())
+            assertEquals(1, fixture.count("b"))
+            frames.put(frame("selected", page = b.id to "b"))
+            proof.put("selection", JSONObject().put("windowId", b.id).put("sessionBefore", System.identityHashCode(bSession))
+                .put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) }).put("pageGetsBefore", getsBeforeSelection)
+                .put("pageGetsAfter", fixture.count("b")).put("formValue", form()))
+            onMain { activity.controller.select(a) }
+            eventually("The queued work must preserve the original user form") { device.hasObject(By.desc("Retained preview text")) && onMain { activity.controller.visibleBrowserView()?.session === userSession } }
+            assertEquals("unsent-during-queue", form())
+            proof.getJSONObject("queue").put("retainedFormAfter", form())
+
+            val privateId = onMain { activity.controller.open(fixture.url("private"), newWindow = true, isPrivate = true); activity.home.activeWindowId }
+            eventually("The private fixture must own its real page") { onMain { activity.home.privateMode && !activity.controller.currentStatus.loading && activity.controller.activeSession != null } }
+            val filesBeforePrivateCapture = File(context.noBackupFilesDir, "home-previews-v1").walkTopDown().count { it.isFile }
+            val privateKey = onMain { HomePreviewKey.of(activity.home.profileKey, activity.home.current!!) }
+            onMain { activity.controller.captureCurrentPreview(); activity.controller.showOverview() }
+            SystemClock.sleep(400)
+            assertNull(privateKey); assertNull(preview(privateId))
+            val privateFileDelta = File(context.noBackupFilesDir, "home-previews-v1").walkTopDown().count { it.isFile } - filesBeforePrivateCapture
+            assertEquals(0, privateFileDelta)
+            onMain { activity.controller.closePrivate(); activity.controller.select(a) }
+            eventually("The public owner must be restored after the private case") { onMain { !activity.home.privateMode && activity.controller.visibleBrowserView()?.session === userSession } }
+            val secureCacheBefore = requireNotNull(encoded(a))
+            var securePreviewVisible = true
+            try {
+                onMain { activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE); activity.controller.captureCurrentPreview()
+                    securePreviewVisible = activity.controller.previewFor(activity.home.current!!) != null }
+                SystemClock.sleep(300)
+                assertFalse(securePreviewVisible)
+                assertArrayEquals(secureCacheBefore, encoded(a))
+            } finally { onMain { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) } }
+            fixture.close()
+            val otherProfile = onMain { activity.home.newGuest().also { fixtureProfiles.add(it); activity.controller.switchProfile(it) } }
+            val otherRoom = onMain { activity.home.activeRoomId }
+            onMain { activity.home.windows.add(HomeWindow(id = a, roomId = otherRoom, url = fixture.url("a"), title = "Other profile")); activity.home.changed(); activity.controller.showOverview() }
+            eventually("The second profile must show its own empty card") { device.hasObject(By.res("home_grid_window_$a")) && onMain { activity.home.profileKey == otherProfile && activity.controller.overviewVisible } }
+            assertNull(encoded(a)); assertNull(preview(a))
+            frames.put(frame("partition", listOf(a to "a"), absent = true))
+            proof.put("guards", JSONObject().put("privateWindowId", privateId).put("privateDiskKey", JSONObject.NULL)
+                .put("privatePreviewPresent", false).put("privateFileCountDelta", privateFileDelta).put("securePreviewVisible", securePreviewVisible)
+                .put("secureCacheUnchanged", true).put("firstProfile", fixtureProfile).put("secondProfile", otherProfile)
+                .put("sameWindowId", a).put("sameUrl", fixture.url("a")).put("secondProfileCachePresent", false))
+            proof.put("frames", frames).put("passed", true)
+            File(evidence, "home63-window-previews.json").writeText(proof.toString(2))
+        } catch (error: Throwable) {
+            proof.put("frames", frames).put("errorClass", error.javaClass.name).put("errorMessage", error.message ?: JSONObject.NULL)
+            File(evidence, "home63-window-previews-failed.json").writeText(proof.toString(2))
+            throw error
+        } finally {
+            fixture.close()
+            val live = current()
+            onMain { live.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                if (live.home.privateMode) live.controller.closePrivate()
+                live.controller.switchProfile(originalProfile); live.home.chooseTheme(originalTheme); live.home.chooseLanguage(originalLanguage); live.home.persist() }
+            assertEquals(originalProfile, onMain { live.home.profileKey })
+            assertEquals(originalWindows, normalWindows())
+        }
+    }
+
+    private class PreviewPages {
+        companion object { val colors = mapOf("a" to listOf(0xffd93f54.toInt(), 0xff2b6fd6.toInt()),
+            "b" to listOf(0xff258b55.toInt(), 0xffefc440.toInt()), "c" to listOf(0xff8649ba.toInt(), 0xff32adbb.toInt()),
+            "private" to listOf(0xffd93f54.toInt(), 0xff2b6fd6.toInt())) }
+        private val server = ServerSocket(0)
+        private val port = server.localPort
+        private val workers = Executors.newCachedThreadPool()
+        private val counts = mutableMapOf<String, Int>()
+        private val log = mutableListOf<JSONObject>()
+        private var concurrent = 0
+        private var maximum = 0
+        fun url(page: String) = "http://127.0.0.1:$port/preview-$page"
+        @Synchronized fun count(page: String) = counts[page] ?: 0
+        @Synchronized fun maxConcurrent() = maximum
+        @Synchronized fun requests() = JSONArray(log.map { JSONObject(it.toString()) })
+        init { workers.execute { while (!server.isClosed) try {
+            val socket = server.accept(); workers.execute { runCatching { reply(socket) } }
+        } catch (_: java.io.IOException) { break } } }
+        private fun reply(client: Socket) = client.use { socket ->
+            socket.soTimeout = 5000
+            val input = socket.getInputStream().bufferedReader(Charsets.US_ASCII)
+            val request = input.readLine() ?: return@use
+            var headerCount = 0; while (headerCount++ < 100 && !input.readLine().isNullOrEmpty()) { }
+            val path = request.split(' ').getOrNull(1)?.substringBefore('?').orEmpty()
+            val page = path.removePrefix("/preview-")
+            if (page !in colors) {
+                socket.getOutputStream().write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                return@use
+            }
+            val started = SystemClock.elapsedRealtime()
+            val sequence = synchronized(this) { concurrent++; maximum = maxOf(maximum, concurrent)
+                ((counts[page] ?: 0) + 1).also { counts[page] = it } }
+            try {
+                if (page in listOf("b", "c")) SystemClock.sleep(400)
+                val pair = colors.getValue(page).map { "#%06x".format(it and 0xffffff) }
+                val html = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+                    "<title>Preview ${page.uppercase()}</title><style>html,body{margin:0;height:100%;font:18px sans-serif}" +
+                    "body{background:linear-gradient(90deg,${pair[0]} 0%,${pair[0]} 50%,${pair[1]} 50%,${pair[1]} 100%)}" +
+                    "input{position:absolute;left:12px;top:125px;width:75%;font:18px sans-serif}h1{position:absolute;top:75px;left:12px;font-size:22px}</style>" +
+                    "<input aria-label='Retained preview text' value='retained-$page-$sequence'><h1>Preview ${page.uppercase()}</h1>"
+                val data = html.toByteArray()
+                socket.getOutputStream().apply { write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${data.size}\r\n" +
+                    "Cache-Control: no-store\r\nConnection: close\r\n\r\n").toByteArray()); write(data); flush() }
+            } finally { synchronized(this) { concurrent--; log.add(JSONObject().put("page", page).put("sequence", sequence)
+                .put("startedElapsedMs", started).put("finishedElapsedMs", SystemClock.elapsedRealtime())) } }
+        }
+        fun close() { if (!server.isClosed) server.close(); workers.shutdownNow() }
+    }
+}

@@ -23,6 +23,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     internal var onBrowserInsetsChanged: ((BrowserViewportInsets, Int) -> Unit)? = null
     init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
     private var requestedBrowserInsets = BrowserViewportInsets()
+    private var protectTopFade = false
     internal var browserInsets = BrowserViewportInsets(); private set
 
     /** The real website surface runs behind the edge fades and floating search.
@@ -31,14 +32,18 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
      * Gecko's expanded-toolbar viewport keeps bottom-fixed controls above search;
      * end spacing covers its larger, full-surface normal-flow scroll range.
      */
-    fun setBrowserInsets(topPx: Int, leftPx: Int, rightPx: Int, bottomOverlayPx: Int) {
-        requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx)
+    fun setBrowserInsets(topPx: Int, leftPx: Int, rightPx: Int, bottomOverlayPx: Int,
+                         endScrollGapPx: Int = 0, protectTopFade: Boolean = false) {
+        requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx, endScrollGapPx)
+        this.protectTopFade = protectTopFade
         applyBrowserInsets()
     }
 
     private fun applyBrowserInsets(hostWidth: Int = width, hostHeight: Int = height): Boolean {
         if (hostWidth <= 0 || hostHeight <= 0) return false
-        val next = requestedBrowserInsets.fit(hostWidth, hostHeight)
+        val next = requestedBrowserInsets.copy(top = if (protectTopFade)
+            kotlin.math.ceil(browserEdgeFadeExtent(hostHeight.toFloat(), requestedBrowserInsets.top).toDouble()).toInt()
+            else requestedBrowserInsets.top).fit(hostWidth, hostHeight)
         onBrowserInsetsChanged?.invoke(next, hostWidth - next.left - next.right)
         if (next == browserInsets) return false
         browserInsets = next
