@@ -591,6 +591,7 @@ class HomePreview63NativeTest {
             } finally { onMain { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) } }
             fixture.close()
             val otherProfile = onMain { activity.home.newGuest().also { fixtureProfiles.add(it); activity.controller.switchProfile(it) } }
+            HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = { compose.waitForIdle() })
             val otherRoom = onMain { activity.home.activeRoomId }
             onMain { activity.home.windows.add(HomeWindow(id = a, roomId = otherRoom, url = fixture.url("a"), title = "Other profile")); activity.home.changed(); activity.controller.showOverview() }
             eventually("The second profile must show its own empty card") { device.hasObject(By.res("home_grid_window_$a")) && onMain { activity.home.profileKey == otherProfile && activity.controller.overviewVisible } }
