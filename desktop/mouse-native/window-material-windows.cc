@@ -13,7 +13,7 @@ bool integer(napi_env env, napi_value out, const char* key, int32_t number) {
  napi_value value;
  return napi_create_int32(env, number, &value) == napi_ok && napi_set_named_property(env, out, key, value) == napi_ok;
 }
-bool boolean(napi_env env, napi_value out, const char* key, bool flag) {
+bool setBoolean(napi_env env, napi_value out, const char* key, bool flag) {
  napi_value value;
  return napi_get_boolean(env, flag, &value) == napi_ok && napi_set_named_property(env, out, key, value) == napi_ok;
 }
@@ -50,8 +50,8 @@ napi_value mouseWindowMaterialState(napi_env env, napi_callback_info info) {
      !integer(env, result, "pid", int32_t(pid)) ||
      !integer(env, result, "compositionHresult", int32_t(compositionResult)) ||
      !integer(env, result, "backdropHresult", int32_t(backdropResult)) ||
-     !boolean(env, result, "compositionEnabled", compositionResult == S_OK && composition == TRUE) ||
-     !boolean(env, result, "backdropSupported", supported)) return nullptr;
+     !setBoolean(env, result, "compositionEnabled", compositionResult == S_OK && composition == TRUE) ||
+     !setBoolean(env, result, "backdropSupported", supported)) return nullptr;
  if (supported) { if (!integer(env, result, "backdropType", backdrop)) return nullptr; }
  else if (napi_get_null(env, &value) != napi_ok || napi_set_named_property(env, result, "backdropType", value) != napi_ok) return nullptr;
  return result;

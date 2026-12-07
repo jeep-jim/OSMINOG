@@ -26,15 +26,23 @@ jobs:
         persist-credentials: false
     - uses: actions/setup-node@v4
       with:
-        node-version: '22'
+        node-version: '22.23.5'
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
+    - name: Install the locked native build toolchain
+      run: |
+        $ErrorActionPreference = 'Stop'
+        npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$env:RUNNER_TEMP/mouse64-native-toolchain.log"
+        $installExit = $LASTEXITCODE
+        Get-Content "$env:RUNNER_TEMP/mouse64-native-toolchain.log"
+        if ($installExit -ne 0) { exit $installExit }
     - name: Compile exact native source and run actual WIC and HWND checks
       working-directory: desktop
       run: |
         $ErrorActionPreference = 'Stop'
         $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
         node mouse-native-build.cjs *> "$env:RUNNER_TEMP/mouse64-native-build.log"
         if ($LASTEXITCODE -ne 0) { Get-Content "$env:RUNNER_TEMP/mouse64-native-build.log"; exit $LASTEXITCODE }
         node --test mouse-windows-image-decoder.test.cjs *> "$env:RUNNER_TEMP/mouse64-native-tests.log"
@@ -46,6 +54,7 @@ jobs:
       with:
         name: mouse64-native-probe-${{ matrix.os }}-${{ github.run_attempt }}
         path: |
+          ${{ runner.temp }}/mouse64-native-toolchain.log
           ${{ runner.temp }}/mouse64-native-build.log
           ${{ runner.temp }}/mouse64-native-tests.log
         if-no-files-found: warn
