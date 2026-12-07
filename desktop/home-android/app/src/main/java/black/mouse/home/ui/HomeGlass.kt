@@ -91,20 +91,80 @@ internal object GlassDiagnostics {
     val bottomLuminance = 0.0
     private val presentations = ArrayDeque<GlassPresentation>(480)
     private var lastPresented = 0L
+    internal fun samplerSnapshot(): Map<String, Any> = GlassSamplerTrace.snapshot()
     internal fun presentationSnapshot(afterSequence: Long) = presentations.filter { it.sequence > afterSequence }
     internal fun presented(frame: GlassFrame) {
         if (frame.sequence <= lastPresented) return
         lastPresented = frame.sequence
+        val drawnAt = SystemClock.elapsedRealtimeNanos()
         if (presentations.size == 480) presentations.removeFirst()
         presentations.addLast(GlassPresentation(frame.sequence, frame.sampledAtNanos, frame.readyAtNanos,
-            SystemClock.elapsedRealtimeNanos(), frame.image.width * frame.image.height, frame.signature,
+            drawnAt, frame.image.width * frame.image.height, frame.signature,
             frame.copyRequestedAtNanos, frame.copyCompletedAtNanos, frame.processingStartedAtNanos,
             frame.blurStartedAtNanos, frame.blurFinishedAtNanos, frame.processingFinishedAtNanos))
+        GlassSamplerTrace.presented++
+        GlassSamplerTrace.lastPresentedSequence = frame.sequence
+        GlassSamplerTrace.lastPresentedAtNanos = drawnAt
     }
     internal fun copied(pixels: Int, before: Double, after: Double) {
         frames++; maxSamplePixels = maxOf(maxSamplePixels, pixels); lastBlurredPixels = pixels
         sourceRoughness = before; blurredRoughness = after
     }
+}
+
+/** Passive Main-thread pipeline counters. No page data, Compose state or retained resources. */
+private object GlassSamplerTrace {
+    var loopStarts = 0L; var loopStops = 0L; var frameTicks = 0L
+    var ownerRejects = 0L; var sourceMissing = 0L; var boundsMissing = 0L
+    var geometryRejects = 0L; var surfaceMissing = 0L; var busySkips = 0L
+    var requestsStarted = 0L; var valueCallbacks = 0L; var errorCallbacks = 0L
+    var invalidBitmaps = 0L; var inactiveCallbacks = 0L; var cancelledDeliveries = 0L
+    var setupErrors = 0L; var lastSetupErrorAtNanos = 0L
+    var postCopyRejects = 0L; var postBlurRejects = 0L
+    var published = 0L; var presented = 0L
+    var activeRequestId = 0L; var activeRequestedAtNanos = 0L; var lastRequestedAtNanos = 0L
+    var lastCallbackRequestId = 0L; var lastCallbackAtNanos = 0L
+    var lastCallbackOutcome = ""; var lastErrorClass = ""
+    var lastPublishedSequence = 0L; var lastPublishedAtNanos = 0L
+    var lastPresentedSequence = 0L; var lastPresentedAtNanos = 0L
+
+    fun requested(at: Long): Long {
+        requestsStarted++
+        activeRequestId = requestsStarted
+        activeRequestedAtNanos = at
+        lastRequestedAtNanos = at
+        return activeRequestId
+    }
+    fun settled(id: Long) {
+        if (activeRequestId == id) { activeRequestId = 0; activeRequestedAtNanos = 0 }
+    }
+    fun callback(id: Long, at: Long, outcome: String) {
+        lastCallbackRequestId = id; lastCallbackAtNanos = at; lastCallbackOutcome = outcome
+        settled(id)
+    }
+    fun cancelledDelivery() {
+        // A cancelled continuation may release its resource on another dispatcher.
+        if (Looper.myLooper() === Looper.getMainLooper()) cancelledDeliveries++
+        else glassMainHandler.post { cancelledDeliveries++ }
+    }
+    fun snapshot(): Map<String, Any> = linkedMapOf(
+        "observedAtNanos" to SystemClock.elapsedRealtimeNanos(),
+        "loopStarts" to loopStarts, "loopStops" to loopStops, "frameTicks" to frameTicks,
+        "ownerRejects" to ownerRejects, "sourceMissing" to sourceMissing, "boundsMissing" to boundsMissing,
+        "geometryRejects" to geometryRejects, "surfaceMissing" to surfaceMissing, "busySkips" to busySkips,
+        "requestsStarted" to requestsStarted, "valueCallbacks" to valueCallbacks, "errorCallbacks" to errorCallbacks,
+        "invalidBitmaps" to invalidBitmaps, "inactiveCallbacks" to inactiveCallbacks,
+        "cancelledDeliveries" to cancelledDeliveries, "setupErrors" to setupErrors,
+        "lastSetupErrorAtNanos" to lastSetupErrorAtNanos,
+        "postCopyRejects" to postCopyRejects, "postBlurRejects" to postBlurRejects,
+        "published" to published, "presented" to presented,
+        "activeRequestId" to activeRequestId, "activeRequestedAtNanos" to activeRequestedAtNanos,
+        "lastRequestedAtNanos" to lastRequestedAtNanos, "lastCallbackRequestId" to lastCallbackRequestId,
+        "lastCallbackAtNanos" to lastCallbackAtNanos, "lastCallbackOutcome" to lastCallbackOutcome,
+        "lastErrorClass" to lastErrorClass, "lastPublishedSequence" to lastPublishedSequence,
+        "lastPublishedAtNanos" to lastPublishedAtNanos, "lastPresentedSequence" to lastPresentedSequence,
+        "lastPresentedAtNanos" to lastPresentedAtNanos
+    )
 }
 
 private val pageCopyPending = AtomicBoolean(false)
@@ -143,6 +203,7 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
         // including when a Compose test continuation resumes on a worker.
         withContext(Dispatchers.Main.immediate) {
             activity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                GlassSamplerTrace.loopStarts++
                 try {
                     var lastSampleFrame = 0L
                     while (isActive) {
@@ -150,6 +211,7 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                         // bounded blur are in flight. Slow devices drop work instead
                         // of queuing old frames. There is no 200ms sample/delay cycle.
                         val frameTime = nextBrowserFrameNanos()
+                        GlassSamplerTrace.frameTicks++
                         if (frameTime - lastSampleFrame < MIN_SAMPLE_FRAME_NANOS) continue
                         val profile = state.profileKey
                         val windowId = state.activeWindowId
@@ -164,7 +226,8 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                         val display = session?.captureDisplay()
                         val area = latestBounds
                         val regions = latestInkBounds
-                        if (valid() && view != null && session != null && session.isOpen && display != null && area != null && !area.isEmpty) {
+                        val ownerValid = valid()
+                        if (ownerValid && view != null && session != null && session.isOpen && display != null && area != null && !area.isEmpty) {
                             val surface = findSurface(view)
                             if (surface != null && surface.holder.surface.isValid) {
                                 val location = IntArray(2); surface.getLocationInWindow(location)
@@ -194,6 +257,7 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     if (copied != null) {
                                         val bitmap = copied.bitmap
                                         if (!valid() || !sameGeometry() || controller.visibleBrowserView() !== view) {
+                                            GlassSamplerTrace.postCopyRejects++
                                             bitmap.recycle(); frames.address.value = null; continue
                                         }
                                         var before = 0.0; var after = 0.0
@@ -229,17 +293,28 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                         } } catch (failure: Throwable) { bitmap.recycle(); throw failure }
                                         if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
                                             GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
+                                            val readyAt = SystemClock.elapsedRealtimeNanos()
                                             frames.address.value = GlassFrame(rendered.asImageBitmap(), target, foreground, regionalInk,
-                                                GlassDiagnostics.frames, sampledAt, SystemClock.elapsedRealtimeNanos(), signature,
+                                                GlassDiagnostics.frames, sampledAt, readyAt, signature,
                                                 copied.requestedAtNanos, copied.completedAtNanos, processingStartedAt,
                                                 blurStartedAt, blurFinishedAt, processingFinishedAt)
-                                        } else { rendered.recycle(); frames.address.value = null }
+                                            GlassSamplerTrace.published++
+                                            GlassSamplerTrace.lastPublishedSequence = GlassDiagnostics.frames
+                                            GlassSamplerTrace.lastPublishedAtNanos = readyAt
+                                        } else { GlassSamplerTrace.postBlurRejects++; rendered.recycle(); frames.address.value = null }
                                     }
-                                } else frames.address.value = null
-                            } else { frames.address.value = null; delay(100) }
-                        } else { frames.address.value = null; delay(100) }
+                                } else { GlassSamplerTrace.geometryRejects++; frames.address.value = null }
+                            } else { GlassSamplerTrace.surfaceMissing++; frames.address.value = null; delay(100) }
+                        } else {
+                            when {
+                                !ownerValid -> GlassSamplerTrace.ownerRejects++
+                                view == null || session == null || !session.isOpen || display == null -> GlassSamplerTrace.sourceMissing++
+                                else -> GlassSamplerTrace.boundsMissing++
+                            }
+                            frames.address.value = null; delay(100)
+                        }
                     }
-                } finally { frames.address.value = null }
+                } finally { GlassSamplerTrace.loopStops++; frames.address.value = null }
             }
         }
     }
@@ -274,25 +349,41 @@ private suspend fun copyPage(display: GeckoDisplay, source: Rect, width: Int, he
     suspendCancellableCoroutine { continuation ->
         if (!continuation.isActive) return@suspendCancellableCoroutine
         if (!pageCopyPending.compareAndSet(false, true)) {
+            GlassSamplerTrace.busySkips++
             continuation.resume(null); return@suspendCancellableCoroutine
         }
         // Cancelling our coroutine does not cancel a Gecko native readback.
         // Keep the global flight until its actual value/error callback; native
         // pause/detach rejects pending results. Never queue replacement copies.
+        val requestedAt = SystemClock.elapsedRealtimeNanos()
+        val requestId = GlassSamplerTrace.requested(requestedAt)
         try {
-            val requestedAt = SystemClock.elapsedRealtimeNanos()
             display.screenshot().source(source).size(width, height).capture().withHandler(glassMainHandler).accept({ bitmap ->
                 val completedAt = SystemClock.elapsedRealtimeNanos()
                 pageCopyPending.set(false)
+                GlassSamplerTrace.valueCallbacks++
+                GlassSamplerTrace.callback(requestId, completedAt, "value")
+                if (bitmap == null || bitmap.width != width || bitmap.height != height) GlassSamplerTrace.invalidBitmaps++
+                if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
                 if (bitmap != null && bitmap.width == width && bitmap.height == height && continuation.isActive)
-                    continuation.resume(GlassSurfaceCopy(bitmap, requestedAt, completedAt)) { _, resource, _ -> resource?.bitmap?.recycle() }
+                    continuation.resume(GlassSurfaceCopy(bitmap, requestedAt, completedAt)) { _, resource, _ ->
+                        resource?.bitmap?.recycle(); GlassSamplerTrace.cancelledDelivery()
+                    }
                 else { bitmap?.recycle(); if (continuation.isActive) continuation.resume(null) }
-            }, {
+            }, { failure ->
                 pageCopyPending.set(false)
+                GlassSamplerTrace.errorCallbacks++
+                GlassSamplerTrace.callback(requestId, SystemClock.elapsedRealtimeNanos(), "error")
+                GlassSamplerTrace.lastErrorClass = failure?.javaClass?.name?.take(160).orEmpty()
+                if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
                 if (continuation.isActive) continuation.resume(null)
             })
         } catch (failure: Throwable) {
             pageCopyPending.set(false)
+            GlassSamplerTrace.setupErrors++
+            GlassSamplerTrace.lastSetupErrorAtNanos = SystemClock.elapsedRealtimeNanos()
+            GlassSamplerTrace.lastErrorClass = failure.javaClass.name.take(160)
+            GlassSamplerTrace.settled(requestId)
             if (failure is IllegalArgumentException) { if (continuation.isActive) continuation.resume(null) }
             else throw failure
         }

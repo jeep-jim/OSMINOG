@@ -50,6 +50,9 @@ class HomeGlassMotion63NativeTest {
     private fun digest(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
         .joinToString("") { "%02x".format(it.toInt() and 255) }
     private fun owner(profile: String, url: String, windowId: String) = onMain {
+        ownerOnMain(profile, url, windowId)
+    }
+    private fun ownerOnMain(profile: String, url: String, windowId: String): JSONObject {
         val view = activity.controller.visibleBrowserView()
         val bounds = activity.controller.browserBounds()
         val allowed = !activity.isFinishing && !activity.isDestroyed && activity.accountReady && !activity.startupLocked &&
@@ -60,7 +63,7 @@ class HomeGlassMotion63NativeTest {
             ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                 .filterIsInstance<MainActivity>().singleOrNull() === activity &&
             view != null && bounds != null
-        JSONObject().put("allowed", allowed).put("profileMatches", activity.home.profileKey == profile)
+        return JSONObject().put("allowed", allowed).put("profileMatches", activity.home.profileKey == profile)
             .put("windowMatches", activity.home.activeWindowId == windowId).put("urlMatches", activity.home.current?.url == url)
             .put("publicMode", !activity.home.privateMode).put("focused", activity.hasWindowFocus())
             .put("accountReady", activity.accountReady).put("startupLocked", activity.startupLocked)
@@ -219,18 +222,34 @@ class HomeGlassMotion63NativeTest {
         .put("sequence", row.sequence).put("sampledAtNanos", row.sampledAtNanos)
         .put("readyAtNanos", row.readyAtNanos).put("drawnAtNanos", row.drawnAtNanos)
         .put("pixels", row.pixels).put("signature", row.signature)
+    private fun sampleWithPhases(row: GlassPresentation) = sample(row)
+        .put("copyRequestedAtNanos", row.copyRequestedAtNanos).put("copyCompletedAtNanos", row.copyCompletedAtNanos)
+        .put("processingStartedAtNanos", row.processingStartedAtNanos).put("blurStartedAtNanos", row.blurStartedAtNanos)
+        .put("blurFinishedAtNanos", row.blurFinishedAtNanos).put("processingFinishedAtNanos", row.processingFinishedAtNanos)
     private fun phases(theme: String, start: Long, end: Long, rows: List<GlassPresentation>) {
         val trace = JSONObject().put("schema", "mouse-home63-motion-phases/v1").put("diagnosticOnly", true)
             .put("fixture", true).put("physicalPhoneVerified", false).put("theme", theme)
             .put("startedAtNanos", start).put("endedAtNanos", end)
             .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
-            .put("samples", JSONArray(rows.map { row -> sample(row)
-                .put("copyRequestedAtNanos", row.copyRequestedAtNanos).put("copyCompletedAtNanos", row.copyCompletedAtNanos)
-                .put("processingStartedAtNanos", row.processingStartedAtNanos).put("blurStartedAtNanos", row.blurStartedAtNanos)
-                .put("blurFinishedAtNanos", row.blurFinishedAtNanos).put("processingFinishedAtNanos", row.processingFinishedAtNanos) }))
+            .put("samples", JSONArray(rows.map(::sampleWithPhases)))
         val bytes = trace.toString().toByteArray(Charsets.UTF_8)
         check(rows.size <= 480 && bytes.size <= 512 * 1024) { "Motion phase diagnostics exceed their archive bound" }
         File(evidence, "home63-motion-$theme-phases.json").writeBytes(bytes)
+    }
+    /** Passive snapshots share the existing Main reads at both interval edges.
+     * Their timestamps expose dispatch delay without moving the measured edges.
+     */
+    private fun pipelineMomentOnMain(readAtNanos: Long, profile: String, url: String, windowId: String) =
+        JSONObject().put("readAtNanos", readAtNanos)
+            .put("counters", JSONObject(GlassDiagnostics.samplerSnapshot()))
+            .put("owner", ownerOnMain(profile, url, windowId))
+            .put("readFinishedAtNanos", SystemClock.elapsedRealtimeNanos())
+    private fun persistPipeline(theme: String, trace: JSONObject) {
+        val bytes = trace.toString().toByteArray(Charsets.UTF_8)
+        check(trace.getJSONArray("unfilteredPresentations").length() <= 480 && bytes.size <= 512 * 1024) {
+            "Motion pipeline diagnostics exceed their archive bound"
+        }
+        File(evidence, "home63-motion-$theme-pipeline.json").writeBytes(bytes)
     }
     private fun percentile(values: List<Double>, proportion: Double): Double {
         val sorted = values.sorted()
@@ -285,8 +304,15 @@ class HomeGlassMotion63NativeTest {
                     onMain { GlassDiagnostics.frames >= baseline + 3 }
                 }
                 awaitVisibleMotion(theme, fixtureProfile, fixture.url, windowId, fixture)
+                lateinit var beforeMeasurement: JSONObject
+                lateinit var afterMeasurement: JSONObject
                 val start = SystemClock.elapsedRealtimeNanos()
-                val firstSequence = onMain { GlassDiagnostics.frames }
+                val firstSequence = onMain {
+                    val readAt = SystemClock.elapsedRealtimeNanos()
+                    val sequence = GlassDiagnostics.frames
+                    beforeMeasurement = pipelineMomentOnMain(readAt, fixtureProfile, fixture.url, windowId)
+                    sequence
+                }
                 val firstDom = requireNotNull(fixture.latest())
                 // A real Android gesture moves the document while its authored
                 // animation keeps changing the actual compositor pixels.
@@ -295,8 +321,13 @@ class HomeGlassMotion63NativeTest {
                 val endAt = start + 4_200_000_000L
                 while (SystemClock.elapsedRealtimeNanos() < endAt) SystemClock.sleep(50)
                 val end = SystemClock.elapsedRealtimeNanos()
-                val rows = onMain { GlassDiagnostics.presentationSnapshot(firstSequence) }
-                    .filter { it.sampledAtNanos >= start && it.drawnAtNanos <= end }
+                val unfilteredRows = onMain {
+                    val readAt = SystemClock.elapsedRealtimeNanos()
+                    val presentations = GlassDiagnostics.presentationSnapshot(firstSequence)
+                    afterMeasurement = pipelineMomentOnMain(readAt, fixtureProfile, fixture.url, windowId)
+                    presentations
+                }
+                val rows = unfilteredRows.filter { it.sampledAtNanos >= start && it.drawnAtNanos <= end }
                 val lastDom = requireNotNull(fixture.latest())
                 val intervals = rows.zipWithNext { a, b -> (b.drawnAtNanos - a.drawnAtNanos) / 1_000_000.0 }
                 val ages = rows.map { (it.drawnAtNanos - it.sampledAtNanos) / 1_000_000.0 }
@@ -306,9 +337,33 @@ class HomeGlassMotion63NativeTest {
                     .put("samples", JSONArray(rows.map(::sample)))
                 cases.put(row)
                 phases(theme, start, end, rows)
+                val pipeline = JSONObject().put("schema", "mouse-home63-motion-pipeline/v1")
+                    .put("diagnosticOnly", true).put("fixture", true).put("physicalPhoneVerified", false)
+                    .put("theme", theme).put("startedAtNanos", start).put("endedAtNanos", end)
+                    .put("themedPublicationBaseline", baseline).put("firstSequence", firstSequence)
+                    .put("beforeMeasurement", beforeMeasurement).put("afterMeasurement", afterMeasurement)
+                    .put("afterFinalCapture", JSONObject.NULL)
+                    .put("sameOwnerAcrossMeasurement", sameOwner(beforeMeasurement.getJSONObject("owner"),
+                        afterMeasurement.getJSONObject("owner")))
+                    .put("unfilteredScope", "sequence > firstSequence; before interval timestamp filtering")
+                    .put("copyCompletedMeaning", "GeckoResult main-handler callback entry, including callback dispatch")
+                    .put("unfilteredPresentations", JSONArray(unfilteredRows.map(::sampleWithPhases)))
+                    .put("filterCounts", JSONObject().put("unfiltered", unfilteredRows.size).put("accepted", rows.size)
+                        .put("excludedAny", unfilteredRows.size - rows.size)
+                        .put("sampledBeforeStart", unfilteredRows.count { it.sampledAtNanos < start })
+                        .put("drawnAfterEnd", unfilteredRows.count { it.drawnAtNanos > end })
+                        .put("bothConditions", unfilteredRows.count { it.sampledAtNanos < start && it.drawnAtNanos > end }))
+                persistPipeline(theme, pipeline)
                 // Capture the actual end state once, outside the measured interval,
                 // before any timing assertion can fail. Readiness PNGs stay separate.
                 row.put("capture", capture(theme, fixtureProfile, fixture.url, windowId))
+                val afterFinalCapture = onMain {
+                    pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), fixtureProfile, fixture.url, windowId)
+                }
+                pipeline.put("afterFinalCapture", afterFinalCapture)
+                    .put("sameOwnerThroughFinalCapture", sameOwner(afterMeasurement.getJSONObject("owner"),
+                        afterFinalCapture.getJSONObject("owner")))
+                persistPipeline(theme, pipeline)
                 assertTrue("Frame-paced glass must exceed the old 5Hz polling cadence", rows.size >= 40)
                 assertTrue("Draw intervals must be positive", intervals.all { it > 0 })
                 assertTrue("Actual displayed page samples must change", rows.map { it.signature }.distinct().size >= 12)
