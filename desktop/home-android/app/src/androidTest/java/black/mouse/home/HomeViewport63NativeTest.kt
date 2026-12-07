@@ -285,7 +285,7 @@ class HomeViewport63NativeTest {
     }
     private fun capture(id: String, phase: String, profile: String, url: String, fixture: ViewportPages,
                         paint: PagePaintObserver): JSONObject {
-        await("Current document paint and two subsequent Android frames must precede its one original capture") {
+        await("Current document paint, subsequent composition and two Android frames must precede its one original capture") {
             val native = geometry(); val dom = fixture.report(id)
             native != null && dom != null && matches(native, dom) && onMain { paint.ready() }
         }
@@ -416,6 +416,8 @@ class HomeViewport63NativeTest {
         private var navigation = 0
         private var pageStarted = false
         private var contentPaintAt = -1L
+        private var compositeAfterPaintAt = -1L
+        private var presentationBarrierNanos = -1L
         private var androidFrameAt = -1L
         private var androidFramesAfterPaint = 0
         private var lastAndroidFrameTimeNanos = -1L
@@ -427,7 +429,7 @@ class HomeViewport63NativeTest {
                 .put("elapsedRealtime", SystemClock.elapsedRealtime()).also { events.put(it) }
         }
         private fun resetPaint() {
-            contentPaintAt = -1; androidFrameAt = -1
+            contentPaintAt = -1; compositeAfterPaintAt = -1; presentationBarrierNanos = -1; androidFrameAt = -1
             androidFramesAfterPaint = 0; lastAndroidFrameTimeNanos = -1
             frameCallback?.let(choreographer::removeFrameCallback); frameCallback = null
         }
@@ -443,7 +445,18 @@ class HomeViewport63NativeTest {
         private val content = object : GeckoSession.ContentDelegate by originalContent {
             override fun onFirstComposite(s: GeckoSession) {
                 originalContent.onFirstComposite(s)
-                if (!closed && s === session) event("first-composite")
+                if (!closed && s === session) {
+                    event("first-composite")
+                    // In this owned fixture, content paint precedes the
+                    // composition that replaces the old Android surface.
+                    // Earlier composites of the same session are insufficient.
+                    if (pageStarted && ownsPage() && contentPaintAt >= 0 && compositeAfterPaintAt < 0) {
+                        compositeAfterPaintAt = SystemClock.elapsedRealtime()
+                        presentationBarrierNanos = System.nanoTime()
+                        event("current-document-composite-after-paint")
+                        schedulePresentationFrame()
+                    }
+                }
             }
             override fun onFirstContentfulPaint(s: GeckoSession) {
                 originalContent.onFirstContentfulPaint(s)
@@ -451,7 +464,6 @@ class HomeViewport63NativeTest {
                 resetPaint()
                 contentPaintAt = SystemClock.elapsedRealtime()
                 event("first-contentful-paint")
-                schedulePresentationFrame()
             }
             override fun onPaintStatusReset(s: GeckoSession) {
                 originalContent.onPaintStatusReset(s)
@@ -459,18 +471,18 @@ class HomeViewport63NativeTest {
             }
         }
         private fun schedulePresentationFrame() {
-            if (contentPaintAt < 0 || frameCallback != null || androidFramesAfterPaint >= 2) return
+            if (contentPaintAt < 0 || compositeAfterPaintAt < 0 || frameCallback != null || androidFramesAfterPaint >= 2) return
             val expectedNavigation = navigation
             val expectedPaint = contentPaintAt
             val callback = Choreographer.FrameCallback { frameTime ->
                 frameCallback = null
                 if (!closed && navigation == expectedNavigation && contentPaintAt == expectedPaint &&
                     pageStarted && ownsPage()) {
-                    if (frameTime > lastAndroidFrameTimeNanos) {
+                    if (frameTime > presentationBarrierNanos && frameTime > lastAndroidFrameTimeNanos) {
                         lastAndroidFrameTimeNanos = frameTime
                         androidFramesAfterPaint++
                         androidFrameAt = SystemClock.elapsedRealtime()
-                        event("android-frame-after-content-paint").put("frameTimeNanos", frameTime)
+                        event("android-frame-after-current-composite").put("frameTimeNanos", frameTime)
                             .put("ordinal", androidFramesAfterPaint)
                     }
                     schedulePresentationFrame()
@@ -485,13 +497,14 @@ class HomeViewport63NativeTest {
             event("observer-installed")
         }
         fun ready() = !closed && pageStarted && ownsPage() && contentPaintAt >= 0 &&
-            androidFramesAfterPaint == 2 && androidFrameAt >= contentPaintAt
+            compositeAfterPaintAt >= contentPaintAt && androidFramesAfterPaint == 2 && androidFrameAt >= compositeAfterPaintAt
 
         fun recordCapture(phase: String, boundary: String, domSequence: Int) {
             event("original-capture-$boundary").put("phase", phase).put("domSequence", domSequence).put("ready", ready())
         }
         fun snapshot() = JSONObject().put("id", id).put("navigation", navigation).put("pageStarted", pageStarted)
-            .put("contentPaintAtElapsedRealtime", contentPaintAt).put("androidFrameAtElapsedRealtime", androidFrameAt)
+            .put("contentPaintAtElapsedRealtime", contentPaintAt).put("compositeAfterPaintAtElapsedRealtime", compositeAfterPaintAt)
+            .put("presentationBarrierNanos", presentationBarrierNanos).put("androidFrameAtElapsedRealtime", androidFrameAt)
             .put("androidFramesAfterPaint", androidFramesAfterPaint).put("lastAndroidFrameTimeNanos", lastAndroidFrameTimeNanos)
             .put("closed", closed)
             .put("events", JSONArray(events.toString()))
