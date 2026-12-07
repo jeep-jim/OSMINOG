@@ -19,3 +19,9 @@ HEX раньше был элементом output. На Mac заменён на�
 Портативные проверки новых функций и фиксированного перехода63→64 выполняются. Перед публикацией обязательны: полный исходный CI, запуск установленного DMG, все прежние проверки профиля/Блокнота/документов/Flash, настоящая системная пипетка и ввод в редактор, обе темы, независимый перечитанный raw proof, обновление63→64, fresh publisher install, неизменность прочих каналов и полные публичные байты/сайт.
 
 Нативный прогон и публикация64 пока НЕ выполнены. Физический Mac владельца не проверен. Mac остаётся ad-hoc без Developer ID/нотариализации; защиты ОС и sandbox не отключать.
+
+## Восстановление работы после обрыва чата
+
+Исходный `9c8ec6bee33be9d4295312e5878639ffc2b7d985`, run [47746503093](https://github.com/jeep-jim/OSMINOG/actions/runs/47746503093): attempt1 завершился FAILURE на `mouse-room-tabs-ui-check.cjs:261` с `Resulting promise was garbage collected`. В raw failure нет page errors, первые10 сценариев прошли; причина сбора promise не установлена. Attempt2 с тем же исходником прошёл все12 сценариев комнат, но завершился FAILURE при запуске нового capture gate.
+
+Attempt2 archive `16028633934`: 9127789B, SHA256 `09bf7c744a5fa415aa0d03a59f2db8d381ee9c7a9b7db1224ba769a09e1a67af`. `capture64-ui.log` показывает запуск `chromium_headless_shell`, хотя workflow передаёт `PLAYWRIGHT_EXECUTABLE` и разрешает sandbox только для указанного полного Chromium. Capture gate исправлен на использование этого executable с прежним `chromiumSandbox:true`. Проверки комнат и защиты среды не изменены. Требуется новый полный source run; Mac job обеих прежних попыток SKIPPED.
