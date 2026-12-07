@@ -204,7 +204,9 @@ function libraryActionsProof(filename=path.join(__dirname,'mouse-637-library-act
 }
 async function currentNotebook64Fixture(t,{open=false,empty=false,delayed=false}={}){
  const files=require('node:fs/promises'),{EventEmitter}=require('node:events'),{randomUUID}=require('node:crypto'),root=await files.mkdtemp(path.join(require('node:os').tmpdir(),'mouse64-library-notebook-')),proof=libraryActionsProof(),scope={platform:'win32',version:'6.0.64'},held=deferred(),file={id:randomUUID(),title:'Mouse637 owned library text',type:'text/plain',kind:'captures'},archiveCalls=[],bridgeCalls=[],promptCalls=[];
- const app={getPath:()=>root},win={isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send(){}}},dialog={showMessageBox:async(owner,options)=>{promptCalls.push({owner,options});return{response:0};}},archive={preview:async id=>{archiveCalls.push(id);assert.equal(id,file.id);if(delayed)await held.promise;return{type:'text',title:file.title,text:proof.TEXT};}};
+ // Keep the actual archive/Notebook promise pending beyond the host's 20-turn
+ // polling budget, so this regression does not depend on filesystem speed.
+ const app={getPath:()=>root},win={isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send(){}}},dialog={showMessageBox:async(owner,options)=>{promptCalls.push({owner,options});return{response:0};}},archive={preview:async id=>{archiveCalls.push(id);assert.equal(id,file.id);if(delayed){await held.promise;for(let n=0;n<40;n++)await new Promise(resolve=>setImmediate(resolve));}return{type:'text',title:file.title,text:proof.TEXT};}};
  const service=await require('./mouse-notebook.cjs').install({app,win,e:{dialog,powerMonitor:new EventEmitter(),clipboard:{}},ipcMain:{handle(){}},trusted(){},archive});
  let original;
  if(!empty){original=await service.book.create({title:'Original note <b>data</b>',text:'Original note content',sourceId:randomUUID()});await service.book.create({title:'Second unchanged note',text:'Another original entry'});await service.book.setUI({active:original.id,view:'preview',listOpen:false,rect:{x:80,y:90,width:740,height:480}});}
@@ -230,7 +232,9 @@ async function currentNotebook64Fixture(t,{open=false,empty=false,delayed=false}
 for(const open of [false,true])test('current Windows64 archive text uses actual Notebook and restores '+(open?'already-open':'closed')+' original notes/UI',async t=>{
  const r=await currentNotebook64Fixture(t,{open,delayed:true}),pending=r.openText();await tick();assert.equal(r.archiveCalls.length,1);assert.equal(r.f.$('#local-preview-dialog').open,false);
  // An already-open original note must not satisfy the owned-source waiter.
- let first;const savedUntil=r.installed.until;r.installed.until=async(predicate,label)=>{first=await predicate();assert.equal(first,false);r.held.resolve();return savedUntil(predicate,label);};
+ // Once released, await this actual click's archive, disk write and Notebook
+ // selection before applying the same strict owned-source predicate again.
+ let first;const savedUntil=r.installed.until;r.installed.until=async(predicate,label)=>{first=await predicate();assert.equal(first,false);r.held.resolve();await pending;return savedUntil(predicate,label);};
  const result=await r.proof.waitForOwnedNotebook(r.installed,r.file,r.scope);await pending;assert.equal(first,false);r.proof.assertNotebookText(result.state,r.file,result.note,r.scope);assert.equal(result.note.sourceId,r.file.id);assert.equal(result.state.nested,0);assert.deepEqual(r.archiveCalls,[r.file.id]);
  assert.equal(r.f.$('#local-preview-dialog').open,false);assert.equal(result.state.close.hit.ready,true);assert.equal(r.f.$('#mouse-notebook .notebook-editor').value,r.proof.TEXT);assert.equal(r.f.$('#mouse-notebook .notebook-editor').children.length,0);
  await r.f.$('#mouse-notebook [data-note-command=close]').onclick();assert.equal(r.f.$('#mouse-notebook').hidden,true);assert.equal((await r.service.book.get(result.note.id)).text,r.proof.TEXT);
