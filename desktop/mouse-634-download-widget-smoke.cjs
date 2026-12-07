@@ -81,7 +81,7 @@ module.exports=async({fixture,browser,win,libraryService,guestClick,screenCaptur
     for(const [kind,x,color]of [['fill',r.x+r.width*p/2,PALETTE.fill],['track',r.x+r.width*(1+p)/2,PALETTE.track]])for(const dy of [-2,0,2])expected.push({kind,tabId:row.tabId,point:{x,y:r.y+r.height/2+dy},expectedRGB:color});
     // The workspace has a separate darker seam in 637. Do not read --line,
     // which still styles controls, or derive an expectation from a bad frame.
-    const lineRGB=paletteForVersion(facts.version)[snapshot.theme].rgb;
+    const lineRGB=paletteForVersion(facts.version,facts.platform)[snapshot.theme].rgb;
     expected.push({kind:'gap',tabId:row.tabId,point:{x:r.x+r.width/2,y:r.y-3},expectedRGB:lineRGB});
    }
    const content=await fixture.pageJS(records[i],'(()=>{const element=document.querySelector("#region-a"),r=element.getBoundingClientRect();return{bounds:{x:r.x,y:r.y,width:r.width,height:r.height},color:getComputedStyle(element).backgroundColor};})()'),color=colorFor(records[i].index,0),r=content.bounds;

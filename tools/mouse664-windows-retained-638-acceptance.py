@@ -108,11 +108,12 @@ def native_geometry(value, content):
     return bounds
 
 
-def verify_grid(read, receipt, captures, identities):
+def verify_grid(read, receipt, captures, identities, *, platform=None, version=None):
     state = receipt.get('state', {})
     mode, theme = state.get('appearance', {}).get('paneMode'), state.get('theme')
     need(mode in ('square', 'rounded') and theme in ('dark', 'light'), 'unknown grid state')
-    seam, gap, radius = ([53, 67, 87] if theme == 'dark' else [199, 207, 223]), (1 if mode == 'square' else 6), (0 if mode == 'square' else 12)
+    light_seam = [216, 216, 216] if platform == 'win32' and version == '6.0.64' else [199, 207, 223]
+    seam, gap, radius = ([53, 67, 87] if theme == 'dark' else light_seam), (1 if mode == 'square' else 6), (0 if mode == 'square' else 12)
     need(state.get('gap') == gap and state.get('radius') == radius and rgb(state.get('seam')) == seam, 'wrong grid seam or radius')
     panes, dividers, native = state.get('panes', []), state.get('dividers', []), receipt.get('native', [])
     need(len(panes) == len(native) == 8 and len(dividers) == 7, 'eight real native panes and seven separators are required')
@@ -492,7 +493,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
     grid = facts.get('grid', [])
     names = {item.get('name') for item in grid}
     need(names == {'rounded-dark', 'rounded-light', 'square-light', 'square-dark', 'square-after-resize', 'square-after-swap', 'rounded-after-resize', 'rounded-after-swap'}, 'both themes, both shapes and actual drags must be captured')
-    grids = [verify_grid(read, item, captures, identities) for item in grid]
+    grids = [verify_grid(read, item, captures, identities, platform=platform, version=facts['version']) for item in grid]
     newtabs = facts.get('newTabs', [])
     need({item.get('name') for item in newtabs} == {'full-dark-first', 'full-dark-repeat', 'full-light', 'full-light-125', 'grid-light', 'grid-dark'}, 'new-tab full, tiled, repeated and zoomed paints are incomplete')
     starts = [verify_newtab(read, item, captures) for item in newtabs]

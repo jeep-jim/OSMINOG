@@ -90,7 +90,7 @@ module.exports=async({fixture,browser,win,click,screenCapture})=>{
   const {nativeImage}=require('electron'),expected=[];
   if(corners)for(const row of state.panels){
    const native=state.native.find(item=>item.tabId===row.tabId),record=records.find(item=>item.id===row.tabId);assert.equal(await fixture.pageJS(record,'getComputedStyle(document.documentElement).backgroundColor'),'rgb(243, 240, 232)');
-   const line=paletteForVersion(facts.version)[state.theme].rgb;
+   const line=paletteForVersion(facts.version,facts.platform)[state.theme].rgb;
    for(const side of ['left','right'])expected.push({kind:'native-bottom-corner',tabId:row.tabId,side,roundBottom:native.roundBottom,point:{x:side==='left'?native.bounds.x+1.5:native.bounds.x+native.bounds.width-1.5,y:native.bounds.y+native.bounds.height-1.5},expectedRGB:native.roundBottom===0?[243,240,232]:line});
    expected.push({kind:'native-bottom-interior',tabId:row.tabId,point:{x:native.bounds.x+native.bounds.width-24.5,y:native.bounds.y+native.bounds.height-1.5},expectedRGB:[243,240,232]});
   }
