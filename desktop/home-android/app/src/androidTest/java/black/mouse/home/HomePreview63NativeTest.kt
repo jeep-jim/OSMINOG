@@ -451,6 +451,7 @@ class HomePreview63NativeTest {
             val retryObservations = mutableListOf<JSONObject>()
             var rejectedBeforePaint: JSONObject? = null
             var retainedAfterPaint: JSONObject? = null
+            var unexpectedRetainedFrame: JSONObject? = null
             var retrySession: GeckoSession? = null
             var retryPassed = false
             fun observeRetry(): JSONObject {
@@ -477,12 +478,46 @@ class HomePreview63NativeTest {
                 if (after.getBoolean("allowed")) row.put("ownerExactFixture", true).put("state", state ?: JSONObject.NULL)
                 return row
             }
+            fun preserveUnexpectedRetainedFrame() {
+                val png = File(evidence, "home63-preview-cache-unexpected-c.png")
+                png.delete()
+                val before = guard(queueOwner)
+                val record = JSONObject().put("saved", false).put("captureGuardBefore", before)
+                unexpectedRetainedFrame = record
+                if (!before.getBoolean("allowed")) {
+                    record.put("skippedReason", "fixture-owner-not-allowed")
+                    return
+                }
+                try {
+                    // Preserve the actual owned cache bytes; do not redraw or
+                    // invent the pixels that the product accepted as content.
+                    val bytes = requireNotNull(encoded(c.id))
+                    check(bytes.size in 1..2 * 1024 * 1024)
+                    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                    check(options.outMimeType == "image/png" && options.outWidth in 2..360 && options.outHeight in 2..720)
+                    check(preview(c.id) != null && guard(queueOwner).getBoolean("allowed"))
+                    png.writeBytes(bytes)
+                    val after = guard(queueOwner)
+                    record.put("captureGuardAfter", after)
+                    check(after.getBoolean("allowed"))
+                    record.put("original", binding(png).put("width", options.outWidth).put("height", options.outHeight))
+                        .put("bitmapBounds", bounds(Rect(0, 0, options.outWidth, options.outHeight)))
+                    check(guard(queueOwner).getBoolean("allowed"))
+                    record.put("saved", true)
+                } catch (error: Throwable) {
+                    png.delete()
+                    record.remove("original"); record.remove("bitmapBounds")
+                    record.put("captureErrorClass", error.javaClass.name)
+                }
+            }
             fun saveRetryDiagnostics() {
                 val bytes = JSONObject().put("schema", "mouse-home63-preview-retry-diagnostics/v1")
                     .put("fixture", true).put("physicalPhoneVerified", false).put("passed", retryPassed)
                     .put("profile", fixtureProfile).put("windowId", c.id)
                     .put("rejectedBeforePaint", rejectedBeforePaint ?: JSONObject.NULL)
                     .put("retainedAfterPaint", retainedAfterPaint ?: JSONObject.NULL)
+                    .put("unexpectedRetainedFrame", unexpectedRetainedFrame ?: JSONObject.NULL)
                     .put("observations", JSONArray(retryObservations)).put("paintControl", fixture.paintDiagnostics())
                     .put("fixtureRequests", fixture.diagnostics()).toString(2).toByteArray(Charsets.UTF_8)
                 check(bytes.size <= 512 * 1024)
@@ -507,6 +542,11 @@ class HomePreview63NativeTest {
                     preview(b.id) != null && preview(c.id) != null && encoded(b.id) != null && encoded(c.id) != null
                 }
                 retainedAfterPaint = observeRetry()
+                if (rejectedBeforePaint == null && retainedAfterPaint?.optJSONObject("state")?.optBoolean("retained") == true) {
+                    runCatching { preserveUnexpectedRetainedFrame() }.onFailure {
+                        unexpectedRetainedFrame = JSONObject().put("saved", false).put("captureErrorClass", it.javaClass.name)
+                    }
+                }
                 val before = requireNotNull(rejectedBeforePaint).getJSONObject("state")
                 val after = requireNotNull(retainedAfterPaint).getJSONObject("state")
                 assertTrue("A real rejected blank frame must be retried", after.getInt("attempts") >= 2 && after.getInt("rejectedFrames") > 0)
@@ -777,7 +817,9 @@ class HomePreview63NativeTest {
                 }
                 if (page in listOf("b", "c")) SystemClock.sleep(400)
                 val pair = colors.getValue(page).map { "#%06x".format(it and 0xffffff) }
-                val delayedStyle = if (page == "c") "html{background:#fff}body{visibility:hidden}html.preview-painted body{visibility:visible}" else ""
+                val delayedStyle = if (page == "c") "html{background:#fff}body{visibility:hidden}" +
+                    "html:not(.preview-painted),html:not(.preview-painted) body{overflow:hidden}" +
+                    "html.preview-painted body{visibility:visible}" else ""
                 val delayedPaint = if (page == "c") "<script>window.addEventListener('load',()=>setTimeout(()=>{" +
                     "fetch('/paint-c',{cache:'no-store'}).then(response=>{if(response.ok)document.documentElement.classList.add('preview-painted')}).catch(()=>{});" +
                     "},0),{once:true});</script>" else ""
