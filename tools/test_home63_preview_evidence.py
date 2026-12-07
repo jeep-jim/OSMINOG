@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import struct
 import unittest
@@ -86,6 +87,14 @@ def fixture():
                 for p, s, start, duration in [('a', 1, 100, 20), ('a', 2, 200, 20), ('b', 1, 300, 400), ('c', 1, 800, 400)]]),
         selection=dict(windowId=b, sessionBefore=404, sessionAfter=404, pageGetsBefore=1,
             pageGetsAfter=1, formValue='retained-b-1'), frames=[])
+    previous_visit = dict(id=str(uuid.UUID(int=301)), url=url('a'), title='Preview A', at=1700000000000)
+    selected_visit = dict(id=str(uuid.UUID(int=302)), url=url('b'), title='Preview B', at=1700000001000)
+    state = dict(version=1, activeRoom=room, activeWindow=a, rooms=[dict(id=room, name='Room 1')],
+        windows=[dict(id=wid, roomId=rid, url=uri, title='', desktopMode=False) for wid, rid, uri in
+                 (record.split('\0') for record in all_windows)], history=[previous_visit])
+    before = persisted(state)
+    state['activeWindow'] = b; state['history'] = [selected_visit, previous_visit]
+    proof['history'] = dict(profile=first, beforeTap=before, afterTap=persisted(state))
     phases = {'loaded': [], 'home': [(a, 'a')], 'restored': [(a, 'a')],
               'preloaded': [(a, 'a'), (b, 'b'), (c, 'c')], 'selected': [], 'partition': [(a, 'a')]}
     for phase in reader.PHASES:
@@ -117,6 +126,12 @@ def fixture():
             windowSnapshot=workspace, overview=phase not in ('loaded', 'selected'),
             captureGuard=dict.fromkeys(reader.GUARDS, True), cards=cards, page=page_row))
     return proof, files
+
+
+def persisted(state):
+    utf8 = json.dumps(state, ensure_ascii=False, separators=(',', ':'))
+    raw = utf8.encode('utf-8')
+    return dict(utf8=utf8, size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
 
 
 def replace(record, files, raw):
@@ -223,6 +238,37 @@ class PreviewEvidenceTests(unittest.TestCase):
         record = self.proof['frames'][4]['hierarchy']
         replace(record, self.files, self.files[record['file']].replace(b'retained-b-1', b'retained-b-2'))
         with self.assertRaisesRegex(ValueError, 'form value missing'): self.review()
+
+    def test_actual_persisted_history_bytes_must_be_bound(self):
+        self.proof['history']['beforeTap']['utf8'] += ' '
+        with self.assertRaisesRegex(ValueError, 'persisted byte binding'): self.review()
+
+    def test_background_page_must_not_be_written_to_history_before_tap(self):
+        before = json.loads(self.proof['history']['beforeTap']['utf8'])
+        after = json.loads(self.proof['history']['afterTap']['utf8'])
+        before['history'].insert(0, copy.deepcopy(after['history'][0]))
+        self.proof['history']['beforeTap'] = persisted(before)
+        with self.assertRaisesRegex(ValueError, 'background prewarm'): self.review()
+
+    def test_selected_visit_must_exist_and_must_not_record_the_unselected_page(self):
+        original = copy.deepcopy(self.proof['history']['afterTap'])
+        state = json.loads(original['utf8'])
+        state['history'] = state['history'][1:]
+        self.proof['history']['afterTap'] = persisted(state)
+        with self.assertRaisesRegex(ValueError, 'explicit tap'): self.review()
+        state = json.loads(original['utf8'])
+        state['history'][0]['url'] = state['history'][0]['url'].replace('preview-b', 'preview-c')
+        self.proof['history']['afterTap'] = persisted(state)
+        with self.assertRaisesRegex(ValueError, 'explicit tap'): self.review()
+
+    def test_history_snapshot_must_preserve_owner_selection_and_window_data(self):
+        original = copy.deepcopy(self.proof['history']['afterTap'])
+        state = json.loads(original['utf8']); state['activeWindow'] = self.proof['queue']['selectedBefore']
+        self.proof['history']['afterTap'] = persisted(state)
+        with self.assertRaisesRegex(ValueError, 'owner/selection'): self.review()
+        state = json.loads(original['utf8']); state['windows'].pop()
+        self.proof['history']['afterTap'] = persisted(state)
+        with self.assertRaisesRegex(ValueError, 'normal window records'): self.review()
 
     def test_entity_hierarchy_and_reused_original_names_are_refused(self):
         record = self.proof['frames'][1]['hierarchy']; raw = self.files[record['file']]

@@ -6,6 +6,7 @@ source/artifact. Cache PNGs are original local-cache bytes, not screen captures.
 This reader does not create evidence, use the network, or infer phone acceptance.
 """
 import hashlib
+import json
 import re
 import xml.etree.ElementTree as ET
 
@@ -218,6 +219,58 @@ def verify_previews(proof, read_file, decode_png):
     need(selection.get('windowId') == b and selection.get('formValue') == 'retained-b-1' and
          integer(selection.get('pageGetsBefore'), 'selection before GET') == integer(selection.get('pageGetsAfter'), 'selection after GET') == 1,
          'card selection replaced/reloaded its owned page')
+    history = proof.get('history')
+    need(type(history) is dict and history.get('profile') == first, 'actual persisted fixture history required')
+
+    def persisted_history(record, selected, where):
+        need(type(record) is dict and set(record) == {'utf8', 'size', 'sha256'} and type(record.get('utf8')) is str,
+             where + ': original persisted UTF-8 bytes required')
+        raw = record['utf8'].encode('utf-8')
+        need(integer(record.get('size'), where + ' size', 1, 1024*1024) == len(raw) and
+             record.get('sha256') == hashlib.sha256(raw).hexdigest(), where + ': persisted byte binding differs')
+        def unique_pairs(pairs):
+            result = {}
+            for key, value in pairs:
+                need(key not in result, where + ': duplicate persisted JSON key')
+                result[key] = value
+            return result
+        try:
+            state = json.loads(record['utf8'], object_pairs_hook=unique_pairs)
+        except json.JSONDecodeError as error:
+            raise ValueError('Mouse63 previews: malformed persisted Home state') from error
+        need(type(state) is dict and type(state.get('version')) is int and state['version'] == 1 and
+             state.get('activeWindow') == selected, where + ': persisted owner/selection differs')
+        stored_windows = state.get('windows')
+        need(type(stored_windows) is list and len(stored_windows) == 4 and all(type(w) is dict and
+             set(w) == {'id', 'roomId', 'url', 'title', 'desktopMode'} and type(w['title']) is str and
+             len(w['title']) <= 500 and type(w['desktopMode']) is bool for w in stored_windows),
+             where + ': four original normal window records required')
+        need(all(type(w[k]) is str for w in stored_windows for k in ('id', 'roomId', 'url')) and
+             sorted(w['id']+'\0'+w['roomId']+'\0'+w['url'] for w in stored_windows) == queue['windowsBefore'],
+             where + ': persisted window data differs from the actual queue')
+        room = next(iter(windows.values()))[0]
+        rooms = state.get('rooms')
+        need(state.get('activeRoom') == room and type(rooms) is list and len(rooms) == 1 and
+             type(rooms[0]) is dict and rooms[0].get('id') == room, where + ': persisted room differs')
+        sites = state.get('history')
+        need(type(sites) is list and len(sites) <= 1000, where + ': actual persisted history array required')
+        ids, urls = set(), set()
+        for site in sites:
+            need(type(site) is dict and set(site) == {'id', 'url', 'title', 'at'}, where + ': actual SavedSite fields required')
+            uid(site.get('id'), where + ' history id')
+            need(site['id'] not in ids and site.get('url') in {windows[wid][1] for wid in by_page.values()} and
+                 site['url'] not in urls and type(site.get('title')) is str and len(site['title']) <= 500,
+                 where + ': duplicated or foreign history visit')
+            integer(site.get('at'), where + ' history timestamp', 1, 2**53-1)
+            ids.add(site['id']); urls.add(site['url'])
+        return sites
+
+    before_history = persisted_history(history.get('beforeTap'), a, 'before tap')
+    after_history = persisted_history(history.get('afterTap'), b, 'after tap')
+    need([site['url'] for site in before_history] == [windows[a][1]],
+         'background prewarm must not persist page B/C visits')
+    need([site['url'] for site in after_history] == [windows[b][1], windows[a][1]] and
+         after_history[1:] == before_history, 'explicit tap must persist only page B and preserve prior history')
     frames = proof.get('frames')
     need(type(frames) is list and [r.get('phase') for r in frames if type(r) is dict] == list(PHASES), 'six ordered original native frames required')
     expected_cards = {'loaded': [], 'home': [(a, 'a')], 'restored': [(a, 'a')],
@@ -287,4 +340,4 @@ def verify_previews(proof, read_file, decode_png):
     return {'passed': True, 'physicalPhoneVerified': False, 'nativeTestMethods': 1,
             'capturedFrames': 6, 'localCacheRestoredWithoutPageLoad': True, 'preloadedCards': 2,
             'maximumConcurrentPageRequests': 1, 'sameSessionSelected': True,
-            'privateSecureAndProfileGuards': True, 'captures': captures}
+            'privateSecureAndProfileGuards': True, 'explicitVisitOnly': True, 'captures': captures}

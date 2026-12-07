@@ -76,6 +76,23 @@ class HomePreview63NativeTest {
     private fun preview(id: String) = onMain { activity.controller.previewFor(activity.home.windows.single { it.id == id }) }
     private fun key(id: String) = requireNotNull(onMain { HomePreviewKey.of(activity.home.profileKey, activity.home.windows.single { it.id == id }) })
     private fun encoded(id: String) = store.read(key(id))
+    /** Read the existing AtomicFile bytes; do not manufacture or rewrite state
+     * for the evidence. Both snapshots belong only to this disposable fixture.
+     */
+    private fun persistedHome(profile: String): JSONObject = onMain {
+        check(profile in fixtureProfiles && activity.home.profileKey == profile && !activity.home.privateMode &&
+            activity.accountReady && !activity.startupLocked)
+        val bytes = android.util.AtomicFile(File(context.filesDir, "home/$profile.json")).readFully()
+        check(bytes.size in 1..1024 * 1024)
+        val utf8 = bytes.toString(Charsets.UTF_8)
+        check(utf8.toByteArray(Charsets.UTF_8).contentEquals(bytes))
+        JSONObject(utf8).getJSONArray("history")
+        JSONObject().put("utf8", utf8).put("size", bytes.size).put("sha256", previewSha(bytes))
+    }
+    private fun historyCount(snapshot: JSONObject, url: String): Int {
+        val history = JSONObject(snapshot.getString("utf8")).getJSONArray("history")
+        return (0 until history.length()).count { history.getJSONObject(it).getString("url") == url }
+    }
     private fun bounds(rect: Rect) = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))
     private fun composeBounds(tag: String): Rect {
         val r = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
@@ -279,6 +296,9 @@ class HomePreview63NativeTest {
             frames.put(frame("preloaded", listOf(a to "a", b.id to "b", c.id to "c")))
             val bSession = onMain { requireNotNull(activity.controller.sessions[b.id]) }
             val getsBeforeSelection = fixture.count("b")
+            val historyBeforeTap = persistedHome(fixtureProfile)
+            assertEquals("Background page B must not become browsing history", 0, historyCount(historyBeforeTap, fixture.url("b")))
+            assertEquals("Background page C must not become browsing history", 0, historyCount(historyBeforeTap, fixture.url("c")))
             proof.put("queue", JSONObject().put("windowsBefore", JSONArray(beforeQueue)).put("windowsAfter", JSONArray(normalWindows()))
                 .put("selectedBefore", selectedBeforeQueue).put("selectedAfter", onMain { activity.home.activeWindowId })
                 .put("sessionBefore", System.identityHashCode(userSession)).put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) })
@@ -288,6 +308,14 @@ class HomePreview63NativeTest {
             eventually("Selecting a filled card must transfer its exact session") { onMain { activity.controller.visibleBrowserView()?.session === bSession } && device.hasObject(By.desc("Retained preview text")) }
             assertEquals("retained-b-1", form())
             assertEquals(1, fixture.count("b"))
+            eventually("An explicit tap must persist the completed page B visit") {
+                historyCount(persistedHome(fixtureProfile), fixture.url("b")) == 1
+            }
+            val historyAfterTap = persistedHome(fixtureProfile)
+            assertEquals(1, historyCount(historyAfterTap, fixture.url("b")))
+            assertEquals("The unselected page C must remain outside history", 0, historyCount(historyAfterTap, fixture.url("c")))
+            proof.put("history", JSONObject().put("profile", fixtureProfile)
+                .put("beforeTap", historyBeforeTap).put("afterTap", historyAfterTap))
             frames.put(frame("selected", page = b.id to "b"))
             proof.put("selection", JSONObject().put("windowId", b.id).put("sessionBefore", System.identityHashCode(bSession))
                 .put("sessionAfter", onMain { System.identityHashCode(activity.controller.activeSession) }).put("pageGetsBefore", getsBeforeSelection)

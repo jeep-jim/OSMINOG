@@ -77,6 +77,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         var metadata: MediaSession.Metadata? = null
         var features: Long? = null
         var needsLoad = false
+        var successfulLoad = false
+        var loadedUrl: String? = null
     }
     // Only sessions created for still-empty cards enter this map. A user-owned
     // player/form/session is never repurposed, muted, stopped or reloaded here.
@@ -350,7 +352,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         previewBatch++; previewRead?.cancel(); previewRead = null; waitingPreviews.clear()
         finishPreview(stopLoading = stopLoading, advance = false)
     }
-    private fun promotePreview(window: HomeWindow, session: GeckoSession) {
+    private fun promotePreview(window: HomeWindow, session: GeckoSession, recordVisit: Boolean) {
         if (renderingPreview?.session === session) cancelPreviewWork(stopLoading = false)
         val warm = warmPreviews.remove(session) ?: return
         session.settings.setSuspendMediaWhenInactive(false)
@@ -362,6 +364,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             delegate?.onActivated(session, handle)
             warm.metadata?.let { delegate?.onMetadata(session, handle, it) }
         }
+        // Background loads are not visits. Selection of an already completed
+        // page is; an unfinished page records its visit in ordinary onPageStop.
+        // open(input) opts out because it may already have replaced window.url.
+        if (recordVisit && warm.successfulLoad && warm.loadedUrl == window.url && !window.privateMode &&
+            state.activeWindowId == window.id && sessions[window.id] === session && status[window.id]?.loading == false)
+            state.rememberVisit(window)
         // Selecting a card restores ordinary playback policy, but never sends
         // Play. The page and all of its retained state are the same session.
         warm.audio.muteAudio(false)
@@ -417,7 +425,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             activeSession = null; fullScreen = false; return
         }
         val session = sessions[w.id] ?: create(w, true).also { it.loadUri(w.url) }
-        if (!overviewVisible) promotePreview(w, session)
+        if (!overviewVisible) promotePreview(w, session, recordVisit = true)
         // Only hidden sessions become inactive. Do not suspend the selected
         // document immediately after loadUri, before its native host attaches.
         sessions.values.filter { it !== session }.forEach { it.setActive(false) }
@@ -444,7 +452,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (!ready) return
         val w = state.current ?: return
         val session = sessions[id] ?: create(w, true)
-        promotePreview(w, session)
+        promotePreview(w, session, recordVisit = false)
         session.loadUri(url); activate()
     }
     fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; captureCurrentPreview(); cancelPreviewWork(); attemptedPreviews.clear(); state.newWindow(privateMode); overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
@@ -584,11 +592,21 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             }
         }
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
-            override fun onPageStart(s: GeckoSession, url: String) { if (!owns(s)) return; contentPainted.remove(s); if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
+            override fun onPageStart(s: GeckoSession, url: String) {
+                if (!owns(s)) return
+                contentPainted.remove(s)
+                warmPreviews[s]?.let { it.successfulLoad = false; it.loadedUrl = null }
+                if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }
+                update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) }
+            }
             override fun onProgressChange(s: GeckoSession, progress: Int) { if (owns(s)) update(w.id) { it.copy(progress = progress) } }
             override fun onPageStop(s: GeckoSession, success: Boolean) {
                 if (!owns(s)) return
                 update(w.id) { it.copy(loading = false, progress = 100) }
+                warmPreviews[s]?.let { warm ->
+                    warm.successfulLoad = success
+                    warm.loadedUrl = if (success) state.windows.firstOrNull { it.id == w.id }?.url else null
+                }
                 if (success) state.windows.firstOrNull { it.id == w.id }?.let {
                     if (!warmPreviews.containsKey(s)) state.rememberVisit(it)
                     if (!it.privateMode) requestIcon(it.url)
