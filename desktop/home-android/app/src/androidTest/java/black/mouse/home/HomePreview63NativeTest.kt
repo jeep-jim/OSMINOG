@@ -713,7 +713,10 @@ class HomePreview63NativeTest {
             HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = { compose.waitForIdle() })
             val otherRoom = onMain { activity.home.activeRoomId }
             onMain { activity.home.windows.add(HomeWindow(id = a, roomId = otherRoom, url = fixture.url("a"), title = "Other profile")); activity.home.changed(); activity.controller.showOverview() }
-            eventually("The second profile must show its own empty card") { device.hasObject(By.res("home_grid_window_$a")) && onMain { activity.home.profileKey == otherProfile && activity.controller.overviewVisible } }
+            eventually("The second profile must show its own empty card") {
+                if (Build.VERSION.SDK_INT >= 34) assertTrue(instrumentation.uiAutomation.clearCache())
+                device.hasObject(By.res("home_grid_window_$a")) && onMain { activity.home.profileKey == otherProfile && activity.controller.overviewVisible }
+            }
             assertNull(encoded(a)); assertNull(preview(a))
             frames.put(frame("partition", listOf(a to "a"), absent = true))
             proof.put("guards", JSONObject().put("privateWindowId", privateId).put("privateDiskKey", JSONObject.NULL)
