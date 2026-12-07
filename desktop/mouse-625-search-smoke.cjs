@@ -9,11 +9,45 @@ const copy=value=>JSON.parse(JSON.stringify(value));
 const layoutKeys=['desktopId','mode','tree','slots','active','tabOrder','aiId','aiSessions','aiOpen','aiWidth'];
 function searchPaneReadback(){const m=MouseTest.model,pane=document.querySelector('.pane.active'),key=pane?.dataset.pane;return{pane:key,id:MouseTest.paneTabId(key),classicTabId:m.classicTabId,url:pane?.querySelector('.pane-address input')?.value,grid:{tree:m.tree,slots:m.slots,active:m.active}};}
 function assertSearchPane(value,id,grid,url){assert.equal(value.pane,'p0');assert.equal(value.id,id);assert.equal(value.classicTabId,id);assert.equal(value.url,url);assert.deepEqual(value.grid,grid,'Native home and address search preserve the saved grid');}
+
+const CURRENT_SEARCH_CATALOG=Object.freeze([
+ ['google','Google'],['bing','Bing'],['duckduckgo','DuckDuckGo'],['yandex','Яндекс'],
+ ['baidu','Baidu · 百度'],['naver','Naver · 네이버'],['seznam','Seznam'],['coccoc','Cốc Cốc'],
+ ['ecosia','Ecosia'],['brave','Brave Search'],['yahoo','Yahoo'],['yahoo-jp','Yahoo! JAPAN']
+].map(([id,name])=>Object.freeze({id,name})));
+const isCurrentSearchOwner=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';
+function searchOwnerScope(app,platform){
+ assert.equal(typeof app?.getVersion,'function','Search proof needs its installed app owner');
+ const version=app.getVersion();assert.ok(typeof platform==='string'&&platform&&typeof version==='string'&&version,'Search native owner identity is required');return{platform,version};
+}
+// Serialized into the installed shell. The native owner selects the current
+// contract; the renderer must match it before any current picker DOM is read.
+function searchPickerReadback(ownerScope){
+ if(!ownerScope||typeof ownerScope.platform!=='string'||!ownerScope.platform||typeof ownerScope.version!=='string'||!ownerScope.version)throw Error('Search native owner identity is required');
+ const current=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64',renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
+ if(current&&(renderer.platform!==ownerScope.platform||renderer.version!==ownerScope.version))throw Error('Current search renderer does not match its installed owner');
+ const dialog=document.querySelector('#start-search-engine-dialog'),options=[...document.querySelectorAll('#start-search-engine-dialog [data-search-engine]')];
+ const value={values:options.map(e=>e.dataset.searchEngine),focused:document.activeElement?.dataset.searchEngine};
+ if(current)Object.assign(value,{renderer,dialogCount:document.querySelectorAll('#start-search-engine-dialog').length,open:dialog?.open,listRole:dialog?.querySelector('.home-search-engine-list')?.getAttribute('role'),options:options.map(e=>({id:e.dataset.searchEngine,tag:e.localName,type:e.type,role:e.getAttribute('role'),selected:e.getAttribute('aria-selected'),disabled:e.disabled,name:e.querySelector('.home-search-provider-label')?.textContent,provider:e.querySelector('.home-search-provider-icon')?.dataset.provider}))});
+ return value;
+}
+function assertSearchPicker(value,ownerScope,service){
+ assert.ok(ownerScope&&typeof ownerScope.platform==='string'&&ownerScope.platform&&typeof ownerScope.version==='string'&&ownerScope.version,'Search native owner identity is required');
+ if(isCurrentSearchOwner(ownerScope)){
+  assert.deepEqual(value.renderer,{platform:'win32',version:'6.0.64'});
+  assert.deepEqual(value.values,CURRENT_SEARCH_CATALOG.map(row=>row.id),'The current installed picker has the exact ordered twelve providers');
+  assert.deepEqual(service.engines,CURRENT_SEARCH_CATALOG.map(row=>({...row})),'The real search service exposes the same independently specified catalog');
+  assert.equal(value.dialogCount,1);assert.equal(value.open,true);assert.equal(value.listRole,'listbox');assert.ok(CURRENT_SEARCH_CATALOG.some(row=>row.id===service.engine));assert.equal(typeof service.private,'boolean');
+  assert.deepEqual(value.options,CURRENT_SEARCH_CATALOG.map(row=>({id:row.id,tag:'button',type:'button',role:'option',selected:String(row.id===service.engine),disabled:false,name:row.name,provider:row.id})));
+ }else assert.deepEqual(value.values,['google','bing','duckduckgo','yandex']);
+ assert.equal(value.focused,service.engine,'Opening the picker focuses the selected engine');
+}
+
 module.exports=async({app,win,browser,store,privateMode,startService,libraryService,nativeInput})=>{
  assert.equal(process.env.CI,'true','Search smoke is restricted to the isolated CI profile');
  assert.ok(process.env.MOUSE_TEST_PROFILE);assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
  assert.ok(privateMode&&startService&&libraryService&&browser.mouseSearch,'Installed search services are required');assert.equal(privateMode.current,null);
- const js=source=>win.webContents.executeJavaScript(source),native=nativeInput||require('./mouse-native-menu.node');
+ const js=source=>win.webContents.executeJavaScript(source),native=nativeInput||require('./mouse-native-menu.node'),ownerScope=searchOwnerScope(app,process.platform);
  const bounds=win.getBounds(),normalBounds=win.getNormalBounds(),wasFullscreen=win.isFullScreen(),original=await js('MouseTest.prefs()');
  const bank=browser.mouseDesktops.bank,savedBank=bank.snapshot(),savedGlobals=copy(bank.global),beforeTabs=new Set([...browser.tabs.keys(),...startService.tabs.keys()]);
  const originalPages=new Map([...browser.tabs.values(),...browser.providers.values()].map(page=>[page.id,{page,wc:page.view.webContents,url:page.view.webContents.getURL()}]));
@@ -96,8 +130,9 @@ module.exports=async({app,win,browser,store,privateMode,startService,libraryServ
  }
  async function selectWithKeyboard(engine){
   await click('.pane .home-search-engine');await until(()=>js('document.querySelector("#start-search-engine-dialog").open'),'engine dropdown opens from native click');
-  const state=await js('({values:[...document.querySelectorAll("#start-search-engine-dialog [data-search-engine]")].map(e=>e.dataset.searchEngine),focused:document.activeElement.dataset.searchEngine})');
-  assert.deepEqual(state.values,['google','bing','duckduckgo','yandex']);assert.equal(state.focused,(await searchState()).engine,'Opening the picker focuses the selected engine');
+  const state=await js('('+searchPickerReadback.toString()+')('+JSON.stringify(ownerScope)+')'),service=await searchState();
+  assertSearchPicker(state,ownerScope,service);
+  if(isCurrentSearchOwner(ownerScope))(facts.currentWindows64Pickers??=[]).push({owner:ownerScope,...state,service});
   const moves=(state.values.indexOf(engine)-state.values.indexOf(state.focused)+state.values.length)%state.values.length;
   for(let i=0;i<moves;i++)await key('ArrowDown');
   await until(()=>js(`document.activeElement.dataset.searchEngine===${JSON.stringify(engine)}`),'native ArrowDown focus reaches the selected engine');
@@ -187,3 +222,8 @@ module.exports=async({app,win,browser,store,privateMode,startService,libraryServ
 };
 module.exports.searchPaneReadback=searchPaneReadback;
 module.exports.assertSearchPane=assertSearchPane;
+module.exports.CURRENT_SEARCH_CATALOG=CURRENT_SEARCH_CATALOG;
+module.exports.searchOwnerScope=searchOwnerScope;
+module.exports.searchPickerReadback=searchPickerReadback;
+module.exports.assertSearchPicker=assertSearchPicker;
+module.exports.isCurrentSearchOwner=isCurrentSearchOwner;
