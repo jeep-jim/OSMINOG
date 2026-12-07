@@ -208,3 +208,50 @@ test('a missing extension view getter alone never proves destruction of its reta
  destroyed=true;assert.equal(record.webContents.isDestroyed(),true);
  exposed=true;assert.throws(()=>retainExtensionPage(page,'owned-room'),assert.AssertionError);
 });
+
+function windowsExtensionCaptureFixture(){
+ const vm=require('node:vm'),source=read('mouse-664-windows-tools-smoke.cjs');
+ const start=source.indexOf(' const capture=async('),end=source.indexOf('\n const chooseTheme=',start);
+ assert.ok(start>=0&&end>start,'Use the actual shared installed-Windows capture wrapper');
+ const bounds={x:20,y:30,width:1100,height:800},png=Buffer.from('owned acquisition fixture bytes'),nativeWindow={hwnd:'42',pid:123};
+ const f={acquisitions:0,writes:[],saves:0,facts:{screenshots:[]},png,nativeWindow};
+ const win={getContentBounds:()=>({...bounds}),webContents:{getZoomFactor:()=>1}},globalCapture={fixture:true};
+ const context=vm.createContext({assert,process:{pid:123},path:require('node:path'),config:{output:'/owned/windows-controls-proof'},win,globalCapture,facts:f.facts,
+  sha:bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex'),save:async()=>{f.saves++;},
+  fs:{async writeFile(file,bytes,options){assert.equal(options.flag,'wx');f.writes.push({file,bytes});}},
+  require(name){assert.equal(name,'./mouse-664-windows-window-capture.cjs');return{async captureOwnClient(owner,service){
+   assert.equal(owner,win);assert.equal(service,globalCapture);f.acquisitions++;if(f.fail)throw f.fail;
+   return{png,width:1100,height:800,source:'owned native acquisition fixture',window:nativeWindow};
+  }};}});
+ f.capture=vm.runInContext('(()=>{'+source.slice(start,end)+'return capture;})()',context);
+ const extensions=read('mouse-664-windows-extensions-smoke.cjs');
+ const card=extensions.match(/output\.captures\.push\((await capture\([^\n]+)\);/),pin=extensions.match(/output\.pinCapture=(await capture\([^\n]+);/);
+ assert.ok(card&&pin,'Exercise both actual extension screenshot call sites');
+ Object.assign(context,{capture:f.capture,id:'00000000-0000-4000-8000-000000000664'});
+ f.run=(kind,theme)=>{context.theme=theme;return vm.runInContext('(async()=>'+(kind==='card'?card[1]:pin[1])+')()',context);};
+ return f;
+}
+
+test('Windows extension card and pin calls use the strict native capture wrapper and its common ledger',async()=>{
+ // This is a caller/wrapper contract fixture. The actual User32, screen-pixel
+ // and image gates remain in the installed suite; this test does not claim them.
+ const f=windowsExtensionCaptureFixture(),names=[];
+ for(const [kind,theme,name]of [['card','dark','mouse-664-extensions-dark.png'],['card','light','mouse-664-extensions-light.png'],['pin',null,'mouse-664-extensions-pinned.png']]){
+  const row=await f.run(kind,theme);names.push(name);
+  assert.equal(row,f.facts.screenshots.at(-1));assert.equal(row.name,name);assert.equal(row.nativeCapture,f.nativeWindow);
+  assert.equal(row.source,'owned native acquisition fixture');assert.equal(row.pid,123);assert.equal(row.hwnd,'42');assert.equal(row.permissionRequested,false);
+  assert.equal(row.size,f.png.length);assert.equal(row.sha256,require('node:crypto').createHash('sha256').update(f.png).digest('hex'));
+  assert.equal(f.writes.at(-1).bytes,f.png);assert.equal(f.writes.at(-1).file,join('/owned/windows-controls-proof',name));
+ }
+ assert.deepEqual(f.facts.screenshots.map(row=>row.name),names);assert.equal(f.acquisitions,3);assert.equal(f.writes.length,3);assert.equal(f.saves,3);
+});
+
+test('Windows extension capture keeps option refusals and propagates native acquisition failure without evidence',async()=>{
+ const f=windowsExtensionCaptureFixture();
+ for(const options of [{meta:{kind:'owned-extension-card',theme:'dark',id:'00000000-0000-4000-8000-000000000664'}},{bounds:{x:0,y:0,width:1,height:1}},{permissionRequested:true}]){
+  await assert.rejects(f.capture('mouse-664-extensions-dark.png',options),assert.AssertionError);
+ }
+ assert.equal(f.acquisitions,0);assert.equal(f.writes.length,0);assert.equal(f.facts.screenshots.length,0);
+ f.fail=Error('Owned native acquisition refused');await assert.rejects(f.run('card','dark'),error=>error===f.fail);
+ assert.equal(f.acquisitions,1);assert.equal(f.writes.length,0);assert.equal(f.facts.screenshots.length,0);assert.equal(f.saves,0);
+});

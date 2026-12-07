@@ -51,8 +51,8 @@ test('installed appearance observer accepts the actual Windows UI reparenting an
 function polishSourceFunctions(){
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-664-windows-retained-643-polish-smoke.cjs'),'utf8'),frames=fs.readFileSync(require.resolve('./mouse-smoke-frames.cjs'),'utf8');
  const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
- const theme=extract(source,'function polishThemeProbe(','\nfunction polishCaptureRegion('),region=extract(source,'function polishCaptureRegion(','\nfunction chromeReadback('),oldTheme=extract(frames,'function staticThemeProbe(','\nfunction nativeStaticFrameMatch(');
- return{source,theme:vm.runInNewContext('('+theme+')'),region:vm.runInNewContext('('+region+')'),oldTheme:vm.runInNewContext('('+oldTheme+')')};
+ const theme=extract(source,'function polishThemeProbe(','\nfunction polishCaptureRegion('),region=extract(source,'function polishCaptureRegion(','\nfunction chromeReadback('),home=extract(source,'function polishHomeMark(','\nfunction schemeReadback('),oldTheme=extract(frames,'function staticThemeProbe(','\nfunction nativeStaticFrameMatch(');
+ return{source,theme:vm.runInNewContext('('+theme+')'),region:vm.runInNewContext('('+region+')'),home:vm.runInNewContext('('+home+')'),oldTheme:vm.runInNewContext('('+oldTheme+')')};
 }
 function polishPaintHost(theme='light',mode='rounded'){
  const A=require('./mouse/appearance.js'),surfaces={light:{top:{mode:'solid',color:'#EACB92',endColor:'#EACB92',angle:0,opacity:100}},dark:{top:{mode:'solid',color:'#1D4B5C',endColor:'#1D4B5C',angle:0,opacity:100}}},appearance=A.normalize({surfaces,paneMode:mode}),y=mode==='square'?0:4,h=40-y*2;
@@ -64,11 +64,27 @@ function polishPaintHost(theme='light',mode='rounded'){
  root.dataset={platform:'win32',theme,paneMode:mode,viewMode:'grid',surfaceTop:'custom',glassTop:'false'};body.classList={contains:()=>false};
  const tabs=[node('DIV','',{x:42,y,width:230,height:h},strip),node('DIV','',{x:273,y,width:230,height:h},strip)],title=node('BUTTON','',{x:86,y,width:186,height:h},tabs[0]),close=node('BUTTON','',{x:37,y,width:20,height:h},tabs[0]),traffic=node('DIV','traffic',{x:1074,y:4,width:126,height:32},toolbar),buttons=[0,1,2].map((v)=>node('BUTTON','window-'+v,{x:1077+v*40,y:4,width:40,height:32},traffic)),newTab=node('BUTTON','new-tab',{x:8,y:4,width:28,height:32},toolbar,{backgroundColor:'rgba(255, 255, 255, 0.16)'});
  tabs[0].style.backgroundImage='linear-gradient(in srgb, color(srgb 0.818039 0.825098 0.84) calc(100% - 8px), rgba(0, 0, 0, 0) calc(100% - 1px))';
- const nodes=[strip,...tabs,title,close,traffic,...buttons,newTab],controls=[...tabs,title,close,...buttons,newTab],document={documentElement:root,body,querySelector(selector){return selector==='.toolbar'?toolbar:selector==='.toolbar #tabstrip'?strip:selector==='.traffic-space'?traffic:selector==='.toolbar>#new-tab'?newTab:selector==='.toolbar #tabstrip .tab-item.active'?tabs[0]:null;},elementFromPoint:()=>strip};
+ const nodes=[strip,...tabs,title,close,traffic,...buttons,newTab],controls=[...tabs,title,close,...buttons,newTab],document={documentElement:root,body,querySelector(selector){return selector==='.toolbar'?toolbar:selector==='.toolbar #tabstrip'?strip:selector==='.traffic-space'?traffic:selector==='.toolbar>#new-tab'?newTab:selector==='.toolbar #tabstrip .tab-item.active'?tabs[0]:null;},elementFromPoint(x,y){const hit=[...nodes].reverse().find(e=>e.style.display!=='none'&&e.style.visibility==='visible'&&e.style.pointerEvents!=='none'&&x>=e.bounds.x&&y>=e.bounds.y&&x<e.bounds.x+e.bounds.width&&y<e.bounds.y+e.bounds.height);return hit||toolbar;}};
  toolbar.querySelectorAll=selector=>selector==='*'?nodes:controls;traffic.querySelectorAll=()=>buttons;
  const scope={document,MouseNative:{platform:'win32',version:'6.0.64'},MouseTest:{model:{theme,appearance}},innerWidth:1200,innerHeight:820,getComputedStyle(e,pseudo){return pseudo?{...base,...(e.pseudo||{})}:e.style;}};
- return{scope,root,body,toolbar,strip,tabs,controls,nodes,node,appearance};
+ const host={scope,root,body,toolbar,strip,tabs,controls,nodes,node,appearance};fitPolishPaintHost(host);return host;
 }
+
+
+function fitPolishPaintHost(host){
+ const fs=require('node:fs'),vm=require('node:vm'),arrangement=fs.readFileSync(require.resolve('./mouse/mouse-613-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8'),{tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js'),start=arrangement.indexOf('  function fit(){'),end=arrangement.indexOf('\n  function refresh(){',start);
+ assert.ok(start>=0&&end>start);assert.match(css,/\.toolbar #tabstrip\{flex:0 1 auto;min-width:0;/);assert.match(css,/\.toolbar #tabstrip \.tab-item\{flex:0 1 230px;min-width:0;max-width:230px;/);
+ const {toolbar,strip,tabs,scope}=host,frames=[];toolbar.clientWidth=toolbar.bounds.width;toolbar.style={...toolbar.style,paddingLeft:'8px',paddingRight:'126px',columnGap:'6px'};toolbar.children=host.nodes.filter(e=>e.parentElement===toolbar);host.nodes.find(e=>e.id==='traffic').style.position='absolute';
+ strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
+ const context={sizeFrame:0,strip,$:selector=>selector==='.toolbar'?toolbar:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
+ vm.runInNewContext(arrangement.slice(start,end)+';fit();',context);assert.equal(frames.length,1);frames[0]();
+ // Only CSS flex geometry is modeled here. The sizing callback and available
+ // width calculation above are the literal shipped production functions.
+ const gap=parseFloat(strip.style['--mouse-tab-gap']),width=Math.min(230,(strip.bounds.width-gap*(tabs.length-1))/tabs.length);tabs.forEach((tab,i)=>{tab.bounds.x=strip.bounds.x+i*(width+gap);tab.bounds.width=width;});
+ return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap};
+}
+
+const SOURCE28_THEME_PROBE="function polishThemeProbe(ownerScope,scope=globalThis){\n if(!ownerScope||ownerScope.platform!=='win32'||ownerScope.version!=='6.0.64'||scope.MouseNative?.platform!==ownerScope.platform||scope.MouseNative?.version!==ownerScope.version)throw Error('643 toolbar paint requires the actual installed Windows64 owner and renderer');\n const doc=scope.document,root=doc.documentElement,theme=root.dataset.theme,top=scope.MouseTest?.model?.appearance?.surfaces?.[theme]?.top,expected=theme==='light'?'#EACB92':theme==='dark'?'#1D4B5C':null;\n if(root.dataset.platform!=='win32'||scope.MouseTest?.model?.theme!==theme||root.dataset.surfaceTop!=='custom'||root.dataset.glassTop==='true'||!expected||!top||top.mode!=='solid'||top.color!==expected||top.endColor!==expected||top.opacity!==100||top.angle!==0)throw Error('643 toolbar paint must be the unchanged current custom solid surface');\n const toolbar=doc.querySelector('.toolbar'),strip=doc.querySelector('.toolbar #tabstrip');\n if(!toolbar||!strip||strip.parentElement!==toolbar||!toolbar.isConnected||!strip.isConnected)throw Error('643 toolbar paint owner is missing');\n const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},valid=r=>Object.values(r).every(Number.isFinite)&&r.width>0&&r.height>0,inside=(a,b)=>a.x>=b.x&&a.y>=b.y&&a.x+a.width<=b.x+b.width&&a.y+a.height<=b.y+b.height,intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;\n const elementBounds=rect(toolbar),stripBounds=rect(strip),viewport={x:0,y:0,width:scope.innerWidth,height:scope.innerHeight};\n if(!valid(elementBounds)||!valid(stripBounds)||!valid(viewport)||!inside(elementBounds,viewport)||!inside(stripBounds,elementBounds))throw Error('643 toolbar paint geometry is invalid');\n const ts=scope.getComputedStyle(toolbar),ss=scope.getComputedStyle(strip),alpha=css=>{const m=/^rgba?\\(\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)(?:\\s*,\\s*(\\d+(?:\\.\\d+)?))?\\s*\\)$/i.exec(String(css));return m&&m.slice(1,4).every(v=>Number.isInteger(+v)&&+v>=0&&+v<=255)?{rgb:m.slice(1,4).map(Number),alpha:m[4]===undefined?1:+m[4]}:null;};\n const paint=alpha(ts.backgroundColor),transparent=alpha(ss.backgroundColor),rgb=expected.slice(1).match(/../g).map(v=>parseInt(v,16));\n if(!paint||paint.alpha!==1||!paint.rgb.every((v,i)=>v===rgb[i])||ts.backgroundImage!=='none'||!transparent||transparent.alpha!==0||ss.backgroundImage!=='none'||ss.boxShadow!=='none')throw Error('643 toolbar paint is not the measured opaque solid under a transparent strip');\n for(const e of [root,doc.body,toolbar,strip]){\n  const s=scope.getComputedStyle(e);if(s.display==='none'||s.visibility!=='visible'||Number(s.opacity)!==1||s.filter!=='none')throw Error('643 toolbar paint is hidden, filtered or translucent');\n }\n for(const e of [toolbar,strip])for(const pseudo of ['::before','::after']){const s=scope.getComputedStyle(e,pseudo);if(s.content!=='none'&&s.content!=='normal'&&s.display!=='none')throw Error('643 toolbar paint has a generated overlay');}\n const observed=[...toolbar.querySelectorAll('*')].filter(e=>e!==strip).map(e=>({e,bounds:rect(e),style:scope.getComputedStyle(e)})).filter(r=>valid(r.bounds)&&r.style.display!=='none'&&r.style.visibility==='visible'&&Number(r.style.opacity)>0);\n const inset=8,last=Math.max(stripBounds.x,...observed.filter(r=>strip.contains(r.e)).map(r=>r.bounds.x+r.bounds.width)),bounds={x:last+inset,y:stripBounds.y+(stripBounds.height-8)/2,width:16,height:8};\n if(!inside(bounds,{x:stripBounds.x+inset,y:stripBounds.y+4,width:stripBounds.width-inset*2,height:stripBounds.height-8})||observed.some(r=>intersects(r.bounds,bounds)))throw Error('643 toolbar has no unpainted owned gap');\n const points=[[bounds.x+.5,bounds.y+.5],[bounds.x+bounds.width-.5,bounds.y+.5],[bounds.x+.5,bounds.y+bounds.height-.5],[bounds.x+bounds.width-.5,bounds.y+bounds.height-.5],[bounds.x+bounds.width/2,bounds.y+bounds.height/2]];\n if(!points.every(([x,y])=>doc.elementFromPoint(x,y)===strip))throw Error('643 toolbar gap is covered or clipped');\n return{source:'computed opaque custom toolbar through its empty tab strip',selector:'.toolbar #tabstrip',theme,renderer:{platform:scope.MouseNative.platform,version:scope.MouseNative.version},surface:{...top},elementBounds,stripBounds,inset,bounds,css:ts.backgroundColor,hitCount:points.length,observed:observed.map(r=>({tag:r.e.tagName,id:r.e.id||'',bounds:r.bounds}))};\n}";
 
 const SOURCE27_CAPTURE_REGION="function polishCaptureRegion(selector,scope=globalThis){\n const node=scope.document.querySelector(selector);if(!node)throw Error('643 capture region is missing: '+selector);\n const windows=scope.MouseNative?.platform==='win32'||scope.document.documentElement?.dataset?.platform==='win32';\n const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},box=rect(node),chrome=selector==='.toolbar'||selector==='.traffic-space',insetX=selector==='.toolbar'?(windows?2:8):selector==='.traffic-space'?(windows?3:6):2,insetY=windows&&selector==='.traffic-space'?0:2;\n if(!Object.values(box).every(Number.isFinite)||box.width<=insetX*2||box.height<=insetY*2)throw Error('643 capture region has invalid bounds');\n // Native Mac root corners have a12px mask. The observed pixel(3,3) is\n // exterior antialiasing, absent from the DOM readback. Keep the full controls\n // inside one measured rectangle; Windows retains all three full40x32 controls.\n // Reference/native pixel equality is identical on both platforms.\n const bounds={x:box.x+insetX,y:box.y+insetY,width:box.width-insetX*2,height:box.height-insetY*2},region={label:selector,bounds};\n if(chrome){\n  region.controls=[...node.querySelectorAll('button,input,select,.tab-item,.mouse-window-drag-handle')].map(e=>({e,bounds:rect(e),style:scope.getComputedStyle(e)})).filter(row=>row.bounds.width>0&&row.bounds.height>0&&row.style.display!=='none'&&row.style.visibility==='visible').map(({e,bounds})=>({tag:e.tagName,id:e.id||'',action:e.dataset?.window||e.dataset?.action||'',tab:e.dataset?.tab||'',bounds}));\n  if(!region.controls.length)throw Error('643 capture region has no visible controls');\n  for(const control of region.controls){const r=control.bounds;if(!Object.values(r).every(Number.isFinite)||r.x<bounds.x-.01||r.y<bounds.y-.01||r.x+r.width>bounds.x+bounds.width+.01||r.y+r.height>bounds.y+bounds.height+.01)throw Error('643 capture region would clip a visible control: '+(control.id||control.action||control.tag));}\n }\n return region;\n}";
 test('current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness',()=>{
@@ -81,6 +97,17 @@ test('current643 custom toolbar probe reads real appearance paint and rejects th
   assert.throws(()=>oldTheme(f.scope),/Static theme button must be visible opaque chrome/);
  }
 });
+test('current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample',()=>{
+ const {theme}=polishSourceFunctions(),vm=require('node:vm'),old=vm.runInNewContext('('+SOURCE28_THEME_PROBE+')'),owner={platform:'win32',version:'6.0.64'};
+ for(const color of ['light','dark'])for(const mode of ['rounded','square']){
+  const f=polishPaintHost(color,mode),fit=fitPolishPaintHost(f),before=JSON.stringify({appearance:f.appearance,rectangles:f.nodes.map(e=>e.bounds)});
+  assert.equal(fit.stripWidth,461);assert.equal(fit.gap,1);assert.equal(fit.lastTabRight,f.strip.bounds.x+f.strip.bounds.width);
+  assert.throws(()=>old(owner,f.scope),/643 toolbar has no unpainted owned gap/);
+  const actual=theme(owner,f.scope);assert.equal(actual.selector,'.toolbar');assert.equal(actual.bounds.x,fit.lastTabRight+8);assert.equal(actual.hitCount,5);assert.ok(actual.observed.some(e=>e.id==='tabstrip'));
+  assert.equal(before,JSON.stringify({appearance:f.appearance,rectangles:f.nodes.map(e=>e.bounds)}));
+ }
+ const f=polishPaintHost(),first=theme(owner,f.scope),overlay=f.node('SVG','pointer-transparent',first.bounds,f.toolbar,{pointerEvents:'none'});f.nodes.push(overlay);const after=theme(owner,f.scope);assert.ok(after.bounds.x>=overlay.bounds.x+overlay.bounds.width+8);assert.equal(after.hitCount,5);
+});
 test('current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays',()=>{
  const {theme}=polishSourceFunctions(),owner={platform:'win32',version:'6.0.64'};
  for(const bad of [null,{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'}])assert.throws(()=>theme(bad,{get document(){throw Error('DOM accessed before scope validation');}}),/actual installed Windows64/);
@@ -91,8 +118,8 @@ test('current643 opaque gap refuses foreign owners, stale/custom paint changes a
   f=>f.toolbar.style.backgroundColor='rgba(234, 203, 146, 0.5)',f=>f.toolbar.style.backgroundColor='rgb(29, 75, 92)',f=>f.toolbar.style.backgroundImage='linear-gradient(red, blue)',
   f=>f.strip.style.backgroundColor='rgb(0, 0, 0)',f=>f.strip.style.boxShadow='inset 0 0 20px red',f=>f.strip.style.filter='blur(1px)',f=>f.body.style.opacity='.5',f=>f.body.style.filter='blur(1px)',
   f=>f.toolbar.style.visibility='hidden',f=>f.strip.style.display='none',f=>f.toolbar.isConnected=false,f=>f.strip.parentElement=f.body,
-  f=>f.toolbar.bounds.x=-1,f=>f.scope.innerWidth=100,f=>f.strip.bounds.width=470,f=>f.strip.bounds.height=7,f=>f.strip.pseudo={content:'""',display:'block'},
-  f=>f.nodes.push(f.node('SVG','painted-pointer-transparent',{x:511,y:16,width:16,height:8},f.toolbar,{pointerEvents:'none'})),f=>f.scope.document.elementFromPoint=()=>f.tabs[0]
+  f=>f.toolbar.bounds.x=-1,f=>f.scope.innerWidth=100,f=>f.strip.bounds.width=1032,f=>f.strip.bounds.height=7,f=>f.strip.pseudo={content:'""',display:'block'},
+  f=>f.nodes.push(f.node('SVG','painted-pointer-transparent',{x:503,y:16,width:571,height:8},f.toolbar,{pointerEvents:'none'})),f=>f.scope.document.elementFromPoint=()=>f.tabs[0]
  ];
  for(const change of cases){const f=polishPaintHost();change(f);assert.throws(()=>theme(owner,f.scope));}
 });
@@ -105,6 +132,39 @@ test('current643 square/grid capture includes complete controls with the origina
  const rounded=polishPaintHost();assert.deepEqual(JSON.parse(JSON.stringify(region('.toolbar',rounded.scope,owner))),JSON.parse(JSON.stringify(old('.toolbar',rounded.scope))));assert.deepEqual(JSON.parse(JSON.stringify(region('.traffic-space',square.scope,owner))),JSON.parse(JSON.stringify(old('.traffic-space',square.scope))));
  square.scope.MouseNative.version='6.0.63';assert.throws(()=>region('.toolbar',square.scope,owner),/renderer differs/);
  const clipped=polishPaintHost('light','square');clipped.controls[0].bounds.y=-.5;assert.throws(()=>region('.toolbar',clipped.scope,owner),/clip a visible control/);
+});
+function polishHomeHost(theme='light'){
+ const fs=require('node:fs'),css=fs.readFileSync(require.resolve('./mouse/start.css'),'utf8'),base=':root:not([data-private=true]) .favicon.mouse-logo',dark=':root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark]:not([data-private=true]) .favicon.mouse-logo';
+ const normalRule=css.slice(css.indexOf(base+'{')+base.length+1).split('}',1)[0],darkRule=css.slice(css.indexOf(dark+',')+dark.length+1).split('{')[1].split('}',1)[0];
+ assert.ok(css.includes(base+'{')&&css.includes(dark+','));assert.equal(normalRule,'filter:none!important');assert.equal(darkRule,'filter:invert(1)!important');
+ // This explicit CSS-cascade fixture is not a native/Chromium observation.
+ // Both declarations are important; the dark selector is more specific.
+ const img={src:'mouse-head.svg',isConnected:true,getAttribute(name){assert.equal(name,'src');return this.src;},filter:(theme==='dark'?darkRule:normalRule).slice('filter:'.length,-'!important'.length)},root={dataset:{platform:'win32',theme,private:'false'}},model={theme,privateMode:false};
+ const scope={MouseNative:{platform:'win32',version:'6.0.64'},MouseTest:{model},document:{documentElement:root,querySelector(selector){assert.equal(selector,'.pane.active .pane-icon .favicon.mouse-logo');return img;}},getComputedStyle(node){assert.equal(node,img);return{filter:img.filter};}};
+ return{scope,img,root,model};
+}
+test('current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection',()=>{
+ const {home,source}=polishSourceFunctions(),owner={platform:'win32',version:'6.0.64'},vm=require('node:vm');
+ for(const theme of ['light','dark']){
+  const f=polishHomeHost(theme),row={homeMark:{src:f.img.src,filter:f.img.filter}},before=JSON.stringify({root:f.root,model:f.model,mark:row.homeMark}),original=()=>vm.runInNewContext('const row='+JSON.stringify(row)+";assert.deepEqual(row.homeMark,{src:'mouse-head.svg',filter:'none'});",{assert});
+  if(theme==='dark')assert.throws(original,/invert\(1\)/);else assert.doesNotThrow(original);
+  const result=JSON.parse(JSON.stringify(home(owner,theme,f.scope)));assert.deepEqual(result,{...row.homeMark,renderer:owner,theme});
+  assert.equal(before,JSON.stringify({root:f.root,model:f.model,mark:{src:f.img.src,filter:f.img.filter}}));
+ }
+ assert.ok(source.includes('(${polishHomeMark.toString()})(${JSON.stringify(ownerScope)},${JSON.stringify(color)})'));
+});
+test('current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope',()=>{
+ const {home}=polishSourceFunctions(),owner={platform:'win32',version:'6.0.64'},changes=[
+  f=>f.scope.MouseNative.platform='darwin',f=>f.scope.MouseNative.version='6.0.63',f=>delete f.scope.MouseNative,
+  f=>f.root.dataset.platform='darwin',f=>f.root.dataset.theme='light',f=>f.model.theme='light',f=>f.root.dataset.private='true',f=>f.model.privateMode=true,
+  f=>f.img.src='mouse-head-private.svg',f=>f.img.filter='none',f=>f.img.filter='invert(0.5)',f=>f.img.isConnected=false,f=>f.scope.document.querySelector=()=>null
+ ];
+ for(const change of changes){const f=polishHomeHost('dark');change(f);assert.throws(()=>home(owner,'dark',f.scope));}
+ const f=polishHomeHost('dark');assert.throws(()=>home(owner,'system',f.scope));
+ for(const other of [null,{platform:'win32',version:'6.0.63'},{platform:'darwin',version:'6.0.64'}]){
+  assert.throws(()=>home(other,'dark',f.scope),/retained contract/);
+  const legacy=polishHomeHost();assert.deepEqual(JSON.parse(JSON.stringify(home(other,'light',legacy.scope))),{src:'mouse-head.svg',filter:'none'});
+ }
 });
 test('current643 owns only its WRITE callback while shared631 keeps its original default and pixel checks',async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWrite=[^\n]+;\n const readThemeProbe=[^\n]+;/);

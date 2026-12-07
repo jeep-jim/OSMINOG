@@ -193,7 +193,7 @@ def traffic_hover(value, theme, platform, content_bounds, *, version=None):
                  'custom theme obscures native traffic feedback')
 
 
-def search(value, theme, pid, platform='darwin'):
+def search(value, theme, pid, platform='darwin', *, version=None):
     need(value.get('theme') == theme and value.get('query') == 'mouse browser'
          and value.get('suggestion') == 'mouse browser tips' and value.get('externalProviderVerified') is False,
          'owned suggestion fixture must not claim external-provider verification')
@@ -218,8 +218,14 @@ def search(value, theme, pid, platform='darwin'):
     need(len(loads) == 1 and loads[0].get('requestedURL') == value['requestedURL']
          and loads[0].get('actualURL') == value.get('actualURL'), 'native suggestion did not produce exactly one actual page load')
     home, after = value.get('home', {}), value.get('after', {})
-    need(value.get('homeMark') == {'src': 'mouse-head.svg', 'filter': 'none'},
-         'ordinary new tab does not preserve the black Mouse favicon in both themes')
+    if platform == 'win32' and version == '6.0.64':
+        need(theme in ('light', 'dark') and value.get('homeMark') == {
+            'src': 'mouse-head.svg', 'filter': 'invert(1)' if theme == 'dark' else 'none',
+            'renderer': {'platform': platform, 'version': version}, 'theme': theme},
+            'ordinary Windows64 home mark differs from its actual renderer and selected theme')
+    else:
+        need(value.get('homeMark') == {'src': 'mouse-head.svg', 'filter': 'none'},
+             'ordinary new tab does not preserve the black Mouse favicon in both themes')
     grid = value.get('savedGrid', {})
     need(set(grid) == {'tree', 'slots', 'active'} and grid == value.get('afterGrid')
          and isinstance(grid['slots'], dict) and len(grid['slots']) == 2 and grid['active'] in grid['slots'],
@@ -570,7 +576,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     searches = write.get('search', [])
     need(len(searches) == 2, 'both native search themes required')
     for index, theme in enumerate(('light', 'dark')):
-        row = searches[index]; search(row, theme, pid, platform)
+        row = searches[index]; search(row, theme, pid, platform, version=facts['version'])
         need(row.get('actualURL') == origin + '/page/3/', 'search fixture committed outside its owned HTTP origin')
         need(row.get('input') in inputs and row.get('submit') in inputs and row.get('capture') == CAPTURES[7+index], 'native suggestion action/frame not in ledger')
         shell_capture(bound, by_name[CAPTURES[7+index]], CAPTURES[7+index], '.pane.active .home-search-suggestions')

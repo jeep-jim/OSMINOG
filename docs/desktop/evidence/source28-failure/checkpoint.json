@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "9c0db198a34bf4f8b83329ec5a624608e7c5e07b",
+  "run": 47942323457,
+  "attempt": 1,
+  "conclusion": "failure",
+  "primaryJob": 147062700889,
+  "nativeArtifact": {
+    "id": 16116277727,
+    "name": "mouse64-windows-x64-verification-1",
+    "size": 135691550,
+    "sha256": "4713888e9155aa7989681c683dc78479ef08a0974ffc09f0fc9bef50d23b30f0",
+    "wholeZipRead": true,
+    "allMemberCRCsAndHashesRead": true,
+    "members": 1018
+  },
+  "nativeStage": "native-theme-and-custom-header",
+  "error": "Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.",
+  "files": {
+    "primary-job.log": {
+      "size": 123014,
+      "sha256": "ae9892d58a331888b8490cb4bc4cd158dc2fd53b627c90c1d6d130fa32d5a693"
+    },
+    "jobs.json": {
+      "size": 10766,
+      "sha256": "c69bff7e199b925ef7bac99f8f65bdeaf51418b25fb924a758a71f190ef167a7"
+    },
+    "artifacts.json": {
+      "size": 2491,
+      "sha256": "84ea8e067b9bb0ec584220c69beaf931f622d4a1abd196b11028432e4ba9fffc"
+    },
+    "native-members.json": {
+      "size": 181795,
+      "sha256": "1dff579941153c66869953555d49f4db780aed6e4a2a8a1f157a6d71348ad83c"
+    },
+    "mouse-643-polish.json": {
+      "size": 18182,
+      "sha256": "6e29f9407cff48b86793d73d56578bc850543b3b846a7255a0ca00cafc3960b9"
+    },
+    "mouse-643-polish-write.log": {
+      "size": 4300,
+      "sha256": "a145c390766f192b5d5c302307ef5924357d9ff7982ac3957b3e58b0ed774bf8"
+    }
+  },
+  "sourceAccepted": false,
+  "publicWindowsVersion": "6.0.56"
+}

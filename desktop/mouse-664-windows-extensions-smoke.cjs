@@ -88,12 +88,12 @@ module.exports=async function extensions64(ctx){
   Object.assign(dialog,originalDialogs);originalDialogs=null;output.id=id;assert.match(id,/^[a-f0-9-]{36}$/);assert.equal(state().name,name);assert.equal(state().icon,expectedIcon);
   for(const theme of ['dark','light']){
    await js('MouseTest.setTheme('+JSON.stringify(theme)+').then(()=>true)');await until(async()=>{const value=await read(id);return value.theme===theme&&value.row?.image?.complete&&value.row?.image?.width===32;},'decoded '+theme+' card');
-   const value=await read(id);assertCard(value,{id,name,icon:expectedIcon});output.cards.push(value);output.captures.push(await capture('mouse-664-extensions-'+theme+'.png',{meta:{kind:'owned-extension-card',theme,id}}));
+   const value=await read(id);assertCard(value,{id,name,icon:expectedIcon});output.cards.push(value);output.captures.push(await capture('mouse-664-extensions-'+theme+'.png'));
   }
   await input(selector('set-pinned'));await until(()=>state()?.pinned,'pin persists');await close();
   await until(async()=>{const value=await read(id);return value.pin?.image?.complete&&value.pin?.image?.width===32;},'toolbar icon decodes');
   output.pin=await read(id);assert.ok(output.pin.pin.image.rect.width>=16&&output.pin.pin.image.rect.height>=16);assert.equal(output.pin.pin.title,name);assert.equal(output.pin.pin.image.src,expectedIcon);
-  output.pinCapture=await capture('mouse-664-extensions-pinned.png',{meta:{kind:'owned-extension-pin',id}});
+  output.pinCapture=await capture('mouse-664-extensions-pinned.png');
   const first=await openedPage();output.firstPage=first.value;
   await open();await input(selector('set-enabled'));await until(()=>state()?.enabled===false&&first.record.webContents.isDestroyed(),'disable closes real extension page');
   await until(async()=>!(await read(id)).pin,'disabled icon removed');output.disabled=await read(id);assert.equal(output.disabled.row.state,'disabled');

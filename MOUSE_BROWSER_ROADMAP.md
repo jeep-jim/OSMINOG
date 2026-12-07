@@ -1,8 +1,14 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Mac64 опубликован; Windows64 — в работе.** [Mac](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [Windows](docs/desktop/2026-12-07-windows64-parity.md). Mac e5c7d8a9/publisher e7189de4:5/5 и public PASS. Windows Source27 d8af5990/run47930768232: native643 FAIL; полный диагностический ZIP проверен. Source28: ASAR paths/retired guard и current643 paint/capture;8 code/test +2 own docs. Whole source/fresh/public pending; Win56 публичный, pin NOT_READY.
+08.12.2026 KRAT. **Mac6.0.64 опубликован; Windows6.0.64 в работе.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
-**Mac6.0.63 опубликован.** [История и хеши](docs/desktop/2026-12-07-macos-input-correction-stability.md), [audit](docs/desktop/evidence/mouse663-macos-publication.json). Source3ef8811b/run47729990625/1 PASS; publisher0fecb8be/run47732284441/2 5/5 SUCCESS, release471733670/feed0c12a2f7. Исправлено мигание предложения раскладки. Fresh62→63 и сайт PASS; ad-hoc, физический Mac не проверен.
+Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
+
+Windows Source28 9c0db198/[47942323457/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47942323457): wholeFAIL на native643; полный ZIP сохранён. Source29: toolbar gap, dark logo, extension capture; Node28/Python13 PASS. Source/fresh/public pending; Win56 публичный, pin NOT_READY.
+
+Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
+
+[Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
 ## Android62 — опубликован
 
@@ -12,7 +18,7 @@
 
 [Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
 
-База сайта: Mac63/Win56/Linux42; [site audit (история62/63)](docs/website/2026-11-22-mouse-black-launch.md) 07.12 09:28, run47732284441/2, полный DMG GET PASS, 27/27 сверок feeds/catalog; прямой DNS blocked.
+История сайта: Mac63/Win56/Linux42; [site audit (история62/63)](docs/website/2026-11-22-mouse-black-launch.md) 07.12 09:28, run47732284441/2, полный DMG GET PASS, 27/27 сверок feeds/catalog; прямой DNS blocked.
 
 ## Предыдущая публичная база59
 

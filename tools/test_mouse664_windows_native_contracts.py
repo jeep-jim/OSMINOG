@@ -243,6 +243,73 @@ class Windows64NativeContracts(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     reader.chrome(state, 'light', 'square', 'win32', version='6.0.64')
 
+    def test_windows_643_home_mark_matches_selected_theme_and_preserves_source28_counterexample(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        legacy = load('test_mouse643_polish.py')
+        for theme in ('light', 'dark'):
+            with self.subTest(theme=theme):
+                value = legacy.search('win32')
+                value['theme'] = theme
+                value['homeMark']['filter'] = 'invert(1)' if theme == 'dark' else 'none'
+                # Source28 retained exactly this historical black-only reader.
+                if theme == 'dark':
+                    with self.assertRaisesRegex(ValueError, 'black Mouse favicon'):
+                        legacy.R.search(value, theme, 1010, 'win32')
+                else:
+                    legacy.R.search(value, theme, 1010, 'win32')
+                with self.assertRaisesRegex(ValueError, 'actual renderer'):
+                    reader.search(value, theme, 1010, 'win32', version='6.0.64')
+                value['homeMark'].update(renderer={'platform': 'win32', 'version': '6.0.64'}, theme=theme)
+                before = copy.deepcopy(value)
+                reader.search(value, theme, 1010, 'win32', version='6.0.64')
+                self.assertEqual(value, before)
+        source = Path(reader.__file__).read_text(encoding='utf-8')
+        self.assertIn("search(row, theme, pid, platform, version=facts['version'])", source)
+
+    def test_windows_643_home_mark_rejects_stale_identity_artwork_theme_and_search_changes(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        base = load('test_mouse643_polish.py').search('win32')
+        base['theme'] = 'dark'
+        base['homeMark'].update(filter='invert(1)', renderer={'platform': 'win32', 'version': '6.0.64'}, theme='dark')
+        changes = (
+            ('missing renderer', lambda s: s['homeMark'].pop('renderer')),
+            ('renderer platform', lambda s: s['homeMark']['renderer'].update(platform='darwin')),
+            ('renderer version', lambda s: s['homeMark']['renderer'].update(version='6.0.63')),
+            ('extra identity claim', lambda s: s['homeMark']['renderer'].update(source='claimed')),
+            ('missing actual theme', lambda s: s['homeMark'].pop('theme')),
+            ('wrong actual theme', lambda s: s['homeMark'].update(theme='light')),
+            ('wrong search theme', lambda s: s.update(theme='light')),
+            ('private artwork', lambda s: s['homeMark'].update(src='mouse-head-private.svg')),
+            ('obsolete filter', lambda s: s['homeMark'].update(filter='none')),
+            ('partial filter', lambda s: s['homeMark'].update(filter='invert(0.5)')),
+            ('extra mark fields', lambda s: s['homeMark'].update(accepted=True)),
+            ('untrusted native input', lambda s: next(e for e in s['input']['events'] if e['type'] == 'click').update(trusted=False)),
+            ('provider', lambda s: s['provider'].update(engine='yandex')),
+            ('second load', lambda s: s['loads'].append(copy.deepcopy(s['loads'][0]))),
+            ('saved grid', lambda s: s['afterGrid']['slots'].update(p1='replacement')),
+        )
+        for name, change in changes:
+            with self.subTest(name=name):
+                value = copy.deepcopy(base)
+                change(value)
+                with self.assertRaises(ValueError):
+                    reader.search(value, 'dark', 1010, 'win32', version='6.0.64')
+
+    def test_windows_643_home_mark_scope_keeps_legacy_and_mac_contract(self):
+        reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+        fixture = load('test_mouse643_polish.py')
+        for platform, version in (('win32', None), ('win32', '6.0.63'), ('darwin', '6.0.64')):
+            with self.subTest(platform=platform, version=version):
+                value = fixture.search(platform)
+                value['theme'] = 'dark'
+                reader.search(value, 'dark', 1010, platform, version=version)
+                value['homeMark']['filter'] = 'invert(1)'
+                with self.assertRaisesRegex(ValueError, 'black Mouse favicon'):
+                    reader.search(value, 'dark', 1010, platform, version=version)
+                value['homeMark'].update(renderer={'platform': 'win32', 'version': '6.0.64'}, theme='dark')
+                with self.assertRaisesRegex(ValueError, 'black Mouse favicon'):
+                    reader.search(value, 'dark', 1010, platform, version=version)
+
     def test_windows_643_hover_uses_the_same_trusted_current_fade_contract(self):
         reader = load('mouse664-windows-retained-643-polish-acceptance.py')
         state = polish_state('light', 'square')
