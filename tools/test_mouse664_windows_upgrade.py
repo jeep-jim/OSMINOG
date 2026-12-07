@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -120,6 +121,92 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.64'
                 installer.assert_not_called()
             self.assertEqual(sentinel.read_bytes(), b'existing profile must not be changed')
             self.assertEqual({file.name for file in profile.iterdir()}, {sentinel.name})
+
+    def test_failed_native_update_retains_real_bounded_diagnostics_from_os_temp(self):
+        button, driver = load('mouse664-windows-update-button.py'), load('mouse664-windows-retained.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            runner, os_temp, output = root / 'runner', root / 'os-temp', root / 'evidence'
+            profile, stage = runner / 'owned profile', os_temp / 'mouse-update-install-fixture'
+            profile.mkdir(parents=True); stage.mkdir(parents=True); output.mkdir()
+            executable = runner / 'Mouse Browser.exe'
+            executable.write_bytes(b'owned synthetic executable; not native acceptance')
+            startup = profile / 'mouse-startup.log'
+            startup.write_bytes(b'previous writer history must not be copied\n')
+            receipt = {'platform': 'win32', 'version': '6.0.64', 'target': str(executable), 'stage': str(stage)}
+            receipt_file = profile / 'mouse-windows-update-receipt.json'
+            receipt_file.write_text(json.dumps(receipt))
+            original_receipt = receipt_file.read_bytes()
+            plan = {'stage': str(stage), 'receipt': str(receipt_file), 'result': str(stage / 'result.log'),
+                    'executable': str(executable), 'pid': 2404}
+            (stage / 'plan.json').write_text(json.dumps(plan))
+            trace = b'x' * 70000 + b'\nlast actual helper step\n'
+            (stage / 'helper.trace.log').write_bytes(trace)
+            (stage / 'result.log').write_text('Installer diagnostic fixture')
+            config = {'profile': str(profile), 'executable': str(executable), 'reportPrefix': 'mouse-637-update-button-native'}
+            (output / (config['reportPrefix'] + '.json')).write_text(json.dumps({
+                'ok': False, 'stage': 'automatic-relaunch', 'elapsedMs': 155000,
+                'installerReceipt': receipt, 'oldProcess': {'pid': 2404}}))
+            env = {'CI': 'true', 'RUNNER_TEMP': str(runner), 'TEMP': str(os_temp), 'TMP': str(os_temp),
+                   'MOUSE_TEST_PROFILE': str(profile), 'MOUSE_656_SOURCE_SHA': 'a' * 40,
+                   'MOUSE_656_SOURCE_RUN': '123', 'MOUSE_656_SOURCE_ATTEMPT': '1',
+                   'GITHUB_SHA': 'b' * 40, 'GITHUB_RUN_ID': '456', 'GITHUB_RUN_ATTEMPT': '2'}
+            class FailedNative:
+                pid, returncode = 5001, 1
+                def wait(self, timeout):
+                    if timeout != 360:
+                        raise AssertionError('The original native driver timeout changed')
+                    with startup.open('ab') as stream:
+                        stream.write(b'new automatic launch failure\n')
+                def poll(self):
+                    return self.returncode
+            with patch.object(button, 'load', return_value=driver), \
+                    patch.object(button.subprocess, 'Popen', return_value=FailedNative()) as spawn, \
+                    patch.object(driver, 'user32', return_value=object()), \
+                    patch.object(driver, 'native_windows', return_value=[]) as windows:
+                with self.assertRaisesRegex(RuntimeError, '^Actual Windows56 Update-button process failed$'):
+                    button.native('node', config, env, output)
+                spawn.assert_called_once()
+                self.assertEqual(windows.call_args.kwargs, {'executable': executable, 'include_hidden': True, 'limit': 32})
+            proof = json.loads((output / 'mouse-windows-update-roundtrip-failure.json').read_text())
+            self.assertEqual(proof['version'], '6.0.64')
+            self.assertTrue(proof['diagnosticOnly'])
+            self.assertFalse(proof['ok'])
+            self.assertTrue(proof['planPidMatchesOriginal'])
+            self.assertEqual(proof['source'], {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'})
+            self.assertEqual(proof['execution']['runId'], '456')
+            self.assertEqual(proof['reportedPlan'], plan)
+            self.assertEqual(proof['files']['startupAfterLaunch']['text'], 'new automatic launch failure\n')
+            self.assertEqual(proof['files']['helper.trace.log']['readBytes'], 65536)
+            self.assertTrue(proof['files']['helper.trace.log']['truncated'])
+            self.assertEqual(proof['files']['helper.trace.log']['capturedSha256'], hashlib.sha256(trace[-65536:]).hexdigest())
+            self.assertFalse(proof['files']['READY']['exists'])
+            self.assertFalse((stage / 'READY').exists())
+            self.assertEqual(receipt_file.read_bytes(), original_receipt)
+            foreign = root / 'mouse-update-install-unrelated'
+            foreign.mkdir()
+            receipt_file.write_text(json.dumps({**receipt, 'stage': str(foreign)}))
+            with patch.object(driver, 'diagnostic_file', wraps=driver.diagnostic_file) as observed:
+                with self.assertRaisesRegex(RuntimeError, 'exact ordinary OS temp child'):
+                    button.capture_native_failure(driver, config, env, output, {}, RuntimeError('original timeout'))
+                self.assertEqual([call.args[0] for call in observed.call_args_list], [receipt_file])
+
+    def test_diagnostic_failure_never_replaces_original_native_failure_or_retries(self):
+        button, driver = load('mouse664-windows-update-button.py'), load('mouse664-windows-retained.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            config = {'profile': str(output / 'profile'), 'reportPrefix': 'mouse-637-update-button-native'}
+            child = SimpleNamespace(pid=5001, returncode=1, wait=lambda timeout: None, poll=lambda: 1)
+            with patch.object(button, 'load', return_value=driver), \
+                    patch.object(button.subprocess, 'Popen', return_value=child) as spawn, \
+                    patch.object(button, 'capture_native_failure', side_effect=RuntimeError('diagnostic unavailable')):
+                with self.assertRaisesRegex(RuntimeError, '^Actual Windows56 Update-button process failed$'):
+                    button.native('node', config, {'CI': 'true'}, output)
+                spawn.assert_called_once()
+            report = json.loads((output / 'mouse-windows-update-diagnostic-error.json').read_text())
+            self.assertFalse(report['ok'])
+            self.assertEqual(report['diagnosticError'], 'diagnostic unavailable')
+            self.assertEqual(report['originalError'], 'Actual Windows56 Update-button process failed')
 
     def test_welcome_drives_only_actual_56_and_64_without_completed_state(self):
         fixture = load('mouse664-windows-fixture.py')
