@@ -17,6 +17,25 @@ function settingsSnapshot(){
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const contains=(box,point)=>box&&['x','y','width','height'].every(key=>Number.isFinite(box[key]))&&box.width>0&&box.height>0&&point.x>=box.x&&point.y>=box.y&&point.x<box.x+box.width&&point.y<box.y+box.height;
 const intersects=(a,b)=>a&&b&&['x','y','width','height'].every(key=>Number.isFinite(a[key])&&Number.isFinite(b[key]))&&a.width>0&&a.height>0&&b.width>0&&b.height>0&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+function samplerRequested(value,baseline){
+ const before=baseline?.completion,current=value?.completion;
+ return Number.isSafeInteger(before?.requestSerial)&&before.requestSerial>=0&&before.completedSerial===before.requestSerial
+  &&current?.requestSerial===before.requestSerial+1&&current.completedSerial===before.completedSerial&&current.disposition==='pending';
+}
+function samplerFinished(value,baseline,disposition){
+ const before=baseline?.completion,current=value?.completion;
+ return samplerIdentity(value,baseline?.point)&&value.active===false&&Array.isArray(value.helpers)&&same(value.ownBounds,baseline.ownBounds)&&value.windowNumber===baseline.windowNumber
+  &&['appKitBundlePath','appKitBundleIdentifier','appKitExecutablePath','expectedBundlePath','expectedBundleIdentifier','expectedExecutablePath'].every(key=>value[key]===baseline[key])
+  &&Number.isSafeInteger(before?.requestSerial)&&before.requestSerial>=0&&current?.requestSerial===before.requestSerial+1
+  &&current.completedSerial===current.requestSerial&&current.disposition===disposition&&Number.isFinite(current.at)&&current.at>0;
+}
+function samplerNeutralPoint(page,own,helpers,original){
+ assert.ok(page?.bounds?.width>32&&page.bounds.height>32&&page.zoom===1);
+ const left=own.x+page.bounds.x+(page.parent?.x||0),top=own.y+page.bounds.y+(page.parent?.y||0);
+ const choices=[[8,8],[page.bounds.width-8,8],[8,page.bounds.height-8],[page.bounds.width-8,page.bounds.height-8]];
+ const point=choices.map(([x,y])=>({x:Math.round(left+x),y:Math.round(top+y)})).find(p=>contains(own,p)&&!same(p,original)&&!helpers.some(helper=>contains(helper.bounds,p)));
+ assert.ok(point,'A neutral owned-page point outside the observed loupe is required');return point;
+}
 function samplerIdentity(value,point){
  return value?.pid===process.pid&&Number.isSafeInteger(value.windowNumber)&&value.windowNumber>0&&same(value.point,point)&&contains(value.ownBounds,point)
   &&value.appKitBundleIdentifier==='com.apple.AppKit'&&typeof value.appKitBundlePath==='string'&&(value.appKitBundlePath==='/System/Library/Frameworks/AppKit.framework'||value.appKitBundlePath.startsWith('/System/Library/Frameworks/AppKit.framework/'))
@@ -30,7 +49,7 @@ function samplerHelper(value,target,point,atPoint){
   &&target.onScreen===true&&Number.isFinite(target.alpha)&&target.alpha>0&&intersects(target.bounds,target.bounds)&&(!atPoint||intersects(target.bounds,samplerRegion(value.ownBounds,point)));
 }
 function samplerPresented(value,point,baseline,atPoint=true){
- return samplerIdentity(value,point)&&value.active===true&&(!atPoint||same(value.pointer,point))&&same(value.ownBounds,baseline.ownBounds)&&value.windowNumber===baseline.windowNumber
+ return samplerIdentity(value,point)&&samplerRequested(value,baseline)&&value.active===true&&(!atPoint||same(value.pointer,point))&&same(value.ownBounds,baseline.ownBounds)&&value.windowNumber===baseline.windowNumber
   &&['appKitBundlePath','appKitBundleIdentifier','appKitExecutablePath','expectedBundlePath','expectedBundleIdentifier','expectedExecutablePath'].every(key=>value[key]===baseline[key])
   &&Array.isArray(baseline.helpers)&&baseline.helpers.length===0&&Array.isArray(value.helpers)&&value.helpers.some(helper=>samplerHelper(value,helper,point,atPoint));
 }
@@ -83,7 +102,7 @@ async function selectNativeSampler({native,until,snapshot,readPage,color,capture
   selection.before=await observe();assert.deepEqual(selection.before.settings,sampling.before);assert.deepEqual(selection.before.page,sampling.pageBefore);assert.equal(selection.before.native.colorSamplerActive,true);
   assert.ok(samplerPresented(selection.before.presentation,sampling.point,selection.baseline.presentation));assert.ok(selection.before.presentation.helpers.some(helper=>same(helper,selection.presentation.helper)));await save();
   selection.postedAt=Date.now();sampling.posted=selection.posted=native.testClick(sampling.point.x,sampling.point.y);assert.equal(selection.posted,true);
-  selection.after=await until(async()=>{const value={settings:await snapshot(),native:native.state(),presentation:inspect(),at:Date.now()};selection.lastObserved=value;return !value.settings.picking&&value.native.colorSamplerActive===false&&samplerIdle(value.presentation,sampling.point,selection.baseline.presentation)?value:null;},'native sampled color restored settings');
+  selection.after=await until(async()=>{const value={settings:await snapshot(),native:native.state(),presentation:inspect(),at:Date.now()};selection.lastObserved=value;return !value.settings.picking&&value.native.colorSamplerActive===false&&samplerFinished(value.presentation,selection.baseline.presentation,'selected')&&samplerIdle(value.presentation,sampling.point,selection.baseline.presentation)?value:null;},'native sampled color restored settings');
   sampling.after=selection.after.settings;selection.after.page=sampling.pageAfter=await readPage();selection.after.color=sampling.color=await color();sampling.actualRGB=rgb(sampling.color);
   assert.ok(sampling.actualRGB.every((channel,index)=>Math.abs(channel-sampling.expectedRGB[index])<=2),'Sampler returns undimmed original pixels, allowing 8-bit color-space rounding');
   assert.deepEqual(sampling.pageAfter,sampling.pageBefore);assert.equal(sampling.after.open,true);assert.equal(sampling.after.visibility,'visible');assert.equal(sampling.after.scrollTop,sampling.before.scrollTop);selection.passed=true;
@@ -106,11 +125,24 @@ async function cancelNativeSampler({native,until,snapshot,readPage,color,capture
   await prepareSamplerInput({native,until,point:sampling.point,baseline:cancellation.baseline.presentation,ledger:cancellation,capture,name:'appearance-'+sampling.theme+'-cancel-sampling',save,onOpened:async()=>{cancellation.opened=await observe();pending(cancellation.opened);}});
   cancellation.captureStartedAt=cancellation.presentation.captureStartedAt;cancellation.captureCompletedAt=cancellation.presentation.captureCompletedAt;
   cancellation.before=await observe();pending(cancellation.before);assert.ok(samplerPresented(cancellation.before.presentation,sampling.point,cancellation.baseline.presentation));assert.ok(cancellation.before.presentation.helpers.some(helper=>same(helper,cancellation.presentation.helper)));await save();
-  cancellation.postedAt=Date.now();cancellation.posted=native.testKey('ESC');assert.equal(cancellation.posted,true);
+  cancellation.postedAt=Date.now();cancellation.deadlineAt=cancellation.postedAt+15000;cancellation.posted=native.testKey('ESC');assert.equal(cancellation.posted,true);
+  cancellation.callback=await until(async()=>{
+   const value={settings:await snapshot(),native:native.state(),presentation:inspect(),at:Date.now()};cancellation.lastObserved=value;
+   return Date.now()<=cancellation.deadlineAt&&!value.settings.picking&&value.native.colorSamplerActive===false&&samplerFinished(value.presentation,cancellation.baseline.presentation,'cancelled')?value:null;
+  },'native Escape cancels sampler',Math.max(1,cancellation.deadlineAt-Date.now()));
+  cancellation.callback.page=await readPage();cancellation.callback.color=await color();
+  assert.deepEqual(cancellation.callback.settings,sampling.after);assert.deepEqual(cancellation.callback.page,sampling.pageAfter);assert.equal(cancellation.callback.color,sampling.color);await save();
+  // Observe the first ordinary pointer movement after the genuine nil-color
+  // callback. This is not another Escape/click or a sampler retry. A loupe
+  // which stays visible or follows this pointer still fails the idle gate.
+  const point=samplerNeutralPoint(sampling.pageAfter,cancellation.callback.presentation.ownBounds,cancellation.callback.presentation.helpers,sampling.point);
+  assert.ok(Date.now()<=cancellation.deadlineAt,'Cancellation pointer observation stays within the original callback deadline');
+  cancellation.postCallbackPointer={source:'CGEvent',pid:process.pid,point,at:Date.now(),pointer:native.testPointer(point.x,point.y)};
+  assert.equal(cancellation.postCallbackPointer.pointer.postAccess,true);assert.equal(cancellation.postCallbackPointer.pointer.warpResult,0);
   cancellation.after=await until(async()=>{
    const value={settings:await snapshot(),native:native.state(),presentation:inspect(),at:Date.now()};cancellation.lastObserved=value;
-   return !value.settings.picking&&value.native.colorSamplerActive===false&&samplerIdle(value.presentation,sampling.point,cancellation.baseline.presentation)?value:null;
-  },'native Escape cancels sampler');
+   return Date.now()<=cancellation.deadlineAt&&!value.settings.picking&&value.native.colorSamplerActive===false&&samplerFinished(value.presentation,cancellation.baseline.presentation,'cancelled')&&same(value.presentation.pointer,point)&&samplerIdle(value.presentation,sampling.point,cancellation.baseline.presentation)?value:null;
+  },'native Escape cancels sampler and releases its visible helper',Math.max(1,cancellation.deadlineAt-Date.now()));
   cancellation.after.page=await readPage();cancellation.after.color=await color();
   assert.deepEqual(cancellation.after.settings,sampling.after);assert.deepEqual(cancellation.after.page,sampling.pageAfter);assert.equal(cancellation.after.color,sampling.color);
   sampling.cancelled=cancellation.after.settings;cancellation.passed=true;
@@ -176,6 +208,15 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
    const samplerOptions={native,until,snapshot,readPage:()=>readPage(page),color:()=>surface('top','color'),capture,sampling,save,open:()=>click('[data-surface="top"][data-surface-pick="color"]')};
    await selectNativeSampler(samplerOptions);await cancelNativeSampler(samplerOptions);
    sampling.restored=await capture('appearance-'+theme+'-restored');await save();await close();
+   const release=sampling.releasedInput={source:'one native guest click after cancelled sampler idle and ordinary Settings close',pid:process.pid,settingsBefore:await snapshot(),pageBefore:await readPage(page),colorBefore:await surface('top','color'),before:native.testColorSamplerPresentation(point.x,point.y)};
+   assert.equal(release.settingsBefore.open,false);assert.deepEqual(release.pageBefore,sampling.pageAfter);assert.equal(release.colorBefore,sampling.color);assert.ok(samplerIdle(release.before,point,sampling.cancellation.baseline.presentation));
+   try{
+    await page.view.webContents.executeJavaScript(`(()=>{if(document.querySelector('#mouse664-sampler-release'))throw Error('Duplicate sampler input witness');const button=document.createElement('button');button.id='mouse664-sampler-release';button.textContent='Owned sampler input';Object.assign(button.style,{position:'fixed',left:'24px',top:'184px',width:'180px',height:'32px',zIndex:'2147483647'});globalThis.__mouse664SamplerRelease=[];button.addEventListener('click',event=>__mouse664SamplerRelease.push({trusted:event.isTrusted,type:event.type,target:event.target.id}));document.body.append(button);return true})()`);
+    release.postedAt=Date.now();release.click=await click('#mouse664-sampler-release',{id:page.id,page});release.events=await page.view.webContents.executeJavaScript('__mouse664SamplerRelease');
+    assert.deepEqual(release.events,[{trusted:true,type:'click',target:'mouse664-sampler-release'}]);release.after=native.testColorSamplerPresentation(point.x,point.y);
+    release.pageAfter=await readPage(page);release.colorAfter=await surface('top','color');release.settingsAfter=await snapshot();
+    assert.ok(samplerIdle(release.after,point,sampling.cancellation.baseline.presentation));assert.deepEqual(release.pageAfter,release.pageBefore);assert.equal(release.colorAfter,release.colorBefore);assert.deepEqual(release.settingsAfter,release.settingsBefore);release.completedAt=Date.now();release.passed=true;
+   }finally{await page.view.webContents.executeJavaScript('document.querySelector("#mouse664-sampler-release")?.remove();delete globalThis.__mouse664SamplerRelease;true');await save();}
 
    const readLight=()=>js(`(()=>{const b=document.querySelector('.traffic-space [data-window="zoom"]'),s=getComputedStyle(b),g=b.querySelector('svg'),r=g.getBoundingClientRect(),p=g.querySelector('path').getBBox();return{color:s.color,opacity:Number(s.opacity),hover:b.closest('.traffic-space').matches(':hover'),path:g.querySelector('path').getAttribute('d'),viewBox:g.getAttribute('viewBox'),width:r.width,height:r.height,pathBounds:{x:p.x,y:p.y,width:p.width,height:p.height}}})()`);
    const position=selector=>js(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);

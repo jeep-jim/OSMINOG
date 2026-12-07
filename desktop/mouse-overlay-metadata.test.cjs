@@ -4,7 +4,7 @@ const {OverlayGate}=require('./mouse-overlays.cjs');
 
 // Real renderer observer and host gate with a small DOM mutation model. Native
 // installed stress remains the OS frame/latency proof; this checks causality.
-function fixture(){
+function fixture(options={}){
  const observers=[],mutations=[],calls=[],errors=[];let restores=0,layouts=0,metadataRenders=0;
  const descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
  function matches(node,selector){
@@ -60,8 +60,8 @@ function fixture(){
  const page={id:'a',view,visible:true},win={contentView:{children:[view],addChildView(node){if(!this.children.includes(node))this.children.push(node);},removeChildView(node){this.children=this.children.filter(child=>child!==node);}},webContents:{focus(){}}};
  const panels=[{id:'a',x:0,y:50,width:400,height:300}],browser={tabs:new Map([['a',page]]),providers:new Map(),make(){},layout(next){layouts++;page.visible=next.some(panel=>panel.id==='a');view.setVisible(page.visible);}};
  const gate=new OverlayGate(browser,win);browser.layout(panels);
- const N={overlay:async state=>{calls.push({...state});return gate.set(state);}},context={document,MutationObserver,HTMLSelectElement:class{},innerWidth:1200,innerHeight:800,Event:class{constructor(type,options={}){Object.assign(this,{type,...options});}}};vm.createContext(context);vm.runInContext(fs.readFileSync('mouse/overlays.js','utf8'),context);
- const overlays=context.createMouseOverlays({N,restore(){restores++;browser.layout(panels);},error:error=>errors.push(error)});
+ const N={platform:options.platform||'darwin',overlay:async state=>{calls.push({...state});return gate.set(state);}},context={document,MutationObserver,HTMLSelectElement:class{},innerWidth:1200,innerHeight:800,Event:class{constructor(type,options={}){Object.assign(this,{type,...options});}}};vm.createContext(context);vm.runInContext(fs.readFileSync('mouse/overlays.js','utf8'),context);
+ const overlays=context.createMouseOverlays({N,restore(){restores++;browser.layout(panels);},error:error=>errors.push(error),preservePages:options.preservePages});
  const labels={tab:document.createElement('span'),pane:document.createElement('span'),progress:document.createElement('span')};document.body.append(...Object.values(labels));
  const model={ready:true,desktopId:'desk-3',switching:false,state:{tabs:[{id:'a',title:'First',loading:false,internal:false}]},slots:{p1:'a'},aiId:'',aiPreviewId:''};
  const previewNodes=new Map(['#ai-preview-pane','#ai-panel','#ai-preview-title','[data-action=ai-preview-back]','[data-action=ai-preview-forward]'].map(selector=>[selector,document.createElement('span')])),previewClasses=new Set();previewNodes.get('#ai-panel').classList={toggle(name,on){if(previewClasses.has(name)===on)return;on?previewClasses.add(name):previewClasses.delete(name);previewNodes.get('#ai-panel').setAttribute('class',[...previewClasses].join(' '));}};document.body.append(...previewNodes.values());
@@ -150,4 +150,51 @@ test('one Escape dismisses a searched chooser and releases its native hold witho
  for(const extra of [{isComposing:true},{defaultPrevented:true}]){const event=key(extra);await f.flush();assert.equal(chooser.open,true);assert.equal(f.view.visible,false);assert.equal(event.propagationStopped,undefined);}
  const event=key();await f.flush();assert.equal(chooser.open,false);assert.equal(event.defaultPrevented,true,'Cancel the search field clear-only default');assert.equal(event.propagationStopped,true,'Do not close underlying settings or exit fullscreen');
  assert.equal(search.value,'японский');assert.equal(f.overlays.active(),false);assert.equal(f.view.visible,true);assert.equal(f.page,originalPage);assert.deepEqual(f.calls.map(call=>call.blocked),[false]);assert.equal(f.counts().restores,1);
+});
+
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
+test('Mac avatar waits for the raised live shell before modal input and keeps native pages through content changes',async()=>{
+ const surface=deferred(),f=fixture({preservePages:()=>surface.promise});await f.ready();
+ const dialog=f.document.createElement('dialog');dialog.id='mouse-avatar-picker';f.document.body.append(dialog);await f.flush();
+ const roots=f.win.contentView.children.slice(),page=f.page,showing=f.overlays.show(dialog);await f.flush();
+ assert.equal(dialog.open,false,'No modal is displayed before native shell elevation is acknowledged');
+ assert.equal(f.overlays.active(),true,'Pending and shown avatars retain the general modal input guard');assert.equal(f.overlays.blocksPages(),false);
+ assert.equal(dialog.getAttribute('data-native-page-overlay'),'true');assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.equal(f.calls.length,0);
+ surface.resolve();assert.equal(await showing,true);await f.flush();assert.equal(dialog.open,true);f.reset();
+ const grid=f.document.createElement('section');dialog.append(grid);
+ for(let i=0;i<30;i++){const card=f.document.createElement('button');grid.replaceChildren(card);card.textContent='Avatar '+i;card.setAttribute('aria-selected',String(i%2===0));await f.flush();}
+ assert.deepEqual(f.counts(),{restores:0,layouts:0,metadataRenders:0});assert.equal(f.calls.length,0);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);
+ assert.equal(f.page,page);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);
+ dialog.close();await f.flush();assert.equal(f.overlays.active(),false);assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.counts().restores,1);assert.equal(f.calls.length,0);assert.equal(f.view.visible,true);
+});
+
+test('avatar live composition is Mac-only and cannot release another ordinary modal barrier',async()=>{
+ for(const options of [{platform:'win32'},{platform:'linux'},{platform:'darwin',id:'ordinary-dialog'}]){
+  let surfaces=0;const f=fixture({...options,preservePages:async()=>{surfaces++;}});await f.ready();const dialog=f.document.createElement('dialog');dialog.id=options.id||'mouse-avatar-picker';f.document.body.append(dialog);
+  await f.overlays.show(dialog);await f.flush();assert.equal(surfaces,0);assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.overlays.blocksPages(),true);assert.equal(f.view.visible,false);
+  dialog.close();await f.flush();assert.equal(f.view.visible,true);
+ }
+ const f=fixture({preservePages:async()=>{}});await f.ready();const avatar=f.document.createElement('dialog'),other=f.document.createElement('dialog');avatar.id='mouse-avatar-picker';f.document.body.append(avatar,other);
+ await f.overlays.show(avatar);await f.overlays.show(other);await f.flush();assert.equal(f.view.visible,false);assert.equal(f.overlays.blocksPages(),true);f.reset();
+ other.close();await f.flush();assert.equal(avatar.open,true);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.equal(f.counts().restores,1,'The remaining live avatar needs its page holes restored after the other modal');
+ avatar.close();await f.flush();assert.equal(f.overlays.active(),false);
+});
+
+test('cancelled, detached or failed avatar preparation cannot display a stale modal or leave a live-shell marker',async()=>{
+ for(const mode of ['cancel','remove','failure']){
+  const surface=deferred(),f=fixture({preservePages:()=>surface.promise});await f.ready();const dialog=f.document.createElement('dialog');dialog.id='mouse-avatar-picker';f.document.body.append(dialog);let current=true;
+  const showing=f.overlays.show(dialog,{isCurrent:()=>current});await f.flush();const roots=f.win.contentView.children.slice();
+  if(mode==='cancel')current=false;if(mode==='remove'){dialog.remove();await f.flush();}
+  if(mode==='failure'){const error=Error('Owned compositor unavailable');surface.reject(error);await assert.rejects(showing,value=>value===error);}else{surface.resolve();assert.equal(await showing,false);}
+  await f.flush();assert.equal(dialog.open,false);assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.overlays.active(),false);assert.equal(f.overlays.blocksPages(),false);
+  assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.ok(f.calls.every(call=>call.blocked===false));assert.equal(f.counts().restores,1);
+ }
+});
+
+test('a superseded avatar preparation cannot release the newer modal owner',async()=>{
+ const first=deferred(),second=deferred();let calls=0;const f=fixture({preservePages:()=>++calls===1?first.promise:second.promise});await f.ready();
+ const dialog=f.document.createElement('dialog');dialog.id='mouse-avatar-picker';f.document.body.append(dialog);const old=f.overlays.show(dialog);await f.flush();const next=f.overlays.show(dialog);await f.flush();
+ first.resolve();assert.equal(await old,false);await f.flush();assert.equal(dialog.open,false);assert.equal(f.overlays.active(),true);assert.equal(dialog.getAttribute('data-native-page-overlay'),'true');assert.equal(f.counts().restores,0);
+ second.resolve();assert.equal(await next,true);await f.flush();assert.equal(dialog.open,true);assert.equal(f.view.visible,true);assert.equal(f.calls.length,0);
+ dialog.close();await f.flush();assert.equal(f.overlays.active(),false);assert.equal(f.counts().restores,1);
 });

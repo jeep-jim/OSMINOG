@@ -1,6 +1,11 @@
 .mouse-avatar-picker{--avatar-bg:#f7f9ff;--avatar-ink:#243044;--avatar-muted:#667389;--avatar-line:#dce3ef;--avatar-card:#fff;--avatar-hover:#edf2fc;--avatar-accent:#4569b2;--avatar-select:#e3edff;--avatar-gold:#8b6118;--avatar-gold-bg:#fff2ce;box-sizing:border-box;width:min(860px,calc(100vw - 40px));max-width:none;max-height:calc(100vh - 40px);margin:auto;padding:0;border:1px solid var(--avatar-line);border-radius:26px;color:var(--avatar-ink);background:var(--avatar-bg);box-shadow:0 28px 100px #16223c38;overflow:hidden;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 html[data-theme=dark] .mouse-avatar-picker{--avatar-bg:#202737;--avatar-ink:#f0f3fa;--avatar-muted:#acb8cd;--avatar-line:#3b465d;--avatar-card:#2a3346;--avatar-hover:#35425a;--avatar-accent:#adc7ff;--avatar-select:#334e78;--avatar-gold:#ffe1a0;--avatar-gold-bg:#57472b}
 .mouse-avatar-picker::backdrop{background:#101a2e73}
+/* One full-window shade above the live Mac pages. Opaque picker surfaces do
+   not need per-control backdrop captures as hover/selection changes paint. */
+:root[data-platform=darwin] .mouse-avatar-picker,:root[data-platform=darwin] .mouse-avatar-picker :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-platform=darwin] .mouse-avatar-picker::backdrop{position:fixed;inset:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-platform=darwin] body.avatar-overlay-open.sidebar-dimmed:has(#mouse-avatar-picker:modal)::after{display:none}
 .mouse-avatar-picker[open]{display:flex;flex-direction:column;height:min(700px,calc(100vh - 40px))}
 .mouse-avatar-picker[hidden],.mouse-avatar-picker [hidden]{display:none!important}
 .mouse-avatar-picker *{box-sizing:border-box}

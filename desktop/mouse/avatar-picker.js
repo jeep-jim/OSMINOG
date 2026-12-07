@@ -91,7 +91,7 @@ globalThis.createMouseAvatarPicker=({N,model:m,show,onChange=()=>{},status=()=>{
   if(doc.querySelector('dialog[open]:not([data-nonmodal])'))return false;
   profile=nextProfile;firstRun=initial;selected=profile?.avatarPresetId||null;filter='all';items=[];unlocked=new Set();catalogue=null;opening=true;anchor=doc.activeElement;
   const ticket=++serial;opened=true;loading=true;render();
-  try{await show(dialog);if(ticket!==serial||m.privateMode){hide();return false;}opening=false;await load(ticket);if(ticket===serial)$('#mouse-avatar-grid').querySelector('[tabindex="0"]')?.focus({preventScroll:true});return ticket===serial&&opened;}
+  try{const shown=await show(dialog,{isCurrent:()=>ticket===serial&&opened&&!m.privateMode});if(ticket!==serial)return false;if(m.privateMode||shown===false){hide();return false;}opening=false;await load(ticket);if(ticket===serial)$('#mouse-avatar-grid').querySelector('[tabindex="0"]')?.focus({preventScroll:true});return ticket===serial&&opened;}
   catch{if(ticket===serial){hide();status(tr('Не удалось открыть выбор Мауса.','Could not open the Mouse picker.'));}return false;}
  }
  async function save(){

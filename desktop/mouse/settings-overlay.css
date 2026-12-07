@@ -1,17 +1,17 @@
 /* macOS: a live transparent shell above native pages. Only the chrome and
    Settings/quick controls paint over them; the underlay paints only the seams. */
-body:is(.settings-overlay-open,.quick-overlay-open),html:has(body:is(.settings-overlay-open,.quick-overlay-open)){background:transparent!important}
-body:is(.settings-overlay-open,.quick-overlay-open) :is(#workspace,#stage,.split,.branch,.pane,#ai-panel,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
+body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open),html:has(body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open)){background:transparent!important}
+body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open) :is(#workspace,#stage,.split,.branch,.pane,#ai-panel,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
 /* Only a slot with an actual visible native page loses its shell placeholder.
    Empty/start/document/Port panes keep their own DOM content and backing. */
-body:is(.settings-overlay-open,.quick-overlay-open) [data-settings-native-page]>.empty{display:none!important}
+body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open) [data-settings-native-page]>.empty{display:none!important}
 /* The clipped underlay owns the same seams and bottom corners as native chrome.
    A custom workspace may be a translucent colour or a spatial gradient; paint
    it over the opaque theme base, without flattening it to a midpoint sample. */
 #settings-grid-underlay{display:none;position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--bg)}
 #settings-grid-underlay::before{content:"";position:absolute;inset:0;background:var(--mouse-workspace-background,var(--mouse-grid-seam,var(--line)))}
-body:is(.settings-overlay-open,.quick-overlay-open) #settings-grid-underlay{display:block}
-body:is(.settings-overlay-open,.quick-overlay-open) :is(#stage,#ai-panel){position:relative;z-index:1}
+body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open) #settings-grid-underlay{display:block}
+body:is(.settings-overlay-open,.quick-overlay-open,.avatar-overlay-open) :is(#stage,#ai-panel){position:relative;z-index:1}
 body.settings-overlay-open #settings-dialog{position:absolute!important;z-index:51;top:var(--workspace-gap);bottom:var(--workspace-gap);right:0;height:auto;margin:0;max-width:100%;animation:mouse-settings-enter .18s ease-out}
 body.settings-overlay-open #settings-divider{display:block;position:absolute;z-index:52;top:var(--workspace-gap);bottom:var(--workspace-gap);width:6px;cursor:col-resize;touch-action:none;outline-offset:-2px}
 #settings-divider[hidden]{display:none!important}

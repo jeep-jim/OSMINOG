@@ -175,9 +175,38 @@ def sampler_helper(value, target, point, pid, at_point):
             and (not at_point or rectangles_intersect(target.get('bounds'), sampler_region(value['ownBounds'], point))))
 
 
+def sampler_requested(value, baseline):
+    before, current = baseline.get('completion', {}), value.get('completion', {})
+    return (type(before.get('requestSerial')) is int and before['requestSerial'] >= 0 and before.get('completedSerial') == before['requestSerial']
+            and current.get('requestSerial') == before['requestSerial']+1 and current.get('completedSerial') == before['completedSerial']
+            and current.get('disposition') == 'pending')
+
+
+def sampler_finished(value, baseline, disposition, pid):
+    before, current = baseline.get('completion', {}), value.get('completion', {})
+    identity = ('appKitBundlePath', 'appKitBundleIdentifier', 'appKitExecutablePath', 'expectedBundlePath', 'expectedBundleIdentifier', 'expectedExecutablePath')
+    return (sampler_identity(value, baseline.get('point'), pid) and value.get('active') is False and type(value.get('helpers')) is list
+            and value.get('ownBounds') == baseline.get('ownBounds') and value.get('windowNumber') == baseline.get('windowNumber')
+            and all(value.get(k) == baseline.get(k) for k in identity)
+            and type(before.get('requestSerial')) is int and before['requestSerial'] >= 0 and current.get('requestSerial') == before['requestSerial']+1
+            and current.get('completedSerial') == current['requestSerial'] and current.get('disposition') == disposition
+            and finite(current.get('at')) and current['at'] > 0)
+
+
+def sampler_neutral_point(page, own, helpers, original):
+    bounds = rect(page.get('bounds'));parent = page.get('parent') or {'x': 0, 'y': 0}
+    need(bounds['width'] > 32 and bounds['height'] > 32 and page.get('zoom') == 1, 'neutral pointer needs the original owned page at native scale')
+    left, top = own['x']+bounds['x']+parent['x'], own['y']+bounds['y']+parent['y']
+    for x, y in ((8, 8), (bounds['width']-8, 8), (8, bounds['height']-8), (bounds['width']-8, bounds['height']-8)):
+        point = {'x': math.floor(left+x+.5), 'y': math.floor(top+y+.5)}
+        if point_inside(own, point) and point != original and not any(point_inside(helper.get('bounds'), point) for helper in helpers):
+            return point
+    need(False, 'no neutral owned page point outside the observed loupe')
+
+
 def sampler_presented(value, point, baseline, pid, at_point=True):
     identity = ('appKitBundlePath', 'appKitBundleIdentifier', 'appKitExecutablePath', 'expectedBundlePath', 'expectedBundleIdentifier', 'expectedExecutablePath')
-    return (sampler_identity(value, point, pid) and value.get('active') is True and (not at_point or value.get('pointer') == point)
+    return (sampler_identity(value, point, pid) and sampler_requested(value, baseline) and value.get('active') is True and (not at_point or value.get('pointer') == point)
             and value.get('ownBounds') == baseline.get('ownBounds') and value.get('windowNumber') == baseline.get('windowNumber')
             and all(value.get(k) == baseline.get(k) for k in identity)
             and baseline.get('helpers') == [] and type(value.get('helpers')) is list
@@ -260,6 +289,8 @@ def validate_sampler_selection(row, pid):
              and value.get('native', {}).get('colorSamplerActive') is True and value.get('color') == baseline.get('color'),
              'sampling presentation changed the page, color or pending settings')
     need(after.get('native', {}).get('colorSamplerActive') is False and sampler_idle(after.get('presentation', {}), row.get('point'), baseline.get('presentation', {}), pid)
+         and sampler_finished(after.get('presentation', {}), baseline.get('presentation', {}), 'selected', pid)
+         and action.get('postedAt', math.inf) <= after['presentation']['completion']['at'] <= after.get('at', -math.inf)
          and after.get('settings') == row.get('after') and after.get('page') == row.get('pageAfter')
          and after.get('color') == row.get('color') and action.get('lastObserved') == after,
          'actual sampler callback/restoration evidence missing')
@@ -295,8 +326,45 @@ def validate_sampler_cancellation(row, pid):
     baseline = cancel.get('baseline', {})
     need(baseline.get('settings') == expected and baseline.get('page') == row.get('pageAfter') and baseline.get('color') == row.get('color')
          and baseline.get('native', {}).get('colorSamplerActive') is False and sampler_idle(after.get('presentation', {}), row.get('point'), baseline.get('presentation', {}), pid)
+         and baseline.get('presentation', {}).get('completion') == row.get('selection', {}).get('after', {}).get('presentation', {}).get('completion')
          and cancel.get('lastObserved') == after, 'native cancel baseline/callback evidence differs')
+    callback, movement = cancel.get('callback', {}), cancel.get('postCallbackPointer', {})
+    context = baseline.get('presentation', {})
+    need(callback.get('native', {}).get('colorSamplerActive') is False and callback.get('settings') == expected
+         and callback.get('page') == row.get('pageAfter') and callback.get('color') == row.get('color')
+         and sampler_finished(callback.get('presentation', {}), context, 'cancelled', pid)
+         and sampler_finished(after.get('presentation', {}), context, 'cancelled', pid)
+         and callback['presentation']['completion'] == after['presentation']['completion'], 'Escape did not return a genuine nil-color callback for this request')
+    point = sampler_neutral_point(row['pageAfter'], callback['presentation']['ownBounds'], callback['presentation']['helpers'], row['point'])
+    need(movement.get('source') == 'CGEvent' and movement.get('pid') == pid and movement.get('point') == point
+         and movement.get('pointer', {}).get('postAccess') is True and movement['pointer'].get('warpResult') == 0
+         and after['presentation'].get('pointer') == point, 'single neutral post-callback pointer observation missing')
+    times = [cancel.get('postedAt'), callback['presentation']['completion']['at'], callback.get('at'), movement.get('at'), after.get('at')]
+    need(all(finite(value) and value > 0 for value in times) and times == sorted(times)
+         and cancel.get('deadlineAt') == cancel['postedAt']+15000 and after['at'] <= cancel['deadlineAt'], 'cancel observation exceeded or reordered the original callback deadline')
     validate_sampler_presentation(cancel, row, pid, 'appearance-'+row.get('theme', '')+'-cancel-sampling')
+
+
+def validate_sampler_release(row, parent):
+    release = row.get('releasedInput', {});pid = parent['pid'];baseline = row['cancellation']['baseline']['presentation']
+    need(release.get('source') == 'one native guest click after cancelled sampler idle and ordinary Settings close'
+         and release.get('pid') == pid and release.get('passed') is True
+         and release.get('settingsBefore', {}).get('open') is False and release.get('settingsAfter') == release.get('settingsBefore')
+         and release.get('pageBefore') == release.get('pageAfter') == row['pageAfter']
+         and release.get('colorBefore') == release.get('colorAfter') == row['color'], 'sampler release changed page/color/settings state')
+    for phase in ('before', 'after'):
+        need(sampler_idle(release.get(phase, {}), row['point'], baseline, pid)
+             and sampler_finished(release[phase], baseline, 'cancelled', pid)
+             and release[phase]['completion'] == row['cancellation']['after']['presentation']['completion'], 'guest click was attempted before sampler idle')
+    click = release.get('click', {});native_input(click, pid)
+    need(click.get('selector') == '#mouse664-sampler-release' and click.get('webContentsId') == row['pageAfter']['webContentsId']
+         and click in parent.get('nativeInputs', []) and release.get('events') == [{'trusted': True, 'type': 'click', 'target': 'mouse664-sampler-release'}],
+         'sampler did not release input to exactly one trusted owned guest click')
+    page, own = row['pageAfter'], release['before']['ownBounds'];bounds = page['bounds'];clip = page.get('parent') or {'x': 0, 'y': 0}
+    button = {'x': own['x']+bounds['x']+clip['x']+24, 'y': own['y']+bounds['y']+clip['y']+184, 'width': 180, 'height': 32}
+    need(point_inside(button, click['point']), 'release click was not inside the actual owned guest button')
+    times = [row['cancellation']['after']['at'], release['before'].get('at'), release.get('postedAt'), release['after'].get('at'), release.get('completedAt')]
+    need(all(finite(value) and value > 0 for value in times) and times == sorted(times), 'guest input preceded sampler completion/dismissal')
 
 
 def validate_sample(row, source_image, pid):
@@ -338,12 +406,189 @@ def validate_bindings(value, notebook):
         need(value.get(key) == notebook.get(key) and value.get(key) is not None, 'tools/notebook exact '+key+' binding differs')
 
 
+def avatar_presentation(value):
+    need(type(value) is dict and all(value.get(key) is True for key in ('open', 'modal', 'nativeMarker', 'settingsOpen')),
+         'avatar is not the real raised modal above Settings')
+    need('avatar-overlay-open' in value.get('bodyClass', '').split() and value.get('settingsDim', {}).get('display') == 'none',
+         'avatar left the second Settings dimmer active')
+    need(value.get('style', {}).get('backdropFilter') == 'none' and type(value.get('buttons')) is list and value['buttons']
+         and all(button.get('filter') == 'none' for button in value['buttons']), 'avatar inherited a dialog/button backdrop filter')
+    backdrop = value.get('backdrop', {})
+    need(backdrop.get('position') == 'fixed' and all(backdrop.get(key) == '0px' for key in ('left', 'top', 'right', 'bottom'))
+         and backdrop.get('backgroundImage') == backdrop.get('backdropFilter') == 'none'
+         and re.fullmatch(r'rgba\(16, 26, 46, 0\.45\d*\)', backdrop.get('backgroundColor', '')), 'avatar lacks the single full-viewport backdrop')
+    rect(value.get('dialog'));rect(value.get('workspace'));rect(value.get('settings'))
+    need(all(finite(value.get('viewport', {}).get(key)) and value['viewport'][key] > 0 for key in ('width', 'height')), 'avatar viewport missing')
+
+
+def avatar_pages(value):
+    need(type(value) is dict and type(value.get('pages')) is list and len(value['pages']) == 2, 'two actual owned avatar fixture pages required')
+    result = []
+    for page in value['pages']:
+        need(type(page.get('id')) is str and page['id'] and type(page.get('webContentsId')) is int and page['webContentsId'] > 0
+             and all(page.get(key) is True for key in ('visible', 'parentVisible', 'attached')) and page.get('zoom') == 1,
+             'avatar background page hidden, detached or unbound')
+        bounds, cached = rect(page.get('bounds')), rect(page.get('cached'))
+        parent = page.get('parent')
+        if parent is not None:
+            rect(parent)
+        absolute = {**bounds, 'x': bounds['x']+(parent['x'] if parent else 0), 'y': bounds['y']+(parent['y'] if parent else 0)}
+        need(absolute == cached and (parent is None or parent == absolute), 'avatar page is clipped or displaced')
+        state = page.get('state', {})
+        need(re.fullmatch(r'http://127\.0\.0\.1:\d+/[^\s]*', state.get('url', ''))
+             and all(finite(state.get(key)) for key in ('timeOrigin', 'width', 'height', 'x', 'y')) and state['timeOrigin'] > 0
+             and state['width'] == bounds['width'] and state['height'] == bounds['height'], 'avatar page viewport/lifecycle missing')
+        result.append({'id': page['id'], 'rect': absolute})
+    ids = [page['id'] for page in result]
+    need(len(set(ids)) == 2 and len({page['webContentsId'] for page in value['pages']}) == 2
+         and sorted(value.get('order', [])) == sorted(ids) and type(value.get('ids')) is list
+         and value['ids'] == sorted(set(value['ids'])) and set(ids).issubset(value['ids']), 'avatar page identity/order changed')
+    return result
+
+
+def avatar_topology(pages, dialog):
+    rect(dialog)
+    external = [page['id'] for page in pages if not rectangles_intersect(page['rect'], dialog)]
+    partial = [page['id'] for page in pages if rectangles_intersect(page['rect'], dialog)
+               and not (dialog['x'] <= page['rect']['x'] and dialog['y'] <= page['rect']['y']
+                        and dialog['x']+dialog['width'] >= page['rect']['x']+page['rect']['width']
+                        and dialog['y']+dialog['height'] >= page['rect']['y']+page['rect']['height'])]
+    need(external and partial, 'avatar needs one fully external and one partially covered actual page')
+    return {'external': external, 'partial': partial}
+
+
+def avatar_background_pixels(opened, current, opened_proof, current_proof, workspace, dialog):
+    """Compare every retained workspace pixel outside the popup, including its shadow.
+
+    The unchanged dialog shadow is part of the reference; no guessed scrim or
+    shadow formula substitutes for actual captured pixels. Toolbar hover ink is
+    outside this workspace crop. The two-pixel popup border is excluded only.
+    """
+    for key in ('pid', 'windowNumber', 'bounds', 'contentBounds', 'shellZoom'):
+        need(current_proof.get(key) == opened_proof.get(key), 'avatar capture native geometry/identity changed')
+    need((opened['width'], opened['height']) == (current['width'], current['height']), 'avatar capture size changed')
+    area = map_css(opened, opened_proof, workspace)
+    bounds, content, zoom = opened_proof['bounds'], opened_proof['contentBounds'], opened_proof['shellZoom']
+    sx, sy = opened['width']/bounds['width'], opened['height']/bounds['height']
+    dx = (content['x']-bounds['x']+(dialog['x']-2)*zoom)*sx
+    dy = (content['y']-bounds['y']+(dialog['y']-2)*zoom)*sy
+    right, bottom = math.ceil(dx+(dialog['width']+4)*zoom*sx), math.ceil(dy+(dialog['height']+4)*zoom*sy)
+    left, top = math.floor(dx), math.floor(dy)
+    compared = changed = 0
+    for y in range(area['y'], area['y']+area['height']):
+        intervals = [(area['x'], area['x']+area['width'])]
+        if top <= y < bottom:
+            intervals = [(area['x'], min(left, area['x']+area['width'])), (max(right, area['x']), area['x']+area['width'])]
+        for start, end in intervals:
+            if end <= start:
+                continue
+            offset, size = (y*opened['width']+start)*4, (end-start)*4
+            first, second = opened['data'][offset:offset+size], current['data'][offset:offset+size]
+            compared += end-start
+            if first != second:
+                changed += sum(first[index:index+4] != second[index:index+4] for index in range(0, size, 4))
+    need(compared >= 2000 and changed == 0, 'avatar hover changed background pixels outside the popup')
+    return {'comparedPixels': compared, 'changedPixels': changed}
+
+
+def avatar_ink(plain, opened, proof, points):
+    bounds, content, zoom = rect(proof.get('bounds')), rect(proof.get('contentBounds')), proof.get('shellZoom')
+    need(zoom == 1 and (plain['width'], plain['height']) == (opened['width'], opened['height']), 'avatar ink scale changed')
+    sx, sy = opened['width']/bounds['width'], opened['height']/bounds['height']
+    def read(image, point):
+        return list(sample(image, math.floor((content['x']-bounds['x']+point['x'])*sx),
+                           math.floor((content['y']-bounds['y']+point['y'])*sy)))
+    source = {key: read(plain, points[key]) for key in ('color', 'paper')}
+    actual = {key: read(opened, points[key]) for key in ('color', 'paper')}
+    # Known installed fixture: blue sample above the retained input test's paper.
+    for key, rgb in (('color', (57, 122, 197)), ('paper', (237, 241, 247))):
+        need(source[key][3] == actual[key][3] == 255 and all(abs(a-b) <= 2 for a, b in zip(source[key], rgb)), 'owned avatar background ink not visible before opening')
+        need(all(0 < actual[key][index] < source[key][index] for index in range(3)), 'avatar backdrop did not cover actual native ink')
+    color, paper = actual['color'], actual['paper']
+    need(color[0] < color[1] < color[2] and color != paper, 'avatar background replaced live content with a flat frame')
+    return {'plain': source, 'opened': actual}
+
+
+def verify_avatar_overlay(value, parent, image):
+    need(type(value) is dict and value.get('schema') == 1 and value.get('pid') == parent['pid'] and value.get('passed') is True
+         and value.get('actualInstalled') is True and value.get('fixtureOnly') is True and value.get('physicalUserDeviceVerified') is False
+         and 'failure' not in value and 'failureMutations' not in value, 'complete installed avatar overlay proof required')
+    need(type(value.get('before')) is dict and value['before'] == value.get('after') and value.get('nativeBefore') == value.get('nativeAfter'),
+         'avatar failed to restore the original model/native pages')
+    original = avatar_pages(value.get('nativeBefore'))
+    need([row.get('theme') for row in value.get('themes', [])] == ['dark', 'light'], 'avatar proof must cover both themes in order')
+    expected_names, results = [], []
+    for scene in value['themes']:
+        prefix = 'avatar-overlay-'+scene['theme']+'-'
+        pages = avatar_pages(scene.get('nativeBefore'))
+        need([page['id'] for page in pages] == [page['id'] for page in original], 'avatar fixture substituted original pages')
+        need(scene.get('passed') is True and scene.get('mutations') == {'events': [], 'truncated': False}, 'avatar moved/hid/reparented a background native page')
+        layout, opened, closed = scene.get('layout', {}), scene.get('opened', {}), scene.get('closed', {})
+        need(layout.get('theme') == scene['theme'] and layout.get('tree') == {'axis': 'x', 'ratio': .08, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}}
+             and layout.get('slots') == {'p1': pages[0]['id'], 'p2': pages[1]['id']} and layout.get('active') == 'p1'
+             and layout.get('classic') == '' and layout.get('appearance') == value['before'].get('appearance'), 'owned avatar split/layout differs')
+        dom = opened.get('dom');avatar_presentation(dom)
+        need(dom.get('theme') == scene['theme'] and all(scene.get(key) == scene['nativeBefore'] for key in ('nativeSettings',))
+             and opened.get('native') == closed.get('native') == scene['nativeBefore'], 'avatar open/close changed native geometry or lifecycle')
+        topology = avatar_topology(pages, dom['dialog'])
+        need(scene.get('topology') == topology and pages[0]['id'] in topology['external']
+             and any(page['id'] in topology['partial'] and rectangles_intersect(page['rect'], dom['settings']) for page in pages),
+             'avatar external/partially covered/Settings background scene missing')
+        external = pages[0]['rect']
+        points = {'color': {'x': external['x']+40, 'y': external['y']+64}, 'paper': {'x': external['x']+40, 'y': external['y']+180}}
+        need(external['width'] > 48 and external['height'] > 220 and scene.get('inkPoints') == points, 'avatar background ink points differ from actual page')
+        inputs = scene.get('settingsInputs', [])+[scene.get('openInput', {})]
+        need([row.get('selector') for row in inputs] == ['#settings-button', '#settings-profile-open', '#mouse-account-choose-mouse'], 'avatar native open sequence differs')
+        for row in inputs:
+            native_input(row, parent['pid']);need(row in parent.get('nativeInputs', []), 'avatar open click not bound to controls ledger')
+        proofs = [('plain', prefix+'plain.png'), ('settings', prefix+'settings.png'), ('openImage', prefix+'opened.png')]
+        for key, name in proofs:
+            need(scene.get(key, {}).get('name') == name, 'avatar baseline PNG name differs');expected_names.append(name);image(scene[key])
+        proof = scene['openImage'];base = image(proof)
+        for key in ('plain', 'settings'):
+            need(all(scene[key].get(field) == proof.get(field) for field in ('pid', 'windowNumber', 'bounds', 'contentBounds', 'shellZoom')),
+                 'avatar baselines changed native window geometry')
+        need(proof.get('shellZoom') == 1 and dom['viewport'] == {'width': proof['contentBounds']['width'], 'height': proof['contentBounds']['height']}, 'avatar native/CSS viewport differs')
+        ink = avatar_ink(image(scene['plain']), base, proof, points)
+        cards, hovers = dom.get('cards', []), scene.get('hovers', [])
+        need(len(cards) >= 4 and len(hovers) == 4 and len({card.get('id') for card in cards[:4]}) == 4, 'four distinct visible avatar hover targets required')
+        paints = []
+        for index, (card, row) in enumerate(zip(cards, hovers)):
+            box = rect(card.get('rect'));content = proof['contentBounds']
+            point = {'x': math.floor(content['x']+box['x']+box['width']/2+.5), 'y': math.floor(content['y']+box['y']+box['height']/2+.5)}
+            need(row.get('index') == index and row.get('id') == card.get('id') and row.get('point') == point
+                 and row.get('pointer', {}).get('postAccess') is True and row['pointer'].get('warpResult') == 0, 'actual avatar native hover input differs')
+            need(any(event.get('type') == 'pointerover' and event.get('trusted') is True and event.get('id') == card['id']
+                     and event.get('x') == point['x']-content['x'] and event.get('y') == point['y']-content['y'] for event in row.get('events', [])),
+                 'avatar hover lacks actual trusted card delivery')
+            need(row.get('after') == opened, 'avatar hover changed DOM/native geometry, identity or lifecycle')
+            for phase in ('first', 'settled'):
+                current = row.get(phase, {});name = prefix+'hover-'+str(index)+'-'+phase+'.png'
+                need(current.get('name') == name, 'avatar hover PNG name/order differs');expected_names.append(name)
+                paints.append({'index': index, 'phase': phase, **avatar_background_pixels(base, image(current), proof, current, dom['workspace'], dom['dialog'])})
+        blocked, escape, end = scene.get('blockedInput', {}), scene.get('escape', {}), closed.get('dom', {})
+        content = proof['contentBounds'];point = {'x': math.floor(content['x']+external['x']+external['width']/2+.5), 'y': math.floor(content['y']+external['y']+external['height']/2+.5)}
+        need(blocked.get('posted') is True and blocked.get('point') == point and any(event.get('type') == 'click' and event.get('trusted') is True
+             and event.get('modal') is True and event.get('x') == point['x']-content['x'] and event.get('y') == point['y']-content['y'] for event in blocked.get('events', [])),
+             'avatar did not own the outside native click')
+        need(blocked.get('guestEvents') == [{'id': page['id'], 'events': []} for page in pages], 'avatar modal leaked input to native pages')
+        need(escape.get('name') == 'ESC' and escape.get('source') == 'CGEvent' and escape.get('pid') == parent['pid'] and escape.get('posted') is True
+             and any(event.get('type') == 'keydown' and event.get('trusted') is True and event.get('key') == 'Escape' for event in escape.get('events', [])), 'native Escape delivery missing')
+        need(end.get('open') is False and end.get('modal') is False and end.get('nativeMarker') is False and end.get('settingsOpen') is True
+             and end.get('settingsDim', {}).get('display') == 'block' and end.get('selected') == dom.get('selected')
+             and 'avatar-overlay-open' not in end.get('bodyClass', '').split(), 'avatar cancel failed to restore Settings and selection')
+        results.append({'theme': scene['theme'], 'topology': topology, 'ink': ink, 'hoverFrames': paints})
+    registered = [row.get('name') for row in parent.get('screenshots', []) if row.get('name', '').startswith('avatar-overlay-')]
+    need(registered == expected_names and len(registered) == 22, 'exact twenty-two avatar native PNGs missing, extra or reordered')
+    return {'actualInstalled': True, 'fixtureOnly': True, 'physicalUserDeviceVerified': False, 'nativePNGs': 22, 'themes': results}
+
+
 def verify(directory, notebook):
     directory = Path(directory)
     value = bounded_json(directory / 'tools64-controls.json')
     validate_bindings(value, notebook)
     inputs, keys, captures = value.get('nativeInputs', []), value.get('keys', []), value.get('screenshots', [])
-    need(50 <= len(inputs) <= 160 and 20 <= len(captures) <= 45, 'bounded complete controls scenario required')
+    need(50 <= len(inputs) <= 160 and 20 <= len(captures) <= 67, 'bounded complete controls scenario required')
     for row in inputs:
         native_input(row, value['pid'])
     validate_keys(keys, value['pid'])
@@ -373,6 +618,7 @@ def verify(directory, notebook):
     for proof in captures:
         image(proof)
     need(len(window_numbers) == 1, 'controls captures changed native windows')
+    avatar = verify_avatar_overlay(value.get('avatarOverlay'), value, image)
     appearance = value.get('appearance', {})
     need(appearance.get('schema') == 1 and appearance.get('passed') is True and appearance.get('actualInstalled') is True
          and appearance.get('fixtureOnly') is True and appearance.get('physicalUserDeviceVerified') is False
@@ -396,6 +642,7 @@ def verify(directory, notebook):
         original = row.get('sourcePixel', {})
         need(original.get('name') == 'appearance-'+row['theme']+'-source-pixel.png' and original.get('source') == 'installed owned loopback WebContents.capturePage', 'original color witness source differs')
         validate_sample(row, exact_png(directory, original), value['pid'])
+        validate_sampler_release(row, value)
         image(row['undimmed']);image(row['cancellation']['undimmed']);image(row['restored'])
         for action in ('selection', 'cancellation'):
             current = row[action]
@@ -429,7 +676,7 @@ def verify(directory, notebook):
         image(row['screenshot'])
     extensions = verify_extensions(value.get('extensions64'), value, image)
     return {'schema': 1, 'passed': True, 'nativeInputs': len(inputs), 'keyboardInputs': len(keys), 'nativePNGs': len(captures),
-            'appearanceThemes': 2, 'samplerCases': 2, 'samplerPaint': sampler_paint, 'scrollInk': ink, 'extensions': extensions,
+            'appearanceThemes': 2, 'samplerCases': 2, 'samplerPaint': sampler_paint, 'scrollInk': ink, 'extensions': extensions, 'avatarOverlay': avatar,
             'physicalUserDeviceVerified': False, 'physicalTrackpadVerified': False, 'chromeWebStoreVerified': False}
 
 

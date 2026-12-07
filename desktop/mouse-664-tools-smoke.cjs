@@ -75,6 +75,7 @@ module.exports=async function tools64({app,win,browser,extensions,config}){
   await js('('+inputProbe.toString()+')()');
   const sample=browser.tabs.get(config.pageId);assert.ok(sample);assert.match(sample.view.webContents.getURL(),/^http:\/\/127\.0\.0\.1:\d+\//);
   await sample.view.webContents.executeJavaScript(`(()=>{const node=document.createElement('div');node.id='mouse664-color-sample';Object.assign(node.style,{position:'fixed',top:'24px',left:'24px',width:'128px',height:'128px',background:'#397ac5',zIndex:'2147483647',pointerEvents:'none'});document.body.append(node);return true})()`);
+  await require('./mouse-664-avatar-overlay-smoke.cjs')({app,win,browser,native,js,until,click,capture,facts,fixture,save});
   await require('./mouse-664-appearance-smoke.cjs')({app,win,browser,native,js,until,click,key,paste,capture,clipboard,facts,report:facts,output:config.output,fixture,sample:fixture.colorSample,chooseTheme,save});
   await sample.view.webContents.executeJavaScript('document.querySelector("#mouse664-color-sample")?.remove();true');
   await require('./mouse-664-extensions-smoke.cjs')({app,win,browser,extensions,dialog,fixture,click,capture,facts,save});

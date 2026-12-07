@@ -15,7 +15,8 @@ base.support = load('mouse664-macos-native.py')
 # Mac64 adds two themes of screen-color controls, the native AppKit sampler,
 # pixel-lens/text capture actions, and an installed extension lifecycle. Their
 # independent ledgers and bounded PNG sets are additional to retained63 proofs.
-base.MAX_FILES = 100
+# Retained50 + capture6 + controls36 + avatar overlay22 = at most114 files.
+base.MAX_FILES = 120
 base.WRITE_TIMEOUT = 600
 _capture64 = load('mouse664-capture-evidence.py')
 _controls64 = load('mouse664-controls-evidence.py')
