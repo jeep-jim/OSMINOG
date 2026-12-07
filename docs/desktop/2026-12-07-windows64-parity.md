@@ -904,3 +904,36 @@ Production supports spatial/custom/transparent surfaces. A scalar RGB is permiss
 The shared motion fixture arms before opening. While a drawer is hidden, zero-width painting can retain previous-theme stops; the corrected readback must therefore verify the live current paint at the existing measure boundary during actual opening. Original animations, native capture, frame history, freshness/foreground/geometry checks, pixel tolerances, deadlines and historical branches must stay. No production style or independent-reader weakening is authorized. Implementation and an additive mandatory actual-surface regression are in progress; Source26 has not yet been activated.
 
 Mac64 remains published and frozen. Review preparation416639e4, frozen source/post helpers, null review specs and publisher762624 remain unchanged and NOT_READY for Windows publication.
+
+
+## Source26 — actual owned Nora fill, 2026-12-08 04:25 KRAT
+
+Source25 `3e5c908e5855fb7b0cb77de662ee1a2454c50bde` / run `47914561248/1` is FAILURE and is not a candidate. Its terminal failure and original evidence remain in the preceding record and reachable checkpoint `39955a0350c6ab1963aff8dc11ecc7ea46277507`. The failing value was the computed **fill** of `#mouse-dock-fill`, `url("#mouse-room-surface-1-edge")`; it was not an outline stroke.
+
+This correction binds three retained native pixel oracles to the real owned SVG paint server for the actual installed Windows 6.0.64 owner. Implementation object `09a8df6b5a8fe4942a97d7ab9842ed68daf8c470` and mandatory-test object `cff378acb362c6a16729455e4098c1d5df4a891c` each have Source25 as their sole parent. Root assembles only the following four blobs and its two task-document edits on the Source25 tree:
+
+| File | UTF-8 bytes | SHA-256 |
+|---|---:|---|
+| `desktop/mouse-628-ui-smoke.cjs` | 119056 | `9da64f1671169eb6589e6e8ad7f352f13c5a52eaea9045fa27ab616e38cd6b57` |
+| `desktop/mouse-664-windows-retained-630-nora-smoke.cjs` | 28223 | `62f528964dbd6b3ed48ce3754f5cf7c5cc3d422467f3c18a31e52344d0f4a58e` |
+| `desktop/mouse-664-windows-retained-629-ui-smoke.cjs` | 30499 | `5926707298d949c94623d966afbba82b76fda5e6750970f6f8a4bf5648c52e5d` |
+| `desktop/mouse-room-surface.test.cjs` | 64976 | `3a553b22b827ff7c81b1510f4aa305367e7786a1229385a1a44c9fcff6b305f9` |
+
+The helper reads the actual renderer, model/theme/default appearance, tray ownership and local gradient reference, connected SVG/defs identity, exact gradient attributes, authored and computed endpoint colors, opacity/filter/stroke and interpolation. It accepts only two equal opaque default-theme stops belonging to that surface. Spatial, transparent, foreign, altered or malformed paint is refused; no URL-to-RGB guess, average, fallback color or appearance reset is used. Existing strict `cornerBackground` remains unchanged for literal RGB contracts and workspace corners.
+
+The default base profile is distinct from earlier owner/features/adblock/upgrade fixtures. Actual production Appearance and RoomSurface constructors produce [216,216,216] in light and [53,67,87] in dark for this default fixture; that constructor proof is not represented as recovered Source25 raw-gradient evidence. Actual runtime stops must still pass the strict helper.
+
+Opening motion retains the pre-arm raw readback with `ready=false` and `fill=null`. The existing measurement loop observes the real open/hidden/phase and motion sample before accepting current paint. Only the exact opposite-theme stale-paint error `MOUSE_ROOM_FILL_THEME_PENDING` waits within the existing deadline; arbitrary paint failures propagate. No forced opening, new sleep, enlarged timeout, discarded original capture or relaxed framebuffer tolerance was introduced. Native frames, retention budgets, selected motion boundaries, page identities and legacy platform expressions remain in place.
+
+The mandatory existing room-surface suite gains four additive cases using actual production constructors with a modeled DOM/CSS host: default light/dark at DPR 1/2; hidden stale paint followed by actual factory refresh; nonuniform/translucent/foreign and malformed paint refusal; the actual installed arm/measure body from closed through stale to refreshed paint, including immediate arbitrary-error propagation and legacy behavior. The historical RGB parser is retained as an explicit failing counterexample for an SVG URL.
+
+Verification before source activation: author controlled V8 execution of these four new callbacks against the final implementation 4/4 PASS; this was not the complete Node suite, browser rasterization or native execution. Root fetched all four complete Git blobs, matched all byte lengths/SHA-256 values, compiled all four files with V8, and confirmed the original mandatory test file is an exact unchanged prefix. Implementation peer review by release audit PASS; test integration peer reviews by Windows author and release audit PASS. Complete mandatory Node/Python, Chromium UI, installed primary Windows and modern-runner acceptance remain required in the next whole source workflow.
+
+The source workflow stays frozen at 15376 bytes / `2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74`. No READY pin, review trigger, publisher trigger, public feed or site is changed by this source preparation. Mac64 stays published; Windows56 stays public until the whole source, independent archive acceptance, fresh publisher and full public readbacks succeed.
+
+
+### Source26 activation
+
+At 2026-12-07 21:26:07 UTC (08.12.2026 04:26:07 KRAT), root moved `mouse/windows-parity64` by a non-forced exact-head update from Source25 `3e5c908e5855fb7b0cb77de662ee1a2454c50bde` to `20dbedc7f7c0b91eda9587a4742a0545858d0e01` (tree `26e945b1a5ace5c2b69076b7eacc852cd765defb`). Full root readback verified all four implementation/test blobs, both task files, the unchanged 15376-byte workflow and the sole parent before activation. No branch merge into main was used.
+
+GitHub registered [whole source run 47922856489/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47922856489) at 21:26:09 UTC for this exact source and push event. Initial readback: public readiness job `146990251394` SUCCESS; UI job `146990251984` in progress. No whole-source, native, fresh-install or publication success is claimed at this stage. Source/publisher pins and protected public channels remain unchanged.
