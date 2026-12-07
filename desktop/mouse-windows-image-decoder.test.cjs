@@ -68,13 +68,13 @@ test('actual WIC decoder returns correctly oriented TIFF pixels and original hea
  const small=decodeImage(tiff(6),{maxWidth:1,maxHeight:2});assert.equal(small.width,1);assert.equal(small.height,1);
 });
 
-test('actual WIC HEIC decoder preserves the owned portrait image colors and proportional thumbnail',{skip:process.platform!=='win32'},()=>{
- const {decodeImage}=require('./mouse-platform.node'),crypto=require('node:crypto');
+test('actual Windows HEIC adapter preserves the owned portrait image colors and proportional thumbnail',{skip:process.platform!=='win32'},async()=>{
+ const {decodeImage}=require('./mouse-windows-image-codec.cjs'),crypto=require('node:crypto');
  const directory=path.join(__dirname,'../tools/fixtures/mouse664-windows-images'),manifest=JSON.parse(fs.readFileSync(path.join(directory,'manifest.json'),'utf8'));
  const decoded={};
  for(const name of ['portrait.png','portrait.heic']){
   const bytes=fs.readFileSync(path.join(directory,name));assert.equal(bytes.length,manifest.files[name].size);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.files[name].sha256);
-  const result=decodeImage(bytes,{maxWidth:320,maxHeight:320});
+  const result=await decodeImage(bytes,{maxWidth:320,maxHeight:320});
   assert.equal(result.sourceWidth,1080);assert.equal(result.sourceHeight,1920);assert.equal(result.orientation,1);assert.equal(result.width,180);assert.equal(result.height,320);
   decoded[name]=decodePNG(result.png);assert.equal(decoded[name].width,180);assert.equal(decoded[name].height,320);
  }
@@ -89,6 +89,17 @@ test('actual WIC rejects malformed input, overlarge headers and invalid bounds b
  const {decodeImage}=require('./mouse-platform.node');
  for(const bytes of [null,'C:\\private.png',Buffer.alloc(0),Buffer.alloc(32*1024*1024+1),Buffer.from('not an image'),tiff(0),tiff(9),tiff(1,16385,1),tiff(1,8000,5001)])assert.throws(()=>decodeImage(bytes));
  for(const bounds of [null,1,'2',{maxWidth:0},{maxWidth:1.2},{maxHeight:16385},{maxWidth:NaN},{maxHeight:Infinity}])assert.throws(()=>decodeImage(tiff(),bounds));
+});
+
+test('actual bundled HEIC and WIC chain converts P3 NCLX and ICC against independent LittleCMS reference',{skip:process.platform!=='win32'},async()=>{
+ const fixtures=require('./mouse-heif-fixtures.cjs'),reference=require('../tools/fixtures/mouse664-windows-images/color-reference.json'),native=require('./mouse-platform.node').decodeImage;
+ // Force the genuinely absent-HEIC-codec route even on a machine that later
+ // receives a system codec. PNG color conversion remains the actual WIC API.
+ const decode=require('./mouse-windows-image-codec.cjs').createDecoder((bytes,bounds)=>{if(require('./mouse-heif-decode.cjs').heifBytes(bytes))throw Error('HEIC system codec deliberately unavailable in this fallback test');return native(bytes,bounds);});
+ for(const bytes of [fixtures.p3Nclx(),fixtures.p3ICC()]){
+  const result=await decode(bytes),image=decodePNG(result.png);assert.equal(image.width,1080);assert.equal(image.height,1920);
+  for(const sample of reference.samples)for(let c=0;c<3;c++)assert.ok(Math.abs(image.pixels[(sample.y*image.width+sample.x)*image.bpp+c]-sample.sRGB[c])<=3,'P3 color conversion differs at '+[sample.x,sample.y,c]);
+ }
 });
 
 test('Windows build links the byte decoder and requires its actual export',()=>{

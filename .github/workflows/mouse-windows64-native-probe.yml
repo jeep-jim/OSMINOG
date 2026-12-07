@@ -37,6 +37,13 @@ jobs:
         $installExit = $LASTEXITCODE
         Get-Content "$env:RUNNER_TEMP/mouse64-native-toolchain.log"
         if ($installExit -ne 0) { exit $installExit }
+    - name: Install the exact bundled HEIF decoder
+      run: |
+        $ErrorActionPreference = 'Stop'
+        npm ci --prefix desktop --ignore-scripts --no-audit --no-fund *> "$env:RUNNER_TEMP/mouse64-image-codec-dependencies.log"
+        $installExit = $LASTEXITCODE
+        Get-Content "$env:RUNNER_TEMP/mouse64-image-codec-dependencies.log"
+        if ($installExit -ne 0) { exit $installExit }
     - name: Compile exact native source and run actual WIC and HWND checks
       working-directory: desktop
       run: |
@@ -45,7 +52,7 @@ jobs:
         $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
         node mouse-native-build.cjs *> "$env:RUNNER_TEMP/mouse64-native-build.log"
         if ($LASTEXITCODE -ne 0) { Get-Content "$env:RUNNER_TEMP/mouse64-native-build.log"; exit $LASTEXITCODE }
-        node --test mouse-windows-image-decoder.test.cjs *> "$env:RUNNER_TEMP/mouse64-native-tests.log"
+        node --test mouse-windows-image-decoder.test.cjs mouse-heif-codec.test.cjs *> "$env:RUNNER_TEMP/mouse64-native-tests.log"
         $testExit = $LASTEXITCODE
         Get-Content "$env:RUNNER_TEMP/mouse64-native-tests.log"
         exit $testExit
@@ -55,6 +62,7 @@ jobs:
         name: mouse64-native-probe-${{ matrix.os }}-${{ github.run_attempt }}
         path: |
           ${{ runner.temp }}/mouse64-native-toolchain.log
+          ${{ runner.temp }}/mouse64-image-codec-dependencies.log
           ${{ runner.temp }}/mouse64-native-build.log
           ${{ runner.temp }}/mouse64-native-tests.log
         if-no-files-found: warn
