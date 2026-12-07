@@ -966,3 +966,30 @@ Windows author prepared object-only implementation `6110f85b2517a7005fe24fbf1136
 Root independently fetched the complete implementation, matched the size/hash, reversed exactly those two substitutions to the entire original file and compiled the embedded JavaScript. The downstream native reader recomputes the same complete canonical `sourceFileHashes` map and compares unchanged ASAR/addon identities; the frozen publisher invokes this source-bound reader. No paired schema/reader or publisher change is needed for this lookup-boundary correction. A mandatory real-ASAR regression is being prepared; no actual new Node/Windows execution is claimed before that runs.
 
 Source26 is not accepted and no failed-source artifact is promoted. Source27 will retain the complete source workflow, two source Windows runners, independent full archive acceptance, fresh publisher installation and public byte/site gates. Publisher remains NOT_READY; public Windows56 and published Mac64/other channels remain unchanged.
+
+
+## Source27 — canonical inventory with native ASAR lookup paths
+
+The next source is assembled as a sole-parent child of Source26 `20dbedc7f7c0b91eda9587a4742a0545858d0e01`, using exactly two code/test blobs and the two task-document edits. The original Source26 failure and complete terminal are preserved in the preceding record and checkpoint `9d2040aed9f48c43e7651c7b126669449a483717`.
+
+| File | UTF-8 bytes | SHA-256 | Git blob |
+|---|---:|---|---|
+| `tools/mouse664-windows-common.py` | 19713 | `9da910f140115eb4f0d317e2451c9ae6093bd306d8bdeef1f433fe135458cbe4` | `e64622a5ef43d0e3ba9ad1b56d717d48f2bbf706` |
+| `tools/test_mouse664_windows_package.py` | 14124 | `6ab545d47c436d5e334ba6b01f3add80fb6e61abaf29046de09848b3baab7172` | `e6abdfcba880c610869fdab6e650f11f40cac8ac` |
+
+Implementation object `6110f85b2517a7005fe24fbf1136902a2de6f77d` changes only the existing embedded inspection line: import Node path and normalize each canonical name when calling ASAR extractFile. It keeps the original name as the hash-map key. The full expected source map, actual extracted-byte digests, package identity, retired-runtime refusal, generated preload and native-addon identities remain required. Product code, assets, packaging configuration, source workflow, paired evidence schemas and frozen publisher are unchanged.
+
+Test object `e78dc91a366a75ea29db6808b93f8417e37da2a9` adds four cases under the existing mandatory `test_mouse664_windows*.py` wildcard, with no unavailable-dependency skip. It uses the real build-config source map and all 30 source avatar digests. The archive exercise creates real archives from the tracked manifest, all avatar PNGs and two runtime files. It loads the installed locked ASAR3.4.1 Filesystem/extractFile and actual header/payload reader unchanged, with real Node win32/posix path APIs. A getRootPath bridge maps only the physical temporary archive location to the portable host; this is explicitly modeled Windows path behavior, not native Windows execution or full installed-package acceptance.
+
+The current inline inspector and unchanged production hash comparison are extracted from the actual common.py AST. The test retains the exact previous inspector as a counterexample, requires its original missing-manifest error under Windows path semantics, and compares old/new POSIX results. A genuinely missing archive entry must still fail extraction; a modified PNG and a noncanonical hash key must fail the unchanged production hash gate. The complete installed ASAR inventory and every source digest remain the existing native gate.
+
+Pre-activation verification: both authors and root verified complete remote bytes and exact parents; root reversed the two implementation substitutions to the entire Source26 original, matched the exact old inline in the test and compiled both embedded JavaScript programs. Windows peer reviewed the complete regression and actual ASAR header/packed-byte call chain; Mac author checked the implementation delta. No new Python, Node, archive execution or Windows native run is claimed before the next mandatory CI. Prior Source26 mandatory Node/Python was successful, but did not include this new test.
+
+The source workflow remains 15376 bytes / SHA-256 `2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74`. Whole source, both Windows runners, complete independent archive acceptance, fresh publisher and public GitHub/site byte verification remain pending. No READY or publisher trigger is authorized by a failed-source marker; public channels remain on the previously accepted releases.
+
+
+### Source27 activation
+
+At 2026-12-07 22:08:27 UTC (08.12.2026 05:08:27 KRAT), root moved `mouse/windows-parity64` by a non-forced exact-head update from Source26 `20dbedc7f7c0b91eda9587a4742a0545858d0e01` to `d8af59902fe99ffc626a6376c66bf3fd8c277e5c` (tree `18f8710052776062a4139fa1df659c13e71e1c8f`). Full root readback verified both code/test blobs, both own task files, the unchanged workflow and the sole parent before activation. The source commit was not merged into main.
+
+GitHub registered [whole source run 47930768232/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47930768232) at 22:08:28 UTC for the exact source and push event. Initial run readback: public readiness job `147018251502` SUCCESS; UI job `147018250938` running mandatory Node/Python step7. The new ASAR regression has not yet been declared executed successfully at this observation. Whole-source, both native runners, independent ZIP acceptance, fresh publisher and public-byte/site acceptance remain pending.
