@@ -4,7 +4,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source18 6c30322c/[47859326512/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47859326512): wholeFAIL на media DOM isolation.7 native menu scenarios scoped PASS. Source19: точная причина проверяется. История в задаче; Win56 публичный, pin NOT_READY; source/fresh/public обязательны.
+Windows Source19 84052d7e/[47867361512/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47867361512): source идёт. Исправлены лишние icon DOM writes; Node22 19tests/peer PASS. Source18:7menu scenarios scoped PASS, wholeFAIL. История в задаче; Win56 публичный, pin NOT_READY; source/fresh/public обязательны.
 
 Site Mac64/Win56/Linux42: 16:20 KRAT, 27/27 PASS, job146523356318, DNS blocked locally.
 
