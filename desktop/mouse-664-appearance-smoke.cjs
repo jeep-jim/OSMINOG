@@ -14,6 +14,16 @@ function settingsSnapshot(){
   fields:[...d.querySelectorAll('[data-surface-hex]')].map(input=>({id:input.id,value:input.value,invalid:input.getAttribute('aria-invalid'),focused:document.activeElement===input})),
   sections:[...d.querySelectorAll('[data-settings-section]')].filter(section=>!section.hidden).map(section=>{const box=section.getBoundingClientRect();return{id:section.dataset.settingsSection,y:box.y,height:box.height,display:getComputedStyle(section).display,contentVisibility:getComputedStyle(section).contentVisibility};})};
 }
+function installSamplerReleaseWitness(){
+ if(document.querySelector('#mouse664-sampler-release'))throw Error('Duplicate sampler input witness');
+ const button=document.createElement('button');button.id='mouse664-sampler-release';button.type='button';button.textContent='Owned sampler input';
+ Object.assign(button.style,{position:'fixed',left:'24px',top:'184px',width:'180px',height:'32px',zIndex:'2147483647'});
+ globalThis.__mouse664SamplerRelease=[];button.addEventListener('click',event=>__mouse664SamplerRelease.push({trusted:event.isTrusted,type:event.type,target:event.target.id}));document.body.append(button);
+ // The owned page retains the earlier password-input test. A default submit
+ // button is a credential action, so this unrelated input witness must not
+ // submit a form or ask the real password manager to offer a password save.
+ return{id:button.id,tagName:button.tagName,type:button.type,formAssociated:button.form!==null};
+}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const contains=(box,point)=>box&&['x','y','width','height'].every(key=>Number.isFinite(box[key]))&&box.width>0&&box.height>0&&point.x>=box.x&&point.y>=box.y&&point.x<box.x+box.width&&point.y<box.y+box.height;
 const intersects=(a,b)=>a&&b&&['x','y','width','height'].every(key=>Number.isFinite(a[key])&&Number.isFinite(b[key]))&&a.width>0&&a.height>0&&b.width>0&&b.height>0&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
@@ -211,7 +221,8 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
    const release=sampling.releasedInput={source:'one native guest click after cancelled sampler idle and ordinary Settings close',pid:process.pid,settingsBefore:await snapshot(),pageBefore:await readPage(page),colorBefore:await surface('top','color'),before:native.testColorSamplerPresentation(point.x,point.y)};
    assert.equal(release.settingsBefore.open,false);assert.deepEqual(release.pageBefore,sampling.pageAfter);assert.equal(release.colorBefore,sampling.color);assert.ok(samplerIdle(release.before,point,sampling.cancellation.baseline.presentation));
    try{
-    await page.view.webContents.executeJavaScript(`(()=>{if(document.querySelector('#mouse664-sampler-release'))throw Error('Duplicate sampler input witness');const button=document.createElement('button');button.id='mouse664-sampler-release';button.textContent='Owned sampler input';Object.assign(button.style,{position:'fixed',left:'24px',top:'184px',width:'180px',height:'32px',zIndex:'2147483647'});globalThis.__mouse664SamplerRelease=[];button.addEventListener('click',event=>__mouse664SamplerRelease.push({trusted:event.isTrusted,type:event.type,target:event.target.id}));document.body.append(button);return true})()`);
+    release.control=await page.view.webContents.executeJavaScript('('+installSamplerReleaseWitness.toString()+')()');
+    assert.deepEqual(release.control,{id:'mouse664-sampler-release',tagName:'BUTTON',type:'button',formAssociated:false});
     release.postedAt=Date.now();release.click=await click('#mouse664-sampler-release',{id:page.id,page});release.events=await page.view.webContents.executeJavaScript('__mouse664SamplerRelease');
     assert.deepEqual(release.events,[{trusted:true,type:'click',target:'mouse664-sampler-release'}]);release.after=native.testColorSamplerPresentation(point.x,point.y);
     release.pageAfter=await readPage(page);release.colorAfter=await surface('top','color');release.settingsAfter=await snapshot();
@@ -234,4 +245,4 @@ module.exports=async function appearanceSmoke({app,win,browser,native,js,until,c
  proof.passed=true;await save();
  return proof;
 };
-module.exports.fixtures={settingsSnapshot,selectNativeSampler,cancelNativeSampler,samplerPresented};
+module.exports.fixtures={settingsSnapshot,installSamplerReleaseWitness,selectNativeSampler,cancelNativeSampler,samplerPresented};

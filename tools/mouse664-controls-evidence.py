@@ -356,6 +356,8 @@ def validate_sampler_release(row, parent):
         need(sampler_idle(release.get(phase, {}), row['point'], baseline, pid)
              and sampler_finished(release[phase], baseline, 'cancelled', pid)
              and release[phase]['completion'] == row['cancellation']['after']['presentation']['completion'], 'guest click was attempted before sampler idle')
+    need(release.get('control') == {'id': 'mouse664-sampler-release', 'tagName': 'BUTTON', 'type': 'button', 'formAssociated': False},
+         'sampler release witness must be a non-submit button outside any form')
     click = release.get('click', {});native_input(click, pid)
     need(click.get('selector') == '#mouse664-sampler-release' and click.get('webContentsId') == row['pageAfter']['webContentsId']
          and click in parent.get('nativeInputs', []) and release.get('events') == [{'trusted': True, 'type': 'click', 'target': 'mouse664-sampler-release'}],

@@ -208,3 +208,34 @@ test('unchanged color cannot disguise a selected callback as Escape cancellation
  assert.equal(f.calls.filter(row=>row.action==='key').length,1);assert.equal(f.calls.filter(row=>row.action==='pointer').length,1,'no post-callback motion without genuine cancellation');
  assert.equal(f.sampling.cancellation.passed,false);assert.equal(f.sampling.cancellation.failureBeforeCleanup.presentation.completion.disposition,'selected');
 });
+
+test('post-cancel native input witness does not offer the previously edited owned password',()=>{
+ // Execute the shipped password listener and the exact native-driver witness.
+ // These DOM collaborators model trusted events; the installed Mac gate still
+ // requires the actual CGEvent receipt, unchanged pages and no native clipping.
+ const passwordSource=fs.readFileSync(path.join(__dirname,'mouse-password-page.test.cjs'),'utf8');
+ const fixtureSource=passwordSource.slice(passwordSource.indexOf('function fixture('),passwordSource.indexOf('\nasync function shippedPreload'));
+ const makePasswordFixture=vm.runInNewContext('('+fixtureSource+')',{URL,createPasswordPageTools:require('./mouse-password-page.cjs').createPasswordPageTools});
+ const f=makePasswordFixture();f.policy();f.password.value='owned-synthetic-input';f.document.emit('input',{target:f.password,isTrusted:true});
+ const elements=new Map();let button;
+ f.document.querySelector=selector=>elements.get(selector)||null;
+ f.document.createElement=tag=>{
+  assert.equal(tag,'button');const listeners=new Map();
+  button={tagName:'BUTTON',localName:'button',type:'submit',form:null,style:{},
+   addEventListener:(type,fn)=>listeners.set(type,fn),closest:selector=>selector==='button,input[type="submit"]'?button:null,
+   emit:event=>listeners.get(event.type)?.(event)};return button;
+ };
+ f.document.body={append:element=>elements.set('#'+element.id,element)};
+ const context=vm.createContext({document:f.document});
+ const install=require('./mouse-664-appearance-smoke.cjs').fixtures.installSamplerReleaseWitness;
+ const control=vm.runInContext('('+install.toString()+')()',context);
+ assert.deepEqual(JSON.parse(JSON.stringify(control)),{id:'mouse664-sampler-release',tagName:'BUTTON',type:'button',formAssociated:false});
+ const event={type:'click',target:button,button:0,isTrusted:true};button.emit(event);f.document.emit('click',event);
+ assert.equal(context.__mouse664SamplerRelease.length,1);assert.equal(context.__mouse664SamplerRelease[0].trusted,true);
+ assert.equal(f.sent.filter(row=>row.channel==='mouse:password-submit').length,0);
+ // Recreate the original default-submit defect against the same real listener:
+ // the retained, edited password is offered even outside a form.
+ button.type='submit';f.document.emit('click',event);
+ assert.equal(f.sent.filter(row=>row.channel==='mouse:password-submit').length,1);
+ f.instance.dispose();
+});

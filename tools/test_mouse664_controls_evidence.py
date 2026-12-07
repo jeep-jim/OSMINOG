@@ -72,6 +72,7 @@ def sample_case():
     click = {'selector': '#mouse664-sampler-release', 'source': 'CGEvent', 'pid': 1234, 'posted': True, 'webContentsId': 7,
              'point': {'x': 114, 'y': 231}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
     row['releasedInput'] = {'source': 'one native guest click after cancelled sampler idle and ordinary Settings close', 'pid': 1234, 'passed': True,
+                            'control': {'id': 'mouse664-sampler-release', 'tagName': 'BUTTON', 'type': 'button', 'formAssociated': False},
                             'settingsBefore': {**copy.deepcopy(after), 'open': False}, 'settingsAfter': {**copy.deepcopy(after), 'open': False},
                             'pageBefore': copy.deepcopy(page), 'pageAfter': copy.deepcopy(page), 'colorBefore': '#397AC5', 'colorAfter': '#397AC5',
                             'before': {**copy.deepcopy(idle), 'at': 34}, 'after': {**copy.deepcopy(idle), 'at': 36}, 'postedAt': 35, 'completedAt': 37,
@@ -327,7 +328,9 @@ class ControlsEvidence(unittest.TestCase):
                    lambda r: r['events'][0].update(trusted=False), lambda r: r['click'].update(webContentsId=88),
                    lambda r: r['click'].update(posted=False), lambda r: r['pageAfter']['state'].update(timeOrigin=9999),
                    lambda r: r.update(colorAfter='#000000'), lambda r: r['settingsAfter'].update(scrollTop=0),
-                   lambda r: r.update(postedAt=1), lambda r: r['after']['completion'].update(disposition='selected')]
+                   lambda r: r.update(postedAt=1), lambda r: r['after']['completion'].update(disposition='selected'),
+                   lambda r: r.pop('control'), lambda r: r['control'].update(type='submit'),
+                   lambda r: r['control'].update(formAssociated=True), lambda r: r['pageAfter'].update(parent={'x': 0, 'y': 0, 'width': 400, 'height': 753})]
         for index, change in enumerate(changes):
             other = copy.deepcopy(row);change(other['releasedInput'])
             with self.subTest(index=index), self.assertRaises(ValueError):
