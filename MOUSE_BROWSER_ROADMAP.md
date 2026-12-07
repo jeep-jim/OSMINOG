@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Задача63](docs/desktop/2026-12-07-mouse663-viewport-previews-glass.md): отступы fixed/sticky, превью окон, стекло при прокрутке. DOM/readers PASS; сборка/native/662→663/публикация PENDING. Только Android, публичная база62.
+[Задача63](docs/desktop/2026-12-07-mouse663-viewport-previews-glass.md); [исправление24](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source23: motion FAIL. Убирается Gecko readback превью из Main. Whole24/signed662→663/публикация pending; только Android.
 
 ## Android62 — опубликован
 

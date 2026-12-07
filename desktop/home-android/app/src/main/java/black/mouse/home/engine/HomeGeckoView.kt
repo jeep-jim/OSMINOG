@@ -23,6 +23,8 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     internal var onBrowserInsetsChanged: ((BrowserViewportInsets, Int) -> Unit)? = null
     internal var onPointerGestureChanged: ((Boolean) -> Unit)? = null
     internal var pointerGestureActive = false; private set
+    // Detach alone keeps pending snapshots valid; rebinding this surface does not.
+    internal var sessionBindingEpoch = 0L; private set
     init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
     private var requestedBrowserInsets = BrowserViewportInsets()
     private var protectTopFade = false
@@ -218,6 +220,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     }
 
     override fun setSession(session: GeckoSession) {
+        if (this.session !== session) sessionBindingEpoch++
         super.setSession(session)
         bindRecoverySession(this.session)
         if (isAttachedToWindow) observeImeViewport()

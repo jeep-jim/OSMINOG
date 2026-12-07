@@ -12,6 +12,9 @@ import org.mozilla.geckoview.GeckoDisplay
  */
 internal class MediaGeckoSession(settings: GeckoSessionSettings) : DisplayTrackingGeckoSession(settings) {
     private val visibility = MediaVisibilityPolicy()
+    // Main-thread document identity; selecting another window is not navigation.
+    internal var previewDocumentEpoch = 0L; private set
+    internal fun notePreviewDocumentStart() { previewDocumentEpoch++ }
     @Synchronized internal fun captureDisplay(): GeckoDisplay? = currentDisplayForCapture().takeUnless { visibility.closed }
 
     @Synchronized override fun setActive(active: Boolean) {

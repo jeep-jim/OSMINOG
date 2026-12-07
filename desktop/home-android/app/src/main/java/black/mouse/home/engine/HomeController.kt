@@ -197,16 +197,19 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val key = previewKey(window) ?: return
         if (!previewOwnerReady() || capturePending || view.session !== session || view.width <= 0 || view.height <= 0 ||
             (currentStatus.loading && session !in contentPainted) || warmPreviews.containsKey(session)) return
-        val display = (session as? MediaGeckoSession)?.captureDisplay() ?: return
+        val mediaSession = session as? MediaGeckoSession ?: return
+        if (mediaSession.captureDisplay() == null) return
         val sourceBounds = Rect().also { session.getSurfaceBounds(it) }
         if (sourceBounds.width() <= 0 || sourceBounds.height() <= 0) return
-        // Request only the immutable thumbnail's eventual size. A full page
-        // bitmap would occupy the compositor queue and Main-thread readback
-        // before retainPreview immediately reduced it to this same budget.
+        // Read only the thumbnail's eventual size from the real page surface.
+        // PixelCopy delivers on a worker; Gecko's screenshot readback can wait
+        // for a hardware-buffer fence on Main even for a small destination.
         val scale = minOf(1f, 360f / sourceBounds.width(), 720f / sourceBounds.height())
         val captureWidth = (sourceBounds.width() * scale).toInt().coerceIn(1, 360)
         val captureHeight = (sourceBounds.height() * scale).toInt().coerceIn(1, 720)
         val generation = imageGeneration
+        val epoch = mediaSession.previewDocumentEpoch
+        val binding = view.sessionBindingEpoch
         capturePending = true
         previewRequestsStarted++
         if (cause == PagePreviewCause.SCROLL) previewScrollRequestsStarted++
@@ -217,19 +220,22 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             completed = true; capturePending = false; previewCompletions++
         }
         try {
-            display.screenshot().size(captureWidth, captureHeight).capture().accept({ bitmap ->
+            HomePagePreviewCapture.capture(view, sourceBounds, captureWidth, captureHeight) { bitmap ->
                 completeRequest()
                 if (bitmap != null) {
                     try {
-                        // Home releases its view while the compositor result is
-                        // in flight. Ownership belongs to profile/window/session,
-                        // not the already detached AndroidView instance.
+                        // Switching windows or returning Home does not navigate
+                        // the source document. Allow its completed copy after
+                        // detach, but reject a reused view or a new document in
+                        // the same session, including a same-URL reload.
                         if (bitmap.width == captureWidth && bitmap.height == captureHeight &&
-                            generation == imageGeneration && ownsPreview(key) && sessions[window.id] === session)
+                            generation == imageGeneration && epoch == mediaSession.previewDocumentEpoch &&
+                            binding == view.sessionBindingEpoch &&
+                            ownsPreview(key) && sessions[window.id] === session)
                             retainPreview(key, bitmap, persist = true)
                     } finally { bitmap.recycle() }
                 }
-            }, { completeRequest() })
+            }
         } catch (_: Exception) { completeRequest() }
     }
 
@@ -760,6 +766,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(s: GeckoSession, url: String) {
                 if (!owns(s)) return
+                (s as? MediaGeckoSession)?.notePreviewDocumentStart()
                 contentPainted.remove(s)
                 warmPreviews[s]?.let { it.successfulLoad = false; it.loadedUrl = null }
                 if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }
