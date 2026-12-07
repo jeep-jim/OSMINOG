@@ -97,7 +97,10 @@ class HomeViewport63NativeTest {
             .put("physicalPhoneVerified", false).put("cases", cases)
         var profile: String? = null
         var url: String? = null
+        var caseId: String? = null
         var phase = "setup"
+        val scrollObservations = JSONArray()
+        val tapObservations = JSONArray()
         try {
             configurator.setWaitForIdleTimeout(0L)
             onMain {
@@ -113,6 +116,7 @@ class HomeViewport63NativeTest {
                 }
                 for (kind in listOf("fixed", "sticky")) {
                     val id = "$orientation-$kind"
+                    caseId = id
                     phase = "$id-open"
                     url = fixture.url(id)
                     onMain { activity.controller.open(requireNotNull(url)) }
@@ -129,13 +133,13 @@ class HomeViewport63NativeTest {
                     row.put("initial", capture(id, "initial", requireNotNull(profile), requireNotNull(url), fixture))
                     val document = rect(requireNotNull(geometry()).getJSONArray("documentBounds"))
                     assertTrue("Native swipe needs a clear page region", document.height() > 120)
+                    val sequenceBeforeSwipe = requireNotNull(fixture.report(id)).getInt("sequence")
                     assertTrue("The document must receive a real Android swipe", device.swipe(document.centerX(),
                         document.top + document.height() * 3 / 4, document.centerX(), document.top + document.height() / 3, 24))
                     row.put("swipes", 1)
-                    await("A real scroll must leave both anchored controls at their protected edges") {
-                        val dom = fixture.report(id); val native = geometry()
-                        dom != null && native != null && dom.getDouble("scrollY") > 0 && matches(native, dom)
-                    }
+                    phase = "$id-scroll-readiness"
+                    awaitStableScroll(id, sequenceBeforeSwipe, fixture,
+                        JSONObject().put("id", id).also { scrollObservations.put(it) })
                     phase = "$id-taps"
                     for (key in listOf("header", "footer")) {
                         val before = requireNotNull(fixture.report(id))
@@ -144,9 +148,18 @@ class HomeViewport63NativeTest {
                         val target = physicalBounds(native, before, key)
                         assertTrue("The whole actual DOM button must clear the native chrome",
                             rect(native.getJSONArray("documentBounds")).contains(target))
-                        assertTrue("A single Android tap must be injected", device.click(target.centerX(), target.centerY()))
+                        val tap = JSONObject().put("id", id).put("key", key).put("beforeDom", before)
+                            .put("native", native).put("targetBounds", array(target))
+                            .put("inputBefore", fixture.inputReport(id) ?: JSONObject.NULL)
+                            .put("tapAttempted", true).put("tapStartedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                        tapObservations.put(tap)
+                        val injected = device.click(target.centerX(), target.centerY())
+                        tap.put("androidClickResult", injected).put("tapFinishedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                        assertTrue("A single Android tap must be injected", injected)
                         await("The owned page must acknowledge one trusted $key tap") {
                             val after = fixture.report(id)
+                            tap.put("lastDom", after ?: JSONObject.NULL)
+                                .put("lastInput", fixture.inputReport(id) ?: JSONObject.NULL)
                             after != null && after.getInt("sequence") > before.getInt("sequence") &&
                                 after.getJSONObject("clicks").getInt(key) == before.getJSONObject("clicks").getInt(key) + 1 &&
                                 (0 until after.getJSONArray("events").length()).any { index ->
@@ -174,6 +187,9 @@ class HomeViewport63NativeTest {
                     else image.delete()
                 }
                 proof.put("lastNative", geometry() ?: JSONObject.NULL)
+                    .put("lastDom", caseId?.let { fixture.report(it) } ?: JSONObject.NULL)
+                    .put("lastInput", caseId?.let { fixture.inputReport(it) } ?: JSONObject.NULL)
+                    .put("scrollObservations", scrollObservations).put("tapObservations", tapObservations)
                 File(evidence, "home63-viewport-failed.json").writeText(proof.toString(2))
             }.onFailure { failure.addSuppressed(it) }
             throw failure
@@ -188,6 +204,55 @@ class HomeViewport63NativeTest {
             }
             assertEquals(originalWindows, onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } })
         }
+    }
+
+    private fun awaitStableScroll(id: String, afterSequence: Int, fixture: ViewportPages, observation: JSONObject) {
+        val started = SystemClock.elapsedRealtime()
+        val deadline = started + 20000
+        val samples = JSONArray()
+        observation.put("startedAtElapsedRealtime", started).put("deadlineElapsedRealtime", deadline)
+            .put("sequenceBeforeSwipe", afterSequence).put("samples", samples)
+        var lastSequence = afterSequence
+        var stableSamples = 0
+        var stableY = Double.NaN
+        var stableObservedAt = 0.0
+        var stableStartedAt = 0L
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val dom = fixture.report(id)
+            val native = geometry()
+            val now = SystemClock.elapsedRealtime()
+            val ready = dom != null && native != null && dom.getDouble("scrollY") > 0 && matches(native, dom)
+            if (!ready) stableSamples = 0
+            if (dom != null && dom.getInt("sequence") > lastSequence) {
+                lastSequence = dom.getInt("sequence")
+                val y = dom.getDouble("scrollY")
+                val observedAt = dom.getDouble("observedAtMs")
+                if (ready) {
+                    if (stableSamples == 0 || abs(y - stableY) > .25 || observedAt < stableObservedAt) {
+                        stableSamples = 1
+                        stableY = y
+                        stableObservedAt = observedAt
+                        stableStartedAt = now
+                    } else stableSamples++
+                }
+                if (samples.length() >= 16) samples.remove(0)
+                samples.put(JSONObject().put("sequence", lastSequence).put("observedAtMs", observedAt)
+                    .put("elapsedMs", now-started).put("scrollY", y).put("geometryMatches", ready)
+                    .put("stableSamples", stableSamples))
+                // Fixed/sticky bounds remain anchored during kinetic scrolling.
+                // A new input must wait for measured document rest; the one tap
+                // below must never be spent stopping a still-moving page.
+                if (ready && stableSamples >= 3 && observedAt-stableObservedAt >= 500 &&
+                    now-stableStartedAt >= 500 && now < deadline) {
+                    observation.put("finishedAtElapsedRealtime", now).put("passed", true)
+                    return
+                }
+            }
+            val remaining = deadline-SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(80L, remaining))
+        }
+        observation.put("finishedAtElapsedRealtime", SystemClock.elapsedRealtime()).put("passed", false)
+        fail("A real scroll must settle across three fresh observations before the single trusted tap")
     }
 
     private fun captureAllowed(profile: String, url: String) = onMain {
@@ -309,12 +374,17 @@ class HomeViewport63NativeTest {
         private val workers = Executors.newFixedThreadPool(4)
         private val clients = ConcurrentHashMap.newKeySet<Socket>()
         private val reports = ConcurrentHashMap<String,String>()
+        private val inputReports = ConcurrentHashMap<String,String>()
         private val failure = AtomicReference<Throwable?>()
         @Volatile private var closed = false
         fun url(id: String) = "http://127.0.0.1:${server.localPort}/page/$id"
         fun report(id: String): JSONObject? {
             failure.get()?.let { throw AssertionError("Owned viewport63 fixture failed", it) }
             return reports[id]?.let(::JSONObject)
+        }
+        fun inputReport(id: String): JSONObject? {
+            failure.get()?.let { throw AssertionError("Owned viewport63 fixture failed", it) }
+            return inputReports[id]?.let(::JSONObject)
         }
         init {
             workers.execute {
@@ -357,12 +427,13 @@ class HomeViewport63NativeTest {
             if (!complete) throw IOException("Incomplete fixture headers")
             val path = request[1]
             var body = ""; var type = "text/plain"; var status = "200 OK"
-            if (path.startsWith("/report?data=")) {
-                val raw = URLDecoder.decode(path.substringAfter("/report?data="),"UTF-8")
+            if (path.startsWith("/report?data=") || path.startsWith("/input?data=")) {
+                val raw = URLDecoder.decode(path.substringAfter("?data="),"UTF-8")
                 require(raw.length <= 8192)
                 val value = JSONObject(raw); val id = value.getString("id")
                 require(id.matches(Regex("(portrait|landscape)-(fixed|sticky)")))
-                reports.compute(id) { _, previous ->
+                val destination = if (path.startsWith("/input?data=")) inputReports else reports
+                destination.compute(id) { _, previous ->
                     if (previous == null || value.getInt("sequence") > JSONObject(previous).getInt("sequence")) raw else previous
                 }
             } else if (path.startsWith("/page/")) {
@@ -413,6 +484,21 @@ class HomeViewport63NativeTest {
                 visualViewport?.addEventListener('resize',settled);
                 new MutationObserver(settled).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['style']});
                 setInterval(report,200);settled();
+                // Passive observations use their own endpoint and never add
+                // input, alter the document, or change the accepted DOM schema.
+                const inputEvents=[];let inputSequence=0,inputEventSequence=0;
+                function inputReport(){const value={id:'$id',sequence:++inputSequence,domSequence:sequence,
+                  observedAtMs:performance.now(),scrollY:scrollY,visibilityState:document.visibilityState,
+                  focused:document.hasFocus(),readyState:document.readyState,eventCount:inputEventSequence,events:inputEvents};
+                  fetch('/input?data='+encodeURIComponent(JSON.stringify(value)),{cache:'no-store'}).catch(()=>{});}
+                for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,event=>{
+                  const target=event.target;inputEvents.push({sequence:++inputEventSequence,type:event.type,isTrusted:event.isTrusted,
+                    target:target&&target.id?target.id:(target&&target.tagName?target.tagName:''),
+                    clientX:event.clientX,clientY:event.clientY,pageX:event.pageX,pageY:event.pageY,
+                    timeStamp:event.timeStamp,observedAtMs:performance.now()});
+                  if(inputEvents.length>12)inputEvents.shift();inputReport();
+                },{capture:true,passive:true});
+                inputReport();setInterval(inputReport,250);
                 </script>""".trimIndent()
         }
         fun close() {

@@ -38,17 +38,25 @@
 
 Первая общая локальная проверка `python -B -m unittest discover -s tools -p 'test_home63_*.py' -q`:122/123 PASS, один FAIL в `Cleanup.test_actual_scheduler_stops_known_blockers_and_preserves_all_success_gates`. Новый63 тест ещё ожидал21 операцию, фактический scheduler уже исполнял24. Исправлен только ожидаемый порядок теста; отдельно проверена остановка при отказе каждой из трёх новых групп. Scheduler и обязательные native gates не изменены. Повтор той же команды:123/123 PASS за22.880s. Проверки publisher preview reader с его PNG decoder:15/15 PASS; bindings исходных файлов трёх новых групп:7/7 PASS. Это локальные проверки логики, не результат native63.
 
-## Публичная база и сохранность каналов
-
-### Source1 и поправка истории для Source2
+## Source1, Source2 и исправления перед Source3
 
 Source1 `c3c8240fcea7194af2ccc712d5c39be1c862a0da`, [run47730048830/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47730048830): build job146337088437 завершён SUCCESS. Реальные unit XML из artifact16020974737 подтверждают126 tests,0 failures/errors/skips, включая5 viewport63 и5 preview-store. Полный ZIP143715B/SHA256 `3294b8688690cc73b9ce3335679b4b6f18767075bb218ac62900075ea271c23f` проверен независимо. APK/native compilation и lint прошли; whole source/native63 этим не подтверждён.
 
 Дополнительное чтение кода выявило пропуск истории при выборе уже полностью загруженной preview-карточки: её прежний PageStop намеренно не создавал visit, а после выбора нового PageStop уже не было. Source2 записывает visit только при показе выбранного обычного окна, успешной законченной загрузке и совпадении фактического URL. Ввод другого адреса явно исключён; если загрузка ещё идёт, visit по-прежнему записывает обычный успешный PageStop. Background preview не создаёт историю.
 
-Native fixture дополнен исходными UTF-8 bytes реального AtomicFile до/после tap, с size/SHA256 и независимым разбором сохранённых окон/выбора/истории. До tap история содержит только A; после — B,A с неизменённой прежней записью A, без C. Schema и14 original PNG/XML/cache files сохранены. Обновлённый reader:19/19 локальных проверок PASS. Source1 остаётся диагностическим запуском; для подписи и публикации требуется полный успешный Source2 с этой поправкой.
+Native fixture дополнен исходными UTF-8 bytes реального AtomicFile до/после tap, с size/SHA256 и независимым разбором сохранённых окон/выбора/истории. До tap история содержит только A; после — B,A с неизменённой прежней записью A, без C. Schema и14 original PNG/XML/cache files сохранены. Обновлённый reader:19/19 локальных проверок PASS.
+
+Source1 завершился **FAILURE**: native job146341399593 остановился07.12.2026 в01:54:18Z на `portrait-sticky-taps`, `HomeViewport63NativeTest.kt:148`, assertion `The owned page must acknowledge one trusted header tap`. Это реальный отказ до создания Source2, не cancellation. Portrait-fixed initial/scrolled прошли; portrait-sticky initial прошёл, но после одного свайпа единственный header tap не получил trusted acknowledgement. Последующие native группы не считаются пройденными.
+
+Полный native ZIP9492468B/SHA256 `b366eb8f4910ff570dc27c74b99bcdee8581c509c192c715e2f5e75f58b2ec48` и246 members сохранены и проверены. Исходный failed PNG показывает header y180..304 и footer y2002..2126 при измеренном document `[0,180,1080,2127]`. Положение панелей соответствует границам; это не доказывает причину пропущенного tap. После свайпа producer ожидал только `scrollY>0` и совпадение закреплённых границ, что не подтверждает завершение инерции. Post-swipe scroll/pointer events в этом запуске не сохранялись; подавление касания при инерции остаётся гипотезой.
+
+Source2 `abd877e1d6368231cef13c4f646632452e790973`, [run47732080169/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47732080169), содержит поправку истории. Build job146343538659 завершён SUCCESS; native идёт отдельно. Для Source3 readiness дополнен в пределах прежнего20s ожидания: не менее трёх новых DOM reports и500ms стабильного scrollY с допуском0.25 CSS px при неизменном требовании `matches`. Число свайпов/taps, trusted ack и независимые geometry readers не ослабляются. Bounded passive pointer diagnostics и lastDom сохраняются при отказе.
+
+Source3 также исправляет конкретный дефект отбора превью:25 sparse probes могли не заметить короткий текст у края белой страницы. Проверяется весь уже уменьшенный кадр, максимум360×720, одним `getPixels` и линейным проходом с ранним выходом. Только действительно целиком белые/чёрные/прозрачные buffers не заменяют прежнее изображение; непрозрачная цветная страница и текст в любом углу принимаются. Формат хранения,14 native originals, история и UI не меняются. Добавлены три JVM regression cases для крайних пикселей и пустых/цветных buffers; их выполнение подтверждается отдельно результатом сборки, не самим наличием тестов.
 
 Отдельная локальная сборка после восстановления Maven transport остановилась до Kotlin compilation: системный Java21 был JRE без JAVA_COMPILER. Установлен официальный Temurin17 JDK17.0.21.1+2 с проверкой release API digest и отдельного checksum. Повтор идёт отдельно; это настройка scratch-среды, не изменение продукта или CI. Исходные логи не переписаны.
+
+## Публичная база и сохранность каналов
 
 На начале работы Android feed остаётся62:2889B, SHA256 `c2eb1f3196e616186911555cecef21765933bb5bd4729a1f66b5f2e02be240ff`, Git blob `f4cea15a0d6e319dbf5c4d39c9b9bee4a0f7d98c`. Production APK62:272947606B, SHA256 `2e068bbe0835602e5c795eab071195880c708a0c46932edd374cba1f52b8669c`; signer SHA256 `d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf`.
 

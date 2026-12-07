@@ -248,19 +248,18 @@ class HomeController(private val activity: Activity, val state: HomeState) {
 
     private fun retainPreview(key: HomePreviewKey, bitmap: Bitmap, persist: Boolean) {
         if (!ownsPreview(key) || bitmap.isRecycled || bitmap.width < 2 || bitmap.height < 2) return
-        // Ignore transparent/empty compositor buffers without throwing away the
-        // last successful page. Coloured pages and real text remain admissible.
-        val colors = (1..5).flatMap { y -> (1..5).map { x -> bitmap.getPixel(bitmap.width * x / 6, bitmap.height * y / 6) } }
-        if (colors.all { android.graphics.Color.alpha(it) < 200 } || colors.all { it == android.graphics.Color.WHITE } ||
-            colors.all { it == android.graphics.Color.BLACK }) return
         val scale = minOf(1f, 360f / bitmap.width, 720f / bitmap.height)
         val width = (bitmap.width * scale).toInt().coerceAtLeast(1)
         val height = (bitmap.height * scale).toInt().coerceAtLeast(1)
         val scaled = Bitmap.createScaledBitmap(bitmap, width, height, true)
         // The source callback owns and recycles its bitmap. Compose keeps its
         // own immutable copy until the cache entry naturally leaves memory.
-        val preview = scaled.copy(Bitmap.Config.ARGB_8888, false)
-        if (scaled !== bitmap) scaled.recycle()
+        val preview = try {
+            val pixels = IntArray(width * height)
+            scaled.getPixels(pixels, 0, width, 0, 0, width, height)
+            if (!previewHasContent(pixels)) return
+            scaled.copy(Bitmap.Config.ARGB_8888, false)
+        } finally { if (scaled !== bitmap) scaled.recycle() }
         previews[key.window] = preview; previewKeys[key.window] = key
         previewOrder.remove(key.window); previewOrder.add(key.window)
         while (previewOrder.size > 32) {
