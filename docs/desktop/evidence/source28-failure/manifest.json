@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "source": "9c0db198a34bf4f8b83329ec5a624608e7c5e07b",
+  "run": 47942323457,
+  "attempt": 1,
+  "primaryJob": 147062700889,
+  "sourceConclusion": "failure",
+  "primaryConclusion": "failure",
+  "terminalFetchedOnce": true,
+  "sourceAccepted": false,
+  "publisherReadiness": "NOT_READY",
+  "files": {
+    "docs/desktop/evidence/source28-failure/primary-job.log": {
+      "size": 123014,
+      "sha256": "ae9892d58a331888b8490cb4bc4cd158dc2fd53b627c90c1d6d130fa32d5a693"
+    },
+    "docs/desktop/evidence/source28-failure/run.json": {
+      "size": 11832,
+      "sha256": "27c9744a6ba3e48c84c99da800071548cf9b6e5e01a9ff4c4cdd6b530c1a94cc"
+    },
+    "docs/desktop/evidence/source28-failure/jobs.json": {
+      "size": 10766,
+      "sha256": "c69bff7e199b925ef7bac99f8f65bdeaf51418b25fb924a758a71f190ef167a7"
+    },
+    "docs/desktop/evidence/source28-failure/artifacts.json": {
+      "size": 2168,
+      "sha256": "a0b33bff284dd56a5a5c4cffbcffc542f5c935e7f636c9007c36c2186a1dc16e"
+    }
+  }
+}
