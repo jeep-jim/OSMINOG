@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "kind": "source27-bound-original-diagnostic-readback",
+  "diagnosticOnly": true,
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "transportVerified": true,
+  "wholeDiagnosticRunVerified": true,
+  "terminal": {
+    "size": 292329,
+    "sha256": "6d95900d9ec17d7d665d8351436d31ef531b770d4eea4e2748030dc9c916a740"
+  },
+  "diagnostic": {
+    "size": 237249,
+    "sha256": "9969d3998e0b21373a3f3099a79b4bad823879d7c662557091074bbce082f21a"
+  },
+  "execution": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "workflow": ".github/workflows/inspect-mouse664-windows-native.yml",
+    "branch": "mouse/inspect64-windows-native",
+    "sha": "1ece70b83963d4a775c69617c207111aa0bfd42a",
+    "runId": 47937889246,
+    "attempt": 1,
+    "jobId": 147043297957,
+    "runner": "ubuntu-24.04"
+  },
+  "helper": {
+    "sha256": "cd1bd4d1f4154e1526a9a15e85bab12e5187da45668170a44ca653ba48dda356",
+    "size": 9781
+  },
+  "decoder": {
+    "size": 23552,
+    "sha256": "e156ddb5016a308a2385506c1fd0134c80d61540978728ab5674e6f76063545d"
+  },
+  "adapter": {
+    "size": 10050,
+    "sha256": "a9898157426243b246608a1396a8de2e56709db5d6a99cbb1b81189cf2e4122d"
+  },
+  "wholeSourceZipVerifiedByBoundHostedHelper": true,
+  "allSourceMemberHashesAndCRCVerifiedByBoundHostedHelper": true,
+  "sourceArchive": 16111541368,
+  "sourceArchiveSize": 136435602,
+  "sourceArchiveSha256": "1f401d00406edf30a553a1a344be7eb42d0b60501ab5b1be36f56f7f57f011a2",
+  "sourceArchiveMembers": 1018,
+  "resultArtifactMetadata": {
+    "id": 16113391273,
+    "size": 64545,
+    "sha256": "e1ec9aa1ed70a4be0ee0a8bdaea4f504493cb9e25d7edd19d558315d3c1f6e3d"
+  },
+  "externalDiagnosticArtifactInventoryVerified": false,
+  "selectedTotalBytes": 22960,
+  "files": {
+    "mouse64-native/retained/mouse-643-polish.json": {
+      "size": 17440,
+      "sha256": "40cee31253b60019e60bd1183ed100315629af7673b38a9b53941909bf825cef"
+    },
+    "mouse64-native/retained/mouse-645-windows.json": {
+      "size": 585,
+      "sha256": "1964e30a8f5d37135784fcac1dfbde770aeaff9dae51ab486bf37df120b835fb"
+    },
+    "mouse64-native/retained/mouse-645-acceptance.json": {
+      "size": 4935,
+      "sha256": "b277f3186c1eba006519a79ec4dd6222b7b7cc733a913a864b0362ae85798286"
+    }
+  },
+  "negativeControls": [
+    {
+      "name": "wrong actual diagnostic run",
+      "result": "EXPECTED_REJECTION",
+      "message": "Error: Mouse64 diagnostic transport: Wrong diagnostic execution"
+    },
+    {
+      "name": "missing complete END",
+      "result": "EXPECTED_REJECTION",
+      "message": "Error: Mouse64 diagnostic transport: Original MANIFEST differs from full BEGIN/END"
+    },
+    {
+      "name": "noncontiguous chunk index",
+      "result": "EXPECTED_REJECTION",
+      "message": "Error: Mouse64 diagnostic transport: Noncontiguous diagnostic PART index"
+    },
+    {
+      "name": "changed payload byte with original digest",
+      "result": "EXPECTED_REJECTION",
+      "message": "Error: Mouse64 transport: Reconstructed file SHA256 differs"
+    }
+  ],
+  "physicalUserDeviceVerified": false
+}

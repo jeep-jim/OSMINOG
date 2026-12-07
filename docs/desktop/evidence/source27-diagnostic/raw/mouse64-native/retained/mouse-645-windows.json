@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "status": "FAIL",
+  "executable": "D:\\a\\_temp\\\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 Mouse Browser 750426a1f812\\\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u0430\u044f \u043a\u043e\u043f\u0438\u044f x64\\Mouse Browser.exe",
+  "executableSha256": "0b1969abc3ae6d2b5d339703129225ba3c03f0054b021f47e99f0e2fae348083",
+  "installedVerificationSha256": "fac894e99934e37729e471d510135919d63ec159d1b3d1581309709319578e9b",
+  "physicalUserDeviceVerified": false
+}
