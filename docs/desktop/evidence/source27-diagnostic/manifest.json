@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "source27-original-diagnostic-terminal-checkpoint",
+  "source": "d8af59902fe99ffc626a6376c66bf3fd8c277e5c",
+  "sourceRun": 47930768232,
+  "sourceAttempt": 1,
+  "diagnostic": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "sha": "1ece70b83963d4a775c69617c207111aa0bfd42a",
+    "run": 47937889246,
+    "attempt": 1,
+    "job": 147043297957,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "terminalFetchedOnce": true,
+  "transportDecodePending": true,
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "files": {
+    "docs/desktop/evidence/source27-diagnostic/diagnostic-job.log": {
+      "size": 292329,
+      "sha256": "6d95900d9ec17d7d665d8351436d31ef531b770d4eea4e2748030dc9c916a740"
+    },
+    "docs/desktop/evidence/source27-diagnostic/run.json": {
+      "size": 12664,
+      "sha256": "eb3ceef92ee52fc8775accfab1a387c734b9c89887690130e0d3093532898e9c"
+    },
+    "docs/desktop/evidence/source27-diagnostic/jobs.json": {
+      "size": 2722,
+      "sha256": "cca3d3d9fbc4364336623d42e16d29e4018fc3dfd921e0645ad5df43fca76541"
+    },
+    "docs/desktop/evidence/source27-diagnostic/artifacts.json": {
+      "size": 771,
+      "sha256": "9325aa2c139e9811fa304694d8d0d679ccf3492a035739f66cbb494683cd7943"
+    },
+    "docs/desktop/evidence/source27-diagnostic/diagnostic-transport.cjs": {
+      "size": 10050,
+      "sha256": "a9898157426243b246608a1396a8de2e56709db5d6a99cbb1b81189cf2e4122d"
+    }
+  }
+}
