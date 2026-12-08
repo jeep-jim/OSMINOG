@@ -194,7 +194,20 @@ private val glassMainHandler = Handler(Looper.getMainLooper())
 // One process-owned callback/processing thread; no page is retained after a request.
 // Keep it alive while a cancelled sampler's actual PixelCopy can still complete.
 private val glassCopyHandler by lazy {
-    Handler(HandlerThread("MouseGlassCopy").apply { start() }.looper)
+    // Copy delivery and the bounded blur produce the next visible frame.
+    // Give this single-flight worker Android's display-work priority; the
+    // actual PixelCopy readback remains on Android's own RenderThread.
+    val worker = object : HandlerThread("MouseGlassCopy") {
+        override fun onLooperPrepared() {
+            try {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY)
+            } catch (_: SecurityException) {
+                // Some Android builds restrict negative niceness. Keep the
+                // original default priority instead of losing this callback looper.
+            }
+        }
+    }
+    Handler(worker.apply { start() }.looper)
 }
 
 /** Observe the actual Android display clock, including under native UI tests.
