@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "scope": "Bounded immutable Windows recovery and source applicability only",
+  "originalSource": "10ab47a9d6e08398b6c025e9e1a932334e9b99ce",
+  "recordedTree": "28ff8f32edd835b93b47ae243cc662440029f9fb",
+  "exactTreeRecovery": {
+    "repo": "/tmp/mouse65-windows-fuller-f887-recovered",
+    "detachedHead": "f887a262505454e655b0a8ebf564a09d956a73e6",
+    "detachedHeadTree": "a4d0993f3ecd2b3c98406de9760da91253ce9c2c",
+    "detachedWorktreeClean": true,
+    "recoveredTree": "28ff8f32edd835b93b47ae243cc662440029f9fb",
+    "localTreeRef": "refs/recovery/windows65-recorded10ab-tree",
+    "trackedPaths": 4082,
+    "allRecordedPathsModesAndGitBlobsExact": true,
+    "verifiedMissingPathBytes": 53,
+    "uniqueRestoredBlobs": 48,
+    "original10abCommitRestored": false,
+    "newCommitCreated": false,
+    "foreignRefsOrWorktreesChanged": false,
+    "treeIndex": "/tmp/mouse65-windows-checkpoint-recovery-originals/latest28ff.index",
+    "boundary": "The local recovery ref points directly to the exact recorded tree, not a commit. The clean detached working tree remains f887. No synthetic commit is attributed to10ab."
+  },
+  "sourceBefore": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-integrated-portable-plan/portable-attempt-2/source-before.json",
+    "bytes": 1417103,
+    "sha256": "35b4b155bca441020aed4f1cc6afdf616fa49fd588dd2c1e839f47b120d98dce"
+  },
+  "fullerBundle": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-final-composition/windows65-final-composition-since-590ffcef.bundle",
+    "bytes": 1695181,
+    "sha256": "cac4d7f67aa928eea3433f41645cc8b4ef9970ab1c8fe737bc355197793bb320",
+    "tip": "f887a262505454e655b0a8ebf564a09d956a73e6",
+    "prerequisite": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+    "verified": true
+  },
+  "parallelCanonical": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+  "currentCanonicalComparison": "73ecf5d1a6d61be4b9db24b8ee6463084bc28de2",
+  "boundedCodeClassification": {
+    "fourDirectionProofMissingFrom73ec": [
+      "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "desktop/mouse-665-windows-owner.test.cjs",
+      "tools/mouse665-windows-gestures-evidence.py",
+      "tools/test_mouse665_windows_owner_evidence.py"
+    ],
+    "614FixtureAndMandatorySelectionMissingFrom73ec": [
+      "desktop/mouse-614.test.cjs",
+      ".github/workflows/mouse-windows-ui65.yml"
+    ],
+    "differentApprovedDocumentsFixtures": [
+      "desktop/mouse-665-windows-documents.test.cjs"
+    ],
+    "divergedDrawerPathsRequireSelectiveComposition": [
+      "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "desktop/mouse-room-tabs.test.cjs",
+      "desktop/mouse/room-tabs.css",
+      "tools/mouse-room-tabs-ui-check.cjs",
+      "tools/mouse665-windows-fullscreen-evidence.py",
+      "tools/mouse665-windows-renderer-evidence.py",
+      "tools/mouse665-windows-renderer.cjs",
+      "tools/test_mouse665_windows_owner_foundation.py",
+      "tools/test_mouse665_windows_renderer_evidence.py"
+    ],
+    "preserveCanonicalAdditions": [
+      "Exact expected outside-card IDs and complete88-card guard in canonical fullscreen producer/reader",
+      "Canonical renderer EXTRA_SOURCES: tools/mouse665-windows-fullscreen-evidence.py, tools/mouse665-windows-owner-evidence.py, tools/mouse-631-acceptance.py",
+      "Canonical retained WebContents close observation; use the original10ab candidate rather than reverting to pre-close f887 bytes"
+    ],
+    "claimLimit": "A file difference does not establish that its feature is absent. In particular canonical73ec already contains child-control paint proof and stricter native drawer membership; do not replace all nine files wholesale."
+  },
+  "polishFailureApplicability": {
+    "files": [
+      {
+        "path": "tools/test_mouse665_windows_native_contracts.py",
+        "canonicalBlob": "6817789d357ad702166e203b615246d2ac21b1ab",
+        "recoveredF887Blob": "6817789d357ad702166e203b615246d2ac21b1ab",
+        "recorded10abBlob": "6817789d357ad702166e203b615246d2ac21b1ab",
+        "allExact": true
+      },
+      {
+        "path": "tools/test_mouse665_windows_polish_restart.py",
+        "canonicalBlob": "2281ae980897ccd75513ac6f0eb2dbf6a0df4ca3",
+        "recoveredF887Blob": "2281ae980897ccd75513ac6f0eb2dbf6a0df4ca3",
+        "recorded10abBlob": "2281ae980897ccd75513ac6f0eb2dbf6a0df4ca3",
+        "allExact": true
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "canonicalBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+        "recoveredF887Blob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+        "recorded10abBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+        "allExact": true
+      }
+    ],
+    "logRead": "/mouse65-artifacts/windows65-final-preflight-attempt2/mouse65-windows-unit-logs/readers.log lines580-612 only",
+    "finding": "Observed canonical ReferenceError desktopUI is not defined in POLISH65_PRODUCER_BRIDGE scene, called by polish_observations. The exact source files are unchanged in the fuller candidate; no already prepared correction is present in this16-path delta. No rerun performed."
+  },
+  "attempt2": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-integrated-portable-plan/portable-attempt-2",
+    "source": "10ab47a9d6e08398b6c025e9e1a932334e9b99ce",
+    "status": "UNKNOWN/NOT_OBSERVED",
+    "sourceBeforePaths": 4082,
+    "dependenciesBeforeEntries": 8072,
+    "uiLogBytes": 3300,
+    "afterMapsPresent": false,
+    "terminalResultPresent": false,
+    "activeMatchingProcessObserved": false,
+    "rerun": false
+  },
+  "task64Read": {
+    "blob": "7ac84f3d5056455f0b1ebf9aed5f019aaa092ba3",
+    "newCompetingRecoveryClaimInReadDocument": false
+  },
+  "fullDeltaReport": {
+    "path": "/tmp/mouse65-windows-checkpoint-recovery-delta.json",
+    "bytes": 155407,
+    "sha256": "198cd11f27fbb68bcc863bc0573ed3116a4a5f0b902719373c785d9b9de31223"
+  },
+  "actions": {
+    "testsRun": false,
+    "ciStarted": false,
+    "sourceCodeAuthored": false,
+    "foreignRefsOrWorktreesChanged": false,
+    "originalAttemptLogsChanged": false
+  }
+}
