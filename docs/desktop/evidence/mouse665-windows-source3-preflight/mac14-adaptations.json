@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "nativeExecuted": false,
+  "records": [
+    {
+      "path": "desktop/mouse-665-room-capacity-smoke.cjs",
+      "source": "91250fda741ab8f65d9decd130a9abbbc64cd0b3",
+      "beforeSha256": "1019265259d2ff64c1d827687d3e0f49b1810030338855007179485da5586438",
+      "afterSha256": "a8eb5708a328be4b74ba188f6b763a81ba937229aeb92944135b0574d1852bba"
+    },
+    {
+      "path": "desktop/mouse-665-room-capacity.test.cjs",
+      "source": "91250fda741ab8f65d9decd130a9abbbc64cd0b3",
+      "beforeSha256": "78fea8b9b1adcca0cf19e5a4a141fb556c7e45fc98128c8885773615a04f5ed1",
+      "afterSha256": "65f23ff85d0facc59f15fd4790ab179f60aab6bed6892f563e5ce647f4ee7e75"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+      "source": "91250fda741ab8f65d9decd130a9abbbc64cd0b3",
+      "beforeSha256": "ea15cd6631ff9a8ed4da596f5c81e3cf2d3c7da95911c69caa025a885b3dc503",
+      "afterSha256": "dcf26c740146b6a660e5c328715354884e1b2da981cb6c2f7179ca377b1537e2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "source": "91250fda741ab8f65d9decd130a9abbbc64cd0b3",
+      "beforeSha256": "4463d43e76b5884da909d695c0761164dd5325ffcad9dd4b144d5960621b67ad",
+      "afterSha256": "1e46f1490f31c3bfdf2a780b4a731f67ebcb3585347b64084e6e1fe216bcbc7b"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "source": "77709bf2116106b87049e46ae2881a3fe9fb91f6",
+      "beforeSha256": "fb59436d0812ecff0f424ec8c959411380a5034ea44c7018a0355e7fb7869113",
+      "afterSha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "source": "77709bf2116106b87049e46ae2881a3fe9fb91f6",
+      "beforeSha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198",
+      "afterSha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4"
+    },
+    {
+      "path": "tools/mouse665-capture-preservation-ui-check.cjs",
+      "source": "77709bf2116106b87049e46ae2881a3fe9fb91f6",
+      "beforeSha256": "4190aa6d2ee3f7bb0c034e730cd71285c527efbf00bde1a29260c319a98348d4",
+      "afterSha256": "3a5920435e21f7734b8f622cf6efecccdc07ef935424b12dd5cd2d4c5f197264"
+    },
+    {
+      "path": "tools/test_mouse665_windows_capture_preservation.py",
+      "source": "77709bf2116106b87049e46ae2881a3fe9fb91f6",
+      "beforeSha256": "31d9b30eb58e64a46ebc42c4715373fb0e6c922c1db33160eaf1fb2f498d007c",
+      "afterSha256": "29e9a0392794da4e40d49263ef3acd5c343f9e297a1962b15a931324cacfea2a"
+    }
+  ],
+  "earlierCommandFailures": [
+    {
+      "action": "git apply --check capacity test",
+      "reason": "Canonical context includes Mac-only shortcut test intentionally omitted in Windows; check refused before any capacity writes. Added only reviewed owner cleanup regressions to preserved Windows test tail."
+    },
+    {
+      "action": "assert reader preimage before batch write",
+      "reason": "Current Windows source-state comparison uses chained equality, not same(); assertion refused before all batch writes. Retained original comparison while adding independent hints predicate."
+    }
+  ]
+}

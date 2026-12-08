@@ -67,7 +67,7 @@ function fixture(options={}){
   if(!options.silentCommand)fire(target,'input',{inputType:'insertText',data:text});
   options.afterCommand?.({target,doc,win,selection,text,fire});return true;
  };
- const controller=tools.listen({document:doc,window:win,anchored:!!options.anchored,onSuggestion:value=>notices.push(value),onGeometry:value=>geometries.push(value)});
+ const controller=tools.listen({document:doc,window:win,anchored:!!options.anchored,suspended:options.suspended,onSuggestion:value=>notices.push(value),onGeometry:value=>geometries.push(value)});
  function frame(){const work=[...frames.values()];frames.clear();for(const fn of work)fn();}
  function type(target,value=target.value,props={}){
   target.focus();fire(target,'keydown',{key:'n'});fire(target,'beforeinput',{inputType:'insertText',data:value});
@@ -496,4 +496,18 @@ test('Mac late input/geometry/cancel cannot move consent to a different field or
 test('Mac keeps the original DOM field for overlay focus but still rejects passwords, IME and synthetic input',()=>{
  const f=fixture({anchored:true}),field=f.control();f.type(field);f.frame();const offer=f.notices.at(-1);f.fire(field,'focusout',{relatedTarget:null});f.frame();assert.equal(f.controller.accept(offer.token).ok,true);
  for(const [attrs,props]of [[{type:'password'},{}],[{}, {isTrusted:false}],[{}, {isComposing:true}]]){const g=fixture({anchored:true}),input=g.control('ghbdtn',attrs);g.type(input,'ghbdtn',props);g.frame();assert.equal(g.notices.length,0);}
+});
+
+
+test('capture focus lease preserves a field suggestion but never authorizes changed text',()=>{
+ for(const mutate of [false,true]){
+  let held=false;const f=fixture({anchored:true,suspended:()=>held}),field=f.control(example),editor=f.control('');
+  f.type(field,example);f.frame();const proposal=f.notices.at(-1);assert.ok(proposal?.token);
+  held=true;editor.focus();f.fire(field,'focusout',{relatedTarget:editor});f.fire(editor,'focusin');f.fire(editor,'keydown',{key:'Escape'});f.fire(f.doc,'selectionchange');
+  assert.equal(f.notices.at(-1),proposal,'Editor focus and Escape do not hide the source suggestion');
+  if(mutate){field.value+='changed';field.setSelectionRange(field.value.length,field.value.length);f.fire(f.doc,'selectionchange');}
+  field.focus();f.fire(field,'focusin');held=false;
+  const result=f.controller.accept(proposal.token);assert.equal(result.ok,!mutate);assert.equal(f.commands,mutate?0:1);
+  if(mutate)assert.equal(field.value,example+'changed');else assert.equal(field.value,converted);
+ }
 });

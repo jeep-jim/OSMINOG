@@ -29,7 +29,8 @@ module.exports=async({win,browser,js,click,until,ownerScope})=>{
   await js(`(async()=>{Object.assign(MouseTest.model,${JSON.stringify(original.preferences)});MouseTest.model.state=await MouseNative.browser('state');MouseTest.renderTree();MouseTest.renderAISites();MouseTest.applySide();await MouseTest.save();})()`);
   //641 keeps New Tab outside the saved grid. Return to that same owned tab
   // through the supplied renderer-pointer helper after restoring preferences.
-  if(roomRoute.isCurrentRoomOwner(nativeScope))roomReturn=await roomRoute.currentRoomAction({js,click,until,ownerScope:nativeScope,id:startId,action:'open'});
+  if(nativeScope.platform==='win32'&&nativeScope.version==='6.0.65')roomReturn=await roomRoute.openRetainedRoomTab({js,click,until,ownerScope:nativeScope,id:startId});
+  else if(roomRoute.isCurrentRoomOwner(nativeScope))roomReturn=await roomRoute.currentRoomAction({js,click,until,ownerScope:nativeScope,id:startId,action:'open'});
   else await click('#tabstrip .tab-item[data-tab='+JSON.stringify(startId)+'] .tab-title');
   await until(()=>js(`(()=>{const m=MouseTest.model,id=${JSON.stringify(startId)},selected=m.state.tabs.find(t=>t.id===id),pane=document.querySelector('.pane.active'),home=pane?.querySelector('.home-page'),bounds=home?.getBoundingClientRect();return m.classicTabId===id&&selected?.internal===true&&pane?.dataset.pane==='p0'&&home?.isConnected===true&&bounds.width>0&&bounds.height>0&&getComputedStyle(home).display!=='none'&&getComputedStyle(home).visibility!=='hidden';})()`),'footer632 ordinary start page');
   assert.equal(await layout(),beforeCancel,'Selecting the retained start tab preserves the saved grid');retainedPages();

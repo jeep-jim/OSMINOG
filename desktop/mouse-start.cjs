@@ -4,7 +4,7 @@ const path=require('node:path'),fs=require('node:fs/promises');
 const {webURL}=require('./mouse-library.cjs');
 const START='mouse://start';
 const BACKGROUNDS=new Set(['dusk','sea','aurora','plain','custom']);
-function recentSites(history,limit=12){const seen=new Set(),out=[];for(const item of history){const url=webURL(item.url);if(!url)continue;const host=new URL(url).origin;if(seen.has(host))continue;seen.add(host);out.push({id:item.id,url,title:item.title||new URL(url).hostname});if(out.length===limit)break;}return out;}
+function recentSites(history,limit=12){const seen=new Set(),out=[];for(const item of history){const url=webURL(item.url);if(!url)continue;const host=new URL(url).origin;if(seen.has(host))continue;seen.add(host);out.push({id:item.id,url,title:item.title||new URL(url).hostname,favicon:require('./mouse-library-icons.cjs').iconURL(item.favicon)});if(out.length===limit)break;}return out;}
 function bookmarkURL(value){const input=String(value||'').trim();if(!input||input.length>8192||/\s/.test(input))throw Error('Укажите адрес сайта');const url=webURL(/^[a-z][a-z\d+.-]*:/i.test(input)?input:'https://'+input);if(!url)throw Error('Нужен адрес HTTP или HTTPS без пароля');return url;}
 async function install({app,win,browser,store,libraryService,ipcMain,trusted,dialog,test=false,privateMode=false}){
  const {nativeImage}=require('electron'),{faviconData}=require('./mouse/favicon.js'),library=libraryService.library;
@@ -38,7 +38,7 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
   }
   return command(action,args);
  };
- const icon=url=>libraryService.icon(url);
+ const icon=(url,retry)=>libraryService.icon(url,retry);
  async function setBackground(file){
   if(privateMode)throw Error('Собственный фон меняется только в обычном режиме');
   const stat=await fs.stat(file);if(!stat.isFile()||stat.size>20*1024*1024)throw Error('Изображение должно быть не больше 20 МБ');
@@ -55,7 +55,8 @@ async function install({app,win,browser,store,libraryService,ipcMain,trusted,dia
    return frame&&e.sender.mainFrame!==frame?{engine:search.state().engine,suggestions:[]}:result;
   }
   if(action==='cancel-suggest'){suggestions.cancel(args.client);return true;}
-  if(action==='icon')return icon(args.url);
+  if(action==='icon')return icon(args.url,args.retry===true);
+  if(action==='search-icon')return libraryService.providerIcon(args.engine,args.retry===true);
   if(action==='bookmark'){
    const url=bookmarkURL(args.url),title=String(args.title||new URL(url).hostname).trim().slice(0,500);
    const row=args.id?library.data.bookmarks.find(x=>x.id===args.id):null;

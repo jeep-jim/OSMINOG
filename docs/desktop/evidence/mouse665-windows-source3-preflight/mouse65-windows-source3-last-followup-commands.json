@@ -1,0 +1,42 @@
+[
+  {
+    "name": "capture-consent-node",
+    "argv": [
+      "node",
+      "--test",
+      "mouse-665-native-capture-priority.test.cjs",
+      "mouse-global-capture.test.cjs"
+    ],
+    "cwd": "/tmp/mouse65-windows-release/desktop",
+    "log": "/tmp/mouse65-windows-source3-capture-consent-node.log",
+    "nativeExecuted": false,
+    "startedAt": "2026-12-08T07:03:23.277556+00:00",
+    "exitCode": 0,
+    "finishedAt": "2026-12-08T07:03:24.112482+00:00",
+    "size": 3604,
+    "sha256": "af2f7ff45d7be6dbf2e460ef6ee16b8639709d05c47be0e628d7435407281157"
+  },
+  {
+    "name": "twelfth-reader",
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_mouse665_windows_room_capacity_evidence.py",
+      "-v"
+    ],
+    "cwd": "/tmp/mouse65-windows-release",
+    "log": "/tmp/mouse65-windows-source3-twelfth-reader.log",
+    "nativeExecuted": false,
+    "startedAt": "2026-12-08T07:03:24.113595+00:00",
+    "exitCode": 0,
+    "finishedAt": "2026-12-08T07:03:25.570016+00:00",
+    "size": 3145,
+    "sha256": "823cb930690b0e534f59f40050017ed118fea0a37a664430d6b9c910ebb38d67"
+  }
+]

@@ -1,0 +1,15 @@
+{"source": "fa342c5201f0cd7e71070f4538e95f853268d284", "portableOnly": true, "nativeExecution": false, "files": {"mouse665-windows-capture-input-evidence.py": "1467ed43bdfaf625857517b8b7b3f1471f175130a7665df39e8ca0798ee50c23", "mouse665-windows-system-menu-capture-evidence.py": "094d4e7aab51c99be3dc1e6bdfd0a8b3dd3cb429c6a64c004bf64e3d89cea687", "test_mouse665_windows_system_menu_capture.py": "138666dcc32fd9073bb628b9917ab8d71a99ab4d332e78d5986af1263ffafb35"}}
+{"name": "baseline opening without original stdout", "accepted": true}
+{"name": "unrelated corrupt stdout with false hash", "accepted": true}
+{"name": "done before final application acknowledgement", "accepted": true}
+{"name": "ready observation comes after ready timestamp", "accepted": true}
+{"name": "actual opening timestamp represented as float alias", "accepted": true}
+{"name": "first native owner boolean represented as integer", "accepted": true}
+{"name": "actual phase PID represented as float", "accepted": false, "error": "Windows65 capture input: exact external phase ownership observation required"}
+{"name": "actual native menu counter represented as float", "accepted": false, "error": "Windows65 capture input: actual native menu counter required: menuCount"}
+{"name": "actual key state represented as integer", "accepted": false, "error": "Windows65 capture input: UI-thread key state has not processed the posted phase"}
+{"name": "baseline completed capture", "accepted": true}
+{"name": "acquisition after pending boolean represented as integer", "accepted": true}
+{"name": "acquisition after pending serial represented as float", "accepted": true}
+{"name": "completion serial represented as boolean", "accepted": false, "error": "Windows65 capture input: native request did not reach Node while its own system menu was open"}
+{"name": "measured observer duration 2.0 and JS 2", "bothAcceptedAsDurations": true, "noElapsedFieldInAcknowledgedInput": true, "observerRawStdoutArchivedByFrozenProducer": false}

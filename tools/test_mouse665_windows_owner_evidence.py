@@ -146,7 +146,7 @@ def process_fixture(directory):
              'exitTime100ns': str(116444736000000000 + (start + 9000) * 10000), 'waitResult': 0, 'exitCode': 0, 'terminated': True})
         checks = {'account': {}}
         if mode != 'guest-read': checks['passwords'] = {}
-        if mode == 'write': checks.update(fullscreen={}, gestures={})
+        if mode == 'write': checks.update(fullscreen={}, gestures={}, systemMenu={})
         save(directory, prefix + '.json', {**entry, 'passed': True, 'checks': checks, 'completedAt': start + 8000})
         save(directory, prefix + '-exit.json', {**entry, 'entrySha256': entry_hash, 'completed': True, 'code': 0, 'endedAt': start + 9000})
         if mode != 'guest-read':

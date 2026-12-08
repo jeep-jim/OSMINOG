@@ -1,0 +1,257 @@
+test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) ... 
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'pid'), value=77.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('input', 'pid'), value=77.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'pointer', 'warpResult'), value=False) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'pointer', 'warpResult'), value=0.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'events', 0, 'button'), value=False) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'events', 0, 'button'), value=0.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'cursorAfter', 'x'), value=152.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'cursorAfter', 'y'), value=252.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('input', 'requests', 'after'), value=6.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('input', 'captures', 'after'), value=5.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('cancel', 'pid'), value=77.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('cancel', 'pid'), value=77.0) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('cancel', 'posted'), value=1) ... FAIL
+  test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('cancel', 'posted'), value=1.0) ... FAIL
+test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) ... 
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('webContentsId',), value=20.0) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('epoch',), value=0.0) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('bounds', 'x'), value=False) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('visible',), value=1) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('viewVisible',), value=1) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('parentVisible',), value=1) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('attached',), value=1) ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='visible') ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='viewVisible') ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='parentVisible') ... FAIL
+  test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='attached') ... FAIL
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'pid'), value=77.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('input', 'pid'), value=77.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'pointer', 'warpResult'), value=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'pointer', 'warpResult'), value=0.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'events', 0, 'button'), value=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'events', 0, 'button'), value=0.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'cursorAfter', 'x'), value=152.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('input', 'cursorAfter', 'y'), value=252.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('input', 'requests', 'after'), value=6.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('input', 'captures', 'after'), value=5.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('cancel', 'pid'), value=77.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('cancel', 'pid'), value=77.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=0, path=('cancel', 'posted'), value=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_refuses_numeric_aliases_in_actual_input_and_cancel (capture_alias_counterexample.NativeRefusals.test_refuses_numeric_aliases_in_actual_input_and_cancel) (row=1, path=('cancel', 'posted'), value=1.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 198, in test_refuses_numeric_aliases_in_actual_input_and_cancel
+    with self.assertRaisesRegex(ValueError, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('webContentsId',), value=20.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('epoch',), value=0.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('bounds', 'x'), value=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('visible',), value=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('viewVisible',), value=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('parentVisible',), value=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (path=('attached',), value=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 214, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'original live WebContents'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='visible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 222, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'concrete live identity'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='viewVisible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 222, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'concrete live identity'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='parentVisible')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 222, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'concrete live identity'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_restored_native_pages_require_exact_types_and_boolean_visibility (capture_alias_counterexample.NativeRefusals.test_restored_native_pages_require_exact_types_and_boolean_visibility) (both_snapshots='attached')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_preservation.py", line 222, in test_restored_native_pages_require_exact_types_and_boolean_visibility
+    with self.assertRaisesRegex(ValueError, 'concrete live identity'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.607s
+
+FAILED (failures=25)

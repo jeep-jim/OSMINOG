@@ -1,0 +1,23 @@
+{
+  "scope": "two exclusive DOM reader/test files; no index or commit",
+  "focusedTestCommand": "python3 -B -m unittest discover -s tools -p test_mouse665_windows_capture_preservation.py -v",
+  "observedResult": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 4.76
+  },
+  "menuReaderBindingAndRendererTailUnchanged": true,
+  "menuFixtureAndBindingTestsUnchanged": true,
+  "diffCheck": "PASS",
+  "files": {
+    "mouse665-windows-capture-preservation-evidence.py": {
+      "bytes": 25899,
+      "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198"
+    },
+    "test_mouse665_windows_capture_preservation.py": {
+      "bytes": 20517,
+      "sha256": "83de923d993944658615bf5f0bbc49cb0dd467243ee5898ce901efc95d3e3965"
+    }
+  }
+}

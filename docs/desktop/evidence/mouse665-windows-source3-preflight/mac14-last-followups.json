@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "consentBoundary": {
+    "source": "fde0f9a408be32fb5097b36865e21b4ea1ad1b62",
+    "paths": [
+      "desktop/mouse-global-capture.cjs",
+      "desktop/mouse-665-native-capture-priority.test.cjs"
+    ],
+    "patchSha256": "6b194bd13f56d6a592d0cbddab6e067029f940eadc00f4ffde4bd6e129b8850d"
+  },
+  "capacityReader": {
+    "source": "b9fa438bebd37130a1e0637ec02ea215a02de0fc",
+    "path": "tools/mouse665-windows-room-capacity-evidence.py",
+    "beforeSha256": "4a68951d523c0d233b2f027a408113ccd5c89e37ad7136987c8b99f1bf7b044a",
+    "afterSha256": "d6d119fb48b4b8c83d1b1c2d327c93d0f39e0d22031a7f697f46c24a27ee57ff",
+    "predicateByteExact": true,
+    "test": "tools/test_mouse665_windows_room_capacity_evidence.py"
+  },
+  "nativeExecuted": false
+}

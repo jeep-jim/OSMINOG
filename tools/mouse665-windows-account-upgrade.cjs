@@ -22,6 +22,12 @@ async function fileFact(file){const stat=await fs.lstat(file);assert.ok(stat.isF
 async function primaryFact(file){const stat=await fs.lstat(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink());const bytes=await fs.readFile(file);assert.equal(bytes.subarray(0,MAGIC.length).toString(),MAGIC);const doc=JSON.parse(bytes.subarray(MAGIC.length).toString());return{size:bytes.length,sha256:sha(bytes),format:1,accountId:doc.accountId??null};}
 function slimAccount(value){return{phase:value.phase,accountId:value.accountId,recoveryPending:value.recoveryPending,busy:value.busy};}
 function registrationExpression(payload){return'MouseNative.account("register",'+JSON.stringify(payload)+').then(({state:s})=>({accountId:s.accountId,phase:s.phase,recoveryPending:s.recoveryPending}))';}
+function savePromptState(){
+ const dialog=document.querySelector('#password-save-prompt'),button=document.querySelector('#password-save-now'),rect=button?.getBoundingClientRect();
+ return{offer:globalThis.__mouse665SaveOffer||null,
+  prompt:{open:dialog?.open===true,inputs:dialog?.querySelectorAll('input').length,managerOpen:document.querySelector('#mouse-password-dialog')?.open===true},
+  ready:dialog?.open===true&&!dialog.hidden&&!!button&&!button.hidden&&!button.disabled&&rect?.width>0&&rect?.height>0};
+}
 function slimRooms(value){return{active:value.active,items:value.items.map(row=>({id:row.id,name:row.name,tree:row.tree,slots:row.slots,aiOpen:row.aiOpen,aiId:row.aiId,tabs:row.tabs.map(tab=>({id:tab.id,url:tab.url,lane:tab.lane,placed:tab.placed}))}))};}
 function sameDocuments(before,after){assert.deepEqual(after.map(({targetId,timeOrigin,...value})=>value),before.map(({targetId,timeOrigin,...value})=>value));}
 function sameLiveDocuments(before,after){assert.deepEqual(after,before);}
@@ -93,20 +99,25 @@ async function main(){
  const rooms=async()=>slimRooms(await evaluate(live.shell,'MouseNative.desktops("state")'));
  const nativeTabs=async()=>{const state=await evaluate(live.shell,'MouseNative.browser("state")');return state.tabs.map(({id,url})=>({id,url}));};
  const saveForm=async(username,password,locked)=>{
-  const before=await vault();assert.equal(before.unlocked,!locked);if(locked)assert.equal(before.saveWithoutUnlock,true);
+  const before=await vault();report.saveFormObservation={stage:'vault-before',expectedLocked:locked,unlockedBefore:before.unlocked===true,saveWithoutUnlock:before.saveWithoutUnlock===true};
+  assert.equal(before.unlocked,!locked,'Save form starts with the expected vault unlock state');if(locked)assert.equal(before.saveWithoutUnlock,true,'Locked account supports saving without another key');
   const original=await evaluate(live.shell,'({tree:MouseTest.model.tree,slots:MouseTest.model.slots,active:MouseTest.model.active,classicTabId:MouseTest.model.classicTabId,focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,aiOpen:MouseTest.model.aiOpen})');
   await evaluate(live.shell,'globalThis.__mouse665SaveOffer=null;globalThis.__mouse665SaveOff?.();globalThis.__mouse665SaveOff=MouseNative.onPasswords(e=>{if(e.kind==="save")globalThis.__mouse665SaveOffer={id:e.id,origin:e.origin,username:e.username,accountLoginRequired:e.accountLoginRequired};});true');
   const url=origin+'/fixture/upgrade-login',opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+')');assert.ok(opened?.id);const entry=await page(url);
   try{
    await evaluate(entry.client,'globalThis.__mouse665Input=[];document.addEventListener("input",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);document.addEventListener("submit",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);true');
    await click(entry.client,'#owned65-user');await entry.client.send('Input.insertText',{text:username});await click(entry.client,'#owned65-password');await entry.client.send('Input.insertText',{text:password});await click(entry.client,'#owned65-submit');
-   const offer=await until(()=>evaluate(live.shell,'globalThis.__mouse665SaveOffer'),'real page save candidate');assert.equal(offer.origin,origin);assert.equal(offer.username,username);assert.equal(offer.accountLoginRequired,false);
-   const events=await evaluate(entry.client,'globalThis.__mouse665Input');assert.ok(events.some(e=>e.type==='submit'&&e.trusted));for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted));
-   const prompt=await evaluate(live.shell,'(()=>{const d=document.querySelector("#password-save-prompt");return{open:!!d?.open,inputs:d?.querySelectorAll("input").length,managerOpen:document.querySelector("#mouse-password-dialog")?.open===true};})()');assert.equal(prompt.open,true);assert.equal(prompt.inputs,0);assert.equal(prompt.managerOpen,false);
+   // The main-owned candidate event precedes the renderer's asynchronous overlay
+   // acquisition. Read both in one renderer turn, under the original single
+   // candidate deadline; a candidate alone cannot authorize an early click.
+   const shown=await until(async()=>{const value=await evaluate(live.shell,'('+savePromptState.toString()+')()');report.saveFormObservation={...report.saveFormObservation,stage:'await-prompt',candidateReceived:!!value.offer,prompt:value.prompt,saveReady:value.ready};return value.offer&&value.ready?value:null;},'real page save candidate and actual visible dialog');
+   const {offer,prompt}=shown;assert.equal(offer.origin,origin,'Save candidate has the owned origin');assert.equal(offer.username,username,'Save candidate has the submitted username');assert.equal(offer.accountLoginRequired,false,'Signed predecessor can offer password saving');
+   const events=await evaluate(entry.client,'globalThis.__mouse665Input');report.saveFormObservation={...report.saveFormObservation,stage:'trusted-input',events};await save();assert.ok(events.some(e=>e.type==='submit'&&e.trusted),'Real submitted form has a trusted submit event');for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted),'Real submitted form has trusted input for '+id);
+   assert.equal(prompt.open,true,'Actual save dialog is open');assert.equal(prompt.inputs,0,'Save offer does not ask for the vault key');assert.equal(prompt.managerOpen,false,'Save offer does not open the password manager');
    // The existing Save button consumes the main-owned form candidate through
    // real native IPC. Waiting for its dismissal also proves the write finished.
    await click(live.shell,'#password-save-now');await until(()=>evaluate(live.shell,'!document.querySelector("#password-save-prompt").open'),'explicit save acknowledgement');
-   const after=await vault();assert.equal(after.unlocked,!locked);
+   const after=await vault();report.saveFormObservation={...report.saveFormObservation,stage:'vault-after',unlockedAfter:after.unlocked===true};assert.equal(after.unlocked,!locked,'Saving preserves the vault unlock state');
    return{origin,username,events,prompt,lockedBefore:!before.unlocked,lockedAfter:!after.unlocked,saved:true,method:'trusted CDP page input and the real Save button'};
   }finally{entry.client.close();await evaluate(live.shell,'MouseNative.browser("close",{id:'+JSON.stringify(opened.id)+'})');await evaluate(live.shell,'Object.assign(MouseTest.model,'+JSON.stringify(original)+');MouseTest.renderTree();MouseTest.applySide();MouseTest.requestLayout();MouseTest.save().then(()=>MouseFlush()).then(()=>true)');}
  };
@@ -162,5 +173,5 @@ async function main(){
   // Failure cleanup uses those identities; it never selects a process by PID alone.
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationExpression};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationExpression,savePromptState};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

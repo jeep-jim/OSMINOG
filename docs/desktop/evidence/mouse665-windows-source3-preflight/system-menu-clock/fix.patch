@@ -1,0 +1,164 @@
+diff --git a/tools/mouse665-windows-capture-input-evidence.py b/tools/mouse665-windows-capture-input-evidence.py
+index b1d449b8..d6616de0 100644
+--- a/tools/mouse665-windows-capture-input-evidence.py
++++ b/tools/mouse665-windows-capture-input-evidence.py
+@@ -115,7 +115,7 @@ def verify_sequence(event, request, on_phase):
+     need(ready['observation']['at'] <= ready['at'], 'ready receipt precedes actual owner observation')
+     phases = event.get('phases')
+     need(type(phases) is list and len(phases) == len(plan), 'all actual native key phases are required')
+-    held, last_checked = set(), ready['at']
++    held, last_native, last_checked = set(), ready['at'], None
+     for index, (record, (key, down)) in enumerate(zip(phases, plan)):
+         need(type(record) is dict and set(record) == {'native', 'observed', 'checkedAt'}
+              and type(record['observed']) is dict, 'exact native phase and application acknowledgement required')
+@@ -127,9 +127,14 @@ def verify_sequence(event, request, on_phase):
+         need(exact(phase, original[index+1]), 'original posted phase and application copy differ')
+         for name in ('before', 'after'):
+             observation(phase.get(name), request)
+-        times = [last_checked, phase.get('acknowledgedAt'), phase['before']['at'], phase.get('postedAt'), phase['after']['at'], record.get('checkedAt')]
+-        need(all(integer(value, 1) for value in times) and times == sorted(times), 'a next key was posted before Mouse acknowledged the prior phase')
+-        last_checked = record['checkedAt']
++        # Python rounds epoch milliseconds while the JS acknowledgement floors
++        # them. Only this directed edge may invert by one integer millisecond.
++        times = [last_native, phase.get('acknowledgedAt'), phase['before']['at'], phase.get('postedAt'), phase['after']['at']]
++        need(all(integer(value, 1) for value in times) and times == sorted(times)
++             and integer(record.get('checkedAt'), 1) and phase['after']['at'] <= record['checkedAt'] + 1
++             and (last_checked is None or (last_checked <= phase['acknowledgedAt'] and last_checked <= record['checkedAt'])),
++             'a next key was posted before Mouse acknowledged the prior phase')
++        last_native, last_checked = phase['after']['at'], record['checkedAt']
+         held.add(key) if down else held.discard(key)
+         state = native_state(record.get('observed', {}).get('native'), request)
+         names = [('CTRL', 'controlDown'), ('ALT', 'altDown'), ('S', 'sDown')]
+@@ -141,7 +146,7 @@ def verify_sequence(event, request, on_phase):
+     need(type(done) is dict and set(done) == {'type', 'passed', 'phaseCount', 'cleanup', 'at'}
+          and done.get('type') == 'done' and done.get('passed') is True and type(done.get('phaseCount')) is int
+          and done['phaseCount'] == len(plan) and done.get('cleanup') == [] and not held and integer(done.get('at'), 1)
+-         and exact(done, original[-1]) and last_checked <= done['at'],
++         and exact(done, original[-1]) and last_native <= done['at'] and last_checked <= done['at'],
+          'final original acknowledgement must follow every dequeued release without emergency cleanup')
+     need(0 <= done['at']-ready['at'] <= 60000, 'acknowledged input exceeded its bounded lifetime')
+     return phases
+diff --git a/tools/mouse665-windows-system-menu-capture-evidence.py b/tools/mouse665-windows-system-menu-capture-evidence.py
+index 91bea442..b5aea248 100644
+--- a/tools/mouse665-windows-system-menu-capture-evidence.py
++++ b/tools/mouse665-windows-system-menu-capture-evidence.py
+@@ -102,7 +102,11 @@ def verify_opening(row, owner):
+         else:
+             system_state(state, initial, owner['pid'])
+             if index == 1:
+-                need(record['native']['postedAt'] <= initial['menuBeganAt'] <= record['checkedAt'], 'actual menu entry is not correlated with the posted Space key')
++                # Python rounds postedAt; native now() floors milliseconds and
++                # may retain its existing fractional menu-lifetime tie-break.
++                need(record['native']['postedAt'] <= initial['menuBeganAt'] + 1
++                     and initial['menuBeganAt'] <= record['checkedAt'],
++                     'actual menu entry is not correlated with the posted Space key')
+     keys.verify_sequence(opening.get('input'), req, phase)
+     system_state(initial, initial, owner['pid'])
+     need(exact(row.get('menu', {}).get('entered'), initial) and exact(row['menu'].get('shownAt'), initial['menuBeganAt']), 'actual opening receipt differs from the captured native lifetime')
+diff --git a/tools/test_mouse665_windows_system_menu_capture.py b/tools/test_mouse665_windows_system_menu_capture.py
+index 3407b144..fd48afd7 100644
+--- a/tools/test_mouse665_windows_system_menu_capture.py
++++ b/tools/test_mouse665_windows_system_menu_capture.py
+@@ -157,6 +157,102 @@ class InputTests(unittest.TestCase):
+                 mutate(row['opening']['input'])
+                 reader.verify_opening(row, OWNER)
+ 
++    def test_round_to_floor_edges_allow_only_one_millisecond(self):
++        for edge in ('phase-after', 'space-post'):
++            for delta in (1, 2):
++                with self.subTest(edge=edge, delta=delta):
++                    row = opening()
++                    event = row['opening']['input']
++                    if edge == 'phase-after':
++                        phase = event['phases'][0]
++                        phase['native']['after']['at'] = phase['checkedAt'] + delta
++                        refusal = 'before Mouse acknowledged the prior phase'
++                    else:
++                        phase = event['phases'][1]
++                        phase['native']['postedAt'] = row['menuState']['menuBeganAt'] + delta
++                        phase['native']['after']['at'] = phase['native']['postedAt']
++                        phase['checkedAt'] = max(phase['checkedAt'], phase['native']['after']['at'])
++                        refusal = 'menu entry is not correlated with the posted Space key'
++                    originals(event)
++                    if delta == 1:
++                        reader.verify_opening(row, OWNER)
++                    else:
++                        with self.assertRaisesRegex(ValueError, refusal):
++                            reader.verify_opening(row, OWNER)
++
++    def test_fractional_native_menu_begin_preserves_its_existing_contract(self):
++        # Native menuBeganAt uses fmax(now(), previous + .001). Preserve that
++        # real tie-break value and its exact lifecycle binding, not an int alias.
++        for posted in (25, 26):
++            with self.subTest(posted=posted):
++                row = opening()
++                event = row['opening']['input']
++                row['menuState']['menuBeganAt'] = 24.001
++                row['menu']['entered']['menuBeganAt'] = 24.001
++                row['menu']['shownAt'] = 24.001
++                for record in event['phases'][1:]:
++                    record['observed']['native']['menuBeganAt'] = 24.001
++                phase = event['phases'][1]
++                phase['native']['postedAt'] = phase['native']['after']['at'] = posted
++                phase['checkedAt'] = max(phase['checkedAt'], posted)
++                originals(event)
++                if posted == 25:
++                    reader.verify_opening(row, OWNER)
++                else:
++                    with self.assertRaisesRegex(ValueError, 'menu entry is not correlated with the posted Space key'):
++                        reader.verify_opening(row, OWNER)
++
++    def test_cross_clock_edges_still_require_typed_python_and_javascript_stamps(self):
++        for target in ('after', 'checked', 'posted', 'done'):
++            for alias in ('float', 'bool'):
++                with self.subTest(target=target, alias=alias):
++                    row = opening()
++                    event = row['opening']['input']
++                    if target == 'after':
++                        container, key = event['phases'][0]['native']['after'], 'at'
++                    elif target == 'checked':
++                        container, key = event['phases'][0], 'checkedAt'
++                    elif target == 'posted':
++                        container, key = event['phases'][1]['native'], 'postedAt'
++                    else:
++                        container, key = event['done'], 'at'
++                    container[key] = float(container[key]) if alias == 'float' else True
++                    originals(event)
++                    with self.assertRaises(ValueError):
++                        reader.verify_opening(row, OWNER)
++
++    def test_ack_and_native_to_javascript_order_get_no_general_slack(self):
++        for boundary in ('python-phase', 'javascript-ack', 'javascript-order', 'javascript-done', 'python-done', 'native-menu-check'):
++            with self.subTest(boundary=boundary):
++                row = opening()
++                event = row['opening']['input']
++                first, second = event['phases'][:2]
++                refusal = 'before Mouse acknowledged the prior phase'
++                if boundary == 'python-phase':
++                    first['native']['after']['at'] = first['checkedAt'] + 1
++                    second['native']['acknowledgedAt'] = first['checkedAt']
++                elif boundary == 'javascript-ack':
++                    second['native']['acknowledgedAt'] = first['checkedAt'] - 1
++                elif boundary == 'javascript-order':
++                    stamp = first['checkedAt']
++                    second['native'].update(acknowledgedAt=stamp, postedAt=stamp)
++                    second['native']['before']['at'] = second['native']['after']['at'] = stamp
++                    second['checkedAt'] = stamp - 1
++                elif boundary == 'javascript-done':
++                    event['done']['at'] = event['phases'][-1]['checkedAt'] - 1
++                    refusal = 'final original acknowledgement'
++                elif boundary == 'python-done':
++                    last = event['phases'][-1]
++                    last['native']['after']['at'] = last['checkedAt'] + 1
++                    event['done']['at'] = last['checkedAt']
++                    refusal = 'final original acknowledgement'
++                else:
++                    second['checkedAt'] = row['menuState']['menuBeganAt'] - 1
++                    refusal = 'menu entry is not correlated with the posted Space key'
++                originals(event)
++                with self.assertRaisesRegex(ValueError, refusal):
++                    reader.verify_opening(row, OWNER)
++
+ 
+ class SourceTests(unittest.TestCase):
+     def test_exact_hmenu_popup_and_z_order_observation(self):

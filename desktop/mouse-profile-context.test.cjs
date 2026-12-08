@@ -70,7 +70,7 @@ test('first login preserves legacy bytes, while logout opens a clean guest separ
  const original=new MouseProfileContext(base);assert.equal(original.active,null);assert.equal(original.directory,base);assert.equal(original.guestIsolated,false);
  const state=exportWorkspace({quadroPreferences:{theme:'dark'}});await original.seed(2,state);await original.select(2);
  assert.equal(original.active,null);assert.equal(original.directory,base,'open Chromium profile must not change in place');assert.equal(original.guestIsolated,true);
- assert.match(original.guestGeneration,/^[a-f0-9]{32}$/);assert.deepEqual(await read(original.marker),{v:3,accountId:2,guestIsolated:true,guestGeneration:original.guestGeneration});
+ assert.match(original.guestGeneration,/^[a-f0-9]{32}$/);assert.deepEqual(await read(original.marker),{v:5,accountId:2,guestIsolated:true,guestGeneration:original.guestGeneration,bindings:[{accountId:2,storage:'mouse-accounts/2'}],selectedStorage:'mouse-accounts/2'});
  const alice=new MouseProfileContext(base);assert.equal(alice.active,2);assert.equal(alice.directory,path.join(base,'mouse-accounts','2'));assert.equal(alice.base,base);assert.equal(alice.namespace,original.namespace);
  const a=await read(path.join(alice.directory,'workspace.json'));assert.equal(a.quadroPreferences.theme,'dark');assert.equal(a.cookies,undefined);
  await fs.writeFile(path.join(alice.directory,'Cookies'),'Alice site session');await fs.writeFile(path.join(alice.directory,'mouse-passwords.json'),'Alice local credentials');
@@ -93,16 +93,16 @@ test('locked startup can commit clean guest before creating any account pages',a
 test('v1 account migration retains its exact directory and upgrades to isolated guest on logout',async t=>{
  const base=await fixture(t),c=new MouseProfileContext(base),directory=c.directoryFor(9);await fs.writeFile(path.join(directory,'Cookies'),'v1 account session');await fs.writeFile(c.marker,JSON.stringify({v:1,accountId:9}));
  const migrated=new MouseProfileContext(base);assert.equal(migrated.active,9);assert.equal(migrated.directory,directory);assert.equal(migrated.guestIsolated,true);assert.deepEqual(await read(c.marker),{v:1,accountId:9},'read alone does not rewrite the old marker');
- await migrated.select(null);assert.deepEqual(await read(c.marker),{v:3,accountId:null,guestIsolated:true,guestGeneration:migrated.guestGeneration});assert.match(migrated.guestGeneration,/^[a-f0-9]{32}$/);assert.equal(new MouseProfileContext(base).directory,path.join(base,'mouse-guests',migrated.guestGeneration));assert.equal(await fs.readFile(path.join(directory,'Cookies'),'utf8'),'v1 account session');
+ await migrated.select(null);assert.deepEqual(await read(c.marker),{v:5,accountId:null,guestIsolated:true,guestGeneration:migrated.guestGeneration,bindings:[{accountId:9,storage:'mouse-accounts/9'}],selectedStorage:null});assert.match(migrated.guestGeneration,/^[a-f0-9]{32}$/);assert.equal(new MouseProfileContext(base).directory,path.join(base,'mouse-guests',migrated.guestGeneration));assert.equal(await fs.readFile(path.join(directory,'Cookies'),'utf8'),'v1 account session');
 });
 test('v1 guest and never-authenticated v2 guest preserve the published legacy profile',async t=>{
  const base=await fixture(t),c=new MouseProfileContext(base);await fs.writeFile(c.marker,JSON.stringify({v:1,accountId:null}));
  const guest=new MouseProfileContext(base);assert.equal(guest.active,null);assert.equal(guest.directory,base);assert.equal(guest.guestIsolated,false);
- await guest.select(null);assert.deepEqual(await read(c.marker),{v:3,accountId:null,guestIsolated:false,guestGeneration:null});assert.equal(new MouseProfileContext(base).directory,base);
+ await guest.select(null);assert.deepEqual(await read(c.marker),{v:5,accountId:null,guestIsolated:false,guestGeneration:null,bindings:[],selectedStorage:null});assert.equal(new MouseProfileContext(base).directory,base);
 });
 test('v2 guest migration retains its data on ordinary restart, then replaces the selected guest after logout',async t=>{
  const base=await fixture(t),c=new MouseProfileContext(base),legacyGuest=path.join(base,'mouse-guest');await fs.mkdir(legacyGuest);await fs.writeFile(path.join(legacyGuest,'Cookies'),'v2 guest cookies');await fs.writeFile(c.marker,JSON.stringify({v:2,accountId:null,guestIsolated:true}));
- const migrated=new MouseProfileContext(base);assert.equal(migrated.directory,legacyGuest);assert.equal(migrated.guestGeneration,null);await migrated.select(null);assert.deepEqual(await read(c.marker),{v:3,accountId:null,guestIsolated:true,guestGeneration:null});assert.equal(new MouseProfileContext(base).directory,legacyGuest);
+ const migrated=new MouseProfileContext(base);assert.equal(migrated.directory,legacyGuest);assert.equal(migrated.guestGeneration,null);await migrated.select(null);assert.deepEqual(await read(c.marker),{v:5,accountId:null,guestIsolated:true,guestGeneration:null,bindings:[],selectedStorage:null});assert.equal(new MouseProfileContext(base).directory,legacyGuest);
  await migrated.select(5);const account=new MouseProfileContext(base);assert.equal(account.directory,path.join(base,'mouse-accounts','5'));await account.select(null);const next=new MouseProfileContext(base);assert.match(next.guestGeneration,/^[a-f0-9]{32}$/);assert.equal(next.directory,path.join(base,'mouse-guests',next.guestGeneration));assert.deepEqual(await fs.readdir(next.directory),[]);assert.equal(await fs.readFile(path.join(legacyGuest,'Cookies'),'utf8'),'v2 guest cookies');
 });
 test('ordinary guest restart preserves its generation, while explicit fresh guest rotates even before profile activation',async t=>{
@@ -112,9 +112,9 @@ test('ordinary guest restart preserves its generation, while explicit fresh gues
 });
 test('stale contexts and queued selections cannot clear committed guest isolation',async t=>{
  const base=await fixture(t),first=new MouseProfileContext(base),stale=new MouseProfileContext(base);
- await Promise.all([first.select(11),stale.select(null,{isolateGuest:false})]);assert.equal(first.guestIsolated,true);assert.equal(stale.guestIsolated,true);assert.deepEqual(await read(first.marker),{v:3,accountId:null,guestIsolated:true,guestGeneration:stale.guestGeneration});assert.notEqual(first.guestGeneration,stale.guestGeneration);
+ await Promise.all([first.select(11),stale.select(null,{isolateGuest:false})]);assert.equal(first.guestIsolated,true);assert.equal(stale.guestIsolated,true);assert.deepEqual(await read(first.marker),{v:5,accountId:null,guestIsolated:true,guestGeneration:stale.guestGeneration,bindings:[{accountId:11,storage:'mouse-accounts/11'}],selectedStorage:null});assert.notEqual(first.guestGeneration,stale.guestGeneration);
  const old=stale.guestGeneration;await first.select(12);await stale.select(null);const current=new MouseProfileContext(base);assert.equal(current.directory,path.join(base,'mouse-guests',current.guestGeneration));assert.notEqual(current.guestGeneration,old);
- await first.select(null,{isolateGuest:false});assert.deepEqual(await read(first.marker),{v:3,accountId:null,guestIsolated:true,guestGeneration:current.guestGeneration});assert.equal(first.guestGeneration,current.guestGeneration);
+ await first.select(null,{isolateGuest:false});assert.deepEqual(await read(first.marker),{v:5,accountId:null,guestIsolated:true,guestGeneration:current.guestGeneration,bindings:[{accountId:11,storage:'mouse-accounts/11'},{accountId:12,storage:'mouse-accounts/12'}],selectedStorage:null});assert.equal(first.guestGeneration,current.guestGeneration);
 });
 test('failed selector commit cannot switch the running profile or claim isolation was saved',async t=>{
  const base=await fixture(t),c=new MouseProfileContext(base),rename=fs.rename;let fail=true;

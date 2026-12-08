@@ -34,7 +34,10 @@ def load(name):
 C = load('mouse665-windows-common.py')
 need, read, write, digest, identity = C.need, C.read, C.write, C.digest, C.identity
 VERSION, MODES = C.VERSION, ('write', 'read', 'guest-read')
-MAX_FILES, MAX_BYTES = 100, 128 * 1024**2
+# The original owner proof keeps its complete100-file bound; the mandatory
+# workspace continuation adds20JSON, seven original PNGs and one process log.
+# Its separate SystemMenu gate adds one raw JSON and20 original display PNGs.
+MAX_FILES, MAX_BYTES = 149, 128 * 1024**2
 PROCESS_SOURCE = 'Win32 OpenProcess/QueryFullProcessImageNameW/GetProcessTimes/WaitForSingleObject/GetExitCodeProcess'
 FILETIME_EPOCH = 116444736000000000
 
@@ -304,6 +307,8 @@ def run(args):
     try:
         inspected = C.inspect_package(executable.parent, tree, output)
         summary['installed'] = {'executableSha256': digest(executable), 'asarSha256': inspected['installedAsar']['sha256'], 'nativeAddonSha256': inspected['nativeAddon']['sha256']}
+        workspace_restore = load('mouse665-windows-workspace-restore-native.py')
+        workspace_restore.private_directory(executable, root, summary, env, protect=True)
         descriptor = root / 'identity-private.json'
         with (output / 'owner-fixture.log').open('x') as stream:
             fixture = subprocess.Popen(['node', str(tree / 'tools/mouse665-windows-owner-fixture.cjs'), str(root), str(descriptor), str(output)], cwd=tree, env=env, stdout=stream, stderr=subprocess.STDOUT)
@@ -317,8 +322,10 @@ def run(args):
         config_file = root / 'owner-private.json'; write(config_file, config)
         env.update(MOUSE_665_OWNER_CONFIG=str(config_file), MOUSE_ACCOUNT_ORIGIN=service['origin'], MOUSE_ACCOUNT_PUBLIC_KEY=service['publicKey'])
         summary['processes']['write'] = drive(executable, 'write', output, env, summary)
+        summary['systemMenu'] = load('mouse665-windows-system-menu-capture-evidence.py').verify_system(output, read(output / 'owner-write.json'))
         need(fixture.poll() is None and control(service, 'controlURL', {'deny': True}) == {'ok': True, 'deny': True}, 'cold network denial failed')
         summary['processes']['read'] = drive(executable, 'read', output, env, summary)
+        summary['workspaceRestore'] = workspace_restore.run(executable, output, env, summary, config_file)
         need(control(service, 'finishURL', {}) == {'ok': True, 'closing': True} and fixture.wait(timeout=10) == 0, 'actual identity fixture did not close cleanly')
         fixture = None; summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
         write(output / 'owner-summary.json', summary); verify(output, package, tree, binding, execution)

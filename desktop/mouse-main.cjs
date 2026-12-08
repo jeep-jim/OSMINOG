@@ -24,6 +24,8 @@ const profileContext=(isMac||isWindows)?new (require('./mouse-profile-context.cj
 if(profileContext&&profileContext.directory!==profileContext.base){app.setPath('userData',profileContext.directory);app.setPath('sessionData',profileContext.directory);}
 const logFile=path.join(app.getPath('userData'),'mouse-startup.log');
 function log(s){fs.appendFileSync(logFile,new Date().toISOString()+' '+s+'\n');console.log(s)}
+function signedUpgradeStartup(phase){if(test&&app.getVersion()==='6.0.65'&&process.argv.includes('--mouse-665-signed-upgrade-probe'))log('MOUSE_665_SIGNED_STARTUP '+JSON.stringify({phase,pid:process.pid}));}
+function observeStartupStorage(phase,operation){signedUpgradeStartup(phase+':begin');try{return operation();}finally{signedUpgradeStartup(phase+':end');}}
 if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_STARTUP '+JSON.stringify({pid:process.pid,ownsProfile,accountId:profileContext.active,isolated:profileContext.directory!==profileContext.base}));
 if(isWindows&&ownsProfile)try{require('./mouse-profile-context.cjs').prepareWindowsEncryption(profileContext.base,profileContext.directory,require('./mouse-platform.node'));}catch(error){log('STARTUP_FAILED '+error.stack);if(!test)dialog.showErrorBox('Mouse ID — защищённый профиль','Не удалось открыть защищённый профиль.\n'+error.message+'\nЖурнал: '+logFile);app.exit(1);}
 function relaunchAccount(){const result=app.relaunch();if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_RELAUNCH '+JSON.stringify({pid:process.pid,result:result===true?'true':result===false?'false':'unspecified'}));return result;}
@@ -35,10 +37,10 @@ async function writeAccountPresentation(directory,current){
 let paneFocus;
 let welcomeWindow,onboardingService,passwordVault,passwordManager,localAuth,releaseStartupWindows=null;
 let win,browser,store,exitController,libraryService,overlayGate,startService,globalCapture,privateMode,localCaptures,notebookService,desktopService,pageZoom,imageDrag,progress,progressBridge,documentService,documentPreparation,documentClosing,settingsService,importService,adBlock,adBlockExceptions,workspaceGestures,inputLanguage,flashService,connectionInbox,profileService,accountClient,accountSync,accountKeychain;
-let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false;
+let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false,workspaceRestore=null;
 const serviceConfig=(isMac||isWindows)?require('./mouse-service-config.cjs'):{};
 const accountConfig=test?{...serviceConfig,origin:process.env.MOUSE_ACCOUNT_ORIGIN||serviceConfig.origin,serverPublicKey:process.env.MOUSE_ACCOUNT_PUBLIC_KEY||serviceConfig.serverPublicKey}:serviceConfig;
-const getDeviceIdentity=()=>deviceIdentityPromise||(deviceIdentityPromise=(async()=>{const {safeStorage}=require('electron');if(!safeStorage.isEncryptionAvailable())throw Error('Защищённое хранилище устройства недоступно.');return require('./mouse-flash-identity.cjs').loadIdentity({directory:path.join(profileContext.base,'mouse-flash','identity'),name:require('node:os').hostname().replace(/[\x00-\x1f\x7f]/g,'').slice(0,100)||'Mouse',protect:value=>safeStorage.encryptString(value),unprotect:value=>safeStorage.decryptString(value)});})().catch(error=>{deviceIdentityPromise=null;throw error;}));
+const getDeviceIdentity=()=>deviceIdentityPromise||(deviceIdentityPromise=(async()=>{const {safeStorage}=require('electron');if(!observeStartupStorage('identity:available',()=>safeStorage.isEncryptionAvailable()))throw Error('Защищённое хранилище устройства недоступно.');return require('./mouse-flash-identity.cjs').loadIdentity({directory:path.join(profileContext.base,'mouse-flash','identity'),name:require('node:os').hostname().replace(/[\x00-\x1f\x7f]/g,'').slice(0,100)||'Mouse',protect:value=>observeStartupStorage('identity:encrypt',()=>safeStorage.encryptString(value)),unprotect:value=>observeStartupStorage('identity:decrypt',()=>safeStorage.decryptString(value))});})().catch(error=>{deviceIdentityPromise=null;throw error;}));
 const ipcRouter=require('./mouse-private-core.cjs').installIPCSwitch(ipcMain,()=>win?.webContents);
 const entry=pathToFileURL(path.join(__dirname,'mouse/index.html')).href;
 async function flushCurrentProfile(){
@@ -80,20 +82,25 @@ function trusted(e){if(!require('./trust.cjs').trustedFrame(e,win,entry))throw E
 if(!ownsProfile)app.quit();
 app.on('second-instance',show);app.on('activate',show);
 if(ownsProfile)app.whenReady().then(async()=>{
+ signedUpgradeStartup('app-ready');
  store=new (require('./storage.cjs').Store)(app.getPath('userData'));
  if(isMac||isWindows){
+  signedUpgradeStartup('account-keychain:begin');
   accountKeychain=new (require('./mouse-account-keychain.cjs').MouseAccountKeychain)({namespace:profileContext.namespace});await accountKeychain.ready;
+  signedUpgradeStartup('account-keychain:end');
   const canAccount=()=>!privateMode?.current&&!privateMode?.busy&&(!exitController?.isClosing()||accountTransitionId!==null)&&(!accountProfileLocked||accountLogoutSync);
+  signedUpgradeStartup('account-initialize:begin');
   accountClient=new (require('./mouse-account-client.cjs').MouseAccountClient)({directory:profileContext.control,origin:accountConfig.origin,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity,keychain:accountKeychain,allowLoopback:!!test,
-   protect:value=>{const {safeStorage}=require('electron');if(!safeStorage.isEncryptionAvailable())throw Error('Защищённое хранилище Mouse ID недоступно.');return safeStorage.encryptString(value);},unprotect:value=>require('electron').safeStorage.decryptString(value),canUse:canAccount,
-   onState:state=>{if(welcomeWindow&&!welcomeWindow.isDestroyed())welcomeWindow.webContents.send('mouse:account-state',state);onboardingService?.emit();if(!privateMode?.current&&!privateMode?.busy&&win&&!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:account-state',state);},
+   protect:value=>{const {safeStorage}=require('electron');if(!safeStorage.isEncryptionAvailable())throw Error('Защищённое хранилище Mouse ID недоступно.');return safeStorage.encryptString(value);},unprotect:value=>observeStartupStorage('account:decrypt',()=>require('electron').safeStorage.decryptString(value)),canUse:canAccount,
+   onState:state=>{state=workspaceRestore?.state(state)||state;if(welcomeWindow&&!welcomeWindow.isDestroyed())welcomeWindow.webContents.send('mouse:account-state',state);onboardingService?.emit();if(!privateMode?.current&&!privateMode?.busy&&win&&!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:account-state',state);},
    beforeAuthenticate:async(id)=>profileContext.assertActivation(id),
-   onPrepareActivation:async(id)=>profileContext.activate(id),
+   onPrepareActivation:async(id)=>{workspaceRestore?.invalidate();return profileContext.activate(id);},
    onPasswordAuthenticated:async({accountId,password})=>{
     if(!isMac&&!isWindows)return;
     await require('./mouse-password-account.cjs').initializeAccountVault({account:accountClient,accountId,password,directory:profileContext.directory,vault:passwordVault,safeStorage:require('electron').safeStorage,isAllowed:canAccount,report:log});
    },
    beforeLogout:async()=>{
+    workspaceRestore?.invalidate();
     if(!win)return;
     await prepareDocuments();await flashService?.pause();connectionInbox?.clear();accountProfileLocked=true;passwordManager?.cancel('profile-lock');win?.hide();
     try{await accountSync?.stop();await flushCurrentProfile();}catch(error){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();throw error;}
@@ -125,6 +132,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
     if(!exitController.isClosing()){relaunchAccount();app.exit(0);}
    }
   });await accountClient.ready.catch(()=>log('MOUSE_ACCOUNT_STARTUP_UNAVAILABLE'));
+  signedUpgradeStartup('account-initialize:end');
   // Finish a verified login whose credential write completed before an app or
   // OS interruption. The existing guest is still unowned and stays in place.
   if(profileContext.active===null&&accountClient.localIdentity())await profileContext.activate(accountClient.localIdentity().accountId);
@@ -133,7 +141,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
    onboardingService=new (require('./mouse-onboarding.cjs').MouseOnboarding)({directory:profileContext.control,account:accountClient,activeAccountId:profileContext.active,legacyLocale:legacy.locale,
     onState:state=>{if(privateMode?.current||privateMode?.busy)return;const target=welcomeWindow||win;if(target&&!target.isDestroyed()&&!target.webContents.isDestroyed())target.webContents.send('mouse:onboarding-state',state);},
     onGuest:async()=>{if(profileContext.active!==null)throw Error('Для выхода используйте «Выйти из аккаунта».');}});
-   const initial=await onboardingService.prepare();
+   signedUpgradeStartup('onboarding:begin');const initial=await onboardingService.prepare();signedUpgradeStartup('onboarding:prepared');
    if(initial.required){
     const startupGate=require('./mouse-startup-gate.cjs');
     releaseStartupWindows=startupGate.holdStartupWindows(app);
@@ -202,6 +210,11 @@ if(ownsProfile)app.whenReady().then(async()=>{
   selectAvatarPreset:async(item)=>{const current=accountClient.snapshot();if(!current){if(profileContext.active!==null)throw Error('Войдите в Mouse ID, чтобы изменить Мауса.');return null;}if(current.accountId!==profileContext.active)throw Error('Сначала завершите вход в Mouse ID.');return accountClient.selectAvatarPreset(item.presetId,{expectedAvatarHash:item.sha256});}});
  if(profileService){
   const accountExport=require('./mouse-account-export.cjs').create({client:accountClient,clipboard:require('electron').clipboard,getDirectory:()=>app.getPath('downloads'),onDownload:event=>{if(!libraryService?.recordNativeDownload(event))throw Error('Загрузки сейчас недоступны.');},isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked});
+  if(app.getVersion()==='6.0.65')workspaceRestore=new (require('./mouse-665-workspace-restore.cjs').MouseWorkspaceRestore)({context:profileContext,account:accountClient,
+   canUse:()=>!privateMode?.current&&!privateMode?.busy&&!win.isDestroyed(),confirm:options=>dialog.showMessageBox(win,options),
+   transition:require('./mouse-665-workspace-restore.cjs').createWorkspaceRestoreTransition({exitController,canSwitch:()=>!accountProfileLocked,
+    lock:()=>{accountProfileLocked=true;},stop:()=>accountSync?.stop(),relaunch:relaunchAccount,
+    resume:async()=>{accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}})});
   let profileEditing=false;
   ipcMain.handle('mouse:profile',async(event,action,payload={})=>{
    trusted(event);
@@ -216,7 +229,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
    try{const state=await profileService.call(action,payload);if(['set','choose-avatar','remove-avatar'].includes(action)&&!state.canceled&&accountClient.snapshot()){await accountClient.updateProfile(state);await profileService.acceptCertificate(accountClient.snapshot().certificate);}return profileService.state();}
    finally{profileEditing=false;}
   });
-  ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>16384)throw Error('Некорректный запрос Mouse ID');if(['copy-recovery','download-recovery'].includes(action))return accountExport.run(action);if(action==='sync-now'){await accountClient.restore();const id=accountClient.localIdentity()?.accountId;if(!id||profileContext.active!==id)throw Error('Войдите в Mouse ID.');if(accountSync)await accountSync.tick();return accountClient.state();}try{return await accountClient.operation(action,payload,action==='register'?await profileService.state():{});}catch(error){if(error.code==='ACCOUNT_SIGNOUT_BLOCKED'){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}throw error;}});
+  ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>16384)throw Error('Некорректный запрос Mouse ID');if(workspaceRestore&&action==='workspace-history'){if(Object.keys(payload).length)throw Error('Некорректный список рабочих областей');return workspaceRestore.list();}if(workspaceRestore&&action==='restore-workspace')return workspaceRestore.request(payload);if(['register','login','unlock','recover','logout','cancel'].includes(action))workspaceRestore?.invalidate();if(['copy-recovery','download-recovery'].includes(action))return accountExport.run(action);if(action==='sync-now'){await accountClient.restore();const id=accountClient.localIdentity()?.accountId;if(!id||profileContext.active!==id)throw Error('Войдите в Mouse ID.');if(accountSync)await accountSync.tick();return workspaceRestore?.state(accountClient.state())||accountClient.state();}try{const value=await accountClient.operation(action,payload,action==='register'?await profileService.state():{});return workspaceRestore?.result(value)||value;}catch(error){if(error.code==='ACCOUNT_SIGNOUT_BLOCKED'){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}throw error;}});
   ipcMain.handle('mouse:open-flash',event=>{trusted(event);win.webContents.send('mouse:menu','flash');return{ok:true};});
   ipcMain.handle('mouse:flash-panel',async(event,action,payload={})=>{trusted(event);if(!flashService||privateMode?.current||privateMode?.busy||exitController.isClosing())throw Error('Флэш недоступен в этом режиме.');if(action==='close'){flashPanelWanted=false;flashService.setPanelVisible(false);return{ok:true};}if(!['open','bounds'].includes(action))throw Error('Неизвестное действие Флэш');flashPanelWanted=payload.visible!==false;const theme=payload.theme==='dark'?'dark':'light';if(action==='open')await flashService.open({parentWindow:win,bounds:payload.bounds,theme});else{flashService.setPanelBounds(payload.bounds);flashService.setAppearance(theme);}flashService.setPanelVisible(flashPanelWanted&&!overlayGate?.blocked);return{ok:true};});
  }
@@ -284,6 +297,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  browser.contextScope=[];
  globalCapture=await new (require('./mouse-global-capture.cjs').GlobalCapture)({electron:require('electron'),app,mainWindow:win,store,trusted,entryDirectory:__dirname,test,platform:process.platform}).init();
  require('./mouse-shell.cjs').install({win,browser,ipcMain,trusted,send,test,captureScreen:()=>globalCapture.request()});
+  if(isMac||process.platform==='win32')globalCapture.installNativePriority();
  localCaptures=await require('./mouse-local-captures.cjs').install({e:require('electron'),app,win,store,ipcMain,trusted,isPrivate:()=>!!(privateMode?.current||privateMode?.busy),test});
  app.once('will-quit',()=>void localCaptures.dispose());
  if(isMac||isWindows){notebookService=await require('./mouse-notebook.cjs').install({app,win,e:require('electron'),ipcMain,trusted,archive:localCaptures.archive,isPrivate:()=>!!(privateMode?.current||privateMode?.busy)});app.once('will-quit',()=>void notebookService.dispose().catch(error=>log('NOTEBOOK_CLOSE_FAILED '+error.message)));}
@@ -359,7 +373,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   if(action==='remove')return extensions.remove(args.id);
   throw Error('Действие не поддерживается');
  });
- const desktopGesture=await require('./mouse-gesture.cjs').install({win,store,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,enabled:()=>settingsService.state().desktopGestures,getContext:()=>({privateMode:privateMode.current,busy:privateMode.busy,browser:privateMode.current?.browser||browser,desktopService:privateMode.current?.desktopService||desktopService})});
+ const desktopGesture=await require('./mouse-gesture.cjs').install({win,store,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,readNativePhase:isMac?()=>require('./mouse-native-menu.node').wheelState():()=>null,enabled:()=>settingsService.state().desktopGestures,getContext:()=>({privateMode:privateMode.current,busy:privateMode.busy,browser:privateMode.current?.browser||browser,desktopService:privateMode.current?.desktopService||desktopService})});
  app.once('will-quit',()=>desktopGesture.dispose());
  ipcMain.handle('mouse:privacy',(event)=>{trusted(event);importService.cancelPending();setImmediate(()=>privateMode.toggle().catch(async error=>{if(!exitController.isClosing())await releaseDocumentsUI();if(error.code!=='MOUSE_DOCUMENT_CANCEL'&&!win.isDestroyed())win.webContents.send('browser:error','Не удалось переключить режим. Завершите браузер через '+(isMac?'⌘Q':'Ctrl+Q')+' и повторите.')}));return true;});
  win.webContents.on('preload-error',(_e,_p,error)=>log('PRELOAD_ERROR '+error.message));
@@ -423,7 +437,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
   }
   if(process.argv.includes('--mouse-665-fullscreen-smoke')){await require('./mouse-665-fullscreen-smoke.cjs')({app,win,browser,paneFocus,globalCapture});return;}
   if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await avatarSmoke.run(avatarContext);return;}
-  if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-665-notebook-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,desktopService,notebookService,localCaptures,extensions});
+  if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-665-notebook-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,desktopService,notebookService,localCaptures,extensions,globalCapture});
   if(process.argv.includes('--mouse-662-documents-smoke'))await require('./mouse-665-documents-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,desktopService,documentService});
   if(process.argv.some(flag=>['--mouse-660-ui-smoke','--mouse-660-ui-read'].includes(flag)))await require('./mouse-665-ui-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,privateMode,desktopService,flashService,libraryService});
   if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-665-connections-smoke.cjs')({expectedVersion:app.getVersion(),app,win,browser,store,desktopService,flashService,libraryService});

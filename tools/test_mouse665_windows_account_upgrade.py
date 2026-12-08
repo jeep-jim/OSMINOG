@@ -15,6 +15,12 @@ spec.loader.exec_module(reader)
 
 
 class RegistrationCommandTests(unittest.TestCase):
+    def test_installed_save_readiness_and_deadline_execute_actual_renderer(self):
+        result = subprocess.run(['node', '--test', '--test-reporter=tap', 'tools/mouse665-windows-account-upgrade.test.cjs'],
+                                cwd=Path(__file__).resolve().parents[1], text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('# pass 6', result.stdout)
+
     def test_published56_register_wrapper_is_unwrapped_without_returning_secrets(self):
         # Frozen56 MouseAccountClient.operation returns {state, recoveryKey}.
         # Execute the same CDP expression the installed driver sends; do not

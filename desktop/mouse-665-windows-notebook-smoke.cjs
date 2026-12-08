@@ -149,6 +149,10 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
    report.checks.archive={noteId:archiveNote.id,textSourcePreserved:true,preview,imageCopy,editor,edited:editedProof,deletedId:edited.id,deletion,originalAfter:await archiveFile(image.id,'notebook-write-original-after.png')};assert.equal(report.checks.archive.originalAfter.sha256,report.fixture.image.sha256);
    await click('#library-close');await until(()=>js('!document.querySelector("#library-dialog").open'),'close native archive');await openNotebook();await click('#mouse-notebook [data-note="'+noteId+'"]');await click('#mouse-notebook [data-note-view="preview"]');await minimize();
    report.checks.inputCorrection=await require('./mouse-665-windows-input-smoke.cjs')({win,browser,pageId:config.pageId,native,clipboard,globalCapture,js,until,click,capture,chooseTheme,stableGrid,report,output:config.output});
+   await require('./mouse-665-windows-capture-preservation-smoke.cjs')({app,win,browser,globalCapture,config,installed:report.installed,js,until,native,click,paste,chooseTheme});
+   const preservationBytes=await fs.readFile(path.join(config.output,'capture-preservation65.json'));
+   report.checks.capturePreservation={file:'capture-preservation65.json',size:preservationBytes.length,sha256:sha(preservationBytes),passed:true};await persist();
+   report.checks.roomCapacity=await require('./mouse-665-windows-room-capacity-smoke.cjs')({app,win,browser,store,desktopService,globalCapture,config,report});await persist();
    // Appearance, native color sampling and extensions have a separate installed Windows tools phase.
   }else{
    const prior=JSON.parse(await fs.readFile(path.join(config.output,'notebook-write.json'),'utf8'));assert.equal(prior.passed,true);assert.notEqual(prior.pid,process.pid);assert.deepEqual(prior.source,config.source);assert.deepEqual(prior.execution,config.execution);assert.deepEqual(prior.after,report.before);

@@ -1,0 +1,455 @@
+{
+  "schema": 1,
+  "baseCommit": "4d54b38506517aafc72b7f58bf38133cca8ff006",
+  "baseTree": "723c06c6cc6be58461b81012c27bda38bc9b37a3",
+  "providerCommit": "0a4e5b22ca59304de43aa90703e29c9ed7893a38",
+  "providerPrefix": "docs/desktop/evidence/mouse665-windows-menu-clock-review/",
+  "scope": [
+    "tools/mouse665-windows-native-menu-capture-evidence.py",
+    "tools/test_mouse665_windows_native_menu_capture_evidence.py"
+  ],
+  "files": [
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "before": {
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+      },
+      "after": {
+        "size": 44698,
+        "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "before": {
+        "size": 36324,
+        "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+      },
+      "after": {
+        "size": 42343,
+        "sha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701"
+      }
+    }
+  ],
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools",
+    "-p",
+    "test_mouse665_windows_native_menu_capture_evidence.py",
+    "-v"
+  ],
+  "cwd": "/tmp/mouse65-windows-release",
+  "startedAt": "2026-12-08T07:24:16.258286+00:00",
+  "elapsedSeconds": 9.98547656899973,
+  "exitCode": 0,
+  "log": {
+    "path": "/tmp/mouse65-windows-source3-clock-followup.log",
+    "size": 5065,
+    "sha256": "335fa62d37e662638a3bd44c3cb4858bd5a2b0cc260cb20dd2364a6c4cc42154",
+    "repositoryPath": "docs/desktop/evidence/mouse665-windows-source3-preflight/clock-followup.log"
+  },
+  "nativeExecuted": false,
+  "sourceActivated": false,
+  "publicationAttempted": false,
+  "purpose": "Diagnostic Windows source preparation; no accepted source or publication claim",
+  "affectedTests": {
+    "total": 23,
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0
+  },
+  "python": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "candidatePatch": {
+    "size": 10909,
+    "sha256": "a22fb2e229314fc3529e5ac38015537f059edd1ee26cf0041b23d2765a65852c"
+  },
+  "priorEvidenceUnchanged": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/README.md",
+      "size": 11236,
+      "sha256": "41549310fb526047d33372b450278f5ed044f9609b5d04081ea2283fe5eac994",
+      "blob": "f3d8ba57d0c01b09720b4f40a983e2cb9aac0634"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/capture-alias-old-reader-negative.json",
+      "size": 373,
+      "sha256": "84c737713cbe4e511c77497335f35d5f2f9626e183f946c3a20e099c95e3cc70",
+      "blob": "9f85c6367e0c30cb71c0a220d5d02bc5a80888a7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/capture-alias-old-reader-negative.log",
+      "size": 24214,
+      "sha256": "abd12d969e758d2cd9eee850cb763b1ec8152e3b579db90b3d699c4e4b084362",
+      "blob": "26baf899efceef51920f7ac033138a941ad77792"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/capture-alias-readback.json",
+      "size": 771,
+      "sha256": "23dcdacd9c5d75ac6da886c899e7726d2a788e7a2e05fa2558e9cd835ae9172b",
+      "blob": "1979a7ed9ed7675e5b46e11c9744a156c44d2af7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/final-manifest.json",
+      "size": 30233,
+      "sha256": "2b7706b8ae9e055ad24d26d318b2118bf29e69cd0d3d0b603b6da0fa21aa5377",
+      "blob": "adf26a662056bddf8572257fe6d5891b2f0db594"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-adaptations.json",
+      "size": 3205,
+      "sha256": "e0cf751ea40ea6178416ae78b8bcb1f79475ce8f12d7a10b7dd37e2e4e4ff7e5",
+      "blob": "b47068877f9c0cd1184c0b0caefdd435ff4cdc1c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-async-capture-rejection.patch",
+      "size": 3155,
+      "sha256": "f79c14a1bd1f2a4e5e5baf129809aa6284b7617cd5fbe896cf39c638d6317e7b",
+      "blob": "18949b771a78d577751b05dbc0f10cfb7bc540bc"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-consent-menu-boundary.patch",
+      "size": 6118,
+      "sha256": "6b194bd13f56d6a592d0cbddab6e067029f940eadc00f4ffde4bd6e129b8850d",
+      "blob": "1a991ded09a2262f822d380f1a38edd13cd4192b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-last-followups.json",
+      "size": 764,
+      "sha256": "a8ada5cf2118f7f982ab35694de70f43581b42576e63b3e550b01d74084ce8b6",
+      "blob": "8c9a83c00e6fbbb26eddabb34db1bd5aa15aafd7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-shared-hints.patch",
+      "size": 12371,
+      "sha256": "3febaddc95088e0b414f555073587c02d3f744f99d0dc185ff0eadbf89774fd6",
+      "blob": "7a7dcd8ab14f38f811e8a38af812a5d14ae748cf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-fix.patch",
+      "size": 10313,
+      "sha256": "0939b388df7b911b1ef33ce9abd3ae38427d3cb6249625865bb11e6cba963435",
+      "blob": "4901c4bdbf6fdc7be3a5830f704ed19abc9fb24e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-guard-with-old-modal-catch-negative.log",
+      "size": 2733,
+      "sha256": "8dff5827fc1973910b8b4c504d749c16fe24d3f5eb6488ad46bba537c3b015d3",
+      "blob": "537e6c3d9c8ffcd5e465bb4838de47fb793655b4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-negative-controls.json",
+      "size": 928,
+      "sha256": "70127ba9d35cf57b83b8ceb7b400635e9230b27712283027341a5ce3161e590d",
+      "blob": "ecc12659e000242ceafda648544d2209f01153e9"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-original-negative.log",
+      "size": 2838,
+      "sha256": "1f7b2a617e1cf60984f5c84312174a80665b8e872f430aca664695a5855b38eb",
+      "blob": "a343b59f6a2ec4d57b121cdb4dd834f24ed86cc1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-positive.log",
+      "size": 2502,
+      "sha256": "a5cd1e52aa3991aa7fd57adc2fbd22a99b2bc3f716fddacc4ccdd234ecf7bb8b",
+      "blob": "6c3cdd74e8d7b164b9f485210003b1e6a3417959"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-receipt.json",
+      "size": 2279,
+      "sha256": "bbb3d5c0a04a8d82f065dee8c24d57c9725d1a4e1bb42646774f4f31187f8738",
+      "blob": "707eabbf5f25935923daae26f32d5db196c5360a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-canonical-desktop-token-delta.json",
+      "size": 9955,
+      "sha256": "9091a56170afba9b0110ede26bafe7a413f654a4b6eee041019847e30f53c99a",
+      "blob": "98cf53b31238d4b87d7731abb5469df987bba0c6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-systemmenu-input-review.log",
+      "size": 1990,
+      "sha256": "f72863f6e2920a4d31c02de66e9a3c140e31987d8a55723199880bb372fd4c97",
+      "blob": "d1810e8cc752b2d3bf1be0748a5d84228442e2d6"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-systemmenu-input-review.py",
+      "size": 4269,
+      "sha256": "2960c949483902fa52af3c151423ae386134ec57fe83bcb9eb00bf56c5eb6047",
+      "blob": "adcfefa64824f17e3c525c9b56d8d7de9a60c6d1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-c378-integration.json",
+      "size": 1614,
+      "sha256": "b3fb16e74d3b13f4fba59c6adb27def2d3c37a3c4140b72981afc346e1097370",
+      "blob": "264114a639bba886d5a6616bb69e6c10e5a703e0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-mac-main-closure.json",
+      "size": 414,
+      "sha256": "89fc924f4a530c7f9f48e7f725881c8389a4f7780457502bed0586fbdbfa0e04",
+      "blob": "8c0b28d47b5fc605e6241b2210bdd17b1c30715a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-capture-consent-node.log",
+      "size": 3604,
+      "sha256": "af2f7ff45d7be6dbf2e460ef6ee16b8639709d05c47be0e628d7435407281157",
+      "blob": "9dfc2f61778cb0552921a790b00edcb73c3b6123"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-capture-reader-expanded.log",
+      "size": 2236,
+      "sha256": "8d74303723297c2534ea4885a5a2e6c473378cc4fa016e38f84baee5eff54b60",
+      "blob": "6399c70cd6dc49df1a4a97199405fa9f9e561a6a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-capture-reader-integration.log",
+      "size": 1849,
+      "sha256": "ed05fb21767b3874c33f22be990fedc6e3e1f481ccd198b5a511d8e4ffa68f8c",
+      "blob": "c29ff05ac90a5fcaf3e65965948dd8916264b89c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-node-command.json",
+      "size": 2795,
+      "sha256": "c448ed2d69691f6b174e3c3939457bdefa57c49c0a111cf51a7c588938a149b4",
+      "blob": "7185ac83434225f6d06b856ed20d26d2c14ffcdb"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-node.log",
+      "size": 102057,
+      "sha256": "edc03fcd61e1e806c1ef5b4f59ce86189b1f494ab36051d2eef44a010cdaaeaf",
+      "blob": "838ea1764f86903f03a42749a18e17ee4eb3bbae"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-python-commands.json",
+      "size": 589,
+      "sha256": "ddbe703983d1cd115b7354ddc21c01fe9fb2ab0c84ead3ba9b835263b877d76d",
+      "blob": "de33e750ba2d617b304d552ef47ea742d9929970"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-readers.log",
+      "size": 136314,
+      "sha256": "eafbbd8ee0040f968969363d56d6e081372691619184c8fd051875bb094e3348",
+      "blob": "4fa6cba6676e74b8cce532702ae75c4da3b9e2d4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-capture-reader.log",
+      "size": 1873,
+      "sha256": "079a6350e3e89825b07998f364c0a9f8d11ad532f0f2e37468b860439904352b",
+      "blob": "6a5c87a102b8009a60ba26ba590a3e87f1c1f9d3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-entrypoints.log",
+      "size": 1983,
+      "sha256": "d6aff61cd4445839b4998d69e952db5afd3876e8c7341a93eb6f360a22977d52",
+      "blob": "2d6089b8ffcd1414ccf1bbd3a46ff8eb27d8543c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-node-command.json",
+      "size": 2935,
+      "sha256": "fd91ee2a7c1b8056016efc8b2e817cda6e433997166dd1ec10035b00e509e343",
+      "blob": "876e929587939328a134b8878a5de07b1e9202cf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-node.log",
+      "size": 99599,
+      "sha256": "5ae747aa73a1483472f8fd0585d02352fce4364aa5adbd855863a3e3b94526a3",
+      "blob": "3b2565ec01f1027a0948c784ebf2db3b0537d910"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-public-probe.log",
+      "size": 576,
+      "sha256": "4da77ac2e377504539c27933d750c2692bf5788d02ef392263e39c04bf3056d4",
+      "blob": "51a5a1792b77ed559247aa06d30fe90e890503e1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-python-commands.json",
+      "size": 3849,
+      "sha256": "c70f705e8b08dcf705d3e65a75d1c7b6d08478bb7b918da5053a3da315c33172",
+      "blob": "291725f5653be3610861e48c40b3e3467e5d1e5e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-readers.log",
+      "size": 68775,
+      "sha256": "55f6e9850a7b3167de03428390cd9bacb0bf2b308446bb3e243644d624c7868b",
+      "blob": "c75a5c43ac55cfddbb61f1adc69de161b11a6967"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-retained-renderer.log",
+      "size": 2619,
+      "sha256": "82703ed6f0cb469af1aa5160d3e6746b078d25ad6b13e571af4b164863ffc951",
+      "blob": "b330f554f6b5cc9aa5428686775179b115e8c329"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-capture-reader.log",
+      "size": 1873,
+      "sha256": "f489ae182e02463b66cbe1c1fde675e18c1510573a12fcb226472ade0495367e",
+      "blob": "a569268564e769dd332989266dea87cf29e85902"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-entrypoints.log",
+      "size": 1983,
+      "sha256": "db3f4b65c6b9a8e1d9e03e8066d9ff911ee031ce5cb79009b1d8bfff3111b0b1",
+      "blob": "3350142ece3d6c84491699901486e5dd9a017d73"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-node-command.json",
+      "size": 3065,
+      "sha256": "19bf5e620e0f919e8dc27304479556ce23e71ff0d4606018d1df62fe6c96ace0",
+      "blob": "2bafa3b7b73da9d9f9a1b467a6f891f2f32a3e98"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-node.log",
+      "size": 100912,
+      "sha256": "132d79ff222e1cbd346b00f906342ff41d10a048a1b597970aa0f10c1441b413",
+      "blob": "941843662bd70ee208b80869dbf0a6266d10503a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-public-probe.log",
+      "size": 1943,
+      "sha256": "7c3215cacd1f88a508c522ac9fcc2082170a0f9a7092b7346e6a4703584459a8",
+      "blob": "5669db944cf579eeed5a85ad0cd46b4d5a5a886c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-python-commands.json",
+      "size": 3850,
+      "sha256": "c8a4efcfa71e65c740da64e06c31edfe24e51659eb06217c28ac8b937d6fd82a",
+      "blob": "9d3a26eaf5572c5ae6ce44fcea6ca6edab1ef3c8"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-readers.log",
+      "size": 68989,
+      "sha256": "5faa2f69d4e224026a46b011f9bba5587efe764720a75015bf48690400e4427c",
+      "blob": "3bb7b16a36103b1ea8b4bffa440b17fb1b6e804e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-retained-renderer.log",
+      "size": 2619,
+      "sha256": "d142f85719452724ee18f6107a10703d8f644c40e58e215fa566f891a9a2b52f",
+      "blob": "b0c7ef62c58bf5e75fe8373b29a77e4cb7a2ce4e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-input-driver.log",
+      "size": 947,
+      "sha256": "71791074f7594ded6f9efd9d52fdf78e4cd3555dcdfca695d65deba7c3065473",
+      "blob": "5a4a345de7b95f29f8f2ceec11e025a94f029d13"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-last-followup-commands.json",
+      "size": 1165,
+      "sha256": "24d651a37539c42a19ca5e552669c64244aabc398fe53e2260804242e08b324a",
+      "blob": "94d572a9fdbd3d6093d20b47765ad534d98c1157"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-native-closure.log",
+      "size": 1333,
+      "sha256": "fb8d40d24039b08ec795c358f55c7d0c779f485c5ed05f5d5716a1cc0f42709c",
+      "blob": "5008a945393e18ada22456134a8c6c43d1206ba9"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-node-command.json",
+      "size": 2462,
+      "sha256": "05e5465f7da57f9ff168770eb889d3bb8f73f08558e8a914014f0e5a26698563",
+      "blob": "535061b160ff985001f38b9b6bbf511dd45f507d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-node.log",
+      "size": 96580,
+      "sha256": "bb9194d454426a8ddf538533c5373ffe7fcf53a077dbcc5d9488bf100a085f90",
+      "blob": "ea0e7d323aca57bc1ee9d49eaa1c0920c184599f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-owner-system-node.log",
+      "size": 3377,
+      "sha256": "a0aa1455de79929e21191664a1f5ddd4b0453344634d830aab99e0c807162a6d",
+      "blob": "92e0c61a016b307197153de666e6e53de66620ff"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-owner-system-python.log",
+      "size": 1205,
+      "sha256": "9760a169d3b7641e2e76e49a3686458c2a6842e18d7dc0a0cc7a66d6b266b788",
+      "blob": "5746dba2eb4cf9476c0ec4789482ec9fb92a93b5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-phase-followup.log",
+      "size": 5327,
+      "sha256": "5445ab5593ea101a7f22925dc995ce48e288be6abd3ed62ae101d5c58df9ef8f",
+      "blob": "6692a76ade1f69fa207cd792e15951cf86e33321"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-public-probe-port.json",
+      "size": 1097,
+      "sha256": "671ac18377dc43ec63c5d167da174de98035bdb44b3b90cab15ce704c88555c9",
+      "blob": "8acd1fd485fc31a69a17f08c9900df1f42815346"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-start-fixture-port.json",
+      "size": 541,
+      "sha256": "9c46117116c8ec321e21c76b0fbf2cdc403689c7af7dfed61203facbe9f737b8",
+      "blob": "3605fc429321d0342143dd929abe3db010e56966"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-start-followup.log",
+      "size": 5850,
+      "sha256": "5520bc83485ba03827772592da6980583aa0ad3c5928ca884b7826e2e5a9d758",
+      "blob": "00d0a1c2a5b0f678eeaae984949f529df5a40fed"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-system-menu-bgra-negative.json",
+      "size": 893,
+      "sha256": "345d8e83d105a79fc4a5c5240af28903118418fed4e58ffc8d46a3ff05dc3650",
+      "blob": "30ec8ff101ddc27e3628aae5e70c88a11e24d6a7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-system-menu-reader.log",
+      "size": 1771,
+      "sha256": "bef239cb452c28f409ce7d8a46122c6c9e7c4c6ef4413808fbbe7632b37afb99",
+      "blob": "4f2b2b7dd8496be18990977b75cc628914d82049"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-system-menu-whole.log",
+      "size": 2170,
+      "sha256": "f96d374b6f2c9848bd45b466d552c2b463f6b2e6ee829d5e1e4675cbd28c72b2",
+      "blob": "10dfca1795b8e1ab5878ad33eb13b358efa5f7d5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-twelfth-reader.log",
+      "size": 3145,
+      "sha256": "823cb930690b0e534f59f40050017ed118fea0a37a664430d6b9c910ebb38d67",
+      "blob": "548139578b80ae63413fbcaf3a40d6e4cf882051"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-system-menu-import.json",
+      "size": 3936,
+      "sha256": "e7b8634ee949b83cfe43ccfacc78e39e0e2515310f0304f5acb57611c7da2aac",
+      "blob": "3e97dad41d4d8a7929813b1b930daf87b446f421"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/preliminary-manifest.json",
+      "size": 3770,
+      "sha256": "972856aac86a16c93f11bac899ed7e3c07f67e5b5bed3eca121167580e6d885b",
+      "blob": "1e34a5fde14c6365575abfa118715249a41e189c"
+    }
+  ],
+  "scopeReview": {
+    "reviewer": "/root/recover_local",
+    "decision": "SCOPED APPROVE",
+    "acceptedBy": "/root",
+    "nativeExecutionClaim": false
+  },
+  "limits": [
+    "Only the three directed rounded-Python to floored-JavaScript/native comparisons in acknowledged_input allow one integer millisecond.",
+    "Each single-clock ordering, application acknowledgement ordering, two-millisecond refusal, original NDJSON, ownership and pixel guards remain enforced.",
+    "The existing complete preflight is preserved; this follow-up reruns only the affected 23-test reader suite.",
+    "Additional SystemMenu clock findings are under separate review and are not declared fixed by this receipt."
+  ]
+}

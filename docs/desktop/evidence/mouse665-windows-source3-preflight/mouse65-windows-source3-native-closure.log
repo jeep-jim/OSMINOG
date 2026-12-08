@@ -1,0 +1,19 @@
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (249.950766ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (144.590877ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (7.694083ms)
+✔ failed acquisition releases the request without dismissing its native source menu (1.575793ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.802068ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (1.790826ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (1.389201ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (1.234848ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (1.173717ms)
+✔ Windows65 extends the exact64 package without changing the installed profile, native codecs or updater identity (5.71957ms)
+✔ all newly required main-process modules are actually admitted by the65 package rules (14.157223ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 533.84019

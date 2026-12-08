@@ -1,0 +1,461 @@
+{
+  "desktop/mouse-global-capture.cjs": [
+    {
+      "old": "",
+      "new": "(",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "||this.isWindows)",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "(this.isWindows?require('./mouse-windows-capture-priority.cjs').createWindowsCapturePriority({native:require('./mouse-platform.node'),Menu:this.e.Menu,window:this.main}):",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ")",
+      "count": 1
+    }
+  ],
+  "desktop/mouse-library-icons.cjs": [
+    {
+      "old": "platform===",
+      "new": "[",
+      "count": 2
+    },
+    {
+      "old": "",
+      "new": ",'win32'].includes(platform)",
+      "count": 2
+    },
+    {
+      "old": "",
+      "new": "platform==='win32'?'./mouse-windows-image-codec.cjs':",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "await ",
+      "count": 1
+    }
+  ],
+  "desktop/mouse-native-build.cjs": [
+    {
+      "old": "",
+      "new": "decodeImage','windowMaterialState','pickColor','cancelColorSampler','testColorSamplerState','",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "','capturePriorityInstall','capturePriorityConfigure','capturePriorityMenu','capturePriorityState','capturePriorityFinish','capturePriorityBusy','capturePriorityDispose",
+      "count": 1
+    }
+  ],
+  "desktop/mouse-preload.cjs": [
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 5
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 5
+    },
+    {
+      "old": "",
+      "new": "),settingsReady:()=>ipcRenderer.invoke('mouse:settings-ready'",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "'+(process.platform==='win32'?'Проводника':'",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ")",
+      "count": 1
+    }
+  ],
+  "desktop/mouse-private.cjs": [
+    {
+      "old": "",
+      "new": "this.cornerMask?rects=>this.cornerMask(rects,browser):",
+      "count": 1
+    },
+    {
+      "old": "if(router.normal.has('mouse:port'))handlers.set('mouse:port',(event,action)=>{trusted(event);if(action!=='state')throw Error('Порт доступен в обычном режиме');return router.normal.get('mouse:port')(event,'state');});\n   ",
+      "new": "",
+      "count": 1
+    }
+  ],
+  "desktop/mouse-settings-overlay.cjs": [
+    {
+      "old": "",
+      "new": "}\n const documentWaiters=new Set();\n function settleDocument(error){\n  const waiting=[...documentWaiters];documentWaiters.clear();\n  for(const waiter of waiting){\n   if(error){waiter.reject(error);continue;}\n   try{trusted(waiter.event);waiter.resolve(true);}catch(error){waiter.reject(error);}\n  }\n ",
+      "count": 1
+    },
+    {
+      "old": "The",
+      "new": "Only the newly committed shell may wait for its",
+      "count": 1
+    },
+    {
+      "old": "-run",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "renderer",
+      "new": "DOM",
+      "count": 1
+    },
+    {
+      "old": "can request an overlay before dom-ready",
+      "new": "readiness",
+      "count": 1
+    },
+    {
+      "old": " Only its",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "committed document may wait; the outgoing document is still rejected by\n  // set(). Revalidate the",
+      "new": "Its",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": " is revalidated",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ");\n });\n // Renderer initialization can finish before Electron's did-finish-load. A\n // first-run offer must wait for this same native guard, not renderer onload.\n ipcMain.handle('mouse:settings-ready',event=>{\n  trusted(event);if(disposed||win.isDestroyed())throw Error('Settings document is closed');\n  if(!navigatingMain)return true;\n  return new Promise((resolve,reject)=>documentWaiters.add({event,resolve,reject})",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "settleDocument(Error(message));",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ";settleDocument()",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "settleDocument(Error('Settings document is closed'));",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "');ipcMain.removeHandler('mouse:settings-ready",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/address-tools.js": [
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 3
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 3
+    }
+  ],
+  "desktop/mouse/browser.js": [
+    {
+      "old": "",
+      "new": "!['darwin','win32'].includes(",
+      "count": 4
+    },
+    {
+      "old": "!=='darwin'",
+      "new": ")",
+      "count": 4
+    },
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 6
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 6
+    }
+  ],
+  "desktop/mouse/browsing.js": [
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 5
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 5
+    }
+  ],
+  "desktop/mouse/capture.js": [
+    {
+      "old": "mac",
+      "new": "editingTools",
+      "count": 33
+    },
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 1
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 1
+    },
+    {
+      "old": "setupMacEditor",
+      "new": "setupEditingTools",
+      "count": 2
+    },
+    {
+      "old": "",
+      "new": "!['darwin','win32'].includes(",
+      "count": 1
+    },
+    {
+      "old": "!=='darwin'",
+      "new": ")",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/chrome-glass.css": [
+    {
+      "old": "AppKit's",
+      "new": "The",
+      "count": 1
+    },
+    {
+      "old": "single",
+      "new": "native",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ":is(",
+      "count": 11
+    },
+    {
+      "old": "",
+      "new": ",[data-platform=win32])",
+      "count": 11
+    },
+    {
+      "old": "AppKit",
+      "new": "native",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ":not([data-platform=win32])",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/desktops.js": [
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 9
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 9
+    },
+    {
+      "old": "",
+      "new": "!['darwin','win32'].includes(",
+      "count": 2
+    },
+    {
+      "old": "!=='darwin'",
+      "new": ")",
+      "count": 2
+    }
+  ],
+  "desktop/mouse/index.html": [
+    {
+      "old": " Browser",
+      "new": "",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/input-language-ui.js": [
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 1
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/mac-workspace-polish.css": [
+    {
+      "old": "",
+      "new": ":is(",
+      "count": 37
+    },
+    {
+      "old": "",
+      "new": ",[data-platform=win32])",
+      "count": 37
+    },
+    {
+      "old": "Windows keeps its existing local control surfaces. Mac tools share the bar\n   paint, including custom gradients; only fields",
+      "new": "Fields",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": " inactive",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "; ordinary tools reveal the bar",
+      "count": 1
+    },
+    {
+      "old": "\n:root[data-platform=win32][data-surface-top=custom] .toolbar>:is(button,select),",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": ",\n:root[data-platform=win32][data-surface-bottom=custom] #statusbar :is(button,select,input,.brand,.layout-label,#status):not(#desktops-button)",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": ";\n}\n:root[data-platform=win32][data-surface-top=custom] .toolbar>:is(button,select):hover,\n:root[data-platform=win32][data-surface-bottom=custom] #statusbar :is(button,select):not(#desktops-button):hover{\n background:var(--hover)!important",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "Mac header",
+      "new": "Header",
+      "count": 1
+    },
+    {
+      "old": "Mac ",
+      "new": "",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/mouse-613-ui.js": [
+    {
+      "old": "",
+      "new": "['darwin','win32'].includes(",
+      "count": 5
+    },
+    {
+      "old": "==='darwin'",
+      "new": ")",
+      "count": 5
+    }
+  ],
+  "desktop/mouse/overlays.js": [
+    {
+      "old": "Mac",
+      "new": "desktop",
+      "count": 1
+    },
+    {
+      "old": "(N.platform==='darwin'&&d.id==='mouse-avatar-picker'||",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "d.id===",
+      "new": "['mouse-avatar-picker',",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "].includes(d.id",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/room-tabs.css": [
+    {
+      "old": "",
+      "new": ":is(",
+      "count": 63
+    },
+    {
+      "old": "",
+      "new": ",[data-platform=win32])",
+      "count": 63
+    }
+  ],
+  "desktop/mouse/room-tabs.js": [
+    {
+      "old": "",
+      "new": "!['darwin','win32'].includes(",
+      "count": 1
+    },
+    {
+      "old": "!=='darwin'",
+      "new": ")",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/settings-panel.js": [
+    {
+      "old": "avatarPrompted=true;",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": "await N.settingsReady?.();if(avatarPrompted||ticket!==profileSerial||m.privateMode||!m.ready)return false;avatarPrompted=true;",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/start-icons.js": [
+    {
+      "old": "platform===",
+      "new": "[",
+      "count": 1
+    },
+    {
+      "old": "",
+      "new": ",'win32'].includes(platform)",
+      "count": 1
+    }
+  ],
+  "desktop/mouse/start.css": [
+    {
+      "old": "",
+      "new": ":is(",
+      "count": 3
+    },
+    {
+      "old": "",
+      "new": ",[data-platform=win32])",
+      "count": 3
+    }
+  ]
+}

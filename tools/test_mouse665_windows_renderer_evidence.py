@@ -67,7 +67,7 @@ for(const version of ['6.0.60','6.0.66','6.0.650','win32',''])
             return reader.verify_manifest(self.directory, self.directory, BINDING)
 
     def test_manifest_requires_every_step_and_all_member_bytes(self):
-        self.assertEqual(self.verify_manifest()['memberCount'], 9)
+        self.assertEqual(self.verify_manifest()['memberCount'], len(reader.STEPS))
         for mutation in (lambda value: value['steps'].pop(), lambda value: value['steps'][0].update(status=1),
                          lambda value: value['steps'][0].update(args=['--no-sandbox']),
                          lambda value: value['steps'][0].update(signal='SIGKILL'),
@@ -121,12 +121,16 @@ for(const version of ['6.0.60','6.0.66','6.0.650','win32',''])
     def test_windows_orchestrator_forwards_real_platform_to_retained_readers(self):
         with patch.object(reader, 'verify_manifest', return_value={'passed': True}), \
                 patch.object(reader.shared, 'verify', return_value={'passed': True}) as shared, \
+                patch.object(reader.start65, 'verify_start_page', return_value={'passed': True}) as start, \
+                patch.object(reader.preservation65, 'verify_renderer', return_value={'passed': True}) as preservation, \
                 patch.object(reader, 'verify_rooms', return_value={'passed': True}), \
                 patch.object(reader, 'verify_settings', return_value={'passed': True}), \
                 patch.object(reader, 'verify_avatars', return_value={'passed': True}), \
                 patch.object(reader, 'verify_room_raster', return_value={'passed': True}):
             result = reader.verify(self.directory, self.directory, BINDING)
             shared.assert_called_once_with(self.directory, self.directory, BINDING, 'win32')
+            start.assert_called_once_with(self.directory/'start-page', self.directory, BINDING)
+            preservation.assert_called_once_with(self.directory/'capture-preservation65', self.directory, BINDING)
             self.assertEqual(result['schema'], 'mouse65-windows-renderer-acceptance/v1')
             self.assertIs(result['actualNative'], False)
             self.assertIs(result['actualInstalledWindows'], False)
@@ -145,6 +149,45 @@ for(const version of ['6.0.60','6.0.66','6.0.650','win32',''])
         rgba = bytearray(image['data']); rgba[((3*30)+2)*4+3] = 128
         with self.assertRaises(ValueError):
             reader.panel_hash({**image, 'data': bytes(rgba)}, proof)
+
+    def test_room_capacity_replays_production_model_and_requires_actual_reply_and_room_boundaries(self):
+        # Production Room.newPlacement supplies the portable input states;
+        # these synthetic ledgers are not renderer/native acceptance.
+        capacity_fixture = load('test_mouse665_windows_room_capacity_evidence.py')
+        produced = json.loads(subprocess.check_output(['node', '-e', capacity_fixture.FIXTURE],
+                             cwd=Path(__file__).resolve().parents[1], text=True))['proof']
+        cases = produced['cases']
+        order, resolution = ['rapid-'+str(i) for i in range(5)], [4, 1, 0, 3, 2]
+        remap = {'new-'+str(i+1): order[j] for i, j in enumerate(resolution)}
+        after = copy.deepcopy(cases[4]['after'])
+        for key in ('ids', 'main', 'placed', 'outside', 'header'):
+            after[key] = [remap.get(id_, id_) for id_ in after[key]]
+        after['slots'] = {key: remap.get(id_, id_) for key, id_ in after['slots'].items()}
+        after['classic'] = order[4]
+        after['active'] = next(key for key, value in after['slots'].items() if value == after['classic'])
+        other = {**copy.deepcopy(produced['original']), 'desktopId': 'desk-4'}
+        rows = [
+            {'name': reader.ROOM_CAPACITY_CASES[0], 'initial': produced['initial'], 'growth': cases[:13]},
+            {'name': reader.ROOM_CAPACITY_CASES[1], 'case': cases[13]},
+            {'name': reader.ROOM_CAPACITY_CASES[2], 'allPinned': cases[14], 'sibling': cases[15]},
+            {'name': reader.ROOM_CAPACITY_CASES[3], 'before': produced['initial'], 'after': after,
+             'creationOrder': order, 'replyOrder': [order[i] for i in resolution], 'resolutionOrder': resolution},
+            {'name': reader.ROOM_CAPACITY_CASES[4], 'pendingId': 'late-owned-tab', 'owner': 'desk-3', 'otherRoom': other, 'after': copy.deepcopy(other)},
+        ]
+        self.assertTrue(reader.verify_room_capacity(rows)['passed'])
+        mutations = [lambda x: x.pop(), lambda x: x[0]['growth'].pop(),
+                     lambda x: x[0]['growth'][0]['after']['slots'].update(p1='page-a'),
+                     lambda x: x[1]['case']['after'].update(tree={'id': 'p1'}),
+                     lambda x: x[2]['allPinned']['placement'].update(placed=True),
+                     lambda x: x[3]['replyOrder'].reverse(), lambda x: x[3].pop('creationOrder'),
+                     lambda x: x[3]['after'].update(classic=order[0]),
+                     lambda x: x[3]['after']['outside'].append(order[0]),
+                     lambda x: x[4]['after'].update(desktopId='desk-3'),
+                     lambda x: x[4].update(owner='desk-4')]
+        for index, mutation in enumerate(mutations):
+            invalid = copy.deepcopy(rows); mutation(invalid)
+            with self.subTest(mutation=index), self.assertRaises(ValueError):
+                reader.verify_room_capacity(invalid)
 
 
 if __name__ == '__main__':

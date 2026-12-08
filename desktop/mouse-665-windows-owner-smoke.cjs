@@ -1,6 +1,6 @@
 'use strict';
 // Installed65 integration only: each raw helper owns actual product interaction.
-// Process entries wait for an independent runner ps observation before proceeding.
+// Process entries wait for an independent held kernel-object observation.
 const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -12,6 +12,7 @@ function assertStartup(mode,startup){
  else{assert.equal(mode,'guest-read');assert.equal(startup.welcome,null);assert.ok(startup.avatar,'Logout retains the completed base welcome and presents the new guest avatar choice');}
 }
 module.exports=async function owner(ctx){
+ if(process.env.MOUSE_665_RESTORE_STATE)return require('./mouse-665-windows-workspace-restore-smoke.cjs')(ctx);
  const {app}=ctx;
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.65');
  const flags=['--mouse-665-owner-write','--mouse-665-owner-read'].filter(flag=>process.argv.includes(flag));assert.equal(flags.length,1);
@@ -55,9 +56,10 @@ module.exports=async function owner(ctx){
    delete passwordContext.actualAccountKey;delete passwordContext.accountKey;delete active.accountKey;
    const fullscreen=mode==='write'?await require('./mouse-665-windows-fullscreen-smoke.cjs')(common):null;
    const gestures=mode==='write'?await require('./mouse-665-windows-gesture-smoke.cjs')(common):null;
+   const systemMenu=mode==='write'?await require('./mouse-665-windows-system-menu-capture-smoke.cjs')(common):null;
    const finalAccount=mode==='write'?await account({...common,phase:'finish'}):active;
    assert.ok(finalAccount?.receipt);
-   result={...base,startup,checks:{account:finalAccount.receipt,passwords,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {})}};
+   result={...base,startup,checks:{account:finalAccount.receipt,passwords,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {}),...(systemMenu?{systemMenu}: {})}};
   }
   result.passed=true;result.completedAt=Date.now();
   await write(path.join(config.output,'owner-'+mode+'.json'),result);

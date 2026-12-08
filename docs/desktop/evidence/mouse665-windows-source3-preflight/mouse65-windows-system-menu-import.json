@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "base": "1625d97dce4ef499ca76cfb6d9d8b2703deb3c9a",
+  "candidate": "fa342c5201f0cd7e71070f4538e95f853268d284",
+  "temporary": "/tmp/mouse65-system-menu-merge-zng9u5fl",
+  "priorStoppedBeforeWrites": "/tmp/mouse65-system-menu-merge-su5p70qd",
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "kind": "three-way",
+      "resolution": null,
+      "beforeSha256": "4006cbb2ec9495a2061e3b3d221e65a1a72024b8acde04b4eeb381abd4c79eb0",
+      "baseSha256": "ac0269fb2679441452fbe7c9a58a1c148da2876678e70aab18f86810b5912d76",
+      "candidateSha256": "c4b279cbfd61c40a04a9e4099d842da671ed875663f3628767106a4f8d997d4b",
+      "resultSha256": "0759319b35e5c8583501eafb73cee70061c7bb982c6908f09ae06bb24b4490ab"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows-policy.h",
+      "kind": "three-way",
+      "resolution": null,
+      "beforeSha256": "cee837f4f2a4fe21fbb9126a2241126bbb1c1098dfc46503849333ca1a6b00c4",
+      "baseSha256": "cee837f4f2a4fe21fbb9126a2241126bbb1c1098dfc46503849333ca1a6b00c4",
+      "candidateSha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff",
+      "resultSha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "kind": "three-way",
+      "resolution": "take canonical expanded native state; all prior GetKeyState fields retained",
+      "beforeSha256": "98b25492598536ad9be998b11271e09a238d9c5dfd4551ce7b83c42b01a6f6c5",
+      "baseSha256": "19315aa199a59cb1cd96acddcd94760035fadfc97b072cd9a81a5883214cf36b",
+      "candidateSha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "resultSha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.test.cjs",
+      "kind": "three-way",
+      "resolution": null,
+      "beforeSha256": "bc07ca742a28e42a7f5a3832e58ce604731212ba2167e05fa2e4e8dbf00ab1a6",
+      "baseSha256": "8870e1dfcc28fdac2ef9bcc2d7901e9a5448baefbaa5ba9ef28fff30f87c43e3",
+      "candidateSha256": "bc07ca742a28e42a7f5a3832e58ce604731212ba2167e05fa2e4e8dbf00ab1a6",
+      "resultSha256": "bc07ca742a28e42a7f5a3832e58ce604731212ba2167e05fa2e4e8dbf00ab1a6"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "kind": "three-way",
+      "resolution": null,
+      "beforeSha256": "bf56038638af1782b8f8be5a80fe3b157c2a0f883d378a94b68dd8651d451e02",
+      "baseSha256": "07c1bbb658c16ecb1ba5afc270821b440e4ffc00b260091c8892a604d3d2201b",
+      "candidateSha256": "6cb67b59f273dab6ef64b18e58d98cd07ab75748307aa45256a0862b4cc56fa7",
+      "resultSha256": "724b9881e5e1bf2844a8a7b48da705e84c74da20465e56b990244a7256a34bb8"
+    },
+    {
+      "path": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "kind": "exact new file",
+      "resultSha256": "f09f26ca4d486a7c12b803943553445c31a8ef70aaf95a71b76b1d9c3b4c8188"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "kind": "exact new file",
+      "resultSha256": "1467ed43bdfaf625857517b8b7b3f1471f175130a7665df39e8ca0798ee50c23"
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "kind": "exact new file",
+      "resultSha256": "094d4e7aab51c99be3dc1e6bdfd0a8b3dd3cb429c6a64c004bf64e3d89cea687"
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-source.py",
+      "kind": "exact new file",
+      "resultSha256": "b24e30c860a345825b281daa4a23faac2698a3ed05993f87e4d740e3bc1fd9a9"
+    },
+    {
+      "path": "tools/test_mouse665_windows_system_menu_capture.py",
+      "kind": "exact new file",
+      "resultSha256": "138666dcc32fd9073bb628b9917ab8d71a99ab4d332e78d5986af1263ffafb35"
+    }
+  ],
+  "limits": {
+    "nativeExecuted": false,
+    "sourceAccepted": false,
+    "systemMenuIntegrationNotComplete": true
+  }
+}

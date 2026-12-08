@@ -40,10 +40,20 @@ function assertHeader(pane){
 }
 const order=state=>L.leaves(state.tree).map(id=>state.slots[id]||'');
 
-module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hit,capture,nativeInput,source,until,js,inputProbe,stage=()=>{},remainingMs=()=>15000,insertionMode='unplaced-tab',selectTheme=null}){
+module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hit,capture,nativeInput,source,until,js,inputProbe,stage=()=>{},remainingMs=()=>15000,insertionMode='unplaced-tab',selectTheme=null,ownerScope=null}){
  const {app,win,browser}=ctx,report={schema:1,source:'Installed native split, chooser, held drag and divider controls',ok:false,headers:[]};
  const reorderPlaced=insertionMode==='placed-tab-reorder';assert.ok(reorderPlaced||insertionMode==='unplaced-tab');
- if(reorderPlaced){assert.equal(process.platform,'win32');assert.equal(app.getVersion(),'6.0.64');}
+ if(reorderPlaced){
+  assert.equal(process.platform,'win32');
+  if(ownerScope===null)assert.equal(app.getVersion(),'6.0.64');
+  else{
+   assert.deepEqual(ownerScope,{platform:'win32',version:'6.0.65'},'Only the explicit Windows65 caller owns the current placed-tab route');
+   assert.equal(app.getVersion(),ownerScope.version);
+   const renderer=await js('({platform:MouseNative.platform,version:MouseNative.version})');
+   assert.deepEqual(renderer,ownerScope,'The placed-tab renderer must match the installed caller');
+   report.owner={platform:process.platform,version:app.getVersion(),renderer};
+  }
+ }
  part.layout=report;
  const mark=(name,detail={})=>{report.stage=name;stage(name,detail);};
  const nativeButton=process.platform==='darwin'?require('./mouse-native-menu.node'):require('./mouse-platform.node');

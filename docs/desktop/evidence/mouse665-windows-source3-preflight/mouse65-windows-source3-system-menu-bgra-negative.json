@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "oldSource": "fa342c5201f0cd7e71070f4538e95f853268d284",
+  "oldReaderSha256": "094d4e7aab51c99be3dc1e6bdfd0a8b3dd3cb429c6a64c004bf64e3d89cea687",
+  "currentReaderSha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4",
+  "productionDecoderSha256": "5924aa3418f41ef1348c135a3e260c490f0260b930ae56655e945b47e9fccf6c",
+  "fixture": "complete portable receipt and21 generated originals; no Win32 execution",
+  "baseline": {
+    "accepted": false,
+    "message": "Windows65 capture input: decoded original pixel hash differs"
+  },
+  "current": {
+    "schema": "mouse65-windows-system-menu-capture/v1",
+    "passed": true,
+    "caseCount": 8,
+    "proofSha256": "e6a00533de7ef733e35335ab60ea3f420c27376c6950269297e23d17832fb227",
+    "startedAt": 2,
+    "completedAt": 900
+  },
+  "files": 21,
+  "nativeExecuted": false,
+  "physicalUserDeviceVerified": false
+}

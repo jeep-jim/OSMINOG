@@ -1,0 +1,39 @@
+diff --git a/desktop/mouse-665-native-capture-priority.test.cjs b/desktop/mouse-665-native-capture-priority.test.cjs
+index 1caed905..501674c2 100644
+--- a/desktop/mouse-665-native-capture-priority.test.cjs
++++ b/desktop/mouse-665-native-capture-priority.test.cjs
+@@ -112,6 +112,20 @@ test('a new own menu during a serial-zero OS read is preserved without completio
+   assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
+  });
+ });
++test('an OS read rejection preserves a newly opened own menu and reports only status',async t=>{
++ for(const platform of ['darwin','win32'])await t.test(platform,async()=>{
++  const f=fixture(platform);f.service.test=false;await f.service.init();f.service.nativePriority=f.native;
++  let state={owned:true,menuCount:0,windowNumber:42,menuBeganAt:0,screenAlreadyAllowed:true},reject;
++  f.native.capturePriorityState=()=>({...state});
++  f.service.acquire=()=>new Promise((resolve,no)=>{reject=no;});f.service.openEditor=async()=>f.events.push('editor');
++  const pending=f.service.request();assert.equal(typeof reject,'function');
++  state={...state,menuCount:1,menuBeganAt:2000};reject(Error('controlled OS acquisition failure'));await pending;
++  assert.equal(f.service.lastError,'controlled OS acquisition failure');assert.equal(state.menuCount,1);
++  assert.equal(f.events.some(row=>Array.isArray(row)&&row[0]==='finish'),false);assert.equal(f.events.includes('editor'),false);assert.equal(f.events.includes('modal'),false);
++  assert.equal(f.events.filter(row=>Array.isArray(row)&&row[0]==='status-error').length,1);
++  assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
++ });
++});
+ test('ordinary no-menu and external-desktop reads still open their original frame',async t=>{
+  for(const platform of ['darwin','win32'])for(const state of [null,{owned:true,menuCount:0},{owned:false,menuCount:0},{owned:false,menuCount:1}])await t.test(platform+'/'+JSON.stringify(state),async()=>{
+   const f=fixture(platform);f.service.test=false;await f.service.init();
+diff --git a/desktop/mouse-global-capture.cjs b/desktop/mouse-global-capture.cjs
+index ec4dd4db..d52ed44f 100644
+--- a/desktop/mouse-global-capture.cjs
++++ b/desktop/mouse-global-capture.cjs
+@@ -134,6 +134,9 @@ class GlobalCapture {
+    this.finishNativePriority(nativeRequest?.serial||0,true);nativeRequest=null;
+    await this.openEditor(display);this.lastError='';
+   }catch(error){
++   // Acquisition can also reject after a new menu opens. Preserve that current
++   // menu before deciding whether an error may use a modal presentation.
++   if(!nativeRequest&&!nativeMenuSource&&!nativeMenuAppeared){const after=this.nativePriority?.capturePriorityState();nativeMenuAppeared=!!after?.owned&&after.menuCount>0;}
+    const nativeFailure=!!nativeRequest||!!nativeMenuSource||nativeMenuAppeared;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}
+    this.pending=null;
+    if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;

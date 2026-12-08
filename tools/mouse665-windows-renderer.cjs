@@ -12,16 +12,18 @@ const STEPS=[
  ['own-site-theme','tools/mouse-own-site-theme-ui-check.cjs','MOUSE_OWN_SITE_THEME_UI_OUTPUT'],
  ['documents','tools/mouse-documents-ui-check.cjs','MOUSE_DOCUMENTS_UI_OUTPUT'],
  ['input-anchor','tools/mouse-input-anchor-ui-check.cjs','MOUSE_INPUT_ANCHOR_UI_OUTPUT'],
- ['capture64','tools/mouse664-capture-ui-check.cjs','MOUSE_664_CAPTURE_UI_OUTPUT']
+ ['capture64','tools/mouse664-capture-ui-check.cjs','MOUSE_664_CAPTURE_UI_OUTPUT'],
+ ['start-page','tools/mouse-start-ui-check.cjs','MOUSE_START_UI_OUTPUT'],
+ ['capture-preservation65','tools/mouse665-capture-preservation-ui-check.cjs','MOUSE_665_CAPTURE_PRESERVATION_OUTPUT']
 ];
 const EXTRA_SOURCES=[
- 'desktop/mouse-desktops.cjs','desktop/mouse-notebook.cjs','desktop/mouse-profile-context.cjs',
+ 'desktop/mouse-665-windows-capture-preservation-smoke.cjs','desktop/mouse-desktops.cjs', 'desktop/mouse-665-room-capacity-smoke.cjs','desktop/mouse-notebook.cjs','desktop/mouse-profile-context.cjs',
  'desktop/mouse-page-theme.cjs','desktop/mouse-page-preload.cjs','desktop/mouse-input-language.cjs',
  'desktop/mouse-documents.cjs','desktop/mouse-document-zip.cjs','desktop/mouse-document-images.cjs',
  'desktop/mouse-document-fixtures.cjs','desktop/mouse-662-documents-smoke.cjs','desktop/mouse-flash-crypto.js',
  'tools/mouse-port-ui-check.cjs','tools/mouse665-windows-renderer.cjs','tools/mouse665-windows-renderer-evidence.py',
  'tools/mouse662-renderer-evidence.py','tools/mouse665-windows-renderer-shared.py','tools/mouse664-capture-evidence.py',
- 'tools/mouse660-avatar-pixels.py',
+ 'tools/mouse660-avatar-pixels.py','tools/mouse665-windows-start-evidence.py', 'tools/mouse665-windows-room-capacity-evidence.py', 'tools/mouse665-windows-retained-631-acceptance.py','tools/mouse665-windows-capture-preservation-evidence.py','tools/mouse665-windows-owner-pixels.py','tools/mouse665-windows-common.py',
  ...['site.css','site.js','i18n.js','language-picker.js','language-picker.css','favicon.svg','favicon-dark.svg','fonts/MouseGrid.ttf'].map(name=>'website/'+name)
 ];
 function files(directory,prefix=''){

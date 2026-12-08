@@ -322,7 +322,7 @@ def run(options):
                 output / name, package, source_tree, binding, execution)
         command('owner', [sys.executable, tools / 'mouse665-windows-owner-native.py', '--executable', executable,
                          '--package', package, '--source-tree', source_tree, '--source', options.source, '--run', options.run,
-                         '--attempt', options.attempt, '--output', output / 'owner'], output, 1320, 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS')
+                         '--attempt', options.attempt, '--output', output / 'owner'], output, 1680, 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS')
         summary['owner'] = load('mouse665-windows-owner-native.py', source_tree).verify(output / 'owner', package, source_tree, binding, execution)
         summary['ownerContinuityVerified'] = True
         command('account-upgrade', [sys.executable, tools / 'mouse665-windows-account-upgrade.py', '--executable', executable,

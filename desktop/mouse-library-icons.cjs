@@ -12,7 +12,7 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
  const cache=new Map(),waiting=[];let active=0;
  function drain(){while(active<4&&waiting.length){active++;const {job,resolve}=waiting.shift();Promise.resolve().then(job).catch(()=> '').then(resolve).finally(()=>{active--;drain()});}}
  function queued(job){return new Promise(resolve=>{waiting.push({job,resolve});drain()});}
- function cached(key,job){const old=cache.get(key);if(old&&Date.now()-old.at<300000)return old.promise;if(cache.size>=256)cache.delete(cache.keys().next().value);const promise=queued(job);cache.set(key,{at:Date.now(),promise});return promise;}
+ function cached(key,job,retry=false){const old=cache.get(key);if(old&&(!old.settled||!retry&&Date.now()-old.at<300000))return old.promise;if(cache.size>=256)cache.delete(cache.keys().next().value);const promise=queued(job),entry={at:Date.now(),promise,settled:false};cache.set(key,entry);promise.then(()=>{entry.settled=true;});return promise;}
  async function fetchIcon(url){
   const data=/^data:([^;]+);base64,(.+)$/.exec(url);
   if(data)return faviconData(Buffer.from(data[2],'base64'),data[1],nativeImage);
@@ -22,14 +22,20 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
   try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>131072)return '';chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});}
   return faviconData(Buffer.concat(chunks),response.headers.get('content-type'),nativeImage);
  }
- async function site(value){
+ async function site(value,retry=false){
   const url=webURL(value);if(!url)return '';
   const entries=[...(library.data.bookmarks||[]),...(library.data.history||[])];
   const row=entries.find(x=>x.url===url);if(!row)return '';
   const origin=new URL(url).origin;
   const known=iconURL(row.favicon)||iconURL(entries.find(x=>{try{return x.favicon&&new URL(x.url).origin===origin}catch{return false}})?.favicon);
   const fallback=new URL('/favicon.ico',url).href;
-  return cached('site:'+(known||fallback),async()=>{const value=known?await fetchIcon(known).catch(()=> ''):'';return value||(known!==fallback?await fetchIcon(fallback):'');});
+  return cached('site:'+(known||fallback),async()=>{const value=known?await fetchIcon(known).catch(()=> ''):'';return value||(known!==fallback?await fetchIcon(fallback):'');},retry);
+ }
+ async function provider(id,retry=false){
+  // The renderer selects a known provider ID, never a caller-supplied URL.
+  const engine=require('./mouse-search.cjs').ENGINES.find(row=>row.id===id);
+  if(!engine)return '';
+  return cached('provider:'+engine.id,()=>fetchIcon(new URL('/favicon.ico',engine.home).href),retry);
  }
  async function download(id){
   const row=(library.data.downloads||[]).find(x=>x.id===id);
@@ -61,6 +67,6 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
    const scale=Math.min(1,480/s.width,320/s.height);return image.resize({width:Math.max(1,Math.round(s.width*scale)),height:Math.max(1,Math.round(s.height*scale))}).toDataURL();
   });
  }
- return{site,download,preview};
+ return{site,provider,download,preview};
 }
 module.exports={createIcons,iconURL};

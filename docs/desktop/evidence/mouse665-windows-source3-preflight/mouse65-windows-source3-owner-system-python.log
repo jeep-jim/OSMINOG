@@ -1,0 +1,10 @@
+test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest (test_mouse665_windows_owner_evidence.OwnerFeatureContracts.test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest) ... ok
+test_account_logout_cannot_reuse_owned_partition_or_change_previous_files (test_mouse665_windows_owner_evidence.OwnerFeatureContracts.test_account_logout_cannot_reuse_owned_partition_or_change_previous_files) ... ok
+test_password_save_and_view_bind_real_encrypted_files_across_distinct_processes (test_mouse665_windows_owner_evidence.OwnerFeatureContracts.test_password_save_and_view_bind_real_encrypted_files_across_distinct_processes) ... ok
+test_real_server_ledger_binds_cold_denial_and_explicit_logout_revocation (test_mouse665_windows_owner_evidence.OwnerFeatureContracts.test_real_server_ledger_binds_cold_denial_and_explicit_logout_revocation) ... ok
+test_staged_remote_grid_name_and_pin_conflict_is_mandatory_and_cold_bound (test_mouse665_windows_owner_evidence.OwnerFeatureContracts.test_staged_remote_grid_name_and_pin_conflict_is_mandatory_and_cold_bound) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 15.116s
+
+OK

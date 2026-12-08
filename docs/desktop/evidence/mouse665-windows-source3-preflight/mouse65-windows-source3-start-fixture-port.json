@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "source": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+  "path": "desktop/mouse-638-start-paint.test.cjs",
+  "beforeSha256": "5997deadb9a0eb45af5e19c6d021dbd96de873af897414586fd444cf895f5cc9",
+  "afterSha256": "d21a77a5d7d3f57281e31cffd3cd797c360d82ef74382b4d086cca24b52607f2",
+  "afterBytes": 4813,
+  "exactCanonicalBytes": true,
+  "reason": "Final mandatory Node run exercised new startIcons.refresh; controlled paint DOM needed canonical querySelectorAll and exact icon-owner refresh assertion. Production unchanged."
+}

@@ -1,0 +1,53 @@
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (239.085149ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (255.00339ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (12.396721ms)
+✔ failed acquisition releases the request without dismissing its native source menu (1.766028ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.698811ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (3.110982ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✔ darwin (1.14296ms)
+  ✔ win32 (0.37872ms)
+✔ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (2.166602ms)
+▶ an OS read rejection preserves a newly opened own menu and reports only status
+  ✔ darwin (0.772072ms)
+  ✔ win32 (0.291108ms)
+✔ an OS read rejection preserves a newly opened own menu and reports only status (1.685948ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.73717ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.401915ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.280522ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.27282ms)
+  ✔ win32/null (0.237477ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.182815ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.165759ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.151207ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (3.51485ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (0.891222ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (2.193071ms)
+▶ the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read
+  ✔ legacy (0.627505ms)
+  ✔ native (5.390946ms)
+✔ the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read (6.389348ms)
+▶ actual no-menu and foreign desktop consent requests retain picker and cancellation behavior
+  ✔ {"choose":false,"state":null} (0.424319ms)
+  ✔ {"choose":false,"state":{"owned":true,"menuCount":0}} (0.185509ms)
+  ✔ {"choose":false,"state":{"owned":false,"menuCount":1}} (0.333873ms)
+  ✔ {"choose":true,"state":null} (0.136886ms)
+  ✔ {"choose":true,"state":{"owned":true,"menuCount":0}} (0.124548ms)
+  ✔ {"choose":true,"state":{"owned":false,"menuCount":1}} (0.114973ms)
+✔ actual no-menu and foreign desktop consent requests retain picker and cancellation behavior (1.837225ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (0.919805ms)
+✔ global Ctrl+A registers without capturing at startup and is released on quit (2.401284ms)
+✔ screen permission denied is explicit and never bypassed (1.920931ms)
+✔ capture happens before showing editor, concurrent presses are coalesced, close clears frame (1.12964ms)
+✔ shortcut collision is visible and disabling is persisted; untrusted calls cannot capture (0.993506ms)
+✔ capture suspension begins before acquisition and ends once on cancellation or failure (1.190923ms)
+✔ a stale editor close cannot release the current capture suspension (0.412431ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 745.430777

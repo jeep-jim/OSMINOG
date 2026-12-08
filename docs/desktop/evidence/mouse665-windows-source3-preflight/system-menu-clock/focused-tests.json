@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/test_mouse665_windows_system_menu_capture.py",
+    "-v"
+  ],
+  "cwd": "/tmp/mouse65-windows-system-menu-clock",
+  "exitCode": 0,
+  "durationSeconds": 0.770021915435791,
+  "python": "3.12.16",
+  "nativeExecuted": false,
+  "log": {
+    "path": "/tmp/mouse65-system-menu-clock-proof-ardvmt_c/focused-tests.log",
+    "bytes": 2427,
+    "sha256": "d99a10869f023e7c4db125e897ca0640b70c34cd179da6a56feea7562290a219"
+  }
+}

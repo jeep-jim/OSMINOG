@@ -1,0 +1,56 @@
+✔ Desktop visible rooms and Home labels survive Russian-English-Russian changes · darwin (9.222232ms)
+✔ Desktop visible rooms and Home labels survive Russian-English-Russian changes · win32 (3.168164ms)
+✔ only the exact saved default for the matching room id gets a display alias · darwin (3.347012ms)
+✔ only the exact saved default for the matching room id gets a display alias · win32 (2.497332ms)
+✔ a real partial Desktop bank creates localizable missing rooms and preserves its saved room across reload · darwin (8.402326ms)
+✔ a real partial Desktop bank creates localizable missing rooms and preserves its saved room across reload · win32 (2.083323ms)
+✔ padding preserves all saved names and retains legacy Linux defaults (5.730644ms)
+✔ custom room names are literal even when they match product labels · darwin (2.000499ms)
+✔ custom room names are literal even when they match product labels · win32 (2.422ms)
+✔ Linux keeps its existing vocabulary and technical window title (2.4026ms)
+✔ window history descriptions and new appearance labels have complete English text · darwin (2.605313ms)
+✔ window history descriptions and new appearance labels have complete English text · win32 (2.406697ms)
+✔ Files markup no longer loads a room-sharing viewer or capture controls (2.143293ms)
+✔ Home capacity keeps irregular leaf order and holes, with only outside main windows below (4.379785ms)
+✔ Home empty capacity never promotes background windows and a full room does not duplicate them (2.769538ms)
+✔ current installed Windows64 picker is the exact shipped twelve-provider catalog with real selection and private state (74.334054ms)
+✔ all twelve shipped providers resolve to independent exact HTTPS destinations without changing the four-provider sync wire (1.968171ms)
+✔ current picker refuses an arbitrary, reordered, incomplete or foreign renderer catalog while legacy four stay strict (75.813675ms)
+✔ async real-input driver waits for the application acknowledgement before each next key (38.896776ms)
+✔ failed modifier observation aborts without sending S and keeps the native child cleanup path (1.929764ms)
+✔ helper refuses a different HWND and invalid scope before launching native input (0.657633ms)
+✔ input does not take ownership of an already held shortcut key or another smoke scope (0.613096ms)
+✔ actual Windows adapter and GlobalCapture keep the native popup until its original acquisition resolves (6.576508ms)
+✔ actual Windows native capture failure returns ownership to the unchanged menu and no editor (1.558359ms)
+✔ a passive popup close listener precedes the actual production native-menu lifecycle callback (0.549671ms)
+✔ native menu pixels use measured physical bounds and unchanged stable-difference thresholds (16.193178ms)
+✔ source-menu state binds the actual process UI thread HWND and unchanged menu epoch (1.98735ms)
+✔ native menu sidecar is invoked once with structured arguments and refuses mixed or failed output (1.394814ms)
+✔ only an explicit exact Windows65 identity selects the current neutral workspace palette (3.937644ms)
+✔ the independent default palette agrees with actual appearance code for white tone0,25,100 (4.493695ms)
+✔ temperature and explicit workspace colors remain production settings, not neutral fixture constants (3.524697ms)
+✔ actual retained callers pass the measured application platform to both palette helpers (5.944674ms)
+✔ actual638 producer rejects the legacy light seam and retains every independent pixel target (7.597764ms)
+✔ actual638 producer preserves non-Windows and nonexact-version palette decisions (4.738812ms)
+✔ focused Win65 actual palette import matches production light rounded corners (8.331681ms)
+✔ focused Win65 actual palette import matches production dark rounded corners (3.571737ms)
+✔ focused corner regression retains the exact old-import counterexample in both themes (20.368494ms)
+ℹ {"modeledOnly":true,"theme":"light","oldExpected":[199,207,223],"product":[216,216,216],"maxChannelDelta":17,"tolerance":12}
+ℹ {"modeledOnly":true,"theme":"dark","oldExpected":[67,83,107],"product":[53,67,87],"maxChannelDelta":20,"tolerance":12}
+✔ focused expanded pages, Nora omission, sampling bounds and original twelve-channel limit remain strict (12.711346ms)
+✔ the unchanged generic focused caller and omitted or foreign palette owners retain historical decisions (5.994938ms)
+✔ compiled production filter distinguishes footer, staggered chord, Alt cancellation and paired releases (241.186966ms)
+✔ only explicit own-window popups are observed; public return/callback receiver and arguments are preserved (2.000509ms)
+✔ failed and stale captures keep the open menu; accepted OS-frame completion closes that same popup once (0.50182ms)
+✔ a stale original popup callback cannot end a newer menu instance (0.452486ms)
+✔ cleanup preserves another installed wrapper and unrelated menu listeners (0.40183ms)
+✔ disposing and reinstalling behind a newer wrapper keeps each original chain and observes the menu once (0.390033ms)
+﹣ actual Windows addon refuses malformed and foreign HWNDs before installing any hook (0.224846ms) # SKIP
+ℹ tests 46
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 392.150243

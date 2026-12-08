@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "records": [
+    {
+      "path": "infra/mouse-services/public-probe.py",
+      "beforeSha256": "20da3dd3d0dacf1c77d5cfb68c8baa7ebc1fa515868061492da47addd11ed989",
+      "afterSha256": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024",
+      "size": 9121,
+      "exactCanonicalBytes": true
+    },
+    {
+      "path": "infra/mouse-services/test_public_probe65.py",
+      "beforeSha256": "35e72a25826d2ec3ae6a3bed434414b7ebe90255862e88f9c37da80f534cbdf0",
+      "afterSha256": "2bca95f319d24b02fcdcd83535ce0126273b92e31a3618a210a022fb792c3d88",
+      "size": 11430,
+      "exactCanonicalBytes": true
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "beforeSha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505",
+      "afterSha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254",
+      "change": "Only --attempts 3 for whole timeout-only observations; existing required job dependencies unchanged"
+    }
+  ],
+  "networkExecuted": false
+}

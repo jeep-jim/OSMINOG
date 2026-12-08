@@ -10,6 +10,9 @@
 #include "mouse-native/pane-corner-gradient-napi.h"
 void installMouseInputLanguage(napi_env env,napi_value exports);
 static void clearPaneTrim();
+static void observeMouseScroll();
+static void clearMouseScroll();
+static void cancelMouseScroll();
 #include <initializer_list>
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
@@ -153,16 +156,17 @@ static napi_value install(napi_env e,napi_callback_info info){
  if(!NSThread.isMainThread||n!=1){napi_throw_error(e,nullptr,"Main UI thread and native handle required");return nullptr;}
  NSWindow* w=windowFrom(e,args[0]);if(!w){napi_throw_error(e,nullptr,"Invalid native window");return nullptr;}
  clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
- observeAccountMouse();
+ observeAccountMouse();observeMouseScroll();
  NSNotificationCenter* c=NSNotificationCenter.defaultCenter;
  [observers addObject:[c addObserverForName:NSApplicationDidUpdateNotification object:NSApp queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(titleDiagnosticsEnabled)titleUpdateNotifications++;queueTitleChrome();}]];
 
+ [observers addObject:[c addObserverForName:NSWindowDidResignKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){cancelMouseScroll();}]];
  [observers addObject:[c addObserverForName:NSWindowWillEnterFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){savedOptions=NSApp.presentationOptions;hasSaved=YES;}]];
  [observers addObject:[c addObserverForName:NSWindowDidEnterFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){dispatch_async(dispatch_get_main_queue(),^{ensureSystemMenu();});}]];
  [observers addObject:[c addObserverForName:NSWindowDidBecomeKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){ensureSystemMenu();}]];
  [observers addObject:[c addObserverForName:NSWindowWillExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){restoreHover();}]];
  [observers addObject:[c addObserverForName:NSWindowDidExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){menuHeld=NO;windowCorners();if(hasSaved){@try{NSApp.presentationOptions=savedOptions;}@catch(NSException* e){}hasSaved=NO;}}]];
- [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
+ [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
  return state(e,info);
 }
 static napi_value reveal(napi_env e,napi_callback_info info){
@@ -187,6 +191,10 @@ static bool nativeInputProbeAllowed(){
  // Owner feedback has its own isolated installed verification process.
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-smoke-write"]||
+   ([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]&&
+    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-write"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-read"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-fullscreen-smoke"]))||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
@@ -228,6 +236,10 @@ static bool nativePresentationProbeAllowed(){
  const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
+   ([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]&&
+    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-write"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-owner-read"]||
+     [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-665-fullscreen-smoke"]))||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]||
@@ -481,6 +493,7 @@ static void collectDialogButtons(napi_env e,NSView* view,napi_value result,uint3
    if(rect.size.width>0&&rect.size.height>0){
     napi_value item,label,bounds,source,windowTitle;napi_create_object(e,&item);napi_create_object(e,&bounds);napi_create_string_utf8(e,title.UTF8String,NAPI_AUTO_LENGTH,&label);napi_set_named_property(e,item,"title",label);
     number(e,bounds,"x",NSMinX(rect));number(e,bounds,"y",primaryTop-NSMaxY(rect));number(e,bounds,"width",rect.size.width);number(e,bounds,"height",rect.size.height);napi_set_named_property(e,item,"bounds",bounds);boolean(e,item,"enabled",button.enabled);number(e,item,"pid",NSProcessInfo.processInfo.processIdentifier);
+    number(e,item,"windowNumber",button.window.windowNumber);boolean(e,item,"defaultButton",button.window.defaultButtonCell==button.cell);number(e,item,"keyEquivalent",button.keyEquivalent.length?[button.keyEquivalent characterAtIndex:0]:0);
     napi_create_string_utf8(e,"Cocoa",NAPI_AUTO_LENGTH,&source);napi_set_named_property(e,item,"source",source);napi_create_string_utf8(e,button.window.title.UTF8String?:"",NAPI_AUTO_LENGTH,&windowTitle);napi_set_named_property(e,item,"windowTitle",windowTitle);
     napi_set_element(e,result,count++,item);
    }
@@ -537,6 +550,7 @@ static napi_value testRightClick(napi_env e,napi_callback_info info){
  for(CGEventType type : {kCGEventMouseMoved,kCGEventRightMouseDown,kCGEventRightMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonRight);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
+#include "mouse-native/test-escape-observer.h"
 static napi_value testKey(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()){napi_throw_error(e,nullptr,"Key probe is CI smoke-only");return nullptr;}
  size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char key[16];
@@ -547,20 +561,22 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  else if(!std::strcmp(key,"DOWN"))code=125;else if(!std::strcmp(key,"UP"))code=126;
  else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;
  else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"CAPTURE")){code=0;modifiers=kCGEventFlagMaskControl;}
  else if(!std::strcmp(key,"PASTE")){code=9;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"COPY")){code=8;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"SAVE")){code=1;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"NEW_TAB")){code=17;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"FIND")){code=3;modifiers=kCGEventFlagMaskCommand;}else valid=false;
  if(!valid){napi_throw_error(e,nullptr,"Unsupported native menu key");return nullptr;}
  // Create the complete pair before posting: a failed allocation must never
  // leave a modifier-bearing key down without its matching release.
  CGEventRef events[2]={CGEventCreateKeyboardEvent(nullptr,code,true),CGEventCreateKeyboardEvent(nullptr,code,false)};
  if(!events[0]||!events[1]){for(CGEventRef event:events)if(event)CFRelease(event);napi_throw_error(e,nullptr,"Native key event unavailable");return nullptr;}
- for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
+ for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);markMouseEscapePost(events[index]);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 static bool nativeTypingProbeAllowed(){
- const char* typing=std::getenv([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.64"]?"MOUSE_664_NATIVE_TYPING":"MOUSE_663_NATIVE_TYPING");
+ const char* typing=std::getenv([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]?"MOUSE_665_NATIVE_TYPING":[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.64"]?"MOUSE_664_NATIVE_TYPING":"MOUSE_663_NATIVE_TYPING");
  return nativeInputProbeAllowed()&&typing&&std::strcmp(typing,"1")==0&&
   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]&&
   NSThread.isMainThread&&NSApp.isActive&&mouseWindow&&mouseWindow.isKeyWindow&&NSApp.keyWindow==mouseWindow;
@@ -714,11 +730,15 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
  if(failure){napi_throw_error(e,nullptr,failure);return nullptr;}return result;
 }
 #include "mouse-native/color-sampler-napi.h"
+#include "mouse-native/desktop-wheel-napi.h"
+#include "mouse-native/capture-priority-napi.h"
 static napi_value init(napi_env e,napi_value exports){
+ napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);
+ mouse_capture_native::exports(e,exports);
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
- napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

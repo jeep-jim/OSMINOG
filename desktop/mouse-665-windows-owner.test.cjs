@@ -23,13 +23,13 @@ test('owner startup distinguishes a new installation, signed restart and explici
  for(const [mode,value]of [['write',{welcome:null,avatar:receipt}],['read',{welcome:receipt,avatar:null}],['read',{welcome:null,avatar:receipt}],['guest-read',{welcome:receipt,avatar:receipt}],['guest-read',{welcome:null,avatar:null}],['other',{welcome:null,avatar:receipt}]])assert.throws(()=>assertStartup(mode,value));
 });
 
-test('actual Windows owner route seals the surviving account pages after both installed presentation helpers',async()=>{
+test('actual Windows owner route seals surviving account pages after all installed presentation and menu helpers',async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-owner-smoke.cjs'),'utf8'),start=source.indexOf("   const fullscreen=mode==='write'?"),end=source.indexOf('\n  }\n  result.passed=true;',start);assert.ok(start>=0&&end>start);
  for(const mode of ['write','read']){
   const calls=[],common={owned:true},active={receipt:{sealed:'cold'}},passwords={passed:true};let views=0;
-  const context={mode,common,active,passwords,base:{mode},startup:{welcome:null,avatar:null},assert,require:name=>async value=>{assert.equal(value,common);assert.ok(['./mouse-665-windows-fullscreen-smoke.cjs','./mouse-665-windows-gesture-smoke.cjs'].includes(name));calls.push(name);views++;return{passed:true};},account:async value=>{assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,phase:'finish'});calls.push('seal');return{receipt:{sealed:views}};}};
+  const context={mode,common,active,passwords,base:{mode},startup:{welcome:null,avatar:null},assert,require:name=>async value=>{assert.equal(value,common);assert.ok(['./mouse-665-windows-fullscreen-smoke.cjs','./mouse-665-windows-gesture-smoke.cjs','./mouse-665-windows-system-menu-capture-smoke.cjs'].includes(name));calls.push(name);views++;return{passed:true};},account:async value=>{assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,phase:'finish'});calls.push('seal');return{receipt:{sealed:views}};}};
   const result=await vm.runInNewContext('(async()=>{let result;'+source.slice(start,end)+'return result;})()',context);
-  if(mode==='write'){assert.deepEqual(calls,['./mouse-665-windows-fullscreen-smoke.cjs','./mouse-665-windows-gesture-smoke.cjs','seal']);assert.equal(result.checks.account.sealed,2);assert.equal(result.checks.gestures.passed,true);assert.equal(result.checks.fullscreen.passed,true);}
+  if(mode==='write'){assert.deepEqual(calls,['./mouse-665-windows-fullscreen-smoke.cjs','./mouse-665-windows-gesture-smoke.cjs','./mouse-665-windows-system-menu-capture-smoke.cjs','seal']);assert.equal(result.checks.account.sealed,3);assert.equal(result.checks.gestures.passed,true);assert.equal(result.checks.fullscreen.passed,true);assert.equal(result.checks.systemMenu.passed,true);}
   else{assert.deepEqual(calls,[]);assert.equal(result.checks.account,active.receipt);assert.equal(Object.hasOwn(result.checks,'gestures'),false);}
  }
 });

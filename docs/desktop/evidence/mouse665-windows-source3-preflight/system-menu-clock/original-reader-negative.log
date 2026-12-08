@@ -1,0 +1,56 @@
+test_round_to_floor_edges_allow_only_one_millisecond (__main__.InputTests.test_round_to_floor_edges_allow_only_one_millisecond) ... 
+  test_round_to_floor_edges_allow_only_one_millisecond (__main__.InputTests.test_round_to_floor_edges_allow_only_one_millisecond) (edge='phase-after', delta=1) ... ERROR
+  test_round_to_floor_edges_allow_only_one_millisecond (__main__.InputTests.test_round_to_floor_edges_allow_only_one_millisecond) (edge='space-post', delta=1) ... ERROR
+test_fractional_native_menu_begin_preserves_its_existing_contract (__main__.InputTests.test_fractional_native_menu_begin_preserves_its_existing_contract) ... 
+  test_fractional_native_menu_begin_preserves_its_existing_contract (__main__.InputTests.test_fractional_native_menu_begin_preserves_its_existing_contract) (posted=25) ... ERROR
+
+======================================================================
+ERROR: test_round_to_floor_edges_allow_only_one_millisecond (__main__.InputTests.test_round_to_floor_edges_allow_only_one_millisecond) (edge='phase-after', delta=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-system-menu-clock/tools/test_mouse665_windows_system_menu_capture.py", line 178, in test_round_to_floor_edges_allow_only_one_millisecond
+    reader.verify_opening(row, OWNER)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-system-menu-capture-evidence.py", line 106, in verify_opening
+    keys.verify_sequence(opening.get('input'), req, phase)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-capture-input-evidence.py", line 131, in verify_sequence
+    need(all(integer(value, 1) for value in times) and times == sorted(times), 'a next key was posted before Mouse acknowledged the prior phase')
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-capture-input-evidence.py", line 35, in need
+    raise ValueError('Windows65 capture input: ' + message)
+ValueError: Windows65 capture input: a next key was posted before Mouse acknowledged the prior phase
+
+======================================================================
+ERROR: test_round_to_floor_edges_allow_only_one_millisecond (__main__.InputTests.test_round_to_floor_edges_allow_only_one_millisecond) (edge='space-post', delta=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-system-menu-clock/tools/test_mouse665_windows_system_menu_capture.py", line 178, in test_round_to_floor_edges_allow_only_one_millisecond
+    reader.verify_opening(row, OWNER)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-system-menu-capture-evidence.py", line 106, in verify_opening
+    keys.verify_sequence(opening.get('input'), req, phase)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-capture-input-evidence.py", line 139, in verify_sequence
+    on_phase(record, state, frozenset(held), index)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-system-menu-capture-evidence.py", line 105, in phase
+    need(record['native']['postedAt'] <= initial['menuBeganAt'] <= record['checkedAt'], 'actual menu entry is not correlated with the posted Space key')
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-capture-input-evidence.py", line 35, in need
+    raise ValueError('Windows65 capture input: ' + message)
+ValueError: Windows65 capture input: actual menu entry is not correlated with the posted Space key
+
+======================================================================
+ERROR: test_fractional_native_menu_begin_preserves_its_existing_contract (__main__.InputTests.test_fractional_native_menu_begin_preserves_its_existing_contract) (posted=25)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-system-menu-clock/tools/test_mouse665_windows_system_menu_capture.py", line 200, in test_fractional_native_menu_begin_preserves_its_existing_contract
+    reader.verify_opening(row, OWNER)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-system-menu-capture-evidence.py", line 106, in verify_opening
+    keys.verify_sequence(opening.get('input'), req, phase)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-capture-input-evidence.py", line 139, in verify_sequence
+    on_phase(record, state, frozenset(held), index)
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-system-menu-capture-evidence.py", line 105, in phase
+    need(record['native']['postedAt'] <= initial['menuBeganAt'] <= record['checkedAt'], 'actual menu entry is not correlated with the posted Space key')
+  File "/tmp/mouse65-windows-system-menu-clock/tools/mouse665-windows-capture-input-evidence.py", line 35, in need
+    raise ValueError('Windows65 capture input: ' + message)
+ValueError: Windows65 capture input: actual menu entry is not correlated with the posted Space key
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+FAILED (errors=3)

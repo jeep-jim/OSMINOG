@@ -1,0 +1,16 @@
+test_frame_exists_before_owned_cancel_and_actual_exit (test_mouse665_windows_system_menu_capture.CompletionTests.test_frame_exists_before_owned_cancel_and_actual_exit) ... ok
+test_rejects_early_exit_stale_serial_and_integer_aliases (test_mouse665_windows_system_menu_capture.CompletionTests.test_rejects_early_exit_stale_serial_and_integer_aliases) ... ok
+test_actual_alt_space_order_has_ack_before_each_next_phase (test_mouse665_windows_system_menu_capture.InputTests.test_actual_alt_space_order_has_ack_before_each_next_phase) ... ok
+test_opening_rejects_collapsed_keys_wrong_lifetime_or_fabricated_bar (test_mouse665_windows_system_menu_capture.InputTests.test_opening_rejects_collapsed_keys_wrong_lifetime_or_fabricated_bar) ... ok
+test_original_stdout_final_ack_and_exact_application_flags_are_required (test_mouse665_windows_system_menu_capture.InputTests.test_original_stdout_final_ack_and_exact_application_flags_are_required) ... ok
+test_registered_staggered_orders_and_all_ordinary_alt_cases (test_mouse665_windows_system_menu_capture.InputTests.test_registered_staggered_orders_and_all_ordinary_alt_cases) ... ok
+test_exact_hmenu_popup_and_z_order_observation (test_mouse665_windows_system_menu_capture.SourceTests.test_exact_hmenu_popup_and_z_order_observation) ... ok
+test_original_menu_pixels_reject_early_dismissal_and_one_changed_pixel (test_mouse665_windows_system_menu_capture.SourceTests.test_original_menu_pixels_reject_early_dismissal_and_one_changed_pixel) ... ok
+test_refuses_foreign_menu_aliases_occlusion_and_outside_input (test_mouse665_windows_system_menu_capture.SourceTests.test_refuses_foreign_menu_aliases_occlusion_and_outside_input) ... ok
+test_complete_original_packets_and_bgra_raster_hashes_are_read (test_mouse665_windows_system_menu_capture.WholeSystemMenuTests.test_complete_original_packets_and_bgra_raster_hashes_are_read) ... ok
+test_nested_owner_mismatch_and_changed_original_png_are_refused (test_mouse665_windows_system_menu_capture.WholeSystemMenuTests.test_nested_owner_mismatch_and_changed_original_png_are_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.470s
+
+OK

@@ -12,6 +12,9 @@ from urllib.parse import urlsplit
 _spec = importlib.util.spec_from_file_location('mouse641_pixels', Path(__file__).with_name('mouse665-windows-retained-631-acceptance.py'))
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
+_capacity_spec = importlib.util.spec_from_file_location('mouse641_capacity65', Path(__file__).with_name('mouse665-windows-room-capacity-evidence.py'))
+CAPACITY = importlib.util.module_from_spec(_capacity_spec)
+_capacity_spec.loader.exec_module(CAPACITY)
 VERSION = '6.0.65'
 
 
@@ -110,7 +113,33 @@ def verify_settings_url_input(typed, platform, pid, inputs, text_inputs=None):
 
 
 def verify_classic_return(row, initial, platform, pid, inputs):
-    same_grid(row['before'], row['state']); same_grid(row['before'], row['returned']); classic(row['state'], row.get('active'))
+    if row.get('kind') == 'new-tab' and platform == 'win32':
+        placement = row.get('newTabPlacement', {})
+        for grid, snapshot in ((row['before'], placement.get('before', {})), (row['state'], placement.get('after', {}))):
+            for key, other in (('tree', 'tree'), ('slots', 'slots'), ('pinnedPanes', 'pins'), ('desktopId', 'desktopId'),
+                               ('active', 'active'), ('classicTabId', 'classic'), ('mode', 'view')):
+                need(key in grid and other in snapshot and grid[key] == snapshot[other], 'new-tab placement is not bound to actual navigation '+key)
+        transition = CAPACITY.transition(placement['before'], placement['after'], row.get('active'))
+        need(transition['placed'] is True and placement.get('result') == transition,
+             'ordinary new tab must be placed in the existing two-pane room')
+        before_ids, after_ids = placement.get('idsBefore'), placement.get('idsAfter')
+        need(isinstance(before_ids, list) and all(isinstance(v, str) and v for v in before_ids)
+             and len(before_ids) == len(set(before_ids)) and set(placement['before']['ids']) <= set(before_ids)
+             and row['active'] not in before_ids and after_ids == sorted(before_ids+[row['active']]),
+             'only the actual ordinary new tab may be added to global membership')
+        cleanup = placement.get('cleanup', {})
+        need(cleanup.get('closedId') == row['active'] and cleanup.get('idsAfter') == before_ids,
+             'only the owned new tab may be removed by fixture cleanup')
+        same_grid(row['before'], cleanup.get('grid', {}))
+        need(cleanup['grid'].get('mode') == 'grid' and not cleanup['grid'].get('classicTabId')
+             and len(cleanup.get('identities', [])) == len(initial), 'the independent layout scenario needs its restored original fixture')
+        for old, new in zip(initial, cleanup['identities']):
+            same_page(old, new)
+        input_receipt(row['input'], platform, pid, inputs, selector='#new-tab')
+    else:
+        need('newTabPlacement' not in row, 'unrelated classic navigation cannot claim new-tab placement')
+        same_grid(row['before'], row['state'])
+    same_grid(row['state'], row['returned']); classic(row['state'], row.get('active'))
     selector = '[data-window="minimize"]' if row.get('kind') == 'link' else '#return-to-grid'
     input_receipt(row['input'], platform, pid, inputs)
     input_receipt(row['returnInput'], platform, pid, inputs, selector=selector)
@@ -492,6 +521,9 @@ def verify_corners(rows, theme, appearance, captures):
 
 def windows_placed_insertion(value, pid, inputs, initial):
     """Bind the native split/choice to a reorder of three already placed pages."""
+    need(value.get('owner') == {'platform': 'win32', 'version': VERSION,
+         'renderer': {'platform': 'win32', 'version': VERSION}},
+         'placed insertion lacks its matching Windows65 installed and renderer owner')
     empty, choice, insertion = (value.get(key, {}) for key in ('empty', 'chooser', 'insertion'))
     fixture = value.get('fixture', {}); origin = fixture.get('originDesk')
     need(insertion.get('mode') == 'placed-tab-reorder', 'Windows65 requires its placed-tab insertion route')

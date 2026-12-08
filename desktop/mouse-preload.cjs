@@ -39,7 +39,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  address:(action,args)=>ipcRenderer.invoke('mouse:address',action,args),
  browser:(action,args)=>ipcRenderer.invoke('mouse:browser',action,args),theme:(t,panels)=>ipcRenderer.invoke('mouse:theme',t,panels),appearance:value=>ipcRenderer.invoke('mouse:appearance',value),
  globalCapture:(action,args)=>ipcRenderer.invoke('mouse:global-capture-admin',action,args),onGlobalCapture:cb=>on('mouse:global-capture-state',cb),
- capture:(action,args)=>ipcRenderer.invoke('mouse:capture',action,args),
+ capture:(action,args)=>ipcRenderer.invoke('mouse:capture',action,args),onCaptureSession:cb=>on('mouse:capture-session',cb),
  aiIcon:args=>ipcRenderer.invoke('mouse:ai-icon',args),favicon:id=>ipcRenderer.invoke('mouse:favicon',id),chrome:()=>ipcRenderer.invoke('mouse:chrome'),onChrome:cb=>on('mouse:chrome',cb),
  library:(action,args)=>ipcRenderer.invoke('mouse:library',action,args),onLibrary:cb=>on('mouse:library-changed',cb),
  overlay:state=>ipcRenderer.invoke('mouse:overlay',state),

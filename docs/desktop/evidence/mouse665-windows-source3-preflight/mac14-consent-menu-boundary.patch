@@ -1,0 +1,56 @@
+diff --git a/desktop/mouse-665-native-capture-priority.test.cjs b/desktop/mouse-665-native-capture-priority.test.cjs
+index 501674c2..08f52817 100644
+--- a/desktop/mouse-665-native-capture-priority.test.cjs
++++ b/desktop/mouse-665-native-capture-priority.test.cjs
+@@ -153,6 +153,31 @@ test('a native menu read never falls back to consent UI when a granted backend s
+  f.service.legacyFrame=async()=>{throw Object.assign(Error('revoked'),{code:'SCREEN_PERMISSION_DENIED'});};
+  await assert.rejects(()=>f.service.acquire({id:1},false,{preserveNativeMenu:true}),error=>error.code==='SCREEN_PERMISSION_DENIED');assert.equal(pickerCalls,0);
+ });
++test('the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read',async t=>{
++ for(const phase of ['legacy','native'])await t.test(phase,async()=>{
++  const f=fixture();f.service.test=false;await f.service.init();f.service.nativePriority=f.native;
++  let state={owned:true,menuCount:0,windowNumber:42,menuBeganAt:0,screenAlreadyAllowed:true},rejectRead;const backends=[];
++  f.native.capturePriorityState=()=>({...state});
++  f.service.legacyFrame=async()=>{backends.push('legacy');if(phase==='legacy')return new Promise((resolve,reject)=>{rejectRead=reject;});throw Error('controlled legacy failure');};
++  f.service.nativeCapture={status:()=>({granted:true,pickerAvailable:true}),cancel(){},capture:async(_id,choose)=>{backends.push(choose?'picker':'native');if(choose)return null;if(phase==='native')return new Promise((resolve,reject)=>{rejectRead=reject;});throw Error('controlled native failure');}};
++  f.service.openEditor=async()=>f.events.push('editor');
++  // request, acquire and acquireFrame are the actual product methods. Only
++  // OS backend boundaries and the observed menu state are controlled here.
++  const pending=f.service.request();for(let attempt=0;!rejectRead&&attempt<20;attempt++)await new Promise(setImmediate);assert.equal(typeof rejectRead,'function');state={...state,menuCount:1,menuBeganAt:2000};rejectRead(Error('controlled in-flight OS failure'));await pending;
++  assert.deepEqual(backends,['legacy','native'],'no consent UI may replace the new own menu');assert.equal(state.menuCount,1);assert.equal(state.menuBeganAt,2000);
++  assert.equal(f.events.some(row=>Array.isArray(row)&&row[0]==='finish'),false);assert.equal(f.events.includes('editor'),false);assert.equal(f.events.includes('modal'),false);assert.match(f.service.lastError,/Меню изменилось/);
++  assert.equal(f.events.filter(row=>Array.isArray(row)&&row[0]==='status-error').length,1);assert.equal(f.service.captureCount,0);assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
++ });
++});
++test('actual no-menu and foreign desktop consent requests retain picker and cancellation behavior',async t=>{
++ for(const choose of [false,true])for(const state of [null,{owned:true,menuCount:0},{owned:false,menuCount:1}])await t.test(JSON.stringify({choose,state}),async()=>{
++  const f=fixture();f.service.test=false;await f.service.init();if(state){f.service.nativePriority=f.native;f.native.capturePriorityState=()=>({...state,windowNumber:42,menuBeganAt:1000});}const backends=[];
++  f.service.legacyFrame=async()=>{backends.push('legacy');throw Error('controlled legacy failure');};
++  f.service.nativeCapture={status:()=>({granted:true,pickerAvailable:true}),cancel(){},capture:async(_id,picker)=>{backends.push(picker?'picker':'native');if(!picker)throw Error('controlled native failure');return null;}};f.service.openEditor=async()=>f.events.push('editor');
++  await f.service.request(choose);assert.deepEqual(backends,choose?['picker']:['legacy','native','picker']);assert.equal(f.events.includes('modal'),false);assert.equal(f.events.includes('editor'),false);
++  assert.equal(f.events.some(row=>Array.isArray(row)&&['finish','status-error'].includes(row[0])),false);assert.equal(f.service.lastError,'');assert.equal(f.service.captureCount,0);assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
++ });
++});
+ test('only a trusted bounded footer region is mapped from CSS zoom to the native content view',async()=>{
+  const f=fixture();await f.service.init();f.service.installNativePriority(f.native);const call=f.handlers.get('mouse:global-capture-admin'),rect={x:900,y:720,width:30,height:30,viewportWidth:1000,viewportHeight:760};
+  await assert.rejects(()=>call({},'button-region',rect),/Untrusted/);await call({trusted:true},'button-region',rect);assert.deepEqual(f.events.at(-1),['configure',{x:1350,y:1080,width:45,height:45,viewportWidth:1500,viewportHeight:1140},true]);
+diff --git a/desktop/mouse-global-capture.cjs b/desktop/mouse-global-capture.cjs
+index d52ed44f..cf31fef6 100644
+--- a/desktop/mouse-global-capture.cjs
++++ b/desktop/mouse-global-capture.cjs
+@@ -103,7 +103,14 @@ class GlobalCapture {
+    native:status.pickerAvailable&&status.granted?()=>this.nativeCapture.capture(Number(display.id),false):null,
+    // A consent picker changes the source screen. The caller holding an open
+    // native menu must return a permission error instead and leave it intact.
+-   picker:status.pickerAvailable&&!preserveNativeMenu?()=>this.nativeCapture.capture(Number(display.id),true):null});
++   picker:status.pickerAvailable&&!preserveNativeMenu?()=>{
++    // A menu may open while the asynchronous backends fail. Check at the UI
++    // boundary as well: their earlier no-menu snapshot cannot permit a picker
++    // to replace a newer own menu before any preserved frame exists.
++    const current=this.nativePriority?.capturePriorityState();
++    if(current?.owned&&current.menuCount>0)throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');
++    return this.nativeCapture.capture(Number(display.id),true);
++   }:null});
+   if(!frame){this.lastError='';return null;}
+   require('./mouse-shell.cjs').pngBuffer(frame.base);this.captureCount++;return frame;
+  }

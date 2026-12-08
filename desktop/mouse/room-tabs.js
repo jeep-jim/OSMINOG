@@ -16,6 +16,23 @@
   const pane=panes.includes(model.active)&&!Object.hasOwn(pins,model.active)?model.active:panes.find(pane=>!Object.hasOwn(pins,pane));
   return pane?{pane,split:true}:null;
  }
+ // Only the just-created tab is eligible for automatic placement. Existing
+ // outside tabs stay outside until their owner explicitly moves them.
+ function newPlacement(model,layout,id,{width,height,gap=6}={}){
+  if(model.state?.desktopId!==model.desktopId||!model.state.tabs.some(tab=>tab.id===id&&tab.lane!=='side'))return null;
+  let tree=layout.validate(model.tree);const panes=layout.leaves(tree),slots={...model.slots},pins=layout.pins(model);
+  if(panes.some(pane=>slots[pane]===id))return null;
+  const live=new Set(model.state.tabs.filter(tab=>tab.lane!=='side').map(tab=>tab.id));
+  let target=panes.find(pane=>!Object.hasOwn(pins,pane)&&!live.has(slots[pane]));
+  if(!target){
+   if(panes.length>=layout.LIMIT||panes.every(pane=>Object.hasOwn(pins,pane)))return null;
+   if(![width,height,gap].every(Number.isFinite)||width<=0||height<=0||gap<0)throw Error('Не удалось определить размер комнаты');
+   const available=layout.pixelLayout(tree,width,height,gap).panes.filter(pane=>!Object.hasOwn(pins,pane.id));
+   const largest=available.reduce((best,pane)=>pane.width*pane.height>best.width*best.height?pane:best);
+   const split=layout.split(tree,largest.id,largest.height>largest.width?'y':'x');tree=layout.validate(split.tree);target=split.id;
+  }
+  slots[target]=id;const next={tree,slots,active:target};layout.assertPins(model,next);return next;
+ }
  const countLabel=count=>count>99?'99+':String(Math.max(0,count));
  function create({N,model:m,L,tabs,favicon,openTab,placeTab,closeTab,beforeOpen,layout,status,document:doc=document}){
   if(!['darwin','win32'].includes(N.platform))return null;
@@ -157,14 +174,14 @@
   // Consume the outside page click while the native shell is raised, so closing
   // the drawer cannot accidentally activate a link underneath it.
   doc.addEventListener('pointerdown',event=>{
-   dismissClick=false;if(event.button!==0||panel.hidden&&!opening||panel.contains(event.target)||button.contains(event.target))return;
+   dismissClick=false;if(root.MouseCapturePriority?.active()||event.button!==0||panel.hidden&&!opening||panel.contains(event.target)||button.contains(event.target))return;
    const chrome=event.target.closest?.('.toolbar,#statusbar')&&event.target.closest?.('button,a,input,select,textarea,[role=button]');
    close();if(!chrome){dismissClick=true;event.preventDefault();event.stopImmediatePropagation();}
   },true);
   doc.addEventListener('click',event=>{if(dismissClick){dismissClick=false;event.preventDefault();event.stopImmediatePropagation();}},true);
-  doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&(!panel.hidden||opening)){event.preventDefault();event.stopImmediatePropagation();close({focus:true});}},true);
+  doc.addEventListener('keydown',event=>{if(root.MouseCapturePriority?.active())return;if(event.key==='Escape'&&(!panel.hidden||opening)){event.preventDefault();event.stopImmediatePropagation();close({focus:true});}},true);
   N.onPreviewsCleared?.(()=>close());doc.defaultView.addEventListener('resize',()=>{if(!panel.hidden)layout();});
   sync();return{open,close,sync,snapshot,setView,bounds:()=>panel.hidden?null:panel.getBoundingClientRect()};
  }
- const api={partition,placement,countLabel,create};if(typeof module==='object'&&module.exports)module.exports=api;else root.MouseRoomTabs=Object.freeze(api);
+ const api={partition,placement,newPlacement,countLabel,create};if(typeof module==='object'&&module.exports)module.exports=api;else root.MouseRoomTabs=Object.freeze(api);
 })(globalThis);

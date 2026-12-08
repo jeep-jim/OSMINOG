@@ -36,7 +36,9 @@ def module(name, filename):
 
 
 support = module('mouse662_notebook_support', 'mouse665-windows-common.py')
-MAX_FILES = 120
+# The complete prior bound includes13 menu files. Additional acknowledged
+# keyboard cases add10 original PNGs and five input ledgers, for28 menu files.
+MAX_FILES = 135
 WRITE_TIMEOUT = 600
 pixels = module('mouse662_notebook_png', 'mouse660-avatar-pixels.py')
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
@@ -63,6 +65,18 @@ needle first, then needle second.
 ARCHIVE_TEXT = 'Original owned archive text.\nThis source must remain unchanged.\n'
 EDITED_ARCHIVE_TEXT = '# Separate notebook copy\n\nEdited in the installed Windows UI.\n'
 EXTRA_SOURCES = ['desktop/mouse-665-windows-notebook-smoke.cjs', 'desktop/mouse-665-windows-input-smoke.cjs', 'desktop/mouse-notebook.cjs',
+                 'desktop/mouse-665-windows-capture-preservation-smoke.cjs', 'desktop/mouse-665-windows-capture-preservation.test.cjs',
+                 'desktop/mouse-665-windows-native-menu-capture-smoke.cjs', 'desktop/mouse-665-windows-native-menu-capture.test.cjs',
+                 'desktop/mouse-665-windows-capture-input.cjs', 'desktop/mouse-665-windows-capture-input.test.cjs',
+                 'desktop/mouse-windows-capture-priority.cjs', 'desktop/mouse-windows-capture-priority.test.cjs',
+                 'desktop/mouse-665-windows-room-capacity-smoke.cjs', 'desktop/mouse-665-windows-room-capacity.test.cjs',
+                 'desktop/mouse-665-windows-window-capture.cjs', 'desktop/mouse-665-windows-input.cjs', 'desktop/mouse-windows-input.cjs',
+                 'desktop/mouse-shell.cjs', 'desktop/mouse-global-capture.cjs', 'desktop/mouse/capture-priority.js',
+                 'tools/mouse665-windows-capture-preservation-evidence.py', 'tools/test_mouse665_windows_capture_preservation.py',
+                 'tools/mouse665-windows-native-menu-capture-evidence.py', 'tools/test_mouse665_windows_native_menu_capture_evidence.py',
+                 'tools/mouse665-windows-menu-capture.py', 'tools/test_mouse665_windows_menu_capture.py',
+                 'tools/mouse665-windows-capture-input.py', 'tools/test_mouse665_windows_capture_input.py',
+                 'tools/mouse665-windows-room-capacity-evidence.py', 'tools/test_mouse665_windows_room_capacity_evidence.py',
                  'desktop/mouse-input-language.cjs', 'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/tone-input.css',
                  'desktop/mouse-notebook.test.cjs', 'desktop/mouse/notebook.js',
                  'desktop/mouse/notebook-core.js', 'desktop/mouse/notebook.css',
@@ -681,6 +695,14 @@ def verify(output, package, tree, binding, execution):
     capture64 = module('mouse664_windows_capture_reader', 'mouse665-windows-capture-evidence.py')
     capture64.verify_native(output, first)
     need(summary.get('capture64') == identity(output / 'tools64-capture.json'), 'Windows65 capture proof binding missing')
+    preservation = module('windows65_capture_preservation', 'mouse665-windows-capture-preservation-evidence.py')
+    preservation.verify_native(output, first)
+    proof = identity(output / 'capture-preservation65.json')
+    need(summary.get('capturePreservation65') == proof and first.get('checks', {}).get('capturePreservation') ==
+         {'file': proof['name'], 'size': proof['size'], 'sha256': proof['sha256'], 'passed': True},
+         'first-screen preservation proof is not bound to the actual notebook writer')
+    module('windows65_room_capacity', 'mouse665-windows-room-capacity-evidence.py').verify(output, first, binding, execution)
+    need(summary.get('roomCapacity65') == identity(output / 'room-capacity65.json'), 'native room capacity proof binding missing')
     return summary
 
 
@@ -713,8 +735,8 @@ def run(args):
         write(output / 'notebook-fixture.json', fixture)
         config_file = root / 'notebook-config.json'
         write(config_file, {'schema': 1, 'version': support.VERSION, 'fixtureOnly': True, 'profile': str(profile), 'output': str(output),
-                            'source': binding, 'execution': execution, 'package': summary['package'], **seeded, **fixture})
-        env.update(MOUSE_662_NOTEBOOK_CONFIG=str(config_file), MOUSE_664_WINDOWS_CONFIG=str(config_file), MOUSE_664_NATIVE_TYPING='1')
+                            'source': binding, 'execution': execution, 'package': summary['package'], 'installed': summary['installed'], **seeded, **fixture})
+        env.update(MOUSE_665_MENU_CAPTURE_DRIVER=str(tree / 'tools/mouse665-windows-menu-capture.py'), MOUSE_662_NOTEBOOK_CONFIG=str(config_file), MOUSE_664_WINDOWS_CONFIG=str(config_file), MOUSE_664_NATIVE_TYPING='1')
         for mode, flag, budget in [('write', '--mouse-662-notebook-smoke', WRITE_TIMEOUT), ('read', '--mouse-662-notebook-read', 120)]:
             summary['processes'][mode] = support.command([executable, flag], output, env, output, 'notebook-' + mode,
                                                          budget, 'MOUSE_662_NOTEBOOK_' + mode.upper() + '_PASS')
@@ -726,6 +748,8 @@ def run(args):
                                                         'deletedExists': (profile / 'capture-archive-test' / (deleted + '.png')).exists()})
         shutil.copyfile(profile / 'mouse-660-welcome-receipt.json', output / 'mouse-660-welcome-receipt.json')
         summary['capture64'] = identity(output / 'tools64-capture.json')
+        summary['capturePreservation65'] = identity(output / 'capture-preservation65.json')
+        summary['roomCapacity65'] = identity(output / 'room-capacity65.json')
         summary['passed'] = True
         summary['finishedAt'] = datetime.now(timezone.utc).isoformat()
         summary['artifacts'] = inventory(output)

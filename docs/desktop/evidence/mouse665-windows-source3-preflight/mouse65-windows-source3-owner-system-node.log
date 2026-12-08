@@ -1,0 +1,44 @@
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (213.964047ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (138.665149ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (9.324081ms)
+✔ failed acquisition releases the request without dismissing its native source menu (1.568262ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.639503ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (1.473679ms)
+▶ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ✔ darwin (0.569668ms)
+  ✔ win32 (0.246261ms)
+✔ a new own menu during a serial-zero OS read is preserved without completion, editor or modal error (1.349552ms)
+▶ ordinary no-menu and external-desktop reads still open their original frame
+  ✔ darwin/null (0.499112ms)
+  ✔ darwin/{"owned":true,"menuCount":0} (0.378771ms)
+  ✔ darwin/{"owned":false,"menuCount":0} (0.235915ms)
+  ✔ darwin/{"owned":false,"menuCount":1} (0.208855ms)
+  ✔ win32/null (0.214332ms)
+  ✔ win32/{"owned":true,"menuCount":0} (0.110005ms)
+  ✔ win32/{"owned":false,"menuCount":0} (0.117186ms)
+  ✔ win32/{"owned":false,"menuCount":1} (0.104847ms)
+✔ ordinary no-menu and external-desktop reads still open their original frame (2.764573ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (0.636458ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (0.919299ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (0.648156ms)
+✔ async real-input driver waits for the application acknowledgement before each next key (37.306388ms)
+✔ failed modifier observation aborts without sending S and keeps the native child cleanup path (1.805018ms)
+✔ helper refuses a different HWND and invalid scope before launching native input (0.465752ms)
+✔ input does not take ownership of an already held shortcut key or another smoke scope (3.766162ms)
+✔ isolated owner Alt+Space uses the same acknowledged original-output protocol and refuses an ambiguous route (1.345426ms)
+✔ exit receipt flushes the actual file before rename without opening a Windows directory (8.987464ms)
+✔ owner startup distinguishes a new installation, signed restart and explicit logout guest (2.133963ms)
+✔ actual Windows owner route seals surviving account pages after all installed presentation and menu helpers (3.199468ms)
+✔ Windows65 native commands preserve User32 driver and translate SELECT_ALL to Control+A (1.467189ms)
+✔ Windows65 wheel passes one physical coordinate conversion and requires every actual owner observation (9.597132ms)
+✔ current65 owner/fullscreen entries reach passive HWND-bound capture without a renamed legacy flag (9.132883ms)
+✔ Windows65 capture still rejects foreign, hidden, overlapped and unowned input before any pixels (2.628378ms)
+✔ Windows65 Nora capture uses the actual modal heading and preserves its strict screen comparison (101.190318ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 520.118224

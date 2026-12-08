@@ -70,4 +70,16 @@ async function currentRoomAction({js,click,until,ownerScope,id,action}){
 }
 const openCurrentRoomTab=options=>currentRoomAction({...options,action:'open'});
 const closeCurrentRoomTab=options=>currentRoomAction({...options,action:'close'});
-module.exports={nativeOwnerScope,isCurrentRoomOwner,readCurrentRoomState,currentRoomAction,openCurrentRoomTab,closeCurrentRoomTab};
+async function openRetainedRoomTab(options){
+ const {js,click,until,ownerScope,id}=options;assert.equal(isCurrentRoomOwner(ownerScope),true);
+ const read=async()=>{const value=await js('('+readCurrentRoomState.toString()+')('+JSON.stringify(ownerScope)+')');assertSnapshot(value,ownerScope);return value;};
+ const before=await read();assert.equal(before.switching,false);
+ if(before.outside.includes(id))return currentRoomAction({...options,action:'open'});
+ assert.equal(before.placed.filter(value=>value===id).length,1,'The retained start tab must be actually placed or outside its current room');
+ assert.equal(before.panel.open,false);assert.equal(before.panel.hidden,true);
+ const selector='#tabstrip .tab-item[data-tab='+JSON.stringify(id)+'] .tab-title';await click(selector);let after;
+ await until(async()=>{after=await read();return !after.switching&&after.classicId===id;},'the real room header opens its placed retained start tab');
+ assertPreserved(before,after,id,'open');assert.equal(after.panel.open,false);assert.equal(after.panel.hidden,true);
+ return{owner:ownerScope,id,action:'open',route:'placed-header',selectors:[selector],before,after,savedGridPreserved:true,otherWindowsPreserved:true};
+}
+module.exports={nativeOwnerScope,isCurrentRoomOwner,readCurrentRoomState,currentRoomAction,openCurrentRoomTab,closeCurrentRoomTab,openRetainedRoomTab};

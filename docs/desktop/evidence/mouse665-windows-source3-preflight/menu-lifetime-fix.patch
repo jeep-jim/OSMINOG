@@ -1,0 +1,94 @@
+diff --git a/desktop/mouse-665-native-capture-priority.test.cjs b/desktop/mouse-665-native-capture-priority.test.cjs
+index 46566cea..1caed905 100644
+--- a/desktop/mouse-665-native-capture-priority.test.cjs
++++ b/desktop/mouse-665-native-capture-priority.test.cjs
+@@ -63,12 +63,12 @@ int main(){
+   cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror','-include','initializer_list',path.join(dir,'check.cc'),'-o',binary]);cp.execFileSync(binary);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+ });
+-function fixture(){
++function fixture(platform='darwin'){
+  const app=new EventEmitter(),win=new EventEmitter(),events=[],handlers=new Map();let callback;
+  Object.assign(win,{isDestroyed:()=>false,webContents:{getZoomFactor:()=>1.5,send:(name,value)=>{if(name==='browser:error')events.push(['status-error',value]);}}});
+  const electron={ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},globalShortcut:{register:()=>true,unregister:()=>{}},systemPreferences:{getMediaAccessStatus:()=> 'granted'},screen:{getCursorScreenPoint:()=>({x:50,y:50}),getDisplayNearestPoint:()=>({id:1})},dialog:{showMessageBox:async()=>{events.push('modal');return{response:0};}}};
+  const activity=[],native={capturePriorityInstall:fn=>{callback=fn;events.push('install');},capturePriorityConfigure:(rect,shortcut)=>events.push(['configure',rect,shortcut]),capturePriorityFinish:(serial,captured)=>events.push(['finish',serial,captured]),capturePriorityState:()=>({owned:true,menuCount:1,windowNumber:42,menuBeganAt:1000,screenAlreadyAllowed:true}),capturePriorityBusy:value=>activity.push(value),capturePriorityDispose:()=>events.push('dispose')};
+- const service=new GlobalCapture({electron,app,mainWindow:win,store:{get:async()=>({}),set:async()=>{}},trusted:e=>{if(!e?.trusted)throw Error('Untrusted');},entryDirectory:'/app',test:true,platform:'darwin'});
++ const service=new GlobalCapture({electron,app,mainWindow:win,store:{get:async()=>({}),set:async()=>{}},trusted:e=>{if(!e?.trusted)throw Error('Untrusted');},entryDirectory:'/app',test:true,platform});
+  return{service,native,events,activity,handlers,callback:value=>callback(value)};
+ }
+ test('a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor',async()=>{
+@@ -89,8 +89,39 @@ test('foreign, ended and duplicate native requests never acquire a frame',async(
+  assert.equal(f.service.requests,0);assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),[["finish",1,false],["finish",2,false],["finish",3,false]]);f.service.dispose();
+ });
+ test('a menu that changes during the OS read cannot be passed off as a preserved capture',async()=>{
+- const f=fixture();await f.service.init();f.service.installNativePriority(f.native);f.service.acquire=async()=>{f.native.capturePriorityState=()=>({owned:false,menuCount:0,windowNumber:42,menuBeganAt:1000});return{base:'already changed'};};f.service.openEditor=async()=>assert.fail('changed source must not be shown');
+- f.callback({serial:10,owned:true,tracking:true,trigger:'button'});while(f.service.busy)await new Promise(setImmediate);assert.match(f.service.lastError,/Меню изменилось/);assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),[['finish',10,false]]);assert.equal(f.service.pending,null);f.service.dispose();
++ for(const after of [{owned:false,menuCount:0,windowNumber:42,menuBeganAt:1000},{owned:true,menuCount:1,windowNumber:42,menuBeganAt:2000}]){
++  const f=fixture();f.service.test=false;await f.service.init();f.service.installNativePriority(f.native);f.service.acquire=async()=>{f.native.capturePriorityState=()=>({...after});return{base:'already changed'};};f.service.openEditor=async()=>assert.fail('changed source must not be shown');
++  f.callback({serial:10,owned:true,tracking:true,trigger:'button'});while(f.service.busy)await new Promise(setImmediate);assert.match(f.service.lastError,/Меню изменилось/);assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),[['finish',10,false]]);assert.equal(f.service.pending,null);assert.equal(f.events.includes('modal'),false);f.service.dispose();
++ }
++});
++test('a new own menu during a serial-zero OS read is preserved without completion, editor or modal error',async t=>{
++ for(const platform of ['darwin','win32'])await t.test(platform,async()=>{
++  const f=fixture(platform);f.service.test=false;await f.service.init();
++  // Isolate the shared request method with its native state boundary. Actual
++  // adapter installation and OS delivery remain separate platform gates.
++  f.service.nativePriority=f.native;
++  let state={owned:true,menuCount:0,windowNumber:42,menuBeganAt:0,screenAlreadyAllowed:true},release;
++  f.native.capturePriorityState=()=>({...state});
++  f.native.capturePriorityFinish=(serial,captured)=>{f.events.push(['finish',serial,captured]);if(captured)state={...state,menuCount:0};};
++  f.service.acquire=()=>new Promise(resolve=>{release=resolve;});f.service.openEditor=async()=>f.events.push('editor');
++  const pending=f.service.request();assert.equal(f.service.busy,true);assert.equal(typeof release,'function');
++  state={...state,menuCount:1,menuBeganAt:2000};release({base:'completed OS read'});await pending;
++  assert.match(f.service.lastError,/Меню изменилось/);assert.equal(state.menuCount,1);assert.equal(state.menuBeganAt,2000);
++  assert.equal(f.events.some(row=>Array.isArray(row)&&row[0]==='finish'),false);assert.equal(f.events.includes('editor'),false);assert.equal(f.events.includes('modal'),false);
++  assert.equal(f.events.filter(row=>Array.isArray(row)&&row[0]==='status-error').length,1);
++  assert.equal(f.service.pending,null);assert.equal(f.service.busy,false);assert.equal(f.service.activeSession,0);f.service.dispose();
++ });
++});
++test('ordinary no-menu and external-desktop reads still open their original frame',async t=>{
++ for(const platform of ['darwin','win32'])for(const state of [null,{owned:true,menuCount:0},{owned:false,menuCount:0},{owned:false,menuCount:1}])await t.test(platform+'/'+JSON.stringify(state),async()=>{
++  const f=fixture(platform);f.service.test=false;await f.service.init();
++  if(state){f.service.nativePriority=f.native;f.native.capturePriorityState=()=>({...state,windowNumber:42,menuBeganAt:1000});}
++  const frame={base:'original external or no-menu frame'};let release;
++  f.service.acquire=()=>new Promise(resolve=>{release=resolve;});f.service.openEditor=async()=>{assert.equal(f.service.pending,frame);f.events.push('editor');};
++  const pending=f.service.request();release(frame);await pending;
++  assert.equal(f.service.lastError,'');assert.equal(f.events.includes('editor'),true);assert.equal(f.events.includes('modal'),false);
++  assert.deepEqual(f.events.filter(row=>Array.isArray(row)&&row[0]==='finish'),state?[['finish',0,true]]:[]);assert.equal(f.service.busy,false);f.service.dispose();
++ });
+ });
+ test('missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker',async()=>{
+  for(const trigger of ['button','shortcut','registered-os-shortcut']){
+diff --git a/desktop/mouse-global-capture.cjs b/desktop/mouse-global-capture.cjs
+index e59b73f3..ec4dd4db 100644
+--- a/desktop/mouse-global-capture.cjs
++++ b/desktop/mouse-global-capture.cjs
+@@ -115,7 +115,7 @@ class GlobalCapture {
+   this.requests++;
+   if(this.editor&&!this.editor.isDestroyed()){this.editor.show();this.editor.focus();return;}
+   if(this.busy)return;this.busy=true;this.configureNativeBusy();const session=++this.sessionSerial;this.captureSession(true,session);
+-  let nativeMenuSource=null;
++  let nativeMenuSource=null,nativeMenuAppeared=false;
+   try{
+    // Select the display containing the pointer BEFORE any Mouse window moves focus.
+    const display=this.e.screen.getDisplayNearestPoint(this.e.screen.getCursorScreenPoint());
+@@ -124,13 +124,17 @@ class GlobalCapture {
+    if(nativeMenuSource&&nativeMenuSource.screenAlreadyAllowed!==true)throw Object.assign(Error('Для снимка открытого меню разрешите Mouse запись экрана в настройках macOS и повторите снимок.'),{code:'SCREEN_PERMISSION_DENIED'});
+    const frame=this.test&&this.testFrame?this.testFrame:await this.acquire(display,choose,{preserveNativeMenu:!!nativeMenuSource});
+    if(!frame)return;this.pending=frame;
+-   if(nativeSource?.owned&&nativeSource.menuCount>0){const after=this.nativePriority.capturePriorityState();if(!after.owned||after.menuCount!==nativeSource.menuCount||after.windowNumber!==nativeSource.windowNumber||after.menuBeganAt!==nativeSource.menuBeganAt)throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');}
++   const after=this.nativePriority?.capturePriorityState();
++   nativeMenuAppeared=!nativeMenuSource&&!!after?.owned&&after.menuCount>0;
++   // A menu opened during acquisition belongs to a newer user action. Neither
++   // a serial-zero completion nor a modal error may dismiss that new menu.
++   if(nativeMenuAppeared||nativeMenuSource&&(!after?.owned||after.menuCount!==nativeSource.menuCount||after.windowNumber!==nativeSource.windowNumber||after.menuBeganAt!==nativeSource.menuBeganAt))throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');
+    // AppKit receives no dismissing footer press before these actual OS pixels
+    // exist. End its own menu tracking only now, so the editor can accept input.
+    this.finishNativePriority(nativeRequest?.serial||0,true);nativeRequest=null;
+    await this.openEditor(display);this.lastError='';
+   }catch(error){
+-   const nativeFailure=!!nativeRequest||!!nativeMenuSource;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}
++   const nativeFailure=!!nativeRequest||!!nativeMenuSource||nativeMenuAppeared;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}
+    this.pending=null;
+    if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;
+    const denied=this.isMac&&require('./mouse-capture-policy.cjs').permissionError(error);

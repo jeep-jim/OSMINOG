@@ -1,0 +1,15 @@
+Google G search-provider identifier. Google branding belongs to Google LLC.
+
+The four visible paths and their colors are copied unchanged from the existing
+Mouse Android asset at home-android/app/src/main/res/drawable/home_google.xml.
+Only the VectorDrawable wrapper has been converted back to SVG.
+
+Original source: https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg
+Original SHA-256: ed9087d76cdc6d1c53698f6068f79872e77e87c8d012c0cfdad13b05b6ccb37c
+Android attribution: home-android/app/src/main/assets/licenses/google-NOTICE.txt
+Display only for Google, without tinting or stretching. This is a provider
+identifier, not the Mouse app identity or a claim of Google endorsement.
+
+Other search providers use their own site's favicon, fetched without credentials
+through the existing bounded icon decoder. If it is unavailable, a neutral search
+symbol remains visible. No provider is represented by a fabricated text logo.

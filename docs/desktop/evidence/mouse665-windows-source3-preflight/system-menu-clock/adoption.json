@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "purpose": "Exact independently reviewed SystemMenu clock follow-up for diagnostic source preparation",
+  "previousLocalCommit": "346508bf8b83243cd68c75e65f84d9954227ed20",
+  "providerCommit": "f3c789d5346e0a98993909726cefb97abeea52f7",
+  "localCodeCommit": "f9c1dd015269c42b4b0203ed42460a45f8a75daa",
+  "files": {
+    "tools/mouse665-windows-capture-input-evidence.py": "6ccd025f10e2c51552985bde70524e9e7b2bce7f50b83c87eda45c1e6e03141e",
+    "tools/mouse665-windows-system-menu-capture-evidence.py": "ed7e7d5caa86bbd95b3d2e5c31630fc43ff92b7785db0eec5f06c498216b2633",
+    "tools/test_mouse665_windows_system_menu_capture.py": "492dfafa42c5df3daf30c1dba6d994797a39dfda3a61ed1c166f1beb7d565da3"
+  },
+  "originalAuthorProof": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/fix.patch",
+      "size": 10757,
+      "sha256": "6ea7542c13969f3520b48f4be157bf90c8195822ec59d7b5d5ba78d5cea9476c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/focused-tests.json",
+      "size": 523,
+      "sha256": "4e48547779fe90480a147be39442023101e889d64d2cad16983fe3c03d3217e1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/focused-tests.log",
+      "size": 2427,
+      "sha256": "d99a10869f023e7c4db125e897ca0640b70c34cd179da6a56feea7562290a219"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.json",
+      "size": 961,
+      "sha256": "6dd4ff282a72b2186df3064d7e5ad260a7c7df30caef159f0199f726a100ba3f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.log",
+      "size": 5163,
+      "sha256": "b699eab1d516b7660521f79e64a9ee8b59a60c801b53e8855d833a398f09ce0e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/receipt.json",
+      "size": 3529,
+      "sha256": "649dc134aeb6d1a57ac05d06331786c7346ef4e5d61d9f514b3b28cf621b0b26"
+    }
+  ],
+  "authorTests": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "rerunByIntegrator": false
+  },
+  "peer": {
+    "reviewer": "/root/publisher_review",
+    "decision": "APPROVE"
+  },
+  "fullPreflightRerun": false,
+  "workflowChanged": false,
+  "nativeExecuted": false,
+  "sourceActivated": false,
+  "publicationAttempted": false,
+  "scope": [
+    "Rounded Python after.at to floored JavaScript checkedAt permits exactly one integer millisecond.",
+    "Rounded Python Space postedAt to native menuBeganAt permits one millisecond; existing fractional native lifetime tie-break remains finite.",
+    "Native/JS same-clock ordering, reverse JS-to-Python final acknowledgement, original NDJSON/hash/identity and pixel conditions remain exact."
+  ],
+  "validation": {
+    "sourceDiffCheck": "PASS",
+    "wholeEvidenceDiffCheck": {
+      "exitCode": 2,
+      "reason": "Original negative unittest output and original patch contain trailing whitespace; exact author evidence bytes preserved.",
+      "paths": [
+        "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/fix.patch",
+        "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.log"
+      ]
+    },
+    "subsequentPlanAttempt": {
+      "exitCode": 1,
+      "reason": "Deliberately strict clean-tree precondition refused because the preceding evidence commit was stopped by original whitespace; no remote ref mutation."
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T06:33:05.521551+00:00",
+  "kind": "preliminary portable integration records; not final source acceptance",
+  "source2": {
+    "sha": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+    "runId": 47991081000,
+    "attempt": 1,
+    "conclusion": "failure"
+  },
+  "limits": {
+    "nativeExecuted": false,
+    "physicalUserDeviceVerified": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false,
+    "earlierNodeRunPrecedesLaterAcknowledgedInputAndNativeClosure": true,
+    "finalMandatoryPreflightPending": true
+  },
+  "files": [
+    {
+      "name": "mouse65-windows-source3-node-command.json",
+      "size": 2462,
+      "sha256": "05e5465f7da57f9ff168770eb889d3bb8f73f08558e8a914014f0e5a26698563",
+      "original": "/tmp/mouse65-windows-source3-node-command.json"
+    },
+    {
+      "name": "mouse65-windows-source3-node.log",
+      "size": 96580,
+      "sha256": "bb9194d454426a8ddf538533c5373ffe7fcf53a077dbcc5d9488bf100a085f90",
+      "original": "/tmp/mouse65-windows-source3-node.log"
+    },
+    {
+      "name": "mouse65-windows-source3-start-followup.log",
+      "size": 5850,
+      "sha256": "5520bc83485ba03827772592da6980583aa0ad3c5928ca884b7826e2e5a9d758",
+      "original": "/tmp/mouse65-windows-source3-start-followup.log"
+    },
+    {
+      "name": "mouse65-windows-source3-phase-followup.log",
+      "size": 5327,
+      "sha256": "5445ab5593ea101a7f22925dc995ce48e288be6abd3ed62ae101d5c58df9ef8f",
+      "original": "/tmp/mouse65-windows-source3-phase-followup.log"
+    },
+    {
+      "name": "mouse65-windows-source3-input-driver.log",
+      "size": 947,
+      "sha256": "71791074f7594ded6f9efd9d52fdf78e4cd3555dcdfca695d65deba7c3065473",
+      "original": "/tmp/mouse65-windows-source3-input-driver.log"
+    },
+    {
+      "name": "mouse65-windows-source3-native-closure.log",
+      "size": 1333,
+      "sha256": "fb8d40d24039b08ec795c358f55c7d0c779f485c5ed05f5d5716a1cc0f42709c",
+      "original": "/tmp/mouse65-windows-source3-native-closure.log"
+    },
+    {
+      "name": "mouse65-windows-source3-capture-reader-integration.log",
+      "size": 1849,
+      "sha256": "ed05fb21767b3874c33f22be990fedc6e3e1f481ccd198b5a511d8e4ffa68f8c",
+      "original": "/tmp/mouse65-windows-source3-capture-reader-integration.log"
+    },
+    {
+      "name": "mouse65-windows-c378-integration.json",
+      "size": 1614,
+      "sha256": "b3fb16e74d3b13f4fba59c6adb27def2d3c37a3c4140b72981afc346e1097370",
+      "original": "/tmp/mouse65-windows-c378-integration.json"
+    },
+    {
+      "name": "mouse65-windows-mac-main-closure.json",
+      "size": 414,
+      "sha256": "89fc924f4a530c7f9f48e7f725881c8389a4f7780457502bed0586fbdbfa0e04",
+      "original": "/tmp/mouse65-windows-mac-main-closure.json"
+    },
+    {
+      "name": "mouse65-canonical-desktop-token-delta.json",
+      "size": 9955,
+      "sha256": "9091a56170afba9b0110ede26bafe7a413f654a4b6eee041019847e30f53c99a",
+      "original": "/tmp/mouse65-canonical-desktop-token-delta.json"
+    },
+    {
+      "name": "capture-alias-readback.json",
+      "size": 771,
+      "sha256": "23dcdacd9c5d75ac6da886c899e7726d2a788e7a2e05fa2558e9cd835ae9172b",
+      "original": "/tmp/mouse65-capture-reader-alias-m32mcsl9/readback.json"
+    },
+    {
+      "name": "capture-alias-old-reader-negative.json",
+      "size": 373,
+      "sha256": "84c737713cbe4e511c77497335f35d5f2f9626e183f946c3a20e099c95e3cc70",
+      "original": "/tmp/mouse65-capture-reader-alias-m32mcsl9/old-reader-negative.json"
+    },
+    {
+      "name": "capture-alias-old-reader-negative.log",
+      "size": 24214,
+      "sha256": "abd12d969e758d2cd9eee850cb763b1ec8152e3b579db90b3d699c4e4b084362",
+      "original": "/tmp/mouse65-capture-reader-alias-m32mcsl9/old-reader-negative.log"
+    }
+  ]
+}

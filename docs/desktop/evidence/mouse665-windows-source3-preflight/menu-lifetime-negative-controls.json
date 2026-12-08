@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "fixtureOnly": true,
+  "actualNative": false,
+  "base": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "originalSha256": "f888d34660d189a82943cf3de5a96d7d33bf17757a30bc42c31f32b9bd95a0c4",
+  "controls": [
+    {
+      "name": "original",
+      "returnCode": 1,
+      "passingControls": 10,
+      "failedTestsIncludingParent": 3,
+      "failingPlatformSubtests": [
+        "darwin",
+        "win32"
+      ],
+      "log": "original-negative.log",
+      "logSha256": "1f7b2a617e1cf60984f5c84312174a80665b8e872f430aca664695a5855b38eb"
+    },
+    {
+      "name": "guard-with-old-modal-catch",
+      "returnCode": 1,
+      "passingControls": 10,
+      "failedTestsIncludingParent": 3,
+      "failingPlatformSubtests": [
+        "darwin",
+        "win32"
+      ],
+      "log": "guard-with-old-modal-catch-negative.log",
+      "logSha256": "8dff5827fc1973910b8b4c504d749c16fe24d3f5eb6488ad46bba537c3b015d3"
+    }
+  ]
+}

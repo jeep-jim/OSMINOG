@@ -90,6 +90,17 @@ function libraryReadback(){
 }
 function sameGrid(before,after){for(const key of ['tree','slots','pinnedPanes','desktopId'])assert.deepEqual(after[key],before[key],'Classic navigation preserves grid '+key);}
 function assertClassic(value,id){assert.equal(value.classicTabId,id);assert.equal(value.mode,'classic');assert.equal(value.panes.length,1);assert.equal(value.panes[0].id,'p0');assert.equal(value.panes[0].view,'classic');assert.equal(value.returnVisible,true);}
+function assertClassicNavigation(kind,before,state,placement){
+ assertClassic(state,state.classicTabId);
+ if(kind!=='new-tab'){assert.equal(placement,undefined);sameGrid(before,state);return;}
+ assert.ok(placement,'The ordinary new tab needs its actual room placement readback');
+ for(const [grid,snapshot]of [[before,placement.before],[state,placement.after]]){
+  for(const [key,other]of [['tree','tree'],['slots','slots'],['pinnedPanes','pins'],['desktopId','desktopId'],['active','active'],['classicTabId','classic'],['mode','view']])assert.deepEqual(grid[key],snapshot[other],'The placement snapshot belongs to the actual classic navigation '+key);
+ }
+ placement.result=require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures.assertTransition(placement.before,placement.after,state.classicTabId);
+ assert.equal(placement.result.placed,true,'The owned two-pane room places its new third tab');
+ assert.deepEqual(placement.idsAfter.slice().sort(),[...placement.idsBefore,state.classicTabId].sort(),'Only the ordinary new tab is created');
+}
 
 async function run(ctx){
  const {app,win,browser,store,globalCapture,settingsService,adBlock}=ctx,{screen,nativeImage,Menu}=require('electron');
@@ -140,16 +151,25 @@ async function run(ctx){
    const records=[await fixture.open(base+'/page/0/',0),await fixture.open(base+'/page/1/',1)];await fixture.setLayout(records);part.initial=await grid();part.identitiesBefore=await Promise.all(records.map(fixture.identity));
    facts.stage='classic-navigation';const classic={cases:[]};part.classic=classic;
    for(const kind of ['link','blank-link','window-open','new-tab','top-tab']){
-    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),input=['link','blank-link','window-open'].includes(kind)?await click(kind==='link'?'#ordinary-link':kind==='blank-link'?'#new-tab-link':'#window-open-link',records[0]):await click(kind==='new-tab'?'#new-tab':'.tab-item[data-tab="'+records[1].id+'"] .tab-title');let state;
-    await until(async()=>{state=await grid();return state.classicTabId&&(kind!=='top-tab'||state.classicTabId===records[1].id);},'native641 classic '+kind);assertClassic(state,state.classicTabId);sameGrid(before,state);
+    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?{before:await js('('+capacity.readback.toString()+')()'),idsBefore:[...beforeIds].sort()}:undefined;
+    const input=['link','blank-link','window-open'].includes(kind)?await click(kind==='link'?'#ordinary-link':kind==='blank-link'?'#new-tab-link':'#window-open-link',records[0]):await click(kind==='new-tab'?'#new-tab':'.tab-item[data-tab="'+records[1].id+'"] .tab-title');let state;
+    await until(async()=>{state=await grid();return state.classicTabId&&(kind!=='top-tab'||state.classicTabId===records[1].id);},'native641 classic '+kind);
+    if(placement){placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=[...browser.tabs.keys()].sort();}assertClassicNavigation(kind,before,state,placement);
     const active=state.classicTabId;for(const page of browser.tabs.values())if(!beforeIds.has(page.id))fixture.created.push({id:page.id,index:2,desk:fixture.bank.active,page});
     let committed;const linkedIndex={link:3,'blank-link':2,'window-open':5}[kind];
     if(kind==='new-tab'){assert.equal(state.panes[0].home.visible,true);assert.equal(state.panes[0].home.search,true);assert.equal(state.panes[0].home.favorites,true);}
     else if(linkedIndex!==undefined)committed=await waitClassicNativePage({browser,active,expectedURL:externalBase+'/page/'+linkedIndex+'/',index:linkedIndex,nativePages,until,readPage:(page,script)=>fixture.pageJS({page,index:linkedIndex},script)});
     else await until(()=>nativePages().length===1&&nativePages()[0].id===active,'one actual641 native page');
-    const row={kind,input,before,active,state,native:committed?.native||nativePages(),document:committed?.document,capture:await capture('classic-'+kind),returnInput:await click(kind==='link'?'[data-window="minimize"]':'#return-to-grid')};await until(async()=>{row.returned=await grid();return row.returned.mode==='grid'&&!row.returned.classicTabId;},'native641 grid return');row.returnedWindow={visible:win.isVisible(),minimized:win.isMinimized()};assert.equal(row.returnedWindow.visible,true);assert.equal(row.returnedWindow.minimized,false);sameGrid(before,row.returned);row.identities=await Promise.all(records.map(fixture.identity));for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],row.identities[i]);classic.cases.push(row);if(kind==='new-tab')await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);
+    const row={kind,input,before,active,state,...(placement?{newTabPlacement:placement}:{}),native:committed?.native||nativePages(),document:committed?.document,capture:await capture('classic-'+kind),returnInput:await click(kind==='link'?'[data-window="minimize"]':'#return-to-grid')};await until(async()=>{row.returned=await grid();return row.returned.mode==='grid'&&!row.returned.classicTabId;},'native641 grid return');row.returnedWindow={visible:win.isVisible(),minimized:win.isMinimized()};assert.equal(row.returnedWindow.visible,true);assert.equal(row.returnedWindow.minimized,false);sameGrid(state,row.returned);row.identities=await Promise.all(records.map(fixture.identity));for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],row.identities[i]);classic.cases.push(row);
+    if(placement){
+     // After observing the real three-pane return, reset only this fixture's
+     // new tab and layout before the independent native split/reorder case.
+     await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);await until(()=>!browser.tabs.has(active),'owned new tab closes');await fixture.setLayout(records);
+     placement.cleanup={closedId:active,idsAfter:[...browser.tabs.keys()].sort(),grid:await grid(),identities:await Promise.all(records.map(fixture.identity))};
+     assert.deepEqual(placement.cleanup.idsAfter,placement.idsBefore);sameGrid(before,placement.cleanup.grid);for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],placement.cleanup.identities[i]);
+    }
    }
-   facts.stage='gap-insertion-and-empty-pane';part.layout=await require('./mouse-641-layout-flow.cjs')({ctx,fixture,records,part,grid,click,key,hit,capture,nativeInput,source,until,js,inputProbe,stage:layoutStage,remainingMs:()=>Math.max(1,startedAt+budgetMs-Date.now()),insertionMode:'placed-tab-reorder',selectTheme:value=>theme(value,'641-header')});
+   facts.stage='gap-insertion-and-empty-pane';part.layout=await require('./mouse-641-layout-flow.cjs')({ctx,fixture,records,part,grid,click,key,hit,capture,nativeInput,source,until,js,inputProbe,stage:layoutStage,remainingMs:()=>Math.max(1,startedAt+budgetMs-Date.now()),insertionMode:'placed-tab-reorder',selectTheme:value=>theme(value,'641-header'),ownerScope:{platform:process.platform,version:app.getVersion()}});
    facts.stage='site-exceptions';await closeSettings();const token=randomUUID(),adURL=base+ads.PREFIX+'page?token='+token,adRecord=await fixture.open(adURL,7,{prepare:false});await fixture.setLayout([adRecord,records[1]]);
    await settings('privacy');const enableInput=await click('[data-setting="blockAds"]');await settingsService.flush();await until(()=>adBlock.state().enabled&&adBlock.state().phase==='ready','641 synthetic filters ready',15000);await closeSettings();
    async function networkCase(name,blocked){const token=randomUUID(),url=base+ads.PREFIX+'page?token='+token;await browser.command('navigate',{id:adRecord.id,url});await until(()=>!adRecord.page.loading,'owned641 page load');let dom;await until(async()=>{dom=await fixture.pageJS(adRecord,'('+ads.pageReadback.toString()+')()');return dom.token===token&&Object.values(dom.settled).every(value=>value!=='pending');},'owned641 ad script settles');const counts={page:hits.filter(row=>row.token===token&&row.path===ads.PREFIX+'page').length,allowed:hits.filter(row=>row.token===token&&row.path===ads.PREFIX+'allowed-script.js').length,advertising:hits.filter(row=>row.token===token&&row.path===ads.PREFIX+'advertising-script.js').length};ads.assertPage(dom,counts,blocked);return{name,token,url,blocked,dom,counts,native:fixture.nativeState(adRecord),state:await exceptions(),capture:await capture('adblock-'+name)};}
@@ -189,4 +209,4 @@ async function run(ctx){
  if(error){console.error('MOUSE_641_WORKSPACE_FAIL',error.stack);return exit(1);}console.log(read?'MOUSE_641_WORKSPACE_NATIVE_PASS':'MOUSE_641_WORKSPACE_WRITE_PASS');return exit(0);
 }
 module.exports=run;
-module.exports.fixtures={inputProbe,textInputReadback,enterShellText,classicDocumentReadback,waitClassicNativePage,gridReadback,surfaceReadback,libraryReadback,sameGrid,assertClassic};
+module.exports.fixtures={inputProbe,textInputReadback,enterShellText,classicDocumentReadback,waitClassicNativePage,gridReadback,surfaceReadback,libraryReadback,sameGrid,assertClassic,assertClassicNavigation};

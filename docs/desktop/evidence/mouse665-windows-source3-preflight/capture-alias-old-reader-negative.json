@@ -1,0 +1,11 @@
+{
+  "originalReaderSha256": "5fe6c2f23152acc8c11c2568e52d3ec3eafd472a2af5b8d1b3cc6b2f2ddd660d",
+  "testMethods": 2,
+  "negativeAssertionFailures": 25,
+  "errors": 0,
+  "allFailuresWereAcceptedAliases": true,
+  "newTestNames": [
+    "test_refuses_numeric_aliases_in_actual_input_and_cancel",
+    "test_restored_native_pages_require_exact_types_and_boolean_visibility"
+  ]
+}

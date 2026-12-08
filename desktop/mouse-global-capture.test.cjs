@@ -25,3 +25,14 @@ test('shortcut collision is visible and disabling is persisted; untrusted calls 
  const command=f.handlers.get('mouse:global-capture-admin');await assert.rejects(()=>command({},'request'),/Untrusted/);
  await command({trusted:true},'enable',{enabled:false});assert.equal(f.saved.quadroGlobalCapture.enabled,false);assert.equal(f.service.enabled,false);await assert.rejects(()=>command({trusted:true},'enable',{enabled:'true'}),/Invalid/);
 });
+test('capture suspension begins before acquisition and ends once on cancellation or failure',async()=>{
+ for(const fails of [false,true]){
+  const f=fixture({granted:'granted'});await f.service.init();let finish;const sessions=()=>f.events.filter(event=>event[0]==='state'&&event[1]==='mouse:capture-session').map(event=>event[2]);
+  f.service.acquire=async()=>{assert.deepEqual(sessions(),[{id:1,active:true}]);await new Promise(resolve=>finish=resolve);if(fails)throw Error('frame unavailable');return null;};
+  const request=f.service.request();await f.service.request();assert.equal(f.service.sessionSerial,1);finish();await request;assert.deepEqual(sessions(),[{id:1,active:true},{id:1,active:false}]);assert.equal(f.service.activeSession,0);f.service.dispose();assert.equal(sessions().length,2);
+ }
+});
+test('a stale editor close cannot release the current capture suspension',()=>{
+ const f=fixture();f.service.captureSession(true,7);f.service.captureSession(true,8);f.service.captureSession(false,7);assert.equal(f.service.activeSession,8);f.service.captureSession(false,8);assert.equal(f.service.activeSession,0);
+ assert.deepEqual(f.events.filter(event=>event[1]==='mouse:capture-session').map(event=>event[2]),[{id:7,active:true},{id:8,active:true},{id:8,active:false}]);
+});

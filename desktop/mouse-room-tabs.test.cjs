@@ -55,7 +55,7 @@ test('placement fills empty unpinned panes, respects pins and cannot split beyon
  m.pinnedPanes={[last]:''};assert.equal(Room.placement(m,L),null);
 });
 
-async function installedPlacedTabFlow({insertionMode='placed-tab-reorder',platform='win32'}={}){
+async function installedPlacedTabFlow({insertionMode='placed-tab-reorder',platform='win32',version='6.0.64',renderer={platform,version},ownerScope=null,caller65=false,flowSource=null}={}){
  // Execute the shipped installed flow across a controlled input boundary. The
  // visible source is selected by the actual production room partition; split
  // and drop use the real layout model. Native OS delivery remains a CI gate.
@@ -68,7 +68,7 @@ async function installedPlacedTabFlow({insertionMode='placed-tab-reorder',platfo
  document.body.classList={contains:()=>m.swapDrag};
  document.body.innerHTML='<div id="tabstrip"></div><div id="mouse-drag-label"></div><div id="mouse-insert-indicator" data-axis="x"><span class="insert-badge"><svg></svg>Insert</span></div><div class="mouse-drop-insert" data-pane="p2" data-insert-edge="left"></div><div class="mouse-drop-neighbor" data-pane="p1"></div>';
  const render=()=>{document.querySelector('#tabstrip').innerHTML=Room.partition(m,L,m.state.tabs).placed.map(row=>'<div class="tab-item" data-tab="'+row.id+'"><button class="tab-title">'+row.id+'</button></div>').join('');};render();
- const context=vm.createContext({document,MouseTest:{model:m},getComputedStyle:()=>({visibility:'visible'}),Date});
+ const context=vm.createContext({document,MouseNative:renderer,MouseTest:{model:m},getComputedStyle:()=>({visibility:'visible'}),Date});
  const js=async script=>structuredClone(vm.runInContext(script,context));
  const grid=async()=>({...structuredClone(m),panes:L.pixelLayout(m.tree,1200,700).panes.map(pane=>({id:pane.id,bounds:pane,home:{visible:!m.slots[pane.id],search:true,favorites:true,tabs:all.map(row=>({id:row.id,visible:true}))}}))});
  const input=(selector,action='click')=>({selector,action,events:[{type:action==='click'?'click':'pointerdown',trusted:true,matches:true}]});
@@ -89,16 +89,25 @@ async function installedPlacedTabFlow({insertionMode='placed-tab-reorder',platfo
   return true;
  }};
  const native={primaryDown:()=>down},stop=new Error('Insertion segment completed');
- new Function('require','module','process','setTimeout',fs.readFileSync(require.resolve('./mouse-641-layout-flow.cjs'),'utf8'))(
+ new Function('require','module','process','setTimeout',flowSource||fs.readFileSync(require.resolve('./mouse-641-layout-flow.cjs'),'utf8'))(
   name=>name==='./mouse-platform.node'?native:name==='./mouse/layout.js'?L:require(name),module,{platform,pid:864},fn=>{queueMicrotask(fn);});
  const identity=async record=>({id:record.id,index:record.index,webContentsId:100+record.index,url:'http://owned/page/'+record.index,navigationEpoch:1,identity:'live-'+record.id,timeOrigin:1000+record.index,field:'saved-'+record.id,scrollX:0,scrollY:20,cookie:'cookie-'+record.id,desk:m.desktopId});
  const fixture={open:async()=>third,identity,assertIdentity:(before,after)=>assert.deepEqual(after,before),frame:async()=>{},async setLayout(value){actions.push('setLayout');m.tree=L.preset(value.length);m.slots=Object.fromEntries(value.map((record,index)=>['p'+(index+1),record.id]));render();}};
  const part={origin:'http://owned',inputs:[]},until=async(check,label)=>assert.equal(await check(),true,label);
- const args={ctx:{app:{getVersion:()=> '6.0.64',focus(){}},win:{focus(){},webContents:{focus(){}},getContentBounds:()=>({x:0,y:0})},browser:{}},fixture,records,part,grid,click,nativeInput,source:'User32',until,js,
+ const args={ctx:{app:{getVersion:()=> version,focus(){}},win:{focus(){},webContents:{focus(){}},getContentBounds:()=>({x:0,y:0})},browser:{}},fixture,records,part,grid,click,nativeInput,source:'User32',until,js,
   inputProbe:require('./mouse-664-windows-retained-641-workspace-smoke.cjs').fixtures.inputProbe,
   async hit(selector){sourceNode=document.querySelector(selector);assert.ok(sourceNode,'The shipped room strip has no placed drag source: '+selector);sourceId=sourceNode.parentElement.dataset.tab;actions.push({hit:selector,placed:Room.partition(m,L,m.state.tabs).placed.map(row=>row.id)});return{x:500,y:20};},
-  capture:async name=>{if(name==='insert-gap-held')assert.equal(down,true);return name;},stage:name=>{if(name==='blank-drag-setup')throw stop;},insertionMode};
- let error;try{await module.exports(args);}catch(cause){error=cause;}
+  capture:async name=>{if(name==='insert-gap-held')assert.equal(down,true);return name;},stage:name=>{if(name==='blank-drag-setup')throw stop;},insertionMode,ownerScope};
+ let error;try{
+  if(caller65){
+   const caller=fs.readFileSync(require.resolve('./mouse-665-windows-retained-641-workspace-smoke.cjs'),'utf8');
+   const line=caller.split('\n').find(value=>value.includes("facts.stage='gap-insertion-and-empty-pane'"));
+   const dispatch=line.match(/part\.layout=await (require\('\.\/mouse-641-layout-flow\.cjs'\)\(\{.+\}\));$/);assert.ok(dispatch,'Exact installed65 dispatch remains observable');
+   const scope={...args,app:args.ctx.app,layoutStage:args.stage,startedAt:Date.now(),budgetMs:15000,theme:()=>assert.fail('Theme stage follows this tested insertion segment')};
+   const keys=[...Object.keys(scope),'key'];
+   await new Function(...keys,'require','process','return '+dispatch[1])(...keys.map(key=>scope[key]),name=>{assert.equal(name,'./mouse-641-layout-flow.cjs');return module.exports;},{platform});
+  }else await module.exports(args);
+ }catch(cause){error=cause;}
  return{actions,part,error,stop,model:m};
 }
 test('the Windows64 installed drag retains the native chooser placement so its source remains in the real room strip',async()=>{
@@ -118,6 +127,41 @@ test('the legacy fixture reset reproduces the missing drag source under the curr
  assert.match(f.error?.message||'',/no placed drag source/);assert.equal(f.part.layout.insertion,undefined);
  assert.equal(f.actions.includes('setLayout'),true);assert.equal(f.actions.some(row=>row.phase===0),false,'Missing targets never receive native down');
  assert.deepEqual(Room.partition(f.model,L,f.model.state.tabs).outside.map(row=>row.id),['c']);
+});
+
+test('the actual Windows65 installed caller reaches native split, chooser and held insertion with matching renderer ownership',async()=>{
+ const f=await installedPlacedTabFlow({version:'6.0.65',caller65:true});assert.equal(f.error,f.stop);
+ const {empty,chooser,insertion,owner}=f.part.layout;
+ assert.deepEqual(owner,{platform:'win32',version:'6.0.65',renderer:{platform:'win32',version:'6.0.65'}});
+ assert.deepEqual(L.leaves(empty.before.tree).map(id=>empty.before.slots[id]),['a','b']);
+ assert.deepEqual(L.leaves(empty.after.tree).map(id=>empty.after.slots[id]),['a','b','']);
+ assert.deepEqual(insertion.before,chooser.after);assert.deepEqual(insertion.beforeOrder,['a','b','c']);assert.deepEqual(insertion.afterOrder,['a','c','b']);
+ assert.deepEqual(insertion.identitiesAfter,insertion.identitiesBefore);assert.equal(f.actions.includes('setLayout'),false);
+ assert.equal(insertion.input.released,true);assert.equal(insertion.whileHeld.active,true);assert.ok(insertion.input.events.some(row=>row.type==='pointerdown'&&row.trusted&&row.matches));
+});
+
+test('the exact failed Source2 layout flow rejects its actual65 caller before any split or native input',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+ const flowSource=fs.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse665-windows-source2-failure/layout-flow-original.cjs'),'utf8');
+ assert.equal(crypto.createHash('sha256').update(flowSource).digest('hex'),'89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2');
+ const f=await installedPlacedTabFlow({version:'6.0.65',caller65:true,flowSource});
+ assert.equal(f.error?.code,'ERR_ASSERTION');assert.equal(f.error.actual,'6.0.65');assert.equal(f.error.expected,'6.0.64');assert.deepEqual(f.actions,[]);assert.equal(f.part.layout,undefined);
+});
+
+test('current placed insertion rejects unscoped65, mismatched renderer and unsupported callers before touching layout',async()=>{
+ for(const options of [
+  {version:'6.0.65'},
+  {version:'6.0.64',caller65:true},
+  {version:'6.0.650',caller65:true},
+  {platform:'darwin',version:'6.0.65',caller65:true},
+  {version:'6.0.65',caller65:true,renderer:{platform:'win32',version:'6.0.64'}},
+  {version:'6.0.65',caller65:true,renderer:{platform:'darwin',version:'6.0.65'}},
+  {version:'6.0.65',caller65:true,renderer:{}},
+  {version:'6.0.65',ownerScope:{platform:'win32',version:'6.0.64'}},
+  {version:'6.0.64',ownerScope:false},
+ ]){
+  const f=await installedPlacedTabFlow(options);assert.equal(f.error?.code,'ERR_ASSERTION',JSON.stringify(options));assert.deepEqual(f.actions,[]);assert.equal(f.part.layout,undefined);
+ }
 });
 
 const microtasks=()=>new Promise(resolve=>setImmediate(resolve));
@@ -257,10 +301,24 @@ test('Windows64 installed footer returns through the actual room drawer and pres
  assert.deepEqual(f.selectors.slice(2),['#room-tabs-button','#room-tabs-panel .room-tab-row[data-tab="outside"] [data-room-tab-close]','#room-tabs-close']);
  assert.equal(f.document.querySelector('#room-tabs-panel').open,false);assert.equal(f.document.querySelector('#room-tabs-panel').hidden,true);assert.deepEqual(f.errors,[]);
  // The exact preserved noncurrent branch still uses its historical tab strip.
- const old=f.controlsSource.replace(/if\(roomRoute\.isCurrentRoomOwner\(nativeScope\)\)roomReturn=await roomRoute\.currentRoomAction\([^;\n]+\);\s*else /,'');
+ const old=f.controlsSource.replace(/if\(nativeScope\.platform==='win32'&&nativeScope\.version==='6\.0\.65'\)roomReturn=await roomRoute\.openRetainedRoomTab\([^;\n]+\);\s*else /,'').replace(/if\(roomRoute\.isCurrentRoomOwner\(nativeScope\)\)roomReturn=await roomRoute\.currentRoomAction\([^;\n]+\);\s*else /,'');
  const counter=currentRetainedRoomFixture();
  await assert.rejects(counter.runControlsRoute(scope,'outside',old),/A current visible native target must exist: #tabstrip/);
  assert.deepEqual(counter.calls,[]);assert.equal(counter.m.classicTabId,'');
+});
+test('Windows65 retained footer reopens an automatically placed start tab through its actual header',async()=>{
+ const scope={platform:'win32',version:'6.0.65'},f=currentRetainedRoomFixture({renderer:scope}),route=require('./mouse-665-windows-retained-room-route.cjs');
+ const button=f.document.querySelector('#tabstrip .tab-item[data-tab="placed"] .tab-title');assert.ok(button);
+ button.onclick=()=>f.context.actualShowClassic('placed');
+ const before=structuredClone(await f.js('('+route.readCurrentRoomState.toString()+')('+JSON.stringify(scope)+')'));
+ const row=await route.openRetainedRoomTab({...f,ownerScope:scope,id:'placed'});
+ assert.equal(row.route,'placed-header');assert.equal(row.id,'placed');assert.equal(f.m.classicTabId,'placed');
+ assert.deepEqual(row.before.grid,before.grid);assert.deepEqual(row.after.grid,before.grid);assert.deepEqual(row.after.ids,before.ids);
+ assert.deepEqual(row.selectors,['#tabstrip .tab-item[data-tab="placed"] .tab-title']);assert.deepEqual(f.selectors,row.selectors);
+ await assert.rejects(()=>route.currentRoomAction({...f,ownerScope:scope,id:'placed',action:'open'}),/actually outside/,'The original outside-only action remains strict');
+ await assert.rejects(()=>route.openRetainedRoomTab({...f,ownerScope:scope,id:'missing'}),/actually placed or outside/);
+ const changed=currentRetainedRoomFixture({renderer:scope});changed.document.querySelector('#tabstrip .tab-item[data-tab="placed"] .tab-title').onclick=async()=>{await changed.context.actualShowClassic('placed');changed.m.slots.p1='other';};
+ await assert.rejects(()=>route.openRetainedRoomTab({...changed,ownerScope:scope,id:'placed'}),/saved grid/);
 });
 test('Windows64 retained room route refuses foreign scope, missing controls and unrelated state changes',async()=>{
  const scope={platform:'win32',version:'6.0.64'};

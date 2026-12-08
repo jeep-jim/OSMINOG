@@ -18,22 +18,27 @@ def load(name):
 
 
 shared = load('mouse665-windows-renderer-shared.py')
+start65 = load('mouse665-windows-start-evidence.py')
+preservation65 = load('mouse665-windows-capture-preservation-evidence.py')
+capacity65 = load('mouse665-windows-room-capacity-evidence.py')
 pixels = load('mouse660-avatar-pixels.py')
 need, read, digest, regular = shared.need, shared.read, shared.digest, shared.regular
 STEPS = [('room-tabs', 'tools/mouse-room-tabs-ui-check.cjs'), ('ui', 'tools/mouse-settings-overlay-ui-check.cjs'),
          ('avatars', 'tools/mouse-avatar-ui-check.cjs'), ('room-raster', 'desktop/mouse-room-surface.test.cjs'),
          ('notebook', 'tools/mouse-notebook-ui-check.cjs'), ('own-site-theme', 'tools/mouse-own-site-theme-ui-check.cjs'),
          ('documents', 'tools/mouse-documents-ui-check.cjs'), ('input-anchor', 'tools/mouse-input-anchor-ui-check.cjs'),
-         ('capture64', 'tools/mouse664-capture-ui-check.cjs')]
-EXTRA_SOURCES = ['desktop/mouse-desktops.cjs', 'desktop/mouse-notebook.cjs', 'desktop/mouse-profile-context.cjs',
+         ('capture64', 'tools/mouse664-capture-ui-check.cjs'), ('start-page', 'tools/mouse-start-ui-check.cjs'),
+         ('capture-preservation65', 'tools/mouse665-capture-preservation-ui-check.cjs')]
+EXTRA_SOURCES = ['desktop/mouse-665-windows-capture-preservation-smoke.cjs','desktop/mouse-desktops.cjs', 'desktop/mouse-665-room-capacity-smoke.cjs', 'desktop/mouse-notebook.cjs', 'desktop/mouse-profile-context.cjs',
                  'desktop/mouse-page-theme.cjs', 'desktop/mouse-page-preload.cjs', 'desktop/mouse-input-language.cjs',
                  'desktop/mouse-documents.cjs', 'desktop/mouse-document-zip.cjs', 'desktop/mouse-document-images.cjs',
                  'desktop/mouse-document-fixtures.cjs', 'desktop/mouse-662-documents-smoke.cjs', 'desktop/mouse-flash-crypto.js',
                  'tools/mouse-port-ui-check.cjs', 'tools/mouse665-windows-renderer.cjs', 'tools/mouse665-windows-renderer-evidence.py',
                  'tools/mouse662-renderer-evidence.py', 'tools/mouse665-windows-renderer-shared.py', 'tools/mouse664-capture-evidence.py',
-                 'tools/mouse660-avatar-pixels.py'] + ['website/' + name for name in (
+                 'tools/mouse660-avatar-pixels.py', 'tools/mouse665-windows-start-evidence.py', 'tools/mouse665-windows-room-capacity-evidence.py', 'tools/mouse665-windows-retained-631-acceptance.py', 'tools/mouse665-windows-capture-preservation-evidence.py',
+                 'tools/mouse665-windows-owner-pixels.py', 'tools/mouse665-windows-common.py'] + ['website/' + name for name in (
                      'site.css', 'site.js', 'i18n.js', 'language-picker.js', 'language-picker.css', 'favicon.svg', 'favicon-dark.svg', 'fonts/MouseGrid.ttf')]
-ROOM_CASES = ['cached-page-preview-list-grid-and-room-wording', 'twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',
+ROOM_BASE_CASES = ['cached-page-preview-list-grid-and-room-wording', 'twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',
               'ordinary-new-tab-and-outside-dismissal-preserve-table', 'light-dark-sidebar-screenshots-and-bounded-layout',
               'right-edge-counter-with-one-tab-and-window-resize', 'zero-ninety-nine-one-hundred-counter-boundaries',
               'outside-card-scroll-keeps-close-actions-light', 'outside-card-scroll-keeps-close-actions-dark',
@@ -41,6 +46,12 @@ ROOM_CASES = ['cached-page-preview-list-grid-and-room-wording', 'twelve-visible-
               'room-ownership-background-popup-and-stale-event-boundaries', 'serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch',
               'english-controls-preserve-user-tab-title-and-custom-room-name',
               'hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag', 'unsupported-platform-tab-strip-preserved']
+ROOM_CAPACITY_CASES = ['ordinary-plus-zero-in-eight-outside-through-twelve-and-thirteenth-outside',
+                       'ordinary-plus-reuses-empty-twelfth-pane',
+                       'ordinary-plus-preserves-all-pins-and-splits-only-unpinned-sibling',
+                       'five-real-plus-clicks-with-out-of-order-host-replies-retain-every-placement-and-latest-focus',
+                       'pending-new-tab-cannot-cross-room-switch']
+ROOM_CASES = [ROOM_BASE_CASES[0], *ROOM_CAPACITY_CASES, *ROOM_BASE_CASES[1:]]
 AVATAR_CASES = ['first-run-opens-once-through-native-overlay-hold-and-loads-all-30-bundled-images',
                 'locked-rare-portraits-remain-browsable-with-real-condition-and-cannot-submit',
                 'keyboard-selection-submits-only-preset-id-and-completed-first-run-does-not-repeat',
@@ -96,7 +107,7 @@ def verify_manifest(directory, tree, binding):
          'complete Windows renderer run required')
     expected = [{'name': name, 'script': script, 'args': ['--test', script] if name == 'room-raster' else [script],
                  'status': 0, 'signal': None, 'log': name + '.log'} for name, script in STEPS]
-    need(value.get('steps') == expected, 'all nine renderer scenarios must execute successfully without substitutions')
+    need(value.get('steps') == expected, 'all required renderer scenarios must execute successfully without substitutions')
     need(value.get('sourceFiles') == source_map(tree), 'exact renderer source/asset/driver hashes differ')
     names = ordinary_files(directory)
     names.remove('windows-renderer.json')
@@ -205,20 +216,70 @@ def verify_room_header(row):
          'header drag target overlaps its actual corner-close control')
 
 
+def verify_room_capacity(rows):
+    need(type(rows) is list and [row.get('name') for row in rows] == ROOM_CAPACITY_CASES, 'complete renderer room capacity scenarios required')
+    growth, empty, pins, rapid, stale = rows
+    initial = growth.get('initial', {})
+    capacity65.state(initial)
+    need(initial['placed'] == [] and len(initial['outside']) == len(initial['main']) == 8 and initial['pins'] == {},
+         'capacity renderer must start with zero placed/eight outside tabs')
+    current = initial
+    series = growth.get('growth', [])
+    need(type(series) is list and len(series) == 13, 'all thirteen ordinary new-tab transitions required')
+    for index, row in enumerate(series, 1):
+        need(row.get('before') == current, 'consecutive capacity states are not the actual preceding result')
+        expected = capacity65.transition(row['before'], row.get('after'), row.get('id'))
+        need(row.get('placement') == expected and len(row['after']['placed']) == min(index, 12)
+             and len(row['after']['outside']) == (8 if index <= 12 else 9), 'room growth/overflow differs from independent placement')
+        current = row['after']
+    row = empty.get('case', {})
+    need(len(capacity65.state(row.get('before'))) == 12 and len(row['before']['placed']) == 11
+         and set(row['before']['ids']) == set(current['ids']) - {series[11]['id']}, 'only the twelfth tab may be removed before reusing its empty pane')
+    expected = capacity65.transition(row['before'], row.get('after'), row.get('id'))
+    need(expected['placed'] is True and row.get('placement') == expected and row['after']['tree'] == row['before']['tree'], 'vacant twelfth pane must be reused without splitting')
+    for label, placed in [('allPinned', False), ('sibling', True)]:
+        row = pins.get(label, {})
+        expected = capacity65.transition(row.get('before'), row.get('after'), row.get('id'))
+        need(expected['placed'] is placed and row.get('placement') == expected, 'all pinned/free sibling behavior differs')
+    a, b = pins['allPinned'], pins['sibling']
+    need(set(a['before']['pins']) == set(capacity65.leaves(a['before']['tree'])) and len(a['before']['pins']) == 2
+         and b['before']['pins'] == {key: value for key, value in a['after']['pins'].items() if key != 'p2'}
+         and b['before']['tree'] == a['after']['tree'] and b['before']['slots'] == a['after']['slots']
+         and b['before']['ids'] == a['after']['ids'], 'pin changes altered another tab or pane')
+    before, after = rapid.get('before'), rapid.get('after')
+    capacity65.state(before); capacity65.state(after)
+    order = rapid.get('creationOrder', [])
+    need(type(order) is list and len(order) == len(set(order)) == 5 and all(type(id_) is str and id_ for id_ in order)
+         and rapid.get('resolutionOrder') == [4, 1, 0, 3, 2] and rapid.get('replyOrder') == [order[i] for i in [4, 1, 0, 3, 2]],
+         'actual creation and out-of-order reply ledgers required')
+    need(before['placed'] == [] and len(before['outside']) == 8 and after['desktopId'] == before['desktopId'] and after['epoch'] == before['epoch']
+         and set(after['ids']) == set(before['ids']) | set(order) and set(after['main']) == set(before['main']) | set(order)
+         and after['pins'] == before['pins'] and after['outside'] == before['outside'] and set(after['placed']) == set(order)
+         and after['classic'] == after['slots'][after['active']] == order[4] and after['home'] is True,
+         'rapid opens lost a placement, old outside tab or newest focus')
+    other = stale.get('otherRoom')
+    capacity65.state(other)
+    need(stale.get('after') == other and type(stale.get('pendingId')) is str and stale['pendingId'] not in other['ids']
+         and type(stale.get('owner')) is str and stale['owner'] and stale['owner'] != other['desktopId'], 'late creation crossed the room switch')
+    return {'passed': True, 'growthActions': 13, 'rapidActions': 5, 'roomPaneLimit': 12}
+
+
 def verify_rooms(directory, tree, binding):
     value = read(regular(directory, 'summary.json')); family(value, binding)
     need(value.get('pass') is True and value.get('pageErrors') == [], 'room UI errors or failure')
     rows = value.get('reports', [])
     need([row.get('name') for row in rows] == ROOM_CASES, 'all current room/100-tab/sidebar scenarios required')
+    capacity = verify_room_capacity(rows[1:6])
+    rows = [rows[0], *rows[6:]]
     need(value.get('sourceHashes') == {name: digest(Path(tree) / 'desktop/mouse' / name) for name in ROOM_SOURCES}, 'room runtime hashes differ')
     views = rows[0].get('views', [])
     need(rows[0].get('fixturePreview') is True and [view.get('mode') for view in views] == ['list', 'grid'], 'both room preview presentations required')
     for view in views:
         need(len(view.get('dimensions', [])) == 2 and all(shared.number(row.get('width')) and row['width'] > 100 and row.get('overflow') is False for row in view['dimensions']), 'room preview is clipped or incomplete')
-    need(rows[1] == {'name': ROOM_CASES[1], 'initial': 3, 'afterClose': 2, 'visibleHeaderTabs': 14, 'roomPaneLimit': 12}, 'complete classic header and twelve room panes differ')
+    need(rows[1] == {'name': ROOM_BASE_CASES[1], 'initial': 3, 'afterClose': 2, 'visibleHeaderTabs': 14, 'roomPaneLimit': 12}, 'complete classic header and twelve room panes differ')
     need(rows[4].get('widths') == [1440, 900, 1440] and len(rows[4].get('rightGaps', [])) == 3
          and all(shared.number(gap) and 125.5 <= gap <= 134 for gap in rows[4]['rightGaps']), 'Windows room counter escaped the reserved window controls')
-    need(rows[5] == {'name': ROOM_CASES[5], 'counts': [0, 99, 100], 'lastLabel': '99+', 'lastRows': 100}, 'room counter boundaries differ')
+    need(rows[5] == {'name': ROOM_BASE_CASES[5], 'counts': [0, 99, 100], 'lastLabel': '99+', 'lastRows': 100}, 'room counter boundaries differ')
     for row in rows[6:8]:
         verify_room_scroll(row)
     restart = rows[11]
@@ -233,7 +294,9 @@ def verify_rooms(directory, tree, binding):
             need((image['width'], image['height']) == (1440, 960), 'outside scroll screenshot viewport differs')
     image = decode(directory, 'room-tabs-hundred-classic.png')
     need((image['width'], image['height']) == (1440, 960), 'hundred-tab screenshot viewport differs')
-    return {'passed': True, 'scenarioCount': len(rows), 'classicHeaderTabs': 100, 'roomPaneLimit': 12,
+    image = decode(directory, 'room-capacity-thirteen.png')
+    need((image['width'], image['height']) == (1440, 960), 'room capacity screenshot viewport differs')
+    return {'passed': True, 'scenarioCount': len(ROOM_CASES), 'capacity': capacity, 'classicHeaderTabs': 100, 'roomPaneLimit': 12,
             'trustedHeaderDrag': True, 'outsideScrollThemes': ['light', 'dark']}
 
 
@@ -344,6 +407,8 @@ def verify(directory, tree, binding):
     need(binding == shared.support.source_identity(binding.get('sha'), binding.get('runId'), binding.get('attempt')), 'exact Windows renderer source/run/attempt required')
     manifest = verify_manifest(directory, tree, binding)
     result = shared.verify(directory, tree, binding, 'win32')
+    result['startPage65'] = start65.verify_start_page(directory/'start-page', tree, binding)
+    result['capturePreservation65'] = preservation65.verify_renderer(directory/'capture-preservation65', tree, binding)
     result.update(schema='mouse65-windows-renderer-acceptance/v1', manifest=manifest,
                   rooms=verify_rooms(directory/'room-tabs', tree, binding), settings=verify_settings(directory/'ui', binding),
                   avatars=verify_avatars(directory/'avatars', tree, binding), roomRaster=verify_room_raster(directory/'room-raster', binding),

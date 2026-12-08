@@ -1,0 +1,25 @@
+[
+  {
+    "name": "readers",
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "../tools",
+      "-p",
+      "test_mouse665_windows*.py",
+      "-v"
+    ],
+    "cwd": "/tmp/mouse65-windows-release/desktop",
+    "log": "/tmp/mouse65-windows-source3-final-readers.log",
+    "startedAt": "2026-12-08T06:50:51.557442+00:00",
+    "nativeExecuted": false,
+    "exitCode": 1,
+    "finishedAt": "2026-12-08T06:51:51.388438+00:00",
+    "size": 136314,
+    "sha256": "eafbbd8ee0040f968969363d56d6e081372691619184c8fd051875bb094e3348"
+  }
+]

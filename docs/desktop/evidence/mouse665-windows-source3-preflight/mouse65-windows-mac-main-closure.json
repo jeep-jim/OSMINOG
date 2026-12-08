@@ -1,0 +1,11 @@
+{
+  "canonical": "ad784d626ae2d11c5690765fdea236f4b4164fb2",
+  "path": "desktop/mouse-main.cjs",
+  "beforeSha256": "ad08d116bacb92bfde95bbcbb5d3f59e498afa5ab0dcfc3fa1a73de99827580f",
+  "afterSha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+  "changes": [
+    "exact signed-upgrade scoped diagnostics",
+    "Mac native wheel phase source",
+    "Mac notebook globalCapture context"
+  ]
+}

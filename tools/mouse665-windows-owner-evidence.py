@@ -426,7 +426,7 @@ def verify_processes(directory, summary):
         kernel_observation(observed, entry, mode, entry_hash)
         owner = read(directory, prefix + '.json'); owners[mode] = owner; binding(owner, summary)
         need(all(owner.get(key) == value for key, value in entry.items()) and owner.get('passed') is True
-             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
+             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures', 'systemMenu'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
              'owner completion changed its process or skipped a required actual scenario')
         ended = read(directory, prefix + '-exit.json'); exits[mode] = ended; binding(ended, summary)
         need(all(ended.get(key) == value for key, value in entry.items()) and ended.get('entrySha256') == entry_hash
@@ -461,7 +461,7 @@ def verify_processes(directory, summary):
     return owners, entries, exits
 
 
-def verify_fixture(directory, owners, entries, exits, accounts):
+def verify_fixture(directory, owners, entries, exits, accounts, *, restore_continuation=False):
     row = read(directory, 'owner-fixture.json')
     need(row.get('schema') == 1 and row.get('version') == VERSION and row.get('fixtureOnly') is True
          and type(row.get('pid')) is int and row['pid'] > 0 and row['pid'] not in {owner['pid'] for owner in owners.values()}
@@ -476,7 +476,7 @@ def verify_fixture(directory, owners, entries, exits, accounts):
          and type(row.get('revokedSessions')) is int and row['revokedSessions'] >= 1, 'explicit logout did not revoke the actual server device session')
     requests, controls = row.get('requests'), row.get('controls')
     need(isinstance(requests, list) and 4 <= len(requests) <= 8192 and isinstance(controls, list)
-         and [item.get('deny') for item in controls] == [True, False, True, False], 'exact owned denial/restoration lifecycle required')
+         and [item.get('deny') for item in controls] == ([True, False, True, False, True, False] if restore_continuation else [True, False, True, False]), 'exact owned denial/restoration lifecycle required')
     for records, keys in ((requests, {'method', 'pathname', 'status', 'at', 'denied'}), (controls, {'at', 'deny'})):
         previous = row['startedAt']
         for item in records:
@@ -565,11 +565,15 @@ def verify(directory, summary):
     for mode in ('write', 'read'):
         need(passwords[mode]['accountId'] == accounts[mode]['accountId']
              and passwords[mode]['userData'] == accounts[mode]['directory'], 'password fixture used another account or native profile partition')
-    fixture = verify_fixture(directory, owners, entries, exits, accounts)
+    fixture = verify_fixture(directory, owners, entries, exits, accounts, restore_continuation=True)
+    workspace = load('mouse665-windows-workspace-restore-evidence.py').verify(directory, summary, owners, exits, accounts, fixture)
     fullscreen = load('mouse665-windows-fullscreen-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
     gestures = load('mouse665-windows-gestures-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
+    system_menu = load('mouse665-windows-system-menu-capture-evidence.py').verify_system(directory, owners['write'])
+    need(summary.get('systemMenu') == system_menu, 'complete installed SystemMenu verdict differs from original owner evidence')
     need(fullscreen['startedAt'] >= passwords['write']['completedAt']
-         and gestures['startedAt'] >= fullscreen['completedAt'] and accounts['write']['sealedAt'] >= gestures['completedAt']
-         and accounts['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/seal/restart order')
-    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True,
+         and gestures['startedAt'] >= fullscreen['completedAt'] and system_menu['startedAt'] >= gestures['completedAt']
+         and accounts['write']['sealedAt'] >= system_menu['completedAt']
+         and accounts['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/SystemMenu/seal/restart order')
+    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True, 'systemMenu': system_menu, 'workspaceRestore': workspace,
             'persistentDeviceSessions': fixture['persistentDeviceSessions']}

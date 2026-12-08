@@ -20,6 +20,8 @@ def fixture():
     # Reuse the independent child-drag timing fixtures so the complete layout
     # reader still checks the existing blank drag, edge carry and header gates.
     value, ledger = F.windows_layout_fixture()
+    value['owner'] = {'platform': 'win32', 'version': '6.0.65',
+                      'renderer': {'platform': 'win32', 'version': '6.0.65'}}
     pages = [{**F.identity(name), 'index': index, 'webContentsId': 71 + index,
               'url': 'http://127.0.0.1:4100/page/' + str(index) + '/', 'identity': 'owned-' + name}
              for name, index in [('a', 0), ('b', 1), ('c', 4)]]
@@ -65,6 +67,14 @@ class WindowsPlacedInsertion(unittest.TestCase):
 
     def test_complete_split_choice_and_existing_page_reorder(self):
         self.verify(fixture())
+
+    def test_layout_owner_must_bind_actual_installed_and_renderer_version(self):
+        self.refused(lambda v, l, i: v.pop('owner'), 'matching Windows65')
+        for key in ('platform', 'version'):
+            for value in ('darwin', '6.0.64', '6.0.650', None, True):
+                with self.subTest(key=key, value=value):
+                    self.refused(lambda v, l, i: v['owner'].update({key: value}), 'matching Windows65')
+                    self.refused(lambda v, l, i: v['owner']['renderer'].update({key: value}), 'matching Windows65')
 
     def test_windows_cannot_relabel_old_unplaced_insertion_as_current_proof(self):
         old, ledger = F.windows_layout_fixture()
@@ -169,6 +179,65 @@ class WindowsPlacedInsertion(unittest.TestCase):
             value, ledger = F.layout_fixture()
             for row in ledger: row['source'] = source
             with self.subTest(platform=platform): W.verify_layout(value, platform, 101, ledger)
+
+
+class WindowsClassicNewTab(unittest.TestCase):
+    def fixture(self):
+        two = {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}}
+        three = {**copy.deepcopy(two), 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p3'}}}
+        before = {'desktopId': 'desk-1', 'epoch': 'owned-epoch', 'tree': two, 'slots': {'p1': 'a', 'p2': 'b'},
+                  'pins': {}, 'active': 'p1', 'classic': '', 'ids': ['a', 'b', 'outside'], 'main': ['a', 'b', 'outside'],
+                  'placed': ['a', 'b'], 'outside': ['outside'], 'count': 1, 'header': ['a', 'b'], 'view': 'grid',
+                  'home': False, 'workspace': {'width': 1200, 'height': 800, 'gap': 6}}
+        after = {**copy.deepcopy(before), 'tree': three, 'slots': {'p1': 'a', 'p2': 'b', 'p3': 'new'}, 'active': 'p3',
+                 'classic': 'new', 'ids': ['a', 'b', 'new', 'outside'], 'main': ['a', 'b', 'new', 'outside'],
+                 'placed': ['a', 'b', 'new'], 'header': ['a', 'b', 'new', 'outside'], 'view': 'classic', 'home': True}
+
+        def grid(value):
+            return {**{k: copy.deepcopy(value[k]) for k in ('tree', 'slots', 'active', 'desktopId')},
+                    'pinnedPanes': copy.deepcopy(value['pins']), 'classicTabId': value['classic'], 'mode': value['view'],
+                    'returnVisible': bool(value['classic']), 'panes': [{'id': 'p0', 'view': 'classic'}] if value['classic'] else [{'id': 'p1', 'view': 'grid'}, {'id': 'p2', 'view': 'grid'}]}
+
+        initial = [F.identity('a'), F.identity('b')]
+        inputs = [{**F.receipt(selector), 'source': 'User32'} for selector in ('#new-tab', '#return-to-grid')]
+        placement = {'before': before, 'after': after, 'result': {'placed': True, 'pane': 'p3'},
+                     'idsBefore': ['a', 'b', 'other-room', 'outside'], 'idsAfter': ['a', 'b', 'new', 'other-room', 'outside'],
+                     'cleanup': {'closedId': 'new', 'idsAfter': ['a', 'b', 'other-room', 'outside'], 'grid': grid(before), 'identities': copy.deepcopy(initial)}}
+        row = {'kind': 'new-tab', 'active': 'new', 'before': grid(before), 'state': grid(after),
+               'returned': {**grid(after), 'mode': 'grid', 'classicTabId': ''}, 'returnedWindow': {'visible': True, 'minimized': False},
+               'input': inputs[0], 'returnInput': inputs[1], 'identities': copy.deepcopy(initial), 'newTabPlacement': placement}
+        return row, initial, inputs
+
+    def verify(self, data):
+        row, initial, inputs = data
+        W.verify_classic_return(row, initial, 'win32', 101, inputs)
+
+    def test_actual_third_pane_return_then_exact_owned_cleanup(self):
+        data = self.fixture()
+        self.verify(data)
+        with self.assertRaisesRegex(ValueError, 'changed saved grid'):
+            F.W.verify_classic_return(data[0], data[1], 'win32', 101, data[2])
+
+    def test_missing_or_forged_placement_and_fixture_cleanup_are_refused(self):
+        mutations = [
+            lambda r: r.pop('newTabPlacement'),
+            lambda r: r['newTabPlacement']['after'].update(epoch='different-owner'),
+            lambda r: r['newTabPlacement']['after']['slots'].update(p1='new'),
+            lambda r: r['newTabPlacement']['after'].update(outside=[]),
+            lambda r: r['newTabPlacement']['after'].update(header=['a', 'b']),
+            lambda r: r['newTabPlacement']['result'].update(pane='p2'),
+            lambda r: r['newTabPlacement']['idsAfter'].remove('other-room'),
+            lambda r: r['newTabPlacement']['cleanup'].update(closedId='outside'),
+            lambda r: r['newTabPlacement']['cleanup']['idsAfter'].remove('other-room'),
+            lambda r: r['newTabPlacement']['cleanup']['grid']['slots'].update(p2='outside'),
+            lambda r: r['newTabPlacement']['cleanup']['identities'][0].update(webContentsId=999),
+            lambda r: r.update(returned=copy.deepcopy(r['before'])),
+            lambda r: r['input'].update(selector='#different'),
+            lambda r: r['returnInput']['events'][0].update(trusted=False),
+        ]
+        for index, change in enumerate(mutations):
+            data = self.fixture(); change(data[0])
+            with self.subTest(mutation=index), self.assertRaises(ValueError): self.verify(data)
 
 
 if __name__ == '__main__':

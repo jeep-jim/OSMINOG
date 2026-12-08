@@ -15,9 +15,10 @@ function leaveFullscreen(win,ms=7000){
  });
 }
 function install({app,win,flush,prepare=async()=>{},log=()=>{},onError=()=>{},canShowOnError=()=>true,saveTimeout=7000,fullscreenTimeout=7000}){
- let task=null,finishing=false;
+ let task=null,finishing=false,lastFailure=null;
  const request=({beforeQuit=async()=>{}}={})=>{
   if(task)return task;
+  lastFailure=null;
   task=Promise.resolve().then(()=>prepare()).then(()=>bounded(flush(),saveTimeout,'Save')).then(async()=>{
    log('MOUSE_EXIT_SAVED');
    await leaveFullscreen(win,fullscreenTimeout).catch(error=>log('MOUSE_FULLSCREEN_EXIT_WARNING '+error.message));
@@ -25,12 +26,12 @@ function install({app,win,flush,prepare=async()=>{},log=()=>{},onError=()=>{},ca
    // storage and the current profile have completed the existing exit gate.
    await beforeQuit();
    finishing=true;app.quit();
-  }).catch(error=>{task=null;log('MOUSE_EXIT_FAILED '+error.message);if(!win.isDestroyed()&&canShowOnError()){win.show();win.focus()}onError(error)});
+  }).catch(error=>{lastFailure=error;task=null;log('MOUSE_EXIT_FAILED '+error.message);if(!win.isDestroyed()&&canShowOnError()){win.show();win.focus()}onError(error)});
   return task;
  };
  const prevent=e=>{if(finishing)return;e.preventDefault();void request()};
  win.on('close',prevent);app.on('before-quit',prevent);
  app.on('window-all-closed',()=>{if(finishing)app.quit();else void request()});
- return {request,isClosing:()=>!!task};
+ return {request,isClosing:()=>!!task,lastError:()=>lastFailure};
 }
 module.exports={install,leaveFullscreen,bounded};
