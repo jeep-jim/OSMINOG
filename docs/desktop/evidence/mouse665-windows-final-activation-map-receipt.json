@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "FINAL_CONDITIONAL_MAP_FROZEN",
+  "generatedAtUTC": "2026-12-08T18:28:44.289997+00:00",
+  "actualFinalPreparationCommit": "98a35bc900708e041860475a60822389dc2b5028",
+  "actualFinalPreparationTree": "1a490e4c3319b4934ad6393d9b340a05571f589d",
+  "actualChain": [
+    "08109caf186093de86adff734a3fd40d953fca58",
+    "b7c88b3d8c6d10bda914726b69aa5120e607eae1",
+    "688fc21a7ccb68bcd2828f97f223273601a226c1",
+    "98a35bc900708e041860475a60822389dc2b5028"
+  ],
+  "files": {
+    "conditional-activation-map.json": {
+      "bytes": 15936,
+      "sha256": "f3f7e19ebec20011414853819413818d0f2a15324e0242e55bfa42442e9206f8"
+    },
+    "conditional-activation-map.md": {
+      "bytes": 3387,
+      "sha256": "08f4fc5859c78ea47bc6488c5b18d9d1f0a4d7b597b0746ff463a69d71aa7f02"
+    }
+  },
+  "storedReadbackInputCount": 13,
+  "originalFrozenInputsUnchanged": {
+    "/mouse65-artifacts/windows65-final-audit-final-review/conditional-activation-map.json": {
+      "bytes": 2875,
+      "sha256": "8882394ef25da8b737ee0f89e73bf9975a686504f9e70c91df269f7a22ce92de"
+    },
+    "/mouse65-artifacts/windows65-final-audit-final-review/conditional-activation-map.md": {
+      "bytes": 1671,
+      "sha256": "a07a4babbaa758b05c3d9a3d28095037450e94b43de99b04bea0aa5146683a97"
+    },
+    "/mouse65-artifacts/windows65-final-audit-final-review/receipt.json": {
+      "bytes": 3500,
+      "sha256": "99608ac58050efa1871d88ffb38905faaf5887d0a4e1c989376d49378015616e"
+    },
+    "/mouse65-artifacts/windows65-final-audit-final-review/manifest.json": {
+      "bytes": 2687,
+      "sha256": "c19a79636ac188a907f4cb4efc98263ea8f34c965aa0d4cea1fbc3fdff19166e"
+    }
+  },
+  "applicationSource": "f9448d9d741d7e432004980e0fc583facb0b08a6",
+  "applicationTree": "1afb60f8f51b55ce1793bec5b09a8016cad09e6b",
+  "actualNativeStatus": "PENDING",
+  "actualReleaseStatus": "PENDING",
+  "newFetches": 0,
+  "gitHistoryOperations": 0,
+  "testsExecuted": 0,
+  "ciActions": 0,
+  "remoteMutations": 0
+}
