@@ -22,6 +22,7 @@ def product_states():
     # from the Python reader's expected color arithmetic.
     script = r'''
 const A=require('./desktop/mouse/appearance.js');
+const Tone=require('./desktop/mouse-page-tone.cjs');
 const {THEMES,FIELDS,TARGETS}=require('./desktop/mouse-665-theme-temperatures-smoke.cjs').fixtures;
 let appearance=A.normalize({whiteTone:41,tones:{whiteTemperature:27,blackTone:44,blackTemperature:-20},glass:{top:true,bottom:true}}),theme='dark';
 const state=()=>{
@@ -31,10 +32,16 @@ const state=()=>{
   paint:Object.fromEntries([['white','--text-primary'],['black','--text-black'],['background','--mouse-tone-bg'],['panel','--mouse-tone-panel']].map(([name,key])=>[name,props.get(key)||'']))}));
 };
 const choose=choice=>{if(choice!=='glass')theme=choice;appearance=A.normalize({...appearance,glass:{top:choice==='glass',bottom:choice==='glass'}});};
+const guest=shell=>{
+ const main=Tone.normalize(A.pageTone(shell.appearance,shell.theme)),tones=main.tones||{},black=tones.blackTone!==undefined||!!tones.blackTemperature;
+ return{source:'installed owned guest WebContents isolated world',world:1296,id:'owned-page',webContentsId:7,url:'http://127.0.0.1:1234/fixture',navigationEpoch:2,
+  documentURL:'http://127.0.0.1:1234/fixture',timeOrigin:123456,readyState:'complete',main,
+  isolated:{enabled:main.theme==='dark'||!!tones.whiteTemperature||black,color:main.color,pending:false,marked:2,...(black?{blackEnabled:true,blackColor:main.blackColor}:{})}};
+};
 const initial=state(),edits=[];
 for(const choice of THEMES){choose(choice);for(const field of FIELDS){const before=state();appearance=A.normalize({...appearance,...A.toneChanges(appearance,{[field]:TARGETS[choice][field]},choice)});edits.push({theme:choice,field,before,after:state()});}}
-const visits=THEMES.map(choice=>{choose(choice);return{theme:choice,state:state()};});
-process.stdout.write(JSON.stringify({initial,edits,visits,saved:state()}));
+const visits=THEMES.map(choice=>{choose(choice);const current=state();return{theme:choice,state:current,guest:guest(current)};});
+process.stdout.write(JSON.stringify({initial,guestBefore:guest(initial),edits,visits,saved:state(),savedGuest:guest(state())}));
 '''
     return json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT, text=True, timeout=15))
 
@@ -43,6 +50,7 @@ def proof(states, mode='write', pid=31):
     value = {'schema': 1, 'mode': mode, 'pid': pid, 'passed': True, 'actualInstalled': True,
              'fixtureOnly': True, 'physicalUserDeviceVerified': False, 'screenshots': [],
              'initial': copy.deepcopy(states['initial'] if mode == 'write' else states['saved']),
+             'guestBefore': copy.deepcopy(states['guestBefore'] if mode == 'write' else states['savedGuest']),
              'edits': copy.deepcopy(states['edits']) if mode == 'write' else [],
              'visits': copy.deepcopy(states['visits']), 'saved': copy.deepcopy(states['saved']), 'nativeInputs': []}
     if mode == 'write':
@@ -91,7 +99,8 @@ class ThemeTemperaturesEvidence(unittest.TestCase):
         cls.states = product_states()
 
     def validate(self, value):
-        return R.validate(value, {'mode': value['mode'], 'pid': value['pid']})
+        return R.validate(value, {'mode': value['mode'], 'pid': value['pid'], 'checks': {'profilePersistence': {
+            'pageId': 'owned-page', 'urlSha256': hashlib.sha256(b'http://127.0.0.1:1234/fixture').hexdigest()}}})
 
     def test_product_css_and_three_distinct_profiles_survive_two_synthetic_processes(self):
         first, second = proof(self.states), proof(self.states, 'read', 32)
@@ -127,6 +136,34 @@ class ThemeTemperaturesEvidence(unittest.TestCase):
             bad = copy.deepcopy(good);mutate(bad)
             with self.assertRaises(ValueError): self.validate(bad)
         with self.assertRaises(ValueError): R.validate({}, {'mode': 'write', 'pid': 31})
+
+    def test_controls_and_stored_fields_require_exact_numeric_types(self):
+        good = proof(self.states)
+        for mutate in (lambda p: p['visits'][0]['state']['quick'].update(blackTone=True),
+                       lambda p: p['visits'][0]['state']['settings'].update(blackTone=True),
+                       lambda p: p['visits'][0]['state']['stored']['themeTones']['light'].update(blackTone=True),
+                       lambda p: p['visits'][0]['state']['stored'].update(whiteTone=41.0),
+                       lambda p: p['visits'][0]['state']['stored']['tones'].update(blackTone=44.0),
+                       lambda p: p['visits'][2]['state']['stored']['glass'].update(top=1)):
+            bad = copy.deepcopy(good);mutate(bad)
+            with self.assertRaises(ValueError): self.validate(bad)
+
+    def test_guest_requires_applied_palette_and_the_same_loaded_owned_document(self):
+        good = proof(self.states)
+        for mutate in (lambda p: p.pop('guestBefore'), lambda p: p['visits'][0].pop('guest'),
+                       lambda p: p['visits'][0]['guest']['main'].update(whiteTone=55),
+                       lambda p: p['visits'][0]['guest']['main']['tones'].update(blackTone=True),
+                       lambda p: p['visits'][0]['guest']['isolated'].update(color='#D4D4D4'),
+                       lambda p: p['visits'][0]['guest']['isolated'].update(blackColor='#172033'),
+                       lambda p: p['visits'][0]['guest']['isolated'].update(pending=True),
+                       lambda p: p['visits'][0]['guest'].update(id='foreign-page'),
+                       lambda p: p['visits'][0]['guest'].update(url='http://127.0.0.1:1234/other'),
+                       lambda p: p['visits'][0]['guest'].update(world=0),
+                       lambda p: p['visits'][0]['guest'].update(webContentsId=8),
+                       lambda p: p['visits'][0]['guest'].update(navigationEpoch=3),
+                       lambda p: p['visits'][0]['guest'].update(timeOrigin=123457)):
+            bad = copy.deepcopy(good);mutate(bad)
+            with self.assertRaises(ValueError): self.validate(bad)
 
     def test_fresh_startup_and_original_fixture_restoration_are_required(self):
         first, second = proof(self.states), proof(self.states, 'read', 32)

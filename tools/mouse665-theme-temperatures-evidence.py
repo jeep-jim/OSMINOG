@@ -28,6 +28,16 @@ def numbers(value):
         type(value[key]) is int and (0 if key.endswith('Tone') else -100) <= value[key] <= 100 for key in FIELDS)
 
 
+def exact(value, expected):
+    if type(value) is not type(expected):
+        return False
+    if type(value) is dict:
+        return set(value) == set(expected) and all(exact(value[key], expected[key]) for key in value)
+    if type(value) is list:
+        return len(value) == len(expected) and all(exact(a, b) for a, b in zip(value, expected))
+    return value == expected
+
+
 def bank(appearance):
     need(type(appearance) is dict, 'appearance is missing')
     seed = dict(whiteTone=appearance.get('whiteTone'), whiteTemperature=0, blackTone=55, blackTemperature=0)
@@ -78,13 +88,44 @@ def state(value, choice=None, expected=None):
     need(material.get('requested') == flags == material.get('effective'), 'actual native material did not settle')
     need(all(type(material[key][field]) is bool for key in ('requested', 'effective') for field in ('top', 'bottom')), 'native Glass observations must be booleans')
     actual = profiles[selected]
-    need(value.get('quick') == actual == value.get('settings') and value.get('stored') == appearance,
+    need(numbers(value.get('quick')) and numbers(value.get('settings')) and bank(value.get('stored')) == profiles
+         and value['quick'] == actual == value['settings'] and exact(value['stored'], appearance),
          'quick panel, Settings and persisted profile disagree')
     need(value.get('pressed') == [selected] and (expected is None or actual == expected), 'wrong controls profile')
     for name, color in paint(actual, value['theme']).items():
         observed = value.get('paint', {}).get(name)
         need(observed == '' if color is None else rgb(observed) == color, 'CSS does not use the selected profile: ' + name)
     return profiles
+
+
+def guest(value, shell, report, before=None):
+    owned = report.get('checks', {}).get('profilePersistence', {})
+    need(type(value) is dict and value.get('source') == 'installed owned guest WebContents isolated world'
+         and type(value.get('world')) is int and value['world'] == 1296, 'actual guest isolated-world readback required')
+    need(type(value.get('id')) is str and value['id'] and value['id'] == owned.get('pageId')
+         and type(value.get('webContentsId')) is int and value['webContentsId'] > 0
+         and type(value.get('navigationEpoch')) is int and value['navigationEpoch'] >= 0, 'owned guest identity missing')
+    need(type(value.get('url')) is str and re.match(r'^https?://', value['url'])
+         and hashlib.sha256(value['url'].encode()).hexdigest() == owned.get('urlSha256')
+         and value.get('documentURL') == value['url'] and value.get('readyState') == 'complete'
+         and type(value.get('timeOrigin')) in (int, float) and math.isfinite(value['timeOrigin']) and value['timeOrigin'] > 0, 'loaded owned guest document missing')
+    selected = bank(shell['appearance'])[shell['choice']];colors = paint(selected, shell['theme'])
+    tones = {key: selected[key] for key, default in (('whiteTemperature', 0), ('blackTone', 55), ('blackTemperature', 0)) if selected[key] != default}
+    expected = {'theme': shell['theme'], 'whiteTone': selected['whiteTone'], 'color': '#'+''.join(f'{n:02X}' for n in colors['white'])}
+    if tones:
+        expected.update(tones=tones, blackColor='#'+''.join(f'{n:02X}' for n in colors['black']))
+    need(exact(value.get('main'), expected), 'main guest payload does not use the selected profile')
+    black = 'blackTone' in tones or bool(tones.get('blackTemperature'))
+    isolated = value.get('isolated', {})
+    need(isolated.get('enabled') is (shell['theme'] == 'dark' or bool(tones.get('whiteTemperature')) or black)
+         and isolated.get('color') == expected['color'] and isolated.get('pending') is False
+         and type(isolated.get('marked')) is int and isolated['marked'] >= 0, 'guest has not applied the selected white tone')
+    need(isolated.get('blackEnabled') is True and isolated.get('blackColor') == expected['blackColor'] if black
+         else 'blackEnabled' not in isolated and 'blackColor' not in isolated, 'guest has not applied the selected black tone')
+    if before is not None:
+        for key in ('id', 'webContentsId', 'url', 'navigationEpoch', 'documentURL', 'timeOrigin'):
+            need(exact(value.get(key), before.get(key)), 'temperature switching reloaded or replaced the owned guest: '+key)
+    return True
 
 
 def range_input(value, field, target, pid):
@@ -121,6 +162,7 @@ def validate(proof, report):
          and proof.get('pid') == pid and proof.get('passed') is True and proof.get('actualInstalled') is True
          and proof.get('fixtureOnly') is True and proof.get('physicalUserDeviceVerified') is False, 'installed report binding missing')
     current = state(proof.get('initial', {}));edits = proof.get('edits', [])
+    guest(proof.get('guestBefore'), proof['initial'], report)
     expected_edits = [(theme, field) for theme in THEMES for field in FIELDS] if mode == 'write' else []
     need([(row.get('theme'), row.get('field')) for row in edits] == expected_edits, 'all three profiles and four controls must be exercised')
     for row in edits:
@@ -137,6 +179,7 @@ def validate(proof, report):
     need([row.get('theme') for row in visits] == list(THEMES), 'all three themes must be revisited')
     for row in visits:
         need(state(row.get('state', {}), row['theme'], TARGETS[row['theme']]) == TARGETS, 'revisited independent values were lost')
+        guest(row.get('guest'), row['state'], report, proof['guestBefore'])
         need(row.get('capture') == mode+'-theme-temperatures-'+row['theme']+'.png', 'theme frame missing')
     need(state(proof.get('saved', {}), 'glass', TARGETS['glass']) == TARGETS and proof['saved']['theme'] == 'dark', 'complete bank was not saved')
     if mode == 'write':

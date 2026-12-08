@@ -84,7 +84,7 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'tools/mouse665-native-menu-capture-evidence.py',
 ]))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
-    'desktop/mouse-665-theme-tones.test.cjs',
+    'desktop/mouse-665-theme-tones.test.cjs', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-page-tone.cjs',
     'desktop/mouse-665-theme-temperatures-smoke.cjs', 'desktop/mouse-665-theme-temperatures-smoke.test.cjs',
     'tools/mouse665-theme-temperatures-evidence.py', 'tools/test_mouse665_theme_temperatures.py',
 ]))

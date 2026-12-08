@@ -319,7 +319,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   const themeTemperatures=require('./mouse-665-theme-temperatures-smoke.cjs');
   if(mode==='read'){
    const previous=JSON.parse(await fs.readFile(path.join(config.output,'installed-write.json'),'utf8')).checks.themeTemperatures;
-   report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,previous,persist});
+   report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,browser,pageId:config.pageId,url:config.url,previous,persist});
   }
   await flush();
   const bank=desktopService.bank.snapshot(),saved=await store.get(null);
@@ -375,7 +375,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   assert.equal(await page.view.webContents.executeJavaScript('localStorage.getItem("mouse660Owned")'),config.marker);
   report.checks.profilePersistence={cookie:true,localStorage:true,pageId:config.pageId,urlSha256:sha(Buffer.from(config.url)),marker:config.marker,afterRelaunch:mode==='read'};
   if(mode==='write'){
-   report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,persist});
+   report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,browser,pageId:config.pageId,url:config.url,persist});
   }
   await flush();report.pass=true;await persist();console.log('MOUSE_660_UI_NATIVE_'+mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:error.message};await persist();console.error('MOUSE_660_DESKTOP_NATIVE_FAILED',mode,error.name,error.message);app.exit(1);return;}

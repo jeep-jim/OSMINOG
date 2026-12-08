@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
 const A=require('./mouse/appearance.js');
-const {TARGETS,bank,appearanceReadback,assertState,assertIsolated,rangePlan}=require('./mouse-665-theme-temperatures-smoke.cjs').fixtures;
+const {TARGETS,bank,appearanceReadback,assertState,assertIsolated,rangePlan,readGuestTone}=require('./mouse-665-theme-temperatures-smoke.cjs').fixtures;
 const state=(appearance,choice)=>({appearance,stored:structuredClone(appearance),choice,pressed:[choice],quick:A.toneSettings(appearance,choice),settings:A.toneSettings(appearance,choice)});
 
 test('the native profile check rejects cross-theme edits and changes to legacy or custom appearance',()=>{
@@ -37,4 +37,35 @@ test('the native readback records rendered CSS and DOM values instead of recompu
  const value=JSON.parse(JSON.stringify(vm.runInContext('('+appearanceReadback.toString()+')()',context)));
  assert.equal(value.paint.white,'#FAECDC');assert.equal(value.paint.background,'#101112');assert.equal(value.settings.whiteTemperature,95);assert.equal(value.quick.whiteTemperature,96);
  assert.throws(()=>assertState(value,'glass',TARGETS.glass));
+});
+
+function guestFixture(){
+ const appearance=A.normalize({...A.DEFAULTS,themeTones:TARGETS}),shell={theme:'light',appearance};
+ const main=require('./mouse-page-tone.cjs').normalize(A.pageTone(appearance,'light')),isolated={enabled:true,color:main.color,blackEnabled:true,blackColor:main.blackColor,pending:false,marked:2};
+ const calls=[],url='http://127.0.0.1:1234/fixture',identity={timeOrigin:123456};
+ const wc={id:7,isDestroyed:()=>false,getURL:()=>url,async executeJavaScriptInIsolatedWorld(world,scripts,userGesture){
+  calls.push('isolated');assert.equal(world,1296);assert.equal(userGesture,false);assert.equal(scripts.length,1);
+  const context=vm.createContext({location:{href:url},performance:identity,document:{readyState:'complete'},readState:()=>structuredClone(isolated)});
+  vm.runInContext("globalThis[Symbol.for('mouse.isolated.readingTone.v1')]={state:readState}",context);
+  return vm.runInContext(scripts[0].code,context);
+ }};
+ const page={id:'owned-page',navigationEpoch:2,view:{webContents:wc}},browser={tabs:new Map([['owned-page',page]]),mousePageTone:{
+  state:()=>{calls.push('main');return structuredClone(main);},wait:async()=>{calls.push('wait');},set:()=>{throw Error('The observer must not apply a synthetic tone');}}};
+ const until=async check=>{for(let i=0;i<3;i++){const value=await check();if(value)return value;}throw Error('guest did not settle');};
+ return{main,isolated,calls,identity,page,wc,read:before=>readGuestTone({browser,pageId:page.id,url,until,shell,before})};
+}
+
+test('guest evidence reads the actual isolated-world API after the main delivery wait and never sets its own tone',async()=>{
+ const f=guestFixture(),first=await f.read();assert.deepEqual(f.calls,['main','wait','isolated']);
+ assert.equal(first.id,'owned-page');assert.equal(first.world,1296);assert.equal(first.webContentsId,7);assert.equal(first.navigationEpoch,2);assert.equal(first.timeOrigin,123456);
+ assert.deepEqual(first.main,f.main);assert.deepEqual(first.isolated,f.isolated);assert.deepEqual(await f.read(first),first);
+});
+
+test('guest evidence refuses stale palette or pending scans and retains the original loaded document identity',async()=>{
+ for(const mutate of [f=>{f.main.whiteTone=55;},f=>{f.isolated.color='#D4D4D4';},f=>{f.isolated.blackColor='#172033';},f=>{f.isolated.pending=true;}]){
+  const f=guestFixture();mutate(f);await assert.rejects(f.read(),/did not settle/);
+ }
+ for(const mutate of [f=>{f.wc.id++;},f=>{f.page.navigationEpoch++;},f=>{f.identity.timeOrigin++;}]){
+  const f=guestFixture(),before=await f.read();mutate(f);await assert.rejects(f.read(before),/keeps the loaded guest/);
+ }
 });
