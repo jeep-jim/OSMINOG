@@ -2,13 +2,13 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source10 0c753d7e/[47991225353/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47991225353): FAIL — снимок при открытом Доме; native SKIP. [Подготовка bb48ea8](https://github.com/jeep-jim/OSMINOG/commit/bb48ea8bf81e17182bfea5aa7b843c22197efecf): строгий ESC reader и единый срок Save. Capture/restore дополняются; pin NOT_READY.
+Mac65 Source10 0c753d7e/[47991225353/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47991225353): FAIL — снимок при открытом Доме; native SKIP. [Подготовка4c37c0a](https://github.com/jeep-jim/OSMINOG/commit/4c37c0af39c5e7db97908c735ad59b0b2c927baa): Nora, строгий ESC reader, единый срок Save. Capture/restore дополняются; pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source2 efd8b966/[47991081000/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47991081000): IN_PROGRESS. Signed56/vault и16 правок включены;686 Node PASS/2 skips. Source1 FAIL, native SKIP. Mac parity дополняется. Win56, pin NOT_READY.
+Windows65 Source2 efd8b966/[47991081000/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47991081000): FAIL — старый641 version guard. Public/UI9 PASS, modern SKIP. Native и Mac parity дополняются; Win56, pin NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
