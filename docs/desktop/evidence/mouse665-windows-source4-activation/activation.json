@@ -1,0 +1,142 @@
+{
+  "schema": "mouse65-windows-source4-activation/v1",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/windows65-session-continuity",
+  "localSource": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "source": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "soleParent": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+  "tree": "a6676d82f4a4e97bf6f609d229cb0691b1a40c9b",
+  "counts": {
+    "changed": 62,
+    "added": 52,
+    "modified": 10,
+    "deleted": 0,
+    "binaryPng": 13,
+    "baseLeaves": 3386,
+    "candidateLeaves": 3438,
+    "unchangedBaseLeaves": 3376,
+    "sourceFingerprintLeaves": 2186,
+    "changedBytes": 2729666
+  },
+  "workflow": {
+    "id": 445037273,
+    "stateObserved": "active",
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "size": 16507,
+    "sha256": "79ec5243bf541f65b890a4158dd7bdf1cf4bbc5c0e667804a6ca21c0a70860b7",
+    "gitBlob": "e5299d4b4d31b6c32ecccaf33cd398937aba5e41",
+    "onlyDelta": "Append two already-passing Node test files to existing mandatory UI command; retain all jobs/gates/deadlines"
+  },
+  "plan": {
+    "name": "scoped-plan.json",
+    "size": 135422,
+    "sha256": "e744b9d9d5a60c658e083c6f66ed51a57bb96932d687e882e23f56659e9154ab"
+  },
+  "readbacks": {
+    "fullFiles": 62,
+    "decodedPngFiles": 13,
+    "bytes": 2729666,
+    "uniqueCreatedBlobs": 60,
+    "fullCandidateTreeEqualsLocalAndIndependentSerialization": true,
+    "soleParentVerified": true,
+    "sourceRefBeforeCAS": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "expectedHead": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "force": false,
+    "CASReturnedSuccess": true,
+    "sourceRefAfterCAS": "01314e9cfb65e332fb5c41753e7e1797d4feaac2"
+  },
+  "actualRun": {
+    "id": 48020559676,
+    "attempt": 1,
+    "source": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+    "event": "push",
+    "branch": "mouse/windows65-session-continuity",
+    "workflow": ".github/workflows/mouse-windows-ui65.yml",
+    "statusAtObservation": "completed",
+    "createdAt": "2026-12-08T08:32:31Z",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48020559676",
+    "initialStatusAtObservation": "in_progress",
+    "conclusion": "failure",
+    "updatedAt": "2026-12-08T08:33:35Z"
+  },
+  "scope": {
+    "source3FailureRetained": true,
+    "source3VerifierReplayNotNewCI": true,
+    "mandatoryNodeSuitesAdded": 2,
+    "allNativeJobsRetained": true,
+    "windowsSpecificGuardsRetained": true
+  },
+  "limits": {
+    "diagnosticOnly": true,
+    "acceptedFinalSource": false,
+    "publisherActivated": false,
+    "finalAcceptedMacAncestorStillRequired": true,
+    "themeTemperatureParityStillPending": true,
+    "fullFinalSourceRunStillRequired": true,
+    "publicationOrder": [
+      "macOS",
+      "Windows"
+    ],
+    "physicalWindowsVerified": false
+  },
+  "closingObservation": {
+    "observedAt": "2026-12-08 08:40:57 UTC",
+    "jobs": [
+      {
+        "id": 147320302159,
+        "name": "Mouse65 public identity and file rendezvous readiness",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147320302366,
+        "name": "Mouse65 Windows renderer and retained profile contracts",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 147320867572,
+        "name": "Mouse65 installed Windows x64 editing tools",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 147320869166,
+        "name": "Mouse65 installed Windows x64 modern runner",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "portableNode": {
+      "total": 934,
+      "pass": 930,
+      "fail": 1,
+      "skip": 3,
+      "failedStep": 7,
+      "sourceAssertionRetained": false
+    },
+    "skipped": {
+      "chromiumPreparation": true,
+      "rendererExecution": true,
+      "primaryNative": true,
+      "modernNative": true
+    },
+    "originalJobLog": {
+      "path": "/tmp/mouse65-windows-source4-failure/ui-job.log",
+      "size": 79260,
+      "sha256": "ee5efa7621bec9452b29146840a91ec09f9e74f36bbea5153604b7d454547275",
+      "printedTapTailLines": 100
+    },
+    "retainedArtifacts": [
+      {
+        "id": 16148739058,
+        "name": "mouse65-windows-public-readiness-1",
+        "size": 687,
+        "digest": "sha256:6326eec73ac0451e2ce8044e7a39733ee0474fdabd20da90fa488e12bfa6a963"
+      }
+    ],
+    "uiArtifactAvailable": false,
+    "limitation": "The original unit log was redirected outside the renderer directory. Only its final 100 lines were printed. The complete fetched job log therefore contains the final counts but no failing assertion. The upload reports that no renderer directory exists. Do not infer the actual CI assertion name from a local reproduction.",
+    "nextAction": "Reproduce the entire exact portable step locally, correct only the observed integration defect, retain full failure TAP in a separate failure-only artifact, and rerun the whole block before any reviewed successor activation."
+  }
+}
