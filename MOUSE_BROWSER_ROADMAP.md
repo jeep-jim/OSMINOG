@@ -12,9 +12,11 @@ Windows65: Source5 FAIL; prep af388061 — локально1333 PASS/3 skips. М
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
-## Android62 — опубликован
+## Android62/63
 
-06.12.2026,23:41 KRAT: Android6.0.62/code662 опубликован; source21/21, подпись, signed661→662, весь publisher и сайт PASS. [Запись выпуска/APK/хеши/история](docs/desktop/2026-12-06-mouse662-android-publication.md), [audit](docs/desktop/evidence/mouse662-final-publication.json). Данные661 сохранены в AVD; полный public APK GET совпал с подписанными bytes. Release471349835, run47673021334/1. Mac61/Win56/Linux42/TV1.0.1 сохранены. Физические устройства не проверены; prerelease.
+62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
+
+63: меню c10ddfe9 — 4 сценария PASS (viewport). App prep d74e7c85: pin BLOCKED. Producer 7aac732e / [48037870781/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48037870781) запущен; 3c857a6d: preflight FAIL. Full24, подпись/signed662→663, публикация PENDING. [Задача/история](https://github.com/jeep-jim/OSMINOG/blob/7aac732e8af07228bae83151bc3a105cda0a9880/desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md).
 
 ## Предыдущий опубликованный релиз60
 
