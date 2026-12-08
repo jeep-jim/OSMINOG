@@ -1007,6 +1007,9 @@ def finish_native_diagnostics(output, package, receipt, failures, environment):
     if errors and 'diagnostics' not in receipt['failedStages']:
         receipt['failedStages'].append('diagnostics')
     receipt['passed'] = passed_before_collection and not errors
+    if receipt.get('diagnosticOnly') is True:
+        receipt['diagnosticPassed'] = (receipt.get('diagnosticPassed') is True
+                                       and not primary_failure and not failures and not errors)
     observe('final-receipt', lambda: receipt_path.write_text(json.dumps(receipt, indent=2) + '\n'), record=False)
     if errors:
         receipt['passed'] = False
@@ -1015,11 +1018,24 @@ def finish_native_diagnostics(output, package, receipt, failures, environment):
         raise AssertionError('Native diagnostic collection failed: ' + ', '.join(row['operation'] for row in errors))
 
 
+class RendererDiagnosticComplete(Exception):
+    """Leave the bounded diagnostic scope through the ordinary evidence collector."""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apks', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--diagnostic-stop-after-glass-motion', action='store_true',
+                        help='Run the original setup and first four gates only; never produce native acceptance')
+    parser.add_argument('--diagnostic-app-source',
+                        help='Exact source commit of the unchanged APKs used by a diagnostic run')
     args = parser.parse_args()
+    if args.diagnostic_stop_after_glass_motion:
+        if not re.fullmatch(r'[a-f0-9]{40}', args.diagnostic_app_source or ''):
+            parser.error('--diagnostic-stop-after-glass-motion requires an exact --diagnostic-app-source')
+    elif args.diagnostic_app_source is not None:
+        parser.error('--diagnostic-app-source requires --diagnostic-stop-after-glass-motion')
     args.output.mkdir(parents=True, exist_ok=True)
     all_apks = list(args.apks.rglob('*.apk'))
     application = [p for p in all_apks if p.name == 'app-debug.apk']
@@ -1030,6 +1046,11 @@ def main():
                'run': os.environ.get('GITHUB_RUN_ID'), 'attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
                'physicalPhoneVerified': False, 'passed': False,
                'apkSha256': hashlib.sha256(application[0].read_bytes()).hexdigest()}
+    if args.diagnostic_stop_after_glass_motion:
+        receipt.update(schema='mouse-home63-renderer-diagnostic/v1', diagnosticOnly=True,
+                       nativeSuiteComplete=False, diagnosticPassed=False,
+                       diagnosticStopAfter='glass-motion63', appSource=args.diagnostic_app_source,
+                       instrumentationApkSha256=hashlib.sha256(tests[0].read_bytes()).hexdigest())
     failures = []
     environment = None
     def gate(name, operation):
@@ -1521,6 +1542,12 @@ def main():
             if not gate(name, operation):
                 receipt['failedStages'] = failures
                 raise AssertionError('Native ' + name + ' gate failed before remaining required groups')
+            if name == 'glass-motion63' and getattr(args, 'diagnostic_stop_after_glass_motion', False):
+                # A bounded renderer comparison reuses the exact installed gate.
+                # Its separate receipt always keeps full-suite acceptance false.
+                receipt['diagnosticPassed'] = not failures
+                assert not failures, 'Diagnostic prerequisite gates failed: ' + ', '.join(failures)
+                raise RendererDiagnosticComplete()
         # Source24 completed all groups and isolated two failures. Diagnose these
         # first and stop on their original failure; success still requires every
         # group below, including the full six-minute playback observation.
@@ -1559,6 +1586,8 @@ def main():
         receipt['failedStages'] = failures
         assert not failures, 'Native gates failed: ' + ', '.join(failures)
         receipt['passed'] = True
+    except RendererDiagnosticComplete:
+        pass
     finally:
         finish_native_diagnostics(args.output, package, receipt, failures, environment)
     print(json.dumps(receipt))

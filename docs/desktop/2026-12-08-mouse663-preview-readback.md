@@ -17,3 +17,13 @@ Source23 `24e6a309803afa61224ca94f213574e5b81e03dd`, [run47808342307](https://gi
 Сохраняются ключ profile/window/URL/desktop-mode, image generation, session, приватность/secure/focus/lifecycle. Дополнительно проверяются поколение документа конкретной сессии и поколение привязки view: чужая SurfaceView или новая загрузка, включая тот же URL, не могут подменить кадр. Глобальная эпоха выбранного окна здесь не используется: переключение на другое окно само по себе не отменяет снимок уходящего документа. Дом/detach допускают завершение исходного запроса, если view не перепривязана к новой сессии. Захват ещё не открытых карточек через отдельную HomePreviewSurface не меняется.
 
 Тестовая страница, реальный свайп, светлая/тёмная темы, пределы частоты/возраста кадров и все24 native группы остаются прежними. Ожидаемое ускорение требует нового измерения; до полного успешного source, signed662→663 и публичного readback выпуск не объявляется состоявшимся.
+
+## Source24: установленный результат и следующий замер
+
+Source24 `7b87e4ee028a2e8d92fbe318182bad233bcef7ff`, [run47948272222](https://github.com/jeep-jim/OSMINOG/actions/runs/47948272222): build SUCCESS; welcome/avatar/chrome PASS; glass-motion63 FAILURE. Native artifact16118191575: 9476478 байт, SHA256 `eadb036924cefd17a284bea7d5344aa06bc146d3a40ea6a5abd615f6e919e764`. Подпись и публикация не запускались.
+
+В исходных light samples15 кадров за5.431530985s, то есть2.761652/s;8 разных signatures; p90 межкадрового интервала456.301302ms, возраста529.728911ms. Preview requests/completions2/2 до и после измерения, inFlight=false. Медиана request→PixelCopy callback278.692311ms. Следовательно, видимый Gecko preview уже не объясняет оставшуюся задержку.
+
+Контроль с остановленным стеклом: нулевые дельты requests/publications, preview4/4 без работы; page reports20→76 за4466.66ms page time. Это частота reports, не дисплея; в контрольном интервале нет свайпа. Маленький crop не исключает ожидание fence полного исходного Surface в Android RenderThread.
+
+Отдельная ветка `mouse/android63-renderer-probe` сравнивает swangle/lavapipe на неизменённых source24 debug/test APK из artifact16117083369: ZIP596360190 байт, SHA256 `e2a637a58c60a4f4b126b78a27092863e3f10d4d0b9d603fd1d15ed219a6aca2`. Сохраняются API36/Pixel6, подготовка, welcome/avatar/chrome и исходный glass gate. Диагностика имеет отдельную schema, всегда `passed:false`, bounded CPU observations и не может заменить полный24-stage source. Подтверждённое изменение среды потребует нового полного source run.

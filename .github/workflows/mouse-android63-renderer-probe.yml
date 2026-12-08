@@ -1,0 +1,118 @@
+name: Diagnose Mouse63 renderers with unchanged source24 APKs
+'on':
+  workflow_dispatch: {}
+  push:
+    branches: [mouse/android63-renderer-probe]
+    paths:
+      - .github/workflows/mouse-android63-renderer-probe.yml
+      - tools/home63-renderer-probe.py
+      - tools/mouse663-android-native.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mouse63-renderer-diagnostic
+  cancel-in-progress: false
+jobs:
+  renderer:
+    if: github.repository == 'jeep-jim/OSMINOG'
+    name: Frozen source24 renderer (${{ matrix.renderer }})
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [swangle, lavapipe]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and unpack the exact source24 test artifact without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/jeep-jim/OSMINOG/actions/artifacts/16117083369 > "$RUNNER_TEMP/source24-artifact.json"
+          gh api repos/jeep-jim/OSMINOG/actions/jobs/147079341454 > "$RUNNER_TEMP/source24-build-job.json"
+          python3 -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          artifact = json.loads((root / 'source24-artifact.json').read_text())
+          job = json.loads((root / 'source24-build-job.json').read_text())
+          assert artifact['id'] == 16117083369 and artifact['name'] == 'mouse-home63-test-apks'
+          assert artifact['size_in_bytes'] == 596360190 and artifact['expired'] is False
+          assert artifact['digest'] == 'sha256:e2a637a58c60a4f4b126b78a27092863e3f10d4d0b9d603fd1d15ed219a6aca2'
+          assert artifact['workflow_run']['id'] == 47948272222
+          assert artifact['workflow_run']['head_sha'] == '7b87e4ee028a2e8d92fbe318182bad233bcef7ff'
+          assert job['id'] == 147079341454 and job['run_id'] == 47948272222
+          assert job['status'] == 'completed' and job['conclusion'] == 'success'
+          PY
+          gh api repos/jeep-jim/OSMINOG/actions/artifacts/16117083369/zip > "$RUNNER_TEMP/source24-test-apks.zip"
+          python3 -B - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path, PurePosixPath
+          root = Path(os.environ['RUNNER_TEMP'])
+          archive = root / 'source24-test-apks.zip'
+          digest = hashlib.sha256()
+          with archive.open('rb') as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                  digest.update(chunk)
+          assert archive.stat().st_size == 596360190
+          assert digest.hexdigest() == 'e2a637a58c60a4f4b126b78a27092863e3f10d4d0b9d603fd1d15ed219a6aca2'
+          output = root / 'source24-test-apks'
+          output.mkdir()
+          members = {}
+          with zipfile.ZipFile(archive) as zipped:
+              assert len(zipped.namelist()) == len(set(zipped.namelist()))
+              for item in zipped.infolist():
+                  path = PurePosixPath(item.filename)
+                  assert not path.is_absolute() and '..' not in path.parts and '\\' not in item.filename
+                  assert not item.is_dir() and item.file_size < 400 * 1024**2
+                  raw = zipped.read(item)
+                  target = output / item.filename
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(raw)
+                  members[item.filename] = {'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          assert members['app-debug.apk']['sha256'] == '6063a988facaefbe399f981d0b879e8851651573dd6a9c42d5200f38ce3cd62c'
+          evidence = root / 'renderer-probe'
+          evidence.mkdir()
+          (evidence / 'frozen-inputs.json').write_text(json.dumps(members, indent=2) + '\n')
+          for name in ('source24-artifact.json', 'source24-build-job.json'):
+              (evidence / name).write_bytes((root / name).read_bytes())
+          PY
+      - name: Enable the same emulator acceleration as the source job
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          system-image-api-level: 36
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          avd-name: mouse-home60-source
+          force-avd-creation: true
+          emulator-boot-timeout: 240
+          emulator-options: -no-window -no-snapshot -wipe-data -gpu ${{ matrix.renderer }} -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: python3 -B tools/home63-renderer-probe.py --apks "$RUNNER_TEMP/source24-test-apks" --output "$RUNNER_TEMP/renderer-probe" --renderer ${{ matrix.renderer }}
+      - name: Preserve diagnostic-only raw evidence and CPU observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-home63-renderer-${{ matrix.renderer }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/renderer-probe/
+          if-no-files-found: warn
+          retention-days: 14
