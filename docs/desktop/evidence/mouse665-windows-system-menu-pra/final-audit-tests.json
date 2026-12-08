@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "kind": "mouse65-final-audit-controlled-tests",
+  "runtime": "functions.exec V8",
+  "synthetic": true,
+  "pass": true,
+  "total": 92,
+  "passed": 92,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Pinned decoder and contract initialize without Node or network",
+      "pass": true
+    },
+    {
+      "name": "Modified decoder refused before it can execute",
+      "pass": true
+    },
+    {
+      "name": "Modified contract refused",
+      "pass": true
+    },
+    {
+      "name": "Original Python float lexemes and unsafe integer survive transport/report serialization",
+      "pass": true
+    },
+    {
+      "name": "Mutable parsed caches cannot replace original text",
+      "pass": true
+    },
+    {
+      "name": "Original text substitution refused",
+      "pass": true
+    },
+    {
+      "name": "Missing output refused",
+      "pass": true
+    },
+    {
+      "name": "Extra output refused",
+      "pass": true
+    },
+    {
+      "name": "Incomplete framing refused",
+      "pass": true
+    },
+    {
+      "name": "Changed manifest original refused",
+      "pass": true
+    },
+    {
+      "name": "Transport acceptance claim cannot replace reader verdict",
+      "pass": true
+    },
+    {
+      "name": "Result ZIP inventory is not needed for complete terminal transport",
+      "pass": true
+    },
+    {
+      "name": "One timestamp BOM keeps original log identity",
+      "pass": true
+    },
+    {
+      "name": "Byte-preserving raw JSON retains Unicode whitespace and identity",
+      "pass": true
+    },
+    {
+      "name": "Raw ZIP pin substitution refused",
+      "pass": true
+    },
+    {
+      "name": "Raw base64 re-encoding with whitespace refused",
+      "pass": true
+    },
+    {
+      "name": "Missing dynamic raw file refused",
+      "pass": true
+    },
+    {
+      "name": "Extra raw data refused",
+      "pass": true
+    },
+    {
+      "name": "Path traversal refused even if a matching expected pin is supplied",
+      "pass": true
+    },
+    {
+      "name": "Duplicate JSON keys refused in correctly hashed raw input",
+      "pass": true
+    },
+    {
+      "name": "Source review binds actual frozen source/workflow bytes and synthetic complete API",
+      "pass": true
+    },
+    {
+      "name": "Exact source helper identity survives API extraction",
+      "pass": true
+    },
+    {
+      "name": "Last publication-review result artifact remains metadata-only",
+      "pass": true
+    },
+    {
+      "name": "Failed external review cannot bind a successful-looking transport",
+      "pass": true
+    },
+    {
+      "name": "Boolean API run id refused",
+      "pass": true
+    },
+    {
+      "name": "Different run attempt refused",
+      "pass": true
+    },
+    {
+      "name": "Different review commit refused",
+      "pass": true
+    },
+    {
+      "name": "Different repository refused",
+      "pass": true
+    },
+    {
+      "name": "Partial jobs page refused",
+      "pass": true
+    },
+    {
+      "name": "Wrong runner refused",
+      "pass": true
+    },
+    {
+      "name": "Artifact belonging to another source refused",
+      "pass": true
+    },
+    {
+      "name": "Expired artifact refused",
+      "pass": true
+    },
+    {
+      "name": "Artifact created after job completion refused",
+      "pass": true
+    },
+    {
+      "name": "Missing or extra result artifact refused",
+      "pass": true
+    },
+    {
+      "name": "Wrong immutable workflow bytes refused",
+      "pass": true
+    },
+    {
+      "name": "Wrong immutable helper bytes refused",
+      "pass": true
+    },
+    {
+      "name": "Another terminal job refused",
+      "pass": true
+    },
+    {
+      "name": "Another terminal byte hash refused",
+      "pass": true
+    },
+    {
+      "name": "Installed byte comparison intentionally ignores process-local paths",
+      "pass": true
+    },
+    {
+      "name": "Different installed package refused",
+      "pass": true
+    },
+    {
+      "name": "Different installed executable refused",
+      "pass": true
+    },
+    {
+      "name": "Different installed ASAR refused",
+      "pass": true
+    },
+    {
+      "name": "Different installed addon refused",
+      "pass": true
+    },
+    {
+      "name": "Existing owner verdict retains original JSON and complete inventoried file byte bindings",
+      "pass": true
+    },
+    {
+      "name": "wrong owner source refused",
+      "pass": true
+    },
+    {
+      "name": "wrong owner execution refused",
+      "pass": true
+    },
+    {
+      "name": "wrong owner package refused",
+      "pass": true
+    },
+    {
+      "name": "wrong owner binary refused",
+      "pass": true
+    },
+    {
+      "name": "physical owner claim refused",
+      "pass": true
+    },
+    {
+      "name": "missing integrated owner gate refused",
+      "pass": true
+    },
+    {
+      "name": "changed original owner summary hash refused",
+      "pass": true
+    },
+    {
+      "name": "missing owner artifact refused",
+      "pass": true
+    },
+    {
+      "name": "foreign owner artifact bytes refused",
+      "pass": true
+    },
+    {
+      "name": "missing dynamic owner JSON refused",
+      "pass": true
+    },
+    {
+      "name": "changed exported owner JSON refused",
+      "pass": true
+    },
+    {
+      "name": "Workspace continuation retains all20 original JSON and refuses every omitted raw original",
+      "pass": true
+    },
+    {
+      "name": "Even a self-consistent owner inventory cannot omit any of28 workspace originals",
+      "pass": true
+    },
+    {
+      "name": "Workspace chain requires three distinct typed process IDs, original log and bounded execution",
+      "pass": true
+    },
+    {
+      "name": "SystemMenu original JSON is retained and all21 owner originals are mandatory",
+      "pass": true
+    },
+    {
+      "name": "Owner namespace exports every dynamic original JSON and retains its mandatory minimum",
+      "pass": true
+    },
+    {
+      "name": "Original native capture preservation JSON is mandatory for source and fresh inventories",
+      "pass": true
+    },
+    {
+      "name": "Renderer capture preservation and start-page originals cannot disappear from source exports",
+      "pass": true
+    },
+    {
+      "name": "Both source and fresh inventories retain77 workspace/menu originals and export their29 JSON",
+      "pass": true
+    },
+    {
+      "name": "Standalone signed56 binding retains original verdict and all four process-chain JSON sets",
+      "pass": true
+    },
+    {
+      "name": "wrong signed56 source refused",
+      "pass": true
+    },
+    {
+      "name": "wrong signed56 execution refused",
+      "pass": true
+    },
+    {
+      "name": "wrong signed56 candidate refused",
+      "pass": true
+    },
+    {
+      "name": "wrong signed56 installed payload refused",
+      "pass": true
+    },
+    {
+      "name": "signed56 physical-device claim refused",
+      "pass": true
+    },
+    {
+      "name": "unsigned fixture substituted for signed56 refused",
+      "pass": true
+    },
+    {
+      "name": "missing integrated signed56 gate refused",
+      "pass": true
+    },
+    {
+      "name": "boolean-only signed56 nested verdict refused",
+      "pass": true
+    },
+    {
+      "name": "changed signed56 acceptance identity refused",
+      "pass": true
+    },
+    {
+      "name": "missing signed56 artifact refused",
+      "pass": true
+    },
+    {
+      "name": "foreign signed56 artifact bytes refused",
+      "pass": true
+    },
+    {
+      "name": "missing original signed56 kernel observation refused",
+      "pass": true
+    },
+    {
+      "name": "changed exported signed56 kernel observation refused",
+      "pass": true
+    },
+    {
+      "name": "omitted signed56 process-chain member refused",
+      "pass": true
+    },
+    {
+      "name": "Native export binds all original signed56 JSON and refuses a missing process-chain file",
+      "pass": true
+    },
+    {
+      "name": "Persistent device policy requires the exact observed integer capability",
+      "pass": true
+    },
+    {
+      "name": "Existing upgrade verdict is retained while raw JSON and envelopes are bound",
+      "pass": true
+    },
+    {
+      "name": "Rebuilt profile JSON cannot substitute for original bytes",
+      "pass": true
+    },
+    {
+      "name": "Mixed process envelope refused",
+      "pass": true
+    },
+    {
+      "name": "Different native update envelope refused",
+      "pass": true
+    },
+    {
+      "name": "Missing referenced startup original refused",
+      "pass": true
+    },
+    {
+      "name": "Different startup PID refused",
+      "pass": true
+    },
+    {
+      "name": "Original native receipt cannot claim a public-channel download",
+      "pass": true
+    },
+    {
+      "name": "Source archive names equal the actual frozen publisher PROOF_NAMES",
+      "pass": true
+    },
+    {
+      "name": "Unknown source archive purpose and boolean attempt refused",
+      "pass": true
+    },
+    {
+      "name": "Equal second-granularity review/preflight times preserve frozen <= gate",
+      "pass": true
+    },
+    {
+      "name": "Missing whole evidence fails closed with explicit issue and device limits",
+      "pass": true
+    },
+    {
+      "name": "Partial source/post outputs never become a final audit",
+      "pass": true
+    }
+  ],
+  "actualSourceAccepted": false,
+  "actualPublicationAccepted": false,
+  "finalAuditGeneratedFromRealEvidence": false,
+  "scope": "New assembler input and binding controls; no complete synthetic native acceptance graph, network, ZIP download, Python/Node/native replay.",
+  "remainingValidation": "Complete assembly with actual successful source/post evidence remains pending.",
+  "generatedAtUTC": "2026-12-08T06:50:00.585Z",
+  "fileInputs": [
+    {
+      "path": "tools/mouse665-review-transport.cjs",
+      "size": 23552,
+      "sha256": "365e5d1361f932b6bead037b8162c340999b4b99f3945536b9e301116e9cbf92",
+      "sha": "f1c423ba1b75b52870abdbadb652194e62147968"
+    },
+    {
+      "path": "tools/mouse665-windows-final-report-contract.json",
+      "size": 36409,
+      "sha256": "e890968f953af9e5e83e067b6387f4f707b6120ed5e17c8b35cdddc6c28be42b",
+      "sha": "e0c6b7882b69b4c0c8ced1d80afaa3c81a6cb20b"
+    },
+    {
+      "path": "tools/mouse665-windows-final-audit.cjs",
+      "size": 63491,
+      "sha256": "677b9a73f1b139259a5d5b82d9b4e3ab7a81178652323f3e6b3af862965725db",
+      "sha": "501a909862afe1fbc4b3abceaecdf464abdba722"
+    },
+    {
+      "path": "tools/mouse665-windows-final-audit.test.cjs",
+      "size": 37586,
+      "sha256": "d9d82938039610145d2ed6ac8f2fc4cf75f2b1e6f9438df3d2b92746eb3ec597",
+      "sha": "c3d808f1a050c0879df5d7b7a182d132ed7a63f7"
+    },
+    {
+      "path": ".github/workflows/review-mouse665-windows-source.yml",
+      "size": 2760,
+      "sha256": "f0ebbe53e348f4dc2ce275ecb2917bd937fa1d1bf6b7286c26bb50885bf6e30b",
+      "sha": "86eef4b5a037f77a504f5495273b6a11b963fbb5"
+    },
+    {
+      "path": ".github/workflows/review-mouse665-windows-publication.yml",
+      "size": 3529,
+      "sha256": "a15f0e533ec3b04da214662544f07855cbe63a23045ca60830fb165f4e9ed99d",
+      "sha": "181782855af6d727c2cefaad27389a064dd54b09"
+    },
+    {
+      "path": "tools/mouse665-windows-source-review.py",
+      "size": 32029,
+      "sha256": "b8cdafe96602740321c574d8535b10111f3f89f2b355331bb9c53573b877d8a1",
+      "sha": "231b42e4910bafccf22a646518e28ef925b24e06"
+    },
+    {
+      "path": "tools/mouse665-windows-publication-review.py",
+      "size": 37832,
+      "sha256": "3aae4a0a5c4544f67d057dd428ba54318493a5ce8d95aa89119224a65d39afca",
+      "sha": "06a48c01db90d7014f22f386762e87f8a4ebb600"
+    },
+    {
+      "path": "tools/mouse665-windows-publish.py",
+      "size": 74150,
+      "sha256": "2236ef7eac81be1e1f91020fd2f25ac22f7c3576e84e4d372d753b2ddd933c88",
+      "sha": "f2ef8d0ef6fe654b6e587d6b21601ea529a9ec83"
+    }
+  ]
+}

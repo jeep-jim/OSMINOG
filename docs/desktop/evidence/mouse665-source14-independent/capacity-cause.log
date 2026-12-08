@@ -1,0 +1,35 @@
+{
+  "source": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "kind": "portable frozen-product cause reproduction",
+  "nativeAcceptance": false,
+  "old": {
+    "dispatches": 0,
+    "internalRemaining": 20,
+    "nativeRemaining": 3,
+    "stateTabs": 23
+  },
+  "corrected": {
+    "dispatches": 20,
+    "internalRemaining": 0,
+    "nativeRemaining": 3,
+    "stateTabs": 3
+  },
+  "nativeOriginalsPreserved": true,
+  "persistedStartTabs": [],
+  "sourceHashes": {
+    "desktop/mouse-start.cjs": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219",
+    "desktop/mouse-library.cjs": "55f829871d2ec395d21515ff517e45e60a40f710db07c1b4b35553ecaed2d8df",
+    "desktop/mouse-history.cjs": "cecccccaa24de3a5773de0e34090f02d88454c55bd607fc16e55e6f49a1c5a0e",
+    "desktop/mouse/favicon.js": "72a674bc669bf8289da107d6ce0803dd03ca0475c95279f48785eb3ea3352113",
+    "desktop/mouse-search-suggestions.cjs": "5528fea807e834f102115bc27c5536fcc5b50fb1e4fd072602451957d0770ff1",
+    "desktop/mouse/search-suggestions.js": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0",
+    "desktop/mouse-desktops.cjs": "7941f9b0394a44b043066c71a76a1d5c3200c21fe1977233871f2909b0859f37",
+    "desktop/mouse/layout.js": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5",
+    "desktop/mouse/modes.js": "55355212f1104e2de01ed82719c2b2b358fcbd01f6380ffbbe2c3cfe33ca0435",
+    "desktop/mouse-desktop-previews.cjs": "60aa82d5dc250a06726ff3f82d55deb4caf3c67ffbb2ac4ffa2ae9aedfc60db7",
+    "desktop/mouse-surfaces.cjs": "fe538a7f9bdd6dfbde4a3c8a8228652ebed3c7b31c0b59c8c668fbf4fe2c16bf",
+    "desktop/mouse/capture-core.js": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b",
+    "desktop/mouse-ai-preview.cjs": "1add03477dcc145eb7e0e154a737f9f02ea7633406cae6cab78c7d1b2ff12628",
+    "desktop/mouse-page-interactions.cjs": "924528a6bfee2d41d8d2f190441d39b734788d20081aa393187138904b9fbf03"
+  }
+}

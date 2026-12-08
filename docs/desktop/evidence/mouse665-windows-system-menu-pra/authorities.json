@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "kind": "local-pra-implementation-identities",
+  "base": "8ddd093f172a501840a254af209bda3a6ac90562",
+  "remoteActivated": false,
+  "nativeAcceptanceClaimed": false,
+  "authorities": {
+    "P": {
+      "commit": "a0519e794ab8a4f237ed50056a665c464135d605",
+      "files": {
+        "tools/mouse665-windows-publish.py": {
+          "size": 74150,
+          "sha256": "2236ef7eac81be1e1f91020fd2f25ac22f7c3576e84e4d372d753b2ddd933c88",
+          "gitBlob": "f2ef8d0ef6fe654b6e587d6b21601ea529a9ec83"
+        },
+        ".github/workflows/publish-mouse665-windows.yml": {
+          "size": 9294,
+          "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+          "gitBlob": "a7cdadde90b1007f3113893735ed864dbb48df82"
+        },
+        "tools/mouse665-windows-site.py": {
+          "size": 19300,
+          "sha256": "e6921917e7cd248ec1ca905dfa83e5eb7534c94f0487e375c3ff35f2b85b2a3e",
+          "gitBlob": "272a20a7fc09649ace6b7681f312e8b6ebde8744"
+        }
+      }
+    },
+    "R": {
+      "commit": "4759a4750cf3f40857fe4f011f0a89ec8af45b3c",
+      "files": {
+        "tools/mouse665-windows-source-review.py": {
+          "size": 32029,
+          "sha256": "b8cdafe96602740321c574d8535b10111f3f89f2b355331bb9c53573b877d8a1",
+          "gitBlob": "231b42e4910bafccf22a646518e28ef925b24e06"
+        },
+        ".github/workflows/review-mouse665-windows-source.yml": {
+          "size": 2760,
+          "sha256": "f0ebbe53e348f4dc2ce275ecb2917bd937fa1d1bf6b7286c26bb50885bf6e30b",
+          "gitBlob": "86eef4b5a037f77a504f5495273b6a11b963fbb5"
+        },
+        "verify-mouse665-windows-publisher-proofs.py": {
+          "size": 12810,
+          "sha256": "464aa20fbf38c81058d6650eb1336c03f95a726ce0cb704831ec53d8a7fe7d19",
+          "gitBlob": "1147bf2fd6bcd63f886add11bf00925327a06f52"
+        }
+      }
+    },
+    "A": {
+      "commit": "4a67a4f16ebd2b938ff7fcdef2735a34961c042e",
+      "files": {
+        "tools/mouse665-windows-publication-review.py": {
+          "size": 37832,
+          "sha256": "3aae4a0a5c4544f67d057dd428ba54318493a5ce8d95aa89119224a65d39afca",
+          "gitBlob": "06a48c01db90d7014f22f386762e87f8a4ebb600"
+        },
+        ".github/workflows/review-mouse665-windows-publication.yml": {
+          "size": 3529,
+          "sha256": "a15f0e533ec3b04da214662544f07855cbe63a23045ca60830fb165f4e9ed99d",
+          "gitBlob": "181782855af6d727c2cefaad27389a064dd54b09"
+        }
+      }
+    }
+  },
+  "portableTests": [
+    {
+      "stage": "P",
+      "testsPassed": 27,
+      "file": "/tmp/mouse65-windows-system-menu-publisher-tests.log",
+      "size": 5438,
+      "sha256": "c2fb1015321e2cbe8afc3a8213ce2eb0f1f14751b886f09323c8f249d900bdf9"
+    },
+    {
+      "stage": "R",
+      "testsPassed": 13,
+      "file": "/tmp/mouse65-windows-system-menu-source-review-tests.log",
+      "size": 2602,
+      "sha256": "5c8ed78530c776644b0331dddff5bc11636e49e9b161b61228d2265a570106b0"
+    },
+    {
+      "stage": "A",
+      "testsPassed": 6,
+      "file": "/tmp/mouse65-windows-system-menu-publication-review-tests.log",
+      "size": 1414,
+      "sha256": "4222e6434fb38717393d15418c264f8cd4f1d6344d28cd28f0f83780520af836"
+    }
+  ]
+}
