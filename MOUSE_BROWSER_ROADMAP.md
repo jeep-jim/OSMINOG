@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source31 `a41bb328`/[47980989500](https://github.com/jeep-jim/OSMINOG/actions/runs/47980989500): build PASS, motion11/40 FAIL. Source32: PixelCopy после текущего UI frame;4 cores/−4/24 gates прежние. Signed662→663/publish pending; Android only.
+[Замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source32 `b2e097f2`/[47983425679](https://github.com/jeep-jim/OSMINOG/actions/runs/47983425679): motion23/40 FAIL. Source33: ASG-only, продукт32/4cores/24gates прежние. Signed662→663/publish pending; Android only.
 
 ## Android62 — опубликован
 
