@@ -1,0 +1,1550 @@
+{
+  "schema": 1,
+  "base": "06bc6f49ee9df9ff942dfe2199518adf735cae61",
+  "baseTree": "70a627d75d0080bfe2bb79ac0e691bdc82bf936c",
+  "branch": "mouse/diagnose65-native-queue",
+  "workflow": ".github/workflows/mouse65-native-queue-diagnostics.yml",
+  "workflowSHA256": "709600d31c8bb8e107e52ebbdb224236d6e7aebeda72e90aa448d3ee54de64d9",
+  "existingWorkflowCount": 66,
+  "existingPushWorkflowCount": 57,
+  "existingBranchCandidates": [],
+  "chainedCompletionOrCreateEvents": [],
+  "soleMatchingWorkflow": ".github/workflows/mouse65-native-queue-diagnostics.yml",
+  "existing": [
+    {
+      "path": ".github/workflows/agent-media-3207.yml",
+      "mode": "100644",
+      "gitBlob": "fb840f5acdfd301aa44eacce2bf779b8e9c81712",
+      "bytes": 4413,
+      "sha256": "b31650297a50cbbb5bc1d983cd2f281eea9215d8a2d38cd9eb2d63c862d58b15",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/android-preview.yml",
+      "mode": "100644",
+      "gitBlob": "5e8bfa548df0f0477379f63195defc042e136761",
+      "bytes": 2243,
+      "sha256": "cba250b2f445f4508ff355b93f008174f650f32612dfb24f553da55b2d5a2b6b",
+      "triggers": {
+        "push": {
+          "branches": [
+            "feat/android-mobile-preview"
+          ],
+          "paths": [
+            "android/**",
+            ".github/workflows/android-preview.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/android-vision.yml",
+      "mode": "100644",
+      "gitBlob": "0c19e900c9ae41dac0b570e3e145e458f69f3309",
+      "bytes": 4339,
+      "sha256": "894ed540468cafcaa4fa5a67540d7302d138edbbd37b39346d2f105ce1791428",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main",
+            "feat/android-ocean-*",
+            "fix/android-vision-*",
+            "codex/vision-character-0213"
+          ],
+          "paths": [
+            "android-vision/**",
+            ".github/workflows/android-vision.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/animation-studio-3206.yml",
+      "mode": "100644",
+      "gitBlob": "6bbc0355ce106c255f95d7d4cc30b111aa241aaf",
+      "bytes": 1122,
+      "sha256": "ab65cab04965e532e1a6417dc6a02b2f9ef3ed3d17652d731d6b02d6cc80e5e2",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/build-3142-rc.yml",
+      "mode": "100644",
+      "gitBlob": "14212c9ccbab13122fa148670ba56bea7d8759cc",
+      "bytes": 3518,
+      "sha256": "1492de29154c3927c415d89b79d6e40c872fb5116dd494be0b7c5bc6c8bd157f",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/chat-owner-runtime-3.14.2"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/build-3145.yml",
+      "mode": "100644",
+      "gitBlob": "192f7df359ff49a38cab8a7de2803f4bae3fd12e",
+      "bytes": 3378,
+      "sha256": "b7380f7c80e691caad9da4d8b369b5ca338d224017734b525d74afe483011c33",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/legacy-chat-polish-3.14.5"
+          ],
+          "paths": [
+            ".github/workflows/build-3145.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/build-3150.yml",
+      "mode": "100644",
+      "gitBlob": "05b42a2cbaa4a7bffc1def8deae7a856765be3e2",
+      "bytes": 5592,
+      "sha256": "a6cea16528d5137494c77d97b0b04a06f5d9e61a398cb56a9ca8d53b19e8a344",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/capability-runtime-3.15.0"
+          ],
+          "paths": [
+            ".github/workflows/build-3150.yml",
+            "tools/fix_upgrade_3150.py"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/build-3151.yml",
+      "mode": "100644",
+      "gitBlob": "c7860448b224996f11d9ec658e4310ee43aca798",
+      "bytes": 3950,
+      "sha256": "71a9a71f344772ff196b6b208c1764de5a974c533685a6c7d6ae4198072c65da",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/owner-access-3.15.1"
+          ],
+          "paths": [
+            ".github/workflows/build-3151.yml",
+            "tools/repair_owner_access_3151.py"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/build-3152.yml",
+      "mode": "100644",
+      "gitBlob": "1885ab2a0b365e91577e1b3e7c7c1aa931cd1a62",
+      "bytes": 3816,
+      "sha256": "e16fd10e63fef307c13f777f437db243d50ff97c17504c3794f33839106f7892",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/github-owner-sync-3.15.2"
+          ],
+          "paths": [
+            ".github/workflows/build-3152.yml",
+            "tools/repair_github_owner_sync_3152.py"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/build-31912.yml",
+      "mode": "100644",
+      "gitBlob": "7a9bf3ccf4083f1b900393d44f3b24a0edc28783",
+      "bytes": 4095,
+      "sha256": "d685321db554033b8ffc2758d78672a7235fa0fd22d5e667d8885ceddc32608c",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            ".github/workflows/build-31912.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/chrome-release-diagnostics.yml",
+      "mode": "100644",
+      "gitBlob": "fc46d2d3c1d899093ad1e3b56e09da207ba38a3e",
+      "bytes": 1083,
+      "sha256": "2dba473a33fced982e7de3f2968ba55f82e5706e85dc72db5f3cd6172c4d4a4f",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/finalize-chrome-428.yml",
+      "mode": "100644",
+      "gitBlob": "b3b918ffe16835d6b347f5e6bfb2e35abf46c008",
+      "bytes": 2030,
+      "sha256": "6f18b0e3bb9d859b86667347fd39615f125914455222f5f437ce9887dc2f2be2",
+      "triggers": {
+        "push": {
+          "branches": [
+            "chrome-4.0.28-trash"
+          ],
+          "paths": [
+            "tools/finalize-chrome-428.py",
+            ".github/workflows/finalize-chrome-428.yml"
+          ]
+        }
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/graphics-studio-check.yml",
+      "mode": "100644",
+      "gitBlob": "8b7af665bf905cd1d0dfb50d92da34951a9e0e87",
+      "bytes": 1174,
+      "sha256": "100aaf3a2673c17a20b3dae5f4e84be3b0201dea8a3aec53e63fc62fa62e00d2",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/light-storage.yml",
+      "mode": "100644",
+      "gitBlob": "40a74958a18bf97d6cf0287c86b38f6733051aaf",
+      "bytes": 4138,
+      "sha256": "fd575af826290ffd9fdbb0df4065aaa7389c9479c04a1ea6361d26a12d6a4289",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "light/**",
+            ".github/workflows/light-storage.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/macos-preview.yml",
+      "mode": "100644",
+      "gitBlob": "f5126e0f501cc58b7e12dc0b69971325f46f4d2f",
+      "bytes": 3784,
+      "sha256": "29ac40c75c42dc0f54cc39ca1d3592f6d4cb17cffa832a01797812f902fc4361",
+      "triggers": {
+        "push": {
+          "branches": [
+            "codex/macos-arm64-20261113",
+            "codex/macos-fullwidth-20261113"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/verify-macos.py",
+            ".github/workflows/macos-preview.yml"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            "desktop/**",
+            "tools/verify-macos.py",
+            ".github/workflows/macos-preview.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-645-infra.yml",
+      "mode": "100644",
+      "gitBlob": "794924f27e4738a0066ed0345ae5754961dc8bbe",
+      "bytes": 2116,
+      "sha256": "4e877dbaf48d298553f6fc3d865dda8d37919f42074837bff2fa7dec27617f4c",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/645-flash-identity"
+          ],
+          "paths": [
+            "infra/mouse-services/probe.py",
+            ".github/workflows/mouse-645-infra.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-645-services.yml",
+      "mode": "100644",
+      "gitBlob": "89216746679dab5a7617477ef258a55a02c58f57",
+      "bytes": 4566,
+      "sha256": "4d097c54e9897ae95c2dcec2a8bc5a1a197e539c3c46536a23c23be785ce6d95",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/645-flash-identity"
+          ],
+          "paths": [
+            "services/mouse-identity/**",
+            "infra/mouse-services/**",
+            "desktop/mouse-account-proof.cjs",
+            "desktop/mouse-sync-schema.cjs",
+            "tools/mouse-flash-broker.cjs",
+            "tools/mouse-flash-stun-service.cjs",
+            ".github/workflows/mouse-645-services.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-android-home54.yml",
+      "mode": "100644",
+      "gitBlob": "52c0f52d11d3a865278461a16bf540854f07da6e",
+      "bytes": 4528,
+      "sha256": "c99ce882ab901250d7a20ad5d1e097efce1321569d388325bc9f430df7ffea8a",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/home-android54"
+          ],
+          "paths": [
+            "desktop/home-android/**",
+            "desktop/mouse-password*",
+            "tools/home54-*",
+            "tools/mouse654-*",
+            ".github/workflows/mouse-android-home54.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-android-home55.yml",
+      "mode": "100644",
+      "gitBlob": "8ea709f80fcbe6c044cb8abad78ec08945b8d0d5",
+      "bytes": 6115,
+      "sha256": "b61eb9312fc3f5c158e044dbacfbd8727fb9be67094e29017c9937f6f3c3fd8e",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/home-android55"
+          ],
+          "paths": [
+            "desktop/home-android/**",
+            "desktop/mouse-password*",
+            "tools/home54-*",
+            "tools/home55-*",
+            "desktop/mouse/flash/**",
+            "tools/mouse655-*",
+            ".github/workflows/mouse-android-home55.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-android-home57.yml",
+      "mode": "100644",
+      "gitBlob": "d0ef5726054700eff6cd15de98b59a7278a456d7",
+      "bytes": 6198,
+      "sha256": "c1bfaf4fab43adc2a495e20e0f9c800f3c9242dffa047a0917806d5ef9d00674",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/android57-layout"
+          ],
+          "paths": [
+            "desktop/home-android/**",
+            "tools/home57-*",
+            "tools/test_home57_*",
+            "tools/mouse657-*",
+            ".github/workflows/mouse-android-home57.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-android-home58.yml",
+      "mode": "100644",
+      "gitBlob": "5f85164053aa24ac45dfac2c05b9fef81b856012",
+      "bytes": 6382,
+      "sha256": "cd3c47e5903769bc7ec82783d252f6e589d1481a71d2be83fbfa6733807f2c3c",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/port58-android-mac"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/home58-*",
+            "tools/test_home58_*",
+            "tools/mouse658-*",
+            "tools/test_mouse658_*",
+            ".github/workflows/mouse-android-home58.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-android-home59.yml",
+      "mode": "100644",
+      "gitBlob": "a3dc484398ce4e6597901317f1124ede9e36d2c2",
+      "bytes": 6622,
+      "sha256": "1bfbfc0fbd884ab972e5a86d73f60d6d8e4a93efb794da59ec5229cbf106441e",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/tv59-remote-desktop-off",
+            "mouse/home-avatar-collection"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*59.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-android-home60.yml",
+      "mode": "100644",
+      "gitBlob": "f8ff7fd463e4d0b9b5b1f8bb2169155145d94554",
+      "bytes": 7230,
+      "sha256": "f4a043dfa88c17990636f7cc85b54cd138384563506144bf43811df3bc588d55",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/ui60-port-retirement"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*60.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-desktop56.yml",
+      "mode": "100644",
+      "gitBlob": "8fd8ff11571c6d4090696c7f8ef2a20614d0d836",
+      "bytes": 36431,
+      "sha256": "4ba5942ea36514dd2966780b325e9fbcf6555f4c8d58ee8fed0fb356a5a94359",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/desktop56"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-desktop56.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-flash-macos47.yml",
+      "mode": "100644",
+      "gitBlob": "deaae502035afb61830a53412b705cef13a14f94",
+      "bytes": 4945,
+      "sha256": "2e085821125a76bfa196ca39ae55da674d26f22b6f4c29753306f990b26664b6",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-47"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            "services/mouse-identity/**",
+            "infra/mouse-services/**",
+            ".github/workflows/mouse-macos.yml",
+            ".github/workflows/mouse-flash-macos47.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-flash.yml",
+      "mode": "100644",
+      "gitBlob": "5279c42ca211505cf9503373698937a0cd5c2b13",
+      "bytes": 36825,
+      "sha256": "a45923651dd75c8d3dff4c60ddd0766a640685b05de6c3b94500e95a29b10f29",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/flash-direct-transfer",
+            "mouse/645-flash-identity",
+            "mouse/645-windows-parity",
+            "mouse/646-account-flash-polish",
+            "mouse/646-native-input-observation-fix"
+          ],
+          "paths": [
+            "desktop/browser.cjs",
+            "desktop/mouse-*",
+            "desktop/mouse/**",
+            "desktop/mouse-native/**",
+            "tools/mouse-*",
+            "tools/test_mouse*",
+            "tools/test-mouse*",
+            ".github/workflows/mouse-macos.yml",
+            "desktop/testfixtures/mouse-645-*",
+            "desktop/mouse-flash*",
+            "desktop/mouse/flash/**",
+            "desktop/mouse-profile*",
+            "desktop/mouse-account*",
+            "desktop/mouse-sync*",
+            "desktop/mouse-645*",
+            "desktop/mouse/account-ui.js",
+            "desktop/mouse/flash-sidebar.js",
+            "desktop/mouse/mouse-645.css",
+            "desktop/mouse/browser.js",
+            "desktop/mouse/mouse-613-ui.js",
+            "desktop/mouse/index.html",
+            "desktop/mouse/settings-panel.js",
+            "desktop/mouse/settings-glass.css",
+            "desktop/mouse-settings-ui.test.cjs",
+            "desktop/mouse-main.cjs",
+            "desktop/mouse-preload.cjs",
+            "desktop/mouse-build.cjs",
+            "desktop/mouse-native-build.cjs",
+            "tools/mouse-flash*",
+            "tools/test-mouse-flash*",
+            "tools/mouse-account*",
+            "tools/test-mouse-account*",
+            "tools/mouse-profile*",
+            "tools/mouse-645*",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-flash.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-linux.yml",
+      "mode": "100644",
+      "gitBlob": "c108234b931dcda371d54ae729e76358c921a86b",
+      "bytes": 9298,
+      "sha256": "b467f3b5eb01037fc465874a1a6ab3d80dea834a1f61de447ba1e86117eb8d3b",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-home53.yml",
+      "mode": "100644",
+      "gitBlob": "c9723853ba25f70b3a9924d781fd30a8a13020ce",
+      "bytes": 22758,
+      "sha256": "965f4f77c6f8ae8fed3837cf4b8591e1814823d9c312ae5c624ff06c81805b2e",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/home-android53"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-home53.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-home55.yml",
+      "mode": "100644",
+      "gitBlob": "43a3e1ecf167f746636120452afa325c503a9242",
+      "bytes": 23629,
+      "sha256": "27fa9a30d671d01c08b15f98bbc90acd93ee6c919303cbf9c69ff836876658c0",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/home-android55"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-home55.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port48-alternate.yml",
+      "mode": "100644",
+      "gitBlob": "1d88ca7f44690681c53ffbfe55cbca64c9c74836",
+      "bytes": 7881,
+      "sha256": "59aeeee36da5c18b44b34eee07c134df618e6a2702ef3cbe849c7f85dae74335",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-port48-alternate"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-port48-alternate.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port48.yml",
+      "mode": "100644",
+      "gitBlob": "07e50c4deab825023620ceb88d67cf4326305065",
+      "bytes": 7839,
+      "sha256": "37d7d73fc96315387f88a77034050c025be153785b94d196e9815375f60e5009",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-port48"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-port48.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port49.yml",
+      "mode": "100644",
+      "gitBlob": "4453b36847ec52c4a1a845bae1045cf9fcd9e1be",
+      "bytes": 20990,
+      "sha256": "7508904973ddf8911f1e2c4240d0569bd8257a910cc7163386308b4fdd1e6efe",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-port49",
+            "mouse/port49-scrcpy-control"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-port49.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port50.yml",
+      "mode": "100644",
+      "gitBlob": "dd85c064844de93e0e792d70a0d14aaa26b7a24f",
+      "bytes": 23033,
+      "sha256": "d746f86c11b0c240133ee913c4b0e4348281c3c2ca923387e98fd3de7fe79300",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/port50-easy-connect"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-port50.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port51.yml",
+      "mode": "100644",
+      "gitBlob": "3f5e675c41308b48708a5f44affbe69543957d49",
+      "bytes": 23265,
+      "sha256": "1f8b9d9e87f7f54c32b6a20cbbf6f0b2d2116653070c61b22035d6f40c814124",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/port51-control-route"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-port51.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port52.yml",
+      "mode": "100644",
+      "gitBlob": "773eb6f24e596c85a8d633f1f9f669ba36f560ad",
+      "bytes": 23413,
+      "sha256": "88945579aae9e572e1ed3b9dbdcb9c96cc5fb200dc3c4b4da32f13a791097640",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/port52-stable-setup"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos-port52.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-port58.yml",
+      "mode": "100644",
+      "gitBlob": "848e905f9598b2ee0db39c7f938676bf0e12e2d0",
+      "bytes": 24942,
+      "sha256": "d016655d689ba727cf948eced549e6069a46b237d3cd1af03bfa9bed22627dfd",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/port58-android-mac"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-macos-port58.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-tv59.yml",
+      "mode": "100644",
+      "gitBlob": "0f0e84f9923a2ba03711565397bb796ae3619b74",
+      "bytes": 15074,
+      "sha256": "f08d69065d7462bcdb1a65051b09b53d50ca99e58a0ac26f58f8fbb8dae5f55a",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/tv59-remote-desktop-off",
+            "mouse/home-avatar-collection"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*59.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui60.yml",
+      "mode": "100644",
+      "gitBlob": "82f601caf70653ac32dac6ce880493e445a8cd7e",
+      "bytes": 15210,
+      "sha256": "3a7530bff94075ec308d9e15a08be0676fea34893279f4f853107cc3e19cc881",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/ui60-port-retirement"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*60.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui61.yml",
+      "mode": "100644",
+      "gitBlob": "7db7ab3497c4660a7686fee523ff7c14e9a80b69",
+      "bytes": 15277,
+      "sha256": "0ccbe12f84884e5021e3d33e63fe872accf4d49cc6f045a31aeb21335021e6fd",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-room-overflow"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*61.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui62.yml",
+      "mode": "100644",
+      "gitBlob": "5ac6b5b5aa5655de1d1eddaf5c9ec5f2be8d4f62",
+      "bytes": 22831,
+      "sha256": "22f699cf8471b2cec69f26eff364a11e09237ab479e7751cdbd97c14de7e482d",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-room-views62"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*62.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui63.yml",
+      "mode": "100644",
+      "gitBlob": "e8d0b1c341d17a31d4747bcb8909ee9a0fc83d49",
+      "bytes": 23350,
+      "sha256": "395aa204dfffde8b26f62cd4dcaee9cc17d2af4529f78e8ad88bcf5244f49047",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-input-stable63"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*63.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui64.yml",
+      "mode": "100644",
+      "gitBlob": "a6dc6b7038051eaafbb70ed6e643ac48fa264d48",
+      "bytes": 24328,
+      "sha256": "6d782290eaf302fccf6b303f59050ce37fc8ffae40c15540097367184754904a",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-tools64"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*64.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos-ui65.yml",
+      "mode": "100644",
+      "gitBlob": "65adf75469eaa9ae5506a6b101e9fcdc500b5cb7",
+      "bytes": 32905,
+      "sha256": "59b5895cac0cbe268d2821729dad9e94d96f68343dfaeb048411eebe10d15d59",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos65-session-continuity"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*65.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-macos.yml",
+      "mode": "100644",
+      "gitBlob": "6980599b8bec4866a195ce5a0b535a344e971281",
+      "bytes": 33258,
+      "sha256": "5961dea96f6acc19002ea1b248171bd50992f37b3837aebf9cded51fe27ff2f5",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/macos-47"
+          ],
+          "paths": [
+            "desktop/**",
+            "tools/**",
+            ".github/workflows/mouse-macos.yml"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            "desktop/browser.cjs",
+            "desktop/testfixtures/mouse-645-*",
+            "services/mouse-identity/**",
+            "desktop/mouse-*",
+            "desktop/mouse/**",
+            "desktop/mouse-native/**",
+            "desktop/port-companion/**",
+            "desktop/port-vendor/**",
+            "tools/mouse-port-*",
+            "tools/mouse-password*",
+            "tools/mouse-onboarding-*",
+            "tools/mouse-settings-overlay-*",
+            "tools/mouse-647-*",
+            "tools/test_mouse647*.py",
+            "desktop/mouse-browser.test.cjs",
+            "tools/mouse-verify.py",
+            "tools/mouse-631-*.py",
+            "tools/mouse-632-*.py",
+            "tools/mouse-633-*.py",
+            "tools/mouse-634-*.py",
+            "tools/mouse-634-*.cjs",
+            "tools/mouse-635-*.py",
+            "tools/mouse-635-*.cjs",
+            "tools/mouse-636-*.py",
+            "tools/mouse-637-*.py",
+            "tools/mouse-637-*.cjs",
+            "tools/mouse-637-*.swift",
+            "tools/test_mouse637*.py",
+            "tools/mouse-638-*",
+            "tools/test_mouse638*.py",
+            "tools/mouse-639-*",
+            "tools/test_mouse639*.py",
+            "tools/mouse-640-*",
+            "tools/test_mouse640*.py",
+            "tools/mouse-641-*",
+            "tools/test_mouse641*.py",
+            "tools/mouse-642-*",
+            "tools/test_mouse642*.py",
+            "tools/mouse-643-*",
+            "tools/test_mouse643*.py",
+            "tools/mouse-644-*",
+            "tools/test_mouse644*.py",
+            "tools/mouse-645-*",
+            "tools/test_mouse645*.py",
+            "tools/mouse-636-*.cjs",
+            "tools/test_mouse636*.py",
+            "tools/test_mouse635*.py",
+            "tools/test_mouse_634_*.py",
+            "tools/test_mouse634*.py",
+            "tools/mouse-633-*.cjs",
+            "tools/test_mouse_631_*.py",
+            "tools/test_mouse_632_*.py",
+            "tools/test_mouse_633_*.py",
+            "tools/mouse-unit-tests.cjs",
+            "tools/mouse-update-verify.py",
+            ".github/workflows/mouse-macos.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-port50-ui.yml",
+      "mode": "100644",
+      "gitBlob": "193e3f2dfd58d07bab230005f233eb35928e75e3",
+      "bytes": 1831,
+      "sha256": "9ab3a302ca44132e6616149fba9c1d2a0b4f6307a22d7610a9c07f37336a8097",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/port50-ui-check"
+          ]
+        }
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-services59.yml",
+      "mode": "100644",
+      "gitBlob": "01ccef38e4386c08bc07df176ce95a0fd679b6ab",
+      "bytes": 4843,
+      "sha256": "597ad6fd7c146c9d9b18947653f47ad41b6a8a0fed77d9f0fbc2d9c54c8d28ba",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/659-connections",
+            "mouse/659-avatar-services"
+          ],
+          "paths": [
+            "services/mouse-identity/**",
+            "shared/mouse-avatars/**",
+            "infra/mouse-services/**",
+            "desktop/mouse-account-proof.cjs",
+            "desktop/mouse-account-client*.cjs",
+            "desktop/mouse-avatar*.cjs",
+            "desktop/mouse-profile*.cjs",
+            "desktop/mouse-sync-schema.cjs",
+            "tools/mouse-flash-broker.cjs",
+            "tools/mouse-flash-stun-service.cjs",
+            ".github/workflows/mouse-services59.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-services65-verify.yml",
+      "mode": "100644",
+      "gitBlob": "dd39ade51fe6e348555b250f5a477d123a2ac84a",
+      "bytes": 5513,
+      "sha256": "6547157794718e7f1d47199e5bf61a46b443a3f81145e127b188103b6f791466",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/665-identity-verification"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-services65.yml",
+      "mode": "100644",
+      "gitBlob": "252a0412c510dded45a0f9d26eda13abe513d463",
+      "bytes": 5540,
+      "sha256": "81da3dd5bae0702e153472d1c14ef797378d160253683937d6f6fb504177e5f0",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/665-identity-services"
+          ],
+          "paths": [
+            "services/mouse-identity/**",
+            "shared/mouse-avatars/**",
+            "infra/mouse-services/**",
+            "desktop/mouse-account-proof.cjs",
+            "desktop/mouse-account-client*.cjs",
+            "desktop/mouse-avatar*.cjs",
+            "desktop/mouse-profile*.cjs",
+            "desktop/mouse-sync-schema.cjs",
+            "tools/mouse-flash-broker.cjs",
+            "tools/mouse-flash-stun-service.cjs",
+            ".github/workflows/mouse-services65.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-tv-android.yml",
+      "mode": "100644",
+      "gitBlob": "8092a89758fb9f2a31feda3ed4ca4c549b24ea56",
+      "bytes": 4107,
+      "sha256": "a9093905564127306b7b974791a68f5fba85b75130813d1b39225b21e6b9911b",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/tv-android-initial"
+          ],
+          "paths": [
+            "desktop/tv-android/**",
+            "tools/mouse-tv-*",
+            ".github/workflows/mouse-tv-android.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-tv-cross59.yml",
+      "mode": "100644",
+      "gitBlob": "40a578bf726ea0ff600ad13ae520335f1f665c1d",
+      "bytes": 4117,
+      "sha256": "c0fbdd2f1eaf575a83c6386d7e81c5a7d8bcbcba10359c8975653d6caf3e7b3d",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/tv59-remote-desktop-off",
+            "mouse/home-avatar-collection"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*59.yml"
+          ]
+        },
+        "workflow_dispatch": {
+          "inputs": {
+            "source_sha": {
+              "description": "Exact source SHA shared by both successful APK builds",
+              "required": true,
+              "type": "string"
+            },
+            "phone_run": {
+              "description": "Mouse Android59 workflow run with successful source build",
+              "required": true,
+              "type": "string"
+            },
+            "tv_run": {
+              "description": "Mouse TV1.0.1 workflow run with successful source build",
+              "required": true,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-tv-port59.yml",
+      "mode": "100644",
+      "gitBlob": "b740cae329eaf5798f31edf986573bf93deb959c",
+      "bytes": 4363,
+      "sha256": "f5c43e036de478e0d7b307c36f5696082e5a5fb75fecf4dc2409048b65109868",
+      "triggers": {
+        "push": {
+          "branches": [
+            "mouse/tv59-remote-desktop-off",
+            "mouse/home-avatar-collection"
+          ],
+          "paths": [
+            "shared/mouse-avatars/**",
+            "desktop/**",
+            "tools/**",
+            "infra/mouse-services/**",
+            "services/mouse-identity/**",
+            ".github/workflows/mouse-*59.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-website.yml",
+      "mode": "100644",
+      "gitBlob": "34f8d2196cb085d2105a7e69ed52a7fc79553c32",
+      "bytes": 8496,
+      "sha256": "ccd70fd6fd3206bef8f258fbd198f12903092de0f4ddadb10e87726326e0efff",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "website/**",
+            "infra/website/**",
+            ".github/workflows/mouse-website.yml"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            "website/**",
+            "infra/website/**",
+            ".github/workflows/mouse-website.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-windows-update-helper.yml",
+      "mode": "100644",
+      "gitBlob": "c538a78b2110dc72cd88b1bdc271a6e42c006ec7",
+      "bytes": 10596,
+      "sha256": "fc0cf5fab8522248cfb66d364627599e25e3a0cce9c1a3efd6d8cc5ee630ebaf",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "desktop/mouse-main.cjs",
+            "desktop/mouse-windows-build.cjs",
+            "desktop/mouse-native/**",
+            "desktop/mouse-native-build.cjs",
+            "desktop/mouse-windows-helper*.cjs",
+            ".github/workflows/mouse-windows-update-helper.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/mouse-windows.yml",
+      "mode": "100644",
+      "gitBlob": "3f732834b56e63555f91fc37f8b78d4584c45098",
+      "bytes": 13904,
+      "sha256": "e79c30d6310b7f4e81403a161a99d60d90fcec543054223e39c2b51bbe652eb5",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "desktop/mouse*",
+            "desktop/mouse/**",
+            "services/mouse-identity/**",
+            "tools/mouse-645*",
+            "tools/test_mouse645*",
+            "tools/mouse-windows*",
+            ".github/workflows/mouse-windows.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/osminog-access-bootstrap-test.yml",
+      "mode": "100644",
+      "gitBlob": "c59de484d401fe38e9c60772374c17550737726c",
+      "bytes": 678,
+      "sha256": "759f3815d9c2aa112c5131b5f65617ff231de8b1147f9ed6bb44b8a0b1295136",
+      "triggers": {
+        "push": {
+          "branches": [
+            "fix/android-vision-0212-contrast"
+          ],
+          "paths": [
+            "infra/osminog-access/**",
+            "tests/osminog-access/**",
+            ".github/workflows/osminog-access-bootstrap-test.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/osminog-character.yml",
+      "mode": "100644",
+      "gitBlob": "cf12b6a4546d5793cc642fd0067bf3e48f75335b",
+      "bytes": 3087,
+      "sha256": "694c29537ee02950a1482982f5fa5bc9aa33278c834467033295f0fc4cd3835b",
+      "triggers": {
+        "push": {
+          "branches": [
+            "fix/android-vision-ocean-0214"
+          ],
+          "paths": [
+            "services/character/**",
+            "infra/character/**",
+            ".github/workflows/osminog-character.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/osminog-config-readiness.yml",
+      "mode": "100644",
+      "gitBlob": "532e6265fc2fbe93188b44680f813700513b3156",
+      "bytes": 1960,
+      "sha256": "108ab69ba39fd6bb9b2697eb5b138288642c34d2c981af58009c75323e4c326e",
+      "triggers": {
+        "push": {
+          "branches": [
+            "fix/android-vision-029-experience",
+            "fix/android-vision-0210-character",
+            "fix/android-vision-0211-design",
+            "fix/android-vision-0212-contrast"
+          ],
+          "paths": [
+            ".github/workflows/osminog-config-readiness.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/osminog-reg-ai-connect.yml",
+      "mode": "100644",
+      "gitBlob": "475786674622c0cfb62426064c012a68acae54f9",
+      "bytes": 796,
+      "sha256": "3fa1a6fc0e886e51260e6f6a12d6622edc574d8a8fb53fc08a8ac7c8be2951c5",
+      "triggers": {
+        "push": {
+          "branches": [
+            "fix/android-vision-0212-contrast"
+          ],
+          "paths": [
+            "config/reg-ai.json",
+            "tools/reg-ai/**",
+            "tests/reg-ai/**",
+            ".github/workflows/osminog-reg-ai-connect.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/osminog-reg-preflight.yml",
+      "mode": "100644",
+      "gitBlob": "994f20e2af982040149d381880c7bcf38d8ffaf8",
+      "bytes": 3282,
+      "sha256": "bc5f45d30d30b22c72345e428dde854addbd1a63e92e1f479802d9c40b814c1b",
+      "triggers": {
+        "push": {
+          "branches": [
+            "feat/intent-ocean-pilot-20261107"
+          ],
+          "paths": [
+            ".github/workflows/osminog-reg-preflight.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/osminog-runtime-check.yml",
+      "mode": "100644",
+      "gitBlob": "039f4844deda59a05a7e4e50b7e0bd01a5363a52",
+      "bytes": 5105,
+      "sha256": "d4866013ca6c3082f86a948f6eb5647bdf19f5f8efeb68ada8dcd466a8dca3b5",
+      "triggers": {
+        "push": {
+          "branches": [
+            "codex/vision-character-0213"
+          ],
+          "paths": [
+            ".github/workflows/osminog-runtime-check.yml",
+            "tools/reg-ai/vision-probe.py",
+            "tools/reg-ai/model-catalog.py"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/owner-auth.yml",
+      "mode": "100644",
+      "gitBlob": "be4860c2c1725e7be6ff2f1766728c58f6586a2a",
+      "bytes": 793,
+      "sha256": "880575384cd47ccebcbddf6dcec438e14b268032025cc4b56902a478e69275e0",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "osminog-owner-guard.js",
+            "tests/owner-access-411.cjs",
+            "tests/owner-totp-enrollment.cjs",
+            ".github/workflows/owner-auth.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "osminog-owner-guard.js",
+            "tests/owner-access-411.cjs",
+            "tests/owner-totp-enrollment.cjs",
+            ".github/workflows/owner-auth.yml"
+          ]
+        }
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/project-trash-428.yml",
+      "mode": "100644",
+      "gitBlob": "a5cdf4d8bbb05e5298f20b77de0eb6cb14e5ea9c",
+      "bytes": 1256,
+      "sha256": "3fc2afea54341ceaa49b718c7121053b783584038eee24bf25655ce5d4a0d9f0",
+      "triggers": {
+        "pull_request": {
+          "branches": [
+            "main"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/repair-build-3144.yml",
+      "mode": "100644",
+      "gitBlob": "7b8db029e373aa3290d50fc19d1e8203cd6f3c94",
+      "bytes": 5063,
+      "sha256": "352b17069804b764f05b5fedb73edfa443647e720796b4486b500bcb3100256b",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/chat-experience-3.14.4"
+          ],
+          "paths": [
+            ".github/workflows/repair-build-3144.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/repair-chat-owner-runtime-3142.yml",
+      "mode": "100644",
+      "gitBlob": "258b47d0b041c7064337e529267c67b9fd21b5c9",
+      "bytes": 1338,
+      "sha256": "f991d31fcd0f1f4e61cca09e91224dad4452aee33e80855c4c91256609e448f8",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/repair-desktop-actions-3143.yml",
+      "mode": "100644",
+      "gitBlob": "27707e1523c4c209b44cbb2844964aa0a69536d6",
+      "bytes": 4712,
+      "sha256": "3de819c9692cf7860493c490dcfc849623c2b186c28c0198869657e738a51d67",
+      "triggers": {
+        "push": {
+          "branches": [
+            "repair/desktop-widgets-assets-source-3.14.3"
+          ]
+        }
+      },
+      "pushBranchCandidate": false
+    },
+    {
+      "path": ".github/workflows/windows-preview.yml",
+      "mode": "100644",
+      "gitBlob": "3a8e7d5225fd30212e0ba73f968ecf6c39034be6",
+      "bytes": 5633,
+      "sha256": "ba2503656c23af0f4aef6b8a5054cd4eeebdf10fce01a4d633632da1731ca1eb",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "desktop/**",
+            "!desktop/mouse-*",
+            "!desktop/mouse/**",
+            "!desktop/AGENTS.md"
+          ]
+        },
+        "push": {
+          "branches": [
+            "desktop/windows-foundation",
+            "codex/local-browser-20261013",
+            "codex/browser-workspace-030",
+            "codex/trader-os-foundation"
+          ],
+          "paths": [
+            "desktop/**",
+            ".github/workflows/windows-preview.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "pushBranchCandidate": false
+    }
+  ]
+}

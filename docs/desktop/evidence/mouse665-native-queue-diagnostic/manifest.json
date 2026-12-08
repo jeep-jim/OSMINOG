@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "workflow": {
+    "path": ".github/workflows/mouse65-native-queue-diagnostics.yml",
+    "bytes": 18061,
+    "sha256": "709600d31c8bb8e107e52ebbdb224236d6e7aebeda72e90aa448d3ee54de64d9",
+    "jobs": 1,
+    "runner": "ubuntu-24.04",
+    "permissions": {
+      "actions": "read",
+      "checks": "read"
+    },
+    "allUnspecifiedPermissions": "none",
+    "concurrencyCancelInProgress": false
+  },
+  "files": [
+    {
+      "name": "README.md",
+      "size": 5682,
+      "sha256": "c4ef8ca5629d851c4709dbde7fdaa592453727889707abedfc58e5cc92b39476"
+    },
+    {
+      "name": "inspect-proposal.py",
+      "size": 5034,
+      "sha256": "42a91b795e56dccb726f2f88896735c59eca22a02c780991348b202893f58232"
+    },
+    {
+      "name": "offline-controls.json",
+      "size": 1434,
+      "sha256": "2570dc303cb982989a3ef2e8f12c7f87c7d8bf976063cbd8c17bc2149815da94"
+    },
+    {
+      "name": "offline-controls.py",
+      "size": 11324,
+      "sha256": "59b916009de7ad0facad7546640939c6d8c71825bbba9ee0bdea01b2920f40ca"
+    },
+    {
+      "name": "original-custody.json",
+      "size": 3537,
+      "sha256": "4ae0acb459664dab82f2a9ef7f89535834ffd9d7a9612401aae608b2684eae21"
+    },
+    {
+      "name": "originals/source20-native-readback-receipt.json",
+      "size": 6657,
+      "sha256": "0012563dffaf8a67069888bb87c87d8aee2f0c47130b5cc6a26c120772ec0816"
+    },
+    {
+      "name": "originals/source21-native-readback-manifest.json",
+      "size": 6530,
+      "sha256": "44da2e034a2376f4699bbcc9b75d63998f128c88a200d49fb3cf27d219345737"
+    },
+    {
+      "name": "originals/source21-native-readback-receipt.json",
+      "size": 11679,
+      "sha256": "23a9c1a9f546849f6d930a46fa017e1fbfae468e0de68d14f7e508a982d7a60c"
+    },
+    {
+      "name": "originals/source21-public-readback-receipt.json",
+      "size": 8428,
+      "sha256": "4f88b7b91ab36e58b8713ff64e58d630796bd0be1ca5bce4e9240da3e95a3271"
+    },
+    {
+      "name": "originals/source21-renderer-readback-receipt.json",
+      "size": 6985,
+      "sha256": "a3afef82d9bace49f2400bf769befb1a9d3733d7ecf47d1a19da0c8fd2a77f32"
+    },
+    {
+      "name": "originals/source21-terminal-artifacts-response.json",
+      "size": 3806,
+      "sha256": "f640a2be9da9d35d9d872e46aadc0ee9ed57c9952089dc3aa35ce76fcdb91f3f"
+    },
+    {
+      "name": "originals/source21-terminal-artifacts.json",
+      "size": 1795,
+      "sha256": "1cc7a6dda978957ef2b9f504941f71e065dad29d85df4571311b9b885d7d7a91"
+    },
+    {
+      "name": "originals/source21-terminal-jobs-response.json",
+      "size": 14813,
+      "sha256": "0939c38f0211841027a34fb0131b9d70cda81cdedddcac62eb34cc7eebdc27a7"
+    },
+    {
+      "name": "originals/source21-terminal-jobs.json",
+      "size": 8775,
+      "sha256": "bcdc78834bffa64ab41e66212d84b2ad3174d4e814bfcb13f5d0acfa45a9cae3"
+    },
+    {
+      "name": "originals/source21-terminal-observed-at.json",
+      "size": 96,
+      "sha256": "9fcfa2737832a13a32856aa674307cf51c1e11434fb53687c03225bc67d1067d"
+    },
+    {
+      "name": "originals/source21-terminal-run-response.json",
+      "size": 26836,
+      "sha256": "c348c7b0639d2fe6d9d2b533111f424729859b1ab933af4cf3d9375be4131f5f"
+    },
+    {
+      "name": "originals/source21-terminal-run.json",
+      "size": 13648,
+      "sha256": "67d7e5a01a9457b3609d23cc49b255ca993f5ae890f94d410433eb1f0ac7ebad"
+    },
+    {
+      "name": "primary-references.json",
+      "size": 1391,
+      "sha256": "0f07abc09523eb9be156db4bab263c2eca03cd93e4593177a32cada0f64713f2"
+    },
+    {
+      "name": "proposal-receipt.json",
+      "size": 3497,
+      "sha256": "40484b480759bbb13c72c09a3c1bd354909a1d11d7ec3c3bfbfffb8fa66dae05"
+    },
+    {
+      "name": "source-closure.json",
+      "size": 161168,
+      "sha256": "1e29eaaf5e21b0368ef1899660e73367b6f00b17e8505db8ba4e0f483745a8b4"
+    },
+    {
+      "name": "workflow-isolation.json",
+      "size": 47163,
+      "sha256": "5dc76d67058efcef2d3e2ab584a5fd88cc23305814a86317059e01e40dee7a1d"
+    }
+  ]
+}

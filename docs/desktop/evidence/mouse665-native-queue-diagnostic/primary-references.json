@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "readAtUTCDate": "2026-12-08",
+  "primarySourcesOnly": true,
+  "references": [
+    {
+      "url": "https://docs.github.com/en/actions/concepts/security/github_token",
+      "supports": "GITHUB_TOKEN is a job-created repository-scoped GitHub App installation token."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions",
+      "supports": "Explicit Actions/Checks read permissions leave unspecified permissions at none."
+    },
+    {
+      "url": "https://docs.github.com/en/rest/actions/workflow-runs",
+      "supports": "Workflow run/attempt GET endpoints accept installation access tokens with Actions read."
+    },
+    {
+      "url": "https://docs.github.com/en/rest/actions/workflow-jobs",
+      "supports": "Specific-attempt jobs and individual-job GET endpoints accept installation access tokens with Actions read."
+    },
+    {
+      "url": "https://docs.github.com/en/rest/checks/runs",
+      "supports": "Check-run and annotations GET endpoints accept installation access tokens with Checks read."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore",
+      "supports": "Branch and path filters restrict the isolated push trigger."
+    }
+  ],
+  "actualRepositoryTokenAccessTested": false
+}

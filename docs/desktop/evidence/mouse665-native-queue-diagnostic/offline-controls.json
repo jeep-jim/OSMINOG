@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "scope": "offline-memory-responses-only",
+  "workflowSHA256": "709600d31c8bb8e107e52ebbdb224236d6e7aebeda72e90aa448d3ee54de64d9",
+  "networkRequests": 0,
+  "appRuns": 0,
+  "actualGitHubTokenUsed": false,
+  "controls": [
+    {
+      "case": "exact-two-run-originals",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "foreign-url-and-path",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "http403-original-and-header-allowlist",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "secret-and-signed-url-withheld",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "plaintext-error-and-no-redirect",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "call-and-time-caps",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "oversize-body-explicit-incomplete",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "boolean-attempt-refusal",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "both-checks-refusals-retained",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "one-page-cap",
+      "passed": true,
+      "networkRequests": 0
+    },
+    {
+      "case": "transport-error-does-not-log-message",
+      "passed": true,
+      "networkRequests": 0
+    }
+  ],
+  "passed": true
+}

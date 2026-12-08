@@ -1,0 +1,313 @@
+name: Mouse65 read-only native queue diagnostics
+run-name: Mouse65 Source20 and Source21 queue metadata only
+
+# This isolated workflow is not a source/native acceptance or publishing gate.
+on:
+  push:
+    branches: [mouse/diagnose65-native-queue]
+    paths: [.github/workflows/mouse65-native-queue-diagnostics.yml]
+
+permissions:
+  actions: read
+  checks: read
+
+concurrency:
+  group: mouse65-native-queue-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Read fixed own-repository run and native check metadata
+    if: github.repository == 'jeep-jim/OSMINOG' && github.event_name == 'push' && github.ref == 'refs/heads/mouse/diagnose65-native-queue'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Retain bounded original API responses without executing Mouse
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIAGNOSTIC_REPOSITORY: ${{ github.repository }}
+          DIAGNOSTIC_REPOSITORY_ID: ${{ github.repository_id }}
+          DIAGNOSTIC_EVENT: ${{ github.event_name }}
+          DIAGNOSTIC_REF: ${{ github.ref }}
+          DIAGNOSTIC_SHA: ${{ github.sha }}
+          DIAGNOSTIC_RUN: ${{ github.run_id }}
+          DIAGNOSTIC_ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, signal, time
+          import urllib.error, urllib.parse, urllib.request
+          from datetime import datetime, timezone
+
+          REPO = 'jeep-jim/OSMINOG'
+          API = 'https://api.github.com'
+          PREFIX = '/repos/' + REPO
+          NATIVE = 'Mouse65 installed macOS arm64 session continuity'
+          SOURCES = {
+              48098884010: '5340e422cf21f1052cba6e13e88152d6ca29462e',
+              48110183678: '06bc6f49ee9df9ff942dfe2199518adf735cae61',
+          }
+          MAX_CALLS, MAX_BODY, TOTAL_SECONDS, REQUEST_SECONDS = 12, 1048576, 90, 8
+          HEADER_NAMES = {
+              'date', 'x-github-request-id', 'x-ratelimit-limit',
+              'x-ratelimit-remaining', 'x-ratelimit-reset',
+              'x-ratelimit-resource', 'x-ratelimit-used', 'retry-after',
+          }
+          SECRET_KEYS = {'authorization', 'cookie', 'set-cookie', 'password',
+                         'secret', 'token', 'access_token', 'refresh_token'}
+
+          def now():
+              return datetime.now(timezone.utc).isoformat()
+
+          def integer(value, minimum=1):
+              return type(value) is int and value >= minimum
+
+          def same(value, expected):
+              return type(value) is type(expected) and value == expected
+
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+
+          def unsafe_text(value, token):
+              if token and token in value:
+                  return True
+              if re.search(r'(?i)(?:bearer\s+\S+|\bgh[opsur]_[A-Za-z0-9_]+|\bgithub_pat_[A-Za-z0-9_]+)', value):
+                  return True
+              for raw in re.findall(r'https?://[^\s<>"\x27]+', value):
+                  parsed = urllib.parse.urlsplit(raw)
+                  host = (parsed.hostname or '').lower()
+                  if parsed.username or parsed.password or host.endswith(('.blob.core.windows.net', '.amazonaws.com')):
+                      return True
+                  for key, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True):
+                      key = key.lower()
+                      if key in {'sig', 'signature', 'token', 'access_token', 'auth', 'authorization', 'jwt'} or key.startswith(('x-amz-', 'x-goog-')):
+                          return True
+              return False
+
+          def unsafe_json(value, token):
+              if isinstance(value, str):
+                  return unsafe_text(value, token)
+              if isinstance(value, list):
+                  return any(unsafe_json(item, token) for item in value)
+              if isinstance(value, dict):
+                  return any((str(key).lower() in SECRET_KEYS and bool(item)) or
+                             unsafe_text(str(key), token) or unsafe_json(item, token)
+                             for key, item in value.items())
+              return False
+
+          def safe_headers(headers, token):
+              result = {}
+              for key, value in headers.items():
+                  key = key.lower()
+                  if key in HEADER_NAMES and len(value) <= 512 and not unsafe_text(value, token) and not re.search(r'[\x00-\x1f\x7f]', value):
+                      result[key] = value
+              return result
+
+          def check_path(url):
+              match = re.fullmatch(re.escape(API + PREFIX) + r'/check-runs/([1-9][0-9]{0,19})', url or '')
+              if not match:
+                  raise ValueError('untrusted_check_url')
+              return PREFIX + '/check-runs/' + match.group(1), int(match.group(1))
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          class BudgetExpired(Exception):
+              pass
+
+          class Collector:
+              def __init__(self, output, token, provenance):
+                  self.output, self.token = output, token
+                  self.start = time.monotonic()
+                  self.allowed = {PREFIX + '/actions/runs/' + str(run) + suffix
+                                  for run in SOURCES for suffix in ('', '/attempts/1', '/attempts/1/jobs?per_page=100')}
+                  self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+                  self.report = {'schema': 1, 'diagnosticsOnly': True, 'productAcceptance': False,
+                                 'cancelCause': 'UNKNOWN', 'cancellingActor': 'UNKNOWN',
+                                 'startedAt': now(), 'provenance': provenance,
+                                 'limits': {'calls': MAX_CALLS, 'responseBytes': MAX_BODY,
+                                            'totalSeconds': TOTAL_SECONDS, 'requestSeconds': REQUEST_SECONDS,
+                                            'jobsPerRun': 100, 'annotationPagesPerRun': 1},
+                                 'requests': [], 'runs': [], 'complete': False}
+
+              def save(self, name, value):
+                  raw = (json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode()
+                  (self.output / name).write_bytes(raw)
+
+              def get(self, path):
+                  if path not in self.allowed:
+                      raise ValueError('untrusted_api_path')
+                  left = TOTAL_SECONDS - (time.monotonic() - self.start)
+                  if left <= 0 or len(self.report['requests']) >= MAX_CALLS:
+                      raise BudgetExpired()
+                  index = len(self.report['requests']) + 1
+                  stem = 'request-%02d' % index
+                  row = {'sequence': index, 'method': 'GET', 'url': API + path,
+                         'startedAt': now(), 'status': None, 'headers': {}, 'complete': False}
+                  self.report['requests'].append(row)
+                  self.save(stem + '.json', row)
+                  body, response = bytearray(), None
+                  try:
+                      request = urllib.request.Request(API + path, method='GET', headers={
+                          'Authorization': 'Bearer ' + self.token,
+                          'Accept': 'application/vnd.github+json',
+                          'Accept-Encoding': 'identity',
+                          'User-Agent': 'Mouse65-read-only-native-queue-diagnostics',
+                          'X-GitHub-Api-Version': '2022-11-28',
+                      })
+                      signal.setitimer(signal.ITIMER_REAL, min(REQUEST_SECONDS, left))
+                      try:
+                          response = self.opener.open(request, timeout=min(REQUEST_SECONDS, left))
+                      except urllib.error.HTTPError as error:
+                          response = error
+                      row['status'] = int(response.code)
+                      row['headers'] = safe_headers(response.headers, self.token)
+                      while len(body) <= MAX_BODY:
+                          part = response.read(min(65536, MAX_BODY + 1 - len(body)))
+                          if not part:
+                              row['complete'] = True
+                              break
+                          body.extend(part)
+                      if len(body) > MAX_BODY:
+                          row['error'] = 'response_size_limit'
+                  except BudgetExpired:
+                      row['error'] = 'request_or_total_deadline'
+                  except Exception as error:
+                      # Exception messages, request headers and environment values are never retained.
+                      row['error'] = type(error).__name__ if type(error).__module__ in {'builtins', 'urllib.error', 'http.client'} else 'transport_error'
+                  finally:
+                      signal.setitimer(signal.ITIMER_REAL, max(0.001, TOTAL_SECONDS - (time.monotonic() - self.start)))
+                      if response is not None:
+                          response.close()
+                      raw = bytes(body)
+                      row.update({'finishedAt': now(), 'observedBodyBytes': len(raw),
+                                  'observedBodySHA256': digest(raw)})
+                      parsed, private = None, True
+                      try:
+                          text = raw.decode('utf-8')
+                          private = unsafe_text(text, self.token)
+                          try:
+                              parsed = json.loads(text)
+                              private = private or unsafe_json(parsed, self.token)
+                          except (ValueError, RecursionError):
+                              pass
+                      except (ValueError, UnicodeError):
+                          private = True
+                      if not private and len(raw) <= MAX_BODY:
+                          name = stem + ('.body.json' if parsed is not None else '.body.txt')
+                          (self.output / name).write_bytes(raw)
+                          row['bodyFile'] = name
+                          row['bodyRetainedExactly'] = True
+                      else:
+                          row['bodyRetainedExactly'] = False
+                          row['bodyWithheld'] = 'sensitive_non_utf8_or_oversize_response'
+                      self.save(stem + '.json', row)
+                      self.save('diagnostic.json', self.report)
+                  return parsed if row['status'] == 200 and row['complete'] and row.get('bodyRetainedExactly') else None
+
+              def run(self, run_id, sha):
+                  result = {'run': run_id, 'attempt': 1, 'source': sha, 'complete': False}
+                  self.report['runs'].append(result)
+                  prefix = PREFIX + '/actions/runs/' + str(run_id)
+                  latest = self.get(prefix)
+                  attempt = self.get(prefix + '/attempts/1')
+                  jobs = self.get(prefix + '/attempts/1/jobs?per_page=100')
+                  for value, exact_attempt in ((latest, False), (attempt, True)):
+                      if not isinstance(value, dict) or not same(value.get('id'), run_id) or value.get('head_sha') != sha or value.get('repository', {}).get('full_name') != REPO or not same(value.get('repository', {}).get('id'), 1345931696) or value.get('path') != '.github/workflows/mouse-macos-ui65.yml' or not integer(value.get('run_attempt')) or (exact_attempt and not same(value.get('run_attempt'), 1)):
+                          result['error'] = 'run_source_binding_unavailable'
+                          return
+                  if not isinstance(jobs, dict) or not isinstance(jobs.get('jobs'), list) or not integer(jobs.get('total_count'), 0) or jobs['total_count'] != len(jobs['jobs']) or len(jobs['jobs']) > 100:
+                      result['error'] = 'full_attempt_jobs_unavailable'
+                      return
+                  if any(not isinstance(job, dict) or not same(job.get('run_id'), run_id) or not same(job.get('run_attempt'), 1) or job.get('head_sha') != sha or not integer(job.get('id')) for job in jobs['jobs']):
+                      result['error'] = 'job_source_binding_unavailable'
+                      return
+                  native = [job for job in jobs['jobs'] if job.get('name') == NATIVE]
+                  if len(native) != 1:
+                      result['error'] = 'unique_native_job_unavailable'
+                      return
+                  native = native[0]
+                  path, check_id = check_path(native.get('check_run_url'))
+                  job_path = PREFIX + '/actions/jobs/' + str(native['id'])
+                  self.allowed.add(job_path)
+                  observed_job = self.get(job_path)
+                  if not isinstance(observed_job, dict) or any(not same(observed_job.get(key), native.get(key)) for key in ('id', 'run_id', 'run_attempt', 'head_sha', 'name', 'check_run_url')):
+                      result['error'] = 'native_job_binding_unavailable'
+                      return
+                  self.allowed.add(path)
+                  check = self.get(path)
+                  result.update({'nativeJob': native['id'], 'checkID': check_id})
+                  annotation_path = path + '/annotations?per_page=100&page=1'
+                  if check is None:
+                      # The own job already bound this numeric check path; retain a separate refusal too.
+                      self.allowed.add(annotation_path)
+                      self.get(annotation_path)
+                      result['error'] = 'native_check_binding_unavailable'
+                      return
+                  if not isinstance(check, dict) or not same(check.get('id'), check_id) or check.get('head_sha') != sha or check.get('name') != NATIVE or not integer(attempt.get('check_suite_id')) or not same(check.get('check_suite', {}).get('id'), attempt['check_suite_id']):
+                      result['error'] = 'native_check_binding_unavailable'
+                      return
+                  count = check.get('output', {}).get('annotations_count')
+                  if not integer(count, 0):
+                      result['error'] = 'annotation_count_unavailable'
+                      return
+                  self.allowed.add(annotation_path)
+                  values = self.get(annotation_path)
+                  if not isinstance(values, list) or len(values) > 100:
+                      result['error'] = 'annotations_unavailable'
+                      return
+                  result.update({'annotationsObserved': len(values), 'annotationsCountAtCheckRead': count,
+                                 'complete': len(values) == count and count <= 100})
+                  if not result['complete']:
+                      result['error'] = 'annotations_changed_or_limit_reached'
+
+          def main():
+              provenance = {key: os.environ.get('DIAGNOSTIC_' + key.upper(), '')
+                            for key in ('repository', 'repository_id', 'event', 'ref', 'sha', 'run', 'attempt')}
+              if provenance['repository'] != REPO or provenance['repository_id'] != '1345931696' or provenance['event'] != 'push' or provenance['ref'] != 'refs/heads/mouse/diagnose65-native-queue' or not re.fullmatch(r'[0-9a-f]{40}', provenance['sha']) or not re.fullmatch(r'[1-9][0-9]*', provenance['run']) or not re.fullmatch(r'[1-9][0-9]*', provenance['attempt']):
+                  raise SystemExit('Diagnostic context refused')
+              token = os.environ.pop('GH_TOKEN', '')
+              if not token or len(token) > 8192 or '\n' in token or '\r' in token:
+                  raise SystemExit('Diagnostic token unavailable')
+              parent = pathlib.Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+              output = parent / 'mouse65-native-queue-diagnostics'
+              output.mkdir(mode=0o700)
+              collector = Collector(output, token, provenance)
+              def expired(signum, frame):
+                  raise BudgetExpired()
+              signal.signal(signal.SIGALRM, expired)
+              signal.setitimer(signal.ITIMER_REAL, TOTAL_SECONDS)
+              try:
+                  for run_id, sha in SOURCES.items():
+                      collector.run(run_id, sha)
+                  collector.report['complete'] = len(collector.report['runs']) == 2 and all(row['complete'] for row in collector.report['runs'])
+              except BudgetExpired:
+                  collector.report['error'] = 'total_request_budget_exhausted'
+              except Exception:
+                  collector.report['error'] = 'diagnostic_validation_or_transport_error'
+              finally:
+                  signal.setitimer(signal.ITIMER_REAL, 0)
+                  collector.report['finishedAt'] = now()
+                  collector.report['elapsedSeconds'] = time.monotonic() - collector.start
+                  collector.save('diagnostic.json', collector.report)
+                  files = [{'name': p.name, 'size': p.stat().st_size, 'sha256': digest(p.read_bytes())}
+                           for p in sorted(output.iterdir()) if p.is_file()]
+                  collector.save('manifest.json', {'schema': 1, 'diagnosticsOnly': True, 'files': files})
+              print('Mouse65 read-only queue metadata retained; this is not product acceptance.')
+              return 0 if collector.report['complete'] else 1
+
+          if __name__ == '__main__':
+              raise SystemExit(main())
+          PY
+      - name: Preserve diagnostics even when a read is refused or unavailable
+        if: always()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse65-native-queue-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse65-native-queue-diagnostics/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9

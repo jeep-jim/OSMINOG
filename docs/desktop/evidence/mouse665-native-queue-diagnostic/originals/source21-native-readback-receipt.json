@@ -1,0 +1,359 @@
+{
+  "schema": "mouse65-source21-native-readback/v1",
+  "recordedAtUTC": "2026-12-08T17:22:55.877814+00:00",
+  "decision": "HOLD_NATIVE_NOT_EXECUTED_IN_OBSERVED_STEPS",
+  "source": {
+    "sha": "06bc6f49ee9df9ff942dfe2199518adf735cae61",
+    "tree": "70a627d75d0080bfe2bb79ac0e691bdc82bf936c",
+    "checkout": "/mouse65-artifacts/source21-exact-source",
+    "strictClean": true,
+    "workflow": {
+      "name": "/mouse65-artifacts/source21-exact-source/.github/workflows/mouse-macos-ui65.yml",
+      "bytes": 32905,
+      "sha256": "59b5895cac0cbe268d2821729dad9e94d96f68343dfaeb048411eebe10d15d59"
+    }
+  },
+  "execution": {
+    "repo": "jeep-jim/OSMINOG",
+    "runId": 48110183678,
+    "attempt": 1,
+    "runNumber": 21,
+    "status": "completed",
+    "conclusion": "failure",
+    "runUpdatedAt": "2026-12-08T17:18:48Z"
+  },
+  "nativeJob": {
+    "id": 147642458125,
+    "name": "Mouse65 installed macOS arm64 session continuity",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-08T17:00:11Z",
+    "started_at": "2026-12-08T17:00:11Z",
+    "completed_at": "2026-12-08T17:18:47Z",
+    "labels": [
+      "macos-26"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "runner_group_id": 0,
+    "runner_group_name": "",
+    "steps": []
+  },
+  "timing": {
+    "apiCreatedToCompletedSeconds": 1116.0,
+    "calculation": "2026-12-08T17:18:47Z minus 2026-12-08T17:00:11Z =1116 seconds (18 minutes 36 seconds)",
+    "startedAtIsOnlyAnAPIField": true,
+    "noStepExecutionInAPI": true,
+    "observationTimeline": [
+      {
+        "observedAtUTC": "2026-12-08 17:03:56 UTC",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": null,
+        "runnerName": null,
+        "steps": [],
+        "raw": {
+          "name": "api/poll-4-full-jobs-response.json",
+          "bytes": 14761,
+          "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+        }
+      },
+      {
+        "observedAtUTC": "2026-12-08 17:06:55 UTC",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": null,
+        "runnerName": null,
+        "steps": [],
+        "raw": {
+          "name": "api/poll-5-full-jobs-response.json",
+          "bytes": 14761,
+          "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+        }
+      },
+      {
+        "observedAtUTC": "2026-12-08 17:12:20 UTC",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": null,
+        "runnerName": null,
+        "steps": [],
+        "raw": {
+          "name": "api/poll-6-full-jobs-response.json",
+          "bytes": 14761,
+          "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+        }
+      },
+      {
+        "observedAtUTC": "2026-12-08 17:16:59 UTC",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": null,
+        "runnerName": null,
+        "steps": [],
+        "raw": {
+          "name": "api/poll-7-full-jobs-response.json",
+          "bytes": 14761,
+          "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+        }
+      },
+      {
+        "observedAtUTC": "2026-12-08 17:20:06 UTC",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "runnerId": 0,
+        "runnerName": "",
+        "steps": [],
+        "raw": {
+          "name": "api/poll-8-full-jobs-response.json",
+          "bytes": 14813,
+          "sha256": "0939c38f0211841027a34fb0131b9d70cda81cdedddcac62eb34cc7eebdc27a7"
+        }
+      }
+    ]
+  },
+  "otherJobs": [
+    {
+      "id": 147632751570,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147632752533,
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifactObservation": {
+    "completeListCount": 2,
+    "names": [
+      "mouse65-tv-contracts-1",
+      "mouse65-public-readiness-1"
+    ],
+    "ids": [
+      16192076362,
+      16190118675
+    ],
+    "nativeProofPresent": false,
+    "candidatePresent": false,
+    "unverifiedBuildPresent": false,
+    "earlyFailurePresent": false,
+    "nativeArchiveDownloads": 0,
+    "candidateArchiveDownloadsByThisReviewer": 0
+  },
+  "limits": {
+    "nativeRuntimePass": false,
+    "productExecutionEstablished": false,
+    "productFailureEstablished": false,
+    "cancellationCauseEstablished": false,
+    "cancellingActorEstablished": false,
+    "runInitiatingActor": "jeep-jim",
+    "runTriggeringActor": "jeep-jim",
+    "actorsAreNotCancellationAttribution": true,
+    "nativeLogAvailable": false,
+    "nativeLogResponse": "404 BlobNotFound",
+    "directJobURLConnectorResponse": "400 INVALID_ARGUMENT: unsupported public endpoint; not a GitHub permission-denial finding",
+    "wholeSourceAccepted": false,
+    "publisherAccepted": false,
+    "appOrOSReplayPerformed": false,
+    "readersInvokedWithoutNativeProof": false,
+    "ciRetried": false,
+    "refsChanged": false,
+    "pinsChanged": false,
+    "archiveHelperExecuted": false
+  },
+  "source20Comparison": {
+    "rawReceipt": {
+      "name": "/mouse65-artifacts/source20-native-readback/readback-receipt.json",
+      "bytes": 6657,
+      "sha256": "0012563dffaf8a67069888bb87c87d8aee2f0c47130b5cc6a26c120772ec0816"
+    },
+    "previousApiCreatedToCompletedSeconds": 902,
+    "currentSeconds": 1116,
+    "bothFinalObservedNativeStepsEmpty": true,
+    "bothCauseAndActorUnknown": true,
+    "sharedCauseInferred": false
+  },
+  "rawBindings": [
+    {
+      "name": "api/final-artifacts-response.json",
+      "bytes": 3806,
+      "sha256": "f640a2be9da9d35d9d872e46aadc0ee9ed57c9952089dc3aa35ce76fcdb91f3f"
+    },
+    {
+      "name": "api/final-artifacts.json",
+      "bytes": 1795,
+      "sha256": "1cc7a6dda978957ef2b9f504941f71e065dad29d85df4571311b9b885d7d7a91"
+    },
+    {
+      "name": "api/final-native-job.json",
+      "bytes": 1061,
+      "sha256": "8cb690367ef15fc14273d74342309eb6daedcd128de69f9bbe37342e8d2fec95"
+    },
+    {
+      "name": "api/final-native-log-response.json",
+      "bytes": 948,
+      "sha256": "bf2c066a098d5b87852a87841131add417db9bed77c260f21813fd730a9048cc"
+    },
+    {
+      "name": "api/final-readback-time.json",
+      "bytes": 134,
+      "sha256": "982f2d59a846d75f7c4eb85577c9c0ca3cd784804a66a096f12078862c5e6500"
+    },
+    {
+      "name": "api/final-run-response.json",
+      "bytes": 26836,
+      "sha256": "c348c7b0639d2fe6d9d2b533111f424729859b1ab933af4cf3d9375be4131f5f"
+    },
+    {
+      "name": "api/final-run.json",
+      "bytes": 13648,
+      "sha256": "67d7e5a01a9457b3609d23cc49b255ca993f5ae890f94d410433eb1f0ac7ebad"
+    },
+    {
+      "name": "api/initial-jobs-response.json",
+      "bytes": 11157,
+      "sha256": "02e2fb28662cfb5299e3d57d1dc753066d06635e19ddeb8a6af8657bd7065176"
+    },
+    {
+      "name": "api/initial-jobs.json",
+      "bytes": 6735,
+      "sha256": "9e66eb3fe5974bd0359a4a2c924c819e0ddc0384d70c615b9bec5ca9974f484d"
+    },
+    {
+      "name": "api/initial-run-response.json",
+      "bytes": 26826,
+      "sha256": "157c2949f70d016428b5c1fea35f4b384539a1131133d792312359ef008d8aab"
+    },
+    {
+      "name": "api/initial-run.json",
+      "bytes": 13645,
+      "sha256": "325215f3dfec48dd3f93049b7958ac9c8f137df803cd11db1124a8e4e95d2826"
+    },
+    {
+      "name": "api/native-queued-job.json",
+      "bytes": 1043,
+      "sha256": "75fb6393b9f066bc1f655a0bf1f8a5a7da4dd607e25f4a1251b5c8216d8947c0"
+    },
+    {
+      "name": "api/poll-2-jobs-response.json",
+      "bytes": 11987,
+      "sha256": "3401cb8d9114cf4620814d7ec83364de5c4d60aed44316d17144ea15f487340e"
+    },
+    {
+      "name": "api/poll-2-jobs.json",
+      "bytes": 7190,
+      "sha256": "cc78e428330e2c912e04f160ed4f5a46ae97030834151c96ee265f12d6a09b95"
+    },
+    {
+      "name": "api/poll-3-jobs-response.json",
+      "bytes": 14761,
+      "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+    },
+    {
+      "name": "api/poll-3-jobs.json",
+      "bytes": 8757,
+      "sha256": "e14b09598b001c55d376eb4ff7f6d6e1a5441c13cc737d82263cb3c91a53c8b7"
+    },
+    {
+      "name": "api/poll-4-full-jobs-response.json",
+      "bytes": 14761,
+      "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+    },
+    {
+      "name": "api/poll-4-full-jobs.json",
+      "bytes": 8757,
+      "sha256": "e14b09598b001c55d376eb4ff7f6d6e1a5441c13cc737d82263cb3c91a53c8b7"
+    },
+    {
+      "name": "api/poll-4-full-observation-time.json",
+      "bytes": 264,
+      "sha256": "9eb69c9d605495348ad5b1fc5c499f127f0446c84267cccd84e8e5f3964f5ade"
+    },
+    {
+      "name": "api/poll-4-native-job-response.json",
+      "bytes": 401,
+      "sha256": "32f9807a1c18edaabdae37a922a9c94684927f67e0a209d2443f7b2030a895f2"
+    },
+    {
+      "name": "api/poll-4-observation-time.json",
+      "bytes": 96,
+      "sha256": "bccd7b3e3b10c6563c52df298e8e8bcf81c3c9a2a1af535cc90b0804d25f0745"
+    },
+    {
+      "name": "api/poll-5-full-jobs-response.json",
+      "bytes": 14761,
+      "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+    },
+    {
+      "name": "api/poll-5-full-jobs.json",
+      "bytes": 8757,
+      "sha256": "e14b09598b001c55d376eb4ff7f6d6e1a5441c13cc737d82263cb3c91a53c8b7"
+    },
+    {
+      "name": "api/poll-5-observation-time.json",
+      "bytes": 96,
+      "sha256": "4a8cd7694dc440c077bcc3c6f8c4a6b7df9d94d05d22ecd8fdd1b6e705dc2d24"
+    },
+    {
+      "name": "api/poll-6-full-jobs-response.json",
+      "bytes": 14761,
+      "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+    },
+    {
+      "name": "api/poll-6-full-jobs.json",
+      "bytes": 8757,
+      "sha256": "e14b09598b001c55d376eb4ff7f6d6e1a5441c13cc737d82263cb3c91a53c8b7"
+    },
+    {
+      "name": "api/poll-6-observation-time.json",
+      "bytes": 96,
+      "sha256": "daef611f47b1ea0c1fec4436c699edd0458e50841ca2f1fd9567ad1edfac50bf"
+    },
+    {
+      "name": "api/poll-7-full-jobs-response.json",
+      "bytes": 14761,
+      "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+    },
+    {
+      "name": "api/poll-7-full-jobs.json",
+      "bytes": 8757,
+      "sha256": "e14b09598b001c55d376eb4ff7f6d6e1a5441c13cc737d82263cb3c91a53c8b7"
+    },
+    {
+      "name": "api/poll-7-observation-time.json",
+      "bytes": 96,
+      "sha256": "391848df2e03e651f129fbc3aa89b97e4487b7c814579f163c93aa250c4ddfab"
+    },
+    {
+      "name": "api/poll-8-full-jobs-response.json",
+      "bytes": 14813,
+      "sha256": "0939c38f0211841027a34fb0131b9d70cda81cdedddcac62eb34cc7eebdc27a7"
+    },
+    {
+      "name": "api/poll-8-full-jobs.json",
+      "bytes": 8775,
+      "sha256": "bcdc78834bffa64ab41e66212d84b2ad3174d4e814bfcb13f5d0acfa45a9cae3"
+    },
+    {
+      "name": "api/poll-8-observation-time.json",
+      "bytes": 96,
+      "sha256": "9fcfa2737832a13a32856aa674307cf51c1e11434fb53687c03225bc67d1067d"
+    }
+  ],
+  "priorSuccessfulIndependentReadbacks": [
+    {
+      "name": "/mouse65-artifacts/source21-public-readiness/readback-receipt.json",
+      "bytes": 8428,
+      "sha256": "4f88b7b91ab36e58b8713ff64e58d630796bd0be1ca5bce4e9240da3e95a3271"
+    },
+    {
+      "name": "/mouse65-artifacts/source21-renderer-readback/readback-receipt.json",
+      "bytes": 6985,
+      "sha256": "a3afef82d9bace49f2400bf769befb1a9d3733d7ecf47d1a19da0c8fd2a77f32"
+    }
+  ],
+  "nextRequirement": "Obtain read-only scheduler/check-run diagnostics for the observed cancellations. No further source retry is inferred or initiated; actual installed native evidence and all unchanged publication gates remain required."
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "mouse65-native-queue-diagnostic-proposal/v1",
+  "recordedAtUTC": "2026-12-08T17:29:47.732752+00:00",
+  "decision": "LOCAL_PROPOSAL_READY_FOR_INDEPENDENT_REVIEW",
+  "base": {
+    "sha": "06bc6f49ee9df9ff942dfe2199518adf735cae61",
+    "tree": "70a627d75d0080bfe2bb79ac0e691bdc82bf936c"
+  },
+  "localBranch": "review/mouse65-native-queue-diagnostic-20261208",
+  "proposedRemoteBranch": "mouse/diagnose65-native-queue",
+  "workflow": {
+    "path": ".github/workflows/mouse65-native-queue-diagnostics.yml",
+    "bytes": 18061,
+    "sha256": "709600d31c8bb8e107e52ebbdb224236d6e7aebeda72e90aa448d3ee54de64d9",
+    "jobs": 1,
+    "runner": "ubuntu-24.04",
+    "permissions": {
+      "actions": "read",
+      "checks": "read"
+    },
+    "allUnspecifiedPermissions": "none",
+    "concurrencyCancelInProgress": false
+  },
+  "fixedReads": {
+    "repository": "jeep-jim/OSMINOG",
+    "repositoryId": 1345931696,
+    "runs": [
+      {
+        "run": 48098884010,
+        "attempt": 1,
+        "source": "5340e422cf21f1052cba6e13e88152d6ca29462e"
+      },
+      {
+        "run": 48110183678,
+        "attempt": 1,
+        "source": "06bc6f49ee9df9ff942dfe2199518adf735cae61"
+      }
+    ],
+    "nativeJobAndCheckURLsDerivedFromBoundAPIs": true,
+    "cause": "UNKNOWN",
+    "cancellingActor": "UNKNOWN"
+  },
+  "bounds": {
+    "calls": 12,
+    "wholeCollectorSeconds": 90,
+    "perRequestSeconds": 8,
+    "perResponseBytes": 1048576,
+    "jobsPageLimit": 100,
+    "annotationsPageLimit": 100,
+    "pagesPerEndpoint": 1,
+    "jobMinutes": 5,
+    "redirects": false,
+    "retries": 0
+  },
+  "isolation": {
+    "originalWorkflows": 66,
+    "originalPushWorkflows": 57,
+    "originalMatchingWorkflows": 0,
+    "originalChainedCompletionOrCreateEvents": 0,
+    "newMatchingWorkflows": 1,
+    "completeInventory": "workflow-isolation.json"
+  },
+  "sourceClosure": {
+    "ownedExact": 509,
+    "packagedExact": 226,
+    "existingFilesChanged": 0,
+    "details": "source-closure.json"
+  },
+  "validation": {
+    "kind": "local exact embedded Python with memory-only transport",
+    "passedControlGroups": 11,
+    "result": "offline-controls.json",
+    "networkRequests": 0,
+    "realTokenUsed": false,
+    "appExecutions": 0,
+    "productSuites": 0,
+    "actualWorkflowExecutions": 0
+  },
+  "originalCustody": {
+    "files": 12,
+    "details": "original-custody.json",
+    "source20OtherOriginalsAlreadyInBase": true,
+    "source21PublicAndRendererReceiptsAreSeparateJobEvidence": true
+  },
+  "privacy": {
+    "headerAllowlist": [
+      "date",
+      "x-github-request-id",
+      "x-ratelimit-limit",
+      "x-ratelimit-remaining",
+      "x-ratelimit-reset",
+      "x-ratelimit-resource",
+      "x-ratelimit-used",
+      "retry-after"
+    ],
+    "rawSafeUTF8BodyExact": true,
+    "unsafeOrOversizeBody": "withheld; only explicit reason and observed prefix size/hash",
+    "sensitiveBodyDoesNotBecomeComplete": true,
+    "noExceptionMessageOrEnvironmentDump": true,
+    "noResponseBodiesPrinted": true
+  },
+  "limitations": [
+    "Official endpoint support is not a measured access success for this repository token.",
+    "Safe bounded responses are retained exactly; private/non-UTF8/oversize responses and page overruns remain explicitly incomplete.",
+    "Diagnostics may provide no cancellation reason or cancelling actor.",
+    "No Mouse/native/source/release acceptance is produced.",
+    "No remote branch, workflow, publisher, feed, pin, dispatch or retry has been changed by this proposal."
+  ]
+}

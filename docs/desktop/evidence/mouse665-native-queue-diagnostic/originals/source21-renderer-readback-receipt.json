@@ -1,0 +1,221 @@
+{
+  "schema": "mouse65-source21-renderer-readback/v1",
+  "verifiedAtUTC": "2026-12-08T17:09:31.482996+00:00",
+  "decision": "RENDERER_ORIGINALS_AND_INDEPENDENT_READER_VERIFIED",
+  "source": "06bc6f49ee9df9ff942dfe2199518adf735cae61",
+  "tree": "70a627d75d0080bfe2bb79ac0e691bdc82bf936c",
+  "run": 48110183678,
+  "attempt": 1,
+  "runNumber": 21,
+  "job": {
+    "id": 147632752533,
+    "name": "Mouse65 glass chrome and retained profile contracts",
+    "conclusion": "success",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "startedAt": "2026-12-08T16:46:57Z",
+    "completedAt": "2026-12-08T17:00:11Z",
+    "allStepsSuccess": true,
+    "stepCount": 13
+  },
+  "artifact": {
+    "id": 16192076362,
+    "name": "mouse65-tv-contracts-1",
+    "apiSize": 39603455,
+    "apiDigest": "sha256:6941db81365f6cd9cbd5f864ac3e64ea97b17e3ed1baf6cdad47261d359f251b",
+    "archive": {
+      "name": "original.zip",
+      "bytes": 39603455,
+      "sha256": "6941db81365f6cd9cbd5f864ac3e64ea97b17e3ed1baf6cdad47261d359f251b"
+    },
+    "safeUniqueOrdinaryMembers": true,
+    "wholeCRC": true,
+    "members": 321,
+    "expandedBytes": 48395032,
+    "allMemberBytesAndSHA256Verified": true,
+    "referenceCalls": 1,
+    "localMaterializationGETs": 1
+  },
+  "reader": {
+    "invocations": 1,
+    "command": [
+      "python3",
+      "-B",
+      "/mouse65-artifacts/source21-exact-source/tools/mouse665-renderer-evidence.py",
+      "--directory",
+      "/mouse65-artifacts/source21-renderer-readback/files",
+      "--source-tree",
+      "/mouse65-artifacts/source21-exact-source",
+      "--source",
+      "06bc6f49ee9df9ff942dfe2199518adf735cae61",
+      "--run",
+      "48110183678",
+      "--attempt",
+      "1",
+      "--output",
+      "/mouse65-artifacts/source21-renderer-readback/renderer-independent.json"
+    ],
+    "cwd": "/mouse65-artifacts/source21-exact-source",
+    "startedAtUTC": "2026-12-08T17:03:57.034005+00:00",
+    "completedAtUTC": "2026-12-08T17:07:52.347445+00:00",
+    "seconds": 235.31346669400227,
+    "exitCode": 0,
+    "timedOut": false,
+    "passed": true,
+    "executionReceipt": {
+      "name": "reader-execution.json",
+      "bytes": 2640,
+      "sha256": "c984c550e337e34c24b1955f7b7e1f87393dc13d00069f7c57751e1484b81d9d"
+    },
+    "independentAcceptance": {
+      "name": "renderer-independent.json",
+      "bytes": 63191,
+      "sha256": "ecc8ec74ad50e5c31398746594e3e7fa4f79efc7ada3218a72e703b728bf05ee"
+    },
+    "originalAcceptance": {
+      "name": "files/renderer-acceptance.json",
+      "bytes": 63191,
+      "sha256": "ecc8ec74ad50e5c31398746594e3e7fa4f79efc7ada3218a72e703b728bf05ee"
+    },
+    "acceptanceBytesIdentical": true,
+    "acceptanceObjectsIdentical": true,
+    "stdout": {
+      "name": "reader.stdout.log",
+      "bytes": 33,
+      "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+    },
+    "stderr": {
+      "name": "reader.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "originalArtifactMarker": {
+      "name": "files/renderer-evidence.log",
+      "bytes": 33,
+      "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+    },
+    "stdoutByteIdenticalToOriginalArtifactMarker": true,
+    "rawBefore": {
+      "name": "raw-before.json",
+      "bytes": 58274,
+      "sha256": "e560682915cc6aed3260f1324fedd4eddd8aa37fc73602e7c01b8246a5324f2f"
+    },
+    "rawAfter": {
+      "name": "raw-after.json",
+      "bytes": 58274,
+      "sha256": "e560682915cc6aed3260f1324fedd4eddd8aa37fc73602e7c01b8246a5324f2f"
+    },
+    "all321OriginalMembersAndArchiveUnchanged": true,
+    "sourceBeforeAndAfterExact": {
+      "head": "06bc6f49ee9df9ff942dfe2199518adf735cae61",
+      "tree": "70a627d75d0080bfe2bb79ac0e691bdc82bf936c",
+      "trackedStatus": "",
+      "entrypointsExact": true
+    },
+    "finalSourceFullStatusClean": true
+  },
+  "sections": {
+    "notebook": true,
+    "ownSiteTheme": true,
+    "documents": true,
+    "inputCorrection": true,
+    "capture64": true,
+    "capturePreservation65": true,
+    "chromeEdges64": true,
+    "startPage65": true,
+    "roomDrawer65": true
+  },
+  "counts": {
+    "capturePreservationCases": 26,
+    "chromeCases": 48,
+    "chromePNGs": 96,
+    "startPageCases": 5,
+    "roomDrawerStates": [
+      [
+        "light",
+        "light"
+      ],
+      [
+        "light",
+        "glass"
+      ],
+      [
+        "dark",
+        "dark"
+      ],
+      [
+        "dark",
+        "glass"
+      ]
+    ],
+    "roomDrawerControlCounts": [
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  "provenance": {
+    "fullJobResponse": {
+      "name": "api/jobs-api.json",
+      "bytes": 8757,
+      "sha256": "e14b09598b001c55d376eb4ff7f6d6e1a5441c13cc737d82263cb3c91a53c8b7"
+    },
+    "originalFullJobResponseWrapper": {
+      "name": "api/jobs-full-owner-response.json",
+      "bytes": 14761,
+      "sha256": "a5be657a5bb05eb0da459608cdc7e3fedfaaf8d756572b7c9c9262523c02c0f6"
+    },
+    "jobLog": {
+      "name": "renderer-job.log",
+      "bytes": 56839,
+      "sha256": "f6aeb8ac77ee6ff169c026ac7efbe001c8c5f4770189463d74358ea9591ac0af"
+    },
+    "runAPI": {
+      "name": "api/run-api.json",
+      "bytes": 13621,
+      "sha256": "ece4453795b4777521dc20098db4fa694f7723aca464edec1b3b09ab9f327118"
+    },
+    "sourceCommitAPI": {
+      "name": "api/source-commit-api.json",
+      "bytes": 1739,
+      "sha256": "00eb4b52bbcd45762b49941aa887b12469265a067fdcb88f3b3b9e4e03c29c85"
+    },
+    "artifactAPI": {
+      "name": "artifact.json",
+      "bytes": 746,
+      "sha256": "32491026f46b011dfe160d7c8f57c801e341fd3ad208efa2db888099a817450f"
+    },
+    "copiedAllOriginalPollObservations": {
+      "name": "api-observation-custody.json",
+      "bytes": 2517,
+      "sha256": "79ac6a0f459f151e0c287c237c35f850fbe3d7825bdbc79f1e67b93460429049"
+    }
+  },
+  "localPreparationFailures": [
+    {
+      "kind": "Expected redirected PASS marker in top-level CI job log",
+      "evidence": {
+        "name": "preparation-log-assertion-failure.json",
+        "bytes": 1181,
+        "sha256": "066dc53f10a9d70fe3cde631599e2b1473d8b76b7c1cf62e963de9a4c27abad4"
+      },
+      "occurredBeforeMaterializationGET": true,
+      "ciOrProductFailure": false,
+      "sourceReaderChanged": false,
+      "correctLocationVerified": "Full original artifact member renderer-evidence.log"
+    }
+  ],
+  "limits": [
+    "Renderer fixtures and decoded screenshots only; no installed macOS/AppKit/OS capture result is inferred.",
+    "The original run API snapshot is in_progress; native/whole-source/candidate/publication acceptance is outside this readback.",
+    "No renderer fixture or app was relaunched; only the exact source evidence reader ran once.",
+    "Source20 measured artifact values were not reused; every ID, size, hash and report is from Source21."
+  ],
+  "actualInstalledMac": false,
+  "nativeAccepted": false,
+  "wholeSourceAccepted": false,
+  "publicationAccepted": false,
+  "remoteMutations": false
+}
