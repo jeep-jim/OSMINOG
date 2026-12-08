@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "kind": "mac-source16-hints-menu-clock-windows-portability",
+  "recordedAtUtc": "2026-12-08T08:19:23.993137+00:00",
+  "verdict": "SCOPE_CLOSED_NO_ADDITIONAL_REQUIRED_WINDOWS_HUNK_IDENTIFIED",
+  "sourceAccepted": false,
+  "scope": {
+    "windowsImmutable": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+    "macAssembly": {
+      "sha": "9430108e29b3953e371884582d7e0d7e26d06fb1",
+      "tree": "c96aad08a146d21076621c607e6010947bd07593",
+      "parents": [
+        "92ff20c5f5c4a6b7eee7b6ace31b7a6508d17510"
+      ],
+      "committedAt": "2026-12-08T10:11:38+02:00",
+      "changedPaths": [
+        "desktop/mouse-665-native-capture-priority.test.cjs",
+        "desktop/mouse-665-native-menu-capture-smoke.cjs",
+        "desktop/mouse-native/capture-priority-napi.h",
+        "tools/mouse665-native-menu-capture-evidence.py",
+        "tools/test_mouse665_capture_preservation.py"
+      ]
+    },
+    "fixes": [
+      {
+        "sha": "bf2058bf9e6d0bc61311ad338daa4fdf7ca63833",
+        "tree": "483e5b7fa1632a8e1251d39428c343fada6d4f46",
+        "parents": [
+          "2c7708b3149533c07d11645795cb6e005ec77911"
+        ],
+        "committedAt": "2026-12-08T09:59:10+02:00",
+        "changedPaths": [
+          ".github/workflows/mouse-macos-ui65.yml",
+          "desktop/mouse-665-hints-compositor.test.cjs",
+          "desktop/mouse/browser.js",
+          "tools/mouse665-macos-native.py"
+        ]
+      },
+      {
+        "sha": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+        "tree": "dac2a8ed04108464b1e27b40577da715d379c888",
+        "parents": [
+          "bf2058bf9e6d0bc61311ad338daa4fdf7ca63833"
+        ],
+        "committedAt": "2026-12-08T10:09:35+02:00",
+        "changedPaths": [
+          "desktop/mouse-665-native-capture-priority.test.cjs",
+          "desktop/mouse-665-native-menu-capture-smoke.cjs",
+          "desktop/mouse-native/capture-priority-napi.h",
+          "tools/mouse665-native-menu-capture-evidence.py",
+          "tools/test_mouse665_capture_preservation.py"
+        ]
+      }
+    ],
+    "assemblyMatches": [
+      {
+        "path": "desktop/mouse/browser.js",
+        "fix": "bf2058bf9e6d0bc61311ad338daa4fdf7ca63833",
+        "assemblyBytesExact": true
+      },
+      {
+        "path": "desktop/mouse-native/capture-priority-napi.h",
+        "fix": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+        "assemblyBytesExact": true
+      },
+      {
+        "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+        "fix": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+        "assemblyBytesExact": true
+      },
+      {
+        "path": "tools/mouse665-native-menu-capture-evidence.py",
+        "fix": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+        "assemblyBytesExact": true
+      }
+    ]
+  },
+  "hints": {
+    "changedProductPath": "desktop/mouse/browser.js",
+    "actualMacGuard": "addressOverlay=N.platform==='darwin'&&settingsOverlay.enabled",
+    "actualWindowsGuard": "addressOverlay=['darwin','win32'].includes(N.platform)&&settingsOverlay.enabled",
+    "behavior": "Mac uses its existing compositor to keep live page viewports unchanged beneath hints. New hint clip exclusion, quickPanels entry and post-ACK sync entry are gated by the Mac addressOverlay value.",
+    "windowsNeed": "No direct Windows fix established: the Mac branch explicitly preserves Windows old clipping. The current Windows branch remains on that hint clip route.",
+    "portWarning": "Blindly applying the three hint/addressOverlay hunks to Windows ca64 would instead activate the compositor for Windows hints because its existing addressOverlay guard includes win32. Do not perform that behavioral expansion as incidental parity; preserve Windows address-menu support.",
+    "testCoverageRead": "The new Mac test source includes Windows/Linux/unavailable-compositor preservation cases and delayed ACK ownership cases. They were read only, not executed here."
+  },
+  "clock": {
+    "changedNativePath": "desktop/mouse-native/capture-priority-napi.h",
+    "actualChange": "status() adds clock=NSDate.timeIntervalSince1970*1000, observedAt from the same native now(), and actual NSProcessInfo PID. No shared capture-priority policy, Rect qualification, ownership or input-consumption change.",
+    "macBinding": "desktop/mouse-native-menu.mm:734 includes this Objective-C header; Mac producer asserts darwin and emits schema mouse65-native-menu-capture/v2 with native-clock stamps, paired reader requires darwin/v2.",
+    "windowsBinding": "GlobalCapture:53 chooses createWindowsCapturePriority with mouse-platform.node; native-win/binding.gyp compiles capture-priority-windows.cc. That separate Windows implementation uses GetSystemTimeAsFileTime; the Mac header is not in its compiled source/include path.",
+    "windowsNativeSources": [
+      "../platform-windows.cc",
+      "../pane-corners-windows.cc",
+      "../update-helper-windows.cc",
+      "../input-language-windows.cc",
+      "../private-storage-windows.cc",
+      "../image-decoder-windows.cc",
+      "../window-material-windows.cc",
+      "../color-sampler-windows.cc",
+      "../capture-priority-windows.cc"
+    ],
+    "windowsRuntimePath": [
+      "desktop/mouse-665-windows-capture-preservation-smoke.cjs:185",
+      "desktop/mouse-665-windows-native-menu-capture-smoke.cjs:40-44",
+      "tools/mouse665-windows-capture-preservation-evidence.py:325-327",
+      "tools/mouse665-windows-native-menu-capture-evidence.py:489-491"
+    ],
+    "windowsSchema": "Dedicated producer and reader consistently retain mouse65-native-menu-capture/v1 with win32 ownership. The Mac v2 schema is not imported on this path.",
+    "conclusion": "No Windows compile/native-clock dependency requires this Mac change before Source4. Do not copy the Mac-only producer/reader/test additions into the Windows source merely to share schema numbering."
+  },
+  "pins": [
+    {
+      "commit": "bf2058bf9e6d0bc61311ad338daa4fdf7ca63833",
+      "path": "desktop/mouse/browser.js",
+      "bytes": 83602,
+      "sha256": "735a872a754498ce8d56320e739161e00663c167a8ed87f2529824a31a1149e4"
+    },
+    {
+      "commit": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "bytes": 13309,
+      "sha256": "f9bb8ef5fa77b86589fd4ee1084de3baf3e3c177e2c4a399cea18f15bdf77b84"
+    },
+    {
+      "commit": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+      "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "bytes": 10841,
+      "sha256": "8fabd659d1488d91aecfbbf48f2aa8bb804f12446e6290c93d17f62d466bcc8b"
+    },
+    {
+      "commit": "611fa5f8664ddceb5e113f425de34738b71a7e95",
+      "path": "tools/mouse665-native-menu-capture-evidence.py",
+      "bytes": 9805,
+      "sha256": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "desktop/mouse/browser.js",
+      "bytes": 83701,
+      "sha256": "4024d07baee53ed1c7c35c91e6907baf66bb3be73be9582fca7727a386bf421c"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "desktop/mouse-native/native-win/binding.gyp",
+      "bytes": 719,
+      "sha256": "af0ef4d3e100093ce9f45ae17df3f8377b6521e81f291c3d4d96d579c76d108c"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "bytes": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "desktop/mouse-global-capture.cjs",
+      "bytes": 17640,
+      "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "bytes": 27897,
+      "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "bytes": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "bytes": 27324,
+      "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4"
+    },
+    {
+      "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "bytes": 44698,
+      "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363"
+    }
+  ],
+  "limits": [
+    "Immutable source-only portability review. No tests, native runs, original logs/ZIPs or downloads.",
+    "No owner worktree/index/ref writes. The pending Windows header port and newer Mac Glass work are outside this review.",
+    "No acceptance or proof of unchanged native runtime behavior is inferred from static guards."
+  ],
+  "actions": {
+    "sourceEdits": 0,
+    "testRuns": 0,
+    "nativeRuns": 0,
+    "downloads": 0,
+    "refMutations": 0
+  },
+  "nextStep": "Proceed with the separate reviewed header transfer and current Windows source work; no additional shared hunk requested from these two Mac commits."
+}

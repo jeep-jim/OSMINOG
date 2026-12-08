@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "kind": "windows65-per-theme-tones-publication-impact-readonly",
+  "reviewedAt": "2026-12-08T08:25:41.861094+00:00",
+  "status": "CONTRACT_DEPENDENCY_PENDING_NOT_READY",
+  "requirement": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "757ed395955fd97b356e4a62f3f73a0ab783f019",
+    "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "gitBlob": "89666c127608c9ae631ba301ae694faa6540bac2",
+    "url": "https://github.com/jeep-jim/OSMINOG/blob/757ed395955fd97b356e4a62f3f73a0ab783f019/docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "scope": [
+      "independent light/dark/glass tone/temperature sets",
+      "theme switching and cold restart restore each own values",
+      "presets/reset affect only selected theme",
+      "legacy-view migration, private mode and existing sync wire-v1 preserved",
+      "Mac65 before Windows65"
+    ]
+  },
+  "windowsSource": {
+    "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+    "sameRelevantCodeAt": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "pins": [
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "desktop/mouse-main.cjs",
+        "size": 75376,
+        "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+        "gitBlob": "1ac028001817d92e64de98d6076507fe2b8c4880"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+        "size": 2943,
+        "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33",
+        "gitBlob": "c780646836afaf3a2f43f0bf2ea47ac485ebf96d"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-native.py",
+        "size": 28454,
+        "sha256": "d4544d1c3bc363c8896f2f4a02a232f96cbda6fb51fd973e814c024e7e87f753",
+        "gitBlob": "0dc128baab08aae4ff39ade6bf5c70ede392dc2e"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-features.py",
+        "size": 5647,
+        "sha256": "0c56ad1aa1278cb71d95804b7e7c823453f160573ef3b320b0f161519478fb15",
+        "gitBlob": "97e17ec926af869c179203e49a70efc77e1b908b"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-ui-verify.py",
+        "size": 19496,
+        "sha256": "a8d93399f29d2fc1ef677e3e7328ebc6d4c076ac518f75a7ea5f21dee9697224",
+        "gitBlob": "5edebe832285c18348735bd451af00336fd8cdbb"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-profile-upgrade.cjs",
+        "size": 29138,
+        "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+        "gitBlob": "da69529ad4e555ef291cd3a66cd0499a386be29f"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-upgrade.py",
+        "size": 13808,
+        "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+        "gitBlob": "03094f255bf3143a569f28952e231e1bbdacc4b9"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-upgrade-evidence.py",
+        "size": 11689,
+        "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+        "gitBlob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-common.py",
+        "size": 20188,
+        "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+        "gitBlob": "11d1bdef2873b6e0061c269203a6b362ce229c27"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": "tools/mouse665-windows-verify.py",
+        "size": 7233,
+        "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460",
+        "gitBlob": "a831384d24682b85c06f9c028d58442a0e912482"
+      },
+      {
+        "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+        "sameAtOriginalSource3": true,
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "size": 16452,
+        "sha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254",
+        "gitBlob": "471432571b552d0680ae80cb0115fb7fec396d65"
+      }
+    ],
+    "liveOwnerChangesExcluded": true
+  },
+  "preparedPublisher": {
+    "preservationCommit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+    "tree": "dc88cdf184e53f4cc91d75a3c5ac947c66ac26e5",
+    "chain": {
+      "P": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "R": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "Q": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "T": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862"
+    },
+    "pins": {
+      "publisher": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/snapshot/candidate/tools/mouse665-windows-publish.py",
+        "size": 74190,
+        "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5"
+      },
+      "sourceReview": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/candidate/tools/mouse665-windows-source-review.py",
+        "size": 32029,
+        "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343"
+      },
+      "independentWrapper": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/candidate/verify-mouse665-windows-publisher-proofs.py",
+        "size": 12810,
+        "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a"
+      },
+      "publicationReview": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/candidate/tools/mouse665-windows-publication-review.py",
+        "size": 37832,
+        "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544"
+      },
+      "publisherWorkflow": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/candidate/.github/workflows/publish-mouse665-windows.yml",
+        "size": 9294,
+        "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d"
+      },
+      "finalContract": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+        "size": 36409,
+        "sha256": "6b37b69a0203c8a790974918190e239e87c0a5b2fd7f97603b89f20d0f93e095"
+      },
+      "finalAssembler": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+        "size": 63491,
+        "sha256": "67af7b0e12a0a55cd474dce409a7060bba97093a9b4ec36381d8026ee1c3b032"
+      },
+      "preservationReceipt": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-preservation-77/remote/closed-receipt.json",
+        "size": 39474,
+        "sha256": "ab3457bc569a636d7f6e56d4b2e512c50f770b31e25778c5ead2499d304c2542"
+      }
+    },
+    "allExisting77Preserved": true
+  },
+  "macProductCheckpoint": {
+    "commit": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+    "parent": "92ff20c5f5c4a6b7eee7b6ace31b7a6508d17510",
+    "changedPaths": 7,
+    "pins": [
+      {
+        "path": "desktop/mouse-665-theme-tones.test.cjs",
+        "size": 13125,
+        "sha256": "e97317d8df0d3f64116151e561b90c3d0ce6475c7a588cae61f3d329012adacf",
+        "gitBlob": "81b4875ca8a6c2f0f757f7cff779694302e9daa7"
+      },
+      {
+        "path": "desktop/mouse-config-sync.cjs",
+        "size": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+        "gitBlob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+      },
+      {
+        "path": "desktop/mouse-settings-ui.test.cjs",
+        "size": 45023,
+        "sha256": "28554a1188405f55d8ba13cf1a4cc6aa2164b4c3b3b6acbe8f4c2788ccd452c6",
+        "gitBlob": "71ebcba101180162a8ba71afded989205695de45"
+      },
+      {
+        "path": "desktop/mouse-sync-schema.cjs",
+        "size": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+        "gitBlob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+      },
+      {
+        "path": "desktop/mouse/appearance.js",
+        "size": 22599,
+        "sha256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+        "gitBlob": "487c693b4e1e264816d1ea9cd3ecdf00703e09be"
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "size": 83693,
+        "sha256": "526143c3c6fe1dd77e79652be93e427c9946b3f5bd4553589e563672067d535f",
+        "gitBlob": "1dbd9d2d5f9cf4b5b7106cf20f871b0e88522653"
+      },
+      {
+        "path": "desktop/mouse/temperature.js",
+        "size": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+        "gitBlob": "fe1d898227072568c46b4da79ccc58a2b38ccf71"
+      }
+    ],
+    "meaning": "Immutable product/shared-test checkpoint only, no native acceptance inferred."
+  },
+  "knownWorktreeMetadataOnly": [
+    {
+      "repo": "/workspace/scratch/f4e2983b5201/mouse65",
+      "head": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+      "branch": "fix/mouse65-theme-temperature-20261208",
+      "statusPorcelain": "",
+      "wipContentsRead": false
+    },
+    {
+      "repo": "/workspace/scratch/f4e2983b5201/mouse65-tones-native",
+      "head": "4cad8806cf3b2df810023db6276dfc9dbf444ea5",
+      "branch": "test/mouse65-theme-temperature-native-20261208",
+      "statusPorcelain": " M desktop/mouse-665-ui-smoke.cjs\n M tools/mouse665-macos-core.py\n M tools/mouse665-macos-native.py\n?? desktop/mouse-665-theme-temperatures-smoke.cjs\n?? desktop/mouse-665-theme-temperatures-smoke.test.cjs\n?? tools/mouse665-theme-temperatures-evidence.py\n",
+      "wipContentsRead": false
+    }
+  ],
+  "immutableNativeToneContract": {
+    "identified": false,
+    "reason": "The observed native worktree still has modified UI/core/native files and untracked tone producer/evidence reader. Their contents were not read and their filenames are not promoted into a mandatory artifact schema.",
+    "rawFilenames": null,
+    "rawCounts": null,
+    "proofSchema": null
+  },
+  "extensionPoints": [
+    {
+      "layer": "Windows selected native route",
+      "existingPaths": [
+        "desktop/mouse-main.cjs:17,450",
+        "desktop/mouse-665-windows-retained-dispatch.cjs:27",
+        "tools/mouse665-windows-features.py:50-58",
+        "tools/mouse665-windows-ui-verify.py:23-24,153-162"
+      ],
+      "observed": "Windows65 --mouse-645-smoke/read selects the dedicated Windows645 producer. Existing distinct-process appearance roundtrip requires one whiteTone=71 and tones={whiteTemperature:18,blackTone:42,blackTemperature:-12}; it does not require three independent themeTones profiles.",
+      "neededAfterContractFreeze": "Invoke the real reviewed tone producer on Windows and require its paired independent reader. If extending the existing645 phase, its raw schema/reader must explicitly require all per-theme observations; a Mac665 UI helper or core-test registration alone does not enter this Windows route."
+    },
+    {
+      "layer": "Top native source/fresh acceptance",
+      "existingPaths": [
+        "tools/mouse665-windows-native.py:32-41,193-253,293-344"
+      ],
+      "observed": "Exact phase names, actual child/log markers, raw inventory, source/execution/package/fingerprints, installed ASAR/addon, feature readers and upgrade readers are validated. Both source Windows jobs and fresh publisher invoke this same runner.",
+      "neededAfterContractFreeze": "Make the frozen tone proof mandatory in run AND verify, with original WRITE/READ lifecycle and installed/source/execution binding. A new standalone phase requires closed NATIVE_PHASES/PHASE_MARKERS and summary changes; an embedded proof instead requires an explicit mandatory field/reader in its selected existing phase. Preserve all current phases/gates and do not choose a name or count before the actual contract exists."
+    },
+    {
+      "layer": "Actual published56 migration",
+      "existingPaths": [
+        "tools/mouse665-windows-profile-upgrade.cjs",
+        "tools/mouse665-windows-upgrade.py:161-188,191-214",
+        "tools/mouse665-windows-upgrade-evidence.py:156-182",
+        "tools/mouse665-windows-native.py:293-301"
+      ],
+      "observed": "Both actual published56 update-button and replacement paths run and their original raw aggregate is independently recomputed. Current profile-upgrade driver contains no themeTones/appearance/temperature observation.",
+      "neededAfterContractFreeze": "Add the reviewed legacy appearance migration observations to the actual published56 writer/current65 cold reader on both existing upgrade routes, then require those original observations in the independent upgrade reader. The exact old-format seed and expected view-preserving mapping are a dependency on the frozen tone contract; do not synthesize predecessor data or infer native migration from core tests. Private/local sync-v1 behavior must be explicitly represented in the reviewed native proof or a defined paired proof, not assumed from generic account/vault success."
+    },
+    {
+      "layer": "Source fingerprint/package/seal/workflow",
+      "existingPaths": [
+        "tools/mouse665-windows-common.py:166-187,304-319",
+        "tools/mouse665-windows-verify.py:23-46,51-72",
+        ".github/workflows/mouse-windows-ui65.yml:166-181,229-231"
+      ],
+      "observed": "Tracked desktop/tools are already fingerprinted; package closure follows actual build patterns. Native summary and original proof hashes are sealed; source primary and modern run the same full native command and upload native directories.",
+      "neededAfterContractFreeze": "Track the actual new helpers/readers and include a packaged smoke via the real build pattern/dispatch. Retain strict source inventory and native seal. A separate toneProof candidate field is only needed if the chosen contract exposes a new top-level original; otherwise existing nativeProof summary hashing can bind the mandatory nested verdict. Existing recursive native artifact upload can carry new members; no new artifact kind is inherently required."
+    },
+    {
+      "layer": "P publisher mandatory original proof and semantic re-read",
+      "existingPaths": [
+        "tools/mouse665-windows-publish.py:48-94,627-701,880-914,981-987"
+      ],
+      "observed": "P4 requires the current workspace/layout-menu/SystemMenu originals and calls source-owned native/upgrade/owner/account readers for source primary, source modern and fresh publisher. No per-theme tone membership or semantic gate is present.",
+      "neededAfterContractFreeze": "Add exact reviewed tone JSON/PNG/log members to the closed mandatory native membership and required_raw_receipt path, and require the source-owned tone verdict through native_verify/upgrade_verify or the chosen explicit paired verifier. Bind to the same package, source, execution and installed payload in all three instances. A file presence/core-test PASS/unchecked boolean cannot substitute for this mandatory re-read."
+    },
+    {
+      "layer": "R source raw export",
+      "existingPaths": [
+        "tools/mouse665-windows-source-review.py:268-345"
+      ],
+      "observed": "Native JSON outside the owner/upgrade directories uses an explicit native_json list. All ordinary JSON under owner, upgrades/windows56 and upgrades/account56 is exported dynamically only after required subsets are checked. Exports retain original bytes, sizes, SHA256 and base64; current aggregate bound is16MiB.",
+      "neededAfterContractFreeze": "Require all frozen tone members and byte-export each required original JSON for both source roots. If the chosen proof is under an already dynamic root, still add the mandatory subset and semantic requirement; if elsewhere, extend the explicit list. PNG/log originals remain mandatory archive members with hashes. Measure real size against existing bounds; no fabricated count or cap increase."
+    },
+    {
+      "layer": "Q fresh independent replay/raw export",
+      "existingPaths": [
+        "verify-mouse665-windows-publisher-proofs.py:151-165",
+        "tools/mouse665-windows-publication-review.py:43-81,236-262,371-432",
+        ".github/workflows/publish-mouse665-windows.yml:131-138"
+      ],
+      "observed": "Fresh publisher executes the source native runner; the independent wrapper replays the frozen publisher native/upgrade readers. Q has separate required sets/native_exports and original byte transport.",
+      "neededAfterContractFreeze": "Update Q required sets/export symmetry for the fresh original tone records and keep the independent wrapper bound to updated P/R. If P returns a separate tone proof identity, propagate/compare that identity in the wrapper, publication receipt and source/fresh bindings; avoid reconstructed JSON."
+    },
+    {
+      "layer": "T final contract/assembler and authority DAG",
+      "existingPaths": [
+        "tools/mouse665-windows-final-report-contract.json:sourceExport,publisherExport,crossBindings",
+        "tools/mouse665-windows-final-audit.cjs:157-167,363-383"
+      ],
+      "observed": "The prepared contract explicitly requires the existing77 additional workspace/layout-menu/SystemMenu members; nativePaths derives required JSON and closed exported names, bindNative retains original native summaries and verified aggregates.",
+      "neededAfterContractFreeze": "Extend original-member/JSON requirements and cross-bind the actual tone verdict to all three original native summaries and migration aggregates. Keep77 originals and their actual evidence unchanged; new totals remain unknown. Refresh P→R/workflow/wrapper→Q/workflow→T contract/assembler hashes coherently and generate only actual new controls/evidence. Existing77 preparation remains preserved but is not a final requirement-complete tone acceptance."
+    }
+  ],
+  "minimumExecutionMatrix": [
+    "primary Windows source: actual current tone WRITE/READ proof plus both actual56 upgrade routes",
+    "modern Windows source: same mandatory proofs on identical candidate bytes",
+    "fresh Windows publisher: same current proof and both upgrades under actual publisher execution identity",
+    "independent source/fresh re-read of original raw data and byte-bound final exports"
+  ],
+  "invariants": [
+    "Final published Mac65 source including the reviewed requirement must remain a real ancestor of final Windows source (P verify_checkout593-602).",
+    "Keep source whole-success/all-five-artifact prerequisites, public Mac65 anchor, actual source/publisher execution and installed byte checks unchanged.",
+    "Keep original77 files and proof counts historical; append only frozen actual new originals, never retrofit old source acceptance.",
+    "Keep CI-only physical/public limitations; new public downloads remain separate."
+  ],
+  "execution": {
+    "testsRun": 0,
+    "nativeRuns": 0,
+    "readerReplays": 0,
+    "jobLogsFetched": 0,
+    "archivesDownloaded": 0,
+    "ownerFilesReadFromWip": false,
+    "ownerMutations": false,
+    "refWrites": false,
+    "ciActivation": false
+  },
+  "nextDecision": "Wait for the canonical native producer+paired reader schema to be immutable, then review the exact Windows route and mandatory source/fresh/upgrade coverage before preparing the corresponding coherent P/R/Q/T successor. Do not invent raw filenames/counts now.",
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}
