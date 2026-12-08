@@ -1,0 +1,433 @@
+{
+  "schema": 1,
+  "kind": "mouse65-source2-retained641-independent-read-only-review",
+  "createdAtUTC": "2026-12-08T05:39:00.695949+00:00",
+  "author": "/root/windows_review",
+  "status": "OWNER_ALREADY_CORRECTED_SCOPED_STATIC_PASS",
+  "sourceAcceptanceClaimed": false,
+  "publicationAllowed": false,
+  "newNativeExecution": false,
+  "testsRunByReviewer": false,
+  "newPatchCreated": false,
+  "scope": "Exact failed Source2 guard/call path plus owner existing five-file correction and recorded regression evidence. No raw download, ZIP re-read, new native CI, code/ref/worktree mutation.",
+  "failedSource": {
+    "sha": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+    "tree": "491371f94886bf6ee1c64fa1f70e028ac0462961",
+    "parents": [
+      "ff96e4b0c0acbdae0ef73ab4f27eb15785970731"
+    ],
+    "raw": "tree 491371f94886bf6ee1c64fa1f70e028ac0462961\nparent ff96e4b0c0acbdae0ef73ab4f27eb15785970731\nauthor jeep-jim <yokkey@ya.ru> 1796706127 +0700\ncommitter jeep-jim <yokkey@ya.ru> 1796706127 +0700\n\nRequire signed Windows56 continuity and repair Source1 verification dependencies\n\nExact reviewed Source2: independent signed56/v1-vault migration, persistent-session public probe, settings65 admission and reviewed input/paint/retained helper fixes. Source1 whole failure and raw local refusals remain archived. Native Windows and newer parallel Mac product parity remain pending. No installer/feed publication."
+  },
+  "reviewedOwnerCommit": {
+    "sha": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "tree": "b32a3fc7600d2217970bd5969517d404655018c2",
+    "parents": [
+      "007f4b5e4c73da40185760e3a27c90304269f417"
+    ],
+    "raw": "tree b32a3fc7600d2217970bd5969517d404655018c2\nparent 007f4b5e4c73da40185760e3a27c90304269f417\nauthor Codex <codex@openai.com> 1796707749 +0200\ncommitter Codex <codex@openai.com> 1796707749 +0200\n\nBind retained641 layout flow to its actual Windows65 owner\n"
+  },
+  "initialOwnerObservation": {
+    "head": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "worktreeDirty": true,
+    "observation": "First read-only HEAD/status before source review. Dirty unrelated capture/room-capacity/workflow paths were not changed."
+  },
+  "closingOwnerObservation": {
+    "headBeforeRead": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "headAfterRead": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "statusBeforeRead": " M .github/workflows/mouse-windows-ui65.yml\n M desktop/mouse-614.test.cjs\n M desktop/mouse-global-capture.cjs\n M desktop/mouse-global-capture.test.cjs\n M desktop/mouse-input-correction.test.cjs\n M desktop/mouse-preload.cjs\n M desktop/mouse-shell.cjs\n M desktop/mouse/address-tools.js\n M desktop/mouse/browser.js\n M desktop/mouse/browsing.js\n M desktop/mouse/capture.js\n M desktop/mouse/index.html\n M desktop/mouse/input-correction.js\n M desktop/mouse/input-language-ui.js\n M desktop/mouse/room-tabs.js\n M desktop/mouse/settings-panel.js\n M tools/mouse-room-tabs-ui-check.cjs\n M tools/mouse665-windows-renderer-evidence.py\n M tools/mouse665-windows-renderer.cjs\n M tools/test_mouse665_windows_renderer_evidence.py\n?? desktop/mouse-665-capture-preservation.test.cjs\n?? desktop/mouse-665-room-capacity-smoke.cjs\n?? desktop/mouse-665-room-capacity.test.cjs\n?? desktop/mouse-665-windows-capture-preservation-smoke.cjs\n?? desktop/mouse-665-windows-capture-preservation.test.cjs\n?? desktop/mouse-665-windows-room-capacity-smoke.cjs\n?? desktop/mouse-665-windows-room-capacity.test.cjs\n?? desktop/mouse/capture-priority.js\n?? tools/mouse665-capture-preservation-ui-check.cjs\n?? tools/mouse665-windows-capture-preservation-evidence.py\n?? tools/mouse665-windows-room-capacity-evidence.py\n?? tools/test_mouse665_windows_capture_preservation.py\n?? tools/test_mouse665_windows_room_capacity_evidence.py\n",
+    "statusAfterRead": " M .github/workflows/mouse-windows-ui65.yml\n M desktop/mouse-614.test.cjs\n M desktop/mouse-global-capture.cjs\n M desktop/mouse-global-capture.test.cjs\n M desktop/mouse-input-correction.test.cjs\n M desktop/mouse-preload.cjs\n M desktop/mouse-shell.cjs\n M desktop/mouse/address-tools.js\n M desktop/mouse/browser.js\n M desktop/mouse/browsing.js\n M desktop/mouse/capture.js\n M desktop/mouse/index.html\n M desktop/mouse/input-correction.js\n M desktop/mouse/input-language-ui.js\n M desktop/mouse/room-tabs.js\n M desktop/mouse/settings-panel.js\n M tools/mouse-room-tabs-ui-check.cjs\n M tools/mouse665-windows-renderer-evidence.py\n M tools/mouse665-windows-renderer.cjs\n M tools/test_mouse665_windows_renderer_evidence.py\n?? desktop/mouse-665-capture-preservation.test.cjs\n?? desktop/mouse-665-room-capacity-smoke.cjs\n?? desktop/mouse-665-room-capacity.test.cjs\n?? desktop/mouse-665-windows-capture-preservation-smoke.cjs\n?? desktop/mouse-665-windows-capture-preservation.test.cjs\n?? desktop/mouse-665-windows-room-capacity-smoke.cjs\n?? desktop/mouse-665-windows-room-capacity.test.cjs\n?? desktop/mouse/capture-priority.js\n?? tools/mouse665-capture-preservation-ui-check.cjs\n?? tools/mouse665-windows-capture-preservation-evidence.py\n?? tools/mouse665-windows-room-capacity-evidence.py\n?? tools/test_mouse665_windows_capture_preservation.py\n?? tools/test_mouse665_windows_room_capacity_evidence.py\n",
+    "stableDuringClosingRead": true,
+    "initialHeadStillCurrent": true,
+    "targets": [
+      {
+        "path": "desktop/mouse-641-layout-flow.cjs",
+        "bytes": 22160,
+        "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e",
+        "equalsReviewedCommit": true
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+        "bytes": 35478,
+        "sha256": "55b35ce4192a09eec5c534ebc3131d92e8c703610fe55e108eaa8a69e1921982",
+        "equalsReviewedCommit": true
+      },
+      {
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "bytes": 34112,
+        "sha256": "9957ac29d239b7865bbb7083cc32c7b4eee3c6ff3c1f6ed68b63b3a2b4df649b",
+        "equalsReviewedCommit": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+        "bytes": 68885,
+        "sha256": "d86f33b77301556d4571eb81b0403c5e68f02a39af701dc1d9710d9d9077e4e8",
+        "equalsReviewedCommit": true
+      },
+      {
+        "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+        "bytes": 10909,
+        "sha256": "5bbba5c65febfa0ad9fcf4971b8ed78f2c23b4b783e06450c80563ef676f8ece",
+        "equalsReviewedCommit": true
+      }
+    ]
+  },
+  "rawFailure": {
+    "runId": "47991081000",
+    "attempt": 1,
+    "primaryJobId": "147226294294",
+    "version": "6.0.65",
+    "platform": "win32",
+    "arch": "x64",
+    "packaged": true,
+    "pid": 6108,
+    "ok": false,
+    "stage": "gap-insertion-and-empty-pane",
+    "error": {
+      "stage": "gap-insertion-and-empty-pane",
+      "message": "Expected values to be strictly equal:\n\n'6.0.65' !== '6.0.64'\n",
+      "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'6.0.65' !== '6.0.64'\n\n    at layoutFlow (D:\\a\\_temp\\Проверка Mouse Browser 69f86f6069d9\\Установленная копия x64\\resources\\app.asar\\mouse-641-layout-flow.cjs:46:66)\n    at run (D:\\a\\_temp\\Проверка Mouse Browser 69f86f6069d9\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:152:103)\n    at async D:\\a\\_temp\\Проверка Mouse Browser 69f86f6069d9\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:441:106"
+    },
+    "classicCaseKinds": [
+      "link",
+      "blank-link",
+      "window-open",
+      "new-tab",
+      "top-tab"
+    ],
+    "writeInputCount": 10,
+    "layoutReportPresent": false,
+    "meaning": "Five earlier classic cases are recorded; the old version assertion occurs before the shared flow assigns part.layout or begins its split/chooser/input section. This is not a completed641 or source pass."
+  },
+  "failureSourceBinding": {
+    "sourceFile": "desktop/mouse-641-layout-flow.cjs",
+    "sourceFilePin": {
+      "bytes": 21637,
+      "sha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2"
+    },
+    "originalEvidenceFileMatchesSource2": true,
+    "nativeSummarySourceFingerprintMatches": true
+  },
+  "exactCallPath": [
+    {
+      "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+      "path": "tools/mouse665-windows-retained.py",
+      "matches": [
+        {
+          "line": 98,
+          "text": "def workspace641_native(executable, output, profile, env):"
+        },
+        {
+          "line": 1317,
+          "text": "        workspace641_native(executable, output, root / \"Mouse651 Workspace and restore\", env)"
+        }
+      ]
+    },
+    {
+      "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+      "path": "tools/mouse665-windows-retained.py",
+      "matches": [
+        {
+          "line": 99,
+          "text": "    spec = importlib.util.spec_from_file_location(\"mouse641_workspace_run\", Path(__file__).with_name(\"mouse665-windows-retained-641-workspace-run.py\"))"
+        },
+        {
+          "line": 113,
+          "text": "    spec = importlib.util.spec_from_file_location(\"mouse641_workspace_run\", Path(__file__).with_name(\"mouse665-windows-retained-641-workspace-run.py\"))"
+        }
+      ]
+    },
+    {
+      "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+      "path": "desktop/mouse-main.cjs",
+      "retainedRoutingDefinitions": [
+        {
+          "line": 17,
+          "text": "function retainedSmoke(name){if(isWindows&&app.getVersion()==='6.0.65')return require('./mouse-665-windows-retained-dispatch.cjs').resolve(name);return isWindows&&app.getVersion()==='6.0.64'?require('./mouse-664-windows-retained-dispatch.cjs').resolve(name):name;}"
+        }
+      ]
+    },
+    {
+      "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+      "path": "desktop/mouse-main.cjs",
+      "matches": [
+        {
+          "line": 441,
+          "text": " if(test&&process.argv.some(x=>['--mouse-641-workspace-smoke','--mouse-641-workspace-read'].includes(x)))await require(retainedSmoke('./mouse-641-workspace-smoke.cjs'))({app,win,browser,store,startService,libraryService,settingsService,adBlock,adBlockExceptions,globalCapture,privateMode,ipcMain});"
+        }
+      ]
+    },
+    {
+      "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "matches": [
+        {
+          "line": 152,
+          "text": "   facts.stage='gap-insertion-and-empty-pane';part.layout=await require('./mouse-641-layout-flow.cjs')({ctx,fixture,records,part,grid,click,key,hit,capture,nativeInput,source,until,js,inputProbe,stage:layoutStage,remainingMs:()=>Math.max(1,startedAt+budgetMs-Date.now()),insertionMode:'placed-tab-reorder',selectTheme:value=>theme(value,'641-header')});"
+        }
+      ]
+    },
+    {
+      "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+      "path": "desktop/mouse-641-layout-flow.cjs",
+      "matches": [
+        {
+          "line": 46,
+          "text": " if(reorderPlaced){assert.equal(process.platform,'win32');assert.equal(app.getVersion(),'6.0.64');}"
+        },
+        {
+          "line": 101,
+          "text": " if(reorderPlaced){assert.deepEqual(order(splitBefore),records.map(record=>record.id));assert.deepEqual(order(report.empty.after),[...order(splitBefore),'']);Object.assign(report.empty,{before:splitBefore,activationInput});}"
+        },
+        {
+          "line": 111,
+          "text": " if(reorderPlaced){assert.deepEqual(order(insertedBefore),insertionPages.map(record=>record.id));assert.deepEqual(insertedBefore.tree,report.chooser.after.tree);assert.deepEqual(insertedBefore.slots,report.chooser.after.slots);}"
+        },
+        {
+          "line": 119,
+          "text": " if(reorderPlaced){const identitiesAfter=await Promise.all(insertionPages.map(fixture.identity));for(let i=0;i<insertionPages.length;i++)fixture.assertIdentity(identitiesBefore[i],identitiesAfter[i]);Object.assign(report.insertion,{mode:insertionMode,identitiesBefore,identitiesAfter});}"
+        }
+      ]
+    }
+  ],
+  "correction": {
+    "ownerAlreadyCommitted": true,
+    "files": [
+      {
+        "old": {
+          "path": "desktop/mouse-641-layout-flow.cjs",
+          "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+          "blob": "66328f47bbb9306fedcffd8eea7c2263d6288445",
+          "bytes": 21637,
+          "sha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2"
+        },
+        "new": {
+          "path": "desktop/mouse-641-layout-flow.cjs",
+          "commit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+          "blob": "110a874b1d2f15c736935a077c46907bcaa64138",
+          "bytes": 22160,
+          "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e"
+        }
+      },
+      {
+        "old": {
+          "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+          "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+          "blob": "4b519ee196e8c1fa485d78bd84d38d318f2132bb",
+          "bytes": 35414,
+          "sha256": "fe130ffb993160932664fd821f95a11465fa9c292246e4bef5bc91cf0ad42173"
+        },
+        "new": {
+          "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+          "commit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+          "blob": "c9e3d6677b7a68105c928e679cdae3104debb9e7",
+          "bytes": 35478,
+          "sha256": "55b35ce4192a09eec5c534ebc3131d92e8c703610fe55e108eaa8a69e1921982"
+        }
+      },
+      {
+        "old": {
+          "path": "desktop/mouse-room-tabs.test.cjs",
+          "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+          "blob": "0b7cd518f0bc540e34fe410153eb0af3fc1eafca",
+          "bytes": 30478,
+          "sha256": "ee7bc05f5951c99590b69df19c123bc74e65875d0a440a6ae7bbcc9d2885c088"
+        },
+        "new": {
+          "path": "desktop/mouse-room-tabs.test.cjs",
+          "commit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+          "blob": "1701a2100152acc1f0bfb9543f9c69ca95fb16ee",
+          "bytes": 34112,
+          "sha256": "9957ac29d239b7865bbb7083cc32c7b4eee3c6ff3c1f6ed68b63b3a2b4df649b"
+        }
+      },
+      {
+        "old": {
+          "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+          "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+          "blob": "330f8d56fe47437c5b76f4b2ba45ede9dc358792",
+          "bytes": 68660,
+          "sha256": "6e974187a55106205d40261282c9113306c30338487896ae9845a65acf8c3b5f"
+        },
+        "new": {
+          "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+          "commit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+          "blob": "d6e38fb2b2fc90e45fae4c3d96ae31f0f45846c7",
+          "bytes": 68885,
+          "sha256": "d86f33b77301556d4571eb81b0403c5e68f02a39af701dc1d9710d9d9077e4e8"
+        }
+      },
+      {
+        "old": {
+          "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+          "commit": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+          "blob": "b3e90d2b9be6a7daf98723dd03741fedece16d20",
+          "bytes": 10219,
+          "sha256": "2fcb2503932574d73d1cc27a491e681a34ae1796ab4928214579033103d4a5f8"
+        },
+        "new": {
+          "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+          "commit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+          "blob": "6a4c941bffabf84d91dd206d14b64e0f80ef7b60",
+          "bytes": 10909,
+          "sha256": "5bbba5c65febfa0ad9fcf4971b8ed78f2c23b4b783e06450c80563ef676f8ece"
+        }
+      }
+    ],
+    "behavior": [
+      "Only the explicit665 caller supplies ownerScope from actual process.platform and app.getVersion().",
+      "The placed-tab route still first requires actual process.platform win32. Null/omitted scope retains exact installed6.0.64.",
+      "A supplied scope must equal exactly win32/6.0.65, actual installed version must equal it, and a live renderer read of MouseNative.platform/version must equal it. No renderer-selected legacy fallback.",
+      "The actual installed/renderer owner is recorded at layout.owner; the dedicated665 reader now requires that exact nested record.",
+      "Unplaced/default callers and all post-guard native split/chooser/reorder/identity/held-input/geometry/pixel/deadline gates are preserved."
+    ],
+    "byteChecks": {
+      "sharedPrefixBeforeExportEqual": true,
+      "allSharedFlowAfterPartLayoutAssignmentEqual": true,
+      "callerEqualsSource2AfterRemovingOnlyOwnerArgument": true,
+      "readerEqualsSource2AfterRemovingOnlyThreeLineOwnerCheck": true,
+      "nonEvidenceChangedPathsExactlyFive": true
+    },
+    "legacyFilesUnchangedByCorrection": [
+      "desktop/mouse-664-windows-retained-641-workspace-smoke.cjs",
+      "tools/mouse664-windows-retained-641-workspace-acceptance.py"
+    ],
+    "remainingConcreteGapInReviewed641Scope": null,
+    "newPatchDecision": "Do not duplicate the owner correction."
+  },
+  "existingLocalRegressionEvidence": {
+    "provenance": "Original logs and validation committed by active owner in3cbb; independently rehashed/read, not executed by this reviewer.",
+    "node": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0,
+      "command": "NODE_PATH=/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules node --test --test-reporter=tap desktop/mouse-room-tabs.test.cjs",
+      "runtimeVersion": "not recorded in this evidence file; no Node22 claim"
+    },
+    "python": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "command": "python -B -m unittest discover -s tools -p test_mouse665_windows_retained_641_workspace.py -v"
+    },
+    "coverage": [
+      "Exact literal665 installed dispatch plus actual shared flow through native split/chooser/held insertion under a controlled native boundary.",
+      "Hash-bound exact failed Source2 flow refuses65 with original actual/expected values before layout input.",
+      "Nine negative caller/scope/renderer cases refuse before input; existing64 test remains.",
+      "Paired reader adds missing/foreign owner refusals while retaining previous all-three identities, ledger, held seam, blank/edge/header cases."
+    ],
+    "mandatoryWiring": {
+      "nodeSuite": "desktop/mouse-room-tabs.test.cjs",
+      "pythonSuite": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "pythonPattern": "test_mouse665_windows*.py",
+      "workflow": {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "commit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+        "blob": "85fc98852c6cc8c53ad81e4b67ad7ff7febb2d78",
+        "bytes": 15956,
+        "sha256": "f602f84d9ac74eca4332f5477c82f59ca0eea6694673adf97bde5fca07e6b3cd"
+      },
+      "source2WorkflowMatchesReviewedCommit": false
+    }
+  },
+  "preservedEvidence": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/artifacts.json",
+      "bytes": 2526,
+      "sha256": "6368222b1107ae14cd358f5749d624ae221d7d983c94c3b4321c6ca09c40bea2",
+      "gitBlob": "e1e2546d3bb7c40d381ab1e6a2e4b49deff74f39",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/dispatch-node.log",
+      "bytes": 6006,
+      "sha256": "d6b926de642d5333359d695167829a24ce5f4fc3e72ff8b0b37f345eef12d38b",
+      "gitBlob": "eb19f7b0769c3771c078ec67a0cc255ee0855a93",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/dispatch-reader.log",
+      "bytes": 2282,
+      "sha256": "92cc25fea55459f57c0bebe59dd0ea4ba20515c8617c44a13b4f81eef74ca196",
+      "gitBlob": "0b24df9d8b44df5e6aa8661b5976c6a63429735d",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/jobs.json",
+      "bytes": 7666,
+      "sha256": "d4c0f960c05c444d75930ed5f8a4d707927697a5b45f2117c22793c7eb096f88",
+      "gitBlob": "32be2b9cbf0d95405209def5d0087c9e784172e5",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/layout-flow-original.cjs",
+      "bytes": 21637,
+      "sha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2",
+      "gitBlob": "66328f47bbb9306fedcffd8eea7c2263d6288445",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/mouse-641-workspace-write.log",
+      "bytes": 4840,
+      "sha256": "0dc57a59367c86e5dedc9e22348d549ccec732dc05fdf07946009f8c7bbd9d2c",
+      "gitBlob": "7d9ab5c9f05ef7f2db1cbf2092efb2a5d26f7ee8",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/mouse-641-workspace.json",
+      "bytes": 88655,
+      "sha256": "c2c359fe7bf464206e7c9e94b3b83f3a0c92a741d8e76ae7ddac9d1483aaff49",
+      "gitBlob": "9c61bfb3815acd3cb90bde56b19a6053a6a2fa9a",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/native-summary.json",
+      "bytes": 313468,
+      "sha256": "73af636629bb52a62291e5703f8b1d6780eabd8ad1dafffed0f1f163220e47c8",
+      "gitBlob": "9f606ea661f88bba8fc484f74783baa8564ec73f",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/primary-job.log",
+      "bytes": 110243,
+      "sha256": "019db2ba81ab46daa3ec926b4f725ad052d2ff481564aa0bdf78623f1cf5241a",
+      "gitBlob": "3a690d789dc0315d09b8df8b7e8a8403752504ca",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/root-readback.json",
+      "bytes": 66670,
+      "sha256": "82ec9bd06db904f6b32f37815c381ea9d0000ac707d787ffbc88473ee1a79eb2",
+      "gitBlob": "71c03fe78d115c8a572f96071b06a65c2842d477",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/whole-run.json",
+      "bytes": 12148,
+      "sha256": "1ffa649404971b4906948b675b2807f1ec02c7dc6eb4a4560b7e49aa295e69c3",
+      "gitBlob": "50a853aa65401e27d4bff05cf8bb975efc20a23a",
+      "localEqualsCommitted": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/zip-integrity.json",
+      "bytes": 71238,
+      "sha256": "6b73ffbe8e79f3860a164122a06422fe0cd672e5cbc79599cd40affa4160a786",
+      "gitBlob": "1ebe79881d43f7aa5b8be8e65cbfa1336e1b4fa2",
+      "localEqualsCommitted": true
+    }
+  ],
+  "ownerArchiveRecordOnly": {
+    "artifactId": 16137094039,
+    "bytes": 24410694,
+    "sha256": "8c848520f11155c1104bd3f72c5a556ea1d17a8359eb6acfd606b45d5a5f70c1",
+    "members": 301,
+    "archiveDownloadedOrRevalidatedByReviewer": false,
+    "basis": "Existing owner zip-integrity/root-readback records were read, not a new archive verification."
+  },
+  "limits": [
+    "No full Source3 or successor native result is asserted.",
+    "Source2 remains FAILURE; new owner metadata is not backfilled into failed raw.",
+    "Active worktree contains unrelated ongoing changes outside reviewed immutable five-file correction.",
+    "Review is source/evidence bound to3cbb andefd8; no broad audit of unrelated new owner changes."
+  ]
+}

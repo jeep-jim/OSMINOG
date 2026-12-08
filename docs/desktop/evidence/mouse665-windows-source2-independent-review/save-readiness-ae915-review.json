@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "kind": "mouse665-signed56-save-readiness-independent-peer",
+  "status": "SCOPED_STATIC_PEER_PASS",
+  "reviewer": "/root/release_audit",
+  "createdAtUTC": "2026-12-08T05:37:22.199501+00:00",
+  "source": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+    "parent": "1cff83064841f9dd014a36b8463d8c4458e7a969",
+    "tree": "a31f5173c15b74c4600d5d80f5e996e1b4e07e1a",
+    "actualParents": [
+      "1cff83064841f9dd014a36b8463d8c4458e7a969"
+    ]
+  },
+  "scope": {
+    "requested": "Exact immutable three code/test files and committed readiness README/focused log, preserving earlier signed56 acceptance and unchanged deadline semantics.",
+    "changedPaths": [
+      "docs/desktop/evidence/mouse665-windows-save-readiness/README.md",
+      "docs/desktop/evidence/mouse665-windows-save-readiness/focused-tests.log",
+      "tools/mouse665-windows-account-upgrade.cjs",
+      "tools/mouse665-windows-account-upgrade.test.cjs",
+      "tools/test_mouse665_windows_account_upgrade.py"
+    ],
+    "closedChangedPathCount": 5,
+    "codeAndTestPathCount": 3,
+    "mutableWorktreeRead": false,
+    "ownerWorktreeModified": false,
+    "refsChanged": false,
+    "CITriggered": false,
+    "testsRepeated": false,
+    "nativeLogsOrZIPFetched": false
+  },
+  "inputs": [
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "docs/desktop/evidence/mouse665-windows-save-readiness/README.md",
+      "size": 1719,
+      "sha256": "692ea444ebb0556b66f02d48ce49038e9ec46b6b8141201abbc49ed8e4558fd8",
+      "gitBlob": "d392027715713c3eb7f933c98ca17937aa8d99c2",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/docs/desktop/evidence/mouse665-windows-save-readiness/README.md"
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "docs/desktop/evidence/mouse665-windows-save-readiness/focused-tests.log",
+      "size": 4397,
+      "sha256": "0e30f9552a6425afa805d64e051dba8a787647b0f6ebaddd281e249c8e72273a",
+      "gitBlob": "b6459941c17cb0b3ade0e7accd08de2d76b3008b",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/docs/desktop/evidence/mouse665-windows-save-readiness/focused-tests.log"
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-account-upgrade.cjs",
+      "size": 28936,
+      "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+      "gitBlob": "2fdc553f7ea1192e923dc6fdc419c286a1aba881",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-account-upgrade.cjs"
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-account-upgrade.test.cjs",
+      "size": 8995,
+      "sha256": "199fe5c0d0e1293b8ce333d82f580c543d0f2d2567cd91ff885f9c3a78079635",
+      "gitBlob": "f497f1f22da31cf6d315509989c417efe4f71cc3",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-account-upgrade.test.cjs"
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/test_mouse665_windows_account_upgrade.py",
+      "size": 26117,
+      "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+      "gitBlob": "c06047260a442b64ad39192e90d81cc0318c288a",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/test_mouse665_windows_account_upgrade.py"
+    }
+  ],
+  "protectedParentComparisons": [
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-account-upgrade.py",
+      "size": 17626,
+      "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+      "gitBlob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-account-upgrade.py",
+      "identicalToParent": true
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "size": 27007,
+      "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+      "gitBlob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-account-upgrade-evidence.py",
+      "identicalToParent": true
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-native.py",
+      "size": 28454,
+      "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45",
+      "gitBlob": "348d54ace9a83607cd4c5b45b7c422b43074c468",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-native.py",
+      "identicalToParent": true
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "gitBlob": "11d1bdef2873b6e0061c269203a6b362ce229c27",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-common.py",
+      "identicalToParent": true
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "tools/mouse665-windows-verify.py",
+      "size": 7233,
+      "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460",
+      "gitBlob": "a831384d24682b85c06f9c028d58442a0e912482",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/tools/mouse665-windows-verify.py",
+      "identicalToParent": true
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 15890,
+      "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30",
+      "gitBlob": "b258b56102f534ed95ace3dced7fd90226d1bdc8",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/.github/workflows/mouse-windows-ui65.yml",
+      "identicalToParent": true
+    },
+    {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "desktop/mouse/passwords-ui.js",
+      "size": 36479,
+      "sha256": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+      "gitBlob": "e654cbd9eb8678f33d267eba1b54bca0a15507db",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/desktop/mouse/passwords-ui.js",
+      "identicalToParent": true
+    }
+  ],
+  "findings": [],
+  "checks": [
+    {
+      "id": "actual-renderer-ordering",
+      "result": "PASS",
+      "source": "desktop/mouse/passwords-ui.js:43-49,211-215",
+      "fact": "The actual subscription records offer then invokes presentOffer asynchronously. presentOffer awaits passwords state and overlay show before the prompt is available. The extracted491-byte function is identical in immutable published56, parent and candidate. Thus observing a candidate event alone does not establish Save readiness.",
+      "functionPins": [
+        {
+          "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+          "size": 491,
+          "sha256": "df26afd0fe62826d37e8ad013547587ef31a9042ae3152bfc8f3e4909b827482"
+        },
+        {
+          "commit": "1cff83064841f9dd014a36b8463d8c4458e7a969",
+          "size": 491,
+          "sha256": "df26afd0fe62826d37e8ad013547587ef31a9042ae3152bfc8f3e4909b827482"
+        },
+        {
+          "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+          "size": 491,
+          "sha256": "df26afd0fe62826d37e8ad013547587ef31a9042ae3152bfc8f3e4909b827482"
+        }
+      ]
+    },
+    {
+      "id": "single-deadline-no-added-delay",
+      "result": "PASS",
+      "source": "tools/mouse665-windows-account-upgrade.cjs:12,25-30,111-123",
+      "fact": "The replacement is one call to the original until with the same default20000ms and existing100ms polling. It obtains offer and prompt/Save state in one renderer evaluation and returns only when both are present. There is no separate readiness timeout, added sleep, retrying a failed Save click or timeout enlargement. The following dismissal acknowledgement wait is unchanged.",
+      "originalUntilBytes": 246,
+      "originalUntilSha256": "942c309e41805b58feacbf6cfb84a67fb991da25881d1d57e820027d6c07ce24",
+      "candidateUntilIdentical": true,
+      "wallClockQualification": "The preexisting async loop checks its clock between evaluations and retains the existing CDP command timeout; this review does not reinterpret it as a new hard wall-clock cancellation guarantee."
+    },
+    {
+      "id": "actual-ready-control-and-unchanged-assertions",
+      "result": "PASS",
+      "source": "tools/mouse665-windows-account-upgrade.cjs:25-30,99-123",
+      "fact": "Readiness requires the actual prompt open and not hidden, an existing Save button not hidden/disabled and nonzero measured width/height. The owned origin, submitted username, no account-login requirement, trusted page input/submit, zero key inputs, no manager and exact pre/post unlock assertions remain. Registration, process lifetimes, package/raw reader semantics and native deadlines are unchanged."
+    },
+    {
+      "id": "diagnostics-do-not-become-acceptance",
+      "result": "PASS",
+      "source": "tools/mouse665-windows-account-upgrade.cjs:100-123,168",
+      "fact": "New report.saveFormObservation records only stage/booleans/prompt state and existing bounded input event projections. It adds neither credential text nor a new pass path. The original save report and independent reader predicates remain. The added save() persists observation before the strict input/prompt assertions; success still requires those assertions and the real Save/dismissal/unlock checks."
+    },
+    {
+      "id": "actual-caller-and-ui-function-test-linkage",
+      "result": "PASS",
+      "source": "tools/mouse665-windows-account-upgrade.test.cjs:5-57",
+      "fact": "Tests extract the installed saveForm and until implementations, the shipped presentOffer and subscription, then execute these functions. OS/CDP, DOM geometry, show/state promises, render and the final Save action are explicit doubles. The controlled schedule exposes event-before-prompt without changing production timing."
+    },
+    {
+      "id": "six-focused-cases",
+      "result": "PASS",
+      "source": "tools/mouse665-windows-account-upgrade.test.cjs:59-95",
+      "fact": "The six source cases cover previous immediate assertion refusal, async state+overlay completion before click, late candidate sharing the original deadline, missing/hidden/disabled Save refusal, original no-key/no-manager guards and distinct before/after unlock diagnostics. Controlled positive click is200ms; late prompt20100ms after event19900ms is refused at the original modeled20000ms boundary. No native timing claim is inferred."
+    },
+    {
+      "id": "mandatory-test-wiring",
+      "result": "PASS",
+      "source": "tools/test_mouse665_windows_account_upgrade.py:18-23; .github/workflows/mouse-windows-ui65.yml:61",
+      "fact": "The existing mandatory Python discovery includes the added method. It runs Node --test with explicit TAP, requires exit0 and # pass6. This makes the Node regression reachable without changing workflows or accepting a spec/TAP format ambiguity."
+    },
+    {
+      "id": "immutable-provenance",
+      "result": "PASS_WITH_EXPLICIT_LIMITS",
+      "fact": "Commit has one exact parent1cff and closed3code/test+2documentation changes. Full candidate pins and final original focused log are fixed in this commit. Final log contains22 Python test rows, Ran22 tests in0.531s, OK. README gives the command and final log SHA matching the bytes. It documents the first reporter-only assertion failure; its original stdout is not included among the committed readiness evidence files."
+    }
+  ],
+  "authorValidation": {
+    "command": "python -B -m unittest discover -s tools -p test_mouse665_windows_account_upgrade.py -v",
+    "finalLog": {
+      "commit": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+      "path": "docs/desktop/evidence/mouse665-windows-save-readiness/focused-tests.log",
+      "size": 4397,
+      "sha256": "0e30f9552a6425afa805d64e051dba8a787647b0f6ebaddd281e249c8e72273a",
+      "gitBlob": "b6459941c17cb0b3ade0e7accd08de2d76b3008b",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ae91522c3310d6383deb4a76ee82b23c9d35c36f/docs/desktop/evidence/mouse665-windows-save-readiness/focused-tests.log"
+    },
+    "observedTestRows": 22,
+    "reportedTests": 22,
+    "reportedSeconds": 0.531,
+    "terminal": "OK",
+    "nodeCasesRequiredByExecutedPythonMethod": 6,
+    "recordedFirstAttempt": "README states all6 Node cases passed but the Python stdout check failed because the default reporter was spec. Final command explicitly requests TAP. No original first-attempt log is archived in this readiness evidence directory.",
+    "evidenceDirectoryMembers": [
+      "docs/desktop/evidence/mouse665-windows-save-readiness/README.md",
+      "docs/desktop/evidence/mouse665-windows-save-readiness/focused-tests.log"
+    ],
+    "runtimeVersionLimit": "Focused stdout does not record exact Node/Python versions; README mentions Node24 for the first reporter issue. Do not infer a pinnedNode22 native or portable execution from this log.",
+    "peerDidNotExecuteTests": true
+  },
+  "counterexampleLimit": "The negative test extracts the current actual caller and reinstates the prior candidate/immediate-prompt ordering as selected source statements. It is a faithful ordering counterexample with the original failing prompt.open assertion, not a full byte-identical execution of the entire old caller; no stronger claim is made.",
+  "source2Attribution": {
+    "sourceShort": "efd8b966",
+    "run": 47991081000,
+    "reportedTerminal": "FAILURE",
+    "reportedCause": "old641 version guard, according to parent roadmap context",
+    "saveReadinessCauseEstablished": false,
+    "rawFailureRecheckedByPeer": false
+  },
+  "acceptance": {
+    "nativeWindowsAccepted": false,
+    "signed56MigrationAccepted": false,
+    "publicReadbacksAccepted": false,
+    "publicationAllowed": false,
+    "physicalUserDeviceVerified": false
+  },
+  "decision": "No correctness blocker found within the requested change. Keep original proof guards and require actual installed native results. No isolated fix or repeated test is proposed by this peer."
+}

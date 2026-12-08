@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+    "runId": "47991081000",
+    "attempt": "1",
+    "conclusion": "failure"
+  },
+  "failure": {
+    "jobId": "147226294294",
+    "stage": "retained641/gap-insertion-and-empty-pane",
+    "installedVersion": "6.0.65",
+    "expectedByOldNestedFlow": "6.0.64",
+    "sourceFile": "desktop/mouse-641-layout-flow.cjs",
+    "sourceSha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2"
+  },
+  "nativeArtifact": {
+    "id": 16137094039,
+    "size": 24410694,
+    "sha256": "8c848520f11155c1104bd3f72c5a556ea1d17a8359eb6acfd606b45d5a5f70c1",
+    "members": 301,
+    "allMemberCRCsAndSha256Verified": true
+  },
+  "checks": [
+    {
+      "command": "NODE_PATH=/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules node --test --test-reporter=tap desktop/mouse-room-tabs.test.cjs",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "log": "dispatch-node.log"
+    },
+    {
+      "command": "python -B -m unittest discover -s tools -p test_mouse665_windows_retained_641_workspace.py -v",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "log": "dispatch-reader.log"
+    }
+  ],
+  "limits": {
+    "newNativeExecution": false,
+    "physicalUserDeviceVerified": false,
+    "ownerGateExecutedBySource2": false,
+    "signed56GateExecutedBySource2": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false
+  },
+  "files": {
+    "artifacts.json": {
+      "size": 2526,
+      "sha256": "6368222b1107ae14cd358f5749d624ae221d7d983c94c3b4321c6ca09c40bea2"
+    },
+    "dispatch-node.log": {
+      "size": 6006,
+      "sha256": "d6b926de642d5333359d695167829a24ce5f4fc3e72ff8b0b37f345eef12d38b"
+    },
+    "dispatch-reader.log": {
+      "size": 2282,
+      "sha256": "92cc25fea55459f57c0bebe59dd0ea4ba20515c8617c44a13b4f81eef74ca196"
+    },
+    "jobs.json": {
+      "size": 7666,
+      "sha256": "d4c0f960c05c444d75930ed5f8a4d707927697a5b45f2117c22793c7eb096f88"
+    },
+    "layout-flow-original.cjs": {
+      "size": 21637,
+      "sha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2"
+    },
+    "mouse-641-workspace-write.log": {
+      "size": 4840,
+      "sha256": "0dc57a59367c86e5dedc9e22348d549ccec732dc05fdf07946009f8c7bbd9d2c"
+    },
+    "mouse-641-workspace.json": {
+      "size": 88655,
+      "sha256": "c2c359fe7bf464206e7c9e94b3b83f3a0c92a741d8e76ae7ddac9d1483aaff49"
+    },
+    "native-summary.json": {
+      "size": 313468,
+      "sha256": "73af636629bb52a62291e5703f8b1d6780eabd8ad1dafffed0f1f163220e47c8"
+    },
+    "primary-job.log": {
+      "size": 110243,
+      "sha256": "019db2ba81ab46daa3ec926b4f725ad052d2ff481564aa0bdf78623f1cf5241a"
+    },
+    "root-readback.json": {
+      "size": 66670,
+      "sha256": "82ec9bd06db904f6b32f37815c381ea9d0000ac707d787ffbc88473ee1a79eb2"
+    },
+    "whole-run.json": {
+      "size": 12148,
+      "sha256": "1ffa649404971b4906948b675b2807f1ec02c7dc6eb4a4560b7e49aa295e69c3"
+    },
+    "zip-integrity.json": {
+      "size": 71238,
+      "sha256": "6b73ffbe8e79f3860a164122a06422fe0cd672e5cbc79599cd40affa4160a786"
+    }
+  }
+}

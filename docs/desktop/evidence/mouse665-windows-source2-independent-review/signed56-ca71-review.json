@@ -1,0 +1,427 @@
+{
+  "schema": 1,
+  "kind": "mouse665-signed56-account-v1-vault-independent-static-peer",
+  "status": "SCOPED_STATIC_PEER_PASS",
+  "reviewer": "/root/release_audit",
+  "createdAtUTC": "2026-12-08T05:20:55.949525+00:00",
+  "source": {
+    "sha": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+    "parents": [
+      "c559c8a12870801652be307e06ae60392c96e02f"
+    ],
+    "tree": "84dbd9ff60d18440af553a7a8619812bc68a3eb6",
+    "subject": "Require actual signed Windows56 account upgrade and repair Source1 verification closure",
+    "expectedParent": "c559c8a12870801652be307e06ae60392c96e02f",
+    "parentMatches": true,
+    "repository": "jeep-jim/OSMINOG"
+  },
+  "scope": "Read committed four new signed56 migration files and wiring in native/common/verify/workflow, compare to c559, trace selected existing Windows ownership helpers and immutable published56 product APIs. Moving worktree bytes are not the reviewed candidate.",
+  "blockingFindings": [],
+  "claims": {
+    "nativeWindowsExecutedByPeer": false,
+    "authorTestsRepeated": false,
+    "nativeSourceAccepted": false,
+    "publicationAllowed": false,
+    "physicalUserDeviceVerified": false,
+    "codeOrWorktreeModified": false,
+    "refsOrCIChanged": false,
+    "nativeLogsOrZIPFetched": false
+  },
+  "reviewedInputs": [
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-account-upgrade.cjs",
+      "gitBlob": "a0c8b7f465f7df233b9f04011cc605e52439d1ac",
+      "size": 27258,
+      "sha256": "8e46b9a8b6f88870ec51977748d8b64edba7b5926b9fa3074e21e35e0ce05814",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-account-upgrade.cjs"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-account-upgrade.py",
+      "gitBlob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22",
+      "size": 17626,
+      "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-account-upgrade.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "gitBlob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8",
+      "size": 27007,
+      "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-account-upgrade-evidence.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/test_mouse665_windows_account_upgrade.py",
+      "gitBlob": "24a956c9f71015550bdee58b47c634850bbb0be9",
+      "size": 25664,
+      "sha256": "8ec5b75d6305575a223f8b38ec8eff526d3fc7d4a08773cb8ed48cb52b4a012f",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/test_mouse665_windows_account_upgrade.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-native.py",
+      "gitBlob": "348d54ace9a83607cd4c5b45b7c422b43074c468",
+      "size": 28454,
+      "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-native.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-common.py",
+      "gitBlob": "11d1bdef2873b6e0061c269203a6b362ce229c27",
+      "size": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-common.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-verify.py",
+      "gitBlob": "a831384d24682b85c06f9c028d58442a0e912482",
+      "size": 7233,
+      "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-verify.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "gitBlob": "b258b56102f534ed95ace3dced7fd90226d1bdc8",
+      "size": 15890,
+      "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/.github/workflows/mouse-windows-ui65.yml"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "infra/mouse-services/public-probe.py",
+      "gitBlob": "23158d37775afb40552ef758e83a1cd425731a12",
+      "size": 6621,
+      "sha256": "20da3dd3d0dacf1c77d5cfb68c8baa7ebc1fa515868061492da47addd11ed989",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/infra/mouse-services/public-probe.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "infra/mouse-services/test_public_probe65.py",
+      "gitBlob": "1ea914ccefbd021d971b31be9143c7ca9c652d55",
+      "size": 3616,
+      "sha256": "35e72a25826d2ec3ae6a3bed434414b7ebe90255862e88f9c37da80f534cbdf0",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/infra/mouse-services/test_public_probe65.py"
+    }
+  ],
+  "selectedDependencyPins": [
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-owner-fixture.cjs",
+      "gitBlob": "a169f5a9ff10b288247bb0affbae08d0cbea019b",
+      "size": 6819,
+      "sha256": "855119d03e6ad4160b17ca0e7ad2f7880844f77d4bd721d8f4a9be9c8721ee5d",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-owner-fixture.cjs"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-owner-native.py",
+      "gitBlob": "0bf0a20209b53132a746ed32bb159001ebd03418",
+      "size": 22782,
+      "sha256": "0c33e73f3795fa8a0243da7723f3eb132572431024a2d73f7ae23b8d05adc8c9",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-owner-native.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-update-window.py",
+      "gitBlob": "b52b6eaa0f946343a8122fee9523fa562ff93c1c",
+      "size": 50899,
+      "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-update-window.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-upgrade.py",
+      "gitBlob": "03094f255bf3143a569f28952e231e1bbdacc4b9",
+      "size": 13808,
+      "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-upgrade.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "tools/mouse665-windows-fixture.py",
+      "gitBlob": "87cca5cc1e2f2f2a66f836268db391278b06864b",
+      "size": 1386,
+      "sha256": "c92d6f3d8d9647323553fc1c6122eff9d640062a735f5e90922b9c85daffcec4",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/tools/mouse665-windows-fixture.py"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "desktop/mouse-password-manager.cjs",
+      "gitBlob": "1093f29b09cc4026a41c1b15d63df41c877ad103",
+      "size": 15888,
+      "sha256": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/desktop/mouse-password-manager.cjs"
+    },
+    {
+      "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+      "path": "desktop/mouse/passwords-ui.js",
+      "gitBlob": "e654cbd9eb8678f33d267eba1b54bca0a15507db",
+      "size": 36479,
+      "sha256": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/desktop/mouse/passwords-ui.js"
+    }
+  ],
+  "immutablePublished56ProductPins": [
+    {
+      "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "path": "desktop/mouse-account-client.cjs",
+      "gitBlob": "12f581ab23d0ce84b0d8304a50d2cfc32e58d676",
+      "size": 37866,
+      "sha256": "7bceee74cfdb4600fc98a45b30c5d7b09da1d8d721cd7f3b1f9c47537c1cc7dc",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/c258f519821f5d3240463145c27f5c893dbf83a2/desktop/mouse-account-client.cjs"
+    },
+    {
+      "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "path": "desktop/mouse-profile-context.cjs",
+      "gitBlob": "795c7fad0ae84a94d475280bd912cb1551b84d67",
+      "size": 17587,
+      "sha256": "85bda55e04e903b568100dbbdb07009c4cb390f188c210d960886794618940b3",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/c258f519821f5d3240463145c27f5c893dbf83a2/desktop/mouse-profile-context.cjs"
+    },
+    {
+      "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "path": "desktop/mouse-main.cjs",
+      "gitBlob": "067b1e0a0f04f1d00050ec61d1a7fa60b3bb3810",
+      "size": 60259,
+      "sha256": "08d6bb45419309a543dfa5b7414ee38ed27538305d15f0ed707ec2a04450456d",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/c258f519821f5d3240463145c27f5c893dbf83a2/desktop/mouse-main.cjs"
+    },
+    {
+      "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "path": "desktop/mouse-password-manager.cjs",
+      "gitBlob": "ab92d5075a467314a78ecfc376fad2e9b873702f",
+      "size": 15769,
+      "sha256": "a85a0467bc205e021f2a90b7941cb64c8b8bbf531bb2dc7a86ce6261c127e2e1",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/c258f519821f5d3240463145c27f5c893dbf83a2/desktop/mouse-password-manager.cjs"
+    },
+    {
+      "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "path": "desktop/mouse-password-page.cjs",
+      "gitBlob": "120ff49edd74e598f3ef2fe56bf7abd771b36de0",
+      "size": 8037,
+      "sha256": "572c3ad0088fbf101f743239f1c4f1d09696ea5fd8663c54387e8cd3ee3ff5eb",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/c258f519821f5d3240463145c27f5c893dbf83a2/desktop/mouse-password-page.cjs"
+    },
+    {
+      "commit": "c258f519821f5d3240463145c27f5c893dbf83a2",
+      "path": "desktop/mouse/passwords-ui.js",
+      "gitBlob": "04add5644e6be2cce08beb3e1211fd63e9947bce",
+      "size": 36457,
+      "sha256": "2f743b68f38e3442ee600d2bdf708152a3be9cb740395d35b02cccc48da06c0c",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/c258f519821f5d3240463145c27f5c893dbf83a2/desktop/mouse/passwords-ui.js"
+    }
+  ],
+  "checks": [
+    {
+      "id": "exact-dispatch-and-seal",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-native.py:32-40,246-254,325-337",
+        "tools/mouse665-windows-verify.py:34-47,63-69,91-97",
+        ".github/workflows/mouse-windows-ui65.yml:50-65"
+      ],
+      "finding": "account-upgrade is a mandatory phase, then its unchanged independent verify result must equal summary.accountUpgrade. The candidate seal binds the separate original account-upgrade-acceptance.json by path/size/SHA and requires actualSignedIn56UpgradeVerified. The new test file is discovered by the existing test_mouse665_windows*.py command; CI declares Node22.23.5 and Python3.12."
+    },
+    {
+      "id": "actual-predecessor-and-registration",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade.py:192-226",
+        "tools/mouse665-windows-upgrade.py:28-54",
+        "tools/mouse665-windows-account-upgrade.cjs:24,117-128",
+        "published56 desktop/mouse-account-client.cjs:206-250",
+        "published56 desktop/mouse-main.cjs:106-129"
+      ],
+      "finding": "The exact public56 package identity is checked before installation. The installed predecessor invokes real account register and ack-recovery APIs; register returns the actual nested {state,recoveryKey}, and ack-recovery reaches the existing profile switch/relaunch. No credentials/ASAR are injected; the driver selects only safe response fields."
+    },
+    {
+      "id": "owned-four-process-lifetimes",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade.py:42-158",
+        "tools/mouse665-windows-account-upgrade.cjs:50-79,119-125,154-160",
+        "tools/mouse665-windows-account-upgrade-evidence.py:94-119,275-320",
+        "tools/mouse665-windows-update-window.py:79-128,638-646,691-712,780-792"
+      ],
+      "finding": "Registration, actual relaunch, signed56 write and signed65 read each require original entry bytes, an independent held Windows handle identity and successful original-handle termination. Reader binds (pid, exact decimal creationTime100ns, SID), executable/profile/sentinel, phase/source/execution/package and chronology. Same numeric PID is allowed only for distinct completed kernel instances; another SID, missing receipt or changed identity is rejected."
+    },
+    {
+      "id": "failure-cleanup-cannot-grant-pass",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade.py:97-158,270-286",
+        "tools/mouse665-windows-owner-native.py:124-193",
+        "tools/test_mouse665_windows_account_upgrade.py:63-117"
+      ],
+      "finding": "A pre-existing owned process prevents launch. After the real driver exits, the exact executable/current-SID guard must be empty. Cleanup revalidates retained kernel identities and birth time; any extra process stopped after otherwise successful receipts makes the phase fail. Failure retains the private directory, and no bare-PID cleanup is substituted."
+    },
+    {
+      "id": "actual-v1-package-boundary",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade.cjs:21-22,126-139,154-155",
+        "tools/mouse665-windows-account-upgrade.py:231-249",
+        "tools/mouse665-windows-account-upgrade-evidence.py:179-215,251-270"
+      ],
+      "finding": "The published56 account selector and account-bound encrypted v1 primary are measured from disk. The closed primary byte hash must survive actual NSIS replacement before65 opens it. The second installation must match the original candidate installation EXE/ASAR/native-addon bytes; independent package inspection binds the expected source closure."
+    },
+    {
+      "id": "cold-account-and-documents",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade.py:250-258",
+        "tools/mouse665-windows-account-upgrade.cjs:131-144",
+        "tools/mouse665-windows-account-upgrade-evidence.py:190-224",
+        "tools/mouse665-windows-owner-fixture.cjs:23-55"
+      ],
+      "finding": "The same owned identity fixture is deliberately denied before65 startup. Reader checks denied/auth chronology, same authenticated account/storage directory, no automatic login/unlock/welcome UI, four retained tab IDs/URLs/cookies/local state and room/layout equality. New cold target IDs/timeOrigins differ, while live document identity stays unchanged around save/reveal. The fixture page remains served while identity API traffic is denied."
+    },
+    {
+      "id": "locked-save-and-explicit-reveal",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade.cjs:95-111,134-151",
+        "tools/mouse665-windows-account-upgrade-evidence.py:140-148,211-230",
+        "published56 desktop/mouse/passwords-ui.js:16-18,51-55",
+        "published56 desktop/mouse-password-page.cjs:7",
+        "desktop/mouse-password-manager.cjs:111-141"
+      ],
+      "finding": "The old installed application saves through actual page/CDP input and existing Save IPC. Version65 must save a second credential while locked without key fields or manager UI, keep the v1 primary unchanged and write a pending file without the known plaintext. One explicit unlock must reveal exact old/new secrets, then the old entry again, and merge pending content. Loopback HTTP and these password command return shapes are present in the actual products."
+    },
+    {
+      "id": "independent-closed-proof-inventory",
+      "result": "PASS",
+      "evidence": [
+        "tools/mouse665-windows-account-upgrade-evidence.py:18-27,44-76,235-271",
+        "tools/mouse665-windows-common.py:175-180"
+      ],
+      "finding": "The independent reader requires the exact sanitized artifact set: 16 JSON plus8 logs before the acceptance summary, including all12 entry/observed/termination JSON. The summary makes17 JSON/8 logs total, matching the committed documentation. Original source hashes, installed byte receipts and original evidence inventory are rechecked; private descriptors/tokens/vault files must remain outside the export."
+    },
+    {
+      "id": "public-persistent-capability",
+      "result": "PASS",
+      "evidence": [
+        ".github/workflows/mouse-windows-ui65.yml:28,65",
+        "infra/mouse-services/public-probe.py:88,106",
+        "tools/mouse665-windows-common.py:175-180",
+        "tools/mouse665-windows-account-upgrade-evidence.py:174-178"
+      ],
+      "finding": "The workflow now requires persistent-device capability and executes its regression. Both infra files enter the source fingerprint closure. Signed migration requires persistentDeviceSessions to be actual integer1 and an active retained fixture session; it does not promote local or modeled proofs to physical/public acceptance."
+    }
+  ],
+  "authorExecutionRecords": {
+    "source": "Existing immutable committed author files, read and rehashed; not rerun.",
+    "files": [
+      {
+        "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/README.md",
+        "gitBlob": "88b60fd72f6e67037cf85b5f833758492c0d681c",
+        "size": 3940,
+        "sha256": "6bd885947c912177efbecd15bc71f640e07e6dc608b12f09c5800705e37cf4fa",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/docs/desktop/evidence/mouse665-windows-source2-local/README.md"
+      },
+      {
+        "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/validation.json",
+        "gitBlob": "d8462fbf7fd2cff3434fe29d1aaac9aeec7b7437",
+        "size": 6824,
+        "sha256": "88915eaa90133a9089d834336f88287646d9280c978e562555dedc8647c31281",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/docs/desktop/evidence/mouse665-windows-source2-local/validation.json"
+      },
+      {
+        "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/reviewed-deltas.json",
+        "gitBlob": "2cfe11756c8655048f01883c0cb9ed18b2f0e613",
+        "size": 2675,
+        "sha256": "8f2a214320cced0aabb5106ed93141d6ca9cd27f0ebbeaa5be56d85ce3abc8ff",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/docs/desktop/evidence/mouse665-windows-source2-local/reviewed-deltas.json"
+      },
+      {
+        "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/signed56-focused.log",
+        "gitBlob": "9148be3f4dae32aa4130f154fdc76167317ad637",
+        "size": 4191,
+        "sha256": "b51ab488f91bb9d9b6ebc2f734027238a2c51b00b12cda25833110c87f8399f1",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/docs/desktop/evidence/mouse665-windows-source2-local/signed56-focused.log"
+      },
+      {
+        "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/signed56-cleanup-negative.log",
+        "gitBlob": "8af7bb658a7350f51fce51b53649967898edd86e",
+        "size": 2280,
+        "sha256": "f87b40b64d36a489edefd4299d86bbc67b5b8152c9709ab65f5de74a87aaefcb",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/docs/desktop/evidence/mouse665-windows-source2-local/signed56-cleanup-negative.log"
+      },
+      {
+        "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/readers.log",
+        "gitBlob": "f2cbf2d258be2018dc5bdc543f02be3d55bcc96e",
+        "size": 37609,
+        "sha256": "daf328b5eb7aef7b71aa21b2e67f138dc1026c7d34eae6f4295a8f7ac4bf7013",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/ca71a6452b4dfd41c8ab3590c16d245b64fb926e/docs/desktop/evidence/mouse665-windows-source2-local/readers.log"
+      }
+    ],
+    "logIdentityChecks": [
+      {
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/signed56-focused.log",
+        "size": 4191,
+        "sha256": "b51ab488f91bb9d9b6ebc2f734027238a2c51b00b12cda25833110c87f8399f1",
+        "equalsCommittedValidation": true
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/signed56-cleanup-negative.log",
+        "size": 2280,
+        "sha256": "f87b40b64d36a489edefd4299d86bbc67b5b8152c9709ab65f5de74a87aaefcb",
+        "equalsCommittedValidation": true
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-windows-source2-local/readers.log",
+        "size": 37609,
+        "sha256": "daf328b5eb7aef7b71aa21b2e67f138dc1026c7d34eae6f4295a8f7ac4bf7013",
+        "equalsCommittedValidation": true
+      }
+    ],
+    "focused": {
+      "tests": 21,
+      "reportedDurationSeconds": 0.218,
+      "result": "OK",
+      "log": "signed56-focused.log"
+    },
+    "oldCoordinatorNegative": {
+      "base": "ca4053854d4083a3b7dfab40275f342a88cb995e",
+      "expectedFailures": 2,
+      "observedFailures": 2,
+      "log": "signed56-cleanup-negative.log"
+    },
+    "fullPortable": {
+      "tests": 182,
+      "reportedDurationSeconds": 35.587,
+      "result": "OK",
+      "stage": "Before archived input/paint patches, per committed author record",
+      "log": "readers.log"
+    },
+    "authorRuntimeRecorded": {
+      "Node": "24.22.3",
+      "Python": "3.12.16"
+    },
+    "nonblockingProvenanceCaveat": {
+      "logMethod": "test_real_coordinator_requires_no_owned_helpers_after_all_four_lifetime_receipts",
+      "committedMethod": "test_real_coordinator_requires_no_owned_helpers_after_all_main_lifetime_receipts",
+      "note": "The existing focused stdout and final committed test method name differ. Preserve the stdout unchanged. This peer does not assert that the historical focused log alone demonstrates byte-identical final execution; the committed coordinator fixture models the read-phase boundary, while separate tests check all4 kernel chains."
+    }
+  },
+  "limits": [
+    "This is static code/interface review, not native source acceptance or a release approval.",
+    "The portable reader fixtures contain explicitly modeled reports and process boundaries; they do not execute the installed56/65 applications.",
+    "CDP input is explicitly distinct from the separate User32 owner acceptance. No physical-device proof is inferred.",
+    "The exact review candidate is ca71a6452b4dfd41c8ab3590c16d245b64fb926e, not an unreviewed later commit or moving worktree. Parent reports Source2 efd8b966/run47991081000 has begun; its runtime result is not claimed by this report.",
+    "No new correctness blocker was established within the requested four-file and wiring scope. A later actual installed failure must be diagnosed from its original evidence; this result does not predict native PASS."
+  ],
+  "recommendation": "No isolated code fix proposed from this review. Preserve existing author logs and proceed with the already authorized exact source CI; require actual source/modern/fresh signed56 evidence and independent full readers before any publication."
+}

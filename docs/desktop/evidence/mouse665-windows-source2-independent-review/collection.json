@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "recordedAtUTC": "2026-12-08T05:38:53.821886+00:00",
+  "status": "SCOPED_STATIC_REVIEWS_COMPLETE",
+  "baseSource": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+  "sourceRun": 47991081000,
+  "attempt": 1,
+  "wholeSourceConclusion": "failure",
+  "source2All16OriginalIntegrationFilesMatched": true,
+  "originalLogAndArchiveRetrievalOwner": "parallel Windows65 source owner; root only reused existing committed bytes and metadata",
+  "rootFetchedOriginalJobLog": false,
+  "rootFetchedNativeArtifact": false,
+  "ownerFailurePreservationCommit": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "records": [
+    {
+      "path": "retained-ca71-dependency-review.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-retained-ca71-dependency-review.json",
+      "bytes": 124712,
+      "sha256": "1ae70e4c31290a01cbd8701ad9f98b71efcc57086d48d09fe09bc36b34888522"
+    },
+    {
+      "path": "readiness-renderer-ca71-review.json",
+      "source": "/tmp/mouse65-peer-source2-readiness-renderer/peer-review-ca71.json",
+      "bytes": 12909,
+      "sha256": "52fdc59b5d81c4e705ee55620539ad85465736f3342200d0722f577371e0d5ae"
+    },
+    {
+      "path": "signed56-ca71-review.json",
+      "source": "/tmp/mouse65-signed56-peer/peer-review.json",
+      "bytes": 24377,
+      "sha256": "4caaf1c61e1943792bc94edab69113aaf1b8e2938df645344ab5cf1a1890a5db"
+    },
+    {
+      "path": "save-readiness-ae915-review.json",
+      "source": "/tmp/mouse65-peer-save-readiness/peer-review.json",
+      "bytes": 14804,
+      "sha256": "b6ee7b335b06ac6d0bc7745b6abb487af4df6549e06b1cd6f35fc42ddd7ded87"
+    },
+    {
+      "path": "api-and-adoption/source2-code-readbacks.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/source2-code-readbacks.json",
+      "bytes": 3445,
+      "sha256": "ad69f217eb25cf2d9728f2e178deca63f72456aa286f245bdd079048eef18d8c"
+    },
+    {
+      "path": "api-and-adoption/source2-commit-api.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/source2-commit-api.json",
+      "bytes": 1463,
+      "sha256": "9883fa0bf66de0fb8738fd7dd3535a5b061c13424aedd9a0b165427183ba1362"
+    },
+    {
+      "path": "api-and-adoption/source2-jobs-api.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/source2-jobs-api.json",
+      "bytes": 9338,
+      "sha256": "12ea74b705f5b2d3b150043d8314f88338d54cf56a3438074ee25f4dc696e4e6"
+    },
+    {
+      "path": "api-and-adoption/source2-runs-api.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/source2-runs-api.json",
+      "bytes": 12180,
+      "sha256": "4d0785fd597bc87c29f546d361ba391320edb13299fb809482f3d7ec01d7974c"
+    },
+    {
+      "path": "api-and-adoption/windows65_source2_named_jobs_latest.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/windows65_source2_named_jobs_latest.json",
+      "bytes": 8353,
+      "sha256": "6f93add4ae44b770400cd20bd3c9a09e3a00a2b5e7643c669c868a3dadf1d5c8"
+    },
+    {
+      "path": "api-and-adoption/windows65_source2_terminal_observation_0.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/windows65_source2_terminal_observation_0.json",
+      "bytes": 3119,
+      "sha256": "8646132c22b8980849b71b5a34db109fd2e80403bb71962ff849bdd09c8e9e33"
+    },
+    {
+      "path": "api-and-adoption/windows65_source2_terminal_observation_1.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/windows65_source2_terminal_observation_1.json",
+      "bytes": 26485,
+      "sha256": "2c3504a20b188a5e5bf74581dad078fdf77adfdcaabed5716b508b32ac36db3e"
+    },
+    {
+      "path": "api-and-adoption/windows65_source2_terminal_observation_2.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-handoff-observation/windows65_source2_terminal_observation_2.json",
+      "bytes": 1609,
+      "sha256": "9af8edaf7f811b50b75577b35791d051527d947a708dc0f5f0c0a43f6f417ac1"
+    },
+    {
+      "path": "windows65-latest-adoption-observation.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-latest-adoption-observation.json",
+      "bytes": 3745,
+      "sha256": "8a8765d71bcc4cf1080feb58322de6a9e53da93b7af16cca16fef963e8ed020b"
+    },
+    {
+      "path": "owner-preserved-source2/README.md",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/README.md",
+      "bytes": 3054,
+      "sha256": "944bc807b8260a40b67887ab7de6da07daaba8410046f8f8531538f8b978e1c1"
+    },
+    {
+      "path": "owner-preserved-source2/artifacts.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/artifacts.json",
+      "bytes": 2526,
+      "sha256": "6368222b1107ae14cd358f5749d624ae221d7d983c94c3b4321c6ca09c40bea2"
+    },
+    {
+      "path": "owner-preserved-source2/dispatch-node.log",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/dispatch-node.log",
+      "bytes": 6006,
+      "sha256": "d6b926de642d5333359d695167829a24ce5f4fc3e72ff8b0b37f345eef12d38b"
+    },
+    {
+      "path": "owner-preserved-source2/dispatch-reader.log",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/dispatch-reader.log",
+      "bytes": 2282,
+      "sha256": "92cc25fea55459f57c0bebe59dd0ea4ba20515c8617c44a13b4f81eef74ca196"
+    },
+    {
+      "path": "owner-preserved-source2/jobs.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/jobs.json",
+      "bytes": 7666,
+      "sha256": "d4c0f960c05c444d75930ed5f8a4d707927697a5b45f2117c22793c7eb096f88"
+    },
+    {
+      "path": "owner-preserved-source2/layout-flow-original.cjs",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/layout-flow-original.cjs",
+      "bytes": 21637,
+      "sha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2"
+    },
+    {
+      "path": "owner-preserved-source2/mouse-641-workspace-write.log",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/mouse-641-workspace-write.log",
+      "bytes": 4840,
+      "sha256": "0dc57a59367c86e5dedc9e22348d549ccec732dc05fdf07946009f8c7bbd9d2c"
+    },
+    {
+      "path": "owner-preserved-source2/mouse-641-workspace.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/mouse-641-workspace.json",
+      "bytes": 88655,
+      "sha256": "c2c359fe7bf464206e7c9e94b3b83f3a0c92a741d8e76ae7ddac9d1483aaff49"
+    },
+    {
+      "path": "owner-preserved-source2/native-summary.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/native-summary.json",
+      "bytes": 313468,
+      "sha256": "73af636629bb52a62291e5703f8b1d6780eabd8ad1dafffed0f1f163220e47c8"
+    },
+    {
+      "path": "owner-preserved-source2/primary-job.log",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/primary-job.log",
+      "bytes": 110243,
+      "sha256": "019db2ba81ab46daa3ec926b4f725ad052d2ff481564aa0bdf78623f1cf5241a"
+    },
+    {
+      "path": "owner-preserved-source2/root-readback.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/root-readback.json",
+      "bytes": 66670,
+      "sha256": "82ec9bd06db904f6b32f37815c381ea9d0000ac707d787ffbc88473ee1a79eb2"
+    },
+    {
+      "path": "owner-preserved-source2/validation.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/validation.json",
+      "bytes": 3151,
+      "sha256": "be8e72d671819e4a759c5a02195436c5cf15a189e690e819de1e886f2278253a"
+    },
+    {
+      "path": "owner-preserved-source2/whole-run.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/whole-run.json",
+      "bytes": 12148,
+      "sha256": "1ffa649404971b4906948b675b2807f1ec02c7dc6eb4a4560b7e49aa295e69c3"
+    },
+    {
+      "path": "owner-preserved-source2/zip-integrity.json",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:docs/desktop/evidence/mouse665-windows-source2-failure/zip-integrity.json",
+      "bytes": 71238,
+      "sha256": "6b73ffbe8e79f3860a164122a06422fe0cd672e5cbc79599cd40affa4160a786"
+    },
+    {
+      "path": "windows65-source2-641-review.json",
+      "source": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-641-review.json",
+      "bytes": 23326,
+      "sha256": "ae536340e0003088d59872c2ea37af0f6dd0812e47eacc19ce61c1685f84cf8a"
+    },
+    {
+      "path": "owner-correction-641/desktop/mouse-641-layout-flow.cjs",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:desktop/mouse-641-layout-flow.cjs",
+      "bytes": 22160,
+      "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e"
+    },
+    {
+      "path": "owner-correction-641/desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "bytes": 35478,
+      "sha256": "55b35ce4192a09eec5c534ebc3131d92e8c703610fe55e108eaa8a69e1921982"
+    },
+    {
+      "path": "owner-correction-641/desktop/mouse-room-tabs.test.cjs",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:desktop/mouse-room-tabs.test.cjs",
+      "bytes": 34112,
+      "sha256": "9957ac29d239b7865bbb7083cc32c7b4eee3c6ff3c1f6ed68b63b3a2b4df649b"
+    },
+    {
+      "path": "owner-correction-641/tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "bytes": 68885,
+      "sha256": "d86f33b77301556d4571eb81b0403c5e68f02a39af701dc1d9710d9d9077e4e8"
+    },
+    {
+      "path": "owner-correction-641/tools/test_mouse665_windows_retained_641_workspace.py",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888:tools/test_mouse665_windows_retained_641_workspace.py",
+      "bytes": 10909,
+      "sha256": "5bbba5c65febfa0ad9fcf4971b8ed78f2c23b4b783e06450c80563ef676f8ece"
+    }
+  ],
+  "publicationReady": false,
+  "source2NativeAccepted": false
+}

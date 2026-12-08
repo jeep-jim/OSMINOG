@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: ordinary outside-tab preview closes its drawer without changing the saved table · darwin
+ok 1 - ordinary outside-tab preview closes its drawer without changing the saved table · darwin
+  ---
+  duration_ms: 14.158767
+  type: 'test'
+  ...
+# Subtest: ordinary outside-tab preview closes its drawer without changing the saved table · win32
+ok 2 - ordinary outside-tab preview closes its drawer without changing the saved table · win32
+  ---
+  duration_ms: 6.758295
+  type: 'test'
+  ...
+# Subtest: a pending old row preview cannot close a newly reopened drawer in the same room · darwin
+ok 3 - a pending old row preview cannot close a newly reopened drawer in the same room · darwin
+  ---
+  duration_ms: 5.405843
+  type: 'test'
+  ...
+# Subtest: a pending old row preview cannot close a newly reopened drawer in the same room · win32
+ok 4 - a pending old row preview cannot close a newly reopened drawer in the same room · win32
+  ---
+  duration_ms: 8.362934
+  type: 'test'
+  ...
+# Subtest: room count uses 99+ at one hundred and partition excludes side tabs and stale foreign-room snapshots
+ok 5 - room count uses 99+ at one hundred and partition excludes side tabs and stale foreign-room snapshots
+  ---
+  duration_ms: 0.461166
+  type: 'test'
+  ...
+# Subtest: placement fills empty unpinned panes, respects pins and cannot split beyond twelve
+ok 6 - placement fills empty unpinned panes, respects pins and cannot split beyond twelve
+  ---
+  duration_ms: 0.384169
+  type: 'test'
+  ...
+# Subtest: the Windows64 installed drag retains the native chooser placement so its source remains in the real room strip
+ok 7 - the Windows64 installed drag retains the native chooser placement so its source remains in the real room strip
+  ---
+  duration_ms: 10.245754
+  type: 'test'
+  ...
+# Subtest: the legacy fixture reset reproduces the missing drag source under the current placed-only room strip
+ok 8 - the legacy fixture reset reproduces the missing drag source under the current placed-only room strip
+  ---
+  duration_ms: 4.380868
+  type: 'test'
+  ...
+# Subtest: the actual Windows65 installed caller reaches native split, chooser and held insertion with matching renderer ownership
+ok 9 - the actual Windows65 installed caller reaches native split, chooser and held insertion with matching renderer ownership
+  ---
+  duration_ms: 4.010269
+  type: 'test'
+  ...
+# Subtest: the exact failed Source2 layout flow rejects its actual65 caller before any split or native input
+ok 10 - the exact failed Source2 layout flow rejects its actual65 caller before any split or native input
+  ---
+  duration_ms: 3.890949
+  type: 'test'
+  ...
+# Subtest: current placed insertion rejects unscoped65, mismatched renderer and unsupported callers before touching layout
+ok 11 - current placed insertion rejects unscoped65, mismatched renderer and unsupported callers before touching layout
+  ---
+  duration_ms: 13.583108
+  type: 'test'
+  ...
+# Subtest: late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer · darwin
+ok 12 - late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer · darwin
+  ---
+  duration_ms: 11.628941
+  type: 'test'
+  ...
+# Subtest: late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer · win32
+ok 13 - late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer · win32
+  ---
+  duration_ms: 9.629715
+  type: 'test'
+  ...
+# Subtest: list view reads no frames and tile requests remain bounded without changing room membership or placement · darwin
+ok 14 - list view reads no frames and tile requests remain bounded without changing room membership or placement · darwin
+  ---
+  duration_ms: 7.436457
+  type: 'test'
+  ...
+# Subtest: list view reads no frames and tile requests remain bounded without changing room membership or placement · win32
+ok 15 - list view reads no frames and tile requests remain bounded without changing room membership or placement · win32
+  ---
+  duration_ms: 8.323614
+  type: 'test'
+  ...
+# Subtest: locale fixture driver retains its pending host task and waits for the exact tab before changing locale once
+ok 16 - locale fixture driver retains its pending host task and waits for the exact tab before changing locale once
+  ---
+  duration_ms: 1.901958
+  type: 'test'
+  ...
+# Subtest: locale fixture driver propagates a delayed host rejection without retrying or changing locale
+ok 17 - locale fixture driver propagates a delayed host rejection without retrying or changing locale
+  ---
+  duration_ms: 1.33246
+  type: 'test'
+  ...
+# Subtest: locale fixture driver propagates synchronous host and locale errors without retrying
+ok 18 - locale fixture driver propagates synchronous host and locale errors without retrying
+  ---
+  duration_ms: 1.444799
+  type: 'test'
+  ...
+# Subtest: locale fixture driver cannot treat a pending task timeout or wrong host acknowledgement as success
+ok 19 - locale fixture driver cannot treat a pending task timeout or wrong host acknowledgement as success
+  ---
+  duration_ms: 1.613854
+  type: 'test'
+  ...
+# Subtest: Windows64 installed footer returns through the actual room drawer and preserves its saved grid
+ok 20 - Windows64 installed footer returns through the actual room drawer and preserves its saved grid
+  ---
+  duration_ms: 26.786173
+  type: 'test'
+  ...
+# Subtest: Windows64 retained room route refuses foreign scope, missing controls and unrelated state changes
+ok 21 - Windows64 retained room route refuses foreign scope, missing controls and unrelated state changes
+  ---
+  duration_ms: 92.097781
+  type: 'test'
+  ...
+# Subtest: the installed native app selects the current room contract without a renderer fallback
+ok 22 - the installed native app selects the current room contract without a renderer fallback
+  ---
+  duration_ms: 0.664302
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 374.313556

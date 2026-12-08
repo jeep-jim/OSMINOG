@@ -1,0 +1,101 @@
+{
+  "source": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+  "verified": [
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "bytes": 29304,
+      "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "bytes": 8224,
+      "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "bytes": 20059,
+      "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "bytes": 8747,
+      "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "bytes": 16260,
+      "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "bytes": 26233,
+      "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "bytes": 34272,
+      "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "bytes": 18387,
+      "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "bytes": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec",
+      "candidateMatches": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40514,
+      "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363",
+      "candidateMatches": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+      "candidateMatches": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "bytes": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+      "candidateMatches": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 48446,
+      "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8",
+      "candidateMatches": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_input_observations.py",
+      "bytes": 27905,
+      "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a",
+      "candidateMatches": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "bytes": 71286,
+      "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d",
+      "candidateMatches": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_dispatch.py",
+      "bytes": 95728,
+      "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37",
+      "candidateMatches": true
+    }
+  ]
+}

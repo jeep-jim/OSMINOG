@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "kind": "mouse65-readiness-renderer-scoped-peer-review",
+  "reviewer": "/root/macos_audit",
+  "recordedAtUTC": "2026-12-08T05:20:33.585534+00:00",
+  "verdict": "SCOPED_PASS",
+  "blockers": [],
+  "source": {
+    "repository": "jeep-jim/OSMINOG",
+    "localObjectStore": "/tmp/mouse65-windows-release",
+    "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+    "soleParent": "c559c8a12870801652be307e06ae60392c96e02f",
+    "tree": "84dbd9ff60d18440af553a7a8619812bc68a3eb6",
+    "subject": "Require actual signed Windows56 account upgrade and repair Source1 verification closure",
+    "reviewScope": "Only the five files below and the necessary existing source/failure/test linkage; not the full 39-path commit."
+  },
+  "files": [
+    {
+      "path": "infra/mouse-services/public-probe.py",
+      "size": 6621,
+      "sha256": "20da3dd3d0dacf1c77d5cfb68c8baa7ebc1fa515868061492da47addd11ed989",
+      "gitBlob": "23158d37775afb40552ef758e83a1cd425731a12",
+      "base": {
+        "size": 5780,
+        "sha256": "9d9865dd78ffe299599d91946ede04a545a43c02b3ed9727208c331467d54836",
+        "gitBlob": "536c2085e2033656cfd980ca86a9e561171ec2fd"
+      }
+    },
+    {
+      "path": "infra/mouse-services/test_public_probe65.py",
+      "size": 3616,
+      "sha256": "35e72a25826d2ec3ae6a3bed434414b7ebe90255862e88f9c37da80f534cbdf0",
+      "gitBlob": "1ea914ccefbd021d971b31be9143c7ca9c652d55",
+      "base": null
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 15890,
+      "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30",
+      "gitBlob": "b258b56102f534ed95ace3dced7fd90226d1bdc8",
+      "base": {
+        "size": 15691,
+        "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12",
+        "gitBlob": "8aa16bfbdfde584f1cfbf28db108ac58c100f314"
+      }
+    },
+    {
+      "path": "tools/mouse-settings-overlay-ui-check.cjs",
+      "size": 55266,
+      "sha256": "2309c73f4f9657e5fd05a05bddee5765ea85a61d0701e638c04f538585eb112f",
+      "gitBlob": "54a24401ca146bba9e32e795d75e11f345193e4a",
+      "base": {
+        "size": 55257,
+        "sha256": "34d0a686676eeb540f5632f768d7e7c003a309c37992b6ccc7e6a03c6ed8a8e1",
+        "gitBlob": "708c21faf7f6a28f0a5e4a975bd6fcc6b217918b"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "size": 8875,
+      "sha256": "435248baa926a7d101e03db047efbe8e542d7813697713210382f4b889b6b0c8",
+      "gitBlob": "296e7558902f5a07874c288d0003ba46d00e61bb",
+      "base": {
+        "size": 7565,
+        "sha256": "768817f1dafa29750ea64a20add694e552bdfccc3bfb0eff5e0b7fd19db09938",
+        "gitBlob": "d154cc2a744fdddaaedcbbec853c1b6ca4f6b981"
+      }
+    }
+  ],
+  "failureBinding": {
+    "source": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+    "runId": 47987054655,
+    "attempt": 1,
+    "conclusion": "failure",
+    "evidenceCommit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+    "evidenceDirectory": "docs/desktop/evidence/mouse665-windows-source1-failure",
+    "access": "Read only existing committed Git objects, without requesting original logs or archives again.",
+    "jobs": [
+      {
+        "id": 147209957186,
+        "name": "Mouse65 public identity and file rendezvous readiness",
+        "conclusion": "failure"
+      },
+      {
+        "id": 147209956840,
+        "name": "Mouse65 Windows renderer and retained profile contracts",
+        "conclusion": "failure"
+      },
+      {
+        "id": 147210954764,
+        "name": "Mouse65 installed Windows x64 modern runner",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 147210955250,
+        "name": "Mouse65 installed Windows x64 editing tools",
+        "conclusion": "skipped"
+      }
+    ],
+    "pins": {
+      "README.md": {
+        "size": 2658,
+        "sha256": "f12b260c40db8daccfbdd5f70e5b6a4c50b41f28e2cd344cb4c137532c3c1035"
+      },
+      "manifest.json": {
+        "size": 1592,
+        "sha256": "23c4d21aa4ee2621ffa4aa6ed1a1efd538b0c8decdf0b825c3e517c202ef159f"
+      },
+      "public-readiness-job.log": {
+        "size": 12973,
+        "sha256": "3cb4ede581c8fb8afc020590cc5b46ee6ad557d93b63498f0195eb7484f99822"
+      },
+      "renderer-job.log": {
+        "size": 138746,
+        "sha256": "3c2b1acfa65e4af11d4df0d7e2b5e3b1dea8ac33b377e3e1915690944da99571"
+      },
+      "ui.log": {
+        "size": 830,
+        "sha256": "809d97d3e1fdaa0dc35e48d4b519f2a8f0bc17681fa34443530bfe44bd47c6de"
+      },
+      "whole-run.json": {
+        "size": 13449,
+        "sha256": "d5dec6e88d56ac9d6059ee252963ab60c174f0894af6aa016b9e68d84570afdc"
+      },
+      "jobs.json": {
+        "size": 4488,
+        "sha256": "0e19a543b75cf11e25678cd281c96738f5289d93daf48890220b616aa6438dd9"
+      }
+    },
+    "observations": [
+      {
+        "location": "public-readiness-job.log:118-124",
+        "fact": "The actual command supplied --require-connections and --require-avatars; argparse listed only --output and --require-ready, rejected both arguments, and exited with code 2 before main could issue HTTP requests."
+      },
+      {
+        "location": "public-readiness-job.log:137",
+        "fact": "Artifact upload then failed because the readiness JSON was never created."
+      },
+      {
+        "location": "ui.log",
+        "fact": "The actual renderer failed with ERR_ASSERTION unsupported settings fixture version at mouse-settings-overlay-ui-check.cjs:7. The preserved original log reports Node.js v22.23.5."
+      }
+    ]
+  },
+  "source1DependencyDistinction": {
+    "source1Probe": {
+      "size": 4083,
+      "sha256": "e0da3e9260204003e1787818a82f4491e15c8038675cd3917c1e6001c893331f",
+      "gitBlob": "d35933e74d45ba70cbd5c808870f092c156757b8"
+    },
+    "fact": "The actual remote Source1 infra probe differs from local parent c559. Therefore the Source1 cause was checked against immutable ff96, not inferred solely from c559-to-ca71 diff.",
+    "source1OtherScopedPreimages": "The workflow, settings entry and renderer test are byte-identical between ff96 and c559; the new public-probe test is absent from both.",
+    "macSourceReuse": {
+      "commit": "e6366717cb31142fd0156ce50abce05f161321ce",
+      "paths": [
+        "infra/mouse-services/public-probe.py",
+        "infra/mouse-services/test_public_probe65.py"
+      ],
+      "bothFilesByteIdenticalToCandidate": true,
+      "verification": "Full existing local Git objects were read and SHA-256/byte counts/Git blobs compared."
+    }
+  },
+  "reviewFindings": [
+    {
+      "id": "public-cli-and-capability",
+      "verdict": "PASS",
+      "locations": [
+        "infra/mouse-services/public-probe.py:82-121",
+        ".github/workflows/mouse-windows-ui65.yml:28"
+      ],
+      "facts": [
+        "The parser accepts every flag supplied by the actual readiness workflow.",
+        "Persistent sessions readiness requires status 200, the exact pinned issuer, and type(value) is int with value exactly 1; bool, float, string, missing and other versions cannot satisfy that predicate.",
+        "The new capability is optional for callers that do not request it; the new workflow explicitly requires it along with the existing connection and avatar requirements.",
+        "The JSON receipt is written before readiness refusal; fixed anonymous GET/STUN paths and zero-account/room/upload fields remain."
+      ]
+    },
+    {
+      "id": "public-tests-and-wiring",
+      "verdict": "PASS",
+      "locations": [
+        "infra/mouse-services/test_public_probe65.py:16-67",
+        ".github/workflows/mouse-windows-ui65.yml:57-65"
+      ],
+      "facts": [
+        "The new tests invoke the actual probe.main, mock only the network boundary, and read its actual JSON output.",
+        "They cover exact-capability acceptance, malformed/missing/version/type values, wrong issuer, HTTP status failure and retained callers without the new option.",
+        "The workflow runs the new suite from desktop using ../infra/mouse-services; this relative path resolves to the actual sibling infra directory."
+      ]
+    },
+    {
+      "id": "settings-version-route",
+      "verdict": "PASS",
+      "locations": [
+        "tools/mouse665-windows-renderer.cjs:6-10,58-62",
+        "tools/mouse-settings-overlay-ui-check.cjs:7,10,19,90,433"
+      ],
+      "facts": [
+        "The actual65 renderer dispatches the settings entry with MOUSE_UI_PLATFORM=win32 and MOUSE_UI_VERSION=6.0.65.",
+        "The entry adds only exact 6.0.65 to the existing allowlist; deleting that one addition reconstructs the entire c559 file byte for byte.",
+        "The accepted version is propagated into the real fixture native.version and checked in the visible version observation and summary.",
+        "All existing renderer assertions, geometry, PNG collection, sandbox and native-false boundaries remain outside the one-line edit."
+      ]
+    },
+    {
+      "id": "settings-regression",
+      "verdict": "PASS",
+      "locations": [
+        "tools/test_mouse665_windows_renderer_evidence.py:24-41",
+        ".github/workflows/mouse-windows-ui65.yml:61"
+      ],
+      "facts": [
+        "The new method extracts and executes the actual shipped admission statement using Node VM; it does not test a copied allowlist.",
+        "Positive cases retain 6.0.61 through 6.0.65; no environment value retains the old 6.0.61 default; 6.0.60, 6.0.66, 6.0.650 and win32 refuse.",
+        "The empty string is intentionally not treated as an invalid value because the existing logical-OR default retains its legacy behavior.",
+        "Removing the new 1310-byte method reconstructs the entire old test file; the seven previous test methods are byte-preserved.",
+        "The unchanged mandatory test_mouse665_windows*.py glob selects this file."
+      ]
+    },
+    {
+      "id": "source-byte-closure",
+      "verdict": "PASS",
+      "locations": [
+        "tools/mouse665-windows-common.py:175-187"
+      ],
+      "facts": [
+        "The exact candidate source_paths lists both infra/mouse-services/public-probe.py and infra/mouse-services/test_public_probe65.py in addition to the existing source and workflow paths.",
+        "The scope does not claim the full source commit or the separate account-upgrade changes were reviewed."
+      ]
+    }
+  ],
+  "supportingSourcePins": {
+    "tools/mouse665-windows-renderer.cjs": {
+      "size": 5833,
+      "sha256": "cd7724363b24c1712fd67a200a1ad7d85e45b3ccf0fb4549eb40b7d149537c56"
+    },
+    "tools/mouse665-windows-common.py": {
+      "size": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+    }
+  },
+  "existingExecutionEvidence": {
+    "directory": "docs/desktop/evidence/mouse665-windows-source2-local",
+    "commit": "ca71a6452b4dfd41c8ab3590c16d245b64fb926e",
+    "readme": {
+      "size": 3940,
+      "sha256": "6bd885947c912177efbecd15bc71f640e07e6dc608b12f09c5800705e37cf4fa"
+    },
+    "validation": {
+      "size": 6824,
+      "sha256": "88915eaa90133a9089d834336f88287646d9280c978e562555dedc8647c31281"
+    },
+    "logs": [
+      {
+        "path": "public-probe.log",
+        "size": 576,
+        "sha256": "4da77ac2e377504539c27933d750c2692bf5788d02ef392263e39c04bf3056d4",
+        "observedResult": "3 tests, OK",
+        "elapsedSeconds": 0.007
+      },
+      {
+        "path": "renderer-refusals.log",
+        "size": 1766,
+        "sha256": "56ac0e32f59795ca59421b9d19edd8599a80c098f90f2bc653e48716cb6c5df0",
+        "observedResult": "8 tests, OK",
+        "elapsedSeconds": 0.296
+      }
+    ],
+    "candidatePinsMatchCommittedValidation": true,
+    "runtimeReportedByAuthorReadme": {
+      "node": "24.22.3",
+      "python": "3.12.16"
+    },
+    "reviewerExecutedTests": false,
+    "note": "These are already committed original test logs read and hashed during review, not new reviewer executions. The two logs do not prove Chromium/native Windows/public service acceptance."
+  },
+  "limits": {
+    "wholeSourceAccepted": false,
+    "nativeWindowsVerified": false,
+    "newChromiumExecuted": false,
+    "newPublicHTTPExecuted": false,
+    "testsRerun": false,
+    "originalLogsOrArchivesFetched": false,
+    "sourceOrWorktreeEdits": false,
+    "gitRefOrCIChanges": false,
+    "credentialsAccessed": false,
+    "existingNewMacWorkModified": false,
+    "conclusion": "The observed Source1 readiness dependency and renderer admission defects are addressed in the reviewed code. This scoped result is not acceptance of Source2, all nine renderer families, installed Windows, migration, or publication."
+  },
+  "postReviewRootReportedStatus": {
+    "attribution": "Root message after the scoped review; not independently refreshed by this reviewer.",
+    "source2": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+    "runId": 47991081000,
+    "reported": "Includes all16 integration files byte-exact; public/UI jobs already SUCCESS and primary native compiling.",
+    "changesScopedVerdict": false
+  }
+}
