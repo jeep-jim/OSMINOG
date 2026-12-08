@@ -7,14 +7,16 @@ const flags=['--mouse-659-avatar-smoke','--mouse-659-avatar-read'];
 function guard(name){
  const body=code.match(new RegExp('static bool '+name+'\\(\\)\\{([\\s\\S]*?)\\n\\}'))?.[1];assert.ok(body);
  const expression=body.match(/return ([\s\S]*?);/)[1].replace('std::strcmp(ci,"true")==0','ci==="true"')
+  .replace(/\[NSBundle\.mainBundle\.infoDictionary\[@"CFBundleShortVersionString"\] isEqualToString:@"([0-9.]+)"\]/g,(_,version)=>'version==='+JSON.stringify(version))
   .replace(/\[NSProcessInfo\.processInfo\.arguments containsObject:@"([^"]+)"\]/g,(_,flag)=>'args.includes('+JSON.stringify(flag)+')');
- return vm.runInNewContext('(ci,profile,args)=>!!('+expression+')');
+ return vm.runInNewContext('(ci,profile,args,version="6.0.65")=>!!('+expression+')');
 }
 test('avatar write/read use exact existing CI/profile input and observation boundaries',()=>{
  for(const name of ['nativeInputProbeAllowed','nativePresentationProbeAllowed']){
   const allowed=guard(name);
   for(const flag of flags){
    assert.equal(allowed('true','/owned/avatar-fixture',[flag]),true);
+   for(const version of ['6.0.59','6.0.64','6.0.65'])assert.equal(allowed('true','/owned/avatar-fixture',[flag],version),true,'Retained avatar input remains available in '+version);
    for(const ci of [null,'','false','TRUE','1'])assert.equal(allowed(ci,'/owned/avatar-fixture',[flag]),false);
    for(const profile of [null,'','relative/profile','C:\\profile'])assert.equal(allowed('true',profile,[flag]),false);
    for(const changed of [flag+'=1',flag+'-extra','prefix'+flag])assert.equal(allowed('true','/owned/avatar-fixture',[changed]),false);

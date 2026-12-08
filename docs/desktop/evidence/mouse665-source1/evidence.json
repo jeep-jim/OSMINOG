@@ -1,0 +1,39 @@
+{
+  "source": "7068283bbc60f427b7de97e4fcb5bb4c4c987f06",
+  "run": 47974845552,
+  "attempt": 1,
+  "conclusion": "failure",
+  "jobs": {
+    "public-readiness": {
+      "id": 147169596836,
+      "conclusion": "success"
+    },
+    "tv-contracts": {
+      "id": 147169597284,
+      "conclusion": "failure"
+    },
+    "mouse-arm64": {
+      "id": 147169718445,
+      "conclusion": "skipped"
+    }
+  },
+  "artifact": {
+    "id": 16128648687,
+    "name": "mouse65-tv-contracts-1",
+    "size": 6479,
+    "sha256": "86b091e06b996267ed4cee963cfc1a6d18b483056576bad61e9fddd6eea1d453",
+    "members": {
+      "native-pointer-contracts.log": {
+        "size": 22806,
+        "sha256": "026c96e8255ab3de4849ecf55bfb08a0ed7b923c58653637cc05f454750fb14f"
+      },
+      "update-driver.log": {
+        "size": 3844,
+        "sha256": "ee39c57e637519dec9805d70be05cd78e8ec73b16a4d06556e594a2bdf1fc32c"
+      }
+    }
+  },
+  "failure": "Retained native input allowlist expected no Mac65-only owner/fullscreen flags; 68 of 69 pointer contracts passed. Installed Mac65 did not run.",
+  "candidateAccepted": false,
+  "publicChannelChanged": false
+}

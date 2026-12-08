@@ -163,7 +163,9 @@ class MouseAccountClient{
    catch(retryError){if(retryError.status===401){current();await this.rejectSession(retryError,serial,id,retryTokens);}throw retryError;}
   }
  }
- async restore(){await this.ready;if(this.tokens&&(this.tokens.accessExpiresAt<=this.now()+30000||!this.snapshot())){try{await this.refresh();}catch{} }return this.state();}
+ // Background/manual synchronization also refreshes signed presentation from
+ // another device. startupAccess() stays entirely local and never waits here.
+ async restore(){await this.ready;if(this.tokens){try{await this.refresh();}catch{} }return this.state();}
  async startupAccess(activeId,{retry=false}={}){
   if(activeId!==null)accountId(activeId);
   const serial=this.logoutSerial,epoch=this.epoch;

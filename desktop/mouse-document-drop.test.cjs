@@ -178,7 +178,7 @@ test('document renderer diagnostics bound script and console retention while kee
 });
 function pendingNativeClose(){
  const text=fsSync.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8');
- const functions=[text.match(/ const safe=fn=>[^\n]+/)[0],text.match(/ async function showClassic\(id\)\{[^\n]+/)[0],text.match(/ function returnToGrid\(\)\{[^\n]+/)[0],text.slice(text.indexOf(' async function removePane(id){'),text.indexOf('\n async function activateDesktopTab'))].join('\n');
+ const functions=[text.match(/ const safe=fn=>[^\n]+/)[0],text.match(/ async function showClassic\(id,\{remember=true\}=\{\}\)\{[^\n]+/)[0],text.match(/ function returnToGrid\(\)\{[^\n]+/)[0],text.slice(text.indexOf(' async function removePane(id){'),text.indexOf('\n async function activateDesktopTab'))].join('\n');
  let release,entered,originalResult;const pending=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{entered=resolve;}),records=new Set(['document']),calls=[];
  const model={classicTabId:'document',desktopId:'room',viewRequest:0,focusPane:'',focusAI:false,switching:false,state:{tabs:[{id:'page',lane:'main'},{id:'document',lane:'main'}]}};
  const button={},document={body:{dataset:{viewMode:'classic'}},querySelector:selector=>selector==='close'?button:selector.includes('data-pane=p0')&&model.classicTabId?{getBoundingClientRect:()=>({x:0,y:74,right:1024,bottom:643})}:null,querySelectorAll:()=>model.classicTabId==='document'?[{}]:[]};
@@ -197,13 +197,15 @@ function pendingNativeClose(){
 }
 test('the original close promise prevents a late returnToGrid from replacing the next Finder guest',async()=>{
  const old=pendingNativeClose(),event={isTrusted:true};const oldWork=old.button.onclick(event);await old.started;assert.equal(old.records.size,0);
- assert.equal(await old.context.showClassic('page'),true);assert.equal(old.model.classicTabId,'page');old.release();await oldWork;
+ assert.equal(await old.context.showClassic('page',{remember:false}),true);assert.equal(old.model.classicTabId,'page');old.release();await oldWork;
  assert.equal(old.model.classicTabId,'','The original close still returns to the grid after early service deletion');
  assert.throws(()=>old.context.document.querySelector('#stage .pane[data-pane=p0] .page-slot').getBoundingClientRect(),/getBoundingClientRect/);
  const current=pendingNativeClose();current.context.observeDocumentClose('close');const work=current.button.onclick(event);assert.equal(work,current.originalResult);await current.started;
  assert.equal(current.records.size,0);assert.equal(current.model.classicTabId,'');assert.equal(current.context.document.body.dataset.viewMode,'grid');assert.equal(current.ready(),false,'Even restored model/DOM cannot bypass the pending original handler');assert.equal(current.context.readClassicSlot(),null);
  current.release();await work;assert.equal(current.ready(),true);assert.equal(current.calls.length,1);assert.equal(current.calls[0].receiver,current.button);assert.equal(current.calls[0].event,event);
- assert.equal(await current.context.showClassic('page'),true);await Promise.resolve();assert.equal(current.model.classicTabId,'page');assert.deepEqual(JSON.parse(JSON.stringify(current.context.readClassicSlot())),{x:0,y:74,width:1024,height:569});
+ assert.equal(await current.context.showClassic('page',{remember:false}),true);await Promise.resolve();assert.equal(current.model.classicTabId,'page');assert.deepEqual(JSON.parse(JSON.stringify(current.context.readClassicSlot())),{x:0,y:74,width:1024,height:569});
+ // This ordering fixture uses the explicit no-preview route. Preview capture
+ // has independent coverage and is not part of the original close promise.
  // isTrusted above is explicitly a unit-fixture value. Installed acceptance
  // still obtains the event from the existing CGEvent click and native ledger.
 });

@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: only actual published Mac63 selects native64
+ok 1 - only actual published Mac63 selects native64
+  ---
+  duration_ms: 3.051842
+  type: 'test'
+  ...
+# Subtest: the serialized installed-window guard accepts63 and rejects unrelated versions
+ok 2 - the serialized installed-window guard accepts63 and rejects unrelated versions
+  ---
+  duration_ms: 5.695751
+  type: 'test'
+  ...
+# Subtest: recorded 47 CI geometry fits without becoming work-area maximized
+ok 3 - recorded 47 CI geometry fits without becoming work-area maximized
+  ---
+  duration_ms: 0.621119
+  type: 'test'
+  ...
+# Subtest: actual preparation algorithm settles a normal inset and validates renderer geometry
+ok 4 - actual preparation algorithm settles a normal inset and validates renderer geometry
+  ---
+  duration_ms: 0.715058
+  type: 'test'
+  ...
+# Subtest: recorded59 persistent zoomed frame is placed before the strict normal-mode readback
+ok 5 - recorded59 persistent zoomed frame is placed before the strict normal-mode readback
+  ---
+  duration_ms: 3.876391
+  type: 'test'
+  ...
+# Subtest: fitting never makes a still-maximized predecessor eligible for native clicks
+ok 6 - fitting never makes a still-maximized predecessor eligible for native clicks
+  ---
+  duration_ms: 2.97598
+  type: 'test'
+  ...
+# Subtest: serialized placement still refuses fullscreen, undersized and offscreen frames
+ok 7 - serialized placement still refuses fullscreen, undersized and offscreen frames
+  ---
+  duration_ms: 3.984431
+  type: 'test'
+  ...
+# Subtest: maximized or invisible predecessor still fails before any native click
+ok 8 - maximized or invisible predecessor still fails before any native click
+  ---
+  duration_ms: 0.241768
+  type: 'test'
+  ...
+# Subtest: unchanged minimum size that cannot fit a normal window fails closed
+ok 9 - unchanged minimum size that cannot fit a normal window fails closed
+  ---
+  duration_ms: 0.33777
+  type: 'test'
+  ...
+# Subtest: profile probe permits only actual Mac63 baseline and Mac64 candidate
+ok 10 - profile probe permits only actual Mac63 baseline and Mac64 candidate
+  ---
+  duration_ms: 1.313592
+  type: 'test'
+  ...
+# Subtest: avatar observer only reads state in the actual published63 test shell
+ok 11 - avatar observer only reads state in the actual published63 test shell
+  ---
+  duration_ms: 1.572756
+  type: 'test'
+  ...
+# Subtest: native first-run preparation observes modal, preserves identity and keeps its own ledger
+ok 12 - native first-run preparation observes modal, preserves identity and keeps its own ledger
+  ---
+  duration_ms: 0.925479
+  type: 'test'
+  ...
+# Subtest: a profile without a pending choice gets no synthetic dismissal or capture
+ok 13 - a profile without a pending choice gets no synthetic dismissal or capture
+  ---
+  duration_ms: 0.322687
+  type: 'test'
+  ...
+# Subtest: a normal open picker or an existing avatar cannot be treated as a first-run offer
+ok 14 - a normal open picker or an existing avatar cannot be treated as a first-run offer
+  ---
+  duration_ms: 0.648469
+  type: 'test'
+  ...
+# Subtest: a pending flag alone does not authorize dismissal without an observed modal
+ok 15 - a pending flag alone does not authorize dismissal without an observed modal
+  ---
+  duration_ms: 0.332992
+  type: 'test'
+  ...
+# Subtest: failed native skip, altered identity and a still-open dialog fail closed
+ok 16 - failed native skip, altered identity and a still-open dialog fail closed
+  ---
+  duration_ms: 0.800834
+  type: 'test'
+  ...
+# Subtest: rejected target diagnostics keep the real clipping reason and open dialog observation
+ok 17 - rejected target diagnostics keep the real clipping reason and open dialog observation
+  ---
+  duration_ms: 0.285422
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.437994
