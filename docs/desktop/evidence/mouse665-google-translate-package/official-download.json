@@ -1,0 +1,35 @@
+{
+  "format": "CRX3",
+  "extensionId": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+  "bytes": 1156366,
+  "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+  "publisherVerified": true,
+  "developerVerified": true,
+  "proofs": [
+    {
+      "algorithm": "RSA-PKCS1-SHA256",
+      "keySha256": "00f1313ec9aa9a0ed57aa8a569bb2b41fa4efe5efc7fff631d4cef5ab9b8af6f",
+      "developer": true,
+      "publisher": false,
+      "verified": true
+    },
+    {
+      "algorithm": "ECDSA-SHA256",
+      "keySha256": "61f7f2a6bfcf74cd0bc1fe2497cc9b04254c658f79f2145392867ea8366367cf",
+      "developer": false,
+      "publisher": true,
+      "verified": true
+    }
+  ],
+  "source": "chrome-web-store",
+  "requestedURL": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=152.0.0.0&x=id%3Daapbdbdomjkkjkaonfhkkikfgjllcleb%26uc%3D",
+  "downloadURL": "https://clients2.googleusercontent.com/crx/blobs/ARGaeZIy_y7XIRqFLBT5litTsJ8Khg8iAV7i1VopCADJGkJmEqnNaeza89mHKQGDF7c4M-rEwaLmsIq1vn4sQGLV4KceX-bvgtU1Wi2NxZFGS0woykAwRodHdKnMvRB-XlYAxlKa5VUyFpVeD15tCnmTRitxqWnGkFqS/AAPBDBDOMJKKJKAONFHKKIKFGJLLCLEB_2_0_18_0.crx",
+  "redirects": [
+    {
+      "from": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=152.0.0.0&x=id%3Daapbdbdomjkkjkaonfhkkikfgjllcleb%26uc%3D",
+      "to": "https://clients2.googleusercontent.com/crx/blobs/ARGaeZIy_y7XIRqFLBT5litTsJ8Khg8iAV7i1VopCADJGkJmEqnNaeza89mHKQGDF7c4M-rEwaLmsIq1vn4sQGLV4KceX-bvgtU1Wi2NxZFGS0woykAwRodHdKnMvRB-XlYAxlKa5VUyFpVeD15tCnmTRitxqWnGkFqS/AAPBDBDOMJKKJKAONFHKKIKFGJLLCLEB_2_0_18_0.crx",
+      "status": 302
+    }
+  ],
+  "downloadedAt": "2026-12-08T11:32:29.612Z"
+}
