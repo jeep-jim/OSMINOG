@@ -129,7 +129,7 @@ def child_env(extra=None):
 def emit_build_resources(started, sample, point, line_start=True):
     """Best-effort host and cgroup mount-root counters; stdout only, never a build gate."""
     try:
-        if not 0 <= sample < 724:
+        if not 0 <= sample < 1204:
             return False
         errors = {}
 
@@ -207,7 +207,7 @@ def emit_build_resources(started, sample, point, line_start=True):
 
 
 def command(argv, cwd, evidence, label, timeout=None, extra=None):
-    timeout = timeout or {"build": 10800 if abi() != "fat" else 1800, "bootstrap": 2100,
+    timeout = timeout or {"build": 18000 if abi() != "fat" else 1800, "bootstrap": 2100,
                           "git-fetch": 1500, "dependency-preflight": 900,
                           "stage-package": 900, "publish": 1800}.get(label, 900)
     started = time.monotonic()
@@ -227,7 +227,7 @@ def command(argv, cwd, evidence, label, timeout=None, extra=None):
             selector.register(process.stdout, selectors.EVENT_READ)
             while selector.get_map():
                 require(time.monotonic() - started < timeout, "Phase deadline exceeded: " + label)
-                if observe_resources and resource_samples < 723 and time.monotonic() >= resource_next:
+                if observe_resources and resource_samples < 1203 and time.monotonic() >= resource_next:
                     if emit_build_resources(started, resource_samples, "during", resource_line_start):
                         resource_line_start = True
                     resource_samples += 1
@@ -258,7 +258,7 @@ def command(argv, cwd, evidence, label, timeout=None, extra=None):
                 process.wait(timeout=5)
     finally:
         process.stdout.close()
-        if observe_resources and resource_samples < 724:
+        if observe_resources and resource_samples < 1204:
             emit_build_resources(started, resource_samples, "after", resource_line_start)
         record.update(finished=True, exitCode=process.poll(), finishedAtUtc=utc(),
                       elapsedSeconds=time.monotonic() - started, logBytes=size,

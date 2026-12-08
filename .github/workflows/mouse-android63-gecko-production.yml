@@ -36,7 +36,7 @@ jobs:
     needs:
     - identity
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -185,12 +185,12 @@ jobs:
     - name: Compile the whole native GeckoView with j1 and memory observations
       id: native_build
       background: true
-      timeout-minutes: 180
+      timeout-minutes: 305
       run: python3 desktop/home-android/gecko-production/produce.py build
     - name: Preserve bounded native build observations 01
       id: checkpoint_01
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 1
     - name: Upload native build observations 01
       if: always() && steps.checkpoint_01.outputs.wrote == 'true'
@@ -204,7 +204,7 @@ jobs:
     - name: Preserve bounded native build observations 02
       id: checkpoint_02
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 2
     - name: Upload native build observations 02
       if: always() && steps.checkpoint_02.outputs.wrote == 'true'
@@ -218,7 +218,7 @@ jobs:
     - name: Preserve bounded native build observations 03
       id: checkpoint_03
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 3
     - name: Upload native build observations 03
       if: always() && steps.checkpoint_03.outputs.wrote == 'true'
@@ -232,7 +232,7 @@ jobs:
     - name: Preserve bounded native build observations 04
       id: checkpoint_04
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 4
     - name: Upload native build observations 04
       if: always() && steps.checkpoint_04.outputs.wrote == 'true'
@@ -246,7 +246,7 @@ jobs:
     - name: Preserve bounded native build observations 05
       id: checkpoint_05
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 5
     - name: Upload native build observations 05
       if: always() && steps.checkpoint_05.outputs.wrote == 'true'
@@ -260,7 +260,7 @@ jobs:
     - name: Preserve bounded native build observations 06
       id: checkpoint_06
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 6
     - name: Upload native build observations 06
       if: always() && steps.checkpoint_06.outputs.wrote == 'true'
@@ -274,7 +274,7 @@ jobs:
     - name: Preserve bounded native build observations 07
       id: checkpoint_07
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 7
     - name: Upload native build observations 07
       if: always() && steps.checkpoint_07.outputs.wrote == 'true'
@@ -288,7 +288,7 @@ jobs:
     - name: Preserve bounded native build observations 08
       id: checkpoint_08
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 8
     - name: Upload native build observations 08
       if: always() && steps.checkpoint_08.outputs.wrote == 'true'
@@ -302,7 +302,7 @@ jobs:
     - name: Preserve bounded native build observations 09
       id: checkpoint_09
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 9
     - name: Upload native build observations 09
       if: always() && steps.checkpoint_09.outputs.wrote == 'true'
@@ -316,7 +316,7 @@ jobs:
     - name: Preserve bounded native build observations 10
       id: checkpoint_10
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 10
     - name: Upload native build observations 10
       if: always() && steps.checkpoint_10.outputs.wrote == 'true'
@@ -330,7 +330,7 @@ jobs:
     - name: Preserve bounded native build observations 11
       id: checkpoint_11
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 11
     - name: Upload native build observations 11
       if: always() && steps.checkpoint_11.outputs.wrote == 'true'
@@ -344,7 +344,7 @@ jobs:
     - name: Preserve bounded native build observations 12
       id: checkpoint_12
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 12
     - name: Upload native build observations 12
       if: always() && steps.checkpoint_12.outputs.wrote == 'true'
@@ -358,7 +358,7 @@ jobs:
     - name: Preserve bounded native build observations 13
       id: checkpoint_13
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 13
     - name: Upload native build observations 13
       if: always() && steps.checkpoint_13.outputs.wrote == 'true'
@@ -372,7 +372,7 @@ jobs:
     - name: Preserve bounded native build observations 14
       id: checkpoint_14
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 14
     - name: Upload native build observations 14
       if: always() && steps.checkpoint_14.outputs.wrote == 'true'
@@ -386,7 +386,7 @@ jobs:
     - name: Preserve bounded native build observations 15
       id: checkpoint_15
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 15
     - name: Upload native build observations 15
       if: always() && steps.checkpoint_15.outputs.wrote == 'true'
@@ -400,7 +400,7 @@ jobs:
     - name: Preserve bounded native build observations 16
       id: checkpoint_16
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 16
     - name: Upload native build observations 16
       if: always() && steps.checkpoint_16.outputs.wrote == 'true'
@@ -414,7 +414,7 @@ jobs:
     - name: Preserve bounded native build observations 17
       id: checkpoint_17
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 17
     - name: Upload native build observations 17
       if: always() && steps.checkpoint_17.outputs.wrote == 'true'
@@ -428,7 +428,7 @@ jobs:
     - name: Preserve bounded native build observations 18
       id: checkpoint_18
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 18
     - name: Upload native build observations 18
       if: always() && steps.checkpoint_18.outputs.wrote == 'true'
@@ -442,7 +442,7 @@ jobs:
     - name: Preserve bounded native build observations 19
       id: checkpoint_19
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 19
     - name: Upload native build observations 19
       if: always() && steps.checkpoint_19.outputs.wrote == 'true'
@@ -456,7 +456,7 @@ jobs:
     - name: Preserve bounded native build observations 20
       id: checkpoint_20
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 20
     - name: Upload native build observations 20
       if: always() && steps.checkpoint_20.outputs.wrote == 'true'
@@ -470,7 +470,7 @@ jobs:
     - name: Preserve bounded native build observations 21
       id: checkpoint_21
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 21
     - name: Upload native build observations 21
       if: always() && steps.checkpoint_21.outputs.wrote == 'true'
@@ -484,7 +484,7 @@ jobs:
     - name: Preserve bounded native build observations 22
       id: checkpoint_22
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 22
     - name: Upload native build observations 22
       if: always() && steps.checkpoint_22.outputs.wrote == 'true'
@@ -498,7 +498,7 @@ jobs:
     - name: Preserve bounded native build observations 23
       id: checkpoint_23
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 23
     - name: Upload native build observations 23
       if: always() && steps.checkpoint_23.outputs.wrote == 'true'
@@ -512,7 +512,7 @@ jobs:
     - name: Preserve bounded native build observations 24
       id: checkpoint_24
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 24
     - name: Upload native build observations 24
       if: always() && steps.checkpoint_24.outputs.wrote == 'true'
@@ -526,7 +526,7 @@ jobs:
     - name: Preserve bounded native build observations 25
       id: checkpoint_25
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 25
     - name: Upload native build observations 25
       if: always() && steps.checkpoint_25.outputs.wrote == 'true'
@@ -540,7 +540,7 @@ jobs:
     - name: Preserve bounded native build observations 26
       id: checkpoint_26
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 26
     - name: Upload native build observations 26
       if: always() && steps.checkpoint_26.outputs.wrote == 'true'
@@ -596,7 +596,7 @@ jobs:
     needs:
     - identity
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -745,12 +745,12 @@ jobs:
     - name: Compile the whole native GeckoView with j1 and memory observations
       id: native_build
       background: true
-      timeout-minutes: 180
+      timeout-minutes: 305
       run: python3 desktop/home-android/gecko-production/produce.py build
     - name: Preserve bounded native build observations 01
       id: checkpoint_01
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 1
     - name: Upload native build observations 01
       if: always() && steps.checkpoint_01.outputs.wrote == 'true'
@@ -764,7 +764,7 @@ jobs:
     - name: Preserve bounded native build observations 02
       id: checkpoint_02
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 2
     - name: Upload native build observations 02
       if: always() && steps.checkpoint_02.outputs.wrote == 'true'
@@ -778,7 +778,7 @@ jobs:
     - name: Preserve bounded native build observations 03
       id: checkpoint_03
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 3
     - name: Upload native build observations 03
       if: always() && steps.checkpoint_03.outputs.wrote == 'true'
@@ -792,7 +792,7 @@ jobs:
     - name: Preserve bounded native build observations 04
       id: checkpoint_04
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 4
     - name: Upload native build observations 04
       if: always() && steps.checkpoint_04.outputs.wrote == 'true'
@@ -806,7 +806,7 @@ jobs:
     - name: Preserve bounded native build observations 05
       id: checkpoint_05
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 5
     - name: Upload native build observations 05
       if: always() && steps.checkpoint_05.outputs.wrote == 'true'
@@ -820,7 +820,7 @@ jobs:
     - name: Preserve bounded native build observations 06
       id: checkpoint_06
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 6
     - name: Upload native build observations 06
       if: always() && steps.checkpoint_06.outputs.wrote == 'true'
@@ -834,7 +834,7 @@ jobs:
     - name: Preserve bounded native build observations 07
       id: checkpoint_07
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 7
     - name: Upload native build observations 07
       if: always() && steps.checkpoint_07.outputs.wrote == 'true'
@@ -848,7 +848,7 @@ jobs:
     - name: Preserve bounded native build observations 08
       id: checkpoint_08
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 8
     - name: Upload native build observations 08
       if: always() && steps.checkpoint_08.outputs.wrote == 'true'
@@ -862,7 +862,7 @@ jobs:
     - name: Preserve bounded native build observations 09
       id: checkpoint_09
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 9
     - name: Upload native build observations 09
       if: always() && steps.checkpoint_09.outputs.wrote == 'true'
@@ -876,7 +876,7 @@ jobs:
     - name: Preserve bounded native build observations 10
       id: checkpoint_10
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 10
     - name: Upload native build observations 10
       if: always() && steps.checkpoint_10.outputs.wrote == 'true'
@@ -890,7 +890,7 @@ jobs:
     - name: Preserve bounded native build observations 11
       id: checkpoint_11
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 11
     - name: Upload native build observations 11
       if: always() && steps.checkpoint_11.outputs.wrote == 'true'
@@ -904,7 +904,7 @@ jobs:
     - name: Preserve bounded native build observations 12
       id: checkpoint_12
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 12
     - name: Upload native build observations 12
       if: always() && steps.checkpoint_12.outputs.wrote == 'true'
@@ -918,7 +918,7 @@ jobs:
     - name: Preserve bounded native build observations 13
       id: checkpoint_13
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 13
     - name: Upload native build observations 13
       if: always() && steps.checkpoint_13.outputs.wrote == 'true'
@@ -932,7 +932,7 @@ jobs:
     - name: Preserve bounded native build observations 14
       id: checkpoint_14
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 14
     - name: Upload native build observations 14
       if: always() && steps.checkpoint_14.outputs.wrote == 'true'
@@ -946,7 +946,7 @@ jobs:
     - name: Preserve bounded native build observations 15
       id: checkpoint_15
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 15
     - name: Upload native build observations 15
       if: always() && steps.checkpoint_15.outputs.wrote == 'true'
@@ -960,7 +960,7 @@ jobs:
     - name: Preserve bounded native build observations 16
       id: checkpoint_16
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 16
     - name: Upload native build observations 16
       if: always() && steps.checkpoint_16.outputs.wrote == 'true'
@@ -974,7 +974,7 @@ jobs:
     - name: Preserve bounded native build observations 17
       id: checkpoint_17
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 17
     - name: Upload native build observations 17
       if: always() && steps.checkpoint_17.outputs.wrote == 'true'
@@ -988,7 +988,7 @@ jobs:
     - name: Preserve bounded native build observations 18
       id: checkpoint_18
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 18
     - name: Upload native build observations 18
       if: always() && steps.checkpoint_18.outputs.wrote == 'true'
@@ -1002,7 +1002,7 @@ jobs:
     - name: Preserve bounded native build observations 19
       id: checkpoint_19
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 19
     - name: Upload native build observations 19
       if: always() && steps.checkpoint_19.outputs.wrote == 'true'
@@ -1016,7 +1016,7 @@ jobs:
     - name: Preserve bounded native build observations 20
       id: checkpoint_20
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 20
     - name: Upload native build observations 20
       if: always() && steps.checkpoint_20.outputs.wrote == 'true'
@@ -1030,7 +1030,7 @@ jobs:
     - name: Preserve bounded native build observations 21
       id: checkpoint_21
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 21
     - name: Upload native build observations 21
       if: always() && steps.checkpoint_21.outputs.wrote == 'true'
@@ -1044,7 +1044,7 @@ jobs:
     - name: Preserve bounded native build observations 22
       id: checkpoint_22
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 22
     - name: Upload native build observations 22
       if: always() && steps.checkpoint_22.outputs.wrote == 'true'
@@ -1058,7 +1058,7 @@ jobs:
     - name: Preserve bounded native build observations 23
       id: checkpoint_23
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 23
     - name: Upload native build observations 23
       if: always() && steps.checkpoint_23.outputs.wrote == 'true'
@@ -1072,7 +1072,7 @@ jobs:
     - name: Preserve bounded native build observations 24
       id: checkpoint_24
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 24
     - name: Upload native build observations 24
       if: always() && steps.checkpoint_24.outputs.wrote == 'true'
@@ -1086,7 +1086,7 @@ jobs:
     - name: Preserve bounded native build observations 25
       id: checkpoint_25
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 25
     - name: Upload native build observations 25
       if: always() && steps.checkpoint_25.outputs.wrote == 'true'
@@ -1100,7 +1100,7 @@ jobs:
     - name: Preserve bounded native build observations 26
       id: checkpoint_26
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 26
     - name: Upload native build observations 26
       if: always() && steps.checkpoint_26.outputs.wrote == 'true'
@@ -1156,7 +1156,7 @@ jobs:
     needs:
     - identity
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -1305,12 +1305,12 @@ jobs:
     - name: Compile the whole native GeckoView with j1 and memory observations
       id: native_build
       background: true
-      timeout-minutes: 180
+      timeout-minutes: 305
       run: python3 desktop/home-android/gecko-production/produce.py build
     - name: Preserve bounded native build observations 01
       id: checkpoint_01
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 1
     - name: Upload native build observations 01
       if: always() && steps.checkpoint_01.outputs.wrote == 'true'
@@ -1324,7 +1324,7 @@ jobs:
     - name: Preserve bounded native build observations 02
       id: checkpoint_02
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 2
     - name: Upload native build observations 02
       if: always() && steps.checkpoint_02.outputs.wrote == 'true'
@@ -1338,7 +1338,7 @@ jobs:
     - name: Preserve bounded native build observations 03
       id: checkpoint_03
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 3
     - name: Upload native build observations 03
       if: always() && steps.checkpoint_03.outputs.wrote == 'true'
@@ -1352,7 +1352,7 @@ jobs:
     - name: Preserve bounded native build observations 04
       id: checkpoint_04
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 4
     - name: Upload native build observations 04
       if: always() && steps.checkpoint_04.outputs.wrote == 'true'
@@ -1366,7 +1366,7 @@ jobs:
     - name: Preserve bounded native build observations 05
       id: checkpoint_05
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 5
     - name: Upload native build observations 05
       if: always() && steps.checkpoint_05.outputs.wrote == 'true'
@@ -1380,7 +1380,7 @@ jobs:
     - name: Preserve bounded native build observations 06
       id: checkpoint_06
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 6
     - name: Upload native build observations 06
       if: always() && steps.checkpoint_06.outputs.wrote == 'true'
@@ -1394,7 +1394,7 @@ jobs:
     - name: Preserve bounded native build observations 07
       id: checkpoint_07
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 7
     - name: Upload native build observations 07
       if: always() && steps.checkpoint_07.outputs.wrote == 'true'
@@ -1408,7 +1408,7 @@ jobs:
     - name: Preserve bounded native build observations 08
       id: checkpoint_08
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 8
     - name: Upload native build observations 08
       if: always() && steps.checkpoint_08.outputs.wrote == 'true'
@@ -1422,7 +1422,7 @@ jobs:
     - name: Preserve bounded native build observations 09
       id: checkpoint_09
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 9
     - name: Upload native build observations 09
       if: always() && steps.checkpoint_09.outputs.wrote == 'true'
@@ -1436,7 +1436,7 @@ jobs:
     - name: Preserve bounded native build observations 10
       id: checkpoint_10
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 10
     - name: Upload native build observations 10
       if: always() && steps.checkpoint_10.outputs.wrote == 'true'
@@ -1450,7 +1450,7 @@ jobs:
     - name: Preserve bounded native build observations 11
       id: checkpoint_11
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 11
     - name: Upload native build observations 11
       if: always() && steps.checkpoint_11.outputs.wrote == 'true'
@@ -1464,7 +1464,7 @@ jobs:
     - name: Preserve bounded native build observations 12
       id: checkpoint_12
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 12
     - name: Upload native build observations 12
       if: always() && steps.checkpoint_12.outputs.wrote == 'true'
@@ -1478,7 +1478,7 @@ jobs:
     - name: Preserve bounded native build observations 13
       id: checkpoint_13
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 13
     - name: Upload native build observations 13
       if: always() && steps.checkpoint_13.outputs.wrote == 'true'
@@ -1492,7 +1492,7 @@ jobs:
     - name: Preserve bounded native build observations 14
       id: checkpoint_14
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 14
     - name: Upload native build observations 14
       if: always() && steps.checkpoint_14.outputs.wrote == 'true'
@@ -1506,7 +1506,7 @@ jobs:
     - name: Preserve bounded native build observations 15
       id: checkpoint_15
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 15
     - name: Upload native build observations 15
       if: always() && steps.checkpoint_15.outputs.wrote == 'true'
@@ -1520,7 +1520,7 @@ jobs:
     - name: Preserve bounded native build observations 16
       id: checkpoint_16
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 16
     - name: Upload native build observations 16
       if: always() && steps.checkpoint_16.outputs.wrote == 'true'
@@ -1534,7 +1534,7 @@ jobs:
     - name: Preserve bounded native build observations 17
       id: checkpoint_17
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 17
     - name: Upload native build observations 17
       if: always() && steps.checkpoint_17.outputs.wrote == 'true'
@@ -1548,7 +1548,7 @@ jobs:
     - name: Preserve bounded native build observations 18
       id: checkpoint_18
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 18
     - name: Upload native build observations 18
       if: always() && steps.checkpoint_18.outputs.wrote == 'true'
@@ -1562,7 +1562,7 @@ jobs:
     - name: Preserve bounded native build observations 19
       id: checkpoint_19
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 19
     - name: Upload native build observations 19
       if: always() && steps.checkpoint_19.outputs.wrote == 'true'
@@ -1576,7 +1576,7 @@ jobs:
     - name: Preserve bounded native build observations 20
       id: checkpoint_20
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 20
     - name: Upload native build observations 20
       if: always() && steps.checkpoint_20.outputs.wrote == 'true'
@@ -1590,7 +1590,7 @@ jobs:
     - name: Preserve bounded native build observations 21
       id: checkpoint_21
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 21
     - name: Upload native build observations 21
       if: always() && steps.checkpoint_21.outputs.wrote == 'true'
@@ -1604,7 +1604,7 @@ jobs:
     - name: Preserve bounded native build observations 22
       id: checkpoint_22
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 22
     - name: Upload native build observations 22
       if: always() && steps.checkpoint_22.outputs.wrote == 'true'
@@ -1618,7 +1618,7 @@ jobs:
     - name: Preserve bounded native build observations 23
       id: checkpoint_23
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 23
     - name: Upload native build observations 23
       if: always() && steps.checkpoint_23.outputs.wrote == 'true'
@@ -1632,7 +1632,7 @@ jobs:
     - name: Preserve bounded native build observations 24
       id: checkpoint_24
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 24
     - name: Upload native build observations 24
       if: always() && steps.checkpoint_24.outputs.wrote == 'true'
@@ -1646,7 +1646,7 @@ jobs:
     - name: Preserve bounded native build observations 25
       id: checkpoint_25
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 25
     - name: Upload native build observations 25
       if: always() && steps.checkpoint_25.outputs.wrote == 'true'
@@ -1660,7 +1660,7 @@ jobs:
     - name: Preserve bounded native build observations 26
       id: checkpoint_26
       if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
-      timeout-minutes: 8
+      timeout-minutes: 13
       run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 26
     - name: Upload native build observations 26
       if: always() && steps.checkpoint_26.outputs.wrote == 'true'

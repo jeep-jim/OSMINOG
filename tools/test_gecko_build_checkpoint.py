@@ -58,7 +58,7 @@ class CheckpointContracts(unittest.TestCase):
 
     def phase(self, **changes):
         value = {"argv": list(checkpoint.NATIVE_ARGV), "startedAtUtc": "2026-12-08T13:22:21Z",
-                 "timeoutSeconds": 10800, "finished": False}
+                 "timeoutSeconds": 18000, "finished": False}
         value.update(changes)
         (self.evidence / "phase-build.json").write_bytes(checkpoint.json_bytes(value))
         return value
@@ -76,7 +76,7 @@ class CheckpointContracts(unittest.TestCase):
                 for path in self.evidence.iterdir() if path.is_file()}
 
     def capture(self, slot=1):
-        # Test-only shortened duration; CLI retains the frozen 420 s / 15 s limits.
+        # Test-only shortened duration; CLI retains the frozen 720 s / 15 s limits.
         with mock.patch.object(checkpoint, "DURATION_SECONDS", 0):
             with checkpoint.context() as ctx, contextlib.redirect_stdout(io.StringIO()):
                 checkpoint.sample(ctx, slot)
@@ -133,6 +133,36 @@ class CheckpointContracts(unittest.TestCase):
         self.assertEqual((directory / "phase-build-01.bin").read_bytes(), partial)
         row = json.loads((directory / "resources.jsonl").read_text())
         self.assertFalse(row["phase"]["parsed"])
+        self.assertEqual(self.environment_file.read_bytes(), b"")
+
+    def test_full_observation_window_keeps_every_member_within_bounds(self):
+        self.phase()
+        (self.evidence / "build.log").write_bytes(b"compiler is still working\n")
+        before = self.source_state()
+        clock = [0.0]
+        def advance(seconds):
+            clock[0] += seconds
+        with mock.patch.object(checkpoint.time, "monotonic", side_effect=lambda: clock[0]):
+            with mock.patch.object(checkpoint.time, "sleep", side_effect=advance):
+                with checkpoint.context() as ctx, contextlib.redirect_stdout(io.StringIO()):
+                    checkpoint.sample(ctx, 1)
+        directory = self.root / "mouse-gecko-production-checkpoint-01"
+        raw = (directory / "snapshot.json").read_bytes()
+        manifest = json.loads(raw)
+        self.assertEqual(manifest["samples"], 48)
+        self.assertEqual(manifest["elapsedSeconds"], 720)
+        self.assertLessEqual(len(raw), 64 * 1024)
+        rows = (directory / "resources.jsonl").read_bytes().splitlines()
+        self.assertEqual(len(rows), 48)
+        self.assertTrue(all(len(row) + 1 <= checkpoint.MAX_ROW_BYTES for row in rows))
+        for member in manifest["files"]:
+            data = (directory / member["path"]).read_bytes()
+            self.assertEqual(len(data), member["bytes"])
+            self.assertEqual(hashlib.sha256(data).hexdigest(), member["sha256"])
+        self.assertFalse(manifest["finishedObserved"])
+        self.assertFalse(manifest["wholeBuildVerified"])
+        self.assertFalse(manifest["fullAcceptance"])
+        self.assertEqual(self.source_state(), before)
         self.assertEqual(self.environment_file.read_bytes(), b"")
 
     def test_missing_phase_is_diagnostic_only(self):
@@ -195,7 +225,7 @@ class CheckpointContracts(unittest.TestCase):
         bad_cases = (
             {"finished": False}, {"finished": 1}, {"exitCode": 23}, {"exitCode": False},
             {"wrapperFailure": "RuntimeError"}, {"argv": ["./mach", "--no-interactive", "build", "-j2"]},
-            {"timeoutSeconds": 1800}, {"elapsedSeconds": -1},
+            {"timeoutSeconds": 1800}, {"timeoutSeconds": 10800}, {"elapsedSeconds": -1},
         )
         for change in bad_cases:
             with self.subTest(change=change):

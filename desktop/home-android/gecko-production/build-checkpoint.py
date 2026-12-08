@@ -15,10 +15,10 @@ import time
 import types
 
 sys.dont_write_bytecode = True
-PRODUCER_SHA256 = "bffae052ccd52ea9311297f1a28d0f123020b9cf59bd3f577a4e925a7c9432ff"
-DURATION_SECONDS = 420
+PRODUCER_SHA256 = "709a43a6d0dd8d5f8606349c818eecdbd39b4c394847922e6881e65b756e13a3"
+DURATION_SECONDS = 720
 INTERVAL_SECONDS = 15
-MAX_SAMPLES = 30
+MAX_SAMPLES = 50
 MAX_PHASE_BYTES = 16 * 1024
 MAX_IDENTITY_BYTES = 64 * 1024
 MAX_ROW_BYTES = 8 * 1024
@@ -190,7 +190,7 @@ def phase_observation(ctx):
     try:
         row = parse_json(data)
         require(row.get("argv") == NATIVE_ARGV and
-                type(row.get("timeoutSeconds")) is int and row["timeoutSeconds"] == 10800,
+                type(row.get("timeoutSeconds")) is int and row["timeoutSeconds"] == 18000,
                 "Unexpected native build command or deadline")
         require(type(row.get("finished")) is bool, "Missing boolean phase state")
         require(metadata["completeRequestedRange"] and not metadata["changedDuringRead"],
