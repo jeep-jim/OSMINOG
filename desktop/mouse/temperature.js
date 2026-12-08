@@ -1,29 +1,29 @@
 'use strict';
 (function(root){
  const A=()=>root.MouseAppearance;
- const copy={ru:{white:'Белый',black:'Чёрный',brightness:'Яркость',depth:'Глубина',temperature:'Температура',cool:'Холоднее',warm:'Теплее',neutral:'Нейтральный',reset:'Сбросить',preview:'Мягкий белый для чтения',title:'Оттенки белого и чёрного',light:'Светлая',dark:'Тёмная',glass:'Стекло',close:'Закрыть оттенки',hint:'Готовый режим или свой оттенок. Изменения видны сразу.',private:'В инкогнито — только для этого сеанса.'},en:{white:'White',black:'Black',brightness:'Brightness',depth:'Depth',temperature:'Temperature',cool:'Cooler',warm:'Warmer',neutral:'Neutral',reset:'Reset',preview:'Soft white for reading',title:'White and black tones',light:'Light',dark:'Dark',glass:'Glass',close:'Close tones',hint:'Choose a preset or adjust your own tone. Changes appear immediately.',private:'In incognito, changes last for this session.'}};
+ const copy={ru:{white:'Белый',black:'Чёрный',brightness:'Яркость',depth:'Глубина',temperature:'Температура',cool:'Холоднее',warm:'Теплее',neutral:'Нейтральный',reset:'Сбросить',preview:'Мягкий белый для чтения',title:'Оттенки белого и чёрного',light:'Светлая',dark:'Тёмная',glass:'Стекло',close:'Закрыть оттенки',hint:'Настройки оттенков сохраняются отдельно для каждой темы.',private:'В инкогнито — только для этого сеанса.'},en:{white:'White',black:'Black',brightness:'Brightness',depth:'Depth',temperature:'Temperature',cool:'Cooler',warm:'Warmer',neutral:'Neutral',reset:'Reset',preview:'Soft white for reading',title:'White and black tones',light:'Light',dark:'Dark',glass:'Glass',close:'Close tones',hint:'Tone settings are saved separately for each theme.',private:'In incognito, changes last for this session.'}};
  const t=locale=>copy[locale==='en'?'en':'ru'];
  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function markup(prefix){
   return ['white','black'].map(kind=>`<section class="mouse-tone-group ${kind==='white'?'settings-white-tone':''}" data-tone-kind="${kind}"><div class="mouse-tone-heading"><span class="mouse-tone-swatch" data-tone-swatch="${kind}" aria-hidden="true"></span><strong data-tone-copy="${kind}">${t()[kind]||''}</strong><output id="${prefix}-${kind}-tone-value" for="${prefix}-${kind}-tone"></output></div><div class="mouse-tone-presets" role="group" data-tone-presets="${kind}">${(A().TONE_PRESETS?.[kind]||[]).map(p=>`<button type="button" data-tone-preset="${esc(p.id)}" data-tone-family="${kind}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div><div class="mouse-tone-range"><label for="${prefix}-${kind}-tone" data-tone-copy="${kind==='white'?'brightness':'depth'}"></label><input id="${prefix}-${kind}-tone" type="range" min="0" max="100" step="1" data-tone-field="${kind}Tone"></div><div class="mouse-tone-range"><label for="${prefix}-${kind}-temperature" data-tone-copy="temperature"></label><output id="${prefix}-${kind}-temperature-value" for="${prefix}-${kind}-temperature"></output><input id="${prefix}-${kind}-temperature" type="range" min="-100" max="100" step="1" data-tone-field="${kind}Temperature"><span class="mouse-tone-endpoints"><span data-tone-copy="cool"></span><span data-tone-copy="warm"></span></span></div>${kind==='white'?`<span id="${prefix}-white-tone-preview" class="mouse-tone-preview" data-tone-copy="preview"></span>`:''}<button id="${prefix}-${kind}-tone-reset" class="mouse-tone-reset" type="button" data-tone-reset="${kind}" data-tone-copy="reset"></button></section>`).join('');
  }
  function create({container,prefix,model:m,setAppearance}){
-  const $=selector=>container.querySelector(selector);
+  const $=selector=>container.querySelector(selector),theme=()=>A().themeChoice(m.theme,m.appearance);
   function sync(){
-   const values=A().toneSettings(m.appearance),text=t(m.locale);
+   const choice=theme(),values=A().toneSettings(m.appearance,choice),text=t(m.locale);
    for(const node of container.querySelectorAll('[data-tone-copy]'))node.textContent=text[node.dataset.toneCopy]||'';
    for(const kind of ['white','black']){
-    const color=kind==='white'?A().whiteColor(m.appearance):A().blackColor(m.appearance),tone=$('#'+prefix+'-'+kind+'-tone'),temperature=$('#'+prefix+'-'+kind+'-temperature'),amount=values[kind+'Temperature'];
+    const color=kind==='white'?A().whiteColor(m.appearance,choice):A().blackColor(m.appearance,choice),tone=$('#'+prefix+'-'+kind+'-tone'),temperature=$('#'+prefix+'-'+kind+'-temperature'),amount=values[kind+'Temperature'];
     tone.value=values[kind+'Tone'];tone.setAttribute('aria-valuetext',color);temperature.value=amount;temperature.setAttribute('aria-valuetext',amount===0?text.neutral:(amount<0?text.cool:text.warm)+' '+Math.abs(amount));
     $('#'+prefix+'-'+kind+'-tone-value').textContent=color;$('#'+prefix+'-'+kind+'-temperature-value').textContent=amount===0?text.neutral:(amount>0?'+':'')+amount;
     $('[data-tone-swatch='+kind+']').style.background=color;
     for(const button of container.querySelectorAll('[data-tone-family='+kind+']')){const p=A().TONE_PRESETS[kind].find(p=>p.id===button.dataset.tonePreset);button.textContent=m.locale==='en'?(p.labelEn||p.label):p.label;button.setAttribute('aria-pressed',String(Object.entries(p.values).every(([key,value])=>values[key]===value)));}
    }
-   const preview=$('#'+prefix+'-white-tone-preview');preview.style.color=A().whiteColor(m.appearance);preview.style.background=A().blackColor(m.appearance);
+   const preview=$('#'+prefix+'-white-tone-preview');preview.style.color=A().whiteColor(m.appearance,choice);preview.style.background=A().blackColor(m.appearance,choice);
   }
-  for(const input of container.querySelectorAll('[data-tone-field]'))input.oninput=()=>setAppearance(A().toneChanges(m.appearance,{[input.dataset.toneField]:Number(input.value)}));
-  for(const button of container.querySelectorAll('[data-tone-preset]'))button.onclick=()=>setAppearance(A().tonePreset(m.appearance,button.dataset.toneFamily,button.dataset.tonePreset));
-  for(const button of container.querySelectorAll('[data-tone-reset]'))button.onclick=()=>{const kind=button.dataset.toneReset;setAppearance(A().toneChanges(m.appearance,kind==='white'?{whiteTone:A().DEFAULTS.whiteTone,whiteTemperature:0}:{blackTone:A().TONE_DEFAULTS.blackTone,blackTemperature:0}));};
+  for(const input of container.querySelectorAll('[data-tone-field]'))input.oninput=()=>setAppearance(A().toneChanges(m.appearance,{[input.dataset.toneField]:Number(input.value)},theme()));
+  for(const button of container.querySelectorAll('[data-tone-preset]'))button.onclick=()=>setAppearance(A().tonePreset(m.appearance,button.dataset.toneFamily,button.dataset.tonePreset,theme()));
+  for(const button of container.querySelectorAll('[data-tone-reset]'))button.onclick=()=>{const kind=button.dataset.toneReset;setAppearance(A().toneChanges(m.appearance,kind==='white'?{whiteTone:A().DEFAULTS.whiteTone,whiteTemperature:0}:{blackTone:A().TONE_DEFAULTS.blackTone,blackTemperature:0},theme()));};
   sync();return{sync};
  }
  root.MouseToneControls=Object.freeze({markup,create});

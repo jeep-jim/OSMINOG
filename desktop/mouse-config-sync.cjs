@@ -41,7 +41,7 @@ function exportWorkspace(data){
  const width=(x,min,fallback)=>Math.max(min,Math.min(1600,Number(x)||fallback));
  return validateSyncState({schema:1,desktops:{active:bank.active,items,members},tabs,bookmarks,
   preferences:{theme:p.theme==='dark'?'dark':'light',locale:p.locale==='en'?'en':'ru',libraryWidth:width(p.libraryWidth,300,380),settingsWidth:width(p.settingsWidth,340,760),flashWidth:width(p.flashWidth,300,420),aiSites:aiSites.slice(0,12)},
-  appearance:(()=>{const value=A.normalize(data.mouseAppearance||p.appearance);delete value.glass;return value;})(),settings:Controls.normalize(data.mouseControlSettings),
+  appearance:(()=>{const value=A.normalize(data.mouseAppearance||p.appearance);delete value.glass;delete value.themeTones;return value;})(),settings:Controls.normalize(data.mouseControlSettings),
   start:{background:['dusk','sea','aurora','plain'].includes(data.quadroStartPage?.background)?data.quadroStartPage.background:'dusk',showRecent:data.quadroStartPage?.showRecent!==false},
    search:{engine:Search.syncEngineFor(data)},
   zoom:Math.max(.25,Math.min(5,Number(data.mouseGlobalZoom)||1)),...(Array.isArray(data.mouseSyncLayoutAlternatives)&&data.mouseSyncLayoutAlternatives.length?{layoutAlternatives:clone(data.mouseSyncLayoutAlternatives)}:{})});
@@ -49,9 +49,9 @@ function exportWorkspace(data){
 
 function importWorkspace(data,raw){
  const state=validateSyncState(raw),out=clone(data),byId=new Map((data.mouseDesktopsV1?.items||[]).map(x=>[x.id,x]));
- // Native Mac material is a device-local choice. Keep the deployed sync wire
- // unchanged and retain that choice when ordinary colors/layout arrive.
- const localGlass=A.glassSettings(data.mouseAppearance||data.quadroPreferences?.appearance),localAppearance=A.normalize({...state.appearance,...(localGlass.top||localGlass.bottom?{glass:localGlass}:{})});
+ // Native material and per-theme tones are device-local choices. Keep the
+ // deployed v1 wire unchanged and retain them when colors/layout arrive.
+ const local=A.normalize(data.mouseAppearance||data.quadroPreferences?.appearance),localGlass=A.glassSettings(local),localAppearance=A.normalize({...state.appearance,...(local.themeTones?{themeTones:local.themeTones}:{}),...(localGlass.top||localGlass.bottom?{glass:localGlass}:{})});
  const items=state.desktops.items.map(d=>({...clone(d),...(equal(byId.get(d.id)?.layout,d.layout)&&byId.get(d.id)?.history?{history:clone(byId.get(d.id).history)}:{})}));
  for(const item of items){const alternatives=(state.layoutAlternatives||[]).filter(x=>x.desktopId===item.id);if(alternatives.length){item.history||={schema:1,current:{id:randomUUID(),createdAt:Date.now(),reason:'sync'},past:[],future:[]};const seen=new Set([...item.history.past,...item.history.future].map(x=>x.id));for(const alt of alternatives)if(!seen.has(alt.id))item.history.past.push({id:alt.id,createdAt:Date.now(),reason:'Другой вариант с устройства',layout:clone(alt.layout)});item.history.past=item.history.past.slice(-30);}}
  const localTabs=(data.browserSessions?.[PROJECT]||[]).filter(t=>tabID(t.id)&&(t.provider||!maybeURL(t.url,true))),localIDs=new Set(localTabs.map(t=>t.id));
