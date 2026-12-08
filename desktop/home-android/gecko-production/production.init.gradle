@@ -19,12 +19,10 @@ if (!sourcePath || !new File(sourcePath).isDirectory()) {
     throw new GradleException('Configured source root missing')
 }
 def sourceRoot = new File(sourcePath).canonicalFile
-gradle.projectsEvaluated {
-    // Gradle propagates init scripts into included builds. Only the exact
-    // configured Gecko root owns the publication and the required proof task.
-    if (rootProject.projectDir.canonicalFile != sourceRoot) return
-    def gecko = rootProject.findProject(':geckoview')
-    if (gecko == null) throw new GradleException('Exact GeckoView project missing')
+// With configuration on demand, requested task selection happens before
+// projectsEvaluated. Register this task when its owning project starts evaluation.
+gradle.beforeProject { gecko ->
+    if (gecko.path != ':geckoview' || gecko.rootProject.projectDir.canonicalFile != sourceRoot) return
     gecko.tasks.register('mouseProductionDependencyPreflight') {
         doLast {
             def rows = []
@@ -67,6 +65,13 @@ gradle.projectsEvaluated {
             ])) + '\n', 'UTF-8')
         }
     }
+}
+
+gradle.projectsEvaluated {
+    // Init scripts also reach included builds; publication belongs to this root.
+    if (rootProject.projectDir.canonicalFile != sourceRoot) return
+    def gecko = rootProject.findProject(':geckoview')
+    if (gecko == null) throw new GradleException('Exact GeckoView project missing')
     if (System.getenv('MOUSE_GECKO_PUBLISH_FINAL') == '1') {
         if (System.getenv('MOUSE_GECKO_ABI') != 'fat') {
             throw new GradleException('Only the complete fat AAR has custom publication identity')

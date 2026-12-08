@@ -26,6 +26,14 @@ Gecko Git `9c70d5d48c866afc2e581d6b7ff6de98a1371d99`, tree `2fb72f4dc9e429ee2d51
 
 Предыдущие неуспешные builds сохранены: e09/run48012911542/1 — runner communication loss;44fd/run48023262899/1 — runner shutdown/exit143, причина не доказана; тот же source/attempt2 — Gradle не разрешил kotlin-dsl6.7.6. Версия существует; original attempt1 прошёл те же Gradle tasks, текущие официальные marker/implementation URLs отвечают200. Историческая HTTP-причина attempt2 неизвестна. Ни один из этих runs не дал пригодного engine artifact.
 
+## Первый production run и исправление регистрации задачи
+
+Producer `3c857a6d7858067aaccac401ef3893101d846bd5`, [run48035963867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48035963867), общий BuildID20261208100501: exact source/patch/bootstrap/configure прошли у трёх ABI, затем все3 jobs завершились FAIL на dependency preflight; package SKIPPED. C++ compilation не начиналась. Original logs показывают `TaskSelectionException`: задача `:geckoview:mouseProductionDependencyPreflight` отсутствовала при выборе CLI tasks.
+
+Причина подтверждена exact Gradle9.8.1: при Configuration on demand requested-task selection выполняется до `projectsEvaluated`, где была добавлена эта новая задача. Минимальная правка переносит только её регистрацию в `beforeProject` для exact main Gecko root и `:geckoview`. Тело проверки зависимостей и финальная публикация побайтно сохранены; прочие8 producer files, исходники Gecko/patch/config/schema/ABI и app gates не меняются. Delta review и exact3c patch apply-check прошли; фактическое исправление требует нового полного producer run.
+
+App preparation `d74e7c8597c98351c09c85b561f1e721098e2a35` сохранена в `mouse/android63-production-app`; реальный engine pin заблокирован до получения проверенных артефактов.
+
 ## Оставшаяся приёмка
 
 Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.
