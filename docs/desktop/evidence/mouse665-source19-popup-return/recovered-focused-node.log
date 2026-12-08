@@ -1,0 +1,14 @@
+✔ owned Google popup original hover gate still refuses its inactive owner before posting a click (15.74405ms)
+✔ owned Google popup uses one inert native activation then the unchanged trusted manager click (7.141375ms)
+✔ owned Google popup refuses foreign child, native PID, covered handle and stale geometry before activation (7.394546ms)
+✔ owned Google popup late focus or surviving child never admits the semantic click or extends twelve seconds (5.598431ms)
+✔ owned Google popup enclosing deadline also bounds the existing semantic click after activation (2.82498ms)
+✔ owned Google popup handle readback measures the actual inert DOM and reports covering or missing elements (1.370774ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.011145

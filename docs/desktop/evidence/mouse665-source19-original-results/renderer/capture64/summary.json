@@ -1,0 +1,997 @@
+{
+  "schema": "mouse64-capture-renderer/v1",
+  "passed": true,
+  "actualInstalledMac": false,
+  "chromiumSandbox": true,
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "fixtureBoundaries": [
+    "capture image acquisition",
+    "clipboard/save/confirmation IPC"
+  ],
+  "sourceFiles": {
+    "desktop/mouse/capture.js": "22ccfd66fbbefd1edcced06ba75e031e5e2d0e5441cef9a4f6a2a1b8a5055b90",
+    "desktop/mouse/capture-core.js": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b",
+    "desktop/mouse/capture-editor.css": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+    "desktop/mouse/activity-feedback.js": "c39790d64ed5ca53233fa17657ae7ef0ddf2db01d7c80521134d0047d9c2b606",
+    "tools/mouse664-capture-ui-check.cjs": "5fb7db4360f96387030782976b160440e8c9a65c704bf8397b9f3d19970cd0a5"
+  },
+  "reports": [
+    {
+      "name": "compact-full-window",
+      "geometry": {
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "w": 1100,
+          "h": 800
+        },
+        "header": {
+          "h": 46,
+          "bottom": 46
+        },
+        "stage": {
+          "y": 46,
+          "bottom": 800
+        },
+        "footer": "none",
+        "topText": "none"
+      }
+    },
+    {
+      "name": "inline-edit-and-move",
+      "created": {
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 199.99999445134944,
+                "y": 219.99998668314404
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "tool": "text",
+        "text": null,
+        "picking": false,
+        "feedback": "capture"
+      },
+      "nudged": {
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 200.99999445134944,
+                "y": 219.99998668314404
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "tool": "text",
+        "text": null,
+        "picking": false,
+        "feedback": "capture"
+      },
+      "edited": {
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 200.99999445134944,
+                "y": 219.99998668314404
+              }
+            ],
+            "text": "Mouse 64 edited",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "tool": "text",
+        "text": null,
+        "picking": false,
+        "feedback": "capture"
+      },
+      "moved": {
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 233.72726717862216,
+                "y": 241.81832346110411
+              }
+            ],
+            "text": "Mouse 64 edited",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "tool": "text",
+        "text": null,
+        "picking": false,
+        "feedback": "capture"
+      }
+    },
+    {
+      "name": "cancel-preserves-text-and-visible-size",
+      "canceledText": {
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 233.72726717862216,
+                "y": 241.81832346110411
+              }
+            ],
+            "text": "Mouse 64 edited",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "tool": "text",
+        "text": null,
+        "picking": false,
+        "feedback": "capture"
+      },
+      "unchanged": [
+        {
+          "tool": "text",
+          "color": "#32c76a",
+          "width": 3,
+          "font": 24,
+          "points": [
+            {
+              "x": 233.72726717862216,
+              "y": 241.81832346110411
+            }
+          ],
+          "text": "Mouse 64 edited",
+          "inline": true
+        }
+      ],
+      "width": 7,
+      "markerWidth": 28
+    },
+    {
+      "name": "original-pixel-eyedropper-and-favorites",
+      "lens": {
+        "hidden": false,
+        "color": "#f4ca61",
+        "x": 900,
+        "y": 200,
+        "smoothing": false
+      },
+      "colors": [
+        "#123abc",
+        "#32c76a",
+        "#ee364b",
+        "#ffd43b",
+        "#3185ff",
+        "#b270ff",
+        "#ffffff",
+        "#111111",
+        "#ff9838"
+      ]
+    },
+    {
+      "name": "crop-loupe-and-exact-bounds",
+      "crop": {
+        "hidden": false,
+        "color": "#234567",
+        "size": "549 × 450 · 649, 600",
+        "x": 649,
+        "y": 600
+      },
+      "cropped": {
+        "width": 549,
+        "height": 450
+      }
+    },
+    {
+      "name": "whole-copy-without-crop-excludes-overlays",
+      "success": {
+        "text": "OK · Скопировано",
+        "icon": 72.9599609375
+      },
+      "pngSha256": "b54b28181dff4c8a06a8eb3a63386ba2d84424cb2bac511cbabe481acc3771ac"
+    },
+    {
+      "name": "no-success-on-cancel",
+      "status": "Сохранение отменено",
+      "feedback": null
+    },
+    {
+      "name": "no-success-on-error",
+      "status": "Owned save failure",
+      "feedback": null
+    },
+    {
+      "name": "closed-editor-ignores-late-copy-success",
+      "open": false,
+      "feedback": null
+    },
+    {
+      "name": "favorites-reload-and-light-theme",
+      "restored": [
+        "#123abc",
+        "#32c76a",
+        "#ee364b",
+        "#ffd43b",
+        "#3185ff",
+        "#b270ff",
+        "#ffffff",
+        "#111111",
+        "#ff9838"
+      ]
+    },
+    {
+      "name": "other-platform-retains-text-workflow",
+      "platform": "win32",
+      "topTextVisible": true,
+      "inlineCount": 0,
+      "mac": null
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "capture64-dark-inline.png",
+      "size": 35454,
+      "sha256": "06883235f4f9003f7d27a192279a69bc703a4da2817103ad91fa2e869f38828c",
+      "width": 1100,
+      "height": 800,
+      "source": "Chromium component fixture screenshot"
+    },
+    {
+      "name": "capture64-dark-eyedropper.png",
+      "size": 39737,
+      "sha256": "dc1482b56630b563079efcdf6fca47450ae6449aa437de23dc7e43d059f2b9f0",
+      "width": 1100,
+      "height": 800,
+      "source": "Chromium component fixture screenshot"
+    },
+    {
+      "name": "capture64-dark-fragment.png",
+      "size": 32284,
+      "sha256": "1c7e142d7e23612c24d349ac27147f2a36532abbd5f806af0d141b1653d71cad",
+      "width": 1100,
+      "height": 800,
+      "source": "Chromium component fixture screenshot"
+    },
+    {
+      "name": "capture64-dark-copy.png",
+      "size": 31291,
+      "sha256": "1a874528862a6479ba610f13b8e65af21b2a0a119ef599bca18b06a09eea276f",
+      "width": 1100,
+      "height": 800,
+      "source": "Chromium component fixture screenshot"
+    },
+    {
+      "name": "capture64-light-palette.png",
+      "size": 66837,
+      "sha256": "e3b4aed015181f5a1dddb8a2d68917ff0804394b5b13fb7dd9eeb2c14828908b",
+      "width": 1100,
+      "height": 800,
+      "source": "Chromium component fixture screenshot"
+    }
+  ],
+  "files": [
+    {
+      "name": "capture64-copied.png",
+      "size": 22012,
+      "sha256": "b54b28181dff4c8a06a8eb3a63386ba2d84424cb2bac511cbabe481acc3771ac",
+      "width": 1200,
+      "height": 800,
+      "source": "owned capture IPC PNG payload"
+    }
+  ],
+  "events": [
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "",
+      "data": "Mouse 64"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "Enter",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "",
+      "data": "Mouse 64 edited"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "Enter",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-undo",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-undo",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-undo",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-redo",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-redo",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-redo",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "",
+      "data": "cancel me"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-inline-text",
+      "key": "Escape",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "Home",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "ArrowRight",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-width",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "input",
+      "trusted": true,
+      "target": "capture-hex",
+      "key": "",
+      "data": "#123abc"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-pin-color",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-pin-color",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-pin-color",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-eyedropper",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-eyedropper",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-eyedropper",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-canvas",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-copy",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-copy",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-copy",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-save",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-save",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-save",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-save",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-save",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-save",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-copy",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-copy",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-copy",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "target": "capture-close",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "target": "capture-close",
+      "key": "",
+      "data": ""
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "target": "capture-close",
+      "key": "",
+      "data": ""
+    }
+  ],
+  "errors": []
+}

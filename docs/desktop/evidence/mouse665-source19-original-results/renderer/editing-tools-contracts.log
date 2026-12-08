@@ -1,0 +1,1080 @@
+TAP version 13
+# Subtest: Mac fixture command keys post one guarded pair and release flags, without altering legacy keys
+ok 1 - Mac fixture command keys post one guarded pair and release flags, without altering legacy keys
+  ---
+  duration_ms: 334.4828
+  type: 'test'
+  ...
+# Subtest: Mac HEX fields accept shorthand/pasted codes, retain editing selection and refuse arbitrary CSS
+ok 2 - Mac HEX fields accept shorthand/pasted codes, retain editing selection and refuse arbitrary CSS
+  ---
+  duration_ms: 88.843053
+  type: 'test'
+  ...
+# Subtest: copy/paste buttons use only normalized colors and invalid or stale clipboard results never replace settings
+ok 3 - copy/paste buttons use only normalized colors and invalid or stale clipboard results never replace settings
+  ---
+  duration_ms: 116.478837
+  type: 'test'
+  ...
+# Subtest: sampler waits for undim paint, restores scroll/focus and applies the returned original color
+ok 4 - sampler waits for undim paint, restores scroll/focus and applies the returned original color
+  ---
+  duration_ms: 31.511694
+  type: 'test'
+  ...
+# Subtest: sampler cancellation, rejection and closed/replaced contexts restore presentation without stale writes
+ok 5 - sampler cancellation, rejection and closed/replaced contexts restore presentation without stale writes
+  ---
+  duration_ms: 100.824216
+  type: 'test'
+  ...
+# Subtest: other platform surface controls retain their existing markup; only Mac receives screen sampling
+ok 6 - other platform surface controls retain their existing markup; only Mac receives screen sampling
+  ---
+  duration_ms: 1.492615
+  type: 'test'
+  ...
+# Subtest: opening and switching the surface editor shows adaptive Mac defaults without applying a preset
+ok 7 - opening and switching the surface editor shows adaptive Mac defaults without applying a preset
+  ---
+  duration_ms: 86.866373
+  type: 'test'
+  ...
+# Subtest: Lavender is an explicit current-theme choice; Standard restores adaptive defaults and retains other preferences
+ok 8 - Lavender is an explicit current-theme choice; Standard restores adaptive defaults and retains other preferences
+  ---
+  duration_ms: 70.987382
+  type: 'test'
+  ...
+# Subtest: native sampler cancellation observes the system helper and captures it before one Escape
+ok 9 - native sampler cancellation observes the system helper and captures it before one Escape
+  ---
+  duration_ms: 4.456354
+  type: 'test'
+  ...
+# Subtest: native sampler cancellation cannot send Escape after a failed capture or a completed sampler
+ok 10 - native sampler cancellation cannot send Escape after a failed capture or a completed sampler
+  ---
+  duration_ms: 2.657037
+  type: 'test'
+  ...
+# Subtest: missing native cancellation callback times out after one Escape without retry or success
+ok 11 - missing native cancellation callback times out after one Escape without retry or success
+  ---
+  duration_ms: 1.549106
+  type: 'test'
+  ...
+# Subtest: native cancellation refuses changed color, scroll, page identity, navigation and viewport
+ok 12 - native cancellation refuses changed color, scroll, page identity, navigation and viewport
+  ---
+  duration_ms: 12.497228
+  type: 'test'
+  ...
+# Subtest: unknown or unshown sampler fails before pointer, click and Escape while preserving pre-cleanup raw observations
+ok 13 - unknown or unshown sampler fails before pointer, click and Escape while preserving pre-cleanup raw observations
+  ---
+  duration_ms: 4.740308
+  type: 'test'
+  ...
+# Subtest: sampler visible away from the owned crop cannot authorize selection or cancellation
+ok 14 - sampler visible away from the owned crop cannot authorize selection or cancellation
+  ---
+  duration_ms: 1.149684
+  type: 'test'
+  ...
+# Subtest: native selection retains exact observations and distinguishes a missing AppKit callback from pending renderer restoration
+ok 15 - native selection retains exact observations and distinguishes a missing AppKit callback from pending renderer restoration
+  ---
+  duration_ms: 3.668679
+  type: 'test'
+  ...
+# Subtest: sampler callback alone cannot pass while the observed system helper remains visible
+ok 16 - sampler callback alone cannot pass while the observed system helper remains visible
+  ---
+  duration_ms: 3.347156
+  type: 'test'
+  ...
+# Subtest: one ordinary movement after genuine cancellation observes dismissal without repeating Escape or clicking the sampler
+ok 17 - one ordinary movement after genuine cancellation observes dismissal without repeating Escape or clicking the sampler
+  ---
+  duration_ms: 3.798233
+  type: 'test'
+  ...
+# Subtest: unchanged color cannot disguise a selected callback as Escape cancellation
+ok 18 - unchanged color cannot disguise a selected callback as Escape cancellation
+  ---
+  duration_ms: 0.957926
+  type: 'test'
+  ...
+# Subtest: post-cancel native input witness does not offer the previously edited owned password
+ok 19 - post-cancel native input witness does not offer the previously edited owned password
+  ---
+  duration_ms: 3.059541
+  type: 'test'
+  ...
+# Subtest: fixture must contain both a completely external page and a partially covered page
+ok 20 - fixture must contain both a completely external page and a partially covered page
+  ---
+  duration_ms: 2.090831
+  type: 'test'
+  ...
+# Subtest: observer preserves native calls/return values and restores the original methods
+ok 21 - observer preserves native calls/return values and restores the original methods
+  ---
+  duration_ms: 0.763582
+  type: 'test'
+  ...
+# Subtest: transient hide, resize and detach cannot disappear from evidence when final state is restored
+ok 22 - transient hide, resize and detach cannot disappear from evidence when final state is restored
+  ---
+  duration_ms: 0.535788
+  type: 'test'
+  ...
+# Subtest: hover records even idempotent owned native calls but ignores shell-only elevation
+ok 23 - hover records even idempotent owned native calls but ignores shell-only elevation
+  ---
+  duration_ms: 1.173421
+  type: 'test'
+  ...
+# Subtest: observer overflow is explicit and cannot resemble an empty accepted trace
+ok 24 - observer overflow is explicit and cannot resemble an empty accepted trace
+  ---
+  duration_ms: 0.658455
+  type: 'test'
+  ...
+# Subtest: a full viewport single backdrop is required, with no Settings dimmer or inherited filters
+ok 25 - a full viewport single backdrop is required, with no Settings dimmer or inherited filters
+  ---
+  duration_ms: 7.288514
+  type: 'test'
+  ...
+# Subtest: pixel magnifier samples the exact selected pixel and retains its center at all bitmap edges
+ok 26 - pixel magnifier samples the exact selected pixel and retains its center at all bitmap edges
+  ---
+  duration_ms: 1.14428
+  type: 'test'
+  ...
+# Subtest: inline text preserves literal content and newlines, and bounds exactly the rendered text rather than clipping at 200 characters
+ok 27 - inline text preserves literal content and newlines, and bounds exactly the rendered text rather than clipping at 200 characters
+  ---
+  duration_ms: 0.510127
+  type: 'test'
+  ...
+# Subtest: editing and moving an inline annotation never changes the old undo snapshot
+ok 28 - editing and moving an inline annotation never changes the old undo snapshot
+  ---
+  duration_ms: 0.21494
+  type: 'test'
+  ...
+# Subtest: the source screenshot press wins before outside dismissal, focus and its later click
+ok 29 - the source screenshot press wins before outside dismissal, focus and its later click
+  ---
+  duration_ms: 2.645676
+  type: 'test'
+  ...
+# Subtest: keyboard activation and Escape belong only to the capture editor
+ok 30 - keyboard activation and Escape belong only to the capture editor
+  ---
+  duration_ms: 0.346195
+  type: 'test'
+  ...
+# Subtest: visible screenshot icon under a modal backdrop works without accepting covered dialog controls
+ok 31 - visible screenshot icon under a modal backdrop works without accepting covered dialog controls
+  ---
+  duration_ms: 0.323844
+  type: 'test'
+  ...
+# Subtest: HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon
+ok 32 - HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon
+  ---
+  duration_ms: 2.04881
+  type: 'test'
+  ...
+# Subtest: root retarget refuses a covered icon, other or additional modal, absent modal and dialog content
+ok 33 - root retarget refuses a covered icon, other or additional modal, absent modal and dialog content
+  ---
+  duration_ms: 1.870614
+  type: 'test'
+  ...
+# Subtest: root retarget retains real screenshot visibility and bounds requirements
+ok 34 - root retarget retains real screenshot visibility and bounds requirements
+  ---
+  duration_ms: 0.295884
+  type: 'test'
+  ...
+# Subtest: renderer failure snapshot retains actual hit and modal geometry without field contents
+ok 35 - renderer failure snapshot retains actual hit and modal geometry without field contents
+  ---
+  duration_ms: 16.710913
+  type: 'test'
+  ...
+# Subtest: actual renderer diagnostic listener retains pre-dismiss pointer target/path and excludes input values
+ok 36 - actual renderer diagnostic listener retains pre-dismiss pointer target/path and excludes input values
+  ---
+  duration_ms: 1.185629
+  type: 'test'
+  ...
+# Subtest: native footer witness observes exact root identity and visible Nora geometry without changing focus or UI
+ok 37 - native footer witness observes exact root identity and visible Nora geometry without changing focus or UI
+  ---
+  duration_ms: 2.765291
+  type: 'test'
+  ...
+# Subtest: native root witness refuses booleans, foreign or extra modals, overlap, hidden buttons and stale geometry
+ok 38 - native root witness refuses booleans, foreign or extra modals, overlap, hidden buttons and stale geometry
+  ---
+  duration_ms: 2.026082
+  type: 'test'
+  ...
+# Subtest: native hit observation retains direct button and actual dialog-backdrop routes
+ok 39 - native hit observation retains direct button and actual dialog-backdrop routes
+  ---
+  duration_ms: 0.931112
+  type: 'test'
+  ...
+# Subtest: ordinary outside clicks, right buttons and finished sessions retain dismissal behavior
+ok 40 - ordinary outside clicks, right buttons and finished sessions retain dismissal behavior
+  ---
+  duration_ms: 0.241527
+  type: 'test'
+  ...
+# Subtest: global capture lease ignores stale completion and never steals source focus
+ok 41 - global capture lease ignores stale completion and never steals source focus
+  ---
+  duration_ms: 0.276888
+  type: 'test'
+  ...
+# Subtest: the actual address window-blur listener preserves editing and hints only during capture
+ok 42 - the actual address window-blur listener preserves editing and hints only during capture
+  ---
+  duration_ms: 1.155465
+  type: 'test'
+  ...
+# Subtest: a pending real suggestion completion cannot replace or empty the visible source during capture
+ok 43 - a pending real suggestion completion cannot replace or empty the visible source during capture
+  ---
+  duration_ms: 2.872415
+  type: 'test'
+  ...
+# Subtest: installed hints select a real matching query and refuse stale focus-query rows
+ok 44 - installed hints select a real matching query and refuse stale focus-query rows
+  ---
+  duration_ms: 3.39097
+  type: 'test'
+  ...
+# Subtest: installed hint readiness only reads the actual typed input and existing popup rows
+ok 45 - installed hint readiness only reads the actual typed input and existing popup rows
+  ---
+  duration_ms: 1.017046
+  type: 'test'
+  ...
+# Subtest: a detached editor that rejects caret restoration cannot retain the capture lease
+ok 46 - a detached editor that rejects caret restoration cannot retain the capture lease
+  ---
+  duration_ms: 0.210508
+  type: 'test'
+  ...
+# Subtest: the actual Settings screenshot action preserves its panel while other navigation still closes it
+ok 47 - the actual Settings screenshot action preserves its panel while other navigation still closes it
+  ---
+  duration_ms: 2.65565
+  type: 'test'
+  ...
+# Subtest: actual View order places raised Settings/Nora shell over native pages and Flash
+ok 48 - actual View order places raised Settings/Nora shell over native pages and Flash
+  ---
+  duration_ms: 2.529915
+  type: 'test'
+  ...
+# Subtest: a changed actual native stack or sidebar navigation refuses a mixed frame
+ok 49 - a changed actual native stack or sidebar navigation refuses a mixed frame
+  ---
+  duration_ms: 16.497153
+  type: 'test'
+  ...
+# Subtest: production editor reads a frozen frame before any show or focus and releases failures
+ok 50 - production editor reads a frozen frame before any show or focus and releases failures
+  ---
+  duration_ms: 1.946243
+  type: 'test'
+  ...
+# Subtest: capture diagnostics retain transient opening errors and trusted input without changing source UI
+ok 51 - capture diagnostics retain transient opening errors and trusted input without changing source UI
+  ---
+  duration_ms: 1.880408
+  type: 'test'
+  ...
+# Subtest: complete-shell capture transport has live Nora overlay and gesture acknowledgements
+ok 52 - complete-shell capture transport has live Nora overlay and gesture acknowledgements
+  ---
+  duration_ms: 149.083229
+  type: 'test'
+  ...
+# Subtest: Mac hints raise the existing shell over unchanged live native pages in single and split rooms
+ok 53 - Mac hints raise the existing shell over unchanged live native pages in single and split rooms
+  ---
+  duration_ms: 7.989334
+  type: 'test'
+  ...
+# Subtest: Windows, Linux and unavailable Mac compositor retain the original hint clip path
+ok 54 - Windows, Linux and unavailable Mac compositor retain the original hint clip path
+  ---
+  duration_ms: 2.164263
+  type: 'test'
+  ...
+# Subtest: an older native layout ACK cannot raise hints after the current owner closes them
+ok 55 - an older native layout ACK cannot raise hints after the current owner closes them
+  ---
+  duration_ms: 1.924545
+  type: 'test'
+  ...
+# Subtest: the shell uses current hint bounds after the native ACK and preserves a different open owner
+ok 56 - the shell uses current hint bounds after the native ACK and preserves a different open owner
+  ---
+  duration_ms: 1.696315
+  type: 'test'
+  ...
+# Subtest: the native menu clock preserves its fractional observation and refuses foreign or missing clock facts
+ok 57 - the native menu clock preserves its fractional observation and refuses foreign or missing clock facts
+  ---
+  duration_ms: 12.635653
+  type: 'test'
+  ...
+# Subtest: the shipped menu acquisition brackets the first frame with one native clock and keeps strict fractional order
+ok 58 - the shipped menu acquisition brackets the first frame with one native clock and keeps strict fractional order
+  ---
+  duration_ms: 3.034273
+  type: 'test'
+  ...
+# Subtest: the installed request observer preserves this, arguments, Promise identity and original thrown errors
+ok 59 - the installed request observer preserves this, arguments, Promise identity and original thrown errors
+  ---
+  duration_ms: 1.453029
+  type: 'test'
+  ...
+# Subtest: durable installed helper observes queued native state before cleanup even when no request runs
+ok 60 - durable installed helper observes queued native state before cleanup even when no request runs
+  ---
+  duration_ms: 244.945501
+  type: 'test'
+  ...
+# Subtest: durable installed helper distinguishes entered acquisition from a returned OS frame
+ok 61 - durable installed helper distinguishes entered acquisition from a returned OS frame
+  ---
+  duration_ms: 230.943771
+  type: 'test'
+  ...
+# Subtest: durable installed helper saves the original first frame before an editor timeout on either request route
+    # Subtest: native-serial
+    ok 1 - native-serial
+      ---
+      duration_ms: 232.34961
+      type: 'test'
+      ...
+    # Subtest: serial-zero
+    ok 2 - serial-zero
+      ---
+      duration_ms: 231.031303
+      type: 'test'
+      ...
+    1..2
+ok 62 - durable installed helper saves the original first frame before an editor timeout on either request route
+  ---
+  duration_ms: 465.06165
+  type: 'test'
+  ...
+# Subtest: durable installed helper keeps original OS errors and frames rejected by later assertions distinct
+    # Subtest: acquire-error
+    ok 1 - acquire-error
+      ---
+      duration_ms: 230.807987
+      type: 'test'
+      ...
+    # Subtest: postflight-error
+    ok 2 - postflight-error
+      ---
+      duration_ms: 228.483932
+      type: 'test'
+      ...
+    1..2
+ok 63 - durable installed helper keeps original OS errors and frames rejected by later assertions distinct
+  ---
+  duration_ms: 459.850105
+  type: 'test'
+  ...
+# Subtest: durable installed helper cannot replace an original timeout with an observation write error
+ok 64 - durable installed helper cannot replace an original timeout with an observation write error
+  ---
+  duration_ms: 227.594578
+  type: 'test'
+  ...
+# Subtest: durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state
+ok 65 - durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state
+  ---
+  duration_ms: 255.802035
+  type: 'test'
+  ...
+# Subtest: the dequeue read binds its native clock, process, window, epoch, token and bounded numeric facts
+ok 66 - the dequeue read binds its native clock, process, window, epoch, token and bounded numeric facts
+  ---
+  duration_ms: 2.395625
+  type: 'test'
+  ...
+# Subtest: installed helper persists the actual pre-policy busy/refusal witness before closing the original menu
+ok 67 - installed helper persists the actual pre-policy busy/refusal witness before closing the original menu
+  ---
+  duration_ms: 227.688533
+  type: 'test'
+  ...
+# Subtest: native dequeue witness errors preserve the original input, timeout and menu cleanup
+    # Subtest: begin
+    ok 1 - begin
+      ---
+      duration_ms: 226.641479
+      type: 'test'
+      ...
+    # Subtest: read
+    ok 2 - read
+      ---
+      duration_ms: 227.556733
+      type: 'test'
+      ...
+    # Subtest: end
+    ok 3 - end
+      ---
+      duration_ms: 227.548162
+      type: 'test'
+      ...
+    1..3
+ok 68 - native dequeue witness errors preserve the original input, timeout and menu cleanup
+  ---
+  duration_ms: 682.286913
+  type: 'test'
+  ...
+# Subtest: the frozen Source17 helper is a negative control for missing pre-policy evidence, not an accepted capture
+ok 69 - the frozen Source17 helper is a negative control for missing pre-policy evidence, not an accepted capture
+  ---
+  duration_ms: 227.282203
+  type: 'test'
+  ...
+# Subtest: the original Source17 failed shortcut remains source-bound without invented request or first-frame evidence
+ok 70 - the original Source17 failed shortcut remains source-bound without invented request or first-frame evidence
+  ---
+  duration_ms: 0.844282
+  type: 'test'
+  ...
+# Subtest: compiled numeric dequeue recorder binds token and menu epoch, expires and bounds evidence without changing the policy
+ok 71 - compiled numeric dequeue recorder binds token and menu epoch, expires and bounds evidence without changing the policy
+  ---
+  duration_ms: 238.705728
+  type: 'test'
+  ...
+# Subtest: the recorder preserves the Apple check macro and rejects the frozen conflicting declaration
+ok 72 - the recorder preserves the Apple check macro and rejects the frozen conflicting declaration
+  ---
+  duration_ms: 250.123554
+  type: 'test'
+  ...
+# Subtest: native observation is bound to the actual Notebook WRITE argument and never installs a hotkey or input handler
+ok 73 - native observation is bound to the actual Notebook WRITE argument and never installs a hotkey or input handler
+  ---
+  duration_ms: 0.810738
+  type: 'test'
+  ...
+# Subtest: the actual bridge rectangle declarations compile with the platform global Rect type
+ok 74 - the actual bridge rectangle declarations compile with the platform global Rect type
+  ---
+  duration_ms: 108.063433
+  type: 'test'
+  ...
+# Subtest: compiled native dequeue policy consumes only the owned screenshot event and its paired release
+ok 75 - compiled native dequeue policy consumes only the owned screenshot event and its paired release
+  ---
+  duration_ms: 126.067679
+  type: 'test'
+  ...
+# Subtest: a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor
+ok 76 - a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor
+  ---
+  duration_ms: 1.91712
+  type: 'test'
+  ...
+# Subtest: failed acquisition releases the request without dismissing its native source menu
+ok 77 - failed acquisition releases the request without dismissing its native source menu
+  ---
+  duration_ms: 1.386427
+  type: 'test'
+  ...
+# Subtest: foreign, ended and duplicate native requests never acquire a frame
+ok 78 - foreign, ended and duplicate native requests never acquire a frame
+  ---
+  duration_ms: 0.274831
+  type: 'test'
+  ...
+# Subtest: a menu that changes during the OS read cannot be passed off as a preserved capture
+ok 79 - a menu that changes during the OS read cannot be passed off as a preserved capture
+  ---
+  duration_ms: 1.484782
+  type: 'test'
+  ...
+# Subtest: a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+    # Subtest: darwin
+    ok 1 - darwin
+      ---
+      duration_ms: 0.443998
+      type: 'test'
+      ...
+    # Subtest: win32
+    ok 2 - win32
+      ---
+      duration_ms: 0.162587
+      type: 'test'
+      ...
+    1..2
+ok 80 - a new own menu during a serial-zero OS read is preserved without completion, editor or modal error
+  ---
+  duration_ms: 0.898705
+  type: 'test'
+  ...
+# Subtest: an OS read rejection preserves a newly opened own menu and reports only status
+    # Subtest: darwin
+    ok 1 - darwin
+      ---
+      duration_ms: 0.275311
+      type: 'test'
+      ...
+    # Subtest: win32
+    ok 2 - win32
+      ---
+      duration_ms: 0.116143
+      type: 'test'
+      ...
+    1..2
+ok 81 - an OS read rejection preserves a newly opened own menu and reports only status
+  ---
+  duration_ms: 0.686378
+  type: 'test'
+  ...
+# Subtest: ordinary no-menu and external-desktop reads still open their original frame
+    # Subtest: darwin/null
+    ok 1 - darwin/null
+      ---
+      duration_ms: 0.31722
+      type: 'test'
+      ...
+    # Subtest: darwin/{"owned":true,"menuCount":0}
+    ok 2 - darwin/{"owned":true,"menuCount":0}
+      ---
+      duration_ms: 0.136436
+      type: 'test'
+      ...
+    # Subtest: darwin/{"owned":false,"menuCount":0}
+    ok 3 - darwin/{"owned":false,"menuCount":0}
+      ---
+      duration_ms: 0.099804
+      type: 'test'
+      ...
+    # Subtest: darwin/{"owned":false,"menuCount":1}
+    ok 4 - darwin/{"owned":false,"menuCount":1}
+      ---
+      duration_ms: 0.080345
+      type: 'test'
+      ...
+    # Subtest: win32/null
+    ok 5 - win32/null
+      ---
+      duration_ms: 0.042811
+      type: 'test'
+      ...
+    # Subtest: win32/{"owned":true,"menuCount":0}
+    ok 6 - win32/{"owned":true,"menuCount":0}
+      ---
+      duration_ms: 0.039004
+      type: 'test'
+      ...
+    # Subtest: win32/{"owned":false,"menuCount":0}
+    ok 7 - win32/{"owned":false,"menuCount":0}
+      ---
+      duration_ms: 0.039982
+      type: 'test'
+      ...
+    # Subtest: win32/{"owned":false,"menuCount":1}
+    ok 8 - win32/{"owned":false,"menuCount":1}
+      ---
+      duration_ms: 0.038858
+      type: 'test'
+      ...
+    1..8
+ok 82 - ordinary no-menu and external-desktop reads still open their original frame
+  ---
+  duration_ms: 1.076673
+  type: 'test'
+  ...
+# Subtest: missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker
+ok 83 - missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker
+  ---
+  duration_ms: 0.402091
+  type: 'test'
+  ...
+# Subtest: a native menu read never falls back to consent UI when a granted backend subsequently denies access
+ok 84 - a native menu read never falls back to consent UI when a granted backend subsequently denies access
+  ---
+  duration_ms: 0.329273
+  type: 'test'
+  ...
+# Subtest: the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read
+    # Subtest: legacy
+    ok 1 - legacy
+      ---
+      duration_ms: 0.409442
+      type: 'test'
+      ...
+    # Subtest: native
+    ok 2 - native
+      ---
+      duration_ms: 5.163326
+      type: 'test'
+      ...
+    1..2
+ok 85 - the actual backend fallback chain refuses a picker when an own menu opens during either failed OS read
+  ---
+  duration_ms: 5.788491
+  type: 'test'
+  ...
+# Subtest: actual no-menu and foreign desktop consent requests retain picker and cancellation behavior
+    # Subtest: {"choose":false,"state":null}
+    ok 1 - {"choose":false,"state":null}
+      ---
+      duration_ms: 0.45296
+      type: 'test'
+      ...
+    # Subtest: {"choose":false,"state":{"owned":true,"menuCount":0}}
+    ok 2 - {"choose":false,"state":{"owned":true,"menuCount":0}}
+      ---
+      duration_ms: 0.287443
+      type: 'test'
+      ...
+    # Subtest: {"choose":false,"state":{"owned":false,"menuCount":1}}
+    ok 3 - {"choose":false,"state":{"owned":false,"menuCount":1}}
+      ---
+      duration_ms: 0.12608
+      type: 'test'
+      ...
+    # Subtest: {"choose":true,"state":null}
+    ok 4 - {"choose":true,"state":null}
+      ---
+      duration_ms: 0.088409
+      type: 'test'
+      ...
+    # Subtest: {"choose":true,"state":{"owned":true,"menuCount":0}}
+    ok 5 - {"choose":true,"state":{"owned":true,"menuCount":0}}
+      ---
+      duration_ms: 0.079266
+      type: 'test'
+      ...
+    # Subtest: {"choose":true,"state":{"owned":false,"menuCount":1}}
+    ok 6 - {"choose":true,"state":{"owned":false,"menuCount":1}}
+      ---
+      duration_ms: 0.072516
+      type: 'test'
+      ...
+    1..6
+ok 86 - actual no-menu and foreign desktop consent requests retain picker and cancellation behavior
+  ---
+  duration_ms: 1.498303
+  type: 'test'
+  ...
+# Subtest: only a trusted bounded footer region is mapped from CSS zoom to the native content view
+ok 87 - only a trusted bounded footer region is mapped from CSS zoom to the native content view
+  ---
+  duration_ms: 0.634482
+  type: 'test'
+  ...
+# Subtest: color values accept conventional HEX input and reject clipboard payloads
+ok 88 - color values accept conventional HEX input and reject clipboard payloads
+  ---
+  duration_ms: 0.830914
+  type: 'test'
+  ...
+# Subtest: trusted explicit copy/paste exposes only normalized colors
+ok 89 - trusted explicit copy/paste exposes only normalized colors
+  ---
+  duration_ms: 0.969112
+  type: 'test'
+  ...
+# Subtest: native selection is single flight, can cancel, and normalizes successful color
+ok 90 - native selection is single flight, can cancel, and normalizes successful color
+  ---
+  duration_ms: 0.24336
+  type: 'test'
+  ...
+# Subtest: foreground, availability and sender gates reject before native/clipboard access
+ok 91 - foreground, availability and sender gates reject before native/clipboard access
+  ---
+  duration_ms: 1.131622
+  type: 'test'
+  ...
+# Subtest: completion after workspace change or close cannot deliver a color
+ok 92 - completion after workspace change or close cannot deliver a color
+  ---
+  duration_ms: 0.375399
+  type: 'test'
+  ...
+# Subtest: native sampler presentation refuses non-CI, unrelated and inexact fixture contexts
+ok 93 - native sampler presentation refuses non-CI, unrelated and inexact fixture contexts
+  ---
+  duration_ms: 1.423225
+  type: 'test'
+  ...
+# Subtest: AppKit completion is owned through callback return and has a single deferred result path
+ok 94 - AppKit completion is owned through callback return and has a single deferred result path
+  ---
+  duration_ms: 0.48224
+  type: 'test'
+  ...
+# Subtest: sampler presentation retains only the actual installed AppKit helper without requesting access or posting input
+ok 95 - sampler presentation retains only the actual installed AppKit helper without requesting access or posting input
+  ---
+  duration_ms: 1.165339
+  type: 'test'
+  ...
+# Subtest: the puzzle and pins sit before the window layout controls
+ok 96 - the puzzle and pins sit before the window layout controls
+  ---
+  duration_ms: 1.619237
+  type: 'test'
+  ...
+# Subtest: build and IPC isolate the manager to the persistent page session and trusted shell
+ok 97 - build and IPC isolate the manager to the persistent page session and trusted shell
+  ---
+  duration_ms: 0.588616
+  type: 'test'
+  ...
+# Subtest: extensions entry waits for bootstrap privacy classification before showing normal loading UI
+ok 98 - extensions entry waits for bootstrap privacy classification before showing normal loading UI
+  ---
+  duration_ms: 7.166483
+  type: 'test'
+  ...
+# Subtest: extensions entry remains closed when bootstrap classifies the shell as private
+ok 99 - extensions entry remains closed when bootstrap classifies the shell as private
+  ---
+  duration_ms: 2.271965
+  type: 'test'
+  ...
+# Subtest: extensions entry remains visible and opens while the initial state is still loading on Mac and Windows
+ok 100 - extensions entry remains visible and opens while the initial state is still loading on Mac and Windows
+  ---
+  duration_ms: 2.150215
+  type: 'test'
+  ...
+# Subtest: extensions entry survives a failed initial state and retries when reopened on Mac and Windows
+ok 101 - extensions entry survives a failed initial state and retries when reopened on Mac and Windows
+  ---
+  duration_ms: 2.49575
+  type: 'test'
+  ...
+# Subtest: extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows
+ok 102 - extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows
+  ---
+  duration_ms: 2.223205
+  type: 'test'
+  ...
+# Subtest: Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource
+ok 103 - Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource
+  ---
+  duration_ms: 2.614796
+  type: 'test'
+  ...
+# Subtest: Mac icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load
+ok 104 - Mac icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load
+  ---
+  duration_ms: 1.539554
+  type: 'test'
+  ...
+# Subtest: Mac disabled and failed extensions keep identity but cannot open or expose settings
+ok 105 - Mac disabled and failed extensions keep identity but cannot open or expose settings
+  ---
+  duration_ms: 1.4115
+  type: 'test'
+  ...
+# Subtest: the browser install control appears only for a verified current store page and reports the real result
+ok 106 - the browser install control appears only for a verified current store page and reports the real result
+  ---
+  duration_ms: 1.800233
+  type: 'test'
+  ...
+# Subtest: store installation consumes one UI request while busy and rejects a stale selected tab
+ok 107 - store installation consumes one UI request while busy and rejects a stale selected tab
+  ---
+  duration_ms: 1.240738
+  type: 'test'
+  ...
+# Subtest: late store context cannot reopen a closed manager or reappear in private mode
+ok 108 - late store context cannot reopen a closed manager or reappear in private mode
+  ---
+  duration_ms: 2.023413
+  type: 'test'
+  ...
+# Subtest: restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN
+ok 109 - restoration errors remain distinct from disabled extensions and explain reinstall in RU and EN
+  ---
+  duration_ms: 2.029334
+  type: 'test'
+  ...
+# Subtest: trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions
+ok 110 - trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions
+  ---
+  duration_ms: 5.696165
+  type: 'test'
+  ...
+# Subtest: a missing extension view getter alone never proves destruction of its retained WebContents
+ok 111 - a missing extension view getter alone never proves destruction of its retained WebContents
+  ---
+  duration_ms: 0.703858
+  type: 'test'
+  ...
+# Subtest: installed default proof binds the signed packaged bytes to the actual persistent-session identity
+ok 112 - installed default proof binds the signed packaged bytes to the actual persistent-session identity
+  ---
+  duration_ms: 1070.8883
+  type: 'test'
+  ...
+# Subtest: Google popup observation only reads the real extension runtime and packaged DOM
+ok 113 - Google popup observation only reads the real extension runtime and packaged DOM
+  ---
+  duration_ms: 1.376253
+  type: 'test'
+  ...
+# Subtest: conservative Manifest V3 admits bounded sites but rejects privileged/executable capabilities
+ok 114 - conservative Manifest V3 admits bounded sites but rejects privileged/executable capabilities
+  ---
+  duration_ms: 1.644753
+  type: 'test'
+  ...
+# Subtest: explicit consent, verified managed copy, pin and enable survive restoring; removing keeps bytes
+ok 115 - explicit consent, verified managed copy, pin and enable survive restoring; removing keeps bytes
+  ---
+  duration_ms: 20.704818
+  type: 'test'
+  ...
+# Subtest: cancel and entering private after prompt cannot load; session must be persistent
+ok 116 - cancel and entering private after prompt cannot load; session must be persistent
+  ---
+  duration_ms: 3.252586
+  type: 'test'
+  ...
+# Subtest: source changes after consent or managed changes before restore fail closed; never load symlink
+ok 117 - source changes after consent or managed changes before restore fail closed; never load symlink
+  ---
+  duration_ms: 12.983457
+  type: 'test'
+  ...
+# Subtest: a disabled extension has a distinct restore failure and clears it after valid bytes return
+ok 118 - a disabled extension has a distinct restore failure and clears it after valid bytes return
+  ---
+  duration_ms: 7.629479
+  type: 'test'
+  ...
+# Subtest: only a bounded manifest-selected PNG is exposed, never paths or raw manifest data
+ok 119 - only a bounded manifest-selected PNG is exposed, never paths or raw manifest data
+  ---
+  duration_ms: 10.483572
+  type: 'test'
+  ...
+# Subtest: opens only a declared managed HTML resource for an enabled registered extension
+ok 120 - opens only a declared managed HTML resource for an enabled registered extension
+  ---
+  duration_ms: 7.831985
+  type: 'test'
+  ...
+# Subtest: only strict relative packaged HTML action declarations may be opened
+ok 121 - only strict relative packaged HTML action declarations may be opened
+  ---
+  duration_ms: 0.208189
+  type: 'test'
+  ...
+# Subtest: normal profile restore seeds the packaged default once, with private and profile isolation
+ok 122 - normal profile restore seeds the packaged default once, with private and profile isolation
+  ---
+  duration_ms: 666.229058
+  type: 'test'
+  ...
+# Subtest: global Ctrl+A registers without capturing at startup and is released on quit
+ok 123 - global Ctrl+A registers without capturing at startup and is released on quit
+  ---
+  duration_ms: 1.228181
+  type: 'test'
+  ...
+# Subtest: screen permission denied is explicit and never bypassed
+ok 124 - screen permission denied is explicit and never bypassed
+  ---
+  duration_ms: 0.99766
+  type: 'test'
+  ...
+# Subtest: capture happens before showing editor, concurrent presses are coalesced, close clears frame
+ok 125 - capture happens before showing editor, concurrent presses are coalesced, close clears frame
+  ---
+  duration_ms: 1.40439
+  type: 'test'
+  ...
+# Subtest: shortcut collision is visible and disabling is persisted; untrusted calls cannot capture
+ok 126 - shortcut collision is visible and disabling is persisted; untrusted calls cannot capture
+  ---
+  duration_ms: 0.67999
+  type: 'test'
+  ...
+# Subtest: capture suspension begins before acquisition and ends once on cancellation or failure
+ok 127 - capture suspension begins before acquisition and ends once on cancellation or failure
+  ---
+  duration_ms: 0.606662
+  type: 'test'
+  ...
+# Subtest: a stale editor close cannot release the current capture suspension
+ok 128 - a stale editor close cannot release the current capture suspension
+  ---
+  duration_ms: 0.250725
+  type: 'test'
+  ...
+# Subtest: Mac Store icons try verified action resources and valid fallback sizes without accepting outside paths
+ok 129 - Mac Store icons try verified action resources and valid fallback sizes without accepting outside paths
+  ---
+  duration_ms: 2.311878
+  type: 'test'
+  ...
+# Subtest: Mac options action opens only the declared verified options resource and preserves popup defaults
+ok 130 - Mac options action opens only the declared verified options resource and preserves popup defaults
+  ---
+  duration_ms: 59.460585
+  type: 'test'
+  ...
+# Subtest: store install shows the signed manifest, uses the verified ID and restores pin/disable state
+ok 131 - store install shows the signed manifest, uses the verified ID and restores pin/disable state
+  ---
+  duration_ms: 22.151436
+  type: 'test'
+  ...
+# Subtest: cancel, page navigation and privacy transition after consent never execute an extension
+ok 132 - cancel, page navigation and privacy transition after consent never execute an extension
+  ---
+  duration_ms: 4.616806
+  type: 'test'
+  ...
+# Subtest: Chromium ID mismatch removes the rejected extension and leaves no active registry
+ok 133 - Chromium ID mismatch removes the rejected extension and leaves no active registry
+  ---
+  duration_ms: 6.552032
+  type: 'test'
+  ...
+# Subtest: restoration re-verifies signed bytes and every unpacked byte before loading
+ok 134 - restoration re-verifies signed bytes and every unpacked byte before loading
+  ---
+  duration_ms: 17.83034
+  type: 'test'
+  ...
+# Subtest: Electron metadata deletion during load keeps disable/enable and restart integrity stable
+ok 135 - Electron metadata deletion during load keeps disable/enable and restart integrity stable
+  ---
+  duration_ms: 10.34108
+  type: 'test'
+  ...
+# Subtest: metadata normalization never permits missing code/resources or injected runtime metadata
+ok 136 - metadata normalization never permits missing code/resources or injected runtime metadata
+  ---
+  duration_ms: 22.973896
+  type: 'test'
+  ...
+# Subtest: failed atomic registry commit unloads the new extension instead of reporting an installed success
+ok 137 - failed atomic registry commit unloads the new extension instead of reporting an installed success
+  ---
+  duration_ms: 4.863481
+  type: 'test'
+  ...
+# Subtest: navigation, privacy or abort during the real registry rename rolls back disk, loaded state and package before completion
+ok 138 - navigation, privacy or abort during the real registry rename rolls back disk, loaded state and package before completion
+  ---
+  duration_ms: 28.633137
+  type: 'test'
+  ...
+# Subtest: a rejected final commit restores the previous disabled pinned registry and keeps its original package
+ok 139 - a rejected final commit restores the previous disabled pinned registry and keeps its original package
+  ---
+  duration_ms: 9.945196
+  type: 'test'
+  ...
+# Subtest: Store completion observes the actual loaded ID and persisted registry before later owner changes, including already loaded entries
+ok 140 - Store completion observes the actual loaded ID and persisted registry before later owner changes, including already loaded entries
+  ---
+  duration_ms: 12.250739
+  type: 'test'
+  ...
+# Subtest: packaged Google Translate has the pinned signed ID/version/hash and becomes enabled/pinned on both platforms without network
+ok 141 - packaged Google Translate has the pinned signed ID/version/hash and becomes enabled/pinned on both platforms without network
+  ---
+  duration_ms: 576.577378
+  type: 'test'
+  ...
+# Subtest: a modified, truncated or linked bundled CRX is refused before installation
+ok 142 - a modified, truncated or linked bundled CRX is refused before installation
+  ---
+  duration_ms: 3.403033
+  type: 'test'
+  ...
+# Subtest: default completion preserves pre-existing disabled/unpinned versions and their original registry bytes
+ok 143 - default completion preserves pre-existing disabled/unpinned versions and their original registry bytes
+  ---
+  duration_ms: 2.660616
+  type: 'test'
+  ...
+# Subtest: completed defaults respect disable, unpin and removal across restarts without deleting managed bytes
+ok 144 - completed defaults respect disable, unpin and removal across restarts without deleting managed bytes
+  ---
+  duration_ms: 305.470171
+  type: 'test'
+  ...
+# Subtest: registry-committed crash recovery completes only the marker and explicit pre-migration removal cannot resurrect the default
+ok 145 - registry-committed crash recovery completes only the marker and explicit pre-migration removal cannot resurrect the default
+  ---
+  duration_ms: 636.067939
+  type: 'test'
+  ...
+# Subtest: registry or marker failure rolls back the default and can retry without a false completed marker
+ok 146 - registry or marker failure rolls back the default and can retry without a false completed marker
+  ---
+  duration_ms: 953.681678
+  type: 'test'
+  ...
+# Subtest: load failure or a different Chromium ID leaves defaults retryable and reports no installed success
+ok 147 - load failure or a different Chromium ID leaves defaults retryable and reports no installed success
+  ---
+  duration_ms: 947.486052
+  type: 'test'
+  ...
+# Subtest: private transition before reading, during load or either commit cannot seed a default
+ok 148 - private transition before reading, during load or either commit cannot seed a default
+  ---
+  duration_ms: 1958.886283
+  type: 'test'
+  ...
+# Subtest: default install commits and notifies before asynchronous marker cleanup can change availability
+ok 149 - default install commits and notifies before asynchronous marker cleanup can change availability
+  ---
+  duration_ms: 241.71283
+  type: 'test'
+  ...
+# Subtest: tampered installed defaults and corrupt completion markers are not repaired by a silent reinstall
+ok 150 - tampered installed defaults and corrupt completion markers are not repaired by a silent reinstall
+  ---
+  duration_ms: 293.458396
+  type: 'test'
+  ...
+1..150
+# tests 177
+# suites 0
+# pass 177
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7574.603019

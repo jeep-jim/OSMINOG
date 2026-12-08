@@ -1,0 +1,1195 @@
+{
+  "schema": 1,
+  "portableFixtureOnly": true,
+  "nativeExecuted": false,
+  "popup": {
+    "pid": 2,
+    "windowId": 3,
+    "parentWindowId": 2,
+    "ownerWebContentsId": 2,
+    "webContentsId": 6,
+    "openInput": {
+      "selector": ".mouse-extension-pin[data-id=\"aapbdbdomjkkjkaonfhkkikfgjllcleb\"]",
+      "source": "CGEvent",
+      "action": "click",
+      "pid": 2,
+      "webContentsId": 2,
+      "point": {
+        "x": 111,
+        "y": 694
+      },
+      "at": 999990,
+      "observedAt": 999995,
+      "posted": true,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true
+        }
+      ]
+    },
+    "bounds": {
+      "x": 99,
+      "y": 456,
+      "width": 420,
+      "height": 222
+    },
+    "activation": {
+      "schema": 1,
+      "kind": "owned-popup-native-activation",
+      "fixtureOnly": true,
+      "pid": 2,
+      "source": {
+        "sha": "4444444444444444444444444444444444444444",
+        "runId": "123",
+        "attempt": "1"
+      },
+      "startedAt": 1000000,
+      "deadlineAt": 1012000,
+      "ownerWindowId": 2,
+      "ownerWebContentsId": 2,
+      "ownerWindowNumber": 209,
+      "popupWindowId": 3,
+      "popupWebContentsId": 6,
+      "popupWindowNumber": 263,
+      "selector": ".toolbar .mouse-window-drag-handle",
+      "trustedDOMClaim": false,
+      "events": [
+        {
+          "type": "owner-focus",
+          "at": 1000000,
+          "pid": 2,
+          "windowId": 2,
+          "webContentsId": 2
+        },
+        {
+          "type": "popup-blur",
+          "at": 1000000,
+          "pid": 2,
+          "windowId": 3,
+          "webContentsId": 6
+        },
+        {
+          "type": "popup-contents-destroyed",
+          "at": 1000000,
+          "pid": 2,
+          "windowId": 3,
+          "webContentsId": 6
+        },
+        {
+          "type": "popup-closed",
+          "at": 1000000,
+          "pid": 2,
+          "windowId": 3,
+          "webContentsId": 6
+        }
+      ],
+      "observersInstalled": 4,
+      "observersRemoved": 4,
+      "passed": true,
+      "before": {
+        "at": 1000000,
+        "bounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "ownerFocused": false,
+        "ownerVisible": true,
+        "popupDestroyed": false,
+        "contentsDestroyed": false,
+        "popupFocused": true,
+        "native": {
+          "pid": 2,
+          "attached": true,
+          "appActive": true,
+          "visible": true,
+          "keyWindow": false,
+          "keyWindowNumber": 263,
+          "modalWindowNumber": 0,
+          "attachedSheetWindowNumber": 0,
+          "pointer": {
+            "screenX": 111,
+            "screenY": 694,
+            "windowNumber": 209,
+            "frontWindowNumber": 209,
+            "contentX": 111,
+            "contentY": 663,
+            "pressedMouseButtons": 0,
+            "insideContent": true,
+            "hasHit": true,
+            "ancestors": [
+              {
+                "className": "RenderWidgetHostViewCocoa",
+                "inMouseWindow": true
+              }
+            ],
+            "windowServerOwn": {
+              "found": true,
+              "ownedByCurrentProcess": true,
+              "ownerPID": 2,
+              "windowNumber": 209,
+              "onScreen": true,
+              "alpha": 1,
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "windowServerTarget": {
+              "found": true,
+              "ownedByCurrentProcess": true,
+              "ownerPID": 2,
+              "windowNumber": 209,
+              "onScreen": true,
+              "alpha": 1,
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            }
+          }
+        }
+      },
+      "target": {
+        "selector": ".toolbar .mouse-window-drag-handle",
+        "count": 1,
+        "tag": "DIV",
+        "connected": true,
+        "children": 0,
+        "interactive": false,
+        "exactHit": true,
+        "visibility": "visible",
+        "viewport": {
+          "width": 1024,
+          "height": 677
+        },
+        "bounds": {
+          "x": 870,
+          "y": 7,
+          "width": 26,
+          "height": 26
+        },
+        "point": {
+          "x": 883,
+          "y": 20
+        },
+        "style": {
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "appRegion": "drag"
+        }
+      },
+      "point": {
+        "x": 883,
+        "y": 51
+      },
+      "popupBounds": {
+        "x": 99,
+        "y": 456,
+        "width": 420,
+        "height": 222
+      },
+      "pointer": {
+        "source": "CGEvent",
+        "action": "move",
+        "point": {
+          "x": 883,
+          "y": 51
+        },
+        "at": 1000000,
+        "posted": {
+          "warpResult": 0,
+          "postAccess": true
+        }
+      },
+      "targetAtPointer": {
+        "selector": ".toolbar .mouse-window-drag-handle",
+        "count": 1,
+        "tag": "DIV",
+        "connected": true,
+        "children": 0,
+        "interactive": false,
+        "exactHit": true,
+        "visibility": "visible",
+        "viewport": {
+          "width": 1024,
+          "height": 677
+        },
+        "bounds": {
+          "x": 870,
+          "y": 7,
+          "width": 26,
+          "height": 26
+        },
+        "point": {
+          "x": 883,
+          "y": 20
+        },
+        "style": {
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "appRegion": "drag"
+        }
+      },
+      "atPointer": {
+        "at": 1000000,
+        "bounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "ownerFocused": false,
+        "ownerVisible": true,
+        "popupDestroyed": false,
+        "contentsDestroyed": false,
+        "popupFocused": true,
+        "native": {
+          "pid": 2,
+          "attached": true,
+          "appActive": true,
+          "visible": true,
+          "keyWindow": false,
+          "keyWindowNumber": 263,
+          "modalWindowNumber": 0,
+          "attachedSheetWindowNumber": 0,
+          "pointer": {
+            "screenX": 883,
+            "screenY": 51,
+            "windowNumber": 209,
+            "frontWindowNumber": 209,
+            "contentX": 883,
+            "contentY": 20,
+            "pressedMouseButtons": 0,
+            "insideContent": true,
+            "hasHit": true,
+            "ancestors": [
+              {
+                "className": "RenderWidgetHostViewCocoa",
+                "inMouseWindow": true
+              }
+            ],
+            "windowServerOwn": {
+              "found": true,
+              "ownedByCurrentProcess": true,
+              "ownerPID": 2,
+              "windowNumber": 209,
+              "onScreen": true,
+              "alpha": 1,
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "windowServerTarget": {
+              "found": true,
+              "ownedByCurrentProcess": true,
+              "ownerPID": 2,
+              "windowNumber": 209,
+              "onScreen": true,
+              "alpha": 1,
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            }
+          }
+        }
+      },
+      "click": {
+        "source": "CGEvent",
+        "action": "native-window-activation",
+        "pid": 2,
+        "point": {
+          "x": 883,
+          "y": 51
+        },
+        "at": 1000000,
+        "posted": true,
+        "trustedDOMClaim": false
+      },
+      "after": {
+        "at": 1000000,
+        "bounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "ownerFocused": true,
+        "ownerVisible": true,
+        "popupDestroyed": true,
+        "contentsDestroyed": true,
+        "popupFocused": false,
+        "native": {
+          "pid": 2,
+          "attached": true,
+          "appActive": true,
+          "visible": true,
+          "keyWindow": true,
+          "keyWindowNumber": 209,
+          "modalWindowNumber": 0,
+          "attachedSheetWindowNumber": 0,
+          "pointer": {
+            "screenX": 883,
+            "screenY": 51,
+            "windowNumber": 209,
+            "frontWindowNumber": 209,
+            "contentX": 883,
+            "contentY": 20,
+            "pressedMouseButtons": 0,
+            "insideContent": true,
+            "hasHit": true,
+            "ancestors": [
+              {
+                "className": "RenderWidgetHostViewCocoa",
+                "inMouseWindow": true
+              }
+            ],
+            "windowServerOwn": {
+              "found": true,
+              "ownedByCurrentProcess": true,
+              "ownerPID": 2,
+              "windowNumber": 209,
+              "onScreen": true,
+              "alpha": 1,
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            },
+            "windowServerTarget": {
+              "found": true,
+              "ownedByCurrentProcess": true,
+              "ownerPID": 2,
+              "windowNumber": 209,
+              "onScreen": true,
+              "alpha": 1,
+              "bounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              }
+            }
+          }
+        }
+      },
+      "activatedAt": 1000000,
+      "managerInputIndex": 1,
+      "managerOpen": true,
+      "completedAt": 1001000
+    },
+    "closeInput": {
+      "selector": "#mouse-extensions-button",
+      "source": "CGEvent",
+      "action": "click",
+      "pid": 2,
+      "webContentsId": 2,
+      "point": {
+        "x": 61,
+        "y": 694
+      },
+      "clientPoint": {
+        "x": 61,
+        "y": 663
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "zoom": 1,
+      "at": 1001000,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#mouse-extensions-button",
+          "at": 1001000,
+          "x": 61,
+          "y": 663
+        }
+      ],
+      "posted": true,
+      "presentationReadiness": {
+        "initial": {
+          "native": {
+            "contentBounds": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "zoom": 1,
+            "visible": true,
+            "shell": {
+              "x": 0,
+              "y": 0,
+              "width": 1024,
+              "height": 677
+            },
+            "shellVisible": true
+          },
+          "visibility": "visible",
+          "viewport": {
+            "width": 1024,
+            "height": 677
+          },
+          "target": {
+            "x": 49,
+            "y": 652,
+            "width": 23,
+            "height": 22
+          },
+          "point": {
+            "x": 61,
+            "y": 663
+          },
+          "pane": null
+        },
+        "final": {
+          "native": {
+            "contentBounds": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "zoom": 1,
+            "visible": true,
+            "shell": {
+              "x": 0,
+              "y": 0,
+              "width": 1024,
+              "height": 677
+            },
+            "shellVisible": true
+          },
+          "visibility": "visible",
+          "viewport": {
+            "width": 1024,
+            "height": 677
+          },
+          "target": {
+            "x": 49,
+            "y": 652,
+            "width": 23,
+            "height": 22
+          },
+          "point": {
+            "x": 61,
+            "y": 663
+          },
+          "pane": null
+        },
+        "retargets": 0
+      },
+      "absoluteDeadline": 1012000,
+      "delivery": {
+        "nativeEvents": [],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "pid": 2,
+            "attached": true,
+            "appActive": true,
+            "visible": true,
+            "keyWindow": true,
+            "keyWindowNumber": 209,
+            "modalWindowNumber": 0,
+            "attachedSheetWindowNumber": 0,
+            "pointer": {
+              "screenX": 883,
+              "screenY": 51,
+              "windowNumber": 209,
+              "frontWindowNumber": 209,
+              "contentX": 883,
+              "contentY": 20,
+              "pressedMouseButtons": 0,
+              "insideContent": true,
+              "hasHit": true,
+              "ancestors": [
+                {
+                  "className": "RenderWidgetHostViewCocoa",
+                  "inMouseWindow": true
+                }
+              ],
+              "windowServerOwn": {
+                "found": true,
+                "ownedByCurrentProcess": true,
+                "ownerPID": 2,
+                "windowNumber": 209,
+                "onScreen": true,
+                "alpha": 1,
+                "bounds": {
+                  "x": 0,
+                  "y": 31,
+                  "width": 1024,
+                  "height": 677
+                }
+              },
+              "windowServerTarget": {
+                "found": true,
+                "ownedByCurrentProcess": true,
+                "ownerPID": 2,
+                "windowNumber": 209,
+                "onScreen": true,
+                "alpha": 1,
+                "bounds": {
+                  "x": 0,
+                  "y": 31,
+                  "width": 1024,
+                  "height": 677
+                }
+              }
+            }
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "pid": 2,
+            "attached": true,
+            "appActive": true,
+            "visible": true,
+            "keyWindow": true,
+            "keyWindowNumber": 209,
+            "modalWindowNumber": 0,
+            "attachedSheetWindowNumber": 0,
+            "pointer": {
+              "screenX": 61,
+              "screenY": 694,
+              "windowNumber": 209,
+              "frontWindowNumber": 209,
+              "contentX": 61,
+              "contentY": 663,
+              "pressedMouseButtons": 0,
+              "insideContent": true,
+              "hasHit": true,
+              "ancestors": [
+                {
+                  "className": "RenderWidgetHostViewCocoa",
+                  "inMouseWindow": true
+                }
+              ],
+              "windowServerOwn": {
+                "found": true,
+                "ownedByCurrentProcess": true,
+                "ownerPID": 2,
+                "windowNumber": 209,
+                "onScreen": true,
+                "alpha": 1,
+                "bounds": {
+                  "x": 0,
+                  "y": 31,
+                  "width": 1024,
+                  "height": 677
+                }
+              },
+              "windowServerTarget": {
+                "found": true,
+                "ownedByCurrentProcess": true,
+                "ownerPID": 2,
+                "windowNumber": 209,
+                "onScreen": true,
+                "alpha": 1,
+                "bounds": {
+                  "x": 0,
+                  "y": 31,
+                  "width": 1024,
+                  "height": 677
+                }
+              }
+            }
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointermove",
+              "at": 1001000,
+              "trusted": true,
+              "matches": true,
+              "x": 61,
+              "y": 663
+            }
+          ],
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true
+          }
+        }
+      },
+      "pointerReadiness": {
+        "source": "CGEvent",
+        "action": "move",
+        "point": {
+          "x": 61,
+          "y": 694
+        },
+        "clientPoint": {
+          "x": 61,
+          "y": 663
+        },
+        "tolerance": 1,
+        "deadlineAt": 1012000,
+        "budgetMs": 12000,
+        "events": [
+          {
+            "type": "pointermove",
+            "at": 1001000,
+            "trusted": true,
+            "matches": true,
+            "x": 61,
+            "y": 663
+          }
+        ],
+        "postedAt": 1001000,
+        "completed": true,
+        "posted": {
+          "warpResult": 0,
+          "postAccess": true
+        },
+        "observedAt": 1001000
+      },
+      "observedAt": 1001000
+    }
+  },
+  "parent": {
+    "pid": 2,
+    "source": {
+      "sha": "4444444444444444444444444444444444444444",
+      "runId": "123",
+      "attempt": "1"
+    },
+    "nativeInputs": [
+      {
+        "selector": ".mouse-extension-pin[data-id=\"aapbdbdomjkkjkaonfhkkikfgjllcleb\"]",
+        "source": "CGEvent",
+        "action": "click",
+        "pid": 2,
+        "webContentsId": 2,
+        "point": {
+          "x": 111,
+          "y": 694
+        },
+        "at": 999990,
+        "observedAt": 999995,
+        "posted": true,
+        "events": [
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true
+          }
+        ]
+      },
+      {
+        "selector": "#mouse-extensions-button",
+        "source": "CGEvent",
+        "action": "click",
+        "pid": 2,
+        "webContentsId": 2,
+        "point": {
+          "x": 61,
+          "y": 694
+        },
+        "clientPoint": {
+          "x": 61,
+          "y": 663
+        },
+        "contentBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "at": 1001000,
+        "events": [
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "selector": "#mouse-extensions-button",
+            "at": 1001000,
+            "x": 61,
+            "y": 663
+          }
+        ],
+        "posted": true,
+        "presentationReadiness": {
+          "initial": {
+            "native": {
+              "contentBounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              },
+              "zoom": 1,
+              "visible": true,
+              "shell": {
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              "shellVisible": true
+            },
+            "visibility": "visible",
+            "viewport": {
+              "width": 1024,
+              "height": 677
+            },
+            "target": {
+              "x": 49,
+              "y": 652,
+              "width": 23,
+              "height": 22
+            },
+            "point": {
+              "x": 61,
+              "y": 663
+            },
+            "pane": null
+          },
+          "final": {
+            "native": {
+              "contentBounds": {
+                "x": 0,
+                "y": 31,
+                "width": 1024,
+                "height": 677
+              },
+              "zoom": 1,
+              "visible": true,
+              "shell": {
+                "x": 0,
+                "y": 0,
+                "width": 1024,
+                "height": 677
+              },
+              "shellVisible": true
+            },
+            "visibility": "visible",
+            "viewport": {
+              "width": 1024,
+              "height": 677
+            },
+            "target": {
+              "x": 49,
+              "y": 652,
+              "width": 23,
+              "height": 22
+            },
+            "point": {
+              "x": 61,
+              "y": 663
+            },
+            "pane": null
+          },
+          "retargets": 0
+        },
+        "absoluteDeadline": 1012000,
+        "delivery": {
+          "nativeEvents": [],
+          "nativeDropped": 0,
+          "beforeNative": {
+            "windowBounds": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "contentBounds": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "windowFocused": true,
+            "windowVisible": true,
+            "webContentsFocused": true,
+            "shellBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1024,
+              "height": 677
+            },
+            "shellIndex": 0,
+            "rootChildCount": 1,
+            "rootChildren": [
+              {
+                "index": 0,
+                "shell": true,
+                "webContentsId": 2,
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 1024,
+                  "height": 677
+                },
+                "visible": true
+              }
+            ],
+            "native": {
+              "pid": 2,
+              "attached": true,
+              "appActive": true,
+              "visible": true,
+              "keyWindow": true,
+              "keyWindowNumber": 209,
+              "modalWindowNumber": 0,
+              "attachedSheetWindowNumber": 0,
+              "pointer": {
+                "screenX": 883,
+                "screenY": 51,
+                "windowNumber": 209,
+                "frontWindowNumber": 209,
+                "contentX": 883,
+                "contentY": 20,
+                "pressedMouseButtons": 0,
+                "insideContent": true,
+                "hasHit": true,
+                "ancestors": [
+                  {
+                    "className": "RenderWidgetHostViewCocoa",
+                    "inMouseWindow": true
+                  }
+                ],
+                "windowServerOwn": {
+                  "found": true,
+                  "ownedByCurrentProcess": true,
+                  "ownerPID": 2,
+                  "windowNumber": 209,
+                  "onScreen": true,
+                  "alpha": 1,
+                  "bounds": {
+                    "x": 0,
+                    "y": 31,
+                    "width": 1024,
+                    "height": 677
+                  }
+                },
+                "windowServerTarget": {
+                  "found": true,
+                  "ownedByCurrentProcess": true,
+                  "ownerPID": 2,
+                  "windowNumber": 209,
+                  "onScreen": true,
+                  "alpha": 1,
+                  "bounds": {
+                    "x": 0,
+                    "y": 31,
+                    "width": 1024,
+                    "height": 677
+                  }
+                }
+              }
+            }
+          },
+          "beforeDOM": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true
+          },
+          "nativeObserverInstalled": true,
+          "nativeObserverRemoved": true,
+          "afterNative": {
+            "windowBounds": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "contentBounds": {
+              "x": 0,
+              "y": 31,
+              "width": 1024,
+              "height": 677
+            },
+            "windowFocused": true,
+            "windowVisible": true,
+            "webContentsFocused": true,
+            "shellBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1024,
+              "height": 677
+            },
+            "shellIndex": 0,
+            "rootChildCount": 1,
+            "rootChildren": [
+              {
+                "index": 0,
+                "shell": true,
+                "webContentsId": 2,
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 1024,
+                  "height": 677
+                },
+                "visible": true
+              }
+            ],
+            "native": {
+              "pid": 2,
+              "attached": true,
+              "appActive": true,
+              "visible": true,
+              "keyWindow": true,
+              "keyWindowNumber": 209,
+              "modalWindowNumber": 0,
+              "attachedSheetWindowNumber": 0,
+              "pointer": {
+                "screenX": 61,
+                "screenY": 694,
+                "windowNumber": 209,
+                "frontWindowNumber": 209,
+                "contentX": 61,
+                "contentY": 663,
+                "pressedMouseButtons": 0,
+                "insideContent": true,
+                "hasHit": true,
+                "ancestors": [
+                  {
+                    "className": "RenderWidgetHostViewCocoa",
+                    "inMouseWindow": true
+                  }
+                ],
+                "windowServerOwn": {
+                  "found": true,
+                  "ownedByCurrentProcess": true,
+                  "ownerPID": 2,
+                  "windowNumber": 209,
+                  "onScreen": true,
+                  "alpha": 1,
+                  "bounds": {
+                    "x": 0,
+                    "y": 31,
+                    "width": 1024,
+                    "height": 677
+                  }
+                },
+                "windowServerTarget": {
+                  "found": true,
+                  "ownedByCurrentProcess": true,
+                  "ownerPID": 2,
+                  "windowNumber": 209,
+                  "onScreen": true,
+                  "alpha": 1,
+                  "bounds": {
+                    "x": 0,
+                    "y": 31,
+                    "width": 1024,
+                    "height": 677
+                  }
+                }
+              }
+            }
+          },
+          "afterDOM": {
+            "events": [
+              {
+                "type": "pointermove",
+                "at": 1001000,
+                "trusted": true,
+                "matches": true,
+                "x": 61,
+                "y": 663
+              }
+            ],
+            "state": {
+              "focused": true,
+              "visibility": "visible",
+              "targetCurrent": true
+            }
+          }
+        },
+        "pointerReadiness": {
+          "source": "CGEvent",
+          "action": "move",
+          "point": {
+            "x": 61,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 61,
+            "y": 663
+          },
+          "tolerance": 1,
+          "deadlineAt": 1012000,
+          "budgetMs": 12000,
+          "events": [
+            {
+              "type": "pointermove",
+              "at": 1001000,
+              "trusted": true,
+              "matches": true,
+              "x": 61,
+              "y": 663
+            }
+          ],
+          "postedAt": 1001000,
+          "completed": true,
+          "posted": {
+            "warpResult": 0,
+            "postAccess": true
+          },
+          "observedAt": 1001000
+        },
+        "observedAt": 1001000
+      }
+    ]
+  },
+  "posts": [
+    {
+      "kind": "pointer",
+      "x": 883,
+      "y": 51,
+      "at": 1000000
+    },
+    {
+      "kind": "click",
+      "x": 883,
+      "y": 51,
+      "at": 1000000
+    },
+    {
+      "kind": "pointer",
+      "x": 61,
+      "y": 694,
+      "at": 1001000
+    },
+    {
+      "kind": "click",
+      "x": 61,
+      "y": 694,
+      "at": 1001000
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "src/node_file.cc",
+    "file": "src__node_file.cc",
+    "gitBlob": "efa43d015764b3ec4018b236ecf61da60c21fd33",
+    "size": 137052,
+    "sha256": "d9bd85b74171f392d96217ca5e1fbf522b504c2cb94f0f84965ebd4ceee9ef06",
+    "blobVerified": true
+  },
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "src/node_file.h",
+    "file": "src__node_file.h",
+    "gitBlob": "bdad1ae25f4892cbbfd8cc30c4d8b4a6f600edbc",
+    "size": 17067,
+    "sha256": "4d61c44826f0d6d25068b9f5006f2566bef6f0c72a21fcb24633e74e354ff99b",
+    "blobVerified": true
+  },
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "lib/internal/fs/utils.js",
+    "file": "lib__internal__fs__utils.js",
+    "gitBlob": "91658d6cb61ea74cc9371391b6b0ea5d9b162fca",
+    "size": 27298,
+    "sha256": "bd9f6e21d625098ee54c80180acef3d1ea66b126c8b30f031defe431538cd6da",
+    "blobVerified": true
+  },
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "src/node_file-inl.h",
+    "file": "src__node_file-inl.h",
+    "gitBlob": "cc7ed2166aef7d91531047615c3e5f13dcfa5602",
+    "size": 14569,
+    "sha256": "156324a5920721a29576e2a4fa72db791652e64f5cbf1f93b83f907aaeb3cb24",
+    "blobVerified": true
+  },
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "src/aliased_buffer.h",
+    "file": "src__aliased_buffer.h",
+    "gitBlob": "8e988bcb010d1057ab21f911a50515c2ac70e498",
+    "size": 6393,
+    "sha256": "f5aec5e5b138e4ef31f0ce223eb10a0fbd0a39ea57615c8ca6bd137bf4a9157e",
+    "blobVerified": true
+  },
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "deps/uv/include/uv.h",
+    "file": "deps__uv__include__uv.h",
+    "gitBlob": "938e998fdc54d17c8d0d4b1949087b968044829f",
+    "size": 72810,
+    "sha256": "fddec8c096616675b4578d85222663c8624dce3ee67f5be1c33ba83eb02a827c",
+    "blobVerified": true
+  },
+  {
+    "repository": "nodejs/node",
+    "ref": "v22.23.5",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "path": "LICENSE",
+    "file": "LICENSE",
+    "gitBlob": "a640a1f4708257449c53645022c8762488d7261f",
+    "size": 145485,
+    "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+    "blobVerified": true
+  }
+]

@@ -1,0 +1,8 @@
+test_actual_default_icon_pixels_cannot_be_replaced_by_blank_or_inverted_capture (test_mouse665_controls_evidence.PackagedGoogleEvidence.test_actual_default_icon_pixels_cannot_be_replaced_by_blank_or_inverted_capture) ... ok
+test_native_activation_requires_owned_hit_actual_lifecycle_and_one_deadline (test_mouse665_controls_evidence.PackagedGoogleEvidence.test_native_activation_requires_owned_hit_actual_lifecycle_and_one_deadline) ... ok
+test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required (test_mouse665_controls_evidence.PackagedGoogleEvidence.test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.877s
+
+OK

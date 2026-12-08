@@ -1,0 +1,547 @@
+{
+  "schema": 1,
+  "fixtureOnly": true,
+  "realRenderer": true,
+  "actualNative": false,
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "sourceFiles": {
+    "tools/mouse-start-ui-check.cjs": "20575762c37419f3371c34bcc4a1fab5b32c28155dc5d94d40521420647346a2",
+    "desktop/mouse/index.html": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+    "desktop/mouse/start.js": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+    "desktop/mouse/start-icons.js": "f65a9ee6c0a47e97dc24ff75c1259b33ad87d0d6a2e0c0fd8233634155d7d087",
+    "desktop/mouse/search-suggestions.js": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0",
+    "desktop/mouse/icon-contrast.js": "ca07797810af5b3577c11bb560d802028d6058ca2c25fd85abdc7cfd148551ff",
+    "desktop/mouse/search-providers/google.svg": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+    "desktop/mouse/browser.css": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+    "desktop/mouse/refinements.css": "7a15300a0c8e511d2e0e8a24c7523e6625882ba081f0e1194175389e0123b386",
+    "desktop/mouse/browsing.css": "d2b95f5bfa8f9b75b06e4f11361e09c68aef6494bbe608813462202c283743ae",
+    "desktop/mouse/start.css": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+    "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "desktop/mouse/mouse.css": "4bf72d9f6f2e5f7884c5956ba7f9868a07f89fdd7999938c64ea8ff99fdf5b3c",
+    "desktop/mouse/mouse-final.css": "11327de1e3398ba482ff8739d8353e3861ef6fe64d4e2f7542dcb48f4d0bad38",
+    "desktop/mouse/mouse-609.css": "5d53eb07cce03de87589cf0b6354272c811295fa8776f0b99f2e8f8f54d0a530",
+    "desktop/mouse/mouse-612.css": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4",
+    "desktop/mouse/mouse-613.css": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+    "desktop/mouse/mouse-614.css": "609a9ef729eb2e2aeba3f18f8ef2bf24d143cbfc9757931abe029b0006fbd0c4",
+    "desktop/mouse/mouse-615.css": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f",
+    "desktop/mouse/mouse-616.css": "470be5d4f5f4b60efcc782e55bd951dfe0167490cfa15385eda858354329a66f",
+    "desktop/mouse/tab-flow.css": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269",
+    "desktop/mouse/library-view.css": "8c13e5e72c00d6fdabdc0734991735acb7b8b39c94f0a39743fa7c17fae1329d",
+    "desktop/mouse/mouse-620.css": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727",
+    "desktop/mouse/mouse-621.css": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd",
+    "desktop/mouse/capture-editor.css": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+    "desktop/mouse/mouse-622.css": "4e6a154f42f93876e1641a84998e9f7971ab903ae7703728d0d3925a25e08535",
+    "desktop/mouse/mouse-624.css": "f253c2565a7807f142e7dd9916d2c0bc0568bf164717833ebe5ea8702c05c36a",
+    "desktop/mouse/documents.css": "778d3fff6df716c18686a8877222c3b4d9adc5adf32e1383c3c6d51341369030",
+    "desktop/mouse/document-pdf-text.css": "0c9fd72a9eb726ddf33649916a0b9bbd87dbe4d7fb9388fc715e4ba7c3ecf821",
+    "desktop/mouse/document-word.css": "3a7d3a10553dc8329e9c40dda1f7933689d87df38f2ec35bc5e025a6a7fbc983",
+    "desktop/mouse/document-sheet.css": "9d7e6fd37ac17f12ce7a3f3c0429399a9e736d1c1d1ff8c8c9c7871434ca5587",
+    "desktop/mouse/mouse-626.css": "5b443167c98af702ba24a79437156c982add18ea6e31a0eaa8a25397f1e42a82",
+    "desktop/mouse/window-drag.css": "64a700354946b1395e04cefee14af1a06840b4643c837284b3d04244853a9595",
+    "desktop/mouse/desktop-gesture.css": "bc46dcb914859d14e5d7893f01ee48eaf7d904970b0b0d0d36bcef1188bc08f3",
+    "desktop/mouse/mouse-628.css": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997",
+    "desktop/mouse/activity-feedback.css": "21b6266ab09b7ce135e95ed8b2322f6d66e029e7e1f0320777701fa23eb452b0",
+    "desktop/mouse/windows.css": "a0b2503dff5cf69ae35682c07b68d8d9a8a4b392494fb895f708d3e78808be9b",
+    "desktop/mouse/mouse-633.css": "60fab10246ef5a4ebfecb12e90a034bf8e31be9eb18668a909e64e2e11c84bbf",
+    "desktop/mouse/mouse-634.css": "571b8207e0af50812392ef0b9ae861a36059e84620e5f69f6af00bef97a51c02",
+    "desktop/mouse/mouse-634-ai.css": "1970a84f3669bdea0550e6f8a032ea5503f35d602d928ca1260511f6074f819f",
+    "desktop/mouse/pane-pins.css": "ef8868f6b1b4238521c3a091c09c04aaac4788cdeb8f24079880499187088735",
+    "desktop/mouse/mouse-635-controls.css": "652b02749e0c6b4418763ecbe84207b99be1cc8e5ad63dcc4c73e351be6f1e1e",
+    "desktop/mouse/extensions.css": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+    "desktop/mouse/appearance.css": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+    "desktop/mouse/sidebar-dim.css": "1e6ac8a61b8839c34a1b906de97494d76cac12c450d61ee5b1cfe967dc6dae71",
+    "desktop/mouse/update-burrow.css": "7d3471985416ba0c29a38fcde222c5d41ffe6c05a567b2d3061e14ebeb171b96",
+    "desktop/mouse/settings-glass.css": "c4bf19a44911a30f2204c58d739d133299e78a0d0d241a65a8feb920d08e138d",
+    "desktop/mouse/chrome-surface-settings.css": "cc5c522ba6aff1a1cf15d57e8c973f2c051ec80594fbf05095f91584858f7f84",
+    "desktop/mouse/adblock-exceptions.css": "ffec3cdc55b8c9041e8e142c60e25a698309074eaea4aa0b3eccbc719417479f",
+    "desktop/mouse/adblock-subscriptions.css": "d591ecdec5d7ec21c0cd3e8423972961744565ad1e4e98ad43d1299e448914ce",
+    "desktop/mouse/workspace-view.css": "3533259015ff451008f222cdb7937a97d12c8b62e8b28deb1ff442454a33f6dd",
+    "desktop/mouse/tone-input.css": "f62e2320860f5c134927b39625830834eb753ecc2d9c78fc5f6a3f7be4000542",
+    "desktop/mouse/address-tools.css": "601b177ecbf0e48c016c21b453dea4b6e4a266ca366523db1768e490ef36c571",
+    "desktop/mouse/mac-workspace-polish.css": "f7d796f1e1c9db4eac994f3979edf7876ffdde112b76c9f4d85fba0d12d06df4",
+    "desktop/mouse/notification-tray.css": "1ccdeecb2d83696e7e8de0f604ec567191508ef5887d17938238982ebda6d992",
+    "desktop/mouse/mouse-645.css": "5e8af9a850812b6a8cd9b13a93aaa44df30e484702cc8c163ec7fc1b04673386",
+    "desktop/mouse/passwords.css": "1f780b97f1649c6bcad5d2294998cdfdbc12877f9ceb1f498e47d6c3383baf90",
+    "desktop/mouse/settings-overlay.css": "bb952560f1b3a61cd1debdce52a18cf1f6a0ce16093e7e50f75159e6fc68c119",
+    "desktop/mouse/avatar-picker.css": "94b3773f9292015a1fa0a050a38f3da210b6a8dd8950c9854820aae82f1fa38d",
+    "desktop/mouse/chrome-glass.css": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+    "desktop/mouse/room-surface.css": "e17faac39cb497f32981e0f13b58a400d507b076560ce49f1c42cff5b7c838db",
+    "desktop/mouse/room-tabs.css": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+    "desktop/mouse/connections-inbox.css": "0f0676bc5ecfa231a0bd40c499b56e0e611536fd8ddbaeaa19df5cd6a88daf25",
+    "desktop/mouse/notebook.css": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62"
+  },
+  "passed": true,
+  "cases": [
+    {
+      "name": "dark-wide",
+      "theme": "dark",
+      "background": "dusk",
+      "geometry": {
+        "form": {
+          "x": 320,
+          "y": 114,
+          "width": 760,
+          "height": 60
+        },
+        "provider": {
+          "x": 338,
+          "y": 132,
+          "width": 24,
+          "height": 24
+        },
+        "input": {
+          "x": 399,
+          "y": 124,
+          "width": 616,
+          "height": 40
+        },
+        "radius": 999,
+        "surface": "rgb(248, 250, 252)",
+        "ink": "rgb(51, 65, 85)",
+        "font": 16,
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "overflow": 0,
+        "images": [
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          }
+        ],
+        "cardBackground": "color(srgb 0.0980392 0.129412 0.180392 / 0.92)",
+        "google": "search-providers/google.svg",
+        "fallback": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z\"></path></svg>"
+      },
+      "interaction": {
+        "navigations": [
+          {
+            "value": "мышь browser",
+            "pane": "p1"
+          }
+        ],
+        "choices": [
+          {
+            "id": "open-a",
+            "pane": "p1"
+          }
+        ],
+        "engine": "bing",
+        "errors": [],
+        "keyboardFocusRestored": true,
+        "iconOnlineRecovered": true
+      },
+      "passed": true
+    },
+    {
+      "name": "light-wide",
+      "theme": "light",
+      "background": "dusk",
+      "geometry": {
+        "form": {
+          "x": 320,
+          "y": 114,
+          "width": 760,
+          "height": 60
+        },
+        "provider": {
+          "x": 338,
+          "y": 132,
+          "width": 24,
+          "height": 24
+        },
+        "input": {
+          "x": 399,
+          "y": 124,
+          "width": 616,
+          "height": 40
+        },
+        "radius": 999,
+        "surface": "rgb(248, 250, 252)",
+        "ink": "rgb(51, 65, 85)",
+        "font": 16,
+        "viewport": {
+          "width": 1400,
+          "height": 1000
+        },
+        "overflow": 0,
+        "images": [
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          }
+        ],
+        "cardBackground": "color(srgb 1 1 1 / 0.92)",
+        "google": "search-providers/google.svg",
+        "fallback": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z\"></path></svg>"
+      },
+      "interaction": {
+        "navigations": [
+          {
+            "value": "мышь browser",
+            "pane": "p1"
+          }
+        ],
+        "choices": [
+          {
+            "id": "open-a",
+            "pane": "p1"
+          }
+        ],
+        "engine": "bing",
+        "errors": [],
+        "keyboardFocusRestored": true,
+        "iconOnlineRecovered": true
+      },
+      "passed": true
+    },
+    {
+      "name": "dark-plain",
+      "theme": "dark",
+      "background": "plain",
+      "geometry": {
+        "form": {
+          "x": 100,
+          "y": 102,
+          "width": 760,
+          "height": 60
+        },
+        "provider": {
+          "x": 118,
+          "y": 120,
+          "width": 24,
+          "height": 24
+        },
+        "input": {
+          "x": 179,
+          "y": 112,
+          "width": 616,
+          "height": 40
+        },
+        "radius": 999,
+        "surface": "rgb(248, 250, 252)",
+        "ink": "rgb(51, 65, 85)",
+        "font": 16,
+        "viewport": {
+          "width": 960,
+          "height": 850
+        },
+        "overflow": 0,
+        "images": [
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          }
+        ],
+        "cardBackground": "color(srgb 0.0980392 0.129412 0.180392 / 0.92)",
+        "google": "search-providers/google.svg",
+        "fallback": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z\"></path></svg>"
+      },
+      "interaction": {
+        "navigations": [
+          {
+            "value": "мышь browser",
+            "pane": "p1"
+          }
+        ],
+        "choices": [
+          {
+            "id": "open-a",
+            "pane": "p1"
+          }
+        ],
+        "engine": "bing",
+        "errors": [],
+        "keyboardFocusRestored": true,
+        "iconOnlineRecovered": true
+      },
+      "passed": true
+    },
+    {
+      "name": "light-narrow",
+      "theme": "light",
+      "background": "plain",
+      "geometry": {
+        "form": {
+          "x": 18,
+          "y": 52,
+          "width": 344,
+          "height": 50
+        },
+        "provider": {
+          "x": 28,
+          "y": 66,
+          "width": 22,
+          "height": 22
+        },
+        "input": {
+          "x": 73,
+          "y": 57,
+          "width": 243,
+          "height": 40
+        },
+        "radius": 999,
+        "surface": "rgb(248, 250, 252)",
+        "ink": "rgb(51, 65, 85)",
+        "font": 14,
+        "viewport": {
+          "width": 380,
+          "height": 720
+        },
+        "overflow": 0,
+        "images": [
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          }
+        ],
+        "cardBackground": "color(srgb 1 1 1 / 0.92)",
+        "google": "search-providers/google.svg",
+        "fallback": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z\"></path></svg>"
+      },
+      "interaction": {
+        "navigations": [
+          {
+            "value": "мышь browser",
+            "pane": "p1"
+          }
+        ],
+        "choices": [],
+        "engine": "google",
+        "errors": [],
+        "keyboardFocusRestored": null,
+        "iconOnlineRecovered": null
+      },
+      "passed": true
+    },
+    {
+      "name": "dark-room-tile",
+      "theme": "dark",
+      "background": "dusk",
+      "geometry": {
+        "form": {
+          "x": 12,
+          "y": 34,
+          "width": 216,
+          "height": 50
+        },
+        "provider": {
+          "x": 22,
+          "y": 48,
+          "width": 22,
+          "height": 22
+        },
+        "input": {
+          "x": 65,
+          "y": 39,
+          "width": 119,
+          "height": 40
+        },
+        "radius": 999,
+        "surface": "rgb(248, 250, 252)",
+        "ink": "rgb(51, 65, 85)",
+        "font": 12,
+        "viewport": {
+          "width": 240,
+          "height": 190
+        },
+        "overflow": 0,
+        "images": [
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          },
+          {
+            "decoded": true,
+            "filter": "none"
+          }
+        ],
+        "cardBackground": "color(srgb 0.0980392 0.129412 0.180392 / 0.92)",
+        "google": "search-providers/google.svg",
+        "fallback": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z\"></path></svg>"
+      },
+      "interaction": {
+        "navigations": [
+          {
+            "value": "мышь browser",
+            "pane": "p1"
+          }
+        ],
+        "choices": [],
+        "engine": "google",
+        "errors": [],
+        "keyboardFocusRestored": null,
+        "iconOnlineRecovered": null
+      },
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "dark-wide.png",
+      "size": 847685,
+      "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea"
+    },
+    {
+      "name": "light-wide.png",
+      "size": 854103,
+      "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77"
+    },
+    {
+      "name": "dark-plain.png",
+      "size": 83807,
+      "sha256": "6d355d33ab12b3e15e64d313196a822e858eb2afaa59d2d1a45f0bddb5fddef4"
+    },
+    {
+      "name": "light-narrow.png",
+      "size": 61908,
+      "sha256": "cf648bb9361ab97a91f4fddfafecaf44ca24723ed536d41369a9751f734275d7"
+    },
+    {
+      "name": "dark-room-tile.png",
+      "size": 38861,
+      "sha256": "72b8c6d34b22e2dd804966f768cb291301d3b9f7c9d425c9eb0d0896f9dd5d58"
+    }
+  ]
+}

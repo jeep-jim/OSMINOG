@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: Mouse ID is optional and an unconfigured server never pretends login or sync works
+ok 1 - Mouse ID is optional and an unconfigured server never pretends login or sync works
+  ---
+  duration_ms: 53.973933
+  type: 'test'
+  ...
+# Subtest: a completed native state read removes the loading notice and enables optional sign-in
+ok 2 - a completed native state read removes the loading notice and enables optional sign-in
+  ---
+  duration_ms: 46.803092
+  type: 'test'
+  ...
+# Subtest: registration validates a long password and requires matching confirmation before native IPC
+ok 3 - registration validates a long password and requires matching confirmation before native IPC
+  ---
+  duration_ms: 47.755063
+  type: 'test'
+  ...
+# Subtest: password and owner activation code leave the DOM before registration starts; recovery is shown until acknowledgement
+ok 4 - password and owner activation code leave the DOM before registration starts; recovery is shown until acknowledgement
+  ---
+  duration_ms: 101.880631
+  type: 'test'
+  ...
+# Subtest: hiding during login preserves the number, clears the password and never reopens for a late reply
+ok 5 - hiding during login preserves the number, clears the password and never reopens for a late reply
+  ---
+  duration_ms: 69.488864
+  type: 'test'
+  ...
+# Subtest: recovery survives hiding through native state and Copy or TXT never acknowledge it
+ok 6 - recovery survives hiding through native state and Copy or TXT never acknowledge it
+  ---
+  duration_ms: 98.420935
+  type: 'test'
+  ...
+# Subtest: failed Copy or TXT reports failure without false success or acknowledgement
+ok 7 - failed Copy or TXT reports failure without false success or acknowledgement
+  ---
+  duration_ms: 53.735161
+  type: 'test'
+  ...
+# Subtest: registration drafts survive hiding but visible secret fields are cleared and masked again
+ok 8 - registration drafts survive hiding but visible secret fields are cleared and masked again
+  ---
+  duration_ms: 69.090068
+  type: 'test'
+  ...
+# Subtest: hiding a registration does not cancel its recoverable native result
+ok 9 - hiding a registration does not cancel its recoverable native result
+  ---
+  duration_ms: 69.276796
+  type: 'test'
+  ...
+# Subtest: incognito still cancels a pending native sign-in and discards the account draft
+ok 10 - incognito still cancels a pending native sign-in and discards the account draft
+  ---
+  duration_ms: 49.656775
+  type: 'test'
+  ...
+# Subtest: incognito clears pending recovery, password fields and account details without exposing asynchronous replies
+ok 11 - incognito clears pending recovery, password fields and account details without exposing asynchronous replies
+  ---
+  duration_ms: 28.342361
+  type: 'test'
+  ...
+# Subtest: locked state offers only supported local Touch ID and displays native sync failures honestly
+ok 12 - locked state offers only supported local Touch ID and displays native sync failures honestly
+  ---
+  duration_ms: 71.364418
+  type: 'test'
+  ...
+# Subtest: offline or rejected network credentials retain the account view and never open a password form automatically
+ok 13 - offline or rejected network credentials retain the account view and never open a password form automatically
+  ---
+  duration_ms: 68.220918
+  type: 'test'
+  ...
+# Subtest: remote device names are plain text and disconnect targets only its exact native device id
+ok 14 - remote device names are plain text and disconnect targets only its exact native device id
+  ---
+  duration_ms: 44.565731
+  type: 'test'
+  ...
+# Subtest: login displays a separate read-only workspace offer and never requests a restore automatically
+ok 15 - login displays a separate read-only workspace offer and never requests a restore automatically
+  ---
+  duration_ms: 75.780865
+  type: 'test'
+  ...
+# Subtest: only an explicit restore click sends an opaque choice; cancellation retains the current account
+ok 16 - only an explicit restore click sends an opaque choice; cancellation retains the current account
+  ---
+  duration_ms: 46.45622
+  type: 'test'
+  ...
+# Subtest: Later hides the offer for the current panel and reopening reads history again without a switch
+ok 17 - Later hides the offer for the current panel and reopening reads history again without a switch
+  ---
+  duration_ms: 78.182163
+  type: 'test'
+  ...
+# Subtest: a delayed A history response cannot reopen a closed panel or appear in owner B
+ok 18 - a delayed A history response cannot reopen a closed panel or appear in owner B
+  ---
+  duration_ms: 53.854936
+  type: 'test'
+  ...
+# Subtest: offline local owner can choose history without working network configuration
+ok 19 - offline local owner can choose history without working network configuration
+  ---
+  duration_ms: 34.918535
+  type: 'test'
+  ...
+# Subtest: foreign or failed history is never rendered as a selectable workspace; retry remains separate
+ok 20 - foreign or failed history is never rendered as a selectable workspace; retry remains separate
+  ---
+  duration_ms: 44.678176
+  type: 'test'
+  ...
+# Subtest: same-owner reauthentication revision discards old choices, including a delayed read
+ok 21 - same-owner reauthentication revision discards old choices, including a delayed read
+  ---
+  duration_ms: 36.330084
+  type: 'test'
+  ...
+# Subtest: restore errors preserve the account and require a fresh opaque history before retry
+ok 22 - restore errors preserve the account and require a fresh opaque history before retry
+  ---
+  duration_ms: 44.88559
+  type: 'test'
+  ...
+# Subtest: twelve local provider IDs retain the four-provider schema 1 wire boundary
+ok 23 - twelve local provider IDs retain the four-provider schema 1 wire boundary
+  ---
+  duration_ms: 4.648169
+  type: 'test'
+  ...
+# Subtest: international queries remain UTF-8 values without injecting extra URL parameters
+ok 24 - international queries remain UTF-8 values without injecting extra URL parameters
+  ---
+  duration_ms: 1.481049
+  type: 'test'
+  ...
+# Subtest: regional recommendations are opt-in data and never migrate or overwrite saved preferences
+ok 25 - regional recommendations are opt-in data and never migrate or overwrite saved preferences
+  ---
+  duration_ms: 0.701131
+  type: 'test'
+  ...
+# Subtest: new choices survive restart and legacy migration while private choices stay in RAM
+ok 26 - new choices survive restart and legacy migration while private choices stay in RAM
+  ---
+  duration_ms: 1.611642
+  type: 'test'
+  ...
+# Subtest: each new autocomplete uses only its chosen provider and does not forward account metadata
+ok 27 - each new autocomplete uses only its chosen provider and does not forward account metadata
+  ---
+  duration_ms: 7.899373
+  type: 'test'
+  ...
+# Subtest: unsupported, private, URL and mismatched requests make zero autocomplete network calls
+ok 28 - unsupported, private, URL and mismatched requests make zero autocomplete network calls
+  ---
+  duration_ms: 0.648658
+  type: 'test'
+  ...
+# Subtest: failed international providers do not fall back to another engine
+ok 29 - failed international providers do not fall back to another engine
+  ---
+  duration_ms: 1.708292
+  type: 'test'
+  ...
+# Subtest: late Naver data cannot repaint a selection changed to Yahoo Japan
+ok 30 - late Naver data cannot repaint a selection changed to Yahoo Japan
+  ---
+  duration_ms: 0.352801
+  type: 'test'
+  ...
+# Subtest: the actual previous schema accepts all legacy exports and rejects all new IDs on the wire
+ok 31 - the actual previous schema accepts all legacy exports and rejects all new IDs on the wire
+  ---
+  duration_ms: 13.372963
+  type: 'test'
+  ...
+# Subtest: every new local choice survives legacy remote apply and restart without leaking its ID or shadow into schema 1
+ok 32 - every new local choice survives legacy remote apply and restart without leaking its ID or shadow into schema 1
+  ---
+  duration_ms: 17.033296
+  type: 'test'
+  ...
+# Subtest: real sync against the previous validator converges while a local-only choice survives remote search changes
+ok 33 - real sync against the previous validator converges while a local-only choice survives remote search changes
+  ---
+  duration_ms: 16.639189
+  type: 'test'
+  ...
+# Subtest: missing or invalid local shadow remains wire-safe without replacing the actual selected provider
+ok 34 - missing or invalid local shadow remains wire-safe without replacing the actual selected provider
+  ---
+  duration_ms: 2.842318
+  type: 'test'
+  ...
+# Subtest: a failed local choice write cannot change the engine or its compatible sync shadow
+ok 35 - a failed local choice write cannot change the engine or its compatible sync shadow
+  ---
+  duration_ms: 0.328131
+  type: 'test'
+  ...
+# Subtest: a queued remote apply and a new local selection preserve the newest shadow in the real profile store
+ok 36 - a queued remote apply and a new local selection preserve the newest shadow in the real profile store
+  ---
+  duration_ms: 10.230804
+  type: 'test'
+  ...
+# Subtest: clean normal and private workspaces start with Google without writing defaults
+ok 37 - clean normal and private workspaces start with Google without writing defaults
+  ---
+  duration_ms: 2.421435
+  type: 'test'
+  ...
+# Subtest: normal choice persists, survives restart, and keeps explicit existing choices
+ok 38 - normal choice persists, survives restart, and keeps explicit existing choices
+  ---
+  duration_ms: 1.90212
+  type: 'test'
+  ...
+# Subtest: private selection is RAM-only, survives the service lifetime, and resets on re-entry
+ok 39 - private selection is RAM-only, survives the service lifetime, and resets on re-entry
+  ---
+  duration_ms: 0.481167
+  type: 'test'
+  ...
+# Subtest: search URL resolution preserves direct websites and rejects privileged or credentialed addresses
+ok 40 - search URL resolution preserves direct websites and rejects privileged or credentialed addresses
+  ---
+  duration_ms: 0.762809
+  type: 'test'
+  ...
+# Subtest: query history whitelist requires the exact generated origin, path, parameter and query
+ok 41 - query history whitelist requires the exact generated origin, path, parameter and query
+  ---
+  duration_ms: 3.957942
+  type: 'test'
+  ...
+# Subtest: search preference writes serialize and failed persistence never changes the selected engine
+ok 42 - search preference writes serialize and failed persistence never changes the selected engine
+  ---
+  duration_ms: 0.663779
+  type: 'test'
+  ...
+# Subtest: real start and browsing wrappers apply one preference to internal home and address navigation
+ok 43 - real start and browsing wrappers apply one preference to internal home and address navigation
+  ---
+  duration_ms: 17.387984
+  type: 'test'
+  ...
+# Subtest: private start IPC changes only its RAM engine and records neither search nor normal settings
+ok 44 - private start IPC changes only its RAM engine and records neither search nor normal settings
+  ---
+  duration_ms: 6.486066
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1338.89378

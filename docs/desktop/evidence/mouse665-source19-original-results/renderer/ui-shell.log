@@ -1,0 +1,6231 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "passed": 11,
+  "reports": [
+    "light: no layout/viewport reservation, theme-correct 50% layer, no blur",
+    "light: settled panel opacity 1; actual pixels prove backdrop below controls",
+    "light: Settings action labels and subscription names follow their icons and checkboxes in Russian and English",
+    "light: resize and close preserve grid and AI",
+    "dark: no layout/viewport reservation, theme-correct 50% layer, no blur",
+    "dark: settled panel opacity 1; actual pixels prove backdrop below controls",
+    "dark: Settings action labels and subscription names follow their icons and checkboxes in Russian and English",
+    "dark: resize and close preserve grid and AI",
+    "A real grid preset change stays visible while Settings remains open",
+    "800 px minimum window keeps the panel within bounds",
+    "Flash transfer labels and actions stay readable at 300, 420 and 640 px in both themes; folder and delete actions keep their transfer identity"
+  ],
+  "composition": [
+    {
+      "theme": "light",
+      "opacity": "1",
+      "transform": "none",
+      "panelZ": "51",
+      "shadeZ": "50",
+      "panelBounds": {
+        "x": 680,
+        "y": 46,
+        "width": 760,
+        "height": 880,
+        "top": 46,
+        "right": 1440,
+        "bottom": 926,
+        "left": 680
+      },
+      "glass": {
+        "surface": "rgba(247, 249, 253, .94)",
+        "background": "rgba(247, 249, 253, 0.94)",
+        "rail": "rgba(226, 232, 242, .52)",
+        "card": "rgba(255, 255, 255, .78)",
+        "control": "rgba(255, 255, 255, .86)",
+        "backing": "#D8D8D8"
+      },
+      "version": "v6.0.65",
+      "checked": false,
+      "points": {
+        "control": {
+          "x": 1411,
+          "y": 312
+        },
+        "outside": {
+          "x": 32,
+          "y": 106
+        }
+      },
+      "shaded": {
+        "control": [
+          160,
+          168,
+          181,
+          255
+        ],
+        "outside": [
+          143,
+          163,
+          183,
+          255
+        ]
+      },
+      "unshaded": {
+        "control": [
+          160,
+          168,
+          181,
+          255
+        ],
+        "outside": [
+          31,
+          71,
+          111,
+          255
+        ]
+      },
+      "transparent": {
+        "control": [
+          160,
+          168,
+          181,
+          255
+        ],
+        "outside": [
+          255,
+          255,
+          255,
+          128
+        ]
+      },
+      "nativeSlots": [
+        {
+          "id": "p1",
+          "native": true,
+          "placeholder": "none",
+          "branches": [
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "id": "p2",
+          "native": true,
+          "placeholder": "none",
+          "branches": [
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "id": "ai-slot",
+          "native": true,
+          "placeholder": "none",
+          "branches": []
+        },
+        {
+          "id": "ai-preview-slot",
+          "native": false,
+          "placeholder": null,
+          "branches": []
+        }
+      ],
+      "panelComposition": {
+        "firstPageColor": [
+          31,
+          71,
+          111
+        ],
+        "secondPageColor": [
+          211,
+          51,
+          11
+        ],
+        "firstPanel": {
+          "crop": {
+            "x": 694,
+            "y": 60,
+            "width": 732,
+            "height": 852
+          },
+          "pixels": 623664,
+          "nonopaque": 0,
+          "firstNonopaque": null,
+          "sha256": "ceb224c4c5b259ba7316f89d8087ad84ebe1678811962fd3e03491ff568be264"
+        },
+        "secondPanel": {
+          "crop": {
+            "x": 694,
+            "y": 60,
+            "width": 732,
+            "height": 852
+          },
+          "pixels": 623664,
+          "nonopaque": 0,
+          "firstNonopaque": null,
+          "sha256": "ceb224c4c5b259ba7316f89d8087ad84ebe1678811962fd3e03491ff568be264"
+        },
+        "transparentPanel": {
+          "crop": {
+            "x": 694,
+            "y": 60,
+            "width": 732,
+            "height": 852
+          },
+          "pixels": 623664,
+          "nonopaque": 0,
+          "firstNonopaque": null,
+          "sha256": "ceb224c4c5b259ba7316f89d8087ad84ebe1678811962fd3e03491ff568be264"
+        },
+        "secondPage": {
+          "control": [
+            160,
+            168,
+            181,
+            255
+          ],
+          "outside": [
+            233,
+            153,
+            133,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "theme": "dark",
+      "opacity": "1",
+      "transform": "none",
+      "panelZ": "51",
+      "shadeZ": "50",
+      "panelBounds": {
+        "x": 660,
+        "y": 46,
+        "width": 780,
+        "height": 880,
+        "top": 46,
+        "right": 1440,
+        "bottom": 926,
+        "left": 660
+      },
+      "glass": {
+        "surface": "rgba(21, 29, 42, .95)",
+        "background": "rgba(21, 29, 42, 0.95)",
+        "rail": "rgba(12, 19, 31, .3)",
+        "card": "rgba(255, 255, 255, .035)",
+        "control": "rgba(210, 226, 250, .065)",
+        "backing": "#354357"
+      },
+      "version": "v6.0.65",
+      "checked": false,
+      "points": {
+        "control": {
+          "x": 1411,
+          "y": 312
+        },
+        "outside": {
+          "x": 32,
+          "y": 106
+        }
+      },
+      "shaded": {
+        "control": [
+          86,
+          97,
+          116,
+          255
+        ],
+        "outside": [
+          15,
+          35,
+          55,
+          255
+        ]
+      },
+      "unshaded": {
+        "control": [
+          86,
+          97,
+          116,
+          255
+        ],
+        "outside": [
+          31,
+          71,
+          111,
+          255
+        ]
+      },
+      "transparent": {
+        "control": [
+          86,
+          97,
+          116,
+          255
+        ],
+        "outside": [
+          0,
+          0,
+          0,
+          128
+        ]
+      },
+      "nativeSlots": [
+        {
+          "id": "p1",
+          "native": true,
+          "placeholder": "none",
+          "branches": [
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "id": "p2",
+          "native": true,
+          "placeholder": "none",
+          "branches": [
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "id": "ai-slot",
+          "native": true,
+          "placeholder": "none",
+          "branches": []
+        },
+        {
+          "id": "ai-preview-slot",
+          "native": false,
+          "placeholder": null,
+          "branches": []
+        }
+      ],
+      "panelComposition": {
+        "firstPageColor": [
+          31,
+          71,
+          111
+        ],
+        "secondPageColor": [
+          211,
+          51,
+          11
+        ],
+        "firstPanel": {
+          "crop": {
+            "x": 674,
+            "y": 60,
+            "width": 752,
+            "height": 852
+          },
+          "pixels": 640704,
+          "nonopaque": 0,
+          "firstNonopaque": null,
+          "sha256": "b07d6f4cb1203f5b014a3f1b46195ba418ee9a32fdf1227c86a8aa6cc0e0c635"
+        },
+        "secondPanel": {
+          "crop": {
+            "x": 674,
+            "y": 60,
+            "width": 752,
+            "height": 852
+          },
+          "pixels": 640704,
+          "nonopaque": 0,
+          "firstNonopaque": null,
+          "sha256": "b07d6f4cb1203f5b014a3f1b46195ba418ee9a32fdf1227c86a8aa6cc0e0c635"
+        },
+        "transparentPanel": {
+          "crop": {
+            "x": 674,
+            "y": 60,
+            "width": 752,
+            "height": 852
+          },
+          "pixels": 640704,
+          "nonopaque": 0,
+          "firstNonopaque": null,
+          "sha256": "b07d6f4cb1203f5b014a3f1b46195ba418ee9a32fdf1227c86a8aa6cc0e0c635"
+        },
+        "secondPage": {
+          "control": [
+            86,
+            97,
+            116,
+            255
+          ],
+          "outside": [
+            105,
+            25,
+            5,
+            255
+          ]
+        }
+      }
+    }
+  ],
+  "corners": [
+    {
+      "theme": "light",
+      "cases": [
+        {
+          "name": "default",
+          "surface": null,
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 534,
+            "height": 852,
+            "roundBottom": 12
+          },
+          "points": {
+            "outerLeft": {
+              "x": 1,
+              "y": 924
+            },
+            "outerRight": {
+              "x": 532,
+              "y": 924
+            },
+            "innerLeft": {
+              "x": 9,
+              "y": 924
+            },
+            "innerRight": {
+              "x": 524,
+              "y": 924
+            },
+            "squareTop": {
+              "x": 1,
+              "y": 75
+            }
+          },
+          "expected": {
+            "outerLeft": [
+              236,
+              236,
+              236
+            ],
+            "outerRight": [
+              236,
+              236,
+              236
+            ],
+            "innerLeft": [
+              143,
+              163,
+              183
+            ],
+            "innerRight": [
+              143,
+              163,
+              183
+            ],
+            "squareTop": [
+              143,
+              163,
+              183
+            ]
+          },
+          "actual": {
+            "outerLeft": [
+              236,
+              236,
+              236,
+              255
+            ],
+            "outerRight": [
+              236,
+              236,
+              236,
+              255
+            ],
+            "innerLeft": [
+              143,
+              163,
+              183,
+              255
+            ],
+            "innerRight": [
+              143,
+              163,
+              183,
+              255
+            ],
+            "squareTop": [
+              143,
+              163,
+              183,
+              255
+            ]
+          },
+          "transparent": {
+            "outerLeft": [
+              236,
+              236,
+              236,
+              255
+            ],
+            "outerRight": [
+              236,
+              236,
+              236,
+              255
+            ],
+            "innerLeft": [
+              255,
+              255,
+              255,
+              128
+            ],
+            "innerRight": [
+              255,
+              255,
+              255,
+              128
+            ],
+            "squareTop": [
+              255,
+              255,
+              255,
+              128
+            ]
+          },
+          "underlay": {
+            "base": "rgb(243, 245, 249)",
+            "paint": "rgb(216, 216, 216) none repeat scroll 0% 0% / auto padding-box border-box",
+            "clip": "path(evenodd, \"M 0 0 H 1440 V 892 H 0 Z M 0 34 H 534 V 874 A 12 12 0 0 1 522 886 H 12 A 12 12 0 0 1 0 874 Z M 540 34 H 1074 V 874 A 12 12 0 0 1 1062 886 H 552 A 12 12 0 0 1 540 874 Z M 1080 34 H 1440 V 874 A 12 12 0 0 1 1428 886 H 1092 A 12 12 0 0 1 1080 874 Z\")"
+          },
+          "roundColor": "#D8D8D8"
+        },
+        {
+          "name": "solid",
+          "surface": {
+            "mode": "solid",
+            "color": "#D02C80",
+            "endColor": "#1659E1",
+            "angle": 105,
+            "opacity": 37
+          },
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 534,
+            "height": 852,
+            "roundBottom": 12
+          },
+          "points": {
+            "outerLeft": {
+              "x": 1,
+              "y": 924
+            },
+            "outerRight": {
+              "x": 532,
+              "y": 924
+            },
+            "innerLeft": {
+              "x": 9,
+              "y": 924
+            },
+            "innerRight": {
+              "x": 524,
+              "y": 924
+            },
+            "squareTop": {
+              "x": 1,
+              "y": 75
+            }
+          },
+          "expected": {
+            "outerLeft": [
+              243,
+              213,
+              230
+            ],
+            "outerRight": [
+              243,
+              213,
+              230
+            ],
+            "innerLeft": [
+              143,
+              163,
+              183
+            ],
+            "innerRight": [
+              143,
+              163,
+              183
+            ],
+            "squareTop": [
+              143,
+              163,
+              183
+            ]
+          },
+          "actual": {
+            "outerLeft": [
+              243,
+              213,
+              230,
+              255
+            ],
+            "outerRight": [
+              243,
+              213,
+              230,
+              255
+            ],
+            "innerLeft": [
+              143,
+              163,
+              183,
+              255
+            ],
+            "innerRight": [
+              143,
+              163,
+              183,
+              255
+            ],
+            "squareTop": [
+              143,
+              163,
+              183,
+              255
+            ]
+          },
+          "transparent": {
+            "outerLeft": [
+              243,
+              213,
+              230,
+              255
+            ],
+            "outerRight": [
+              243,
+              213,
+              230,
+              255
+            ],
+            "innerLeft": [
+              255,
+              255,
+              255,
+              128
+            ],
+            "innerRight": [
+              255,
+              255,
+              255,
+              128
+            ],
+            "squareTop": [
+              255,
+              255,
+              255,
+              128
+            ]
+          },
+          "underlay": {
+            "base": "rgb(243, 245, 249)",
+            "paint": "rgba(208, 44, 128, 0.37) none repeat scroll 0% 0% / auto padding-box border-box",
+            "clip": "path(evenodd, \"M 0 0 H 1440 V 892 H 0 Z M 0 34 H 534 V 874 A 12 12 0 0 1 522 886 H 12 A 12 12 0 0 1 0 874 Z M 540 34 H 1074 V 874 A 12 12 0 0 1 1062 886 H 552 A 12 12 0 0 1 540 874 Z M 1080 34 H 1440 V 874 A 12 12 0 0 1 1428 886 H 1092 A 12 12 0 0 1 1080 874 Z\")"
+          },
+          "roundColor": "#E6ABCC"
+        },
+        {
+          "name": "gradient",
+          "surface": {
+            "mode": "gradient",
+            "color": "#E42A18",
+            "endColor": "#1659E1",
+            "angle": 105,
+            "opacity": 37
+          },
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 534,
+            "height": 852,
+            "roundBottom": 12
+          },
+          "points": {
+            "outerLeft": {
+              "x": 1,
+              "y": 924
+            },
+            "outerRight": {
+              "x": 532,
+              "y": 924
+            },
+            "innerLeft": {
+              "x": 9,
+              "y": 924
+            },
+            "innerRight": {
+              "x": 524,
+              "y": 924
+            },
+            "squareTop": {
+              "x": 1,
+              "y": 75
+            }
+          },
+          "expected": {
+            "outerLeft": [
+              241,
+              214,
+              216
+            ],
+            "outerRight": [
+              229,
+              216,
+              227
+            ],
+            "innerLeft": [
+              143,
+              163,
+              183
+            ],
+            "innerRight": [
+              143,
+              163,
+              183
+            ],
+            "squareTop": [
+              143,
+              163,
+              183
+            ]
+          },
+          "actual": {
+            "outerLeft": [
+              241,
+              214,
+              216,
+              255
+            ],
+            "outerRight": [
+              229,
+              217,
+              228,
+              255
+            ],
+            "innerLeft": [
+              143,
+              163,
+              183,
+              255
+            ],
+            "innerRight": [
+              143,
+              163,
+              183,
+              255
+            ],
+            "squareTop": [
+              143,
+              163,
+              183,
+              255
+            ]
+          },
+          "transparent": {
+            "outerLeft": [
+              241,
+              214,
+              216,
+              255
+            ],
+            "outerRight": [
+              229,
+              217,
+              228,
+              255
+            ],
+            "innerLeft": [
+              255,
+              255,
+              255,
+              128
+            ],
+            "innerRight": [
+              255,
+              255,
+              255,
+              128
+            ],
+            "squareTop": [
+              255,
+              255,
+              255,
+              128
+            ]
+          },
+          "underlay": {
+            "base": "rgb(243, 245, 249)",
+            "paint": "rgba(0, 0, 0, 0) linear-gradient(105deg, rgba(228, 42, 24, 0.37), rgba(22, 89, 225, 0.37)) repeat scroll 0% 0% / auto padding-box border-box",
+            "clip": "path(evenodd, \"M 0 0 H 1440 V 892 H 0 Z M 0 34 H 534 V 874 A 12 12 0 0 1 522 886 H 12 A 12 12 0 0 1 0 874 Z M 540 34 H 1074 V 874 A 12 12 0 0 1 1062 886 H 552 A 12 12 0 0 1 540 874 Z M 1080 34 H 1440 V 874 A 12 12 0 0 1 1428 886 H 1092 A 12 12 0 0 1 1080 874 Z\")"
+          },
+          "roundColor": "#C7B3CB",
+          "roundGradient": {
+            "x0": -63.269145362398035,
+            "y0": 276.12366504392975,
+            "x1": 1503.269145362398,
+            "y1": 695.8763349560702,
+            "start": "#EDAAA6",
+            "end": "#A1BBF0"
+          }
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "cases": [
+        {
+          "name": "default",
+          "surface": null,
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 534,
+            "height": 852,
+            "roundBottom": 12
+          },
+          "points": {
+            "outerLeft": {
+              "x": 1,
+              "y": 924
+            },
+            "outerRight": {
+              "x": 532,
+              "y": 924
+            },
+            "innerLeft": {
+              "x": 9,
+              "y": 924
+            },
+            "innerRight": {
+              "x": 524,
+              "y": 924
+            },
+            "squareTop": {
+              "x": 1,
+              "y": 75
+            }
+          },
+          "expected": {
+            "outerLeft": [
+              27,
+              34,
+              44
+            ],
+            "outerRight": [
+              27,
+              34,
+              44
+            ],
+            "innerLeft": [
+              16,
+              36,
+              56
+            ],
+            "innerRight": [
+              16,
+              36,
+              56
+            ],
+            "squareTop": [
+              16,
+              36,
+              56
+            ]
+          },
+          "actual": {
+            "outerLeft": [
+              26,
+              33,
+              43,
+              255
+            ],
+            "outerRight": [
+              26,
+              33,
+              43,
+              255
+            ],
+            "innerLeft": [
+              15,
+              35,
+              55,
+              255
+            ],
+            "innerRight": [
+              15,
+              35,
+              55,
+              255
+            ],
+            "squareTop": [
+              15,
+              35,
+              55,
+              255
+            ]
+          },
+          "transparent": {
+            "outerLeft": [
+              26,
+              33,
+              43,
+              255
+            ],
+            "outerRight": [
+              26,
+              33,
+              43,
+              255
+            ],
+            "innerLeft": [
+              0,
+              0,
+              0,
+              128
+            ],
+            "innerRight": [
+              0,
+              0,
+              0,
+              128
+            ],
+            "squareTop": [
+              0,
+              0,
+              0,
+              128
+            ]
+          },
+          "underlay": {
+            "base": "rgb(16, 21, 30)",
+            "paint": "rgb(53, 67, 87) none repeat scroll 0% 0% / auto padding-box border-box",
+            "clip": "path(evenodd, \"M 0 0 H 1440 V 892 H 0 Z M 0 34 H 534 V 874 A 12 12 0 0 1 522 886 H 12 A 12 12 0 0 1 0 874 Z M 540 34 H 1074 V 874 A 12 12 0 0 1 1062 886 H 552 A 12 12 0 0 1 540 874 Z M 1080 34 H 1440 V 874 A 12 12 0 0 1 1428 886 H 1092 A 12 12 0 0 1 1080 874 Z\")"
+          },
+          "roundColor": "#354357"
+        },
+        {
+          "name": "solid",
+          "surface": {
+            "mode": "solid",
+            "color": "#D02C80",
+            "endColor": "#1659E1",
+            "angle": 105,
+            "opacity": 37
+          },
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 534,
+            "height": 852,
+            "roundBottom": 12
+          },
+          "points": {
+            "outerLeft": {
+              "x": 1,
+              "y": 924
+            },
+            "outerRight": {
+              "x": 532,
+              "y": 924
+            },
+            "innerLeft": {
+              "x": 9,
+              "y": 924
+            },
+            "innerRight": {
+              "x": 524,
+              "y": 924
+            },
+            "squareTop": {
+              "x": 1,
+              "y": 75
+            }
+          },
+          "expected": {
+            "outerLeft": [
+              44,
+              15,
+              33
+            ],
+            "outerRight": [
+              44,
+              15,
+              33
+            ],
+            "innerLeft": [
+              16,
+              36,
+              56
+            ],
+            "innerRight": [
+              16,
+              36,
+              56
+            ],
+            "squareTop": [
+              16,
+              36,
+              56
+            ]
+          },
+          "actual": {
+            "outerLeft": [
+              43,
+              14,
+              32,
+              255
+            ],
+            "outerRight": [
+              43,
+              14,
+              32,
+              255
+            ],
+            "innerLeft": [
+              15,
+              35,
+              55,
+              255
+            ],
+            "innerRight": [
+              15,
+              35,
+              55,
+              255
+            ],
+            "squareTop": [
+              15,
+              35,
+              55,
+              255
+            ]
+          },
+          "transparent": {
+            "outerLeft": [
+              43,
+              14,
+              32,
+              255
+            ],
+            "outerRight": [
+              43,
+              14,
+              32,
+              255
+            ],
+            "innerLeft": [
+              0,
+              0,
+              0,
+              128
+            ],
+            "innerRight": [
+              0,
+              0,
+              0,
+              128
+            ],
+            "squareTop": [
+              0,
+              0,
+              0,
+              128
+            ]
+          },
+          "underlay": {
+            "base": "rgb(16, 21, 30)",
+            "paint": "rgba(208, 44, 128, 0.37) none repeat scroll 0% 0% / auto padding-box border-box",
+            "clip": "path(evenodd, \"M 0 0 H 1440 V 892 H 0 Z M 0 34 H 534 V 874 A 12 12 0 0 1 522 886 H 12 A 12 12 0 0 1 0 874 Z M 540 34 H 1074 V 874 A 12 12 0 0 1 1062 886 H 552 A 12 12 0 0 1 540 874 Z M 1080 34 H 1440 V 874 A 12 12 0 0 1 1428 886 H 1092 A 12 12 0 0 1 1080 874 Z\")"
+          },
+          "roundColor": "#571E42"
+        },
+        {
+          "name": "gradient",
+          "surface": {
+            "mode": "gradient",
+            "color": "#E42A18",
+            "endColor": "#1659E1",
+            "angle": 105,
+            "opacity": 37
+          },
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 534,
+            "height": 852,
+            "roundBottom": 12
+          },
+          "points": {
+            "outerLeft": {
+              "x": 1,
+              "y": 924
+            },
+            "outerRight": {
+              "x": 532,
+              "y": 924
+            },
+            "innerLeft": {
+              "x": 9,
+              "y": 924
+            },
+            "innerRight": {
+              "x": 524,
+              "y": 924
+            },
+            "squareTop": {
+              "x": 1,
+              "y": 75
+            }
+          },
+          "expected": {
+            "outerLeft": [
+              42,
+              16,
+              19
+            ],
+            "outerRight": [
+              30,
+              18,
+              31
+            ],
+            "innerLeft": [
+              16,
+              36,
+              56
+            ],
+            "innerRight": [
+              16,
+              36,
+              56
+            ],
+            "squareTop": [
+              16,
+              36,
+              56
+            ]
+          },
+          "actual": {
+            "outerLeft": [
+              42,
+              16,
+              19,
+              255
+            ],
+            "outerRight": [
+              29,
+              18,
+              30,
+              255
+            ],
+            "innerLeft": [
+              15,
+              35,
+              55,
+              255
+            ],
+            "innerRight": [
+              15,
+              35,
+              55,
+              255
+            ],
+            "squareTop": [
+              15,
+              35,
+              55,
+              255
+            ]
+          },
+          "transparent": {
+            "outerLeft": [
+              42,
+              16,
+              19,
+              255
+            ],
+            "outerRight": [
+              29,
+              18,
+              30,
+              255
+            ],
+            "innerLeft": [
+              0,
+              0,
+              0,
+              128
+            ],
+            "innerRight": [
+              0,
+              0,
+              0,
+              128
+            ],
+            "squareTop": [
+              0,
+              0,
+              0,
+              128
+            ]
+          },
+          "underlay": {
+            "base": "rgb(16, 21, 30)",
+            "paint": "rgba(0, 0, 0, 0) linear-gradient(105deg, rgba(228, 42, 24, 0.37), rgba(22, 89, 225, 0.37)) repeat scroll 0% 0% / auto padding-box border-box",
+            "clip": "path(evenodd, \"M 0 0 H 1440 V 892 H 0 Z M 0 34 H 534 V 874 A 12 12 0 0 1 522 886 H 12 A 12 12 0 0 1 0 874 Z M 540 34 H 1074 V 874 A 12 12 0 0 1 1062 886 H 552 A 12 12 0 0 1 540 874 Z M 1080 34 H 1440 V 874 A 12 12 0 0 1 1428 886 H 1092 A 12 12 0 0 1 1080 874 Z\")"
+          },
+          "roundColor": "#382541",
+          "roundGradient": {
+            "x0": -63.269145362398035,
+            "y0": 276.12366504392975,
+            "x1": 1503.269145362398,
+            "y1": 695.8763349560702,
+            "start": "#5E1D1C",
+            "end": "#122E66"
+          }
+        }
+      ]
+    }
+  ],
+  "quickPanels": [
+    {
+      "theme": "light",
+      "cases": [
+        {
+          "panel": "#temperature-panel",
+          "input": "mouse",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#temperature-panel",
+          "input": "touch",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#global-zoom-panel",
+          "input": "mouse",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#global-zoom-panel",
+          "input": "touch",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#input-language-menu",
+          "input": "mouse",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#input-language-menu",
+          "input": "touch",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        }
+      ],
+      "proposalOutsideRejected": true,
+      "paneIcons": {
+        "expand": {
+          "state": "expand",
+          "path": "m5 17.586 4.793-4.793c.409-.359 1.01-.404 1.414 0s.359 1.005 0 1.414L6.414 19H9c1.204.079 1.357 1.672.259 1.966L9 21H4c-.271-.018-.511-.096-.707-.293-.197-.196-.275-.436-.293-.707v-5l.034-.259C3.328 13.643 4.921 13.796 5 15ZM17.586 5H15c-1.204-.079-1.357-1.672-.259-1.966L15 3h5c.271.018.511.096.707.293.197.196.275.436.293.707v5l-.034.259c-.294 1.098-1.887.945-1.966-.259V6.414l-4.793 4.793c-.409.359-1.01.404-1.414 0s-.359-1.005 0-1.414Z",
+          "pressed": "false"
+        },
+        "restore": {
+          "state": "restore",
+          "path": "M8.586 14H6c-1.204-.079-1.357-1.672-.259-1.966L6 12h5c.271.018.511.096.707.293.197.196.275.436.293.707v5l-.034.259c-.294 1.098-1.887.945-1.966-.259v-2.586l-5.293 5.293c-.409.359-1.01.404-1.414 0s-.359-1.005 0-1.414ZM14 8.586l5.293-5.293c.409-.359 1.01-.404 1.414 0s.359 1.005 0 1.414L15.414 10H18c1.204.079 1.357 1.672.259 1.966L18 12h-5c-.271-.018-.511-.096-.707-.293-.197-.196-.275-.436-.293-.707V6l.034-.259C12.328 4.643 13.921 4.796 14 6Z",
+          "pressed": "true"
+        }
+      }
+    },
+    {
+      "theme": "dark",
+      "cases": [
+        {
+          "panel": "#temperature-panel",
+          "input": "mouse",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#temperature-panel",
+          "input": "touch",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#global-zoom-panel",
+          "input": "mouse",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#global-zoom-panel",
+          "input": "touch",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#input-language-menu",
+          "input": "mouse",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        },
+        {
+          "panel": "#input-language-menu",
+          "input": "touch",
+          "outsideAlpha": 0,
+          "nativeBoundsPreserved": true,
+          "dismissed": true
+        }
+      ],
+      "proposalOutsideRejected": true,
+      "paneIcons": {
+        "expand": {
+          "state": "expand",
+          "path": "m5 17.586 4.793-4.793c.409-.359 1.01-.404 1.414 0s.359 1.005 0 1.414L6.414 19H9c1.204.079 1.357 1.672.259 1.966L9 21H4c-.271-.018-.511-.096-.707-.293-.197-.196-.275-.436-.293-.707v-5l.034-.259C3.328 13.643 4.921 13.796 5 15ZM17.586 5H15c-1.204-.079-1.357-1.672-.259-1.966L15 3h5c.271.018.511.096.707.293.197.196.275.436.293.707v5l-.034.259c-.294 1.098-1.887.945-1.966-.259V6.414l-4.793 4.793c-.409.359-1.01.404-1.414 0s-.359-1.005 0-1.414Z",
+          "pressed": "false"
+        },
+        "restore": {
+          "state": "restore",
+          "path": "M8.586 14H6c-1.204-.079-1.357-1.672-.259-1.966L6 12h5c.271.018.511.096.707.293.197.196.275.436.293.707v5l-.034.259c-.294 1.098-1.887.945-1.966-.259v-2.586l-5.293 5.293c-.409.359-1.01.404-1.414 0s-.359-1.005 0-1.414ZM14 8.586l5.293-5.293c.409-.359 1.01-.404 1.414 0s.359 1.005 0 1.414L15.414 10H18c1.204.079 1.357 1.672.259 1.966L18 12h-5c-.271-.018-.511-.096-.707-.293-.197-.196-.275-.436-.293-.707V6l.034-.259C12.328 4.643 13.921 4.796 14 6Z",
+          "pressed": "true"
+        }
+      }
+    }
+  ],
+  "bars": [
+    {
+      "theme": "light",
+      "modes": [
+        {
+          "theme": "light",
+          "paneMode": "square",
+          "geometry": {
+            "border": "0px",
+            "paddingTop": "1px",
+            "inset": 0,
+            "tabs": [
+              {
+                "active": true,
+                "top": 0,
+                "bottom": 0,
+                "separator": 1,
+                "height": 40,
+                "gap": null,
+                "radius": 0,
+                "alpha": 0,
+                "opacity": 1
+              },
+              {
+                "active": false,
+                "top": 0,
+                "bottom": 0,
+                "separator": 1,
+                "height": 40,
+                "gap": 1,
+                "radius": 0,
+                "alpha": 0.5019607843137255,
+                "opacity": 1
+              }
+            ],
+            "newTab": {
+              "width": "28px",
+              "height": "28px",
+              "radius": "10px",
+              "alpha": 1
+            },
+            "textPlus": true
+          },
+          "idle": [
+            {
+              "id": "private-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "false",
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "room-tabs-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "website",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "mouse-extensions-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "layout-menu-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "split-x",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "split-y",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "emoji-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "bookmarks",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "downloads-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "flash-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "screenshot-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "ai-toggle",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "true",
+              "color": "rgb(0, 115, 143)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "input-language-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "input-language-more",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "desktops-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            }
+          ],
+          "hovered": [
+            {
+              "id": "private-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "new-tab",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgb(220, 228, 242)"
+            }
+          ],
+          "nora": {
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+            "shadow": "none"
+          },
+          "lights": [
+            {
+              "action": "quit",
+              "color": "rgb(255, 95, 87)",
+              "opacity": 0.55
+            },
+            {
+              "action": "minimize",
+              "color": "rgb(254, 188, 46)",
+              "opacity": 0.55
+            },
+            {
+              "action": "zoom",
+              "color": "rgb(40, 200, 64)",
+              "opacity": 0.55
+            }
+          ],
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "width": "2px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "icons": {
+            "flash-button": {
+              "visible": true,
+              "name": "flash",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M15 7h-2V5h2Zm-4 0H9V5h2ZM6 8V4c.042-1.135.865-1.958 2-2h8c.645.024 1.244.307 1.624.838.246.343.361.743.376 1.162v4h1l.259.034c.453.122.711.515.741.966v7c-.023.968-.271 1.914-.81 2.727C18.246 20.152 16.699 20.96 15 21H9c-2.814-.066-4.934-2.186-5-5V9c.03-.451.288-.844.741-.966L5 8Zm12 2H6v5.971c.017.585.151 1.138.468 1.636.567.891 1.522 1.363 2.561 1.393h5.942c1.736-.05 2.979-1.293 3.029-3.029ZM8.006 4.006 8 8h8l-.006-3.994Z"
+            },
+            "history-button": {
+              "visible": true,
+              "name": "history",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M19.921 10.915c-.778-5.257-6.243-8.395-11.15-6.234a8 8 0 0 0-2.958 2.246A8.05 8.05 0 0 0 4.06 11.01c-.553 4.453 2.722 8.542 7.199 8.956a8.05 8.05 0 0 0 5.079-1.244l.549-.386c.104-.081.534-.493.77-.603.684-.32 1.485.239 1.42.992-.047.542-.551.865-.936 1.169l-.684.487c-1.625 1.072-3.565 1.614-5.505 1.619-5.084.014-9.296-3.885-9.889-8.882a9.8 9.8 0 0 1 .34-3.931c1.5-4.993 6.449-7.992 11.566-6.993a9.7 9.7 0 0 1 3.066 1.166 10.05 10.05 0 0 1 4.96 8.293 10 10 0 0 1-.165 2.193c-.133.724-.331 1.5-1.238 1.487-.308-.004-.594-.158-.802-.377l-2.252-2.587-.096-.131a1.1 1.1 0 0 1 .883-1.686l.321.031Zm-6.921.67 2.707 2.708c.359.409.404 1.01 0 1.414s-1.005.359-1.414 0l-3-3-.159-.207c-.101-.175-.121-.302-.134-.5V7c.03-.451.288-.845.741-.966.656-.176 1.217.327 1.259.966Z"
+            },
+            "temperature-button": {
+              "visible": true,
+              "name": "temperature",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M10 17h4c-.174 2.66-3.826 2.66-4 0m2.485-14.964c1.469.238 2.456 1.466 2.515 2.924v7.944c.052.232.371.396.512.535l.372.409c.472.581.811 1.268.983 1.996.74 3.128-1.654 6.158-4.867 6.158s-5.607-3.03-4.867-6.158a5 5 0 0 1 .983-1.996l.372-.409c.141-.139.46-.303.512-.535V4.96c.074-1.83 1.636-3.224 3.485-2.924m-.649 1.98c-.515.085-.816.527-.836 1.024v7.972c-.077 1.419-1.144 1.559-1.689 2.659-.981 1.982.482 4.327 2.689 4.327s3.67-2.345 2.689-4.327c-.545-1.1-1.612-1.24-1.689-2.659V5.04c-.025-.618-.515-1.13-1.164-1.024"
+            },
+            "theme-button": {
+              "visible": true,
+              "name": "theme",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M12.562 6.027c1.176.1 2.3.579 3.217 1.314 3.33 2.668 2.804 7.841-.877 9.91-.85.478-1.872.764-2.852.748-.592-.01-1.01-.407-1.05-.999V7c.019-.28.103-.527.311-.725.348-.331.808-.286 1.251-.248M13 15.868a4 4 0 0 0 1.828-1.04c2.175-2.176 1.149-5.931-1.828-6.696Zm-.258-13.84c1.75.119 3.446.731 4.895 1.712 5.309 3.592 5.825 11.185 1.197 15.559a9.8 9.8 0 0 1-3.148 1.999 10.2 10.2 0 0 1-4.428.674c-1.75-.119-3.446-.731-4.895-1.712C1.054 16.668.538 9.075 5.166 4.701a9.8 9.8 0 0 1 3.148-1.999 10.2 10.2 0 0 1 4.428-.674m-1.368 1.997a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8.006 8.006 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346"
+            },
+            "settings-button": {
+              "visible": true,
+              "name": "settings",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567-1.345 1.345-.195 3.646 1.686 3.392.43-.058.833-.26 1.14-.567 1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429.526.254.938.493 1.42.823.36.246.813.538 1.046.937.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051.605.427 1.234.519 1.474 1.309.258.851.281 3.12-.057 3.938-.083.2-.217.387-.379.532-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247 3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315-.792.366-1.134.895-2.082.561-.789-.279-1.535-.69-2.223-1.161-.484-.331-.987-.668-1.176-1.244-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732 3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309-.263-.868-.263-2.916 0-3.784.067-.219.176-.404.329-.574.232-.261.537-.368.834-.537.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802.252-.328.614-.57.949-.799.482-.33.894-.569 1.42-.823.396-.191.88-.442 1.347-.444.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154.61.468 1.248.838 1.958 1.133 1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133"
+            }
+          },
+          "reload": {
+            "icons": 1,
+            "animated": true,
+            "legacy": false
+          },
+          "libraryIcons": [
+            {
+              "kind": "history",
+              "count": 1,
+              "icon": "history"
+            },
+            {
+              "kind": "searches",
+              "count": 1,
+              "icon": "search"
+            },
+            {
+              "kind": "bookmarks",
+              "count": 1,
+              "icon": "bookmark"
+            },
+            {
+              "kind": "downloads",
+              "count": 1,
+              "icon": "download"
+            },
+            {
+              "kind": "captures",
+              "count": 1,
+              "icon": "folder"
+            }
+          ],
+          "retiredPortAbsent": true
+        },
+        {
+          "theme": "light",
+          "paneMode": "rounded",
+          "geometry": {
+            "border": "0px",
+            "paddingTop": "6px",
+            "inset": 0,
+            "tabs": [
+              {
+                "active": true,
+                "top": 4,
+                "bottom": 4,
+                "separator": 10,
+                "height": 32,
+                "gap": null,
+                "radius": 9,
+                "alpha": 0,
+                "opacity": 1
+              },
+              {
+                "active": false,
+                "top": 4,
+                "bottom": 4,
+                "separator": 10,
+                "height": 32,
+                "gap": 1,
+                "radius": 9,
+                "alpha": 1,
+                "opacity": 1
+              }
+            ],
+            "newTab": {
+              "width": "28px",
+              "height": "28px",
+              "radius": "10px",
+              "alpha": 1
+            },
+            "textPlus": true
+          },
+          "idle": [
+            {
+              "id": "private-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "false",
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "room-tabs-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "website",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "mouse-extensions-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "layout-menu-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "split-x",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "split-y",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "emoji-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "bookmarks",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "downloads-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "flash-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "screenshot-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "ai-toggle",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "true",
+              "color": "rgb(0, 115, 143)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "input-language-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "input-language-more",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            },
+            {
+              "id": "desktops-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(23, 32, 51)"
+            }
+          ],
+          "hovered": [
+            {
+              "id": "private-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "new-tab",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgb(220, 228, 242)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgb(220, 228, 242)"
+            }
+          ],
+          "nora": {
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+            "shadow": "none"
+          },
+          "lights": [
+            {
+              "action": "quit",
+              "color": "rgb(255, 95, 87)",
+              "opacity": 0.55
+            },
+            {
+              "action": "minimize",
+              "color": "rgb(254, 188, 46)",
+              "opacity": 0.55
+            },
+            {
+              "action": "zoom",
+              "color": "rgb(40, 200, 64)",
+              "opacity": 0.55
+            }
+          ],
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "width": "2px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "icons": {
+            "flash-button": {
+              "visible": true,
+              "name": "flash",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M15 7h-2V5h2Zm-4 0H9V5h2ZM6 8V4c.042-1.135.865-1.958 2-2h8c.645.024 1.244.307 1.624.838.246.343.361.743.376 1.162v4h1l.259.034c.453.122.711.515.741.966v7c-.023.968-.271 1.914-.81 2.727C18.246 20.152 16.699 20.96 15 21H9c-2.814-.066-4.934-2.186-5-5V9c.03-.451.288-.844.741-.966L5 8Zm12 2H6v5.971c.017.585.151 1.138.468 1.636.567.891 1.522 1.363 2.561 1.393h5.942c1.736-.05 2.979-1.293 3.029-3.029ZM8.006 4.006 8 8h8l-.006-3.994Z"
+            },
+            "history-button": {
+              "visible": true,
+              "name": "history",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M19.921 10.915c-.778-5.257-6.243-8.395-11.15-6.234a8 8 0 0 0-2.958 2.246A8.05 8.05 0 0 0 4.06 11.01c-.553 4.453 2.722 8.542 7.199 8.956a8.05 8.05 0 0 0 5.079-1.244l.549-.386c.104-.081.534-.493.77-.603.684-.32 1.485.239 1.42.992-.047.542-.551.865-.936 1.169l-.684.487c-1.625 1.072-3.565 1.614-5.505 1.619-5.084.014-9.296-3.885-9.889-8.882a9.8 9.8 0 0 1 .34-3.931c1.5-4.993 6.449-7.992 11.566-6.993a9.7 9.7 0 0 1 3.066 1.166 10.05 10.05 0 0 1 4.96 8.293 10 10 0 0 1-.165 2.193c-.133.724-.331 1.5-1.238 1.487-.308-.004-.594-.158-.802-.377l-2.252-2.587-.096-.131a1.1 1.1 0 0 1 .883-1.686l.321.031Zm-6.921.67 2.707 2.708c.359.409.404 1.01 0 1.414s-1.005.359-1.414 0l-3-3-.159-.207c-.101-.175-.121-.302-.134-.5V7c.03-.451.288-.845.741-.966.656-.176 1.217.327 1.259.966Z"
+            },
+            "temperature-button": {
+              "visible": true,
+              "name": "temperature",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M10 17h4c-.174 2.66-3.826 2.66-4 0m2.485-14.964c1.469.238 2.456 1.466 2.515 2.924v7.944c.052.232.371.396.512.535l.372.409c.472.581.811 1.268.983 1.996.74 3.128-1.654 6.158-4.867 6.158s-5.607-3.03-4.867-6.158a5 5 0 0 1 .983-1.996l.372-.409c.141-.139.46-.303.512-.535V4.96c.074-1.83 1.636-3.224 3.485-2.924m-.649 1.98c-.515.085-.816.527-.836 1.024v7.972c-.077 1.419-1.144 1.559-1.689 2.659-.981 1.982.482 4.327 2.689 4.327s3.67-2.345 2.689-4.327c-.545-1.1-1.612-1.24-1.689-2.659V5.04c-.025-.618-.515-1.13-1.164-1.024"
+            },
+            "theme-button": {
+              "visible": true,
+              "name": "theme",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M12.562 6.027c1.176.1 2.3.579 3.217 1.314 3.33 2.668 2.804 7.841-.877 9.91-.85.478-1.872.764-2.852.748-.592-.01-1.01-.407-1.05-.999V7c.019-.28.103-.527.311-.725.348-.331.808-.286 1.251-.248M13 15.868a4 4 0 0 0 1.828-1.04c2.175-2.176 1.149-5.931-1.828-6.696Zm-.258-13.84c1.75.119 3.446.731 4.895 1.712 5.309 3.592 5.825 11.185 1.197 15.559a9.8 9.8 0 0 1-3.148 1.999 10.2 10.2 0 0 1-4.428.674c-1.75-.119-3.446-.731-4.895-1.712C1.054 16.668.538 9.075 5.166 4.701a9.8 9.8 0 0 1 3.148-1.999 10.2 10.2 0 0 1 4.428-.674m-1.368 1.997a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8.006 8.006 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346"
+            },
+            "settings-button": {
+              "visible": true,
+              "name": "settings",
+              "fill": "rgb(23, 32, 51)",
+              "stroke": "none",
+              "path": "M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567-1.345 1.345-.195 3.646 1.686 3.392.43-.058.833-.26 1.14-.567 1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429.526.254.938.493 1.42.823.36.246.813.538 1.046.937.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051.605.427 1.234.519 1.474 1.309.258.851.281 3.12-.057 3.938-.083.2-.217.387-.379.532-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247 3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315-.792.366-1.134.895-2.082.561-.789-.279-1.535-.69-2.223-1.161-.484-.331-.987-.668-1.176-1.244-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732 3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309-.263-.868-.263-2.916 0-3.784.067-.219.176-.404.329-.574.232-.261.537-.368.834-.537.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802.252-.328.614-.57.949-.799.482-.33.894-.569 1.42-.823.396-.191.88-.442 1.347-.444.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154.61.468 1.248.838 1.958 1.133 1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133"
+            }
+          },
+          "reload": {
+            "icons": 1,
+            "animated": true,
+            "legacy": false
+          },
+          "libraryIcons": [
+            {
+              "kind": "history",
+              "count": 1,
+              "icon": "history"
+            },
+            {
+              "kind": "searches",
+              "count": 1,
+              "icon": "search"
+            },
+            {
+              "kind": "bookmarks",
+              "count": 1,
+              "icon": "bookmark"
+            },
+            {
+              "kind": "downloads",
+              "count": 1,
+              "icon": "download"
+            },
+            {
+              "kind": "captures",
+              "count": 1,
+              "icon": "folder"
+            }
+          ],
+          "retiredPortAbsent": true
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "modes": [
+        {
+          "theme": "dark",
+          "paneMode": "square",
+          "geometry": {
+            "border": "0px",
+            "paddingTop": "1px",
+            "inset": 0,
+            "tabs": [
+              {
+                "active": true,
+                "top": 0,
+                "bottom": 0,
+                "separator": 1,
+                "height": 40,
+                "gap": null,
+                "radius": 0,
+                "alpha": 0,
+                "opacity": 1
+              },
+              {
+                "active": false,
+                "top": 0,
+                "bottom": 0,
+                "separator": 1,
+                "height": 40,
+                "gap": 1,
+                "radius": 0,
+                "alpha": 0.5019607843137255,
+                "opacity": 1
+              }
+            ],
+            "newTab": {
+              "width": "28px",
+              "height": "28px",
+              "radius": "10px",
+              "alpha": 1
+            },
+            "textPlus": true
+          },
+          "idle": [
+            {
+              "id": "private-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "false",
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "room-tabs-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "website",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "mouse-extensions-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "layout-menu-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "split-x",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "split-y",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "emoji-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "bookmarks",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "downloads-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "flash-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "screenshot-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "ai-toggle",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "true",
+              "color": "rgb(83, 217, 255)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "input-language-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "input-language-more",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "desktops-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            }
+          ],
+          "hovered": [
+            {
+              "id": "private-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "new-tab",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgb(52, 69, 94)"
+            }
+          ],
+          "nora": {
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+            "shadow": "none"
+          },
+          "lights": [
+            {
+              "action": "quit",
+              "color": "rgb(255, 95, 87)",
+              "opacity": 0.55
+            },
+            {
+              "action": "minimize",
+              "color": "rgb(254, 188, 46)",
+              "opacity": 0.55
+            },
+            {
+              "action": "zoom",
+              "color": "rgb(40, 200, 64)",
+              "opacity": 0.55
+            }
+          ],
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "width": "2px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "icons": {
+            "flash-button": {
+              "visible": true,
+              "name": "flash",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M15 7h-2V5h2Zm-4 0H9V5h2ZM6 8V4c.042-1.135.865-1.958 2-2h8c.645.024 1.244.307 1.624.838.246.343.361.743.376 1.162v4h1l.259.034c.453.122.711.515.741.966v7c-.023.968-.271 1.914-.81 2.727C18.246 20.152 16.699 20.96 15 21H9c-2.814-.066-4.934-2.186-5-5V9c.03-.451.288-.844.741-.966L5 8Zm12 2H6v5.971c.017.585.151 1.138.468 1.636.567.891 1.522 1.363 2.561 1.393h5.942c1.736-.05 2.979-1.293 3.029-3.029ZM8.006 4.006 8 8h8l-.006-3.994Z"
+            },
+            "history-button": {
+              "visible": true,
+              "name": "history",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M19.921 10.915c-.778-5.257-6.243-8.395-11.15-6.234a8 8 0 0 0-2.958 2.246A8.05 8.05 0 0 0 4.06 11.01c-.553 4.453 2.722 8.542 7.199 8.956a8.05 8.05 0 0 0 5.079-1.244l.549-.386c.104-.081.534-.493.77-.603.684-.32 1.485.239 1.42.992-.047.542-.551.865-.936 1.169l-.684.487c-1.625 1.072-3.565 1.614-5.505 1.619-5.084.014-9.296-3.885-9.889-8.882a9.8 9.8 0 0 1 .34-3.931c1.5-4.993 6.449-7.992 11.566-6.993a9.7 9.7 0 0 1 3.066 1.166 10.05 10.05 0 0 1 4.96 8.293 10 10 0 0 1-.165 2.193c-.133.724-.331 1.5-1.238 1.487-.308-.004-.594-.158-.802-.377l-2.252-2.587-.096-.131a1.1 1.1 0 0 1 .883-1.686l.321.031Zm-6.921.67 2.707 2.708c.359.409.404 1.01 0 1.414s-1.005.359-1.414 0l-3-3-.159-.207c-.101-.175-.121-.302-.134-.5V7c.03-.451.288-.845.741-.966.656-.176 1.217.327 1.259.966Z"
+            },
+            "temperature-button": {
+              "visible": true,
+              "name": "temperature",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M10 17h4c-.174 2.66-3.826 2.66-4 0m2.485-14.964c1.469.238 2.456 1.466 2.515 2.924v7.944c.052.232.371.396.512.535l.372.409c.472.581.811 1.268.983 1.996.74 3.128-1.654 6.158-4.867 6.158s-5.607-3.03-4.867-6.158a5 5 0 0 1 .983-1.996l.372-.409c.141-.139.46-.303.512-.535V4.96c.074-1.83 1.636-3.224 3.485-2.924m-.649 1.98c-.515.085-.816.527-.836 1.024v7.972c-.077 1.419-1.144 1.559-1.689 2.659-.981 1.982.482 4.327 2.689 4.327s3.67-2.345 2.689-4.327c-.545-1.1-1.612-1.24-1.689-2.659V5.04c-.025-.618-.515-1.13-1.164-1.024"
+            },
+            "theme-button": {
+              "visible": true,
+              "name": "theme",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M12.562 6.027c1.176.1 2.3.579 3.217 1.314 3.33 2.668 2.804 7.841-.877 9.91-.85.478-1.872.764-2.852.748-.592-.01-1.01-.407-1.05-.999V7c.019-.28.103-.527.311-.725.348-.331.808-.286 1.251-.248M13 15.868a4 4 0 0 0 1.828-1.04c2.175-2.176 1.149-5.931-1.828-6.696Zm-.258-13.84c1.75.119 3.446.731 4.895 1.712 5.309 3.592 5.825 11.185 1.197 15.559a9.8 9.8 0 0 1-3.148 1.999 10.2 10.2 0 0 1-4.428.674c-1.75-.119-3.446-.731-4.895-1.712C1.054 16.668.538 9.075 5.166 4.701a9.8 9.8 0 0 1 3.148-1.999 10.2 10.2 0 0 1 4.428-.674m-1.368 1.997a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8.006 8.006 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346"
+            },
+            "settings-button": {
+              "visible": true,
+              "name": "settings",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567-1.345 1.345-.195 3.646 1.686 3.392.43-.058.833-.26 1.14-.567 1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429.526.254.938.493 1.42.823.36.246.813.538 1.046.937.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051.605.427 1.234.519 1.474 1.309.258.851.281 3.12-.057 3.938-.083.2-.217.387-.379.532-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247 3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315-.792.366-1.134.895-2.082.561-.789-.279-1.535-.69-2.223-1.161-.484-.331-.987-.668-1.176-1.244-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732 3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309-.263-.868-.263-2.916 0-3.784.067-.219.176-.404.329-.574.232-.261.537-.368.834-.537.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802.252-.328.614-.57.949-.799.482-.33.894-.569 1.42-.823.396-.191.88-.442 1.347-.444.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154.61.468 1.248.838 1.958 1.133 1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133"
+            }
+          },
+          "reload": {
+            "icons": 1,
+            "animated": true,
+            "legacy": false
+          },
+          "libraryIcons": [
+            {
+              "kind": "history",
+              "count": 1,
+              "icon": "history"
+            },
+            {
+              "kind": "searches",
+              "count": 1,
+              "icon": "search"
+            },
+            {
+              "kind": "bookmarks",
+              "count": 1,
+              "icon": "bookmark"
+            },
+            {
+              "kind": "downloads",
+              "count": 1,
+              "icon": "download"
+            },
+            {
+              "kind": "captures",
+              "count": 1,
+              "icon": "folder"
+            }
+          ],
+          "retiredPortAbsent": true
+        },
+        {
+          "theme": "dark",
+          "paneMode": "rounded",
+          "geometry": {
+            "border": "0px",
+            "paddingTop": "6px",
+            "inset": 0,
+            "tabs": [
+              {
+                "active": true,
+                "top": 4,
+                "bottom": 4,
+                "separator": 10,
+                "height": 32,
+                "gap": null,
+                "radius": 9,
+                "alpha": 0,
+                "opacity": 1
+              },
+              {
+                "active": false,
+                "top": 4,
+                "bottom": 4,
+                "separator": 10,
+                "height": 32,
+                "gap": 1,
+                "radius": 9,
+                "alpha": 1,
+                "opacity": 1
+              }
+            ],
+            "newTab": {
+              "width": "28px",
+              "height": "28px",
+              "radius": "10px",
+              "alpha": 1
+            },
+            "textPlus": true
+          },
+          "idle": [
+            {
+              "id": "private-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "false",
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "tab-close",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "room-tabs-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "website",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "mouse-extensions-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "layout-menu-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "split-x",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "split-y",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "emoji-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "bookmarks",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "downloads-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "flash-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "screenshot-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "ai-toggle",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": "true",
+              "color": "rgb(83, 217, 255)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "input-language-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "input-language-more",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "none",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            },
+            {
+              "id": "desktops-button",
+              "background": "rgba(0, 0, 0, 0)",
+              "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+              "shadow": "none",
+              "pressed": null,
+              "color": "rgb(212, 212, 212)"
+            }
+          ],
+          "hovered": [
+            {
+              "id": "private-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "new-tab",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "history-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "global-zoom-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "temperature-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "theme-button",
+              "background": "rgb(52, 69, 94)"
+            },
+            {
+              "id": "settings-button",
+              "background": "rgb(52, 69, 94)"
+            }
+          ],
+          "nora": {
+            "background": "rgba(0, 0, 0, 0)",
+            "image": "url(\"http://127.0.0.1:34949/burrow.svg\")",
+            "shadow": "none"
+          },
+          "lights": [
+            {
+              "action": "quit",
+              "color": "rgb(255, 95, 87)",
+              "opacity": 0.55
+            },
+            {
+              "action": "minimize",
+              "color": "rgb(254, 188, 46)",
+              "opacity": 0.55
+            },
+            {
+              "action": "zoom",
+              "color": "rgb(40, 200, 64)",
+              "opacity": 0.55
+            }
+          ],
+          "focus": {
+            "visible": true,
+            "outline": "solid",
+            "width": "2px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "icons": {
+            "flash-button": {
+              "visible": true,
+              "name": "flash",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M15 7h-2V5h2Zm-4 0H9V5h2ZM6 8V4c.042-1.135.865-1.958 2-2h8c.645.024 1.244.307 1.624.838.246.343.361.743.376 1.162v4h1l.259.034c.453.122.711.515.741.966v7c-.023.968-.271 1.914-.81 2.727C18.246 20.152 16.699 20.96 15 21H9c-2.814-.066-4.934-2.186-5-5V9c.03-.451.288-.844.741-.966L5 8Zm12 2H6v5.971c.017.585.151 1.138.468 1.636.567.891 1.522 1.363 2.561 1.393h5.942c1.736-.05 2.979-1.293 3.029-3.029ZM8.006 4.006 8 8h8l-.006-3.994Z"
+            },
+            "history-button": {
+              "visible": true,
+              "name": "history",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M19.921 10.915c-.778-5.257-6.243-8.395-11.15-6.234a8 8 0 0 0-2.958 2.246A8.05 8.05 0 0 0 4.06 11.01c-.553 4.453 2.722 8.542 7.199 8.956a8.05 8.05 0 0 0 5.079-1.244l.549-.386c.104-.081.534-.493.77-.603.684-.32 1.485.239 1.42.992-.047.542-.551.865-.936 1.169l-.684.487c-1.625 1.072-3.565 1.614-5.505 1.619-5.084.014-9.296-3.885-9.889-8.882a9.8 9.8 0 0 1 .34-3.931c1.5-4.993 6.449-7.992 11.566-6.993a9.7 9.7 0 0 1 3.066 1.166 10.05 10.05 0 0 1 4.96 8.293 10 10 0 0 1-.165 2.193c-.133.724-.331 1.5-1.238 1.487-.308-.004-.594-.158-.802-.377l-2.252-2.587-.096-.131a1.1 1.1 0 0 1 .883-1.686l.321.031Zm-6.921.67 2.707 2.708c.359.409.404 1.01 0 1.414s-1.005.359-1.414 0l-3-3-.159-.207c-.101-.175-.121-.302-.134-.5V7c.03-.451.288-.845.741-.966.656-.176 1.217.327 1.259.966Z"
+            },
+            "temperature-button": {
+              "visible": true,
+              "name": "temperature",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M10 17h4c-.174 2.66-3.826 2.66-4 0m2.485-14.964c1.469.238 2.456 1.466 2.515 2.924v7.944c.052.232.371.396.512.535l.372.409c.472.581.811 1.268.983 1.996.74 3.128-1.654 6.158-4.867 6.158s-5.607-3.03-4.867-6.158a5 5 0 0 1 .983-1.996l.372-.409c.141-.139.46-.303.512-.535V4.96c.074-1.83 1.636-3.224 3.485-2.924m-.649 1.98c-.515.085-.816.527-.836 1.024v7.972c-.077 1.419-1.144 1.559-1.689 2.659-.981 1.982.482 4.327 2.689 4.327s3.67-2.345 2.689-4.327c-.545-1.1-1.612-1.24-1.689-2.659V5.04c-.025-.618-.515-1.13-1.164-1.024"
+            },
+            "theme-button": {
+              "visible": true,
+              "name": "theme",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M12.562 6.027c1.176.1 2.3.579 3.217 1.314 3.33 2.668 2.804 7.841-.877 9.91-.85.478-1.872.764-2.852.748-.592-.01-1.01-.407-1.05-.999V7c.019-.28.103-.527.311-.725.348-.331.808-.286 1.251-.248M13 15.868a4 4 0 0 0 1.828-1.04c2.175-2.176 1.149-5.931-1.828-6.696Zm-.258-13.84c1.75.119 3.446.731 4.895 1.712 5.309 3.592 5.825 11.185 1.197 15.559a9.8 9.8 0 0 1-3.148 1.999 10.2 10.2 0 0 1-4.428.674c-1.75-.119-3.446-.731-4.895-1.712C1.054 16.668.538 9.075 5.166 4.701a9.8 9.8 0 0 1 3.148-1.999 10.2 10.2 0 0 1 4.428-.674m-1.368 1.997a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8.006 8.006 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346"
+            },
+            "settings-button": {
+              "visible": true,
+              "name": "settings",
+              "fill": "rgb(212, 212, 212)",
+              "stroke": "none",
+              "path": "M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567-1.345 1.345-.195 3.646 1.686 3.392.43-.058.833-.26 1.14-.567 1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429.526.254.938.493 1.42.823.36.246.813.538 1.046.937.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051.605.427 1.234.519 1.474 1.309.258.851.281 3.12-.057 3.938-.083.2-.217.387-.379.532-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247 3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315-.792.366-1.134.895-2.082.561-.789-.279-1.535-.69-2.223-1.161-.484-.331-.987-.668-1.176-1.244-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732 3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309-.263-.868-.263-2.916 0-3.784.067-.219.176-.404.329-.574.232-.261.537-.368.834-.537.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802.252-.328.614-.57.949-.799.482-.33.894-.569 1.42-.823.396-.191.88-.442 1.347-.444.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154.61.468 1.248.838 1.958 1.133 1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133"
+            }
+          },
+          "reload": {
+            "icons": 1,
+            "animated": true,
+            "legacy": false
+          },
+          "libraryIcons": [
+            {
+              "kind": "history",
+              "count": 1,
+              "icon": "history"
+            },
+            {
+              "kind": "searches",
+              "count": 1,
+              "icon": "search"
+            },
+            {
+              "kind": "bookmarks",
+              "count": 1,
+              "icon": "bookmark"
+            },
+            {
+              "kind": "downloads",
+              "count": 1,
+              "icon": "download"
+            },
+            {
+              "kind": "captures",
+              "count": 1,
+              "icon": "folder"
+            }
+          ],
+          "retiredPortAbsent": true
+        }
+      ]
+    }
+  ],
+  "backing": {
+    "boundaries": {
+      "noNativePanels": 0,
+      "internal": false,
+      "documentId": false,
+      "portId": false,
+      "fullyClipped": false,
+      "visibleNative": true
+    },
+    "emptyAI": {
+      "marked": false,
+      "hidden": false,
+      "display": "flex"
+    },
+    "classic": {
+      "marked": true,
+      "placeholder": "none"
+    },
+    "emptyPane": {
+      "marked": false,
+      "home": true,
+      "homeDisplay": "block"
+    },
+    "minimumWindow": {
+      "viewport": {
+        "width": 800,
+        "height": 650
+      },
+      "box": {
+        "x": 280,
+        "y": 46,
+        "width": 520,
+        "height": 570,
+        "top": 46,
+        "right": 800,
+        "bottom": 616,
+        "left": 280
+      },
+      "transform": "none",
+      "opacity": "1",
+      "layoutCount": 80,
+      "panels": [
+        {
+          "id": "owned-a",
+          "x": 0,
+          "y": 74,
+          "width": 143,
+          "height": 542,
+          "roundBottom": 12,
+          "roundColor": "#354357",
+          "sidebarDismiss": "settings"
+        },
+        {
+          "id": "owned-b",
+          "x": 149,
+          "y": 74,
+          "width": 140,
+          "height": 542,
+          "roundBottom": 12,
+          "roundColor": "#354357",
+          "sidebarDismiss": "settings"
+        },
+        {
+          "id": "owned-ai",
+          "x": 440,
+          "y": 74,
+          "width": 360,
+          "height": 542,
+          "roundBottom": 12,
+          "roundColor": "#354357"
+        }
+      ],
+      "slots": [
+        {
+          "id": "owned-a",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 143,
+            "height": 542,
+            "top": 74,
+            "right": 143,
+            "bottom": 616,
+            "left": 0
+          }
+        },
+        {
+          "id": "owned-b",
+          "bounds": {
+            "x": 149,
+            "y": 74,
+            "width": 140,
+            "height": 542,
+            "top": 74,
+            "right": 289,
+            "bottom": 616,
+            "left": 149
+          }
+        },
+        {
+          "id": "owned-ai",
+          "bounds": {
+            "x": 440,
+            "y": 74,
+            "width": 360,
+            "height": 542,
+            "top": 74,
+            "right": 800,
+            "bottom": 616,
+            "left": 440
+          }
+        }
+      ]
+    }
+  },
+  "settingsActions": [
+    {
+      "theme": "light",
+      "cases": [
+        {
+          "locale": "ru",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 905,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 921,
+                "bottom": 492.53125,
+                "left": 905
+              },
+              "text": [
+                {
+                  "x": 928,
+                  "y": 477.5625,
+                  "width": 44.984375,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 972.984375,
+                  "bottom": 489.5625,
+                  "left": 928
+                }
+              ],
+              "button": {
+                "x": 893,
+                "y": 467.53125,
+                "width": 91.984375,
+                "height": 34,
+                "top": 467.53125,
+                "right": 984.984375,
+                "bottom": 501.53125,
+                "left": 893
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 1004.984375,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 1020.984375,
+                "bottom": 492.53125,
+                "left": 1004.984375
+              },
+              "text": [
+                {
+                  "x": 1027.984375,
+                  "y": 477.5625,
+                  "width": 92.90625,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 1120.890625,
+                  "bottom": 489.5625,
+                  "left": 1027.984375
+                }
+              ],
+              "button": {
+                "x": 992.984375,
+                "y": 467.53125,
+                "width": 139.90625,
+                "height": 34,
+                "top": 467.53125,
+                "right": 1132.890625,
+                "bottom": 501.53125,
+                "left": 992.984375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "ru",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 1033.796875,
+                "y": 1521.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1521.921875,
+                "right": 1049.796875,
+                "bottom": 1537.921875,
+                "left": 1033.796875
+              },
+              "text": [
+                {
+                  "x": 1056.796875,
+                  "y": 1522.953125,
+                  "width": 42.671875,
+                  "height": 12,
+                  "top": 1522.953125,
+                  "right": 1099.46875,
+                  "bottom": 1534.953125,
+                  "left": 1056.796875
+                }
+              ],
+              "button": {
+                "x": 1021.796875,
+                "y": 1512.921875,
+                "width": 89.671875,
+                "height": 34,
+                "top": 1512.921875,
+                "right": 1111.46875,
+                "bottom": 1546.921875,
+                "left": 1021.796875
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 1131.46875,
+                "y": 1521.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1521.921875,
+                "right": 1147.46875,
+                "bottom": 1537.921875,
+                "left": 1131.46875
+              },
+              "text": [
+                {
+                  "x": 1154.46875,
+                  "y": 1522.953125,
+                  "width": 47.609375,
+                  "height": 12,
+                  "top": 1522.953125,
+                  "right": 1202.078125,
+                  "bottom": 1534.953125,
+                  "left": 1154.46875
+                }
+              ],
+              "button": {
+                "x": 1119.46875,
+                "y": 1512.921875,
+                "width": 94.609375,
+                "height": 34,
+                "top": 1512.921875,
+                "right": 1214.078125,
+                "bottom": 1546.921875,
+                "left": 1119.46875
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 893,
+                "y": 669.703125,
+                "width": 16,
+                "height": 16,
+                "top": 669.703125,
+                "right": 909,
+                "bottom": 685.703125,
+                "left": 893
+              },
+              "text": {
+                "x": 918,
+                "y": 667.953125,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 971.484375,
+                "bottom": 687.453125,
+                "left": 918
+              },
+              "row": {
+                "x": 893,
+                "y": 667.953125,
+                "width": 525,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 1418,
+                "bottom": 687.453125,
+                "left": 893
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 893,
+                "y": 786.796875,
+                "width": 16,
+                "height": 16,
+                "top": 786.796875,
+                "right": 909,
+                "bottom": 802.796875,
+                "left": 893
+              },
+              "text": {
+                "x": 918,
+                "y": 785.046875,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 980.359375,
+                "bottom": 804.546875,
+                "left": 918
+              },
+              "row": {
+                "x": 893,
+                "y": 785.046875,
+                "width": 525,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 1418,
+                "bottom": 804.546875,
+                "left": 893
+              }
+            }
+          ],
+          "width": 1440
+        },
+        {
+          "locale": "ru",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 1139.296875,
+                "y": 389.671875,
+                "width": 16,
+                "height": 16,
+                "top": 389.671875,
+                "right": 1155.296875,
+                "bottom": 405.671875,
+                "left": 1139.296875
+              },
+              "text": [
+                {
+                  "x": 1162.296875,
+                  "y": 390.703125,
+                  "width": 82.453125,
+                  "height": 12,
+                  "top": 390.703125,
+                  "right": 1244.75,
+                  "bottom": 402.703125,
+                  "left": 1162.296875
+                }
+              ],
+              "button": {
+                "x": 1127.296875,
+                "y": 380.671875,
+                "width": 129.453125,
+                "height": 34,
+                "top": 380.671875,
+                "right": 1256.75,
+                "bottom": 414.671875,
+                "left": 1127.296875
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "ru",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 905,
+                "y": 415.53125,
+                "width": 16,
+                "height": 16,
+                "top": 415.53125,
+                "right": 921,
+                "bottom": 431.53125,
+                "left": 905
+              },
+              "text": [
+                {
+                  "x": 928,
+                  "y": 416.5625,
+                  "width": 88.9375,
+                  "height": 12,
+                  "top": 416.5625,
+                  "right": 1016.9375,
+                  "bottom": 428.5625,
+                  "left": 928
+                }
+              ],
+              "button": {
+                "x": 893,
+                "y": 406.53125,
+                "width": 135.9375,
+                "height": 34,
+                "top": 406.53125,
+                "right": 1028.9375,
+                "bottom": 440.53125,
+                "left": 893
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 905,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 921,
+                "bottom": 492.53125,
+                "left": 905
+              },
+              "text": [
+                {
+                  "x": 928,
+                  "y": 477.5625,
+                  "width": 34.84375,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 962.84375,
+                  "bottom": 489.5625,
+                  "left": 928
+                }
+              ],
+              "button": {
+                "x": 893,
+                "y": 467.53125,
+                "width": 81.84375,
+                "height": 34,
+                "top": 467.53125,
+                "right": 974.84375,
+                "bottom": 501.53125,
+                "left": 893
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 994.84375,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 1010.84375,
+                "bottom": 492.53125,
+                "left": 994.84375
+              },
+              "text": [
+                {
+                  "x": 1017.84375,
+                  "y": 477.5625,
+                  "width": 47.703125,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 1065.546875,
+                  "bottom": 489.5625,
+                  "left": 1017.84375
+                }
+              ],
+              "button": {
+                "x": 982.84375,
+                "y": 467.53125,
+                "width": 94.703125,
+                "height": 34,
+                "top": 467.53125,
+                "right": 1077.546875,
+                "bottom": 501.53125,
+                "left": 982.84375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 1011,
+                "y": 1504.875,
+                "width": 16,
+                "height": 16,
+                "top": 1504.875,
+                "right": 1027,
+                "bottom": 1520.875,
+                "left": 1011
+              },
+              "text": [
+                {
+                  "x": 1034,
+                  "y": 1505.90625,
+                  "width": 34.234375,
+                  "height": 12,
+                  "top": 1505.90625,
+                  "right": 1068.234375,
+                  "bottom": 1517.90625,
+                  "left": 1034
+                }
+              ],
+              "button": {
+                "x": 999,
+                "y": 1495.875,
+                "width": 81.234375,
+                "height": 34,
+                "top": 1495.875,
+                "right": 1080.234375,
+                "bottom": 1529.875,
+                "left": 999
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 1100.234375,
+                "y": 1504.875,
+                "width": 16,
+                "height": 16,
+                "top": 1504.875,
+                "right": 1116.234375,
+                "bottom": 1520.875,
+                "left": 1100.234375
+              },
+              "text": [
+                {
+                  "x": 1123.234375,
+                  "y": 1505.90625,
+                  "width": 55.03125,
+                  "height": 12,
+                  "top": 1505.90625,
+                  "right": 1178.265625,
+                  "bottom": 1517.90625,
+                  "left": 1123.234375
+                }
+              ],
+              "button": {
+                "x": 1088.234375,
+                "y": 1495.875,
+                "width": 102.03125,
+                "height": 34,
+                "top": 1495.875,
+                "right": 1190.265625,
+                "bottom": 1529.875,
+                "left": 1088.234375
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 893,
+                "y": 669.703125,
+                "width": 16,
+                "height": 16,
+                "top": 669.703125,
+                "right": 909,
+                "bottom": 685.703125,
+                "left": 893
+              },
+              "text": {
+                "x": 918,
+                "y": 667.953125,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 971.484375,
+                "bottom": 687.453125,
+                "left": 918
+              },
+              "row": {
+                "x": 893,
+                "y": 667.953125,
+                "width": 525,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 1418,
+                "bottom": 687.453125,
+                "left": 893
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 893,
+                "y": 786.796875,
+                "width": 16,
+                "height": 16,
+                "top": 786.796875,
+                "right": 909,
+                "bottom": 802.796875,
+                "left": 893
+              },
+              "text": {
+                "x": 918,
+                "y": 785.046875,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 980.359375,
+                "bottom": 804.546875,
+                "left": 918
+              },
+              "row": {
+                "x": 893,
+                "y": 785.046875,
+                "width": 525,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 1418,
+                "bottom": 804.546875,
+                "left": 893
+              }
+            }
+          ],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 1120.65625,
+                "y": 389.671875,
+                "width": 16,
+                "height": 16,
+                "top": 389.671875,
+                "right": 1136.65625,
+                "bottom": 405.671875,
+                "left": 1120.65625
+              },
+              "text": [
+                {
+                  "x": 1143.65625,
+                  "y": 390.703125,
+                  "width": 80.109375,
+                  "height": 12,
+                  "top": 390.703125,
+                  "right": 1223.765625,
+                  "bottom": 402.703125,
+                  "left": 1143.65625
+                }
+              ],
+              "button": {
+                "x": 1108.65625,
+                "y": 380.671875,
+                "width": 127.109375,
+                "height": 34,
+                "top": 380.671875,
+                "right": 1235.765625,
+                "bottom": 414.671875,
+                "left": 1108.65625
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 905,
+                "y": 415.53125,
+                "width": 16,
+                "height": 16,
+                "top": 415.53125,
+                "right": 921,
+                "bottom": 431.53125,
+                "left": 905
+              },
+              "text": [
+                {
+                  "x": 928,
+                  "y": 416.5625,
+                  "width": 82.5625,
+                  "height": 12,
+                  "top": 416.5625,
+                  "right": 1010.5625,
+                  "bottom": 428.5625,
+                  "left": 928
+                }
+              ],
+              "button": {
+                "x": 893,
+                "y": 406.53125,
+                "width": 129.5625,
+                "height": 34,
+                "top": 406.53125,
+                "right": 1022.5625,
+                "bottom": 440.53125,
+                "left": 893
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "cases": [
+        {
+          "locale": "ru",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 885,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 901,
+                "bottom": 492.53125,
+                "left": 885
+              },
+              "text": [
+                {
+                  "x": 908,
+                  "y": 477.5625,
+                  "width": 44.984375,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 952.984375,
+                  "bottom": 489.5625,
+                  "left": 908
+                }
+              ],
+              "button": {
+                "x": 873,
+                "y": 467.53125,
+                "width": 91.984375,
+                "height": 34,
+                "top": 467.53125,
+                "right": 964.984375,
+                "bottom": 501.53125,
+                "left": 873
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 984.984375,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 1000.984375,
+                "bottom": 492.53125,
+                "left": 984.984375
+              },
+              "text": [
+                {
+                  "x": 1007.984375,
+                  "y": 477.5625,
+                  "width": 92.90625,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 1100.890625,
+                  "bottom": 489.5625,
+                  "left": 1007.984375
+                }
+              ],
+              "button": {
+                "x": 972.984375,
+                "y": 467.53125,
+                "width": 139.90625,
+                "height": 34,
+                "top": 467.53125,
+                "right": 1112.890625,
+                "bottom": 501.53125,
+                "left": 972.984375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "ru",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 1013.796875,
+                "y": 1521.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1521.921875,
+                "right": 1029.796875,
+                "bottom": 1537.921875,
+                "left": 1013.796875
+              },
+              "text": [
+                {
+                  "x": 1036.796875,
+                  "y": 1522.953125,
+                  "width": 42.671875,
+                  "height": 12,
+                  "top": 1522.953125,
+                  "right": 1079.46875,
+                  "bottom": 1534.953125,
+                  "left": 1036.796875
+                }
+              ],
+              "button": {
+                "x": 1001.796875,
+                "y": 1512.921875,
+                "width": 89.671875,
+                "height": 34,
+                "top": 1512.921875,
+                "right": 1091.46875,
+                "bottom": 1546.921875,
+                "left": 1001.796875
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 1111.46875,
+                "y": 1521.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1521.921875,
+                "right": 1127.46875,
+                "bottom": 1537.921875,
+                "left": 1111.46875
+              },
+              "text": [
+                {
+                  "x": 1134.46875,
+                  "y": 1522.953125,
+                  "width": 47.609375,
+                  "height": 12,
+                  "top": 1522.953125,
+                  "right": 1182.078125,
+                  "bottom": 1534.953125,
+                  "left": 1134.46875
+                }
+              ],
+              "button": {
+                "x": 1099.46875,
+                "y": 1512.921875,
+                "width": 94.609375,
+                "height": 34,
+                "top": 1512.921875,
+                "right": 1194.078125,
+                "bottom": 1546.921875,
+                "left": 1099.46875
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 873,
+                "y": 669.703125,
+                "width": 16,
+                "height": 16,
+                "top": 669.703125,
+                "right": 889,
+                "bottom": 685.703125,
+                "left": 873
+              },
+              "text": {
+                "x": 898,
+                "y": 667.953125,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 951.484375,
+                "bottom": 687.453125,
+                "left": 898
+              },
+              "row": {
+                "x": 873,
+                "y": 667.953125,
+                "width": 545,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 1418,
+                "bottom": 687.453125,
+                "left": 873
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 873,
+                "y": 786.796875,
+                "width": 16,
+                "height": 16,
+                "top": 786.796875,
+                "right": 889,
+                "bottom": 802.796875,
+                "left": 873
+              },
+              "text": {
+                "x": 898,
+                "y": 785.046875,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 960.359375,
+                "bottom": 804.546875,
+                "left": 898
+              },
+              "row": {
+                "x": 873,
+                "y": 785.046875,
+                "width": 545,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 1418,
+                "bottom": 804.546875,
+                "left": 873
+              }
+            }
+          ],
+          "width": 1440
+        },
+        {
+          "locale": "ru",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 1119.296875,
+                "y": 389.671875,
+                "width": 16,
+                "height": 16,
+                "top": 389.671875,
+                "right": 1135.296875,
+                "bottom": 405.671875,
+                "left": 1119.296875
+              },
+              "text": [
+                {
+                  "x": 1142.296875,
+                  "y": 390.703125,
+                  "width": 82.453125,
+                  "height": 12,
+                  "top": 390.703125,
+                  "right": 1224.75,
+                  "bottom": 402.703125,
+                  "left": 1142.296875
+                }
+              ],
+              "button": {
+                "x": 1107.296875,
+                "y": 380.671875,
+                "width": 129.453125,
+                "height": 34,
+                "top": 380.671875,
+                "right": 1236.75,
+                "bottom": 414.671875,
+                "left": 1107.296875
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "ru",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 885,
+                "y": 415.53125,
+                "width": 16,
+                "height": 16,
+                "top": 415.53125,
+                "right": 901,
+                "bottom": 431.53125,
+                "left": 885
+              },
+              "text": [
+                {
+                  "x": 908,
+                  "y": 416.5625,
+                  "width": 88.9375,
+                  "height": 12,
+                  "top": 416.5625,
+                  "right": 996.9375,
+                  "bottom": 428.5625,
+                  "left": 908
+                }
+              ],
+              "button": {
+                "x": 873,
+                "y": 406.53125,
+                "width": 135.9375,
+                "height": 34,
+                "top": 406.53125,
+                "right": 1008.9375,
+                "bottom": 440.53125,
+                "left": 873
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 885,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 901,
+                "bottom": 492.53125,
+                "left": 885
+              },
+              "text": [
+                {
+                  "x": 908,
+                  "y": 477.5625,
+                  "width": 34.84375,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 942.84375,
+                  "bottom": 489.5625,
+                  "left": 908
+                }
+              ],
+              "button": {
+                "x": 873,
+                "y": 467.53125,
+                "width": 81.84375,
+                "height": 34,
+                "top": 467.53125,
+                "right": 954.84375,
+                "bottom": 501.53125,
+                "left": 873
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 974.84375,
+                "y": 476.53125,
+                "width": 16,
+                "height": 16,
+                "top": 476.53125,
+                "right": 990.84375,
+                "bottom": 492.53125,
+                "left": 974.84375
+              },
+              "text": [
+                {
+                  "x": 997.84375,
+                  "y": 477.5625,
+                  "width": 47.703125,
+                  "height": 12,
+                  "top": 477.5625,
+                  "right": 1045.546875,
+                  "bottom": 489.5625,
+                  "left": 997.84375
+                }
+              ],
+              "button": {
+                "x": 962.84375,
+                "y": 467.53125,
+                "width": 94.703125,
+                "height": 34,
+                "top": 467.53125,
+                "right": 1057.546875,
+                "bottom": 501.53125,
+                "left": 962.84375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 991,
+                "y": 1504.875,
+                "width": 16,
+                "height": 16,
+                "top": 1504.875,
+                "right": 1007,
+                "bottom": 1520.875,
+                "left": 991
+              },
+              "text": [
+                {
+                  "x": 1014,
+                  "y": 1505.90625,
+                  "width": 34.234375,
+                  "height": 12,
+                  "top": 1505.90625,
+                  "right": 1048.234375,
+                  "bottom": 1517.90625,
+                  "left": 1014
+                }
+              ],
+              "button": {
+                "x": 979,
+                "y": 1495.875,
+                "width": 81.234375,
+                "height": 34,
+                "top": 1495.875,
+                "right": 1060.234375,
+                "bottom": 1529.875,
+                "left": 979
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 1080.234375,
+                "y": 1504.875,
+                "width": 16,
+                "height": 16,
+                "top": 1504.875,
+                "right": 1096.234375,
+                "bottom": 1520.875,
+                "left": 1080.234375
+              },
+              "text": [
+                {
+                  "x": 1103.234375,
+                  "y": 1505.90625,
+                  "width": 55.03125,
+                  "height": 12,
+                  "top": 1505.90625,
+                  "right": 1158.265625,
+                  "bottom": 1517.90625,
+                  "left": 1103.234375
+                }
+              ],
+              "button": {
+                "x": 1068.234375,
+                "y": 1495.875,
+                "width": 102.03125,
+                "height": 34,
+                "top": 1495.875,
+                "right": 1170.265625,
+                "bottom": 1529.875,
+                "left": 1068.234375
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 873,
+                "y": 669.703125,
+                "width": 16,
+                "height": 16,
+                "top": 669.703125,
+                "right": 889,
+                "bottom": 685.703125,
+                "left": 873
+              },
+              "text": {
+                "x": 898,
+                "y": 667.953125,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 951.484375,
+                "bottom": 687.453125,
+                "left": 898
+              },
+              "row": {
+                "x": 873,
+                "y": 667.953125,
+                "width": 545,
+                "height": 19.5,
+                "top": 667.953125,
+                "right": 1418,
+                "bottom": 687.453125,
+                "left": 873
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 873,
+                "y": 786.796875,
+                "width": 16,
+                "height": 16,
+                "top": 786.796875,
+                "right": 889,
+                "bottom": 802.796875,
+                "left": 873
+              },
+              "text": {
+                "x": 898,
+                "y": 785.046875,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 960.359375,
+                "bottom": 804.546875,
+                "left": 898
+              },
+              "row": {
+                "x": 873,
+                "y": 785.046875,
+                "width": 545,
+                "height": 19.5,
+                "top": 785.046875,
+                "right": 1418,
+                "bottom": 804.546875,
+                "left": 873
+              }
+            }
+          ],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 1100.65625,
+                "y": 389.671875,
+                "width": 16,
+                "height": 16,
+                "top": 389.671875,
+                "right": 1116.65625,
+                "bottom": 405.671875,
+                "left": 1100.65625
+              },
+              "text": [
+                {
+                  "x": 1123.65625,
+                  "y": 390.703125,
+                  "width": 80.109375,
+                  "height": 12,
+                  "top": 390.703125,
+                  "right": 1203.765625,
+                  "bottom": 402.703125,
+                  "left": 1123.65625
+                }
+              ],
+              "button": {
+                "x": 1088.65625,
+                "y": 380.671875,
+                "width": 127.109375,
+                "height": 34,
+                "top": 380.671875,
+                "right": 1215.765625,
+                "bottom": 414.671875,
+                "left": 1088.65625
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        },
+        {
+          "locale": "en",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 885,
+                "y": 415.53125,
+                "width": 16,
+                "height": 16,
+                "top": 415.53125,
+                "right": 901,
+                "bottom": 431.53125,
+                "left": 885
+              },
+              "text": [
+                {
+                  "x": 908,
+                  "y": 416.5625,
+                  "width": 82.5625,
+                  "height": 12,
+                  "top": 416.5625,
+                  "right": 990.5625,
+                  "bottom": 428.5625,
+                  "left": 908
+                }
+              ],
+              "button": {
+                "x": 873,
+                "y": 406.53125,
+                "width": 129.5625,
+                "height": 34,
+                "top": 406.53125,
+                "right": 1002.5625,
+                "bottom": 440.53125,
+                "left": 873
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 1440
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "cases": [
+        {
+          "locale": "ru",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 315,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 331,
+                "bottom": 647.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 632.5625,
+                  "width": 44.984375,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 382.984375,
+                  "bottom": 644.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 622.53125,
+                "width": 91.984375,
+                "height": 34,
+                "top": 622.53125,
+                "right": 394.984375,
+                "bottom": 656.53125,
+                "left": 303
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 414.984375,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 430.984375,
+                "bottom": 647.53125,
+                "left": 414.984375
+              },
+              "text": [
+                {
+                  "x": 437.984375,
+                  "y": 632.5625,
+                  "width": 92.90625,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 530.890625,
+                  "bottom": 644.5625,
+                  "left": 437.984375
+                }
+              ],
+              "button": {
+                "x": 402.984375,
+                "y": 622.53125,
+                "width": 139.90625,
+                "height": 34,
+                "top": 622.53125,
+                "right": 542.890625,
+                "bottom": 656.53125,
+                "left": 402.984375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "ru",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 443.796875,
+                "y": 1726.515625,
+                "width": 16,
+                "height": 16,
+                "top": 1726.515625,
+                "right": 459.796875,
+                "bottom": 1742.515625,
+                "left": 443.796875
+              },
+              "text": [
+                {
+                  "x": 466.796875,
+                  "y": 1727.546875,
+                  "width": 42.671875,
+                  "height": 12,
+                  "top": 1727.546875,
+                  "right": 509.46875,
+                  "bottom": 1739.546875,
+                  "left": 466.796875
+                }
+              ],
+              "button": {
+                "x": 431.796875,
+                "y": 1717.515625,
+                "width": 89.671875,
+                "height": 34,
+                "top": 1717.515625,
+                "right": 521.46875,
+                "bottom": 1751.515625,
+                "left": 431.796875
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 541.46875,
+                "y": 1726.515625,
+                "width": 16,
+                "height": 16,
+                "top": 1726.515625,
+                "right": 557.46875,
+                "bottom": 1742.515625,
+                "left": 541.46875
+              },
+              "text": [
+                {
+                  "x": 564.46875,
+                  "y": 1727.546875,
+                  "width": 47.609375,
+                  "height": 12,
+                  "top": 1727.546875,
+                  "right": 612.078125,
+                  "bottom": 1739.546875,
+                  "left": 564.46875
+                }
+              ],
+              "button": {
+                "x": 529.46875,
+                "y": 1717.515625,
+                "width": 94.609375,
+                "height": 34,
+                "top": 1717.515625,
+                "right": 624.078125,
+                "bottom": 1751.515625,
+                "left": 529.46875
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 303,
+                "y": 841.75,
+                "width": 16,
+                "height": 16,
+                "top": 841.75,
+                "right": 319,
+                "bottom": 857.75,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 840,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 840,
+                "right": 381.484375,
+                "bottom": 859.5,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 840,
+                "width": 475,
+                "height": 19.5,
+                "top": 840,
+                "right": 778,
+                "bottom": 859.5,
+                "left": 303
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 303,
+                "y": 958.84375,
+                "width": 16,
+                "height": 16,
+                "top": 958.84375,
+                "right": 319,
+                "bottom": 974.84375,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 957.09375,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 957.09375,
+                "right": 390.359375,
+                "bottom": 976.59375,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 957.09375,
+                "width": 475,
+                "height": 19.5,
+                "top": 957.09375,
+                "right": 778,
+                "bottom": 976.59375,
+                "left": 303
+              }
+            }
+          ],
+          "width": 800
+        },
+        {
+          "locale": "ru",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 549.296875,
+                "y": 544.671875,
+                "width": 16,
+                "height": 16,
+                "top": 544.671875,
+                "right": 565.296875,
+                "bottom": 560.671875,
+                "left": 549.296875
+              },
+              "text": [
+                {
+                  "x": 572.296875,
+                  "y": 545.703125,
+                  "width": 82.453125,
+                  "height": 12,
+                  "top": 545.703125,
+                  "right": 654.75,
+                  "bottom": 557.703125,
+                  "left": 572.296875
+                }
+              ],
+              "button": {
+                "x": 537.296875,
+                "y": 535.671875,
+                "width": 129.453125,
+                "height": 34,
+                "top": 535.671875,
+                "right": 666.75,
+                "bottom": 569.671875,
+                "left": 537.296875
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "ru",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 315,
+                "y": 570.53125,
+                "width": 16,
+                "height": 16,
+                "top": 570.53125,
+                "right": 331,
+                "bottom": 586.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 571.5625,
+                  "width": 88.9375,
+                  "height": 12,
+                  "top": 571.5625,
+                  "right": 426.9375,
+                  "bottom": 583.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 561.53125,
+                "width": 135.9375,
+                "height": 34,
+                "top": 561.53125,
+                "right": 438.9375,
+                "bottom": 595.53125,
+                "left": 303
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 315,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 331,
+                "bottom": 647.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 632.5625,
+                  "width": 34.84375,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 372.84375,
+                  "bottom": 644.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 622.53125,
+                "width": 81.84375,
+                "height": 34,
+                "top": 622.53125,
+                "right": 384.84375,
+                "bottom": 656.53125,
+                "left": 303
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 404.84375,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 420.84375,
+                "bottom": 647.53125,
+                "left": 404.84375
+              },
+              "text": [
+                {
+                  "x": 427.84375,
+                  "y": 632.5625,
+                  "width": 47.703125,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 475.546875,
+                  "bottom": 644.5625,
+                  "left": 427.84375
+                }
+              ],
+              "button": {
+                "x": 392.84375,
+                "y": 622.53125,
+                "width": 94.703125,
+                "height": 34,
+                "top": 622.53125,
+                "right": 487.546875,
+                "bottom": 656.53125,
+                "left": 392.84375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 421,
+                "y": 1676.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1676.921875,
+                "right": 437,
+                "bottom": 1692.921875,
+                "left": 421
+              },
+              "text": [
+                {
+                  "x": 444,
+                  "y": 1677.953125,
+                  "width": 34.234375,
+                  "height": 12,
+                  "top": 1677.953125,
+                  "right": 478.234375,
+                  "bottom": 1689.953125,
+                  "left": 444
+                }
+              ],
+              "button": {
+                "x": 409,
+                "y": 1667.921875,
+                "width": 81.234375,
+                "height": 34,
+                "top": 1667.921875,
+                "right": 490.234375,
+                "bottom": 1701.921875,
+                "left": 409
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 510.234375,
+                "y": 1676.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1676.921875,
+                "right": 526.234375,
+                "bottom": 1692.921875,
+                "left": 510.234375
+              },
+              "text": [
+                {
+                  "x": 533.234375,
+                  "y": 1677.953125,
+                  "width": 55.03125,
+                  "height": 12,
+                  "top": 1677.953125,
+                  "right": 588.265625,
+                  "bottom": 1689.953125,
+                  "left": 533.234375
+                }
+              ],
+              "button": {
+                "x": 498.234375,
+                "y": 1667.921875,
+                "width": 102.03125,
+                "height": 34,
+                "top": 1667.921875,
+                "right": 600.265625,
+                "bottom": 1701.921875,
+                "left": 498.234375
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 303,
+                "y": 824.703125,
+                "width": 16,
+                "height": 16,
+                "top": 824.703125,
+                "right": 319,
+                "bottom": 840.703125,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 822.953125,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 822.953125,
+                "right": 381.484375,
+                "bottom": 842.453125,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 822.953125,
+                "width": 475,
+                "height": 19.5,
+                "top": 822.953125,
+                "right": 778,
+                "bottom": 842.453125,
+                "left": 303
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 303,
+                "y": 941.796875,
+                "width": 16,
+                "height": 16,
+                "top": 941.796875,
+                "right": 319,
+                "bottom": 957.796875,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 940.046875,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 940.046875,
+                "right": 390.359375,
+                "bottom": 959.546875,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 940.046875,
+                "width": 475,
+                "height": 19.5,
+                "top": 940.046875,
+                "right": 778,
+                "bottom": 959.546875,
+                "left": 303
+              }
+            }
+          ],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 530.65625,
+                "y": 544.671875,
+                "width": 16,
+                "height": 16,
+                "top": 544.671875,
+                "right": 546.65625,
+                "bottom": 560.671875,
+                "left": 530.65625
+              },
+              "text": [
+                {
+                  "x": 553.65625,
+                  "y": 545.703125,
+                  "width": 80.109375,
+                  "height": 12,
+                  "top": 545.703125,
+                  "right": 633.765625,
+                  "bottom": 557.703125,
+                  "left": 553.65625
+                }
+              ],
+              "button": {
+                "x": 518.65625,
+                "y": 535.671875,
+                "width": 127.109375,
+                "height": 34,
+                "top": 535.671875,
+                "right": 645.765625,
+                "bottom": 569.671875,
+                "left": 518.65625
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 315,
+                "y": 570.53125,
+                "width": 16,
+                "height": 16,
+                "top": 570.53125,
+                "right": 331,
+                "bottom": 586.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 571.5625,
+                  "width": 82.5625,
+                  "height": 12,
+                  "top": 571.5625,
+                  "right": 420.5625,
+                  "bottom": 583.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 561.53125,
+                "width": 129.5625,
+                "height": 34,
+                "top": 561.53125,
+                "right": 432.5625,
+                "bottom": 595.53125,
+                "left": 303
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "cases": [
+        {
+          "locale": "ru",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 315,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 331,
+                "bottom": 647.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 632.5625,
+                  "width": 44.984375,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 382.984375,
+                  "bottom": 644.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 622.53125,
+                "width": 91.984375,
+                "height": 34,
+                "top": 622.53125,
+                "right": 394.984375,
+                "bottom": 656.53125,
+                "left": 303
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 414.984375,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 430.984375,
+                "bottom": 647.53125,
+                "left": 414.984375
+              },
+              "text": [
+                {
+                  "x": 437.984375,
+                  "y": 632.5625,
+                  "width": 92.90625,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 530.890625,
+                  "bottom": 644.5625,
+                  "left": 437.984375
+                }
+              ],
+              "button": {
+                "x": 402.984375,
+                "y": 622.53125,
+                "width": 139.90625,
+                "height": 34,
+                "top": 622.53125,
+                "right": 542.890625,
+                "bottom": 656.53125,
+                "left": 402.984375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "ru",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 443.796875,
+                "y": 1726.515625,
+                "width": 16,
+                "height": 16,
+                "top": 1726.515625,
+                "right": 459.796875,
+                "bottom": 1742.515625,
+                "left": 443.796875
+              },
+              "text": [
+                {
+                  "x": 466.796875,
+                  "y": 1727.546875,
+                  "width": 42.671875,
+                  "height": 12,
+                  "top": 1727.546875,
+                  "right": 509.46875,
+                  "bottom": 1739.546875,
+                  "left": 466.796875
+                }
+              ],
+              "button": {
+                "x": 431.796875,
+                "y": 1717.515625,
+                "width": 89.671875,
+                "height": 34,
+                "top": 1717.515625,
+                "right": 521.46875,
+                "bottom": 1751.515625,
+                "left": 431.796875
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 541.46875,
+                "y": 1726.515625,
+                "width": 16,
+                "height": 16,
+                "top": 1726.515625,
+                "right": 557.46875,
+                "bottom": 1742.515625,
+                "left": 541.46875
+              },
+              "text": [
+                {
+                  "x": 564.46875,
+                  "y": 1727.546875,
+                  "width": 47.609375,
+                  "height": 12,
+                  "top": 1727.546875,
+                  "right": 612.078125,
+                  "bottom": 1739.546875,
+                  "left": 564.46875
+                }
+              ],
+              "button": {
+                "x": 529.46875,
+                "y": 1717.515625,
+                "width": 94.609375,
+                "height": 34,
+                "top": 1717.515625,
+                "right": 624.078125,
+                "bottom": 1751.515625,
+                "left": 529.46875
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 303,
+                "y": 841.75,
+                "width": 16,
+                "height": 16,
+                "top": 841.75,
+                "right": 319,
+                "bottom": 857.75,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 840,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 840,
+                "right": 381.484375,
+                "bottom": 859.5,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 840,
+                "width": 475,
+                "height": 19.5,
+                "top": 840,
+                "right": 778,
+                "bottom": 859.5,
+                "left": 303
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 303,
+                "y": 958.84375,
+                "width": 16,
+                "height": 16,
+                "top": 958.84375,
+                "right": 319,
+                "bottom": 974.84375,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 957.09375,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 957.09375,
+                "right": 390.359375,
+                "bottom": 976.59375,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 957.09375,
+                "width": 475,
+                "height": 19.5,
+                "top": 957.09375,
+                "right": 778,
+                "bottom": 976.59375,
+                "left": 303
+              }
+            }
+          ],
+          "width": 800
+        },
+        {
+          "locale": "ru",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 549.296875,
+                "y": 544.671875,
+                "width": 16,
+                "height": 16,
+                "top": 544.671875,
+                "right": 565.296875,
+                "bottom": 560.671875,
+                "left": 549.296875
+              },
+              "text": [
+                {
+                  "x": 572.296875,
+                  "y": 545.703125,
+                  "width": 82.453125,
+                  "height": 12,
+                  "top": 545.703125,
+                  "right": 654.75,
+                  "bottom": 557.703125,
+                  "left": 572.296875
+                }
+              ],
+              "button": {
+                "x": 537.296875,
+                "y": 535.671875,
+                "width": 129.453125,
+                "height": 34,
+                "top": 535.671875,
+                "right": 666.75,
+                "bottom": 569.671875,
+                "left": 537.296875
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "ru",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 315,
+                "y": 570.53125,
+                "width": 16,
+                "height": 16,
+                "top": 570.53125,
+                "right": 331,
+                "bottom": 586.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 571.5625,
+                  "width": 88.9375,
+                  "height": 12,
+                  "top": 571.5625,
+                  "right": 426.9375,
+                  "bottom": 583.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 561.53125,
+                "width": 135.9375,
+                "height": 34,
+                "top": 561.53125,
+                "right": 438.9375,
+                "bottom": 595.53125,
+                "left": 303
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "workspace",
+          "buttons": [
+            {
+              "action": "desktops",
+              "icon": {
+                "x": 315,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 331,
+                "bottom": 647.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 632.5625,
+                  "width": 34.84375,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 372.84375,
+                  "bottom": 644.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 622.53125,
+                "width": 81.84375,
+                "height": 34,
+                "top": 622.53125,
+                "right": 384.84375,
+                "bottom": 656.53125,
+                "left": 303
+              }
+            },
+            {
+              "action": "new-desktop",
+              "icon": {
+                "x": 404.84375,
+                "y": 631.53125,
+                "width": 16,
+                "height": 16,
+                "top": 631.53125,
+                "right": 420.84375,
+                "bottom": 647.53125,
+                "left": 404.84375
+              },
+              "text": [
+                {
+                  "x": 427.84375,
+                  "y": 632.5625,
+                  "width": 47.703125,
+                  "height": 12,
+                  "top": 632.5625,
+                  "right": 475.546875,
+                  "bottom": 644.5625,
+                  "left": 427.84375
+                }
+              ],
+              "button": {
+                "x": 392.84375,
+                "y": 622.53125,
+                "width": 94.703125,
+                "height": 34,
+                "top": 622.53125,
+                "right": 487.546875,
+                "bottom": 656.53125,
+                "left": 392.84375
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "privacy",
+          "buttons": [
+            {
+              "action": "history",
+              "icon": {
+                "x": 421,
+                "y": 1676.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1676.921875,
+                "right": 437,
+                "bottom": 1692.921875,
+                "left": 421
+              },
+              "text": [
+                {
+                  "x": 444,
+                  "y": 1677.953125,
+                  "width": 34.234375,
+                  "height": 12,
+                  "top": 1677.953125,
+                  "right": 478.234375,
+                  "bottom": 1689.953125,
+                  "left": 444
+                }
+              ],
+              "button": {
+                "x": 409,
+                "y": 1667.921875,
+                "width": 81.234375,
+                "height": 34,
+                "top": 1667.921875,
+                "right": 490.234375,
+                "bottom": 1701.921875,
+                "left": 409
+              }
+            },
+            {
+              "action": "bookmarks",
+              "icon": {
+                "x": 510.234375,
+                "y": 1676.921875,
+                "width": 16,
+                "height": 16,
+                "top": 1676.921875,
+                "right": 526.234375,
+                "bottom": 1692.921875,
+                "left": 510.234375
+              },
+              "text": [
+                {
+                  "x": 533.234375,
+                  "y": 1677.953125,
+                  "width": 55.03125,
+                  "height": 12,
+                  "top": 1677.953125,
+                  "right": 588.265625,
+                  "bottom": 1689.953125,
+                  "left": 533.234375
+                }
+              ],
+              "button": {
+                "x": 498.234375,
+                "y": 1667.921875,
+                "width": 102.03125,
+                "height": 34,
+                "top": 1667.921875,
+                "right": 600.265625,
+                "bottom": 1701.921875,
+                "left": 498.234375
+              }
+            }
+          ],
+          "checkboxes": [
+            {
+              "name": "EasyList",
+              "icon": {
+                "x": 303,
+                "y": 824.703125,
+                "width": 16,
+                "height": 16,
+                "top": 824.703125,
+                "right": 319,
+                "bottom": 840.703125,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 822.953125,
+                "width": 53.484375,
+                "height": 19.5,
+                "top": 822.953125,
+                "right": 381.484375,
+                "bottom": 842.453125,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 822.953125,
+                "width": 475,
+                "height": 19.5,
+                "top": 822.953125,
+                "right": 778,
+                "bottom": 842.453125,
+                "left": 303
+              }
+            },
+            {
+              "name": "RU AdList",
+              "icon": {
+                "x": 303,
+                "y": 941.796875,
+                "width": 16,
+                "height": 16,
+                "top": 941.796875,
+                "right": 319,
+                "bottom": 957.796875,
+                "left": 303
+              },
+              "text": {
+                "x": 328,
+                "y": 940.046875,
+                "width": 62.359375,
+                "height": 19.5,
+                "top": 940.046875,
+                "right": 390.359375,
+                "bottom": 959.546875,
+                "left": 328
+              },
+              "row": {
+                "x": 303,
+                "y": 940.046875,
+                "width": 475,
+                "height": 19.5,
+                "top": 940.046875,
+                "right": 778,
+                "bottom": 959.546875,
+                "left": 303
+              }
+            }
+          ],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "capture",
+          "buttons": [
+            {
+              "action": "screenshot",
+              "icon": {
+                "x": 530.65625,
+                "y": 544.671875,
+                "width": 16,
+                "height": 16,
+                "top": 544.671875,
+                "right": 546.65625,
+                "bottom": 560.671875,
+                "left": 530.65625
+              },
+              "text": [
+                {
+                  "x": 553.65625,
+                  "y": 545.703125,
+                  "width": 80.109375,
+                  "height": 12,
+                  "top": 545.703125,
+                  "right": 633.765625,
+                  "bottom": 557.703125,
+                  "left": 553.65625
+                }
+              ],
+              "button": {
+                "x": 518.65625,
+                "y": 535.671875,
+                "width": 127.109375,
+                "height": 34,
+                "top": 535.671875,
+                "right": 645.765625,
+                "bottom": 569.671875,
+                "left": 518.65625
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        },
+        {
+          "locale": "en",
+          "section": "downloads",
+          "buttons": [
+            {
+              "action": "downloads",
+              "icon": {
+                "x": 315,
+                "y": 570.53125,
+                "width": 16,
+                "height": 16,
+                "top": 570.53125,
+                "right": 331,
+                "bottom": 586.53125,
+                "left": 315
+              },
+              "text": [
+                {
+                  "x": 338,
+                  "y": 571.5625,
+                  "width": 82.5625,
+                  "height": 12,
+                  "top": 571.5625,
+                  "right": 420.5625,
+                  "bottom": 583.5625,
+                  "left": 338
+                }
+              ],
+              "button": {
+                "x": 303,
+                "y": 561.53125,
+                "width": 129.5625,
+                "height": 34,
+                "top": 561.53125,
+                "right": 432.5625,
+                "bottom": 595.53125,
+                "left": 303
+              }
+            }
+          ],
+          "checkboxes": [],
+          "width": 800
+        }
+      ]
+    }
+  ],
+  "flashTransfers": {
+    "cases": [
+      {
+        "theme": "light",
+        "width": 300,
+        "rows": [
+          {
+            "row": {
+              "x": 33,
+              "y": 640.171875,
+              "width": 234,
+              "height": 104.078125,
+              "top": 640.171875,
+              "right": 267,
+              "bottom": 744.25,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 640.171875,
+              "width": 234,
+              "height": 62.6875,
+              "top": 640.171875,
+              "right": 267,
+              "bottom": 702.859375,
+              "left": 33
+            },
+            "label": "Отправка · 2 файлов",
+            "labelLines": 1,
+            "scrollWidth": 234,
+            "clientWidth": 234,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 710.859375,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 710.859375,
+                  "right": 98.828125,
+                  "bottom": 744.25,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 752.25,
+              "width": 234,
+              "height": 102.078125,
+              "top": 752.25,
+              "right": 267,
+              "bottom": 854.328125,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 752.25,
+              "width": 234,
+              "height": 60.6875,
+              "top": 752.25,
+              "right": 267,
+              "bottom": 812.9375,
+              "left": 33
+            },
+            "label": "Получение · 3 файлов",
+            "labelLines": 1,
+            "scrollWidth": 234,
+            "clientWidth": 234,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 820.9375,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 820.9375,
+                  "right": 98.828125,
+                  "bottom": 854.328125,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 862.328125,
+              "width": 234,
+              "height": 132.375,
+              "top": 862.328125,
+              "right": 267,
+              "bottom": 994.703125,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 862.328125,
+              "width": 234,
+              "height": 78.078125,
+              "top": 862.328125,
+              "right": 267,
+              "bottom": 940.40625,
+              "left": 33
+            },
+            "label": "Получено · 1 файлов",
+            "labelLines": 1,
+            "scrollWidth": 234,
+            "clientWidth": 234,
+            "actions": [
+              {
+                "action": "open-folder",
+                "bounds": {
+                  "x": 33,
+                  "y": 948.40625,
+                  "width": 125.109375,
+                  "height": 46.296875,
+                  "top": 948.40625,
+                  "right": 158.109375,
+                  "bottom": 994.703125,
+                  "left": 33
+                }
+              },
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 166.109375,
+                  "y": 948.40625,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 948.40625,
+                  "right": 231.9375,
+                  "bottom": 981.796875,
+                  "left": 166.109375
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "width": 420,
+        "rows": [
+          {
+            "row": {
+              "x": 33,
+              "y": 589.03125,
+              "width": 354,
+              "height": 104.078125,
+              "top": 589.03125,
+              "right": 387,
+              "bottom": 693.109375,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 589.03125,
+              "width": 354,
+              "height": 62.6875,
+              "top": 589.03125,
+              "right": 387,
+              "bottom": 651.71875,
+              "left": 33
+            },
+            "label": "Отправка · 2 файлов",
+            "labelLines": 1,
+            "scrollWidth": 354,
+            "clientWidth": 354,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 659.71875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 659.71875,
+                  "right": 98.828125,
+                  "bottom": 693.109375,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 701.109375,
+              "width": 354,
+              "height": 102.078125,
+              "top": 701.109375,
+              "right": 387,
+              "bottom": 803.1875,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 701.109375,
+              "width": 354,
+              "height": 60.6875,
+              "top": 701.109375,
+              "right": 387,
+              "bottom": 761.796875,
+              "left": 33
+            },
+            "label": "Получение · 3 файлов",
+            "labelLines": 1,
+            "scrollWidth": 354,
+            "clientWidth": 354,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 769.796875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 769.796875,
+                  "right": 98.828125,
+                  "bottom": 803.1875,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 811.1875,
+              "width": 354,
+              "height": 114.984375,
+              "top": 811.1875,
+              "right": 387,
+              "bottom": 926.171875,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 811.1875,
+              "width": 354,
+              "height": 60.6875,
+              "top": 811.1875,
+              "right": 387,
+              "bottom": 871.875,
+              "left": 33
+            },
+            "label": "Получено · 1 файлов",
+            "labelLines": 1,
+            "scrollWidth": 354,
+            "clientWidth": 354,
+            "actions": [
+              {
+                "action": "open-folder",
+                "bounds": {
+                  "x": 33,
+                  "y": 879.875,
+                  "width": 125.109375,
+                  "height": 46.296875,
+                  "top": 879.875,
+                  "right": 158.109375,
+                  "bottom": 926.171875,
+                  "left": 33
+                }
+              },
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 166.109375,
+                  "y": 879.875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 879.875,
+                  "right": 231.9375,
+                  "bottom": 913.265625,
+                  "left": 166.109375
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "width": 640,
+        "rows": [
+          {
+            "row": {
+              "x": 33,
+              "y": 579.734375,
+              "width": 574,
+              "height": 104.078125,
+              "top": 579.734375,
+              "right": 607,
+              "bottom": 683.8125,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 579.734375,
+              "width": 574,
+              "height": 62.6875,
+              "top": 579.734375,
+              "right": 607,
+              "bottom": 642.421875,
+              "left": 33
+            },
+            "label": "Отправка · 2 файлов",
+            "labelLines": 1,
+            "scrollWidth": 574,
+            "clientWidth": 574,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 650.421875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 650.421875,
+                  "right": 98.828125,
+                  "bottom": 683.8125,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 691.8125,
+              "width": 574,
+              "height": 102.078125,
+              "top": 691.8125,
+              "right": 607,
+              "bottom": 793.890625,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 691.8125,
+              "width": 574,
+              "height": 60.6875,
+              "top": 691.8125,
+              "right": 607,
+              "bottom": 752.5,
+              "left": 33
+            },
+            "label": "Получение · 3 файлов",
+            "labelLines": 1,
+            "scrollWidth": 574,
+            "clientWidth": 574,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 760.5,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 760.5,
+                  "right": 98.828125,
+                  "bottom": 793.890625,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 801.890625,
+              "width": 574,
+              "height": 114.984375,
+              "top": 801.890625,
+              "right": 607,
+              "bottom": 916.875,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 801.890625,
+              "width": 574,
+              "height": 60.6875,
+              "top": 801.890625,
+              "right": 607,
+              "bottom": 862.578125,
+              "left": 33
+            },
+            "label": "Получено · 1 файлов",
+            "labelLines": 1,
+            "scrollWidth": 574,
+            "clientWidth": 574,
+            "actions": [
+              {
+                "action": "open-folder",
+                "bounds": {
+                  "x": 33,
+                  "y": 870.578125,
+                  "width": 125.109375,
+                  "height": 46.296875,
+                  "top": 870.578125,
+                  "right": 158.109375,
+                  "bottom": 916.875,
+                  "left": 33
+                }
+              },
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 166.109375,
+                  "y": 870.578125,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 870.578125,
+                  "right": 231.9375,
+                  "bottom": 903.96875,
+                  "left": 166.109375
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "width": 300,
+        "rows": [
+          {
+            "row": {
+              "x": 33,
+              "y": 628.171875,
+              "width": 234,
+              "height": 104.078125,
+              "top": 628.171875,
+              "right": 267,
+              "bottom": 732.25,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 628.171875,
+              "width": 234,
+              "height": 62.6875,
+              "top": 628.171875,
+              "right": 267,
+              "bottom": 690.859375,
+              "left": 33
+            },
+            "label": "Отправка · 2 файлов",
+            "labelLines": 1,
+            "scrollWidth": 234,
+            "clientWidth": 234,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 698.859375,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 698.859375,
+                  "right": 98.828125,
+                  "bottom": 732.25,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 740.25,
+              "width": 234,
+              "height": 102.078125,
+              "top": 740.25,
+              "right": 267,
+              "bottom": 842.328125,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 740.25,
+              "width": 234,
+              "height": 60.6875,
+              "top": 740.25,
+              "right": 267,
+              "bottom": 800.9375,
+              "left": 33
+            },
+            "label": "Получение · 3 файлов",
+            "labelLines": 1,
+            "scrollWidth": 234,
+            "clientWidth": 234,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 808.9375,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 808.9375,
+                  "right": 98.828125,
+                  "bottom": 842.328125,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 850.328125,
+              "width": 234,
+              "height": 132.375,
+              "top": 850.328125,
+              "right": 267,
+              "bottom": 982.703125,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 850.328125,
+              "width": 234,
+              "height": 78.078125,
+              "top": 850.328125,
+              "right": 267,
+              "bottom": 928.40625,
+              "left": 33
+            },
+            "label": "Получено · 1 файлов",
+            "labelLines": 1,
+            "scrollWidth": 234,
+            "clientWidth": 234,
+            "actions": [
+              {
+                "action": "open-folder",
+                "bounds": {
+                  "x": 33,
+                  "y": 936.40625,
+                  "width": 125.109375,
+                  "height": 46.296875,
+                  "top": 936.40625,
+                  "right": 158.109375,
+                  "bottom": 982.703125,
+                  "left": 33
+                }
+              },
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 166.109375,
+                  "y": 936.40625,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 936.40625,
+                  "right": 231.9375,
+                  "bottom": 969.796875,
+                  "left": 166.109375
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "width": 420,
+        "rows": [
+          {
+            "row": {
+              "x": 33,
+              "y": 589.03125,
+              "width": 354,
+              "height": 104.078125,
+              "top": 589.03125,
+              "right": 387,
+              "bottom": 693.109375,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 589.03125,
+              "width": 354,
+              "height": 62.6875,
+              "top": 589.03125,
+              "right": 387,
+              "bottom": 651.71875,
+              "left": 33
+            },
+            "label": "Отправка · 2 файлов",
+            "labelLines": 1,
+            "scrollWidth": 354,
+            "clientWidth": 354,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 659.71875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 659.71875,
+                  "right": 98.828125,
+                  "bottom": 693.109375,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 701.109375,
+              "width": 354,
+              "height": 102.078125,
+              "top": 701.109375,
+              "right": 387,
+              "bottom": 803.1875,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 701.109375,
+              "width": 354,
+              "height": 60.6875,
+              "top": 701.109375,
+              "right": 387,
+              "bottom": 761.796875,
+              "left": 33
+            },
+            "label": "Получение · 3 файлов",
+            "labelLines": 1,
+            "scrollWidth": 354,
+            "clientWidth": 354,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 769.796875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 769.796875,
+                  "right": 98.828125,
+                  "bottom": 803.1875,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 811.1875,
+              "width": 354,
+              "height": 114.984375,
+              "top": 811.1875,
+              "right": 387,
+              "bottom": 926.171875,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 811.1875,
+              "width": 354,
+              "height": 60.6875,
+              "top": 811.1875,
+              "right": 387,
+              "bottom": 871.875,
+              "left": 33
+            },
+            "label": "Получено · 1 файлов",
+            "labelLines": 1,
+            "scrollWidth": 354,
+            "clientWidth": 354,
+            "actions": [
+              {
+                "action": "open-folder",
+                "bounds": {
+                  "x": 33,
+                  "y": 879.875,
+                  "width": 125.109375,
+                  "height": 46.296875,
+                  "top": 879.875,
+                  "right": 158.109375,
+                  "bottom": 926.171875,
+                  "left": 33
+                }
+              },
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 166.109375,
+                  "y": 879.875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 879.875,
+                  "right": 231.9375,
+                  "bottom": 913.265625,
+                  "left": 166.109375
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "width": 640,
+        "rows": [
+          {
+            "row": {
+              "x": 33,
+              "y": 579.734375,
+              "width": 574,
+              "height": 104.078125,
+              "top": 579.734375,
+              "right": 607,
+              "bottom": 683.8125,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 579.734375,
+              "width": 574,
+              "height": 62.6875,
+              "top": 579.734375,
+              "right": 607,
+              "bottom": 642.421875,
+              "left": 33
+            },
+            "label": "Отправка · 2 файлов",
+            "labelLines": 1,
+            "scrollWidth": 574,
+            "clientWidth": 574,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 650.421875,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 650.421875,
+                  "right": 98.828125,
+                  "bottom": 683.8125,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 691.8125,
+              "width": 574,
+              "height": 102.078125,
+              "top": 691.8125,
+              "right": 607,
+              "bottom": 793.890625,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 691.8125,
+              "width": 574,
+              "height": 60.6875,
+              "top": 691.8125,
+              "right": 607,
+              "bottom": 752.5,
+              "left": 33
+            },
+            "label": "Получение · 3 файлов",
+            "labelLines": 1,
+            "scrollWidth": 574,
+            "clientWidth": 574,
+            "actions": [
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 33,
+                  "y": 760.5,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 760.5,
+                  "right": 98.828125,
+                  "bottom": 793.890625,
+                  "left": 33
+                }
+              }
+            ]
+          },
+          {
+            "row": {
+              "x": 33,
+              "y": 801.890625,
+              "width": 574,
+              "height": 114.984375,
+              "top": 801.890625,
+              "right": 607,
+              "bottom": 916.875,
+              "left": 33
+            },
+            "entry": {
+              "x": 33,
+              "y": 801.890625,
+              "width": 574,
+              "height": 60.6875,
+              "top": 801.890625,
+              "right": 607,
+              "bottom": 862.578125,
+              "left": 33
+            },
+            "label": "Получено · 1 файлов",
+            "labelLines": 1,
+            "scrollWidth": 574,
+            "clientWidth": 574,
+            "actions": [
+              {
+                "action": "open-folder",
+                "bounds": {
+                  "x": 33,
+                  "y": 870.578125,
+                  "width": 125.109375,
+                  "height": 46.296875,
+                  "top": 870.578125,
+                  "right": 158.109375,
+                  "bottom": 916.875,
+                  "left": 33
+                }
+              },
+              {
+                "action": "delete",
+                "bounds": {
+                  "x": 166.109375,
+                  "y": 870.578125,
+                  "width": 65.828125,
+                  "height": 33.390625,
+                  "top": 870.578125,
+                  "right": 231.9375,
+                  "bottom": 903.96875,
+                  "left": 166.109375
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "action": "open-received-folder",
+        "payload": {
+          "transferId": "cccccccccccccccccccccccccccccccc"
+        }
+      },
+      {
+        "action": "forget-transfer",
+        "payload": {
+          "transferId": "cccccccccccccccccccccccccccccccc",
+          "role": "complete"
+        }
+      }
+    ],
+    "scope": "Shipped HTML/CSS/controller with synthetic native saved-transfer metadata; no actual file operations"
+  },
+  "engine": "151.0.7922.34",
+  "limitations": [
+    "Native surface elevation is mocked; macOS installed gate is separate",
+    "An owned flat-color fixture represents page pixels only for DOM composition checks",
+    "Flash native metadata and folder actions are fixtures; actual transfers are covered by separate native gates"
+  ]
+}

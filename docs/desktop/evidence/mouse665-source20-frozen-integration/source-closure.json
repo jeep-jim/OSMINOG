@@ -1,0 +1,4074 @@
+[
+  {
+    "path": "desktop/mouse-main.cjs",
+    "beforeBytes": 69562,
+    "beforeSHA256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+    "afterBytes": 69562,
+    "afterSHA256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-main-window.cjs",
+    "beforeBytes": 3396,
+    "beforeSHA256": "26a10dcf01141532f0b7b3b42fe01e334fb98ece26af8bfd71e644d9b20b9fae",
+    "afterBytes": 3396,
+    "afterSHA256": "26a10dcf01141532f0b7b3b42fe01e334fb98ece26af8bfd71e644d9b20b9fae",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-preload.cjs",
+    "beforeBytes": 6601,
+    "beforeSHA256": "c73ff4c39cc69fb6c41b38f22a6d09f8e00c740b9a0ed3b4df52aa733ac93063",
+    "afterBytes": 6601,
+    "afterSHA256": "c73ff4c39cc69fb6c41b38f22a6d09f8e00c740b9a0ed3b4df52aa733ac93063",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-pane-focus.cjs",
+    "beforeBytes": 3933,
+    "beforeSHA256": "80464a994eded85341ea13b6d5e2ed1420bbcd586169e5891f4dbab8a1e4345a",
+    "afterBytes": 3933,
+    "afterSHA256": "80464a994eded85341ea13b6d5e2ed1420bbcd586169e5891f4dbab8a1e4345a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-desktops.cjs",
+    "beforeBytes": 44006,
+    "beforeSHA256": "7941f9b0394a44b043066c71a76a1d5c3200c21fe1977233871f2909b0859f37",
+    "afterBytes": 44006,
+    "afterSHA256": "7941f9b0394a44b043066c71a76a1d5c3200c21fe1977233871f2909b0859f37",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-chrome-material.cjs",
+    "beforeBytes": 2031,
+    "beforeSHA256": "e5e31336b6619f659230433b16157ba8917706f11d0d3e5e79b07a319cf73c24",
+    "afterBytes": 2031,
+    "afterSHA256": "e5e31336b6619f659230433b16157ba8917706f11d0d3e5e79b07a319cf73c24",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-native-menu.mm",
+    "beforeBytes": 70669,
+    "beforeSHA256": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+    "afterBytes": 70669,
+    "afterSHA256": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse660-build.cjs",
+    "beforeBytes": 1554,
+    "beforeSHA256": "841fed9b66f7a30a1efda5567eda2f0bd51da7bf88976d0e831e18d116bf114b",
+    "afterBytes": 1554,
+    "afterSHA256": "841fed9b66f7a30a1efda5567eda2f0bd51da7bf88976d0e831e18d116bf114b",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-660-ui-smoke.cjs",
+    "beforeBytes": 51467,
+    "beforeSHA256": "75733f51694f7d7a5144550237cd6b75aca9d850a72454d2645ff8274348141c",
+    "afterBytes": 51467,
+    "afterSHA256": "75733f51694f7d7a5144550237cd6b75aca9d850a72454d2645ff8274348141c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-660-glass-smoke.cjs",
+    "beforeBytes": 13541,
+    "beforeSHA256": "e4f58dae52803aead7a72c0be172eae857ff17c55433fb8d0d70d20a6e3f9d2b",
+    "afterBytes": 13541,
+    "afterSHA256": "e4f58dae52803aead7a72c0be172eae857ff17c55433fb8d0d70d20a6e3f9d2b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-662-welcome-smoke.cjs",
+    "beforeBytes": 5764,
+    "beforeSHA256": "4f2fccdb5e939b7b07547340757f6e207ea5921e53d15950aeb33f82aba1079c",
+    "afterBytes": 5764,
+    "afterSHA256": "4f2fccdb5e939b7b07547340757f6e207ea5921e53d15950aeb33f82aba1079c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-660-glass-capture.cjs",
+    "beforeBytes": 5034,
+    "beforeSHA256": "f644a4a64f5ba332394db2a58df10f2755ba3ae9977fb8c0eade219fe9c0bad6",
+    "afterBytes": 5034,
+    "afterSHA256": "f644a4a64f5ba332394db2a58df10f2755ba3ae9977fb8c0eade219fe9c0bad6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-645-account-smoke.cjs",
+    "beforeBytes": 107340,
+    "beforeSHA256": "10dffada450c6cd3fcf80ebd46158592482931ba346746c6b687a523f2a0dbae",
+    "afterBytes": 107861,
+    "afterSHA256": "3673fcaa650b0d8f3a52d644a89a0c43aba8da0ab0058063f785266b5603492c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-smoke-hit-target.cjs",
+    "beforeBytes": 4136,
+    "beforeSHA256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794",
+    "afterBytes": 4136,
+    "afterSHA256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-633-smoke-helpers.cjs",
+    "beforeBytes": 7886,
+    "beforeSHA256": "5758624e1319c31a667c78dfec7d6f50cd507875c7965a95952f8c836f5a667a",
+    "afterBytes": 7886,
+    "afterSHA256": "5758624e1319c31a667c78dfec7d6f50cd507875c7965a95952f8c836f5a667a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/index.html",
+    "beforeBytes": 28614,
+    "beforeSHA256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+    "afterBytes": 28614,
+    "afterSHA256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/browser.js",
+    "beforeBytes": 84173,
+    "beforeSHA256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+    "afterBytes": 84173,
+    "afterSHA256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/desktops.js",
+    "beforeBytes": 37257,
+    "beforeSHA256": "d620ee19a96887c19b1df1adf2510ba6d4ce03baf3f0d3ff7e65d4db0355b417",
+    "afterBytes": 37257,
+    "afterSHA256": "d620ee19a96887c19b1df1adf2510ba6d4ce03baf3f0d3ff7e65d4db0355b417",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/temperature.js",
+    "beforeBytes": 9298,
+    "beforeSHA256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+    "afterBytes": 9298,
+    "afterSHA256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/appearance.js",
+    "beforeBytes": 22599,
+    "beforeSHA256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+    "afterBytes": 22599,
+    "afterSHA256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/chrome-glass.js",
+    "beforeBytes": 2219,
+    "beforeSHA256": "c95357a9a51a3ec4dc60476a4e4fe8a674f64e3e8c482e80c96507d65f7fecdf",
+    "afterBytes": 2219,
+    "afterSHA256": "c95357a9a51a3ec4dc60476a4e4fe8a674f64e3e8c482e80c96507d65f7fecdf",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/chrome-glass.css",
+    "beforeBytes": 2797,
+    "beforeSHA256": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+    "afterBytes": 2797,
+    "afterSHA256": "b98cef390281b63f3457bb427c426a8de53c21676ba48016e8119a50e69d6c3b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/room-surface.js",
+    "beforeBytes": 15921,
+    "beforeSHA256": "c99162731eba2d0449e03d29a67bc6ef591fd1064fe0adb62a5c7ddcf18bfc6b",
+    "afterBytes": 15921,
+    "afterSHA256": "c99162731eba2d0449e03d29a67bc6ef591fd1064fe0adb62a5c7ddcf18bfc6b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/room-surface.css",
+    "beforeBytes": 1489,
+    "beforeSHA256": "e17faac39cb497f32981e0f13b58a400d507b076560ce49f1c42cff5b7c838db",
+    "afterBytes": 1489,
+    "afterSHA256": "e17faac39cb497f32981e0f13b58a400d507b076560ce49f1c42cff5b7c838db",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/chrome-surface-settings.js",
+    "beforeBytes": 19331,
+    "beforeSHA256": "28ec21707109509f0e3297e0540fab170b5d885f8d1ad72399ac5ebbf05a608b",
+    "afterBytes": 19331,
+    "afterSHA256": "28ec21707109509f0e3297e0540fab170b5d885f8d1ad72399ac5ebbf05a608b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/settings-panel.js",
+    "beforeBytes": 49578,
+    "beforeSHA256": "a75a3793599cb215531139377551284cfa76a7a73a8d16eaa127d69c78b2a11c",
+    "afterBytes": 49578,
+    "afterSHA256": "a75a3793599cb215531139377551284cfa76a7a73a8d16eaa127d69c78b2a11c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/input-language-ui.js",
+    "beforeBytes": 13361,
+    "beforeSHA256": "667a486de7d6cb07972f58dbb9c96ef1d0aa919e8a603ba25fa03378cc9e7ec9",
+    "afterBytes": 13361,
+    "afterSHA256": "667a486de7d6cb07972f58dbb9c96ef1d0aa919e8a603ba25fa03378cc9e7ec9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-613-ui.js",
+    "beforeBytes": 25999,
+    "beforeSHA256": "484bef4bc1ffcf8954c9981e60a862313cf49b4e3d3a235253219c744953bac4",
+    "afterBytes": 25999,
+    "afterSHA256": "484bef4bc1ffcf8954c9981e60a862313cf49b4e3d3a235253219c744953bac4",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-616-ui.js",
+    "beforeBytes": 4514,
+    "beforeSHA256": "f617a6601def23c31f65998e387ef1134b877034ac8aeef1ffbdf2b67fbf6662",
+    "afterBytes": 4514,
+    "afterSHA256": "f617a6601def23c31f65998e387ef1134b877034ac8aeef1ffbdf2b67fbf6662",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mac-workspace-polish.css",
+    "beforeBytes": 16184,
+    "beforeSHA256": "f7d796f1e1c9db4eac994f3979edf7876ffdde112b76c9f4d85fba0d12d06df4",
+    "afterBytes": 16184,
+    "afterSHA256": "f7d796f1e1c9db4eac994f3979edf7876ffdde112b76c9f4d85fba0d12d06df4",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/settings-overlay.js",
+    "beforeBytes": 5157,
+    "beforeSHA256": "0467c7f5afccb73a12a3492fd279a59fe5ff4c9b4e746f8494c263e6318a0fef",
+    "afterBytes": 5157,
+    "afterSHA256": "0467c7f5afccb73a12a3492fd279a59fe5ff4c9b4e746f8494c263e6318a0fef",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/settings-overlay.css",
+    "beforeBytes": 3360,
+    "beforeSHA256": "bb952560f1b3a61cd1debdce52a18cf1f6a0ce16093e7e50f75159e6fc68c119",
+    "afterBytes": 3360,
+    "afterSHA256": "bb952560f1b3a61cd1debdce52a18cf1f6a0ce16093e7e50f75159e6fc68c119",
+    "packaged": true
+  },
+  {
+    "path": "desktop/package-lock.json",
+    "beforeBytes": 159120,
+    "beforeSHA256": "47a20b9522a6f2cfbc915b1ee80baba2c7ca6c4b94e63cf14570d0ad70a8cd95",
+    "afterBytes": 159120,
+    "afterSHA256": "47a20b9522a6f2cfbc915b1ee80baba2c7ca6c4b94e63cf14570d0ad70a8cd95",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-macos-native.py",
+    "beforeBytes": 114789,
+    "beforeSHA256": "afe0b3d3104a041efc45420dd359d94c96647bfeaa080110456f5ed0318e3711",
+    "afterBytes": 114789,
+    "afterSHA256": "afe0b3d3104a041efc45420dd359d94c96647bfeaa080110456f5ed0318e3711",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-662-connections-smoke.cjs",
+    "beforeBytes": 21925,
+    "beforeSHA256": "e09476627ae35ebdd125dde155422ec905f74cca55b437b4cabe57dbf7aed0ce",
+    "afterBytes": 21925,
+    "afterSHA256": "e09476627ae35ebdd125dde155422ec905f74cca55b437b4cabe57dbf7aed0ce",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash.cjs",
+    "beforeBytes": 26727,
+    "beforeSHA256": "30cd27630edb035c567882a8963aa41cf634dc0a0753f69cf0d49c3bfec156b9",
+    "afterBytes": 26727,
+    "afterSHA256": "30cd27630edb035c567882a8963aa41cf634dc0a0753f69cf0d49c3bfec156b9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-preload.cjs",
+    "beforeBytes": 2301,
+    "beforeSHA256": "5ef49f89fc1f6592b89aa66c5e8714295fd88d4c7966e9f0a6415aaa4b8088c6",
+    "afterBytes": 2301,
+    "afterSHA256": "5ef49f89fc1f6592b89aa66c5e8714295fd88d4c7966e9f0a6415aaa4b8088c6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-files.cjs",
+    "beforeBytes": 45974,
+    "beforeSHA256": "3c53d4751599a717b69b7430b70c908a9333d86cc242554d900a75f58e8f1d71",
+    "afterBytes": 45974,
+    "afterSHA256": "3c53d4751599a717b69b7430b70c908a9333d86cc242554d900a75f58e8f1d71",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-accounts.cjs",
+    "beforeBytes": 11779,
+    "beforeSHA256": "86adade53940882a27597c09cc3023297fc34bbd10c1c5619b85819ae625f9b1",
+    "afterBytes": 11779,
+    "afterSHA256": "86adade53940882a27597c09cc3023297fc34bbd10c1c5619b85819ae625f9b1",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-contacts.cjs",
+    "beforeBytes": 3978,
+    "beforeSHA256": "cd7879c98d9c5176cac6dd63067233fb5f6b3b8b07aa62773a93f84edf00c194",
+    "afterBytes": 3978,
+    "afterSHA256": "cd7879c98d9c5176cac6dd63067233fb5f6b3b8b07aa62773a93f84edf00c194",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-inbox.cjs",
+    "beforeBytes": 4602,
+    "beforeSHA256": "90e197aeea10bda2c7bcfde7b933ba425e7265c49c7032b2567f0db0a39a86d6",
+    "afterBytes": 4602,
+    "afterSHA256": "90e197aeea10bda2c7bcfde7b933ba425e7265c49c7032b2567f0db0a39a86d6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-request-crypto.cjs",
+    "beforeBytes": 3096,
+    "beforeSHA256": "82ef3a9120320bbd29dcc5e37d7fea519131fa0298c986913f1e28100f480b45",
+    "afterBytes": 3096,
+    "afterSHA256": "82ef3a9120320bbd29dcc5e37d7fea519131fa0298c986913f1e28100f480b45",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-request-store.cjs",
+    "beforeBytes": 3481,
+    "beforeSHA256": "66b4815dd4770755b3e0a735eb86be70b082ea70dc46df38cf033e34dac5be09",
+    "afterBytes": 3481,
+    "afterSHA256": "66b4815dd4770755b3e0a735eb86be70b082ea70dc46df38cf033e34dac5be09",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-flash-requests.cjs",
+    "beforeBytes": 18678,
+    "beforeSHA256": "974ff0e0c2744d8d9f55047a0b3a0c9504c731966b1186bcf0d4cd31a373bffd",
+    "afterBytes": 18678,
+    "afterSHA256": "974ff0e0c2744d8d9f55047a0b3a0c9504c731966b1186bcf0d4cd31a373bffd",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-account-client.cjs",
+    "beforeBytes": 44938,
+    "beforeSHA256": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+    "afterBytes": 44938,
+    "afterSHA256": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-646-downloads.cjs",
+    "beforeBytes": 2748,
+    "beforeSHA256": "526a1e39439ad35a2aceb62decbf00d493ccf87012dfa1cdd70a2faa6aa2fb0e",
+    "afterBytes": 2748,
+    "afterSHA256": "526a1e39439ad35a2aceb62decbf00d493ccf87012dfa1cdd70a2faa6aa2fb0e",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-browsing.cjs",
+    "beforeBytes": 10781,
+    "beforeSHA256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9",
+    "afterBytes": 10781,
+    "afterSHA256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/browsing.js",
+    "beforeBytes": 31024,
+    "beforeSHA256": "36b93f3d099ed94db8ffdfb14732704c571c507b702deca1206ef746766f0b2a",
+    "afterBytes": 31024,
+    "afterSHA256": "36b93f3d099ed94db8ffdfb14732704c571c507b702deca1206ef746766f0b2a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-settings-overlay.cjs",
+    "beforeBytes": 6401,
+    "beforeSHA256": "21730465cf793087dc21e03384a68356b8ec24e290aa450f6be6f986f987b7f6",
+    "afterBytes": 6401,
+    "afterSHA256": "21730465cf793087dc21e03384a68356b8ec24e290aa450f6be6f986f987b7f6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-config-sync.cjs",
+    "beforeBytes": 21231,
+    "beforeSHA256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+    "afterBytes": 21231,
+    "afterSHA256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-sync-schema.cjs",
+    "beforeBytes": 11038,
+    "beforeSHA256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+    "afterBytes": 11038,
+    "afterSHA256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/flash-sidebar.js",
+    "beforeBytes": 5349,
+    "beforeSHA256": "1c0ae6cba8c12bacb150d200f99b2d3033038f152b8502da19f3c02c77efab73",
+    "afterBytes": 5349,
+    "afterSHA256": "1c0ae6cba8c12bacb150d200f99b2d3033038f152b8502da19f3c02c77efab73",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/i18n.js",
+    "beforeBytes": 65456,
+    "beforeSHA256": "609c220314874f5fc3b6491ddb9abc25cbf3ff8d850a6060d341d2cdb0bffb39",
+    "afterBytes": 65456,
+    "afterSHA256": "609c220314874f5fc3b6491ddb9abc25cbf3ff8d850a6060d341d2cdb0bffb39",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/layout-history.js",
+    "beforeBytes": 6656,
+    "beforeSHA256": "d8ced68a7678943eaa204a9f4fcae4ba74f15061f48023672d1da8ff4cdb8f1d",
+    "afterBytes": 6656,
+    "afterSHA256": "d8ced68a7678943eaa204a9f4fcae4ba74f15061f48023672d1da8ff4cdb8f1d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/address-tools.js",
+    "beforeBytes": 11378,
+    "beforeSHA256": "7231f1074a9de3220b63760d0eb4538a54891380b5d937e94101267b78f3729f",
+    "afterBytes": 11378,
+    "afterSHA256": "7231f1074a9de3220b63760d0eb4538a54891380b5d937e94101267b78f3729f",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/chrome-icons.js",
+    "beforeBytes": 28750,
+    "beforeSHA256": "3b667a0f657dcb923204912c88ad9bb5af271f69c97a5e57f2e8d9a9472acb7b",
+    "afterBytes": 28750,
+    "afterSHA256": "3b667a0f657dcb923204912c88ad9bb5af271f69c97a5e57f2e8d9a9472acb7b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/chrome-icons-ui.js",
+    "beforeBytes": 5020,
+    "beforeSHA256": "dba07d73a95acbd8b55ef9aca03b42396f73a680b75239f6a1b971a67b8f15fc",
+    "afterBytes": 5020,
+    "afterSHA256": "dba07d73a95acbd8b55ef9aca03b42396f73a680b75239f6a1b971a67b8f15fc",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/icons/mingcute-sources.json",
+    "beforeBytes": 11064,
+    "beforeSHA256": "e9d4751a2ef64c25ec0720af49abbe3da565d1328b5ef37f0b95b1bd9f6e6585",
+    "afterBytes": 11064,
+    "afterSHA256": "e9d4751a2ef64c25ec0720af49abbe3da565d1328b5ef37f0b95b1bd9f6e6585",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/icons/mingcute-LICENSE.txt",
+    "beforeBytes": 11358,
+    "beforeSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "afterBytes": 11358,
+    "afterSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/icons/mingcute-NOTICE.txt",
+    "beforeBytes": 542,
+    "beforeSHA256": "07a4a4007fc2c88394167caf2d5a9fbd3bdf5848572bc18765f221efac993d37",
+    "afterBytes": 542,
+    "afterSHA256": "07a4a4007fc2c88394167caf2d5a9fbd3bdf5848572bc18765f221efac993d37",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/connections-inbox.js",
+    "beforeBytes": 4255,
+    "beforeSHA256": "86b01e1fed932a36bb6a9fdd23ce0a5030885255164229206567cd63367aade3",
+    "afterBytes": 4255,
+    "afterSHA256": "86b01e1fed932a36bb6a9fdd23ce0a5030885255164229206567cd63367aade3",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/connections-inbox.css",
+    "beforeBytes": 1403,
+    "beforeSHA256": "0f0676bc5ecfa231a0bd40c499b56e0e611536fd8ddbaeaa19df5cd6a88daf25",
+    "afterBytes": 1403,
+    "afterSHA256": "0f0676bc5ecfa231a0bd40c499b56e0e611536fd8ddbaeaa19df5cd6a88daf25",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/flash/flash.js",
+    "beforeBytes": 58047,
+    "beforeSHA256": "bf3c5ac4c510727d171259b799695e5eb882f31026a743307eb2418fd29b40ee",
+    "afterBytes": 58047,
+    "afterSHA256": "bf3c5ac4c510727d171259b799695e5eb882f31026a743307eb2418fd29b40ee",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/flash/index.html",
+    "beforeBytes": 10295,
+    "beforeSHA256": "bf74d44da9864500785fb7862bae391898e316c87d871a8a96bbdbf78c4687f7",
+    "afterBytes": 10295,
+    "afterSHA256": "bf74d44da9864500785fb7862bae391898e316c87d871a8a96bbdbf78c4687f7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/flash/connection-ui.js",
+    "beforeBytes": 12904,
+    "beforeSHA256": "8dffb00dc80a97a4e0199899de33578e2257c72955ee477fb1cc154de92d4c3a",
+    "afterBytes": 12904,
+    "afterSHA256": "8dffb00dc80a97a4e0199899de33578e2257c72955ee477fb1cc154de92d4c3a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/flash/connection-ui.css",
+    "beforeBytes": 2793,
+    "beforeSHA256": "2c2a8d81aa6e0237ba54b2d354dcb3b7b4bbdc6c276187be0e8f5a7f008cca40",
+    "afterBytes": 2793,
+    "afterSHA256": "2c2a8d81aa6e0237ba54b2d354dcb3b7b4bbdc6c276187be0e8f5a7f008cca40",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse-flash-broker.cjs",
+    "beforeBytes": 16994,
+    "beforeSHA256": "c2093678abac243035b7ddc1634df155d10994f947f17a0e3332ba0e540d6ae7",
+    "afterBytes": 16994,
+    "afterSHA256": "c2093678abac243035b7ddc1634df155d10994f947f17a0e3332ba0e540d6ae7",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-flash-stun-fixture.cjs",
+    "beforeBytes": 4407,
+    "beforeSHA256": "84cec4a728e88af0f4b26623fcb3a1465d17b9f789cd01d034538e05e2717647",
+    "afterBytes": 4407,
+    "afterSHA256": "84cec4a728e88af0f4b26623fcb3a1465d17b9f789cd01d034538e05e2717647",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-search.cjs",
+    "beforeBytes": 6258,
+    "beforeSHA256": "03c51138ccc502edb401416a01520be410364e0abd70a4e310d3065947cbf514",
+    "afterBytes": 6258,
+    "afterSHA256": "03c51138ccc502edb401416a01520be410364e0abd70a4e310d3065947cbf514",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-search-suggestions.cjs",
+    "beforeBytes": 5449,
+    "beforeSHA256": "5528fea807e834f102115bc27c5536fcc5b50fb1e4fd072602451957d0770ff1",
+    "afterBytes": 5449,
+    "afterSHA256": "5528fea807e834f102115bc27c5536fcc5b50fb1e4fd072602451957d0770ff1",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/account-ui.js",
+    "beforeBytes": 31393,
+    "beforeSHA256": "1d010f81691755468d95dba62a8da5b4e35a2581292cad07db69652f9575cccc",
+    "afterBytes": 31393,
+    "afterSHA256": "1d010f81691755468d95dba62a8da5b4e35a2581292cad07db69652f9575cccc",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/search-suggestions.js",
+    "beforeBytes": 8572,
+    "beforeSHA256": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0",
+    "afterBytes": 8572,
+    "afterSHA256": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/start.js",
+    "beforeBytes": 19402,
+    "beforeSHA256": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+    "afterBytes": 19402,
+    "afterSHA256": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse661-build.cjs",
+    "beforeBytes": 230,
+    "beforeSHA256": "09dce600ad4cb6a5209aa8c973eca602ba666076bc9d796981ec5fabe7a2c529",
+    "afterBytes": 230,
+    "afterSHA256": "09dce600ad4cb6a5209aa8c973eca602ba666076bc9d796981ec5fabe7a2c529",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/room-tabs.js",
+    "beforeBytes": 17767,
+    "beforeSHA256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6",
+    "afterBytes": 17767,
+    "afterSHA256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/room-tabs.css",
+    "beforeBytes": 10032,
+    "beforeSHA256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+    "afterBytes": 10032,
+    "afterSHA256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/activity-feedback.js",
+    "beforeBytes": 10358,
+    "beforeSHA256": "c39790d64ed5ca53233fa17657ae7ef0ddf2db01d7c80521134d0047d9c2b606",
+    "afterBytes": 10358,
+    "afterSHA256": "c39790d64ed5ca53233fa17657ae7ef0ddf2db01d7c80521134d0047d9c2b606",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/start.css",
+    "beforeBytes": 14497,
+    "beforeSHA256": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+    "afterBytes": 14497,
+    "afterSHA256": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/update-burrow.js",
+    "beforeBytes": 6404,
+    "beforeSHA256": "766e2659b3c2cf367984b5143263a9bbd8de9f1c6812de6b08b1d26bcb8d10be",
+    "afterBytes": 6404,
+    "afterSHA256": "766e2659b3c2cf367984b5143263a9bbd8de9f1c6812de6b08b1d26bcb8d10be",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/update-burrow.css",
+    "beforeBytes": 8829,
+    "beforeSHA256": "7d3471985416ba0c29a38fcde222c5d41ffe6c05a567b2d3061e14ebeb171b96",
+    "afterBytes": 8829,
+    "afterSHA256": "7d3471985416ba0c29a38fcde222c5d41ffe6c05a567b2d3061e14ebeb171b96",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/flash/flash.css",
+    "beforeBytes": 11583,
+    "beforeSHA256": "a58a7fe2aaae120a8c17a3d75b62924297c91749f6be706a2f61903b20ab81f7",
+    "afterBytes": 11583,
+    "afterSHA256": "a58a7fe2aaae120a8c17a3d75b62924297c91749f6be706a2f61903b20ab81f7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-637-update-ui-smoke.cjs",
+    "beforeBytes": 17749,
+    "beforeSHA256": "0ed69a6d51354c5b38a9810840949c94edbabd9b40ab7c3a6dda3d2b4e9a8229",
+    "afterBytes": 17749,
+    "afterSHA256": "0ed69a6d51354c5b38a9810840949c94edbabd9b40ab7c3a6dda3d2b4e9a8229",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse-room-tabs-ui-check.cjs",
+    "beforeBytes": 53043,
+    "beforeSHA256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6",
+    "afterBytes": 53043,
+    "afterSHA256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse662-build.cjs",
+    "beforeBytes": 409,
+    "beforeSHA256": "86db42d366f6ee7d08e03635570663bed35dd77231fac227c21bb37120537a35",
+    "afterBytes": 409,
+    "afterSHA256": "86db42d366f6ee7d08e03635570663bed35dd77231fac227c21bb37120537a35",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-662-avatar-smoke.cjs",
+    "beforeBytes": 16029,
+    "beforeSHA256": "f915bdd68e3e56365882df4d330a9575c6beb823fb98923eede300ddbeb2eadd",
+    "afterBytes": 16029,
+    "afterSHA256": "f915bdd68e3e56365882df4d330a9575c6beb823fb98923eede300ddbeb2eadd",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-desktop-previews.cjs",
+    "beforeBytes": 10797,
+    "beforeSHA256": "60aa82d5dc250a06726ff3f82d55deb4caf3c67ffbb2ac4ffa2ae9aedfc60db7",
+    "afterBytes": 10797,
+    "afterSHA256": "60aa82d5dc250a06726ff3f82d55deb4caf3c67ffbb2ac4ffa2ae9aedfc60db7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/settings-glass.css",
+    "beforeBytes": 37106,
+    "beforeSHA256": "c4bf19a44911a30f2204c58d739d133299e78a0d0d241a65a8feb920d08e138d",
+    "afterBytes": 37106,
+    "afterSHA256": "c4bf19a44911a30f2204c58d739d133299e78a0d0d241a65a8feb920d08e138d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-desktop-previews.test.cjs",
+    "beforeBytes": 19271,
+    "beforeSHA256": "ae81e7eba5759a7fac58a9d835940a068d27e3b710f2e00dcfd4b5e285e03047",
+    "afterBytes": 19271,
+    "afterSHA256": "ae81e7eba5759a7fac58a9d835940a068d27e3b710f2e00dcfd4b5e285e03047",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-desktops.test.cjs",
+    "beforeBytes": 55241,
+    "beforeSHA256": "2dbcbedae8cc9370abd9db43273c2514ba887a1c528ec94005ef06e8ce79a805",
+    "afterBytes": 55241,
+    "afterSHA256": "2dbcbedae8cc9370abd9db43273c2514ba887a1c528ec94005ef06e8ce79a805",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse662-build.test.cjs",
+    "beforeBytes": 5264,
+    "beforeSHA256": "4eed9b3339d9d5da2e2cd0e891f5aeb88264ecde0374b28f1284020a45dd37ef",
+    "afterBytes": 5264,
+    "afterSHA256": "4eed9b3339d9d5da2e2cd0e891f5aeb88264ecde0374b28f1284020a45dd37ef",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-avatar-native.py",
+    "beforeBytes": 16190,
+    "beforeSHA256": "aca3f9c31d5c0f8cedf79ed46f7e03bbb31fccbdc109eff2ec9e3c59d429726c",
+    "afterBytes": 16190,
+    "afterSHA256": "aca3f9c31d5c0f8cedf79ed46f7e03bbb31fccbdc109eff2ec9e3c59d429726c",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-upgrade.py",
+    "beforeBytes": 18279,
+    "beforeSHA256": "9cec195576f665fdab93a74dcffa3c4aa557a17d5d036d25be5cfed1c8312b3f",
+    "afterBytes": 18279,
+    "afterSHA256": "9cec195576f665fdab93a74dcffa3c4aa557a17d5d036d25be5cfed1c8312b3f",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-update-button.py",
+    "beforeBytes": 27034,
+    "beforeSHA256": "aed0b47d0b7b55ae2ff44b0048f0c3a5669d4640c9557a60ac63c7f42c36c40a",
+    "afterBytes": 27034,
+    "afterSHA256": "aed0b47d0b7b55ae2ff44b0048f0c3a5669d4640c9557a60ac63c7f42c36c40a",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-update-button.cjs",
+    "beforeBytes": 39708,
+    "beforeSHA256": "cde65e206c6f8ccfa68dcf7667ff3632dcc937d53b6513efdb45b4b7fffb2a25",
+    "afterBytes": 39708,
+    "afterSHA256": "cde65e206c6f8ccfa68dcf7667ff3632dcc937d53b6513efdb45b4b7fffb2a25",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-profile-upgrade.cjs",
+    "beforeBytes": 20203,
+    "beforeSHA256": "092685ccf8ca4d06b30e36e6edf737b654990ae509415a68558a60ea287b9c90",
+    "afterBytes": 20203,
+    "afterSHA256": "092685ccf8ca4d06b30e36e6edf737b654990ae509415a68558a60ea287b9c90",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-fixture.py",
+    "beforeBytes": 1614,
+    "beforeSHA256": "5101966ac19e2a816e1b6be577da8477996155692817cacf4343fa799f5ad7ec",
+    "afterBytes": 1614,
+    "afterSHA256": "5101966ac19e2a816e1b6be577da8477996155692817cacf4343fa799f5ad7ec",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-branding.swift",
+    "beforeBytes": 3271,
+    "beforeSHA256": "a604b15936148b156e422e583eab84246a3e8ed70bf3589eaa865dc57a381518",
+    "afterBytes": 3271,
+    "afterSHA256": "a604b15936148b156e422e583eab84246a3e8ed70bf3589eaa865dc57a381518",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-upgrade-evidence.py",
+    "beforeBytes": 19288,
+    "beforeSHA256": "6bd0ae36404f7effe99aa170a824b7d69bea29e64cdab14f32c3e2a4177d97c8",
+    "afterBytes": 19288,
+    "afterSHA256": "6bd0ae36404f7effe99aa170a824b7d69bea29e64cdab14f32c3e2a4177d97c8",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-update-button.test.cjs",
+    "beforeBytes": 15494,
+    "beforeSHA256": "7a94a0405c63dca1f2a0c9bebc285b8e3f3ee5cfa80bc922dc834154282c8f33",
+    "afterBytes": 15494,
+    "afterSHA256": "7a94a0405c63dca1f2a0c9bebc285b8e3f3ee5cfa80bc922dc834154282c8f33",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse662_upgrade.py",
+    "beforeBytes": 17425,
+    "beforeSHA256": "b7a2f4bcba87f00173b8fcf206cc03b9bd59b3a100ce336655f97e68ce7f2432",
+    "afterBytes": 17425,
+    "afterSHA256": "b7a2f4bcba87f00173b8fcf206cc03b9bd59b3a100ce336655f97e68ce7f2432",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse662_macos_material.py",
+    "beforeBytes": 38772,
+    "beforeSHA256": "b553214eaa518770b15f539b4487bee40c98c5775eb8f3d461659790a42bf73f",
+    "afterBytes": 38772,
+    "afterSHA256": "b553214eaa518770b15f539b4487bee40c98c5775eb8f3d461659790a42bf73f",
+    "packaged": false
+  },
+  {
+    "path": ".github/workflows/mouse-macos-ui62.yml",
+    "beforeBytes": 22831,
+    "beforeSHA256": "22f699cf8471b2cec69f26eff364a11e09237ab479e7751cdbd97c14de7e482d",
+    "afterBytes": 22831,
+    "afterSHA256": "22f699cf8471b2cec69f26eff364a11e09237ab479e7751cdbd97c14de7e482d",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-build.cjs",
+    "beforeBytes": 7614,
+    "beforeSHA256": "a1e9eafebe27a16a1f4ceedd10c7192b5321d5601ab93a3e9f278a0d4f856054",
+    "afterBytes": 7614,
+    "afterSHA256": "a1e9eafebe27a16a1f4ceedd10c7192b5321d5601ab93a3e9f278a0d4f856054",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-page-theme.cjs",
+    "beforeBytes": 14447,
+    "beforeSHA256": "8eee14c52fcc812e73a83ebdbc49951698cbeda37eeded3507a4cdb9e83c72f7",
+    "afterBytes": 14447,
+    "afterSHA256": "8eee14c52fcc812e73a83ebdbc49951698cbeda37eeded3507a4cdb9e83c72f7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-page-theme.test.cjs",
+    "beforeBytes": 26584,
+    "beforeSHA256": "e7067f2c9511b4d01ac52b95fe40528539fd09f6238d8b64741397d95214e283",
+    "afterBytes": 26584,
+    "afterSHA256": "e7067f2c9511b4d01ac52b95fe40528539fd09f6238d8b64741397d95214e283",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-page-preload.cjs",
+    "beforeBytes": 8837,
+    "beforeSHA256": "2ea5f91cf8fff37b5c3ccaceaf96bdf3d4d84b55c7e84af975b7f87d3a366a88",
+    "afterBytes": 8837,
+    "afterSHA256": "2ea5f91cf8fff37b5c3ccaceaf96bdf3d4d84b55c7e84af975b7f87d3a366a88",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-input-language.cjs",
+    "beforeBytes": 18421,
+    "beforeSHA256": "16ee7a2a369a8434d1723f0316ca0e0693ed323143f856fd553706e90d909b26",
+    "afterBytes": 18421,
+    "afterSHA256": "16ee7a2a369a8434d1723f0316ca0e0693ed323143f856fd553706e90d909b26",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/input-correction.js",
+    "beforeBytes": 30808,
+    "beforeSHA256": "c4da039a5ecef63294c185898f45ae10a483dd8db5d6a7037635f392daadf581",
+    "afterBytes": 30808,
+    "afterSHA256": "c4da039a5ecef63294c185898f45ae10a483dd8db5d6a7037635f392daadf581",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-page-activity.cjs",
+    "beforeBytes": 8959,
+    "beforeSHA256": "5ea4344f297199f5922bfe6e0630eeb15a07552d323ef2ab5329e867a57fa163",
+    "afterBytes": 8959,
+    "afterSHA256": "5ea4344f297199f5922bfe6e0630eeb15a07552d323ef2ab5329e867a57fa163",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/desktop-wheel.js",
+    "beforeBytes": 4129,
+    "beforeSHA256": "24a134a55dc9848c9fcd745f0cdc021360fb1076a6e67aa55d739815d0464e2d",
+    "afterBytes": 4129,
+    "afterSHA256": "24a134a55dc9848c9fcd745f0cdc021360fb1076a6e67aa55d739815d0464e2d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-scrollbars.cjs",
+    "beforeBytes": 1134,
+    "beforeSHA256": "e941d7a96fa153b31ad540c1f2432ae3d56056261687a58b291c699c0c5cb4a2",
+    "afterBytes": 1134,
+    "afterSHA256": "e941d7a96fa153b31ad540c1f2432ae3d56056261687a58b291c699c0c5cb4a2",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-page-interactions.cjs",
+    "beforeBytes": 9081,
+    "beforeSHA256": "924528a6bfee2d41d8d2f190441d39b734788d20081aa393187138904b9fbf03",
+    "afterBytes": 9081,
+    "afterSHA256": "924528a6bfee2d41d8d2f190441d39b734788d20081aa393187138904b9fbf03",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-password-page.cjs",
+    "beforeBytes": 8037,
+    "beforeSHA256": "572c3ad0088fbf101f743239f1c4f1d09696ea5fd8663c54387e8cd3ee3ff5eb",
+    "afterBytes": 8037,
+    "afterSHA256": "572c3ad0088fbf101f743239f1c4f1d09696ea5fd8663c54387e8cd3ee3ff5eb",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse662-page-preload.cjs",
+    "beforeBytes": 1025,
+    "beforeSHA256": "c4504d58a1985ee94085efabe9b541f19ac2d9d72ae6713ff22dca49f92ffe8e",
+    "afterBytes": 1025,
+    "afterSHA256": "c4504d58a1985ee94085efabe9b541f19ac2d9d72ae6713ff22dca49f92ffe8e",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-own-site-theme-ui-check.cjs",
+    "beforeBytes": 8917,
+    "beforeSHA256": "f637bbaba0e6f7654fac1391362f2578e5b945973cda40b7d14ec4bb8e9b7fc5",
+    "afterBytes": 8917,
+    "afterSHA256": "f637bbaba0e6f7654fac1391362f2578e5b945973cda40b7d14ec4bb8e9b7fc5",
+    "packaged": false
+  },
+  {
+    "path": "website/site.css",
+    "beforeBytes": 17991,
+    "beforeSHA256": "b65e75f8e1575cb9790925aec75a6abe2a4858cbfc449d5e622ea4e8ad72c292",
+    "afterBytes": 17991,
+    "afterSHA256": "b65e75f8e1575cb9790925aec75a6abe2a4858cbfc449d5e622ea4e8ad72c292",
+    "packaged": false
+  },
+  {
+    "path": "website/site.js",
+    "beforeBytes": 17486,
+    "beforeSHA256": "d7dfa0544ba816109ac220577de98086c0baa18ba9f908ae6f8a0a00180b3dec",
+    "afterBytes": 17486,
+    "afterSHA256": "d7dfa0544ba816109ac220577de98086c0baa18ba9f908ae6f8a0a00180b3dec",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-notebook.cjs",
+    "beforeBytes": 10927,
+    "beforeSHA256": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce",
+    "afterBytes": 10927,
+    "afterSHA256": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-notebook.test.cjs",
+    "beforeBytes": 34876,
+    "beforeSHA256": "17c916bf240898dff6752ac7d6bdbf0a75e0e66e360aae66a6cdcdd75f8a0261",
+    "afterBytes": 34876,
+    "afterSHA256": "17c916bf240898dff6752ac7d6bdbf0a75e0e66e360aae66a6cdcdd75f8a0261",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/notebook-core.js",
+    "beforeBytes": 4887,
+    "beforeSHA256": "673b3927381d651108595569eed6a707469d03d4df2fa3ad3324a27c0408ced4",
+    "afterBytes": 4887,
+    "afterSHA256": "673b3927381d651108595569eed6a707469d03d4df2fa3ad3324a27c0408ced4",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/notebook.js",
+    "beforeBytes": 20373,
+    "beforeSHA256": "a9691e278b46c99169431cf2c3d0f37a44d2e69c66becc66bcc8dcab4e4dc1a1",
+    "afterBytes": 20373,
+    "afterSHA256": "a9691e278b46c99169431cf2c3d0f37a44d2e69c66becc66bcc8dcab4e4dc1a1",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/notebook.css",
+    "beforeBytes": 10410,
+    "beforeSHA256": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62",
+    "afterBytes": 10410,
+    "afterSHA256": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-document-drop.cjs",
+    "beforeBytes": 4642,
+    "beforeSHA256": "8fd8998f650254a150aa18b2ac7a47a820b7adf57e79b4befe5ddb0a5426ea67",
+    "afterBytes": 4642,
+    "afterSHA256": "8fd8998f650254a150aa18b2ac7a47a820b7adf57e79b4befe5ddb0a5426ea67",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-document-drop.test.cjs",
+    "beforeBytes": 31469,
+    "beforeSHA256": "9d50026d97fb41cacfc886f37650a30efb3e54896fe7773338ab0694c317f170",
+    "afterBytes": 31469,
+    "afterSHA256": "9d50026d97fb41cacfc886f37650a30efb3e54896fe7773338ab0694c317f170",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-document-images.cjs",
+    "beforeBytes": 3822,
+    "beforeSHA256": "b8b5e5aa23eddfdb4b153ca4127156cdf23a19632313158df6d746eeea58d828",
+    "afterBytes": 3822,
+    "afterSHA256": "b8b5e5aa23eddfdb4b153ca4127156cdf23a19632313158df6d746eeea58d828",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-document-images.test.cjs",
+    "beforeBytes": 3387,
+    "beforeSHA256": "710512a16d9559cd46985da3c6259fec6bd8630d22648346002c16a80b67f834",
+    "afterBytes": 3387,
+    "afterSHA256": "710512a16d9559cd46985da3c6259fec6bd8630d22648346002c16a80b67f834",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-documents.cjs",
+    "beforeBytes": 18764,
+    "beforeSHA256": "d378302a1b2b65708d1e8b563baf3ca90bd779bf2ddfbc557312ad7188bc5aae",
+    "afterBytes": 18764,
+    "afterSHA256": "d378302a1b2b65708d1e8b563baf3ca90bd779bf2ddfbc557312ad7188bc5aae",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-image.js",
+    "beforeBytes": 4333,
+    "beforeSHA256": "c12379e651ceff68334ee5537dc8661ce6b49494904a5e031d6a5115455923df",
+    "afterBytes": 4333,
+    "afterSHA256": "c12379e651ceff68334ee5537dc8661ce6b49494904a5e031d6a5115455923df",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/documents.js",
+    "beforeBytes": 9696,
+    "beforeSHA256": "e5c9633373fbe421f644a77f69a9f45dd59ca28099b47f42b8661db3c9f3ff0a",
+    "afterBytes": 9696,
+    "afterSHA256": "e5c9633373fbe421f644a77f69a9f45dd59ca28099b47f42b8661db3c9f3ff0a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/documents.css",
+    "beforeBytes": 6056,
+    "beforeSHA256": "778d3fff6df716c18686a8877222c3b4d9adc5adf32e1383c3c6d51341369030",
+    "afterBytes": 6056,
+    "afterSHA256": "778d3fff6df716c18686a8877222c3b4d9adc5adf32e1383c3c6d51341369030",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-capture-archive.cjs",
+    "beforeBytes": 14503,
+    "beforeSHA256": "fa975fe793d0870bb47ac683b7c3a7c4d7df3b322bac701f278662d97b2942ae",
+    "afterBytes": 14503,
+    "afterSHA256": "fa975fe793d0870bb47ac683b7c3a7c4d7df3b322bac701f278662d97b2942ae",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-local-captures.cjs",
+    "beforeBytes": 9751,
+    "beforeSHA256": "80689e79f87fb9e1ab45dc46d9882bea07d105dff54697b5f1709752e3b8df18",
+    "afterBytes": 9751,
+    "afterSHA256": "80689e79f87fb9e1ab45dc46d9882bea07d105dff54697b5f1709752e3b8df18",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-profile-context.cjs",
+    "beforeBytes": 30210,
+    "beforeSHA256": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+    "afterBytes": 30210,
+    "afterSHA256": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/capture.js",
+    "beforeBytes": 32844,
+    "beforeSHA256": "22ccfd66fbbefd1edcced06ba75e031e5e2d0e5441cef9a4f6a2a1b8a5055b90",
+    "afterBytes": 32844,
+    "afterSHA256": "22ccfd66fbbefd1edcced06ba75e031e5e2d0e5441cef9a4f6a2a1b8a5055b90",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/capture-core.js",
+    "beforeBytes": 6249,
+    "beforeSHA256": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b",
+    "afterBytes": 6249,
+    "afterSHA256": "6e20ab01d569d61a5c72ecb8c591c9df4e6d67aba20c4f908a75dc91cb24645b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/capture-editor.css",
+    "beforeBytes": 7973,
+    "beforeSHA256": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+    "afterBytes": 7973,
+    "afterSHA256": "08d92cc647076890ec71035c90d5eeb59251bb84881a07a171441a21ec407be4",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/library-view.css",
+    "beforeBytes": 22002,
+    "beforeSHA256": "8c13e5e72c00d6fdabdc0734991735acb7b8b39c94f0a39743fa7c17fae1329d",
+    "afterBytes": 22002,
+    "afterSHA256": "8c13e5e72c00d6fdabdc0734991735acb7b8b39c94f0a39743fa7c17fae1329d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/address-tools.css",
+    "beforeBytes": 4430,
+    "beforeSHA256": "601b177ecbf0e48c016c21b453dea4b6e4a266ca366523db1768e490ef36c571",
+    "afterBytes": 4430,
+    "afterSHA256": "601b177ecbf0e48c016c21b453dea4b6e4a266ca366523db1768e490ef36c571",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-native-build.cjs",
+    "beforeBytes": 5260,
+    "beforeSHA256": "68fadac612e84e43527ab0db48c8f59aff21204df207f7e071d82eeda743bec8",
+    "afterBytes": 5260,
+    "afterSHA256": "68fadac612e84e43527ab0db48c8f59aff21204df207f7e071d82eeda743bec8",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-662-notebook-smoke.cjs",
+    "beforeBytes": 34119,
+    "beforeSHA256": "5740c70b7f49aa0c05b618212dd2d59e25a89163704fc19d26d5e6c521719239",
+    "afterBytes": 34119,
+    "afterSHA256": "5740c70b7f49aa0c05b618212dd2d59e25a89163704fc19d26d5e6c521719239",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse662-notebook-native.py",
+    "beforeBytes": 60386,
+    "beforeSHA256": "175fed673708d78469ae05ac7ecb1e0991c7040ea038cc6342f27b2fe00f1772",
+    "afterBytes": 60386,
+    "afterSHA256": "175fed673708d78469ae05ac7ecb1e0991c7040ea038cc6342f27b2fe00f1772",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-660-avatar-pixels.cjs",
+    "beforeBytes": 9665,
+    "beforeSHA256": "5924aa3418f41ef1348c135a3e260c490f0260b930ae56655e945b47e9fccf6c",
+    "afterBytes": 9665,
+    "afterSHA256": "5924aa3418f41ef1348c135a3e260c490f0260b930ae56655e945b47e9fccf6c",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse660-avatar-pixels.py",
+    "beforeBytes": 12292,
+    "beforeSHA256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+    "afterBytes": 12292,
+    "afterSHA256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-notebook-ui-check.cjs",
+    "beforeBytes": 32782,
+    "beforeSHA256": "3be4776130644015fada8db81a16ce82a098958798f74f7b9ae98356881dc3ba",
+    "afterBytes": 32782,
+    "afterSHA256": "3be4776130644015fada8db81a16ce82a098958798f74f7b9ae98356881dc3ba",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-notebook-core.test.cjs",
+    "beforeBytes": 2729,
+    "beforeSHA256": "5b3b842fa659ec5c4249b243e23281cae6fa6a0b5d9d3ffdab9eb6731ac61019",
+    "afterBytes": 2729,
+    "afterSHA256": "5b3b842fa659ec5c4249b243e23281cae6fa6a0b5d9d3ffdab9eb6731ac61019",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-662-archive-edit.test.cjs",
+    "beforeBytes": 5089,
+    "beforeSHA256": "4bf2cbe96c478c2071a1a58975e1662bceec68aa76e1ed10260ecb41e9733a10",
+    "afterBytes": 5089,
+    "afterSHA256": "4bf2cbe96c478c2071a1a58975e1662bceec68aa76e1ed10260ecb41e9733a10",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-library-icons.cjs",
+    "beforeBytes": 5822,
+    "beforeSHA256": "d41aa2c75522323120bb17ae5bf0e10acd1df5fd0b787d50262b54cc55903e70",
+    "afterBytes": 5822,
+    "afterSHA256": "d41aa2c75522323120bb17ae5bf0e10acd1df5fd0b787d50262b54cc55903e70",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-library-icons.test.cjs",
+    "beforeBytes": 6122,
+    "beforeSHA256": "7f6ff0d2bb0cba9e6a83bc859452d26fc3afa930a7cc0d7c1c8d626c8c5f81d8",
+    "afterBytes": 6122,
+    "afterSHA256": "7f6ff0d2bb0cba9e6a83bc859452d26fc3afa930a7cc0d7c1c8d626c8c5f81d8",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-639-adblock-smoke.test.cjs",
+    "beforeBytes": 25657,
+    "beforeSHA256": "622140aae4e7a6f2c4508fb8fcc72a49307893d1eeed285358777813715e4b49",
+    "afterBytes": 25657,
+    "afterSHA256": "622140aae4e7a6f2c4508fb8fcc72a49307893d1eeed285358777813715e4b49",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-647-vault-native-key.test.cjs",
+    "beforeBytes": 5581,
+    "beforeSHA256": "84c264ea6b3f1059f9989c4194bfda3e69f3a88d28f5e49851d3c8f64cdb3aa7",
+    "afterBytes": 5581,
+    "afterSHA256": "84c264ea6b3f1059f9989c4194bfda3e69f3a88d28f5e49851d3c8f64cdb3aa7",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-port-ui-check.cjs",
+    "beforeBytes": 145850,
+    "beforeSHA256": "6b1ef98d8a74111ed211711dab33d64298bd5d8746d65d8cef72a77729359694",
+    "afterBytes": 145850,
+    "afterSHA256": "6b1ef98d8a74111ed211711dab33d64298bd5d8746d65d8cef72a77729359694",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-662-documents-smoke.cjs",
+    "beforeBytes": 29874,
+    "beforeSHA256": "d75ed92bec7d4fab60f188f0bfefa767d0485bf97b4ed1a5bbd19d2d3b0d538a",
+    "afterBytes": 29874,
+    "afterSHA256": "d75ed92bec7d4fab60f188f0bfefa767d0485bf97b4ed1a5bbd19d2d3b0d538a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-document-tabs.cjs",
+    "beforeBytes": 2238,
+    "beforeSHA256": "a18c27e68b6763bd276030c67ce37bca064c9a0d55fc53bc2f2eba8702487ba6",
+    "afterBytes": 2238,
+    "afterSHA256": "a18c27e68b6763bd276030c67ce37bca064c9a0d55fc53bc2f2eba8702487ba6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-document-zip.cjs",
+    "beforeBytes": 25422,
+    "beforeSHA256": "a4e7a87b3b196d0ac7843065157f83ced1b181edaabf1c95ffde2a048cd2d731",
+    "afterBytes": 25422,
+    "afterSHA256": "a4e7a87b3b196d0ac7843065157f83ced1b181edaabf1c95ffde2a048cd2d731",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-document-fixtures.cjs",
+    "beforeBytes": 10531,
+    "beforeSHA256": "20f6bb05fe34d908586f699468f5cb3c029b1b6931cb4a16c2716fa1520b7524",
+    "afterBytes": 10531,
+    "afterSHA256": "20f6bb05fe34d908586f699468f5cb3c029b1b6931cb4a16c2716fa1520b7524",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-word.js",
+    "beforeBytes": 20913,
+    "beforeSHA256": "c87e8d053f6b0f0f765cbe715fab31e935fec1956b3a14c874bf47cacc8547c3",
+    "afterBytes": 20913,
+    "afterSHA256": "c87e8d053f6b0f0f765cbe715fab31e935fec1956b3a14c874bf47cacc8547c3",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-sheet.js",
+    "beforeBytes": 22951,
+    "beforeSHA256": "9535e14e2726e6a5673ac5deea8bd6a8f92807190ca993c7bd163051da53951a",
+    "afterBytes": 22951,
+    "afterSHA256": "9535e14e2726e6a5673ac5deea8bd6a8f92807190ca993c7bd163051da53951a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-formulas.js",
+    "beforeBytes": 13277,
+    "beforeSHA256": "909cfea1b52cd6f7808dc9825aa25edda54743a1a3894fe9f185ee970b4a78f8",
+    "afterBytes": 13277,
+    "afterSHA256": "909cfea1b52cd6f7808dc9825aa25edda54743a1a3894fe9f185ee970b4a78f8",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-pdf.js",
+    "beforeBytes": 21400,
+    "beforeSHA256": "77ab94888a1a738411c0cd0c091922204240ea0eb4d951ab33a007caad0df4ba",
+    "afterBytes": 21400,
+    "afterSHA256": "77ab94888a1a738411c0cd0c091922204240ea0eb4d951ab33a007caad0df4ba",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-pdf-viewer.js",
+    "beforeBytes": 4944,
+    "beforeSHA256": "516c510890913fc2af91c03e7407cf91867d7e47e6eb7c3b29370923fdeb23f5",
+    "afterBytes": 4944,
+    "afterSHA256": "516c510890913fc2af91c03e7407cf91867d7e47e6eb7c3b29370923fdeb23f5",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-pdf-model.js",
+    "beforeBytes": 3656,
+    "beforeSHA256": "955d4bddd5deaa6728a9b2500df7a0f30ef712b29d3ddc96100caa3123f7436d",
+    "afterBytes": 3656,
+    "afterSHA256": "955d4bddd5deaa6728a9b2500df7a0f30ef712b29d3ddc96100caa3123f7436d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-pdf-text.js",
+    "beforeBytes": 21670,
+    "beforeSHA256": "a23695db57de6c3d1ca995c26ef054a10be8a9e370b8f75e3effed06da048899",
+    "afterBytes": 21670,
+    "afterSHA256": "a23695db57de6c3d1ca995c26ef054a10be8a9e370b8f75e3effed06da048899",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/browser.css",
+    "beforeBytes": 9224,
+    "beforeSHA256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+    "afterBytes": 9224,
+    "afterSHA256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-word.css",
+    "beforeBytes": 2784,
+    "beforeSHA256": "3a7d3a10553dc8329e9c40dda1f7933689d87df38f2ec35bc5e025a6a7fbc983",
+    "afterBytes": 2784,
+    "afterSHA256": "3a7d3a10553dc8329e9c40dda1f7933689d87df38f2ec35bc5e025a6a7fbc983",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-sheet.css",
+    "beforeBytes": 4394,
+    "beforeSHA256": "9d7e6fd37ac17f12ce7a3f3c0429399a9e736d1c1d1ff8c8c9c7871434ca5587",
+    "afterBytes": 4394,
+    "afterSHA256": "9d7e6fd37ac17f12ce7a3f3c0429399a9e736d1c1d1ff8c8c9c7871434ca5587",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-vendor/pdf.mjs",
+    "beforeBytes": 658371,
+    "beforeSHA256": "a209a2124baa35cbb9015b809926f1bcec9dd1c247296290e205dd9d76cb9128",
+    "afterBytes": 658371,
+    "afterSHA256": "a209a2124baa35cbb9015b809926f1bcec9dd1c247296290e205dd9d76cb9128",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/document-vendor/pdf.worker.mjs",
+    "beforeBytes": 2209730,
+    "beforeSHA256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323",
+    "afterBytes": 2209730,
+    "afterSHA256": "7c237f83fa56bce645d8af51d183c9c56ba7b2d2928ff42754dc7020bea36323",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse662-document-drop.swift",
+    "beforeBytes": 19599,
+    "beforeSHA256": "2aef15544c5a9396fccec8c9d6cc1576cb6f425dad3ea2dbd00731149d318199",
+    "afterBytes": 19599,
+    "afterSHA256": "2aef15544c5a9396fccec8c9d6cc1576cb6f425dad3ea2dbd00731149d318199",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-documents-native.py",
+    "beforeBytes": 21064,
+    "beforeSHA256": "29f95b2abac6ef6aff504006d84f0f68f742c87c58167ada539e8be220bbc6bd",
+    "afterBytes": 21064,
+    "afterSHA256": "29f95b2abac6ef6aff504006d84f0f68f742c87c58167ada539e8be220bbc6bd",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-documents-ui-check.cjs",
+    "beforeBytes": 10764,
+    "beforeSHA256": "87c03559ec396d72d2a6886d1f4ab57d874f6d8cc7b3e6845c48e62ba91d486a",
+    "afterBytes": 10764,
+    "afterSHA256": "87c03559ec396d72d2a6886d1f4ab57d874f6d8cc7b3e6845c48e62ba91d486a",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse662-renderer-evidence.py",
+    "beforeBytes": 45082,
+    "beforeSHA256": "6d6a02338ff628c1973a02848c1240dfb50cae8b9ccca3138c55d82e87558bd8",
+    "afterBytes": 45082,
+    "afterSHA256": "6d6a02338ff628c1973a02848c1240dfb50cae8b9ccca3138c55d82e87558bd8",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse662_renderer_evidence.py",
+    "beforeBytes": 17136,
+    "beforeSHA256": "94331a418ccbe7eb3a184af0fcf84995cd9ae4e06d8a9db7ead0485691cd9538",
+    "afterBytes": 17136,
+    "afterSHA256": "94331a418ccbe7eb3a184af0fcf84995cd9ae4e06d8a9db7ead0485691cd9538",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse662_documents_native.py",
+    "beforeBytes": 3133,
+    "beforeSHA256": "d18550d414e9a8b8013fa600f85d9aa178230499a4b5fa00842452bc25670304",
+    "afterBytes": 3133,
+    "afterSHA256": "d18550d414e9a8b8013fa600f85d9aa178230499a4b5fa00842452bc25670304",
+    "packaged": false
+  },
+  {
+    "path": "website/i18n.js",
+    "beforeBytes": 78900,
+    "beforeSHA256": "29c5177b76a9d7417dd9b5d92b37add4c3fbd42ac3d7fb7c42b426151379d2bb",
+    "afterBytes": 78900,
+    "afterSHA256": "29c5177b76a9d7417dd9b5d92b37add4c3fbd42ac3d7fb7c42b426151379d2bb",
+    "packaged": false
+  },
+  {
+    "path": "website/language-picker.js",
+    "beforeBytes": 10326,
+    "beforeSHA256": "ff725caf4ff0acb38b944dcb7452a17f8cccbdea0d2f89c027b01704b9c93dd9",
+    "afterBytes": 10326,
+    "afterSHA256": "ff725caf4ff0acb38b944dcb7452a17f8cccbdea0d2f89c027b01704b9c93dd9",
+    "packaged": false
+  },
+  {
+    "path": "website/language-picker.css",
+    "beforeBytes": 5326,
+    "beforeSHA256": "2c13626437bd1c6889a5e9db258ccc032edd5bc6ccff52b50921e52c240629c2",
+    "afterBytes": 5326,
+    "afterSHA256": "2c13626437bd1c6889a5e9db258ccc032edd5bc6ccff52b50921e52c240629c2",
+    "packaged": false
+  },
+  {
+    "path": "website/favicon.svg",
+    "beforeBytes": 1758,
+    "beforeSHA256": "55d6daa0a9a5b3de8ac6975a37b4d407ad7dd2e4f0a7ebdd5d24765a8c4b7450",
+    "afterBytes": 1758,
+    "afterSHA256": "55d6daa0a9a5b3de8ac6975a37b4d407ad7dd2e4f0a7ebdd5d24765a8c4b7450",
+    "packaged": false
+  },
+  {
+    "path": "website/favicon-dark.svg",
+    "beforeBytes": 1758,
+    "beforeSHA256": "b16984adeab427e2f0d4a5991acf8d54798663e1b52863c353932bf6bde83567",
+    "afterBytes": 1758,
+    "afterSHA256": "b16984adeab427e2f0d4a5991acf8d54798663e1b52863c353932bf6bde83567",
+    "packaged": false
+  },
+  {
+    "path": "website/fonts/MouseGrid.ttf",
+    "beforeBytes": 117364,
+    "beforeSHA256": "2be5ebb33eef514f45c6695c3bd3f2b02978ab6e64d15c11bcb86012b31035b5",
+    "afterBytes": 117364,
+    "afterSHA256": "2be5ebb33eef514f45c6695c3bd3f2b02978ab6e64d15c11bcb86012b31035b5",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/tone-input.css",
+    "beforeBytes": 10301,
+    "beforeSHA256": "f62e2320860f5c134927b39625830834eb753ecc2d9c78fc5f6a3f7be4000542",
+    "afterBytes": 10301,
+    "afterSHA256": "f62e2320860f5c134927b39625830834eb753ecc2d9c78fc5f6a3f7be4000542",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-input-language.test.cjs",
+    "beforeBytes": 22669,
+    "beforeSHA256": "415a18e29b6333062f3cc97c016152f3b99f69dc16432f52278e39bd20a76118",
+    "afterBytes": 22669,
+    "afterSHA256": "415a18e29b6333062f3cc97c016152f3b99f69dc16432f52278e39bd20a76118",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-input-correction.test.cjs",
+    "beforeBytes": 50858,
+    "beforeSHA256": "ceebe93df1ddec5a0c003b33d80cd3126d8e00651a8c8b7ca138ac69f7ff8965",
+    "afterBytes": 50858,
+    "afterSHA256": "ceebe93df1ddec5a0c003b33d80cd3126d8e00651a8c8b7ca138ac69f7ff8965",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-input-anchor-ui-check.cjs",
+    "beforeBytes": 23675,
+    "beforeSHA256": "db8da87ea77c62822278be888811f2518409eac5c387659b474ddd4d14b1f55b",
+    "afterBytes": 23675,
+    "afterSHA256": "db8da87ea77c62822278be888811f2518409eac5c387659b474ddd4d14b1f55b",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-settings-overlay-ui-check.cjs",
+    "beforeBytes": 53471,
+    "beforeSHA256": "709086b15cbbacc492d83c195c0b70a7522e8671cf1bd6288768be55e60357e6",
+    "afterBytes": 53471,
+    "afterSHA256": "709086b15cbbacc492d83c195c0b70a7522e8671cf1bd6288768be55e60357e6",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-662-input-smoke.cjs",
+    "beforeBytes": 25976,
+    "beforeSHA256": "405277d7ab20e235cee7002abb1987e77f5c49923db1c240e18022cf161072f9",
+    "afterBytes": 25976,
+    "afterSHA256": "405277d7ab20e235cee7002abb1987e77f5c49923db1c240e18022cf161072f9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-662-home-smoke.cjs",
+    "beforeBytes": 29883,
+    "beforeSHA256": "f084e9579ee357370fc96d24cce42b191fcb244595c93716fdd62dd213f6d197",
+    "afterBytes": 29883,
+    "afterSHA256": "f084e9579ee357370fc96d24cce42b191fcb244595c93716fdd62dd213f6d197",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-623-smoke.cjs",
+    "beforeBytes": 18968,
+    "beforeSHA256": "6c3b459f1ef792946a2ab60292949886bfafb23357ee9da793bcab6149bddfaf",
+    "afterBytes": 18968,
+    "afterSHA256": "6c3b459f1ef792946a2ab60292949886bfafb23357ee9da793bcab6149bddfaf",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/desktop-previews.js",
+    "beforeBytes": 8591,
+    "beforeSHA256": "afafda7f66d9146409a2f024f6944faa6246ca755c4c8911b271777c0b90dc42",
+    "afterBytes": 8591,
+    "afterSHA256": "afafda7f66d9146409a2f024f6944faa6246ca755c4c8911b271777c0b90dc42",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/burrow-motion.js",
+    "beforeBytes": 14213,
+    "beforeSHA256": "bb92c259e48e6936c157abbb16e20f35b59b4a23e16d402dc9614bdff10a461b",
+    "afterBytes": 14213,
+    "afterSHA256": "bb92c259e48e6936c157abbb16e20f35b59b4a23e16d402dc9614bdff10a461b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-burrow.test.cjs",
+    "beforeBytes": 59093,
+    "beforeSHA256": "69999d138e6c0563575ac8f57006608cc0e08050858baff9aa64d2945c60cc8c",
+    "afterBytes": 59093,
+    "afterSHA256": "69999d138e6c0563575ac8f57006608cc0e08050858baff9aa64d2945c60cc8c",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-private.cjs",
+    "beforeBytes": 11821,
+    "beforeSHA256": "9b2e5296f64d17ed84a8f410fff9c0ab6d5fd5b4d039b2fd2c92066b1362e321",
+    "afterBytes": 11821,
+    "afterSHA256": "9b2e5296f64d17ed84a8f410fff9c0ab6d5fd5b4d039b2fd2c92066b1362e321",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-659-home-rooms.test.cjs",
+    "beforeBytes": 18751,
+    "beforeSHA256": "5d152a77fa467111f5a1af14c4cc02f167936fc3d46a8ea00fd16084427bb4af",
+    "afterBytes": 18751,
+    "afterSHA256": "5d152a77fa467111f5a1af14c4cc02f167936fc3d46a8ea00fd16084427bb4af",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-tray-notifications.cjs",
+    "beforeBytes": 3195,
+    "beforeSHA256": "38aabcbcd3741036a880b91e568e7a61646625ee6e17d5f86d604d06c4805a45",
+    "afterBytes": 3195,
+    "afterSHA256": "38aabcbcd3741036a880b91e568e7a61646625ee6e17d5f86d604d06c4805a45",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-tray-notifications.test.cjs",
+    "beforeBytes": 5972,
+    "beforeSHA256": "bb0454b1bc3fb1b6811fead3995f626bb5c2e8aa5830ef530b8c5d0e45c2fe6c",
+    "afterBytes": 5972,
+    "afterSHA256": "bb0454b1bc3fb1b6811fead3995f626bb5c2e8aa5830ef530b8c5d0e45c2fe6c",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-context-menu.cjs",
+    "beforeBytes": 15362,
+    "beforeSHA256": "4ad11d4fd88c96a8520c4beae73aaa12d69905fc5260b88c55d4bd33a85769eb",
+    "afterBytes": 15362,
+    "afterSHA256": "4ad11d4fd88c96a8520c4beae73aaa12d69905fc5260b88c55d4bd33a85769eb",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-context-menu.test.cjs",
+    "beforeBytes": 19688,
+    "beforeSHA256": "8ee6123c5cecc60843ea2681dd18f48db6ab5bf84108df796074ab68afd92d7e",
+    "afterBytes": 19688,
+    "afterSHA256": "8ee6123c5cecc60843ea2681dd18f48db6ab5bf84108df796074ab68afd92d7e",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-context-menu-ui.test.cjs",
+    "beforeBytes": 4704,
+    "beforeSHA256": "75e6e6bf9a09f50e98cc6c5c88d472cfa701c6beebbc67abbb410ea55748c209",
+    "afterBytes": 4704,
+    "afterSHA256": "75e6e6bf9a09f50e98cc6c5c88d472cfa701c6beebbc67abbb410ea55748c209",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/notification-tray.js",
+    "beforeBytes": 12932,
+    "beforeSHA256": "918eb5cdce7c9e654cee83f02dd58dc57bb4e36e4dce300fd59a8f481861caad",
+    "afterBytes": 12932,
+    "afterSHA256": "918eb5cdce7c9e654cee83f02dd58dc57bb4e36e4dce300fd59a8f481861caad",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/notification-tray.css",
+    "beforeBytes": 3716,
+    "beforeSHA256": "1ccdeecb2d83696e7e8de0f604ec567191508ef5887d17938238982ebda6d992",
+    "afterBytes": 3716,
+    "afterSHA256": "1ccdeecb2d83696e7e8de0f604ec567191508ef5887d17938238982ebda6d992",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-notification-tray.test.cjs",
+    "beforeBytes": 14896,
+    "beforeSHA256": "4100f45c534dfb594befa75892f55ddb38718c0d9581f83d6223526fafaf2f0e",
+    "afterBytes": 14896,
+    "afterSHA256": "4100f45c534dfb594befa75892f55ddb38718c0d9581f83d6223526fafaf2f0e",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-smoke-hit-target.test.cjs",
+    "beforeBytes": 25153,
+    "beforeSHA256": "8ae1bce420a733cb1454a1cbb0a73040fc10acaca37c6d32a3e22e18bb0275c5",
+    "afterBytes": 25153,
+    "afterSHA256": "8ae1bce420a733cb1454a1cbb0a73040fc10acaca37c6d32a3e22e18bb0275c5",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-660-ui-smoke.test.cjs",
+    "beforeBytes": 8954,
+    "beforeSHA256": "1eefa293014dd43f67173027b06c44d77ef787198ae522a296ac956087c921f1",
+    "afterBytes": 8954,
+    "afterSHA256": "1eefa293014dd43f67173027b06c44d77ef787198ae522a296ac956087c921f1",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-647-macos-ci-prompts.swift",
+    "beforeBytes": 28272,
+    "beforeSHA256": "515a6b5c022050b60804691d292860c3a434670bf514b90c01f2f05b1cd408a7",
+    "afterBytes": 28272,
+    "afterSHA256": "515a6b5c022050b60804691d292860c3a434670bf514b90c01f2f05b1cd408a7",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-macos-native.py",
+    "beforeBytes": 3454,
+    "beforeSHA256": "f55e0d52f672b8922dec9ea4fc9b709571492dfb7448f242d6ba84319448535a",
+    "afterBytes": 3454,
+    "afterSHA256": "f55e0d52f672b8922dec9ea4fc9b709571492dfb7448f242d6ba84319448535a",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-avatar-native.py",
+    "beforeBytes": 733,
+    "beforeSHA256": "2dc95e5d67979bfd2f2044c43e407dd8eb8d2611a98dc54547cdf5f605ed505a",
+    "afterBytes": 733,
+    "afterSHA256": "2dc95e5d67979bfd2f2044c43e407dd8eb8d2611a98dc54547cdf5f605ed505a",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-notebook-native.py",
+    "beforeBytes": 2278,
+    "beforeSHA256": "33dd974a59f5b97b75bd7ecef8c38939d2b109de56cd8dd61573cd70f5064f5b",
+    "afterBytes": 2278,
+    "afterSHA256": "33dd974a59f5b97b75bd7ecef8c38939d2b109de56cd8dd61573cd70f5064f5b",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-documents-native.py",
+    "beforeBytes": 657,
+    "beforeSHA256": "b3dec37f27c895ea441198b954633f8e5de6a8e8fb0bb46937bd4bd0c59a08a0",
+    "afterBytes": 657,
+    "afterSHA256": "b3dec37f27c895ea441198b954633f8e5de6a8e8fb0bb46937bd4bd0c59a08a0",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-renderer-evidence.py",
+    "beforeBytes": 12679,
+    "beforeSHA256": "5a9d06c2bcf208f86dd51a81d944e362e039c1b7ed57aa3ad6c9df9bc719e14f",
+    "afterBytes": 12679,
+    "afterSHA256": "5a9d06c2bcf208f86dd51a81d944e362e039c1b7ed57aa3ad6c9df9bc719e14f",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-upgrade.py",
+    "beforeBytes": 18279,
+    "beforeSHA256": "555022914400f302d2a0b320d5c05da1dd2b6c09a3a52d214c2ea0d92e3fad72",
+    "afterBytes": 18279,
+    "afterSHA256": "555022914400f302d2a0b320d5c05da1dd2b6c09a3a52d214c2ea0d92e3fad72",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-update-button.py",
+    "beforeBytes": 27109,
+    "beforeSHA256": "8d2e81f2a93d8c596f8fee412f598fd53e3a74bcf08f1625dc00c65a3a746f94",
+    "afterBytes": 27109,
+    "afterSHA256": "8d2e81f2a93d8c596f8fee412f598fd53e3a74bcf08f1625dc00c65a3a746f94",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-update-button.cjs",
+    "beforeBytes": 39708,
+    "beforeSHA256": "5d51dade64a1e17dd30fb94e87dabdb071a98059b2c9cd836f0e26c9d22afabd",
+    "afterBytes": 39708,
+    "afterSHA256": "5d51dade64a1e17dd30fb94e87dabdb071a98059b2c9cd836f0e26c9d22afabd",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-profile-upgrade.cjs",
+    "beforeBytes": 20203,
+    "beforeSHA256": "bbb5c97d905c078e7280c71cc4f2071bb0dccbe6f769f6b7ae80d68002db64e2",
+    "afterBytes": 20203,
+    "afterSHA256": "bbb5c97d905c078e7280c71cc4f2071bb0dccbe6f769f6b7ae80d68002db64e2",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-fixture.py",
+    "beforeBytes": 1614,
+    "beforeSHA256": "4feb7ee50a747f2aa63447111223041a9a38ee502bb67c5c27c05afd22c7d915",
+    "afterBytes": 1614,
+    "afterSHA256": "4feb7ee50a747f2aa63447111223041a9a38ee502bb67c5c27c05afd22c7d915",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-branding.swift",
+    "beforeBytes": 3271,
+    "beforeSHA256": "d1d3f03f0bc7517bda7b11456765cb2f1f786859b60210de474075b5de8070c7",
+    "afterBytes": 3271,
+    "afterSHA256": "d1d3f03f0bc7517bda7b11456765cb2f1f786859b60210de474075b5de8070c7",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-upgrade-evidence.py",
+    "beforeBytes": 19288,
+    "beforeSHA256": "ee3c5f211e249430ae37de1201690252672f499c53a0d5b1cbfea18127162308",
+    "afterBytes": 19288,
+    "afterSHA256": "ee3c5f211e249430ae37de1201690252672f499c53a0d5b1cbfea18127162308",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-update-button.test.cjs",
+    "beforeBytes": 15521,
+    "beforeSHA256": "c2be03a6989670271f5e335fb6989fb635cbf6ac0407d3a6605ebd15c590989f",
+    "afterBytes": 15521,
+    "afterSHA256": "c2be03a6989670271f5e335fb6989fb635cbf6ac0407d3a6605ebd15c590989f",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse664_upgrade.py",
+    "beforeBytes": 21916,
+    "beforeSHA256": "e0c5977fc9e4511f1f238f5ed451e470bcf0eb152169c4a24060ea27de33876e",
+    "afterBytes": 21916,
+    "afterSHA256": "e0c5977fc9e4511f1f238f5ed451e470bcf0eb152169c4a24060ea27de33876e",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse664-build.cjs",
+    "beforeBytes": 302,
+    "beforeSHA256": "9c1f95a63c63e541464b96c6ea0c410291ad970b2308b8528756b259e236c502",
+    "afterBytes": 302,
+    "afterSHA256": "9c1f95a63c63e541464b96c6ea0c410291ad970b2308b8528756b259e236c502",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse664-build.test.cjs",
+    "beforeBytes": 891,
+    "beforeSHA256": "91f3b2d9f1374845ad5fa10da18997cf5f477685ac1ae5a5143277900ddf243d",
+    "afterBytes": 891,
+    "afterSHA256": "91f3b2d9f1374845ad5fa10da18997cf5f477685ac1ae5a5143277900ddf243d",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-664-welcome-smoke.cjs",
+    "beforeBytes": 5764,
+    "beforeSHA256": "335c820192844e917c5102f3a7104ac4d876859afed2f6694ae59cb7b80a3a76",
+    "afterBytes": 5764,
+    "afterSHA256": "335c820192844e917c5102f3a7104ac4d876859afed2f6694ae59cb7b80a3a76",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-input-typing-smoke.cjs",
+    "beforeBytes": 14304,
+    "beforeSHA256": "06524fc4aa4d956a72890658ef886516a72c133790f039e69d6008beb2a81995",
+    "afterBytes": 14304,
+    "afterSHA256": "06524fc4aa4d956a72890658ef886516a72c133790f039e69d6008beb2a81995",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-input-typing-smoke.test.cjs",
+    "beforeBytes": 10192,
+    "beforeSHA256": "851ff413f25bca021b2734dedcc3d43f88ffb06b8bc9cf3b5c3635334252a2d2",
+    "afterBytes": 10192,
+    "afterSHA256": "851ff413f25bca021b2734dedcc3d43f88ffb06b8bc9cf3b5c3635334252a2d2",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse663_input_typing.py",
+    "beforeBytes": 11500,
+    "beforeSHA256": "b04d9cc7820a95829079dc7eb157e2eedfc1bc2b2dc55adaebd151f5b4a21561",
+    "afterBytes": 11500,
+    "afterSHA256": "b04d9cc7820a95829079dc7eb157e2eedfc1bc2b2dc55adaebd151f5b4a21561",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse664_native_entrypoints.py",
+    "beforeBytes": 13719,
+    "beforeSHA256": "9d713750ea23fc683ca40f830790c731e4e48acf1357f635fefbcf2b37de2a7a",
+    "afterBytes": 13719,
+    "afterSHA256": "9d713750ea23fc683ca40f830790c731e4e48acf1357f635fefbcf2b37de2a7a",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-color-picker.cjs",
+    "beforeBytes": 2014,
+    "beforeSHA256": "e152a95879fa5309d2a70a5e2689e639f4776f6403f28a7b4b624985bba7b1f0",
+    "afterBytes": 2014,
+    "afterSHA256": "e152a95879fa5309d2a70a5e2689e639f4776f6403f28a7b4b624985bba7b1f0",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-color-picker.test.cjs",
+    "beforeBytes": 11091,
+    "beforeSHA256": "cd9d163410493bf8655d1cb7a59d35ee21ff7005a04c82e1895a990218db53ce",
+    "afterBytes": 11091,
+    "afterSHA256": "cd9d163410493bf8655d1cb7a59d35ee21ff7005a04c82e1895a990218db53ce",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/color-sampler-napi.h",
+    "beforeBytes": 4314,
+    "beforeSHA256": "5dcdf2a602f62bbd561aed59574f240baab2cda35223274b16d491f4e0b4353b",
+    "afterBytes": 4314,
+    "afterSHA256": "5dcdf2a602f62bbd561aed59574f240baab2cda35223274b16d491f4e0b4353b",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-664-tools-smoke.cjs",
+    "beforeBytes": 9557,
+    "beforeSHA256": "5970cf9ff45de5b8429cb1be66b98dae183f04410966d1aadd3495f9524ff96a",
+    "afterBytes": 9557,
+    "afterSHA256": "5970cf9ff45de5b8429cb1be66b98dae183f04410966d1aadd3495f9524ff96a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-appearance-smoke.cjs",
+    "beforeBytes": 31533,
+    "beforeSHA256": "e27b8dc93e453425d353ff1ce326fef87a7ddccd61266378a9e606dd0ac6f0f7",
+    "afterBytes": 31533,
+    "afterSHA256": "e27b8dc93e453425d353ff1ce326fef87a7ddccd61266378a9e606dd0ac6f0f7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-capture-smoke.cjs",
+    "beforeBytes": 13673,
+    "beforeSHA256": "668b52915a757a4e7eedee1fb60f3c27af98b0c072df6cd7dc18962e76bb2b94",
+    "afterBytes": 13673,
+    "afterSHA256": "668b52915a757a4e7eedee1fb60f3c27af98b0c072df6cd7dc18962e76bb2b94",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-extensions-smoke.cjs",
+    "beforeBytes": 14450,
+    "beforeSHA256": "fe5f4697ba0b0a44a1ebb4d485500b5ae287027f0f02ac18ea6b2d4956103734",
+    "afterBytes": 14450,
+    "afterSHA256": "fe5f4697ba0b0a44a1ebb4d485500b5ae287027f0f02ac18ea6b2d4956103734",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-capture.test.cjs",
+    "beforeBytes": 2565,
+    "beforeSHA256": "dbd8f3ea0fd839ade309df11e8ce0749aa5ae9c8bfbd421e4d5a80e8eea637bf",
+    "afterBytes": 2565,
+    "afterSHA256": "dbd8f3ea0fd839ade309df11e8ce0749aa5ae9c8bfbd421e4d5a80e8eea637bf",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-664-appearance-ui.test.cjs",
+    "beforeBytes": 28256,
+    "beforeSHA256": "50dc9dfa3fc548e665b5337d3306981af4a70f5db50f5c384de5c8bdbcc17af5",
+    "afterBytes": 28256,
+    "afterSHA256": "50dc9dfa3fc548e665b5337d3306981af4a70f5db50f5c384de5c8bdbcc17af5",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/chrome-surface-settings.css",
+    "beforeBytes": 9371,
+    "beforeSHA256": "cc5c522ba6aff1a1cf15d57e8c973f2c051ec80594fbf05095f91584858f7f84",
+    "afterBytes": 9371,
+    "afterSHA256": "cc5c522ba6aff1a1cf15d57e8c973f2c051ec80594fbf05095f91584858f7f84",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/extensions.js",
+    "beforeBytes": 13213,
+    "beforeSHA256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+    "afterBytes": 13213,
+    "afterSHA256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/extensions.css",
+    "beforeBytes": 4691,
+    "beforeSHA256": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+    "afterBytes": 4691,
+    "afterSHA256": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-web-store-manager.cjs",
+    "beforeBytes": 17418,
+    "beforeSHA256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+    "afterBytes": 17418,
+    "afterSHA256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-web-store-manager.test.cjs",
+    "beforeBytes": 30545,
+    "beforeSHA256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+    "afterBytes": 30545,
+    "afterSHA256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-extensions-ui.test.cjs",
+    "beforeBytes": 28391,
+    "beforeSHA256": "7d04b5bafbeb391a165ee6edde61070c4cbf60b2d30a4cce9eec0157b756dee0",
+    "afterBytes": 39878,
+    "afterSHA256": "9e1ffd491da5dffb2311dfc0631ba2c4c304b3f2cc8e1179a92b4b87c0091687",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-capture-ui-check.cjs",
+    "beforeBytes": 14552,
+    "beforeSHA256": "5fb7db4360f96387030782976b160440e8c9a65c704bf8397b9f3d19970cd0a5",
+    "afterBytes": 14552,
+    "afterSHA256": "5fb7db4360f96387030782976b160440e8c9a65c704bf8397b9f3d19970cd0a5",
+    "packaged": false
+  },
+  {
+    "path": ".github/workflows/mouse-macos-ui64.yml",
+    "beforeBytes": 24328,
+    "beforeSHA256": "6d782290eaf302fccf6b303f59050ce37fc8ffae40c15540097367184754904a",
+    "afterBytes": 24328,
+    "afterSHA256": "6d782290eaf302fccf6b303f59050ce37fc8ffae40c15540097367184754904a",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse663-build.cjs",
+    "beforeBytes": 362,
+    "beforeSHA256": "3e77c9764b22dac272f626a93edf455d4e60dde197ce0149cb3b18f8254e2b5e",
+    "afterBytes": 362,
+    "afterSHA256": "3e77c9764b22dac272f626a93edf455d4e60dde197ce0149cb3b18f8254e2b5e",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-capture-evidence.py",
+    "beforeBytes": 21349,
+    "beforeSHA256": "a8beb76d88b6df5773b468d76eeef518cb2343e0f1dd6fcbe6de9c6780bbf631",
+    "afterBytes": 21349,
+    "afterSHA256": "a8beb76d88b6df5773b468d76eeef518cb2343e0f1dd6fcbe6de9c6780bbf631",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse664-controls-evidence.py",
+    "beforeBytes": 61354,
+    "beforeSHA256": "48de4389d1e2050552090a7565a7934bae6ccd3c9a91695fdf259f904488a1bf",
+    "afterBytes": 61354,
+    "afterSHA256": "48de4389d1e2050552090a7565a7934bae6ccd3c9a91695fdf259f904488a1bf",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse664_capture_evidence.py",
+    "beforeBytes": 8183,
+    "beforeSHA256": "3d75b89d68e9b5aaf2f3cf908174c0a4696ea1ea460a37212286a7cb4dc83578",
+    "afterBytes": 8183,
+    "afterSHA256": "3d75b89d68e9b5aaf2f3cf908174c0a4696ea1ea460a37212286a7cb4dc83578",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse664_controls_evidence.py",
+    "beforeBytes": 37536,
+    "beforeSHA256": "7f8850a823e4ba54f60c1863b4801166cabdece1a5ecbd98288b808ce7f33f58",
+    "afterBytes": 37536,
+    "afterSHA256": "7f8850a823e4ba54f60c1863b4801166cabdece1a5ecbd98288b808ce7f33f58",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/appearance.css",
+    "beforeBytes": 8231,
+    "beforeSHA256": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+    "afterBytes": 8231,
+    "afterSHA256": "747830367bd65c02d20558bc94ba5e4668bc4b4d87bbf5525d9d086055335409",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-avatar-overlay-smoke.cjs",
+    "beforeBytes": 17112,
+    "beforeSHA256": "a13fbff69aa9f0d61711ef18768dcb4c40e0344ad8cb25a929ee7f1a0667b7fb",
+    "afterBytes": 17112,
+    "afterSHA256": "a13fbff69aa9f0d61711ef18768dcb4c40e0344ad8cb25a929ee7f1a0667b7fb",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-664-avatar-overlay.test.cjs",
+    "beforeBytes": 5259,
+    "beforeSHA256": "8557049332acb009305581a6c87589596434dfb21a6f8a460a100c8e05fc4fbe",
+    "afterBytes": 5259,
+    "afterSHA256": "8557049332acb009305581a6c87589596434dfb21a6f8a460a100c8e05fc4fbe",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/overlays.js",
+    "beforeBytes": 11451,
+    "beforeSHA256": "979c1aa7d9656cbcdbce12b12f6ea0bb261b2be09fddd8d788aa5cc1eabcb224",
+    "afterBytes": 11451,
+    "afterSHA256": "979c1aa7d9656cbcdbce12b12f6ea0bb261b2be09fddd8d788aa5cc1eabcb224",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/avatar-picker.js",
+    "beforeBytes": 15227,
+    "beforeSHA256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9",
+    "afterBytes": 15227,
+    "afterSHA256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/avatar-picker.css",
+    "beforeBytes": 8856,
+    "beforeSHA256": "94b3773f9292015a1fa0a050a38f3da210b6a8dd8950c9854820aae82f1fa38d",
+    "afterBytes": 8856,
+    "afterSHA256": "94b3773f9292015a1fa0a050a38f3da210b6a8dd8950c9854820aae82f1fa38d",
+    "packaged": true
+  },
+  {
+    "path": ".github/workflows/mouse-macos-ui65.yml",
+    "beforeBytes": 32737,
+    "beforeSHA256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+    "afterBytes": 32737,
+    "afterSHA256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+    "packaged": false
+  },
+  {
+    "path": "desktop/browser.cjs",
+    "beforeBytes": 31687,
+    "beforeSHA256": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2",
+    "afterBytes": 31687,
+    "afterSHA256": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-account-smoke.cjs",
+    "beforeBytes": 25831,
+    "beforeSHA256": "186f82f130aeb44b6636ad73a220fcee9700e5d5d61e7aa901d59abf81e6f691",
+    "afterBytes": 25831,
+    "afterSHA256": "186f82f130aeb44b6636ad73a220fcee9700e5d5d61e7aa901d59abf81e6f691",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-appearance-smoke.cjs",
+    "beforeBytes": 33813,
+    "beforeSHA256": "f2fbb257c9a58e9c92829646058baf1c7f9063b114254f569971e3e983403ac0",
+    "afterBytes": 33813,
+    "afterSHA256": "f2fbb257c9a58e9c92829646058baf1c7f9063b114254f569971e3e983403ac0",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-avatar-overlay-smoke.cjs",
+    "beforeBytes": 17112,
+    "beforeSHA256": "0ddc64ec7b21122f2cb5251ee77345d73e7f3738c266941639ac551d68e82e3b",
+    "afterBytes": 17112,
+    "afterSHA256": "0ddc64ec7b21122f2cb5251ee77345d73e7f3738c266941639ac551d68e82e3b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-avatar-smoke.cjs",
+    "beforeBytes": 16010,
+    "beforeSHA256": "a8c0a5c854521d563047b99d6be2826b511c316544eafea1ad299989b7ee7aba",
+    "afterBytes": 16010,
+    "afterSHA256": "a8c0a5c854521d563047b99d6be2826b511c316544eafea1ad299989b7ee7aba",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-capture-smoke.cjs",
+    "beforeBytes": 13673,
+    "beforeSHA256": "a6fe70b07508e0133afd657f84cd1760f986b8a0f3d1f1394a4d487ad3a2fd96",
+    "afterBytes": 13673,
+    "afterSHA256": "a6fe70b07508e0133afd657f84cd1760f986b8a0f3d1f1394a4d487ad3a2fd96",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-connections-smoke.cjs",
+    "beforeBytes": 21906,
+    "beforeSHA256": "dc10f3933ee37d424b84d90807326bb0253829ab6017b27281a198c4157c0739",
+    "afterBytes": 21906,
+    "afterSHA256": "dc10f3933ee37d424b84d90807326bb0253829ab6017b27281a198c4157c0739",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-documents-smoke.cjs",
+    "beforeBytes": 29856,
+    "beforeSHA256": "4358e1781e54d6458ac8830bf30eef3facfd25385f48a472ea88f9f114c88478",
+    "afterBytes": 29856,
+    "afterSHA256": "4358e1781e54d6458ac8830bf30eef3facfd25385f48a472ea88f9f114c88478",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-extensions-smoke.cjs",
+    "beforeBytes": 21910,
+    "beforeSHA256": "c93fa6364eb2b4271fa4ee6f703a897782298679c692b938b26d3123779bb059",
+    "afterBytes": 34465,
+    "afterSHA256": "66815864369e8032c45b17eef5decf16c771b92e971fe9b612b4d41c7f65d324",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+    "beforeBytes": 47550,
+    "beforeSHA256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8",
+    "afterBytes": 47571,
+    "afterSHA256": "1397bd30a1d0ce5df2ee25714833da153c60ef04efaf6b49fb3cf8177001cdfe",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-input-smoke.cjs",
+    "beforeBytes": 25894,
+    "beforeSHA256": "6142d809a013ccc6a9f5f0f084f4ba62f122dd411e275c68cb0fcf514cf9ce8a",
+    "afterBytes": 25894,
+    "afterSHA256": "6142d809a013ccc6a9f5f0f084f4ba62f122dd411e275c68cb0fcf514cf9ce8a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-input-typing-smoke.cjs",
+    "beforeBytes": 14304,
+    "beforeSHA256": "b34ed2dd3fa63784e729c660349bd5f8fe052d37695873bf1a6d7617a41d0f51",
+    "afterBytes": 14304,
+    "afterSHA256": "b34ed2dd3fa63784e729c660349bd5f8fe052d37695873bf1a6d7617a41d0f51",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-notebook-smoke.cjs",
+    "beforeBytes": 34760,
+    "beforeSHA256": "24a026182c70dcce9af653c416f4dfcb6833d73c45d176015f31758e25da2e5e",
+    "afterBytes": 34760,
+    "afterSHA256": "24a026182c70dcce9af653c416f4dfcb6833d73c45d176015f31758e25da2e5e",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-owner-smoke.cjs",
+    "beforeBytes": 6673,
+    "beforeSHA256": "65545a26142d667b2d88218cf2150490c2a42d5f02d7ecf7670f0ef31eda8c1f",
+    "afterBytes": 6673,
+    "afterSHA256": "65545a26142d667b2d88218cf2150490c2a42d5f02d7ecf7670f0ef31eda8c1f",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-passwords-smoke.cjs",
+    "beforeBytes": 14497,
+    "beforeSHA256": "78d2eb7090db1f678911cf4fd92c852ee638961f1958881029b8fa23eb995f6c",
+    "afterBytes": 14497,
+    "afterSHA256": "78d2eb7090db1f678911cf4fd92c852ee638961f1958881029b8fa23eb995f6c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-tools-smoke.cjs",
+    "beforeBytes": 9557,
+    "beforeSHA256": "e5c8ff842300f45ca7a769bcda0de44ce6064c3984da89c949bd82d79ee60ad3",
+    "afterBytes": 9557,
+    "afterSHA256": "e5c8ff842300f45ca7a769bcda0de44ce6064c3984da89c949bd82d79ee60ad3",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-ui-smoke.cjs",
+    "beforeBytes": 53973,
+    "beforeSHA256": "3d501b8cece254fd46ec2e710db8055eb253c6d167f853a4eae8c25071617afc",
+    "afterBytes": 53973,
+    "afterSHA256": "3d501b8cece254fd46ec2e710db8055eb253c6d167f853a4eae8c25071617afc",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-welcome-smoke.cjs",
+    "beforeBytes": 5815,
+    "beforeSHA256": "86b395a8b7f918f0bf0826c6c87e23a15445e1e70400d9ce33ae8a467ae573a3",
+    "afterBytes": 5815,
+    "afterSHA256": "86b395a8b7f918f0bf0826c6c87e23a15445e1e70400d9ce33ae8a467ae573a3",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-html-fullscreen.cjs",
+    "beforeBytes": 8201,
+    "beforeSHA256": "62d57f2d21b352688c54a5b26e76f3bdfbe7110b2048f54637262e3371c9c69c",
+    "afterBytes": 8201,
+    "afterSHA256": "62d57f2d21b352688c54a5b26e76f3bdfbe7110b2048f54637262e3371c9c69c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-html-fullscreen.test.cjs",
+    "beforeBytes": 13263,
+    "beforeSHA256": "d15e868bfa886d6e92209f244275ada605954edaa2521a0a17087a4a9fbcb93b",
+    "afterBytes": 13263,
+    "afterSHA256": "d15e868bfa886d6e92209f244275ada605954edaa2521a0a17087a4a9fbcb93b",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-mac-chrome.cjs",
+    "beforeBytes": 2641,
+    "beforeSHA256": "e8544d32df9bc8f15873b3bbb0fae5c1b697b4653d17f9808b8579c3858bd2d5",
+    "afterBytes": 2641,
+    "afterSHA256": "e8544d32df9bc8f15873b3bbb0fae5c1b697b4653d17f9808b8579c3858bd2d5",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-overlays.cjs",
+    "beforeBytes": 4921,
+    "beforeSHA256": "af880e8d7408c1b1e50ec7b6334bef8e9a64aedb7e9dc474d4cb7d8cd357490d",
+    "afterBytes": 4921,
+    "afterSHA256": "af880e8d7408c1b1e50ec7b6334bef8e9a64aedb7e9dc474d4cb7d8cd357490d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-password-account.cjs",
+    "beforeBytes": 3275,
+    "beforeSHA256": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff",
+    "afterBytes": 3275,
+    "afterSHA256": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-password-device-save.test.cjs",
+    "beforeBytes": 9712,
+    "beforeSHA256": "b572f9a9dc3ece7664b2583c2cc3cc8fdeeb2703e877a6e862507cb0b03baee1",
+    "afterBytes": 9712,
+    "afterSHA256": "b572f9a9dc3ece7664b2583c2cc3cc8fdeeb2703e877a6e862507cb0b03baee1",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-password-device-store.cjs",
+    "beforeBytes": 10187,
+    "beforeSHA256": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+    "afterBytes": 10187,
+    "afterSHA256": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-password-manager.cjs",
+    "beforeBytes": 15888,
+    "beforeSHA256": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+    "afterBytes": 15888,
+    "afterSHA256": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-password-vault.cjs",
+    "beforeBytes": 49944,
+    "beforeSHA256": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+    "afterBytes": 49944,
+    "afterSHA256": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-profile.cjs",
+    "beforeBytes": 14785,
+    "beforeSHA256": "df61807d52586c7d9aa15095073ce5b4b9a6d4416a2764550bfa76cba96f83bc",
+    "afterBytes": 14785,
+    "afterSHA256": "df61807d52586c7d9aa15095073ce5b4b9a6d4416a2764550bfa76cba96f83bc",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/passwords-ui.js",
+    "beforeBytes": 36479,
+    "beforeSHA256": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+    "afterBytes": 36479,
+    "afterSHA256": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse665-build.cjs",
+    "beforeBytes": 405,
+    "beforeSHA256": "8c73b2ea4304834d17492363834afd9a75daf5cbf2b873010cb864d8fc7e6f8b",
+    "afterBytes": 405,
+    "afterSHA256": "8c73b2ea4304834d17492363834afd9a75daf5cbf2b873010cb864d8fc7e6f8b",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse665-build.test.cjs",
+    "beforeBytes": 1214,
+    "beforeSHA256": "0d9892f0f3f77405469f5a786ae02e34dfeec2e8efaf8b35df0c96d6ab3152b9",
+    "afterBytes": 1214,
+    "afterSHA256": "0d9892f0f3f77405469f5a786ae02e34dfeec2e8efaf8b35df0c96d6ab3152b9",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-avatar-native.py",
+    "beforeBytes": 763,
+    "beforeSHA256": "cacdf0b4cf8874926a0eb7730b323f9555b79f3ba3ed2bb04be909db709a5e8b",
+    "afterBytes": 763,
+    "afterSHA256": "cacdf0b4cf8874926a0eb7730b323f9555b79f3ba3ed2bb04be909db709a5e8b",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-branding.swift",
+    "beforeBytes": 3271,
+    "beforeSHA256": "5c99a14a8263de8a9d30bcfbd9649cb7ae6f4d57c6c30380757418127bb3ad0f",
+    "afterBytes": 3271,
+    "afterSHA256": "5c99a14a8263de8a9d30bcfbd9649cb7ae6f4d57c6c30380757418127bb3ad0f",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-capture-evidence.py",
+    "beforeBytes": 21349,
+    "beforeSHA256": "acd9599fd2306f48b3263a861f3c5efb6f6149a8f41514783196db5899e185c2",
+    "afterBytes": 21349,
+    "afterSHA256": "acd9599fd2306f48b3263a861f3c5efb6f6149a8f41514783196db5899e185c2",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-controls-evidence.py",
+    "beforeBytes": 74818,
+    "beforeSHA256": "f38a554b51a49ee3e9a49d0fa521570a127d5d63d84627795afa20704d12f74e",
+    "afterBytes": 85790,
+    "afterSHA256": "a94558a52e7c5c36b21a3342de005cf469390c9ea8f1079284ffbcff488765af",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-documents-native.py",
+    "beforeBytes": 657,
+    "beforeSHA256": "32115391eff9c8a2d1adc2655e96f7ef4efd0cd720a56364ddc5124696be3612",
+    "afterBytes": 657,
+    "afterSHA256": "32115391eff9c8a2d1adc2655e96f7ef4efd0cd720a56364ddc5124696be3612",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-fixture.py",
+    "beforeBytes": 1613,
+    "beforeSHA256": "2060c1197827619e2ed58fc749c7ee7d88cf97a559863f94b018004d62ef8ea0",
+    "afterBytes": 1613,
+    "afterSHA256": "2060c1197827619e2ed58fc749c7ee7d88cf97a559863f94b018004d62ef8ea0",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-macos-native.py",
+    "beforeBytes": 15630,
+    "beforeSHA256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413",
+    "afterBytes": 15630,
+    "afterSHA256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-notebook-core.py",
+    "beforeBytes": 60752,
+    "beforeSHA256": "2597adeb010c8310d8efd884c84c5c1f0c569ff7dc952676f9996ae5ad4cb9cb",
+    "afterBytes": 60752,
+    "afterSHA256": "2597adeb010c8310d8efd884c84c5c1f0c569ff7dc952676f9996ae5ad4cb9cb",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-notebook-native.py",
+    "beforeBytes": 2746,
+    "beforeSHA256": "97d35ad55a2b3855e842172ff91b3c3fd9d19e43be95b77364c7130585ec8e26",
+    "afterBytes": 2746,
+    "afterSHA256": "97d35ad55a2b3855e842172ff91b3c3fd9d19e43be95b77364c7130585ec8e26",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-owner-evidence.py",
+    "beforeBytes": 45755,
+    "beforeSHA256": "48b02cf6fc77494b7eefd1108088e22ac9fb88211a9c2b3cc454c19a7ddd9dbc",
+    "afterBytes": 45755,
+    "afterSHA256": "48b02cf6fc77494b7eefd1108088e22ac9fb88211a9c2b3cc454c19a7ddd9dbc",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-owner-fixture.cjs",
+    "beforeBytes": 6265,
+    "beforeSHA256": "938d0e2215594f95f7a58fc6bbd9750051bd15708f19dd96935dbdeee6466ad1",
+    "afterBytes": 6265,
+    "afterSHA256": "938d0e2215594f95f7a58fc6bbd9750051bd15708f19dd96935dbdeee6466ad1",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-owner-native.py",
+    "beforeBytes": 17793,
+    "beforeSHA256": "39f09bddb084903c6302d8d5ec711946a1d31544e3ba7fef8a2aa2c01ad47943",
+    "afterBytes": 17793,
+    "afterSHA256": "39f09bddb084903c6302d8d5ec711946a1d31544e3ba7fef8a2aa2c01ad47943",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-profile-upgrade.cjs",
+    "beforeBytes": 20202,
+    "beforeSHA256": "78a10465c1cd2b2c3c46e336b0a4cccaabbeea08847616d3ca1b68edf6ccc2e1",
+    "afterBytes": 20202,
+    "afterSHA256": "78a10465c1cd2b2c3c46e336b0a4cccaabbeea08847616d3ca1b68edf6ccc2e1",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-renderer-evidence.py",
+    "beforeBytes": 26278,
+    "beforeSHA256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238",
+    "afterBytes": 26278,
+    "afterSHA256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-update-button.cjs",
+    "beforeBytes": 42211,
+    "beforeSHA256": "8245d1075f8b0f682594639b40f016444c9392ab136cc7677be9caa6ba4d1a83",
+    "afterBytes": 42211,
+    "afterSHA256": "8245d1075f8b0f682594639b40f016444c9392ab136cc7677be9caa6ba4d1a83",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-update-button.py",
+    "beforeBytes": 27108,
+    "beforeSHA256": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+    "afterBytes": 27108,
+    "afterSHA256": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-update-button.test.cjs",
+    "beforeBytes": 20372,
+    "beforeSHA256": "30d31ab22d6720d1dd4ad9633d3f39d2ce2e5c5860c95a9df6b79a74b26bf7e3",
+    "afterBytes": 20372,
+    "afterSHA256": "30d31ab22d6720d1dd4ad9633d3f39d2ce2e5c5860c95a9df6b79a74b26bf7e3",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-upgrade-evidence.py",
+    "beforeBytes": 19287,
+    "beforeSHA256": "7747ca4a07b5dcf7f16dd705a73bb1430531eb747417debf9a5af09c25bbf4ca",
+    "afterBytes": 19287,
+    "afterSHA256": "7747ca4a07b5dcf7f16dd705a73bb1430531eb747417debf9a5af09c25bbf4ca",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-upgrade.py",
+    "beforeBytes": 18278,
+    "beforeSHA256": "63af91ed2d9b88e1cb98544e63bdf0bab40b1a42698b41ba923c681f63fa7776",
+    "afterBytes": 18278,
+    "afterSHA256": "63af91ed2d9b88e1cb98544e63bdf0bab40b1a42698b41ba923c681f63fa7776",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_input_typing.py",
+    "beforeBytes": 11500,
+    "beforeSHA256": "31c34790414b19b836857ac6afca892dd75e9c2d8019dbf944e3bcc101471934",
+    "afterBytes": 11500,
+    "afterSHA256": "31c34790414b19b836857ac6afca892dd75e9c2d8019dbf944e3bcc101471934",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_native_entrypoints.py",
+    "beforeBytes": 25518,
+    "beforeSHA256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543",
+    "afterBytes": 25518,
+    "afterSHA256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_owner_evidence.py",
+    "beforeBytes": 50311,
+    "beforeSHA256": "961e26ff0d580dc45e0991ebce6245ad5ffc332474d594e6b3d9d5e3071db853",
+    "afterBytes": 50311,
+    "afterSHA256": "961e26ff0d580dc45e0991ebce6245ad5ffc332474d594e6b3d9d5e3071db853",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_upgrade.py",
+    "beforeBytes": 21915,
+    "beforeSHA256": "efb2e9f87d7c06ce9abbefa892187182cd5f73f5159162f205d8acdbdb6b7600",
+    "afterBytes": 21915,
+    "afterSHA256": "efb2e9f87d7c06ce9abbefa892187182cd5f73f5159162f205d8acdbdb6b7600",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/capture-priority.js",
+    "beforeBytes": 7248,
+    "beforeSHA256": "c3f76fb845fa8bb3f17f39a7a9b99c2dbcdbdddb75712d28d9a2562f170544b7",
+    "afterBytes": 7248,
+    "afterSHA256": "c3f76fb845fa8bb3f17f39a7a9b99c2dbcdbdddb75712d28d9a2562f170544b7",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-shell.cjs",
+    "beforeBytes": 11551,
+    "beforeSHA256": "e8a4bd1be51673be5834dad1d55ddde6a17934f4f6444f8417d238080ea6d500",
+    "afterBytes": 11551,
+    "afterSHA256": "e8a4bd1be51673be5834dad1d55ddde6a17934f4f6444f8417d238080ea6d500",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-global-capture.cjs",
+    "beforeBytes": 17451,
+    "beforeSHA256": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+    "afterBytes": 17451,
+    "afterSHA256": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-capture-preservation-smoke.cjs",
+    "beforeBytes": 23646,
+    "beforeSHA256": "c1ae18006f56369809622e2610f406beadf63a27717559259ac2760ce27e2337",
+    "afterBytes": 23646,
+    "afterSHA256": "c1ae18006f56369809622e2610f406beadf63a27717559259ac2760ce27e2337",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-capture-preservation.test.cjs",
+    "beforeBytes": 30621,
+    "beforeSHA256": "cfa2d9030168370de7a25cd96d6e3a1ded4586648181ed94c6aaab24c942579d",
+    "afterBytes": 30621,
+    "afterSHA256": "cfa2d9030168370de7a25cd96d6e3a1ded4586648181ed94c6aaab24c942579d",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-hints-compositor.test.cjs",
+    "beforeBytes": 10232,
+    "beforeSHA256": "7b57b7b566cc8f453af9c0ca56cb7aa1da9dd046bcb3a22b82a6fcd837219f3b",
+    "afterBytes": 10232,
+    "afterSHA256": "7b57b7b566cc8f453af9c0ca56cb7aa1da9dd046bcb3a22b82a6fcd837219f3b",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-capture-preservation-evidence.py",
+    "beforeBytes": 21651,
+    "beforeSHA256": "33fd2962a04f4da3e5ab92a3a63032b5b97a141424fe05c2026ef49429b2feec",
+    "afterBytes": 21651,
+    "afterSHA256": "33fd2962a04f4da3e5ab92a3a63032b5b97a141424fe05c2026ef49429b2feec",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-capture-preservation-ui-check.cjs",
+    "beforeBytes": 14569,
+    "beforeSHA256": "0b1e1dfa4631715a931d57fd2d823aa936f5cc74ca71894cff1d12a8538ab33d",
+    "afterBytes": 14569,
+    "afterSHA256": "0b1e1dfa4631715a931d57fd2d823aa936f5cc74ca71894cff1d12a8538ab33d",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_capture_preservation.py",
+    "beforeBytes": 24808,
+    "beforeSHA256": "98c2dc4b589f163373d7309cebc0a5857b547c6f568e254faa6855bddcaa6ab0",
+    "afterBytes": 24808,
+    "afterSHA256": "98c2dc4b589f163373d7309cebc0a5857b547c6f568e254faa6855bddcaa6ab0",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-workspace-restore.cjs",
+    "beforeBytes": 5988,
+    "beforeSHA256": "641faacf05902902df564a1d09b063bb850842e542fe7020514401f29bd2b030",
+    "afterBytes": 5988,
+    "afterSHA256": "641faacf05902902df564a1d09b063bb850842e542fe7020514401f29bd2b030",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-workspace-restore.test.cjs",
+    "beforeBytes": 24831,
+    "beforeSHA256": "0dd3115e79871074b2b50ab67f6ab43ad86a14d900993a673916f3043e0f4542",
+    "afterBytes": 24831,
+    "afterSHA256": "0dd3115e79871074b2b50ab67f6ab43ad86a14d900993a673916f3043e0f4542",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-account-ui.test.cjs",
+    "beforeBytes": 20864,
+    "beforeSHA256": "3adbb962692b446100cfdda03a3d6b0f276ef7ae8c9fdefdb6ec00c1a6f36f3f",
+    "afterBytes": 20864,
+    "afterSHA256": "3adbb962692b446100cfdda03a3d6b0f276ef7ae8c9fdefdb6ec00c1a6f36f3f",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-lifecycle.cjs",
+    "beforeBytes": 2213,
+    "beforeSHA256": "fb9a204e12caba07bcbb3a4fc381225dc90f9e5a97167ba718c6cff679466c74",
+    "afterBytes": 2213,
+    "afterSHA256": "fb9a204e12caba07bcbb3a4fc381225dc90f9e5a97167ba718c6cff679466c74",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-lifecycle.test.cjs",
+    "beforeBytes": 3288,
+    "beforeSHA256": "a76b96197f1544f6114a5be9a3d23873bfd291e6f98a4b66493b4d5d1d6a6032",
+    "afterBytes": 3288,
+    "afterSHA256": "a76b96197f1544f6114a5be9a3d23873bfd291e6f98a4b66493b4d5d1d6a6032",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-macos-core.py",
+    "beforeBytes": 134965,
+    "beforeSHA256": "cb6c5a8d068129b98110ea3410407d1ddc3343b1a34948d55a75aadcc6e19b00",
+    "afterBytes": 134965,
+    "afterSHA256": "cb6c5a8d068129b98110ea3410407d1ddc3343b1a34948d55a75aadcc6e19b00",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-home-smoke.cjs",
+    "beforeBytes": 38275,
+    "beforeSHA256": "5ced7c0d4e3a6c665b5507b0ea86e8ceeb370191397438f599612d6a532b500e",
+    "afterBytes": 38275,
+    "afterSHA256": "5ced7c0d4e3a6c665b5507b0ea86e8ceeb370191397438f599612d6a532b500e",
+    "packaged": true
+  },
+  {
+    "path": "tools/test_mouse665_capture_evidence.py",
+    "beforeBytes": 8183,
+    "beforeSHA256": "aed00616a25546d3daa6aa58a1a9f6ae5674a8765765ef059ed090184d377496",
+    "afterBytes": 8183,
+    "afterSHA256": "aed00616a25546d3daa6aa58a1a9f6ae5674a8765765ef059ed090184d377496",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_controls_evidence.py",
+    "beforeBytes": 48238,
+    "beforeSHA256": "bcb05c1339dbd4e4bf72b6fb586d6b86ec21c01240c6c8e7a2cd7825e46543e5",
+    "afterBytes": 55111,
+    "afterSHA256": "7a60462d1f665d8d1ac418d698da8162e14f938cd12681364216ab5db1ff270d",
+    "packaged": false
+  },
+  {
+    "path": "infra/mouse-services/public-probe.py",
+    "beforeBytes": 9121,
+    "beforeSHA256": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024",
+    "afterBytes": 9121,
+    "afterSHA256": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024",
+    "packaged": false
+  },
+  {
+    "path": "infra/mouse-services/test_public_probe65.py",
+    "beforeBytes": 11430,
+    "beforeSHA256": "2bca95f319d24b02fcdcd83535ce0126273b92e31a3618a210a022fb792c3d88",
+    "afterBytes": 11430,
+    "afterSHA256": "2bca95f319d24b02fcdcd83535ce0126273b92e31a3618a210a022fb792c3d88",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_home_presentation.py",
+    "beforeBytes": 10262,
+    "beforeSHA256": "e7cf1bae60e8d76f326664a3464fb0cc64fc6c8e6e8341fa2710b2187a9cf577",
+    "afterBytes": 10262,
+    "afterSHA256": "e7cf1bae60e8d76f326664a3464fb0cc64fc6c8e6e8341fa2710b2187a9cf577",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-glass-smoke.cjs",
+    "beforeBytes": 19498,
+    "beforeSHA256": "6611210f92aff8abba79197acb5c9d12896bfe62850bc192d092fba8c01ff0df",
+    "afterBytes": 19498,
+    "afterSHA256": "6611210f92aff8abba79197acb5c9d12896bfe62850bc192d092fba8c01ff0df",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-glass-tabs.cjs",
+    "beforeBytes": 12629,
+    "beforeSHA256": "3c6fc5aaf6d73855b23a7a50b0150d7734df34fe3511c6c197b6e88c6d82b640",
+    "afterBytes": 12629,
+    "afterSHA256": "3c6fc5aaf6d73855b23a7a50b0150d7734df34fe3511c6c197b6e88c6d82b640",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-glass-tabs.test.cjs",
+    "beforeBytes": 11795,
+    "beforeSHA256": "ed446bd090bb8e52ee1f523b1664cf641b13eafcccb0747405c9ea888710fb9d",
+    "afterBytes": 11795,
+    "afterSHA256": "ed446bd090bb8e52ee1f523b1664cf641b13eafcccb0747405c9ea888710fb9d",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-glass-smoke.test.cjs",
+    "beforeBytes": 4381,
+    "beforeSHA256": "86c3a393f30527009a5741479d94fcaa475c1a272568686bebffb6a451ef75f8",
+    "afterBytes": 4381,
+    "afterSHA256": "86c3a393f30527009a5741479d94fcaa475c1a272568686bebffb6a451ef75f8",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_live_nora_evidence.py",
+    "beforeBytes": 11842,
+    "beforeSHA256": "ce918179b964035c42c6777edac33e7e20cfb88166615e917e0212a17721d92d",
+    "afterBytes": 11842,
+    "afterSHA256": "ce918179b964035c42c6777edac33e7e20cfb88166615e917e0212a17721d92d",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-631-acceptance.py",
+    "beforeBytes": 43714,
+    "beforeSHA256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3",
+    "afterBytes": 43714,
+    "afterSHA256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-glass-evidence.py",
+    "beforeBytes": 11048,
+    "beforeSHA256": "f9982e3d6985919c32561489048151c8efd5b27e5532b58da9ac12744726cb50",
+    "afterBytes": 11048,
+    "afterSHA256": "f9982e3d6985919c32561489048151c8efd5b27e5532b58da9ac12744726cb50",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_glass_evidence.py",
+    "beforeBytes": 15452,
+    "beforeSHA256": "14bb28cebb967494f6c1d8356b76aee0d603fc6e8415b907cd2955785fdd0d82",
+    "afterBytes": 15452,
+    "afterSHA256": "14bb28cebb967494f6c1d8356b76aee0d603fc6e8415b907cd2955785fdd0d82",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-glass-source8-source9.json",
+    "beforeBytes": 10738,
+    "beforeSHA256": "4f586adbfc33e9f4b74b2878601e383013d19aad6b52fd332b4ac25e8c716638",
+    "afterBytes": 10738,
+    "afterSHA256": "4f586adbfc33e9f4b74b2878601e383013d19aad6b52fd332b4ac25e8c716638",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-glass-source15-scrim.json",
+    "beforeBytes": 444602,
+    "beforeSHA256": "a06906f0656fc59632214992eb5d1b06202d9c61a522037d30badce4fe5b142a",
+    "afterBytes": 444602,
+    "afterSHA256": "a06906f0656fc59632214992eb5d1b06202d9c61a522037d30badce4fe5b142a",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-fullscreen-evidence.py",
+    "beforeBytes": 44596,
+    "beforeSHA256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+    "afterBytes": 44596,
+    "afterSHA256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_owner_fixture.py",
+    "beforeBytes": 5269,
+    "beforeSHA256": "203ce09355773e265f3a441557fca5eadd3e26e432353019b3b6550f1223682a",
+    "afterBytes": 5269,
+    "afterSHA256": "203ce09355773e265f3a441557fca5eadd3e26e432353019b3b6550f1223682a",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-native-input.test.cjs",
+    "beforeBytes": 18800,
+    "beforeSHA256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e",
+    "afterBytes": 18800,
+    "afterSHA256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-account-smoke.test.cjs",
+    "beforeBytes": 8846,
+    "beforeSHA256": "d5484f2fc0760fe280f58a7ba7c70bdee0218cfe3b931e2c515a62f8134183f2",
+    "afterBytes": 8846,
+    "afterSHA256": "d5484f2fc0760fe280f58a7ba7c70bdee0218cfe3b931e2c515a62f8134183f2",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-smoke-frames.cjs",
+    "beforeBytes": 20239,
+    "beforeSHA256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+    "afterBytes": 20239,
+    "afterSHA256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-631-smoke-helpers.cjs",
+    "beforeBytes": 24483,
+    "beforeSHA256": "eae8be9323c3cfbbd81f1a1d68c5faa81f0ac6ffd6eb5764e8f51ec52aa2da2d",
+    "afterBytes": 24483,
+    "afterSHA256": "eae8be9323c3cfbbd81f1a1d68c5faa81f0ac6ffd6eb5764e8f51ec52aa2da2d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-628-ui-smoke.cjs",
+    "beforeBytes": 111644,
+    "beforeSHA256": "14c7d67f1630904392b696562b902ba259495f63d4ed284d074cfe70b858e94f",
+    "afterBytes": 111644,
+    "afterSHA256": "14c7d67f1630904392b696562b902ba259495f63d4ed284d074cfe70b858e94f",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-account-client.test.cjs",
+    "beforeBytes": 67697,
+    "beforeSHA256": "3bfd9e5980e8b856514c28da379ad16a4751b5887e3ba706d35e4809026539f2",
+    "afterBytes": 67697,
+    "afterSHA256": "3bfd9e5980e8b856514c28da379ad16a4751b5887e3ba706d35e4809026539f2",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-onboarding.cjs",
+    "beforeBytes": 7234,
+    "beforeSHA256": "0d2eae419dda26082c8bc70db21862bbfda42dace2d6c95d43cde72712fe6ff1",
+    "afterBytes": 7234,
+    "afterSHA256": "0d2eae419dda26082c8bc70db21862bbfda42dace2d6c95d43cde72712fe6ff1",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-onboarding.test.cjs",
+    "beforeBytes": 10910,
+    "beforeSHA256": "2cb4264960b449f6da99ea83586cf8081e81c741247dbde54c8ba17d5445d350",
+    "afterBytes": 10910,
+    "afterSHA256": "2cb4264960b449f6da99ea83586cf8081e81c741247dbde54c8ba17d5445d350",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-startup-gate.cjs",
+    "beforeBytes": 4206,
+    "beforeSHA256": "bdbed754084bc75918cc16588f76284381046a203d165b56503f043dc48261e3",
+    "afterBytes": 4206,
+    "afterSHA256": "bdbed754084bc75918cc16588f76284381046a203d165b56503f043dc48261e3",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-startup-gate.test.cjs",
+    "beforeBytes": 12243,
+    "beforeSHA256": "b8ed4b024a91b14a70e1b36ef2ecd5541f4f6dbca982057a9e23bb0e88145de2",
+    "afterBytes": 12243,
+    "afterSHA256": "b8ed4b024a91b14a70e1b36ef2ecd5541f4f6dbca982057a9e23bb0e88145de2",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-welcome-preload.cjs",
+    "beforeBytes": 1401,
+    "beforeSHA256": "032633337742dc7d8236decbc8d460fc9a0fcd67dc6892715f754872692b8e47",
+    "afterBytes": 1401,
+    "afterSHA256": "032633337742dc7d8236decbc8d460fc9a0fcd67dc6892715f754872692b8e47",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-welcome-preload.test.cjs",
+    "beforeBytes": 2315,
+    "beforeSHA256": "e65008bf0b0a30076f4e30a17491de97cad85aa2e530e39ba8e4250d41aaef3e",
+    "afterBytes": 2315,
+    "afterSHA256": "e65008bf0b0a30076f4e30a17491de97cad85aa2e530e39ba8e4250d41aaef3e",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-profile-context.test.cjs",
+    "beforeBytes": 31754,
+    "beforeSHA256": "c766e8681edba335fe146d1a3c1b7f1b0a906755ca981af188a84fad4eb6529d",
+    "afterBytes": 31754,
+    "afterSHA256": "c766e8681edba335fe146d1a3c1b7f1b0a906755ca981af188a84fad4eb6529d",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-profile.test.cjs",
+    "beforeBytes": 13226,
+    "beforeSHA256": "c16e8f773cecafe6511c51ee1091a98f9ad68150a1fa0ea79dab5359c717395b",
+    "afterBytes": 13226,
+    "afterSHA256": "c16e8f773cecafe6511c51ee1091a98f9ad68150a1fa0ea79dab5359c717395b",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-config-sync.test.cjs",
+    "beforeBytes": 27600,
+    "beforeSHA256": "5ac743ed0741e763d6486f47080061639a3ed611020a9707b01d921bc57055f4",
+    "afterBytes": 27600,
+    "afterSHA256": "5ac743ed0741e763d6486f47080061639a3ed611020a9707b01d921bc57055f4",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/onboarding-ui.js",
+    "beforeBytes": 27474,
+    "beforeSHA256": "ccb05a251c4a7059ea496d87eb21639b8e7d23263244adf74429b3f0ce64841a",
+    "afterBytes": 27474,
+    "afterSHA256": "ccb05a251c4a7059ea496d87eb21639b8e7d23263244adf74429b3f0ce64841a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-621.css",
+    "beforeBytes": 7201,
+    "beforeSHA256": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd",
+    "afterBytes": 7201,
+    "afterSHA256": "bc5c4988592728505fd95f69945f59929e504ad4f97d934f63ec132201afa0cd",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-622.css",
+    "beforeBytes": 10298,
+    "beforeSHA256": "4e6a154f42f93876e1641a84998e9f7971ab903ae7703728d0d3925a25e08535",
+    "afterBytes": 10298,
+    "afterSHA256": "4e6a154f42f93876e1641a84998e9f7971ab903ae7703728d0d3925a25e08535",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/workspace-view.css",
+    "beforeBytes": 8028,
+    "beforeSHA256": "3533259015ff451008f222cdb7937a97d12c8b62e8b28deb1ff442454a33f6dd",
+    "afterBytes": 8028,
+    "afterSHA256": "3533259015ff451008f222cdb7937a97d12c8b62e8b28deb1ff442454a33f6dd",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-613.css",
+    "beforeBytes": 4338,
+    "beforeSHA256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+    "afterBytes": 4338,
+    "afterSHA256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/layout.js",
+    "beforeBytes": 7085,
+    "beforeSHA256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5",
+    "afterBytes": 7085,
+    "afterSHA256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse665-account-upgrade.py",
+    "beforeBytes": 21924,
+    "beforeSHA256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a",
+    "afterBytes": 21924,
+    "afterSHA256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-account-upgrade.cjs",
+    "beforeBytes": 36944,
+    "beforeSHA256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+    "afterBytes": 36944,
+    "afterSHA256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-account-upgrade-evidence.py",
+    "beforeBytes": 22832,
+    "beforeSHA256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1",
+    "afterBytes": 22832,
+    "afterSHA256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_account_upgrade_evidence.py",
+    "beforeBytes": 20159,
+    "beforeSHA256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00",
+    "afterBytes": 20159,
+    "afterSHA256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-account-upgrade.test.cjs",
+    "beforeBytes": 17648,
+    "beforeSHA256": "92ce4ddf396bf69005818198f9e31dfd3c74929080070f90c6e55c0c1b2b9a3b",
+    "afterBytes": 17648,
+    "afterSHA256": "92ce4ddf396bf69005818198f9e31dfd3c74929080070f90c6e55c0c1b2b9a3b",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_account_upgrade.py",
+    "beforeBytes": 15549,
+    "beforeSHA256": "5dc71ebec5be45bd76ec8f9e2abed69001812ee295712603f3a1d1c591c4d4db",
+    "afterBytes": 15549,
+    "afterSHA256": "5dc71ebec5be45bd76ec8f9e2abed69001812ee295712603f3a1d1c591c4d4db",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-sampler-selection.test.cjs",
+    "beforeBytes": 7565,
+    "beforeSHA256": "0fa35de616305cd503a1484da4f367a94f15f08a3198a43405901e58fe646778",
+    "afterBytes": 7565,
+    "afterSHA256": "0fa35de616305cd503a1484da4f367a94f15f08a3198a43405901e58fe646778",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-gesture-smoke.cjs",
+    "beforeBytes": 49764,
+    "beforeSHA256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c",
+    "afterBytes": 49764,
+    "afterSHA256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-smoke-frames.cjs",
+    "beforeBytes": 4646,
+    "beforeSHA256": "9f08f77a578f055a80407ad94c0b38213d1735f795a4543fc26548046b7453fb",
+    "afterBytes": 4646,
+    "afterSHA256": "9f08f77a578f055a80407ad94c0b38213d1735f795a4543fc26548046b7453fb",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-gesture-feedback.cjs",
+    "beforeBytes": 5859,
+    "beforeSHA256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+    "afterBytes": 5859,
+    "afterSHA256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-gesture.cjs",
+    "beforeBytes": 10797,
+    "beforeSHA256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+    "afterBytes": 10797,
+    "afterSHA256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-native/desktop-wheel-napi.h",
+    "beforeBytes": 5976,
+    "beforeSHA256": "89acfc38d9432b0d7c4f9e84971ea9c079ddb7513dfe534a411d462b93f88cd6",
+    "afterBytes": 5976,
+    "afterSHA256": "89acfc38d9432b0d7c4f9e84971ea9c079ddb7513dfe534a411d462b93f88cd6",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/desktop-gesture-feedback.js",
+    "beforeBytes": 5185,
+    "beforeSHA256": "f56208c38783007e103ff169d3852d5e7247e4afe6ffbb252d3044cf0403a593",
+    "afterBytes": 5185,
+    "afterSHA256": "f56208c38783007e103ff169d3852d5e7247e4afe6ffbb252d3044cf0403a593",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/desktop-gesture.js",
+    "beforeBytes": 10016,
+    "beforeSHA256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+    "afterBytes": 10016,
+    "afterSHA256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/desktop-gesture.css",
+    "beforeBytes": 3732,
+    "beforeSHA256": "bc46dcb914859d14e5d7893f01ee48eaf7d904970b0b0d0d36bcef1188bc08f3",
+    "afterBytes": 3732,
+    "afterSHA256": "bc46dcb914859d14e5d7893f01ee48eaf7d904970b0b0d0d36bcef1188bc08f3",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-gesture.test.cjs",
+    "beforeBytes": 58513,
+    "beforeSHA256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+    "afterBytes": 58513,
+    "afterSHA256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-647-settings-overlay-geometry.test.cjs",
+    "beforeBytes": 10617,
+    "beforeSHA256": "755bfe3146b8c4228497d69b583f89539e35ecd383a22cc85c43e58041f7f759",
+    "afterBytes": 10617,
+    "afterSHA256": "755bfe3146b8c4228497d69b583f89539e35ecd383a22cc85c43e58041f7f759",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-overlay-metadata.test.cjs",
+    "beforeBytes": 26772,
+    "beforeSHA256": "9c1d32b4599cd8ae717abe3028ec03eecc49c74db8dd36e10344e96de2a78920",
+    "afterBytes": 26772,
+    "afterSHA256": "9c1d32b4599cd8ae717abe3028ec03eecc49c74db8dd36e10344e96de2a78920",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-desktop-slide.test.cjs",
+    "beforeBytes": 24506,
+    "beforeSHA256": "1cf9acbcc6329dcc4b2861111030971003fd5e1519f75a0cdee6d296181c3227",
+    "afterBytes": 24506,
+    "afterSHA256": "1cf9acbcc6329dcc4b2861111030971003fd5e1519f75a0cdee6d296181c3227",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-gestures-evidence.py",
+    "beforeBytes": 70908,
+    "beforeSHA256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7",
+    "afterBytes": 70908,
+    "afterSHA256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_gestures_evidence.py",
+    "beforeBytes": 46259,
+    "beforeSHA256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475",
+    "afterBytes": 46259,
+    "afterSHA256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/start-icons.js",
+    "beforeBytes": 3994,
+    "beforeSHA256": "f65a9ee6c0a47e97dc24ff75c1259b33ad87d0d6a2e0c0fd8233634155d7d087",
+    "afterBytes": 3994,
+    "afterSHA256": "f65a9ee6c0a47e97dc24ff75c1259b33ad87d0d6a2e0c0fd8233634155d7d087",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/search-providers/google.svg",
+    "beforeBytes": 719,
+    "beforeSHA256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+    "afterBytes": 719,
+    "afterSHA256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/search-providers/NOTICE.txt",
+    "beforeBytes": 934,
+    "beforeSHA256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d",
+    "afterBytes": 934,
+    "afterSHA256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-start.cjs",
+    "beforeBytes": 8758,
+    "beforeSHA256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219",
+    "afterBytes": 8758,
+    "afterSHA256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-start-icons.test.cjs",
+    "beforeBytes": 10328,
+    "beforeSHA256": "f69eb877466b14c80add77c77030cc8ec796f544e5dd5c1a368420c2e2a63bb8",
+    "afterBytes": 10328,
+    "afterSHA256": "f69eb877466b14c80add77c77030cc8ec796f544e5dd5c1a368420c2e2a63bb8",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-638-start-paint.test.cjs",
+    "beforeBytes": 4813,
+    "beforeSHA256": "d21a77a5d7d3f57281e31cffd3cd797c360d82ef74382b4d086cca24b52607f2",
+    "afterBytes": 4813,
+    "afterSHA256": "d21a77a5d7d3f57281e31cffd3cd797c360d82ef74382b4d086cca24b52607f2",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-start-ui-check.cjs",
+    "beforeBytes": 11798,
+    "beforeSHA256": "20575762c37419f3371c34bcc4a1fab5b32c28155dc5d94d40521420647346a2",
+    "afterBytes": 11798,
+    "afterSHA256": "20575762c37419f3371c34bcc4a1fab5b32c28155dc5d94d40521420647346a2",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_start_evidence.py",
+    "beforeBytes": 2931,
+    "beforeSHA256": "650e3a1b6c7f806ab3143bb501da82cce891bd262d58b6dc70baa866c7a0c678",
+    "afterBytes": 2931,
+    "afterSHA256": "650e3a1b6c7f806ab3143bb501da82cce891bd262d58b6dc70baa866c7a0c678",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-room-capacity-smoke.cjs",
+    "beforeBytes": 10389,
+    "beforeSHA256": "a8eb5708a328be4b74ba188f6b763a81ba937229aeb92944135b0574d1852bba",
+    "afterBytes": 10389,
+    "afterSHA256": "a8eb5708a328be4b74ba188f6b763a81ba937229aeb92944135b0574d1852bba",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-room-capacity.test.cjs",
+    "beforeBytes": 17864,
+    "beforeSHA256": "f08991cdfa5c4f642d763b81da955ccc5659b5834a5bef2cb5540120d6eec479",
+    "afterBytes": 17864,
+    "afterSHA256": "f08991cdfa5c4f642d763b81da955ccc5659b5834a5bef2cb5540120d6eec479",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-614.test.cjs",
+    "beforeBytes": 15942,
+    "beforeSHA256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+    "afterBytes": 15942,
+    "afterSHA256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-room-capacity-evidence.py",
+    "beforeBytes": 11572,
+    "beforeSHA256": "af4eca4fd5ced1977aa87d81945cb17b621edd27124db17c1a7c1d82dc5a99ae",
+    "afterBytes": 11572,
+    "afterSHA256": "af4eca4fd5ced1977aa87d81945cb17b621edd27124db17c1a7c1d82dc5a99ae",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_room_capacity_evidence.py",
+    "beforeBytes": 10104,
+    "beforeSHA256": "9a86182e3f0fc2eb2be0d27db8dea5a24c50a7f16727ce529c372d65e2e94a33",
+    "afterBytes": 10104,
+    "afterSHA256": "9a86182e3f0fc2eb2be0d27db8dea5a24c50a7f16727ce529c372d65e2e94a33",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-workspace-restore-smoke.cjs",
+    "beforeBytes": 25715,
+    "beforeSHA256": "36fb3bcc5333626f4f48846961520ee9904fb8a14cd23b9ebba2917f3b0c3f3e",
+    "afterBytes": 25715,
+    "afterSHA256": "36fb3bcc5333626f4f48846961520ee9904fb8a14cd23b9ebba2917f3b0c3f3e",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-workspace-restore-smoke.test.cjs",
+    "beforeBytes": 2868,
+    "beforeSHA256": "67d9258a3f3fa8eb20f3e16eb2aa603658ba6f442c27daab2740eebc5e37b317",
+    "afterBytes": 2868,
+    "afterSHA256": "67d9258a3f3fa8eb20f3e16eb2aa603658ba6f442c27daab2740eebc5e37b317",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-workspace-restore-native.py",
+    "beforeBytes": 9250,
+    "beforeSHA256": "a48e9397a59d94415d8fac8fc6d4fbacbc8e8a8991354307466d583571cc25bc",
+    "afterBytes": 9250,
+    "afterSHA256": "a48e9397a59d94415d8fac8fc6d4fbacbc8e8a8991354307466d583571cc25bc",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-workspace-restore-evidence.py",
+    "beforeBytes": 22963,
+    "beforeSHA256": "615a58ab8dd02cff31c0fc26a1348654c316fb4ebb28fcef855add5a10753bdb",
+    "afterBytes": 22963,
+    "afterSHA256": "615a58ab8dd02cff31c0fc26a1348654c316fb4ebb28fcef855add5a10753bdb",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_workspace_restore_evidence.py",
+    "beforeBytes": 22642,
+    "beforeSHA256": "155aad6f87f5db9f9d347b5eb860bbb37a9bb70b9692bcfaa83bb773018422d2",
+    "afterBytes": 22642,
+    "afterSHA256": "155aad6f87f5db9f9d347b5eb860bbb37a9bb70b9692bcfaa83bb773018422d2",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/test-escape-observer.h",
+    "beforeBytes": 5764,
+    "beforeSHA256": "f16a314f7a162b3d8406cbfef26972db9edc9745089b02af52da94444dc868b1",
+    "afterBytes": 5764,
+    "afterSHA256": "f16a314f7a162b3d8406cbfef26972db9edc9745089b02af52da94444dc868b1",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-escape-evidence.cjs",
+    "beforeBytes": 2511,
+    "beforeSHA256": "2754e5c04f8a62184d6dcec2aac0a6dcf943f139b38868da47a72398af1ba746",
+    "afterBytes": 2511,
+    "afterSHA256": "2754e5c04f8a62184d6dcec2aac0a6dcf943f139b38868da47a72398af1ba746",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-escape-evidence.test.cjs",
+    "beforeBytes": 2460,
+    "beforeSHA256": "13a5d81060d2ebe8939fed9c66d836811941c2eeb8523cb37b15f41dc13b1bce",
+    "afterBytes": 2460,
+    "afterSHA256": "13a5d81060d2ebe8939fed9c66d836811941c2eeb8523cb37b15f41dc13b1bce",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_fullscreen_escape.py",
+    "beforeBytes": 3890,
+    "beforeSHA256": "03bf4156b8fad6bc9a7bf7713592fd8feb800511cc17164e2dec459a42b06cbb",
+    "afterBytes": 3890,
+    "afterSHA256": "03bf4156b8fad6bc9a7bf7713592fd8feb800511cc17164e2dec459a42b06cbb",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/test-window-clip.h",
+    "beforeBytes": 5578,
+    "beforeSHA256": "e943d7b614ccea373f8a8d6ec3c1afc96a35084f2f077f666bf5a869167b541c",
+    "afterBytes": 5578,
+    "afterSHA256": "e943d7b614ccea373f8a8d6ec3c1afc96a35084f2f077f666bf5a869167b541c",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-window-clip.cjs",
+    "beforeBytes": 5715,
+    "beforeSHA256": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172",
+    "afterBytes": 5715,
+    "afterSHA256": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-window-clip.test.cjs",
+    "beforeBytes": 12432,
+    "beforeSHA256": "c3f62f622de4f0ecd09cd58639ae648086588a5b9398b0597b1e702b301c8a9c",
+    "afterBytes": 12432,
+    "afterSHA256": "c3f62f622de4f0ecd09cd58639ae648086588a5b9398b0597b1e702b301c8a9c",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-window-clip-evidence.py",
+    "beforeBytes": 7616,
+    "beforeSHA256": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+    "afterBytes": 7616,
+    "afterSHA256": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_window_clip.py",
+    "beforeBytes": 13608,
+    "beforeSHA256": "50a14099283ca51c517f0ccc9cfda5b6fd43b0170ab81076b183a1be1d0227fe",
+    "afterBytes": 13608,
+    "afterSHA256": "50a14099283ca51c517f0ccc9cfda5b6fd43b0170ab81076b183a1be1d0227fe",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-native-clip-synthetic.json",
+    "beforeBytes": 5355,
+    "beforeSHA256": "090da1adbb1037d63154ef10c821a04f3473a70b2f9275ef649357bd34173708",
+    "afterBytes": 5355,
+    "afterSHA256": "090da1adbb1037d63154ef10c821a04f3473a70b2f9275ef649357bd34173708",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-window-clip-original-admission.json",
+    "beforeBytes": 520,
+    "beforeSHA256": "617c91da03505dd4aa6568e5f4e813b9cba9d3ea3696b7a70156050f7541ac75",
+    "afterBytes": 520,
+    "afterSHA256": "617c91da03505dd4aa6568e5f4e813b9cba9d3ea3696b7a70156050f7541ac75",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-613.test.cjs",
+    "beforeBytes": 18569,
+    "beforeSHA256": "6f85dedad09717745c23d800f9d3f9cc8c156bae2f4aca06da500a6c3ed5abcd",
+    "afterBytes": 18569,
+    "afterSHA256": "6f85dedad09717745c23d800f9d3f9cc8c156bae2f4aca06da500a6c3ed5abcd",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-header-source15.json",
+    "beforeBytes": 37499,
+    "beforeSHA256": "3b0b56654aaa07c749f5c93aa7e7574dc45377a8d858d314f3ace33942800c02",
+    "afterBytes": 37499,
+    "afterSHA256": "3b0b56654aaa07c749f5c93aa7e7574dc45377a8d858d314f3ace33942800c02",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+    "beforeBytes": 391786,
+    "beforeSHA256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7",
+    "afterBytes": 391786,
+    "afterSHA256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-sidebar-underlay.cjs",
+    "beforeBytes": 16288,
+    "beforeSHA256": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+    "afterBytes": 16288,
+    "afterSHA256": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-sidebar-underlay.test.cjs",
+    "beforeBytes": 10190,
+    "beforeSHA256": "c46bf8397bb6ed120a5961c470d667de910e192d2e4042e77bd831aaac6d4e83",
+    "afterBytes": 10190,
+    "afterSHA256": "c46bf8397bb6ed120a5961c470d667de910e192d2e4042e77bd831aaac6d4e83",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-sidebar-underlay-evidence.py",
+    "beforeBytes": 21917,
+    "beforeSHA256": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "afterBytes": 21917,
+    "afterSHA256": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_sidebar_underlay.py",
+    "beforeBytes": 26718,
+    "beforeSHA256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0",
+    "afterBytes": 26718,
+    "afterSHA256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-sidebar-underlay-synthetic.json",
+    "beforeBytes": 117194,
+    "beforeSHA256": "ace5e9cf556d4cb7258572048f3ef145ebd2c64165185efe92a4a3fefb0649d2",
+    "afterBytes": 117194,
+    "afterSHA256": "ace5e9cf556d4cb7258572048f3ef145ebd2c64165185efe92a4a3fefb0649d2",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen.json",
+    "beforeBytes": 650401,
+    "beforeSHA256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594",
+    "afterBytes": 650401,
+    "afterSHA256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/owner-write-failure.json",
+    "beforeBytes": 1335,
+    "beforeSHA256": "b278ce66c94f79150719cd62482e6152200043fbd4cf923b469f6de24aea4ed2",
+    "afterBytes": 1335,
+    "afterSHA256": "b278ce66c94f79150719cd62482e6152200043fbd4cf923b469f6de24aea4ed2",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/original-archive-manifest.json",
+    "beforeBytes": 1425,
+    "beforeSHA256": "204978a8e88955a62e1f029536ea0f87d3ecf2788cc957de4966e3d573dbd87c",
+    "afterBytes": 1425,
+    "afterSHA256": "204978a8e88955a62e1f029536ea0f87d3ecf2788cc957de4966e3d573dbd87c",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview.png",
+    "beforeBytes": 113160,
+    "beforeSHA256": "83abb1caea00a2fc320f99a6c77345a34cb6a5ea00bb4dd0b2c62ca02a6b33c6",
+    "afterBytes": 113160,
+    "afterSHA256": "83abb1caea00a2fc320f99a6c77345a34cb6a5ea00bb4dd0b2c62ca02a6b33c6",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview-display.png",
+    "beforeBytes": 162599,
+    "beforeSHA256": "8ba36d1c227617db63f8bb72ad6b3716b51cff8950058eb1d058dfbaa9cf6b39",
+    "afterBytes": 162599,
+    "afterSHA256": "8ba36d1c227617db63f8bb72ad6b3716b51cff8950058eb1d058dfbaa9cf6b39",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-sidebar-preview-shell.png",
+    "beforeBytes": 85274,
+    "beforeSHA256": "0f208b7425d38c854864e563196fa373d6a5c19cb270cdb03bf55033175cfa29",
+    "afterBytes": 85274,
+    "afterSHA256": "0f208b7425d38c854864e563196fa373d6a5c19cb270cdb03bf55033175cfa29",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source16-sidebar-alpha/mouse665-fullscreen-hundred.png",
+    "beforeBytes": 38482,
+    "beforeSHA256": "7f930397eda316b2ec9c0ecd1e90d3be7c2e5322d58bd8bdf5e7466eef8c9a16",
+    "afterBytes": 38482,
+    "afterSHA256": "7f930397eda316b2ec9c0ecd1e90d3be7c2e5322d58bd8bdf5e7466eef8c9a16",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source14-owner-clip/mouse665-fullscreen.json",
+    "beforeBytes": 214764,
+    "beforeSHA256": "a1b8eb89181bdd1b26f81d2adc3d3e3c940341c11e284fd3bf8f188d312f01ff",
+    "afterBytes": 214764,
+    "afterSHA256": "a1b8eb89181bdd1b26f81d2adc3d3e3c940341c11e284fd3bf8f188d312f01ff",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source14-owner-clip/owner-write-failure.json",
+    "beforeBytes": 1335,
+    "beforeSHA256": "cb1f8b423444fd11ef794c819cd51fa314d7868d35593880e481c25383081073",
+    "afterBytes": 1335,
+    "afterSHA256": "cb1f8b423444fd11ef794c819cd51fa314d7868d35593880e481c25383081073",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source14-owner-clip/original-archive-manifest.json",
+    "beforeBytes": 6467,
+    "beforeSHA256": "cc0f794c572ae9b574e7159c23cfa9bb60112ae0e3cc62a5f64b88307a9fbb57",
+    "afterBytes": 6467,
+    "afterSHA256": "cc0f794c572ae9b574e7159c23cfa9bb60112ae0e3cc62a5f64b88307a9fbb57",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source14-owner-clip/mouse665-fullscreen-thirteen-light.png",
+    "beforeBytes": 38750,
+    "beforeSHA256": "654a3db0fa91daaefe869f4695347e49f9a08e774eaab19a1ae23aab070bbe3d",
+    "afterBytes": 38750,
+    "afterSHA256": "654a3db0fa91daaefe869f4695347e49f9a08e774eaab19a1ae23aab070bbe3d",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source14-owner-clip/mouse665-fullscreen-thirteen-light-display.png",
+    "beforeBytes": 87004,
+    "beforeSHA256": "d0c460cb03f6ca02f86d06cb5916d4a92e63d749cd083620701446e46a772adb",
+    "afterBytes": 87004,
+    "afterSHA256": "d0c460cb03f6ca02f86d06cb5916d4a92e63d749cd083620701446e46a772adb",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source14-owner-clip/mouse665-fullscreen-thirteen-light-shell.png",
+    "beforeBytes": 24196,
+    "beforeSHA256": "9f618aa229fbbf1eb7cf3a89c347c2e56b1f6af5ec64652c2caf499cd674c20a",
+    "afterBytes": 24196,
+    "afterSHA256": "9f618aa229fbbf1eb7cf3a89c347c2e56b1f6af5ec64652c2caf499cd674c20a",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/capture-priority-napi.h",
+    "beforeBytes": 14044,
+    "beforeSHA256": "22736c46bb204f3bf4396149defa77c5f933785a1f506aec31e9ae27af04ae90",
+    "afterBytes": 14044,
+    "afterSHA256": "22736c46bb204f3bf4396149defa77c5f933785a1f506aec31e9ae27af04ae90",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/capture-priority-policy.h",
+    "beforeBytes": 2184,
+    "beforeSHA256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+    "afterBytes": 2184,
+    "afterSHA256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/capture-priority-observation.h",
+    "beforeBytes": 4942,
+    "beforeSHA256": "949f0d738446d8c45c6ba7586d6533c60b3959168d104400186909ef1d5106c2",
+    "afterBytes": 4942,
+    "afterSHA256": "949f0d738446d8c45c6ba7586d6533c60b3959168d104400186909ef1d5106c2",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-native/capture-priority-observation-napi.h",
+    "beforeBytes": 10201,
+    "beforeSHA256": "cb264573a58bb86631d2c2b3ad44142acc7f43c308fede87f40459d10fdc5bec",
+    "afterBytes": 10201,
+    "afterSHA256": "cb264573a58bb86631d2c2b3ad44142acc7f43c308fede87f40459d10fdc5bec",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-native-capture-priority.test.cjs",
+    "beforeBytes": 52789,
+    "beforeSHA256": "420e5876c49dd3cef6f472c17f7102ea72ebee78b53022f34c7fad7738347e8d",
+    "afterBytes": 52789,
+    "afterSHA256": "420e5876c49dd3cef6f472c17f7102ea72ebee78b53022f34c7fad7738347e8d",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+    "beforeBytes": 19901,
+    "beforeSHA256": "478a3e420a6ac519d32763c8f53a4967e4ea2446b7534e6e03646df47c51cf84",
+    "afterBytes": 19901,
+    "afterSHA256": "478a3e420a6ac519d32763c8f53a4967e4ea2446b7534e6e03646df47c51cf84",
+    "packaged": true
+  },
+  {
+    "path": "tools/mouse665-native-menu-capture-evidence.py",
+    "beforeBytes": 9805,
+    "beforeSHA256": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182",
+    "afterBytes": 9805,
+    "afterSHA256": "3252b25c719b0c89c01a4b600518741ce9d17b7431905b0d3621e6d89b455182",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-native-menu/native-menu-capture65.json",
+    "beforeBytes": 56924,
+    "beforeSHA256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+    "afterBytes": 56924,
+    "afterSHA256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-native-menu/original-helper.cjs.txt",
+    "beforeBytes": 17030,
+    "beforeSHA256": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b",
+    "afterBytes": 17030,
+    "afterSHA256": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-native-menu/diagnosis.json",
+    "beforeBytes": 6607,
+    "beforeSHA256": "6fae531f51aa87793ece290acdeb2c70491a87ddca500ab6b54b380eb9b77df9",
+    "afterBytes": 6607,
+    "afterSHA256": "6fae531f51aa87793ece290acdeb2c70491a87ddca500ab6b54b380eb9b77df9",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-native-menu/primary-provenance.json",
+    "beforeBytes": 3820,
+    "beforeSHA256": "652c15f063c7e0c69961adc7ab87c39ac11e7d6dfe3aaf816c655ec6a40e4f7e",
+    "afterBytes": 3820,
+    "afterSHA256": "652c15f063c7e0c69961adc7ab87c39ac11e7d6dfe3aaf816c655ec6a40e4f7e",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-native-menu/README.md",
+    "beforeBytes": 3620,
+    "beforeSHA256": "d17698ae3179b425d41a3a047c49d20390bcdc854e22d64acffc3712b5e6a435",
+    "afterBytes": 3620,
+    "afterSHA256": "d17698ae3179b425d41a3a047c49d20390bcdc854e22d64acffc3712b5e6a435",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-native-macro/original-observation.h.txt",
+    "beforeBytes": 4925,
+    "beforeSHA256": "28d942ec8ac00c2c6021e44db4b3f94525388ef31cec36344d2189f4874d80c1",
+    "afterBytes": 4925,
+    "afterSHA256": "28d942ec8ac00c2c6021e44db4b3f94525388ef31cec36344d2189f4874d80c1",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-native-macro/apple-header-reproduction.json",
+    "beforeBytes": 5244,
+    "beforeSHA256": "ed7cf0f1eba68c9bf5fce2f8b5fec85581d6b91a90670345f76c3e409ed55266",
+    "afterBytes": 5244,
+    "afterSHA256": "ed7cf0f1eba68c9bf5fce2f8b5fec85581d6b91a90670345f76c3e409ed55266",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-665-theme-tones.test.cjs",
+    "beforeBytes": 13125,
+    "beforeSHA256": "e97317d8df0d3f64116151e561b90c3d0ce6475c7a588cae61f3d329012adacf",
+    "afterBytes": 13125,
+    "afterSHA256": "e97317d8df0d3f64116151e561b90c3d0ce6475c7a588cae61f3d329012adacf",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-settings-ui.test.cjs",
+    "beforeBytes": 45023,
+    "beforeSHA256": "28554a1188405f55d8ba13cf1a4cc6aa2164b4c3b3b6acbe8f4c2788ccd452c6",
+    "afterBytes": 45023,
+    "afterSHA256": "28554a1188405f55d8ba13cf1a4cc6aa2164b4c3b3b6acbe8f4c2788ccd452c6",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-page-tone.cjs",
+    "beforeBytes": 16537,
+    "beforeSHA256": "cbb21d85eaa23d51b91b398d900bc3fc2f3ccc9e5d8f43641a4bae8a7f529d69",
+    "afterBytes": 16537,
+    "afterSHA256": "cbb21d85eaa23d51b91b398d900bc3fc2f3ccc9e5d8f43641a4bae8a7f529d69",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-theme-temperatures-smoke.cjs",
+    "beforeBytes": 11852,
+    "beforeSHA256": "7a507797b291ae3989030a312f754f3eec6cfa9157d6a12ca62a62aa2746c596",
+    "afterBytes": 11852,
+    "afterSHA256": "7a507797b291ae3989030a312f754f3eec6cfa9157d6a12ca62a62aa2746c596",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-665-theme-temperatures-smoke.test.cjs",
+    "beforeBytes": 6329,
+    "beforeSHA256": "48a8c006db3149c69e5aed0e14bf22c9d095e36c7864393b277d7f458cca4fd9",
+    "afterBytes": 6329,
+    "afterSHA256": "48a8c006db3149c69e5aed0e14bf22c9d095e36c7864393b277d7f458cca4fd9",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-theme-temperatures-evidence.py",
+    "beforeBytes": 16237,
+    "beforeSHA256": "1b24c39557a9f412335dabe7952b5c8426ff10126fa63372e55be5eb8214eaed",
+    "afterBytes": 16237,
+    "afterSHA256": "1b24c39557a9f412335dabe7952b5c8426ff10126fa63372e55be5eb8214eaed",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_theme_temperatures.py",
+    "beforeBytes": 13028,
+    "beforeSHA256": "145446fa6840d7681a999c7fbb5bc54bf0ed71df3c4bb1ee52b6cfb28106f2e9",
+    "afterBytes": 13028,
+    "afterSHA256": "145446fa6840d7681a999c7fbb5bc54bf0ed71df3c4bb1ee52b6cfb28106f2e9",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_ui_inventory.py",
+    "beforeBytes": 5657,
+    "beforeSHA256": "a5c6a8724a2a796479ea6e41b275e6d8ce499743fa58bc3283058d98a169f7d6",
+    "afterBytes": 5657,
+    "afterSHA256": "a5c6a8724a2a796479ea6e41b275e6d8ce499743fa58bc3283058d98a169f7d6",
+    "packaged": false
+  },
+  {
+    "path": "tools/fixtures/mouse665-ui-source16-inventory.json",
+    "beforeBytes": 29906,
+    "beforeSHA256": "a0e31635dc883a6b22d1800e5d266fca878603c12fb8e575370fcf82fd560c85",
+    "afterBytes": 29906,
+    "afterSHA256": "a0e31635dc883a6b22d1800e5d266fca878603c12fb8e575370fcf82fd560c85",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-keychain-consent.swift",
+    "beforeBytes": 50266,
+    "beforeSHA256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+    "afterBytes": 50266,
+    "afterSHA256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-keychain-consent.py",
+    "beforeBytes": 28220,
+    "beforeSHA256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e",
+    "afterBytes": 28220,
+    "afterSHA256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-keychain-consent.cjs",
+    "beforeBytes": 15500,
+    "beforeSHA256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+    "afterBytes": 16172,
+    "afterSHA256": "d1ea0fd6eb2ec08fa54db4b07d8aeb7235ee96acefeb1d58a07631b75e3e953b",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-keychain-consent-evidence.py",
+    "beforeBytes": 25495,
+    "beforeSHA256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d",
+    "afterBytes": 25495,
+    "afterSHA256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse665-keychain-consent.test.cjs",
+    "beforeBytes": 12824,
+    "beforeSHA256": "633d9905b94046027bec3083f8f21800783ae24d9c8038141164b5d2d2fac097",
+    "afterBytes": 15216,
+    "afterSHA256": "fcfb723670f1a61a66c911c5aaee38a6b53ae6762e5c3789e5369782a7e80e1c",
+    "packaged": false
+  },
+  {
+    "path": "tools/test_mouse665_keychain_consent.py",
+    "beforeBytes": 41596,
+    "beforeSHA256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea",
+    "afterBytes": 41596,
+    "afterSHA256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-613-smoke.cjs",
+    "beforeBytes": 12727,
+    "beforeSHA256": "17049741b113d278b631fd1f42ad8725bfb9433fca2f2c2502bd38d39fc585a2",
+    "afterBytes": 12727,
+    "afterSHA256": "17049741b113d278b631fd1f42ad8725bfb9433fca2f2c2502bd38d39fc585a2",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-621.test.cjs",
+    "beforeBytes": 26218,
+    "beforeSHA256": "6c70bc7cb3c5ddd369b6c27d21be8192133c5946d47dbff541144e2957fc5b71",
+    "afterBytes": 26218,
+    "afterSHA256": "6c70bc7cb3c5ddd369b6c27d21be8192133c5946d47dbff541144e2957fc5b71",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-smoke-frames.test.cjs",
+    "beforeBytes": 41264,
+    "beforeSHA256": "94e25040de86b8eca92c0f654416ef047cf6f9550f35353389f9a6d86e3d561f",
+    "afterBytes": 41264,
+    "afterSHA256": "94e25040de86b8eca92c0f654416ef047cf6f9550f35353389f9a6d86e3d561f",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse/mouse-612.css",
+    "beforeBytes": 1674,
+    "beforeSHA256": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4",
+    "afterBytes": 1674,
+    "afterSHA256": "c0936daeb756b85f9846a8b12f9e9fdb750f2351acb3a68c817be7cac3b535e4",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-615.css",
+    "beforeBytes": 1599,
+    "beforeSHA256": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f",
+    "afterBytes": 1599,
+    "afterSHA256": "81d5909e9d65a92e5459243bb4f499911549d76c2d9e59b5845a93ec4bd8c38f",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-620.css",
+    "beforeBytes": 7685,
+    "beforeSHA256": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727",
+    "afterBytes": 7685,
+    "afterSHA256": "d2bebad6c51d1b03ae7d965e3318e3a5b286ec6140ed8fe796bb6907ce6c0727",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mouse-628.css",
+    "beforeBytes": 6633,
+    "beforeSHA256": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997",
+    "afterBytes": 6633,
+    "afterSHA256": "0ce04cd7396402e7e0320e9e2ba5b25f60da9927c20ea009d724bb7d6939a997",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/tab-flow.css",
+    "beforeBytes": 785,
+    "beforeSHA256": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269",
+    "afterBytes": 785,
+    "afterSHA256": "daabcc66b3b68495707406cdde1e42551a60dce80c6ea3df17d0a562eadb6269",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/mac-polish.css",
+    "beforeBytes": 3514,
+    "beforeSHA256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "afterBytes": 3514,
+    "afterSHA256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-room-tabs.test.cjs",
+    "beforeBytes": 26571,
+    "beforeSHA256": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522",
+    "afterBytes": 29932,
+    "afterSHA256": "54924ff7dcb6d26cf01de54a0d1b04e673e7b819642f05bd515b9fc2578c4cf3",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen.json",
+    "beforeBytes": 2382316,
+    "beforeSHA256": "f20dd6cfeed51b332bfda2614d7a51a8e404a0bc1fe4b93beebc1cbcdf8c4518",
+    "afterBytes": 2382316,
+    "afterSHA256": "f20dd6cfeed51b332bfda2614d7a51a8e404a0bc1fe4b93beebc1cbcdf8c4518",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/owner-write-failure.json",
+    "beforeBytes": 1335,
+    "beforeSHA256": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb",
+    "afterBytes": 1335,
+    "afterSHA256": "3c9181ea65e0cb1f0b636ca2fe70cfd9bc0f22f61327c4568116d7a924b0aceb",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/package-inspection.json",
+    "beforeBytes": 63603,
+    "beforeSHA256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+    "afterBytes": 63603,
+    "afterSHA256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/original-archive-manifest.json",
+    "beforeBytes": 18146,
+    "beforeSHA256": "ae9c441a070e368db3c81d251409535e996ed1da72511cfe8d96ec78c0cec61d",
+    "afterBytes": 18146,
+    "afterSHA256": "ae9c441a070e368db3c81d251409535e996ed1da72511cfe8d96ec78c0cec61d",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-preview.png",
+    "beforeBytes": 113203,
+    "beforeSHA256": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7",
+    "afterBytes": 113203,
+    "afterSHA256": "b3f5ccf621a00bc9ef0f961a9f9d12704d78c0838ec442cb36f302c134f90ed7",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-preview-display.png",
+    "beforeBytes": 162564,
+    "beforeSHA256": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d",
+    "afterBytes": 162564,
+    "afterSHA256": "6a933c1924437d369d95bf628172259a81eaf115e151bfdc89e4dcd689d8326d",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-preview-shell.png",
+    "beforeBytes": 85271,
+    "beforeSHA256": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f",
+    "afterBytes": 85271,
+    "afterSHA256": "5dc59b1fb45202a0c7a0c3e5101616570422272159392d339b8d84dba691212f",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-underlay.png",
+    "beforeBytes": 83736,
+    "beforeSHA256": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889",
+    "afterBytes": 83736,
+    "afterSHA256": "27135cfdceb28ed4635308625c8f6e40e326e37a3eb9969edd8af31e3a66b889",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-underlay-display.png",
+    "beforeBytes": 132331,
+    "beforeSHA256": "870794c1ca6f1d0f6b0063677265025d9233d1df6ace548cfe4f36ff2d983821",
+    "afterBytes": 132331,
+    "afterSHA256": "870794c1ca6f1d0f6b0063677265025d9233d1df6ace548cfe4f36ff2d983821",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-before.png",
+    "beforeBytes": 8050,
+    "beforeSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "afterBytes": 8050,
+    "afterSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-underlay-attempt-5-page-9-after.png",
+    "beforeBytes": 8050,
+    "beforeSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "afterBytes": 8050,
+    "afterSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-before.png",
+    "beforeBytes": 7164,
+    "beforeSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "afterBytes": 7164,
+    "afterSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/mouse665-fullscreen-sidebar-underlay-attempt-5-page-12-after.png",
+    "beforeBytes": 7164,
+    "beforeSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "afterBytes": 7164,
+    "afterSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/independent-component-review.json",
+    "beforeBytes": 20962,
+    "beforeSHA256": "682195607eb482d2174a902c121227b48b7211278f11aac2902d81f036e42fca",
+    "afterBytes": 20962,
+    "afterSHA256": "682195607eb482d2174a902c121227b48b7211278f11aac2902d81f036e42fca",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/sidebar-mismatches.json",
+    "beforeBytes": 17060,
+    "beforeSHA256": "f293040f959b5fe40ae4bba4b30a720c89c8a4f53138e7edb6f1c50d61cb5d7b",
+    "afterBytes": 17060,
+    "afterSHA256": "f293040f959b5fe40ae4bba4b30a720c89c8a4f53138e7edb6f1c50d61cb5d7b",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source17-owner-drawer/sidebar-corner-localization.json",
+    "beforeBytes": 15770,
+    "beforeSHA256": "26656239ed4d4cc1d9158f7923a21e59e0db08e62ce3b75c495bad1741fab907",
+    "afterBytes": 15770,
+    "afterSHA256": "26656239ed4d4cc1d9158f7923a21e59e0db08e62ce3b75c495bad1741fab907",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen.json",
+    "beforeBytes": 2408171,
+    "beforeSHA256": "f386c159018fac39a6e125f52cf9e401ab9cfeea47f234cdeb4c39fa43ef1f87",
+    "afterBytes": 2408171,
+    "afterSHA256": "f386c159018fac39a6e125f52cf9e401ab9cfeea47f234cdeb4c39fa43ef1f87",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/owner-write-failure.json",
+    "beforeBytes": 1335,
+    "beforeSHA256": "eb74ee2d4042c0f2fbefd66e30952cde876da3c824f8aa434e3df3c3a209fe45",
+    "afterBytes": 1335,
+    "afterSHA256": "eb74ee2d4042c0f2fbefd66e30952cde876da3c824f8aa434e3df3c3a209fe45",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/package-inspection.json",
+    "beforeBytes": 64268,
+    "beforeSHA256": "93710b14cbb408136ae6bf641d595cea9f7202af5b62e90a37e27c69228b015e",
+    "afterBytes": 64268,
+    "afterSHA256": "93710b14cbb408136ae6bf641d595cea9f7202af5b62e90a37e27c69228b015e",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse-631-665-fullscreen-geometry.json",
+    "beforeBytes": 3060,
+    "beforeSHA256": "4c176837404daa017566c9d09baa7f4a0154492dcdcc7a89711c5b4ce0c6310c",
+    "afterBytes": 3060,
+    "afterSHA256": "4c176837404daa017566c9d09baa7f4a0154492dcdcc7a89711c5b4ce0c6310c",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/original-archive-manifest.json",
+    "beforeBytes": 4320,
+    "beforeSHA256": "ef6280e1d278a0c338d7eda3f7c43edb58ded2204751b28f565e2289e3984d2f",
+    "afterBytes": 4320,
+    "afterSHA256": "ef6280e1d278a0c338d7eda3f7c43edb58ded2204751b28f565e2289e3984d2f",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-preview.png",
+    "beforeBytes": 115053,
+    "beforeSHA256": "35b7d2b4a4cd5318d3065c282c02b8accd59717a90e916590e12c80dae5c9923",
+    "afterBytes": 115053,
+    "afterSHA256": "35b7d2b4a4cd5318d3065c282c02b8accd59717a90e916590e12c80dae5c9923",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-preview-display.png",
+    "beforeBytes": 164259,
+    "beforeSHA256": "f8ffc7a015ec6ff14dec89459aabd1ff426d58662401964804551fd03a5f1255",
+    "afterBytes": 164259,
+    "afterSHA256": "f8ffc7a015ec6ff14dec89459aabd1ff426d58662401964804551fd03a5f1255",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-preview-shell.png",
+    "beforeBytes": 86188,
+    "beforeSHA256": "b39badc63c710e84373c60a1178ab511fd9b131a4d3b655c4a316bd6be45cf26",
+    "afterBytes": 86188,
+    "afterSHA256": "b39badc63c710e84373c60a1178ab511fd9b131a4d3b655c4a316bd6be45cf26",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay.png",
+    "beforeBytes": 83804,
+    "beforeSHA256": "5e2bec1bbccb0be91c0b3eabdfab6609f9bd971f1a8d8025b7a16beaf91cd18c",
+    "afterBytes": 83804,
+    "afterSHA256": "5e2bec1bbccb0be91c0b3eabdfab6609f9bd971f1a8d8025b7a16beaf91cd18c",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-display.png",
+    "beforeBytes": 132272,
+    "beforeSHA256": "7bdc57d84835c56d464ace3c06f52c33a3c47d7f73b75508699af962d237812f",
+    "afterBytes": 132272,
+    "afterSHA256": "7bdc57d84835c56d464ace3c06f52c33a3c47d7f73b75508699af962d237812f",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-before.png",
+    "beforeBytes": 8050,
+    "beforeSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "afterBytes": 8050,
+    "afterSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-after.png",
+    "beforeBytes": 8050,
+    "beforeSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "afterBytes": 8050,
+    "afterSHA256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-before.png",
+    "beforeBytes": 7164,
+    "beforeSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "afterBytes": 7164,
+    "afterSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-after.png",
+    "beforeBytes": 7164,
+    "beforeSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "afterBytes": 7164,
+    "afterSHA256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/independent-component-review.json",
+    "beforeBytes": 42732,
+    "beforeSHA256": "35c0e4e44e06c8f4dde26ce426d133995258d7c839d0f51fadea001f9431d114",
+    "afterBytes": 42732,
+    "afterSHA256": "35c0e4e44e06c8f4dde26ce426d133995258d7c839d0f51fadea001f9431d114",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/sidebar-mismatches.json",
+    "beforeBytes": 405488,
+    "beforeSHA256": "f300d601f5bd94b80c6761e1388c5d81b4648e7a1fa2ad786a2d3d66c257e01c",
+    "afterBytes": 405488,
+    "afterSHA256": "f300d601f5bd94b80c6761e1388c5d81b4648e7a1fa2ad786a2d3d66c257e01c",
+    "packaged": false
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-source18-owner-controls/sidebar-control-spatial-analysis.json",
+    "beforeBytes": 3613,
+    "beforeSHA256": "4e642720ac06962e222c4fbfd9b07d311d636ce61f2d4bee54cc740dacdaa03e",
+    "afterBytes": 3613,
+    "afterSHA256": "4e642720ac06962e222c4fbfd9b07d311d636ce61f2d4bee54cc740dacdaa03e",
+    "packaged": false
+  },
+  {
+    "path": "desktop/mouse-extension-defaults.cjs",
+    "beforeBytes": 1423,
+    "beforeSHA256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+    "afterBytes": 1423,
+    "afterSHA256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse/extension-defaults/google-translate.crx",
+    "beforeBytes": 1156366,
+    "beforeSHA256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+    "afterBytes": 1156366,
+    "afterSHA256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-extensions.cjs",
+    "beforeBytes": 15692,
+    "beforeSHA256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+    "afterBytes": 15692,
+    "afterSHA256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+    "packaged": true
+  },
+  {
+    "path": "desktop/mouse-extensions.test.cjs",
+    "beforeBytes": 10625,
+    "beforeSHA256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+    "afterBytes": 10625,
+    "afterSHA256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+    "packaged": false
+  },
+  {
+    "path": "tools/mouse-638-crx-proof.cjs",
+    "beforeBytes": 3478,
+    "beforeSHA256": "5b0ac13325b55faa647f9d02c5c862db5e6e6e276fdef00b3c6788fff54dd829",
+    "afterBytes": 3478,
+    "afterSHA256": "5b0ac13325b55faa647f9d02c5c862db5e6e6e276fdef00b3c6788fff54dd829",
+    "packaged": false
+  }
+]

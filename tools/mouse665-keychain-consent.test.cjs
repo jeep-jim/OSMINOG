@@ -146,3 +146,39 @@ test('the shipped wait refuses first and awaited targets at or beyond the origin
  assert.deepEqual(await until(async()=>({id:'on-time'}),'owned shell',20000,20000),{id:'on-time'});
  assert.match(text,/targets\(shellDeadline\)/);assert.match(text,/Math\.min\(1500,deadline-Date\.now\(\)\)/);
 });
+
+test('actual Source19 Darwin inode bits survive Node signed BigIntStats representation',()=>{
+ const f=fixture();
+ // Original Python-created endpoint identities from Source19. Node22.23.5
+ // carries uv_stat_t.st_ino through int64_t/BigInt64Array into BigIntStats.
+ const original={materialRead:12812794108142975752n,packetRead:16363441625803568801n,packetWrite:4871635168919799658n};
+ for(const [fd,name]of [[7,'materialRead'],[8,'packetRead'],[9,'packetWrite']]){
+  const inode=original[name];f.input.keychainConsent.pipeBinding.endpoints[name].inode=inode.toString();
+  f.stats.get(fd).ino=new BigInt64Array([inode])[0];
+  assert.equal(consent.verifyEndpoint(fd,name,f.input.keychainConsent,{runtime:f.runtime,io:f.sync}),f.input.keychainConsent.pipeBinding.endpoints[name]);
+ }
+ assert.equal(f.stats.get(7).ino,-5633949965566575864n);
+ assert.equal(f.stats.get(8).ino,-2083302447905982815n);
+ assert.equal(f.consume().length,64);assert.deepEqual(f.calls.closed,[7]);
+});
+
+test('every uint64 boundary keeps exact endpoint identity in signed and unsigned representations',()=>{
+ for(const inode of [0n,1n,9223372036854775807n,9223372036854775808n,18446744073709551615n]){
+  const f=fixture();f.input.keychainConsent.pipeBinding.endpoints.materialRead.inode=inode.toString();
+  for(const observed of [inode,new BigInt64Array([inode])[0]]){
+   f.stats.get(7).ino=observed;
+   assert.equal(consent.verifyEndpoint(7,'materialRead',f.input.keychainConsent,{runtime:f.runtime,io:f.sync}).inode,inode.toString());
+  }
+ }
+});
+
+test('signed inode support still rejects changed bits, wrapped aliases and foreign endpoint facts before reading',()=>{
+ const inode=12812794108142975752n,signed=new BigInt64Array([inode])[0];
+ for(const change of [s=>s.ino=signed+1n,s=>s.ino=signed-1n,s=>s.ino=inode+(1n<<64n),s=>s.ino=signed-(1n<<64n),
+  s=>s.ino=Number(inode),s=>s.ino=inode^1n,s=>s.uid=502n,s=>s.dev=1n,s=>s.nlink=1n,s=>s.isFIFO=()=>false]){
+  const f=fixture();f.input.keychainConsent.pipeBinding.endpoints.materialRead.inode=inode.toString();f.stats.get(7).ino=signed;change(f.stats.get(7));
+  let reads=0;f.sync.readSync=()=>{reads++;return 64;};
+  assert.throws(()=>f.consume(),error=>/Inherited private endpoint identity changed/.test(error.message)&&!error.message.includes(f.secret));
+  assert.equal(reads,0);assert.equal(f.calls.spawn.length,0);assert.deepEqual(f.calls.closed,[7]);
+ }
+});

@@ -1,0 +1,12 @@
+test_exact_trusted_sequence_and_partial_pause_replay_without_generation_environment (test_mouse663_input_typing.NativeTyping.test_exact_trusted_sequence_and_partial_pause_replay_without_generation_environment) ... ok
+test_missing_or_unfinished_proof_fails_closed (test_mouse663_input_typing.NativeTyping.test_missing_or_unfinished_proof_fails_closed) ... ok
+test_other_whitespace_positions_raw_proposal_substitution_and_fabricated_rebalance_fail (test_mouse663_input_typing.NativeTyping.test_other_whitespace_positions_raw_proposal_substitution_and_fabricated_rebalance_fail) ... ok
+test_paste_untrusted_foreign_repeated_and_wrong_character_records_are_rejected (test_mouse663_input_typing.NativeTyping.test_paste_untrusted_foreign_repeated_and_wrong_character_records_are_rejected) ... ok
+test_raw_editable_nbsp_and_observed_rebalance_are_retained_without_claiming_an_unseen_conversion (test_mouse663_input_typing.NativeTyping.test_raw_editable_nbsp_and_observed_rebalance_are_retained_without_claiming_an_unseen_conversion) ... ok
+test_stale_prefix_pause_and_unbound_apply_fail (test_mouse663_input_typing.NativeTyping.test_stale_prefix_pause_and_unbound_apply_fail) ... ok
+test_transient_hidden_overlay_lowering_missing_frames_and_clipped_span_are_rejected (test_mouse663_input_typing.NativeTyping.test_transient_hidden_overlay_lowering_missing_frames_and_clipped_span_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK

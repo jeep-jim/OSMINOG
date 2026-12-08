@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "scope": "CI-only retained WebContents reference for the existing post-native-close assertion",
+  "originalArtifact": {
+    "id": 16176204586,
+    "node_id": "MDg6QXJ0aWZhY3QxNjE3NjIwNDU4Ng==",
+    "name": "mouse65-macos-owner-failure-diagnostics-1",
+    "size_in_bytes": 1386303,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176204586",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176204586/zip",
+    "expired": false,
+    "digest": "sha256:3db4178b99b4b6d07cbeb8aaf106ab52b86f7cdb4331d6ed5b63c33126cc951b",
+    "created_at": "2026-12-08T14:34:57Z",
+    "updated_at": "2026-12-08T14:34:57Z",
+    "expires_at": "2026-12-22T14:34:56Z",
+    "workflow_run": {
+      "id": 48077834775,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69"
+    }
+  },
+  "originals": {
+    "mouse665-fullscreen.json": {
+      "archivedAs": "original-mouse665-fullscreen.json.gz",
+      "rawSize": 2686945,
+      "rawSha256": "0a55c039c900d94ba01decde5a96a90ba3844d1f623496962bfcd1d206ae4c81",
+      "archivedSize": 102514,
+      "archivedSha256": "f9ad9fc225ef0080825afae1762e7be83259d58f9720d48b28cecda14b9d776c"
+    },
+    "owner-write-failure.json": {
+      "archivedAs": "original-owner-write-failure.json",
+      "rawSize": 1302,
+      "rawSha256": "987c2265d56a3fc2c8c742ace17eb2395ec22497b496467d53ff31c1a78f2619",
+      "archivedSize": 1302,
+      "archivedSha256": "987c2265d56a3fc2c8c742ace17eb2395ec22497b496467d53ff31c1a78f2619"
+    },
+    "owner-write-exit.json": {
+      "archivedAs": "original-owner-write-exit.json",
+      "rawSize": 1146,
+      "rawSha256": "215f60b9f30e4fd598e8ffacf052b345a52aae37750de02c0c445137b5db5e44",
+      "archivedSize": 1146,
+      "archivedSha256": "215f60b9f30e4fd598e8ffacf052b345a52aae37750de02c0c445137b5db5e44"
+    },
+    "owner-write.log": {
+      "archivedAs": "original-owner-write.log.gz",
+      "rawSize": 45355,
+      "rawSha256": "18217bd82001060e824ef5db76e848e5a641d9d631ab9ff59341884809227f76",
+      "archivedSize": 1016,
+      "archivedSha256": "76025db35cd9b866f457bf60b104cc66a43d45f8d5a38aaf743abec691668a16"
+    },
+    "owner-summary.json": {
+      "archivedAs": "original-owner-summary.json.gz",
+      "rawSize": 69062,
+      "rawSha256": "ae3a475421e268cfca17aafad004de7c218d8cb084aa40ba30e9df638829b033",
+      "archivedSize": 27130,
+      "archivedSha256": "ceddd93e6a60b40a8dbed2c0fa4f7f8c36c5473b4a2e84a26d415511cb2f621e"
+    }
+  },
+  "codePaths": [
+    "desktop/mouse-665-fullscreen-smoke.cjs",
+    "desktop/mouse-room-tabs.test.cjs"
+  ],
+  "originalNegative": {
+    "tests": 1,
+    "failed": 1,
+    "message": "Cannot read properties of undefined (reading 'isDestroyed')"
+  },
+  "focusedPositive": {
+    "tests": 1,
+    "modes": 5,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actualSource19OwnerAccepted": false,
+  "independentSource19CaptureComponentsPassed": 8,
+  "actualSuccessorNativeExecuted": false,
+  "files": {
+    "README.md": {
+      "size": 4092,
+      "sha256": "4d40a4d0106b0e5e9a50d195b97e6c98fba7a39fe154601874c19aee7573c8ec"
+    },
+    "binding.json": {
+      "size": 70078,
+      "sha256": "ebf679876bd6af955a5dcb6cc63bc476cad8e0d4288017e6db618a5b8a0b9ca1"
+    },
+    "components.json": {
+      "size": 13653,
+      "sha256": "ef37f01f7602112fb231c0106456a3e22919dfd78053542cf4aa9b212f7782d9"
+    },
+    "focused-close-original-negative.log": {
+      "size": 908,
+      "sha256": "555c28b2db3e755bf5c183bbc32d11520ede6cdd3c3b3ec9e4606cd0eee3c645"
+    },
+    "focused-close-positive.log": {
+      "size": 218,
+      "sha256": "14d5f0ca31e5475334497f2519eeb17c93ad9ae0868e81aa643408d118796b76"
+    },
+    "original-artifact.json": {
+      "size": 813,
+      "sha256": "ffa7397616637a3b76b4aa65919fb7634911cd236d844a1e5ec69f068a7517d3"
+    },
+    "original-failing-predicate.cjs": {
+      "size": 481,
+      "sha256": "a8e61da9c9b0dc9b547d0b09bf4c0b643d357b64168aa0b68715fd81f04d857d"
+    },
+    "original-members.json": {
+      "size": 8904,
+      "sha256": "3bb54aa67eaa2fef50f0221ad3294e3d2fe4b453d6eb5205ae33da9a8d574b70"
+    },
+    "original-mouse665-fullscreen.json.gz": {
+      "size": 102514,
+      "sha256": "f9ad9fc225ef0080825afae1762e7be83259d58f9720d48b28cecda14b9d776c"
+    },
+    "original-owner-summary.json.gz": {
+      "size": 27130,
+      "sha256": "ceddd93e6a60b40a8dbed2c0fa4f7f8c36c5473b4a2e84a26d415511cb2f621e"
+    },
+    "original-owner-write-exit.json": {
+      "size": 1146,
+      "sha256": "215f60b9f30e4fd598e8ffacf052b345a52aae37750de02c0c445137b5db5e44"
+    },
+    "original-owner-write-failure.json": {
+      "size": 1302,
+      "sha256": "987c2265d56a3fc2c8c742ace17eb2395ec22497b496467d53ff31c1a78f2619"
+    },
+    "original-owner-write.log.gz": {
+      "size": 1016,
+      "sha256": "76025db35cd9b866f457bf60b104cc66a43d45f8d5a38aaf743abec691668a16"
+    },
+    "original-source-hook.cjs": {
+      "size": 606,
+      "sha256": "fd098daa9caa286cad0fd11dcb5350ca6a6b899305f480258645e215e9609e50"
+    },
+    "original-verification.json": {
+      "size": 477,
+      "sha256": "6c5935a61aebe1a649356db2e88591f37eacefc93cca6c18f27899d61e8b616f"
+    },
+    "replay_components.log": {
+      "size": 923,
+      "sha256": "9cfdc13c2c4194acdda914d3ee9a9142894e7467ba63819f79e79df4951736f5"
+    },
+    "replay_components.py": {
+      "size": 4295,
+      "sha256": "962e38d3d3f1a945fc08726917294adf48195391073f32faf54a9ad63628c60d"
+    },
+    "source-closure.json": {
+      "size": 2015,
+      "sha256": "13cf756189feea850e13e647c3de34261961a3a46cf33e7a3f375eb475f6d26f"
+    },
+    "source18-source19-comparison.json": {
+      "size": 10042,
+      "sha256": "858b4d0ae9db952bab7933b2b63dd808979afa61f27a08d3d9fe1638fed7ec3c"
+    }
+  }
+}

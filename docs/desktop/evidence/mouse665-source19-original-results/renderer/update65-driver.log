@@ -1,0 +1,401 @@
+TAP version 13
+# Subtest: the retained660 installed helper reproduces the exact65 alpha failure before any native-material inspection
+ok 1 - the retained660 installed helper reproduces the exact65 alpha failure before any native-material inspection
+  ---
+  duration_ms: 4.119214
+  type: 'test'
+  ...
+# Subtest: foreground observations avoid visible close/title controls and refuse an obstructed tab
+ok 2 - foreground observations avoid visible close/title controls and refuse an obstructed tab
+  ---
+  duration_ms: 0.80917
+  type: 'test'
+  ...
+# Subtest: paint composition includes the actual Settings scrim above the tab without widening tolerance
+ok 3 - paint composition includes the actual Settings scrim above the tab without widening tolerance
+  ---
+  duration_ms: 6.687304
+  type: 'test'
+  ...
+# Subtest: 65 distinguishes an active midpoint fade from inactive translucent cards without dimming foreground
+ok 4 - 65 distinguishes an active midpoint fade from inactive translucent cards without dimming foreground
+  ---
+  duration_ms: 2.698077
+  type: 'test'
+  ...
+# Subtest: actual paint samples obey the same midpoint and transparent last row at DPR1 and DPR2
+ok 5 - actual paint samples obey the same midpoint and transparent last row at DPR1 and DPR2
+  ---
+  duration_ms: 3.283542
+  type: 'test'
+  ...
+# Subtest: 65 native entry uses its successor while the65 package excludes its test modules
+ok 6 - 65 native entry uses its successor while the65 package excludes its test modules
+  ---
+  duration_ms: 2.421789
+  type: 'test'
+  ...
+# Subtest: Source8 and Source9 original failure samples retain the one-byte bound with device-coordinate dithering
+ok 7 - Source8 and Source9 original failure samples retain the one-byte bound with device-coordinate dithering
+  ---
+  duration_ms: 4.712382
+  type: 'test'
+  ...
+# Subtest: Source15 original complete scrim PNGs replay at the unchanged four coordinates and one-byte bound
+ok 8 - Source15 original complete scrim PNGs replay at the unchanged four coordinates and one-byte bound
+  ---
+  duration_ms: 84.807976
+  type: 'test'
+  ...
+# Subtest: Source15 rejects changed visible color and alpha even with compatible integer PNG encodings
+ok 9 - Source15 rejects changed visible color and alpha even with compatible integer PNG encodings
+  ---
+  duration_ms: 5.184783
+  type: 'test'
+  ...
+# Subtest: Source15 zero-factor endpoint requires all four original RGBA bytes
+    # Subtest: one-premultiplied-byte
+    ok 1 - one-premultiplied-byte
+      ---
+      duration_ms: 0.778868
+      type: 'test'
+      ...
+    # Subtest: one-alpha-byte
+    ok 2 - one-alpha-byte
+      ---
+      duration_ms: 0.312522
+      type: 'test'
+      ...
+    1..2
+ok 10 - Source15 zero-factor endpoint requires all four original RGBA bytes
+  ---
+  duration_ms: 1.542733
+  type: 'test'
+  ...
+# Subtest: integer reconstruction accepts pinned ARM64 encoder boundaries and rejects impossible straight bytes
+ok 11 - integer reconstruction accepts pinned ARM64 encoder boundaries and rejects impossible straight bytes
+  ---
+  duration_ms: 54.650151
+  type: 'test'
+  ...
+# Subtest: the fixed Skia dither LUT repeats every eight device pixels without changing alpha or tolerance
+ok 12 - the fixed Skia dither LUT repeats every eight device pixels without changing alpha or tolerance
+  ---
+  duration_ms: 0.161596
+  type: 'test'
+  ...
+# Subtest: 65 selected callback with a visible loupe gets one ordinary movement and still requires actual helper disappearance
+ok 13 - 65 selected callback with a visible loupe gets one ordinary movement and still requires actual helper disappearance
+  ---
+  duration_ms: 6.229513
+  type: 'test'
+  ...
+# Subtest: 65 selection cannot use movement instead of the exact genuine selected callback
+ok 14 - 65 selection cannot use movement instead of the exact genuine selected callback
+  ---
+  duration_ms: 4.962581
+  type: 'test'
+  ...
+# Subtest: 65 selection refuses a still-visible or pointer-following helper without retries
+ok 15 - 65 selection refuses a still-visible or pointer-following helper without retries
+  ---
+  duration_ms: 2.15806
+  type: 'test'
+  ...
+# Subtest: 65 post-selection observation must retain the color, exact settings and live document
+ok 16 - 65 post-selection observation must retain the color, exact settings and live document
+  ---
+  duration_ms: 5.52073
+  type: 'test'
+  ...
+# Subtest: 65 selection never grants another 15 seconds after the real callback
+ok 17 - 65 selection never grants another 15 seconds after the real callback
+  ---
+  duration_ms: 1.228476
+  type: 'test'
+  ...
+# Subtest: separate Darwin inode hashes above 2^53 bind each original endpoint exactly
+ok 18 - separate Darwin inode hashes above 2^53 bind each original endpoint exactly
+  ---
+  duration_ms: 4.332492
+  type: 'test'
+  ...
+# Subtest: foreign creator, rounded inode, non-FIFO or linked descriptor and wrong direction refuse before reading
+ok 19 - foreign creator, rounded inode, non-FIFO or linked descriptor and wrong direction refuse before reading
+  ---
+  duration_ms: 2.520091
+  type: 'test'
+  ...
+# Subtest: ordinary/predecessor/non-CI invocations have no private consent admission
+ok 20 - ordinary/predecessor/non-CI invocations have no private consent admission
+  ---
+  duration_ms: 1.034955
+  type: 'test'
+  ...
+# Subtest: actual bridge passes only the real inherited read FD, writes once and wipes consumed material
+ok 21 - actual bridge passes only the real inherited read FD, writes once and wipes consumed material
+  ---
+  duration_ms: 3.542794
+  type: 'test'
+  ...
+# Subtest: expiry after will-call retains that exact raw ledger without claiming an API return
+ok 22 - expiry after will-call retains that exact raw ledger without claiming an API return
+  ---
+  duration_ms: 2.18784
+  type: 'test'
+  ...
+# Subtest: malformed final stdout still preserves original completed event bytes
+ok 23 - malformed final stdout still preserves original completed event bytes
+  ---
+  duration_ms: 0.955145
+  type: 'test'
+  ...
+# Subtest: nonblocking FIFO EAGAIN stops the helper without a write retry or deadline extension
+ok 24 - nonblocking FIFO EAGAIN stops the helper without a write retry or deadline extension
+  ---
+  duration_ms: 2.131976
+  type: 'test'
+  ...
+# Subtest: ownership, original replacement and candidate/source byte mutations refuse before helper spawn
+ok 25 - ownership, original replacement and candidate/source byte mutations refuse before helper spawn
+  ---
+  duration_ms: 3.478214
+  type: 'test'
+  ...
+# Subtest: private output, wrong scope and incomplete JSONL never become public receipts
+ok 26 - private output, wrong scope and incomplete JSONL never become public receipts
+  ---
+  duration_ms: 0.738182
+  type: 'test'
+  ...
+# Subtest: the shipped wait refuses first and awaited targets at or beyond the original deadline
+ok 27 - the shipped wait refuses first and awaited targets at or beyond the original deadline
+  ---
+  duration_ms: 4.213042
+  type: 'test'
+  ...
+# Subtest: published predecessor registration reads the nested account state without returning credentials
+ok 28 - published predecessor registration reads the nested account state without returning credentials
+  ---
+  duration_ms: 0.935792
+  type: 'test'
+  ...
+# Subtest: flat or incomplete registration responses cannot silently become a signed predecessor
+ok 29 - flat or incomplete registration responses cannot silently become a signed predecessor
+  ---
+  duration_ms: 2.219847
+  type: 'test'
+  ...
+# Subtest: failed installed assertion records locations without exception values or private paths
+ok 30 - failed installed assertion records locations without exception values or private paths
+  ---
+  duration_ms: 0.38203
+  type: 'test'
+  ...
+# Subtest: Source9 immediate dialog assertion rejects a still-pending shipped renderer offer
+ok 31 - Source9 immediate dialog assertion rejects a still-pending shipped renderer offer
+  ---
+  duration_ms: 4.438818
+  type: 'test'
+  ...
+# Subtest: the actual save caller waits through shipped renderer state and overlay work before clicking
+ok 32 - the actual save caller waits through shipped renderer state and overlay work before clicking
+  ---
+  duration_ms: 3.985245
+  type: 'test'
+  ...
+# Subtest: a late candidate does not grant a second deadline for its asynchronous prompt
+ok 33 - a late candidate does not grant a second deadline for its asynchronous prompt
+  ---
+  duration_ms: 25.117359
+  type: 'test'
+  ...
+# Subtest: missing overlay completion or an unavailable Save control expires without clicking
+ok 34 - missing overlay completion or an unavailable Save control expires without clicking
+  ---
+  duration_ms: 34.520183
+  type: 'test'
+  ...
+# Subtest: readiness preserves the strict no-key and no-manager assertions
+ok 35 - readiness preserves the strict no-key and no-manager assertions
+  ---
+  duration_ms: 4.779732
+  type: 'test'
+  ...
+# Subtest: before and after unlock mismatches retain distinguishable sanitized diagnostics
+ok 36 - before and after unlock mismatches retain distinguishable sanitized diagnostics
+  ---
+  duration_ms: 4.647918
+  type: 'test'
+  ...
+# Subtest: startup failure executes the precompiled owned helper once with bounded output and no descriptor
+ok 37 - startup failure executes the precompiled owned helper once with bounded output and no descriptor
+  ---
+  duration_ms: 1.228661
+  type: 'test'
+  ...
+# Subtest: the existing shell deadline invokes observation only on failure, before the existing sample
+ok 38 - the existing shell deadline invokes observation only on failure, before the existing sample
+  ---
+  duration_ms: 0.146285
+  type: 'test'
+  ...
+# Subtest: predecessor and ordinary sessions cannot execute the diagnostic helper
+ok 39 - predecessor and ordinary sessions cannot execute the diagnostic helper
+  ---
+  duration_ms: 1.284281
+  type: 'test'
+  ...
+# Subtest: foreign or exited child, unowned helper and source or binary changes fail without running
+ok 40 - foreign or exited child, unowned helper and source or binary changes fail without running
+  ---
+  duration_ms: 11.232666
+  type: 'test'
+  ...
+# Subtest: own helper expiry retains its completed AX snapshot and excludes command errors and stderr
+ok 41 - own helper expiry retains its completed AX snapshot and excludes command errors and stderr
+  ---
+  duration_ms: 0.739101
+  type: 'test'
+  ...
+# Subtest: foreign owner, changed target and untrusted AX receipts are rejected
+ok 42 - foreign owner, changed target and untrusted AX receipts are rejected
+  ---
+  duration_ms: 8.899649
+  type: 'test'
+  ...
+# Subtest: observer errors and oversized or incomplete output cannot replace the original failure with a new exception
+ok 43 - observer errors and oversized or incomplete output cannot replace the original failure with a new exception
+  ---
+  duration_ms: 1.577741
+  type: 'test'
+  ...
+# Subtest: only actual published Mac64 selects native64
+ok 44 - only actual published Mac64 selects native64
+  ---
+  duration_ms: 2.677949
+  type: 'test'
+  ...
+# Subtest: the serialized installed-window guard accepts64 and rejects unrelated versions
+ok 45 - the serialized installed-window guard accepts64 and rejects unrelated versions
+  ---
+  duration_ms: 5.573374
+  type: 'test'
+  ...
+# Subtest: recorded 47 CI geometry fits without becoming work-area maximized
+ok 46 - recorded 47 CI geometry fits without becoming work-area maximized
+  ---
+  duration_ms: 0.44339
+  type: 'test'
+  ...
+# Subtest: actual preparation algorithm settles a normal inset and validates renderer geometry
+ok 47 - actual preparation algorithm settles a normal inset and validates renderer geometry
+  ---
+  duration_ms: 0.631203
+  type: 'test'
+  ...
+# Subtest: recorded59 persistent zoomed frame is placed before the strict normal-mode readback
+ok 48 - recorded59 persistent zoomed frame is placed before the strict normal-mode readback
+  ---
+  duration_ms: 3.532239
+  type: 'test'
+  ...
+# Subtest: fitting never makes a still-maximized predecessor eligible for native clicks
+ok 49 - fitting never makes a still-maximized predecessor eligible for native clicks
+  ---
+  duration_ms: 2.894502
+  type: 'test'
+  ...
+# Subtest: serialized placement still refuses fullscreen, undersized and offscreen frames
+ok 50 - serialized placement still refuses fullscreen, undersized and offscreen frames
+  ---
+  duration_ms: 3.811062
+  type: 'test'
+  ...
+# Subtest: maximized or invisible predecessor still fails before any native click
+ok 51 - maximized or invisible predecessor still fails before any native click
+  ---
+  duration_ms: 0.228796
+  type: 'test'
+  ...
+# Subtest: unchanged minimum size that cannot fit a normal window fails closed
+ok 52 - unchanged minimum size that cannot fit a normal window fails closed
+  ---
+  duration_ms: 0.332427
+  type: 'test'
+  ...
+# Subtest: profile probe permits only actual Mac64 baseline and Mac65 candidate
+ok 53 - profile probe permits only actual Mac64 baseline and Mac65 candidate
+  ---
+  duration_ms: 1.221297
+  type: 'test'
+  ...
+# Subtest: avatar observer only reads state in the actual published64 test shell
+ok 54 - avatar observer only reads state in the actual published64 test shell
+  ---
+  duration_ms: 1.510088
+  type: 'test'
+  ...
+# Subtest: native first-run preparation observes modal, preserves identity and keeps its own ledger
+ok 55 - native first-run preparation observes modal, preserves identity and keeps its own ledger
+  ---
+  duration_ms: 0.782362
+  type: 'test'
+  ...
+# Subtest: a profile without a pending choice gets no synthetic dismissal or capture
+ok 56 - a profile without a pending choice gets no synthetic dismissal or capture
+  ---
+  duration_ms: 0.313036
+  type: 'test'
+  ...
+# Subtest: a normal open picker or an existing avatar cannot be treated as a first-run offer
+ok 57 - a normal open picker or an existing avatar cannot be treated as a first-run offer
+  ---
+  duration_ms: 0.639931
+  type: 'test'
+  ...
+# Subtest: a pending flag alone does not authorize dismissal without an observed modal
+ok 58 - a pending flag alone does not authorize dismissal without an observed modal
+  ---
+  duration_ms: 0.361111
+  type: 'test'
+  ...
+# Subtest: failed native skip, altered identity and a still-open dialog fail closed
+ok 59 - failed native skip, altered identity and a still-open dialog fail closed
+  ---
+  duration_ms: 0.618554
+  type: 'test'
+  ...
+# Subtest: rejected target diagnostics keep the real clipping reason and open dialog observation
+ok 60 - rejected target diagnostics keep the real clipping reason and open dialog observation
+  ---
+  duration_ms: 0.25985
+  type: 'test'
+  ...
+# Subtest: pending nonmodal refusal retains passive owned state without a post-timeout read or input
+ok 61 - pending nonmodal refusal retains passive owned state without a post-timeout read or input
+  ---
+  duration_ms: 1.886672
+  type: 'test'
+  ...
+# Subtest: optional passive getter failures cannot mask the original pending-modal refusal
+ok 62 - optional passive getter failures cannot mask the original pending-modal refusal
+  ---
+  duration_ms: 2.616653
+  type: 'test'
+  ...
+# Subtest: accepted avatar receipts keep their old observations and completion without passive failure fields
+ok 63 - accepted avatar receipts keep their old observations and completion without passive failure fields
+  ---
+  duration_ms: 5.882015
+  type: 'test'
+  ...
+1..63
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 227.042799

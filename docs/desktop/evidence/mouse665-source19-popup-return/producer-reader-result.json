@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "actualNewHelperAndIndependentReader": true,
+  "portableFixtureOnly": true,
+  "nativeExecuted": false,
+  "result": {
+    "actualOwnerActivation": true,
+    "trustedDOMClaim": false,
+    "singleDeadlineMs": 12000
+  },
+  "originalSource19Refused": "Mouse65 controls: Google popup ordinary native activation evidence missing",
+  "preliminaryHarnessAssertion": "First ad hoc assertion omitted the existing Mouse65 controls: error prefix. The reader had correctly refused; corrected assertion matches the unchanged actual message."
+}

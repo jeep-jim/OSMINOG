@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: Linux without OS thumbnail API decodes bounded file bytes and preserves aspect ratio
+ok 1 - Linux without OS thumbnail API decodes bounded file bytes and preserves aspect ratio
+  ---
+  duration_ms: 7.119393
+  type: 'test'
+  ...
+# Subtest: platform thumbnail API is retained and final portrait preview stays within both bounds
+ok 2 - platform thumbnail API is retained and final portrait preview stays within both bounds
+  ---
+  duration_ms: 1.349473
+  type: 'test'
+  ...
+# Subtest: preview cache invalidates on replaced download bytes and path changes
+ok 3 - preview cache invalidates on replaced download bytes and path changes
+  ---
+  duration_ms: 2.790791
+  type: 'test'
+  ...
+# Subtest: preview rejects unknown, unfinished, non-image, empty, oversized and symlink files before decode
+ok 4 - preview rejects unknown, unfinished, non-image, empty, oversized and symlink files before decode
+  ---
+  duration_ms: 2.418669
+  type: 'test'
+  ...
+# Subtest: replacing an image during thumbnail generation is rejected even with matching size and mtime
+ok 5 - replacing an image during thumbnail generation is rejected even with matching size and mtime
+  ---
+  duration_ms: 1.782801
+  type: 'test'
+  ...
+# Subtest: empty or unbounded decoded images do not reach thumbnail serialization
+ok 6 - empty or unbounded decoded images do not reach thumbnail serialization
+  ---
+  duration_ms: 3.796603
+  type: 'test'
+  ...
+# Subtest: Mac previews use the proportional in-memory decoder and never the fixed-size OS thumbnail
+ok 7 - Mac previews use the proportional in-memory decoder and never the fixed-size OS thumbnail
+  ---
+  duration_ms: 1.93312
+  type: 'test'
+  ...
+# Subtest: Mac thumbnail bounds and decoder failure cannot publish an invalid cached image
+ok 8 - Mac thumbnail bounds and decoder failure cannot publish an invalid cached image
+  ---
+  duration_ms: 4.645615
+  type: 'test'
+  ...
+# Subtest: Mac thumbnail rejects a source replaced during decoding even with matching size and mtime
+ok 9 - Mac thumbnail rejects a source replaced during decoding even with matching size and mtime
+  ---
+  duration_ms: 5.478428
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74.147495

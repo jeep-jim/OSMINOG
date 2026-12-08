@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "wipAndRawLogsLostAtEnvironmentReset": true,
+  "originalIndexMatchedBase": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "priorFinalPythonSession55201ExitCodeRecovered": 0,
+  "priorFinalPythonRedirectLogRecovered": false,
+  "priorFinalNodeExitCodeObservedBeforeReset": 0,
+  "priorFinalNodeRedirectLogRecovered": false,
+  "claimedOldWipByteEquality": false,
+  "reconstruction": "Peer-provided previously observed fragments plus documented final controls; new focused raw logs retained.",
+  "freshFocusedNodeExit": 0,
+  "freshFocusedNodeCases": 6,
+  "freshFocusedPythonExit": 0,
+  "freshFocusedPythonMethods": 3,
+  "actualNativeExecution": false,
+  "originalSource19PreservationCommit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+  "lostOriginalDiagnosisPreviouslyReportedSHA256": "c2cd1151edcf8e79bbeda4f33685ebf9af5d5efbaaed7ee1e19adb325504221a",
+  "replacementDiagnosis": "original-source19-facts.json regenerated from losslessly committed raw originals",
+  "metadataBackup": "/workspace/scratch/a374ff1d4465/source20-popup-recovery/metadata-before-recovery"
+}

@@ -73,10 +73,81 @@ def google_default_case(module=reader, platform='darwin'):
                               'timeOrigin': 1000000, 'readyState': 'complete', 'bodyClass': 'gtx-content', 'bodyText': '2024 Google', 'nodes': nodes},
                       'openInput': click('.mouse-extension-pin[data-id="'+ident+'"]'), 'closeInput': click('#mouse-extensions-button'),
                       'cleanup': {'windowId': 2, 'webContentsId': 10, 'windowDestroyed': True, 'webContentsDestroyed': True, 'registered': False}}
+    if platform == 'darwin':
+        value['popup']['activation'] = google_activation_case(value['popup'], parent)
     return value, extension, parent, images
 
 
+def google_activation_case(popup, parent):
+    """Portable exact lifecycle fixture; no native action or acceptance claim."""
+    start = 1000100;deadline = start+12000;pid = parent['pid'];own = 209;child = 263
+    parent['source'] = {'sha': '4'*40, 'runId': '123', 'attempt': '1'}
+    bounds = {'x': 0, 'y': 0, 'width': 800, 'height': 600};point = {'x': 713, 'y': 13}
+    target = {'selector': '.toolbar .mouse-window-drag-handle', 'count': 1, 'tag': 'DIV', 'connected': True, 'children': 0,
+              'interactive': False, 'exactHit': True, 'visibility': 'visible', 'viewport': {'width': 800, 'height': 600},
+              'bounds': {'x': 700, 'y': 0, 'width': 26, 'height': 26}, 'point': point,
+              'style': {'display': 'block', 'visibility': 'visible', 'opacity': '1', 'pointerEvents': 'auto', 'appRegion': 'drag'}}
+    hit = {'found': True, 'ownedByCurrentProcess': True, 'ownerPID': pid, 'windowNumber': own, 'onScreen': True, 'alpha': 1, 'bounds': bounds}
+    pointer = {'screenX': point['x'], 'screenY': point['y'], 'contentX': point['x'], 'contentY': point['y'], 'windowNumber': own,
+               'frontWindowNumber': own, 'pressedMouseButtons': 0, 'insideContent': True, 'hasHit': True,
+               'ancestors': [{'className': 'RenderWidgetHostViewCocoa', 'inMouseWindow': True}], 'windowServerOwn': hit, 'windowServerTarget': copy.deepcopy(hit)}
+    def state(at, activated):
+        return {'at': at, 'bounds': copy.deepcopy(bounds), 'contentBounds': copy.deepcopy(bounds), 'zoom': 1,
+                'ownerVisible': True, 'ownerFocused': activated, 'popupFocused': not activated,
+                'popupDestroyed': activated, 'contentsDestroyed': activated,
+                'native': {'pid': pid, 'attached': True, 'appActive': True, 'visible': True, 'keyWindow': activated,
+                           'keyWindowNumber': own if activated else child, 'modalWindowNumber': 0, 'attachedSheetWindowNumber': 0, 'pointer': copy.deepcopy(pointer)}}
+    kinds = ['owner-focus', 'popup-blur', 'popup-contents-destroyed', 'popup-closed']
+    events = [{'type': kind, 'at': start+5+i, 'pid': pid, 'windowId': popup['parentWindowId'] if i == 0 else popup['windowId'],
+               'webContentsId': popup['ownerWebContentsId'] if i == 0 else popup['webContentsId']} for i, kind in enumerate(kinds)]
+    popup['openInput'].update(at=start-10, observedAt=start-5)
+    popup['closeInput'].update(at=start+11, observedAt=start+12, absoluteDeadline=deadline,
+                               pointerReadiness={'deadlineAt': deadline, 'completed': True})
+    return {'schema': 1, 'kind': 'owned-popup-native-activation', 'fixtureOnly': True, 'passed': True, 'trustedDOMClaim': False,
+            'pid': pid, 'source': copy.deepcopy(parent['source']), 'startedAt': start, 'deadlineAt': deadline, 'activatedAt': start+10,
+            'completedAt': start+13, 'ownerWindowId': popup['parentWindowId'], 'ownerWebContentsId': popup['ownerWebContentsId'],
+            'popupWindowId': popup['windowId'], 'popupWebContentsId': popup['webContentsId'], 'ownerWindowNumber': own, 'popupWindowNumber': child,
+            'selector': target['selector'], 'observersInstalled': 4, 'observersRemoved': 4, 'events': events,
+            'target': target, 'targetAtPointer': copy.deepcopy(target), 'point': point, 'popupBounds': copy.deepcopy(popup['bounds']),
+            'before': state(start+1, False), 'atPointer': state(start+3, False), 'after': state(start+9, True),
+            'pointer': {'source': 'CGEvent', 'action': 'move', 'point': point, 'at': start+2, 'posted': {'warpResult': 0, 'postAccess': True}},
+            'click': {'source': 'CGEvent', 'action': 'native-window-activation', 'pid': pid, 'point': point, 'at': start+4, 'posted': True, 'trustedDOMClaim': False},
+            'managerInputIndex': parent['nativeInputs'].index(popup['closeInput']), 'managerOpen': True}
+
+
 class PackagedGoogleEvidence(unittest.TestCase):
+    def test_native_activation_requires_owned_hit_actual_lifecycle_and_one_deadline(self):
+        value, extension, parent, images = google_default_case();popup = value['popup']
+        self.assertEqual(reader.verify_google_popup_activation(popup, parent), {'actualOwnerActivation': True, 'trustedDOMClaim': False, 'singleDeadlineMs': 12000})
+        missing = copy.deepcopy(value);missing['popup'].pop('activation')
+        with self.assertRaisesRegex(ValueError, 'native activation evidence missing'):
+            reader.verify_default_google(missing, extension, parent, lambda proof: images[proof['name']])
+        changes = [
+            lambda v: v.update(pid=parent['pid']+1), lambda v: v.update(schema=True), lambda v: v.update(source={}),
+            lambda v: v.update(ownerWindowId=v['popupWindowId']), lambda v: v.update(popupWebContentsId=v['ownerWebContentsId']),
+            lambda v: v['before']['native'].update(keyWindowNumber=v['ownerWindowNumber']),
+            lambda v: v['atPointer']['native']['pointer'].update(frontWindowNumber=999),
+            lambda v: v['atPointer']['native']['pointer']['windowServerTarget'].update(ownerPID=999),
+            lambda v: v['target'].update(interactive=True), lambda v: v['targetAtPointer']['bounds'].update(x=1),
+            lambda v: v['atPointer']['bounds'].update(x=1), lambda v: v['after'].update(ownerFocused=False),
+            lambda v: v['after']['native'].update(keyWindow=False), lambda v: v['after'].update(popupDestroyed=False),
+            lambda v: v['after'].update(contentsDestroyed=False), lambda v: v['events'].pop(),
+            lambda v: v['events'][0].update(windowId=v['popupWindowId']), lambda v: v['events'][1].update(at=v['deadlineAt']+1),
+            lambda v: v.update(deadlineAt=v['deadlineAt']+1), lambda v: v.update(completedAt=v['deadlineAt']),
+            lambda v: v.update(observersRemoved=True), lambda v: v.update(trustedDOMClaim=True),
+            lambda v: v['click'].update(trustedDOMClaim=True), lambda v: v['click'].update(posted=False),
+            lambda v: v.update(managerInputIndex=0), lambda v: v.update(managerOpen=False),
+        ]
+        for change in changes:
+            altered = copy.deepcopy(popup);change(altered['activation'])
+            with self.subTest(change=changes.index(change)), self.assertRaises(ValueError):
+                reader.verify_google_popup_activation(altered, parent)
+        for change in [lambda p: p['closeInput'].update(absoluteDeadline=p['activation']['deadlineAt']+1),
+                       lambda p: p['closeInput']['pointerReadiness'].update(completed=False),
+                       lambda p: p['openInput'].update(observedAt=p['activation']['startedAt']+1)]:
+            altered = copy.deepcopy(popup);change(altered)
+            with self.assertRaises(ValueError): reader.verify_google_popup_activation(altered, parent)
+
     def test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required(self):
         value, extension, parent, images = google_default_case()
         result = reader.verify_default_google(value, extension, parent, lambda proof: images[proof['name']])

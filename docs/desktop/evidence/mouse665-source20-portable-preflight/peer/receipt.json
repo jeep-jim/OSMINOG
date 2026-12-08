@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "decision": "APPROVE_PORTABLE_PREFLIGHT_ONLY",
+  "reviewer": "/root/owner_fullscreen_restore",
+  "sourceHead": "be47e39c96cebbfec112ebe1d1f6444cdbcea8af",
+  "sourceTree": "169bc635f7f91c55015ac4a1e1b2fc14e066bac3",
+  "sourceRoot": "/mouse65-artifacts/source20-prep",
+  "originalOutput": "/mouse65-artifacts/source20-portable-preflight-attempt1",
+  "originalReceipt": {
+    "size": 4174,
+    "sha256": "ca83dd9fbbfb620fcb03261efb858c6c6cb66f09cde2ed6006b0027dacdbf944"
+  },
+  "originalRunner": {
+    "path": "/mouse65-artifacts/source20-prep/docs/desktop/evidence/mouse665-source19-portable-preflight/original/runner.py",
+    "size": 20126,
+    "sha256": "a3227d9f6f44340a4b8f123f35efc469fbd9b488b99ed5a777f0162cc2ce8942"
+  },
+  "retainedRunnerExact": true,
+  "workflow": {
+    "path": ".github/workflows/mouse-macos-ui65.yml",
+    "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+    "exactBlocks": 4,
+    "commandLogMappingExact": true
+  },
+  "fullSourceMap": {
+    "trackedFiles": 4118,
+    "before": {
+      "size": 1448111,
+      "sha256": "ac904cbd3427b1fd247e834d821f6e8e53e092be1f3fb61b801aad61448e2545"
+    },
+    "after": {
+      "size": 1448111,
+      "sha256": "ac904cbd3427b1fd247e834d821f6e8e53e092be1f3fb61b801aad61448e2545"
+    },
+    "mapsIdentical": true,
+    "allCurrentGitBlobsAndSHA256Matched": true,
+    "headStillExactAtEnd": true,
+    "worktreeClean": true
+  },
+  "originalArtifactInventory": {
+    "files": 47,
+    "allSizeSHA256Verified": true,
+    "manifest": {
+      "size": 7319,
+      "sha256": "a1717a5255cadf3e79d9fc86fe259fbc18dcd9adfcbf06452f8c8584d41dea1b"
+    },
+    "copy": {
+      "size": 7319,
+      "sha256": "a1717a5255cadf3e79d9fc86fe259fbc18dcd9adfcbf06452f8c8584d41dea1b"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify retired device runtime and retained profile migration",
+      "returncode": 0,
+      "seconds": 63.512462
+    },
+    {
+      "index": 2,
+      "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+      "returncode": 0,
+      "seconds": 177.574327
+    },
+    {
+      "index": 3,
+      "name": "Verify scoped Mac material fixture and exact restoration",
+      "returncode": 0,
+      "seconds": 0.72004
+    },
+    {
+      "index": 4,
+      "name": "Verify quick panel composition and stateful window controls",
+      "returncode": 0,
+      "seconds": 1.480583
+    }
+  ],
+  "totalSeconds": 244.672644,
+  "originalTestLogs": {
+    "node": 21,
+    "python": 11,
+    "total": 32
+  },
+  "independentTotals": {
+    "node": {
+      "tests": 1458,
+      "pass": 1458,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "expectedLogs": 21,
+      "completeLogs": 21,
+      "totalsCoverAllLogs": true
+    },
+    "python": {
+      "tests": 402,
+      "pass": 402,
+      "fail": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expectedFailures": 0,
+      "unexpectedSuccesses": 0,
+      "expectedLogs": 11,
+      "completeLogs": 11,
+      "totalsCoverAllLogs": true
+    }
+  },
+  "executionTotal": 1860,
+  "independentLogCounts": {
+    "size": 12670,
+    "sha256": "bb717b1ab27d2ac757e762ade06e0df3bdae3dac885995b7ba6c6db54f634c29"
+  },
+  "versions": {
+    "runnerPython": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pyyaml": "6.0.3",
+    "platform": "linux",
+    "node": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "realPath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "stdout": "v24.22.3\n",
+      "stderr": "",
+      "returncode": 0
+    },
+    "python3": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "realPath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "stdout": "Python 3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\n",
+      "stderr": "",
+      "returncode": 0
+    },
+    "bash": {
+      "path": "/usr/bin/bash",
+      "realPath": "/usr/bin/bash",
+      "stdout": "GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  "temporaryFilesBoundBelowOutput": true,
+  "reviewSetup": {
+    "initialStrictCleanGuardRefusal": {
+      "size": 679,
+      "sha256": "d5a624cc5057dfe3d73e31b2c7ae3ae67b32a087d9ffad0938d0a84a0e43ae4b"
+    },
+    "rootOwnedDependencyLinkLifecycle": {
+      "size": 545,
+      "sha256": "c01f7f28acb1c36d9ccbcb24ccc22be1d997f352574ab16f7336c345eee96c0a"
+    },
+    "reviewerChangedCandidateOrLink": false,
+    "strictCleanGuardRetained": true,
+    "originalProjectTestFailure": false,
+    "explanation": "The first independent review stopped at a root-created untracked dependency symlink. Root removed only that symlink after the completed run. The unchanged strict clean guard and the full artifact review then passed; no tests were rerun."
+  },
+  "limits": [
+    "No tests, renderer, native app, OS input or screenshots were executed by this reviewer.",
+    "The original run is portable-only on Linux; no installed macOS, physical-device, release or publication acceptance is implied.",
+    "Totals count test executions in exact workflow invocations; some test files appear in more than one command.",
+    "Original output, candidate files, Git refs and publication pins were not modified."
+  ],
+  "reviewScript": {
+    "size": 13740,
+    "sha256": "7847bc80a32bf1710e5f40856001899b70498053bb945ca0f22352ae6f8376e6"
+  }
+}

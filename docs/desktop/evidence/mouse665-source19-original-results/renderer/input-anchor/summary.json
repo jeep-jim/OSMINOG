@@ -1,0 +1,3759 @@
+{
+  "schema": "mouse62-input-anchor-renderer/v1",
+  "passed": true,
+  "actualInstalledMac": false,
+  "chromiumSandbox": true,
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "sourceFiles": {
+    "desktop/mouse/input-correction.js": "c4da039a5ecef63294c185898f45ae10a483dd8db5d6a7037635f392daadf581",
+    "desktop/mouse/input-language-ui.js": "667a486de7d6cb07972f58dbb9c96ef1d0aa919e8a603ba25fa03378cc9e7ec9",
+    "desktop/mouse/tone-input.css": "f62e2320860f5c134927b39625830834eb753ecc2d9c78fc5f6a3f7be4000542",
+    "desktop/mouse-input-language.cjs": "16ee7a2a369a8434d1723f0316ca0e0693ed323143f856fd553706e90d909b26",
+    "desktop/mouse-page-preload.cjs": "2ea5f91cf8fff37b5c3ccaceaf96bdf3d4d84b55c7e84af975b7f87d3a366a88",
+    "tools/mouse-input-anchor-ui-check.cjs": "db8da87ea77c62822278be888811f2518409eac5c387659b474ddd4d14b1f55b"
+  },
+  "fixtureBoundaries": [
+    "Two owned HTTP frames stand in for native WebContentsViews",
+    "OS input-source adapter unavailable; no system layout changes"
+  ],
+  "sample": "ghbdtn vbh",
+  "replacement": "привет мир",
+  "next": "ghbdtn vbh gj;fkeqcnf",
+  "nextReplacement": "привет мир пожалуйста",
+  "reports": [
+    {
+      "theme": "dark",
+      "first": {
+        "visible": true,
+        "proposal": {
+          "token": "520a343e-e87b-4f92-8fa7-ba27a6d26e42",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 44,
+              "y": 320,
+              "width": 484,
+              "height": 60
+            },
+            "viewport": {
+              "x": 20,
+              "y": 50,
+              "width": 540,
+              "height": 700
+            }
+          }
+        },
+        "field": {
+          "x": 44,
+          "y": 320,
+          "width": 484,
+          "height": 60
+        },
+        "viewport": {
+          "x": 20,
+          "y": 50,
+          "width": 540,
+          "height": 700
+        },
+        "bubble": {
+          "x": 106,
+          "y": 156.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "scrolled": {
+        "visible": true,
+        "proposal": {
+          "token": "520a343e-e87b-4f92-8fa7-ba27a6d26e42",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 44,
+              "y": 270,
+              "width": 484,
+              "height": 60
+            },
+            "viewport": {
+              "x": 20,
+              "y": 50,
+              "width": 540,
+              "height": 700
+            }
+          }
+        },
+        "field": {
+          "x": 44,
+          "y": 270,
+          "width": 484,
+          "height": 60
+        },
+        "viewport": {
+          "x": 20,
+          "y": 50,
+          "width": 540,
+          "height": 700
+        },
+        "bubble": {
+          "x": 106,
+          "y": 106.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "resized": {
+        "visible": true,
+        "proposal": {
+          "token": "520a343e-e87b-4f92-8fa7-ba27a6d26e42",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 69,
+              "y": 270,
+              "width": 444,
+              "height": 60
+            },
+            "viewport": {
+              "x": 45,
+              "y": 50,
+              "width": 500,
+              "height": 650
+            }
+          }
+        },
+        "field": {
+          "x": 69,
+          "y": 270,
+          "width": 444,
+          "height": 60
+        },
+        "viewport": {
+          "x": 45,
+          "y": 50,
+          "width": 500,
+          "height": 650
+        },
+        "bubble": {
+          "x": 111,
+          "y": 106.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "fallback": {
+        "visible": true,
+        "proposal": {
+          "token": "520a343e-e87b-4f92-8fa7-ba27a6d26e42",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 69,
+              "y": 70,
+              "width": 444,
+              "height": 60
+            },
+            "viewport": {
+              "x": 45,
+              "y": 50,
+              "width": 500,
+              "height": 650
+            }
+          }
+        },
+        "field": {
+          "x": 69,
+          "y": 70,
+          "width": 444,
+          "height": 60
+        },
+        "viewport": {
+          "x": 45,
+          "y": 50,
+          "width": 500,
+          "height": 650
+        },
+        "bubble": {
+          "x": 111,
+          "y": 140,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "below",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "accepted": "привет мир",
+      "undo": "ghbdtn vbh",
+      "rejectedText": "ghbdtn vbh",
+      "sameText": {
+        "visible": false,
+        "proposal": null,
+        "bubble": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "renewed": {
+        "visible": true,
+        "proposal": {
+          "token": "4296907c-fcdf-44c7-9fdc-584277f764a7",
+          "original": "ghbdtn vbh gj;fkeqcnf",
+          "replacement": "привет мир пожалуйста",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 69,
+              "y": 270,
+              "width": 444,
+              "height": 60
+            },
+            "viewport": {
+              "x": 45,
+              "y": 50,
+              "width": 500,
+              "height": 650
+            }
+          }
+        },
+        "field": {
+          "x": 69,
+          "y": 270,
+          "width": 444,
+          "height": 60
+        },
+        "viewport": {
+          "x": 45,
+          "y": 50,
+          "width": 500,
+          "height": 650
+        },
+        "bubble": {
+          "x": 111,
+          "y": 106.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "renewedAccepted": "привет мир пожалуйста",
+      "editable": {
+        "visible": true,
+        "proposal": {
+          "token": "0ddf800f-2c8e-4042-996d-b8cbfe895cf2",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest1",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 614,
+              "y": 404,
+              "width": 484,
+              "height": 48
+            },
+            "viewport": {
+              "x": 590,
+              "y": 50,
+              "width": 540,
+              "height": 700
+            }
+          }
+        },
+        "field": {
+          "x": 614,
+          "y": 404,
+          "width": 484,
+          "height": 48
+        },
+        "viewport": {
+          "x": 590,
+          "y": 50,
+          "width": 540,
+          "height": 700
+        },
+        "bubble": {
+          "x": 676,
+          "y": 240.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(74, 53, 103)",
+          "color": "rgb(247, 240, 255)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(142, 200, 165)",
+            "color": "rgb(21, 53, 33)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(223, 177, 137)",
+            "color": "rgb(69, 41, 19)",
+            "border": "0px"
+          }
+        }
+      },
+      "editableAccepted": "привет мир пожалуйста",
+      "staleResult": {
+        "ok": false,
+        "reason": "stale-target"
+      },
+      "continuousTyping": {
+        "theme": "dark",
+        "stage": "passed",
+        "inputMethod": "Playwright keyboard.type, trusted per-character insertText",
+        "reconciliation": "Owned fixture replaces one Text node after the initial proposal frame, preserving host, parent, text and caret",
+        "initial": {
+          "visible": true,
+          "proposal": {
+            "token": "8a95f706-e3fa-42b2-b043-6326786549ac",
+            "original": "ghbdtn",
+            "replacement": "привет",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(74, 53, 103)",
+            "color": "rgb(247, 240, 255)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(142, 200, 165)",
+              "color": "rgb(21, 53, 33)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(223, 177, 137)",
+              "color": "rgb(69, 41, 19)",
+              "border": "0px"
+            }
+          }
+        },
+        "partial": {
+          "visible": true,
+          "proposal": {
+            "token": "962e2161-1317-4f45-9405-55a87ce020de",
+            "original": "ghbdtn v",
+            "replacement": "привет м",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(74, 53, 103)",
+            "color": "rgb(247, 240, 255)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(142, 200, 165)",
+              "color": "rgb(21, 53, 33)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(223, 177, 137)",
+              "color": "rgb(69, 41, 19)",
+              "border": "0px"
+            }
+          }
+        },
+        "staleInitial": {
+          "ok": false,
+          "reason": "stale-target"
+        },
+        "complete": {
+          "visible": true,
+          "proposal": {
+            "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+            "original": "ghbdtn vbh",
+            "replacement": "привет мир",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(74, 53, 103)",
+            "color": "rgb(247, 240, 255)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(142, 200, 165)",
+              "color": "rgb(21, 53, 33)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(223, 177, 137)",
+              "color": "rgb(69, 41, 19)",
+              "border": "0px"
+            }
+          }
+        },
+        "reconciledNode": {
+          "before": "ghbdtn vbh",
+          "after": "ghbdtn vbh",
+          "parent": "DIV",
+          "index": 0,
+          "oldConnected": false,
+          "sameHost": true,
+          "sameParent": true,
+          "offset": 10,
+          "text": "ghbdtn vbh"
+        },
+        "reconciled": {
+          "visible": true,
+          "proposal": {
+            "token": "1622498f-57a6-4d33-b63b-61bb8ac2fed8",
+            "original": "ghbdtn vbh",
+            "replacement": "привет мир",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(74, 53, 103)",
+            "color": "rgb(247, 240, 255)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(142, 200, 165)",
+              "color": "rgb(21, 53, 33)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(223, 177, 137)",
+              "color": "rgb(69, 41, 19)",
+              "border": "0px"
+            }
+          }
+        },
+        "staleReconciled": {
+          "ok": false,
+          "reason": "stale-target"
+        },
+        "timeline": {
+          "frames": [
+            {
+              "phase": "start",
+              "at": 900.6999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8a95f706-e3fa-42b2-b043-6326786549ac",
+              "original": "ghbdtn",
+              "replacement": "привет",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 912.5,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8a95f706-e3fa-42b2-b043-6326786549ac",
+              "original": "ghbdtn",
+              "replacement": "привет",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 929,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "df3fe319-e52b-4d18-9e7c-8f8cc4c5fa7f",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 945.5,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "df3fe319-e52b-4d18-9e7c-8f8cc4c5fa7f",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 962.2999999999302,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "df3fe319-e52b-4d18-9e7c-8f8cc4c5fa7f",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 979,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "df3fe319-e52b-4d18-9e7c-8f8cc4c5fa7f",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 995.8999999999069,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1012.1999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1028.7999999999302,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1045.5,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1062.1999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1078.7999999999302,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1095.6999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "962e2161-1317-4f45-9405-55a87ce020de",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1112.3999999999069,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "e17f7ab5-26d1-417d-80ad-d824d5e896a1",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1129,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "e17f7ab5-26d1-417d-80ad-d824d5e896a1",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1145.3999999999069,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "e17f7ab5-26d1-417d-80ad-d824d5e896a1",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1162.5,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "e17f7ab5-26d1-417d-80ad-d824d5e896a1",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1179.1999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1195.8999999999069,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1212.0999999999767,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1229,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1245.6999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1262.2999999999302,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1279,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1295.6999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1312.3999999999069,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1328.7999999999302,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "ca3559bb-60a1-43f1-bddb-345b967cc239",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1345.6999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "1622498f-57a6-4d33-b63b-61bb8ac2fed8",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 1362.5,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "1622498f-57a6-4d33-b63b-61bb8ac2fed8",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "stop",
+              "at": 1367.8999999999069,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "1622498f-57a6-4d33-b63b-61bb8ac2fed8",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            }
+          ],
+          "attributes": [],
+          "overflow": false
+        },
+        "inputs": [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": " ",
+            "data": null,
+            "text": "ghbdtn"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": " ",
+            "text": "ghbdtn "
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "v",
+            "data": null,
+            "text": "ghbdtn "
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "v",
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "b",
+            "data": null,
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "b",
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "h",
+            "data": null,
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "h",
+            "text": "ghbdtn vbh"
+          }
+        ],
+        "accepted": "привет мир",
+        "applyClick": {
+          "trusted": true,
+          "token": "1622498f-57a6-4d33-b63b-61bb8ac2fed8",
+          "original": "ghbdtn vbh"
+        },
+        "untouched": {
+          "before": [
+            "привет мир пожалуйста",
+            ""
+          ],
+          "after": [
+            "привет мир пожалуйста",
+            ""
+          ]
+        },
+        "undo": "ghbdtn vbh"
+      },
+      "offscreen": {
+        "before": {
+          "visible": true,
+          "proposal": {
+            "token": "e4459b11-62e9-4d79-94ae-e067049f2db3",
+            "original": "ghbdtn vbh",
+            "replacement": "привет мир",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest0",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 69,
+                "y": 270,
+                "width": 444,
+                "height": 60
+              },
+              "viewport": {
+                "x": 45,
+                "y": 50,
+                "width": 500,
+                "height": 650
+              }
+            }
+          },
+          "field": {
+            "x": 69,
+            "y": 270,
+            "width": 444,
+            "height": 60
+          },
+          "viewport": {
+            "x": 45,
+            "y": 50,
+            "width": 500,
+            "height": 650
+          },
+          "bubble": {
+            "x": 111,
+            "y": 106.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(74, 53, 103)",
+            "color": "rgb(247, 240, 255)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(142, 200, 165)",
+              "color": "rgb(21, 53, 33)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(223, 177, 137)",
+              "color": "rgb(69, 41, 19)",
+              "border": "0px"
+            }
+          }
+        },
+        "after": {
+          "visible": false,
+          "proposal": null,
+          "bubble": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(74, 53, 103)",
+            "color": "rgb(247, 240, 255)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(142, 200, 165)",
+              "color": "rgb(21, 53, 33)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(223, 177, 137)",
+              "color": "rgb(69, 41, 19)",
+              "border": "0px"
+            }
+          }
+        }
+      },
+      "passwordUnchanged": "ghbdtn vbh",
+      "readOnlyUnchanged": "ghbdtn",
+      "inputs": [
+        [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир",
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "z",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "historyUndo",
+            "key": "",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh gj;fkeqcnf",
+            "text": "ghbdtn vbh gj;fkeqcnf"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир пожалуйста",
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Delete",
+            "data": null,
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "deleteContentForward",
+            "key": "",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          }
+        ],
+        [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn",
+            "text": "ghbdtn"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": " ",
+            "data": null,
+            "text": "ghbdtn"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": " ",
+            "text": "ghbdtn "
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "v",
+            "data": null,
+            "text": "ghbdtn "
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "v",
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "b",
+            "data": null,
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "b",
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "h",
+            "data": null,
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "h",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир",
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "z",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "historyUndo",
+            "key": "",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh gj;fkeqcnf",
+            "text": "ghbdtn vbh gj;fkeqcnf"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир пожалуйста",
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "password",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "password",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "password",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          }
+        ]
+      ]
+    },
+    {
+      "theme": "light",
+      "first": {
+        "visible": true,
+        "proposal": {
+          "token": "48aa365e-f84c-4dcb-b489-cd02db5826c5",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 44,
+              "y": 320,
+              "width": 484,
+              "height": 60
+            },
+            "viewport": {
+              "x": 20,
+              "y": 50,
+              "width": 540,
+              "height": 700
+            }
+          }
+        },
+        "field": {
+          "x": 44,
+          "y": 320,
+          "width": 484,
+          "height": 60
+        },
+        "viewport": {
+          "x": 20,
+          "y": 50,
+          "width": 540,
+          "height": 700
+        },
+        "bubble": {
+          "x": 106,
+          "y": 156.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "scrolled": {
+        "visible": true,
+        "proposal": {
+          "token": "48aa365e-f84c-4dcb-b489-cd02db5826c5",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 44,
+              "y": 270,
+              "width": 484,
+              "height": 60
+            },
+            "viewport": {
+              "x": 20,
+              "y": 50,
+              "width": 540,
+              "height": 700
+            }
+          }
+        },
+        "field": {
+          "x": 44,
+          "y": 270,
+          "width": 484,
+          "height": 60
+        },
+        "viewport": {
+          "x": 20,
+          "y": 50,
+          "width": 540,
+          "height": 700
+        },
+        "bubble": {
+          "x": 106,
+          "y": 106.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "resized": {
+        "visible": true,
+        "proposal": {
+          "token": "48aa365e-f84c-4dcb-b489-cd02db5826c5",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 69,
+              "y": 270,
+              "width": 444,
+              "height": 60
+            },
+            "viewport": {
+              "x": 45,
+              "y": 50,
+              "width": 500,
+              "height": 650
+            }
+          }
+        },
+        "field": {
+          "x": 69,
+          "y": 270,
+          "width": 444,
+          "height": 60
+        },
+        "viewport": {
+          "x": 45,
+          "y": 50,
+          "width": 500,
+          "height": 650
+        },
+        "bubble": {
+          "x": 111,
+          "y": 106.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "fallback": {
+        "visible": true,
+        "proposal": {
+          "token": "48aa365e-f84c-4dcb-b489-cd02db5826c5",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 69,
+              "y": 70,
+              "width": 444,
+              "height": 60
+            },
+            "viewport": {
+              "x": 45,
+              "y": 50,
+              "width": 500,
+              "height": 650
+            }
+          }
+        },
+        "field": {
+          "x": 69,
+          "y": 70,
+          "width": 444,
+          "height": 60
+        },
+        "viewport": {
+          "x": 45,
+          "y": 50,
+          "width": 500,
+          "height": 650
+        },
+        "bubble": {
+          "x": 111,
+          "y": 140,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "below",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "accepted": "привет мир",
+      "undo": "ghbdtn vbh",
+      "rejectedText": "ghbdtn vbh",
+      "sameText": {
+        "visible": false,
+        "proposal": null,
+        "bubble": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "renewed": {
+        "visible": true,
+        "proposal": {
+          "token": "c70e10ee-e79f-46f6-abab-cdeb6ac9ea2a",
+          "original": "ghbdtn vbh gj;fkeqcnf",
+          "replacement": "привет мир пожалуйста",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest0",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 69,
+              "y": 270,
+              "width": 444,
+              "height": 60
+            },
+            "viewport": {
+              "x": 45,
+              "y": 50,
+              "width": 500,
+              "height": 650
+            }
+          }
+        },
+        "field": {
+          "x": 69,
+          "y": 270,
+          "width": 444,
+          "height": 60
+        },
+        "viewport": {
+          "x": 45,
+          "y": 50,
+          "width": 500,
+          "height": 650
+        },
+        "bubble": {
+          "x": 111,
+          "y": 106.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "renewedAccepted": "привет мир пожалуйста",
+      "editable": {
+        "visible": true,
+        "proposal": {
+          "token": "1e6bdd6a-e026-4a79-8c2b-477b20712537",
+          "original": "ghbdtn vbh",
+          "replacement": "привет мир",
+          "from": "en",
+          "to": "ru",
+          "source": "page",
+          "pageId": "guest1",
+          "desktopId": "fixture-room",
+          "anchor": {
+            "field": {
+              "x": 614,
+              "y": 404,
+              "width": 484,
+              "height": 48
+            },
+            "viewport": {
+              "x": 590,
+              "y": 50,
+              "width": 540,
+              "height": 700
+            }
+          }
+        },
+        "field": {
+          "x": 614,
+          "y": 404,
+          "width": 484,
+          "height": 48
+        },
+        "viewport": {
+          "x": 590,
+          "y": 50,
+          "width": 540,
+          "height": 700
+        },
+        "bubble": {
+          "x": 676,
+          "y": 240.109375,
+          "width": 360,
+          "height": 153.890625
+        },
+        "placement": "above",
+        "style": {
+          "background": "rgb(232, 218, 250)",
+          "color": "rgb(45, 33, 69)",
+          "border": "0px",
+          "accept": {
+            "text": "Применить",
+            "background": "rgb(185, 225, 200)",
+            "color": "rgb(23, 60, 39)",
+            "border": "0px"
+          },
+          "reject": {
+            "text": "Отменить",
+            "background": "rgb(243, 206, 176)",
+            "color": "rgb(86, 50, 21)",
+            "border": "0px"
+          }
+        }
+      },
+      "editableAccepted": "привет мир пожалуйста",
+      "staleResult": {
+        "ok": false,
+        "reason": "stale-target"
+      },
+      "continuousTyping": {
+        "theme": "light",
+        "stage": "passed",
+        "inputMethod": "Playwright keyboard.type, trusted per-character insertText",
+        "reconciliation": "Owned fixture replaces one Text node after the initial proposal frame, preserving host, parent, text and caret",
+        "initial": {
+          "visible": true,
+          "proposal": {
+            "token": "5904a0fe-b588-4ca9-a707-38527683db60",
+            "original": "ghbdtn",
+            "replacement": "привет",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(232, 218, 250)",
+            "color": "rgb(45, 33, 69)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(185, 225, 200)",
+              "color": "rgb(23, 60, 39)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(243, 206, 176)",
+              "color": "rgb(86, 50, 21)",
+              "border": "0px"
+            }
+          }
+        },
+        "partial": {
+          "visible": true,
+          "proposal": {
+            "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+            "original": "ghbdtn v",
+            "replacement": "привет м",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(232, 218, 250)",
+            "color": "rgb(45, 33, 69)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(185, 225, 200)",
+              "color": "rgb(23, 60, 39)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(243, 206, 176)",
+              "color": "rgb(86, 50, 21)",
+              "border": "0px"
+            }
+          }
+        },
+        "staleInitial": {
+          "ok": false,
+          "reason": "stale-target"
+        },
+        "complete": {
+          "visible": true,
+          "proposal": {
+            "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+            "original": "ghbdtn vbh",
+            "replacement": "привет мир",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(232, 218, 250)",
+            "color": "rgb(45, 33, 69)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(185, 225, 200)",
+              "color": "rgb(23, 60, 39)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(243, 206, 176)",
+              "color": "rgb(86, 50, 21)",
+              "border": "0px"
+            }
+          }
+        },
+        "reconciledNode": {
+          "before": "ghbdtn vbh",
+          "after": "ghbdtn vbh",
+          "parent": "DIV",
+          "index": 0,
+          "oldConnected": false,
+          "sameHost": true,
+          "sameParent": true,
+          "offset": 10,
+          "text": "ghbdtn vbh"
+        },
+        "reconciled": {
+          "visible": true,
+          "proposal": {
+            "token": "43cee6f2-4b80-439e-b192-cf1a9bfdc139",
+            "original": "ghbdtn vbh",
+            "replacement": "привет мир",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest1",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 614,
+                "y": 404,
+                "width": 484,
+                "height": 48
+              },
+              "viewport": {
+                "x": 590,
+                "y": 50,
+                "width": 540,
+                "height": 700
+              }
+            }
+          },
+          "field": {
+            "x": 614,
+            "y": 404,
+            "width": 484,
+            "height": 48
+          },
+          "viewport": {
+            "x": 590,
+            "y": 50,
+            "width": 540,
+            "height": 700
+          },
+          "bubble": {
+            "x": 676,
+            "y": 240.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(232, 218, 250)",
+            "color": "rgb(45, 33, 69)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(185, 225, 200)",
+              "color": "rgb(23, 60, 39)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(243, 206, 176)",
+              "color": "rgb(86, 50, 21)",
+              "border": "0px"
+            }
+          }
+        },
+        "staleReconciled": {
+          "ok": false,
+          "reason": "stale-target"
+        },
+        "timeline": {
+          "frames": [
+            {
+              "phase": "start",
+              "at": 2550.1999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "5904a0fe-b588-4ca9-a707-38527683db60",
+              "original": "ghbdtn",
+              "replacement": "привет",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2562.1999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "5904a0fe-b588-4ca9-a707-38527683db60",
+              "original": "ghbdtn",
+              "replacement": "привет",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2578.899999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "64cfb003-af6b-425b-a9c3-7302a8da10fd",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2595.5,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "64cfb003-af6b-425b-a9c3-7302a8da10fd",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2612.399999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "64cfb003-af6b-425b-a9c3-7302a8da10fd",
+              "original": "ghbdtn ",
+              "replacement": "привет ",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2629,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2645.6999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2662.29999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2678.899999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2695.79999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2712.29999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2729.0999999999767,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2745.79999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "8eb0ccc5-4cde-4c10-ba65-41d4d68fea80",
+              "original": "ghbdtn v",
+              "replacement": "привет м",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2762.399999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "99805100-4482-4b13-9c9c-bb7a7ec88288",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2779,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "99805100-4482-4b13-9c9c-bb7a7ec88288",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2795.79999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "99805100-4482-4b13-9c9c-bb7a7ec88288",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2812.5999999999767,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "99805100-4482-4b13-9c9c-bb7a7ec88288",
+              "original": "ghbdtn vb",
+              "replacement": "привет ми",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2829.0999999999767,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2845.399999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2862.1999999999534,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2879,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2895.79999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2912.29999999993,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2928.899999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2945.399999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2962.399999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2978.899999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 2995.5999999999767,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "43cee6f2-4b80-439e-b192-cf1a9bfdc139",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "frame",
+              "at": 3012.0999999999767,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "43cee6f2-4b80-439e-b192-cf1a9bfdc139",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            },
+            {
+              "phase": "stop",
+              "at": 3017.399999999907,
+              "sameNode": true,
+              "hidden": false,
+              "display": "block",
+              "visibility": "visible",
+              "opacity": 1,
+              "width": 360,
+              "height": 153.890625,
+              "token": "43cee6f2-4b80-439e-b192-cf1a9bfdc139",
+              "original": "ghbdtn vbh",
+              "replacement": "привет мир",
+              "pageId": "guest1",
+              "desktopId": "fixture-room"
+            }
+          ],
+          "attributes": [],
+          "overflow": false
+        },
+        "inputs": [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": " ",
+            "data": null,
+            "text": "ghbdtn"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": " ",
+            "text": "ghbdtn "
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "v",
+            "data": null,
+            "text": "ghbdtn "
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "v",
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "b",
+            "data": null,
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "b",
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "h",
+            "data": null,
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "h",
+            "text": "ghbdtn vbh"
+          }
+        ],
+        "accepted": "привет мир",
+        "applyClick": {
+          "trusted": true,
+          "token": "43cee6f2-4b80-439e-b192-cf1a9bfdc139",
+          "original": "ghbdtn vbh"
+        },
+        "untouched": {
+          "before": [
+            "привет мир пожалуйста",
+            ""
+          ],
+          "after": [
+            "привет мир пожалуйста",
+            ""
+          ]
+        },
+        "undo": "ghbdtn vbh"
+      },
+      "offscreen": {
+        "before": {
+          "visible": true,
+          "proposal": {
+            "token": "5e34f5bc-917a-405a-9c08-fc85b848f6c9",
+            "original": "ghbdtn vbh",
+            "replacement": "привет мир",
+            "from": "en",
+            "to": "ru",
+            "source": "page",
+            "pageId": "guest0",
+            "desktopId": "fixture-room",
+            "anchor": {
+              "field": {
+                "x": 69,
+                "y": 270,
+                "width": 444,
+                "height": 60
+              },
+              "viewport": {
+                "x": 45,
+                "y": 50,
+                "width": 500,
+                "height": 650
+              }
+            }
+          },
+          "field": {
+            "x": 69,
+            "y": 270,
+            "width": 444,
+            "height": 60
+          },
+          "viewport": {
+            "x": 45,
+            "y": 50,
+            "width": 500,
+            "height": 650
+          },
+          "bubble": {
+            "x": 111,
+            "y": 106.109375,
+            "width": 360,
+            "height": 153.890625
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(232, 218, 250)",
+            "color": "rgb(45, 33, 69)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(185, 225, 200)",
+              "color": "rgb(23, 60, 39)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(243, 206, 176)",
+              "color": "rgb(86, 50, 21)",
+              "border": "0px"
+            }
+          }
+        },
+        "after": {
+          "visible": false,
+          "proposal": null,
+          "bubble": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "placement": "above",
+          "style": {
+            "background": "rgb(232, 218, 250)",
+            "color": "rgb(45, 33, 69)",
+            "border": "0px",
+            "accept": {
+              "text": "Применить",
+              "background": "rgb(185, 225, 200)",
+              "color": "rgb(23, 60, 39)",
+              "border": "0px"
+            },
+            "reject": {
+              "text": "Отменить",
+              "background": "rgb(243, 206, 176)",
+              "color": "rgb(86, 50, 21)",
+              "border": "0px"
+            }
+          }
+        }
+      },
+      "passwordUnchanged": "ghbdtn vbh",
+      "readOnlyUnchanged": "ghbdtn",
+      "inputs": [
+        [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир",
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "z",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "historyUndo",
+            "key": "",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh gj;fkeqcnf",
+            "text": "ghbdtn vbh gj;fkeqcnf"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир пожалуйста",
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Delete",
+            "data": null,
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "deleteContentForward",
+            "key": "",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "field",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": ""
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "field",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          }
+        ],
+        [
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn",
+            "text": "ghbdtn"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": " ",
+            "data": null,
+            "text": "ghbdtn"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": " ",
+            "text": "ghbdtn "
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "v",
+            "data": null,
+            "text": "ghbdtn "
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "v",
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "b",
+            "data": null,
+            "text": "ghbdtn v"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "b",
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "h",
+            "data": null,
+            "text": "ghbdtn vb"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "h",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир",
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "z",
+            "data": null,
+            "text": "привет мир"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "historyUndo",
+            "key": "",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh gj;fkeqcnf",
+            "text": "ghbdtn vbh gj;fkeqcnf"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "editor",
+            "inputType": "insertText",
+            "key": "",
+            "data": "привет мир пожалуйста",
+            "text": "привет мир пожалуйста"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "password",
+            "inputType": "",
+            "key": "Control",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "target": "password",
+            "inputType": "",
+            "key": "A",
+            "data": null,
+            "text": "ghbdtn vbh"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "password",
+            "inputType": "insertText",
+            "key": "",
+            "data": "ghbdtn vbh",
+            "text": "ghbdtn vbh"
+          }
+        ]
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "input-dark-above.png",
+      "size": 25158,
+      "sha256": "31bbda2ca5c8fc9a4cefe4dd662ee0a19e0e1a6843cf0d9217f33b507279a060",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "name": "input-dark-editable.png",
+      "size": 30268,
+      "sha256": "327e8dd049c0a0d51d765523aee6e8367281dbb8f70d4e74e51f77bfaac228fc",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "name": "input-light-above.png",
+      "size": 28473,
+      "sha256": "02669c20f44d83cf5fbc3b55958c453fd266de30da537ab5a59b35e215fc1eb4",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "name": "input-light-editable.png",
+      "size": 29852,
+      "sha256": "123b1486692ffaddb15858adf099af4b0d3e8bed8fd64536de27cd6fe28cfb53",
+      "width": 1200,
+      "height": 900
+    }
+  ],
+  "calls": [
+    {
+      "action": "state",
+      "args": {}
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "520a343e-e87b-4f92-8fa7-ba27a6d26e42"
+      }
+    },
+    {
+      "action": "reject",
+      "args": {
+        "token": "6d0b9ea8-812a-445b-8994-cc6020bfcfe0"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "4296907c-fcdf-44c7-9fdc-584277f764a7"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "8a95f706-e3fa-42b2-b043-6326786549ac"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "ca3559bb-60a1-43f1-bddb-345b967cc239"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "1622498f-57a6-4d33-b63b-61bb8ac2fed8"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "0ddf800f-2c8e-4042-996d-b8cbfe895cf2"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "8aa824a6-9823-4ff4-833f-5e714529fda0"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "48aa365e-f84c-4dcb-b489-cd02db5826c5"
+      }
+    },
+    {
+      "action": "reject",
+      "args": {
+        "token": "872b08be-9587-4429-922e-6971a57556b1"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "c70e10ee-e79f-46f6-abab-cdeb6ac9ea2a"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "5904a0fe-b588-4ca9-a707-38527683db60"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "18503938-ff9e-485f-b8d4-b7f9465fc9be"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "43cee6f2-4b80-439e-b192-cf1a9bfdc139"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "1e6bdd6a-e026-4a79-8c2b-477b20712537"
+      }
+    },
+    {
+      "action": "accept",
+      "args": {
+        "token": "1197a7ab-7a72-48de-8092-922fac87cb3c"
+      }
+    }
+  ],
+  "errors": []
+}

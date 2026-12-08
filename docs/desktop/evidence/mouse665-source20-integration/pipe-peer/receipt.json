@@ -1,0 +1,303 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "scope": "Read-only exact source/identity/original evidence review; no test-suite or native execution",
+  "commit": "0b6348ee0a91de4ae506f12bac85b1c04a14aafd",
+  "tree": "c0c892371c97cf3cdfad6c04d17dbb195c571816",
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "manifest": {
+    "files": 24,
+    "bytes": 594027,
+    "allImmutableGitBytesMatched": true,
+    "recursiveSetComplete": true,
+    "entries": [
+      {
+        "path": "README.md",
+        "bytes": 3984,
+        "sha256": "459b69bfbae80c27fe993097c6ae43bf6c8890fab0d567752a46c8020e917237"
+      },
+      {
+        "path": "fixed-regressions.json",
+        "bytes": 549,
+        "sha256": "9c5b94eb623bd4e593ae512016ae18c5428f427eee16345ff769c7c908069a8b"
+      },
+      {
+        "path": "fixed-regressions.log",
+        "bytes": 1461,
+        "sha256": "9ffc44a8eb376bcac9b9d94629e9cd54122252ccf053712b2e1c9f0b5cf038c3"
+      },
+      {
+        "path": "original-account-upgrade-keychain-admit.json",
+        "bytes": 1876,
+        "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+      },
+      {
+        "path": "original-account-upgrade-keychain.json",
+        "bytes": 10916,
+        "sha256": "1f87954121acd14a1e21dcde94a6d3ac759d4fc6557e5ad1dba10a890daee317"
+      },
+      {
+        "path": "original-account-upgrade65.json",
+        "bytes": 1575,
+        "sha256": "b981ca3d7d5096b0f6a91766817b64af1f5ee65b8caa0b77d29e33270b182994"
+      },
+      {
+        "path": "original-account-upgrade65.log",
+        "bytes": 51,
+        "sha256": "fc6968d0ab32d9b2d6d77c2301a81b777d575928f09a207ae7b396bd4168de5a"
+      },
+      {
+        "path": "original-regressions.json",
+        "bytes": 575,
+        "sha256": "3e12a6b70ff3163994d174db8ffe559456724899de18539a866a5a18f7c77063"
+      },
+      {
+        "path": "original-with-new-regressions.log",
+        "bytes": 3321,
+        "sha256": "70ffacfbc05d82ad55883fb1af05da23d766c127d79cf519f8cd7c286fdaeda6"
+      },
+      {
+        "path": "portable-node-stat-representation.cjs",
+        "bytes": 1103,
+        "sha256": "be8e7441d15ddd5d4eb668fa54015e5c79b28bb968efdecf186d4d9c85b00e9e"
+      },
+      {
+        "path": "portable-node-stat-representation.json",
+        "bytes": 1179,
+        "sha256": "16c228099693caad2084cf5af7ea0a56e4c127d2f69695992194b5134e58eb50"
+      },
+      {
+        "path": "preserve.py",
+        "bytes": 5479,
+        "sha256": "892e6f805553128f639ffc18f48c965040795108f268255f0814a357a5dec05b"
+      },
+      {
+        "path": "primary/LICENSE",
+        "bytes": 145485,
+        "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4"
+      },
+      {
+        "path": "primary/deps__uv__include__uv.h",
+        "bytes": 72810,
+        "sha256": "fddec8c096616675b4578d85222663c8624dce3ee67f5be1c33ba83eb02a827c"
+      },
+      {
+        "path": "primary/lib__internal__fs__utils.js",
+        "bytes": 27298,
+        "sha256": "bd9f6e21d625098ee54c80180acef3d1ea66b126c8b30f031defe431538cd6da"
+      },
+      {
+        "path": "primary/manifest.json",
+        "bytes": 2636,
+        "sha256": "278f4e70f35ab13f087994e803f68d6fa703155795638054f213029da693930a"
+      },
+      {
+        "path": "primary/ref.json",
+        "bytes": 329,
+        "sha256": "c1f42e4ee63906ea8abd1de08561a16465cb22f2d186eb128842c0dafec00dce"
+      },
+      {
+        "path": "primary/src__aliased_buffer.h",
+        "bytes": 6393,
+        "sha256": "f5aec5e5b138e4ef31f0ce223eb10a0fbd0a39ea57615c8ca6bd137bf4a9157e"
+      },
+      {
+        "path": "primary/src__node_file-inl.h",
+        "bytes": 14569,
+        "sha256": "156324a5920721a29576e2a4fa72db791652e64f5cbf1f93b83f907aaeb3cb24"
+      },
+      {
+        "path": "primary/src__node_file.cc",
+        "bytes": 137052,
+        "sha256": "d9bd85b74171f392d96217ca5e1fbf522b504c2cb94f0f84965ebd4ceee9ef06"
+      },
+      {
+        "path": "primary/src__node_file.h",
+        "bytes": 17067,
+        "sha256": "4d61c44826f0d6d25068b9f5006f2566bef6f0c72a21fcb24633e74e354ff99b"
+      },
+      {
+        "path": "primary/tag.json",
+        "bytes": 1762,
+        "sha256": "a1a84b969bbe9a9e3cc854307982c285885e8898f559f30919207a7199c9fcf8"
+      },
+      {
+        "path": "receipt.json",
+        "bytes": 3469,
+        "sha256": "767d48f7c56146a3e025e8b04efe0ba530dc9da64f147f4c12cc1782300f9aff"
+      },
+      {
+        "path": "source-closure.json",
+        "bytes": 133088,
+        "sha256": "eb41f64c0fb0ab2236cdb0f9ed36317c5fbdab678d7fdafe77a26ae10bc15b88"
+      }
+    ]
+  },
+  "primary": {
+    "repository": "nodejs/node",
+    "tag": "refs/tags/v22.23.5",
+    "tagObject": "7f419acfafbd284978a13f7d65487ed3f98f523f",
+    "commit": "60553651579ec33ca1aef9e1eedab2c3855f1f7e",
+    "sevenGitBlobAndSHA256Matches": [
+      {
+        "path": "src/node_file.cc",
+        "gitBlob": "efa43d015764b3ec4018b236ecf61da60c21fd33",
+        "sha256": "d9bd85b74171f392d96217ca5e1fbf522b504c2cb94f0f84965ebd4ceee9ef06"
+      },
+      {
+        "path": "src/node_file.h",
+        "gitBlob": "bdad1ae25f4892cbbfd8cc30c4d8b4a6f600edbc",
+        "sha256": "4d61c44826f0d6d25068b9f5006f2566bef6f0c72a21fcb24633e74e354ff99b"
+      },
+      {
+        "path": "lib/internal/fs/utils.js",
+        "gitBlob": "91658d6cb61ea74cc9371391b6b0ea5d9b162fca",
+        "sha256": "bd9f6e21d625098ee54c80180acef3d1ea66b126c8b30f031defe431538cd6da"
+      },
+      {
+        "path": "src/node_file-inl.h",
+        "gitBlob": "cc7ed2166aef7d91531047615c3e5f13dcfa5602",
+        "sha256": "156324a5920721a29576e2a4fa72db791652e64f5cbf1f93b83f907aaeb3cb24"
+      },
+      {
+        "path": "src/aliased_buffer.h",
+        "gitBlob": "8e988bcb010d1057ab21f911a50515c2ac70e498",
+        "sha256": "f5aec5e5b138e4ef31f0ce223eb10a0fbd0a39ea57615c8ca6bd137bf4a9157e"
+      },
+      {
+        "path": "deps/uv/include/uv.h",
+        "gitBlob": "938e998fdc54d17c8d0d4b1949087b968044829f",
+        "sha256": "fddec8c096616675b4578d85222663c8624dce3ee67f5be1c33ba83eb02a827c"
+      },
+      {
+        "path": "LICENSE",
+        "gitBlob": "a640a1f4708257449c53645022c8762488d7261f",
+        "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4"
+      }
+    ],
+    "provenance": "Retained official API ref/tag and original files, no new network fetch"
+  },
+  "source": {
+    "ownedCount": 509,
+    "packagedCount": 226,
+    "onlyChangedCode": [
+      "tools/mouse665-keychain-consent.cjs",
+      "tools/mouse665-keychain-consent.test.cjs"
+    ],
+    "other507SourceBytesIdentical": true,
+    "all226PackagedBytesIdentical": true,
+    "onlyVerifyEndpointChanged": true,
+    "allTenOldTestBytesExactPrefix": true,
+    "threeAddedTests": true
+  },
+  "identity": {
+    "acceptedRawDomain": "BigInt in [-2^63,2^64)",
+    "expectedDomain": "canonical decimal uint64 string; no leading zero alias",
+    "mapping": "modulo 2^64 within that bounded domain; exactly same64 bits, no truncation of out-of-range values",
+    "unchangedGuards": [
+      "owned CI read65 admission",
+      "Python pipe creator PID/UID",
+      "independent materialRead/packetRead/packetWrite expected device+inode",
+      "FIFO",
+      "uid",
+      "nlink0",
+      "direction",
+      "nonblocking mode",
+      "one-use material",
+      "original20s deadline",
+      "nonce file/directory device+inode",
+      "closed64/candidate identity",
+      "private transport",
+      "source hashes"
+    ],
+    "failureDiagnostic": "endpoint name and numeric metadata only; no payload/secret read before verify",
+    "originalInodeCalculations": [
+      {
+        "endpoint": "materialRead",
+        "pythonUnsigned": "12812794108142975752",
+        "derivedNodeSigned": "-5633949965566575864",
+        "exactUnsignedBits": "12812794108142975752"
+      },
+      {
+        "endpoint": "packetRead",
+        "pythonUnsigned": "16363441625803568801",
+        "derivedNodeSigned": "-2083302447905982815",
+        "exactUnsignedBits": "16363441625803568801"
+      },
+      {
+        "endpoint": "packetWrite",
+        "pythonUnsigned": "4871635168919799658",
+        "derivedNodeSigned": "4871635168919799658",
+        "exactUnsignedBits": "4871635168919799658"
+      }
+    ]
+  },
+  "originals": [
+    {
+      "path": "account-upgrade65.json",
+      "bytes": 1575,
+      "sha256": "b981ca3d7d5096b0f6a91766817b64af1f5ee65b8caa0b77d29e33270b182994"
+    },
+    {
+      "path": "account-upgrade65.log",
+      "bytes": 51,
+      "sha256": "fc6968d0ab32d9b2d6d77c2301a81b777d575928f09a207ae7b396bd4168de5a"
+    },
+    {
+      "path": "account-upgrade-keychain.json",
+      "bytes": 10916,
+      "sha256": "1f87954121acd14a1e21dcde94a6d3ac759d4fc6557e5ad1dba10a890daee317"
+    },
+    {
+      "path": "account-upgrade-keychain-admit.json",
+      "bytes": 1876,
+      "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+    }
+  ],
+  "actualNodeVersionEvidence": {
+    "bytes": 321886,
+    "sha256": "4be1022f7b4c83a0367d993af207456377d5d8982f4c6a50e7b5dc46a9c2b6a3",
+    "lines": [
+      {
+        "line": 134,
+        "text": "2026-12-08T14:20:02.5946870Z Found in cache @ /Users/runner/hostedtoolcache/node/22.23.5/arm64"
+      },
+      {
+        "line": 138,
+        "text": "2026-12-08T14:20:03.3451880Z node: v22.23.5"
+      }
+    ]
+  },
+  "retainedTestLogsIndependentlyRecounted": {
+    "original": {
+      "counts": {
+        "tests": 13,
+        "pass": 11,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exitCode": 1,
+      "sha256": "70ffacfbc05d82ad55883fb1af05da23d766c127d79cf519f8cd7c286fdaeda6"
+    },
+    "fixed": {
+      "counts": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exitCode": 0,
+      "sha256": "9ffc44a8eb376bcac9b9d94629e9cd54122252ccf053712b2e1c9f0b5cf038c3"
+    }
+  },
+  "limits": [
+    "Raw Node fstat inode was not recorded in Source19. Signed values are exact source-supported derivations, not native observations.",
+    "Portable internal Stats replay uses Linux Node24, explicitly not Darwin Node22 execution.",
+    "Source19 signed65 launch failed at materialRead guard; original cleanup false retained.",
+    "No original failure changed, no new native acceptance, no suites run, no production/auth/reader/workflow changes."
+  ]
+}

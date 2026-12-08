@@ -1,0 +1,272 @@
+TAP version 13
+# (node:3285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: bundled collection is read-only, canonical, contains 28 common and exactly Lev/Taya gated by two-devices
+ok 1 - bundled collection is read-only, canonical, contains 28 common and exactly Lev/Taya gated by two-devices
+  ---
+  duration_ms: 110.236784
+  type: 'test'
+  ...
+# Subtest: bad catalog hashes, traversal, missing assets and edited rare policy fail closed
+ok 2 - bad catalog hashes, traversal, missing assets and edited rare policy fail closed
+  ---
+  duration_ms: 77.786815
+  type: 'test'
+  ...
+# Subtest: read-only catalog works without changing permissions, files or account storage
+ok 3 - read-only catalog works without changing permissions, files or account storage
+  ---
+  duration_ms: 58.148072
+  type: 'test'
+  ...
+# Subtest: two distinct successfully authenticated nonrevoked device identities earn a durable account-only grant
+ok 4 - two distinct successfully authenticated nonrevoked device identities earn a durable account-only grant
+  ---
+  duration_ms: 1326.897271
+  type: 'test'
+  ...
+# Subtest: legacy PNG registration and profile cannot bypass rare grant; ordinary photos and common presets remain valid
+ok 5 - legacy PNG registration and profile cannot bypass rare grant; ordinary photos and common presets remain valid
+  ---
+  duration_ms: 1756.497183
+  type: 'test'
+  ...
+# Subtest: additive migration backfills only currently eligible accounts and preserves data, sessions and later-earned grants
+ok 6 - additive migration backfills only currently eligible accounts and preserves data, sessions and later-earned grants
+  ---
+  duration_ms: 1072.317569
+  type: 'test'
+  ...
+# Subtest: a rejected device-binding transaction does not leave a grant or second device behind
+ok 7 - a rejected device-binding transaction does not leave a grant or second device behind
+  ---
+  duration_ms: 490.582874
+  type: 'test'
+  ...
+# Subtest: existing saved rare photo is preserved across upgrade and login without retroactive entitlement or data deletion
+ok 8 - existing saved rare photo is preserved across upgrade and login without retroactive entitlement or data deletion
+  ---
+  duration_ms: 576.885873
+  type: 'test'
+  ...
+# Subtest: unavailable bundle advertises no readiness and refuses new image writes without disrupting saved identity
+ok 9 - unavailable bundle advertises no readiness and refuses new image writes without disrupting saved identity
+  ---
+  duration_ms: 219.128089
+  type: 'test'
+  ...
+# Subtest: real HTTP validates authority, body shape, official hash, account isolation and durable two-device selection
+ok 10 - real HTTP validates authority, body shape, official hash, account isolation and durable two-device selection
+  ---
+  duration_ms: 1489.354815
+  type: 'test'
+  ...
+# (node:3286) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: PNG avatars accept real RGBA thumbnail bytes and reject metadata, corrupt CRC and trailing payload
+ok 11 - PNG avatars accept real RGBA thumbnail bytes and reject metadata, corrupt CRC and trailing payload
+  ---
+  duration_ms: 3.044684
+  type: 'test'
+  ...
+# Subtest: profile photo update is persisted and hash-bound to new device certificate and Flash lookup
+ok 12 - profile photo update is persisted and hash-bound to new device certificate and Flash lookup
+  ---
+  duration_ms: 329.391189
+  type: 'test'
+  ...
+# (node:3290) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: request mailbox is non-consuming, device-isolated, canonical, idempotent and durable across restart
+ok 13 - request mailbox is non-consuming, device-isolated, canonical, idempotent and durable across restart
+  ---
+  duration_ms: 1013.650371
+  type: 'test'
+  ...
+# Subtest: receiver-initiated files use one opaque acceptance reply visible only to the exact requesting device
+ok 14 - receiver-initiated files use one opaque acceptance reply visible only to the exact requesting device
+  ---
+  duration_ms: 729.429192
+  type: 'test'
+  ...
+# Subtest: two different declined target accounts impose one fixed durable day across purposes, devices, login and legacy API
+ok 15 - two different declined target accounts impose one fixed durable day across purposes, devices, login and legacy API
+  ---
+  duration_ms: 1890.647581
+  type: 'test'
+  ...
+# Subtest: same Mouse ID on several devices counts as one target, never two refusals
+ok 16 - same Mouse ID on several devices counts as one target, never two refusals
+  ---
+  duration_ms: 630.397316
+  type: 'test'
+  ...
+# Subtest: acceptance breaks the decline chain; offline, timeout, sender cancel and logout never count as refusals
+ok 17 - acceptance breaks the decline chain; offline, timeout, sender cancel and logout never count as refusals
+  ---
+  duration_ms: 649.116517
+  type: 'test'
+  ...
+# Subtest: decision and account policy commit atomically; rejected persistence cannot consume an incoming request
+ok 18 - decision and account policy commit atomically; rejected persistence cannot consume an incoming request
+  ---
+  duration_ms: 460.087213
+  type: 'test'
+  ...
+# Subtest: strict capabilities, sealed envelopes and bounded pending mail cannot be bypassed with extra fields
+ok 19 - strict capabilities, sealed envelopes and bounded pending mail cannot be bypassed with extra fields
+  ---
+  duration_ms: 2687.180443
+  type: 'test'
+  ...
+# Subtest: three legitimate incoming surfaces fit the shared device poll budget, with a finite boundary
+ok 20 - three legitimate incoming surfaces fit the shared device poll budget, with a finite boundary
+  ---
+  duration_ms: 202.236088
+  type: 'test'
+  ...
+# Subtest: real HTTP exposes additive request/reply routes, canonical underscore IDs and truthful fixed-ban retry metadata
+ok 21 - real HTTP exposes additive request/reply routes, canonical underscore IDs and truthful fixed-ban retry metadata
+  ---
+  duration_ms: 680.08472
+  type: 'test'
+  ...
+# (node:3320) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual HTTP registration, sync CAS, settings isolation and logout
+ok 22 - actual HTTP registration, sync CAS, settings isolation and logout
+  ---
+  duration_ms: 310.837261
+  type: 'test'
+  ...
+# Subtest: revision polling stays under 100 bytes for a large workspace and requires the correct account session
+ok 23 - revision polling stays under 100 bytes for a large workspace and requires the correct account session
+  ---
+  duration_ms: 564.455016
+  type: 'test'
+  ...
+# Subtest: native-only origin policy, HTTPS proxy trust, route/query and header rejection
+ok 24 - native-only origin policy, HTTPS proxy trust, route/query and header rejection
+  ---
+  duration_ms: 102.400678
+  type: 'test'
+  ...
+# Subtest: body caps, malformed JSON/UTF8, compressed requests and unknown sync fields fail closed while health stays live
+ok 25 - body caps, malformed JSON/UTF8, compressed requests and unknown sync fields fail closed while health stays live
+  ---
+  duration_ms: 231.066274
+  type: 'test'
+  ...
+# Subtest: async password load leaves health responsive and excessive challenge traffic receives bounded retry
+ok 26 - async password load leaves health responsive and excessive challenge traffic receives bounded retry
+  ---
+  duration_ms: 1018.319778
+  type: 'test'
+  ...
+# (node:3332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SQLite reserves owner 1, persists ordinary IDs and hashed credentials across restart
+ok 27 - SQLite reserves owner 1, persists ordinary IDs and hashed credentials across restart
+  ---
+  duration_ms: 730.358851
+  type: 'test'
+  ...
+# Subtest: owner bootstrap needs device proof, burns failed challenges and cannot be reused
+ok 28 - owner bootstrap needs device proof, burns failed challenges and cannot be reused
+  ---
+  duration_ms: 256.101259
+  type: 'test'
+  ...
+# Subtest: a lost registration response is retried by signed registrationId without duplicate account or plaintext recovery cache
+ok 29 - a lost registration response is retried by signed registrationId without duplicate account or plaintext recovery cache
+  ---
+  duration_ms: 1212.94015
+  type: 'test'
+  ...
+# Subtest: v2 challenge and certificate bind account action, device encryption key, profile and pinned issuer
+ok 30 - v2 challenge and certificate bind account action, device encryption key, profile and pinned issuer
+  ---
+  duration_ms: 207.668885
+  type: 'test'
+  ...
+# Subtest: password login links another device, supports same installation for distinct users, and isolates accounts
+ok 31 - password login links another device, supports same installation for distinct users, and isolates accounts
+  ---
+  duration_ms: 728.302939
+  type: 'test'
+  ...
+# Subtest: wrong, short and nonexistent-account passwords give the same authentication failure
+ok 32 - wrong, short and nonexistent-account passwords give the same authentication failure
+  ---
+  duration_ms: 989.619755
+  type: 'test'
+  ...
+# Subtest: recovery is one-use, rotates password/code and revokes every previous device session
+ok 33 - recovery is one-use, rotates password/code and revokes every previous device session
+  ---
+  duration_ms: 1027.828338
+  type: 'test'
+  ...
+# Subtest: a persistent device refresh survives a lost response and restart without reusing a challenge
+ok 34 - a persistent device refresh survives a lost response and restart without reusing a challenge
+  ---
+  duration_ms: 457.655829
+  type: 'test'
+  ...
+# Subtest: only an unexpired nonrevoked legacy family with the original device proof migrates
+ok 35 - only an unexpired nonrevoked legacy family with the original device proof migrates
+  ---
+  duration_ms: 392.779114
+  type: 'test'
+  ...
+# Subtest: opening the prior SQLite schema preserves its session and adds the persistent policy column without granting it
+ok 36 - opening the prior SQLite schema preserves its session and adds the persistent policy column without granting it
+  ---
+  duration_ms: 204.791152
+  type: 'test'
+  ...
+# Subtest: expiry, logout, wrong-device refresh and interrupted challenge cannot resurrect a session
+ok 37 - expiry, logout, wrong-device refresh and interrupted challenge cannot resurrect a session
+  ---
+  duration_ms: 204.539908
+  type: 'test'
+  ...
+# Subtest: concurrent password hashes are bounded and the rate limiter cannot be reset by bucket eviction
+ok 38 - concurrent password hashes are bounded and the rate limiter cannot be reset by bucket eviction
+  ---
+  duration_ms: 373.738682
+  type: 'test'
+  ...
+# Subtest: account capacity still leaves owner 1 claimable and concurrent registrations allocate distinct IDs
+ok 39 - account capacity still leaves owner 1 claimable and concurrent registrations allocate distinct IDs
+  ---
+  duration_ms: 749.494024
+  type: 'test'
+  ...
+# Subtest: strict lightweight sync persists with CAS conflict and rejects files, cookies, credentials and cross-account reads
+ok 40 - strict lightweight sync persists with CAS conflict and rejects files, cookies, credentials and cross-account reads
+  ---
+  duration_ms: 383.887347
+  type: 'test'
+  ...
+# Subtest: Flash addressing requires live certified device, expires, consumes once, isolates recipient and clears on logout
+ok 41 - Flash addressing requires live certified device, expires, consumes once, isolates recipient and clears on logout
+  ---
+  duration_ms: 385.269223
+  type: 'test'
+  ...
+# Subtest: opening a database with a different signer fails closed and symlink database is rejected
+ok 42 - opening a database with a different signer fails closed and symlink database is rejected
+  ---
+  duration_ms: 6.52311
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11049.3669

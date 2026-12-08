@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "tools/mouse665-keychain-consent.test.cjs"
+  ],
+  "sourceBase": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "exitCode": 1,
+  "seconds": 0.26981940300174756,
+  "originalImplementationSHA256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+  "newTestSHA256": "fcfb723670f1a61a66c911c5aaee38a6b53ae6762e5c3789e5369782a7e80e1c",
+  "logBytes": 3321,
+  "logSHA256": "70ffacfbc05d82ad55883fb1af05da23d766c127d79cf519f8cd7c286fdaeda6",
+  "scope": "portable regression against original bridge; no native execution"
+}

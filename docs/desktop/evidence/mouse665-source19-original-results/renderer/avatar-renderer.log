@@ -1,0 +1,10 @@
+AVATAR_UI_PASS first-run-opens-once-through-native-overlay-hold-and-loads-all-30-bundled-images
+AVATAR_UI_PASS locked-rare-portraits-remain-browsable-with-real-condition-and-cannot-submit
+AVATAR_UI_PASS keyboard-selection-submits-only-preset-id-and-completed-first-run-does-not-repeat
+AVATAR_UI_PASS settings-reopens-current-character-and-keeps-custom-photo-action
+AVATAR_UI_PASS first-run-Escape-is-one-persisted-skip-without-selecting-a-character
+AVATAR_UI_PASS existing-photo-and-previous-skip-are-preserved-without-an-automatic-picker
+AVATAR_UI_PASS grant-refresh-enables-rare-selection-and-refusal-keeps-dialog-and-previous-avatar
+AVATAR_UI_PASS dark-and-light-layouts-keep-all-30-circular-portraits-and-readable-names-with-scrolling-at-normal-and-800x600-sizes
+AVATAR_UI_PASS English-copy-updates-without-changing-selected-character
+AVATAR_UI_PASS private-mode-closes-picker-and-a-late-selection-reply-cannot-reveal-the-profile

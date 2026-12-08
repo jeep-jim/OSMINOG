@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "mouse665-source19-documentary-original-checkpoint",
+  "preparedAtUTC": "2026-12-08T14:52:12.169717+00:00",
+  "baseSource": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "sourceTree": "09ccc9ca14f5e29d01e07505234a053a117533c6",
+  "run": 48077834775,
+  "attempt": 1,
+  "wholeRunConclusion": "failure",
+  "nativeJobConclusion": "failure",
+  "failedNativeSteps": [
+    14,
+    18,
+    21
+  ],
+  "publicJobConclusion": "success",
+  "rendererJobConclusion": "success",
+  "independentRendererReceiptAndCIBytesExact": true,
+  "selectedOriginalFiles": 190,
+  "selectedOriginalBytes": 46637894,
+  "storedOriginalBytes": 6717507,
+  "deterministicGzipFiles": 13,
+  "allOriginalSizesHashesAndGzipRoundtripsVerified": true,
+  "wholeZIPsRehashed": 4,
+  "fullCRCVerificationsPreservedNotRerun": true,
+  "sourceCodeChanged": false,
+  "testsRerun": 0,
+  "readersRerun": 0,
+  "downloads": 0,
+  "nativeActions": false,
+  "sourceRefActivation": false,
+  "publisherChanged": false,
+  "pythonVersion": "3.12.16",
+  "zlibVersion": "1.3.2",
+  "sourceSelectionManifest": {
+    "bytes": 116272,
+    "sha256": "7291ce26ba9704a8508284b1b4046129e2c466f98e37603b25d9d6a661f40de0"
+  },
+  "observedResults": {
+    "bytes": 5979,
+    "sha256": "421e0e996fed7d1a8751a18e020801656ca1b064c8456ca9ffb18af5e9b05f5a"
+  },
+  "limits": [
+    "This is a declared selection, not all original native/renderer members; selection.json names omissions.",
+    "Full ZIPs remain at recorded local paths and original GitHub artifact IDs.",
+    "The failed source cannot be accepted as a candidate from component PASS results.",
+    "Generic inherited-endpoint error does not identify which individual stat predicate differed."
+  ]
+}

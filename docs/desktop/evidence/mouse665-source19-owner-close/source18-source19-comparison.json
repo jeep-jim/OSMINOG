@@ -1,0 +1,398 @@
+{
+  "source18": {
+    "source": {
+      "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "runId": "48056171123",
+      "attempt": "1"
+    },
+    "rawSha256": "f386c159018fac39a6e125f52cf9e401ab9cfeea47f234cdeb4c39fa43ef1f87",
+    "accepted": false,
+    "attempts": [
+      {
+        "sequence": 1,
+        "accepted": false,
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 6212,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 888,
+                "y": 49
+              },
+              "actual": {
+                "x": 888,
+                "y": 49
+              },
+              "css": {
+                "x": 888.5,
+                "y": 49.5
+              },
+              "referenceRGBA": [
+                25,
+                33,
+                46,
+                255
+              ],
+              "nativeRGBA": [
+                50,
+                51,
+                54,
+                255
+              ],
+              "expectedRGBA": [
+                25,
+                33,
+                46,
+                255
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "sequence": 2,
+        "accepted": false,
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 6212,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 888,
+                "y": 49
+              },
+              "actual": {
+                "x": 888,
+                "y": 49
+              },
+              "css": {
+                "x": 888.5,
+                "y": 49.5
+              },
+              "referenceRGBA": [
+                25,
+                33,
+                46,
+                255
+              ],
+              "nativeRGBA": [
+                34,
+                40,
+                49,
+                255
+              ],
+              "expectedRGBA": [
+                25,
+                33,
+                46,
+                255
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "sequence": 3,
+        "accepted": false,
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 5260,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 608,
+                "y": 610
+              },
+              "actual": {
+                "x": 608,
+                "y": 610
+              },
+              "css": {
+                "x": 608.5,
+                "y": 610.5
+              },
+              "referenceRGBA": [
+                39,
+                48,
+                63,
+                255
+              ],
+              "nativeRGBA": [
+                41,
+                51,
+                64,
+                255
+              ],
+              "expectedRGBA": [
+                39,
+                48,
+                63,
+                255
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "sequence": 4,
+        "accepted": false,
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 5260,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 608,
+                "y": 610
+              },
+              "actual": {
+                "x": 608,
+                "y": 610
+              },
+              "css": {
+                "x": 608.5,
+                "y": 610.5
+              },
+              "referenceRGBA": [
+                39,
+                48,
+                63,
+                255
+              ],
+              "nativeRGBA": [
+                41,
+                51,
+                64,
+                255
+              ],
+              "expectedRGBA": [
+                39,
+                48,
+                63,
+                255
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "sequence": 5,
+        "accepted": false,
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 5260,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 608,
+                "y": 610
+              },
+              "actual": {
+                "x": 608,
+                "y": 610
+              },
+              "css": {
+                "x": 608.5,
+                "y": 610.5
+              },
+              "referenceRGBA": [
+                39,
+                48,
+                63,
+                255
+              ],
+              "nativeRGBA": [
+                41,
+                51,
+                64,
+                255
+              ],
+              "expectedRGBA": [
+                39,
+                48,
+                63,
+                255
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "sequence": 6,
+        "accepted": false,
+        "regions": [
+          {
+            "label": "#room-tabs-panel",
+            "bounds": {
+              "x": 588,
+              "y": 48,
+              "width": 420,
+              "height": 585
+            },
+            "compared": 243694,
+            "mismatched": 5260,
+            "referenceColors": 3,
+            "nativeColors": 3,
+            "clipped": 0,
+            "firstMismatch": {
+              "reference": {
+                "x": 608,
+                "y": 610
+              },
+              "actual": {
+                "x": 608,
+                "y": 610
+              },
+              "css": {
+                "x": 608.5,
+                "y": 610.5
+              },
+              "referenceRGBA": [
+                39,
+                48,
+                63,
+                255
+              ],
+              "nativeRGBA": [
+                41,
+                51,
+                64,
+                255
+              ],
+              "expectedRGBA": [
+                39,
+                48,
+                63,
+                255
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "source19": {
+    "source": {
+      "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+      "runId": "48077834775",
+      "attempt": "1"
+    },
+    "acceptedFrame": true,
+    "actualOwnerAccepted": false,
+    "firstAttempt": {
+      "accepted": true,
+      "reasons": [],
+      "theme": {
+        "bounds": {
+          "x": 913,
+          "y": 10,
+          "width": 20,
+          "height": 20
+        },
+        "css": "rgb(25, 33, 46)",
+        "rgb": [
+          25,
+          33,
+          46
+        ],
+        "referencePixels": 364,
+        "mismatched": 0,
+        "minimum": 100
+      },
+      "regions": [
+        {
+          "label": "#room-tabs-panel",
+          "bounds": {
+            "x": 588,
+            "y": 48,
+            "width": 420,
+            "height": 585
+          },
+          "compared": 243694,
+          "mismatched": 0,
+          "referenceColors": 3,
+          "nativeColors": 3,
+          "clipped": 0
+        }
+      ],
+      "tolerance": 2,
+      "windowClip": {
+        "schema": "mouse665-native-window-clip/v1",
+        "source": "AppKit CALayer window clip",
+        "pid": 37709,
+        "windowNumber": 325,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1016,
+          "height": 669
+        },
+        "radius": 12,
+        "backingScaleFactor": 1
+      },
+      "composition": {
+        "schema": "mouse665-sidebar-underlay/v1",
+        "encoding": "BGRA8-premultiplied",
+        "pixels": 84,
+        "underlaySha256": "033c7d22f8624b88c8ecd3d477f66f6e714c93c8b102b86ed74c6aa8e80619b1"
+      }
+    },
+    "error": {
+      "name": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'isDestroyed')",
+      "stack": "TypeError: Cannot read properties of undefined (reading 'isDestroyed')\n    at /Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:258:416\n    at until (/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-631-smoke-helpers.cjs:101:17)\n    at fullscreenSmoke (/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:258:354)\n    at async owner (/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-owner-smoke.cjs:54:36)\n    at async /Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:402:4"
+    }
+  },
+  "limits": "Observed frame/reader comparison; no completed owner, later account launch, restored workspace or general Windows claim"
+}

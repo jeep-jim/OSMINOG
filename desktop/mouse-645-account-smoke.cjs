@@ -510,10 +510,14 @@ async function nativeClickPresentation({selector, win, browser, js}) {
     signature: JSON.stringify(state), state};
 }
 async function postNativeClick({selector, win, nativeInput, js, until, ledger, readinessLedger, readinessContext, settlePresentation,
-  now = Date.now, beforePost = () => {}, platform = process.platform}) {
+  now = Date.now, beforePost = () => {}, platform = process.platform, absoluteDeadline}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
+  // The installed65 popup-return sequence owns one earlier 12-second deadline.
+  // Its ordinary manager click may shorten this budget, never renew or extend it.
+  if (absoluteDeadline !== undefined) assert.ok(Number.isSafeInteger(absoluteDeadline) && absoluteDeadline > now()
+    && absoluteDeadline <= now() + 12000, 'Native click enclosing deadline must be current and bounded');
   const settle = platform === 'darwin' && typeof settlePresentation === 'function';
   let hit, presentation, previousPresentation;
   const readiness = Array.isArray(readinessLedger) ? {selector, kind: 'pre-native-hit-readiness', diagnosticOnly: true,
@@ -558,7 +562,8 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, r
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
   if (settle) row.presentationReadiness = {initial: presentation.state, final: presentation.state, retargets: 0};
-  const mac = platform === 'darwin', deadline = row.at + 12000;
+  const mac = platform === 'darwin', deadline = Math.min(row.at + 12000, absoluteDeadline ?? Infinity);
+  if (absoluteDeadline !== undefined) row.absoluteDeadline = absoluteDeadline;
   let finished = false;
   const timeout = label => Error('Account fixture timeout: ' + label);
   const checkDeadline = label => { if (mac && (finished || now() >= deadline)) throw timeout(label); };

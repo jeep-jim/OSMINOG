@@ -1,0 +1,747 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "fixtureOnly": true,
+  "pid": 37708,
+  "issuerSha256": "5af5b1a5d5712f26e6b44cbd2d6ce668758d640588b2780986cab3e5c90f59e5",
+  "persistentDeviceSessions": 1,
+  "startedAt": 1796740223911,
+  "requests": [
+    {
+      "method": "GET",
+      "pathname": "/favicon.ico",
+      "status": 404,
+      "at": 1796740238474,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740245739,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/register",
+      "status": 200,
+      "at": 1796740246145,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740247501,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740247511,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740247544,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740247823,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/login",
+      "status": 200,
+      "at": 1796740248131,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740249049,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/me",
+      "status": 503,
+      "at": 1796740249096,
+      "denied": true
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 503,
+      "at": 1796740249112,
+      "denied": true
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 503,
+      "at": 1796740249113,
+      "denied": true
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740249121,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740249130,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/favicon.ico",
+      "status": 404,
+      "at": 1796740252042,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740254121,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740259135,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740263832,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740263848,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740263906,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740263916,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740264139,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740269161,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740274244,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740279268,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740279271,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740284286,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740289301,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740293844,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740293852,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740293893,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740293910,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740294319,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740299357,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740304385,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740309416,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740309420,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740314428,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740319438,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740323830,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740323835,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740323876,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740323899,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740324443,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740329452,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740334485,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740339566,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740339567,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740344573,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740349577,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740353828,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740353838,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740353899,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740353910,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740354582,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740359589,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740364597,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740369609,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740369610,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740374616,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740379624,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740383830,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740383836,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740383872,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740383882,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740384630,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740389634,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740394639,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740399649,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740399651,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740404661,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740409668,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740413831,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740413836,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740413893,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740413905,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740414674,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740419685,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740424700,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740429712,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740429718,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740434726,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740439733,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740443833,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740443838,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740443889,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740443910,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740444738,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740449762,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740454769,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740459781,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740459783,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740464789,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740469806,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/challenge",
+      "status": 200,
+      "at": 1796740473836,
+      "denied": false
+    },
+    {
+      "method": "POST",
+      "pathname": "/v1/accounts/refresh",
+      "status": 200,
+      "at": 1796740473840,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/sync/revision",
+      "status": 200,
+      "at": 1796740473868,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/sync",
+      "status": 200,
+      "at": 1796740473881,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740474816,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740479823,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740484843,
+      "denied": false
+    },
+    {
+      "method": "PUT",
+      "pathname": "/v1/accounts/flash/presence",
+      "status": 200,
+      "at": 1796740489859,
+      "denied": false
+    },
+    {
+      "method": "GET",
+      "pathname": "/v1/accounts/connections/requests",
+      "status": 200,
+      "at": 1796740489861,
+      "denied": false
+    }
+  ],
+  "controls": [
+    {
+      "at": 1796740249086,
+      "deny": true
+    },
+    {
+      "at": 1796740249117,
+      "deny": false
+    }
+  ],
+  "completed": true,
+  "origin": "http://127.0.0.1:49311",
+  "completedAt": 1796740493971,
+  "activeSessions": 1,
+  "revokedSessions": 0
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "scope": "Root-created borrowed dependency symlink removed after completed portable preflight",
+  "link": "/mouse65-artifacts/source20-prep/desktop/node_modules",
+  "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+  "createdByRootBeforeRun": true,
+  "linkMtimeNs": 1796743938834068814,
+  "sourceHead": "be47e39c96cebbfec112ebe1d1f6444cdbcea8af",
+  "sourceRunCompletedBeforeRemoval": true,
+  "removedAt": "2026-12-08T15:37:53.338115+00:00",
+  "targetModified": false,
+  "fullWorktreeStatusAfter": ""
+}

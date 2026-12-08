@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "kind": "preliminary-review-stop",
+  "sourceHead": "be47e39c96cebbfec112ebe1d1f6444cdbcea8af",
+  "reviewScriptSHA256": "bb2502d83981f10dbe248e2718b24cae601408a757fb39af0806e451eabb41d7",
+  "stoppedAssertion": "git('status', '--porcelain=v1') == b''",
+  "actualGitStatus": "?? desktop/node_modules\n",
+  "untrackedDependency": {
+    "path": "/mouse65-artifacts/source20-prep/desktop/node_modules",
+    "isSymlink": true,
+    "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+    "mtimeNs": 1796743938834068814
+  },
+  "action": "read-only inspection; reviewer did not change or delete link; no tests rerun",
+  "nativeAcceptance": false
+}

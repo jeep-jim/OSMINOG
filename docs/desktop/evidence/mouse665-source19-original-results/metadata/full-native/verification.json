@@ -1,0 +1,14 @@
+{
+  "artifactId": 16178606229,
+  "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "run": 48077834775,
+  "archiveSize": 35621326,
+  "archiveSha256": "a47cfb2b3a87bd4b3b1ad0497d54e962519ec1e61c68ace8297e9c93cdbb6402",
+  "regularMembers": 361,
+  "expandedBytes": 138171083,
+  "zipCrcPassed": true,
+  "safeUniqueNonlinkedPaths": true,
+  "extractedBytesExact": true,
+  "downloadStartedAt": "2026-12-08T14:38:05.873259+00:00",
+  "verifiedAt": "2026-12-08T14:38:08.088059+00:00"
+}

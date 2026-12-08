@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "codeCheckpoint": "8afcf9b8ac0f5de7c834feea4db48a0c41fcf3c1",
+  "changedCodePaths": [
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "before": {
+        "bytes": 107340,
+        "sha256": "10dffada450c6cd3fcf80ebd46158592482931ba346746c6b687a523f2a0dbae",
+        "gitBlob": "29530d15b36d9e5475423f20121baa3229e3c4bf"
+      },
+      "after": {
+        "bytes": 107861,
+        "sha256": "3673fcaa650b0d8f3a52d644a89a0c43aba8da0ab0058063f785266b5603492c",
+        "gitBlob": "adf74993b5f352f6155ec1152df9bd9ce3ecd635"
+      },
+      "ownedSourceBound": true,
+      "packagedRuntimeBound": true
+    },
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "before": {
+        "bytes": 21910,
+        "sha256": "c93fa6364eb2b4271fa4ee6f703a897782298679c692b938b26d3123779bb059",
+        "gitBlob": "bda9a208dcc1d02308fc612c635ddf3808b544eb"
+      },
+      "after": {
+        "bytes": 34465,
+        "sha256": "66815864369e8032c45b17eef5decf16c771b92e971fe9b612b4d41c7f65d324",
+        "gitBlob": "5f805da10afc97cb7d6d81f7a46ff0c8f2847152"
+      },
+      "ownedSourceBound": true,
+      "packagedRuntimeBound": true
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "before": {
+        "bytes": 28391,
+        "sha256": "7d04b5bafbeb391a165ee6edde61070c4cbf60b2d30a4cce9eec0157b756dee0",
+        "gitBlob": "219c2ce4d649da29bb1dd9c91d871ab2bece8cb4"
+      },
+      "after": {
+        "bytes": 39878,
+        "sha256": "9e1ffd491da5dffb2311dfc0631ba2c4c304b3f2cc8e1179a92b4b87c0091687",
+        "gitBlob": "aa69a850966b948fa168c130f8decd727245e245"
+      },
+      "ownedSourceBound": true,
+      "packagedRuntimeBound": false
+    },
+    {
+      "path": "tools/mouse665-controls-evidence.py",
+      "before": {
+        "bytes": 74818,
+        "sha256": "f38a554b51a49ee3e9a49d0fa521570a127d5d63d84627795afa20704d12f74e",
+        "gitBlob": "ff59b81c69fa761bcb03566a6760ef5f71b9373b"
+      },
+      "after": {
+        "bytes": 85790,
+        "sha256": "a94558a52e7c5c36b21a3342de005cf469390c9ea8f1079284ffbcff488765af",
+        "gitBlob": "1868addc0201370982a9bcb144a99beac6b45be2"
+      },
+      "ownedSourceBound": true,
+      "packagedRuntimeBound": false
+    },
+    {
+      "path": "tools/test_mouse665_controls_evidence.py",
+      "before": {
+        "bytes": 48238,
+        "sha256": "bcb05c1339dbd4e4bf72b6fb586d6b86ec21c01240c6c8e7a2cd7825e46543e5",
+        "gitBlob": "4ae026c8157efd1e8ecb663a69dd3eb605dde955"
+      },
+      "after": {
+        "bytes": 55111,
+        "sha256": "7a60462d1f665d8d1ac418d698da8162e14f938cd12681364216ab5db1ff270d",
+        "gitBlob": "b76e31774f87dec06ca2b4a0a3adac5e83c53c2a"
+      },
+      "ownedSourceBound": true,
+      "packagedRuntimeBound": false
+    }
+  ],
+  "originalNodeFileBytePrefixUnchanged": true,
+  "originalPythonTestMethodsASTUnchanged": 20,
+  "otherReaderBytesUnchangedAfterRemovingOneNewFunctionAndOneMandatoryCall": true,
+  "otherExtensionsHelperBytesUnchanged": true,
+  "accountHelperOriginalBytesReconstructedByReversingOnlyOptionalDeadlineHunks": true,
+  "allExistingOwnedFiles": true,
+  "newRuntimeFiles": 0,
+  "packagedRuntimeFiles": 2,
+  "sourceOnlyFiles": 3,
+  "nativeProductWorkflowFilesChanged": 0
+}

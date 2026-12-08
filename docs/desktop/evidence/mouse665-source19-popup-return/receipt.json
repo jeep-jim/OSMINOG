@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "kind": "mouse665-source19-popup-return-checkpoint",
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "codeCheckpoint": "8afcf9b8ac0f5de7c834feea4db48a0c41fcf3c1",
+  "scope": "CI-only owned Google child activation before retained trusted manager click",
+  "originalSource19": {
+    "runId": "48077834775",
+    "attempt": "1",
+    "nativeJobId": "147525559077",
+    "earlyArtifactId": 16176432648,
+    "sourceFailed": true,
+    "preservedCommit": "853b341ec533fa38c1fa3027869d51ccbb859e37"
+  },
+  "recoveredWip": true,
+  "oldLostWipByteIdentityClaimed": false,
+  "changedCodeFiles": 5,
+  "newRuntimeFiles": 0,
+  "ownedSourceBound": 5,
+  "packagedRuntimeBound": 2,
+  "originalSourceHashReplay": 509,
+  "originalPackageHashReplay": 226,
+  "originalEarlyFullMapMatches": 92,
+  "tests": {
+    "focusedNode": 6,
+    "focusedPythonMethods": 3,
+    "helperToIndependentReader": "PASS portable fixture",
+    "reconstructedOldGeometryOrderClickCount": 1,
+    "fixedGeometryOrderClickCount": 0,
+    "originalFailureStillRefused": true,
+    "broadSuitesRepeated": false
+  },
+  "deadlineMs": 12000,
+  "nativeExecution": "PENDING",
+  "sourceAcceptance": false,
+  "publication": false,
+  "receiptAssembly": "The initial ad hoc log-format assertion expected TAP; actual unchanged Node spec reporter output was read and bound. No test failed or was rerun for this formatting correction.",
+  "limits": [
+    "New helper has not run on actual macOS.",
+    "Activation proves native window lifecycle, not trusted DOM delivery; manager click still requires original trusted DOM acknowledgements.",
+    "Original Source19 failed before native-menu shortcut/capture stages.",
+    "Earlier lost logs were replaced by clearly labeled fresh focused runs; no raw result was fabricated."
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5147,
+      "sha256": "43b8c580102e98492f3d73dd03e8ae46f9b9088ba16d90a38a100b8e53ef37c3"
+    },
+    {
+      "path": "actual-helper-portable-output.json",
+      "bytes": 30237,
+      "sha256": "d695a7177c62828fd908f3e7f494c389f4c14dc52e64132d34374360ebcef42d"
+    },
+    {
+      "path": "geometry-fixed-reconstructed.json",
+      "bytes": 6796,
+      "sha256": "55ca3b4939becb825b2513a8096cd655e51f5c6bace2235993d3497a93ffbf85"
+    },
+    {
+      "path": "geometry-negative-reconstructed.json",
+      "bytes": 9568,
+      "sha256": "92c40a31fe00ccd2f4711aa562d296580e53cc51f2ed88e50967792c34ad171e"
+    },
+    {
+      "path": "original-archive-verification.json",
+      "bytes": 1497,
+      "sha256": "500bfdb05729a32dd998658e5bac7831ad7e28fe9fb0b136730e2a8c0d43aae8"
+    },
+    {
+      "path": "original-early-full-binding.json",
+      "bytes": 21856,
+      "sha256": "83e3be2725492e69f73ee07984d1f4815070824dc0e681c9d283589625680d9b"
+    },
+    {
+      "path": "original-members.json",
+      "bytes": 16781,
+      "sha256": "800f42fa47433c63e1e29103a6e82f0c84ec99f9d5ed86ea63116e6cd88e731c"
+    },
+    {
+      "path": "original-source-bindings.json",
+      "bytes": 234238,
+      "sha256": "adc21ee5059141a58378e2604c0f70e37fb2682db56e4974ebf08a2905053d9e"
+    },
+    {
+      "path": "original-source19-facts.json",
+      "bytes": 22056,
+      "sha256": "ad06fbf7020eb52d66cc6e9d25857f8c11263fde9fca142498070f9dc3b94d66"
+    },
+    {
+      "path": "producer-reader-bridge.cjs",
+      "bytes": 3406,
+      "sha256": "59f78f12b7fd79167385644d2ff1063d3577e6c533d52acc13663fa8da4a1448"
+    },
+    {
+      "path": "producer-reader-result.json",
+      "bytes": 548,
+      "sha256": "f726415bd0fd75e6809251cac35fe665801f9dbc56fa674ec1ade79262a9eb55"
+    },
+    {
+      "path": "recovered-focused-node.log",
+      "bytes": 818,
+      "sha256": "4a2e533ba1b81e746051cbb11447136d8a1af99649b2747f9ee468a7deb8de59"
+    },
+    {
+      "path": "recovered-focused-reader.log",
+      "bytes": 750,
+      "sha256": "df88e05f7f9e6d0c6ee68991a2cfc0ed2e0be318b57db017efa2dde211e624f4"
+    },
+    {
+      "path": "recovery-fragment-manifest.json",
+      "bytes": 1243,
+      "sha256": "9e613e78430403c0d68dad7f69e0ac67a935cae4831b8b8c1048c804cebceef0"
+    },
+    {
+      "path": "recovery-fragment-provenance.md",
+      "bytes": 3195,
+      "sha256": "dd73c74269c66a6f6022251792d201fbbe7a3f0dcf49e3bb005df49a55012562"
+    },
+    {
+      "path": "recovery.json",
+      "bytes": 1082,
+      "sha256": "f9b8a1682cda7a9a5ba9b16dcb7efdac5e8cc5f8e0083a96654c593009c143f5"
+    },
+    {
+      "path": "source-check.json",
+      "bytes": 3291,
+      "sha256": "89c05de6177a925fb278035818d7251a06a4d8ad93e106bfd21ff4a25bc9c50b"
+    }
+  ]
+}

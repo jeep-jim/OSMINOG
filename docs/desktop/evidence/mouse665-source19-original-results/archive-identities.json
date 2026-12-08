@@ -1,0 +1,62 @@
+{
+  "full-native": {
+    "artifactId": 16178606229,
+    "artifactName": "mouse65-macos-arm64-verification-1",
+    "downloadURL": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16178606229/zip",
+    "localArchive": "/mouse65-artifacts/source19/full-native/artifact.zip",
+    "archive": {
+      "bytes": 35621326,
+      "sha256": "a47cfb2b3a87bd4b3b1ad0497d54e962519ec1e61c68ace8297e9c93cdbb6402"
+    },
+    "regularMembers": 361,
+    "expandedBytes": 138171083,
+    "wholeArchiveRehashedHere": true,
+    "fullCRCAndExtractionVerifiedInRetainedOriginal": true,
+    "fullCRCNotRerunHere": true
+  },
+  "early-notebook": {
+    "artifactId": 16176432648,
+    "artifactName": "mouse65-macos-notebook-failure-diagnostics-1",
+    "downloadURL": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176432648/zip",
+    "localArchive": "/mouse65-artifacts/source19/early-notebook/artifact.zip",
+    "archive": {
+      "bytes": 16288783,
+      "sha256": "2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e"
+    },
+    "regularMembers": 92,
+    "expandedBytes": 51667678,
+    "wholeArchiveRehashedHere": true,
+    "fullCRCAndExtractionVerifiedInRetainedOriginal": true,
+    "fullCRCNotRerunHere": true
+  },
+  "early-owner": {
+    "artifactId": 16176204586,
+    "artifactName": "mouse65-macos-owner-failure-diagnostics-1",
+    "downloadURL": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176204586/zip",
+    "localArchive": "/mouse65-artifacts/source19/early-owner/artifact.zip",
+    "archive": {
+      "bytes": 1386303,
+      "sha256": "3db4178b99b4b6d07cbeb8aaf106ab52b86f7cdb4331d6ed5b63c33126cc951b"
+    },
+    "regularMembers": 48,
+    "expandedBytes": 4918256,
+    "wholeArchiveRehashedHere": true,
+    "fullCRCAndExtractionVerifiedInRetainedOriginal": true,
+    "fullCRCNotRerunHere": true
+  },
+  "renderer": {
+    "artifactId": 16177085891,
+    "artifactName": "mouse65-tv-contracts-1",
+    "downloadURL": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16177085891/zip",
+    "localArchive": "/mouse65-artifacts/source19/renderer/artifact.zip",
+    "archive": {
+      "bytes": 39602794,
+      "sha256": "95527436fe3ec4c03c5e276e601d81beadd00617617765c6e0f88d2bafda6d2c"
+    },
+    "regularMembers": 321,
+    "expandedBytes": 48390945,
+    "wholeArchiveRehashedHere": true,
+    "fullCRCAndExtractionVerifiedInRetainedOriginal": true,
+    "fullCRCNotRerunHere": true
+  }
+}

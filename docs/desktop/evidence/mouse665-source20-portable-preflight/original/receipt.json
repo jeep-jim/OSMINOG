@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "scope": "local-portable-preflight",
+  "native": false,
+  "renderer": false,
+  "sourceRoot": "/mouse65-artifacts/source20-prep",
+  "expectedHead": "be47e39c96cebbfec112ebe1d1f6444cdbcea8af",
+  "tree": "169bc635f7f91c55015ac4a1e1b2fc14e066bac3",
+  "startedAt": "2026-12-08T15:32:19.429890+00:00",
+  "testsExecuted": true,
+  "passed": true,
+  "status": "passed",
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify retired device runtime and retained profile migration",
+      "script": "step-1.sh",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 63.512462,
+      "startedAt": "2026-12-08T15:32:19.726569+00:00",
+      "timedOut": false,
+      "processLog": "step-1-process.log",
+      "processLogFact": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "endedAt": "2026-12-08T15:33:23.239670+00:00",
+      "interrupted": null
+    },
+    {
+      "index": 2,
+      "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+      "script": "step-2.sh",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 177.574327,
+      "startedAt": "2026-12-08T15:33:23.491905+00:00",
+      "timedOut": false,
+      "processLog": "step-2-process.log",
+      "processLogFact": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "endedAt": "2026-12-08T15:36:21.066591+00:00",
+      "interrupted": null
+    },
+    {
+      "index": 3,
+      "name": "Verify scoped Mac material fixture and exact restoration",
+      "script": "step-3.sh",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 0.72004,
+      "startedAt": "2026-12-08T15:36:21.313595+00:00",
+      "timedOut": false,
+      "processLog": "step-3-process.log",
+      "processLogFact": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "endedAt": "2026-12-08T15:36:22.034272+00:00",
+      "interrupted": null
+    },
+    {
+      "index": 4,
+      "name": "Verify quick panel composition and stateful window controls",
+      "script": "step-4.sh",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 1.480583,
+      "startedAt": "2026-12-08T15:36:22.287728+00:00",
+      "timedOut": false,
+      "processLog": "step-4-process.log",
+      "processLogFact": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "endedAt": "2026-12-08T15:36:23.768590+00:00",
+      "interrupted": null
+    }
+  ],
+  "controlledEnvironment": {
+    "RUNNER_TEMP": "/mouse65-artifacts/source20-portable-preflight-attempt1/runner-temp",
+    "TMPDIR": "/mouse65-artifacts/source20-portable-preflight-attempt1/tmp",
+    "TMP": "/mouse65-artifacts/source20-portable-preflight-attempt1/tmp",
+    "TEMP": "/mouse65-artifacts/source20-portable-preflight-attempt1/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPYCACHEPREFIX": "/mouse65-artifacts/source20-portable-preflight-attempt1/cache/python",
+    "XDG_CACHE_HOME": "/mouse65-artifacts/source20-portable-preflight-attempt1/cache/xdg",
+    "PIP_CACHE_DIR": "/mouse65-artifacts/source20-portable-preflight-attempt1/cache/pip",
+    "npm_config_cache": "/mouse65-artifacts/source20-portable-preflight-attempt1/cache/npm",
+    "ELECTRON_CACHE": "/mouse65-artifacts/source20-portable-preflight-attempt1/cache/electron",
+    "ELECTRON_BUILDER_CACHE": "/mouse65-artifacts/source20-portable-preflight-attempt1/cache/electron-builder",
+    "GITHUB_WORKSPACE": "/mouse65-artifacts/source20-prep",
+    "GITHUB_SHA": "be47e39c96cebbfec112ebe1d1f6444cdbcea8af"
+  },
+  "headAfter": "be47e39c96cebbfec112ebe1d1f6444cdbcea8af",
+  "trackedCodeUnchanged": true,
+  "endedAt": "2026-12-08T15:36:24.102507+00:00",
+  "seconds": 244.672644,
+  "workflowSHA256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+  "toolSHA256": "a3227d9f6f44340a4b8f123f35efc469fbd9b488b99ed5a777f0162cc2ce8942",
+  "manifest": {
+    "size": 7319,
+    "sha256": "a1717a5255cadf3e79d9fc86fe259fbc18dcd9adfcbf06452f8c8584d41dea1b"
+  }
+}

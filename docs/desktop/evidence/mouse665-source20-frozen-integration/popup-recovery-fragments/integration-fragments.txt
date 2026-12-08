@@ -1,0 +1,20 @@
+Source base: 4d664d3677bb49662e9d2eeecb906164f7aa5b69
+
+desktop/mouse-665-extensions-smoke.cjs:
+Insert extensions-new-helpers.cjs.txt immediately after googlePopupReadback and before module.exports.
+Replace this old line:
+  google.popup.closeInput=await input('#mouse-extensions-button');await until(modalOpen,'ordinary manager click returns from Google popup');
+with the following exactly read WIP lines:
+   google.popup.closeInput=await returnFromOwnedGooglePopup({win,browser,popup:googlePopup,google,native:require('./mouse-native-menu.node'),js,until:fixture.until,
+    ledger:facts.nativeInputs,save,source:facts.source});output.inputs.push(google.popup.closeInput);await save();
+The existing following popupContents destroyed check/cleanup/lifecycle/finally remain.
+Final export read:
+module.exports.fixtures={extensionReadback,assertCard,extensionLayout,retainExtensionPage,packagedGoogleReadback,googlePopupReadback,popupReturnHandleReadback,returnFromOwnedGooglePopup};
+
+tools/mouse665-controls-evidence.py:
+Insert reader-addition.py.txt immediately before verify_default_google.
+The only existing-function insertion read was:
+    verify_google_popup_activation(popup, parent)
+It is immediately after the for loop's native_input(event, parent['pid']) and before the existing popup cleanup exact comparison.
+
+No new native addon, product, workflow, build or metadata path was modified in the last five-path diff read.

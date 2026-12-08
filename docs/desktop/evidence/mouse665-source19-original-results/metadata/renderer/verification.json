@@ -1,0 +1,13 @@
+{
+  "artifact": 16177085891,
+  "archiveBytes": 39602794,
+  "archiveSHA256": "95527436fe3ec4c03c5e276e601d81beadd00617617765c6e0f88d2bafda6d2c",
+  "regularFiles": 321,
+  "expandedBytes": 48390945,
+  "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "run": 48077834775,
+  "recordedAtUTC": "2026-12-08T14:22:07.529757+00:00",
+  "zipCRCVerified": true,
+  "extractedBytesVerified": true,
+  "successfulDownloadAttempt": 1
+}

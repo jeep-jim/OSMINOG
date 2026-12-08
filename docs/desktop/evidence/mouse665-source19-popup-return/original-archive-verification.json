@@ -1,0 +1,38 @@
+{
+  "artifact": {
+    "id": 16176432648,
+    "node_id": "MDg6QXJ0aWZhY3QxNjE3NjQzMjY0OA==",
+    "name": "mouse65-macos-notebook-failure-diagnostics-1",
+    "size_in_bytes": 16288783,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176432648",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176432648/zip",
+    "expired": false,
+    "digest": "sha256:2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e",
+    "created_at": "2026-12-08T14:28:38Z",
+    "updated_at": "2026-12-08T14:28:38Z",
+    "expires_at": "2026-12-22T14:28:35Z",
+    "workflow_run": {
+      "id": 48077834775,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69"
+    }
+  },
+  "verification": {
+    "artifactId": 16176432648,
+    "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "run": 48077834775,
+    "archiveSize": 16288783,
+    "archiveSha256": "2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e",
+    "regularMembers": 92,
+    "expandedBytes": 51667678,
+    "zipCrcPassed": true,
+    "safeUniqueNonlinkedPaths": true,
+    "extractedBytesExact": true,
+    "downloadStartedAt": "2026-12-08T14:36:06.361370+00:00",
+    "verifiedAt": "2026-12-08T14:36:07.969984+00:00"
+  },
+  "preservedCommit": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+  "rawArchiveReDownloaded": false
+}

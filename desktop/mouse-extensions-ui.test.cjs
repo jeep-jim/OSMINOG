@@ -300,3 +300,118 @@ test('Google popup observation only reads the real extension runtime and package
  assert.equal(result.id,id);assert.equal(result.version,'2.0.18');assert.equal(result.nodes.length,4);assert.equal(result.nodes[0].tag,'INPUT');
  nodes.delete('help');assert.equal(vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}}).nodes[1].missing,true);
 });
+
+function popupActivationHost(mode='normal'){
+ const {EventEmitter}=require('node:events'),pid=process.pid,source={sha:'4'.repeat(40),runId:'123',attempt:'1'},session={},ledger=[],posts=[];
+ let clock=1000000,focused=false,popupFocused=true,popupDestroyed=false,contentsDestroyed=false,managerOpen=false,activeSelector='',moves=[],clicks=[],reads=0;
+ let point={x:111,y:694};const bounds={x:0,y:31,width:1024,height:677},copy=structuredClone;
+ const ownerContents=Object.assign(new EventEmitter(),{id:2,getZoomFactor:()=>1,isDestroyed:()=>false,isFocused:()=>focused});
+ const win=Object.assign(new EventEmitter(),{id:2,webContents:ownerContents,isDestroyed:()=>false,isVisible:()=>true,isFocused:()=>focused,
+  getBounds:()=>copy(bounds),getContentBounds:()=>copy(bounds),getMediaSourceId:()=> 'window:209:0',focus:()=>{throw Error('Programmatic focus forbidden');}});
+ const shell={webContents:ownerContents,getBounds:()=>({x:0,y:0,width:1024,height:677}),getVisible:()=>true};win.mouseShellView=shell;win.contentView={children:[shell]};
+ const popupContents=Object.assign(new EventEmitter(),{id:6,session,getURL:()=> 'chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/popup.html',isDestroyed:()=>contentsDestroyed});
+ const popup=Object.assign(new EventEmitter(),{id:3,webContents:popupContents,getParentWindow:()=>mode==='foreign-child'?{}:win,
+  getBounds:()=>({x:99,y:456,width:420,height:222}),getMediaSourceId:()=> 'window:263:0',isDestroyed:()=>popupDestroyed,
+  isVisible:()=>!popupDestroyed,isFocused:()=>popupFocused,close:()=>{throw Error('Programmatic popup close forbidden');},destroy:()=>{throw Error('Programmatic popup destroy forbidden');}});
+ const google={id:'aapbdbdomjkkjkaonfhkkikfgjllcleb',version:'2.0.18',popup:{pid,windowId:3,parentWindowId:2,ownerWebContentsId:2,webContentsId:6}};
+ const target={selector:'.toolbar .mouse-window-drag-handle',count:1,tag:'DIV',connected:true,children:0,interactive:false,exactHit:true,visibility:'visible',
+  viewport:{width:1024,height:677},bounds:{x:870,y:7,width:26,height:26},point:{x:883,y:20},style:{display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',appRegion:'drag'}};
+ const native={
+  testWindowPresentation(){const owner={found:true,ownedByCurrentProcess:true,ownerPID:pid,windowNumber:209,onScreen:true,alpha:1,bounds:copy(bounds)};
+   return{pid:mode==='foreign-pid'?pid+1:pid,attached:true,appActive:true,visible:true,keyWindow:focused,keyWindowNumber:focused?209:263,modalWindowNumber:0,attachedSheetWindowNumber:0,
+    pointer:{screenX:point.x,screenY:point.y,windowNumber:209,frontWindowNumber:mode==='wrong-hit'?999:209,contentX:point.x,contentY:point.y-31,pressedMouseButtons:0,insideContent:true,hasHit:true,
+     ancestors:[{className:'RenderWidgetHostViewCocoa',inMouseWindow:true}],windowServerOwn:owner,windowServerTarget:{...owner,windowNumber:mode==='wrong-hit'?999:209}}};},
+  testPointer(x,y){posts.push({kind:'pointer',x,y,at:clock});point={x,y};moves=[focused?{type:'pointermove',at:clock,trusted:true,matches:true,x,y:y-31}:
+   {type:'pointermove',at:clock,trusted:true,matches:false,x:111,y:663}];return{warpResult:0,postAccess:true};},
+  testClick(x,y){posts.push({kind:'click',x,y,at:clock});
+   if(x===target.point.x&&y===target.point.y+31){
+    if(mode==='held-popup')return true;
+    if(mode==='late-focus')clock=google.popup.activation.deadlineAt+1;
+    focused=true;popupFocused=false;win.emit('focus');popup.emit('blur');contentsDestroyed=true;popupContents.emit('destroyed');popupDestroyed=true;popup.emit('closed');
+   }else{assert.equal(focused,true);assert.equal(popupDestroyed,true);managerOpen=true;clicks=[{type:'click',trusted:true,matches:true,selector:activeSelector,at:clock,x,y:y-31}];}
+   return true;
+  }};
+ const dom=()=>({focused,visibility:'visible',targetCurrent:true});
+ const js=async text=>{
+  if(text.includes('function popupReturnHandleReadback')){reads++;const value=copy(target);if(mode==='stale-handle'&&reads>1)value.bounds.x++;if(mode==='moved-native-window'&&reads>1)bounds.x++;return value;}
+  if(text.includes('scrollIntoView'))return true;
+  if(text.startsWith('__mouse633Input.begin(')){activeSelector=JSON.parse(text.slice('__mouse633Input.begin('.length,-1));clicks=[];return true;}
+  if(text.includes('function installAccountClickTrace')){moves=[];return dom();}
+  if(text==='globalThis.__mouse647AccountClick?.read()')return{events:copy(moves),state:dom()};
+  if(text==='__mouse633Input.read()')return copy(clicks);
+  if(text.includes('trace?.read()'))return{events:copy(moves),state:dom()};
+  if(text.includes('targetCurrent:globalThis.__mouse647AccountClick'))return{visibility:'visible',viewport:{width:1024,height:677},hit:{ready:true,x:61,y:663},target:{x:49,y:652,width:23,height:22},targetCurrent:true,pane:null};
+  if(text==='document.querySelector("#mouse-extensions-dialog").open')return managerOpen;
+  throw Error('Unrecognized actual helper read: '+text.slice(0,100));
+ };
+ const until=async(check,label,ms=15000)=>{const end=clock+ms;while(clock<end){const value=await check();if(value)return value;clock+=1000;}throw Error('Fixture timeout '+label);};
+ const ctx={win,browser:{session},popup,google,native,js,until,ledger,save:async()=>{},source,now:()=>clock};
+ return{ctx,posts,ledger,google,target,win,popup,popupContents,advance:value=>{clock+=value;}};
+}
+
+test('owned Google popup original hover gate still refuses its inactive owner before posting a click',async()=>{
+ const host=popupActivationHost(),helper=require('./mouse-645-account-smoke.cjs'),{ctx}=host;
+ await assert.rejects(helper.postNativeClick({selector:'#mouse-extensions-button',win:ctx.win,nativeInput:ctx.native,js:ctx.js,until:ctx.until,ledger:ctx.ledger,
+  now:ctx.now,platform:'darwin',settlePresentation:()=>helper.nativeClickPresentation({selector:'#mouse-extensions-button',win:ctx.win,browser:ctx.browser,js:ctx.js})}),/trusted native pointer/);
+ assert.equal(host.posts.filter(row=>row.kind==='click').length,0);assert.equal(host.ledger.length,1);assert.equal(host.ledger[0].posted,false);
+ assert.equal(host.ledger[0].pointerReadiness.completed,false);assert.equal(host.ledger[0].pointerReadiness.events[0].matches,false);
+});
+
+test('owned Google popup uses one inert native activation then the unchanged trusted manager click',async()=>{
+ const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures,host=popupActivationHost();
+ const click=await returnFromOwnedGooglePopup(host.ctx),record=host.google.popup.activation;
+ assert.equal(record.passed,true);assert.equal(record.trustedDOMClaim,false);assert.equal(record.click.trustedDOMClaim,false);
+ assert.equal(record.deadlineAt-record.startedAt,12000);assert.equal(record.observersInstalled,4);assert.equal(record.observersRemoved,4);
+ assert.deepEqual(record.events.map(row=>row.type),['owner-focus','popup-blur','popup-contents-destroyed','popup-closed']);
+ assert.deepEqual(host.posts.filter(row=>row.kind==='click').map(row=>({x:row.x,y:row.y})),[{x:883,y:51},{x:61,y:694}]);
+ assert.equal(host.ledger.length,1);assert.equal(click,host.ledger[0]);assert.equal(click.absoluteDeadline,record.deadlineAt);
+ assert.equal(click.pointerReadiness.deadlineAt,record.deadlineAt);assert.equal(click.pointerReadiness.completed,true);
+ assert.equal(click.events[0].trusted,true);assert.equal(click.events[0].matches,true);assert.equal(record.managerOpen,true);
+ for(const [object,event]of [[host.win,'focus'],[host.popup,'blur'],[host.popup,'closed'],[host.popupContents,'destroyed']])assert.equal(object.listenerCount(event),0);
+});
+
+test('owned Google popup refuses foreign child, native PID, covered handle and stale geometry before activation',async()=>{
+ const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ for(const mode of ['foreign-child','foreign-pid','wrong-hit','stale-handle','moved-native-window']){
+  const host=popupActivationHost(mode);await assert.rejects(returnFromOwnedGooglePopup(host.ctx),assert.AssertionError);
+  assert.equal(host.posts.filter(row=>row.kind==='click').length,0,mode);assert.equal(host.ledger.length,0,mode);
+  assert.equal(host.google.popup.activation.passed,false);assert.equal(host.google.popup.activation.observersRemoved,host.google.popup.activation.observersInstalled);
+ }
+});
+
+test('owned Google popup late focus or surviving child never admits the semantic click or extends twelve seconds',async()=>{
+ const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ for(const mode of ['late-focus','held-popup']){
+  const host=popupActivationHost(mode);await assert.rejects(returnFromOwnedGooglePopup(host.ctx),/original12s deadline|Fixture timeout/);
+  const record=host.google.popup.activation;assert.equal(record.passed,false);assert.equal(host.posts.filter(row=>row.kind==='click').length,1);
+  assert.equal(host.ledger.length,0);assert.equal(record.deadlineAt-record.startedAt,12000);assert.equal(record.observersRemoved,4);
+ }
+});
+
+test('owned Google popup enclosing deadline also bounds the existing semantic click after activation',async()=>{
+ const host=popupActivationHost(),helper=require('./mouse-645-account-smoke.cjs'),original=host.ctx.native.testClick;
+ host.ctx.native.testClick=(x,y)=>{const result=original(x,y);if(x===883)host.advance(10000);return result;};
+ const {returnFromOwnedGooglePopup}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ const click=await returnFromOwnedGooglePopup(host.ctx);assert.equal(click.pointerReadiness.deadlineAt,host.google.popup.activation.startedAt+12000);
+ assert.equal(click.absoluteDeadline-click.at,1000);
+ for(const bad of [host.ctx.now(),host.ctx.now()+12001,NaN,'12000'])await assert.rejects(helper.postNativeClick({selector:'#mouse-extensions-button',win:host.ctx.win,
+  nativeInput:host.ctx.native,js:host.ctx.js,until:host.ctx.until,ledger:[],now:host.ctx.now,platform:'darwin',absoluteDeadline:bad}),/enclosing deadline/);
+});
+
+test('owned Google popup handle readback measures the actual inert DOM and reports covering or missing elements',()=>{
+ const {popupReturnHandleReadback}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ const selector='.toolbar .mouse-window-drag-handle',bounds=Object.freeze({x:870,y:7,width:26,height:26});
+ let present=true,covered=false;
+ const node=Object.freeze({tagName:'DIV',isConnected:true,children:Object.freeze([]),getBoundingClientRect:()=>bounds,
+  closest:()=>null,querySelector:()=>null});
+ const style=Object.freeze({display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',webkitAppRegion:'drag'});
+ const document=Object.freeze({visibilityState:'visible',querySelectorAll:value=>{assert.equal(value,selector);return present?[node]:[];},
+  elementFromPoint:(x,y)=>{assert.equal(x,883);assert.equal(y,20);return covered?null:node;}});
+ const scope=Object.freeze({document,innerWidth:1024,innerHeight:677,getComputedStyle:value=>{assert.equal(value,node);return style;}});
+ const observed=popupReturnHandleReadback(scope);
+ assert.deepEqual(observed,{selector,count:1,tag:'DIV',connected:true,children:0,interactive:false,exactHit:true,
+  visibility:'visible',viewport:{width:1024,height:677},bounds:{...bounds},point:{x:883,y:20},
+  style:{display:'block',visibility:'visible',opacity:'1',pointerEvents:'auto',appRegion:'drag'}});
+ covered=true;assert.equal(popupReturnHandleReadback(scope).exactHit,false);
+ present=false;assert.deepEqual(popupReturnHandleReadback(scope),{selector,count:0,ready:false});
+});

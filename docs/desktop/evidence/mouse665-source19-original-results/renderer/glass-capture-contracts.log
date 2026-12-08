@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: opaque drawer glyphs match over independently different translucent backdrops
+ok 1 - opaque drawer glyphs match over independently different translucent backdrops
+  ---
+  duration_ms: 1.233948
+  type: 'test'
+  ...
+# Subtest: old native scene, blank glyph-colored image and transparent-only shell cannot supply drawer proof
+ok 2 - old native scene, blank glyph-colored image and transparent-only shell cannot supply drawer proof
+  ---
+  duration_ms: 1.323626
+  type: 'test'
+  ...
+# Subtest: insufficient opaque ink and invalid pixel mapping are rejected
+ok 3 - insufficient opaque ink and invalid pixel mapping are rejected
+  ---
+  duration_ms: 7.881434
+  type: 'test'
+  ...
+# Subtest: the single native image precedes shell readback and is not replaced when later pixels are newer
+ok 4 - the single native image precedes shell readback and is not replaced when later pixels are newer
+  ---
+  duration_ms: 1.667089
+  type: 'test'
+  ...
+# Subtest: ownership refusal and changed geometry never fall through to a replacement capture
+ok 5 - ownership refusal and changed geometry never fall through to a replacement capture
+  ---
+  duration_ms: 1.051009
+  type: 'test'
+  ...
+# Subtest: the existing absolute capture budget cannot be extended by a late native result
+ok 6 - the existing absolute capture budget cannot be extended by a late native result
+  ---
+  duration_ms: 0.297543
+  type: 'test'
+  ...
+# Subtest: renderer frame observation is bounded and cannot masquerade as a native presentation acknowledgement
+ok 7 - renderer frame observation is bounded and cannot masquerade as a native presentation acknowledgement
+  ---
+  duration_ms: 0.998097
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.669841

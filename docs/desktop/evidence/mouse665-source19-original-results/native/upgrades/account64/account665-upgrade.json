@@ -1,0 +1,594 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "passed": false,
+  "actualSignedIn64Upgrade": false,
+  "method": "verified package replacement; actual published64 account/vault creation and installed65 cold read; updater button tested separately",
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 135881680,
+    "sha256": "c59b560aea33c0842ac5779ddeae4e0975b32c250d92ed1e932287d0123883b6"
+  },
+  "sourceFileHashes": {
+    "tools/mouse665-account-upgrade.cjs": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+    "tools/mouse665-account-upgrade.py": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a",
+    "tools/mouse665-account-upgrade-evidence.py": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1",
+    "tools/mouse665-startup-observer.swift": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+    "tools/mouse665-keychain-consent.swift": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+    "tools/mouse665-keychain-consent.py": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e",
+    "tools/mouse665-keychain-consent.cjs": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+    "tools/mouse665-keychain-consent-evidence.py": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d",
+    "tools/test_mouse665_keychain_consent.py": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea",
+    "tools/mouse665-keychain-consent.test.cjs": "633d9905b94046027bec3083f8f21800783ae24d9c8038141164b5d2d2fac097",
+    "tools/mouse665-account-upgrade.test.cjs": "92ce4ddf396bf69005818198f9e31dfd3c74929080070f90c6e55c0c1b2b9a3b",
+    "tools/test_mouse665_account_upgrade_evidence.py": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00",
+    "tools/test_mouse665_account_upgrade.py": "5dc71ebec5be45bd76ec8f9e2abed69001812ee295712603f3a1d1c591c4d4db",
+    "tools/mouse665-owner-fixture.cjs": "938d0e2215594f95f7a58fc6bbd9750051bd15708f19dd96935dbdeee6466ad1",
+    "tools/mouse665-upgrade.py": "63af91ed2d9b88e1cb98544e63bdf0bab40b1a42698b41ba923c681f63fa7776",
+    "tools/mouse665-update-button.py": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+    "tools/mouse-637-test-keychain.py": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+    "tools/mouse-637-update-window.py": "179585953564e3ec1308d545fbf7c50fff58ff7caa8355bdf392c986607fe2c5",
+    "desktop/mouse-account-client.cjs": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+    "desktop/mouse-profile-context.cjs": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+    "desktop/mouse-main.cjs": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+    "desktop/mouse-password-vault.cjs": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+    "desktop/mouse-password-manager.cjs": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+    "desktop/mouse-password-device-store.cjs": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+    "desktop/mouse-password-account.cjs": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff",
+    "desktop/mouse/passwords-ui.js": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+    "services/mouse-identity/service.cjs": "e2426cbb566b8c6db97da9ab31a498da40a974e94746499763118ffd388f3408",
+    "services/mouse-identity/http.cjs": "52bd6fb3b941dc377b538225a9bd0f9f5acd0e3b561141c3f32f9dff848b751f"
+  },
+  "startedAt": 1796740571837,
+  "startupObserverPreparation": {
+    "status": "prepared",
+    "readOnly": true,
+    "diagnosticOnly": true,
+    "sourceSha256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+    "sha256": "6dc6577471ddfb1d81ed7cc4d5a8707ba650932890241bdc3e19989dd44c586a",
+    "selfTests": 33
+  },
+  "keychainConsentPreparation": {
+    "status": "prepared",
+    "fixtureOnly": true,
+    "sourceSha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+    "diagnostics": {
+      "compiler": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "<source-tree>/tools/mouse665-keychain-consent.swift:283:53: warning: 'SecKeychainGetPath' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n281 | func keychainPath(_ key: SecKeychain) throws -> String {\n282 |     var bytes = [CChar](repeating: 0,count: 4096); var size=UInt32(bytes.count)\n283 |     let result=bytes.withUnsafeMutableBufferPointer{SecKeychainGetPath(key,&size,$0.baseAddress!)}\n    |                                                     `- warning: 'SecKeychainGetPath' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n284 |     try require(result == errSecSuccess && size > 0 && size < 4096 && bytes[Int(size)]==0, \"selection-path-unavailable\")\n285 |     return String(cString: bytes)\n\n<source-tree>/tools/mouse665-keychain-consent.swift:289:17: warning: 'SecKeychainCopyDefault' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n287 | func selectedPaths() throws -> (String,[String]) {\n288 |     var selected: SecKeychain?, list: CFArray?\n289 |     try require(SecKeychainCopyDefault(&selected) == errSecSuccess && selected != nil && SecKeychainCopySearchList(&list) == errSecSuccess, \"selection-unavailable\")\n    |                 `- warning: 'SecKeychainCopyDefault' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n290 |     guard let keys=list as? [SecKeychain],keys.count <= 2 else { throw Refusal(code: \"selection-extra-keychain\") }\n291 |     return (try keychainPath(selected!),try keys.map(keychainPath))\n\n<source-tree>/tools/mouse665-keychain-consent.swift:289:90: warning: 'SecKeychainCopySearchList' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n287 | func selectedPaths() throws -> (String,[String]) {\n288 |     var selected: SecKeychain?, list: CFArray?\n289 |     try require(SecKeychainCopyDefault(&selected) == errSecSuccess && selected != nil && SecKeychainCopySearchList(&list) == errSecSuccess, \"selection-unavailable\")\n    |                                                                                          `- warning: 'SecKeychainCopySearchList' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n290 |     guard let keys=list as? [SecKeychain],keys.count <= 2 else { throw Refusal(code: \"selection-extra-keychain\") }\n291 |     return (try keychainPath(selected!),try keys.map(keychainPath))\n\n<source-tree>/tools/mouse665-keychain-consent.swift:305:91: warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n303 |     try resourceCheck(packet.resource,created:false)\n304 |     var key: SecKeychain?; let bytes=Array(packet.material.utf8)\n305 |     let created=packet.resource.path.withCString { path in bytes.withUnsafeBytes { raw in SecKeychainCreate(path,UInt32(bytes.count),raw.baseAddress,false,nil,&key) } }\n    |                                                                                           `- warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n306 |     try require(created == errSecSuccess && key != nil,\"create-owned-keychain-failed\")\n307 |     try require(try keychainPath(key!) == packet.resource.path,\"created-keychain-path\")\n\n<source-tree>/tools/mouse665-keychain-consent.swift:315:49: warning: 'SecKeychainUnlock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n313 |     var resource=packet.resource;resource.fileDevice=identity.device;resource.fileInode=identity.inode\n314 |     try resourceCheck(resource,created:true)\n315 |     let unlocked=bytes.withUnsafeBytes { raw in SecKeychainUnlock(key!,UInt32(bytes.count),raw.baseAddress,true) }\n    |                                                 `- warning: 'SecKeychainUnlock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n316 |     try require(unlocked == errSecSuccess,\"unlock-owned-keychain-failed\")\n317 |     try resourceCheck(resource,created:true)\n\n<source-tree>/tools/mouse665-keychain-consent.swift:351:46: warning: 'SecKeychainOpen' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n349 |     try bound();progress(\"open\")\n350 |     var optionalKey:SecKeychain?\n351 |     let openResult=resource.path.withCString{SecKeychainOpen($0,&optionalKey)}\n    |                                              `- warning: 'SecKeychainOpen' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n352 |     authentication[\"openResult\"]=openResult;progress(\"opened\")\n353 |     try bound();try require(openResult==errSecSuccess && optionalKey != nil,\"closed-keychain-open-failed\")\n\n<source-tree>/tools/mouse665-keychain-consent.swift:359:20: warning: 'SecKeychainGetStatus' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n357 |         try bound();progress(label)\n358 |         var flags:SecKeychainStatus=0\n359 |         let result=SecKeychainGetStatus(key,&flags)\n    |                    `- warning: 'SecKeychainGetStatus' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n360 |         authentication[label]=[\"result\":result,\"flags\":flags];progress(label+\"-returned\")\n361 |         try bound();try require(result==errSecSuccess,\"closed-keychain-status-failed\")\n\n<source-tree>/tools/mouse665-keychain-consent.swift:367:20: warning: 'SecKeychainLock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n365 |     authentication[\"initialUnlocked\"]=initialUnlocked\n366 |     try bound();progress(\"lock\")\n367 |     let lockResult=SecKeychainLock(key)\n    |                    `- warning: 'SecKeychainLock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n368 |     authentication[\"lockResult\"]=lockResult;progress(\"lock-returned\")\n369 |     try bound();try require(lockResult==errSecSuccess,\"closed-keychain-lock-failed\")\n\n<source-tree>/tools/mouse665-keychain-consent.swift:376:61: warning: result of call to 'withUnsafeMutableBytes' is unused [#no-usage]\n374 |     // This call is admitted only after the actual locked status above.\n375 |     try bound();progress(\"unlock\")\n376 |     var material=Array(packet.material.utf8);defer{material.withUnsafeMutableBytes{$0.initializeMemory(as:UInt8.self,repeating:0)}}\n    |                                                             `- warning: result of call to 'withUnsafeMutableBytes' is unused [#no-usage]\n377 |     let unlockResult=material.withUnsafeBytes{SecKeychainUnlock(key,UInt32(material.count),$0.baseAddress,true)}\n378 |     authentication[\"unlockResult\"]=unlockResult;progress(\"unlock-returned\")\n\n<source-tree>/tools/mouse665-keychain-consent.swift:377:47: warning: 'SecKeychainUnlock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n375 |     try bound();progress(\"unlock\")\n376 |     var material=Array(packet.material.utf8);defer{material.withUnsafeMutableBytes{$0.initializeMemory(as:UInt8.self,repeating:0)}}\n377 |     let unlockResult=material.withUnsafeBytes{SecKeychainUnlock(key,UInt32(material.count),$0.baseAddress,true)}\n    |                                               `- warning: 'SecKeychainUnlock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n378 |     authentication[\"unlockResult\"]=unlockResult;progress(\"unlock-returned\")\n379 |     try bound();try require(unlockResult==errSecSuccess,\"closed-keychain-original-material-refused\")\n\n<source-tree>/tools/mouse665-keychain-consent.swift:385:20: warning: 'SecKeychainLock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n383 |     if !initialUnlocked {\n384 |         try bound();progress(\"restore-lock\")\n385 |         let result=SecKeychainLock(key)\n    |                    `- warning: 'SecKeychainLock' was deprecated in macOS 10.10: SecKeychain is deprecated [#DeprecatedDeclaration]\n386 |         authentication[\"restoreLockResult\"]=result;progress(\"restore-lock-returned\")\n387 |         try bound();try require(result==errSecSuccess,\"closed-keychain-lock-state-restore-failed\")\n\n[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>\n",
+        "stdoutTruncated": false,
+        "stderrTruncated": false
+      },
+      "selfTest": {
+        "returncode": 0,
+        "stdout": "{\"kind\":\"mouse665-owned-keychain-consent\",\"nativeActions\":false,\"schema\":1,\"selfTests\":86,\"status\":\"self-test-passed\"}\n",
+        "stderr": "",
+        "stdoutTruncated": false,
+        "stderrTruncated": false
+      }
+    },
+    "sha256": "24e92cb2a3828a78b6c8fc3564876d34a3f66634d4ccdb567044bc4bb79120c1",
+    "selfTests": 86
+  },
+  "keychainConsentPreparedAt": 1796740592776,
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23"
+  },
+  "installed64": {
+    "executableSha256": "710cdf3db3f0b68cc93f63cf360695b6527db4ff09f4ab2fb02f09a4e6fac212",
+    "asarSha256": "8c67d289b1286f5733b70f16b7f27023fa99c05f8e513c058565f051cffa5bfe",
+    "nativeAddonSha256": "86b9f43ad6f811c5e0dc7da9647741add9f03cc52c016f441d02f35d2879d4d9"
+  },
+  "keychainScope": {
+    "enabled": true,
+    "boundary": "before actual64 registration through actual65 signed read and native exit",
+    "oldWriteInsideScope": false,
+    "newReadBeforeRestore": false,
+    "startedAt": 1796740600443
+  },
+  "predecessorExitBeforeReplacement": {
+    "pid": 52805,
+    "ownedBundleEmpty": true,
+    "observedAt": 1796740618454
+  },
+  "replacement": {
+    "before": {
+      "size": 1203,
+      "sha256": "2f02c9715db4e984ce7e8565f7f33a2bc057da3694c1c914d6f8b98b7bbece5b"
+    },
+    "after": {
+      "size": 1203,
+      "sha256": "2f02c9715db4e984ce7e8565f7f33a2bc057da3694c1c914d6f8b98b7bbece5b"
+    },
+    "accountId": 2,
+    "directory": "/Users/runner/work/_temp/mouse665-signed-upgrade-smcvejqp/Profile/mouse-accounts/2",
+    "at": 1796740623871
+  },
+  "installed65": {
+    "executableSha256": "824fef72ad6f52a1e8983e2d4dd8010483c29ac1589f308a8d6d8d57d5c98b9d",
+    "asarSha256": "39a751acba13bed892758c0258bd9f866d5fff06447b1f7659c24715087d1691",
+    "nativeAddonSha256": "4696ea90fe1fed4f3e6c2922277be90ed583f315f2d27d38beb7037a28d2673d"
+  },
+  "coldNetworkDeniedAt": 1796740623893,
+  "keychainNativeCleanup": {
+    "acceptance": false,
+    "noFutureRelaunchAssumed": false,
+    "signals": [],
+    "observedEmpty": true,
+    "before": [],
+    "after": []
+  },
+  "keychain": {
+    "schema": 1,
+    "testOnly": true,
+    "loginKeychainModified": false,
+    "originalSelectionStoredInMemoryOnly": true,
+    "ok": false,
+    "activated": true,
+    "restored": true,
+    "ownedKeychainRemoved": false,
+    "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+    "originalSearchCount": 1,
+    "ownedConsentResource": {
+      "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+      "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+      "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+      "uid": 501,
+      "directoryDevice": 16777229,
+      "directoryInode": 3148558,
+      "fileDevice": 16777229,
+      "fileInode": 3148562
+    },
+    "privateMaterialReleased": true,
+    "consentScope": "only actual signed65-read after closed immutable64 replacement",
+    "consentResourceCreation": {
+      "filename": "account-upgrade-keychain-create.json",
+      "size": 506,
+      "sha256": "530c44c9652eb7817093d73102fca0f60804dad8290f3c9d9e5adb8e7f9d929a"
+    },
+    "consentIdentityObservations": {
+      "limit": 12,
+      "omitted": 0,
+      "rows": [
+        {
+          "phase": "fixture-create",
+          "subject": "directory",
+          "observedAt": 1796740600375,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501,
+            "mode": 448,
+            "type": 16384
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": true
+          }
+        },
+        {
+          "phase": "fixture-create",
+          "subject": "keychain",
+          "observedAt": 1796740600376,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148562,
+            "uid": 501,
+            "mode": 384,
+            "type": 32768
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148562,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": true
+          }
+        },
+        {
+          "phase": "signed65-admission",
+          "subject": "directory",
+          "observedAt": 1796740623972,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501,
+            "mode": 448,
+            "type": 16384
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": true
+          }
+        },
+        {
+          "phase": "signed65-admission",
+          "subject": "keychain",
+          "observedAt": 1796740623973,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148715,
+            "uid": 501,
+            "mode": 384,
+            "type": 32768
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148562,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": false
+          }
+        },
+        {
+          "phase": "signed65-admission",
+          "subject": "directory",
+          "observedAt": 1796740624070,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501,
+            "mode": 448,
+            "type": 16384
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": true
+          }
+        },
+        {
+          "phase": "signed65-admission",
+          "subject": "keychain",
+          "observedAt": 1796740624071,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148715,
+            "uid": 501,
+            "mode": 384,
+            "type": 32768
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148562,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": false
+          }
+        },
+        {
+          "phase": "signed65-admission",
+          "subject": "directory",
+          "observedAt": 1796740624099,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501,
+            "mode": 448,
+            "type": 16384
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148558,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": true
+          }
+        },
+        {
+          "phase": "signed65-admission",
+          "subject": "keychain",
+          "observedAt": 1796740624099,
+          "actual": {
+            "device": 16777229,
+            "inode": 3148715,
+            "uid": 501,
+            "mode": 384,
+            "type": 32768
+          },
+          "expected": {
+            "device": 16777229,
+            "inode": 3148715,
+            "uid": 501
+          },
+          "predicates": {
+            "kind": true,
+            "notSymlink": true,
+            "uid": true,
+            "privateMode": true,
+            "identity": true
+          }
+        }
+      ]
+    },
+    "isolatedSearchCount": 1,
+    "consentClosedAdmission": {
+      "schema": 1,
+      "fixtureOnly": true,
+      "status": "authenticated",
+      "boundary": {
+        "mode": "read",
+        "version": "6.0.65",
+        "predecessorExited": true,
+        "predecessorPID": 52805,
+        "closedAt": 1796740618454,
+        "replacementAt": 1796740623871,
+        "coldNetworkDeniedAt": 1796740623893
+      },
+      "before": {
+        "observedAt": 1796740623971,
+        "processes": []
+      },
+      "after": {
+        "observedAt": 1796740624070,
+        "processes": []
+      },
+      "resource": {
+        "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+        "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+        "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+        "uid": 501,
+        "directoryDevice": 16777229,
+        "directoryInode": 3148558,
+        "fileDevice": 16777229,
+        "fileInode": 3148715
+      },
+      "authentication": {
+        "execution": {
+          "pid": 53509,
+          "returncode": 0,
+          "timedOut": false,
+          "parentPid": 51700,
+          "uid": 501,
+          "startedAt": 1796740623975,
+          "deadline": 1796740628975,
+          "completedAt": 1796740624020,
+          "stderr": ""
+        },
+        "raw": {
+          "filename": "account-upgrade-keychain-admit.json",
+          "size": 1876,
+          "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+        },
+        "receipt": {
+          "authentication": {
+            "aclOperations": 0,
+            "finalStatus": {
+              "flags": 7,
+              "result": 0
+            },
+            "finalUnlocked": true,
+            "initialStatus": {
+              "flags": 7,
+              "result": 0
+            },
+            "initialUnlocked": true,
+            "lockedObserved": true,
+            "lockedStatus": {
+              "flags": 2,
+              "result": 0
+            },
+            "lockResult": 0,
+            "loginKeychainOperations": 0,
+            "openResult": 0,
+            "resourceRevalidated": true,
+            "restoreLockResult": null,
+            "secretReadbacks": 0,
+            "unlockedObserved": true,
+            "unlockedStatus": {
+              "flags": 7,
+              "result": 0
+            },
+            "unlockResult": 0
+          },
+          "boundary": {
+            "closedAt": 1796740618454,
+            "coldNetworkDeniedAt": 1796740623893,
+            "predecessorPID": 52805,
+            "replacementAt": 1796740623871
+          },
+          "creation": {
+            "directoryDevice": 16777229,
+            "directoryInode": 3148558,
+            "fileDevice": 16777229,
+            "fileInode": 3148562,
+            "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+            "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+            "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+            "uid": 501
+          },
+          "fixtureOnly": true,
+          "kind": "mouse665-owned-keychain-consent",
+          "mode": "admit",
+          "process": {
+            "parentPid": 51700,
+            "pid": 53509,
+            "uid": 501
+          },
+          "resource": {
+            "directoryDevice": 16777229,
+            "directoryInode": 3148558,
+            "fileDevice": 16777229,
+            "fileInode": 3148715,
+            "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1",
+            "nonce": "f805cbd07cdcb899c58fececf16dc4c1",
+            "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+            "uid": 501
+          },
+          "schema": 1,
+          "secretTransport": "private-pipe",
+          "selection": {
+            "defaultPathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80",
+            "search": [
+              {
+                "isOwned": true,
+                "name": "mouse665-consent-f805cbd07cdcb899c58fececf16dc4c1.keychain-db",
+                "pathSHA256": "62f8fb83ebb09fba17f7368d3ce4b04f068311ef81b8da289b183c0158d95a80"
+              },
+              {
+                "isOwned": false,
+                "name": "System.keychain",
+                "pathSHA256": "fb2b63894837680590f21b8ade98340b2a2f283e20324d963fcab49c794bf16d"
+              }
+            ]
+          },
+          "status": "authenticated",
+          "timing": {
+            "completedAt": 1796740624014,
+            "deadline": 1796740628975,
+            "helperStartedAt": 1796740623989,
+            "startedAt": 1796740623975
+          }
+        }
+      }
+    },
+    "consentAdmissionIssued": true,
+    "consentMaterialConsumed": true,
+    "consentPipeBinding": {
+      "origin": "python-os.pipe",
+      "creatorPID": 51700,
+      "creatorUID": 501,
+      "endpoints": {
+        "materialRead": {
+          "device": "0",
+          "inode": "12812794108142975752",
+          "linkCount": "0",
+          "accessMode": "read",
+          "nonblocking": false
+        },
+        "packetRead": {
+          "device": "0",
+          "inode": "16363441625803568801",
+          "linkCount": "0",
+          "accessMode": "read",
+          "nonblocking": false
+        },
+        "packetWrite": {
+          "device": "0",
+          "inode": "4871635168919799658",
+          "linkCount": "0",
+          "accessMode": "write",
+          "nonblocking": true
+        }
+      }
+    },
+    "scenarioSucceeded": false,
+    "ownedProcessesExitedBeforeRestore": false,
+    "cleanupErrors": [
+      "owned-process-exit-unverified"
+    ],
+    "cleanupDiagnostics": [],
+    "cleanupSucceeded": false
+  },
+  "failure": {
+    "type": "ValueError",
+    "message": "Mac62 native: account-upgrade65 installed fixture failed; inspect the retained sanitized log"
+  },
+  "completedAt": 1796740624368,
+  "artifacts": {
+    "account-upgrade-keychain-admit.json": {
+      "size": 1876,
+      "sha256": "990491bdafe720b6bfd94551dc2f29ed21a17babc48e22373b9bb60537e0296a"
+    },
+    "account-upgrade-keychain-create.json": {
+      "size": 506,
+      "sha256": "530c44c9652eb7817093d73102fca0f60804dad8290f3c9d9e5adb8e7f9d929a"
+    },
+    "account-upgrade-keychain.json": {
+      "size": 10916,
+      "sha256": "1f87954121acd14a1e21dcde94a6d3ac759d4fc6557e5ad1dba10a890daee317"
+    },
+    "account-upgrade64-register-app.log": {
+      "size": 861,
+      "sha256": "c7bed435ab8fd004e4e599cfbd35f6164ed81921bda74fb1cb6f33a0259680bc"
+    },
+    "account-upgrade64-signed-write-app.log": {
+      "size": 3404,
+      "sha256": "4b1a526e8b78c54c5ab52714ef7105cfe8002d6971be8ecf60f0e4124e68e559"
+    },
+    "account-upgrade64.json": {
+      "size": 10310,
+      "sha256": "39dcefafa6d2a3daefc825b1bef1b68c3d14293b90c06f6165055e7bef82f777"
+    },
+    "account-upgrade64.log": {
+      "size": 36,
+      "sha256": "25399e5d4467c2acab31c670ea7e1b63e2819c55bfa338e6c753d7c849ccf12d"
+    },
+    "account-upgrade65.json": {
+      "size": 1575,
+      "sha256": "b981ca3d7d5096b0f6a91766817b64af1f5ee65b8caa0b77d29e33270b182994"
+    },
+    "account-upgrade65.log": {
+      "size": 51,
+      "sha256": "fc6968d0ab32d9b2d6d77c2301a81b777d575928f09a207ae7b396bd4168de5a"
+    },
+    "owner-fixture.json": {
+      "size": 1955,
+      "sha256": "385c70cb0459d9ddac60fac8c600a2031adb2bf4c70b408d5a305e34920a9440"
+    },
+    "owner-fixture.log": {
+      "size": 169,
+      "sha256": "ab5dbbed2ff906d805865238556776f43036621475ba50ad777e97f5207696a6"
+    }
+  }
+}

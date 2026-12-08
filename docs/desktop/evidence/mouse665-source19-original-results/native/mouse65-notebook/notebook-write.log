@@ -1,0 +1,34 @@
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:31659) ExtensionLoadWarning: Warnings loading extension at /Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Profile/mouse-local-extensions/web-store/packages/04815eed-87be-4e60-99b6-b400259af632/extension:
+  Permission 'contextMenus' is unknown.
+
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:31659) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.65
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+[33750:1208/142832.828374:ERROR:extensions/renderer/native_extension_bindings_system.cc:768] Failed to create API on Chrome object.
+[33750:1208/142832.847489:ERROR:extensions/renderer/native_extension_bindings_system.cc:768] Failed to create API on Chrome object.
+[31659:1208/142832.968463:ERROR:extensions/browser/extensions_browser_client.cc:93] Extension Error:
+  OTR:     false
+  Level:   2
+  Source:  chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/main_compiled.js
+  Message: Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+  ID:      aapbdbdomjkkjkaonfhkkikfgjllcleb
+  Type:    RuntimeError
+  Context: chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/main_compiled.js
+  Stack Trace: 
+    {
+      Line:     0
+      Column:   1
+      URL:      chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/main_compiled.js
+      Function: (anonymous function)
+    }
+MOUSE_662_NOTEBOOK_FAILED write Error Account fixture timeout: account trusted native pointer #mouse-extensions-button
+MOUSE_WINDOW_CLOSED

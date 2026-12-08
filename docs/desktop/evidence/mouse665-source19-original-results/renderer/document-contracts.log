@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: Finder drop accepts the visible current main pane and trusted shell with opaque results
+ok 1 - Finder drop accepts the visible current main pane and trusted shell with opaque results
+  ---
+  duration_ms: 2.744351
+  type: 'test'
+  ...
+# Subtest: foreign, hidden, side, detached and transitioning guests never open a filesystem path
+ok 2 - foreign, hidden, side, detached and transitioning guests never open a filesystem path
+  ---
+  duration_ms: 2.072713
+  type: 'test'
+  ...
+# Subtest: an asynchronous drop cannot commit after room, navigation, privacy, lock or disposal changes
+ok 3 - an asynchronous drop cannot commit after room, navigation, privacy, lock or disposal changes
+  ---
+  duration_ms: 0.773453
+  type: 'test'
+  ...
+# Subtest: the drop channel is absent outside macOS and all listeners are removed on close
+ok 4 - the drop channel is absent outside macOS and all listeners are removed on close
+  ---
+  duration_ms: 0.240818
+  type: 'test'
+  ...
+# Subtest: guest preload resolves only genuine trusted files without exposing a filesystem bridge
+ok 5 - guest preload resolves only genuine trusted files without exposing a filesystem bridge
+  ---
+  duration_ms: 4.463833
+  type: 'test'
+  ...
+# Subtest: shell bridge accepts native Files, rejects paths and constructed Files, and returns no path
+ok 6 - shell bridge accepts native Files, rejects paths and constructed Files, and returns no path
+  ---
+  duration_ms: 1.804056
+  type: 'test'
+  ...
+# Subtest: tabstrip Finder file drop reaches the actual Mac document listener and isolated bridge
+ok 7 - tabstrip Finder file drop reaches the actual Mac document listener and isolated bridge
+  ---
+  duration_ms: 7.610989
+  type: 'test'
+  ...
+# Subtest: tabstrip Finder routing preserves cancelled, editable, untrusted and non-Mac drops
+ok 8 - tabstrip Finder routing preserves cancelled, editable, untrusted and non-Mac drops
+  ---
+  duration_ms: 12.387511
+  type: 'test'
+  ...
+# Subtest: Finder preparation moves all nine originals to distinct single-file folders before the byte ledger
+ok 9 - Finder preparation moves all nine originals to distinct single-file folders before the byte ledger
+  ---
+  duration_ms: 44.11061
+  type: 'test'
+  ...
+# Subtest: Finder isolation refuses symlinked originals, symlinked directories and preexisting destinations before moving files
+ok 10 - Finder isolation refuses symlinked originals, symlinked directories and preexisting destinations before moving files
+  ---
+  duration_ms: 26.852204
+  type: 'test'
+  ...
+# Subtest: image readiness waits for the production onload draw and also accepts initialized 100% mode
+ok 11 - image readiness waits for the production onload draw and also accepts initialized 100% mode
+  ---
+  duration_ms: 1.408335
+  type: 'test'
+  ...
+# Subtest: native Finder driver nonzero exit retains its exact structured failure and rethrows once
+ok 12 - native Finder driver nonzero exit retains its exact structured failure and rethrows once
+  ---
+  duration_ms: 0.530187
+  type: 'test'
+  ...
+# Subtest: killed Finder driver preserves its last stage without inventing final stdout or masking the first failure
+ok 13 - killed Finder driver preserves its last stage without inventing final stdout or masking the first failure
+  ---
+  duration_ms: 0.272618
+  type: 'test'
+  ...
+# Subtest: Finder failure diagnostics are bounded and preserve the final stderr stage without accepting malformed output
+ok 14 - Finder failure diagnostics are bounded and preserve the final stderr stage without accepting malformed output
+  ---
+  duration_ms: 0.983049
+  type: 'test'
+  ...
+# Subtest: document renderer diagnostics retain the failed guest script and console exception without replacing its rejection
+ok 15 - document renderer diagnostics retain the failed guest script and console exception without replacing its rejection
+  ---
+  duration_ms: 1.453437
+  type: 'test'
+  ...
+# Subtest: document renderer diagnostics bound script and console retention while keeping the first failure
+ok 16 - document renderer diagnostics bound script and console retention while keeping the first failure
+  ---
+  duration_ms: 3.765585
+  type: 'test'
+  ...
+# Subtest: the original close promise prevents a late returnToGrid from replacing the next Finder guest
+ok 17 - the original close promise prevents a late returnToGrid from replacing the next Finder guest
+  ---
+  duration_ms: 2.390006
+  type: 'test'
+  ...
+# Subtest: Mac drop reuses PDF/Word/Excel readers, commits one batch and preserves original files
+ok 18 - Mac drop reuses PDF/Word/Excel readers, commits one batch and preserves original files
+  ---
+  duration_ms: 13.486781
+  type: 'test'
+  ...
+# Subtest: queued drop capabilities are cancelled by a privacy switch before any file is read
+ok 19 - queued drop capabilities are cancelled by a privacy switch before any file is read
+  ---
+  duration_ms: 0.319184
+  type: 'test'
+  ...
+# Subtest: browser images retain their bytes and reject mismatched, oversized or entity-bearing input
+ok 20 - browser images retain their bytes and reject mismatched, oversized or entity-bearing input
+  ---
+  duration_ms: 1.90428
+  type: 'test'
+  ...
+# Subtest: TIFF/HEIC use only the bounded in-memory ImageIO decoder and validate its PNG result
+ok 21 - TIFF/HEIC use only the bounded in-memory ImageIO decoder and validate its PNG result
+  ---
+  duration_ms: 0.639714
+  type: 'test'
+  ...
+# Subtest: Mac images open read-only through the existing picker or drop and never enable writes
+ok 22 - Mac images open read-only through the existing picker or drop and never enable writes
+  ---
+  duration_ms: 9.243478
+  type: 'test'
+  ...
+# Subtest: native open exposes opaque IDs and bytes, never filesystem paths
+ok 23 - native open exposes opaque IDs and bytes, never filesystem paths
+  ---
+  duration_ms: 11.169203
+  type: 'test'
+  ...
+# Subtest: first Save uses explicit copy and retains original; later Save updates only saved copy
+ok 24 - first Save uses explicit copy and retains original; later Save updates only saved copy
+  ---
+  duration_ms: 8.147968
+  type: 'test'
+  ...
+# Subtest: cancelled SaveAs retains unsaved draft and creates no file
+ok 25 - cancelled SaveAs retains unsaved draft and creates no file
+  ---
+  duration_ms: 2.889684
+  type: 'test'
+  ...
+# Subtest: external changes block overwriting original and saved copies
+ok 26 - external changes block overwriting original and saved copies
+  ---
+  duration_ms: 5.555043
+  type: 'test'
+  ...
+# Subtest: directory aliases cannot bypass original or saved-copy external-change guards
+ok 27 - directory aliases cannot bypass original or saved-copy external-change guards
+  ---
+  duration_ms: 8.183536
+  type: 'test'
+  ...
+# Subtest: an existing target-file symlink is rejected before saving and cannot redirect a write
+ok 28 - an existing target-file symlink is rejected before saving and cannot redirect a write
+  ---
+  duration_ms: 1.827836
+  type: 'test'
+  ...
+# Subtest: edits arriving during SaveAs invalidate the old payload without losing newer draft
+ok 29 - edits arriving during SaveAs invalidate the old payload without losing newer draft
+  ---
+  duration_ms: 4.534258
+  type: 'test'
+  ...
+# Subtest: privacy transition or closed document invalidates pending native picker
+ok 30 - privacy transition or closed document invalidates pending native picker
+  ---
+  duration_ms: 4.163102
+  type: 'test'
+  ...
+# Subtest: close cancellation keeps documents dirty; explicit save completes before exit
+ok 31 - close cancellation keeps documents dirty; explicit save completes before exit
+  ---
+  duration_ms: 2.970918
+  type: 'test'
+  ...
+# Subtest: discard is deferred until all documents have an exit decision
+ok 32 - discard is deferred until all documents have an exit decision
+  ---
+  duration_ms: 2.153035
+  type: 'test'
+  ...
+# Subtest: new edit after a discard decision cancels exit without clearing any discarded document
+ok 33 - new edit after a discard decision cancels exit without clearing any discarded document
+  ---
+  duration_ms: 2.213383
+  type: 'test'
+  ...
+# Subtest: routine identical harvest of discarded A while exporting B does not invalidate the exit decision
+ok 34 - routine identical harvest of discarded A while exporting B does not invalidate the exit decision
+  ---
+  duration_ms: 6.365581
+  type: 'test'
+  ...
+# Subtest: an initially clean document edited during a later close decision blocks exit and keeps all drafts
+ok 35 - an initially clean document edited during a later close decision blocks exit and keeps all drafts
+  ---
+  duration_ms: 1.692055
+  type: 'test'
+  ...
+# Subtest: a previously saved document edited during the next decision blocks exit without discarding another draft
+ok 36 - a previously saved document edited during the next decision blocks exit without discarding another draft
+  ---
+  duration_ms: 6.006559
+  type: 'test'
+  ...
+# Subtest: a new document opened during the close transaction prevents acceptance of the old document set
+ok 37 - a new document opened during the close transaction prevents acceptance of the old document set
+  ---
+  duration_ms: 1.582627
+  type: 'test'
+  ...
+# Subtest: explicit change notification still advances generation when its following full draft is identical
+ok 38 - explicit change notification still advances generation when its following full draft is identical
+  ---
+  duration_ms: 1.045546
+  type: 'test'
+  ...
+# Subtest: oversized RAM draft rejection retains dirty flag and prior draft
+ok 39 - oversized RAM draft rejection retains dirty flag and prior draft
+  ---
+  duration_ms: 14.755368
+  type: 'test'
+  ...
+# Subtest: invalid extension and non-document bytes are rejected without record
+ok 40 - invalid extension and non-document bytes are rejected without record
+  ---
+  duration_ms: 1.292094
+  type: 'test'
+  ...
+# Subtest: atomic write detects changed file before rename and cleans temporary file
+ok 41 - atomic write detects changed file before rename and cleans temporary file
+  ---
+  duration_ms: 1.936115
+  type: 'test'
+  ...
+# Subtest: final pre-commit context check rejects without renaming or committing metadata
+ok 42 - final pre-commit context check rejects without renaming or committing metadata
+  ---
+  duration_ms: 2.273806
+  type: 'test'
+  ...
+# Subtest: rename commits revision before asynchronous directory sync; later revision-matched edits remain dirty
+ok 43 - rename commits revision before asynchronous directory sync; later revision-matched edits remain dirty
+  ---
+  duration_ms: 2.233558
+  type: 'test'
+  ...
+# Subtest: exit rejects a revision-matched edit arriving after rename while directory sync is still pending
+ok 44 - exit rejects a revision-matched edit arriving after rename while directory sync is still pending
+  ---
+  duration_ms: 2.161453
+  type: 'test'
+  ...
+# Subtest: only trusted shell IPC can reach document capabilities
+ok 45 - only trusted shell IPC can reach document capabilities
+  ---
+  duration_ms: 0.163298
+  type: 'test'
+  ...
+# Subtest: a file that grows after stat is read only through MAX_FILE+1 and its handle is closed
+ok 46 - a file that grows after stat is read only through MAX_FILE+1 and its handle is closed
+  ---
+  duration_ms: 3.028837
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177.003012

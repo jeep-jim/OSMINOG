@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "mode": "write",
+  "pid": 37709,
+  "platform": "darwin",
+  "arch": "arm64",
+  "fixtureOnly": true,
+  "actualInstalled": true,
+  "physicalUserDeviceVerified": false,
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 135881680,
+    "sha256": "c59b560aea33c0842ac5779ddeae4e0975b32c250d92ed1e932287d0123883b6"
+  },
+  "installed": {
+    "executableSha256": "824fef72ad6f52a1e8983e2d4dd8010483c29ac1589f308a8d6d8d57d5c98b9d",
+    "asarSha256": "39a751acba13bed892758c0258bd9f866d5fff06447b1f7659c24715087d1691",
+    "nativeAddonSha256": "4696ea90fe1fed4f3e6c2922277be90ed583f315f2d27d38beb7037a28d2673d"
+  },
+  "executable": "/Users/runner/work/_temp/mouse65-owner-lwjzf8me/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+  "executableSha256": "824fef72ad6f52a1e8983e2d4dd8010483c29ac1589f308a8d6d8d57d5c98b9d",
+  "startedAt": 1796740237600
+}

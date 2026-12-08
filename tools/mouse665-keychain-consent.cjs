@@ -28,9 +28,16 @@ function verifyEndpoint(fd,name,config,{runtime=process,io=fs}={}){
  const expected=pipeBinding(config,runtime).endpoints[name],observed=io.fstatSync(fd,{bigint:true});
  // XNU hashes each end separately and derives st_uid from the current caller.
  // Creation belongs to the Python os.pipe/pass_fds call, not to this st_uid.
- need(observed.isFIFO()&&observed.uid===BigInt(runtime.getuid())&&observed.nlink===0n
-  &&observed.dev.toString()===expected.device&&observed.ino.toString()===expected.inode
-  &&observed.nlink.toString()===expected.linkCount,'Inherited private endpoint identity changed');
+ // Node22 carries uint64 st_ino through int64_t/BigInt64Array. Preserve all
+ // 64 bits; reject values outside the signed/unsigned 64-bit representations.
+ const inode=observed.ino,canonicalInode=typeof inode==='bigint'&&inode>=-(1n<<63n)&&inode<(1n<<64n)
+  ?BigInt.asUintN(64,inode).toString():null;
+ const decimalStat=value=>typeof value==='bigint'?value.toString():null,fifo=observed.isFIFO();
+ need(fifo&&observed.uid===BigInt(runtime.getuid())&&observed.nlink===0n
+  &&observed.dev.toString()===expected.device&&canonicalInode===expected.inode
+  &&observed.nlink.toString()===expected.linkCount,'Inherited private endpoint identity changed '+JSON.stringify({endpoint:name,
+   observed:{fifo,uid:decimalStat(observed.uid),device:decimalStat(observed.dev),inode:decimalStat(inode),linkCount:decimalStat(observed.nlink)},
+   expected:{uid:String(runtime.getuid()),device:expected.device,inode:expected.inode,linkCount:expected.linkCount}}));
  return expected;
 }
 function consumeMaterial(input,{runtime=process,io=fs}={}){

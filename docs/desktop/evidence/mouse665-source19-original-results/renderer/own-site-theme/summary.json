@@ -1,0 +1,604 @@
+{
+  "schema": 1,
+  "passed": true,
+  "fixtureOnly": true,
+  "actualMacInstalled": false,
+  "chromiumSandbox": true,
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "sourceFiles": {
+    "desktop/mouse-page-theme.cjs": {
+      "size": 14447,
+      "sha256": "8eee14c52fcc812e73a83ebdbc49951698cbeda37eeded3507a4cdb9e83c72f7"
+    },
+    "desktop/mouse-page-preload.cjs": {
+      "size": 8837,
+      "sha256": "2ea5f91cf8fff37b5c3ccaceaf96bdf3d4d84b55c7e84af975b7f87d3a366a88"
+    },
+    "tools/mouse-own-site-theme-ui-check.cjs": {
+      "size": 8917,
+      "sha256": "f637bbaba0e6f7654fac1391362f2578e5b945973cda40b7d14ec4bb8e9b7fc5"
+    },
+    "website/site.css": {
+      "size": 17991,
+      "sha256": "b65e75f8e1575cb9790925aec75a6abe2a4858cbfc449d5e622ea4e8ad72c292"
+    },
+    "website/site.js": {
+      "size": 17486,
+      "sha256": "d7dfa0544ba816109ac220577de98086c0baa18ba9f908ae6f8a0a00180b3dec"
+    },
+    "website/i18n.js": {
+      "size": 78900,
+      "sha256": "29c5177b76a9d7417dd9b5d92b37add4c3fbd42ac3d7fb7c42b426151379d2bb"
+    },
+    "website/language-picker.js": {
+      "size": 10326,
+      "sha256": "ff725caf4ff0acb38b944dcb7452a17f8cccbdea0d2f89c027b01704b9c93dd9"
+    },
+    "website/language-picker.css": {
+      "size": 5326,
+      "sha256": "2c13626437bd1c6889a5e9db258ccc032edd5bc6ccff52b50921e52c240629c2"
+    },
+    "website/favicon.svg": {
+      "size": 1758,
+      "sha256": "55d6daa0a9a5b3de8ac6975a37b4d407ad7dd2e4f0a7ebdd5d24765a8c4b7450"
+    },
+    "website/favicon-dark.svg": {
+      "size": 1758,
+      "sha256": "b16984adeab427e2f0d4a5991acf8d54798663e1b52863c353932bf6bde83567"
+    },
+    "website/fonts/MouseGrid.ttf": {
+      "size": 117364,
+      "sha256": "2be5ebb33eef514f45c6695c3bd3f2b02978ab6e64d15c11bcb86012b31035b5"
+    }
+  },
+  "fixtureHTML": {
+    "size": 714,
+    "sha256": "22bd8a8d2689133ce663ccf4342c9a577a83c2fb4f6db75e896e9b488f139dd3"
+  },
+  "cases": [
+    {
+      "name": "mac-main",
+      "origin": "https://mouse.black",
+      "platform": "darwin",
+      "adapted": true,
+      "before": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "light": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": true
+      },
+      "dark": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": true
+      },
+      "lightAgain": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": true
+      },
+      "persistentBefore": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentAfterThemes": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentUnchanged": true,
+      "authored": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "light"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "restored": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": false
+      },
+      "disposed": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": false
+      },
+      "persistentAfterDispose": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "light"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "latestAuthoredThemeRestored": true,
+      "errors": []
+    },
+    {
+      "name": "mac-www",
+      "origin": "https://www.mouse.black",
+      "platform": "darwin",
+      "adapted": true,
+      "before": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "light": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": true
+      },
+      "dark": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": true
+      },
+      "lightAgain": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": true
+      },
+      "persistentBefore": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentAfterThemes": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentUnchanged": true,
+      "authored": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "light"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "restored": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": false
+      },
+      "disposed": {
+        "theme": "light",
+        "colorScheme": "light",
+        "background": "rgb(255, 255, 255)",
+        "bodyBackground": "rgb(255, 255, 255)",
+        "color": "rgb(0, 0, 0)",
+        "active": false
+      },
+      "persistentAfterDispose": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "light"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "latestAuthoredThemeRestored": true,
+      "errors": []
+    },
+    {
+      "name": "windows",
+      "origin": "https://mouse.black",
+      "platform": "win32",
+      "adapted": false,
+      "before": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "light": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "dark": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "lightAgain": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "persistentBefore": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentAfterThemes": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentUnchanged": true,
+      "persistentAfterDispose": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "disposed": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "errors": []
+    },
+    {
+      "name": "linux",
+      "origin": "https://mouse.black",
+      "platform": "linux",
+      "adapted": false,
+      "before": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "light": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "dark": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "lightAgain": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "persistentBefore": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentAfterThemes": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentUnchanged": true,
+      "persistentAfterDispose": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "disposed": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "errors": []
+    },
+    {
+      "name": "lookalike",
+      "origin": "https://mouse.black.evil.invalid",
+      "platform": "darwin",
+      "adapted": false,
+      "before": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "light": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "dark": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "lightAgain": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "persistentBefore": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentAfterThemes": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentUnchanged": true,
+      "persistentAfterDispose": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "disposed": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "errors": []
+    },
+    {
+      "name": "insecure",
+      "origin": "http://mouse.black",
+      "platform": "darwin",
+      "adapted": false,
+      "before": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "light": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "dark": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "lightAgain": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "persistentBefore": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentAfterThemes": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "persistentUnchanged": true,
+      "persistentAfterDispose": {
+        "local": {
+          "owned-sentinel": "unchanged",
+          "mouse.black.theme": "dark"
+        },
+        "session": {
+          "owned-sentinel": "unchanged"
+        },
+        "cookie": "owned_theme_fixture=unchanged"
+      },
+      "disposed": {
+        "theme": "dark",
+        "colorScheme": "dark",
+        "background": "rgb(30, 30, 30)",
+        "bodyBackground": "rgb(30, 30, 30)",
+        "color": "rgb(255, 255, 255)",
+        "active": false
+      },
+      "errors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "mac-main-light.png",
+      "size": 12266,
+      "sha256": "8577c681f76c8e0c5ccc87ee19c19998ae4c8c21d000ccfa1510f810844a6173",
+      "width": 1000,
+      "height": 700,
+      "source": "Chromium page screenshot"
+    },
+    {
+      "name": "mac-main-dark.png",
+      "size": 12906,
+      "sha256": "19b2168538b12e95fa6b2700a38ace917101a935cb5c7cefca595918722ba5bc",
+      "width": 1000,
+      "height": 700,
+      "source": "Chromium page screenshot"
+    },
+    {
+      "name": "mac-www-light.png",
+      "size": 12266,
+      "sha256": "8577c681f76c8e0c5ccc87ee19c19998ae4c8c21d000ccfa1510f810844a6173",
+      "width": 1000,
+      "height": 700,
+      "source": "Chromium page screenshot"
+    },
+    {
+      "name": "mac-www-dark.png",
+      "size": 12906,
+      "sha256": "19b2168538b12e95fa6b2700a38ace917101a935cb5c7cefca595918722ba5bc",
+      "width": 1000,
+      "height": 700,
+      "source": "Chromium page screenshot"
+    }
+  ]
+}

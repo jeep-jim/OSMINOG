@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "base": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "ownedSourceCount": 509,
+  "ownerSourceHashCount": 518,
+  "packagedCount": 226,
+  "modifiedSource": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": {
+      "before": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8",
+      "after": "1397bd30a1d0ce5df2ee25714833da153c60ef04efaf6b49fb3cf8177001cdfe",
+      "sourceBound": true,
+      "ownerHashBound": true,
+      "packaged": true
+    },
+    "desktop/mouse-room-tabs.test.cjs": {
+      "before": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522",
+      "after": "54924ff7dcb6d26cf01de54a0d1b04e673e7b819642f05bd515b9fc2578c4cf3",
+      "sourceBound": true,
+      "ownerHashBound": true,
+      "packaged": false
+    }
+  },
+  "producerThreeSubstitutionsReverseEqualsExactOriginal": true,
+  "allOriginalTestsByteIdenticalAfterRemovingOneNewTest": true,
+  "unchangedSource": {
+    "desktop/browser.cjs": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2",
+    "desktop/mouse-631-smoke-helpers.cjs": "eae8be9323c3cfbbd81f1a1d68c5faa81f0ac6ffd6eb5764e8f51ec52aa2da2d",
+    "tools/mouse665-fullscreen-evidence.py": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+    "tools/mouse665-sidebar-underlay-evidence.py": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "desktop/mouse-665-sidebar-underlay.cjs": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+    "desktop/mouse-665-owner-smoke.cjs": "65545a26142d667b2d88218cf2150490c2a42d5f02d7ecf7670f0ef31eda8c1f",
+    "desktop/mouse-665-workspace-restore-smoke.cjs": "36fb3bcc5333626f4f48846961520ee9904fb8a14cd23b9ebba2917f3b0c3f3e",
+    ".github/workflows/mouse-macos-ui65.yml": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+  },
+  "newMetadataDependencies": [],
+  "limits": [
+    "Only CI helper object lifetime changes",
+    "All native input, timeout, PNG, identity and complete-run gates remain unchanged"
+  ]
+}
