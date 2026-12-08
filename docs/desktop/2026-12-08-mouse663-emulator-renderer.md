@@ -10,7 +10,7 @@ Source33 `596b652b10a6587f80c3fd23031da1efe801c6ae`, [run47986359825/1](https://
 
 В этой отдельной пробе owned TYPE_APPLICATION_PANEL реально дал пространственное размытие в AUTO_MIRROR видео до IME. Однако видео содержит только36 samples за7.304233s; это частота записанного output, не измерение физического display/glass cadence. Encoder software-only и virtual-display composition добавляют нагрузку. Начальный PNG ещё имеет tint-only границы, поздние PNG и видео — размытие; точный момент первого отображения и влияние mirror не установлены. Ввод/geometry exercise были пропущены из-за раннего2s IME readiness timeout; поздний snapshot уже видел901px IME inset у Activity и0px у маленького child. Проба не является приёмкой и не переносится в production данным изменением.
 
-## Следующая проверяемая гипотеза
+## Source34 — первоначальная гипотеза
 
 На эмуляторном hardware `ranchu`/`goldfish` предлагается выбрать программную растеризацию WebRender с обычным Android OpenGL compositor через публичный startup input Gecko161. Это отдельная гипотеза совместимости эмулятора; улучшение пока не измерено. Префиксы, регистр и похожие hardware names не принимаются. На остальных hardware используется прежняя конфигурация без обращения к файлу настройки.
 
@@ -37,3 +37,31 @@ Helper ограничивает чтение точным размером пл�
 Подготовленный YAML не доказывает успешное применение или активный backend. `configuredMode` описывает вход, а `activeBackend` остаётся `unknown`. Новый motion report добавляет только снимок этой metadata после фактической загрузки fixture и до цикла тем; getter не инициализирует Gecko. Значения не используются как PASS и не заменяют пиксели/таймеры/owner guards. Навигационные ограничения приложения не меняются ради диагностического `about:support`.
 
 Оригинальный fixture, измерительный интервал, все motion assertions,24 native stages, release/debug signer policy, ASG/4core окружение и acceptance readers остаются прежними. Фактический новый source/run и результаты native будут проверены отдельно. До полного SUCCESS выпуск не разрешён состоянием pin.
+
+## Source34 — фактический результат
+
+Source `8911ab7fede00d405808e6601bc37d2e7cd4d196`, [run47995907593/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47995907593): весь workflow FAILURE. Build147239067834 SUCCESS; проверены28 XML suites/144 testcases без failures/errors/skips, включая6 проверок startup helper. Native147242242665 FAILURE на `glass-motion63`; welcome/avatars/chrome завершены, последующие20 групп не исполнялись. Dark и overview/private/secure guards не достигнуты.
+
+Оригинальное light-окно:4.258485874s,22 samples/13 signatures; p90 draw interval236.187514ms, sample age218.854139ms, page frame delta19, scroll447.166656 CSSpx. Требования40 samples,12 signatures,p90≤120ms,page delta>20 сохраняются. PixelCopy callback p90=203.295389ms включает dispatch; blur wall p90=1.182042ms. Это разделение фаз не устанавливает отдельную длительность GPU copy.
+
+Native artifact16138828361 проверен целиком:9189295B, SHA256 `c131b562be7f15d443f5d9ff6badd53c4861c14b1f9b5980489d3ee95061a291`,276 files. Точный decoded build stdout258870B/SHA256 `5c693527af4772c1320d9a2c213648847cb4b40f2cd4af0716c9deb962b07f29`; native stdout136553B/SHA256 `0d951600f373e2b27a8f83448ffd55cd693bd06baab87b6a987cdf6a79b563c8`. Неизменённый offline reader подтвердил source/run/attempt/debug-baseline bindings и исходный FAIL; exit0 reader не является приёмкой.
+
+`rendererStartup` подтверждает38B подготовленного YAML на `ranchu`, SHA256 `699c2e5e2598a61646c6b7a651e400889fcc2d48a2863d535c3fa295f9b33ca0`, без ошибки подготовки. `activeBackend=unknown`, `activeBackendVerified=false`; успешное переключение backend не заявляется. Подписание и публикация663 не выполнялись.
+
+## Source35 — отдельный CPU NativeWindow path
+
+Следующий кандидат сохраняет тот же точный hardware allowlist, одинаковую src/main политику release/debug, закрытый фиксированный файл и всю проверку его записи. Меняется только запрошенный renderer input и соответствующие ожидаемые байты/имя режима в уже существующих6 JVM tests:
+
+```yaml
+prefs:
+  gfx.webrender.software: true
+  gfx.webrender.software.opengl: false
+```
+
+Это проверяемая гипотеза о другом пути представления кадра. По точному Gecko161 revision `9c70d5d48c866afc2e581d6b7ff6de98a1371d99`:
+
+- [gfxPlatform.cpp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/thebes/gfxPlatform.cpp) устанавливает `AllowSoftwareWebRenderOGL` при истинном startup pref; исходное значение этой gfxVar — false. [nsIWidget.cpp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/widget/nsIWidget.cpp) переносит это разрешение в Android CompositorOptions.
+- [RenderCompositorOGLSWGL.cpp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/webrender_bindings/RenderCompositorOGLSWGL.cpp) возвращает null до создания OpenGL compositor, если разрешение false. [RenderCompositor.cpp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/webrender_bindings/RenderCompositor.cpp) в software-ветке тогда допускает `RenderCompositorSWGL::Create`. Android-запрет автоматического fallback после неудачи OGL относится к случаю, когда разрешение OGL было true.
+- [RenderCompositorSWGL.cpp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/webrender_bindings/RenderCompositorSWGL.cpp) создаёт SWGL context и получает draw target через widget; на Android запрашивает полный render. [AndroidCompositorWidget.cpp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/widget/android/AndroidCompositorWidget.cpp) содержит `ANativeWindow_lock` → SKIA draw target на buffer → `ANativeWindow_unlockAndPost`.
+
+Наличие этого кода не доказывает запуск или ускорение в APK. Нужны действительный Surface/native window, допустимый RGBA8888/RGBX8888 format и успешный lock; full-frame rendering может оставаться дорогим. Фактический backend по-прежнему не объявляется установленным по конфигурации. Native fixture/timers/assertions, все24 группы, workflow/AVD/ASG/4cores, readers, viewport/preview/glass production logic и navigation restrictions не меняются. Новый CI должен проверить именно новый APK. Подпись662→663 и публикация допустимы лишь после полного SUCCESS и последующей проверки оригинальных артефактов.

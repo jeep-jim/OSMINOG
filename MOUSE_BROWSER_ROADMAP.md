@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source33 FAIL24/40. [SWGL compatibility](docs/desktop/2026-12-08-mouse663-emulator-renderer.md) — следующий Android candidate; native gates прежние. Signed662→663/publish pending.
+Source34 `8911ab7f`/[47995907593](https://github.com/jeep-jim/OSMINOG/actions/runs/47995907593): build144 PASS, native FAIL22/40. [Source35 CPU NativeWindow](docs/desktop/2026-12-08-mouse663-emulator-renderer.md): candidate,24 gates прежние; signed662→663/publish pending.
 
 ## Android62 — опубликован
 
