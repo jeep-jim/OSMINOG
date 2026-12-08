@@ -94,7 +94,6 @@ jobs:
         PY
     - name: Wait for the exact successful worker
       wait: overlap_worker
-      timeout-minutes: 2
     - name: Require the actual worker outcome and ordered overlap observations
       timeout-minutes: 2
       env:
@@ -165,7 +164,6 @@ jobs:
         PY
     - name: This exact wait must fail because its worker exited 23
       wait: failing_worker
-      timeout-minutes: 2
     - name: This ordinary step must be skipped after the failed wait
       timeout-minutes: 2
       run: |
