@@ -1,0 +1,374 @@
+{
+  "schema": 1,
+  "reviewedCommit": "007f4b5e4c73da40185760e3a27c90304269f417",
+  "parent": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+  "ownerHeadObserved": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "paths": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "parent": {
+        "size": 15890,
+        "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30",
+        "gitBlob": "b258b56102f534ed95ace3dced7fd90226d1bdc8"
+      },
+      "reviewed": {
+        "size": 15956,
+        "sha256": "f602f84d9ac74eca4332f5477c82f59ca0eea6694673adf97bde5fca07e6b3cd",
+        "gitBlob": "85fc98852c6cc8c53ad81e4b67ad7ff7febb2d78"
+      },
+      "ownerHead": {
+        "size": 15956,
+        "sha256": "f602f84d9ac74eca4332f5477c82f59ca0eea6694673adf97bde5fca07e6b3cd",
+        "gitBlob": "85fc98852c6cc8c53ad81e4b67ad7ff7febb2d78"
+      }
+    },
+    {
+      "path": "desktop/mouse-638-start-paint.test.cjs",
+      "parent": {
+        "size": 3842,
+        "sha256": "221bd02e61256ac256ae5052c8b22f6f3fea5fca076fcb3b21df442dbcdf2eae",
+        "gitBlob": "7558d685b86f115160cc51bfbe45a989577c8e60"
+      },
+      "reviewed": {
+        "size": 4500,
+        "sha256": "5997deadb9a0eb45af5e19c6d021dbd96de873af897414586fd444cf895f5cc9",
+        "gitBlob": "debf197173f47df5c68cdc7c48770def86b21c8f"
+      },
+      "ownerHead": {
+        "size": 4500,
+        "sha256": "5997deadb9a0eb45af5e19c6d021dbd96de873af897414586fd444cf895f5cc9",
+        "gitBlob": "debf197173f47df5c68cdc7c48770def86b21c8f"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-start-icons.test.cjs",
+      "parent": null,
+      "reviewed": {
+        "size": 7019,
+        "sha256": "dfae98ff8a3d7c14bf27b0abb20948978d2f0bc7b95052a02c5f15418f94c2eb",
+        "gitBlob": "5725f5a5511dbceb1c8a5018717ceefae9f91d1b"
+      },
+      "ownerHead": {
+        "size": 7019,
+        "sha256": "dfae98ff8a3d7c14bf27b0abb20948978d2f0bc7b95052a02c5f15418f94c2eb",
+        "gitBlob": "5725f5a5511dbceb1c8a5018717ceefae9f91d1b"
+      }
+    },
+    {
+      "path": "desktop/mouse-browsing.cjs",
+      "parent": {
+        "size": 10753,
+        "sha256": "3f955246ab10216fa25746bdddf0146c0b2a68e9495e66d7cf960673343f87e3",
+        "gitBlob": "601f31ab51a7a9ff13d8b0554b319207df42a622"
+      },
+      "reviewed": {
+        "size": 10781,
+        "sha256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9",
+        "gitBlob": "5d98e2d51b1cc4165f80dad18b2dc5018495d538"
+      },
+      "ownerHead": {
+        "size": 10781,
+        "sha256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9",
+        "gitBlob": "5d98e2d51b1cc4165f80dad18b2dc5018495d538"
+      }
+    },
+    {
+      "path": "desktop/mouse-library-icons.cjs",
+      "parent": {
+        "size": 5464,
+        "sha256": "36e25bcc2e8b5d3a6dbc10cd9e824ab78b4acf06ba71107e3233dac7fe4c68ab",
+        "gitBlob": "ab3c62c8c2498d860ec8688c23729c10643437ef"
+      },
+      "reviewed": {
+        "size": 5779,
+        "sha256": "8749406892edc737e52e0dfa6970286a2adc65dd5bbb352dbe1bc184207ed33d",
+        "gitBlob": "cb731b96f677724f7257710884d5f34a4fb03e64"
+      },
+      "ownerHead": {
+        "size": 5779,
+        "sha256": "8749406892edc737e52e0dfa6970286a2adc65dd5bbb352dbe1bc184207ed33d",
+        "gitBlob": "cb731b96f677724f7257710884d5f34a4fb03e64"
+      }
+    },
+    {
+      "path": "desktop/mouse-start.cjs",
+      "parent": {
+        "size": 8564,
+        "sha256": "d7c51464fc5efa8f1f186cda21a810fb2a9e8e220084c80e5bc5a408d53bca83",
+        "gitBlob": "5ee05998bc4c9be823e1f27dd2bbef976783c82a"
+      },
+      "reviewed": {
+        "size": 8708,
+        "sha256": "349c50f88e3812a681a29eb2aa46d87f4f7619ad60e1764c546c5fdf1216a362",
+        "gitBlob": "c9ef9b8ae968055c173c985d95e3c5b3c6393083"
+      },
+      "ownerHead": {
+        "size": 8708,
+        "sha256": "349c50f88e3812a681a29eb2aa46d87f4f7619ad60e1764c546c5fdf1216a362",
+        "gitBlob": "c9ef9b8ae968055c173c985d95e3c5b3c6393083"
+      }
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "parent": {
+        "size": 28523,
+        "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3",
+        "gitBlob": "7e0b615d0fcb79d19ff25ad1abe038a3ff10f1ef"
+      },
+      "reviewed": {
+        "size": 28561,
+        "sha256": "eb1dcdb228bea9c5d78a3be17075f71130c11983504e1c7744bd67e60f009a85",
+        "gitBlob": "51a3d6e3b35a2be82a7c9d033b5dc8a4568136e8"
+      },
+      "ownerHead": {
+        "size": 28561,
+        "sha256": "eb1dcdb228bea9c5d78a3be17075f71130c11983504e1c7744bd67e60f009a85",
+        "gitBlob": "51a3d6e3b35a2be82a7c9d033b5dc8a4568136e8"
+      }
+    },
+    {
+      "path": "desktop/mouse/search-providers/NOTICE.txt",
+      "parent": null,
+      "reviewed": {
+        "size": 934,
+        "sha256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d",
+        "gitBlob": "9c73f387c392273ccfad3b6ca618201aef814e12"
+      },
+      "ownerHead": {
+        "size": 934,
+        "sha256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d",
+        "gitBlob": "9c73f387c392273ccfad3b6ca618201aef814e12"
+      }
+    },
+    {
+      "path": "desktop/mouse/search-providers/google.svg",
+      "parent": null,
+      "reviewed": {
+        "size": 719,
+        "sha256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+        "gitBlob": "5afab8ab148187c3e029be00ad189e2ad7d7602d"
+      },
+      "ownerHead": {
+        "size": 719,
+        "sha256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+        "gitBlob": "5afab8ab148187c3e029be00ad189e2ad7d7602d"
+      }
+    },
+    {
+      "path": "desktop/mouse/start-icons.js",
+      "parent": null,
+      "reviewed": {
+        "size": 2726,
+        "sha256": "17b7e131a0a7e3369284d11f4ec4cb119d6e207613a7232c10667597b16d95b2",
+        "gitBlob": "641f648aca338f361564667555968ac594d8f48c"
+      },
+      "ownerHead": {
+        "size": 2726,
+        "sha256": "17b7e131a0a7e3369284d11f4ec4cb119d6e207613a7232c10667597b16d95b2",
+        "gitBlob": "641f648aca338f361564667555968ac594d8f48c"
+      }
+    },
+    {
+      "path": "desktop/mouse/start.css",
+      "parent": {
+        "size": 12213,
+        "sha256": "7d7b9674989eda66db6ce6b6e90d4f364f9bf78a0f169c28c56fb24e39c6d4c6",
+        "gitBlob": "ae5fb163fa2cd18261a73434b3aaac82ac40b59f"
+      },
+      "reviewed": {
+        "size": 14578,
+        "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63",
+        "gitBlob": "bfdfe68bf19e15d1ffa0deb090fe89bf7f9f0cdd"
+      },
+      "ownerHead": {
+        "size": 14578,
+        "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63",
+        "gitBlob": "bfdfe68bf19e15d1ffa0deb090fe89bf7f9f0cdd"
+      }
+    },
+    {
+      "path": "desktop/mouse/start.js",
+      "parent": {
+        "size": 19564,
+        "sha256": "28583900c532e0e685569277eab714912d6f08ff46c57550d9907ee514acf463",
+        "gitBlob": "5a46a024dc6ceb3e1ea15ecc1b29dcee31cdbbb2"
+      },
+      "reviewed": {
+        "size": 18823,
+        "sha256": "20eab81631d5a8a14efc2b013c9103bdaa014333050aa8b324da6eb1d89d79cf",
+        "gitBlob": "7367cf06d7edcf8a01e7d5e6bde008956a79d93d"
+      },
+      "ownerHead": {
+        "size": 18823,
+        "sha256": "20eab81631d5a8a14efc2b013c9103bdaa014333050aa8b324da6eb1d89d79cf",
+        "gitBlob": "7367cf06d7edcf8a01e7d5e6bde008956a79d93d"
+      }
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-start-parity/README.md",
+      "parent": null,
+      "reviewed": {
+        "size": 2355,
+        "sha256": "834b3e00b38a5d8923d1e2c5a4c89899573b05e4384142c735fcb8a80f948da5",
+        "gitBlob": "55329be0753c365e32b2b9b4fee04a699e4ba0e2"
+      },
+      "ownerHead": {
+        "size": 2355,
+        "sha256": "834b3e00b38a5d8923d1e2c5a4c89899573b05e4384142c735fcb8a80f948da5",
+        "gitBlob": "55329be0753c365e32b2b9b4fee04a699e4ba0e2"
+      }
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-start-parity/node.log",
+      "parent": null,
+      "reviewed": {
+        "size": 6682,
+        "sha256": "c68c8295f8f250690a9a26857f1e41a65637970dbb0edc757b7d04b2faba2b59",
+        "gitBlob": "83cc04d8984689cff9218d1830dd05c8f137be50"
+      },
+      "ownerHead": {
+        "size": 6682,
+        "sha256": "c68c8295f8f250690a9a26857f1e41a65637970dbb0edc757b7d04b2faba2b59",
+        "gitBlob": "83cc04d8984689cff9218d1830dd05c8f137be50"
+      }
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-start-parity/pixels.log",
+      "parent": null,
+      "reviewed": {
+        "size": 942,
+        "sha256": "7cc75212eb25c7c620d0bc1014fa0cef00d34cb02e0d40dfed955d47b0274cf4",
+        "gitBlob": "9ceef1d4dd96c856fd98cef59dffbfa408ee8c4c"
+      },
+      "ownerHead": {
+        "size": 942,
+        "sha256": "7cc75212eb25c7c620d0bc1014fa0cef00d34cb02e0d40dfed955d47b0274cf4",
+        "gitBlob": "9ceef1d4dd96c856fd98cef59dffbfa408ee8c4c"
+      }
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-start-parity/renderer-manifest.log",
+      "parent": null,
+      "reviewed": {
+        "size": 1766,
+        "sha256": "8616fef7d12eb044038a82847d1170a58022b90c37563210ccf7ede69caf58d4",
+        "gitBlob": "efab8b68e6fd4f9d93fa26f95bacf6fa8bee1cbe"
+      },
+      "ownerHead": {
+        "size": 1766,
+        "sha256": "8616fef7d12eb044038a82847d1170a58022b90c37563210ccf7ede69caf58d4",
+        "gitBlob": "efab8b68e6fd4f9d93fa26f95bacf6fa8bee1cbe"
+      }
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-start-parity/validation.json",
+      "parent": null,
+      "reviewed": {
+        "size": 622,
+        "sha256": "0d82ef912a2f2d00a1a0a59884d7665b1f350b41fa2699830b626c804849b8a7",
+        "gitBlob": "8865bc396b0bc03d47f3950196c24941592b28f0"
+      },
+      "ownerHead": {
+        "size": 622,
+        "sha256": "0d82ef912a2f2d00a1a0a59884d7665b1f350b41fa2699830b626c804849b8a7",
+        "gitBlob": "8865bc396b0bc03d47f3950196c24941592b28f0"
+      }
+    },
+    {
+      "path": "tools/mouse-start-ui-check.cjs",
+      "parent": null,
+      "reviewed": {
+        "size": 10853,
+        "sha256": "73315f8fad0ffa64cf00b15125e4612848424ac03360b328e419b9a049c49d27",
+        "gitBlob": "8c3ae8265c916953732a9ad232819e7ba5744353"
+      },
+      "ownerHead": {
+        "size": 10853,
+        "sha256": "73315f8fad0ffa64cf00b15125e4612848424ac03360b328e419b9a049c49d27",
+        "gitBlob": "8c3ae8265c916953732a9ad232819e7ba5744353"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "parent": {
+        "size": 27233,
+        "sha256": "2c8dfe701064ed1e2e2fa542957e9861734b62274f0b3c2375b2c2eb3a775126",
+        "gitBlob": "05167fa7a55b7b06bd870e92a818adb76a706a65"
+      },
+      "reviewed": {
+        "size": 27477,
+        "sha256": "486d593880fee2a24d93de554c5013535dd1019b3807c8c672aee644e0e3569b",
+        "gitBlob": "44f55365db8cd5c17648249187e22895c2283663"
+      },
+      "ownerHead": {
+        "size": 27477,
+        "sha256": "486d593880fee2a24d93de554c5013535dd1019b3807c8c672aee644e0e3569b",
+        "gitBlob": "44f55365db8cd5c17648249187e22895c2283663"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "parent": {
+        "size": 5833,
+        "sha256": "cd7724363b24c1712fd67a200a1ad7d85e45b3ccf0fb4549eb40b7d149537c56",
+        "gitBlob": "3958e8a1c084a51d7ee2a43a44f0d202c4813644"
+      },
+      "reviewed": {
+        "size": 5950,
+        "sha256": "cd78ab22ac4da6fab0f8b6c4cc7cc16d40468c25783fdc385b322a643cd6efa6",
+        "gitBlob": "b5f1e89ae8edc7090ed071913debed5260b95c8e"
+      },
+      "ownerHead": {
+        "size": 5950,
+        "sha256": "cd78ab22ac4da6fab0f8b6c4cc7cc16d40468c25783fdc385b322a643cd6efa6",
+        "gitBlob": "b5f1e89ae8edc7090ed071913debed5260b95c8e"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-start-evidence.py",
+      "parent": null,
+      "reviewed": {
+        "size": 6682,
+        "sha256": "060df1bc85ec95b62fb3cbc3091dc9db5c2c3166442d9e6541b5f6f441ca8095",
+        "gitBlob": "426abfd968930fa0b691af9f7a6501060858bc4f"
+      },
+      "ownerHead": {
+        "size": 6682,
+        "sha256": "060df1bc85ec95b62fb3cbc3091dc9db5c2c3166442d9e6541b5f6f441ca8095",
+        "gitBlob": "426abfd968930fa0b691af9f7a6501060858bc4f"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "parent": {
+        "size": 8875,
+        "sha256": "435248baa926a7d101e03db047efbe8e542d7813697713210382f4b889b6b0c8",
+        "gitBlob": "296e7558902f5a07874c288d0003ba46d00e61bb"
+      },
+      "reviewed": {
+        "size": 9096,
+        "sha256": "23f8a10a69e30893bf83bd841f3c7ccadd22a0deb21c62eb3a61f627f0041aac",
+        "gitBlob": "2c9b083061a656e68c8093d2181c8aa4e7642836"
+      },
+      "ownerHead": {
+        "size": 9096,
+        "sha256": "23f8a10a69e30893bf83bd841f3c7ccadd22a0deb21c62eb3a61f627f0041aac",
+        "gitBlob": "2c9b083061a656e68c8093d2181c8aa4e7642836"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_start_evidence.py",
+      "parent": null,
+      "reviewed": {
+        "size": 3330,
+        "sha256": "8599bf32599a8c3236fc7580722094013f42ac012d3b07b7f8faae1b33d759e6",
+        "gitBlob": "a7df48df2f0960e4742a0407722f4c9adabf7455"
+      },
+      "ownerHead": {
+        "size": 3330,
+        "sha256": "8599bf32599a8c3236fc7580722094013f42ac012d3b07b7f8faae1b33d759e6",
+        "gitBlob": "a7df48df2f0960e4742a0407722f4c9adabf7455"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs
++++ b/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs
+@@ -4,7 +4,7 @@
+ const {bounded,sha256}=require('./mouse-631-smoke-helpers.cjs');
+ const {downloadNativeBounds}=require('./mouse-630-feedback-smoke.cjs');
+ const {pixelAt,probeDelta}=require('./mouse-665-windows-retained-634-download-widget-smoke.cjs');
+-const {paletteForVersion}=require('./mouse-smoke-seam-palette.cjs');
++const {paletteForVersion}=require('./mouse-665-windows-retained-smoke-seam-palette.cjs');
+ const {assertWindows64DefaultChrome}=require('./mouse-634-chrome-reference.cjs');
+ 
+ // macOS Dock paints a shadow above its work-area boundary. The archived OS

@@ -1,0 +1,41 @@
+{
+  "base": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "files": [
+    {
+      "path": "desktop/mouse-659-home-rooms.test.cjs",
+      "before": {
+        "bytes": 23725,
+        "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+      },
+      "candidate": {
+        "bytes": 24069,
+        "sha256": "8b0559ac36a3aa5cd2b7d29f1ce06a8bdbdc14fcaee6fe6563b1ee07a6db3617"
+      },
+      "candidateRelative": "candidate/desktop/mouse-659-home-rooms.test.cjs"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "before": {
+        "bytes": 20602,
+        "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+      },
+      "candidate": {
+        "bytes": 20623,
+        "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653"
+      },
+      "candidateRelative": "candidate/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+      "before": {
+        "bytes": 7847,
+        "sha256": "49fd244052fea846fea075075c14b4fb01023f2e4e4489fdd5819d20f92df2f8"
+      },
+      "candidate": {
+        "bytes": 16186,
+        "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026"
+      },
+      "candidateRelative": "candidate/desktop/mouse-665-windows-retained-palette.test.cjs"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "kind": "mouse65-start-page-existing-picker-fixture-fix",
+  "base": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "reviewedStartCommit": "007f4b5e4c73da40185760e3a27c90304269f417",
+  "onlyChangedSourcePath": "desktop/mouse-659-home-rooms.test.cjs",
+  "before": {
+    "size": 23725,
+    "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+  },
+  "candidate": {
+    "size": 24069,
+    "sha256": "8b0559ac36a3aa5cd2b7d29f1ce06a8bdbdc14fcaee6fe6563b1ee07a6db3617"
+  },
+  "candidatePath": "/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs",
+  "patch": {
+    "path": "/tmp/mouse65-peer-start-page/candidate.patch",
+    "size": 1926,
+    "sha256": "24d327998c56ddbf02fd8e40a10e01a0de8d80441cd4f4facfb8a9dadf3c6a2a"
+  },
+  "sourceSnapshot": {
+    "path": "/tmp/mouse65-peer-start-page/source-inputs.json",
+    "size": 232352,
+    "sha256": "df5f7c31ad8a6f71c0824c1bc32e2af1e15239d45cee93b72f86e542a0a12f66"
+  },
+  "copiedSourceFiles": 1437,
+  "protectedSourceFiles": 1436,
+  "changedSourcePaths": [
+    "desktop/mouse-659-home-rooms.test.cjs"
+  ],
+  "preservation": {
+    "beforeFixturePrefixByteExact": true,
+    "createMouseStartCallThroughEndOfFileByteExact": true,
+    "allThreeSelectedTestBodiesAndAssertionsByteExact": true
+  },
+  "runtimes": {
+    "node": "v24.22.3",
+    "executionKind": "portable actual modules plus modeled DOM and privileged icon response"
+  },
+  "executions": [
+    {
+      "schema": 1,
+      "stage": "original-before",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(current installed Windows64 picker|all twelve shipped providers|current picker refuses)",
+        "desktop/mouse-659-home-rooms.test.cjs"
+      ],
+      "cwd": "/tmp/mouse65-peer-start-page/candidate",
+      "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "nodeVersion": "v24.22.3",
+      "startedAtUTC": "2026-12-08T05:38:49.581457+00:00",
+      "returncode": 1,
+      "elapsedSeconds": 0.22450318899791455,
+      "log": {
+        "path": "/tmp/mouse65-peer-start-page/before.log",
+        "size": 2433,
+        "sha256": "1638fb4f8f9939374c05380c47aefbf3d7aed6b2a4d1f131688673f92c23fd3f"
+      },
+      "testFile": {
+        "size": 23725,
+        "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+      },
+      "originalTargetedRun": true,
+      "nativeExecuted": false
+    },
+    {
+      "schema": 1,
+      "stage": "fixed-after",
+      "source": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(current installed Windows64 picker|all twelve shipped providers|current picker refuses)",
+        "desktop/mouse-659-home-rooms.test.cjs"
+      ],
+      "cwd": "/tmp/mouse65-peer-start-page/candidate",
+      "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "nodeVersion": "v24.22.3",
+      "startedAtUTC": "2026-12-08T05:39:59.824093+00:00",
+      "returncode": 0,
+      "elapsedSeconds": 0.3933373619984195,
+      "log": {
+        "path": "/tmp/mouse65-peer-start-page/after.log",
+        "size": 1042,
+        "sha256": "bd47f671db2556160d88f6d93f87ef2a9890b5a78cb6012e75ebb2d071b78f59"
+      },
+      "testFile": {
+        "size": 24069,
+        "sha256": "8b0559ac36a3aa5cd2b7d29f1ce06a8bdbdc14fcaee6fe6563b1ee07a6db3617"
+      },
+      "changedSourcePaths": [
+        "desktop/mouse-659-home-rooms.test.cjs"
+      ],
+      "protectedSourceFiles": 1436,
+      "nativeExecuted": false
+    }
+  ],
+  "originalLogs": [
+    {
+      "path": "/tmp/mouse65-peer-start-page/before.log",
+      "size": 2433,
+      "sha256": "1638fb4f8f9939374c05380c47aefbf3d7aed6b2a4d1f131688673f92c23fd3f"
+    },
+    {
+      "path": "/tmp/mouse65-peer-start-page/after.log",
+      "size": 1042,
+      "sha256": "bd47f671db2556160d88f6d93f87ef2a9890b5a78cb6012e75ebb2d071b78f59"
+    }
+  ],
+  "runtimeRecords": [
+    {
+      "path": "/tmp/mouse65-peer-start-page/before-validation.json",
+      "size": 1037,
+      "sha256": "e628af7b652cc6b5995656439328293caf43decb618a90d2a3bbde1f68a80b32"
+    },
+    {
+      "path": "/tmp/mouse65-peer-start-page/after-validation.json",
+      "size": 1107,
+      "sha256": "49e7bd03e047f9711885da082f0cced58b15d89d10c89c5f203388de7a4b0931"
+    }
+  ],
+  "rootIndependentPeer": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-start-fixture-root-peer.json",
+    "size": 3728,
+    "sha256": "501db0f06a8518b7e451e59153c64e3f38802cf203da4a877acc7498f992e6e0"
+  },
+  "latestOwnerReadOnlyObservation": {
+    "head": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "target": {
+      "size": 23725,
+      "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8",
+      "gitBlob": "f41865d6c125e8de132d3d0ae216858d5a73ebb1"
+    },
+    "stillOriginalPreimage": true,
+    "noOwnerWorktreeOrRefsChanged": true
+  },
+  "limits": {
+    "nativeExecuted": false,
+    "chromiumExecuted": false,
+    "fullGateRepeated": false,
+    "sourceRefsChanged": false,
+    "publicationAccepted": false,
+    "furtherTestRunsRequiredByThisReview": false
+  },
+  "fixExplanation": "Load actual icon-contrast.js and start-icons.js before actual start.js in the existing VM, provide actual URL, and explicitly accept only known provider IDs at the modeled search-icon privileged boundary. Returning the real unavailable-icon representation leaves the actual neutral fallback in place. No catalog, private-state, URL, keyboard, identity, negative or legacy assertion was changed."
+}

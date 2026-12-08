@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "stage": "original-before",
+  "source": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=^(current installed Windows64 picker|all twelve shipped providers|current picker refuses)",
+    "desktop/mouse-659-home-rooms.test.cjs"
+  ],
+  "cwd": "/tmp/mouse65-peer-start-page/candidate",
+  "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "nodeVersion": "v24.22.3",
+  "startedAtUTC": "2026-12-08T05:38:49.581457+00:00",
+  "returncode": 1,
+  "elapsedSeconds": 0.22450318899791455,
+  "log": {
+    "path": "/tmp/mouse65-peer-start-page/before.log",
+    "size": 2433,
+    "sha256": "1638fb4f8f9939374c05380c47aefbf3d7aed6b2a4d1f131688673f92c23fd3f"
+  },
+  "testFile": {
+    "size": 23725,
+    "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+  },
+  "originalTargetedRun": true,
+  "nativeExecuted": false
+}

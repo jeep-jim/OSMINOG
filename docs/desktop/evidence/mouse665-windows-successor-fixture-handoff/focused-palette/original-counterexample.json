@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "kind": "original-counterexample",
+  "startedAtUtc": "2026-12-08T05:46:22.059677+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "/tmp/mouse65-peer-focused-palette/candidate/desktop/mouse-665-windows-retained-palette.test.cjs"
+  ],
+  "cwd": "/tmp/mouse65-peer-focused-palette/candidate/desktop",
+  "environment": {
+    "MOUSE_PALETTE_TEST_SOURCE": "/tmp/mouse65-peer-focused-palette/before/desktop"
+  },
+  "runtime": {
+    "node": "v24.22.3",
+    "nodePath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "exitCode": 1,
+  "elapsedSeconds": 0.34575302899975213,
+  "log": {
+    "path": "/tmp/mouse65-peer-focused-palette/original-counterexample.log",
+    "size": 4597,
+    "sha256": "904fa38599198ceb8afd3d113815732e125222e514df95e73bbe4869bf0dfb82"
+  },
+  "test": {
+    "path": "/tmp/mouse65-peer-focused-palette/candidate/desktop/mouse-665-windows-retained-palette.test.cjs",
+    "size": 16186,
+    "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026"
+  },
+  "testedFocused": {
+    "path": "/tmp/mouse65-peer-focused-palette/before/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+    "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+  },
+  "nativeAcceptance": false
+}

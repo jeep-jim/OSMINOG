@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "kind": "independent-static-palette-review-inputs",
+  "source": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "parent": "007f4b5e4c73da40185760e3a27c90304269f417",
+  "tree": "b32a3fc7600d2217970bd5969517d404655018c2",
+  "observedAtUtc": "2026-12-08T05:44:10.232990+00:00",
+  "liveHeadBefore": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "size": 20602,
+      "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8",
+      "blob": "61a569793c7dcb63645546bd9259328c78afc794",
+      "liveBefore": {
+        "size": 20602,
+        "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+      "size": 7847,
+      "sha256": "49fd244052fea846fea075075c14b4fb01023f2e4e4489fdd5819d20f92df2f8",
+      "blob": "eedf9405b0352d942bec2086ce9d63c92f697d14",
+      "liveBefore": {
+        "size": 7847,
+        "sha256": "49fd244052fea846fea075075c14b4fb01023f2e4e4489fdd5819d20f92df2f8"
+      }
+    },
+    {
+      "path": "desktop/mouse-smoke-seam-palette.cjs",
+      "size": 902,
+      "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019",
+      "blob": "d5e63fe73b43a1f1d2be2733352966237ffbe3b6",
+      "liveBefore": {
+        "size": 902,
+        "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-smoke-seam-palette.cjs",
+      "size": 902,
+      "sha256": "4eaafa262301300b61c8fe2781fc53eeca30b8421ad6289a08bc9803e3a3e3ca",
+      "blob": "207cdaac63e6ba753c1952816543128fd729e61e",
+      "liveBefore": {
+        "size": 902,
+        "sha256": "4eaafa262301300b61c8fe2781fc53eeca30b8421ad6289a08bc9803e3a3e3ca"
+      }
+    },
+    {
+      "path": "desktop/mouse-634-focused-chrome-smoke.cjs",
+      "size": 20581,
+      "sha256": "2b83375949e80ec3c8682f1292bf93d50f1e238b1219a59b3a6c08bfb671e8aa",
+      "blob": "006715ac1c6dd270881369c2d197042a0daee82b",
+      "liveBefore": {
+        "size": 20581,
+        "sha256": "2b83375949e80ec3c8682f1292bf93d50f1e238b1219a59b3a6c08bfb671e8aa"
+      }
+    },
+    {
+      "path": "desktop/mouse-634-download-widget-smoke.cjs",
+      "size": 15073,
+      "sha256": "6e89bd525c481473a3e005c620af11afb38579e01b28f60ba7b021bf8107f4ad",
+      "blob": "6e97b8ed0e972fdd54e7421b4a41b7cc4cdbf129",
+      "liveBefore": {
+        "size": 15073,
+        "sha256": "6e89bd525c481473a3e005c620af11afb38579e01b28f60ba7b021bf8107f4ad"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-download-widget-smoke.cjs",
+      "size": 15094,
+      "sha256": "6bfe9b021f9c9999284a576465bd4b92d2b4733c968c43a15a25503909b15912",
+      "blob": "cad5f61af9e2e6e8810dae654756db03ecd18c2c",
+      "liveBefore": {
+        "size": 15094,
+        "sha256": "6bfe9b021f9c9999284a576465bd4b92d2b4733c968c43a15a25503909b15912"
+      }
+    },
+    {
+      "path": "desktop/mouse-638-feedback-helpers.cjs",
+      "size": 7227,
+      "sha256": "449e867503cddb89be6e8e520c3093ad02f95f1242ac5dca55602d9b5e54440a",
+      "blob": "c15fdf66d48d5eba72edcbd2326735958edb1b9e",
+      "liveBefore": {
+        "size": 7227,
+        "sha256": "449e867503cddb89be6e8e520c3093ad02f95f1242ac5dca55602d9b5e54440a"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-629-ui-smoke.cjs",
+      "size": 30549,
+      "sha256": "049d511e169f684221d06f4a60db68bd7ccd44cafee776b5e3bb4982865397fe",
+      "blob": "9288fff7606fa3a39150e740a312e8badeb60d3b",
+      "liveBefore": {
+        "size": 30549,
+        "sha256": "049d511e169f684221d06f4a60db68bd7ccd44cafee776b5e3bb4982865397fe"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "size": 30138,
+      "sha256": "058240839175d7cf412e98607f2c48266760c2a15060f13c5fddb23a73ca9d26",
+      "blob": "794f2c2222846ed3f45879ceb73b30fdee4cc1df",
+      "liveBefore": {
+        "size": 30138,
+        "sha256": "058240839175d7cf412e98607f2c48266760c2a15060f13c5fddb23a73ca9d26"
+      }
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "size": 20732,
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+      "blob": "af017de2544e8ca8c0675d20503eec48d1b9d822",
+      "liveBefore": {
+        "size": 20732,
+        "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886"
+      }
+    },
+    {
+      "path": "desktop/mouse/appearance.css",
+      "size": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+      "blob": "3944951247ff6cce166655e6ad6d30b60bc404d6",
+      "liveBefore": {
+        "size": 8339,
+        "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47"
+      }
+    },
+    {
+      "path": "desktop/mouse/room-surface.js",
+      "size": 15957,
+      "sha256": "9c2cc4b88a5f28691b738cee9b26e0fd8f4483730ced2ee5c4f6549b2e3651a9",
+      "blob": "1f276aea39c1839b7caf7dd71bc5ae8147a1c007",
+      "liveBefore": {
+        "size": 15957,
+        "sha256": "9c2cc4b88a5f28691b738cee9b26e0fd8f4483730ced2ee5c4f6549b2e3651a9"
+      }
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 82497,
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409",
+      "blob": "4285cb75af266cb3ea3cb7cb5e72b94d51e97707",
+      "liveBefore": {
+        "size": 83701,
+        "sha256": "4024d07baee53ed1c7c35c91e6907baf66bb3be73be9582fca7727a386bf421c"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+      "size": 2943,
+      "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33",
+      "blob": "c780646836afaf3a2f43f0bf2ea47ac485ebf96d",
+      "liveBefore": {
+        "size": 2943,
+        "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-636-retained-smoke.cjs",
+      "size": 19624,
+      "sha256": "67689bba13cf2829eb7dbffe1390406e490b7bd78b4065af0d71463458b97dbd",
+      "blob": "b20f2bb63c5f85808bfe8b58bc6295c2a316fc64",
+      "liveBefore": {
+        "size": 19624,
+        "sha256": "67689bba13cf2829eb7dbffe1390406e490b7bd78b4065af0d71463458b97dbd"
+      }
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 73039,
+      "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f",
+      "blob": "c8b442dbfbb464f512489442995e590d7fd3102f",
+      "liveBefore": {
+        "size": 73039,
+        "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-native.py",
+      "size": 28454,
+      "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45",
+      "blob": "348d54ace9a83607cd4c5b45b7c422b43074c468",
+      "liveBefore": {
+        "size": 28454,
+        "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "blob": "3996f5b1c39cef4fc6bac6b0afa132d9d2365246",
+      "liveBefore": {
+        "size": 86232,
+        "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_palette.py",
+      "size": 10595,
+      "sha256": "fa9a402096b454b2f940d1978fcefa5186bb71c55700ba2448fd736b52f037b5",
+      "blob": "c262e5d1f53884974dfb225ef31e9c67fb580466",
+      "liveBefore": {
+        "size": 10595,
+        "sha256": "fa9a402096b454b2f940d1978fcefa5186bb71c55700ba2448fd736b52f037b5"
+      }
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 15956,
+      "sha256": "f602f84d9ac74eca4332f5477c82f59ca0eea6694673adf97bde5fca07e6b3cd",
+      "blob": "85fc98852c6cc8c53ad81e4b67ad7ff7febb2d78",
+      "liveBefore": {
+        "size": 16180,
+        "sha256": "d90032aa4b570602c583db14f754edac6f6aaf2887f0eebae7910db9353f28e3"
+      }
+    }
+  ],
+  "nativeAcceptance": false,
+  "liveEdits": false
+}

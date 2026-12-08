@@ -1,0 +1,21 @@
+✔ only an explicit exact Windows65 identity selects the current neutral workspace palette (3.307059ms)
+✔ the independent default palette agrees with actual appearance code for white tone0,25,100 (3.770057ms)
+✔ temperature and explicit workspace colors remain production settings, not neutral fixture constants (2.955229ms)
+✔ actual retained callers pass the measured application platform to both palette helpers (7.991884ms)
+✔ actual638 producer rejects the legacy light seam and retains every independent pixel target (6.888591ms)
+✔ actual638 producer preserves non-Windows and nonexact-version palette decisions (5.145618ms)
+✔ focused Win65 actual palette import matches production light rounded corners (6.78106ms)
+✔ focused Win65 actual palette import matches production dark rounded corners (3.638108ms)
+✔ focused corner regression retains the exact old-import counterexample in both themes (17.048731ms)
+ℹ {"modeledOnly":true,"theme":"light","oldExpected":[199,207,223],"product":[216,216,216],"maxChannelDelta":17,"tolerance":12}
+ℹ {"modeledOnly":true,"theme":"dark","oldExpected":[67,83,107],"product":[53,67,87],"maxChannelDelta":20,"tolerance":12}
+✔ focused expanded pages, Nora omission, sampling bounds and original twelve-channel limit remain strict (9.326162ms)
+✔ the unchanged generic focused caller and omitted or foreign palette owners retain historical decisions (5.28638ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 233.936977

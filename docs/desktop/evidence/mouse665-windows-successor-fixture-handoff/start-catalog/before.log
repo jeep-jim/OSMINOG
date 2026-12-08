@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: current installed Windows64 picker is the exact shipped twelve-provider catalog with real selection and private state
+not ok 1 - current installed Windows64 picker is the exact shipped twelve-provider catalog with real selection and private state
+  ---
+  duration_ms: 12.775417
+  type: 'test'
+  location: '/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs:138:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'create')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    globalThis.createMouseStart (evalmachine.<anonymous>:7:46)
+    currentSearchPickerFixture (/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs:125:19)
+    async TestContext.<anonymous> (/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs:139:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: all twelve shipped providers resolve to independent exact HTTPS destinations without changing the four-provider sync wire
+ok 2 - all twelve shipped providers resolve to independent exact HTTPS destinations without changing the four-provider sync wire
+  ---
+  duration_ms: 4.065418
+  type: 'test'
+  ...
+# Subtest: current picker refuses an arbitrary, reordered, incomplete or foreign renderer catalog while legacy four stay strict
+not ok 3 - current picker refuses an arbitrary, reordered, incomplete or foreign renderer catalog while legacy four stay strict
+  ---
+  duration_ms: 3.186884
+  type: 'test'
+  location: '/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs:170:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'create')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    globalThis.createMouseStart (evalmachine.<anonymous>:7:46)
+    currentSearchPickerFixture (/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs:125:19)
+    async TestContext.<anonymous> (/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs:171:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148.174954

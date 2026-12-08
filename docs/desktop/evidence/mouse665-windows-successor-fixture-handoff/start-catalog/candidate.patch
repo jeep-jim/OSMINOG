@@ -1,0 +1,18 @@
+--- a/desktop/mouse-659-home-rooms.test.cjs
++++ b/desktop/mouse-659-home-rooms.test.cjs
+@@ -117,11 +117,13 @@
+   calls.push({action,args:structuredClone(args)});
+   if(action==='get')return{search:state(),preferences:{background:'plain',showRecent:false},bookmarks:{items:[],total:0},recent:[]};
+   if(action==='preferences'){assert.deepEqual(Object.keys(args),['searchEngine']);return service.set(args.searchEngine);}
++   if(action==='search-icon'){assert.deepEqual(Object.keys(args),['engine']);assert.ok(Search.ENGINES.some(engine=>engine.id===args.engine));return '';}
+   if(action==='cancel-suggest')return null;
+   throw Error('Unexpected start service request in picker proof: '+action);
+  }};
+- const context=vm.createContext({document,MouseNative:N,MouseSearchSuggestions:require('./mouse/search-suggestions.js'),innerWidth:1200,innerHeight:900,setTimeout,clearTimeout,console});
+- vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/start.js'),'utf8'),context);
++  const context=vm.createContext({document,MouseNative:N,MouseSearchSuggestions:require('./mouse/search-suggestions.js'),innerWidth:1200,innerHeight:900,setTimeout,clearTimeout,console,URL});
++  // Execute the shipped icon dependencies; unavailable host favicons retain their real neutral fallback.
++  for(const name of ['icon-contrast.js','start-icons.js','start.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse',name),'utf8'),context,{filename:name});
+  const ui=context.createMouseStart({N,overlays:{async show(dialog){dialog.show();}},navigate(){assert.fail('Catalog regression must not navigate');},locale:()=> 'ru',status:message=>errors.push(message)});
+  ui.mount(document.querySelector('.page-slot'),'p0',true);await ui.refresh();
+  const picker=document.querySelector('#start-search-engine-dialog'),button=document.querySelector('.home-search-engine'),ownerScope=api.searchOwnerScope({getVersion:()=> '6.0.64'},'win32');

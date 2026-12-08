@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "kind": "mouse65-start-page-static-peer-and-isolated-fixture-correction",
+  "reviewer": "/root/macos_audit",
+  "recordedAtUTC": "2026-12-08T05:45:25.262524+00:00",
+  "verdict": "STATIC_PRODUCT_AND_PIXEL_LINKAGE_PASS_WITH_CONFIRMED_MANDATORY_FIXTURE_BLOCKER_AND_VALIDATED_ISOLATED_FIX",
+  "reviewedSource": {
+    "commit": "007f4b5e4c73da40185760e3a27c90304269f417",
+    "soleParent": "ae91522c3310d6383deb4a76ee82b23c9d35c36f",
+    "tree": "794bbb232398c458d49e5212039e8861ee7d2089",
+    "subject": "Bring exact Mouse65 start-page graphics and Windows pixel gates forward",
+    "changedPathCount": 23
+  },
+  "observedOwnerHead": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "all23ReviewedPathsByteIdenticalAtObservedOwnerHead": true,
+  "closedSourcePins": {
+    "path": "/tmp/mouse65-peer-start-page/reviewed-commit-pins.json",
+    "size": 13471,
+    "sha256": "78b2dd1524158c9c576232ad1298be0b909c0fa75a2e90e427e5f65dc73284a3"
+  },
+  "scope": "Static committed start-page product/renderer/test delta and the exact pre-existing picker fixture broken by its new module dependency; no review of unrelated subsequent source changes.",
+  "canonicalMacComparison": {
+    "commit": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+    "tree": "eaf10b25bb3c741a8f684ff3f4938c9925671863",
+    "pins": [
+      {
+        "path": "desktop/mouse-browsing.cjs",
+        "mac": {
+          "size": 10781,
+          "sha256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9"
+        },
+        "windows": {
+          "size": 10781,
+          "sha256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9"
+        },
+        "byteIdentical": true
+      },
+      {
+        "path": "desktop/mouse-library-icons.cjs",
+        "mac": {
+          "size": 5684,
+          "sha256": "be8eadedaec511afead04dac35228ac31cd7a303e71888a0207eaff3d3198c12"
+        },
+        "windows": {
+          "size": 5779,
+          "sha256": "8749406892edc737e52e0dfa6970286a2adc65dd5bbb352dbe1bc184207ed33d"
+        },
+        "byteIdentical": false
+      },
+      {
+        "path": "desktop/mouse-start.cjs",
+        "mac": {
+          "size": 8708,
+          "sha256": "349c50f88e3812a681a29eb2aa46d87f4f7619ad60e1764c546c5fdf1216a362"
+        },
+        "windows": {
+          "size": 8708,
+          "sha256": "349c50f88e3812a681a29eb2aa46d87f4f7619ad60e1764c546c5fdf1216a362"
+        },
+        "byteIdentical": true
+      },
+      {
+        "path": "desktop/mouse/index.html",
+        "mac": {
+          "size": 28612,
+          "sha256": "747a7369f7310e4eff90de7b4c852a18b030d1c51c61124f28049c6b967721f0"
+        },
+        "windows": {
+          "size": 28561,
+          "sha256": "eb1dcdb228bea9c5d78a3be17075f71130c11983504e1c7744bd67e60f009a85"
+        },
+        "byteIdentical": false
+      },
+      {
+        "path": "desktop/mouse/search-providers/NOTICE.txt",
+        "mac": {
+          "size": 934,
+          "sha256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d"
+        },
+        "windows": {
+          "size": 934,
+          "sha256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d"
+        },
+        "byteIdentical": true
+      },
+      {
+        "path": "desktop/mouse/search-providers/google.svg",
+        "mac": {
+          "size": 719,
+          "sha256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a"
+        },
+        "windows": {
+          "size": 719,
+          "sha256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a"
+        },
+        "byteIdentical": true
+      },
+      {
+        "path": "desktop/mouse/start-icons.js",
+        "mac": {
+          "size": 2708,
+          "sha256": "e527c62cc98c043c4617d1145a0beef8854a613f43aff0c38f98e5a00f4e895f"
+        },
+        "windows": {
+          "size": 2726,
+          "sha256": "17b7e131a0a7e3369284d11f4ec4cb119d6e207613a7232c10667597b16d95b2"
+        },
+        "byteIdentical": false
+      },
+      {
+        "path": "desktop/mouse/start.css",
+        "mac": {
+          "size": 14497,
+          "sha256": "67682976fba7db9601711bf5c3780f19edff49613ee2c19e9df1468bc16f2546"
+        },
+        "windows": {
+          "size": 14578,
+          "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63"
+        },
+        "byteIdentical": false
+      },
+      {
+        "path": "desktop/mouse/start.js",
+        "mac": {
+          "size": 18823,
+          "sha256": "20eab81631d5a8a14efc2b013c9103bdaa014333050aa8b324da6eb1d89d79cf"
+        },
+        "windows": {
+          "size": 18823,
+          "sha256": "20eab81631d5a8a14efc2b013c9103bdaa014333050aa8b324da6eb1d89d79cf"
+        },
+        "byteIdentical": true
+      },
+      {
+        "path": "tools/mouse-start-ui-check.cjs",
+        "mac": {
+          "size": 10572,
+          "sha256": "e2bb7ba4a8ce1951659d6b4eb5849d8ef2327b262aa22bfb2a57351f19e1fb7b"
+        },
+        "windows": {
+          "size": 10853,
+          "sha256": "73315f8fad0ffa64cf00b15125e4612848424ac03360b328e419b9a049c49d27"
+        },
+        "byteIdentical": false
+      }
+    ],
+    "conclusions": [
+      "mouse-browsing.cjs, mouse-start.cjs, start.js, the Google SVG and its NOTICE are byte-identical to the named Mac Source10.",
+      "start-icons.js differs only by preserving the Windows mouse.black marker alongside Darwin. The old Windows guard moved from the removed inline queue, rather than being deleted.",
+      "start.css differs only in the retained Windows eligibility of the three dark Mouse-mark selectors; new start geometry/icon rules otherwise match the Mac source.",
+      "mouse-library-icons.cjs preserves the existing Windows bounded image-codec branch; the new provider function is the same allowlisted-provider/favicon path as the Mac implementation.",
+      "The index delta adds start-icons.js immediately before start.js. Relative to Mac Source10, the existing Windows Mouse title and absence of capture-priority.js remain outside this start-page transfer; this is not a whole-product Mac equality claim.",
+      "The start Chromium driver retains the Mac scenario/actions/pixel geometry, adding actual selected renderer platform, explicit installed/native-false fields and sandbox identity."
+    ]
+  },
+  "staticFindings": [
+    {
+      "id": "actual-start-dependency-and-assets",
+      "verdict": "PASS",
+      "locations": [
+        "desktop/mouse/index.html:52",
+        "desktop/mouse/start.js:7,41-68",
+        "desktop/mouse/start-icons.js:5-35",
+        "desktop/mouse-start.cjs:59",
+        "desktop/mouse-browsing.cjs:94",
+        "desktop/mouse-library-icons.cjs:34-40"
+      ],
+      "facts": [
+        "The production index loads the real icon module before createMouseStart is called.",
+        "Google selects the bundled SVG; other providers send only a provider ID to the privileged service, which resolves it against the actual search catalog and reuses the bounded favicon fetcher.",
+        "Known stored data images pass a bounded format predicate; asynchronous load ownership and actual image load events prevent stale or detached replacements. Missing/failed images keep a neutral graphic fallback.",
+        "Existing Windows native image decoding and the dark own-site mark are preserved."
+      ]
+    },
+    {
+      "id": "real-renderer-family",
+      "verdict": "PASS",
+      "locations": [
+        "tools/mouse-start-ui-check.cjs:29-74",
+        "tools/mouse665-windows-renderer.cjs:6-27,52-70"
+      ],
+      "facts": [
+        "The new mandatory start-page step executes the actual start component and all stylesheet links read from the actual shipped index in real Chromium. Privileged host responses and website favicons are explicitly fixtures.",
+        "The selected platform is propagated to the page root and N.platform; the Windows runner explicitly supplies win32.",
+        "Chromium is launched with chromiumSandbox:true; each of five fixed scenarios uses actual viewport and deviceScaleFactor:1.",
+        "The driver records measured geometry and decoded image state, captures each real PNG before interactions, and then checks search submission, provider selection/keyboard focus and open-tab behavior where required.",
+        "The report begins passed:false and becomes passed:true only after all scenarios. The runner rejects nonzero exit and requires an unchanged complete source hash map before final success."
+      ]
+    },
+    {
+      "id": "independent-pixel-gates",
+      "verdict": "PASS",
+      "locations": [
+        "tools/mouse665-windows-start-evidence.py:19-90"
+      ],
+      "facts": [
+        "The reader requires the exact five scenario names/themes/backgrounds/viewports, explicit win32 renderer identity, sandbox/source/fixture identity and exact source/stylesheet hashes.",
+        "It independently decodes PNG bytes using the existing strict decoder, requires actual viewport dimensions, and validates bounded control rectangles.",
+        "Five search-surface samples must be opaque (248,250,252,255) within the existing channel tolerance of 2.",
+        "The logo region must contain at least two opaque pixels of each of the four exact Google colors within the same tolerance.",
+        "The existing geometry, round field, input width, decoded untinted images, neutral fallback, card, search/provider/focus/open-tab checks remain strict.",
+        "The result explicitly remains fixtureOnly:true and actualNative:false."
+      ]
+    },
+    {
+      "id": "outer-manifest-and-mandatory-wiring",
+      "verdict": "PASS",
+      "locations": [
+        ".github/workflows/mouse-windows-ui65.yml:60-65,84-87",
+        "tools/mouse665-windows-renderer.cjs:45-68",
+        "tools/mouse665-windows-renderer-evidence.py:18-38,79-107,343-352"
+      ],
+      "facts": [
+        "Runner and reader both add the same tenth start-page family and add the new reader to the exact source hash closure; the recursive actual desktop/mouse closure includes its assets.",
+        "The outer manifest requires the exact ordered successful step list and exact source and complete raw member maps, so old nine-family evidence cannot substitute for the new run.",
+        "The independent start reader is invoked by the overall reader; its failure cannot be converted into an accepted aggregate. Existing shared nine-family readers remain invoked.",
+        "Both new Node test files are in the workflow command; the pixel tests and renderer tests are selected by the existing test_mouse665_windows*.py discovery.",
+        "The new start-paint test uses a modeled icon boundary only for list identity; the separate icon suite tests the actual icon factory. Neither synthetic test suite is represented as real renderer evidence."
+      ]
+    }
+  ],
+  "confirmedBlocker": {
+    "id": "existing-picker-fixture-missing-actual-icon-modules",
+    "sourceCommits": [
+      "007f4b5e4c73da40185760e3a27c90304269f417",
+      "3cbb2db874c9126ab9ca4cdbd704128596871888"
+    ],
+    "locations": [
+      "desktop/mouse/start.js:7",
+      "desktop/mouse-659-home-rooms.test.cjs:123-125,138,170",
+      ".github/workflows/mouse-windows-ui65.yml:60"
+    ],
+    "originalFile": {
+      "path": "desktop/mouse-659-home-rooms.test.cjs",
+      "size": 23725,
+      "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+    },
+    "fact": "The mandatory existing picker fixture loaded only start.js into a VM without MouseStartIcons or MouseIcons, while new createMouseStart unconditionally reads both. Two selected tests therefore fail before catalog assertions.",
+    "actualBeforeRun": {
+      "result": "1 PASS, 2 FAIL, no skips",
+      "node": "v24.22.3",
+      "tapDurationMs": 148.174954,
+      "exactError": "Cannot read properties of undefined (reading 'create')",
+      "log": {
+        "path": "/tmp/mouse65-peer-start-page/before.log",
+        "size": 2433,
+        "sha256": "1638fb4f8f9939374c05380c47aefbf3d7aed6b2a4d1f131688673f92c23fd3f"
+      }
+    },
+    "stillPresentInOwnerTargetAtClosingCheck": true,
+    "notAProductRuntimeFailure": "The production index and real Chromium driver load the modules correctly. This observed failure is in the existing mandatory portable fixture."
+  },
+  "isolatedCorrection": {
+    "verdict": "TARGETED_PASS_PENDING_OWNER_INTEGRATION",
+    "base": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "candidate": {
+      "path": "/tmp/mouse65-peer-start-page/candidate/desktop/mouse-659-home-rooms.test.cjs",
+      "size": 24069,
+      "sha256": "8b0559ac36a3aa5cd2b7d29f1ce06a8bdbdc14fcaee6fe6563b1ee07a6db3617"
+    },
+    "manifest": {
+      "path": "/tmp/mouse65-peer-start-page/fix-manifest.json",
+      "size": 5850,
+      "sha256": "954b402e17d8e4e916a72ca39eacb59c5cde70a98d8596ae68728dd5d9601145"
+    },
+    "patch": {
+      "path": "/tmp/mouse65-peer-start-page/candidate.patch",
+      "size": 1926,
+      "sha256": "24d327998c56ddbf02fd8e40a10e01a0de8d80441cd4f4facfb8a9dadf3c6a2a"
+    },
+    "implementation": [
+      "Loads actual icon-contrast.js, start-icons.js and start.js into the existing VM in production dependency order, with the actual URL constructor.",
+      "Adds an explicit modeled privileged search-icon response only for real catalog IDs and the exact engine argument; returns the valid unavailable-icon empty result so the real neutral fallback remains.",
+      "Does not substitute fake MouseStartIcons or MouseIcons functions, alter product code, add catalog assertions that mirror implementation, or weaken any existing assertion."
+    ],
+    "preservation": {
+      "beforeFixturePrefixByteExact": true,
+      "createMouseStartCallThroughEndOfFileByteExact": true,
+      "allThreeSelectedTestBodiesAndAssertionsByteExact": true
+    },
+    "changedSourcePaths": [
+      "desktop/mouse-659-home-rooms.test.cjs"
+    ],
+    "protectedSourceFiles": 1436,
+    "actualAfterRun": {
+      "result": "3 PASS, 0 FAIL, no skips",
+      "node": "v24.22.3",
+      "tapDurationMs": 275.986193,
+      "log": {
+        "path": "/tmp/mouse65-peer-start-page/after.log",
+        "size": 1042,
+        "sha256": "bd47f671db2556160d88f6d93f87ef2a9890b5a78cb6012e75ebb2d071b78f59"
+      }
+    },
+    "executionRecords": [
+      {
+        "path": "/tmp/mouse65-peer-start-page/before-validation.json",
+        "size": 1037,
+        "sha256": "e628af7b652cc6b5995656439328293caf43decb618a90d2a3bbde1f68a80b32"
+      },
+      {
+        "path": "/tmp/mouse65-peer-start-page/after-validation.json",
+        "size": 1107,
+        "sha256": "49e7bd03e047f9711885da082f0cced58b15d89d10c89c5f203388de7a4b0931"
+      }
+    ],
+    "onlyTheseTwoTargetedExecutionsPerformed": true,
+    "independentRootPeer": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-start-fixture-root-peer.json",
+      "size": 3728,
+      "sha256": "501db0f06a8518b7e451e59153c64e3f38802cf203da4a877acc7498f992e6e0"
+    }
+  },
+  "previousAuthorEvidenceReadOnly": {
+    "commit": "007f4b5e4c73da40185760e3a27c90304269f417",
+    "directory": "docs/desktop/evidence/mouse665-windows-start-parity",
+    "logs": [
+      {
+        "path": "node.log",
+        "size": 6682,
+        "sha256": "c68c8295f8f250690a9a26857f1e41a65637970dbb0edc757b7d04b2faba2b59",
+        "result": "27/27 PASS",
+        "durationMs": 160.258807
+      },
+      {
+        "path": "pixels.log",
+        "size": 942,
+        "sha256": "7cc75212eb25c7c620d0bc1014fa0cef00d34cb02e0d40dfed955d47b0274cf4",
+        "result": "4/4 PASS",
+        "durationSeconds": 0.072
+      },
+      {
+        "path": "renderer-manifest.log",
+        "size": 1766,
+        "sha256": "8616fef7d12eb044038a82847d1170a58022b90c37563210ccf7ede69caf58d4",
+        "result": "8/8 PASS",
+        "durationSeconds": 0.35
+      }
+    ],
+    "reviewerReranTheseHealthySuites": false,
+    "limitations": "These recorded portable/synthetic commands did not include the broken existing picker fixture and did not execute Chromium or installed Windows."
+  },
+  "limits": {
+    "noOwnerWorktreeOrIndexEdits": true,
+    "noGitRefOrCIChanges": true,
+    "noOriginalNativeLogsOrZipFetched": true,
+    "noCredentialsRead": true,
+    "localChromiumExecuted": false,
+    "nativeWindowsExecuted": false,
+    "fullSourceAccepted": false,
+    "publicationAccepted": false,
+    "staticScope": "No other concrete blocker found within the reviewed start-page transfer, renderer framing and independent PNG checks. Unrelated Mac65 parity, source/native execution, other families and publication remain outside this review.",
+    "handoff": "Only the isolated one-file fixture patch is proposed for owner integration on a freshly checked preimage; the original and corrected logs are preserved separately. No further test rerun was required after the targeted pass."
+  }
+}

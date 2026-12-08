@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "reviewer": "root independent source/evidence readback, no rerun",
+  "base": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "verdict": "SCOPED_PASS",
+  "producerOneImportOnly": true,
+  "originalPaletteTestPrefixBytes": 7847,
+  "prefixPreserved": true,
+  "candidateFiles": [
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "before": {
+        "bytes": 20602,
+        "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+      },
+      "candidate": {
+        "bytes": 20623,
+        "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653"
+      },
+      "candidateRelative": "candidate/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+      "before": {
+        "bytes": 7847,
+        "sha256": "49fd244052fea846fea075075c14b4fb01023f2e4e4489fdd5819d20f92df2f8"
+      },
+      "candidate": {
+        "bytes": 16186,
+        "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026"
+      },
+      "candidateRelative": "candidate/desktop/mouse-665-windows-retained-palette.test.cjs"
+    }
+  ],
+  "reviewedProperties": [
+    "Exact dedicated65 caller reaches focused634 through retained636; generic imports are not rewritten by entry dispatcher",
+    "Dedicated65 palette returns default Windows workspace colors used by actual Appearance and RoomSurface",
+    "Product/geometry/native input/identities/deadlines and original pixel tolerance12 are byte-identical because producer change is only a relative dependency",
+    "Added regression executes literal source blocks and actual imported palette; explicit modeled bitmap is not a native frame",
+    "Actual old-import whole producer is reconstructed and SHA-bound; current and legacy/default owner cases and12/13 tolerance are retained",
+    "Original counterexample8pass/3fail and fixed11pass logs were read without repeating execution"
+  ],
+  "logs": [
+    {
+      "path": "focused-palette/original-counterexample.log",
+      "bytes": 4597,
+      "sha256": "904fa38599198ceb8afd3d113815732e125222e514df95e73bbe4869bf0dfb82"
+    },
+    {
+      "path": "focused-palette/candidate-suite.log",
+      "bytes": 1536,
+      "sha256": "833248f67d7d66d6b3ee9630e126d8df1ea6f4f606ec0357976305310e9b0e9e"
+    }
+  ],
+  "publicationOrNativeAcceptanceClaimed": false
+}
