@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "root-immutable-source35-review",
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "tree": "7a9fb3c510bc9360c569c1e8d9a7d6c3315c75a7",
+  "parent": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "result": "PASS",
+  "verification": {
+    "allSourceBytesRead": true,
+    "exactTwoFileCompare": true,
+    "oneParent": true,
+    "workflowByteIdentical": true,
+    "helperChange": "Adding ', enabled: True' to the row after existing IsWindowEnabled guard; reversing exact field addition restores complete parent helper.",
+    "existingTestsRemoved": 0,
+    "newTestLines": 211,
+    "actualOldFunction": {
+      "size": 2209,
+      "sha256": "b6637101bbe35cbad86bae9a9a657ab3273345368183ead192e180481dc3e07c"
+    },
+    "testReview": "Controlled User32 host executes original native_windows/native_dialog_buttons; actual installed JS adapter and confirmDelete run via Node bridge; unchanged complete independent validate_inputs consumes output; old helper and native/PID/class/enabled/visibility/geometry refusals remain tested."
+  },
+  "files": [
+    {
+      "path": "tools/mouse664-windows-retained.py",
+      "size": 86232,
+      "sha256": "9eec94d0ca973ed74d8b9156b322b5f098678edc1af6f2dce171123fcbff20c6",
+      "gitBlob": "d66a55ee87133d6cdfbfc4567e9ab938083239ff"
+    },
+    {
+      "path": "tools/test_mouse664_windows_native_contracts.py",
+      "size": 54049,
+      "sha256": "3184be48fe8679f6e15bb8e38d037e07f598464a5b8bfd5547e591e5bc2b9b7f",
+      "gitBlob": "bf0b834d1dee7de64c8e866d1837ccdef508471d"
+    }
+  ],
+  "scopeLimitations": {
+    "windowsNativeRun": false,
+    "osDialogPollRowsRecovered": false,
+    "originalFailure": "Source33 notebook dialog polling rows absent; source-level contract defect established without reconstructing those rows.",
+    "processIdentityFix": "Source34 process lifetime change retained unchanged.",
+    "applicationBehavior": "No product UI, delete semantics, shell selection predicate, reader gate, deadline, input count, retries or workflow changes."
+  },
+  "source33Evidence": {
+    "checkpoint": "c894c9d085c97160d8227321801ecfdd80709a7f",
+    "rawNotebookSize": 423000,
+    "rawNotebookSha256": "8f1f3f23ef7c4359a16f64c024a9a1bb1b81e0f5bae5711eaba09dd18fdbd1ba"
+  },
+  "sourceAccepted": false,
+  "publicationTriggered": false
+}

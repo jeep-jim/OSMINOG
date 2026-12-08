@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "kind": "source35-native-dialog-review-packet",
+  "parent": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "commit": "43de3ed40471356d8f10238249dc535978d53611",
+  "tree": "7a9fb3c510bc9360c569c1e8d9a7d6c3315c75a7",
+  "refMutation": false,
+  "files": [
+    {
+      "path": "tools/mouse664-windows-retained.py",
+      "size": 86232,
+      "sha256": "9eec94d0ca973ed74d8b9156b322b5f098678edc1af6f2dce171123fcbff20c6",
+      "blob": "d66a55ee87133d6cdfbfc4567e9ab938083239ff",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/43de3ed40471356d8f10238249dc535978d53611/tools/mouse664-windows-retained.py",
+      "fullContentEqual": true
+    },
+    {
+      "path": "tools/test_mouse664_windows_native_contracts.py",
+      "size": 54049,
+      "sha256": "3184be48fe8679f6e15bb8e38d037e07f598464a5b8bfd5547e591e5bc2b9b7f",
+      "blob": "bf0b834d1dee7de64c8e866d1837ccdef508471d",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/43de3ed40471356d8f10238249dc535978d53611/tools/test_mouse664_windows_native_contracts.py",
+      "fullContentEqual": true
+    }
+  ],
+  "closedDelta": [
+    {
+      "path": "tools/mouse664-windows-retained.py",
+      "additions": 1,
+      "deletions": 1
+    },
+    {
+      "path": "tools/test_mouse664_windows_native_contracts.py",
+      "additions": 211,
+      "deletions": 0
+    }
+  ],
+  "execution": {
+    "schema": 1,
+    "kind": "source35-native-dialog-controlled-regression",
+    "sourceParent": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "-m",
+      "unittest",
+      "test_mouse664_windows_native_contracts.Windows64NativeDialogContracts",
+      "-v"
+    ],
+    "cwd": "/tmp/mouse64-source35-native-dialog/tools",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "node": "v24.22.3",
+    "startedAtUnix": 1796699525.2793496,
+    "elapsedSeconds": 0.4908009160008078,
+    "exitCode": 0,
+    "log": {
+      "path": "/tmp/mouse64-source35-native-dialog/dialog-contracts-attempt1.log",
+      "size": 516,
+      "sha256": "7df977830dc2fd4dfc93a87942b4786677664e4f484162bcdb376df5cdc16258"
+    },
+    "files": [
+      {
+        "path": "tools/mouse664-windows-retained.py",
+        "size": 86232,
+        "sha256": "9eec94d0ca973ed74d8b9156b322b5f098678edc1af6f2dce171123fcbff20c6"
+      },
+      {
+        "path": "tools/test_mouse664_windows_native_contracts.py",
+        "size": 54049,
+        "sha256": "3184be48fe8679f6e15bb8e38d037e07f598464a5b8bfd5547e591e5bc2b9b7f"
+      }
+    ],
+    "nativeWindowsExecution": false,
+    "sourceAccepted": false,
+    "scope": "Controlled User32 callbacks; actual Python helper, installed JS adapter/confirmDelete and independent reader; no OS dialog observation."
+  },
+  "executionRecord": {
+    "path": "/tmp/mouse64-source35-native-dialog/validation-attempt1.json",
+    "size": 1529,
+    "sha256": "6ce3077ce7850d6305b79eead511ccf828e7c58fe2bbb67b5b1f1afe5d8a5286"
+  },
+  "limits": {
+    "nativeWindowsExecution": false,
+    "sourceAccepted": false,
+    "source33PollingRowsRecovered": false,
+    "controlledWindowsAbi": false
+  },
+  "peerStatus": "pending"
+}

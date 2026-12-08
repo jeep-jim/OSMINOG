@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "kind": "source35-native-dialog-independent-peer-review",
+  "reviewedAtUtc": "2026-12-08T03:14:47.064626+00:00",
+  "reviewer": "/root/macos_audit",
+  "verdict": "PASS",
+  "scope": "Fresh independent read-only semantic, remote/local identity and existing execution-record review. No tests rerun by reviewer.",
+  "repository": "jeep-jim/OSMINOG",
+  "candidate": "43de3ed40471356d8f10238249dc535978d53611",
+  "parent": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "tree": "7a9fb3c510bc9360c569c1e8d9a7d6c3315c75a7",
+  "gitMetadata": {
+    "freshCommitApiRead": true,
+    "soleParentVerified": true,
+    "closedChangedPaths": [
+      "tools/mouse664-windows-retained.py",
+      "tools/test_mouse664_windows_native_contracts.py"
+    ],
+    "remoteFullContentsFetched": true
+  },
+  "files": [
+    {
+      "path": "/tmp/mouse64-source35-native-dialog/tools/mouse664-windows-retained.py",
+      "size": 86232,
+      "sha256": "9eec94d0ca973ed74d8b9156b322b5f098678edc1af6f2dce171123fcbff20c6",
+      "repositoryPath": "tools/mouse664-windows-retained.py",
+      "blob": "d66a55ee87133d6cdfbfc4567e9ab938083239ff",
+      "remoteReadback": {
+        "path": "/tmp/mouse64-source35-peer-macos/remote-helper.py",
+        "size": 86232,
+        "sha256": "9eec94d0ca973ed74d8b9156b322b5f098678edc1af6f2dce171123fcbff20c6"
+      },
+      "remoteEqualsTestedLocal": true,
+      "delta": {
+        "additions": 1,
+        "deletions": 1
+      },
+      "parent": {
+        "path": "/tmp/mouse64-source35-peer-macos/parent-helper.py",
+        "size": 86215,
+        "sha256": "ddf3a5be79e0a4480b7436e370cc8f308c124e89281237e6c9a893ad84e41ab0"
+      }
+    },
+    {
+      "path": "/tmp/mouse64-source35-native-dialog/tools/test_mouse664_windows_native_contracts.py",
+      "size": 54049,
+      "sha256": "3184be48fe8679f6e15bb8e38d037e07f598464a5b8bfd5547e591e5bc2b9b7f",
+      "repositoryPath": "tools/test_mouse664_windows_native_contracts.py",
+      "blob": "bf0b834d1dee7de64c8e866d1837ccdef508471d",
+      "remoteReadback": {
+        "path": "/tmp/mouse64-source35-peer-macos/remote-tests.py",
+        "size": 54049,
+        "sha256": "3184be48fe8679f6e15bb8e38d037e07f598464a5b8bfd5547e591e5bc2b9b7f"
+      },
+      "remoteEqualsTestedLocal": true,
+      "delta": {
+        "additions": 211,
+        "deletions": 0
+      },
+      "parent": {
+        "path": "/tmp/mouse64-source35-peer-macos/parent-tests.py",
+        "size": 42645,
+        "sha256": "6aa5574d9d6ff61252ff8ac2c25c7f583b66c4f0d4b04102a0f2e47b31947b83"
+      }
+    }
+  ],
+  "unchangedExecutedDependencies": [
+    {
+      "path": "/tmp/mouse64-source35-native-dialog/desktop/mouse-664-windows-notebook-smoke.cjs",
+      "size": 33307,
+      "sha256": "bed6adc36d2882d250149dd821f44d9a25ec87617c6c5368cb40cce8af852b48",
+      "repositoryPath": "desktop/mouse-664-windows-notebook-smoke.cjs",
+      "testedLocalEqualsExactParentRemote": true,
+      "remoteSource": {
+        "path": "/tmp/mouse64-source35-peer-macos/parent-notebook.cjs",
+        "size": 33307,
+        "sha256": "bed6adc36d2882d250149dd821f44d9a25ec87617c6c5368cb40cce8af852b48"
+      }
+    },
+    {
+      "path": "/tmp/mouse64-source35-native-dialog/desktop/mouse-windows-input.cjs",
+      "size": 3149,
+      "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11",
+      "repositoryPath": "desktop/mouse-windows-input.cjs",
+      "testedLocalEqualsExactParentRemote": true,
+      "remoteSource": {
+        "path": "/tmp/mouse64-source35-peer-macos/parent-input.cjs",
+        "size": 3149,
+        "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11"
+      }
+    },
+    {
+      "path": "/tmp/mouse64-source35-native-dialog/tools/mouse664-windows-notebook-evidence.py",
+      "size": 61035,
+      "sha256": "3e6bdc018bdf3f445badd91f44c0e88e58cde5533981094e30e2994c794ae322",
+      "repositoryPath": "tools/mouse664-windows-notebook-evidence.py",
+      "testedLocalEqualsExactParentRemote": true,
+      "remoteSource": {
+        "path": "/tmp/mouse64-source35-peer-macos/parent-reader.py",
+        "size": 61035,
+        "sha256": "3e6bdc018bdf3f445badd91f44c0e88e58cde5533981094e30e2994c794ae322"
+      }
+    }
+  ],
+  "checks": {
+    "implementationDelta": "Exactly one dictionary field: 'enabled': True, after existing IsWindowEnabled guard; whole parent recovered by deleting those 17 bytes.",
+    "guardPreservation": "Actual native_windows and native_dialog_buttons retain PID, top/native-dialog class, minimized/visible, child button class, enabled and positive bounds checks. No new executable or foreground gate is claimed.",
+    "originalFunctionCounterexample": {
+      "size": 2209,
+      "sha256": "b6637101bbe35cbad86bae9a9a657ab3273345368183ead192e180481dc3e07c",
+      "exactParentAstSourceVerified": true
+    },
+    "existingTestDefinitionsUnchanged": [
+      "load",
+      "polish_state",
+      "notebook_input_ledger",
+      "tools_key_ledger",
+      "Windows64NativeContracts"
+    ],
+    "existingPrefixAndEntrypointExact": true,
+    "regressionLinkage": "Actual installed helper functions run against controlled User32 callbacks, then their rows cross the actual createWindowsInput JS adapter and extracted unchanged confirmDelete. The positive row produces one receipt and pointer/click; the original row refuses with CONTROLLED_NO_MATCH before mouse/click.",
+    "readerLinkage": "Actual unchanged validate_inputs consumes the complete pre-existing unit ledger plus generated dialog receipt; replacing only the button rows with old enabled-less rows refuses the exact native-deletion message.",
+    "negativeCoverage": "Foreign top/child PID, hidden/minimized/non-dialog top, hidden/disabled/non-button child, invalid geometry, no children, enumeration failure, wrong title, foreign receipt and disabled receipt are refused without confirmation click.",
+    "mandatoryDiscovery": {
+      "path": ".github/workflows/mouse-windows-ui64.yml",
+      "command": "python -B -m unittest discover -s ../tools -p 'test_mouse664_windows*.py' -v > \"$RUNNER_TEMP/mouse64-windows-unit-logs/readers.log\" 2>&1",
+      "workflowUnchanged": true,
+      "workingDirectory": "desktop",
+      "line": 61
+    }
+  },
+  "executionEvidenceReviewed": {
+    "record": {
+      "path": "/tmp/mouse64-source35-native-dialog/validation-attempt1.json",
+      "size": 1529,
+      "sha256": "6ce3077ce7850d6305b79eead511ccf828e7c58fe2bbb67b5b1f1afe5d8a5286"
+    },
+    "log": {
+      "path": "/tmp/mouse64-source35-native-dialog/dialog-contracts-attempt1.log",
+      "size": 516,
+      "sha256": "7df977830dc2fd4dfc93a87942b4786677664e4f484162bcdb376df5cdc16258"
+    },
+    "authorSingleTargetedRun": true,
+    "tests": 2,
+    "passed": 2,
+    "reportedTestSeconds": 0.396,
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "node": "v24.22.3",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "exitCode": 0,
+    "reviewerExecutedTests": false
+  },
+  "observedFailureEvidence": {
+    "raw": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/source33-archive/raw/mouse64-native/notebook/notebook-write.json",
+      "size": 423000,
+      "sha256": "8f1f3f23ef7c4359a16f64c024a9a1bb1b81e0f5bae5711eaba09dd18fdbd1ba"
+    },
+    "pid": 5188,
+    "passed": false,
+    "error": "Notebook native fixture timeout: actual owned native archive deletion confirmation",
+    "dialogs": [],
+    "lastInputSelector": "#local-preview-dialog [data-preview-action=\"remove\"]",
+    "lastInputPosted": true,
+    "failedPollingRowsRecorded": false,
+    "nativeDialogVisualObserved": false
+  },
+  "limits": {
+    "nativeWindowsExecutionByReviewer": false,
+    "nativeWindowsExecutionInRegression": false,
+    "windowsAbiEmulated": false,
+    "source33FailedPollingRowsReconstructed": false,
+    "originalFailureRetroaccepted": false,
+    "wholeSourceAccepted": false,
+    "refsChanged": false,
+    "ciTriggered": false,
+    "sourceFilesEditedByReviewer": false
+  },
+  "findings": []
+}

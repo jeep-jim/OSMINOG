@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "tree": "7a9fb3c510bc9360c569c1e8d9a7d6c3315c75a7",
+  "parent": "9697d832e1d602e38e1ab4a45b6cf331b5d3a31c",
+  "branch": "mouse/windows-parity64",
+  "nonForceExpectedHeadCAS": true,
+  "freshRemoteReadbackMatched": true,
+  "run": 47977373021,
+  "attempt": 1,
+  "event": "push",
+  "createdAt": "2026-12-08T03:15:27Z",
+  "source33FailureCheckpoint": "c894c9d085c97160d8227321801ecfdd80709a7f",
+  "source34ReviewCheckpoint": "780346c92386682dbfe7c7d1a39a2c8b29bd84bb",
+  "source34StillSeparate": true,
+  "wholeSourceAccepted": false,
+  "publisherPin": "NOT_READY",
+  "publicationTriggered": false,
+  "priority": "Mac65-first remains recorded in fresh main; earlier asynchronous clarification unanswered."
+}

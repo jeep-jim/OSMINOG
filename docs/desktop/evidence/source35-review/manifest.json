@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "run": 47977373021,
+  "attempt": 1,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source35-review/validation-attempt1.json",
+      "size": 1529,
+      "sha256": "6ce3077ce7850d6305b79eead511ccf828e7c58fe2bbb67b5b1f1afe5d8a5286"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/dialog-contracts-attempt1.log",
+      "size": 516,
+      "sha256": "7df977830dc2fd4dfc93a87942b4786677664e4f484162bcdb376df5cdc16258"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/validation.json",
+      "size": 3356,
+      "sha256": "4ffab959a6cbd9b1da86817d5fef79ba0029e5b8dbc9fabda54759289628fa4c"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/peer-review.json",
+      "size": 8082,
+      "sha256": "e4505fc273e87b269eee402eac8c766b659ed6216da0e23e066f9d9b51f331b7"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/root-review.json",
+      "size": 2312,
+      "sha256": "95e0127df4c48a337917ac35e80a46be8fdbad73f9ad6572e10ed864c617c15d"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/source-commit-original.json",
+      "size": 1946,
+      "sha256": "8e67a0f4c6b03bc4dd1dcaf0b4d10d99a25aeddecfab2051bb1ef475e84c1eea"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/source-compare-original.json",
+      "size": 26869,
+      "sha256": "681a11451de42583327ea8153506466680f9da35fcf89847a8c524d7852d9e3e"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/workflow-original.yml",
+      "size": 15376,
+      "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/run-original.json",
+      "size": 12628,
+      "sha256": "85f67664e67ffba96a15fceeafeb7a44030ca180606d5f4881157af20c184b5e"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/jobs-original.json",
+      "size": 5106,
+      "sha256": "a4d071639ece79f081d6a4ab62a6bf2405eba593072adbf6ca031ccd0496000b"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/parent34-jobs-original.json",
+      "size": 9407,
+      "sha256": "528b806dc9fac5e770c98d55b39716dcb67131e43dffab2412b934fb55d18ec8"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-review/activation.json",
+      "size": 777,
+      "sha256": "f61373c6f5fed12e183c66d987624edb3ad2ac5ad446afe412f66a22e6460c91"
+    }
+  ],
+  "wholeSourceAccepted": false,
+  "physicalUserDeviceVerified": false
+}
