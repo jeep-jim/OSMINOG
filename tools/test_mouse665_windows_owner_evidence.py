@@ -145,7 +145,7 @@ def process_fixture(directory):
         save(directory, prefix + '-termination.json', {**observed, 'observedAt': start + 9001,
              'exitTime100ns': str(116444736000000000 + (start + 9000) * 10000), 'waitResult': 0, 'exitCode': 0, 'terminated': True})
         checks = {'account': {}}
-        if mode != 'guest-read': checks['passwords'] = {}
+        if mode != 'guest-read': checks.update(passwords={}, themeTemperatures={})
         if mode == 'write': checks.update(fullscreen={}, gestures={}, systemMenu={})
         save(directory, prefix + '.json', {**entry, 'passed': True, 'checks': checks, 'completedAt': start + 8000})
         save(directory, prefix + '-exit.json', {**entry, 'entrySha256': entry_hash, 'completed': True, 'code': 0, 'endedAt': start + 9000})
@@ -202,6 +202,13 @@ class OwnerFeatureContracts(unittest.TestCase):
     def mutate(self, rows, mode, filename, change):
         row = copy.deepcopy(rows[mode]); change(row); save(self.directory, filename, row)
         kind = 'account' if filename.startswith('account') else 'passwords'; self.owners[mode]['checks'][kind] = row
+
+    def test_legacy_owner_receipts_without_actual_temperatures_are_not_accepted(self):
+        for mode in ('write', 'read'):
+            name = 'owner-'+mode+'.json';original = E.read(self.directory, name)
+            changed = copy.deepcopy(original);changed['checks'].pop('themeTemperatures');save(self.directory, name, changed)
+            with self.assertRaises(ValueError): E.verify_processes(self.directory, self.summary)
+            save(self.directory, name, original)
 
     def test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest(self):
         E.verify_account(self.directory, self.summary, self.owners)

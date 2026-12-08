@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "createdAtUtc": "2026-12-08T08:34:28.548979+00:00",
+  "base": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "macCore": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+  "worktree": "/workspace/scratch/45f4a6378df3/mouse65-windows-theme-tones",
+  "branch": "review/mouse65-windows-theme-tones-20261208",
+  "ownerPath": "/tmp/mouse65-windows-source3-fix",
+  "ownerPrecreateHead": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "ownerPrecreateStatus": [],
+  "remoteWrites": 0,
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

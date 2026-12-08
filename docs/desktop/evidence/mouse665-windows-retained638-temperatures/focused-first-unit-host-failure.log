@@ -1,0 +1,1024 @@
+test_actual_runtime_controls_sequence_and_exact_cold_cleanup (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_actual_runtime_controls_sequence_and_exact_cold_cleanup) ... FAIL
+test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) ... 
+  test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='persistedAppearance') ... FAIL
+  test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='appearanceBeforeCleanup') ... FAIL
+  test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='appearance') ... FAIL
+  test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='appearanceAfterStore') ... FAIL
+  test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='cleanup') ... FAIL
+test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) ... FAIL
+test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) ... 
+  test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da770540>) ... FAIL
+  test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da7704a0>) ... FAIL
+  test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da770400>) ... FAIL
+  test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da7705e0>) ... FAIL
+test_edit_input_chronology_and_source_are_not_relabelled_os_keys (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_edit_input_chronology_and_source_are_not_relabelled_os_keys) ... FAIL
+test_independent_tone_pixels_use_selected_bank_not_legacy (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_independent_tone_pixels_use_selected_bank_not_legacy) ... FAIL
+test_old_grayscale_pixels_and_exclusions_stay_mandatory (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_old_grayscale_pixels_and_exclusions_stay_mandatory) ... FAIL
+test_tone_capture_is_bound_to_edit_and_restart (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_tone_capture_is_bound_to_edit_and_restart) ... FAIL
+test_two_process_originals_cannot_rewrite_bank_or_tone_evidence (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_two_process_originals_cannot_rewrite_bank_or_tone_evidence) ... FAIL
+test_typed_banks_reject_boolean_float_aliases (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_typed_banks_reject_boolean_float_aliases) ... FAIL
+
+======================================================================
+FAIL: test_actual_runtime_controls_sequence_and_exact_cold_cleanup (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_actual_runtime_controls_sequence_and_exact_cold_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 126, in test_actual_runtime_controls_sequence_and_exact_cold_cleanup
+    result = portable()
+             ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='persistedAppearance')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 175, in test_cold_read_and_native_store_bind_full_observed_write
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='appearanceBeforeCleanup')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 175, in test_cold_read_and_native_store_bind_full_observed_write
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='appearance')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 175, in test_cold_read_and_native_store_bind_full_observed_write
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='appearanceAfterStore')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 175, in test_cold_read_and_native_store_bind_full_observed_write
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write) (where='cleanup')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 175, in test_cold_read_and_native_store_bind_full_observed_write
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cold_read_and_native_store_bind_full_observed_write (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cold_read_and_native_store_bind_full_observed_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 182, in test_cold_read_and_native_store_bind_full_observed_write
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da770540>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 165, in test_cross_map_legacy_and_unrelated_changes_rejected
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da7704a0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 165, in test_cross_map_legacy_and_unrelated_changes_rejected
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da770400>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 165, in test_cross_map_legacy_and_unrelated_changes_rejected
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_cross_map_legacy_and_unrelated_changes_rejected (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected) (mutate=<function Retained638Temperatures.test_cross_map_legacy_and_unrelated_changes_rejected.<locals>.<lambda> at 0x7f99da7705e0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 165, in test_cross_map_legacy_and_unrelated_changes_rejected
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_edit_input_chronology_and_source_are_not_relabelled_os_keys (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_edit_input_chronology_and_source_are_not_relabelled_os_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 189, in test_edit_input_chronology_and_source_are_not_relabelled_os_keys
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_independent_tone_pixels_use_selected_bank_not_legacy (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_independent_tone_pixels_use_selected_bank_not_legacy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 134, in test_independent_tone_pixels_use_selected_bank_not_legacy
+    _, files, capture, receipt = tone_case()
+                                 ^^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 120, in tone_case
+    receipt['appearance'] = copy.deepcopy(portable()['facts']['appearanceEdits'][8]['after'])
+                                          ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_old_grayscale_pixels_and_exclusions_stay_mandatory (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_old_grayscale_pixels_and_exclusions_stay_mandatory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 209, in test_old_grayscale_pixels_and_exclusions_stay_mandatory
+    rows, files, capture, receipt = tone_case()
+                                    ^^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 120, in tone_case
+    receipt['appearance'] = copy.deepcopy(portable()['facts']['appearanceEdits'][8]['after'])
+                                          ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_tone_capture_is_bound_to_edit_and_restart (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_tone_capture_is_bound_to_edit_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 202, in test_tone_capture_is_bound_to_edit_and_restart
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_two_process_originals_cannot_rewrite_bank_or_tone_evidence (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_two_process_originals_cannot_rewrite_bank_or_tone_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 227, in test_two_process_originals_cannot_rewrite_bank_or_tone_evidence
+    value = facts()
+            ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+======================================================================
+FAIL: test_typed_banks_reject_boolean_float_aliases (test_mouse665_windows_retained638_temperatures.Retained638Temperatures.test_typed_banks_reject_boolean_float_aliases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 140, in test_typed_banks_reject_boolean_float_aliases
+    original = facts()['persistedAppearance']
+               ^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 115, in facts
+    return copy.deepcopy(portable()['facts'])
+                         ^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/test_mouse665_windows_retained638_temperatures.py", line 110, in portable
+    raise AssertionError('Actual638 JS regression failed:\n' + result.stderr)
+AssertionError: Actual638 JS regression failed:
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+{
+  appearance: {
+    paneMode: 'square',
+    surfaces: {
+      dark: {
+        top: {
+          angle: 180,
+          color: '#19212E',
+          endColor: '#19212E',
+          mode: 'solid',
+          opacity: 100
+        }
+      }
+    },
+    themeTones: {
+      dark: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      },
+      glass: {
+        blackTemperature: 23,
+        blackTone: 48,
+        whiteTemperature: -17,
+        whiteTone: 63
+      },
+      light: {
+        blackTemperature: 0,
+        blackTone: 55,
+        whiteTemperature: 0,
+        whiteTone: 0
+      }
+    },
+    whiteTone: 55
+  },
+  theme: 'dark'
+}
+
+    at Object.assertPersistedAppearance (evalmachine.<anonymous>:20:98)
+    at Object.persist ([eval]:46:157)
+    at async [eval]:56:32
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.517s
+
+FAILED (failures=17)

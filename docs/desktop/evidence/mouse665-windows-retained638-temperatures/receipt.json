@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "code": {
+    "commit": "bbf3ac1547757cf0cd121252c66d0720795d8937",
+    "tree": "d01899ed6dc3c4b1d8ff64d3f3ddbf8fa53a9078",
+    "soleParent": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+    "originalWindowsSource": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+    "localRuntimeReferenceOnly": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+    "paths": {
+      "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs": {
+        "bytes": 33364,
+        "sha256": "3cad89fe3dbda806f6d8c2bbf179b0d761e4164251836be261cbf8734eee1f98"
+      },
+      "tools/mouse665-windows-retained-638-acceptance.py": {
+        "bytes": 50635,
+        "sha256": "79302a26952e45e2d5ec32dcf5955aba7c723d635c53007232b4a7f7aee38a11"
+      },
+      "tools/test_mouse665_windows_retained638_temperatures.py": {
+        "bytes": 18210,
+        "sha256": "802611f3ea5f99f9af0ee4969a60fd49ff343b6a8ebb184b2dfcb9dd258c814e"
+      }
+    }
+  },
+  "scope": {
+    "version": "6.0.65",
+    "platform": "win32",
+    "retainedScenario": "638",
+    "historicalFilesChanged": false,
+    "productionChanged": false,
+    "physicalUserDeviceVerified": false,
+    "installedNativeExecuted": false,
+    "ciStarted": false,
+    "remoteRefsChanged": false,
+    "buildExecuted": false
+  },
+  "contract": {
+    "appearanceEdits": 12,
+    "toneCases": 7,
+    "selectedProfile": "light/dark/glass with four typed values",
+    "write": "Actual observed final dark0/square + light0 with glass/legacy/unrelated settings retained; flush then complete snapshot before cleanup and restore that exact snapshot after cleanup",
+    "read": "Before fixture and after live Store lifecycle, pure readback equals complete WRITE snapshot; exact original appearance/theme/zoom restored after cleanup",
+    "persistence": "renderer/localStorage/native mouseAppearance and quadroPreferences.theme equality",
+    "keyboardSource": "Electron WebContents.sendInputEvent",
+    "rangeClicks": "Existing User32 trusted-click receipts retained",
+    "noDeadlineOrPixelThresholdChanges": true
+  },
+  "validation": {
+    "focusedFinal": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "log": "focused-final.log"
+    },
+    "oldControls": [
+      {
+        "kind": "exact source producer function with current runtime and controls",
+        "expectedExit": 1,
+        "actualExit": 1,
+        "log": "exact-old-producer-negative.log"
+      },
+      {
+        "kind": "exact source reader with actual observed legacy55 / selected dark0 and original unit638 PNG fixture",
+        "expectedExit": 1,
+        "actualExit": 1,
+        "log": "exact-old-reader-negative.log"
+      }
+    ],
+    "baseline": {
+      "nodeOriginal": {
+        "passed": 13,
+        "failed": 2,
+        "skipped": 1,
+        "log": "before-node-original.log",
+        "failures": [
+          "unrelated historical layout VM lacks document.body.classList.toggle",
+          "Electron dependency unavailable without the existing NODE_PATH"
+        ]
+      },
+      "nodeResolved": {
+        "passed": 24,
+        "failed": 1,
+        "skipped": 1,
+        "log": "before-node-resolved.log",
+        "failure": "Unchanged historical layout VM lacks document.body.classList.toggle",
+        "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules"
+      },
+      "historicalReaders": {
+        "passed": 16,
+        "failed": 0,
+        "log": "before-historical-readers.log"
+      }
+    },
+    "intermediate": {
+      "firstPortableRun": "Test host mixed VM and main object prototypes; main-only assertPersistedAppearance moved to main realm without changing its actual body. Original17 failures in9 tests retained. Second and final runs9/9 PASS.",
+      "log": "focused-first-unit-host-failure.log"
+    },
+    "fullBaselineNotRepeated": "Parent explicitly requested no repeat of unchanged known-failing historical test. Root owns final combined mandatory step.",
+    "syntax": "Changed CJS and both Python files parsed successfully",
+    "rawLogWhitespace": "Original logs retained byte-for-byte: one terminal blank line and two unittest subtest trailing spaces. git diff --check reports these three raw-log locations; code and authored metadata are clean."
+  },
+  "closure": {
+    "sourcePathCount": 2188,
+    "allThreeCodePathsFingerprinted": true,
+    "producerPackaged": true,
+    "newPackagedHelper": false,
+    "pythonAutoDiscoveredByExistingWorkflow": true,
+    "actualNativeReaderCall": "mouse665-windows-native.py verify_retained \u2192 mouse665-windows-retained-638-acceptance.py.verify",
+    "unchangedReaderFunctions": [
+      "version_for",
+      "need",
+      "rgb",
+      "image",
+      "close",
+      "point",
+      "capture",
+      "verify_probe",
+      "native_geometry",
+      "verify_grid",
+      "css_region",
+      "verify_newtab",
+      "verify_input",
+      "verify_webstore_runtime",
+      "verify_webstore_install_control",
+      "verify_webstore",
+      "main"
+    ],
+    "unchangedJsFunctions": [
+      "focus",
+      "click",
+      "key",
+      "parkPointer",
+      "layout",
+      "capture",
+      "gridCapture",
+      "drag",
+      "newTabCapture"
+    ],
+    "unchangedTonePixelBody": true,
+    "toneCaptureOnlyChangedLine": "Appearance readback, no document/capture/pixel logic change"
+  },
+  "originals": {
+    "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs": {
+      "file": "original-mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "bytes": 30138,
+      "sha256": "058240839175d7cf412e98607f2c48266760c2a15060f13c5fddb23a73ca9d26"
+    },
+    "tools/mouse665-windows-retained-638-acceptance.py": {
+      "file": "original-mouse665-windows-retained-638-acceptance.py",
+      "bytes": 41321,
+      "sha256": "542cc8aaeb6426f5c01cd0881fd273fe8cced7edc68ed06b3dd31306e819bfcf"
+    }
+  },
+  "files": {
+    "before-node-original.log": {
+      "bytes": 4284,
+      "sha256": "32dc868373730827cdb76ef0b55919c04516c1015c7f095da22a59e7f9b79ae9"
+    },
+    "before-node-resolved.log": {
+      "bytes": 3969,
+      "sha256": "5eb767c7a8565e9eb419b5f59467b996a98f73b369dedaa23baef44a0d100eee"
+    },
+    "before-historical-readers.log": {
+      "bytes": 2991,
+      "sha256": "116c6791a2eeeddbad1072543c3f1676e770beb38a89958bd208a7eeb3829f26"
+    },
+    "focused-first-unit-host-failure.log": {
+      "bytes": 38812,
+      "sha256": "5482d994acfce41386181ff22c72d5f74c35d3ab9c4e1035fa04dce8297484c6"
+    },
+    "focused-second.log": {
+      "bytes": 1832,
+      "sha256": "fe782b31f707fcebcf424db8ebb4b2ece1bc2b7081a85bf2d2165e9aa8649853"
+    },
+    "focused-final.log": {
+      "bytes": 1832,
+      "sha256": "963d615171dc5ede94be3ffb3858697bb7a60f6e4733f2e47b0397c7698b20ae"
+    },
+    "exact-old-producer-negative.log": {
+      "bytes": 525,
+      "sha256": "7e303ca971d21feec9cddbf6f029a02b72fc313f1243161047047d758d6d7350"
+    },
+    "exact-old-reader-negative.log": {
+      "bytes": 607,
+      "sha256": "4ecc3d406b359a62ba197c587ac85cdd24b38895afb153bd7af42b7b8da48833"
+    },
+    "changed-js-syntax.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "changed-python-syntax.log": {
+      "bytes": 33,
+      "sha256": "a6f2ccdbac450310282fe57fb617977a15313da1160ae89524dc00d56271b7c0"
+    },
+    "controls.json": {
+      "bytes": 4371,
+      "sha256": "3f5e8bb1ab3fad5fc45da94339c653eec132aac9f310f51c73dda6f505af5ea8"
+    }
+  },
+  "acceptance": "Portable code gate only. Whole Windows installed source/fresh/public proofs remain mandatory; publication pin NOT_READY."
+}

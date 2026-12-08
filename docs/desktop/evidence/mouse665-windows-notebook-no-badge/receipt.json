@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "codeCommit": "d5bd379a8c7db38b434e07202b7fada0d9bf48e8",
+  "parent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "tree": "baca90a697a25be024cf5458369175ef85ef3a76",
+  "referenceMacCommit": "ecf6b712f3719e86092b29610e0617b0c4b6773c",
+  "changes": "Equivalent reviewed three-file delta: remove the footer notebook badge, note count from title/aria-label and data-count; renderer waits use actual note-list membership. Windows selectors/localization and all other code retained.",
+  "files": [
+    {
+      "file": "desktop/mouse/notebook.js",
+      "size": 20771,
+      "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0",
+      "baseSha256": "0f961cadfeb60f991c6fcdfd7932fb26bc713a1e4b711c0d40aede4839a764c0",
+      "reviewedMacDeltaEquivalent": true
+    },
+    {
+      "file": "desktop/mouse/notebook.css",
+      "size": 12516,
+      "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346",
+      "baseSha256": "45325b69c7361035c99c2ace3a408c30b1470be404caa7b096265acf63ff1b27",
+      "reviewedMacDeltaEquivalent": true
+    },
+    {
+      "file": "tools/mouse-notebook-ui-check.cjs",
+      "size": 33016,
+      "sha256": "5eb2f5f56500ee5e4cf6da64e62953d52ba46f1c57b632e7ad020a0fc1bd23a5",
+      "baseSha256": "28051958559bf572dfef3f763739467c65e32c59f627703916880b1386e0a422",
+      "reviewedMacDeltaEquivalent": true
+    }
+  ],
+  "checks": {
+    "actualNotebookCoreTests": 29,
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "syntaxFiles": 2,
+    "diffCheck": "PASS",
+    "MacDeltaEquivalence": "PASS for exact added/deleted lines; CSS platform-selector normalization is the only comparison adaptation."
+  },
+  "originalLogs": [
+    {
+      "file": "notebook-core-tests.log",
+      "bytes": 7830,
+      "sha256": "c8c46913b544703c7509dd51f82cb727261b371f88a65d6fecf99390dc525d99"
+    },
+    {
+      "file": "test-command.json",
+      "bytes": 435,
+      "sha256": "9c6cadbd361fb1932cdca33805df4fb7c8a6966fe4d1322607786db5c10affc5"
+    }
+  ],
+  "environment": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "dependencies": "Existing shared desktop dependencies; no install."
+  },
+  "limits": {
+    "rendererExecuted": false,
+    "nativeWindowsExecuted": false,
+    "storageCodeChanged": false,
+    "nativeCaptureChanged": false,
+    "sourceActivated": false,
+    "remoteWrites": false,
+    "note": "The mandatory renderer and installed native gates remain pending in the combined Windows source."
+  }
+}

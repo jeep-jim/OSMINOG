@@ -1,0 +1,2013 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "platform": "win32",
+  "arch": "x64",
+  "packaged": true,
+  "pid": 6440,
+  "profile": "D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Mouse651 Workspace and restore",
+  "profileIsolated": true,
+  "physicalUserDeviceVerified": false,
+  "source": "Installed641 OS input, owned HTTP pages, actual display pixels and separate-process persistence",
+  "ok": false,
+  "restored": false,
+  "awaitingRestart": false,
+  "write": {
+    "pid": 6440,
+    "budgetMs": 240000,
+    "startedAt": 1796721435223,
+    "inputs": [
+      {
+        "id": "688a0d12-f1b0-421c-b54c-bc5df3277721",
+        "selector": "#ordinary-link",
+        "tabId": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 284,
+          "y": 273
+        },
+        "at": 1796721435648,
+        "interceptedLink": true,
+        "linkURL": "http://localhost:59144/page/3/",
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721435660,
+            "x": 280,
+            "y": 195,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721435660,
+            "x": 280,
+            "y": 195,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721435661,
+            "x": 280,
+            "y": 195,
+            "key": null
+          }
+        ]
+      },
+      {
+        "id": "062e18d6-0e92-4c6f-8504-d9970975950a",
+        "selector": "[data-window=\"minimize\"]",
+        "tabId": null,
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 1101,
+          "y": 24
+        },
+        "at": 1796721436336,
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436347,
+            "x": 1097,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436349,
+            "x": 1097,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436350,
+            "x": 1097,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436350,
+            "x": 1097,
+            "y": 20,
+            "key": null
+          }
+        ]
+      },
+      {
+        "id": "97fbfe54-9ffe-4055-906d-a2f93dd89535",
+        "selector": "#new-tab-link",
+        "tabId": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 115,
+          "y": 273
+        },
+        "at": 1796721436540,
+        "interceptedLink": true,
+        "linkURL": "http://localhost:59144/page/2/",
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436551,
+            "x": 111,
+            "y": 195,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436551,
+            "x": 111,
+            "y": 195,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436551,
+            "x": 111,
+            "y": 195,
+            "key": null
+          }
+        ]
+      },
+      {
+        "id": "a1162db6-29ad-4f7f-a65f-df6d31fe000f",
+        "selector": "#return-to-grid",
+        "tabId": null,
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 88,
+          "y": 24
+        },
+        "at": 1796721436882,
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436893,
+            "x": 84,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436895,
+            "x": 84,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436896,
+            "x": 84,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721436896,
+            "x": 84,
+            "y": 20,
+            "key": null
+          }
+        ]
+      },
+      {
+        "id": "e99aeeac-e580-45de-80bd-b203a524e522",
+        "selector": "#window-open-link",
+        "tabId": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 94,
+          "y": 304
+        },
+        "at": 1796721437086,
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437097,
+            "x": 90,
+            "y": 226,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437098,
+            "x": 90,
+            "y": 226,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437098,
+            "x": 90,
+            "y": 226,
+            "key": null
+          },
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437099,
+            "x": 90,
+            "y": 226,
+            "key": null
+          }
+        ]
+      },
+      {
+        "id": "67dc3126-d299-4c1c-8efe-96bfb4154970",
+        "selector": "#return-to-grid",
+        "tabId": null,
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 88,
+          "y": 24
+        },
+        "at": 1796721437476,
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437487,
+            "x": 84,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437489,
+            "x": 84,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437490,
+            "x": 84,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437490,
+            "x": 84,
+            "y": 20,
+            "key": null
+          }
+        ]
+      },
+      {
+        "id": "1722fc1d-1f4f-4f3d-96e4-355d4c26090d",
+        "selector": "#new-tab",
+        "tabId": null,
+        "pid": 6440,
+        "source": "User32",
+        "action": "click",
+        "point": {
+          "x": 527,
+          "y": 24
+        },
+        "at": 1796721437680,
+        "events": [
+          {
+            "type": "pointermove",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437691,
+            "x": 523,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437693,
+            "x": 523,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437694,
+            "x": 523,
+            "y": 20,
+            "key": null
+          },
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "at": 1796721437694,
+            "x": 523,
+            "y": 20,
+            "key": null
+          }
+        ]
+      }
+    ],
+    "captures": [
+      {
+        "filename": "mouse-641-write-classic-link.png",
+        "displayFilename": "mouse-641-write-classic-link-display.png",
+        "source": "globalCapture.acquire(display)",
+        "kind": "screen",
+        "backend": "desktopCapturer",
+        "pid": 6440,
+        "sha256": "d8906d89336031931d84aa0de9af3e38f70191bb13bbc63d533a54c1cf2cc006",
+        "displaySha256": "f77ce19d0263d6e6d283013fea832e8dc291e98f6a9d8917be1fd7747d11f6c5",
+        "screenPixelSize": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelSize": {
+          "width": 1200,
+          "height": 820
+        },
+        "display": {
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900
+          },
+          "workArea": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 860
+          },
+          "scaleFactor": 1
+        },
+        "contentBounds": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "cropPixels": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "mapping": {
+          "scaleX": 1,
+          "scaleY": 1,
+          "originX": 0,
+          "originY": 0
+        }
+      },
+      {
+        "filename": "mouse-641-write-classic-blank-link.png",
+        "displayFilename": "mouse-641-write-classic-blank-link-display.png",
+        "source": "globalCapture.acquire(display)",
+        "kind": "screen",
+        "backend": "desktopCapturer",
+        "pid": 6440,
+        "sha256": "2ab7ab3b635a24a7d57770013623ca51f0a72302d23acf42bf62041d04de5aa7",
+        "displaySha256": "023976224d2dd0b1e700e878661b889aca19c379bfaf5d6f6985c66b27eb636a",
+        "screenPixelSize": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelSize": {
+          "width": 1200,
+          "height": 820
+        },
+        "display": {
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900
+          },
+          "workArea": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 860
+          },
+          "scaleFactor": 1
+        },
+        "contentBounds": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "cropPixels": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "mapping": {
+          "scaleX": 1,
+          "scaleY": 1,
+          "originX": 0,
+          "originY": 0
+        }
+      },
+      {
+        "filename": "mouse-641-write-classic-window-open.png",
+        "displayFilename": "mouse-641-write-classic-window-open-display.png",
+        "source": "globalCapture.acquire(display)",
+        "kind": "screen",
+        "backend": "desktopCapturer",
+        "pid": 6440,
+        "sha256": "35ccb245bc4b1def4b6be69899dd44e2fb2c3207696d1b73841178c0bcf49e52",
+        "displaySha256": "96710b853500feec426676f29b649430519731bc4504c23a53ab60fdd7f22300",
+        "screenPixelSize": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelSize": {
+          "width": 1200,
+          "height": 820
+        },
+        "display": {
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900
+          },
+          "workArea": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 860
+          },
+          "scaleFactor": 1
+        },
+        "contentBounds": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "cropPixels": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "mapping": {
+          "scaleX": 1,
+          "scaleY": 1,
+          "originX": 0,
+          "originY": 0
+        }
+      },
+      {
+        "filename": "mouse-641-write-failure.png",
+        "displayFilename": "mouse-641-write-failure-display.png",
+        "source": "globalCapture.acquire(display)",
+        "kind": "screen",
+        "backend": "desktopCapturer",
+        "pid": 6440,
+        "sha256": "3f349d5ec6d225a21ebc407e1c8d1b41741c89d4a26e2d0ddb302743ec2040a1",
+        "displaySha256": "79c21fc7f52770728dbeb7bc0d23aae72edbaad3a03b9bf338764be0f8511613",
+        "screenPixelSize": {
+          "width": 1440,
+          "height": 900
+        },
+        "pixelSize": {
+          "width": 1200,
+          "height": 820
+        },
+        "display": {
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900
+          },
+          "workArea": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 860
+          },
+          "scaleFactor": 1
+        },
+        "contentBounds": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "cropPixels": {
+          "x": 4,
+          "y": 4,
+          "width": 1200,
+          "height": 820
+        },
+        "mapping": {
+          "scaleX": 1,
+          "scaleY": 1,
+          "originX": 0,
+          "originY": 0
+        }
+      }
+    ],
+    "cache": {
+      "seedSha256": "8fe3f6c79a7bf76178c35f88b4f8b3022fc54cd230c3c32251e6b6dd363500ad",
+      "records": [
+        {
+          "source": "easylist",
+          "sha256": "610653903d7ee3277b60c640a876f2a0a4957add1f0a0b74ab0ef1348c01c494",
+          "textSha256": "7d55f0e1199dba3a46879b8f88229a4dde06288ff6c6f46e85aecf7e89b2a3a5"
+        },
+        {
+          "source": "ruadlist",
+          "sha256": "f3ec056e9fec9c6177af16bc488ef88188ea83f8357e4dc0d9e3a01caeb6c101",
+          "textSha256": "91f7b6a64b2380f2673876763fd071449824e091c83704b0bc503c5627b77af8"
+        }
+      ]
+    },
+    "origin": "http://127.0.0.1:59144",
+    "externalOrigin": "http://localhost:59144",
+    "initial": {
+      "tree": {
+        "axis": "x",
+        "ratio": 0.5,
+        "a": {
+          "id": "p1"
+        },
+        "b": {
+          "id": "p2"
+        }
+      },
+      "slots": {
+        "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+        "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+      },
+      "pinnedPanes": {},
+      "active": "p1",
+      "desktopId": "desk-3",
+      "classicTabId": "",
+      "mode": "grid",
+      "panes": [
+        {
+          "id": "p1",
+          "view": "grid",
+          "bounds": {
+            "x": 0,
+            "y": 46,
+            "width": 597,
+            "height": 740
+          },
+          "header": {
+            "bounds": {
+              "x": 0,
+              "y": 46,
+              "width": 597,
+              "height": 28
+            },
+            "visible": true,
+            "display": "flex",
+            "opacity": 1,
+            "visibility": "visible"
+          },
+          "address": {
+            "bounds": {
+              "x": 105,
+              "y": 49,
+              "width": 436,
+              "height": 22
+            },
+            "visible": true
+          },
+          "home": {
+            "visible": false,
+            "search": false,
+            "favorites": false,
+            "tabs": []
+          }
+        },
+        {
+          "id": "p2",
+          "view": "grid",
+          "bounds": {
+            "x": 603,
+            "y": 46,
+            "width": 597,
+            "height": 740
+          },
+          "header": {
+            "bounds": {
+              "x": 603,
+              "y": 46,
+              "width": 597,
+              "height": 28
+            },
+            "visible": true,
+            "display": "flex",
+            "opacity": 1,
+            "visibility": "visible"
+          },
+          "address": {
+            "bounds": {
+              "x": 708,
+              "y": 49,
+              "width": 436,
+              "height": 22
+            },
+            "visible": true
+          },
+          "home": {
+            "visible": false,
+            "search": false,
+            "favorites": false,
+            "tabs": []
+          }
+        }
+      ],
+      "returnVisible": false,
+      "gaps": []
+    },
+    "identitiesBefore": [
+      {
+        "id": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+        "index": 0,
+        "desk": "desk-3",
+        "webContentsId": 3,
+        "url": "http://127.0.0.1:59144/page/0/",
+        "navigationEpoch": 1,
+        "identity": "803704d1-ac8d-4d02-b5e9-28080c5a045b",
+        "timeOrigin": 1796721435283.6,
+        "field": "preserved-0-данные",
+        "scrollX": 0,
+        "scrollY": 130,
+        "cookie": "mouse631_0=803704d1-ac8d-4d02-b5e9-28080c5a045b",
+        "ticks": 1,
+        "stream": null
+      },
+      {
+        "id": "f4162ca7-141c-4bef-a086-147b893736dd",
+        "index": 1,
+        "desk": "desk-3",
+        "webContentsId": 4,
+        "url": "http://127.0.0.1:59144/page/1/",
+        "navigationEpoch": 1,
+        "identity": "a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+        "timeOrigin": 1796721435371.1,
+        "field": "preserved-1-данные",
+        "scrollX": 0,
+        "scrollY": 131,
+        "cookie": "mouse631_1=a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+        "ticks": 0,
+        "stream": null
+      }
+    ],
+    "classic": {
+      "cases": [
+        {
+          "kind": "link",
+          "input": {
+            "id": "688a0d12-f1b0-421c-b54c-bc5df3277721",
+            "selector": "#ordinary-link",
+            "tabId": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+            "pid": 6440,
+            "source": "User32",
+            "action": "click",
+            "point": {
+              "x": 284,
+              "y": 273
+            },
+            "at": 1796721435648,
+            "interceptedLink": true,
+            "linkURL": "http://localhost:59144/page/3/",
+            "events": [
+              {
+                "type": "pointermove",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721435660,
+                "x": 280,
+                "y": 195,
+                "key": null
+              },
+              {
+                "type": "pointerdown",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721435660,
+                "x": 280,
+                "y": 195,
+                "key": null
+              },
+              {
+                "type": "pointerup",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721435661,
+                "x": 280,
+                "y": 195,
+                "key": null
+              }
+            ]
+          },
+          "before": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "",
+            "mode": "grid",
+            "panes": [
+              {
+                "id": "p1",
+                "view": "grid",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              },
+              {
+                "id": "p2",
+                "view": "grid",
+                "bounds": {
+                  "x": 603,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 603,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 708,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": false,
+            "gaps": []
+          },
+          "active": "d59e7f43-6d61-41f2-80d6-b8b0059f43fc",
+          "state": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "d59e7f43-6d61-41f2-80d6-b8b0059f43fc",
+            "mode": "classic",
+            "panes": [
+              {
+                "id": "p0",
+                "view": "classic",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 1200,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 1200,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 1039,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": true,
+            "gaps": []
+          },
+          "native": [
+            {
+              "id": "d59e7f43-6d61-41f2-80d6-b8b0059f43fc",
+              "webContentsId": 5,
+              "url": "http://localhost:59144/page/3/",
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 1200,
+                "height": 712
+              },
+              "visible": true,
+              "attached": true
+            }
+          ],
+          "document": {
+            "webContentsId": 5,
+            "url": "http://localhost:59144/page/3/",
+            "readyState": "complete",
+            "index": 3,
+            "frameTimes": [
+              362.3,
+              377.9
+            ]
+          },
+          "capture": "mouse-641-write-classic-link.png",
+          "returnInput": {
+            "id": "062e18d6-0e92-4c6f-8504-d9970975950a",
+            "selector": "[data-window=\"minimize\"]",
+            "tabId": null,
+            "pid": 6440,
+            "source": "User32",
+            "action": "click",
+            "point": {
+              "x": 1101,
+              "y": 24
+            },
+            "at": 1796721436336,
+            "events": [
+              {
+                "type": "pointermove",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436347,
+                "x": 1097,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "pointerdown",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436349,
+                "x": 1097,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "pointerup",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436350,
+                "x": 1097,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "click",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436350,
+                "x": 1097,
+                "y": 20,
+                "key": null
+              }
+            ]
+          },
+          "returned": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "",
+            "mode": "grid",
+            "panes": [
+              {
+                "id": "p1",
+                "view": "grid",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              },
+              {
+                "id": "p2",
+                "view": "grid",
+                "bounds": {
+                  "x": 603,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 603,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 708,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": false,
+            "gaps": []
+          },
+          "returnedWindow": {
+            "visible": true,
+            "minimized": false
+          },
+          "identities": [
+            {
+              "id": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "index": 0,
+              "desk": "desk-3",
+              "webContentsId": 3,
+              "url": "http://127.0.0.1:59144/page/0/",
+              "navigationEpoch": 1,
+              "identity": "803704d1-ac8d-4d02-b5e9-28080c5a045b",
+              "timeOrigin": 1796721435283.6,
+              "field": "preserved-0-данные",
+              "scrollX": 0,
+              "scrollY": 130,
+              "cookie": "mouse631_0=803704d1-ac8d-4d02-b5e9-28080c5a045b",
+              "ticks": 4,
+              "stream": null
+            },
+            {
+              "id": "f4162ca7-141c-4bef-a086-147b893736dd",
+              "index": 1,
+              "desk": "desk-3",
+              "webContentsId": 4,
+              "url": "http://127.0.0.1:59144/page/1/",
+              "navigationEpoch": 1,
+              "identity": "a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+              "timeOrigin": 1796721435371.1,
+              "field": "preserved-1-данные",
+              "scrollX": 0,
+              "scrollY": 131,
+              "cookie": "mouse631_1=a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+              "ticks": 3,
+              "stream": null
+            }
+          ]
+        },
+        {
+          "kind": "blank-link",
+          "input": {
+            "id": "97fbfe54-9ffe-4055-906d-a2f93dd89535",
+            "selector": "#new-tab-link",
+            "tabId": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+            "pid": 6440,
+            "source": "User32",
+            "action": "click",
+            "point": {
+              "x": 115,
+              "y": 273
+            },
+            "at": 1796721436540,
+            "interceptedLink": true,
+            "linkURL": "http://localhost:59144/page/2/",
+            "events": [
+              {
+                "type": "pointermove",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436551,
+                "x": 111,
+                "y": 195,
+                "key": null
+              },
+              {
+                "type": "pointerdown",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436551,
+                "x": 111,
+                "y": 195,
+                "key": null
+              },
+              {
+                "type": "pointerup",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436551,
+                "x": 111,
+                "y": 195,
+                "key": null
+              }
+            ]
+          },
+          "before": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "",
+            "mode": "grid",
+            "panes": [
+              {
+                "id": "p1",
+                "view": "grid",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              },
+              {
+                "id": "p2",
+                "view": "grid",
+                "bounds": {
+                  "x": 603,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 603,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 708,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": false,
+            "gaps": []
+          },
+          "active": "9e841c78-567c-4859-bb21-d23f23f7da53",
+          "state": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "9e841c78-567c-4859-bb21-d23f23f7da53",
+            "mode": "classic",
+            "panes": [
+              {
+                "id": "p0",
+                "view": "classic",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 1200,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 1200,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 1039,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": true,
+            "gaps": []
+          },
+          "native": [
+            {
+              "id": "9e841c78-567c-4859-bb21-d23f23f7da53",
+              "webContentsId": 6,
+              "url": "http://localhost:59144/page/2/",
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 1200,
+                "height": 712
+              },
+              "visible": true,
+              "attached": true
+            }
+          ],
+          "document": {
+            "webContentsId": 6,
+            "url": "http://localhost:59144/page/2/",
+            "readyState": "complete",
+            "index": 2,
+            "frameTimes": [
+              81.2,
+              96.8
+            ]
+          },
+          "capture": "mouse-641-write-classic-blank-link.png",
+          "returnInput": {
+            "id": "a1162db6-29ad-4f7f-a65f-df6d31fe000f",
+            "selector": "#return-to-grid",
+            "tabId": null,
+            "pid": 6440,
+            "source": "User32",
+            "action": "click",
+            "point": {
+              "x": 88,
+              "y": 24
+            },
+            "at": 1796721436882,
+            "events": [
+              {
+                "type": "pointermove",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436893,
+                "x": 84,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "pointerdown",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436895,
+                "x": 84,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "pointerup",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436896,
+                "x": 84,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "click",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721436896,
+                "x": 84,
+                "y": 20,
+                "key": null
+              }
+            ]
+          },
+          "returned": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "",
+            "mode": "grid",
+            "panes": [
+              {
+                "id": "p1",
+                "view": "grid",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              },
+              {
+                "id": "p2",
+                "view": "grid",
+                "bounds": {
+                  "x": 603,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 603,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 708,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": false,
+            "gaps": []
+          },
+          "returnedWindow": {
+            "visible": true,
+            "minimized": false
+          },
+          "identities": [
+            {
+              "id": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "index": 0,
+              "desk": "desk-3",
+              "webContentsId": 3,
+              "url": "http://127.0.0.1:59144/page/0/",
+              "navigationEpoch": 1,
+              "identity": "803704d1-ac8d-4d02-b5e9-28080c5a045b",
+              "timeOrigin": 1796721435283.6,
+              "field": "preserved-0-данные",
+              "scrollX": 0,
+              "scrollY": 130,
+              "cookie": "mouse631_0=803704d1-ac8d-4d02-b5e9-28080c5a045b",
+              "ticks": 8,
+              "stream": null
+            },
+            {
+              "id": "f4162ca7-141c-4bef-a086-147b893736dd",
+              "index": 1,
+              "desk": "desk-3",
+              "webContentsId": 4,
+              "url": "http://127.0.0.1:59144/page/1/",
+              "navigationEpoch": 1,
+              "identity": "a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+              "timeOrigin": 1796721435371.1,
+              "field": "preserved-1-данные",
+              "scrollX": 0,
+              "scrollY": 131,
+              "cookie": "mouse631_1=a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+              "ticks": 6,
+              "stream": null
+            }
+          ]
+        },
+        {
+          "kind": "window-open",
+          "input": {
+            "id": "e99aeeac-e580-45de-80bd-b203a524e522",
+            "selector": "#window-open-link",
+            "tabId": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+            "pid": 6440,
+            "source": "User32",
+            "action": "click",
+            "point": {
+              "x": 94,
+              "y": 304
+            },
+            "at": 1796721437086,
+            "events": [
+              {
+                "type": "pointermove",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437097,
+                "x": 90,
+                "y": 226,
+                "key": null
+              },
+              {
+                "type": "pointerdown",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437098,
+                "x": 90,
+                "y": 226,
+                "key": null
+              },
+              {
+                "type": "pointerup",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437098,
+                "x": 90,
+                "y": 226,
+                "key": null
+              },
+              {
+                "type": "click",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437099,
+                "x": 90,
+                "y": 226,
+                "key": null
+              }
+            ]
+          },
+          "before": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "",
+            "mode": "grid",
+            "panes": [
+              {
+                "id": "p1",
+                "view": "grid",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              },
+              {
+                "id": "p2",
+                "view": "grid",
+                "bounds": {
+                  "x": 603,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 603,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 708,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": false,
+            "gaps": []
+          },
+          "active": "95f17b50-c67b-41fd-be44-4289dbe6e6b0",
+          "state": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "95f17b50-c67b-41fd-be44-4289dbe6e6b0",
+            "mode": "classic",
+            "panes": [
+              {
+                "id": "p0",
+                "view": "classic",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 1200,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 1200,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 1039,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": true,
+            "gaps": []
+          },
+          "native": [
+            {
+              "id": "95f17b50-c67b-41fd-be44-4289dbe6e6b0",
+              "webContentsId": 7,
+              "url": "http://localhost:59144/page/5/",
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 1200,
+                "height": 712
+              },
+              "visible": true,
+              "attached": true
+            }
+          ],
+          "document": {
+            "webContentsId": 7,
+            "url": "http://localhost:59144/page/5/",
+            "readyState": "complete",
+            "index": 5,
+            "frameTimes": [
+              80,
+              95.7
+            ]
+          },
+          "capture": "mouse-641-write-classic-window-open.png",
+          "returnInput": {
+            "id": "67dc3126-d299-4c1c-8efe-96bfb4154970",
+            "selector": "#return-to-grid",
+            "tabId": null,
+            "pid": 6440,
+            "source": "User32",
+            "action": "click",
+            "point": {
+              "x": 88,
+              "y": 24
+            },
+            "at": 1796721437476,
+            "events": [
+              {
+                "type": "pointermove",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437487,
+                "x": 84,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "pointerdown",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437489,
+                "x": 84,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "pointerup",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437490,
+                "x": 84,
+                "y": 20,
+                "key": null
+              },
+              {
+                "type": "click",
+                "trusted": true,
+                "matches": true,
+                "at": 1796721437490,
+                "x": 84,
+                "y": 20,
+                "key": null
+              }
+            ]
+          },
+          "returned": {
+            "tree": {
+              "axis": "x",
+              "ratio": 0.5,
+              "a": {
+                "id": "p1"
+              },
+              "b": {
+                "id": "p2"
+              }
+            },
+            "slots": {
+              "p1": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "p2": "f4162ca7-141c-4bef-a086-147b893736dd"
+            },
+            "pinnedPanes": {},
+            "active": "p1",
+            "desktopId": "desk-3",
+            "classicTabId": "",
+            "mode": "grid",
+            "panes": [
+              {
+                "id": "p1",
+                "view": "grid",
+                "bounds": {
+                  "x": 0,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 0,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 105,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              },
+              {
+                "id": "p2",
+                "view": "grid",
+                "bounds": {
+                  "x": 603,
+                  "y": 46,
+                  "width": 597,
+                  "height": 740
+                },
+                "header": {
+                  "bounds": {
+                    "x": 603,
+                    "y": 46,
+                    "width": 597,
+                    "height": 28
+                  },
+                  "visible": true,
+                  "display": "flex",
+                  "opacity": 1,
+                  "visibility": "visible"
+                },
+                "address": {
+                  "bounds": {
+                    "x": 708,
+                    "y": 49,
+                    "width": 436,
+                    "height": 22
+                  },
+                  "visible": true
+                },
+                "home": {
+                  "visible": false,
+                  "search": false,
+                  "favorites": false,
+                  "tabs": []
+                }
+              }
+            ],
+            "returnVisible": false,
+            "gaps": []
+          },
+          "returnedWindow": {
+            "visible": true,
+            "minimized": false
+          },
+          "identities": [
+            {
+              "id": "39238e1a-63c6-4813-9267-bc2797fa1b15",
+              "index": 0,
+              "desk": "desk-3",
+              "webContentsId": 3,
+              "url": "http://127.0.0.1:59144/page/0/",
+              "navigationEpoch": 1,
+              "identity": "803704d1-ac8d-4d02-b5e9-28080c5a045b",
+              "timeOrigin": 1796721435283.6,
+              "field": "preserved-0-данные",
+              "scrollX": 0,
+              "scrollY": 130,
+              "cookie": "mouse631_0=803704d1-ac8d-4d02-b5e9-28080c5a045b",
+              "ticks": 12,
+              "stream": null
+            },
+            {
+              "id": "f4162ca7-141c-4bef-a086-147b893736dd",
+              "index": 1,
+              "desk": "desk-3",
+              "webContentsId": 4,
+              "url": "http://127.0.0.1:59144/page/1/",
+              "navigationEpoch": 1,
+              "identity": "a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+              "timeOrigin": 1796721435371.1,
+              "field": "preserved-1-данные",
+              "scrollX": 0,
+              "scrollY": 131,
+              "cookie": "mouse631_1=a34d06be-2f55-4a50-a972-eb92cc05fcb9",
+              "ticks": 10,
+              "stream": null
+            }
+          ]
+        }
+      ]
+    },
+    "failureCapture": "mouse-641-write-failure.png",
+    "http": {
+      "file": "mouse-641-http-write.json",
+      "sha256": "a28ffc7ce2b5db7bd209bb077ff1d625b0fbd79cc5d8133859191eea15f3bdba"
+    }
+  },
+  "stage": "classic-navigation",
+  "error": {
+    "stage": "classic-navigation",
+    "message": "Only the ordinary new tab is created\n+ actual - expected\n\n  [\n    '39238e1a-63c6-4813-9267-bc2797fa1b15',\n    '95f17b50-c67b-41fd-be44-4289dbe6e6b0',\n    '9e841c78-567c-4859-bb21-d23f23f7da53',\n-   'c5b33777-94e0-4a2b-b680-b32eae6a4f57',\n    'd59e7f43-6d61-41f2-80d6-b8b0059f43fc',\n    'f4162ca7-141c-4bef-a086-147b893736dd'\n  ]\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Only the ordinary new tab is created\n+ actual - expected\n\n  [\n    '39238e1a-63c6-4813-9267-bc2797fa1b15',\n    '95f17b50-c67b-41fd-be44-4289dbe6e6b0',\n    '9e841c78-567c-4859-bb21-d23f23f7da53',\n-   'c5b33777-94e0-4a2b-b680-b32eae6a4f57',\n    'd59e7f43-6d61-41f2-80d6-b8b0059f43fc',\n    'f4162ca7-141c-4bef-a086-147b893736dd'\n  ]\n\n    at assertClassicNavigation (D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:102:9)\n    at run (D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-665-windows-retained-641-workspace-smoke.cjs:157:136)\n    at async D:\\a\\_temp\\Проверка Mouse Browser a305f7837062\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:455:106"
+  },
+  "cleanupError": "Mouse631 fixture cleanup failed"
+}

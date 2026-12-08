@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "scope": "Evidence preservation tooling only, not tests",
+  "events": [
+    {
+      "action": "Initial functions.exec preservation wrapper",
+      "result": "JavaScript parse error before execution; no files or git state changed by that invocation."
+    },
+    {
+      "action": "Initial git add evidence prefix",
+      "result": "Sparse-checkout excluded the new documentation prefix. No commit was made. Explicit git add --sparse for this authorized own-worktree prefix then staged all files."
+    },
+    {
+      "action": "git diff --cached --check on raw evidence",
+      "result": "Nonzero because original patch context blank lines and original failing Node stdout contain spaces. These byte-exact artifacts were preserved unchanged. Code-only diff checks passed before both code commits; no whitespace correction was applied to original evidence."
+    }
+  ],
+  "sourceAccepted": false,
+  "publicationAccepted": false
+}

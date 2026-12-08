@@ -1,0 +1,6 @@
+{
+  "source": "desktop/mouse-665-windows-window-capture.test.cjs",
+  "bytes": 49463,
+  "sha256": "0e4713e960cadb93945a91f72765a980a470a40b9c620ccca1c68cff2ffb1e0c",
+  "provenance": "Byte-exact reconstruction of the tested file by reverting the subsequent two test-host corrections; verified against the original execution input inventory. Original stdout/stderr are untouched."
+}

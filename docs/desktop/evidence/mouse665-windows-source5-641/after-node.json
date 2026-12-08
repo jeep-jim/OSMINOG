@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "desktop/mouse-665-windows-room-capacity.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/source6-windows-641",
+  "exitCode": 1,
+  "log": {
+    "path": "/mouse65-artifacts/source6-641-proof/after-node.tap",
+    "size": 4964,
+    "sha256": "f845467e24e8a6ade52292d1f3639ce3463d1bc6c53e66021bd282f62404e983"
+  }
+}

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Independent reader of installed Mac 6.0.47 / Windows 6.0.46 rendering and Web Store evidence.
+"""Independent reader of installed 6.0.65 retained638 rendering and Web Store evidence.
 
 No Electron process or success marker supplies the pixel verdict: PNGs, crop
 geometry, input receipts, persistent identities and two process logs are read
 again here. ``verify(read)`` also accepts an archive's bounded bytes reader.
 """
 import argparse
+import copy
 import importlib.util
 import io
 import json
@@ -218,16 +219,141 @@ def verify_newtab(read, receipt, captures):
     return {'name': receipt['name'], 'zoom': state['zoom'], 'backgroundSamples': background_count, 'regions': checked}
 
 
+TONE_KEYS = ('whiteTone', 'whiteTemperature', 'blackTone', 'blackTemperature')
+TONE_DEFAULTS = {'whiteTemperature': 0, 'blackTone': 55, 'blackTemperature': 0}
+TONE_THEMES = ('light', 'dark', 'glass')
+APPEARANCE_KEYS = {'theme', 'choice', 'effective', 'appearance', 'stored', 'zoom'}
+EDIT_SEQUENCE = [('rounded', 100, 'dark'), ('rounded', 100, 'light'), ('square', 100, 'light'),
+                 ('square', 100, 'dark'), ('square', 100, 'dark'), ('rounded', 100, 'dark'),
+                 ('rounded', 100, 'light'), ('square', 100, 'dark'), ('square', 0, 'dark'),
+                 ('rounded', 100, 'dark'), ('rounded', 0, 'light'), ('square', 0, 'dark')]
+
+
+def exact(a, b):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(exact(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(exact(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def tone_values(value, keys=TONE_KEYS):
+    need(type(value) is dict and set(value) == set(keys), 'appearance tone fields differ')
+    for key, number in value.items():
+        need(type(number) is int and (0 if key in ('whiteTone', 'blackTone') else -100) <= number <= 100,
+             'appearance tone is not a bounded integer: ' + key)
+    return value
+
+
+def appearance_bank(value):
+    need(type(value) is dict and {'paneMode', 'whiteTone'} <= set(value)
+         and set(value) <= {'paneMode', 'whiteTone', 'tones', 'themeTones', 'glass', 'surfaces'}, 'appearance bank fields differ')
+    need(value['paneMode'] in ('rounded', 'square'), 'appearance pane mode differs')
+    tone_values({'whiteTone': value['whiteTone']}, ('whiteTone',))
+    legacy = value.get('tones', {})
+    need(type(legacy) is dict and set(legacy) <= set(TONE_DEFAULTS), 'legacy tone fields differ')
+    tone_values(legacy, tuple(legacy))
+    bank = value.get('themeTones', {})
+    need(type(bank) is dict and set(bank) <= set(TONE_THEMES), 'theme bank names differ')
+    for tones in bank.values():
+        tone_values(tones)
+    if 'glass' in value:
+        glass = value['glass']
+        need(type(glass) is dict and set(glass) == {'top', 'bottom'} and all(type(v) is bool for v in glass.values()),
+             'appearance Glass flags are not actual booleans')
+    surfaces = value.get('surfaces', {})
+    need(type(surfaces) is dict and set(surfaces) <= {'light', 'dark'}, 'appearance surface themes differ')
+    for configured in surfaces.values():
+        need(type(configured) is dict and set(configured) <= {'top', 'bottom', 'workspace'}, 'appearance surface names differ')
+        for surface in configured.values():
+            need(type(surface) is dict and set(surface) == {'mode', 'color', 'endColor', 'angle', 'opacity'}, 'appearance surface fields differ')
+            need(surface['mode'] in ('solid', 'gradient') and all(type(surface[k]) is str and re.fullmatch(r'#[0-9A-F]{6}', surface[k]) for k in ('color', 'endColor'))
+                 and type(surface['angle']) is int and 0 <= surface['angle'] <= 359
+                 and type(surface['opacity']) is int and 0 <= surface['opacity'] <= 100, 'appearance surface values differ')
+    return {theme: {'whiteTone': value['whiteTone'], **TONE_DEFAULTS, **legacy, **bank.get(theme, {})} for theme in TONE_THEMES}
+
+
+def appearance_snapshot(value, *, persistent=False, allow_unstored=False):
+    need(type(value) is dict and set(value) == APPEARANCE_KEYS | ({'nativeStore'} if persistent else set()), 'appearance readback fields differ')
+    bank = appearance_bank(value['appearance'])
+    need(value['theme'] in ('light', 'dark'), 'appearance underlying theme differs')
+    glass = value['appearance'].get('glass', {})
+    choice = 'glass' if glass.get('top') is True and glass.get('bottom') is True else value['theme']
+    need(value['choice'] == choice and exact(tone_values(value['effective']), bank[choice]), 'selected appearance profile differs')
+    need(P.finite(value['zoom']) and value['zoom'] > 0, 'appearance zoom missing')
+    need((allow_unstored and value['stored'] is None) or exact(value['stored'], value['appearance']), 'renderer and localStorage appearances differ')
+    if persistent:
+        need(exact(value['nativeStore'], {'theme': value['theme'], 'appearance': value['appearance']}), 'native store and renderer appearances differ')
+    return bank
+
+
+def verify_appearance(facts):
+    initial = facts.get('initial')
+    appearance_snapshot(initial, allow_unstored=True)
+    edits = facts.get('appearanceEdits', [])
+    need(type(edits) is list and len(edits) == len(EDIT_SEQUENCE), 'actual appearance edit sequence missing')
+    previous = initial
+    for edit, (mode, tone, theme) in zip(edits, EDIT_SEQUENCE):
+        before, after = edit.get('before'), edit.get('after')
+        bank = appearance_snapshot(before, allow_unstored=True)
+        appearance_snapshot(after)
+        need((edit.get('mode'), edit.get('tone'), edit.get('theme')) == (mode, tone, theme) and type(edit.get('tone')) is int
+             and before['theme'] == after['theme'] == theme and before['choice'] == after['choice'] == theme, 'appearance edit selected another profile')
+        need(exact({k: v for k, v in before['appearance'].items() if k != 'glass'},
+                   {k: v for k, v in previous['appearance'].items() if k != 'glass'}), 'appearance changed outside its observed edit')
+        expected = copy.deepcopy(before['appearance'])
+        expected['paneMode'] = mode
+        expected['themeTones'] = copy.deepcopy(bank)
+        expected['themeTones'][theme]['whiteTone'] = tone
+        need(exact(after['appearance'], expected) and exact(before['zoom'], after['zoom']), 'appearance edit changed another bank, legacy field or unrelated setting')
+        pid, wc, keyboard, click = edit.get('pid'), edit.get('shellWebContentsId'), edit.get('keyboard', {}), edit.get('input', {})
+        need(type(pid) is int and pid == facts.get('pid') and type(wc) is int and wc > 0
+             and type(facts.get('webStore', {}).get('write', {}).get('shellWebContentsId')) is int
+             and wc == facts['webStore']['write']['shellWebContentsId'], 'appearance edit process or shell differs')
+        need(keyboard.get('source') == 'Electron WebContents.sendInputEvent' and keyboard.get('keyCode') == ('Home' if tone == 0 else 'End')
+             and type(keyboard.get('pid')) is int and keyboard['pid'] == pid and type(keyboard.get('webContentsId')) is int and keyboard['webContentsId'] == wc,
+             'appearance keyboard provenance differs')
+        need(click.get('selector') == '#settings-white-tone' and click.get('action') == 'click' and click.get('tabId') is None
+             and type(click.get('pid')) is int and click['pid'] == pid and any(exact(click, row) for row in facts.get('nativeInputs', [])), 'appearance range lacks its original owned click')
+        verify_input(click, facts['platform'], pid)
+        times = [edit.get('startedAt'), click.get('at'), keyboard.get('startedAt'), keyboard.get('completedAt'), edit.get('completedAt')]
+        need(all(type(n) is int and n > 0 for n in times) and times == sorted(times), 'appearance edit chronology differs')
+        previous = after
+    before_cleanup, persisted = facts.get('appearanceBeforeCleanup'), facts.get('persistedAppearance')
+    bank = appearance_snapshot(before_cleanup, persistent=True)
+    appearance_snapshot(persisted, persistent=True)
+    need(exact({k: before_cleanup[k] for k in APPEARANCE_KEYS}, previous) and exact(persisted, before_cleanup), 'WRITE did not preserve the actual final UI appearance')
+    need(persisted['theme'] == persisted['choice'] == 'dark' and persisted['appearance']['paneMode'] == 'square'
+         and bank['dark']['whiteTone'] == bank['light']['whiteTone'] == 0, 'actual final light/dark endpoints missing')
+    restart = facts.get('restart', {})
+    for name in ('appearance', 'appearanceAfterStore'):
+        appearance_snapshot(restart.get(name), persistent=True)
+        need(exact(restart[name], persisted), 'cold READ or Store lifecycle changed the complete persisted appearance')
+    restored = facts.get('cleanup', {}).get('appearance')
+    appearance_snapshot(restored, persistent=True)
+    need(all(exact(restored[k], initial[k]) for k in ('theme', 'choice', 'effective', 'appearance', 'zoom')), 'final cleanup did not exactly restore the initial appearance')
+    by_name = {row.get('name'): row for row in facts.get('tone', [])}
+    for name, index in (('minimum', 8), ('dynamic', 8), ('maximum', 9), ('light-theme-unchanged', 10), ('navigation', 11), ('history-back', 11)):
+        need(exact(by_name.get(name, {}).get('appearance'), edits[index]['after']), 'tone capture is not bound to its actual appearance edit: ' + name)
+    need(exact(by_name.get('restored', {}).get('appearance'), {k: persisted[k] for k in APPEARANCE_KEYS}), 'restored tone uses another appearance bank')
+    return {'edits': len(edits), 'completeBankPersisted': True, 'initialAppearanceRestored': True}
+
+
 def verify_tone(read, receipt, captures):
     channel, name = receipt.get('channel'), receipt.get('name')
-    need(channel in (160, 255), 'tone endpoint missing')
+    need(type(channel) is int and channel in (160, 255), 'tone endpoint missing')
     appearance = receipt.get('appearance', {})
-    need(appearance.get('theme') in ('dark', 'light') and appearance.get('whiteTone') in (0, 100), 'tone was not selected at an endpoint')
-    wanted = 255 if appearance['theme'] == 'light' else 160 + round(95 * appearance['whiteTone'] / 100)
+    appearance_snapshot(appearance)
+    selected = appearance['effective']
+    need(appearance['choice'] == appearance['theme'] and selected['whiteTone'] in (0, 100)
+         and all(selected[k] == v for k, v in TONE_DEFAULTS.items()), 'tone was not selected at the retained neutral endpoint')
+    wanted = 255 if appearance['theme'] == 'light' else 160 + round(95 * selected['whiteTone'] / 100)
     need(channel == wanted, 'text tone does not follow the browser setting')
     state = receipt.get('pageTone', {})
-    need(state.get('theme') == appearance['theme'] and state.get('whiteTone') == appearance['whiteTone']
-         and rgb(state.get('color')) == [160 + round(95 * appearance['whiteTone'] / 100)] * 3, 'main reading preference differs')
+    need(state.get('theme') == appearance['theme'] and type(state.get('whiteTone')) is int and state['whiteTone'] == selected['whiteTone']
+         and state.get('tones', {}) == {} and rgb(state.get('color')) == [160 + round(95 * selected['whiteTone'] / 100)] * 3, 'main reading preference differs')
     value = captures[receipt['capture']]
     pixels, mapping = capture(read, value)
     native = native_geometry(receipt.get('native', {}), value['contentBounds'])
@@ -311,8 +437,9 @@ def processes(read, facts):
         report = 'mouse-638-feedback-write.json' if phase == 'write' else 'mouse-638-feedback.json'
         need(item.get('report') == report and item.get('reportSha256') == P.digest(read(report)), 'native phase report bytes differ')
     need(facts['pid'] != facts['restart']['pid'] and write.get('pid') == facts['pid'], 'two distinct actual installed processes are required')
-    for field in ('grid', 'newTabs', 'gridInitial', 'gridAfter', 'initial', 'profile', 'writePid'):
-        need(facts.get(field) == write.get(field), 'read process rewrote write evidence: ' + field)
+    for field in ('grid', 'newTabs', 'gridInitial', 'gridAfter', 'initial', 'profile', 'writePid', 'appearanceEdits', 'appearanceBeforeCleanup', 'persistedAppearance'):
+        need(exact(facts.get(field), write.get(field)), 'read process rewrote write evidence: ' + field)
+    need(exact(facts.get('tone', [])[:-1], write.get('tone')), 'read process rewrote the six WRITE tone cases')
     return value
 
 
@@ -480,6 +607,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
     need((platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'), ('linux', 'x64')), 'unsupported native platform')
     need(expected_platform in (None, platform) and expected_arch in (None, arch), 'evidence came from the wrong native platform')
     processes(read, facts)
+    appearance = verify_appearance(facts)
     initial, after = facts.get('gridInitial', []), facts.get('gridAfter', [])
     need(len(initial) == len(after) == 8 and len({v.get('id') for v in initial}) == 8, 'eight original live renderers missing')
     identities = {item['id']: item for item in initial}
@@ -499,12 +627,11 @@ def verify(read, *, expected_platform=None, expected_arch=None):
     starts = [verify_newtab(read, item, captures) for item in newtabs]
     need({item['zoom'] for item in starts} == {.8, 1, 1.25}, '80/100/125 percent new-tab coverage missing')
     tones = facts.get('tone', [])
-    need({item.get('name') for item in tones} == {'minimum', 'dynamic', 'maximum', 'light-theme-unchanged', 'navigation', 'history-back', 'restored'}, 'live, dynamic, navigation, history or restart website-tone evidence missing')
+    need(len(tones) == 7 and {item.get('name') for item in tones} == {'minimum', 'dynamic', 'maximum', 'light-theme-unchanged', 'navigation', 'history-back', 'restored'}, 'live, dynamic, navigation, history or restart website-tone evidence missing')
     reading = [verify_tone(read, item, captures) for item in tones]
     by_name = {item['name']: item for item in tones}
     need(by_name['minimum']['dom']['identity'] == by_name['maximum']['dom']['identity'], 'changing white tone reloaded the site')
     need(by_name['navigation']['dom']['identity'] != by_name['minimum']['dom']['identity'], 'reload case did not navigate')
-    need(facts.get('restart', {}).get('appearance') == {'theme': 'dark', 'appearance': {'paneMode': 'square', 'whiteTone': 0}, 'stored': {'paneMode': 'square', 'whiteTone': 0}}, 'appearance preference did not persist')
     inputs = facts.get('nativeInputs', [])
     need(inputs and all(item.get('pid') in (facts['pid'], facts['restart']['pid']) for item in inputs), 'native input receipts missing')
     for item in inputs:
@@ -513,7 +640,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
     need(sum(item.get('selector') == '#new-tab' for item in inputs) == len(newtabs), 'new tabs were not opened with native user input')
     webstore = verify_webstore(read, facts)
     need(facts.get('cleanup', {}).get('restored') is True, 'isolated native fixture cleanup failed')
-    return {'ok': True, 'version': version_for(facts.get('platform')), 'platform': platform, 'arch': arch, 'grid': grids, 'newTabs': starts, 'readingTone': reading, 'webStore': webstore}
+    return {'ok': True, 'version': version_for(facts.get('platform')), 'platform': platform, 'arch': arch, 'grid': grids, 'newTabs': starts, 'readingTone': reading, 'appearance': appearance, 'webStore': webstore}
 
 
 def main():

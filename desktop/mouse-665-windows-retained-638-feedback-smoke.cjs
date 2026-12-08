@@ -9,17 +9,46 @@ const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
 const {tonePage,gridReadback,newTabReadback,toneReadback,toneDocumentReadback,toneCompletionReadback,toneDocumentReady,toneCompletionReady,rgb,sample,assertGrid}=require('./mouse-638-feedback-helpers.cjs');
 const {WORLD:READING_TONE_WORLD}=require('./mouse-page-tone.cjs');
-const L=require('./mouse/layout.js'),VERSION=(['darwin','win32'].includes(process.platform)?'6.0.65':'6.0.46'),REPORT='mouse-638-feedback.json';
+const A=require('./mouse/appearance.js'),L=require('./mouse/layout.js'),VERSION=(['darwin','win32'].includes(process.platform)?'6.0.65':'6.0.46'),REPORT='mouse-638-feedback.json';
+
+// These functions run in the actual shell. Read the complete bank, including
+// the retained legacy settings; the selected profile is only an effective view.
+async function appearanceReadback(){
+ const m=MouseTest.model,appearance=structuredClone(m.appearance),choice=MouseAppearance.themeChoice(m.theme,appearance);
+ return{theme:m.theme,choice,effective:MouseAppearance.toneSettings(appearance,choice),appearance,stored:JSON.parse(localStorage.getItem('mouseAppearance')),zoom:(await MouseNative.zoom('state')).factor};
+}
+function appearanceReady(mode,tone){const m=MouseTest.model;return m.appearance.paneMode===mode&&MouseAppearance.toneSettings(m.appearance,MouseAppearance.themeChoice(m.theme,m.appearance)).whiteTone===tone;}
+async function restoreAppearance(snapshot){
+ // setAppearance is deliberately a shallow product edit. Replace first so a
+ // fixture-created optional bank cannot survive restoration of a flat profile.
+ MouseTest.model.appearance=MouseAppearance.normalize(snapshot.appearance);
+ MouseTest.setAppearance(MouseTest.model.appearance);
+ await MouseTest.setTheme(snapshot.theme,{preserveGlass:true});
+ await MouseTest.zoomUI.change('set',snapshot.zoom);await MouseFlush();
+}
+function assertAppearanceEdit(before,after,mode,tone){
+ const expected=A.normalize({...before.appearance,paneMode:mode,...A.toneChanges(before.appearance,{whiteTone:tone},before.choice)});
+ assert.equal(after.theme,before.theme);assert.equal(after.choice,before.choice);assert.equal(after.zoom,before.zoom);
+ assert.deepEqual(after.appearance,expected,'638 edit changed another theme, legacy value or unrelated appearance setting');
+ assert.deepEqual(after.effective,A.toneSettings(expected,before.choice));assert.deepEqual(after.stored,expected);
+}
+function assertPersistedAppearance(value){assert.deepEqual(value.stored,value.appearance);assert.deepEqual(value.nativeStore,{theme:value.theme,appearance:value.appearance});}
 
 module.exports=async ctx=>{
  const {app,win,browser,store,globalCapture}=ctx,read=process.argv.includes('--mouse-638-feedback-restore-read'),budgetMs=read?180000:360000,started=Date.now();
  const exit=require('./mouse-smoke-exit.cjs')({app,win});
- let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,pid:process.pid,writePid:process.pid,profile:path.resolve(app.getPath('userData')),profileIsolated:false,physicalUserDeviceVerified:false,source:'Installed app, actual OS display captures, native input, owned HTTP documents and live Chrome Web Store',phase:'write',budgetMs,ok:false,restored:false,captures:[],nativeInputs:[],grid:[],newTabs:[],tone:[],drags:[]};
+ let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,pid:process.pid,writePid:process.pid,profile:path.resolve(app.getPath('userData')),profileIsolated:false,physicalUserDeviceVerified:false,source:'Installed app, actual OS display captures, native input, owned HTTP documents and live Chrome Web Store',phase:'write',budgetMs,ok:false,restored:false,captures:[],nativeInputs:[],grid:[],newTabs:[],tone:[],drags:[],appearanceEdits:[]};
  let fixture,nativeInput,server,error,initial,base;const ownedStartTabs=[];
  const save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),3000,'638 evidence write');
  const watchdog=setTimeout(()=>{facts.ok=false;facts.error={stage:facts.stage,message:'Mouse638 fixed native budget exceeded'};void save().catch(()=>{}).finally(()=>exit(1));},budgetMs);
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_638_STAGE '+name);return work();};
  const js=source=>fixture.js(source);
+ const shell=source=>bounded(win.webContents.executeJavaScript(source),12000,'638 appearance shell JS');
+ async function persistedAppearance(run,{flush=false}={}){
+  if(flush)await run('MouseFlush()');await store.queue;
+  const value=await run(`(${appearanceReadback.toString()})()`),data=await store.get(['mouseAppearance','quadroPreferences']);
+  value.nativeStore={theme:data.quadroPreferences?.theme??null,appearance:data.mouseAppearance??null};assertPersistedAppearance(value);return value;
+ }
  async function focus(wc=win.webContents){app.focus({steal:true});win.show();win.focus();wc.focus();await fixture.until(()=>win.isFocused(),'638 native focus');}
  async function click(selector,record){
   const wc=record?.page.view.webContents||win.webContents,run=record?source=>fixture.pageJS(record,source):js;
@@ -35,13 +64,14 @@ module.exports=async ctx=>{
  async function key(keyCode){win.webContents.sendInputEvent({type:'keyDown',keyCode});win.webContents.sendInputEvent({type:'keyUp',keyCode});await fixture.frame();}
  async function appearance(mode,tone,theme){
   await require('./mouse-665-windows-native-theme.cjs').select(theme,{app,read:js,click,until:(...args)=>fixture.until(...args),phase:read?'read':'write',label:facts.stage,remainingMs:()=>started+budgetMs-Date.now(),record:row=>(facts.themeSequences||=[]).push(row)});
+  const edit={mode,tone,theme,pid:process.pid,shellWebContentsId:win.webContents.id,startedAt:Date.now(),before:await js(`(${appearanceReadback.toString()})()`)};facts.appearanceEdits.push(edit);
   await click('#settings-button');await fixture.until(()=>js('document.querySelector("#settings-dialog").open'),'638 appearance settings');
   await click('#settings-dialog .settings-nav-item[data-settings-page=appearance]');await fixture.until(()=>js('!document.querySelector("[data-settings-section=appearance]").hidden'),'638 appearance category');
   if(await js('MouseTest.model.appearance.paneMode')!==mode)await click('#settings-square-grid');
-  await click('#settings-white-tone');await key(tone===0?'Home':'End');
-  await fixture.until(()=>js(`MouseTest.model.appearance.paneMode===${JSON.stringify(mode)}&&MouseTest.model.appearance.whiteTone===${tone}`),'638 native appearance change');
+  edit.input=await click('#settings-white-tone');edit.keyboard={source:'Electron WebContents.sendInputEvent',keyCode:tone===0?'Home':'End',pid:process.pid,webContentsId:win.webContents.id,startedAt:Date.now()};await key(edit.keyboard.keyCode);edit.keyboard.completedAt=Date.now();
+  await fixture.until(()=>js(`(${appearanceReady.toString()})(${JSON.stringify(mode)},${tone})`),'638 native appearance change');
   await click('#settings-dialog [data-close-dialog]');await fixture.until(()=>js('!document.querySelector("#settings-dialog").open'),'638 settings closed');
-  await browser.mousePageTone.wait();await fixture.frame();
+  await browser.mousePageTone.wait();await fixture.frame();edit.after=await js(`(${appearanceReadback.toString()})()`);edit.completedAt=Date.now();assertAppearanceEdit(edit.before,edit.after,mode,tone);
  }
  async function parkPointer(){const b=win.getContentBounds();await nativeInput.testMouse(b.x+12,b.y+12,1);await js('document.activeElement?.blur();true');await fixture.frame();}
  async function layout(records){
@@ -128,7 +158,7 @@ module.exports=async ctx=>{
    if(dom?.identity.token!==documentState.identity.token||dom.identity.timeOrigin!==documentState.timeOrigin)return false;
    completion={document:documentState,isolated};return true;
   },'638 completed website tone in the current document');
-  const native=fixture.nativeState(record),appearance=await js('({theme:MouseTest.model.theme,...MouseTest.model.appearance})');
+  const native=fixture.nativeState(record),appearance=await js(`(${appearanceReadback.toString()})()`);
   const receipt={name,dom,native,appearance,pageTone,channel,completion};facts.tone.push(receipt);await save();
   if(dynamic)assert.equal(dom.elements.find(e=>e.id==='dynamic-neutral')?.color,`rgb(${channel}, ${channel}, ${channel})`,'Dynamic website colour');
   for(const [id,expected]of [['neutral-light',[channel,channel,channel]],['colored-link',[45,145,235]],['light-panel',[190,190,190]],['inherit-light',[255,255,255]],['inherit-blue',[255,255,255]],['inherit-svg',[255,255,255]]]){const e=dom.elements.find(e=>e.id===id);assert.deepEqual(rgb(e.color),expected);assert.deepEqual(rgb(e.fill),expected,'Text fill cannot recolour nested excluded content');}
@@ -164,12 +194,12 @@ module.exports=async ctx=>{
    do{ready=await shell('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest');if(ready)break;await sleep(25);}while(performance.now()<deadline);
    assert.ok(ready,'638 ready');
    // Record persisted preferences before createFixture saves or changes any UI.
-   facts.restart.appearance=await shell('({theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},stored:JSON.parse(localStorage.getItem("mouseAppearance"))})');
-   assert.deepEqual(facts.restart.appearance,{theme:'dark',appearance:{paneMode:'square',whiteTone:0},stored:{paneMode:'square',whiteTone:0}});await save();
+   facts.restart.appearance=await persistedAppearance(shell);
+   assert.deepEqual(facts.restart.appearance,facts.persistedAppearance);await save();
   });
   facts.profileIsolated=true;nativeInput=ctx.nativeInput||(process.platform==='darwin'?require('./mouse-native-menu.node'):process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-linux-input.cjs').createLinuxInput());
   fixture=await createFixture({...ctx,nativeInput},read?'feedback638-read':'feedback638-write',budgetMs);await fixture.until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'638 ready',15000);
-  initial=read?facts.initial:await js('(async()=>({theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},zoom:(await MouseNative.zoom("state")).factor}))()');facts.initial=initial;
+  initial=read?facts.initial:await js(`(${appearanceReadback.toString()})()`);facts.initial=initial;
   server=http.createServer((request,response)=>{response.setHeader('Cache-Control','no-store');if(request.url==='/tone'){response.setHeader('Content-Type','text/html; charset=utf-8');response.end(tonePage());return;}const match=/^\/page\/(\d+)\/$/.exec(request.url);if(match){response.setHeader('Content-Type','text/html; charset=utf-8');response.end(pageHTML(Number(match[1])));return;}response.statusCode=404;response.end('owned fixture not found');});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
   if(!read){
@@ -204,15 +234,23 @@ module.exports=async ctx=>{
    // Restored Dark Reader also transforms colours. Finish its complete native
    // restart/removal lifecycle before opening the independent PageTone document.
    assert.equal(facts.webStore.restart.removed,true);
-   facts.restart.appearanceAfterStore=await js('({theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},stored:JSON.parse(localStorage.getItem("mouseAppearance"))})');
+   facts.restart.appearanceAfterStore=await persistedAppearance(js);
    assert.deepEqual(facts.restart.appearanceAfterStore,facts.restart.appearance);await save();
    const record=await fixture.open(base+'/tone',31,{prepare:false});await layout([record]);facts.restart.tone=await toneCapture(record,'restored',160);
   });
+  if(!read){facts.appearanceBeforeCleanup=await persistedAppearance(js,{flush:true});assert.equal(facts.appearanceBeforeCleanup.theme,'dark');assert.equal(facts.appearanceBeforeCleanup.appearance.paneMode,'square');assert.equal(facts.appearanceBeforeCleanup.effective.whiteTone,0);assert.equal(A.toneSettings(facts.appearanceBeforeCleanup.appearance,'light').whiteTone,0);}
   await closeStarts();facts.cleanup=await fixture.cleanup();facts.cleanup.ownedStartTabsClosed=ownedStartTabs.length;fixture=null;
-  if(read){await win.webContents.executeJavaScript(`MouseTest.setAppearance(${JSON.stringify(initial.appearance)});MouseTest.setTheme(${JSON.stringify(initial.theme)});MouseTest.zoomUI.change("set",${initial.zoom});MouseFlush()`);await store.queue;facts.ok=true;facts.restored=true;facts.awaitingRestart=false;facts.restart.completedAt=Date.now();facts.restart.elapsedMs=Date.now()-started;}
-  else{await win.webContents.executeJavaScript('MouseTest.setAppearance({paneMode:"square",whiteTone:0});MouseTest.setTheme("dark");MouseFlush()');await store.queue;facts.writeComplete=true;facts.awaitingRestart=true;facts.writeElapsedMs=Date.now()-started;}
+  if(read){
+   await shell(`(${restoreAppearance.toString()})(${JSON.stringify(initial)})`);facts.cleanup.appearance=await persistedAppearance(shell);
+   for(const key of ['theme','choice','effective','appearance','zoom'])assert.deepEqual(facts.cleanup.appearance[key],initial[key],'638 original '+key+' was not restored');
+   facts.ok=true;facts.restored=true;facts.awaitingRestart=false;facts.restart.completedAt=Date.now();facts.restart.elapsedMs=Date.now()-started;
+  }else{
+   await shell(`(${restoreAppearance.toString()})(${JSON.stringify(facts.appearanceBeforeCleanup)})`);facts.persistedAppearance=await persistedAppearance(shell);assert.deepEqual(facts.persistedAppearance,facts.appearanceBeforeCleanup);
+   facts.writeComplete=true;facts.awaitingRestart=true;facts.writeElapsedMs=Date.now()-started;
+  }
  }catch(cause){error=cause;facts.ok=false;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};if(fixture){try{await capture('mouse-638-failure.png');}catch(captureError){facts.failureCaptureError=captureError.message;}try{await closeStarts();facts.failureCleanup=await fixture.cleanup();}catch(cleanupError){facts.cleanupError=cleanupError.message;}}}
  finally{if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}clearTimeout(watchdog);await save();}
  if(error){console.error('MOUSE_638_FEEDBACK_FAIL',error.stack);return exit(1);}
  console.log(read?'MOUSE_638_FEEDBACK_NATIVE_PASS':'MOUSE_638_FEEDBACK_WRITE_PASS');return exit(0);
 };
+module.exports.fixtures={appearanceReadback,appearanceReady,restoreAppearance,assertAppearanceEdit,assertPersistedAppearance};

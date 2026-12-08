@@ -1,0 +1,70 @@
+✔ fractional persisted splits partition whole native pixels with one square seam and unchanged ratios (2.267365ms)
+✔ all supported grid counts have non-overlapping integer endpoints inside their original viewport (3.742486ms)
+✔ production renderer writes snapped bases only after dimensions, topology or split ratios change (3.301752ms)
+✖ fractional native menu inset rounds outwards so the outer stage starts on a whole DIP (2.388006ms)
+✔ native popup capture rejects the blank first OS frame and records the accepted original grid and bounds (10.848877ms)
+✔ native popup capture fails closed on six blank frames with no retry or threshold increase (13.809085ms)
+✔ a visually varied frame cannot pass while the actual popup is hidden or moves during acquisition (16.825637ms)
+✔ unchanged library notifications preserve bookmark/recent controls and decoded icon owners (6.163902ms)
+✔ real changes update their own lists, pagination and language without suppressing background preferences (3.065897ms)
+✔ new favicon metadata refreshes only its own list without losing the other decoded controls (2.426154ms)
+✔ serialized reading-tone probes only read the private worker and document identity (3.463746ms)
+✔ tone completion rejects missing, pending, obsolete or cross-document worker state (0.536428ms)
+✔ light-mode completion waits for disabled worker cleanup and current colour (0.257808ms)
+✔ same-URL reload requires a completed new document, while history can restore its previous identity (0.210467ms)
+﹣ bounded production scan can colour the first neutral before shielding inherited exclusions (0.175775ms) # Optional jsdom test engine is not installed
+node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module 'electron'
+Require stack:
+- /tmp/mouse65-windows-retained638-temperatures/desktop/mouse-631-smoke-helpers.cjs
+- /tmp/mouse65-windows-retained638-temperatures/desktop/mouse-638-webstore-smoke.cjs
+- /tmp/mouse65-windows-retained638-temperatures/desktop/mouse-638-webstore-smoke.test.cjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (/tmp/mouse65-windows-retained638-temperatures/desktop/mouse-631-smoke-helpers.cjs:8:28)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/tmp/mouse65-windows-retained638-temperatures/desktop/mouse-631-smoke-helpers.cjs',
+    '/tmp/mouse65-windows-retained638-temperatures/desktop/mouse-638-webstore-smoke.cjs',
+    '/tmp/mouse65-windows-retained638-temperatures/desktop/mouse-638-webstore-smoke.test.cjs'
+  ]
+}
+
+Node.js v24.22.3
+✖ desktop/mouse-638-webstore-smoke.test.cjs (119.343038ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 13
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 179.634187
+
+✖ failing tests:
+
+test at desktop/mouse-638-layout-pixels.test.cjs:38:1
+✖ fractional native menu inset rounds outwards so the outer stage starts on a whole DIP (2.388006ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'toggle')
+      at Object.chrome [as applyChrome] (evalmachine.<anonymous>:1:306)
+      at TestContext.<anonymous> (/tmp/mouse65-windows-retained638-temperatures/desktop/mouse-638-layout-pixels.test.cjs:44:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at desktop/mouse-638-webstore-smoke.test.cjs:1:1
+✖ desktop/mouse-638-webstore-smoke.test.cjs (119.343038ms)
+  'test failed'

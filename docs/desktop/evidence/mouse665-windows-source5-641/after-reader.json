@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools",
+    "-p",
+    "test_mouse665_windows_retained_641_workspace.py",
+    "-v"
+  ],
+  "cwd": "/mouse65-artifacts/source6-windows-641",
+  "exitCode": 0,
+  "log": {
+    "path": "/mouse65-artifacts/source6-641-proof/after-reader.log",
+    "size": 2672,
+    "sha256": "9ae30cebb9ecb87ca3d9e49268ac57153bc7cb525757c7651dd49ca3107829e0"
+  }
+}

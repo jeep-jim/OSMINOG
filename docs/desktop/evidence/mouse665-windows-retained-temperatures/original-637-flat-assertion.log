@@ -1,0 +1,31 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    paneMode: 'rounded',
++   themeTones: {
++     dark: {
++       blackTemperature: 0,
++       blackTone: 55,
++       whiteTemperature: 0,
++       whiteTone: 55
++     },
++     glass: {
++       blackTemperature: 0,
++       blackTone: 55,
++       whiteTemperature: 0,
++       whiteTone: 55
++     },
++     light: {
++       blackTemperature: 0,
++       blackTone: 55,
++       whiteTemperature: 0,
++       whiteTone: 0
++     }
++   },
++   whiteTone: 55
+-   whiteTone: 0
+  }
+
+    at assertAppearance (eval at <anonymous> ([eval]:9:17), <anonymous>:4:9)
+    at [eval]:50:102

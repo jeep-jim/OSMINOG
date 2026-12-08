@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "reviewedAtUTC": "2026-12-08T09:23:13.613875+00:00",
+  "reviewer": "root independent code and original-evidence review",
+  "implementation": {
+    "sha": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+    "soleParent": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+    "tree": "1926d98fda661c9e151abe8a65019bcb49c22626",
+    "files": [
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "bytes": 16559,
+        "sha256": "495d15cd74474a1ae7195391c2edc4c5c78d336cf75480e1743446a1b6a8df7e"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+        "bytes": 7304,
+        "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "bytes": 17311,
+        "sha256": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f"
+      },
+      {
+        "path": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+        "bytes": 20116,
+        "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+      },
+      {
+        "path": "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+        "bytes": 9262,
+        "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158"
+      },
+      {
+        "path": "desktop/mouse665-windows-build.test.cjs",
+        "bytes": 2392,
+        "sha256": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2"
+      },
+      {
+        "path": "tools/mouse665-windows-owner-evidence.py",
+        "bytes": 47779,
+        "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+      },
+      {
+        "path": "tools/mouse665-windows-owner-native.py",
+        "bytes": 23648,
+        "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+      },
+      {
+        "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+        "bytes": 26421,
+        "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "bytes": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_foundation.py",
+        "bytes": 17796,
+        "sha256": "89f2472579f2edf2eedf215d6bfc4ee39d2352b346bed7c50c7469a4be67771d"
+      },
+      {
+        "path": "tools/test_mouse665_windows_theme_temperatures.py",
+        "bytes": 22833,
+        "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+      }
+    ]
+  },
+  "authorEvidenceCommit": "b1ecf80e5f30d444c6136b6e679f7a001a5a42a1",
+  "authorReceipt": {
+    "bytes": 7666,
+    "sha256": "ec3832dd510eefb4a445e103f19934ce36b17a64033f4bdfa05a48bcc52649f9"
+  },
+  "originalEvidenceReadbacks": [
+    {
+      "name": "before-node.log",
+      "bytes": 13975,
+      "sha256": "b59cb1dfdd3c2be660ff6dc010eabbb45002e83fb7935738c4c3adac86a03758"
+    },
+    {
+      "name": "before.json",
+      "bytes": 252045,
+      "sha256": "87d7eb0c24c52f7ddf9753fcad266e685d91209e0b300c4cf51d673e491d13fb"
+    },
+    {
+      "name": "after-node.log",
+      "bytes": 15692,
+      "sha256": "3a268543f07f8e329ad6a9dbd3c2eae26e83b29dd9b7b3e4f6e6b50b865b654b"
+    },
+    {
+      "name": "after-temperatures.log",
+      "bytes": 2356,
+      "sha256": "2dab6b08c3f3f869c28f45aa54d92544f78e2eb9cc0af4042f8767b889a1e369"
+    },
+    {
+      "name": "after-source4-owner-failure.log",
+      "bytes": 5152,
+      "sha256": "383ffc2957c7cc72db67ee12073143123e68fc5d3943d2fe24092d4d9df50082"
+    },
+    {
+      "name": "after.json",
+      "bytes": 2126,
+      "sha256": "49ee1fba13919621e6c7221acd93fbc45bef1f5ec1c96ed5196942e72001454f"
+    },
+    {
+      "name": "final-owners.log",
+      "bytes": 4014,
+      "sha256": "ff3bb7ebf4aca45d7ba7f1ed114bde4c4742612df90dd8dd3b26e72d022e37d5"
+    },
+    {
+      "name": "final-package.log",
+      "bytes": 345,
+      "sha256": "7d842ac52ef9e9a9681764213b87854704c9d4cdca59455817fd48f76a643a77"
+    },
+    {
+      "name": "final.json",
+      "bytes": 2594,
+      "sha256": "98eb511050529180faca6dc61c9d844adf65947d30324965a17178648fc6d930"
+    }
+  ],
+  "sourceClosure": {
+    "sourcePaths": 2191,
+    "all12ImplementationFilesPresent": true,
+    "mandatoryNodeTest": true,
+    "mandatoryPythonDiscovery": true,
+    "packagedNativeHelper": true,
+    "testFileExcludedFromPackage": true
+  },
+  "runtimeDependencyComparison": {
+    "externalAcceptedPort": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+    "sixProductAndExistingTestFilesIdentical": [
+      {
+        "path": "desktop/mouse-config-sync.cjs",
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+      },
+      {
+        "path": "desktop/mouse-settings-ui.test.cjs",
+        "bytes": 65488,
+        "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93"
+      },
+      {
+        "path": "desktop/mouse-sync-schema.cjs",
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+      },
+      {
+        "path": "desktop/mouse/appearance.js",
+        "bytes": 22671,
+        "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 83930,
+        "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e"
+      },
+      {
+        "path": "desktop/mouse/temperature.js",
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+      }
+    ],
+    "newThemeTest": "External port adds Windows-specific branch controls; preserve that external version."
+  },
+  "reviewedContracts": [
+    "Actual mouse-main.cjs owner context supplies app, browser, store, desktopService, account service and native capture; browser.session.storagePath is the same account continuity authority.",
+    "desktopService.flush waits room switch/write queues. MouseFlush and browser.save precede it; storage.cjs get(null) waits the store write queue. No nonexistent Store.flush API.",
+    "Actual User32 input adapter and original postNativeClick verify focused owned window, trusted clicks and focused trusted keydown/keyup; HOME/END plus arrows use the unchanged 7000 ms driver bound.",
+    "Producer reads actual renderer controls, CSS and native DWM; independent native read equals renderer material observation. Supported Acrylic must be observed as type3; unsupported and accessibility fallback follow actual Windows native/controller contracts.",
+    "Twelve values are scoped to three themes with complete other-bank and legacy/custom-appearance invariance; quick controls and Settings controls are both observed.",
+    "Guest observation waits actual main delivery and reads existing isolated world1296 without applying synthetic tone; page ID, WebContents, URL, navigation epoch and timeOrigin remain bound to the original account document.",
+    "All four actual account pages, drafts, local storage and rooms/layout/membership are unchanged within each phase. READ begins from the complete saved theme map before vault UI and restores the exact original appearance/theme.",
+    "Six original passive desktopCapturer PNGs bind exact owner PID/HWND, client crop, before/after Z-order and full hashes; the unchanged PNG reader checks actual 3x3 swatch pixels with tolerance2.",
+    "Independent reader is mandatory in owner verify with closed WRITE/READ scenario sets and exact chronology before account seal / before vault READ. It requires all8 new raw files and actual launcher deadline binding.",
+    "Python regression fixtures use actual product CSS calculation and unmocked PNG decode/provenance checks; malformed banks, numeric aliases, stale guest palettes, native focus/input substitutions, missing originals, wrong pixels and cold-state mismatches are refused."
+  ],
+  "originalPortableResults": {
+    "baselineNode": {
+      "passed": 120,
+      "skipped": 5,
+      "failed": 0
+    },
+    "afterRelevantNode": {
+      "passed": 135,
+      "skipped": 5,
+      "failed": 0
+    },
+    "newTemperatureReader": {
+      "passed": 10,
+      "failed": 0
+    },
+    "originalOwnerSuiteOnSource4Fixture": {
+      "passed": 17,
+      "errors": 1,
+      "error": "Existing Source4 room fixture lacks twelve fractionalWidths; original failure retained, Source5 a8a dependency resolves it."
+    },
+    "finalOwnerSuite": {
+      "passed": 18,
+      "failed": 0
+    },
+    "finalPackageAdmission": {
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "limitsUnchanged": {
+    "ownerWriteSeconds": 840,
+    "ownerReadAndLogoutSeconds": 240,
+    "ownerMaxFiles": 149,
+    "ownerMaxBytes": 134217728,
+    "nativeCaptureMs": 3500
+  },
+  "peerTestExecution": "No additional healthy suites repeated. Original logs and code were read; all12 frozen code files and9 original evidence files independently hash-verified.",
+  "integrationRequirements": [
+    "Cherry-pick implementation2bc89cd5 and evidenceb1ecf80e; local ccef and3565 are dependencies, not duplicate authored production fixes.",
+    "Retain Source5 failure-only full-log workflow block and accepted fractional-width foundation fixture when resolving overlaps.",
+    "Retain external c61 Windows runtime extensions and new theme-test branch controls; integrate the remaining637/638/642 paired adaptations separately.",
+    "Final Windows source must contain actual accepted/published Mac ancestor, whole successful Windows source attempt and exact source/fresh publisher verification."
+  ],
+  "limitations": {
+    "nativeWindowsExecutedByPeer": false,
+    "nativeCIExecutedByPeer": false,
+    "physicalDeviceVerified": false,
+    "wholeSourceAccepted": false,
+    "publicationReady": false,
+    "remoteRefChanged": false,
+    "testsAreNativeEvidence": false
+  },
+  "findings": []
+}

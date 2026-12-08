@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "sourceDirectory": "/tmp/mouse65-retained-temperature-proof-ibtuzb6p",
+  "files": [
+    {
+      "file": "check.py",
+      "bytes": 5821,
+      "sha256": "0ea3ea77d7dc26281bfe392053a452c06c92dafe1cfc4f7ffdb6ef566348a3e9"
+    },
+    {
+      "file": "checks.json",
+      "bytes": 3387,
+      "sha256": "f1073d6abf2ad9566f27a0a4e18e65e232bab97c1c991eb106348ceffba37a84"
+    },
+    {
+      "file": "focused-final.log",
+      "bytes": 1828,
+      "sha256": "d79565c933c8baad4eb4c7c92ac987d28a72a1815c24fd0dc1866d6526a3afc8"
+    },
+    {
+      "file": "original-637-flat-assertion.cjs",
+      "bytes": 12587,
+      "sha256": "02c77a2e3fb89f9cd667935c7ac5cb986c4a8b893fb422dc4321e5120e5c770c"
+    },
+    {
+      "file": "original-637-flat-assertion.log",
+      "bytes": 666,
+      "sha256": "0225b76eff34138889e12719a3b58873f93a3fedd2b3b7076622cf10bc5237cb"
+    },
+    {
+      "file": "original-637-selected-readiness.cjs",
+      "bytes": 11998,
+      "sha256": "7e2e39e473a2efb92892b61b3c298fc8a070f8ec63fce890505c295a21a40cee"
+    },
+    {
+      "file": "original-637-selected-readiness.log",
+      "bytes": 211,
+      "sha256": "f4ceb1c503b72f094b0b9c44b71e772eafa6c7728927e5836d2f767ba8fc1bf7"
+    },
+    {
+      "file": "original-642-color-readback.cjs",
+      "bytes": 13095,
+      "sha256": "2ed4d4ed988c2c80f80545892a6b52a40de6b94ff8407bb2e65667c18e6e53d5"
+    },
+    {
+      "file": "original-642-color-readback.log",
+      "bytes": 251,
+      "sha256": "b8ae7ccece7008bc0cc304267b85e578c75cd6184e25af67e2a025bb1af2ffae"
+    },
+    {
+      "file": "original-642-reader.log",
+      "bytes": 856,
+      "sha256": "a9983d19e0e4533ed3d942bba6a15996da089f0d5d7644caf9605e1f2f19ec13"
+    },
+    {
+      "file": "portable-producer-observations.json",
+      "bytes": 167880,
+      "sha256": "e7cd7e18f02e7e3af2b718df124098544341fe21d76bb242ac8c6b84272b2dc6"
+    },
+    {
+      "file": "receipt.json",
+      "bytes": 6419,
+      "sha256": "015405cac367d23cf27cbeebbdad7f979185647a3574dac019c793883ed8f71e"
+    },
+    {
+      "file": "retained-runtime-contracts-tap.log",
+      "bytes": 3754,
+      "sha256": "5dd28e2f8415e73afd3b53d1ff4b67ddbd5a82d0e722351b668b61fa5e1d9d6e"
+    },
+    {
+      "file": "retained-runtime-contracts.log",
+      "bytes": 1706,
+      "sha256": "b3d4df9c507b1e67bacd9e19e58d7f84292c3fe37978023db6af63fa595bca91"
+    }
+  ]
+}

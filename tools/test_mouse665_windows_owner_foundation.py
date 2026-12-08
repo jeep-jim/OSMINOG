@@ -114,12 +114,14 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
             def observe(_output,phase,*args):
                 return ({'pid':phases[phase][0]},Process(phase)) if clock['ms']>=phases[phase][1] else None
             def pause(seconds):clock['ms']+=round(seconds*1000)
-            with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()), \
+            with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()) as launch, \
                  patch.object(native.time,'monotonic',side_effect=lambda:clock['ms']/1000),patch.object(native.time,'sleep',side_effect=pause), \
                  patch.object(native,'OwnedProcessGuard') as Guard:
                 Guard.return_value.empty.return_value=True
                 Guard.return_value.cleanup.return_value=0
                 report=native.drive(self.exe,'read',output,{}, {})
+            self.assertEqual(launch.call_args.kwargs['env']['MOUSE_665_OWNER_PHASE_DEADLINE'], str(report['deadlineAt']))
+            self.assertIs(type(report['deadlineAt']), int)
             parent=json.loads((output/'owner-read-termination.json').read_text())
             child=json.loads((output/'owner-guest-read-termination.json').read_text())
             self.assertEqual(parent['observedAt'],101000)

@@ -88,6 +88,26 @@ function libraryReadback(){
   surface:{backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,color:s.color,backdropFilter:s.backdropFilter,borderColor:s.borderLeftColor},bounds:{x:r.x,y:r.y,width:r.width,height:r.height},
   tabs:[...panel.querySelectorAll('[data-library]')].map(e=>({id:e.dataset.library,tone:e.querySelector('.library-glyph')?.dataset.tone,viewBox:e.querySelector('svg')?.getAttribute('viewBox'),paths:e.querySelector('svg')?.children.length||0}))};
 }
+function logicalTabIds(state,owner){
+ // state.tabs is scoped to the active room. Its same-snapshot room inventory
+ // also includes internal start tabs and preserves every inactive room.
+ assert.ok(owner&&typeof owner.desktopId==='string'&&owner.desktopId&&typeof owner.epoch==='string'&&owner.epoch,'Logical membership needs its original room and profile');
+ assert.ok(state&&state.snapshot&&state.desktops&&Array.isArray(state.desktops.items)&&state.desktops.items.length,'Logical membership needs the complete room snapshot');
+ assert.equal(state.snapshot.epoch,owner.epoch,'Logical membership keeps the original profile');
+ assert.equal(state.desktopId,owner.desktopId,'Logical membership keeps the original room');
+ assert.equal(state.desktops.active,state.desktopId,'Native room selection belongs to the same snapshot');
+ const idsOf=rows=>{assert.ok(Array.isArray(rows),'Logical tabs must be an array');const ids=rows.map(tab=>{assert.ok(tab&&typeof tab.id==='string'&&tab.id,'Logical tab IDs must be nonempty strings');return tab.id;});assert.equal(new Set(ids).size,ids.length,'Logical tab IDs must be unique');return ids.sort();};
+ const rooms=new Set(),all=new Set();let active;
+ for(const room of state.desktops.items){
+  assert.ok(room&&typeof room.id==='string'&&room.id&&!rooms.has(room.id),'Logical rooms need distinct nonempty IDs');rooms.add(room.id);
+  assert.equal(room.active,room.id===state.desktopId,'Exactly the owned room is active');
+  const ids=idsOf(room.tabs);for(const id of ids){assert.ok(!all.has(id),'A logical tab belongs to exactly one room');all.add(id);}
+  if(room.active)active=ids;
+ }
+ assert.ok(active&&all.size,'The owned room and its logical membership must exist');
+ assert.deepEqual(idsOf(state.tabs),active,'Active native state and full room membership agree');
+ return[...all].sort();
+}
 function sameGrid(before,after){for(const key of ['tree','slots','pinnedPanes','desktopId'])assert.deepEqual(after[key],before[key],'Classic navigation preserves grid '+key);}
 function assertClassic(value,id){assert.equal(value.classicTabId,id);assert.equal(value.mode,'classic');assert.equal(value.panes.length,1);assert.equal(value.panes[0].id,'p0');assert.equal(value.panes[0].view,'classic');assert.equal(value.returnVisible,true);}
 function assertClassicNavigation(kind,before,state,placement){
@@ -151,10 +171,11 @@ async function run(ctx){
    const records=[await fixture.open(base+'/page/0/',0),await fixture.open(base+'/page/1/',1)];await fixture.setLayout(records);part.initial=await grid();part.identitiesBefore=await Promise.all(records.map(fixture.identity));
    facts.stage='classic-navigation';const classic={cases:[]};part.classic=classic;
    for(const kind of ['link','blank-link','window-open','new-tab','top-tab']){
-    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?{before:await js('('+capacity.readback.toString()+')()'),idsBefore:[...beforeIds].sort()}:undefined;
+    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?{before:await js('('+capacity.readback.toString()+')()')}:undefined;
+    if(placement)placement.idsBefore=logicalTabIds(browser.state(),placement.before);
     const input=['link','blank-link','window-open'].includes(kind)?await click(kind==='link'?'#ordinary-link':kind==='blank-link'?'#new-tab-link':'#window-open-link',records[0]):await click(kind==='new-tab'?'#new-tab':'.tab-item[data-tab="'+records[1].id+'"] .tab-title');let state;
     await until(async()=>{state=await grid();return state.classicTabId&&(kind!=='top-tab'||state.classicTabId===records[1].id);},'native641 classic '+kind);
-    if(placement){placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=[...browser.tabs.keys()].sort();}assertClassicNavigation(kind,before,state,placement);
+    if(placement){placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=logicalTabIds(browser.state(),placement.before);}assertClassicNavigation(kind,before,state,placement);
     const active=state.classicTabId;for(const page of browser.tabs.values())if(!beforeIds.has(page.id))fixture.created.push({id:page.id,index:2,desk:fixture.bank.active,page});
     let committed;const linkedIndex={link:3,'blank-link':2,'window-open':5}[kind];
     if(kind==='new-tab'){assert.equal(state.panes[0].home.visible,true);assert.equal(state.panes[0].home.search,true);assert.equal(state.panes[0].home.favorites,true);}
@@ -164,8 +185,8 @@ async function run(ctx){
     if(placement){
      // After observing the real three-pane return, reset only this fixture's
      // new tab and layout before the independent native split/reorder case.
-     await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);await until(()=>!browser.tabs.has(active),'owned new tab closes');await fixture.setLayout(records);
-     placement.cleanup={closedId:active,idsAfter:[...browser.tabs.keys()].sort(),grid:await grid(),identities:await Promise.all(records.map(fixture.identity))};
+     await js(`MouseTest.mutateDesktopTabs('close-tab',{id:${JSON.stringify(active)}})`);await until(()=>!logicalTabIds(browser.state(),placement.before).includes(active),'owned new tab closes');await fixture.setLayout(records);
+     placement.cleanup={closedId:active,idsAfter:logicalTabIds(browser.state(),placement.before),grid:await grid(),identities:await Promise.all(records.map(fixture.identity))};
      assert.deepEqual(placement.cleanup.idsAfter,placement.idsBefore);sameGrid(before,placement.cleanup.grid);for(let i=0;i<records.length;i++)fixture.assertIdentity(part.identitiesBefore[i],placement.cleanup.identities[i]);
     }
    }
@@ -209,4 +230,4 @@ async function run(ctx){
  if(error){console.error('MOUSE_641_WORKSPACE_FAIL',error.stack);return exit(1);}console.log(read?'MOUSE_641_WORKSPACE_NATIVE_PASS':'MOUSE_641_WORKSPACE_WRITE_PASS');return exit(0);
 }
 module.exports=run;
-module.exports.fixtures={inputProbe,textInputReadback,enterShellText,classicDocumentReadback,waitClassicNativePage,gridReadback,surfaceReadback,libraryReadback,sameGrid,assertClassic,assertClassicNavigation};
+module.exports.fixtures={inputProbe,textInputReadback,enterShellText,classicDocumentReadback,waitClassicNativePage,gridReadback,surfaceReadback,libraryReadback,logicalTabIds,sameGrid,assertClassic,assertClassicNavigation};

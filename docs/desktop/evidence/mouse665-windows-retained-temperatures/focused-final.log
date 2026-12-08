@@ -1,0 +1,13 @@
+test_637_process_original_log_input_pixel_and_typed_guards (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_637_process_original_log_input_pixel_and_typed_guards) ... ok
+test_637_rehashed_originals_still_reject_cold_map_cleanup_and_geometry_corruption (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_637_rehashed_originals_still_reject_cold_map_cleanup_and_geometry_corruption) ... ok
+test_actual_642_presets_native_route_order_and_complete_cold_map (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_actual_642_presets_native_route_order_and_complete_cold_map) ... ok
+test_actual_controls_and_literal_producer_readiness_use_selected_theme (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_actual_controls_and_literal_producer_readiness_use_selected_theme) ... ok
+test_bound_637_write_read_native_inputs_original_pngs_and_flat_cleanup (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_bound_637_write_read_native_inputs_original_pngs_and_flat_cleanup) ... ok
+test_complete_map_and_legacy_mutations_cannot_hide_behind_selected_controls (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_complete_map_and_legacy_mutations_cannot_hide_behind_selected_controls) ... ok
+test_temperature_and_control_numbers_reject_boolean_float_and_string_aliases (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_temperature_and_control_numbers_reject_boolean_float_and_string_aliases) ... ok
+test_update_presentation_selected_map_remains_strict_in_both_themes (test_mouse665_windows_retained_temperatures.RetainedTemperatures.test_update_presentation_selected_map_remains_strict_in_both_themes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.461s
+
+OK

@@ -1,0 +1,14 @@
+test_case_points_are_derived_from_actual_edges_not_a_retargeted_flat_pixel (test_mouse664_native_entrypoints.ChromeEdgesReader.test_case_points_are_derived_from_actual_edges_not_a_retargeted_flat_pixel) ... ok
+test_exact_48_theme_mode_dpr_definition_cases_required (test_mouse664_native_entrypoints.ChromeEdgesReader.test_exact_48_theme_mode_dpr_definition_cases_required) ... ok
+test_matching_json_claims_cannot_hide_seams_invisible_tabs_flat_gradients_or_tinted_default (test_mouse664_native_entrypoints.ChromeEdgesReader.test_matching_json_claims_cannot_hide_seams_invisible_tabs_flat_gradients_or_tinted_default) ... ok
+test_raw_png_pixels_and_crc_are_recomputed_before_sample_acceptance (test_mouse664_native_entrypoints.ChromeEdgesReader.test_raw_png_pixels_and_crc_are_recomputed_before_sample_acceptance) ... ok
+test_source_run_every_loaded_css_and_honest_renderer_boundary_required (test_mouse664_native_entrypoints.ChromeEdgesReader.test_source_run_every_loaded_css_and_honest_renderer_boundary_required) ... ok
+test_storage_definition_and_selected_text_are_not_replaced_to_make_pixels_pass (test_mouse664_native_entrypoints.ChromeEdgesReader.test_storage_definition_and_selected_text_are_not_replaced_to_make_pixels_pass) ... ok
+test_scenario_functions_require_current_source_or_publisher_and_reject_old_branch (test_mouse664_native_entrypoints.Mac64Entrypoints.test_scenario_functions_require_current_source_or_publisher_and_reject_old_branch) ... ok
+test_successor_reader_fingerprints_retain_old_source_and_include_new_entrypoints (test_mouse664_native_entrypoints.Mac64Entrypoints.test_successor_reader_fingerprints_retain_old_source_and_include_new_entrypoints) ... ok
+test_versions_are_bound_in_executed_functions_not_only_wrapper_exports (test_mouse664_native_entrypoints.Mac64Entrypoints.test_versions_are_bound_in_executed_functions_not_only_wrapper_exports) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 7.076s
+
+OK

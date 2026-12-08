@@ -1,0 +1,74 @@
+{
+  "head": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+  "tests": [
+    {
+      "label": "node",
+      "command": [
+        "node",
+        "--test",
+        "desktop/mouse-665-windows-owner.test.cjs",
+        "desktop/mouse-665-windows-account-acceptance.test.cjs",
+        "desktop/mouse-665-windows-account-smoke.test.cjs",
+        "desktop/mouse-settings-ui.test.cjs",
+        "desktop/mouse-page-tone.test.cjs",
+        "desktop/mouse-page-theme.test.cjs",
+        "desktop/mouse-windows-chrome-material.test.cjs",
+        "desktop/mouse-config-sync.test.cjs",
+        "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+        "desktop/mouse-665-theme-tones.test.cjs",
+        "desktop/mouse665-windows-build.test.cjs"
+      ],
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/mouse65-windows-temperature-after-node.log",
+        "size": 15692,
+        "sha256": "3a268543f07f8e329ad6a9dbd3c2eae26e83b29dd9b7b3e4f6e6b50b865b654b"
+      }
+    },
+    {
+      "label": "reader",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_mouse665_windows_theme_temperatures.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "log": {
+        "path": "/tmp/mouse65-windows-temperature-after-reader.log",
+        "size": 2356,
+        "sha256": "2dab6b08c3f3f869c28f45aa54d92544f78e2eb9cc0af4042f8767b889a1e369"
+      }
+    },
+    {
+      "label": "owners",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_mouse665_windows_owner*.py",
+        "-v"
+      ],
+      "exitCode": 1,
+      "log": {
+        "path": "/tmp/mouse65-windows-temperature-after-owners.log",
+        "size": 5152,
+        "sha256": "383ffc2957c7cc72db67ee12073143123e68fc5d3943d2fe24092d4d9df50082"
+      }
+    }
+  ],
+  "allTrackedDesktopToolsSharedBytesUnchangedAcrossRun": true,
+  "changedDuringRun": [],
+  "runtimeExecution": "portable Linux; no installed Windows, native CI, build, refs or publication"
+}

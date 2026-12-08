@@ -23,14 +23,23 @@ test('owner startup distinguishes a new installation, signed restart and explici
  for(const [mode,value]of [['write',{welcome:null,avatar:receipt}],['read',{welcome:receipt,avatar:null}],['read',{welcome:null,avatar:receipt}],['guest-read',{welcome:receipt,avatar:receipt}],['guest-read',{welcome:null,avatar:null}],['other',{welcome:null,avatar:receipt}]])assert.throws(()=>assertStartup(mode,value));
 });
 
-test('actual Windows owner route seals surviving account pages after all installed presentation and menu helpers',async()=>{
- const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-owner-smoke.cjs'),'utf8'),start=source.indexOf("   const fullscreen=mode==='write'?"),end=source.indexOf('\n  }\n  result.passed=true;',start);assert.ok(start>=0&&end>start);
- for(const mode of ['write','read']){
-  const calls=[],common={owned:true},active={receipt:{sealed:'cold'}},passwords={passed:true};let views=0;
-  const context={mode,common,active,passwords,base:{mode},startup:{welcome:null,avatar:null},assert,require:name=>async value=>{assert.equal(value,common);assert.ok(['./mouse-665-windows-fullscreen-smoke.cjs','./mouse-665-windows-gesture-smoke.cjs','./mouse-665-windows-system-menu-capture-smoke.cjs'].includes(name));calls.push(name);views++;return{passed:true};},account:async value=>{assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,phase:'finish'});calls.push('seal');return{receipt:{sealed:views}};}};
-  const result=await vm.runInNewContext('(async()=>{let result;'+source.slice(start,end)+'return result;})()',context);
-  if(mode==='write'){assert.deepEqual(calls,['./mouse-665-windows-fullscreen-smoke.cjs','./mouse-665-windows-gesture-smoke.cjs','./mouse-665-windows-system-menu-capture-smoke.cjs','seal']);assert.equal(result.checks.account.sealed,3);assert.equal(result.checks.gestures.passed,true);assert.equal(result.checks.fullscreen.passed,true);assert.equal(result.checks.systemMenu.passed,true);}
-  else{assert.deepEqual(calls,[]);assert.equal(result.checks.account,active.receipt);assert.equal(Object.hasOwn(result.checks,'gestures'),false);}
+test('actual Windows owner checks cold temperatures before vault UI and seals only after live temperature verification',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-owner-smoke.cjs'),'utf8'),start=source.indexOf("   let themeTemperatures="),end=source.indexOf('\n  }\n  result.passed=true;',start);assert.ok(start>=0&&end>start);
+ for(const mode of ['write','read'])for(const failTemperature of [false,true]){
+  const calls=[],common={owned:true},active={receipt:{sealed:'cold'},accountKey:'transient-only'};let views=0;
+  const context={mode,common,active,base:{mode},startup:{welcome:null,avatar:null},assert,require:name=>async value=>{
+   const kind=name.match(/windows-(.+)-smoke/)[1];calls.push(kind);
+   if(kind==='theme-temperatures'){assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,accountReceipt:active.receipt});if(failTemperature)throw Error('temperature failed');}
+   else if(kind==='passwords'){assert.equal(value.actualAccountKey,'transient-only');}
+   else assert.equal(value,common);
+   views++;return{passed:true};
+  },account:async value=>{assert.deepEqual(JSON.parse(JSON.stringify(value)),{...common,phase:'finish'});calls.push('seal');return{receipt:{sealed:views}};}};
+  const run=()=>vm.runInNewContext('(async()=>{let result;'+source.slice(start,end)+'return result;})()',context);
+  if(failTemperature){await assert.rejects(run(),/temperature failed/);assert.equal(calls.includes('seal'),false);continue;}
+  const result=await run();
+  if(mode==='write'){assert.deepEqual(calls,['passwords','fullscreen','gesture','system-menu-capture','theme-temperatures','seal']);assert.equal(result.checks.account.sealed,5);assert.equal(result.checks.systemMenu.passed,true);}
+  else{assert.deepEqual(calls,['theme-temperatures','passwords']);assert.equal(result.checks.account,active.receipt);assert.equal(Object.hasOwn(result.checks,'gestures'),false);}
+  assert.equal(result.checks.themeTemperatures.passed,true);assert.equal(Object.hasOwn(active,'accountKey'),false);
  }
 });
 

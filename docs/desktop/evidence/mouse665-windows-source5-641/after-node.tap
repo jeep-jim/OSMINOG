@@ -1,0 +1,125 @@
+TAP version 13
+# Subtest: Windows shortcut posts literal Ctrl+T once and observes the ordinary menu even without renderer keydown
+ok 1 - Windows shortcut posts literal Ctrl+T once and observes the ordinary menu even without renderer keydown
+  ---
+  duration_ms: 5.39263
+  type: 'test'
+  ...
+# Subtest: one posted shortcut waits for its asynchronous menu delivery without another input or command
+ok 2 - one posted shortcut waits for its asynchronous menu delivery without another input or command
+  ---
+  duration_ms: 1.890142
+  type: 'test'
+  ...
+# Subtest: native refusal, missing menu, a foreign action or duplicate menu cannot pass and always detach observers
+ok 3 - native refusal, missing menu, a foreign action or duplicate menu cannot pass and always detach observers
+  ---
+  duration_ms: 8.141578
+  type: 'test'
+  ...
+# Subtest: actual production placement fills the new tab, grows to twelve, and retains the thirteenth outside
+ok 4 - actual production placement fills the new tab, grows to twelve, and retains the thirteenth outside
+  ---
+  duration_ms: 11.813671
+  type: 'test'
+  ...
+# Subtest: the producer rejects the legacy outside auto-fill and any changes to pinned content or its geometry
+ok 5 - the producer rejects the legacy outside auto-fill and any changes to pinned content or its geometry
+  ---
+  duration_ms: 1.557964
+  type: 'test'
+  ...
+# Subtest: Windows capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map
+ok 6 - Windows capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map
+  ---
+  duration_ms: 10.28205
+  type: 'test'
+  ...
+# Subtest: Windows capacity cleanup refuses original IDs and a changed room or profile before closing anything
+ok 7 - Windows capacity cleanup refuses original IDs and a changed room or profile before closing anything
+  ---
+  duration_ms: 7.365646
+  type: 'test'
+  ...
+# Subtest: Windows capacity cleanup rejects an acknowledged close that leaves its logical start tab present
+ok 8 - Windows capacity cleanup rejects an acknowledged close that leaves its logical start tab present
+  ---
+  duration_ms: 1.924884
+  type: 'test'
+  ...
+# Subtest: retained641 literal collectors include the real internal start owner and preserve every other room
+not ok 9 - retained641 literal collectors include the real internal start owner and preserve every other room
+  ---
+  duration_ms: 18.589537
+  type: 'test'
+  location: '/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:122:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Active native state and full room membership agree
+    
+    [
+      'c1e3a7a5-28c0-4f6b-be43-35ffe656aae3',
+      'retained-0',
+      'retained-1'
+    ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'c1e3a7a5-28c0-4f6b-be43-35ffe656aae3'
+    1: 'retained-0'
+    2: 'retained-1'
+  actual:
+    0: 'c1e3a7a5-28c0-4f6b-be43-35ffe656aae3'
+    1: 'retained-0'
+    2: 'retained-1'
+  operator: 'deepStrictEqual'
+  stack: |-
+    logicalTabIds (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-retained-641-workspace-smoke.cjs:108:9)
+    eval (eval at <anonymous> (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:127:22), <anonymous>:4:38)
+    async TestContext.<anonymous> (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:131:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: retained641 logical membership refuses mixed ownership, duplicate IDs and incomplete active-room snapshots
+not ok 10 - retained641 logical membership refuses mixed ownership, duplicate IDs and incomplete active-room snapshots
+  ---
+  duration_ms: 2.852164
+  type: 'test'
+  location: '/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:143:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Active native state and full room membership agree
+    
+    [
+      'b793051b-038b-4306-9f44-0951662dd744',
+      'retained-0',
+      'retained-1'
+    ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'b793051b-038b-4306-9f44-0951662dd744'
+    1: 'retained-0'
+    2: 'retained-1'
+  actual:
+    0: 'b793051b-038b-4306-9f44-0951662dd744'
+    1: 'retained-0'
+    2: 'retained-1'
+  operator: 'deepStrictEqual'
+  stack: |-
+    logicalTabIds (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-retained-641-workspace-smoke.cjs:108:9)
+    TestContext.<anonymous> (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:145:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 8
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301.70502

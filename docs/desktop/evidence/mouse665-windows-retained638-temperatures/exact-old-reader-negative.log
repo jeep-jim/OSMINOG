@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/mouse665-windows-retained-638-acceptance.py", line 225, in verify_tone
+    APPEARANCE_KEYS = {'theme', 'choice', 'effective', 'appearance', 'stored', 'zoom'}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-windows-retained638-temperatures/tools/mouse665-windows-retained-638-acceptance.py", line 32, in need
+    if not condition:
+        ^^^^^^^^^^^^^^
+ValueError: Mouse638: tone was not selected at an endpoint

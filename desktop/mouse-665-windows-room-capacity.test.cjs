@@ -100,3 +100,57 @@ test('Windows capacity cleanup rejects an acknowledged close that leaves its log
  await assert.rejects(closeCreatedTabs({browser:f.browser,created:new Set([id]),original:f.original,close:async()=>{calls++;return true;}}),/must be closed through its ordinary desktop action/);
  assert.equal(calls,1);assert.equal(f.service.tabs.has(id),true);assert.equal(f.browser.tabs.size,3);
 });
+
+async function installedClassicMembership(){
+ const f=await installedStartOwnership(),{DesktopBank}=require('./mouse-desktops.cjs'),bank=new DesktopBank(undefined,{},'win32');
+ for(const [index,page]of f.pages.entries())bank.assign(page.id,index===2?'desk-4':'desk-3');
+ const rawState=f.browser.state.bind(f.browser);f.browser.mouseAssignDesk=id=>bank.assign(id,bank.active);
+ // Use the real room-state wrapper as well as the real internal start owner.
+ // The native/IPC boundary stays synthetic; neither Map is replaced by IDs.
+ const source=fs.readFileSync(require.resolve('./mouse-desktops.cjs'),'utf8'),begin=source.indexOf(' function state(){const raw=rawLiveState();'),end=source.indexOf('\n browser.state=state;',begin);
+ assert.ok(begin>=0&&end>begin);
+ f.browser.state=new Function('rawLiveState','bank','stateEpoch','let stateRevision=0;'+source.slice(begin,end)+';return state;')(
+  ()=>{const value=structuredClone(rawState());bank.reconcile(value.tabs);return value;},bank,'owned-classic-start-map');
+ bank.select('desk-4');const foreign=(await f.browser.command('open',{url:'mouse://start'})).id;
+ bank.select('desk-3');const outside=(await f.browser.command('open',{url:'mouse://start'})).id;
+ const model={desktopId:bank.active,tree:L.preset(2),slots:{p1:f.pages[0].id,p2:f.pages[1].id},pinnedPanes:{},active:'p1',classicTabId:''},workspace={width:1200,height:740,gap:6};
+ const read=()=>{const state=f.browser.state(),ids=state.tabs.map(tab=>tab.id).sort(),main=state.tabs.filter(tab=>tab.lane!=='side').map(tab=>tab.id).sort(),placed=Object.values(model.slots).filter(Boolean).sort();return structuredClone({desktopId:model.desktopId,epoch:state.snapshot.epoch,tree:model.tree,slots:model.slots,pins:model.pinnedPanes,active:model.active,classic:model.classicTabId,ids,main,placed,outside:main.filter(id=>!placed.includes(id)),count:main.length-placed.length,header:model.classicTabId?main:placed,view:model.classicTabId?'classic':'grid',home:!!model.classicTabId,workspace});};
+ const grid=value=>structuredClone({tree:value.tree,slots:value.slots,pinnedPanes:value.pins,desktopId:value.desktopId,active:value.active,classicTabId:value.classic,mode:value.view,returnVisible:!!value.classic,panes:value.classic?[{id:'p0',view:'classic'}]:L.leaves(value.tree).map(id=>({id,view:'grid'}))});
+ return{...f,bank,foreign,outside,model,read,grid,async open(){const result=await f.browser.command('open',{url:'mouse://start'});model.state=f.browser.state();const next=Room.newPlacement(model,L,result.id,workspace);assert.ok(next);Object.assign(model,next,{classicTabId:result.id});return result.id;}};
+}
+
+test('retained641 literal collectors include the real internal start owner and preserve every other room',async()=>{
+ const f=await installedClassicMembership(),file=require.resolve('./mouse-665-windows-retained-641-workspace-smoke.cjs'),source=fs.readFileSync(file,'utf8'),retained=require(file).fixtures;
+ const begin=source.indexOf('    const before=await grid(),beforeIds='),end=source.indexOf('    const input=',begin),afterBegin=source.indexOf('    if(placement){placement.after=',end),afterEnd=source.indexOf('    const active=',afterBegin);
+ assert.ok(begin>=0&&end>begin&&afterBegin>end&&afterEnd>afterBegin);
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const collectBefore=new AsyncFunction('grid','browser','js','kind','require','logicalTabIds',source.slice(begin,end)+';return {before,beforeIds,capacity,placement};');
+ const runAfter=new AsyncFunction('browser','js','placement','capacity','state','before','kind','assertClassicNavigation','logicalTabIds',source.slice(afterBegin,afterEnd));
+ const beforeValue=f.read(),beforeGlobal=f.browser.state().desktops.items.flatMap(room=>room.tabs.map(tab=>tab.id)).sort(),nativeBefore=[...f.browser.tabs.entries()];
+ assert.ok(beforeGlobal.includes(f.foreign)&&beforeGlobal.includes(f.pages[2].id));assert.ok(!beforeValue.ids.includes(f.foreign)&&!beforeValue.ids.includes(f.pages[2].id),'The actual renderer state filters the other room');
+ const context=await collectBefore(()=>f.grid(beforeValue),f.browser,async()=>beforeValue,'new-tab',require,retained.logicalTabIds),active=await f.open(),afterValue=f.read(),state=f.grid(afterValue);
+ assert.equal(f.browser.tabs.has(active),false);assert.equal(f.service.tabs.has(active),true,'The ordinary start owner retains the new logical tab without a WebContents');
+ await runAfter(f.browser,async()=>afterValue,context.placement,context.capacity,state,context.before,'new-tab',retained.assertClassicNavigation,retained.logicalTabIds);
+ assert.deepEqual(context.placement.idsBefore,beforeGlobal);assert.deepEqual(context.placement.idsAfter,[...beforeGlobal,active].sort());assert.deepEqual([...f.browser.tabs.entries()],nativeBefore);
+ const predicate=source.match(/await until\(\(\)=>([^\n]+?),'owned new tab closes'\)/)?.[1],cleanup=source.match(/placement\.cleanup=\{closedId:active,idsAfter:([^\n]+?),grid:await grid\(\)/)?.[1];assert.ok(predicate&&cleanup);
+ const closed=new Function('browser','active','placement','logicalTabIds','return '+predicate),cleanupIds=new Function('browser','placement','logicalTabIds','return '+cleanup);
+ assert.equal(closed(f.browser,active,context.placement,retained.logicalTabIds),false,'A missing native-map entry is not a closed start tab');
+ await f.browser.command('close',{id:active});assert.equal(closed(f.browser,active,context.placement,retained.logicalTabIds),true);
+ assert.deepEqual(cleanupIds(f.browser,context.placement,retained.logicalTabIds),beforeGlobal);assert.deepEqual([...f.browser.tabs.entries()],nativeBefore);
+ assert.equal(f.service.tabs.has(f.foreign),true);assert.equal(f.service.tabs.has(f.outside),true);
+});
+
+test('retained641 logical membership refuses mixed ownership, duplicate IDs and incomplete active-room snapshots',async()=>{
+ const f=await installedClassicMembership(),{logicalTabIds}=require('./mouse-665-windows-retained-641-workspace-smoke.cjs').fixtures,owner=f.read(),initial=f.browser.state();
+ assert.deepEqual(logicalTabIds(initial,owner),initial.desktops.items.flatMap(room=>room.tabs.map(tab=>tab.id)).sort());
+ const active=value=>value.desktops.items.find(room=>room.id===value.desktopId),other=value=>value.desktops.items.find(room=>room.id==='desk-4');
+ for(const change of [
+  value=>value.snapshot.epoch='another-profile',value=>value.desktopId='desk-4',value=>value.desktops.active='desk-4',
+  value=>value.desktops.items=[],value=>value.desktops.items.push(structuredClone(value.desktops.items[0])),
+  value=>value.desktops.items[0].id='',value=>active(value).active=1,value=>other(value).active=true,
+  value=>active(value).tabs[0].id='',value=>active(value).tabs.push({...active(value).tabs[0]}),
+  value=>other(value).tabs.push({...active(value).tabs[0]}),value=>value.tabs.pop(),value=>value.tabs.push({...value.tabs[0]}),
+  value=>active(value).tabs.pop(),
+ ]){const bad=structuredClone(initial);change(bad);assert.throws(()=>logicalTabIds(bad,owner),assert.AssertionError);}
+ const foreign=structuredClone(owner);foreign.epoch='';assert.throws(()=>logicalTabIds(initial,foreign),assert.AssertionError);
+});

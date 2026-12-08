@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "purpose": "Actual Windows65 Source5 retained641 failure and bounded logical-membership correction",
+  "status": "LOCAL_FIX_VERIFIED_NATIVE_PENDING",
+  "source": {
+    "sha": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "runId": "48024764129",
+    "attempt": "1",
+    "wholeConclusion": "failure",
+    "branch": "mouse/windows65-session-continuity",
+    "workflowId": 445037273,
+    "workflowPath": ".github/workflows/mouse-windows-ui65.yml"
+  },
+  "jobs": [
+    {
+      "id": 147334552609,
+      "name": "Mouse65 Windows renderer and retained profile contracts",
+      "conclusion": "success"
+    },
+    {
+      "id": 147334553163,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "conclusion": "success"
+    },
+    {
+      "id": 147340476117,
+      "name": "Mouse65 installed Windows x64 editing tools",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147345007559,
+      "name": "Mouse65 installed Windows x64 modern runner",
+      "conclusion": "skipped"
+    }
+  ],
+  "firstFailure": {
+    "stage": "classic-navigation",
+    "assertion": "Only the ordinary new tab is created",
+    "producer": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+    "line": 102,
+    "missingLogicalTabId": "c5b33777-94e0-4a2b-b680-b32eae6a4f57",
+    "completedClassicCases": [
+      "link",
+      "blank-link",
+      "window-open"
+    ],
+    "originalRawSha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6"
+  },
+  "originalArchive": {
+    "artifactId": 16152371907,
+    "path": "/tmp/mouse65-windows-source5-failure/native.zip",
+    "size": 24734884,
+    "sha256": "22178e3dc0fb62a40bba9bf0c315840e31e20aab23f863f72f582c8c1f784bda",
+    "members": 297,
+    "originalManifest": "native-artifact-proof.json",
+    "unchangedHashRechecked": true,
+    "redownloaded": false,
+    "rewritten": false
+  },
+  "fix": {
+    "commit": "117802c2fb17e7245fce6c1989dbd3106bd16a2a",
+    "soleParent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "tree": "46690196bca829a806b710fe0cfd5d9e99f6c9d0",
+    "scope": "scope.json",
+    "oldTestsRetained": 8,
+    "newTests": 2,
+    "historicalAndPairedReaderUnchanged": true,
+    "workflowUnchanged": true,
+    "productRuntimeUnchanged": true
+  },
+  "controls": {
+    "originalNegative": {
+      "record": "original-negative-final.json",
+      "exitCode": 1,
+      "sameAssertion": true
+    },
+    "candidateNode": {
+      "record": "after-node-final.json",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    "unchangedPairedReader": {
+      "record": "after-reader.json",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0
+    },
+    "firstPositiveFixtureFailureRetained": {
+      "record": "after-node.json",
+      "tests": 10,
+      "pass": 8,
+      "fail": 2,
+      "cause": "Cross-VM array prototype mismatch; fixed only in the test boundary"
+    }
+  },
+  "independentReview": {
+    "path": "independent-peer.json",
+    "verdict": "SCOPED_APPROVE",
+    "nativeAcceptance": false
+  },
+  "limits": {
+    "installedNativeFixVerified": false,
+    "physicalUserDeviceVerified": false,
+    "sourceRetryPerformed": false,
+    "remoteRefChanged": false,
+    "publicationPerformed": false,
+    "fullMandatoryPortablePreflightRepeatedHere": false
+  },
+  "files": [
+    {
+      "path": "github-run.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/closing-run.json",
+      "size": 12948,
+      "sha256": "11579d7f0412501e4524679d5e7729e0f2ad602b407b9e1c9fd5df54a8bd30d3",
+      "kind": "original-source5"
+    },
+    {
+      "path": "github-jobs.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/closing-jobs.json",
+      "size": 11040,
+      "sha256": "69f36ff33b9a69200b6dc41a30aca90ae73e5b2bc476ee1b57abc2bc982bfe8b",
+      "kind": "original-source5"
+    },
+    {
+      "path": "github-artifacts.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/artifacts.json",
+      "size": 2526,
+      "sha256": "ec98ae6ff24d3c37dcf7033b9f101f6278c893f25f1cbc7a0f8b4107640a6983",
+      "kind": "original-source5"
+    },
+    {
+      "path": "github-source-commit.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/source-commit.json",
+      "size": 2435,
+      "sha256": "1d09f02d6181d572d64e92ed2b1ae1865a97c5b4c5ce991e8c18c7806c272b69",
+      "kind": "original-source5"
+    },
+    {
+      "path": "windows-primary.log",
+      "origin": "/tmp/mouse65-windows-source5-failure/primary-job.log",
+      "size": 110802,
+      "sha256": "9af0f1e0a566576dbcddde1a85eb5c00ef4c3db88234d53e52bc9dbefbea7e5f",
+      "kind": "original-source5"
+    },
+    {
+      "path": "native-artifact-proof.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/native-artifact-proof.json",
+      "size": 86415,
+      "sha256": "9e39ac1a21a1888a2eedde360ce0a28dd3e0e64aadbb65718e9c4503732146d2",
+      "kind": "original-source5"
+    },
+    {
+      "path": "native-summary.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/summary.json",
+      "size": 319782,
+      "sha256": "024923109f178d2e038f7c1690d4cb80ee26283ac488ee2dbbf164dfa712392c",
+      "kind": "original-source5"
+    },
+    {
+      "path": "retained-verification.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-windows-verification.json",
+      "size": 7228,
+      "sha256": "6611b1849b2aa3e58d239e29a840c4d5f77215a461be6799d9f3ad7afbfabf79",
+      "kind": "original-source5"
+    },
+    {
+      "path": "mouse-641-workspace.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-workspace.json",
+      "size": 56971,
+      "sha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6",
+      "kind": "original-source5"
+    },
+    {
+      "path": "mouse-641-workspace-write.log",
+      "origin": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-workspace-write.log",
+      "size": 5146,
+      "sha256": "8ff509180a73c3af7759fdb6820d588b3cce4709205eb0e039bb741757d723b2",
+      "kind": "original-source5"
+    },
+    {
+      "path": "mouse-631-workspace641-write-geometry.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-631-workspace641-write-geometry.json",
+      "size": 1874,
+      "sha256": "ecc1b703cf0160cfb369938db4cd28389541080d6786d2bdf6a305373a17d144",
+      "kind": "original-source5"
+    },
+    {
+      "path": "mouse-641-http-write.json",
+      "origin": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-http-write.json",
+      "size": 20210,
+      "sha256": "a28ffc7ce2b5db7bd209bb077ff1d625b0fbd79cc5d8133859191eea15f3bdba",
+      "kind": "original-source5"
+    },
+    {
+      "path": "actual-source-bindings.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/actual-source-bindings.json",
+      "size": 1539,
+      "sha256": "7f3be6dece87cdce494262324bd00a05c69f31eee3ccca147165747761a833a9",
+      "kind": "local-control"
+    },
+    {
+      "path": "after-node-final.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/after-node-final.json",
+      "size": 559,
+      "sha256": "b2e920b452e137b7e74e5588f7cca1339e3713130afe1d886625bdd17924855a",
+      "kind": "local-control"
+    },
+    {
+      "path": "after-node-final.tap",
+      "origin": "/mouse65-artifacts/source6-641-proof/after-node-final.tap",
+      "size": 2836,
+      "sha256": "e769a714f43f1ff33e8988d4248eea070b6f2eee9f8f9041c569646672242a20",
+      "kind": "local-control"
+    },
+    {
+      "path": "after-node.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/after-node.json",
+      "size": 381,
+      "sha256": "49d3bd5b78452c777a204fcacbeffbe0eb7b314de4b8299960bc2cba2f686010",
+      "kind": "local-control"
+    },
+    {
+      "path": "after-node.tap",
+      "origin": "/mouse65-artifacts/source6-641-proof/after-node.tap",
+      "size": 4964,
+      "sha256": "f845467e24e8a6ade52292d1f3639ce3463d1bc6c53e66021bd282f62404e983",
+      "kind": "local-control"
+    },
+    {
+      "path": "after-reader.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/after-reader.json",
+      "size": 439,
+      "sha256": "b5bf178030e1b80354d6a75bbeab42f8da9396a0600d92bf4ead8522a1beea04",
+      "kind": "local-control"
+    },
+    {
+      "path": "after-reader.log",
+      "origin": "/mouse65-artifacts/source6-641-proof/after-reader.log",
+      "size": 2672,
+      "sha256": "9ae30cebb9ecb87ca3d9e49268ac57153bc7cb525757c7651dd49ca3107829e0",
+      "kind": "local-control"
+    },
+    {
+      "path": "original-negative-complete.tap",
+      "origin": "/mouse65-artifacts/source6-641-proof/original-negative-complete.tap",
+      "size": 1576,
+      "sha256": "c09c79d6f87372b72fc501f39e49d289e1a09ae2140944600bb79ba9774d1295",
+      "kind": "local-control"
+    },
+    {
+      "path": "original-negative-final.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/original-negative-final.json",
+      "size": 861,
+      "sha256": "6b30b968c334f19387ac959fef91be765549ec1cbe77e7eb6cfc6c92487ac0ce",
+      "kind": "local-control"
+    },
+    {
+      "path": "original-negative-final.tap",
+      "origin": "/mouse65-artifacts/source6-641-proof/original-negative-final.tap",
+      "size": 1576,
+      "sha256": "58a685083d9302cbf41667ece42483719541675d5d2614d87bbcf32eef905036",
+      "kind": "local-control"
+    },
+    {
+      "path": "original-negative.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/original-negative.json",
+      "size": 768,
+      "sha256": "9d92ac097a1ce5bd993b7e9855f33dcc8af29c43d3e4528d256b1e5e71984f22",
+      "kind": "local-control"
+    },
+    {
+      "path": "original-negative.tap",
+      "origin": "/mouse65-artifacts/source6-641-proof/original-negative.tap",
+      "size": 1495,
+      "sha256": "ff4bc8d648962840167a4a251efd41e8325c0b71bb773457a1fe5aaabdede088",
+      "kind": "local-control"
+    },
+    {
+      "path": "runtime.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/runtime.json",
+      "size": 766,
+      "sha256": "a537c3ac46ce425a1eeac04fc8492c9259ffd3936876e26b2bd35a69226f8d69",
+      "kind": "local-control"
+    },
+    {
+      "path": "scope.json",
+      "origin": "/mouse65-artifacts/source6-641-proof/scope.json",
+      "size": 1618,
+      "sha256": "9cd68ec9fb2285b268c6cf53273545b433a4c97e49c02aefc07ec741cb5ba90d",
+      "kind": "local-control"
+    },
+    {
+      "path": "independent-peer.json",
+      "origin": "/mouse65-artifacts/windows65-641-peer-ikoz2853/peer.json",
+      "size": 10088,
+      "sha256": "6074953199a89adc062451597a3b3ee063c4c1705e675a465ac6bd067eb57f7f",
+      "kind": "independent-read-only-review"
+    },
+    {
+      "path": "README.md",
+      "size": 6963,
+      "sha256": "57b727455b7e9189126affbadf1699de14c9f34aae09471f23947b91a0ca138b",
+      "kind": "explanation"
+    }
+  ]
+}

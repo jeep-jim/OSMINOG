@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "scope": "Portable retained638 temperature pair; no native/CI/ref/build action",
+  "root": "/tmp/mouse65-windows-retained638-temperatures",
+  "originalSource": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "localRuntimeReference": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+  "originals": {
+    "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs": {
+      "file": "original-mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "bytes": 30138,
+      "sha256": "058240839175d7cf412e98607f2c48266760c2a15060f13c5fddb23a73ca9d26"
+    },
+    "tools/mouse665-windows-retained-638-acceptance.py": {
+      "file": "original-mouse665-windows-retained-638-acceptance.py",
+      "bytes": 41321,
+      "sha256": "542cc8aaeb6426f5c01cd0881fd273fe8cced7edc68ed06b3dd31306e819bfcf"
+    }
+  },
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,pathlib; p=pathlib.Path('tools/test_mouse665_windows_retained638_temperatures.py'); s=importlib.util.spec_from_file_location('controls',p); T=importlib.util.module_from_spec(s); s.loader.exec_module(T); T.portable('/tmp/mouse65-retained638-temperature-proof-0wepgcw_/original-mouse-665-windows-retained-638-feedback-smoke.cjs')"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "elapsedMs": 254,
+      "log": "exact-old-producer-negative.log",
+      "bytes": 525,
+      "sha256": "7e303ca971d21feec9cddbf6f029a02b72fc313f1243161047047d758d6d7350"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import importlib.util,pathlib; p=pathlib.Path('tools/test_mouse665_windows_retained638_temperatures.py'); s=importlib.util.spec_from_file_location('controls',p); T=importlib.util.module_from_spec(s); s.loader.exec_module(T); import types; old=types.ModuleType('exact_old638'); old.__file__=str(pathlib.Path('tools/mouse665-windows-retained-638-acceptance.py').resolve()); exec(compile(pathlib.Path('/tmp/mouse65-retained638-temperature-proof-0wepgcw_/original-mouse665-windows-retained-638-acceptance.py').read_text(),old.__file__,'exec'),old.__dict__); rows,files,capture,receipt=T.tone_case(); observed=receipt['appearance']; receipt['appearance']={'theme':observed['theme'],**observed['appearance']}; old.verify_tone(files.__getitem__,receipt,{capture['filename']:capture})"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "elapsedMs": 331,
+      "log": "exact-old-reader-negative.log",
+      "bytes": 607,
+      "sha256": "4ecc3d406b359a62ba197c587ac85cdd24b38895afb153bd7af42b7b8da48833"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "elapsedMs": 60,
+      "log": "changed-js-syntax.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(),filename=p) for p in ['tools/mouse665-windows-retained-638-acceptance.py', 'tools/test_mouse665_windows_retained638_temperatures.py']]; print('Both changed Python files parsed')"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "elapsedMs": 44,
+      "log": "changed-python-syntax.log",
+      "bytes": 33,
+      "sha256": "a6f2ccdbac450310282fe57fb617977a15313da1160ae89524dc00d56271b7c0"
+    }
+  ],
+  "unchangedReaderFunctions": [
+    "version_for",
+    "need",
+    "rgb",
+    "image",
+    "close",
+    "point",
+    "capture",
+    "verify_probe",
+    "native_geometry",
+    "verify_grid",
+    "css_region",
+    "verify_newtab",
+    "verify_input",
+    "verify_webstore_runtime",
+    "verify_webstore_install_control",
+    "verify_webstore",
+    "main"
+  ],
+  "unchangedJsFunctions": [
+    "focus",
+    "click",
+    "key",
+    "parkPointer",
+    "layout",
+    "capture",
+    "gridCapture",
+    "drag",
+    "newTabCapture"
+  ],
+  "unchangedTonePixelBody": true,
+  "onlyToneCaptureChange": "appearance readback line",
+  "budgetsUnchanged": {
+    "writeMs": 360000,
+    "readMs": 180000,
+    "captureAttempts": 6,
+    "captureReadMs": 4500,
+    "captureProbeTolerance": 3
+  },
+  "newTestAutoDiscovered": "tools/test_mouse665_windows_retained638_temperatures.py"
+}

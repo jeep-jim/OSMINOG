@@ -1,0 +1,36 @@
+✖ retained641 literal collectors include the real internal start owner and preserve every other room (37.137816ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.425697
+
+✖ failing tests:
+
+test at desktop/mouse-665-windows-room-capacity.test.cjs:122:1
+✖ retained641 literal collectors include the real internal start owner and preserve every other room (37.137816ms)
+  AssertionError [ERR_ASSERTION]: Only the ordinary new tab is created
+  + actual - expected
+  
+    [
+  -   '63ebe1f7-6205-4070-ab13-6ae3564e80e3',
+      'retained-0',
+      'retained-1',
+      'retained-2'
+    ]
+  
+      at assertClassicNavigation (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-retained-641-workspace-smoke.cjs:102:9)
+      at eval (eval at <anonymous> (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:128:17), <anonymous>:3:136)
+      at async TestContext.<anonymous> (/mouse65-artifacts/source6-windows-641/desktop/mouse-665-windows-room-capacity.test.cjs:133:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'retained-0', 'retained-1', 'retained-2' ],
+    expected: [ '63ebe1f7-6205-4070-ab13-6ae3564e80e3', 'retained-0', 'retained-1', 'retained-2' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

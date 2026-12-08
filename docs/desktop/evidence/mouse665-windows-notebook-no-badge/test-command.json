@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "node",
+    "--test-reporter=tap",
+    "--test",
+    "mouse-notebook-core.test.cjs",
+    "mouse-notebook.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/windows65-notebook-no-badge/desktop",
+  "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+  "exitCode": 0,
+  "log": "notebook-core-tests.log",
+  "bytes": 7830,
+  "sha256": "c8c46913b544703c7509dd51f82cb727261b371f88a65d6fecf99390dc525d99"
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "base": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=retained641 literal collectors",
+    "desktop/mouse-665-windows-room-capacity.test.cjs"
+  ],
+  "cwd": "/mouse65-artifacts/source6-windows-641",
+  "exitCode": 1,
+  "producerSha256": "f2d4a8449e0acfd55b07ad207751fff17aab21d635f80413e7d84471d357484e",
+  "testSha256": "cf285ee32e1f1d4202dab98faa3e87b72f3f493e15fdfac3e67fd9ee092345ed",
+  "log": {
+    "path": "/mouse65-artifacts/source6-641-proof/original-negative-complete.tap",
+    "size": 1576,
+    "sha256": "c09c79d6f87372b72fc501f39e49d289e1a09ae2140944600bb79ba9774d1295"
+  },
+  "failure": "Only the ordinary new tab is created",
+  "native": false
+}

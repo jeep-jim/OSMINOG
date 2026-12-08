@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "baseSource": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "localRuntimeDependency": "59bfda49e172d7869953a3b78f4dca4ec0136c14",
+  "node": "v24.22.3",
+  "python": "3.12.16",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "runs": [
+    {
+      "file": "original-637-selected-readiness.log",
+      "bytes": 211,
+      "sha256": "f4ceb1c503b72f094b0b9c44b71e772eafa6c7728927e5836d2f767ba8fc1bf7",
+      "outcome": "expected actual caller refusal"
+    },
+    {
+      "file": "original-637-flat-assertion.log",
+      "bytes": 666,
+      "sha256": "0225b76eff34138889e12719a3b58873f93a3fedd2b3b7076622cf10bc5237cb",
+      "outcome": "expected original flat-model assertion failure"
+    },
+    {
+      "file": "original-642-color-readback.log",
+      "bytes": 251,
+      "sha256": "b8ae7ccece7008bc0cc304267b85e578c75cd6184e25af67e2a025bb1af2ffae",
+      "outcome": "expected original omitted-theme color mismatch"
+    },
+    {
+      "file": "original-642-reader.log",
+      "bytes": 856,
+      "sha256": "a9983d19e0e4533ed3d942bba6a15996da089f0d5d7644caf9605e1f2f19ec13",
+      "outcome": "expected original global-tone reader refusal"
+    },
+    {
+      "file": "focused-final.log",
+      "bytes": 1828,
+      "sha256": "d79565c933c8baad4eb4c7c92ac987d28a72a1815c24fd0dc1866d6526a3afc8",
+      "outcome": "8 tests passed"
+    },
+    {
+      "file": "retained-runtime-contracts.log",
+      "bytes": 1706,
+      "sha256": "b3d4df9c507b1e67bacd9e19e58d7f84292c3fe37978023db6af63fa595bca91",
+      "outcome": "13 tests passed; spec-format log caused author wrapper marker mismatch"
+    },
+    {
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "--test",
+        "mouse-665-theme-tones.test.cjs",
+        "mouse-637-update-ui-smoke.test.cjs"
+      ],
+      "cwd": "/tmp/mouse65-windows-retained-temperatures/desktop",
+      "file": "retained-runtime-contracts-tap.log",
+      "bytes": 3754,
+      "sha256": "5dd28e2f8415e73afd3b53d1ff4b67ddbd5a82d0e722351b668b61fa5e1d9d6e",
+      "exitCode": 0,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "mouse-665-windows-retained-637-features-smoke.cjs"
+      ],
+      "exitCode": 0,
+      "outputBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "mouse-665-windows-retained-637-update-ui-smoke.cjs"
+      ],
+      "exitCode": 0,
+      "outputBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "mouse-665-windows-retained-642-controls-smoke.cjs"
+      ],
+      "exitCode": 0,
+      "outputBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "AST parse four changed Python modules",
+      "status": "PASS"
+    }
+  ],
+  "boundary": "Portable Linux/Node24 controls and independent reader tests only; no installed Windows, SDK compilation, native input or package acceptance claim. Initial test-harness construction errors were fixed before final focus run. First author evidence script rejected the successful13-test spec log because it looked for a TAP-only marker; original log retained and one13-test run used explicit TAP."
+}

@@ -223,8 +223,10 @@ def drive(executable, mode, output, environment, summary):
     need(guard.empty(), 'installed owner executable already has a live process before this launch')
     created_after = FILETIME_EPOCH + time.time_ns() // 100
     started = time.monotonic()
+    deadline_at = time.time_ns() // 1000000 + (840000 if mode == 'write' else 240000)
+    phase_environment = {**environment, 'MOUSE_665_OWNER_PHASE_DEADLINE': str(deadline_at)}
     with log.open('x', encoding='utf-8') as stream:
-        child = subprocess.Popen([str(executable), flag], cwd=output, env=environment, stdout=stream, stderr=subprocess.STDOUT)
+        child = subprocess.Popen([str(executable), flag], cwd=output, env=phase_environment, stdout=stream, stderr=subprocess.STDOUT)
         try:
             deadline = started + (840 if mode == 'write' else 240)
             while time.monotonic() < deadline:
@@ -248,7 +250,7 @@ def drive(executable, mode, output, environment, summary):
             else: raise RuntimeError('owner/relaunch process acknowledgement exceeded its fixed deadline')
             need(child.wait(timeout=5) == 0, 'actual initial process exit differs')
             completed = True
-            return {'pid': child.pid, 'exitCode': child.returncode, 'flag': flag, 'log': log.name, 'logSha256': digest(log),
+            return {'pid': child.pid, 'exitCode': child.returncode, 'flag': flag, 'deadlineAt': deadline_at, 'log': log.name, 'logSha256': digest(log),
                     'elapsedMs': round((time.monotonic() - started) * 1000), 'phases': list(phases), 'observedPids': {key: value[0]['pid'] for key, value in seen.items()}}
         finally:
             try:

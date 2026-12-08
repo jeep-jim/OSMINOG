@@ -1,0 +1,9 @@
+AssertionError [ERR_ASSERTION]: original omitted-theme whiteColor differs
++ actual - expected
+
++ '#D4D4D4'
+- '#FEF7EE'
+
+    at capture ([eval]:78:1234)
+    at async eval (eval at <anonymous> ([eval]:80:46), <anonymous>:4:84)
+    at async [eval]:80:40

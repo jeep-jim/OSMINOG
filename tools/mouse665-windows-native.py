@@ -158,6 +158,7 @@ def verify_retained(directory, target, arch, candidate, executable_hash, source_
              and wrapper.get('installerBytes') == candidate['size'] and wrapper.get('installerSha256') == candidate['sha256']
              and set(wrapper.get('checks', {})) == WINDOWS_CHECKS, 'complete retained Windows installation gates missing')
         need(wrapper['checks']['installation'].get('executableSha256') == executable_hash, 'Windows install executable binding differs')
+        load('mouse665-windows-retained-637-appearance-evidence.py', source_tree).verify(raw, wrapper['checks']['features637'], expected_platform=target, expected_arch=arch)
         load('mouse665-windows-display-evidence.py', source_tree).verify(
             directory, wrapper['checks']['displayPreparation'], Path(source_tree) / 'tools/mouse665-windows-display.ps1')
         for phase, value in wrapper['checks'].items():
