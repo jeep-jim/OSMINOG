@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Новый приоритет владельца: исправить сохранение входа, живых комнат/вкладок, паролей и настоящий fullscreen; опубликовать сначала Mac, затем Windows.** [Текущая задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичная база Mac6.0.64/Windows6.0.56 сохранена. Windows64: историю/CI сохранить; публикацию отложить до Mac65 и переноса исправлений.
+08.12.2026 KRAT. **Новый приоритет владельца: исправить сохранение входа, живых комнат/вкладок, паролей, fullscreen и полосы вкладок; опубликовать сначала Mac, затем Windows.** [Текущая задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичная база Mac6.0.64/Windows6.0.56 сохранена. Windows64: историю/CI сохранить; публикацию отложить до Mac65 и переноса исправлений.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
