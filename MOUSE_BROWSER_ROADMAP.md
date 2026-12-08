@@ -8,7 +8,7 @@ Mac65 Source14 0852c806/[48002259008/1](https://github.com/jeep-jim/OSMINOG/acti
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65 Source2 efd8b966/[47991081000/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47991081000): FAIL641. До Source3: menu reader; palette/Rect перенесены в WIP. Publisher P3/R сохранены; Win56, NOT_READY.
+Windows65 Source2 efd8b966: FAIL641. До Source3 — clock fix [0a4e5b22](https://github.com/jeep-jim/OSMINOG/commit/0a4e5b22ca59304de43aa90703e29c9ed7893a38). Publisher77 в работе. Win56, NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
