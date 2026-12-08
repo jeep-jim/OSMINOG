@@ -322,6 +322,11 @@ def native_update_exits_verified(facts, target_platform=None, expected_uid=None)
                and result[key].get('quit') is True for key in ('oldLifecycle', 'newLifecycle'))
 
 
+def different_profile_processes(before, after):
+    """Legacy default; the dedicated Windows64 runner binds kernel instances."""
+    return before['pid'] != after['pid']
+
+
 def transition(candidate, root, output, node, facts):
     selected = U.BASELINES[sys.platform]
     baseline = selected['appimage'] if sys.platform == 'linux' else selected
@@ -397,7 +402,7 @@ def transition(candidate, root, output, node, facts):
         if sys.platform == 'darwin':
             facts['keychainScope']['newReadBeforeRestore'] = True
         before, after = facts['oldWrite']['result'], facts['newRead']['result']
-        U.require(before['pid'] != after['pid'], 'Current636 update reused the writer native process')
+        U.require(different_profile_processes(before, after), 'Current636 update reused the writer native process')
         U.require(before['profile'] == after['profile'], 'Actual updater did not retain the real636 profile')
         U.require(sentinel.is_file() and not sentinel.is_symlink() and sentinel.read_bytes() == sentinel_bytes,
                   'Actual updater changed the owned profile sentinel')

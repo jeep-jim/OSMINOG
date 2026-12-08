@@ -25,6 +25,7 @@ def load(name):
 U = load('mouse664-windows-upgrade.py')
 base = load('mouse656-update-button.py')
 base.U, base.SOURCE = U, U.BASELINES['win32']['source']
+base.different_profile_processes = U.different_profile_processes
 base.KEYCHAIN_BOUNDARY = 'unreachable: Windows64 only'
 UPDATER_BLOB = U.UPDATER_BLOB
 native_update_exits_verified = base.native_update_exits_verified

@@ -2,7 +2,9 @@
 """CI-only native input and automatically relaunched Mouse window evidence.
 
 One JSON argument: action click|witness-quit, absolute profile/executable,
-ownerSentinel {name,sha256}, pid+x+y for click, excludePid for witness-quit.
+ownerSentinel {name,sha256}, pid+x+y for click, excludePid for legacy witness-quit.
+Current Windows64 callers supply exact ownerScope and kernel identity tuples;
+their identity action only observes the requested live owned process.
 stdout is one JSON result. This helper never starts, kills or terminates Mouse.
 """
 from __future__ import annotations
@@ -25,6 +27,7 @@ import sys
 import time
 
 SENTINEL = 'mouse637-update-owner.txt'
+WINDOWS64_OWNER = {'platform': 'win32', 'version': '6.0.64'}
 
 
 def require(condition, message):
@@ -39,8 +42,47 @@ def same_path(actual, expected):
         return False
 
 
+def current_windows_owner(value):
+    if 'ownerScope' not in value:
+        return False
+    require(type(value['ownerScope']) is dict and value['ownerScope'] == WINDOWS64_OWNER,
+            'Exact current Windows64 owner scope is required')
+    return True
+
+
+def windows_identity(value):
+    require(type(value) is dict and set(value) == {'pid', 'creationTime100ns', 'userSID'},
+            'Exact Windows process identity tuple is required')
+    require(type(value['pid']) is int and 0 < value['pid'] <= 0xffffffff,
+            'Windows identity PID must be a positive DWORD')
+    creation = value['creationTime100ns']
+    require(type(creation) is str and re.fullmatch(r'[1-9][0-9]{0,19}', creation) is not None
+            and int(creation) <= 0xffffffffffffffff,
+            'Windows creation time must be an exact positive FILETIME decimal string')
+    sid = value['userSID']
+    require(type(sid) is str and len(sid) <= 184 and re.fullmatch(r'S-1-[0-9]+(?:-[0-9]+){1,15}', sid) is not None,
+            'Windows identity must contain the observed user SID')
+    return value
+
+
+def windows_process(process):
+    require(type(process) is dict and process.get('sameUser') is True,
+            'Native Windows process lacks same-user ownership')
+    identity = windows_identity(process.get('identity'))
+    require(type(process.get('pid')) is int and process['pid'] == identity['pid']
+            and process.get('userSID') == identity['userSID']
+            and type(process.get('executable')) is str and bool(process['executable']),
+            'Native Windows process differs from its kernel identity')
+    return identity
+
+
 def configuration(value, environment):
-    require(isinstance(value, dict) and value.get('action') in ('click', 'witness-quit'), 'Unknown native update action')
+    require(isinstance(value, dict) and value.get('action') in ('click', 'witness-quit', 'identity'), 'Unknown native update action')
+    current = current_windows_owner(value)
+    require(not current or sys.platform == 'win32', 'Current Windows64 identity requires the actual Windows host')
+    require(value['action'] != 'identity' or current, 'Read-only identity requires the current Windows64 owner')
+    require(current or not any(key in value for key in ('expectedIdentity', 'excludeIdentity')),
+            'Kernel identity requests cannot fall back to the legacy contract')
     require(environment.get('CI') == 'true', 'Native update input is restricted to CI')
     profile, executable = Path(value.get('profile', '')), Path(value.get('executable', ''))
     require(profile.is_absolute() and executable.is_absolute(), 'Profile and executable must be absolute')
@@ -62,21 +104,45 @@ def configuration(value, environment):
         number = result.get(field, default)
         require(type(number) is int and 100 <= number <= 20000, 'Native update ' + field + ' must be bounded by 20000 ms')
         result[field] = number
-    if value['action'] == 'click':
+    if value['action'] in ('click', 'identity'):
         require(type(value.get('pid')) is int and value['pid'] > 0 and value['pid'] != os.getpid(), 'Exact application PID required for click')
+        if current:
+            require(value['pid'] <= 0xffffffff, 'Current application PID must fit a DWORD')
+    if value['action'] == 'click':
         for axis in ('x', 'y'):
             require(type(value.get(axis)) in (int, float) and math.isfinite(value[axis]), 'Native click coordinates must be finite')
-    else:
+    elif not current:
         require(type(value.get('excludePid')) is int and value['excludePid'] > 0, 'Predecessor PID must be excluded from relaunch evidence')
+    if current:
+        require('excludePid' not in value, 'Current Windows64 excludes process instances, never a numeric PID')
+        if value['action'] == 'click':
+            require(windows_identity(value.get('expectedIdentity'))['pid'] == value['pid'],
+                    'Expected Windows click identity differs from the exact child PID')
+            require('excludeIdentity' not in value, 'Click cannot carry a relaunch exclusion')
+        elif value['action'] == 'witness-quit':
+            windows_identity(value.get('excludeIdentity'))
+            require('expectedIdentity' not in value, 'Relaunch witness cannot carry a predecessor click identity')
+        else:
+            require(not any(key in value for key in ('expectedIdentity', 'excludeIdentity', 'x', 'y')),
+                    'Read-only identity cannot request native input or relaunch exclusion')
     return result
 
 
 def choose_window(rows, config):
     """Reject ambiguity and unbound native surfaces before sending any input."""
+    current = current_windows_owner(config)
     accepted = []
     for row in rows:
         process, window = row['process'], row['window']
-        if process['pid'] == config.get('excludePid') or (config['action'] == 'click' and process['pid'] != config['pid']):
+        if current:
+            if config['action'] == 'click' and process['pid'] != config['pid']:
+                continue
+            identity = windows_process(process)
+            if config['action'] == 'witness-quit' and identity == config['excludeIdentity']:
+                continue
+            if config['action'] == 'click':
+                require(identity == config['expectedIdentity'], 'Native click target is a different Windows process instance')
+        elif process['pid'] == config.get('excludePid') or (config['action'] == 'click' and process['pid'] != config['pid']):
             continue
         require(process.get('sameUser') is True and process.get('identity'), 'Native process lacks same-user stable identity')
         require(window.get('pid') == process['pid'] and window.get('visible') is True, 'Native window is not owned by the observed process')
@@ -88,6 +154,10 @@ def choose_window(rows, config):
         accepted.append(row)
     if not accepted:
         return None
+    if current:
+        require(len({(row['process']['identity']['pid'], row['process']['identity']['creationTime100ns'],
+                      row['process']['identity']['userSID']) for row in accepted}) == 1,
+                'Multiple matching Windows process instances; refusing input')
     require(len({row['process']['pid'] for row in accepted}) == 1, 'Multiple matching native Mouse processes; refusing input')
     # Menus/tooltips are excluded by the OS backend. Use the largest real main
     # window if the same application also owns a smaller top-level surface.
@@ -528,6 +598,8 @@ class WindowsNative:
         self.kernel.OpenProcess.argtypes, self.kernel.OpenProcess.restype = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE
         self.kernel.CloseHandle.argtypes = [wintypes.HANDLE]
         self.kernel.GetProcessTimes.argtypes, self.kernel.GetProcessTimes.restype = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4, wintypes.BOOL
+        self.kernel.GetProcessId.argtypes, self.kernel.GetProcessId.restype = [wintypes.HANDLE], wintypes.DWORD
+        self.kernel.QueryFullProcessImageNameW.argtypes, self.kernel.QueryFullProcessImageNameW.restype = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)], wintypes.BOOL
         self.kernel.WaitForSingleObject.argtypes, self.kernel.WaitForSingleObject.restype = [wintypes.HANDLE, wintypes.DWORD], wintypes.DWORD
         self.kernel.GetExitCodeProcess.argtypes, self.kernel.GetExitCodeProcess.restype = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)], wintypes.BOOL
         self.kernel.GetCurrentThreadId.restype = wintypes.DWORD
@@ -564,6 +636,14 @@ class WindowsNative:
             self.kernel.CloseHandle(token)
 
     def identity(self, pid):
+        if current_windows_owner(self.config):
+            handle = self.kernel.OpenProcess(0x100000 | 0x1000, False, pid)
+            if not handle:
+                return None
+            try:
+                return self._owned_identity(handle, pid)
+            finally:
+                self.kernel.CloseHandle(handle)
         actual = self.existing.process_image(pid)
         if not self.existing.same_executable_path(actual, Path(self.config['executable'])):
             return None
@@ -579,6 +659,57 @@ class WindowsNative:
                     'identity': {'pid': pid, 'creationTime100ns': str((creation.dwHighDateTime << 32) | creation.dwLowDateTime), 'userSID': sid}}
         finally:
             self.kernel.CloseHandle(handle)
+
+    def _owned_identity(self, handle, pid):
+        """Read the image, SID and exact creation time from one live handle."""
+        status = self.kernel.WaitForSingleObject(handle, 0)
+        require(status in (0, 258), 'Cannot determine whether the owned Windows process is live')
+        if status == 0:
+            return None
+        require(self.kernel.GetProcessId(handle) == pid, 'Windows handle belongs to another PID')
+        length = wintypes.DWORD(32768)
+        name = ctypes.create_unicode_buffer(length.value)
+        require(self.kernel.QueryFullProcessImageNameW(handle, 0, name, ctypes.byref(length)),
+                'Cannot read the owned process executable from its identity handle')
+        actual = name.value
+        if not self.existing.same_executable_path(actual, Path(self.config['executable'])):
+            return None
+        sid = self._sid(handle)
+        require(sid == self.user_sid, 'Native Windows process belongs to another user')
+        creation, exit_time, kernel_time, user_time = (wintypes.FILETIME() for _ in range(4))
+        require(self.kernel.GetProcessTimes(handle, ctypes.byref(creation), ctypes.byref(exit_time),
+                                            ctypes.byref(kernel_time), ctypes.byref(user_time)),
+                'Cannot read native process creation identity')
+        process = {'pid': pid, 'executable': actual, 'sameUser': True, 'userSID': sid,
+                   'identity': {'pid': pid, 'creationTime100ns': str((creation.dwHighDateTime << 32) | creation.dwLowDateTime),
+                                'userSID': sid}}
+        windows_process(process)
+        status = self.kernel.WaitForSingleObject(handle, 0)
+        require(status in (0, 258), 'Cannot recheck whether the owned Windows process is live')
+        return process if status == 258 else None
+
+    def begin_input(self, process):
+        """Keep the validated current process object alive through native input."""
+        require(current_windows_owner(self.config), 'Held input identity requires current Windows64 scope')
+        expected = windows_process(process)
+        require(process['pid'] not in self.handles, 'Windows input identity is already held')
+        handle = self.kernel.OpenProcess(0x100000 | 0x1000, False, process['pid'])
+        require(handle, 'Cannot hold the owned Windows input process')
+        try:
+            current = self._owned_identity(handle, process['pid'])
+            require(current is not None and current['identity'] == expected,
+                    'Windows process identity changed before its input handle was held')
+            self.handles[process['pid']] = handle
+        except BaseException:
+            self.kernel.CloseHandle(handle)
+            raise
+
+    def verify_input(self, process):
+        handle = self.handles.get(process['pid'])
+        require(handle, 'Current Windows native input has no held process identity')
+        current = self._owned_identity(handle, process['pid'])
+        require(current is not None and current['identity'] == windows_process(process),
+                'Held Windows process identity changed or exited before native input')
 
     def windows(self):
         rows = []
@@ -616,6 +747,9 @@ class WindowsNative:
             self.existing.native_input('click', [str(round(x)), str(round(y))])
 
     def begin_exit(self, process):
+        if current_windows_owner(self.config):
+            self.verify_input(process)
+            return
         handle = self.kernel.OpenProcess(0x100000 | 0x1000, False, process['pid'])
         require(handle, 'Cannot observe native Windows process exit')
         self.handles[process['pid']] = handle
@@ -667,6 +801,22 @@ def execute(config, environment=None, backend=None, clock=time.monotonic, pause=
     facts = {'schema': 1, 'action': config['action'], 'ok': False, 'platform': backend.platform, 'profile': config['profile'],
              'expectedExecutable': config['executable'], 'sentinelSha256': config['ownerSentinel']['sha256'], 'terminationUsed': False}
     try:
+        current_owner = current_windows_owner(config)
+        if current_owner:
+            require(backend.platform == 'win32', 'Current Windows64 identity cannot use another native backend')
+            facts['ownerScope'] = dict(WINDOWS64_OWNER)
+            if config['action'] != 'identity':
+                supplied = config['expectedIdentity'] if config['action'] == 'click' else config['excludeIdentity']
+                require(supplied['userSID'] == backend.user_sid, 'Requested Windows identity belongs to another user')
+        if config['action'] == 'identity':
+            process = backend.identity(config['pid'])
+            require(process is not None, 'Exact owned Windows child is no longer live')
+            windows_process(process)
+            require(process['pid'] == config['pid'] and process['userSID'] == backend.user_sid
+                    and same_path(process['executable'], config['executable']),
+                    'Read-only Windows process differs from the exact owned child')
+            facts.update(process=process, ok=True)
+            return facts
         deadline, row = started + config['timeoutMs'] / 1000, None
         while clock() < deadline:
             row = choose_window(backend.windows(), config)
@@ -679,6 +829,10 @@ def execute(config, environment=None, backend=None, clock=time.monotonic, pause=
         require(current is not None and current['identity'] == process['identity'], 'Native process identity changed before input')
         if backend.platform != 'linux':
             require(same_path(process['executable'], config['executable']), 'Native executable differs from exact installed target')
+        if current_owner:
+            windows_process(current)
+            require(current.get('executable') == process.get('executable'), 'Current Windows executable changed before input')
+            backend.begin_input(process)
         facts.update(process=process, window=window)
         focused = backend.focus(process, window)
         require(focused is True, 'Native foreground was not verified')
@@ -688,6 +842,8 @@ def execute(config, environment=None, backend=None, clock=time.monotonic, pause=
             x, y, bounds = config['x'], config['y'], window['bounds']
             require(bounds['x'] <= x < bounds['x'] + bounds['width'] and bounds['y'] <= y < bounds['y'] + bounds['height'],
                     'Native click lies outside the owned window')
+            if current_owner:
+                backend.verify_input(process)
             backend.click(x, y)
             facts['nativeInput'].update(x=x, y=y)
         else:

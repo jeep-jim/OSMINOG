@@ -6,6 +6,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs');
 const path=require('node:path'),http=require('node:http'),net=require('node:net');
 const cp=require('node:child_process'),crypto=require('node:crypto');
+const {WINDOWS_PROCESS_SCOPE,validateWindowsProcessIdentity,validateWindowsProcessLifecycle,assertWindowsProcessReplacement,captureWindowsProcessIdentity}=require('./mouse664-windows-profile-upgrade.cjs');
 const {nativeHitTarget}=require(sync.existsSync(path.join(__dirname,'mouse-smoke-hit-target.cjs'))?'./mouse-smoke-hit-target.cjs':'../desktop/mouse-smoke-hit-target.cjs');
 const CASES={win32:{'6.0.56':{source:'c258f519821f5d3240463145c27f5c893dbf83a2',size:123386906,sha256:'baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a'}}};
 function versionFor(platform,from=process.env.MOUSE_664_WINDOWS_FROM_VERSION||({win32:'6.0.56'}[platform])){
@@ -190,7 +191,7 @@ async function main(input){
  async function until(read,label,ms=20000){const stop=Math.min(deadline,Date.now()+ms);let last;while(Date.now()<stop){try{last=await read();if(last)return last;}catch(error){last=error.message;}await sleep(100);}throw Error(label+': '+JSON.stringify(last));}
  let fixture,profileFixture,child,log,client,closed=false,exited;
  async function native(config){
-  const args=[path.join(__dirname,'mouse-637-update-window.py'),JSON.stringify({...config,profile:input.profile,executable:input.executable,packageFormat:input.packageFormat,output:input.output,ownerSentinel:input.ownerSentinel,timeoutMs:20000,quitTimeoutMs:20000})];
+  const args=[path.join(__dirname,'mouse-637-update-window.py'),JSON.stringify({...config,ownerScope:WINDOWS_PROCESS_SCOPE,profile:input.profile,executable:input.executable,packageFormat:input.packageFormat,output:input.output,ownerSentinel:input.ownerSentinel,timeoutMs:20000,quitTimeoutMs:20000})];
   return new Promise((resolve,reject)=>{const proc=cp.spawn(input.python,args,{env:{...process.env,CI:'true',MOUSE_TEST_PROFILE:input.profile},stdio:['ignore','pipe','pipe']});let out='',err='';
    const timer=setTimeout(()=>{proc.kill();reject(Error('Native update window helper exceeded its bounded deadline'));},Math.min(45000,Math.max(1,deadline-Date.now())));
    proc.stdout.on('data',x=>{out+=x;if(out.length>2*1024*1024)proc.kill();});proc.stderr.on('data',x=>{err+=x;if(err.length>65536)proc.kill();});
@@ -200,6 +201,8 @@ async function main(input){
  try{
   const st=await fs.lstat(input.candidate.path);assert.ok(st.isFile()&&!st.isSymbolicLink());assert.equal(st.size,input.candidate.size);assert.equal(await digest(input.candidate.path),input.candidate.sha256);
   const prior=JSON.parse(await fs.readFile(input.state,'utf8'));assert.equal(prior.version,FROM);assert.ok(Number.isSafeInteger(prior.pid)&&prior.pid>0);facts.previousWriterPid=prior.pid;
+  validateWindowsProcessIdentity(prior.processIdentity,input,prior.pid);validateWindowsProcessLifecycle(prior.nativeExit,prior.processLifecycle);
+  facts.previousWriterIdentity=prior.processIdentity;facts.previousWriterExit=prior.nativeExit;facts.previousWriterLifecycle=prior.processLifecycle;
   assert.ok(Number.isSafeInteger(prior.port)&&prior.port>0);assert.equal(prior.origin,'http://127.0.0.1:'+prior.port);
   profileFixture=http.createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><title>Mouse637 preserved profile fixture</title><h1>Local profile upgrade</h1><input id="value"><script>document.querySelector("input").value=localStorage.getItem("mouse637upgrade")||""</script>');});
   await new Promise((resolve,reject)=>{profileFixture.once('error',reject);profileFixture.listen(prior.port,'127.0.0.1',resolve);});
@@ -217,13 +220,14 @@ async function main(input){
   const env={...process.env,CI:'true',MOUSE_TEST_PROFILE:input.profile};for(const key of ['ELECTRON_RUN_AS_NODE','APPIMAGE','APPDIR','GH_TOKEN','GITHUB_TOKEN','NODE_OPTIONS'])delete env[key];
   child=cp.spawn(input.executable,['--inspect=127.0.0.1:'+port],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
   exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{closed=true;resolve({code,signal});});});
+  const oldIdentity=await captureWindowsProcessIdentity(child,input,()=>!closed,native);assertWindowsProcessReplacement(prior,oldIdentity,input);
   facts.launcherPid=child.pid;facts.stage='predecessor-startup';await save();
   const target=await until(async()=>{assert.equal(closed,false,'Predecessor quit before update UI');const r=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1500)});assert.equal(r.ok,true);const rows=await r.json();assert.equal(rows.length,1);return rows[0];},'owned predecessor main inspector');
   client=await connect(target.webSocketDebuggerUrl);
   const rq="(globalThis.require||(process.mainModule&&process.mainModule.require.bind(process.mainModule)))";
   await until(()=>evaluate(client,`(async()=>{const e=${rq}('electron');if(!e.app.isReady())return false;const w=e.BaseWindow.getAllWindows().find(w=>!w.isDestroyed()&&w.webContents&&!w.webContents.isDestroyed()&&/\\/mouse\\/index\\.html$/.test(w.webContents.getURL()));if(!w)return false;return w.webContents.executeJavaScript('document.documentElement.dataset.mouseReady===\"true\"');})()`),'unchanged636 ready shell',40000);
   const code=fixtureTransport.toString()+'\n'+attachTransport.toString()+'\n('+injection.toString()+')('+JSON.stringify({profile:input.profile,fromVersion:FROM,updaterBlobSHA:UPDATER_BLOB,installerSha256:INSTALLER_SHA256,route:{[channels[process.platform]]:fixtureOrigin+'/channel',[input.candidate.url]:fixtureOrigin+'/package'}})+')';
-  facts.oldProcess=await evaluate(client,code);assert.equal(facts.oldProcess.version,FROM);assert.notEqual(facts.oldProcess.pid,prior.pid);assert.equal(facts.oldProcess.platform,process.platform);assert.equal(facts.oldProcess.arch,process.arch);assert.equal(facts.oldProcess.updaterBlobSHA,UPDATER_BLOB);assert.equal(facts.oldProcess.installerSha256,INSTALLER_SHA256);
+  facts.oldProcess=await evaluate(client,code);facts.oldProcess.nativeIdentity=oldIdentity;assert.equal(facts.oldProcess.version,FROM);assert.equal(facts.oldProcess.pid,child.pid);assert.equal(facts.oldProcess.platform,process.platform);assert.equal(facts.oldProcess.arch,process.arch);assert.equal(facts.oldProcess.updaterBlobSHA,UPDATER_BLOB);assert.equal(facts.oldProcess.installerSha256,INSTALLER_SHA256);
   const shell=expression=>evaluate(client,'__mouse637Button.win.webContents.executeJavaScript('+JSON.stringify(expression)+')');
   await shell(`(()=>{globalThis.__mouse637ButtonClicks=[];document.addEventListener('click',event=>{const node=event.target.closest('#settings-button,#settings-sidebar-update,#version-button,#update-download,#update-install');if(!node)return;const row={selector:'#'+node.id,trusted:event.isTrusted,type:event.type,button:event.button,x:event.clientX,y:event.clientY,at:Date.now()};__mouse637ButtonClicks.push(row);console.log('MOUSE_637_BUTTON_CLICK '+JSON.stringify(row));},true);return true;})()`);
   async function click(selector,{disconnect=false}={}){
@@ -242,7 +246,7 @@ async function main(input){
    if(macOperate){const geometry=await macOperate();preparation.target={...geometry,hit};point=macTargetPoint(geometry,hit,preparation.after);preparation.target.point=point;}
    else point=await evaluate(client,`(()=>{const e=${rq}('electron'),r=__mouse637Button.win.getContentBounds(),p={x:Math.round(r.x+${hit.x}),y:Math.round(r.y+${hit.y})};return process.platform==='win32'?e.screen.dipToScreenPoint(p):p;})()`);
    if(disconnect){await client.close();client=null;facts.inspectorClosedBeforeInstall=true;await save();}
-   const result=await native({action:'click',pid:facts.oldProcess.pid,x:point.x,y:point.y});assert.equal(result.ok,true);
+   const result=await native({action:'click',pid:facts.oldProcess.pid,expectedIdentity:oldIdentity.process.identity,x:point.x,y:point.y});validateWindowsProcessIdentity(result,input,facts.oldProcess.pid,'click');assert.deepEqual(result.process.identity,oldIdentity.process.identity,'Native click must retain the exact captured predecessor process');
    const row={selector,point,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',at:Date.now(),driver:result};facts.nativeInputs.push(row);
    if(preparation)row.geometry=preparation.target;
    if(!disconnect)row.event=await until(async()=>{const rows=await shell('__mouse637ButtonClicks');return rows.find(event=>event.selector===selector&&event.trusted===true&&event.button===0);},'trusted update click '+selector);
@@ -285,8 +289,8 @@ async function main(input){
   facts.acknowledgement.evidence={ready:await archive(PREFIX+'-ready.log',await fs.readFile(ready),32),
    startup:await archive(PREFIX+'-startup-ready.log',startup)};
   if(process.platform==='linux')assert.equal(await digest(input.executable),input.candidate.sha256);
-  facts.newProcess=await native({action:'witness-quit',excludePid:facts.oldProcess.pid,after:started,expectedVersion:TO});
-  assert.equal(facts.newProcess.ok,true);assert.ok(Number.isSafeInteger(facts.newProcess.process?.pid)&&facts.newProcess.process.pid>0);assert.notEqual(facts.newProcess.process.pid,facts.oldProcess.pid);assert.notEqual(facts.newProcess.process.pid,prior.pid);assert.equal(facts.newProcess.window?.visible,true);assert.equal(facts.newProcess.exit?.observed,true);assert.equal(facts.newProcess.exit?.graceful,true);
+  facts.newProcess=await native({action:'witness-quit',excludeIdentity:oldIdentity.process.identity,after:started,expectedVersion:TO});
+  assertWindowsProcessReplacement({pid:facts.oldProcess.pid,processIdentity:oldIdentity,nativeExit:facts.oldExit,processLifecycle:facts.oldLifecycle},facts.newProcess,input,'witness-quit');assertWindowsProcessReplacement(prior,facts.newProcess,input,'witness-quit');assert.equal(facts.newProcess.window?.visible,true);assert.equal(facts.newProcess.exit?.observed,true);assert.equal(facts.newProcess.exit?.graceful,true);assert.equal(facts.newProcess.exit?.exitCode,0);assert.equal(facts.newProcess.exit?.terminationUsed,false);
   const after=await fs.readFile(path.join(input.profile,'mouse-startup.log'),'utf8'),newReady=after.lastIndexOf('MOUSE_READY '+TO);assert.ok(newReady>=0&&after.slice(newReady).includes('MOUSE_EXIT_SAVED')&&after.slice(newReady).includes('MOUSE_APP_QUIT'));
   facts.newLifecycle={ready:true,exitSaved:true,quit:true,startupLogSha256:hash(after)};
   facts.newLifecycle.evidence=await archive(PREFIX+'-startup-quit.log',after);

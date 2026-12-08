@@ -23,6 +23,15 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def different_profile_processes(before, after):
+    """Legacy default; current platform wrappers may bind stable instances."""
+    return before['pid'] != after['pid']
+
+
+def different_lifecycle_processes(update, replacement, native, pids):
+    return len(set(pids)) == len(pids)
+
+
 def verify(directory, platform, previous, package):
     directory = Path(directory)
     U = load('mouse656-upgrade.py')
@@ -72,7 +81,7 @@ def verify(directory, platform, previous, package):
                      ('cookiePreserved', 'localStoragePreserved', 'bookmarkPreserved', 'tabPreserved', 'preferencesPreserved')),
                  'profile persistence assertion missing')
             pair.append(native)
-        need(pair[0]['pid'] != pair[1]['pid'] and pair[0]['profile'] == pair[1]['profile'], 'profile was read from another state or reused process')
+        need(different_profile_processes(pair[0], pair[1]) and pair[0]['profile'] == pair[1]['profile'], 'profile was read from another state or reused process')
         pids += [row['pid'] for row in pair]
     need(replacement.get('closedProfileUnchanged') is True and len(replacement.get('closedProfileSha256', '')) == 64,
          'replacement changed the closed profile')
@@ -133,7 +142,7 @@ def verify(directory, platform, previous, package):
     need(len(native.get('captures', [])) == 2, 'both actual available/downloaded UI captures required')
     process = native.get('newProcess', {}).get('process', {})
     pids += [old.get('pid'), process.get('pid')]
-    need(len(set(pids)) == len(pids) and all(type(pid) is int and pid > 0 for pid in pids), 'separate native lifecycle processes reused')
+    need(different_lifecycle_processes(update, replacement, native, pids) and all(type(pid) is int and pid > 0 for pid in pids), 'separate native lifecycle processes reused')
     uid = process.get('identity', {}).get('uid') if platform == 'darwin' else None
     need(platform != 'darwin' or type(uid) is int and uid >= 0, 'Mac process owner identity missing')
     need(B.native_update_exits_verified(update, target_platform=platform, expected_uid=uid), 'native updater/keychain lifecycle failed')

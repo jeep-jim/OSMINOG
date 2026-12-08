@@ -425,5 +425,300 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.64'
                 reader.compute(directory, directory / 'fixture.exe')
 
 
+
+    @staticmethod
+    def process_identity_fixture(reader, pids=(7444, 7444, 7444, 7444, 7444, 7444)):
+        # Complete controlled raw-reader fixture. Source32 actually reused7444,
+        # but ALL kernel times below are synthetic; no native verdict is claimed.
+        sid = 'S-1-5-21-111-222-333-1001'
+        package = {'name': 'Mouse-Browser-6.0.64-Windows-x64.exe', 'size': 9, 'sha256': 'f' * 64}
+        scopes = {}
+        for name in ('update', 'replacement'):
+            scopes[name] = {'profile': 'C:\\owned\\' + name + '\\profile',
+                            'expectedExecutable': 'C:\\owned\\' + name + '\\Mouse Browser.exe',
+                            'sentinelSha256': hashlib.sha256(name.encode()).hexdigest()}
+        def receipt(index, scope, action='identity'):
+            process = {'pid': pids[index], 'executable': scope['expectedExecutable'], 'sameUser': True,
+                       'userSID': sid, 'identity': {'pid': pids[index], 'userSID': sid,
+                       'creationTime100ns': str(134411702000000000 + index)}}
+            value = {'schema': 1, 'ok': True, 'action': action, 'platform': 'win32',
+                     'ownerScope': {'platform': 'win32', 'version': '6.0.64'},
+                     'terminationUsed': False, 'elapsedMs': 1, **scope, 'process': process}
+            if action != 'identity':
+                value.update(window={'pid': pids[index], 'visible': True,
+                                     'bounds': {'x': 0, 'y': 0, 'width': 1000, 'height': 700}},
+                             nativeInput={'backend': 'User32', 'coordinateSpace': 'physical-screen-pixels',
+                                          'action': action, 'foregroundVerified': True})
+            if action == 'witness-quit':
+                value['exit'] = {'observed': True, 'exitCode': 0, 'graceful': True,
+                                 'terminationUsed': False, 'method': 'production native quit accelerator'}
+            return value
+        def profile(index, scope, mode, version):
+            return {'ok': True, 'mode': mode, 'version': version, 'platform': 'win32', 'arch': 'x64',
+                    'pid': pids[index], 'launcherPid': pids[index],
+                    'nativeExit': {'code': 0, 'signal': None},
+                    'processLifecycle': {'exitSaved': True, 'quit': True},
+                    'processIdentity': receipt(index, scope),
+                    'profile': {'pageId': 'owned-page', 'url': 'http://127.0.0.1:8123/persisted',
+                                'tokenSha256': 'e' * 64, 'preferences': {'theme': 'dark'},
+                                'cookiePreserved': True, 'localStoragePreserved': True,
+                                'bookmarkPreserved': True, 'tabPreserved': True, 'preferencesPreserved': True}}
+        baseline = {**reader.U.BASELINES['win32'], 'url': reader.U.baseline_url(reader.U.BASELINES['win32'])}
+        reports = {}
+        for name, indices in (('update', (0, 1)), ('replacement', (2, 3))):
+            scope = scopes[name]
+            reports[name] = {'ok': True, 'fromVersion': '6.0.56', 'toVersion': '6.0.64',
+                'platform': 'win32', 'package': package, 'physicalUserDeviceVerified': False,
+                'differentProcesses': True, 'baseline': copy.deepcopy(baseline),
+                'ownerSentinel': {'name': 'mouse637-update-owner.txt', 'sha256': scope['sentinelSha256'],
+                                  'preserved': True},
+                'oldWrite': {'result': profile(indices[0], scope, 'write', '6.0.56')},
+                'newRead': {'result': profile(indices[1], scope, 'read', '6.0.64')}}
+        update, replacement = reports['update'], reports['replacement']
+        update.update(publicChannelDownloadVerified=False)
+        update['baseline']['updaterBlobSHA'] = reader.U.UPDATER_BLOB
+        replacement.update(closedProfileUnchanged=True, closedProfileSha256='d' * 64)
+        writer = update['oldWrite']['result']
+        predecessor = receipt(4, scopes['update'])
+        native = {'ok': True, 'stage': 'complete', 'fromVersion': '6.0.56', 'toVersion': '6.0.64',
+                  'platform': 'win32', 'arch': 'x64', 'launcherPid': pids[4],
+                  'previousWriterPid': writer['pid'],
+                  'previousWriterIdentity': copy.deepcopy(writer['processIdentity']),
+                  'previousWriterExit': copy.deepcopy(writer['nativeExit']),
+                  'previousWriterLifecycle': copy.deepcopy(writer['processLifecycle']),
+                  'oldProcess': {'version': '6.0.56', 'platform': 'win32', 'arch': 'x64',
+                                 'pid': pids[4], 'executable': scopes['update']['expectedExecutable'],
+                                 'profile': scopes['update']['profile'], 'packaged': True,
+                                 'updaterBlobSHA': reader.U.UPDATER_BLOB,
+                                 'installerSha256': reader.U.INSTALLER_SHA256,
+                                 'transportOnly': True, 'selectionUnchanged': True,
+                                 'verificationUnchanged': True, 'installerUnchanged': True,
+                                 'nativeIdentity': predecessor},
+                  'oldExit': {'code': 0, 'signal': None},
+                  'oldLifecycle': {'exitSaved': True, 'quit': True},
+                  'newProcess': receipt(5, scopes['update'], 'witness-quit'),
+                  'newLifecycle': {'ready': True, 'exitSaved': True, 'quit': True},
+                  'inspectorClosedBeforeInstall': True,
+                  'package': {**package, 'version': '6.0.64', 'url': 'http://127.0.0.1:8124/package'},
+                  'download': {'candidate': {'version': '6.0.64', 'hash': package['sha256'],
+                                            'size': package['size'], 'url': 'http://127.0.0.1:8124/package'}},
+                  'available': {'currentVersion': '6.0.56', 'availableVersion': '6.0.64', 'channel': 'static'},
+                  'downloaded': {'canInstall': True, 'percent': 100},
+                  'fixtureRequests': [{'path': '/channel', 'complete': True},
+                                      {'path': '/package', 'complete': True, 'bytes': package['size']}],
+                  'acknowledgement': {'version': '6.0.64', 'receiptRemoved': True, 'startupReady': True},
+                  'installerReceipt': {'version': '6.0.64'}}
+        native['nativeInputs'] = []
+        for selector in ('#settings-button', '#settings-sidebar-update', '#update-download', '#update-install'):
+            native['nativeInputs'].append({'selector': selector, 'source': 'User32',
+                'event': {'selector': selector, 'trusted': True, 'button': 0, 'type': 'click'},
+                'driver': receipt(4, scopes['update'], 'click')})
+        reports['native'] = native
+        update['native'] = {'pid': 9100, 'exitCode': 0, 'result': native}
+        return reports, package
+
+    @staticmethod
+    def write_process_identity_fixture(directory, reports):
+        # Rehash every coherent mutation so failures exercise semantic readers,
+        # not merely stale report digests. PNGs are explicitly signature fixtures.
+        def raw(name, data):
+            (directory / name).write_bytes(data)
+            return {'filename': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        def saved(name, value):
+            return raw(name, (json.dumps(value, sort_keys=True) + '\n').encode())
+        native = reports['native']
+        old_log = raw('old-lifecycle.log', b'MOUSE_EXIT_SAVED\nMOUSE_APP_QUIT\n')
+        startup = raw('startup.log', b'MOUSE_READY 6.0.64\n')
+        quit_log = raw('quit.log', b'MOUSE_READY 6.0.64\nMOUSE_EXIT_SAVED\nMOUSE_APP_QUIT\n')
+        native['oldLifecycle']['appLog'] = old_log
+        native['newLifecycle']['evidence'] = quit_log
+        native['acknowledgement']['startupLogSha256'] = startup['sha256']
+        native['acknowledgement']['evidence'] = {'ready': raw('ready.log', b'6.0.64'), 'startup': startup}
+        native['captures'] = [{**raw('available.png', b'\x89PNG\r\n\x1a\ncontrolled'),
+                               'source': 'installed shell compositor'},
+                              {**raw('downloaded.png', b'\x89PNG\r\n\x1a\ncontrolled'),
+                               'source': 'installed shell compositor'}]
+        for name in ('update', 'replacement'):
+            outer = reports[name]
+            prefix = 'mouse-637-update-button-profile' if name == 'update' else 'mouse-637-upgrade'
+            for phase, mode in (('oldWrite', 'write'), ('newRead', 'read')):
+                envelope = outer[phase]
+                report = saved(prefix + '-' + mode + '.json', envelope['result'])
+                log = raw(prefix + '-' + mode + '.log',
+                          ('MOUSE_637_UPGRADE_PROFILE_' + mode.upper() + '_PASS\n').encode())
+                envelope.update(report=report['filename'], reportSha256=report['sha256'],
+                                log=log['filename'], logSha256=log['sha256'])
+        native_binding = saved('mouse-637-update-button-native.json', native)
+        native_log = raw('mouse-637-update-button-native.log', b'MOUSE_637_UPDATE_BUTTON_NATIVE_PASS\n')
+        reports['update']['native'].update(report=native_binding['filename'], reportSha256=native_binding['sha256'],
+                                           log=native_log['filename'], logSha256=native_log['sha256'])
+        saved('mouse-637-update-button.json', reports['update'])
+        saved('mouse-637-upgrade.json', reports['replacement'])
+
+    def test_windows_kernel_instance_replaces_only_the_numeric_pid_assumption(self):
+        upgrade, reader = load('mouse664-windows-upgrade.py'), load('mouse664-windows-upgrade-evidence.py')
+        reports, _package = self.process_identity_fixture(reader)
+        before, after = [reports['update'][phase]['result'] for phase in ('oldWrite', 'newRead')]
+        self.assertEqual(before['pid'], after['pid'])
+        self.assertTrue(upgrade.different_profile_processes(before, after))
+        self.assertTrue(reader.different_profile_processes(before, after))
+        # The precise 64-bit decimal value must survive; Number conversion loses it.
+        self.assertEqual(upgrade.profile_instance(after), (7444, '134411702000000001'))
+        bad_values = [None, 0, 134411702000000001, 1.34411702e17, '', '0', '01', '-1',
+                      '+1', '1e17', '18446744073709551616']
+        for value in bad_values:
+            with self.subTest(creation=value):
+                bad = copy.deepcopy(after)
+                bad['processIdentity']['process']['identity']['creationTime100ns'] = value
+                with self.assertRaises(RuntimeError):
+                    upgrade.different_profile_processes(before, bad)
+                with self.assertRaises(ValueError):
+                    reader.different_profile_processes(before, bad)
+        changes = [
+            lambda row: row.pop('processIdentity'),
+            lambda row: row['processIdentity'].pop('ownerScope'),
+            lambda row: row['processIdentity'].update(ownerScope={'platform': 'darwin', 'version': '6.0.64'}),
+            lambda row: row['processIdentity'].update(ownerScope={'platform': 'win32', 'version': '6.0.63'}),
+            lambda row: row['processIdentity'].update(nativeInput={}),
+            lambda row: row['processIdentity'].update(action='click'),
+            lambda row: row['processIdentity']['process'].update(sameUser=False),
+            lambda row: row['processIdentity']['process']['identity'].update(pid=7445),
+            lambda row: row['processIdentity']['process']['identity'].update(userSID='S-1-5-21-999'),
+            lambda row: row['processIdentity']['process'].update(executable='C:\\foreign\\Mouse Browser.exe'),
+            lambda row: row['processIdentity'].update(profile='C:\\foreign\\profile'),
+            lambda row: row['processIdentity'].update(sentinelSha256='a' * 64),
+            lambda row: row.update(launcherPid=7445),
+            lambda row: row.update(pid=True, launcherPid=True),
+            lambda row: row.update(nativeExit={'code': 1, 'signal': None}),
+            lambda row: row.update(nativeExit={'code': False, 'signal': None}),
+            lambda row: row.update(nativeExit={'code': 0, 'signal': 'SIGTERM'}),
+            lambda row: row['processLifecycle'].update(quit=False),
+            lambda row: row['processLifecycle'].update(exitSaved=1),
+            lambda row: row.update(mode='write'),
+        ]
+        for index, change in enumerate(changes):
+            with self.subTest(refusal=index):
+                bad = copy.deepcopy(after); change(bad)
+                with self.assertRaises(RuntimeError):
+                    upgrade.different_profile_processes(before, bad)
+                with self.assertRaises(ValueError):
+                    reader.different_profile_processes(before, bad)
+        same = copy.deepcopy(after)
+        same['processIdentity']['process']['identity'] = copy.deepcopy(before['processIdentity']['process']['identity'])
+        self.assertFalse(upgrade.different_profile_processes(before, same))
+        self.assertFalse(reader.different_profile_processes(before, same))
+        legacy = load('mouse656-update-button.py')
+        self.assertFalse(legacy.different_profile_processes(before, after))
+        self.assertTrue(legacy.different_profile_processes({'pid': 1}, {'pid': 2}))
+        button = load('mouse664-windows-update-button.py')
+        self.assertTrue(button.base.different_profile_processes(before, after))
+
+    def test_complete_upgrade_reader_requires_six_distinct_owned_instances(self):
+        reader = load('mouse664-windows-upgrade-evidence.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            reports, package = self.process_identity_fixture(reader)
+            def accepted(data):
+                self.write_process_identity_fixture(directory, data)
+                with patch.object(reader.U, 'candidate_identity', return_value=package):
+                    return reader.compute(directory, directory / package['name'])
+            result = accepted(copy.deepcopy(reports))
+            self.assertEqual(result['nativePids'], [7444] * 6)
+            self.assertTrue(result['passed'])
+            self.assertFalse(result['physicalUserDeviceVerified'])
+            # Reconstruct only the exact original verify() predicate call sites.
+            # The pinned parent function digest prevents a hand-invented old gate.
+            import ast
+            source = Path(reader.base.__file__).read_text()
+            node = next(row for row in ast.parse(source).body if isinstance(row, ast.FunctionDef) and row.name == 'verify')
+            original = ast.get_source_segment(source, node)
+            original = original.replace("different_profile_processes(pair[0], pair[1])",
+                                        "pair[0]['pid'] != pair[1]['pid']")
+            original = original.replace("different_lifecycle_processes(update, replacement, native, pids)",
+                                        "len(set(pids)) == len(pids)")
+            self.assertEqual(hashlib.sha256(original.encode()).hexdigest(),
+                             '76c584fac41296a4c0f642181ec7e6c8c99e7d1aa2c50834e8de3bb422c6fcb9')
+            namespace = dict(reader.base.__dict__)
+            exec(compile(original, '<exact Source33 original upgrade verify>', 'exec'), namespace)
+            with self.assertRaisesRegex(ValueError, 'reused process'):
+                namespace['verify'](directory, 'win32', '6.0.56', package)
+            cross, _ = self.process_identity_fixture(reader, (7444, 8000, 7444, 9000, 7144, 8112))
+            self.assertTrue(accepted(cross)['passed'])
+            with self.assertRaisesRegex(ValueError, 'lifecycle processes reused'):
+                namespace['verify'](directory, 'win32', '6.0.56', package)
+            def profile(data, flow='update', phase='oldWrite'):
+                return data[flow][phase]['result']
+            def identity(data, flow='update', phase='oldWrite'):
+                return profile(data, flow, phase)['processIdentity']['process']['identity']
+            changes = [
+                ('missing writer identity', lambda d: profile(d).pop('processIdentity')),
+                ('missing replacement identity', lambda d: profile(d, 'replacement').pop('processIdentity')),
+                ('same profile instance', lambda d: identity(d, phase='newRead').update(identity(d))),
+                ('global repeated instance', lambda d: identity(d, 'replacement').update(identity(d))),
+                ('previous writer identity', lambda d: d['native']['previousWriterIdentity'].update(elapsedMs=99)),
+                ('previous writer exit', lambda d: d['native']['previousWriterExit'].update(code=1)),
+                ('previous writer lifecycle', lambda d: d['native']['previousWriterLifecycle'].update(quit=False)),
+                ('updater launcher', lambda d: d['native'].update(launcherPid=7445)),
+                ('updater main profile', lambda d: d['native']['oldProcess'].update(profile='C:\\foreign\\profile')),
+                ('updater identity missing', lambda d: d['native']['oldProcess'].pop('nativeIdentity')),
+                ('first click birth', lambda d: d['native']['nativeInputs'][0]['driver']['process']['identity'].update(creationTime100ns='134411702000000099')),
+                ('last click birth', lambda d: d['native']['nativeInputs'][3]['driver']['process']['identity'].update(creationTime100ns='134411702000000099')),
+                ('click window owner', lambda d: d['native']['nativeInputs'][2]['driver']['window'].update(pid=7445)),
+                ('click wrong scope', lambda d: d['native']['nativeInputs'][1]['driver'].pop('ownerScope')),
+                ('click untrusted', lambda d: d['native']['nativeInputs'][0]['event'].update(trusted=False)),
+                ('click missing', lambda d: d['native']['nativeInputs'].pop()),
+                ('witness same instance', lambda d: d['native']['newProcess']['process']['identity'].update(d['native']['oldProcess']['nativeIdentity']['process']['identity'])),
+                ('witness numeric birth', lambda d: d['native']['newProcess']['process']['identity'].update(creationTime100ns=134411702000000005)),
+                ('witness foreign owner', lambda d: d['native']['newProcess']['process'].update(sameUser=False)),
+                ('witness exit', lambda d: d['native']['newProcess']['exit'].update(exitCode=1)),
+                ('witness nongraceful', lambda d: d['native']['newProcess']['exit'].update(graceful=False)),
+                ('old updater exit', lambda d: d['native']['oldExit'].update(code=1)),
+                ('old updater lifecycle', lambda d: d['native']['oldLifecycle'].update(quit=False)),
+                ('replacement sentinel', lambda d: d['replacement']['ownerSentinel'].update(preserved=False)),
+                ('update sentinel', lambda d: d['update']['ownerSentinel'].update(sha256='0' * 64)),
+                ('profile preservation', lambda d: profile(d, phase='newRead')['profile'].update(cookiePreserved=False)),
+                ('closed profile', lambda d: d['replacement'].update(closedProfileUnchanged=False)),
+                ('installer identity', lambda d: d['native']['oldProcess'].update(installerSha256='0' * 64)),
+                ('native input source', lambda d: d['native']['nativeInputs'][0].update(source='synthetic')),
+                ('relaunch acknowledgement', lambda d: d['native']['acknowledgement'].update(receiptRemoved=False)),
+            ]
+            for label, change in changes:
+                with self.subTest(refusal=label):
+                    invalid = copy.deepcopy(reports); change(invalid)
+                    with self.assertRaises(ValueError):
+                        accepted(invalid)
+            fresh = copy.deepcopy(reports)
+            for phase in ('oldWrite', 'newRead'):
+                process = profile(fresh, 'replacement', phase)['processIdentity']['process']
+                process['userSID'] = process['identity']['userSID'] = 'S-1-5-21-999-1001'
+            with self.assertRaisesRegex(ValueError, 'owned Windows user'):
+                accepted(fresh)
+            accepted(copy.deepcopy(reports))
+            file = directory / 'mouse-637-update-button-profile-write.json'
+            file.write_bytes(file.read_bytes() + b' ')
+            with patch.object(reader.U, 'candidate_identity', return_value=package), self.assertRaisesRegex(ValueError, 'digest differs'):
+                reader.compute(directory, directory / package['name'])
+
+    def test_replacement_uses_one_fresh_owned_sentinel_without_overwriting(self):
+        upgrade = load('mouse664-windows-upgrade.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            profile = Path(temporary) / 'owned'
+            profile.mkdir()
+            first = upgrade.owned_profile_sentinel(profile, create=True)
+            self.assertEqual(first['name'], 'mouse637-update-owner.txt')
+            file = profile / first['name']
+            data = file.read_bytes()
+            self.assertEqual(len(data), 64)
+            self.assertEqual(first['sha256'], hashlib.sha256(data).hexdigest())
+            self.assertEqual(upgrade.owned_profile_sentinel(profile), first)
+            with self.assertRaises(FileExistsError):
+                upgrade.owned_profile_sentinel(profile, create=True)
+            self.assertEqual(file.read_bytes(), data)
+            for invalid in (b'x' * 64, b'0' * 63, b'0' * 65):
+                file.write_bytes(invalid)
+                with self.assertRaises(RuntimeError):
+                    upgrade.owned_profile_sentinel(profile)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -8,10 +8,13 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import ntpath
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import platform
+import re
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -70,11 +73,97 @@ def owned_environment(profile):
     return env
 
 
+def owned_profile_sentinel(profile, create=False):
+    """Measure the same fresh-profile sentinel used by the native helper."""
+    profile = Path(profile)
+    require(profile.is_dir() and not profile.is_symlink(), 'Ordinary owned profile required')
+    sentinel = profile / 'mouse637-update-owner.txt'
+    if create:
+        with sentinel.open('xb') as stream:
+            stream.write(os.urandom(32).hex().encode('ascii'))
+        sentinel.chmod(0o600)
+    metadata = sentinel.lstat()
+    require(stat.S_ISREG(metadata.st_mode) and not sentinel.is_symlink()
+            and metadata.st_nlink == 1 and metadata.st_size == 64,
+            'Exact ordinary owned process sentinel required')
+    data = sentinel.read_bytes()
+    require(re.fullmatch(rb'[a-f0-9]{64}', data) is not None, 'Owned process sentinel bytes differ')
+    return {'name': sentinel.name, 'sha256': sha256(sentinel)}
+
+
+def windows_path_key(value):
+    require(type(value) is str and 0 < len(value) <= 32768
+            and PureWindowsPath(value).is_absolute() and '..' not in PureWindowsPath(value).parts
+            and '\x00' not in value, 'Absolute measured Windows process path required')
+    return ntpath.normcase(ntpath.normpath(value))
+
+
+def profile_instance(result):
+    """Bind an actual completed child to its measured Windows kernel instance."""
+    require(type(result) is dict and result.get('ok') is True
+            and result.get('platform') == 'win32' and result.get('arch') == 'x64'
+            and result.get('version') in (OLD_VERSION, VERSION)
+            and result.get('mode') in ('write', 'read')
+            and type(result.get('pid')) is int and 0 < result['pid'] <= 0xffffffff
+            and type(result.get('launcherPid')) is int and result['launcherPid'] == result['pid'],
+            'Actual spawned Windows profile process required')
+    exit_, lifecycle = result.get('nativeExit'), result.get('processLifecycle')
+    require(type(exit_) is dict and type(exit_.get('code')) is int
+            and exit_ == {'code': 0, 'signal': None}
+            and type(lifecycle) is dict and set(lifecycle) == {'exitSaved', 'quit'}
+            and lifecycle['exitSaved'] is True and lifecycle['quit'] is True,
+            'Owned profile child must finish its original save/quit lifecycle')
+    receipt = result.get('processIdentity')
+    require(type(receipt) is dict and type(receipt.get('schema')) is int and receipt['schema'] == 1
+            and receipt.get('ok') is True and receipt.get('action') == 'identity'
+            and receipt.get('platform') == 'win32'
+            and receipt.get('ownerScope') == {'platform': 'win32', 'version': VERSION}
+            and receipt.get('terminationUsed') is False
+            and not any(key in receipt for key in ('nativeInput', 'window', 'exit', 'error')),
+            'Actual current Windows read-only process identity required')
+    require(type(receipt.get('sentinelSha256')) is str
+            and re.fullmatch(r'[a-f0-9]{64}', receipt['sentinelSha256']) is not None,
+            'Owned process identity sentinel missing')
+    windows_path_key(receipt.get('profile'))
+    executable = windows_path_key(receipt.get('expectedExecutable'))
+    process = receipt.get('process')
+    require(type(process) is dict and type(process.get('pid')) is int and process['pid'] == result['pid']
+            and process.get('sameUser') is True and type(process.get('userSID')) is str
+            and re.fullmatch(r'S-1-[0-9]+(?:-[0-9]+){1,15}', process['userSID']) is not None
+            and len(process['userSID']) <= 184
+            and windows_path_key(process.get('executable')) == executable,
+            'Kernel process owner, PID or executable differs')
+    identity = process.get('identity')
+    require(type(identity) is dict and set(identity) == {'pid', 'creationTime100ns', 'userSID'}
+            and type(identity.get('pid')) is int and identity['pid'] == process['pid']
+            and identity.get('userSID') == process['userSID']
+            and type(identity.get('creationTime100ns')) is str
+            and re.fullmatch(r'[1-9][0-9]{0,19}', identity['creationTime100ns']) is not None
+            and int(identity['creationTime100ns']) <= 2**64 - 1,
+            'Exact positive Windows FILETIME process identity required')
+    return identity['pid'], identity['creationTime100ns']
+
+
+def different_profile_processes(before, after):
+    old, new = profile_instance(before), profile_instance(after)
+    require(before['mode'] == 'write' and before['version'] == OLD_VERSION
+            and after['mode'] == 'read' and after['version'] == VERSION,
+            'Published writer/current reader process phases differ')
+    a, b = before['processIdentity'], after['processIdentity']
+    require(windows_path_key(a['profile']) == windows_path_key(b['profile'])
+            and windows_path_key(a['expectedExecutable']) == windows_path_key(b['expectedExecutable'])
+            and a['sentinelSha256'] == b['sentinelSha256']
+            and a['process']['userSID'] == b['process']['userSID'],
+            'Fresh profile process changed its owned profile, executable or user')
+    return old != new
+
+
 def probe(node, executable, profile, state, output, env, mode, version, prefix, format_=None):
     require(sys.platform == 'win32' and version in (OLD_VERSION, VERSION) and mode in ('write', 'read') and format_ is None,
             'Unreviewed profile probe target')
     config = {'executable': str(executable), 'profile': str(profile), 'output': str(output),
-              'state': str(state), 'version': version, 'mode': mode, 'reportPrefix': prefix}
+              'state': str(state), 'version': version, 'mode': mode, 'reportPrefix': prefix,
+              'python': str(Path(sys.executable).resolve()), 'ownerSentinel': owned_profile_sentinel(profile)}
     log = output / (prefix + '-' + mode + '.log')
     with log.open('w', encoding='utf-8') as stream:
         child = subprocess.run([node, str(Path(__file__).with_name('mouse664-windows-profile-upgrade.cjs')), json.dumps(config)],
@@ -88,6 +177,13 @@ def probe(node, executable, profile, state, output, env, mode, version, prefix, 
     require(result.get('ok') is True and result.get('version') == version and result.get('platform') == 'win32'
             and result.get('arch') == 'x64' and result.get('nativeExit') == {'code': 0, 'signal': None},
             'Profile evidence has another native identity or did not quit normally')
+    profile_instance(result)
+    identity = result['processIdentity']
+    require(result['mode'] == mode
+            and windows_path_key(identity['profile']) == windows_path_key(str(profile.resolve()))
+            and windows_path_key(identity['expectedExecutable']) == windows_path_key(str(executable.resolve()))
+            and identity['sentinelSha256'] == config['ownerSentinel']['sha256'],
+            'Profile kernel identity differs from the actual owned launch')
     return {'report': report.name, 'reportSha256': sha256(report), 'log': log.name,
             'logSha256': sha256(log), 'result': result}
 
@@ -104,6 +200,7 @@ def transition(candidate, root, output, node, facts):
     env, installer = owned_environment(profile), sibling('mouse656-windows-verify.py')
     facts['oldInstallation'] = installer.install(old, target, env, output / (prefix + '-old-install.log'))
     executable = target / 'Mouse Browser.exe'
+    facts['ownerSentinel'] = owned_profile_sentinel(profile, create=True)
     facts['oldWrite'] = probe(node, executable, profile, state, output, env, 'write', OLD_VERSION, prefix)
     closed_hash = sha256(profile / 'workspace.json')
     facts['replacement'] = installer.install(candidate, target, env, output / (prefix + '-new-install.log'))
@@ -111,7 +208,9 @@ def transition(candidate, root, output, node, facts):
     facts['closedProfileSha256'], facts['closedProfileUnchanged'] = closed_hash, True
     facts['newRead'] = probe(node, executable, profile, state, output, env, 'read', VERSION, prefix)
     before, after = facts['oldWrite']['result'], facts['newRead']['result']
-    require(before['pid'] != after['pid'] and before['profile'] == after['profile'], 'Independent replacement lost the published profile')
+    require(different_profile_processes(before, after) and before['profile'] == after['profile'], 'Independent replacement lost the published profile')
+    require(owned_profile_sentinel(profile) == facts['ownerSentinel'], 'Replacement changed the owned process sentinel')
+    facts['ownerSentinel']['preserved'] = True
     facts['differentProcesses'], facts['ok'] = True, True
 
 

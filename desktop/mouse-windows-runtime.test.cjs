@@ -134,3 +134,84 @@ test('Windows bottom-corner chrome preserves the guest viewport and clears for N
  layout([{...panels[0],clip:{x:20,y:90,width:200,height:291}}]);assert.equal(page.clipView.bounds.x+page.view.bounds.x,5);assert.equal(page.clipView.bounds.y+page.view.bounds.y,80);assert.equal(page.view.bounds.width,451);assert.equal(page.view.bounds.height,301);assert.deepEqual(masks.at(-1),[{x:20,y:90,width:200,height:291,color:'#c7cfdf'}]);
  layout([]);assert.equal(page.view.visible,false);assert.equal(page.clipView.visible,false);assert.deepEqual(masks.at(-1),[]);
 });
+
+// Real installed producer functions; kernel identity receipts below are controlled
+// unit data. These tests do not claim GetProcessTimes or a native Windows run.
+function processIdentityFixture(pid=7444,birth='134411702000000001'){
+ const input={executable:'C:\\owned Mouse\\Mouse Browser.exe',profile:'C:\\owned Mouse\\profile',ownerSentinel:{name:'mouse637-update-owner.txt',sha256:'a'.repeat(64)}},userSID='S-1-5-21-100-200-300-500';
+ const receipt={schema:1,ok:true,action:'identity',platform:'win32',ownerScope:{platform:'win32',version:'6.0.64'},profile:input.profile,expectedExecutable:input.executable,sentinelSha256:input.ownerSentinel.sha256,terminationUsed:false,process:{pid,executable:input.executable,sameUser:true,userSID,identity:{pid,creationTime100ns:birth,userSID}}};
+ return{input,receipt,previous:{pid,processIdentity:structuredClone(receipt),nativeExit:{code:0,signal:null},processLifecycle:{exitSaved:true,quit:true}}};
+}
+const processProbePath=path.join(__dirname,'../tools/mouse664-windows-profile-upgrade.cjs'),updateProbePath=path.join(__dirname,'../tools/mouse664-windows-update-button.cjs');
+const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+function installedSection(source,first,last){const a=source.indexOf(first),b=source.indexOf(last,a+first.length);assert.ok(a>=0&&b>a,'Actual installed process-contract section exists');return source.slice(a,b);}
+
+test('Windows64 process identity accepts a reused PID only after an owned completed lifecycle and a different kernel birth',()=>{
+ const p=require(processProbePath),{input,previous}=processIdentityFixture(),current=processIdentityFixture(7444,'134411702000000002').receipt;
+ assert.equal(p.assertWindowsProcessReplacement(previous,current,input),true);
+ // Exact Source33 predecessor check: numeric equality rejects this valid pair.
+ const old='assert.notEqual(facts.oldProcess.pid,prior.pid);';
+ assert.throws(()=>new Function('assert','facts','prior',old)(assert,{oldProcess:{pid:7444}},previous),error=>error.code==='ERR_ASSERTION'&&error.actual===7444&&error.expected===7444&&error.operator==='notStrictEqual');
+ assert.equal(p.assertWindowsProcessReplacement(previous,processIdentityFixture(8112,'134411702000000001').receipt,input),true,'The identity is PID plus creation time, not a time-only uniqueness claim');
+ const mutations=[
+  (a,b)=>b.process.identity.creationTime100ns=a.processIdentity.process.identity.creationTime100ns,
+  a=>delete a.processIdentity,a=>delete a.nativeExit,a=>a.nativeExit.code=1,a=>a.nativeExit.signal='SIGTERM',a=>delete a.processLifecycle,a=>a.processLifecycle.exitSaved=false,a=>a.processLifecycle.quit=false,a=>a.pid++,
+  (_a,b)=>b.process.pid++,(_a,b)=>b.process.identity.pid++,(_a,b)=>b.process.sameUser=false,
+  (_a,b)=>b.process.executable='C:\\foreign\\Mouse Browser.exe',(_a,b)=>b.expectedExecutable='C:\\foreign\\Mouse Browser.exe',(_a,b)=>b.profile='C:\\foreign\\profile',(_a,b)=>b.sentinelSha256='b'.repeat(64),
+  (_a,b)=>b.ownerScope.version='6.0.63',(_a,b)=>b.ownerScope.platform='darwin',(_a,b)=>delete b.ownerScope,(_a,b)=>b.platform='darwin',(_a,b)=>b.action='click',(_a,b)=>b.ok=false,(_a,b)=>b.terminationUsed=true,
+  (_a,b)=>b.nativeInput={backend:'User32'},(_a,b)=>b.window={pid:7444},(_a,b)=>b.exit={observed:true},
+  (_a,b)=>b.process.userSID='foreign',(_a,b)=>b.process.identity.userSID='S-1-5-21-900-500',(_a,b)=>{b.process.userSID=b.process.identity.userSID='S-1-5-21-900-500';},
+  (_a,b)=>b.process.identity.extra=true,
+  (_a,b)=>{b.process.pid=b.process.identity.pid=4294967296;},(_a,b)=>{b.process.userSID=b.process.identity.userSID='S-1-5'+'-1'.repeat(16);},
+  (_a,b)=>b.profile='C:\\owned Mouse\\other\\..\\profile',(_a,b)=>b.process.executable='C:\\owned Mouse\\other\\..\\Mouse Browser.exe',
+ ];
+ for(const value of [undefined,null,0,134411702000000002,'0','01','+1','-1','1.0','1e17',' 1','1 ','18446744073709551616'])mutations.push((_a,b)=>b.process.identity.creationTime100ns=value);
+ for(const change of mutations){const a=structuredClone(previous),b=structuredClone(current);change(a,b);assert.throws(()=>p.assertWindowsProcessReplacement(a,b,input));}
+ assert.equal(p.validateWindowsProcessIdentity(processIdentityFixture(7444,'18446744073709551615').receipt,input,7444).process.identity.creationTime100ns,'18446744073709551615');
+});
+
+test('Windows64 identity capture binds a live actual child before and after the read-only observation',async()=>{
+ const p=require(processProbePath),cp=require('node:child_process'),{once}=require('node:events');
+ const child=cp.spawn(process.execPath,['-e','process.stdin.resume()'],{stdio:['pipe','ignore','ignore']});let closed=false,calls=0;
+ const exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{closed=true;resolve({code,signal});});});
+ try{
+  await once(child,'spawn');const f=processIdentityFixture(child.pid);
+  const result=await p.captureWindowsProcessIdentity(child,f.input,()=>!closed,async request=>{calls++;assert.deepEqual(request,{action:'identity',pid:child.pid,ownerScope:{platform:'win32',version:'6.0.64'}});return f.receipt;});
+  assert.equal(result,f.receipt);assert.equal(calls,1);assert.equal(closed,false);child.stdin.end();const nativeExit=await exited;assert.deepEqual(nativeExit,{code:0,signal:null});
+  await assert.rejects(()=>p.captureWindowsProcessIdentity(child,f.input,()=>!closed,async()=>{calls++;return f.receipt;}),/must remain live/);assert.equal(calls,1,'An exited child is never observed by a recycled numeric PID');
+  const fake={pid:7444,exitCode:null,signalCode:null},g=processIdentityFixture();let live=true;
+  await assert.rejects(()=>p.captureWindowsProcessIdentity(fake,g.input,()=>live,async()=>{live=false;return g.receipt;}),/must remain live/);
+  await assert.rejects(()=>p.captureWindowsProcessIdentity(fake,g.input,()=>true,async()=>processIdentityFixture(7445).receipt),/exact spawned child/);
+ }finally{if(!closed){child.stdin.end();await exited;}}
+});
+
+test('the installed profile handoff writes the original identity only after actual exit and both production log markers',async()=>{
+ const p=require(processProbePath),source=fs.readFileSync(processProbePath,'utf8'),block=installedSection(source,'  await new Promise(resolve=>log.end(resolve));const text=await fs.readFile',"  facts.ok=true;await save();console.log('MOUSE_637_UPGRADE_PROFILE_");
+ const run=new AsyncFunction('log','fs','path','input','prefix','facts','profileState','validateWindowsProcessLifecycle','assert',block),f=processIdentityFixture(),state={token:'unit-only',port:3000,pageId:'owned',origin:'http://127.0.0.1:3000',url:'http://127.0.0.1:3000/persisted',version:'6.0.56',pid:7444},writes=[];
+ const log={end:done=>done()},io={readFile:async()=> 'MOUSE_EXIT_SAVED\nMOUSE_APP_QUIT\n',writeFile:async(file,text,options)=>writes.push({file,text,options})},input={...f.input,output:'C:\\unit evidence',state:'C:\\unit state.json'};
+ const facts={processIdentity:f.receipt,nativeExit:{code:0,signal:null}};
+ await run(log,io,path,input,'mouse-637-upgrade',facts,state,p.validateWindowsProcessLifecycle,assert);assert.equal(writes.length,1);
+ assert.deepEqual(JSON.parse(writes[0].text),{...state,processIdentity:f.receipt,nativeExit:{code:0,signal:null},processLifecycle:{exitSaved:true,quit:true}});assert.equal(writes[0].options.mode,0o600);
+ for(const nativeExit of [undefined,{code:null,signal:null},{code:1,signal:null},{code:0,signal:'SIGTERM'}]){writes.length=0;await assert.rejects(()=>run(log,io,path,input,'mouse-637-upgrade',{processIdentity:f.receipt,nativeExit},state,p.validateWindowsProcessLifecycle,assert));assert.equal(writes.length,0);}
+ for(const text of ['MOUSE_EXIT_SAVED\n','MOUSE_APP_QUIT\n','']){writes.length=0;await assert.rejects(()=>run(log,{...io,readFile:async()=>text},path,input,'mouse-637-upgrade',structuredClone(facts),state,p.validateWindowsProcessLifecycle,assert));assert.equal(writes.length,0);}
+ writes.length=0;await run(log,io,path,input,'mouse-637-upgrade',structuredClone(facts),undefined,p.validateWindowsProcessLifecycle,assert);assert.equal(writes.length,0,'READ does not overwrite the completed writer state');
+ assert.ok(source.indexOf('facts.processIdentity=await captureWindowsProcessIdentity')<source.indexOf('const shellTarget=await until'));
+ assert.ok(source.includes('if(prior)assertWindowsProcessReplacement(prior,facts.processIdentity,input);'));
+});
+
+test('actual Windows64 update input and relaunch sections retain the observed process tuple across all native actions',async()=>{
+ const p=require(processProbePath),source=fs.readFileSync(updateProbePath,'utf8'),f=processIdentityFixture(),prior=f.previous,oldIdentity=processIdentityFixture(7444,'134411702000000002').receipt,input=f.input;
+ assert.equal(p.assertWindowsProcessReplacement(prior,oldIdentity,input),true);
+ const clickBlock=installedSection(source,"   const result=await native({action:'click'",'   const row='),click=new AsyncFunction('native','facts','oldIdentity','input','point','validateWindowsProcessIdentity','assert',clickBlock+'return result;');
+ const clickReceipt={...structuredClone(oldIdentity),action:'click',window:{pid:7444,visible:true},nativeInput:{backend:'User32',foregroundVerified:true,action:'click'}},facts={oldProcess:{pid:7444},oldExit:{code:0,signal:null},oldLifecycle:{exitSaved:true,quit:true}},requests=[];
+ for(let i=0;i<4;i++)assert.equal(await click(async value=>{requests.push(value);return clickReceipt;},facts,oldIdentity,input,{x:20,y:30},p.validateWindowsProcessIdentity,assert),clickReceipt);
+ assert.equal(requests.length,4);for(const request of requests)assert.deepEqual(request,{action:'click',pid:7444,expectedIdentity:oldIdentity.process.identity,x:20,y:30});
+ const changedClick=structuredClone(clickReceipt);changedClick.process.identity.creationTime100ns='134411702000000003';await assert.rejects(()=>click(async()=>changedClick,facts,oldIdentity,input,{x:20,y:30},p.validateWindowsProcessIdentity,assert),/exact captured predecessor/);
+ const witnessBlock=installedSection(source,"  facts.newProcess=await native({action:'witness-quit'",'  const after=await fs.readFile'),witness=new AsyncFunction('native','facts','prior','oldIdentity','input','started','TO','assertWindowsProcessReplacement','assert',witnessBlock);
+ const newProcess={...processIdentityFixture(7444,'134411702000000003').receipt,action:'witness-quit',window:{pid:7444,visible:true},nativeInput:{backend:'User32',foregroundVerified:true,action:'witness-quit'},exit:{observed:true,exitCode:0,graceful:true,terminationUsed:false}};
+ let request;await witness(async value=>{request=value;return newProcess;},facts,prior,oldIdentity,input,1,'6.0.64',p.assertWindowsProcessReplacement,assert);
+ assert.deepEqual(request,{action:'witness-quit',excludeIdentity:oldIdentity.process.identity,after:1,expectedVersion:'6.0.64'});assert.equal(facts.newProcess,newProcess);
+ for(const change of [v=>v.process.identity.creationTime100ns=oldIdentity.process.identity.creationTime100ns,v=>v.process.identity.creationTime100ns=prior.processIdentity.process.identity.creationTime100ns,v=>v.exit.observed=false,v=>v.exit.graceful=false,v=>v.exit.exitCode=1,v=>v.exit.terminationUsed=true,v=>v.window.visible=false]){const bad=structuredClone(newProcess);change(bad);await assert.rejects(()=>witness(async()=>bad,structuredClone(facts),prior,oldIdentity,input,1,'6.0.64',p.assertWindowsProcessReplacement,assert));}
+ const incomplete=structuredClone(facts);incomplete.oldExit.code=null;await assert.rejects(()=>witness(async()=>newProcess,incomplete,prior,oldIdentity,input,1,'6.0.64',p.assertWindowsProcessReplacement,assert));
+ assert.ok(source.includes('assert.equal(facts.oldProcess.pid,child.pid);'));assert.ok(source.includes('facts.oldProcess.nativeIdentity=oldIdentity;'));
+});
