@@ -166,17 +166,58 @@ test('current643 home mark refuses mismatched owners, themes, private state and 
   const legacy=polishHomeHost();assert.deepEqual(JSON.parse(JSON.stringify(home(other,'light',legacy.scope))),{src:'mouse-head.svg',filter:'none'});
  }
 });
-test('current643 owns only its WRITE callback while shared631 keeps its original default and pixel checks',async()=>{
- const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWrite=[^\n]+;\n const readThemeProbe=[^\n]+;/);
+test('current643 owns both phase callbacks while shared631 keeps its original default and pixel checks',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows64=[^\n]+;\n(?:[^\n]*\n)*? const readThemeProbe=[^\n]+;/);
  assert.ok(route);const owner={platform:'win32',version:'6.0.64'};
- for(const [platform,version,read,expected] of [['win32','6.0.64',false,true],['win32','6.0.64',true,false],['darwin','6.0.64',false,false],['win32','6.0.63',false,false]]){
-  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWrite,readThemeProbe};})()',ctx);
-  assert.equal(run.currentWrite,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
+ for(const [platform,version,read,expected] of [['win32','6.0.64',false,true],['win32','6.0.64',true,true],['darwin','6.0.64',false,false],['darwin','6.0.64',true,false],['win32','6.0.63',false,false],['win32','6.0.63',true,false]]){
+  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWindows64,readThemeProbe};})()',ctx);
+  assert.equal(run.currentWindows64,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
  }
  const signature=shared.match(/async function captureContent\([^\n]+\)\{\n\s+if\(shellThemeProbe!==undefined\)[^\n]+;/);assert.ok(signature);
  const validate=vm.runInNewContext('('+signature[0]+'return true;})',{assert});for(const value of [null,{},false,1])await assert.rejects(validate('x',[],{shellThemeProbe:value}),/must be a function/);assert.equal(await validate('x',[],{}),true);
  const select=shared.match(/const themeProbe=shellRegions\.length\?[^\n]+;/);assert.ok(select);
  for(const callback of [undefined,async()=>({source:'actual-custom'})]){let calls=0;const pick=vm.runInNewContext('(async()=>{'+select[0]+'return themeProbe;})',{shellRegions:[{}],shellThemeProbe:callback,staticThemeProbe:function original(){},js:async()=>{calls++;return{source:'original'};}});const value=await pick();assert.equal(value.source,callback?'actual-custom':'original');assert.equal(calls,callback?0:1);}
- assert.match(source,/\.\.\.\(currentWrite\?\{shellThemeProbe:readThemeProbe\}:\{\}\)/);assert.match(source,/probe=await readThemeProbe\(\),background=\{\.\.\.probe,\.\.\.cornerBackground\(probe\.css\)\}/);assert.match(shared,/background=themeProbe\?\{\.\.\.themeProbe,\.\.\.cornerBackground\(themeProbe\.css\)\}:null/);
+ assert.match(source,/\.\.\.\(currentWindows64\?\{shellThemeProbe:readThemeProbe\}:\{\}\)/);assert.match(source,/probe=await readThemeProbe\(\),background=\{\.\.\.probe,\.\.\.cornerBackground\(probe\.css\)\}/);assert.match(shared,/background=themeProbe\?\{\.\.\.themeProbe,\.\.\.cornerBackground\(themeProbe\.css\)\}:null/);
  assert.match(shared,/nativeStaticFrameMatch\(/);assert.match(source,/nativeStaticFrameMatch\(/);
+});
+test('current643 restored capture reaches native acquisition through its actual shared route, reproducing Source29 read refusal',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),parts=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),corners=fs.readFileSync(require.resolve('./mouse-628-ui-smoke.cjs'),'utf8');
+ const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
+ const route=parts.source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows64=[^\n]+;\n(?:[^\n]*\n)*? const readThemeProbe=[^\n]+;/)[0];
+ const capture=extract(parts.source,' async function capture(','\n async function drag('),restart=parts.source.match(/facts\.restart\.capture=await capture\('restored','\.toolbar',records\);/)[0];
+ const prefix=extract(shared,' async function captureContent(','  const attempts=[],begin=performance.now();');
+ const containsRect=vm.runInNewContext('('+extract(shared,'function containsRect(','\nfunction fixtureWindowBounds(')+')');
+ const cornerBackground=vm.runInNewContext('('+extract(corners,'function cornerBackground(','\n// Current Windows64')+')',{assert});
+ function host({read=true,originalPhaseScope=false,change}={}){
+  const paint=polishPaintHost('light','rounded'),records=[0,1].map(index=>({id:'page-'+index,index,before:{identity:'owned-'+index}})),facts={captures:[],restart:{}},calls={parked:0,boundary:0,saved:0};
+  change?.(paint);assert.equal(paint.strip.bounds.width,461);
+  const js=async expression=>vm.runInNewContext(expression,paint.scope),checkpoint=Error('Portable test stops before actual native acquisition');
+  const sharedContext={assert,process:{platform:'win32'},globalCapture:{permission:()=> 'not-required'},win:{getContentBounds:()=>({x:0,y:0,width:1200,height:820}),getBounds:()=>({})},screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1200,height:820}})},geometry:{},
+   nativeState:()=>({visible:true,parentVisible:true,cachedVisible:true,attached:true}),recordGeometry:async()=>({fixture:true}),containsRect,
+   pageJS:async record=>({index:record.index,identity:record.before.identity,regions:[]}),parkPointerForShellCapture:async()=>{calls.parked++;return{fixture:true};},js,staticThemeProbe:parts.oldTheme,cornerBackground,
+   stopBeforeAcquisition(value){calls.boundary++;checkpoint.observed=value;return checkpoint;}};
+  // Execute the original shared code through its selected theme/material
+  // boundary. Do not create a synthetic screenshot or a passing native receipt.
+  const captureContent=vm.runInNewContext('('+prefix+'throw stopBeforeAcquisition({filename,records,shellWindowCapture,shellRegions,background});\n })',sharedContext);
+  const context={assert,process:{platform:'win32',pid:730},app:{getVersion:()=> '6.0.64'},read,records,facts,
+   fixture:{js,frame:async()=>{},captureContent},polishThemeProbe:parts.theme,polishCaptureRegion:parts.region,staticThemeProbe:parts.oldTheme,save:async()=>{calls.saved++;}};
+  // Restore Source29's exact phase predicate as the negative control. The
+  // measured DOM, real fit() and capture/shared callback code stay identical.
+  const selected=originalPhaseScope?route.replace("version==='6.0.64';","version==='6.0.64'&&!read;"):route;
+  if(originalPhaseScope)assert.notEqual(selected,route);
+  return{paint,records,facts,calls,checkpoint,run:()=>vm.runInNewContext('(async()=>{'+selected+'\n'+capture+'\n'+restart+'})()',context)};
+ }
+ const originalRead=host({originalPhaseScope:true});await assert.rejects(originalRead.run(),/Static theme button must be visible opaque chrome/);assert.equal(originalRead.calls.boundary,0);assert.equal(originalRead.calls.parked,1);
+ for(const options of [{read:false,originalPhaseScope:true},{read:false},{read:true}]){
+  const f=host(options),before=JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)});
+  await assert.rejects(f.run(),error=>{assert.equal(error,f.checkpoint);return true;});
+  const value=f.checkpoint.observed;assert.equal(value.filename,'mouse-643-restored.png');assert.equal(value.records,f.records);assert.equal(value.shellWindowCapture,true);assert.equal(value.shellRegions[0].label,'.toolbar');
+  assert.equal(value.background.source,'computed opaque custom toolbar between its fitted controls');assert.equal(value.background.theme,'light');assert.equal(value.background.bounds.x,511);assert.equal(value.background.hitCount,5);
+  assert.deepEqual(JSON.parse(JSON.stringify(value.background.rgb)),[234,203,146]);assert.deepEqual(JSON.parse(JSON.stringify(value.background.renderer)),{platform:'win32',version:'6.0.64'});
+  assert.equal(f.calls.boundary,1);assert.equal(f.calls.parked,1);assert.equal(f.calls.saved,0);assert.equal(f.facts.captures.length,0);assert.equal(f.facts.restart.capture,undefined);
+  assert.equal(before,JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)}));
+ }
+ for(const change of [f=>f.scope.MouseNative.version='6.0.63',f=>f.root.dataset.surfaceTop='default',f=>f.toolbar.style.backgroundColor='rgb(0, 0, 0)']){
+  const f=host({change});await assert.rejects(f.run(),error=>{assert.notEqual(error,f.checkpoint);return true;});assert.equal(f.calls.boundary,0);assert.equal(f.facts.captures.length,0);
+ }
 });

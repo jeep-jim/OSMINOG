@@ -1,0 +1,49 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 6612
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE native-theme-and-custom-header
+MOUSE_643_POLISH_STAGE address-copy-and-other-desktop-favicon
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE native-new-tab-provider-suggestions
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE existing-future-private-real-page-scheme
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6612) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_643_POLISH_WRITE_PASS
+MOUSE_SMOKE_EXIT_REQUESTED {"mode":"--mouse-643-polish-smoke","pid":6612,"code":0,"time":"2026-12-08T00:27:25.094Z","uptimeMs":30614,"windowDestroyed":false,"windowCount":1,"windows":[{"id":2,"destroyed":false}],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":6016}],"resources":["CloseReq"],"handles":[]}
+MOUSE_WINDOW_CLOSED
+MOUSE_SMOKE_PROCESS_EXIT {"mode":"--mouse-643-polish-smoke","pid":6612,"code":0,"time":"2026-12-08T00:27:25.107Z","uptimeMs":30626,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":6016}],"resources":["CloseReq"],"handles":[]}
+MOUSE_SMOKE_APP_QUIT {"mode":"--mouse-643-polish-smoke","pid":6612,"code":0,"time":"2026-12-08T00:27:25.107Z","uptimeMs":30626,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":6016}],"resources":["CloseReq"],"handles":[]}
+MOUSE_SMOKE_EXIT_RETURNED {"mode":"--mouse-643-polish-smoke","pid":6612,"code":0,"time":"2026-12-08T00:27:25.108Z","uptimeMs":30628,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":6016}],"resources":["CloseReq"],"handles":[]}
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_643_PROCESS_RETURN pid=6612 code=0 elapsedMs=30781

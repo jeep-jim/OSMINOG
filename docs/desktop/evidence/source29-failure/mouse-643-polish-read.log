@@ -1,0 +1,27 @@
+
+(node:1284) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:1284) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:1284) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 1284
+(node:1284) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:1284) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE actual-restored-native-theme
+Error: Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.
+    at node:electron/js2c/sandbox_bundle:2:98605
+    at IpcRendererInternal.<anonymous> (node:electron/js2c/sandbox_bundle:2:93432)
+    at IpcRendererInternal.emit (node:electron/js2c/sandbox_bundle:2:35958)
+    at Object.onMessage (node:electron/js2c/sandbox_bundle:2:92646)
+MOUSE_SMOKE_EXIT_REQUESTED {"mode":"--mouse-643-polish-read","pid":1284,"code":1,"time":"2026-12-08T00:27:26.700Z","uptimeMs":1450,"windowDestroyed":false,"windowCount":1,"windows":[{"id":1,"destroyed":false}],"webContentsCount":1,"webContents":[{"id":1,"destroyed":false,"type":"window","pid":8580}],"resources":["CloseReq"],"handles":[]}
+MOUSE_WINDOW_CLOSED
+MOUSE_SMOKE_PROCESS_EXIT {"mode":"--mouse-643-polish-read","pid":1284,"code":1,"time":"2026-12-08T00:27:26.714Z","uptimeMs":1465,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":1,"destroyed":false,"type":"window","pid":8580}],"resources":["CloseReq"],"handles":[]}
+MOUSE_SMOKE_APP_QUIT {"mode":"--mouse-643-polish-read","pid":1284,"code":1,"time":"2026-12-08T00:27:26.714Z","uptimeMs":1465,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":1,"destroyed":false,"type":"window","pid":8580}],"resources":["CloseReq"],"handles":[]}
+MOUSE_SMOKE_EXIT_RETURNED {"mode":"--mouse-643-polish-read","pid":1284,"code":1,"time":"2026-12-08T00:27:26.714Z","uptimeMs":1465,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":1,"destroyed":false,"type":"window","pid":8580}],"resources":["CloseReq"],"handles":[]}
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser 4eed548dca99\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_643_PROCESS_RETURN pid=1284 code=1 elapsedMs=1625

@@ -108,8 +108,9 @@ function schemeReadback(){return{dark:matchMedia('(prefers-color-scheme: dark)')
 module.exports=async ctx=>{
  const {app,win,browser,store,privateMode,startService,globalCapture}=ctx,read=process.argv.includes('--mouse-643-polish-read'),started=Date.now(),budget=read?90000:270000,exit=require('./mouse-smoke-exit.cjs')({app,win});
  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],drags:[],captures:[]},fixture,native,server,base,error,wrappedWC,originalLoad,originalMake;
- const ownerScope={platform:process.platform,version:app.getVersion()},currentWrite=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64'&&!read;
- const readThemeProbe=()=>fixture.js(currentWrite?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
+ const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows64=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64';
+ // Restart retains these exact custom surfaces, so both phases observe the same owned paint.
+ const readThemeProbe=()=>fixture.js(currentWindows64?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
  const httpHits=[],save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),2500,'643 receipt');
  const watchdog=setTimeout(()=>{facts.error={stage:facts.stage,message:'643 fixed native budget exceeded'};void save().finally(()=>exit(1));},budget);
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_643_POLISH_STAGE '+name);return work();};
@@ -124,7 +125,7 @@ module.exports=async ctx=>{
  async function theme(value){await click('#temperature-button');await click('#temperature-panel [data-tone-theme='+value+']');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'643 actual selected theme');await click('#temperature-panel .mouse-quick-close');assert.equal(nativeTheme.themeSource,value);assert.equal(nativeTheme.shouldUseDarkColors,value==='dark');}
  async function capture(name,selector,records,{keepPointer=false}={}){
   const filename='mouse-643-'+name+'.png';await fixture.frame();const regions=await fixture.js(`[(${polishCaptureRegion.toString()})(${JSON.stringify(selector)},globalThis,${JSON.stringify(ownerScope)})]`);let shot;
-  if(records)shot=await fixture.captureContent(filename,records,{shellRegions:regions,shellWindowCapture:process.platform==='win32',...(currentWrite?{shellThemeProbe:readThemeProbe}:{})});
+  if(records)shot=await fixture.captureContent(filename,records,{shellRegions:regions,shellWindowCapture:process.platform==='win32',...(currentWindows64?{shellThemeProbe:readThemeProbe}:{})});
   else{
    const display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds(),probe=await readThemeProbe(),background={...probe,...cornerBackground(probe.css)},attempts=[];let png,full,reference;
    if(!keepPointer)await native.testPointer(contentBounds.x+contentBounds.width-3,contentBounds.y+contentBounds.height-3);await fixture.frame();

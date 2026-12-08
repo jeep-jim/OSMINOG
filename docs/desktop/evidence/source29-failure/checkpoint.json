@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "source": "4f474be6690727827114b21b7edc8c6b8ad00880",
+  "run": 47948857302,
+  "attempt": 1,
+  "wholeRunConclusion": "failure",
+  "primaryJob": 147084903087,
+  "modernJob": 147098846982,
+  "modernConclusion": "skipped",
+  "nativeArtifact": {
+    "id": 16119617490,
+    "name": "mouse64-windows-x64-verification-1",
+    "size": 141722533,
+    "sha256": "9b7d381319eadb73e3fd48a5d1c8e4ec95edb99c5d122aafb25440e4e372824a",
+    "downloadedOnce": true,
+    "allMemberCRCsAndSHA256Read": true,
+    "memberCount": 1048
+  },
+  "observation": {
+    "failedStage": "actual-restored-native-theme",
+    "writeComplete": true,
+    "writeCaptureCount": 9,
+    "restartNative": {
+      "source": "light",
+      "dark": false
+    },
+    "restartRenderer": {
+      "theme": "light",
+      "dark": false
+    },
+    "restartTheme": "light",
+    "restartAppearance": {
+      "paneMode": "rounded",
+      "whiteTone": 55,
+      "surfaces": {
+        "light": {
+          "top": {
+            "mode": "solid",
+            "color": "#EACB92",
+            "endColor": "#EACB92",
+            "angle": 0,
+            "opacity": 100
+          }
+        },
+        "dark": {
+          "top": {
+            "mode": "solid",
+            "color": "#1D4B5C",
+            "endColor": "#1D4B5C",
+            "angle": 0,
+            "opacity": 100
+          }
+        }
+      }
+    },
+    "restartCaptureRecorded": false,
+    "rawError": {
+      "stage": "actual-restored-native-theme",
+      "message": "Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.",
+      "stack": "Error: Script failed to execute, this normally means an error was thrown. Check the renderer console for the error.\n    at node:electron/js2c/sandbox_bundle:2:98605\n    at IpcRendererInternal.<anonymous> (node:electron/js2c/sandbox_bundle:2:93432)\n    at IpcRendererInternal.emit (node:electron/js2c/sandbox_bundle:2:35958)\n    at Object.onMessage (node:electron/js2c/sandbox_bundle:2:92646)"
+    },
+    "interpretationLimit": "The renderer transport reports only a generic execution error. The Windows64 read-phase capture route still selects the historical staticThemeProbe; the explicit Windows64 measured-toolbar probe is enabled only during write. Correct routing and its regression require separate verification."
+  },
+  "files": {
+    "run.json": {
+      "size": 11796,
+      "sha256": "f131fd7ba86f8a3c30d2f632bc39f9b19dd2114a78721735641b2724366776cb"
+    },
+    "jobs.json": {
+      "size": 10766,
+      "sha256": "03c0d1e69b3c0594878ecb6be8fa5da3b72117394ddbe94ab06606640788a918"
+    },
+    "artifacts.json": {
+      "size": 2168,
+      "sha256": "53722ae379a851784ea3c3f58bb1ca89a83cea6b54bb7379e258242800868d6a"
+    },
+    "primary-job.log": {
+      "size": 129418,
+      "sha256": "0711985b9dd6c42b5e22e8d7cb88ee8b8affbeb4a8a6c7ace9cb25f9941e5f15"
+    },
+    "native-members.json": {
+      "size": 187013,
+      "sha256": "5bf995f75918b4119700cc65c43f3cdfe16d34e205a37be9d76fdc1980a57a8e"
+    },
+    "mouse-643-polish.json": {
+      "size": 445967,
+      "sha256": "174cc7ac3dfd718312e3d1ceaa1c11cf690b377d8db8b4cbe4b25e390f08decc"
+    },
+    "mouse-643-polish-write.log": {
+      "size": 6357,
+      "sha256": "7f6d3335a6ac9c33cd08ce253f728e85ea84822f211f1b710c9c32cb02433e25"
+    },
+    "mouse-643-polish-read.log": {
+      "size": 3599,
+      "sha256": "7415522d1cb0d03cb0937936f02ab9a2ef5ce6c9a9dfa48caa939de34358e013"
+    }
+  },
+  "sourceAccepted": false,
+  "publicationTriggered": false,
+  "physicalUserDeviceVerified": false
+}
