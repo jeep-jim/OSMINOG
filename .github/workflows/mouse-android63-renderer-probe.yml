@@ -1,4 +1,4 @@
-name: Diagnose Mouse63 ASG Mesa workers with unchanged source25 APKs
+name: Diagnose Mouse63 ASG async composition with unchanged source25 APKs
 'on':
   workflow_dispatch: {}
   push:
@@ -11,30 +11,22 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: mouse63-source25-mesa-asg-workers
+  group: mouse63-source25-mesa-asg-async-compose
   cancel-in-progress: false
 jobs:
   renderer:
     if: github.repository == 'jeep-jim/OSMINOG'
-    name: Frozen source25 Mesa ASG workers
+    name: Frozen source25 Mesa ASG async composition
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - renderer: host-mesa-asg-lp0
+          - renderer: host-mesa-asg-async-compose
             emulator_gpu: host
-            lp_threads: '0'
-          - renderer: host-mesa-asg-lp1
-            emulator_gpu: host
-            lp_threads: '1'
-          - renderer: host-mesa-asg-lp2
-            emulator_gpu: host
-            lp_threads: '2'
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      LP_NUM_THREADS: ${{ matrix.lp_threads }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -116,7 +108,7 @@ jobs:
           import json, os, shutil, subprocess, time
           from pathlib import Path
           output = Path(os.environ['RUNNER_TEMP']) / 'renderer-probe'
-          assert os.environ.get('LP_NUM_THREADS') in ('0', '1', '2'), 'Expected zero, one or two Mesa workers before emulator launch'
+          assert 'LP_NUM_THREADS' not in os.environ, 'ASG diagnostic must retain Source25 default Mesa workers'
           tools = {name: shutil.which(name) for name in ('Xvfb', 'xdpyinfo', 'glxinfo')}
           (output / 'xvfb-tools-before.json').write_text(json.dumps(tools, indent=2) + '\n')
           subprocess.run(['sudo', 'apt-get', 'update', '-qq'], check=True, timeout=90)
@@ -169,8 +161,8 @@ jobs:
           avd-name: mouse-home60-source
           force-avd-creation: true
           emulator-boot-timeout: 240
-          emulator-options: -no-window -no-snapshot -wipe-data -gpu ${{ matrix.emulator_gpu }} -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          pre-emulator-launch-script: python3 -B tools/home63-renderer-probe.py prepare-asg-avd --output "$RUNNER_TEMP/renderer-probe" --lp-num-threads ${{ matrix.lp_threads }}
+          emulator-options: -no-window -no-snapshot -wipe-data -gpu ${{ matrix.emulator_gpu }} -noaudio -no-boot-anim -camera-back emulated -camera-front emulated -feature AsyncComposeSupport
+          pre-emulator-launch-script: python3 -B tools/home63-renderer-probe.py prepare-asg-avd --output "$RUNNER_TEMP/renderer-probe"
           script: python3 -B tools/home63-renderer-probe.py --apks "$RUNNER_TEMP/source25-test-apks" --output "$RUNNER_TEMP/renderer-probe" --renderer ${{ matrix.renderer }}
       - name: Stop only the owned X11 display
         if: always()
