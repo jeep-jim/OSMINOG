@@ -1,0 +1,12 @@
+test_actual_owner_finally_can_resolve_the_retained_cleanup_export (tools.test_mouse665_account_upgrade.OwnerCleanupDependencyTests.test_actual_owner_finally_can_resolve_the_retained_cleanup_export) ... ok
+test_distinct_pid_list_alone_cannot_replace_real_exit_observations (tools.test_mouse665_account_upgrade.SignedScopeTests.test_distinct_pid_list_alone_cannot_replace_real_exit_observations) ... ok
+test_existing_owned_process_refuses_keychain_activation (tools.test_mouse665_account_upgrade.SignedScopeTests.test_existing_owned_process_refuses_keychain_activation) ... ok
+test_one_real_scope_class_encloses_four_native_lifecycles_and_restores_exact_selection (tools.test_mouse665_account_upgrade.SignedScopeTests.test_one_real_scope_class_encloses_four_native_lifecycles_and_restores_exact_selection) ... ok
+test_package_installer_cannot_hide_a_live_predecessor_helper_by_renaming_the_bundle (tools.test_mouse665_account_upgrade.SignedScopeTests.test_package_installer_cannot_hide_a_live_predecessor_helper_by_renaming_the_bundle) ... ok
+test_reported_exit_with_remaining_helper_refuses_acceptance_and_removal (tools.test_mouse665_account_upgrade.SignedScopeTests.test_reported_exit_with_remaining_helper_refuses_acceptance_and_removal) ... ok
+test_timeout_preserves_original_failure_and_does_not_delete_keychain_after_empty_cleanup (tools.test_mouse665_account_upgrade.SignedScopeTests.test_timeout_preserves_original_failure_and_does_not_delete_keychain_after_empty_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.085s
+
+OK

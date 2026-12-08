@@ -2,13 +2,13 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source8 50c75ef2/[47986331926/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47986331926): IN_PROGRESS; local61/61+127/127 PASS. Source6/7 FAIL сохранены. Дополнения владельца по скриншоту, вкладкам, восстановлению и стартовой странице — в работе. Pin NOT_READY.
+Mac65 Source9 af03b3c6/[47987376220/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987376220): IN_PROGRESS; local24 Node/137 reader PASS. Live Nora/owner cleanup исправлены; PNG вкладок сохранён. Source6/7 FAIL; дополнения владельца — в задаче65. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source35 43de3ed4/[47977373021/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47977373021): FAIL на typing code; modal PASS, raw сохранён. Windows65: paint5/5 и input6/6 + peer PASS готовы;8 shared fixes проверяются отдельно. Win56, pin NOT_READY.
+Windows64 Source35 43de3ed4/[47977373021/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47977373021): FAIL typing code; modal PASS, raw сохранён. Windows65 Source1 ff96e4b0/[47987054655/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987054655): IN_PROGRESS; signed56 gate добавляется. Win56, pin NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
