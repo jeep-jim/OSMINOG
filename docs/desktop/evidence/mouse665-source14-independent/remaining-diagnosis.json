@@ -1,0 +1,1010 @@
+{
+  "source": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+  "run": "48002259008",
+  "attempt": 1,
+  "reviewKind": "read-only original artifact diagnosis",
+  "nativeAcceptance": false,
+  "manifest": {
+    "path": "/tmp/mouse65-source14-verification-review-g_x1m_jp/manifest.json",
+    "size": 51076,
+    "sha256": "eb0fbd917471d8ee50a7ef34670a8d5b843a7142909ad2f19266b3e38dc29a01"
+  },
+  "owner32FilesIdenticalInCombinedArchive": true,
+  "sourceFiles": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": {
+      "bytes": 39632,
+      "sha256": "96cef29a39b312858ea08588d0a43cccb713f4085cff396c9799fde63718a188"
+    },
+    "desktop/mouse-smoke-frames.cjs": {
+      "bytes": 18063,
+      "sha256": "f47f98790515c2b1bfb3074efbc4bb97d7d22c873029bea69c4e4dc2ee977ff2"
+    },
+    "tools/mouse665-fullscreen-evidence.py": {
+      "bytes": 36955,
+      "sha256": "6f48ca12f1e3a770a6902913e70faea9f608a6bc18eb159886b11de26beb2266"
+    },
+    "desktop/mouse-main.cjs": {
+      "bytes": 69562,
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047"
+    },
+    "desktop/mouse-account-client.cjs": {
+      "bytes": 44938,
+      "sha256": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9"
+    },
+    "tools/mouse665-account-upgrade.cjs": {
+      "bytes": 30340,
+      "sha256": "d247a5a5ad075194ad5c70111da3b919d494806fd9c376df6404f27f08e48366"
+    },
+    "tools/mouse665-account-upgrade.py": {
+      "bytes": 16087,
+      "sha256": "70c7636eba912cb3bf63e27c43ce8cde2956a337c76b4fb87b46db03d0cb5371"
+    },
+    "tools/mouse-637-test-keychain.py": {
+      "bytes": 12589,
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e"
+    }
+  },
+  "owner": {
+    "receipt": {
+      "path": "/tmp/mouse65-source14-owner-failure/files/mouse665-fullscreen.json",
+      "size": 214764,
+      "sha256": "a1b8eb89181bdd1b26f81d2adc3d3e3c940341c11e284fd3bf8f188d312f01ff"
+    },
+    "failure": {
+      "name": "AssertionError",
+      "message": "Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n",
+      "stack": "AssertionError [ERR_ASSERTION]: Actual OS pixels show the current fullscreen page or Mouse controls\n\nfalse !== true\n\n    at capture (/Users/runner/work/_temp/mouse65-owner-s38vke42/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:127:49)\n    at async fullscreenSmoke (/Users/runner/work/_temp/mouse65-owner-s38vke42/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-fullscreen-smoke.cjs:181:213)\n    at async owner (/Users/runner/work/_temp/mouse65-owner-s38vke42/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-owner-smoke.cjs:54:36)\n    at async /Users/runner/work/_temp/mouse65-owner-s38vke42/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:402:4"
+    },
+    "recordedCases": [
+      {
+        "name": "website",
+        "passed": true
+      },
+      {
+        "name": "video-escape",
+        "passed": true
+      },
+      {
+        "name": "design-in-window-fullscreen",
+        "passed": true
+      },
+      {
+        "name": "design-in-pane-fullscreen",
+        "passed": true
+      }
+    ],
+    "failedCapture": {
+      "filename": "mouse665-fullscreen-thirteen-light.png",
+      "sha256": "654a3db0fa91daaefe869f4695347e49f9a08e774eaab19a1ae23aab070bbe3d",
+      "displayFilename": "mouse665-fullscreen-thirteen-light-display.png",
+      "displaySha256": "d0c460cb03f6ca02f86d06cb5916d4a92e63d749cd083620701446e46a772adb",
+      "contentBounds": {
+        "x": 4,
+        "y": 35,
+        "width": 1016,
+        "height": 669
+      },
+      "display": {
+        "id": 1,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "workArea": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "scaleFactor": 1
+      },
+      "screenPixelSize": {
+        "width": 1024,
+        "height": 768
+      },
+      "pixelSize": {
+        "width": 1016,
+        "height": 669
+      },
+      "cropPixels": {
+        "x": 4,
+        "y": 35,
+        "width": 1016,
+        "height": 669
+      },
+      "mapping": {
+        "scaleX": 1,
+        "scaleY": 1,
+        "originX": 0,
+        "originY": 0
+      }
+    },
+    "shell": {
+      "path": "/tmp/mouse65-source14-owner-failure/files/mouse665-fullscreen-thirteen-light-shell.png",
+      "size": 24196,
+      "sha256": "9f618aa229fbbf1eb7cf3a89c347c2e56b1f6af5ec64652c2caf499cd674c20a"
+    },
+    "region": [
+      {
+        "label": ".toolbar",
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1016,
+          "height": 40
+        }
+      }
+    ],
+    "pixelComparison": {
+      "tolerance": 2,
+      "compared": 38532,
+      "mismatched": 46,
+      "matched": 38486,
+      "byY": {
+        "1": 14,
+        "2": 10,
+        "3": 8,
+        "4": 6,
+        "5": 4,
+        "6": 2,
+        "7": 2
+      },
+      "allMismatchWithinTwoOuterTopCorners": true,
+      "originalMismatchPixels": [
+        {
+          "x": 1,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            63,
+            63,
+            63,
+            255
+          ]
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            156,
+            156,
+            156,
+            255
+          ]
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            236,
+            236,
+            236,
+            255
+          ]
+        },
+        {
+          "x": 1008,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            236,
+            236,
+            236,
+            255
+          ]
+        },
+        {
+          "x": 1009,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            156,
+            156,
+            156,
+            255
+          ]
+        },
+        {
+          "x": 1010,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            63,
+            63,
+            63,
+            255
+          ]
+        },
+        {
+          "x": 1011,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1012,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1013,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 1,
+          "shell": [
+            254,
+            254,
+            254,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            108,
+            108,
+            108,
+            255
+          ]
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            213,
+            213,
+            213,
+            255
+          ]
+        },
+        {
+          "x": 1010,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            213,
+            213,
+            213,
+            255
+          ]
+        },
+        {
+          "x": 1011,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            108,
+            108,
+            108,
+            255
+          ]
+        },
+        {
+          "x": 1012,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1013,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 2,
+          "shell": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            122,
+            122,
+            122,
+            255
+          ]
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            249,
+            249,
+            249,
+            255
+          ]
+        },
+        {
+          "x": 1011,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            249,
+            249,
+            249,
+            255
+          ]
+        },
+        {
+          "x": 1012,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            122,
+            122,
+            122,
+            255
+          ]
+        },
+        {
+          "x": 1013,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 3,
+          "shell": [
+            252,
+            252,
+            252,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "shell": [
+            251,
+            251,
+            251,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "shell": [
+            251,
+            251,
+            251,
+            255
+          ],
+          "os": [
+            107,
+            107,
+            107,
+            255
+          ]
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "shell": [
+            251,
+            251,
+            251,
+            255
+          ],
+          "os": [
+            240,
+            240,
+            240,
+            255
+          ]
+        },
+        {
+          "x": 1012,
+          "y": 4,
+          "shell": [
+            251,
+            251,
+            251,
+            255
+          ],
+          "os": [
+            240,
+            240,
+            240,
+            255
+          ]
+        },
+        {
+          "x": 1013,
+          "y": 4,
+          "shell": [
+            251,
+            251,
+            251,
+            255
+          ],
+          "os": [
+            107,
+            107,
+            107,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 4,
+          "shell": [
+            251,
+            251,
+            251,
+            255
+          ],
+          "os": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "shell": [
+            250,
+            250,
+            250,
+            255
+          ],
+          "os": [
+            61,
+            61,
+            61,
+            255
+          ]
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "shell": [
+            250,
+            250,
+            250,
+            255
+          ],
+          "os": [
+            216,
+            216,
+            216,
+            255
+          ]
+        },
+        {
+          "x": 1013,
+          "y": 5,
+          "shell": [
+            250,
+            250,
+            250,
+            255
+          ],
+          "os": [
+            216,
+            216,
+            216,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 5,
+          "shell": [
+            250,
+            250,
+            250,
+            255
+          ],
+          "os": [
+            61,
+            61,
+            61,
+            255
+          ]
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "shell": [
+            249,
+            249,
+            249,
+            255
+          ],
+          "os": [
+            151,
+            151,
+            151,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 6,
+          "shell": [
+            249,
+            249,
+            249,
+            255
+          ],
+          "os": [
+            151,
+            151,
+            151,
+            255
+          ]
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "shell": [
+            248,
+            248,
+            248,
+            255
+          ],
+          "os": [
+            236,
+            236,
+            236,
+            255
+          ]
+        },
+        {
+          "x": 1014,
+          "y": 7,
+          "shell": [
+            248,
+            248,
+            248,
+            255
+          ],
+          "os": [
+            236,
+            236,
+            236,
+            255
+          ]
+        }
+      ]
+    },
+    "interpretation": "The original OS display clips the two native top corners; shell capturePage paints the complete CSS toolbar rectangle. No mismatch occurs in the rest of the compared toolbar. No proposed blanket exclusion or tolerance change."
+  },
+  "signed64": {
+    "old": {
+      "path": "/tmp/mouse65-source14-verification-review-g_x1m_jp/files/upgrades/account64/account-upgrade64.json",
+      "size": 10311,
+      "sha256": "d7a8836cc341a1a6abf5f1812a5695663a1d273d96b4b1c7a4545cc005602f36"
+    },
+    "oldOk": true,
+    "new": {
+      "path": "/tmp/mouse65-source14-verification-review-g_x1m_jp/files/upgrades/account64/account-upgrade65.json",
+      "size": 1956,
+      "sha256": "4ad8351e49533dd194421e41f550ed6a6deffaddc2e9b5d67686ade271817a27"
+    },
+    "failure": {
+      "name": "Error",
+      "message": "installed Mouse shell (TimeoutError)",
+      "frames": [
+        {
+          "file": "mouse665-account-upgrade.cjs",
+          "line": 12,
+          "column": 219
+        },
+        {
+          "file": "mouse665-account-upgrade.cjs",
+          "line": 87,
+          "column": 25
+        },
+        {
+          "file": "mouse665-account-upgrade.cjs",
+          "line": 99,
+          "column": 242
+        },
+        {
+          "file": "mouse665-account-upgrade.cjs",
+          "line": 155,
+          "column": 13
+        }
+      ]
+    },
+    "stage": {
+      "phase": "signed-read:launch",
+      "at": 1796712461769
+    },
+    "diagnostic": {
+      "at": 1796712482122,
+      "readOnly": true,
+      "targets": [],
+      "targetReadError": "TimeoutError",
+      "process": {
+        "pid": 43277,
+        "sameOwnedExecutable": true,
+        "sameUID": true
+      },
+      "sample": {
+        "name": "account-upgrade65-signed-read-startup.sample.txt",
+        "size": 250099,
+        "sha256": "766f66baee6a2a77e0494d5941fc06d128fe1841a94ee3337229568825a492b7"
+      }
+    },
+    "appLog": {
+      "path": "/tmp/mouse65-source14-verification-review-g_x1m_jp/files/upgrades/account64/account-upgrade65-signed-read-app.log",
+      "size": 447,
+      "sha256": "c8e75b2e378057922f2a595b26df3513c5b667464e4efd53ed72a0eb74f6808b"
+    },
+    "sample": {
+      "path": "/tmp/mouse65-source14-verification-review-g_x1m_jp/files/upgrades/account64/account-upgrade65-signed-read-startup.sample.txt",
+      "size": 250099,
+      "sha256": "766f66baee6a2a77e0494d5941fc06d128fe1841a94ee3337229568825a492b7"
+    },
+    "replacement": {
+      "before": {
+        "size": 1203,
+        "sha256": "b460245fe8fdee902a6b7e4f49786f37875a7a56e94586aa372cc98e4569254a"
+      },
+      "after": {
+        "size": 1203,
+        "sha256": "b460245fe8fdee902a6b7e4f49786f37875a7a56e94586aa372cc98e4569254a"
+      },
+      "accountId": 2,
+      "directory": "/Users/runner/work/_temp/mouse665-signed-upgrade-7hb2np6n/Profile/mouse-accounts/2",
+      "at": 1796712461617
+    },
+    "keychainReceipt": {
+      "path": "/tmp/mouse65-source14-verification-review-g_x1m_jp/files/upgrades/account64/account-upgrade-keychain.json",
+      "size": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3"
+    },
+    "keychain": {
+      "schema": 1,
+      "testOnly": true,
+      "loginKeychainModified": false,
+      "originalSelectionStoredInMemoryOnly": true,
+      "ok": false,
+      "activated": true,
+      "restored": true,
+      "ownedKeychainRemoved": false,
+      "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+      "originalSearchCount": 1,
+      "isolatedSearchCount": 1,
+      "scenarioSucceeded": false,
+      "ownedProcessesExitedBeforeRestore": false,
+      "cleanupErrors": [
+        "owned-process-exit-unverified"
+      ],
+      "cleanupDiagnostics": [],
+      "cleanupSucceeded": false
+    },
+    "observedBoundary": "safeStorage.isEncryptionAvailable called inside identity:available; main thread sampled in SecItemCopyMatching -> SecKeychainItemCopyContent -> SecurityServer::ClientSession::decrypt -> mach_msg2_trap",
+    "notEstablished": [
+      "visible OS prompt",
+      "specific Keychain item ACL denial",
+      "production logout or token expiry failure"
+    ],
+    "scope": "OwnedTestKeychain verified default and sole search path as its newly created isolated.keychain-db. No login-keychain mutation or credential change was made during this review."
+  }
+}
