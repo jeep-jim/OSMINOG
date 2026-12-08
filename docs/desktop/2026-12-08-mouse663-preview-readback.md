@@ -218,3 +218,8 @@ Unsigned APK272968574B/SHA256 `66bc32496e8c73e3b55e30f0ce374165b51cb3ceccf1fbb57
 Основание отдельного контроля — наблюдённая в Source28 точная цепочка guest QemuPipeStream::commitBufferAndReadFully→qemu_pipe_read→libc read. Пять vendor DSO получены read-only в [run47978524380](https://github.com/jeep-jim/OSMINOG/actions/runs/47978524380) и сопоставлены с GNU/Breakpad IDs и ELF segments. Исходное общее окно профиля всего344.286906ms; нет наблюдённых syscall durations/errno, доказанного busy-spin либо обещания ускорения ASG. Синхронные графические команды сохраняются. Старые ASG/LP/async failures на Source25/двух cores не превращаются в PASS; текущая комбинация прежде не измерялась.
 
 Original24 native группы, fixtures/жесты/light-dark/negative guards и thresholds40samples/12signatures/p90≤120ms/page>20 остаются побайтно прежними. Подготовка release по-прежнему требует whole-source SUCCESS и полной независимой проверки исходных артефактов. После этого обязательны подпись исходного APK, реальное signed662→663 с сохранением данных и public-byte readback; физический телефон этим не считается проверенным.
+
+
+## После Source33 и отдельной native-blur пробы
+
+Source33 `596b652b`/run47986359825 завершился native FAIL24/40, p90 interval242.904874ms/age232.113041ms. Изолированный run47990763755 на9d367cba также сохранил исходный motion FAIL21/40; реальные blurred pixels в AUTO_MIRROR не подтвердили требуемую cadence. Production native-window hookup не применяется. Следующий проверяемый Android candidate использует общий release/debug startup input только на точном emulator hardware ranchu/goldfish, сохраняя original24 gates и thresholds. [Причины, точные первичные источники и ограничения backend metadata](2026-12-08-mouse663-emulator-renderer.md).

@@ -424,6 +424,19 @@ class HomeGlassMotion63NativeTest {
             }
             val windowId = onMain { activity.home.activeWindowId }
             val fixtureProfile = onMain { activity.home.profileKey }
+            // Read prepared startup input only after the real fixture painted.
+            // This getter does not initialize Gecko or prove the active renderer.
+            val rendererInput = onMain { (activity.application as HomeApplication).rendererStartupMetadata }
+            proof.put("rendererStartup", rendererInput?.let { input ->
+                JSONObject().put("meaning", "Prepared startup input, not observed graphics backend")
+                    .put("hardware", input.hardware).put("requestedMode", input.requestedMode)
+                    .put("configuredMode", input.configuredMode)
+                    .put("configurationAvailable", input.configurationAvailable)
+                    .put("configSha256", input.configSha256 ?: JSONObject.NULL)
+                    .put("configBytes", input.configBytes ?: JSONObject.NULL)
+                    .put("errorClass", input.errorClass ?: JSONObject.NULL)
+                    .put("activeBackend", input.activeBackend).put("activeBackendVerified", false)
+            } ?: JSONObject.NULL)
             for (theme in listOf("light", "dark")) {
                 val baseline = onMain { val n = GlassDiagnostics.frames; activity.home.chooseTheme(theme); n }
                 eventually("The themed glass must publish real page copies") {
