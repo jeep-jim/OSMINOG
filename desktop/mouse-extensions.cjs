@@ -216,7 +216,7 @@ function createMouseExtensions(options){
  const changed=()=>{try{options.onChanged?.();}catch{}};
  return Object.freeze({
   state,
-  restore:async()=>{await local.restore();await store.restore();return state();},
+  restore:async()=>{await local.restore();await store.restore();await store.seedDefaults();return state();},
   install:async()=>{await local.install();changed();return state();},
   installStore:async(...args)=>{await store.installStore(...args);return state();},
   setEnabled:async(...args)=>{await operation('setEnabled',...args);changed();return state();},

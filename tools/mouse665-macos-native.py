@@ -115,6 +115,12 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse/mouse-628.css', 'desktop/mouse/tab-flow.css',
 ]))
 
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-extension-defaults.cjs',
+    'desktop/mouse/extension-defaults/google-translate.crx',
+    'desktop/mouse-extensions.cjs', 'desktop/mouse-extensions.test.cjs',
+]))
+
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled
     # addon is separately hashed. These build inputs are not runtime ASAR files.
