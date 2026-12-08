@@ -81,26 +81,68 @@ def rgb(value):
     return tuple(map(int, match.groups()))
 
 
+def computed_rgba(value):
+    # Concrete computed sRGB colors only. Custom properties can contain
+    # unresolved expressions; those are not evidence of a measured color.
+    need(isinstance(value, str) and len(value) <= 256, 'missing concrete computed color')
+    if re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
+        return (*[int(value[n:n+2], 16) / 255 for n in (1, 3, 5)], 1.0)
+    number = r'(\d+(?:\.\d+)?|\.\d+)'
+    match = re.fullmatch(r'rgb\(' + number + r',\s*' + number + r',\s*' + number + r'\)', value)
+    if match:
+        channels, alpha = tuple(float(v) / 255 for v in match.groups()), 1.0
+    else:
+        match = re.fullmatch(r'rgba\(' + number + r',\s*' + number + r',\s*' + number + r',\s*' + number + r'\)', value)
+        if match:
+            channels, alpha = tuple(float(v) / 255 for v in match.groups()[:3]), float(match[4])
+        else:
+            match = re.fullmatch(r'color\(srgb ' + number + r' ' + number + r' ' + number + r'(?: / ' + number + r')?\)', value)
+            need(match is not None, 'unsupported concrete computed sRGB color')
+            channels, alpha = tuple(float(v) for v in match.groups()[:3]), float(match[4]) if match[4] is not None else 1.0
+    need(all(math.isfinite(channel) and 0 <= channel <= 1 for channel in (*channels, alpha)),
+         'computed color channel is not finite or outside sRGB')
+    return (*channels, alpha)
+
+
+def same_rgba(actual, expected):
+    # Chromium color-mix serializes normalized channels to six decimals.
+    # This is the existing 0.5e-6 serialization bound, not a native pixel limit.
+    return all(abs(a - b) <= .000000500001 for a, b in zip(actual, expected))
+
+
 def windows_active_tab_paint(value, active):
-    # mac-workspace-polish.css owns this exact non-glass Win64 paint. Chromium
-    # serializes color-mix in sRGB; the six-decimal serialization error is at
-    # most 0.5e-6 per normalized channel, independently of native pixel limits.
+    #65 shares the actual neighbouring card's local toolbar paint and fades
+    # only below its midpoint. The old64 root80/20/eight-pixel recipe is invalid.
     need(value.get('renderer') == {'platform': 'win32', 'version': '6.0.65'},
          'current active tab has no matching actual renderer identity')
+    context = value.get('paintContext')
+    need(isinstance(context, dict) and set(context) == {'theme', 'viewMode', 'glassTop', 'surfaceTop'}
+         and context['theme'] == value.get('theme') and context['viewMode'] == 'grid'
+         and context['glassTop'] in (None, 'false') and context['surfaceTop'] == 'custom',
+         'current active tab has no matching actual custom non-glass grid context')
     need(active.get('background') == 'rgba(0, 0, 0, 0)' and active.get('opacity') == '1'
          and active.get('titleWeight') == '600', 'current active tab base, opacity or title weight differs')
-    panel, ink = rgb(value.get('rootPanel')), rgb(value.get('rootText'))
-    need(all(0 <= channel <= 255 for color in (panel, ink) for channel in color)
-         and rgb(active.get('color')) == ink, 'current active tab no longer uses the root theme ink')
-    channel = r'(0(?:\.\d+)?|1(?:\.0+)?)'
+    palette = value.get('toolbarPalette')
+    need(isinstance(palette, dict) and set(palette) == {'panel', 'text'}, 'actual toolbar-local palette is missing')
+    panel, ink = computed_rgba(palette['panel']), computed_rgba(palette['text'])
+    need(panel[3] > 0 and ink[3] == 1 and same_rgba(computed_rgba(value.get('toolbar', {}).get('color')), ink)
+         and same_rgba(computed_rgba(active.get('color')), ink), 'current active tab no longer uses the actual toolbar-local ink')
+    neighbours = [tab for tab in value.get('tabs', []) if tab is not active]
+    need(neighbours and all(tab.get('active') is False and tab.get('id') != active.get('id')
+                           and tab.get('image') == 'none' and tab.get('opacity') == '1' for tab in neighbours),
+         'current active tab has no distinct opaque-element inactive neighbour')
+    expected = (*panel[:3], panel[3] * (.5 if value.get('mode') == 'square' else 1))
+    for neighbour in neighbours:
+        need(same_rgba(computed_rgba(neighbour.get('background')), expected)
+             and same_rgba(computed_rgba(neighbour.get('color')), ink),
+             'inactive neighbour differs from the actual toolbar-local surface or ink')
     match = re.fullmatch(
-        r'linear-gradient\((?:180deg )?in srgb, color\(srgb ' + channel + r' ' + channel + r' ' + channel
-        + r'\) calc\(100% - 8px\), rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)', active.get('image') or '')
+        r'linear-gradient\((?:180deg )?in srgb, (.+) 50%, rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)',
+        active.get('image') or '')
     need(match is not None, 'current active tab does not have its exact two-stop downward sRGB fade')
-    observed = tuple(float(value) for value in match.groups())
-    expected = tuple((4 * a + b) / (5 * 255) for a, b in zip(panel, ink))
-    need(all(abs(a - b) <= .000000500001 for a, b in zip(observed, expected)),
-         'current active tab surface is not the root panel/text 80/20 mix')
+    observed = computed_rgba(match[1])
+    need(same_rgba(observed, expected) and all(same_rgba(observed, computed_rgba(tab['background'])) for tab in neighbours),
+         'current active tab surface differs from its actual inactive neighbour')
 
 
 def chrome(value, theme, mode, platform='darwin', *, version=None):

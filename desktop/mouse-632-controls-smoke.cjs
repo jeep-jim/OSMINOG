@@ -2,9 +2,9 @@
 // Cross-platform footer actions through real renderer pointer input. The only
 // public destination is redirected to an owned HTTP fixture for this test.
 const assert=require('node:assert/strict'),http=require('node:http');
-const roomRoute=require('./mouse-664-windows-retained-room-route.cjs');
+const roomRoute64=require('./mouse-664-windows-retained-room-route.cjs');
 module.exports=async({win,browser,js,click,until,ownerScope})=>{
- const nativeScope=roomRoute.nativeOwnerScope(require('electron').app,process.platform,ownerScope);
+ const nativeScope=roomRoute64.nativeOwnerScope(require('electron').app,process.platform,ownerScope),roomRoute=nativeScope.platform==='win32'&&nativeScope.version==='6.0.65'?require('./mouse-665-windows-retained-room-route.cjs'):roomRoute64;
  const original=await js('JSON.parse(JSON.stringify({preferences:MouseTest.prefs(),classicTabId:MouseTest.model.classicTabId,focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,libraryOpen:MouseTest.model.libraryOpen}))');
  const pages=new Map(browser.state().tabs.map(t=>[t.id,{id:t.id,url:t.url,internal:!!t.internal,page:browser.tabs.get(t.id),wc:browser.tabs.get(t.id)?.view.webContents,epoch:browser.tabs.get(t.id)?.navigationEpoch||0}]));
  const startId=original.classicTabId;assert.ok(typeof startId==='string'&&startId&&pages.get(startId)?.internal,'Footer632 starts from its existing classic start tab');

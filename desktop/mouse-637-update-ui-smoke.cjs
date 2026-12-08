@@ -10,9 +10,9 @@ function snapshot(phase,version){
  assert.ok(PHASES.includes(phase));
  return{phase,currentVersion:version,latestVersion:version,availableVersion:phase==='current'?'':version,percent:phase==='downloading'?46:phase==='ready'||phase==='installing'?100:0,canInstall:phase==='ready'||phase==='installing',error:phase==='error'?'Owned visual fixture: update unavailable.':''};
 }
-function annularControls(value){return value.platform==='darwin'||value.platform==='win32'&&value.version==='6.0.64';}
+function annularControls(value){return value.platform==='darwin'||value.platform==='win32'&&['6.0.64','6.0.65'].includes(value.version);}
 function readback(hitTarget,scope={}){
- const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'',version=globalThis.MouseNative?.version||'',currentWindows64=scope.platform==='win32'&&scope.version==='6.0.64';
+ const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'',version=globalThis.MouseNative?.version||'',currentWindows64=scope.platform==='win32'&&['6.0.64','6.0.65'].includes(scope.version);
  if(currentWindows64&&(platform!==scope.platform||version!==scope.version))throw Error('Windows64 update observer does not match its installed renderer');
  const rect=e=>{const b=e.getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}},visible=e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return!e.hidden&&c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)>0&&b.width>0&&b.height>0;};
  const selectors=['#update-download','#update-install','#update-open','#update-check','#update-minimize','#update-dialog [data-close-dialog]',...(platform==='darwin'||currentWindows64?['#update-details-toggle']:[])];

@@ -6,7 +6,7 @@ const {Menu}=require('electron'),L=require('./mouse/layout.js');
 const {pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
 
-function currentWindows64(scope){return scope?.platform==='win32'&&scope?.version==='6.0.64';}
+function currentWindows64(scope){return scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);}
 function layoutMenuReadback(item,scope){const hasIcon=!!item.icon&&!item.icon.isEmpty();return{id:item.id,label:item.label,checked:item.checked,enabled:item.enabled,type:item.type,hasIcon,...(currentWindows64(scope)?{visible:item.visible,role:item.role||'',...(hasIcon?{icon:{logicalSize:item.icon.getSize()}}:{})}:{})};}
 function assertFooterMenu(row,scope){assert.equal(row.target.kind,'layout');if(currentWindows64(scope))require('./mouse-664-windows-retained-menu-contract.cjs').assertLayoutMenu(row.items,row.controls);else assert.equal(row.items.length,9);}
 

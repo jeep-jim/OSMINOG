@@ -8,7 +8,7 @@ const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {metadata}=require('./mouse-637-library-actions.cjs');
 const {createNativeDrag}=require('./mouse-637-native-drag.cjs');
 const IMAGE_RGB=[218,55,96],DOWNLOAD_RGB=[37,143,191],TEXT='Mouse637 owned library text\nНастоящий текстовый файл — данные для переноса.';
-const currentWindows64=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';
+const currentWindows64=scope=>scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
 
 function assertFileMenu(entry,file,scope){
  const current=currentWindows64(scope),captures=file.kind==='captures';
@@ -26,13 +26,13 @@ function assertFileMenu(entry,file,scope){
 }
 
 function notebookTextReadback(hitTarget,scope){
- if(scope?.platform!=='win32'||scope?.version!=='6.0.64'||globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version)throw Error('Current Windows64 notebook owner mismatch');
+ if(scope?.platform!=='win32'||!['6.0.64','6.0.65'].includes(scope?.version)||globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version)throw Error('Current Windows64 notebook owner mismatch');
  const panel=document.querySelector('#mouse-notebook'),editor=panel.querySelector('.notebook-editor'),title=panel.querySelector('.notebook-title'),close=panel.querySelector('[data-note-command=close]'),r=panel.getBoundingClientRect(),s=getComputedStyle(panel);
- return{route:'windows64-notebook',platform:MouseNative.platform,version:MouseNative.version,open:!panel.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0,role:panel.getAttribute('role'),modal:panel.getAttribute('aria-modal'),id:panel.dataset.noteId,view:panel.dataset.view,title:title.value,text:editor.value,nested:editor.children.length,editor:{tag:editor.tagName,hidden:editor.hidden,disabled:editor.disabled===true,readOnly:editor.readOnly===true},legacyPreviewOpen:document.querySelector('#local-preview-dialog').open,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},expanded:document.querySelector('#notebook-button').getAttribute('aria-expanded'),close:{selector:'#mouse-notebook [data-note-command="close"]',label:close.getAttribute('aria-label'),hit:hitTarget(close,{})}};
+ return{route:scope.version==='6.0.65'?'windows65-notebook':'windows64-notebook',platform:MouseNative.platform,version:MouseNative.version,open:!panel.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0,role:panel.getAttribute('role'),modal:panel.getAttribute('aria-modal'),id:panel.dataset.noteId,view:panel.dataset.view,title:title.value,text:editor.value,nested:editor.children.length,editor:{tag:editor.tagName,hidden:editor.hidden,disabled:editor.disabled===true,readOnly:editor.readOnly===true},legacyPreviewOpen:document.querySelector('#local-preview-dialog').open,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},expanded:document.querySelector('#notebook-button').getAttribute('aria-expanded'),close:{selector:'#mouse-notebook [data-note-command="close"]',label:close.getAttribute('aria-label'),hit:hitTarget(close,{})}};
 }
 
 function assertNotebookText(value,file,note,scope){
- assert.equal(currentWindows64(scope),true);assert.equal(value.route,'windows64-notebook');assert.equal(value.platform,scope.platform);assert.equal(value.version,scope.version);assert.equal(value.open,true);assert.equal(value.role,'dialog');assert.equal(value.modal,'false');assert.equal(value.view,'edit');assert.equal(value.expanded,'true');assert.equal(value.legacyPreviewOpen,false);
+ assert.equal(currentWindows64(scope),true);assert.equal(value.route,scope.version==='6.0.65'?'windows65-notebook':'windows64-notebook');assert.equal(value.platform,scope.platform);assert.equal(value.version,scope.version);assert.equal(value.open,true);assert.equal(value.role,'dialog');assert.equal(value.modal,'false');assert.equal(value.view,'edit');assert.equal(value.expanded,'true');assert.equal(value.legacyPreviewOpen,false);
  assert.match(value.id,/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/);assert.equal(value.id,note.id);assert.equal(note.sourceId,file.id);assert.equal(note.title,file.title);assert.equal(note.text,TEXT);assert.equal(value.title,note.title);assert.equal(value.text,note.text);assert.equal(value.nested,0);assert.deepEqual(value.editor,{tag:'TEXTAREA',hidden:false,disabled:false,readOnly:false});
  assert.ok(value.bounds.width>0&&value.bounds.height>0);assert.ok(typeof value.close.label==='string'&&value.close.label.trim());assert.equal(value.close.selector,'#mouse-notebook [data-note-command="close"]');assert.equal(value.close.hit.ready,true,'The actual Notebook close control is exposed to native input');
 }
