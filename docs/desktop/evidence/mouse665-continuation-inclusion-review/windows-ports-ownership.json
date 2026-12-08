@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "scope": "Read-only bounded ownership/applicability snapshot; no integration implemented",
+  "freshMain": "20ec404eb0a049f5f2ff0c1c9306d78cd52e27cf",
+  "task64Blob": "03e7c77afd5ff4558f84bf97057e3d9894522d04",
+  "task65Blob": "72ec2f404ab6d9f7575236793961f033044222a2",
+  "externalCheckouts": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+      "exists": true,
+      "head": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+      "tree": "4332d99589dec32bbf720287b469d89d38aa41e6",
+      "status": [],
+      "branch": "review/mouse65-windows-single-grid-proof-20261208"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+      "exists": true,
+      "head": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+      "tree": "dafb9f83ae60f6cea8607773302a686b93123b14",
+      "status": [],
+      "branch": ""
+    },
+    {
+      "path": "/tmp/mouse65-windows-bootstrap-followup",
+      "exists": true,
+      "head": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+      "tree": "c59544aaa3a34f6e5d24e63a413d9834fa0fa683",
+      "status": [],
+      "branch": "review/mouse65-windows-bootstrap-followup-20261208"
+    }
+  ],
+  "registries": [
+    {
+      "queriedFrom": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+      "worktrees": "worktree /workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof\nHEAD d7f009d0d56248060166698b7795d2bd4d7ea5e7\nbranch refs/heads/review/mouse65-windows-single-grid-proof-20261208\n\n"
+    },
+    {
+      "queriedFrom": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+      "worktrees": "worktree /workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer\nHEAD f8b52f7891bb07e7a8e11b17795d6cbd86066f30\ndetached\n\n"
+    },
+    {
+      "queriedFrom": "/tmp/mouse65-windows-bootstrap-followup",
+      "worktrees": "worktree /tmp/mouse65-windows-bootstrap-followup\nHEAD 779594141096fdf1bb4bb0eb25a88c1df71c2fe1\nbranch refs/heads/review/mouse65-windows-bootstrap-followup-20261208\n\n"
+    }
+  ],
+  "approved614Applicability": {
+    "path": "desktop/mouse-614.test.cjs",
+    "target": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+    "approvedMac": "b0a4f945480dbcd811c5ab3c9c717cc9f41aca48",
+    "currentBytes": 14971,
+    "currentSHA256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b",
+    "exactApprovedPreimage": true,
+    "alreadyExactApprovedResult": false,
+    "approvedResultBytes": 15942,
+    "approvedResultSHA256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec"
+  },
+  "ownership": "Fresh Task64 assigns bootstrap three paths and wrapper-test workflow selection to the external root/release_audit. The same external root has closed selective ten-port remote9cb735f17da595ba743a1d0fd6bdb1782f4e2a5d. Parent steering limits this task to read-only ownership review.",
+  "mutations": {
+    "integrationBranchCreated": false,
+    "productFilesChanged": false,
+    "foreignWorktreeOrIndexChanged": false,
+    "testsRun": false,
+    "ciStarted": false,
+    "refsChanged": false
+  },
+  "externalBootstrapComparison": {
+    "head": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+    "ourCheckpoint": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+    "threeRuntimeTestPathsExact": {
+      "desktop/mouse/extensions.js": true,
+      "desktop/mouse/index.html": true,
+      "desktop/mouse-extensions-ui.test.cjs": true
+    },
+    "workflowChangedLineCount": 2,
+    "workflowDelta": {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "onlyInsertedExistingTestArgument": "mouse-extensions.test.cjs",
+      "afterArgument": "mouse-extensions-ui.test.cjs",
+      "entireOtherWorkflowBytesExact": true,
+      "beforeSHA256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+      "afterSHA256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b"
+    }
+  },
+  "canonicalIntegrationRegistryObservation": {
+    "path": "/mouse65-artifacts/windows65-integration",
+    "registeredHead": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "exists": false,
+    "registeredBranch": "prepare/mouse65-windows-parity-source6",
+    "metadataRepaired": false
+  }
+}

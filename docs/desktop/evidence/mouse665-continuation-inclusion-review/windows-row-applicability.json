@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "scope": "Read-only applicability of actual Source18 temporary-row positional failure to the current Windows665 candidate",
+  "observedUtc": "2026-12-08T12:35:34.546510+00:00",
+  "freshMain": "c7e6fa7b4ca234a4d68d261b5eaf9c8d8fb3b51f",
+  "windowsRefs": [
+    {
+      "sha": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+      "tree": "96103092b6877a24a781d5657bb4ab994871d3ad"
+    },
+    {
+      "sha": "24a692f3935d503c1459402affdcd14ec3661b4d",
+      "tree": "d6a428177a8e08ee3ca971622aca7fd77bd26f1e"
+    }
+  ],
+  "worktree": "/tmp/mouse65-windows-plugins-bootstrap",
+  "verdict": "NO_CURRENT_WINDOWS665_EQUIVALENT; no fixture port is warranted by this exact failure",
+  "facts": [
+    "The sole exact room-tab-row:last-child comparison to ephemeralId is in legacy Mac mouse-660-ui-smoke.cjs lines277-278.",
+    "The full legacy660 function is invoked under isMac version guards, not the Windows665 route.",
+    "Windows665 notebook imports only readGridLayout and waitForNativeGrid from its exported fixtures.",
+    "Actual Windows665 fullscreen smoke explicitly checks the new outside page immediately after + at line184. Its drawer close chooses the ID of an actually observed row, then clicks the identity-addressed close selector at line204; it does not require the new temporary page to be last.",
+    "The shared Windows665 retained room route selects by exact requested ID, and the paired fullscreen reader binds the close input to the recorded closed ID.",
+    "Fresh Task64 has no separately recorded Windows port assignment for this exact Source18 temporary-row failure.",
+    "Observed canonical Source19 HEAD99389db90012f84ea7e364a6c05449f23fffae37 still retains the failing Mac665 last-child assertion; no frozen Mac repair was found in the fresh main/task or latest canonical checkout."
+  ],
+  "sourceFiles": [
+    {
+      "path": "desktop/mouse-main.cjs",
+      "bytes": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "gitBlob": "1ac028001817d92e64de98d6076507fe2b8c4880",
+      "sameBytesAtBothReviewedRefs": true
+    },
+    {
+      "path": "desktop/mouse-660-ui-smoke.cjs",
+      "bytes": 51467,
+      "sha256": "75733f51694f7d7a5144550237cd6b75aca9d850a72454d2645ff8274348141c",
+      "gitBlob": "cad611181091f62e217191f8742e510df0d7ccdc",
+      "sameBytesAtBothReviewedRefs": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "bytes": 33927,
+      "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+      "gitBlob": "ce4391c05c9b81dd6348e2f05d1b0b9d97d0b561",
+      "sameBytesAtBothReviewedRefs": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "bytes": 40375,
+      "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8",
+      "gitBlob": "b854b9770c0dc5b04b2b69b8e6b799881ffccd57",
+      "sameBytesAtBothReviewedRefs": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-room-route.cjs",
+      "bytes": 8465,
+      "sha256": "fad61e6471c0d974f915429d4c4713d19ee2f9f3649da860a904cc20595c7052",
+      "gitBlob": "f91adcc2491b49770864218aab24dd8520c7e8da",
+      "sameBytesAtBothReviewedRefs": true
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "bytes": 34795,
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+      "gitBlob": "a078640a38bd0a3d1542f755085d065412d7c42d",
+      "sameBytesAtBothReviewedRefs": true
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+      "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+      "sameBytesAtBothReviewedRefs": true
+    }
+  ],
+  "excerpts": {
+    "legacyMacPositionalAssertion": [
+      {
+        "line": 274,
+        "text": "   await click('#new-tab');await until(()=>js('document.querySelector(\"#room-tabs-button\").dataset.count===\"2\"&&!!MouseTest.model.classicTabId'),'ordinary new tab remains outside');"
+      },
+      {
+        "line": 275,
+        "text": "   const added=await state(),ephemeralId=added.classic;assert.ok(!before.ids.includes(ephemeralId));assert.deepEqual(added.layout,before.layout);assert.equal(desktopService.bank.members[ephemeralId],'desk-3');"
+      },
+      {
+        "line": 276,
+        "text": "   await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from new outside tab');"
+      },
+      {
+        "line": 277,
+        "text": "   await open();assert.equal(await js('document.querySelector(\"#room-tabs-panel .room-tab-row:last-child\").dataset.tab'),ephemeralId);"
+      },
+      {
+        "line": 278,
+        "text": "   await click('#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]');await until(async()=>!browser.tabs.has(ephemeralId)&&await js('document.querySelector(\"#room-tabs-button\").dataset.count===\"1\"'),'close only the selected outside tab');"
+      }
+    ],
+    "actualWindowsDispatch": [
+      {
+        "line": 419,
+        "text": " if(test&&isWindows&&app.getVersion()==='6.0.65'){"
+      },
+      {
+        "line": 420,
+        "text": "  await require('./mouse-665-windows-owner-avatar.cjs').normal({expectedVersion:'6.0.65',app,win,profileService,profileContext});"
+      },
+      {
+        "line": 421,
+        "text": "  log('MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE '+process.pid);"
+      },
+      {
+        "line": 422,
+        "text": "  if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await require('./mouse-665-windows-avatar-smoke.cjs').run({expectedVersion:'6.0.65',app,win,profileService,profileContext});return;}"
+      },
+      {
+        "line": 423,
+        "text": "  if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-665-windows-notebook-smoke.cjs')({expectedVersion:'6.0.65',app,win,browser,store,desktopService,notebookService,localCaptures,extensions,globalCapture});"
+      },
+      {
+        "line": 424,
+        "text": "  if(process.argv.includes('--mouse-665-windows-documents-smoke'))await require('./mouse-665-windows-documents-smoke.cjs').run({app,win,browser,desktopService,documentService,globalCapture,privateMode});"
+      },
+      {
+        "line": 425,
+        "text": "  if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-665-windows-connections-smoke.cjs')({expectedVersion:'6.0.65',app,win,browser,store,desktopService,flashService,libraryService});"
+      },
+      {
+        "line": 426,
+        "text": "  if(process.argv.some(flag=>['--mouse-665-owner-write','--mouse-665-owner-read'].includes(flag))){"
+      },
+      {
+        "line": 427,
+        "text": "   await require('./mouse-665-windows-owner-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService,profileService,profileContext,accountService:accountClient,accountSync,onboardingService,passwordVault,passwordManager,globalCapture,paneFocus,localCaptures,settingsService,documentService,notebookService,updates,extensions});return;"
+      },
+      {
+        "line": 428,
+        "text": "  }"
+      },
+      {
+        "line": 429,
+        "text": "  if(process.argv.includes('--mouse-665-fullscreen-smoke')){await require('./mouse-665-windows-fullscreen-smoke.cjs')({app,win,browser,store,paneFocus,globalCapture,privateMode});return;}"
+      },
+      {
+        "line": 430,
+        "text": "  if(process.argv.includes('--mouse-665-gesture-smoke')){await require('./mouse-665-windows-gesture-smoke.cjs')({app,win,browser,store,desktopService,paneFocus,globalCapture,privateMode});return;}"
+      },
+      {
+        "line": 431,
+        "text": " }"
+      }
+    ],
+    "windowsNewOutsideBoundary": [
+      {
+        "line": 184,
+        "text": "  facts.tabs.newTabInput=await click('#new-tab');await until(async()=>{newInternal=await js('MouseTest.model.classicTabId');return newInternal&&!hundredIds.includes(newInternal);},'actual new tab selected');await fixture.frame();facts.tabs.newest=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.newest,101);assert.equal(facts.tabs.newest.tabs.find(tab=>tab.active).id,newInternal);assert.equal(facts.tabs.newest.tabs[12].id,newInternal,'A new outside tab sits immediately after +');"
+      }
+    ],
+    "windowsObservedRowIdentityClose": [
+      {
+        "line": 204,
+        "text": "  const last=facts.sidebar.end.rows.at(-1),target=browser.get(last.id);assert.ok(last.close.y>=facts.sidebar.end.bounds.y&&last.close.bottom<=facts.sidebar.end.bounds.bottom+.5);facts.sidebar.closed={id:last.id,webContentsId:target.view.webContents.id};facts.sidebar.closeInput=await click('.room-tab-row[data-tab=\"'+last.id+'\"] .room-tab-close');await until(()=>!browser.tabs.has(last.id)&&target.view.webContents.isDestroyed(),'only the native-clicked last outside tab closes');"
+      }
+    ],
+    "windowsSharedIdentitySelector": [
+      {
+        "line": 58,
+        "text": " const selector='#room-tabs-panel .room-tab-row[data-tab='+JSON.stringify(id)+'] [data-room-tab-'+action+']';"
+      }
+    ],
+    "windowsReaderIdentityBinding": [
+      {
+        "line": 390,
+        "text": "    closed = sidebar.get('closed', {}); original = simple_identities(tabs.get('identitiesBefore')); remaining = simple_identities(sidebar.get('identitiesAfter'))"
+      },
+      {
+        "line": 391,
+        "text": "    need(closed.get('id') == end_rows[-1]['id'] and sidebar.get('closeInput') in ledger"
+      },
+      {
+        "line": 392,
+        "text": "         and sidebar['closeInput'].get('selector') == '.room-tab-row[data-tab=\"' + closed['id'] + '\"] .room-tab-close'"
+      },
+      {
+        "line": 393,
+        "text": "         and any(page['id'] == closed['id'] and page['webContentsId'] == closed.get('webContentsId') for page in original)"
+      },
+      {
+        "line": 394,
+        "text": "         and remaining == [page for page in original if page['id'] != closed['id']] and sidebar.get('exactlyOneClosed') is True"
+      }
+    ]
+  },
+  "actions": {
+    "sourceEdits": false,
+    "testsRun": false,
+    "ciRun": false,
+    "refUpdates": false,
+    "foreignCheckoutEdits": false
+  },
+  "limits": [
+    "This is source/call-path applicability, not actual Windows installed acceptance.",
+    "No speculative Mac fixture patch or Windows port was authored.",
+    "The ultimate combined Windows source still needs canonical integration and its existing full source/native gates."
+  ]
+}

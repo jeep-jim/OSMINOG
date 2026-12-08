@@ -1,0 +1,369 @@
+{
+  "schema": 1,
+  "kind": "read-only-request-inclusion-audit",
+  "verdict": "IMPLEMENTATION_INCLUDED",
+  "scope": "Six user request groups in immutable canonical Source19 source; not installed acceptance or release readiness",
+  "target": {
+    "path": "/mouse65-artifacts/source19-prep",
+    "commit": "99389db90012f84ea7e364a6c05449f23fffae37",
+    "tree": "2adf0609c94a1481985d16506ba3df334eb66ff1"
+  },
+  "observedSuccessor": {
+    "commit": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+    "tree": "2ca0e1efeea4ccd41d3cf67a39298e7ce8d5b597",
+    "nonDocumentationChangedPaths": [
+      "desktop/mouse-665-ui-smoke.cjs",
+      "desktop/mouse-room-tabs.test.cjs",
+      "tools/mouse665-macos-core.py",
+      "tools/test_mouse665_native_entrypoints.py"
+    ],
+    "interpretation": "Owned temporary-room-tab selection by UUID and order assertions replace last-child assumption. Runtime implementation files in all six groups are unchanged. Theme/Google proof hooks are preserved. No assertion of successful new native execution.",
+    "selectedChangedPaths": [
+      "desktop/mouse-665-ui-smoke.cjs",
+      "tools/mouse665-macos-core.py"
+    ]
+  },
+  "references": {
+    "temperatures": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+    "notebook": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+    "plus": "3e48e7d8ef62b755afaf2736dcc43309a4b557f4",
+    "swipe": "695bd857f187876fd239717f082085ebe9b76d46",
+    "bootstrap": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+    "google": "cb68b614ff6c17a266053254b8d2359985e32f68",
+    "googleProof": "75b2753a8c412b31ad28bb965a8fc85394339fae"
+  },
+  "groups": [
+    {
+      "request": "independent light dark glass temperatures",
+      "status": "included",
+      "reference": "temperatures",
+      "details": "Per-theme model, controls, reset/preset, persistence/sync normalisation and browser bindings retained; existing native WRITE/READ proof remains wired."
+    },
+    {
+      "request": "remove notebook button count badge",
+      "status": "included",
+      "reference": "notebook",
+      "details": "Button data-count is removed and badge pseudo element is absent. Internal editor character count is a separate control."
+    },
+    {
+      "request": "existing plus at room<=12 boundary with new tab adjacent",
+      "status": "included",
+      "reference": "plus",
+      "details": "Existing new-tab element, sizing, insertion order and twelve-pane placement retained. Browser differs only by accepted swipe hooks. Later drawer material proof retains plus gates."
+    },
+    {
+      "request": "single-view swipe any direction returns to same room with lifetime guard",
+      "status": "included",
+      "reference": "swipe",
+      "details": "All six frozen runtime/test files byte-exact."
+    },
+    {
+      "request": "permanent normal Plugins and safe private/unknown bootstrap",
+      "status": "included",
+      "reference": "bootstrap",
+      "details": "Runtime exact canonical bootstrap; permanent loading/retry/private refresh cases and both bootstrap cases preserved."
+    },
+    {
+      "request": "official default Google Translate and installed proof",
+      "status": "included",
+      "reference": "google",
+      "details": "Final atomic-marker backend and signed archive exact; native producer/paired reader exact proof75b; wrapper test, CRX and independent638 reader covered by owned-source metadata."
+    }
+  ],
+  "exactFiles": {
+    "temperatures": [
+      "desktop/mouse/appearance.js",
+      "desktop/mouse/temperature.js",
+      "desktop/mouse-sync-schema.cjs",
+      "desktop/mouse-config-sync.cjs",
+      "desktop/mouse-665-theme-tones.test.cjs",
+      "desktop/mouse-settings-ui.test.cjs",
+      "desktop/browser.cjs",
+      "desktop/mouse/settings-panel.js"
+    ],
+    "notebook": [
+      "desktop/mouse/notebook.js",
+      "desktop/mouse/notebook.css",
+      "tools/mouse-notebook-ui-check.cjs"
+    ],
+    "plus": [
+      "desktop/mouse/index.html",
+      "desktop/mouse/browser.css",
+      "desktop/mouse/mouse-613-ui.js",
+      "desktop/mouse/mouse-613.css",
+      "desktop/mouse/mouse-621.css",
+      "desktop/mouse/tab-flow.css",
+      "desktop/mouse/mouse-612.css",
+      "desktop/mouse/mouse-615.css",
+      "desktop/mouse/mouse-620.css",
+      "desktop/mouse/mouse-628.css",
+      "desktop/mouse-665-room-capacity.test.cjs",
+      "desktop/mouse/room-tabs.js",
+      "desktop/mouse/layout.js"
+    ],
+    "swipe": [
+      "desktop/mouse-gesture-feedback.cjs",
+      "desktop/mouse-gesture.cjs",
+      "desktop/mouse/desktop-gesture.js",
+      "desktop/mouse/desktops.js",
+      "desktop/mouse/browser.js",
+      "desktop/mouse-gesture.test.cjs"
+    ],
+    "bootstrap": [
+      "desktop/mouse/extensions.js",
+      "desktop/mouse/index.html"
+    ],
+    "google": [
+      "desktop/mouse-extension-defaults.cjs",
+      "desktop/mouse/extension-defaults/google-translate.crx",
+      "desktop/mouse-extensions.cjs",
+      "desktop/mouse-web-store-manager.cjs",
+      "desktop/mouse-extensions.test.cjs",
+      "desktop/mouse-web-store-manager.test.cjs"
+    ],
+    "googleProof": [
+      "desktop/mouse-665-extensions-smoke.cjs",
+      "tools/mouse665-controls-evidence.py",
+      "tools/test_mouse665_controls_evidence.py"
+    ]
+  },
+  "checks": [
+    {
+      "name": "preserved UI case:extensions entry remains visible and opens while the initial state is still loading on Mac and Windows",
+      "passed": true,
+      "detail": {
+        "reference": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "preserved UI case:extensions entry survives a failed initial state and retries when reopened on Mac and Windows",
+      "passed": true,
+      "detail": {
+        "reference": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "preserved UI case:extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows",
+      "passed": true,
+      "detail": {
+        "reference": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "preserved UI case:extensions entry waits for bootstrap privacy classification before showing normal loading UI",
+      "passed": true,
+      "detail": {
+        "reference": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "preserved UI case:extensions entry remains closed when bootstrap classifies the shell as private",
+      "passed": true,
+      "detail": {
+        "reference": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "preserved UI case:installed default proof binds the signed packaged bytes to the actual persistent-session identity",
+      "passed": true,
+      "detail": {
+        "reference": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "preserved UI case:Google popup observation only reads the real extension runtime and packaged DOM",
+      "passed": true,
+      "detail": {
+        "reference": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+        "path": "desktop/mouse-extensions-ui.test.cjs"
+      }
+    },
+    {
+      "name": "plus browser preserved except accepted swipe sync and return callback",
+      "passed": true,
+      "detail": {
+        "removed": [
+          " function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';}",
+          " desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});"
+        ],
+        "added": [
+          " function syncView(){const classic=!!m.classicTabId;document.body.dataset.viewMode=classic?'classic':'grid';document.documentElement.dataset.viewMode=document.body.dataset.viewMode;const button=$('#return-to-grid');button.hidden=!classic;button.title=m.locale==='en'?'Return to your saved window arrangement · Escape':'Вернуться к расположению окон · Esc';button.setAttribute('aria-label',button.title);button.querySelector('span').textContent=m.locale==='en'?'Windows':'К окнам';void desktopUI?.gesture?.sync();}",
+          " desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,returnToGrid,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});"
+        ]
+      }
+    },
+    {
+      "name": "temperature browser bindings exact",
+      "passed": true,
+      "detail": {
+        "lineCount": 6
+      }
+    },
+    {
+      "name": "room limit remains 12",
+      "passed": true
+    },
+    {
+      "name": "normal plugins after private classification",
+      "passed": true
+    },
+    {
+      "name": "notebook badge actively removed",
+      "passed": true
+    },
+    {
+      "name": "notebook badge pseudo element removed",
+      "passed": true
+    },
+    {
+      "name": "Google archive pinned exact bytes and SHA256",
+      "passed": true,
+      "detail": {
+        "bytes": 1156366,
+        "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+      }
+    },
+    {
+      "name": "metadata module identical at successor",
+      "passed": true
+    },
+    {
+      "name": "source closure selected paths",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "runtime package closure selected paths",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "current workflow invokes wrapper manager UI and theme tests",
+      "passed": true
+    },
+    {
+      "name": "current route desktop/mouse-665-ui-smoke.cjs -> mouse-665-theme-temperatures-smoke.cjs",
+      "passed": true
+    },
+    {
+      "name": "current route tools/mouse665-macos-core.py -> mouse665-theme-temperatures-evidence.py",
+      "passed": true
+    },
+    {
+      "name": "current route desktop/mouse-665-notebook-smoke.cjs -> mouse-665-tools-smoke.cjs",
+      "passed": true
+    },
+    {
+      "name": "current route desktop/mouse-665-tools-smoke.cjs -> mouse-665-extensions-smoke.cjs",
+      "passed": true
+    },
+    {
+      "name": "current route tools/mouse665-notebook-native.py -> mouse665-controls-evidence.py",
+      "passed": true
+    },
+    {
+      "name": "current route tools/mouse665-controls-evidence.py -> verify_default_google",
+      "passed": true
+    },
+    {
+      "name": "current route tools/mouse665-controls-evidence.py -> mouse-638-crx-proof.cjs",
+      "passed": true
+    },
+    {
+      "name": "current route desktop/mouse-extensions.cjs -> store.seedDefaults()",
+      "passed": true
+    },
+    {
+      "name": "successor limited to room-close helper reader existing tests and documentation",
+      "passed": true,
+      "detail": [
+        "desktop/mouse-665-ui-smoke.cjs",
+        "desktop/mouse-room-tabs.test.cjs",
+        "tools/mouse665-macos-core.py",
+        "tools/test_mouse665_native_entrypoints.py"
+      ]
+    }
+  ],
+  "sourceClosure": {
+    "method": "Actual tools/mouse665-macos-native.py module base.OWNED_FILES and packaged_source_files(), evaluated read-only at observed successor; module identical to target and successor delta has no inventory change. This is name coverage, not rebuilt package evidence.",
+    "sourceCount": 492,
+    "packagedCount": 226,
+    "selectedSourceCount": 51,
+    "selectedRuntimeCount": 35,
+    "missingSource": [],
+    "missingRuntime": []
+  },
+  "fileBlobs": {
+    ".github/workflows/mouse-macos-ui65.yml": "cd674758a8098ec904b14a92c08507f84c16ee30",
+    "desktop/browser.cjs": "a38818b632aa7a1e88dd5396a4a5916574d4dd02",
+    "desktop/mouse-665-extensions-smoke.cjs": "bda9a208dcc1d02308fc612c635ddf3808b544eb",
+    "desktop/mouse-665-notebook-smoke.cjs": "92869d70dc157ac88d9f3d188c125380772ede3c",
+    "desktop/mouse-665-room-capacity.test.cjs": "60498084061a5dcfb1821895c7ac9ccb2900c364",
+    "desktop/mouse-665-theme-temperatures-smoke.cjs": "0752e41998943d2691f4601ab1da647c08ac65d4",
+    "desktop/mouse-665-theme-tones.test.cjs": "81b4875ca8a6c2f0f757f7cff779694302e9daa7",
+    "desktop/mouse-665-tools-smoke.cjs": "44275fbf702a05a1a2699955943b58c88538344d",
+    "desktop/mouse-665-ui-smoke.cjs": "652b990dd8bbf4476be7e0c67199c59baafcd037",
+    "desktop/mouse-config-sync.cjs": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+    "desktop/mouse-extension-defaults.cjs": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2",
+    "desktop/mouse-extensions-ui.test.cjs": "219c2ce4d649da29bb1dd9c91d871ab2bece8cb4",
+    "desktop/mouse-extensions.cjs": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b",
+    "desktop/mouse-extensions.test.cjs": "e4448bcadc9cc12afc40f789ce21e40618da1af7",
+    "desktop/mouse-gesture-feedback.cjs": "edb4eb552759de88f26022b12d5dcab94da6c84b",
+    "desktop/mouse-gesture.cjs": "69e2a76b3b374d3f429293357bd600dc29f20c8a",
+    "desktop/mouse-gesture.test.cjs": "cff712d35da74f5d6b8805b3a4463dca20d24b84",
+    "desktop/mouse-settings-ui.test.cjs": "71ebcba101180162a8ba71afded989205695de45",
+    "desktop/mouse-sync-schema.cjs": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+    "desktop/mouse-web-store-manager.cjs": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e",
+    "desktop/mouse-web-store-manager.test.cjs": "56c9c01815c749568ea5ea7997872b4c578a1092",
+    "desktop/mouse/appearance.js": "487c693b4e1e264816d1ea9cd3ecdf00703e09be",
+    "desktop/mouse/browser.css": "77a1e58ac6eaf465290fd481eb67cf3ced6c2a7b",
+    "desktop/mouse/browser.js": "9ef2bf2d3daa7c5f96e5301468f71e080f0bc2a7",
+    "desktop/mouse/desktop-gesture.js": "a66ce7ce3257553aeb380cbfba2330576c6d5f02",
+    "desktop/mouse/desktops.js": "54526bbf0530e52febfb48d79bc51492a2f1446e",
+    "desktop/mouse/extension-defaults/google-translate.crx": "e0070db4ae6e107d66399f641b8c55774133f343",
+    "desktop/mouse/extensions.js": "86bc269801775306a4daf4fca35506d011f9bb79",
+    "desktop/mouse/index.html": "a3896753833706779529bcbe3ca1949578b0d038",
+    "desktop/mouse/layout.js": "1f797bc6132604ab877ffa82ceb48d273b46437d",
+    "desktop/mouse/mouse-612.css": "6069516acf4be96b915fadd5e47ab9ae1f8e0732",
+    "desktop/mouse/mouse-613-ui.js": "113038212b391f7766503819740d6989aee5ed40",
+    "desktop/mouse/mouse-613.css": "067c193106289dae9b2fc00d06cde50406dcb9cb",
+    "desktop/mouse/mouse-615.css": "0b324ca0167493af5b73639b3339e78063963367",
+    "desktop/mouse/mouse-620.css": "d15fe70ae61b7e3ced64bee5485e0f560f14d533",
+    "desktop/mouse/mouse-621.css": "0a70ca60ff692ab5c0223835388f671499c16705",
+    "desktop/mouse/mouse-628.css": "1c919763e320125101c2eb28722158b833c010d2",
+    "desktop/mouse/notebook.css": "af5478a145242ebfd41bb86a1cffe7410b7c4d97",
+    "desktop/mouse/notebook.js": "d84f363cd190529a0d3d58c4dba7134473101203",
+    "desktop/mouse/room-tabs.js": "83cba819d0fb01b5d61cced9b6fd54685a75042d",
+    "desktop/mouse/settings-panel.js": "7f0adad5e9ac8e836445bc06e8897e62bec02a54",
+    "desktop/mouse/tab-flow.css": "ca6077a8651f0ef9ef644d2693a708b626d07bc5",
+    "desktop/mouse/temperature.js": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+    "tools/mouse-638-crx-proof.cjs": "17bc17e1c4160494ac1249e061476f6361217107",
+    "tools/mouse-notebook-ui-check.cjs": "ca36514497dff12229e7dbefb4ba06ad9128edb5",
+    "tools/mouse665-controls-evidence.py": "ff59b81c69fa761bcb03566a6760ef5f71b9373b",
+    "tools/mouse665-macos-core.py": "d610de9cf5e8f03e357c6a0f1dad536e63889601",
+    "tools/mouse665-macos-native.py": "72801c95ae54c4a6117f441e7125eca767b33a21",
+    "tools/mouse665-notebook-native.py": "e2d89ed825e87cd7f164074c804b1f00378b3392",
+    "tools/mouse665-theme-temperatures-evidence.py": "b390d71dd129bbba3e0a1e9d765074592c9a6c18",
+    "tools/test_mouse665_controls_evidence.py": "4ae026c8157efd1e8ecb663a69dd3eb605dde955"
+  },
+  "nativeAcceptance": "NOT_ESTABLISHED_BY_THIS_AUDIT",
+  "releaseReady": false,
+  "limitations": [
+    "No test suites, CI jobs, builds or installed application were run by this audit.",
+    "Source18 diagnostic failures and any older native PASS are not Source19 final acceptance.",
+    "Public pipeline and unrelated release blockers are outside scope.",
+    "Google network translation, audio, complete Chrome compatibility and user disabled/unpinned/removed cross-process behaviour are not claimed."
+  ],
+  "concreteInclusionGaps": [],
+  "canonicalMutation": false,
+  "finalObservedHead": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "finalWorktreeStatus": "",
+  "readOnlyComparisonCount": 68,
+  "allListedReferenceFilesByteExact": true
+}
