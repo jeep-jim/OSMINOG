@@ -1,0 +1,119 @@
+--- a/desktop/mouse-630-feedback-smoke.cjs
++++ b/desktop/mouse-630-feedback-smoke.cjs
+@@ -104,8 +104,16 @@
+   if(task.phase!=='running')assert.deepEqual(native.bounds,before.native.bounds,'Terminal event restores the exact acknowledged native viewport');
+   const event={case:name,state,at:Date.now(),activity,task,ui:view,native,before};facts.downloads.events.push(event);return event;
+  }
+- async function baseline(name,page,target=browser){let before;await until(async()=>{const value=await rendererSample(null,page.id),bounds=page.bounds?{...page.bounds}:null;if(!value.ui.slot||!page.visible||!bounds||value.ui.activeWidgetCount)return false;const expected=downloadNativeBounds(value.ui.slot,target.mouseRoundedPanes);if(!['x','y','width','height'].every(key=>bounds[key]===expected[key]))return false;before={ui:value.ui,native:{tabId:page.id,bounds}};return true;},name+' original page viewport');return before;}
+- async function start(name,page,service=libraryService,target=browser){const before=await baseline(name,page,target),ids=new Set(service.library.data.downloads.map(row=>row.id));page.view.webContents.downloadURL(root+'/download/'+name);let row;await until(()=>{row=service.library.data.downloads.find(item=>!ids.has(item.id)&&item.url===root+'/download/'+name);return row;},name+' native DownloadItem');downloadBaselines.set(row.id,before);return row;}
++ async function baseline(name,page,target=browser,restored=null){
++  if(restored){assert.equal(restored.native?.tabId,page.id,'The closed library returns the same native owner');assert.equal(restored.activity?.tabId,page.id,'The completed download belongs to the returning page');assert.ok(['x','y','width','height'].every(key=>Number.isFinite(restored.ui?.slot?.[key])&&Number.isFinite(restored.native?.bounds?.[key])),'The completed scene has finite DOM and native bounds');}
++  let before;await until(async()=>{const value=await rendererSample(null,page.id),bounds=page.bounds?{...page.bounds}:null;if(!value.ui.slot||!page.visible||!bounds||value.ui.activeWidgetCount)return false;const expected=downloadNativeBounds(value.ui.slot,target.mouseRoundedPanes);if(!['x','y','width','height'].every(key=>bounds[key]===expected[key]))return false;
++   // close() removes the dialog before its queued close event hides the
++   // divider. Native acknowledgement alone can therefore describe that gap.
++   // Reuse this original deadline until the actual pre-library scene returns.
++   if(restored&&!['x','y','width','height'].every(key=>Number.isFinite(value.ui.slot[key])&&Math.abs(value.ui.slot[key]-restored.ui.slot[key])<=1/64&&bounds[key]===restored.native.bounds[key]))return false;
++   before={ui:value.ui,native:{tabId:page.id,bounds}};return true;},name+' original page viewport');return before;
++ }
++ async function start(name,page,service=libraryService,target=browser,restored=null){const before=await baseline(name,page,target,restored),ids=new Set(service.library.data.downloads.map(row=>row.id));page.view.webContents.downloadURL(root+'/download/'+name);let row;await until(()=>{row=service.library.data.downloads.find(item=>!ids.has(item.id)&&item.url===root+'/download/'+name);return row;},name+' native DownloadItem');downloadBaselines.set(row.id,before);return row;}
+  async function picture(file,target=win){const image=await target.capturePage(),png=image.toPNG();await fs.writeFile(file,png);return{file,source:'BrowserWindow.capturePage',pixelSize:{width:png.readUInt32BE(16),height:png.readUInt32BE(20)},sha256:sha(png)};}
+  const feedback=async(run=js)=>run(`(${captureFeedbackSample.toString()})()`);
+  try{
+@@ -119,10 +127,10 @@
+    await js(`MouseTest.setTheme(${JSON.stringify(theme)})`);await frame();const event=await sample('known',first.id,'downloading'),visible=event.ui;assert.ok(visible.pill&&!visible.pill.hidden);assert.ok(visible.head&&visible.slot);assert.equal(visible.slot.y,event.before.ui.slot.y);assert.equal(visible.pill.bounds.y-visible.slot.y-visible.slot.height,6);
+    facts.downloads.screenshots.push({...await picture('mouse-630-download-'+theme+'.png'),theme,case:'known',ui:visible,native:event.native});
+   }
+-  finishKnown=true;await until(()=>first.state==='completed','known download done');await sample('known',first.id,'completed');const downloaded=await fs.readFile(first.path);assert.ok(downloaded.equals(known));facts.downloads.files.push({case:'known',bytes:downloaded.length,sha256:sha(downloaded),expectedBytes:known.length,expectedSha256:sha(known)});
++  finishKnown=true;await until(()=>first.state==='completed','known download done');const knownComplete=await sample('known',first.id,'completed');const downloaded=await fs.readFile(first.path);assert.ok(downloaded.equals(known));facts.downloads.files.push({case:'known',bytes:downloaded.length,sha256:sha(downloaded),expectedBytes:known.length,expectedSha256:sha(known)});
+   // Access is a real click on the existing shell download control.
+   const point=await js('(()=>{const r=document.querySelector("#downloads-button").getBoundingClientRect();return{x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()');win.focus();win.webContents.focus();for(const type of ['mouseMove','mouseDown','mouseUp'])win.webContents.sendInputEvent({type,...point,button:'left',clickCount:1});const libraryRow=await waitForDownloadRow({js,id:first.id,filename:'mouse630-known.bin'});assert.equal(libraryRow.id,first.id);assert.equal(libraryRow.control.aria,first.filename);await js('MouseTest.browsing.close()');
+-  const unknown=await start('unknown',normalPage);await until(()=>unknown.received>0,'unknown-size bytes');const unknownEvent=await sample('unknown',unknown.id,'downloading');assert.equal(unknownEvent.task.percent,null);assert.equal(unknownEvent.ui.pill.ariaNow,null);assert.equal(unknownEvent.ui.pill.hidden,false,'A new transfer creates its own bottom widget without a manual Next click');assert.ok(unknownEvent.ui.pill.bounds.width>0&&unknownEvent.ui.pill.bounds.height>0);await js(`MouseNative.library('download',{id:${JSON.stringify(unknown.id)},action:'cancel'})`);await until(()=>unknown.state==='cancelled','unknown cancel');await sample('unknown',unknown.id,'cancelled');
++  const unknown=await start('unknown',normalPage,libraryService,browser,knownComplete);await until(()=>unknown.received>0,'unknown-size bytes');const unknownEvent=await sample('unknown',unknown.id,'downloading');assert.equal(unknownEvent.task.percent,null);assert.equal(unknownEvent.ui.pill.ariaNow,null);assert.equal(unknownEvent.ui.pill.hidden,false,'A new transfer creates its own bottom widget without a manual Next click');assert.ok(unknownEvent.ui.pill.bounds.width>0&&unknownEvent.ui.pill.bounds.height>0);await js(`MouseNative.library('download',{id:${JSON.stringify(unknown.id)},action:'cancel'})`);await until(()=>unknown.state==='cancelled','unknown cancel');await sample('unknown',unknown.id,'cancelled');
+   const broken=await start('retry',normalPage);await until(()=>broken.state==='interrupted'&&!libraryService.live.has(broken.id),'network break followed by HTTP 404 terminates');const brokenRequests=facts.downloads.httpRequests.filter(row=>row.case==='retry');assert.ok(brokenRequests.some(row=>row.status===200&&row.aborted&&row.sentBytes>0));assert.ok(brokenRequests.some(row=>row.status===404));assert.ok(facts.downloads.nativeEvents.some(row=>row.case==='retry'&&row.event==='done'&&row.nativeState==='interrupted'));await sample('retry',broken.id,'error');const previous=new Set(libraryService.library.data.downloads.map(row=>row.id));const retryBefore=await baseline('retry',normalPage);allowRetry=true;await js(`MouseNative.library('download',{id:${JSON.stringify(broken.id)},action:'retry'})`);let retried;await until(()=>{retried=libraryService.library.data.downloads.find(row=>!previous.has(row.id)&&row.url===root+'/download/retry');return retried;},'explicit retry creates its own native item');downloadBaselines.set(retried.id,retryBefore);await until(()=>retried.state==='completed','retry succeeds');await sample('retry',retried.id,'completed');const retryData=await fs.readFile(retried.path);assert.ok(retryData.equals(known));facts.downloads.files.push({case:'retry',bytes:retryData.length,sha256:sha(retryData),expectedBytes:known.length,expectedSha256:sha(known)});
+   console.log('MOUSE_630_DOWNLOAD_ACTIVITY_PASS');
+   // Keep a live normal task while entering private mode: the private renderer
+--- a/desktop/mouse-library-ui.test.cjs
++++ b/desktop/mouse-library-ui.test.cjs
+@@ -37,7 +37,7 @@
+ }
+ const image='data:image/png;base64,AA==',otherImage='data:image/png;base64,AQ==';
+ const item=(id,extra={})=>({id,filename:id+'.png',type:'image',at:1700000000000,state:'completed',path:'/owned/'+id+'.png',received:10,total:10,...extra});
+-function fixture({platform,notebookService}={}){
++function fixture({platform,notebookService,onSidebar=()=>{}}={}){
+  const {document,mutations}=dom(),data={downloads:[item('active',{state:'progressing',received:1,total:100}),item('file')],captures:[item('copy'),item('other')]},calls=[],errors=[],handlers=new Map(),observers=[];let changed,language='en';
+  const invoke=async(group,action,args={})=>{calls.push({group,action,args:clone(args)});const custom=handlers.get(group+':'+action);if(custom)return custom(args);if(action==='state')return{enabled:false,count:data.captures.length,bytes:10,root:'/owned',folder:''};if(action==='list'){const rows=data[args.kind||'captures']||[];return{items:clone(rows.slice(args.offset,args.offset+100)),total:rows.length,removableTotal:rows.filter(row=>row.state==='completed').length};}if(action==='preview')return group==='archive'?{type:'image',title:args.id,src:image}:image;if(action==='icon')return '';};
+  const N={platform,browser:async()=>{},onLibrary:fn=>changed=fn,library:(action,args)=>invoke('library',action,args),archive:(action,args)=>invoke('archive',action,args)};
+@@ -49,7 +49,7 @@
+   for(const name of ['notebook-core.js','notebook.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse',name),'utf8'),context);
+   notebook=context.createMouseNotebook({N,locale:()=>language,status:message=>errors.push(message)});
+  }
+- const ui=context.createMouseBrowsing({N,notebook,openPage:async()=>{},selected:()=>null,show:async dialog=>{const custom=handlers.get('ui:show');if(custom)return custom(dialog);dialog.show();},restore(){},status:message=>errors.push(message),locale:()=>language,onSidebar(){}});
++ const ui=context.createMouseBrowsing({N,notebook,openPage:async()=>{},selected:()=>null,show:async dialog=>{const custom=handlers.get('ui:show');if(custom)return custom(dialog);dialog.show();},restore(){},status:message=>errors.push(message),locale:()=>language,onSidebar});
+  const flush=async()=>{await tick();for(const observer of observers)observer.deliver();await tick();};
+  return{ui,data,calls,errors,handlers,document,mutations,...(notebookService?{notebook,context,N}:{}),locale:value=>language=value,$:selector=>document.querySelector(selector),row:id=>document.querySelectorAll('.library-row').find(row=>row.dataset.id===id),flush,async open(kind){await ui.open(kind);await flush();mutations.length=0;},async emit(){changed();await flush();}};
+ }
+@@ -257,3 +257,64 @@
+  const badFile={...r.file,title:'Different owned title'};await assert.rejects(r.proof.restoreOwnedNotebook(r.installed,r.before,badFile));assert.equal(r.installed.dialog.showMessageBox,prompt);assert.deepEqual(await r.service.book.get(note.id),note);
+  const restored=await r.proof.restoreOwnedNotebook(r.installed,r.before,r.file);assert.deepEqual(await r.service.book.state(),r.before.state);assert.deepEqual(restored.notesAfter,[]);assert.equal(r.f.$('#notebook-button').getAttribute('aria-expanded'),'false');assert.equal(r.installed.dialog.showMessageBox,prompt);assert.deepEqual(r.f.errors,[]);
+ });
++
++const SOURCE30_FEEDBACK_BASELINE=" async function baseline(name,page,target=browser){let before;await until(async()=>{const value=await rendererSample(null,page.id),bounds=page.bounds?{...page.bounds}:null;if(!value.ui.slot||!page.visible||!bounds||value.ui.activeWidgetCount)return false;const expected=downloadNativeBounds(value.ui.slot,target.mouseRoundedPanes);if(!['x','y','width','height'].every(key=>bounds[key]===expected[key]))return false;before={ui:value.ui,native:{tabId:page.id,bounds}};return true;},name+' original page viewport');return before;}\n async function start(name,page,service=libraryService,target=browser){const before=await baseline(name,page,target),ids=new Set(service.library.data.downloads.map(row=>row.id));page.view.webContents.downloadURL(root+'/download/'+name);let row;await until(()=>{row=service.library.data.downloads.find(item=>!ids.has(item.id)&&item.url===root+'/download/'+name);return row;},name+' native DownloadItem');downloadBaselines.set(row.id,before);return row;}";
++
++// Keep this installed feedback fixture in the existing mandatory library suite.
++// DOM task ordering, CSS box arithmetic and native acknowledgement are modeled;
++// production browsing/onSidebar/applySide and the installed wait/start run intact.
++async function feedbackLibraryReturnScene(){
++ let onSidebar;const f=fixture({platform:'win32',onSidebar:value=>onSidebar(value)}),browser=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),line=browser.split('\n').find(value=>value.includes('const browsing=createMouseBrowsing(')),apply=browser.split('\n').find(value=>value.startsWith(' function applySide(){'));
++ assert.ok(line&&apply);const callback=line.slice(line.indexOf('onSidebar:')+'onSidebar:'.length,line.lastIndexOf('});'));
++ const css=fs.readFileSync(path.join(__dirname,'mouse/mac-polish.css'),'utf8'),gaps=fs.readFileSync(path.join(__dirname,'mouse/mouse-633.css'),'utf8'),gap=require('./mouse/appearance.js').gap({paneMode:'rounded'});
++ assert.match(css,/#library-dialog:not\(\[open\]\)\{display:none\}/);assert.match(gaps,/#workspace \.divider\[data-axis=x\],#workspace \.ai-divider\{width:var\(--workspace-gap\)\}/);assert.equal(gap,6);
++ const nodes=new Map(),get=selector=>{let node=f.$(selector)||nodes.get(selector);if(!node){node=f.document.createElement('div');nodes.set(selector,node);}return node;},dialog=f.$('#library-dialog'),divider=f.document.createElement('div'),aiDivider=f.document.createElement('div'),settingsDivider=f.document.createElement('div'),events=[],model={libraryOpen:false,settingsOpen:false,flashOpen:false,aiOpen:false,focusAI:false,focusPane:'',classicTabId:'',libraryWidth:380,settingsWidth:760,flashWidth:420,aiWidth:240,aiId:''};
++ get('#workspace').clientWidth=1320;
++ const context={document:f.document,$:get,m:model,libraryDivider:divider,settingsDivider,aiDivider,settingsOverlay:{enabled:true},L:{clamp:(v,a,b)=>Math.min(b,Math.max(a,v))},aiFocusBusy:false,roomTabsUI:null,settingsUI:null,flashUI:null,MouseWindowIcons:{renderFullscreen(){}},aiPanel:{sync(){}},chromeControls:null,syncAIPreview(){},snapPaneLayout(){},requestLayout(){},tab:()=>null,save(){}};
++ vm.createContext(context);vm.runInContext(apply+'\nglobalThis.onSidebar='+callback+';applySide();',context);onSidebar=context.onSidebar;
++ // HTML dialog.close removes open immediately and queues its close event.
++ // The original test DOM dispatches synchronously; model the real queue here.
++ dialog.close=()=>{if(!dialog.open)return;dialog.open=false;events.push(()=>dialog.dispatchEvent({type:'close'}));};
++ const slot=()=>({x:0,y:74,width:1320-(dialog.open?parseFloat(dialog.style.width):0)-(divider.hidden?0:gap),height:752}),launches=[],service={library:{data:{downloads:[]}}},page={id:'owned-feedback-page',visible:true,bounds:slot(),view:{webContents:{downloadURL(url){launches.push({url,slot:slot(),bounds:{...page.bounds}});service.library.data.downloads.push({id:'unknown-'+launches.length,url});}}}},target={mouseRoundedPanes:true},reference={activity:{tabId:page.id},ui:{slot:slot()},native:{tabId:page.id,bounds:{...page.bounds}}};
++ await f.open('downloads');assert.equal(model.libraryOpen,true);assert.equal(divider.hidden,false);page.bounds=slot();assert.equal(page.bounds.width,934);
++ f.ui.close();assert.equal(dialog.open,false);assert.equal(model.libraryOpen,true);assert.equal(divider.hidden,false);assert.equal(slot().width,1314);page.bounds=slot();
++ return{f,dialog,divider,model,events,page,target,reference,slot,launches,service,active:0};
++}
++function feedbackBaselineHarness(scene,{old=false,automatic=false}={}){
++ const source=fs.readFileSync(path.join(__dirname,'mouse-630-feedback-smoke.cjs'),'utf8'),start=source.indexOf(' async function baseline('),end=source.indexOf('\n async function picture(',start),untilStart=source.indexOf('async function until('),untilEnd=source.indexOf('\nfunction downloadRowSample(',untilStart);assert.ok(start>=0&&end>start&&untilStart>=0&&untilEnd>untilStart);
++ const {downloadNativeBounds}=require('./mouse-630-feedback-smoke.cjs'),timers=[],delays=[],baselines=new Map();let observations=0;
++ const context={assert,browser:scene.target,libraryService:scene.service,root:'http://127.0.0.1:43123',downloadBaselines:baselines,downloadNativeBounds,rendererSample:async(_id,owner)=>{assert.equal(owner,scene.page.id);observations++;return{ui:{slot:scene.slot(),activeWidgetCount:scene.active}};},sleep:async ms=>{delays.push(ms);if(!automatic)await new Promise(resolve=>timers.push(resolve));}};
++ const api=vm.runInNewContext('(()=>{'+source.slice(untilStart,untilEnd)+'\n'+(old?SOURCE30_FEEDBACK_BASELINE:source.slice(start,end))+'return{baseline,start};})()',context);
++ return{...api,source,baselines,delays,get observations(){return observations;},async advance(){assert.ok(timers.length,'Original polling sleep is pending');timers.shift()();await tick();}};
++}
++function runningFeedbackUI(slot){
++ return{placement:'bottom',topDownloadCount:0,slot:{...slot,height:slot.height-22},pane:{x:slot.x,y:46,width:slot.width,height:780},activeWidgetCount:1,pill:{hidden:false,bounds:{x:slot.x,y:810,width:slot.width,height:16},text:'',radius:'999px',trackColor:'rgb(83, 207, 139)',fillColor:'rgb(7, 130, 60)'}};
++}
++test('download baseline waits for the same acknowledged page after the real queued library close event',async()=>{
++ const {assertDownloadPaneGeometry}=require('./mouse-630-feedback-smoke.cjs'),oldScene=await feedbackLibraryReturnScene(),original=feedbackBaselineHarness(oldScene,{old:true});
++ const oldRow=await original.start('unknown',oldScene.page,oldScene.service,oldScene.target,oldScene.reference);assert.equal(oldScene.launches.length,1);assert.equal(original.baselines.get(oldRow.id).ui.slot.width,1314);
++ oldScene.events.shift()();assert.equal(oldScene.model.libraryOpen,false);assert.equal(oldScene.divider.hidden,true);assert.equal(oldScene.slot().width,1320);
++ assert.throws(()=>assertDownloadPaneGeometry(runningFeedbackUI(oldScene.slot()),original.baselines.get(oldRow.id).ui,true),error=>error.code==='ERR_ASSERTION'&&/The owning page retains width: 1320 vs 1314/.test(error.message));
++ const scene=await feedbackLibraryReturnScene(),current=feedbackBaselineHarness(scene);let complete=false;
++ const started=current.start('unknown',scene.page,scene.service,scene.target,scene.reference).then(row=>{complete=true;return row;});await tick();assert.equal(complete,false);assert.equal(scene.launches.length,0);
++ scene.events.shift()();assert.equal(scene.slot().width,1320);assert.equal(scene.page.bounds.width,1314);await current.advance();assert.equal(complete,false,'Closed DOM alone cannot replace actual native acknowledgement');assert.equal(scene.launches.length,0);
++ scene.page.bounds=scene.slot();await current.advance();const row=await started;assert.equal(complete,true);assert.equal(scene.launches.length,1);assert.equal(scene.launches[0].slot.width,1320);
++ const before=current.baselines.get(row.id);assert.deepEqual(clone(before.native),scene.reference.native);assert.deepEqual(clone(before.ui.slot),scene.reference.ui.slot);assertDownloadPaneGeometry(runningFeedbackUI(scene.slot()),before.ui,true);
++ assert.ok(current.delays.every(ms=>ms===25));assert.match(current.source,/const knownComplete=await sample\('known',first\.id,'completed'\)/);assert.match(current.source,/start\('unknown',normalPage,libraryService,browser,knownComplete\)/);
++});
++test('download return baseline refuses changed owners, geometry, active widgets and stale native bounds within its original budget',async()=>{
++ const reference={activity:{tabId:'owned-feedback-page'},ui:{slot:{x:0,y:74,width:1320,height:752}},native:{tabId:'owned-feedback-page',bounds:{x:0,y:74,width:1320,height:752}}};
++ function scene(){let box={...reference.ui.slot};return{target:{mouseRoundedPanes:true},service:{library:{data:{downloads:[]}}},page:{id:'owned-feedback-page',visible:true,bounds:{...box}},reference:clone(reference),active:0,slot:()=>box,change:fn=>fn(box)};}
++ for(const key of ['x','y','width','height']){
++  const f=scene();f.change(box=>box[key]+=1);f.page.bounds={...f.slot()};const h=feedbackBaselineHarness(f,{automatic:true});await assert.rejects(h.baseline('closed',f.page,f.target,f.reference),/feedback timeout: closed original page viewport/);assert.equal(h.delays.length,360);assert.ok(h.delays.every(ms=>ms===25));
++ }
++ for(const change of [f=>f.active=1,f=>f.page.visible=false,f=>f.page.bounds.width--,f=>f.change(box=>box.width=NaN),f=>f.change(box=>box.width+=1/32)]){
++  const f=scene();change(f);const h=feedbackBaselineHarness(f,{automatic:true});await assert.rejects(h.baseline('closed',f.page,f.target,f.reference),/feedback timeout/);assert.equal(h.delays.length,360);
++ }
++ for(const change of [f=>f.reference.native.tabId='foreign',f=>f.reference.activity.tabId='foreign',f=>f.reference.ui.slot.width=NaN,f=>f.reference.native.bounds.height=Infinity]){
++  const f=scene();change(f);const h=feedbackBaselineHarness(f,{automatic:true});await assert.rejects(h.baseline('closed',f.page,f.target,f.reference),error=>error.code==='ERR_ASSERTION');assert.equal(h.observations,0);assert.equal(h.delays.length,0);
++ }
++ const exact=scene(),same=feedbackBaselineHarness(exact,{automatic:true});assert.deepEqual(clone((await same.baseline('closed',exact.page,exact.target,exact.reference)).native),reference.native);
++ const fractional=scene();fractional.change(box=>box.width+=1/128);assert.equal((await feedbackBaselineHarness(fractional,{automatic:true}).baseline('closed',fractional.page,fractional.target,fractional.reference)).ui.slot.width,1320+1/128);
++ const legacy=scene();legacy.change(box=>box.width=1314);legacy.page.bounds={...legacy.slot()};assert.equal((await feedbackBaselineHarness(legacy,{automatic:true}).baseline('unrelated',legacy.page,legacy.target)).ui.slot.width,1314);
++});

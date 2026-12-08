@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "a99d59858094bed392537ff090c7672cde224f90",
+  "parent": "8c4bc3a454ea7724ad0b0d31105483a8215456f2",
+  "tree": "0992ba0baff6c3790bddcfb39c8de719fe2fe8be",
+  "closedDelta": [
+    "desktop/mouse-630-feedback-smoke.cjs",
+    "desktop/mouse-library-ui.test.cjs"
+  ],
+  "activationUtc": "2026-12-08T01:11:46Z",
+  "activationNonForcedExpectedParent": true,
+  "activationRefReadback": true,
+  "fullFilesReadback": true,
+  "peerReview": "PASS",
+  "rootCodeReview": "PASS",
+  "oldCounterexampleExactChars": 980,
+  "existingTestsPreservedExceptOptionalNoopSidebarHook": true,
+  "geometryAssertionsUnchanged": true,
+  "deadlineUnchanged": true,
+  "workflow": {
+    "size": 15376,
+    "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74"
+  },
+  "mandatoryGate": "Primary Windows retained core contracts include mouse-library-ui.test.cjs through tools/mouse-unit-tests.cjs",
+  "selectedRegression": {
+    "node": "v24.22.3",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "durationMs": 243.372546,
+    "executionBy": "author",
+    "independentRootRerun": false,
+    "log": {
+      "size": 372,
+      "sha256": "ccf56091e09f4b657517fa6bbe143f2dce17153010464bc0bc69c331de9c7959"
+    }
+  },
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "physicalUserDeviceVerified": false,
+  "notes": [
+    "Original Source30 failure and complete archive inventory are preserved at51f1b1109a9d56d2720b5998ba766e55a1295a1d.",
+    "The original failed unknown snapshot was not persisted before its assertion. The source and executable unit counterexample establish the queued close/divider gap; missing historical fields are not synthesized.",
+    "No product UI, CSS, native action, reader, original timeout or tolerance is changed."
+  ]
+}

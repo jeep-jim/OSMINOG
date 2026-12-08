@@ -1,0 +1,53 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-name-pattern=download baseline waits|download return baseline refuses",
+    "desktop/mouse-library-ui.test.cjs"
+  ],
+  "elapsedSeconds": 0.3388619200004541,
+  "exitCode": 0,
+  "files": {
+    "desktop/mouse-630-feedback-smoke.cjs": {
+      "sha256": "1cf7f05f7ace6c3f95a1660a3ce7072a643e295d433702451ed49fe1183fd9c1",
+      "size": 40566
+    },
+    "desktop/mouse-library-ui.test.cjs": {
+      "sha256": "a03f9073bd828cf281aa4929cec63ad3fe39aefc72666e8bc7079878a58294f9",
+      "size": 58101
+    },
+    "desktop/mouse-smoke-hit-target.cjs": {
+      "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794",
+      "size": 4136
+    },
+    "desktop/mouse/appearance.js": {
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+      "size": 20732
+    },
+    "desktop/mouse/browser.js": {
+      "sha256": "0f93d87cf54a14b653cd8fe805ca3e43d6813d17136f4501aa8a76bbff52eb38",
+      "size": 81361
+    },
+    "desktop/mouse/browsing.js": {
+      "sha256": "41ab47e2689a81d05836abeb91996d459775b23cb71e211689930dd5d8ad3e92",
+      "size": 30663
+    },
+    "desktop/mouse/mac-polish.css": {
+      "sha256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+      "size": 3514
+    },
+    "desktop/mouse/mouse-633.css": {
+      "sha256": "60fab10246ef5a4ebfecb12e90a034bf8e31be9eb18668a909e64e2e11c84bbf",
+      "size": 7464
+    }
+  },
+  "kind": "source31-feedback-baseline-targeted-regression",
+  "log": {
+    "path": "/tmp/mouse64-source31-feedback/feedback-baseline-node24-attempt1.log",
+    "sha256": "ccf56091e09f4b657517fa6bbe143f2dce17153010464bc0bc69c331de9c7959",
+    "size": 372
+  },
+  "nativeAcceptance": false,
+  "nodeVersion": "v24.22.3",
+  "wholeSourceAccepted": false
+}

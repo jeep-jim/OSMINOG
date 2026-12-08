@@ -1,0 +1,10 @@
+✔ download baseline waits for the same acknowledged page after the real queued library close event (67.190766ms)
+✔ download return baseline refuses changed owners, geometry, active widgets and stale native bounds within its original budget (56.25653ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.372546
