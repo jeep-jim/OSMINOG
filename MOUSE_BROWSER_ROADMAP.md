@@ -2,7 +2,7 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source9 af03b3c6/[47987376220/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987376220): IN_PROGRESS; local24 Node/137 reader PASS. Live Nora/owner cleanup исправлены; PNG вкладок сохранён. Source6/7 FAIL; дополнения владельца — в задаче65. Pin NOT_READY.
+Mac65 Source9 af03b3c6/[47987376220/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987376220): FAIL; public/contracts PASS, native: Glass/ESC/signed64. Новая вкладка, capture,12 окон, ручное восстановление объединены; local275 Node/156 reader PASS, native pending. Source6–9 FAIL сохранены. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
