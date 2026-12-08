@@ -1,0 +1,17 @@
+{
+  "source": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+  "runId": "47996126315",
+  "attempt": "1",
+  "jobId": 147239779752,
+  "artifactId": 16139392331,
+  "zipBytes": 524,
+  "zipSHA256": "4d9fa5c377c51104f119a747846c7f00e454b72ee34b4d218a1786edd4aec300",
+  "members": [
+    {
+      "name": "mouse65-public-readiness.json",
+      "size": 1109,
+      "sha256": "36818ac1f0602765a4a9c6842828a1c9f12c4f744bacc5c9c1abb9dadf9ecfdb",
+      "crc32": 1319760397
+    }
+  ]
+}
