@@ -1,0 +1,81 @@
+$ node --test desktop/mouse-665-capture-preservation.test.cjs desktop/mouse-665-native-capture-priority.test.cjs
+✔ the source screenshot press wins before outside dismissal, focus and its later click (2.809227ms)
+✔ keyboard activation and Escape belong only to the capture editor (0.398063ms)
+✔ visible screenshot icon under a modal backdrop works without accepting covered dialog controls (0.348778ms)
+✔ HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon (3.367383ms)
+✔ root retarget refuses a covered icon, other or additional modal, absent modal and dialog content (1.849412ms)
+✔ root retarget retains real screenshot visibility and bounds requirements (0.240344ms)
+✔ renderer failure snapshot retains actual hit and modal geometry without field contents (6.739983ms)
+✔ actual renderer diagnostic listener retains pre-dismiss pointer target/path and excludes input values (1.678373ms)
+✔ ordinary outside clicks, right buttons and finished sessions retain dismissal behavior (0.360275ms)
+✔ global capture lease ignores stale completion and never steals source focus (0.452025ms)
+✔ a detached editor that rejects caret restoration cannot retain the capture lease (0.559207ms)
+✔ the actual Settings screenshot action preserves its panel while other navigation still closes it (2.930491ms)
+✔ actual View order places raised Settings/Nora shell over native pages and Flash (4.768946ms)
+✔ a changed actual native stack or sidebar navigation refuses a mixed frame (11.644515ms)
+✔ production editor reads a frozen frame before any show or focus and releases failures (2.641322ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (229.973282ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (10.418997ms)
+✔ failed acquisition releases the request without dismissing its native source menu (1.896804ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.508811ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (1.585573ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (1.579243ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 376.440695
+
+exit=0
+
+$ python3 -m unittest tools/test_mouse665_capture_preservation.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 3.701s
+
+OK
+
+exit=0
+
+Negative control: exact184cf019 capture-priority.js, actual current controller/dismissal regression
+
+$ node --require /tmp/mouse65-nora-negative-1snzq9rq/preload.cjs --test --test-name-pattern=HTML/BODY footer retarget desktop/mouse-665-capture-preservation.test.cjs
+✖ HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon (3.618944ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.190779
+
+✖ failing tests:
+
+test at desktop/mouse-665-capture-preservation.test.cjs:32:1
+✖ HTML/BODY footer retarget wins before the actual Nora outside-dismiss handler only at the uncovered icon (3.618944ms)
+  AssertionError [ERR_ASSERTION]: documentElement
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-capture-preservation.test.cjs:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit=1
+
+$ git diff --check
+
+exit=0

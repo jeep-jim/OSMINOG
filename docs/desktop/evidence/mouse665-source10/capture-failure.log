@@ -1,0 +1,5 @@
+page.waitForFunction: Timeout 12000ms exceeded.
+    at main (/home/runner/work/OSMINOG/OSMINOG/tools/mouse665-capture-preservation-ui-check.cjs:53:15) {
+  log: [],
+  name: 'TimeoutError'
+}

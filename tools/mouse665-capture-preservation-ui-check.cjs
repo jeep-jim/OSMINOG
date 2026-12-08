@@ -12,9 +12,18 @@ function sourceState(selector){
  const panel=document.querySelector(selector),r=panel.getBoundingClientRect(),css=getComputedStyle(panel),focus=document.activeElement;
  return{panel:{selector,open:panel.matches('[popover]')?panel.matches(':popover-open'):panel.open===true,hidden:panel.hidden,visible:r.width>0&&r.height>0&&css.visibility!=='hidden'&&css.display!=='none',rect:{x:r.x,y:r.y,width:r.width,height:r.height}},focus:{id:focus.id,tag:focus.tagName,start:typeof focus.selectionStart==='number'?focus.selectionStart:null,end:typeof focus.selectionEnd==='number'?focus.selectionEnd:null},workspace:{desktopId:MouseTest.model.desktopId,tree:MouseTest.model.tree,slots:MouseTest.model.slots,active:MouseTest.model.active,ids:MouseTest.model.state.tabs.map(t=>t.id)},captureOpen:MouseTest.capture.isOpen()};
 }
+function captureInputState(){
+ const node=value=>value?{id:value.id||'',tag:value.tagName||''}:null,rect=value=>{const r=value.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
+ const button=document.querySelector('#screenshot-button'),bounds=button?rect(button):null,point=bounds?{x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}:null;
+ const style=button?getComputedStyle(button):null;
+ return{at:Date.now(),button:button?{...node(button),rect:bounds,hidden:button.hidden,disabled:button.disabled,display:style.display,visibility:style.visibility}:null,
+  point,hit:point?node(document.elementFromPoint(point.x,point.y)):null,focus:node(document.activeElement),
+  dialogs:[...document.querySelectorAll('dialog[open]')].map(dialog=>({...node(dialog),open:dialog.open,hidden:dialog.hidden,modal:dialog.matches(':modal'),rect:rect(dialog),backdropBottom:getComputedStyle(dialog,'::backdrop').bottom})),
+  captureOpen:globalThis.MouseTest?.capture?.isOpen()===true,captureActive:globalThis.MouseCapturePriority?.active()===true,priorityEvents:globalThis.MouseCapturePriority?.test?.read()||[]};
+}
 async function main(){
  const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright'),{chromium}=require(modulePath);
- const reports=[],errors=[];let browser,page,host,current,acquisitions=[],keyEvents=[];
+ const reports=[],errors=[];let browser,page,host,current,inputBefore=null,acquisitions=[],keyEvents=[];
  fs.mkdirSync(output,{recursive:true});
  const fixture=fixtureSource()+String.raw`
  (()=>{
@@ -22,6 +31,12 @@ async function main(){
   MouseNative.library=async(action,args)=>action==='suggest'?[{kind:'search',title:'Mouse capture fixture suggestion',value:'https://capture.invalid/'}]:library(action,args);
   MouseNative.capture=(action,args)=>window.__captureHost(action,args);
   globalThis.__captureKeys=[];
+  globalThis.__capturePointerEvents=[];
+  for(const type of ['pointerdown','pointerup','click'])window.addEventListener(type,event=>{
+   const describe=node=>({id:node?.id||'',tag:node?.tagName||''});
+   if(__capturePointerEvents.length>=100)__capturePointerEvents.shift();
+   __capturePointerEvents.push({type,trusted:event.isTrusted===true,button:event.button,pointerId:event.pointerId??null,x:event.clientX,y:event.clientY,target:describe(event.target),path:event.composedPath().slice(0,6).map(describe),modalIds:[...document.querySelectorAll('dialog[open]')].filter(node=>node.matches(':modal')).map(node=>node.id),at:Date.now()});
+  },true);
   // The native before-input/menu delivery is a declared fixture boundary here.
   // The separate installed gate posts the actual OS shortcut instead.
   window.addEventListener('keydown',event=>{const mac=MouseNative.platform==='darwin',key=event.key.toLowerCase();if(event.ctrlKey&&!event.metaKey&&!event.shiftKey&&(mac?!event.altKey&&key==='a':event.altKey&&key==='s')){event.preventDefault();event.stopImmediatePropagation();__captureKeys.push({trusted:event.isTrusted,key:event.key,control:event.ctrlKey,alt:event.altKey,meta:event.metaKey,shift:event.shiftKey});integration.emit('onMenu','screenshot');}},true);
@@ -36,7 +51,7 @@ async function main(){
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});
   for(const platform of ['darwin','win32'])for(const [scene,theme,entry,selector]of SCENES){if(platform==='win32'&&scene==='room-tabs')continue;for(const trigger of ['button','keyboard-command']){
-   current={platform,scene,theme,trigger,selector};acquisitions=[];await page?.close();host=new RoomHost({placed:2,extra:3,platform});page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(error.message));
+   current={platform,scene,theme,trigger,selector};inputBefore=null;acquisitions=[];await page?.close();host=new RoomHost({placed:2,extra:3,platform});page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(error.message));
    await page.exposeFunction('__mouseRoomHost',(operation,args)=>operation==='desktops'&&args.action==='previews'?{value:host.bank.describe(host.tabs)}:host.invoke(operation,args));
    await page.exposeFunction('__captureHost',async(action)=>{
     assert.equal(action,'browser');const before=await state();assert.ok(before.panel.open&&before.panel.visible&&!before.panel.hidden);assert.equal(before.captureOpen,false);
@@ -48,7 +63,7 @@ async function main(){
    });
    await page.goto('http://127.0.0.1:'+server.address().port+'/?platform='+platform);await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');await page.evaluate(theme=>MouseTest.setTheme(theme),theme);
    if(scene==='hints'){await page.locator(entry).first().fill('Mouse capture fixture');}else await page.locator(entry).first().click();
-   await page.waitForFunction(selector=>{const node=document.querySelector(selector);return node&&(node.matches('[popover]')?node.matches(':popover-open'):node.open)&&!node.hidden;},selector);await settle();const before=await state();
+   await page.waitForFunction(selector=>{const node=document.querySelector(selector);return node&&(node.matches('[popover]')?node.matches(':popover-open'):node.open)&&!node.hidden;},selector);await settle();const before=await state();inputBefore=await page.evaluate(captureInputState);
    if(trigger==='button'){const r=await page.locator('#screenshot-button').boundingBox();assert.ok(r);await page.mouse.click(r.x+r.width/2,r.y+r.height/2);}else await page.keyboard.press(platform==='darwin'?'Control+a':'Control+Alt+s');
    await page.waitForFunction(()=>MouseTest.capture.isOpen());await settle();assert.equal(acquisitions.length,1,'One physical activation acquires one original frame');
    const captured=await page.evaluate(()=>MouseTest.capture.test.getFull().toDataURL('image/png')),bitmap=Buffer.from(captured.split(',')[1],'base64'),image=file(platform+'-'+scene+'-'+trigger+'-frozen.png',bitmap,'Production capture editor original bitmap');
@@ -66,8 +81,11 @@ async function main(){
   // Production compositing must respect the shell's real native stack index.
   const composite=await page.evaluate(async()=>{const make=(color,alpha=1)=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle=color;x.globalAlpha=alpha;x.fillRect(0,0,16,16);return c.toDataURL('image/png');},base=make('#ff0000',.5),src=make('#0000ff'),layer={src,x:0,y:0,width:16,height:16,clip:{x:0,y:0,width:16,height:16},roundBottom:0},read=async shellIndex=>{const c=await MouseTest.capture.test.compose({base,width:16,height:16,layers:[layer],shellIndex});return[...c.getContext('2d').getImageData(8,8,1,1).data];};return{below:await read(0),above:await read(1)};});assert.deepEqual(composite.below,[0,0,255,255]);assert.deepEqual(composite.above,[128,0,127,255]);
   assert.deepEqual(errors,[]);const summary={schema:'mouse65-capture-preservation-renderer/v1',passed:true,actualInstalled:false,chromiumSandbox:true,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,sourceFiles:Object.fromEntries(SOURCES.map(name=>[name,sha(fs.readFileSync(path.join(repo,name)))])),fixtureBoundaries:['native host transport','global shortcut delivery','frame acquisition'],reports,composite,errors};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_665_CAPTURE_PRESERVATION_RENDERER_PASS '+reports.length);
- }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({passed:false,current,message:error.message,stack:error.stack,reports,errors},null,2)+'\n');throw error;}
+ }catch(error){
+  const inputAfter=await page?.evaluate(captureInputState).catch(()=>null),inputEvents=await page?.evaluate(()=>globalThis.__capturePointerEvents||[]).catch(()=>[]);
+  await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({passed:false,current,message:error.message,stack:error.stack,inputBefore,inputAfter,inputEvents,reports,errors},null,2)+'\n');throw error;
+ }
  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
-module.exports={SCENES,SOURCES,sourceState};
+module.exports={SCENES,SOURCES,sourceState,captureInputState};

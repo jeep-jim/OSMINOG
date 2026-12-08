@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "scope": "Local source correction and original failed Source10 renderer evidence; not installed acceptance",
+  "authorCommit": "9724093d65d10565c90681c36a5b7bf18d325aed",
+  "authorParent": "184cf019ee1e422d2d977193e3b9c4a69a5af11a",
+  "source10BasedCommit": "978a75d5fd4dd88dbde17ce2e8f4a739b495d9b9",
+  "canonicalMergedCommit": "c92764d256d266be6d7e8f449827e3322e5ca1df",
+  "authorTests": {
+    "nodePassed": 21,
+    "pythonPassed": 8,
+    "original184NegativeExit": 1,
+    "log": {
+      "name": "author-checks.log",
+      "size": 3936,
+      "sha256": "373ab73997bc59e163712666ea91cc16ff8c5056cf53af66fcd9262a09dcf5d2"
+    }
+  },
+  "independentRootChecks": {
+    "source10Based": {
+      "nodePassed": 15,
+      "pythonPassed": 6
+    },
+    "canonical886Merged": {
+      "nodePassed": 25
+    },
+    "rawTranscript": "Tool output; no reconstructed raw log",
+    "scope": "Bounded source checks after distinct cherry-pick/merge; counts are not combined coverage"
+  },
+  "source10": {
+    "sha": "0c753d7e9733641aabef85fc6e19a45bbb0ccee5",
+    "run": 47991225353,
+    "attempt": 1,
+    "conclusion": "failure",
+    "native": "skipped",
+    "artifact": {
+      "id": 16137332962,
+      "size": 31723965,
+      "sha256": "3c06b8eb8704234ef5dde9421bdb2a22b127c91ab0285b55ddb378054a6e7693",
+      "entries": 275,
+      "allCRCVerified": true
+    },
+    "retainedFiles": {
+      "renderer-root-readback.json": {
+        "size": 56545,
+        "sha256": "b4e81d50e6a8affcde4a73b345cbac9060c321ea56864521555b19a7b528f9b7"
+      },
+      "capture-failure.json": {
+        "size": 31888,
+        "sha256": "671958019ba1ce6af443b9a972ea2b5acea3089d702c958cb7377f6cc5b0ba84"
+      },
+      "capture-progress.json": {
+        "size": 28887,
+        "sha256": "6ec6ccd15dd9b6784e6634da40c265f58eeae18ced85f4b35b41c816cd326ef2"
+      },
+      "capture-failure.log": {
+        "size": 189,
+        "sha256": "d9233e0564bb1e1d592fe2301d4ae54f9375c25ea531f150e15df6306d539b83"
+      }
+    },
+    "actualEventTargetRecorded": false
+  },
+  "rendererRuntimeExecutedLocally": false,
+  "installedNativeAccepted": false,
+  "published": false
+}

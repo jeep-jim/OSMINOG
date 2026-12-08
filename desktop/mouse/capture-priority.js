@@ -24,10 +24,25 @@
    // showModal() makes the visible footer inert. A press on the screenshot
    // icon then targets the modal's backdrop, not the icon. Accept only that
    // actual uncovered rectangle, never a dialog control painted over it.
-   const dialog=event.target;if(dialog?.tagName!=='DIALOG'||!dialog.open||dialog.id==='capture-dialog')return false;
+   let dialog=event.target;
+   if(dialog&&(dialog===doc.documentElement||dialog===doc.body)){
+    // Nora's backdrop ends above the footer, whose controls remain modal-inert.
+    // A root-retargeted press may name that uncovered icon only for this one
+    // actual modal. Never infer a click through another dialog or its content.
+    const opened=[...doc.querySelectorAll('dialog[open]')],modals=opened.filter(node=>node.matches(':modal'));
+    if(modals.length!==1||modals[0].id!=='desktop-tray')return false;
+    dialog=modals[0];const css=win.getComputedStyle(dialog);
+    if(dialog.hidden||css.display==='none'||css.visibility!=='visible')return false;
+    for(const other of opened){
+     if(other===dialog||other.hidden)continue;const style=win.getComputedStyle(other),r=other.getBoundingClientRect();
+     if(style.display!=='none'&&style.visibility==='visible'&&event.clientX>=r.left&&event.clientX<r.right&&event.clientY>=r.top&&event.clientY<r.bottom)return false;
+    }
+   }
+   if(dialog?.tagName!=='DIALOG'||!dialog.open||dialog.id==='capture-dialog')return false;
    const r=button.getBoundingClientRect(),d=dialog.getBoundingClientRect(),x=event.clientX,y=event.clientY;
+   const style=win.getComputedStyle(button);
    return r.width>0&&r.height>0&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom
-    &&!(x>=d.left&&x<d.right&&y>=d.top&&y<d.bottom)&&win.getComputedStyle(button).visibility!=='hidden';
+    &&!(x>=d.left&&x<d.right&&y>=d.top&&y<d.bottom)&&style.visibility==='visible'&&style.display!=='none';
   }
   function request(){if(disposed)return;try{Promise.resolve(open()).catch(error);}catch(reason){error(reason);}}
   const on=(type,listener)=>{win.addEventListener(type,listener,true);listeners.push(()=>win.removeEventListener(type,listener,true));};
