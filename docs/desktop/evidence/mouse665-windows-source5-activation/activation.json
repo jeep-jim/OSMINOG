@@ -1,0 +1,127 @@
+{
+  "schema": "mouse65-windows-source5-activation/v1",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/windows65-session-continuity",
+  "localSource": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+  "source": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "soleParent": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+  "tree": "93ca87e6ec28c772e55e79336684417f67037a76",
+  "counts": {
+    "changed": 30,
+    "added": 27,
+    "modified": 3,
+    "deleted": 0,
+    "binaryFiles": 1,
+    "baseLeaves": 3438,
+    "candidateLeaves": 3465,
+    "unchangedBaseLeaves": 3435,
+    "sourceFingerprintLeaves": 2186,
+    "changedBytes": 958731
+  },
+  "workflow": {
+    "id": 445037273,
+    "stateObserved": "active",
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "size": 16836,
+    "sha256": "cd7a74e66ef2980699226ab9ee089334af706968fe0678d96efde76df5e7e718",
+    "gitBlob": "b971d8e688cbdd9fb4dbb0ddc0963acb3128a247",
+    "onlyDelta": "Add separate failure-only upload of the existing full portable logs; original commands, exit behavior, jobs, gates, deadlines and successful five-artifact shape unchanged",
+    "addedLines": 8,
+    "addedBytes": 329,
+    "removingExactBlockRestoresBase": true
+  },
+  "plan": {
+    "name": "scoped-plan.json",
+    "size": 126775,
+    "sha256": "837be981f9eef2d06be40da18c2932f57981660f251275ed1e44261eff497c25"
+  },
+  "readbacks": {
+    "observedAt": "2026-12-08 08:58:54 UTC",
+    "source": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "soleParent": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+    "tree": "93ca87e6ec28c772e55e79336684417f67037a76",
+    "baseLeaves": 3438,
+    "candidateLeaves": 3465,
+    "unchanged": 3435,
+    "modified": 3,
+    "added": 27,
+    "bothRemoteTreesReadInFull": true,
+    "allUntouchedLeavesMatched": true,
+    "fullFilesReadBack": 30,
+    "sourceRefBeforeCAS": "01314e9cfb65e332fb5c41753e7e1797d4feaac2"
+  },
+  "activation": {
+    "expectedHead": "01314e9cfb65e332fb5c41753e7e1797d4feaac2",
+    "force": false,
+    "CASReturnedSuccess": true,
+    "actualRefObserved": "71abc086ce584a3b3da14e8fed21038137f3bc4e"
+  },
+  "actualRun": {
+    "id": 48024764129,
+    "attempt": 1,
+    "source": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "event": "push",
+    "branch": "mouse/windows65-session-continuity",
+    "workflow": ".github/workflows/mouse-windows-ui65.yml",
+    "statusAtObservation": "in_progress",
+    "conclusionAtObservation": null,
+    "createdAt": "2026-12-08T08:59:07Z",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48024764129"
+  },
+  "portable": {
+    "totalNode": 934,
+    "passedNode": 931,
+    "failedNode": 0,
+    "skippedNode": 3,
+    "pythonGroups": [
+      311,
+      12,
+      10,
+      9,
+      11
+    ],
+    "pythonTotal": 353,
+    "entireSixCommandStepPassedLocally": true,
+    "localEnvironment": "Debian13 / Node24.22.3 / Python3.12.16",
+    "ciEnvironment": "Ubuntu24.04 / Node22.23.5 / Python3.12.16",
+    "notNativeAcceptance": true,
+    "originalSource4AssertionRetained": false
+  },
+  "scope": {
+    "changedExistingFixtures": 2,
+    "failureOnlyArtifactAdded": true,
+    "productionChanged": false,
+    "nativeChanged": false,
+    "readerAdmissionChanged": false,
+    "budgetsChanged": false,
+    "successfulFiveArtifactsUnchanged": true,
+    "originalFailuresPreserved": true
+  },
+  "limits": {
+    "diagnosticOnly": true,
+    "acceptedFinalSource": false,
+    "publisherActivated": false,
+    "finalAcceptedPublishedMacAncestorStillRequired": true,
+    "themeTemperatureParityStillPending": true,
+    "fullFinalSourceRunStillRequired": true,
+    "publicationOrder": [
+      "macOS",
+      "Windows"
+    ],
+    "physicalWindowsVerified": false
+  },
+  "initialCIProgress": {
+    "public": {
+      "id": 147334553163,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "portable": {
+      "job": 147334552609,
+      "step": 7,
+      "conclusion": "success",
+      "actualCIEnvironment": true
+    },
+    "rendererAndNativeNotAccepted": true
+  }
+}
