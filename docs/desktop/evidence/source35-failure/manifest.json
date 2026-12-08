@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "run": 47977373021,
+  "attempt": 1,
+  "job": 147180928269,
+  "originalTerminalFetches": 1,
+  "stage": "Original terminal and API preservation before diagnosis or archive download",
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source35-failure/primary-original.log",
+      "size": 148871,
+      "sha256": "a4154637c282def8983ef18d407685257a9f8e7c529b1756a373ae844616abee"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/run-original.json",
+      "size": 12631,
+      "sha256": "841a85224dd42efaf58a2e31e85e0faa8436680d378dfc74b8d23f58f3179ccc"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/jobs-original.json",
+      "size": 10766,
+      "sha256": "df87b393c4df468a25e4ef65195d49f2d47e0405e2566d81960279b8b05e4b4d"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/artifacts-original.json",
+      "size": 2168,
+      "sha256": "768152c1fa9c51d6072c140182f708dcfbdd324aea10ba96986c62e93dcf48ec"
+    }
+  ],
+  "wholeSourceAccepted": false
+}
