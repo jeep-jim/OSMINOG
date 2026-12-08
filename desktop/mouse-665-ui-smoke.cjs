@@ -321,7 +321,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   assert.equal(await page.view.webContents.executeJavaScript('globalThis.mouse660Fixture===true'),true);
   report.checks.legacyPaneReconciled={retiredId:config.retiredId,pageId:page.id,roomName:config.roomName,active:'desk-3',ordinaryPageRestored:true,customMarkerPreserved:true};
   if(mode==='write')await page.view.webContents.executeJavaScript('localStorage.setItem("mouse660Owned",'+JSON.stringify(config.marker)+');document.cookie="mouse660Owned='+config.marker+'; Path=/; SameSite=Lax; Max-Age=3600"');
-  const glass=require('./mouse-660-glass-smoke.cjs')({mode,win,page,js,click,until,nativeInput,output:config.output,marker:config.marker,report});
+  const glass=require('./mouse-665-glass-smoke.cjs')({mode,win,page,js,click,until,nativeInput,output:config.output,marker:config.marker,report});
   report.checks.glassStartup=await glass.startup(saved);
   report.checks.portRetirement=await absence();await capture('desktop-dark');
   report.checks.chromeBars=await readBars('dark');

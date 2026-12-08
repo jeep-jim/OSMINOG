@@ -1,10 +1,54 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
-const {stageRestartConflict}=require('./mouse-665-account-smoke.cjs');
+const {stageRestartConflict,snapshotLiveBaseline,sameLive}=require('./mouse-665-account-smoke.cjs');
 const {exportWorkspace,importWorkspace,mergeWorkspace,restoreWorkspaceAtStartup,MouseConfigSync,CACHE}=require('./mouse-config-sync.cjs');
 const {validateSyncState}=require('./mouse-sync-schema.cjs'),L=require('./mouse/layout.js');
 const clone=value=>structuredClone(value);
+function debouncedLayout(){
+ const vm=require('node:vm'),source=require('node:fs').readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8');
+ const save=source.split('\n').find(line=>line.trimStart().startsWith('function save(reason='));
+ const flush=source.split('\n').find(line=>line.trimStart().startsWith('globalThis.MouseFlush='));
+ assert.ok(save&&flush,'Exercise the actual renderer debounce and flush implementation');
+ const tree=L.preset(4),panes=L.leaves(tree),ids=Array.from({length:4},()=>randomUUID()),active='desk-3',order=[];
+ const current={tree,slots:Object.fromEntries(panes.map((pane,index)=>[pane,ids[index]])),active:panes[3]};
+ let persisted={tree:clone(tree),slots:{[panes[0]]:ids[0],[panes[1]]:ids[1]},active:panes[1]},pending=null;
+ const context={m:{ready:true,switching:false,saveTimer:0},structuredClone,prefs:()=>clone(current),safe:fn=>fn(),
+  setTimeout(callback,delay){pending={callback,delay};return 1;},clearTimeout(){pending=null;},
+  N:{async save(value){order.push('renderer-save');persisted=clone(value);return true;}},
+  notebookUI:null,deskSwitch:Promise.resolve(),arrangement:null,endDrag(){}};
+ vm.createContext(context);vm.runInContext(save+'\n'+flush+'\nglobalThis.scheduleLayout=save',context);context.scheduleLayout('place-tab');
+ const browser={async save(){order.push('browser-save');},session:{cookies:{async flushStore(){order.push('cookies-flush');}},flushStorageData(){order.push('storage-flush');}}};
+ const desktopService={async flush(){order.push('desktop-flush');}};
+ const snapshot=async()=>{order.push('snapshot');return{pid:process.pid,directory:'/owned/profile',sessionStoragePath:'/owned/profile/Partitions/mouse',
+  pages:ids.map((tabId,index)=>({tabId,webContentsId:index+2,timeOrigin:1000+index,draft:'unsent '+index})),
+  rooms:{active,items:[{id:active,name:'Owned room',layout:clone(persisted)}],members:Object.fromEntries(ids.map(id=>[id,active]))},cookies:[]};};
+ return{panes,ids,browser,desktopService,snapshot,order,current,js:code=>vm.runInContext(code,context),pending:()=>pending};
+}
+test('owner baseline waits for actual renderer preferences before observing the main room bank',async()=>{
+ const f=debouncedLayout();assert.equal(f.pending().delay,200);
+ await f.browser.save();await f.desktopService.flush();const stale=await f.snapshot();
+ assert.equal(stale.rooms.items[0].layout.active,f.panes[1]);assert.equal(Object.keys(stale.rooms.items[0].layout.slots).length,2);
+ f.order.length=0;const before=await snapshotLiveBaseline(f);
+ assert.deepEqual(f.order,['renderer-save','browser-save','desktop-flush','cookies-flush','storage-flush','snapshot']);
+ assert.equal(f.pending(),null);assert.deepEqual(before.rooms.items[0].layout,f.current);
+ sameLive(before,clone(before));assert.throws(()=>sameLive(stale,before),/Authentication does not replace live rooms/);
+});
+test('an unaccepted flush or stale pane identity cannot become the native account baseline',async()=>{
+ const rejected=debouncedLayout();rejected.js=async()=>false;
+ await assert.rejects(snapshotLiveBaseline(rejected),/renderer submits/);assert.deepEqual(rejected.order,[]);
+ for(const change of [
+  row=>{delete row.rooms.items[0].layout.slots.p4;},
+  row=>{row.rooms.items[0].layout.slots.p4=row.rooms.items[0].layout.slots.p3;},
+  row=>{row.rooms.items[0].layout.active='p2';},
+  row=>{row.rooms.items[0].layout.tree=L.preset(2);},
+  row=>{row.rooms.members[row.pages[3].tabId]='desk-2';},
+  row=>{row.pages[3].tabId=randomUUID();},
+ ]){
+  const f=debouncedLayout(),snapshot=f.snapshot;f.snapshot=async()=>{const row=await snapshot();change(row);return row;};
+  await assert.rejects(snapshotLiveBaseline(f),{code:'ERR_ASSERTION'});
+ }
+});
 function fixture({pinned=false,single=false}={}){
  const state=exportWorkspace({}),room=state.desktops.items.find(item=>item.id===state.desktops.active),ids=Array.from({length:4},()=>randomUUID());
  state.tabs=ids.map((id,index)=>({id,url:'http://127.0.0.1:2345/fixture/chat?i='+index,lane:'main'}));state.desktops.members=Object.fromEntries(ids.map(id=>[id,room.id]));

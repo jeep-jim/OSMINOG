@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "baseSource": "45eeabecee8d53d99688a0e5d354c6c6285691e4",
+  "nativeAcceptance": false,
+  "physicalUserDeviceVerified": false,
+  "publicationActivated": false,
+  "checks": {
+    "node": {
+      "tests": 61,
+      "pass": 61,
+      "fail": 0
+    },
+    "python65Readers": {
+      "tests": 127,
+      "pass": 127,
+      "fail": 0
+    },
+    "signedUpgradeSubset": {
+      "tests": 21,
+      "pass": 21,
+      "fail": 0
+    }
+  },
+  "sourceFileHashes": {
+    ".github/workflows/mouse-macos-ui65.yml": "183ff36f6901d879063b4bc51a898ce2062962baa06bdaf6505a41813ef0c233",
+    "desktop/mouse-665-account-smoke.cjs": "186f82f130aeb44b6636ad73a220fcee9700e5d5d61e7aa901d59abf81e6f691",
+    "desktop/mouse-665-account-smoke.test.cjs": "d5484f2fc0760fe280f58a7ba7c70bdee0218cfe3b931e2c515a62f8134183f2",
+    "desktop/mouse-665-appearance-smoke.cjs": "f2fbb257c9a58e9c92829646058baf1c7f9063b114254f569971e3e983403ac0",
+    "desktop/mouse-665-glass-smoke.cjs": "bc696b6c966be3cf65bf032f2357f26b2dd80c394ea7331606f213b88f226e91",
+    "desktop/mouse-665-glass-tabs.cjs": "d912623d54e5f1d7492c6cc0eadd0d1e12e0ab5c313ba984ad7d23e67b048230",
+    "desktop/mouse-665-glass-tabs.test.cjs": "fe940fdbf47ae691a2ddd3d39e3193bb38af6c5fef6811132c4f606b9f16005e",
+    "desktop/mouse-665-sampler-selection.test.cjs": "0fa35de616305cd503a1484da4f367a94f15f08a3198a43405901e58fe646778",
+    "desktop/mouse-665-ui-smoke.cjs": "e75c2810ea756f6bab881ef9ae466ebee90f335801b9ba252c96cd6a3f450939",
+    "tools/mouse665-account-upgrade-evidence.py": "0ace5abd37f9991215ea0bc503c57785e4a870e027af5064fef4c01c2bf80b07",
+    "tools/mouse665-account-upgrade.cjs": "106a1972d04ff6368a253f434cffbc2df226e71950fb46a38e6e24681437e4d0",
+    "tools/mouse665-account-upgrade.py": "bbac321615a3441c8623f873515b07eb1242c7493897fbb20d6a692e3f56ff84",
+    "tools/mouse665-account-upgrade.test.cjs": "be023f6622e8c68dc7823feea08ece2a56b1f4d8ade69939b81d90098ad5b942",
+    "tools/mouse665-controls-evidence.py": "897a90ea73d92818d47c8333d6548058ad408628d1fd302da31c1da76de822bc",
+    "tools/mouse665-glass-evidence.py": "74f54e0793a13d8fdfb980d5ffe69346530d0fe5a59fe8d82bc59440a87ef75d",
+    "tools/mouse665-macos-core.py": "54db1288525bbc0904152fded9fa241baa9e1adb9af034653ace9cb859aa84b7",
+    "tools/mouse665-macos-native.py": "a9fe649cbb3297c044f47f7789370bfb23166a433de4f2a009a26705c4900264",
+    "tools/test_mouse665_account_upgrade.py": "165e21f57fac700c96f7af409ee50640214dbe9e27bbf2df4d78f194698a2558",
+    "tools/test_mouse665_account_upgrade_evidence.py": "fd79d8c4aa4620d92f056996d87107a74a64e773ff34abc41255428b44594ef6",
+    "tools/test_mouse665_controls_evidence.py": "4dd2110527eb79fe1e15d0e9936c80acc1553919566063bc58ecc6666c178baa",
+    "tools/test_mouse665_glass_evidence.py": "3447fd6f37bb521da11db21be3361254ae013fb19937c476fa232d46a15b9e89"
+  },
+  "logs": {
+    "node-contracts.log": {
+      "size": 6510,
+      "sha256": "8c1d99c50c7d433df9677e02cd3a406281f1fba8519bb00524e91f85a3d6c66b"
+    },
+    "reader-contracts.log": {
+      "size": 24432,
+      "sha256": "d901690b496eee701f6233a4230b6e89a76071f8a51487e3fbdb066f32a61ec0"
+    },
+    "signed-upgrade-contracts.log": {
+      "size": 4201,
+      "sha256": "262c45b749cf77c75cb45c58c10d4022389ddcc0e6f882b06692b294c3dec46c"
+    },
+    "sampler-before.log": {
+      "size": 4510,
+      "sha256": "f5ba2a13eb8e70522b7ce5abc5ee29957ef7c1397a12471abbe43c4522094510"
+    },
+    "source7-sampler-facts.json": {
+      "size": 3225,
+      "sha256": "4c7d3b30b29700ab1b16c0514d695745ebbca70435ae379515afd5b40a5e9751"
+    }
+  }
+}

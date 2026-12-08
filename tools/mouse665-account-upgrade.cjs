@@ -24,6 +24,12 @@ function slimAccount(value){return{phase:value.phase,accountId:value.accountId,r
 function slimRooms(value){return{active:value.active,items:value.items.map(row=>({id:row.id,name:row.name,tree:row.tree,slots:row.slots,aiOpen:row.aiOpen,aiId:row.aiId,tabs:row.tabs.map(tab=>({id:tab.id,url:tab.url,lane:tab.lane,placed:tab.placed}))}))};}
 function sameDocuments(before,after){assert.deepEqual(after.map(({targetId,timeOrigin,...value})=>value),before.map(({targetId,timeOrigin,...value})=>value));}
 function sameLiveDocuments(before,after){assert.deepEqual(after,before);}
+function registrationState(response){
+ const state=response?.state;
+ if(!state||!Number.isSafeInteger(state.accountId)||state.accountId<=1||state.phase!=='authenticated'||state.recoveryPending!==true)throw Error('Published predecessor registration did not return its nested authenticated state');
+ return{accountId:state.accountId,phase:state.phase,recoveryPending:state.recoveryPending};
+}
+function registrationExpression(payload){return'MouseNative.account("register",'+JSON.stringify(payload)+').then('+registrationState.toString()+')';}
 async function privateJSON(file,value){const handle=await fs.open(file,'w',0o600);try{await handle.writeFile(JSON.stringify(value)+'\n');await handle.sync();}finally{await handle.close();}}
 function isGone(pid){try{process.kill(pid,0);return false;}catch(error){if(error.code==='ESRCH')return true;throw error;}}
 async function main(){
@@ -43,17 +49,21 @@ async function main(){
  for(const key of ['GH_TOKEN','GITHUB_TOKEN','ELECTRON_RUN_AS_NODE','APPIMAGE','APPDIR'])delete env[key];
  const controls=[],sessions=[],clients=[];let live,accountId=prior?.accountId,directory=prior?.directory;
  const save=()=>privateJSON(path.join(input.output,names[input.mode]),report);
+ const checkpoint=async phase=>{assert.match(phase,/^[a-z0-9:-]{1,80}$/);report.stage={phase,at:Date.now()};await save();};
  const control=async deny=>{const response=await fetch(fixture.controlURL,{method:'POST',headers:{Authorization:'Bearer '+fixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});assert.equal(response.ok,true);const value=await response.json();assert.equal(value.deny,deny);const row={deny,at:Date.now()};controls.push(row);return row;};
  const targets=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);return response.json();};
  const debuggerPID=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/version',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);const browser=await connect((await response.json()).webSocketDebuggerUrl);try{const list=(await browser.send('SystemInfo.getProcessInfo')).processInfo.filter(row=>row.type==='browser');assert.equal(list.length,1);assert.ok(Number.isSafeInteger(list[0].id)&&list[0].id>0);return list[0].id;}finally{browser.close();}};
  const processFact=async pid=>{const raw=cp.execFileSync('/bin/ps',['-p',String(pid),'-o','pid=','-o','ppid=','-o','comm=','-ww'],{encoding:'utf8',timeout:5000}).trim();const match=/^(\d+)\s+(\d+)\s+(.+)$/.exec(raw);assert.ok(match);assert.equal(Number(match[1]),pid);assert.equal(match[3],input.executable);return{pid,parentPid:Number(match[2]),executable:match[3],raw,observedAt:Date.now()};};
  const attach=async expectedPid=>{
   const target=await until(async()=>{const values=await targets();return values.find(row=>/\/mouse\/index\.html$/.test(row.url));},'installed Mouse shell');const shell=await connect(target.webSocketDebuggerUrl);clients.push(shell);
+  await checkpoint('attach:shell-ready');
   await until(()=>evaluate(shell,'document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'installed shell ready');
+  await checkpoint('attach:preload-identity');
   const identity=await evaluate(shell,'({version:MouseNative.version,platform:MouseNative.platform,arch:MouseNative.arch,test:MouseNative.test})');assert.deepEqual(identity,{version:input.version,platform:'darwin',arch:'arm64',test:true});
   const pid=await debuggerPID();if(expectedPid)assert.equal(pid,expectedPid);return{shell,identity,...await processFact(pid)};
  };
  const launch=async label=>{
+  await checkpoint(label+':launch');
   const logName='account-upgrade'+input.version.split('.').at(-1)+'-'+label+'-app.log',log=sync.createWriteStream(path.join(input.output,logName),{flags:'wx'});
   const child=cp.spawn(input.executable,['--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
   const row={label,child,log,logName,closed:false};row.exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{row.closed=true;row.exit={code,signal};resolve(row.exit);});});sessions.push(row);live=await attach(child.pid);row.observation=live;return row;
@@ -96,44 +106,50 @@ async function main(){
   report.installedObserved={executable:await fileFact(input.executable),asar:await fileFact(path.join(path.dirname(input.executable),'../Resources/app.asar')),nativeAddon:await fileFact(path.join(path.dirname(input.executable),'../Resources/app.asar.unpacked/mouse-native-menu.node'))};
   assert.equal(report.installedObserved.executable.sha256,input.installed.executableSha256);assert.equal(report.installedObserved.asar.sha256,input.installed.asarSha256);assert.equal(report.installedObserved.nativeAddon.sha256,input.installed.nativeAddonSha256);
   if(input.mode==='write'){
-   const registration=await launch('register');await closeAvatar();
-   const response=await evaluate(live.shell,'MouseNative.account("register",'+JSON.stringify({password:fixture.password,name:fixture.name,email:fixture.email})+').then(s=>({accountId:s.accountId,phase:s.phase,recoveryPending:s.recoveryPending}))');assert.ok(Number.isSafeInteger(response.accountId)&&response.accountId>1);assert.equal(response.recoveryPending,true);accountId=response.accountId;
+   const registration=await launch('register');await checkpoint('register:close-avatar');await closeAvatar();
+   await checkpoint('register:account-request');
+   const response=await evaluate(live.shell,registrationExpression({password:fixture.password,name:fixture.name,email:fixture.email}));accountId=response.accountId;
+   await checkpoint('register:ack-recovery');
    await evaluate(live.shell,'MouseNative.account("ack-recovery").then(()=>true)').catch(error=>{if(!/closed|redacted/.test(error.message))throw error;});
+   await checkpoint('register:native-exit');
    const registrationExit=await waitExit(registration);const originalPid=registration.child.pid;
    await until(async()=>{const pid=await debuggerPID();return pid!==originalPid&&pid;},'actual predecessor relaunch');const relaunched=await attach();live=relaunched;assert.notEqual(live.pid,originalPid);assert.deepEqual(await account(),{phase:'authenticated',accountId,recoveryPending:false,busy:false});
    await quit(live.shell);await until(()=>isGone(relaunched.pid),'relaunch child native quit',25000);report.registration={accountId,original:registration.observation,originalExit:registrationExit,relaunched:{pid:relaunched.pid,parentPid:relaunched.parentPid,executable:relaunched.executable,raw:relaunched.raw,observedAt:relaunched.observedAt},relaunchedQuitObserved:true};delete report.registration.original.shell;
    directory=path.join(input.profile,'mouse-accounts',String(accountId));
   }
-  const run=await launch(input.mode==='write'?'signed-write':'signed-read');await closeAvatar();report.process={pid:live.pid,parentPid:live.parentPid,executable:live.executable,raw:live.raw,observedAt:live.observedAt};report.identity=live.identity;report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
+  const run=await launch(input.mode==='write'?'signed-write':'signed-read');await checkpoint('signed:close-avatar');await closeAvatar();report.process={pid:live.pid,parentPid:live.parentPid,executable:live.executable,raw:live.raw,observedAt:live.observedAt};report.identity=live.identity;await checkpoint('signed:account-state');report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
   report.directory=directory;report.profileBase=input.profile;const selector=JSON.parse(await fs.readFile(path.join(input.profile,'mouse-account/active-profile.json'),'utf8'));assert.equal(selector.accountId,accountId);report.selector={version:selector.v,accountId};
   const primary=path.join(directory,'mouse-credentials.enc');report.primaryBefore=await primaryFact(primary);assert.equal(report.primaryBefore.accountId,accountId);
   const state=await vault();assert.equal(state.accountId,accountId);assert.equal(state.configured,true);assert.equal(state.accountBound,true);assert.equal(state.unlocked,false);report.vaultBefore={configured:state.configured,accountBound:state.accountBound,accountId:state.accountId,unlocked:state.unlocked};
   let pages,marker;
   if(input.mode==='write'){
+   await checkpoint('write:four-chat-documents');
    pages=[];marker=crypto.randomBytes(24).toString('hex');await evaluate(live.shell,'MouseTest.changeLayout(4);true');
    for(let i=0;i<4;i++){const url=origin+'/fixture/chat?i='+i,opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+','+JSON.stringify('p'+(i+1))+')');assert.ok(opened?.id);pages.push({id:opened.id,url});const entry=await page(url);await evaluate(entry.client,'localStorage.setItem("mouse665upgrade",'+JSON.stringify(marker)+');document.cookie='+JSON.stringify('mouse665upgrade='+marker+'; Path=/; Max-Age=86400; SameSite=Lax')+';document.querySelector("#mouse665-draft").value="";true');entry.client.close();}
    await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');report.before=await snapshot(pages);report.roomsBefore=await rooms();
-   await evaluate(live.shell,'MouseNative.passwords("unlock",'+JSON.stringify({method:'password',password:fixture.password})+').then(()=>true)');
+   await checkpoint('write:vault-unlock');await evaluate(live.shell,'MouseNative.passwords("unlock",'+JSON.stringify({method:'password',password:fixture.password})+').then(()=>true)');
+   await checkpoint('write:save-real-site-form');
    const sitePassword=crypto.randomBytes(24).toString('base64url');report.saved=await saveForm('mouse665-upgrade-old',sitePassword,false);const list=await evaluate(live.shell,'MouseNative.passwords("list",{})');const entries=Array.isArray(list)?list:list.items;assert.ok(Array.isArray(entries));const old=entries.find(row=>row.username==='mouse665-upgrade-old'&&row.origin===origin);assert.ok(old?.id);
    await evaluate(live.shell,'MouseNative.passwords("lock").then(()=>true)');report.after=await snapshot(pages);sameLiveDocuments(report.before,report.after);report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,report.roomsBefore);
    await privateJSON(input.state,{accountId,directory,pages,marker,sitePassword,entryId:old.id,origin,profile:input.profile,pid:live.pid,rooms:report.roomsAfter,pagesBefore:report.after});
   }else{
+   await checkpoint('read:cold-retained-profile');
    assert.equal(prior.profile,input.profile);assert.equal(prior.origin,origin);assert.notEqual(prior.pid,live.pid);assert.deepEqual(report.primaryBefore,prior.primaryClosed);pages=prior.pages;marker=prior.marker;
    const tabRows=await nativeTabs();for(const entry of pages)assert.ok(tabRows.some(row=>row.id===entry.id&&row.url===entry.url),'Original account tab remains');
    report.cold=await snapshot(pages);sameDocuments(prior.pagesBefore,report.cold);report.coldRooms=await rooms();assert.deepEqual(report.coldRooms,prior.rooms);
    report.coldAt=Date.now();report.noAutomaticAuth=await evaluate(live.shell,'(()=>{const visible=e=>!!e&&!e.hidden&&e.getClientRects().length>0;return{login:visible(document.querySelector("#mouse-login-form")),unlock:visible(document.querySelector("#mouse-unlock-form"))};})()');
    report.noAutomaticAuth.welcomeTargets=(await targets()).filter(target=>/\/mouse\/welcome\.html$/.test(target.url)).length;assert.deepEqual(report.noAutomaticAuth,{login:false,unlock:false,welcomeTargets:0});
    report.networkEnabled=await control(false);assert.ok(report.networkEnabled.at>=report.coldAt);
-   const newSecret=crypto.randomBytes(24).toString('base64url');report.savedWhileLocked=await saveForm('mouse665-upgrade-new',newSecret,true);report.primaryAfterLockedSave=await primaryFact(primary);assert.deepEqual(report.primaryAfterLockedSave,report.primaryBefore);
+   await checkpoint('read:save-while-locked');const newSecret=crypto.randomBytes(24).toString('base64url');report.savedWhileLocked=await saveForm('mouse665-upgrade-new',newSecret,true);report.primaryAfterLockedSave=await primaryFact(primary);assert.deepEqual(report.primaryAfterLockedSave,report.primaryBefore);
    const pending=await fs.readFile(primary+'.pending');for(const secret of [newSecret,prior.sitePassword,fixture.password,'mouse665-upgrade-new'])assert.equal(pending.includes(Buffer.from(secret)),false);report.pending={...await fileFact(primary+'.pending'),plaintextPresent:false};
-   await evaluate(live.shell,'MouseNative.passwords("unlock",'+JSON.stringify({method:'password',password:fixture.password})+').then(()=>true)');
+   await checkpoint('read:explicit-key-and-reveal');await evaluate(live.shell,'MouseNative.passwords("unlock",'+JSON.stringify({method:'password',password:fixture.password})+').then(()=>true)');
    const list=await evaluate(live.shell,'MouseNative.passwords("list",{})'),entries=Array.isArray(list)?list:list.items;assert.ok(Array.isArray(entries));const old=entries.find(row=>row.id===prior.entryId&&row.username==='mouse665-upgrade-old'&&row.origin===origin),fresh=entries.find(row=>row.username==='mouse665-upgrade-new'&&row.origin===origin);assert.ok(old&&fresh&&old.id!==fresh.id);
    report.reveal=[];for(const [entry,secret]of [[old,prior.sitePassword],[fresh,newSecret],[old,prior.sitePassword]]){const result=await evaluate(live.shell,'MouseNative.passwords("reveal",{id:'+JSON.stringify(entry.id)+'}).then(v=>({matches:v.password==='+JSON.stringify(secret)+',length:v.password.length}))');assert.equal(result.matches,true);assert.equal(result.length,secret.length);report.reveal.push({entryId:entry.id,username:entry.username,...result});}
    report.primaryAfterExplicitKey=await primaryFact(primary);assert.notEqual(report.primaryAfterExplicitKey.sha256,report.primaryBefore.sha256);report.singleExplicitUnlock=true;report.accountAfter=await account();assert.deepEqual(report.accountAfter,report.account);
    await evaluate(live.shell,'MouseNative.passwords("lock").then(()=>true)');report.after=await snapshot(pages);sameLiveDocuments(report.cold,report.after);report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,prior.rooms);
   }
   report.markerSha256=sha(marker);for(const page of report.after){assert.equal(page.localSha256,sha(marker));assert.equal(page.cookieSha256,sha('mouse665upgrade='+marker));}
-  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
+  await checkpoint('signed:save-and-native-quit');await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
   if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;await privateJSON(input.state,next);}
   report.controls=controls;report.ok=true;report.completedAt=Date.now();await save();console.log('MOUSE_665_SIGNED_UPGRADE_'+input.mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800)};report.completedAt=Date.now();await save();throw error;}
@@ -143,5 +159,5 @@ async function main(){
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

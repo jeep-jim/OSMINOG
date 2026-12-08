@@ -60,6 +60,15 @@ def fixture():
                'physicalUserDeviceVerified': False, 'source': binding, 'execution': execution, 'package': package, 'baseline': reader.BASELINE,
                'installed64': old['installed'], 'installed65': new['installed'], 'replacement': {'before': closed, 'after': copy.deepcopy(closed), 'accountId': owner, 'directory': directory, 'at': 250},
                'coldNetworkDeniedAt': 290, 'completedAt': 420}
+    summary['keychainScope'] = {'enabled': True, 'boundary': 'before actual64 registration through actual65 signed read and native exit',
+                                'oldWriteInsideScope': True, 'newReadBeforeRestore': True, 'startedAt': 95, 'nativeExitedAt': 401}
+    summary['keychainNativeExit'] = {'rawLifecycleVerified': True, 'fourDistinctNativeProcessesVerified': True,
+                                    'pids': [101, 102, 103, 104], 'ownedBundleEmpty': True, 'confirmedBeforeRestore': True}
+    summary['predecessorExitBeforeReplacement'] = {'pid': 103, 'ownedBundleEmpty': True, 'observedAt': 220}
+    summary['keychain'] = {key: True for key in ('testOnly', 'originalSelectionStoredInMemoryOnly', 'activated', 'scenarioSucceeded',
+                          'restored', 'ownedProcessesExitedBeforeRestore', 'ownedKeychainRemoved', 'restoredAfterRemoval', 'cleanupSucceeded', 'ok')}
+    summary['keychain'].update(schema=1, loginKeychainModified=False, isolatedSearchCount=1, originalSearchCount=2,
+                               originalSelectionSHA256='a' * 64, cleanupErrors=[], cleanupDiagnostics=[])
     server = {'schema': 1, 'version': '6.0.65', 'fixtureOnly': True, 'origin': origin, 'completed': True, 'persistentDeviceSessions': 1,
               'issuerSha256': 'a' * 64, 'activeSessions': 1, 'controls': [{'deny': True, 'at': 289}, {'deny': False, 'at': 339}],
               'requests': [{'method': 'POST', 'pathname': '/v1/accounts/register', 'status': 200, 'denied': False, 'at': 110},
@@ -89,10 +98,31 @@ class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
         self.rejected(lambda s, o, n, f, b, e: n['process'].__setitem__('raw', '999 90 /other/app'))
         self.rejected(lambda s, o, n, f, b, e: n['installedObserved']['asar'].__setitem__('sha256', '0' * 64))
         self.rejected(lambda s, o, n, f, b, e: o.__setitem__('nativeExit', {'code': None, 'signal': 'SIGTERM'}))
+        self.rejected(lambda s, o, n, f, b, e: n.__setitem__('nativeExit', {'code': False, 'signal': None}))
 
     def test_missing_actual64_registration_relaunch_fails(self):
         self.rejected(lambda s, o, n, f, b, e: o['registration'].__setitem__('relaunchedQuitObserved', False))
         self.rejected(lambda s, o, n, f, b, e: f.__setitem__('requests', []))
+
+    def test_keychain_must_enclose_both_packages_and_all_native_exits(self):
+        self.rejected(lambda s, o, n, f, b, e: s.pop('keychainScope'))
+        self.rejected(lambda s, o, n, f, b, e: s['keychainScope'].__setitem__('startedAt', 150))
+        self.rejected(lambda s, o, n, f, b, e: s['keychainScope'].__setitem__('nativeExitedAt', 399))
+        self.rejected(lambda s, o, n, f, b, e: s['keychainNativeExit']['pids'].__setitem__(1, 999))
+        self.rejected(lambda s, o, n, f, b, e: s['keychainNativeExit'].__setitem__('confirmedBeforeRestore', False))
+
+    def test_login_keychain_or_unconfirmed_restoration_cannot_pass(self):
+        for field in ('ok', 'restored', 'ownedProcessesExitedBeforeRestore', 'ownedKeychainRemoved', 'restoredAfterRemoval'):
+            with self.subTest(field=field):
+                self.rejected(lambda s, o, n, f, b, e: s['keychain'].__setitem__(field, False))
+        self.rejected(lambda s, o, n, f, b, e: s['keychain'].__setitem__('loginKeychainModified', True))
+        self.rejected(lambda s, o, n, f, b, e: s['keychain'].__setitem__('cleanupErrors', ['unverified']))
+
+    def test_old_helper_absence_must_be_observed_before_renaming_the_bundle(self):
+        self.rejected(lambda s, o, n, f, b, e: s.pop('predecessorExitBeforeReplacement'))
+        self.rejected(lambda s, o, n, f, b, e: s['predecessorExitBeforeReplacement'].__setitem__('ownedBundleEmpty', False))
+        self.rejected(lambda s, o, n, f, b, e: s['predecessorExitBeforeReplacement'].__setitem__('observedAt', 260))
+        self.rejected(lambda s, o, n, f, b, e: s['predecessorExitBeforeReplacement'].__setitem__('pid', 999))
 
     def test_changed_cookie_chat_room_or_live_document_fails(self):
         self.rejected(lambda s, o, n, f, b, e: n['cold'][0].__setitem__('cookieSha256', '0' * 64))

@@ -60,13 +60,13 @@ def sample_case():
                                    'image': crop, 'before': copy.deepcopy(presented), 'beforeAt': clock+8}}
         if kind == 'cancellation':
             action['name'] = 'ESC'
-            action['deadlineAt'] = action['postedAt']+15000
-            action['callback'] = copy.deepcopy(completed)
-            neutral = reader.sampler_neutral_point(page, own, [], row['point'])
-            action['postCallbackPointer'] = {'source': 'CGEvent', 'pid': 1234, 'point': neutral, 'at': clock+12, 'pointer': {'postAccess': True, 'warpResult': 0}}
-            completed['at'] = clock+13;completed['presentation']['pointer'] = neutral;action['lastObserved'] = copy.deepcopy(completed)
         else:
             row['undimmed'] = copy.deepcopy(undimmed)
+        action['deadlineAt'] = action['postedAt']+15000
+        action['callback'] = copy.deepcopy(completed)
+        neutral = reader.sampler_neutral_point(page, own, [], row['point'])
+        action['postCallbackPointer'] = {'source': 'CGEvent', 'pid': 1234, 'point': neutral, 'at': clock+12, 'pointer': {'postAccess': True, 'warpResult': 0}}
+        completed['at'] = clock+13;completed['presentation']['pointer'] = neutral;action['lastObserved'] = copy.deepcopy(completed)
         row[kind] = action
     idle = row['cancellation']['after']['presentation']
     click = {'selector': '#mouse665-sampler-release', 'source': 'CGEvent', 'pid': 1234, 'posted': True, 'webContentsId': 7,
@@ -263,6 +263,36 @@ class ControlsEvidence(unittest.TestCase):
                 reader.validate_sample(other, image, 1234)
         with self.assertRaises(ValueError):
             reader.validate_sample(row, {**image, 'data': bytes([28, 61, 98, 255])}, 1234)
+
+    def test_selection_requires_the_real_callback_then_one_motion_and_actual_idle_within_the_original_deadline(self):
+        row, image = sample_case();reader.validate_sample(row, image, 1234)
+        changes = [lambda c: c.pop('callback'), lambda c: c.pop('postCallbackPointer'),
+                   lambda c: c['callback']['presentation']['completion'].update(disposition='cancelled'),
+                   lambda c: c['callback']['presentation']['completion'].update(completedSerial=0),
+                   lambda c: c['callback']['presentation']['completion'].update(requestSerial=99),
+                   lambda c: c['callback']['presentation']['completion'].update(at=1),
+                   lambda c: c['callback']['native'].update(colorSamplerActive=True),
+                   lambda c: c['callback']['settings'].update(scrollTop=0),
+                   lambda c: c['callback']['page']['state'].update(timeOrigin=987654),
+                   lambda c: c['callback'].update(color='#000000'),
+                   lambda c: c['postCallbackPointer'].update(source='DOM'),
+                   lambda c: c['postCallbackPointer'].update(pid=999),
+                   lambda c: c['postCallbackPointer'].update(point=row['point']),
+                   lambda c: c['postCallbackPointer'].update(at=1),
+                   lambda c: c['postCallbackPointer']['pointer'].update(postAccess=False),
+                   lambda c: c['after']['presentation'].update(pointer=row['point']),
+                   lambda c: c.update(deadlineAt=c['deadlineAt']+15000),
+                   lambda c: c['after'].update(at=c['deadlineAt']+1)]
+        for index, change in enumerate(changes):
+            other = copy.deepcopy(row);change(other['selection'])
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                reader.validate_sample(other, image, 1234)
+        lingering = copy.deepcopy(row)
+        lingering['selection']['callback']['presentation']['helpers'] = [copy.deepcopy(lingering['selection']['presentation']['helper'])]
+        reader.validate_sample(lingering, image, 1234)
+        lingering['selection']['after']['presentation']['helpers'] = lingering['selection']['callback']['presentation']['helpers']
+        with self.assertRaises(ValueError):
+            reader.validate_sample(lingering, image, 1234)
 
     def test_native_cancel_requires_prior_raw_capture_and_unchanged_callback_result(self):
         row, image = sample_case();reader.validate_sample(row, image, 1234)

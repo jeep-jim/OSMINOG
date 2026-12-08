@@ -12,9 +12,7 @@ import json
 import os
 from pathlib import Path
 import platform
-import re
 import shutil
-import signal
 import subprocess
 import tempfile
 import time
@@ -28,32 +26,82 @@ def load(name):
     return module
 
 
-def stop_owned_native(executable):
-    """A timed-out driver cannot leave its own detached relaunch child running."""
-    executable = str(executable)
+KEYCHAIN_BOUNDARY = 'before actual64 registration through actual65 signed read and native exit'
 
-    def current():
-        text = subprocess.check_output(['/bin/ps', '-axo', 'pid=,uid=,comm=', '-ww'], text=True, timeout=5)
-        found = []
-        for line in text.splitlines():
-            match = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+)', line)
-            if match and int(match[2]) == os.getuid() and match[3] == executable:
-                found.append(int(match[1]))
-        return found
 
-    initial = current()
-    for termination in (signal.SIGTERM, signal.SIGKILL):
-        for pid in current():
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def native_exit_facts(old, new):
+    """Read all four actual lifecycles before permitting keychain removal."""
+    def normal(value):
+        return isinstance(value, dict) and type(value.get('code')) is int and value == {'code': 0, 'signal': None}
+    require(old.get('ok') is True and new.get('ok') is True
+            and normal(old.get('nativeExit')) and normal(new.get('nativeExit')),
+            'Both actual signed profile processes must exit normally')
+    registration = old['registration']
+    require(normal(registration.get('originalExit'))
+            and registration.get('relaunchedQuitObserved') is True,
+            'Actual predecessor registration and detached relaunch must exit')
+    pids = [registration['original']['pid'], registration['relaunched']['pid'], old['process']['pid'], new['process']['pid']]
+    require(all(type(pid) is int and pid > 0 for pid in pids) and len(set(pids)) == 4,
+            'Four distinct installed processes must cover the signed migration')
+    return {'rawLifecycleVerified': True, 'fourDistinctNativeProcessesVerified': True, 'pids': pids,
+            'ownedBundleEmpty': False, 'confirmedBeforeRestore': False}
+
+
+def isolated_signed_native(processes, output, facts, scenario, *, helpers=None, keychains=None):
+    """Use real safeStorage with one disposable keychain across both packages.
+
+    The existing login keychain is not unlocked or edited. A failed driver may
+    still have a detached relaunch pending: cleanup scans are diagnostic only,
+    and never authorize deleting the owned keychain or its private profile.
+    """
+    helpers = helpers or load('mouse665-update-button.py')
+    keychains = keychains or load('mouse-637-test-keychain.py')
+    require(not processes.snapshot(), 'Owned signed-upgrade bundle must be idle before keychain selection')
+    receipt = Path(output) / 'account-upgrade-keychain.json'
+    scope_facts = facts['keychainScope'] = {'enabled': True, 'boundary': KEYCHAIN_BOUNDARY,
+                                          'oldWriteInsideScope': False, 'newReadBeforeRestore': False}
+    body_error = None
+    try:
+        with keychains.OwnedTestKeychain(receipt) as scope:
+            scope_facts['startedAt'] = int(time.time() * 1000)
+            scope.processes_started()
             try:
-                os.kill(pid, termination)
-            except ProcessLookupError:
-                pass
-        deadline = time.monotonic() + 5
-        while current() and time.monotonic() < deadline:
-            time.sleep(.1)
-        if not current():
-            return initial
-    raise RuntimeError('Owned signed-upgrade native process did not exit; private directory retained')
+                old, new = scenario()
+                scope_facts.update(oldWriteInsideScope=True, newReadBeforeRestore=True)
+                proof = facts['keychainNativeExit'] = native_exit_facts(old, new)
+                proof['ownedBundleEmpty'] = helpers.wait_mac_bundle_empty(processes)
+                require(proof['ownedBundleEmpty'], 'Owned signed-upgrade app or helper outlived its native exit')
+                scope.confirm_processes_exited()
+                proof['confirmedBeforeRestore'] = True
+                scope_facts['nativeExitedAt'] = int(time.time() * 1000)
+            except BaseException as error:
+                body_error = error
+                helpers.cleanup_failed_mac_update(processes, facts.setdefault('keychainNativeCleanup', {}))
+                raise
+    except BaseException as error:
+        if body_error is not None and error is not body_error:
+            body_error.add_note('Owned keychain restoration also failed: ' + str(error))
+            raise body_error from error
+        raise
+    finally:
+        if receipt.is_file() and not receipt.is_symlink():
+            facts['keychain'] = json.loads(receipt.read_text(encoding='utf-8'))
+    require(facts.get('keychain', {}).get('ok') is True, 'Owned signed-upgrade keychain restoration failed')
+    return old, new
+
+
+def replace_closed_predecessor(processes, old, facts, replace, *, helpers):
+    # mac_install renames the old bundle. Verify every old Helper has exited
+    # while its kernel path still belongs to the exact watched bundle.
+    require(helpers.wait_mac_bundle_empty(processes), 'Published64 app or helper must exit before package replacement')
+    facts['predecessorExitBeforeReplacement'] = {'pid': old['process']['pid'], 'ownedBundleEmpty': True,
+                                                'observedAt': int(time.time() * 1000)}
+    return replace()
 
 
 def run(args):
@@ -112,23 +160,38 @@ def run(args):
 
         executable = upgrade.mac_install(old_package, target, root, '6.0.64', 'signed64')
         summary['installed64'] = installed(executable)
-        old = drive('write', executable, {key: baseline[key] for key in ('name', 'size', 'sha256')}, '6.0.64', summary['installed64'])
-        need(fixture.poll() is None, 'identity fixture exited after the predecessor')
-        primary = Path(old['directory']) / 'mouse-credentials.enc'
-        need(primary.is_relative_to(profile), 'predecessor account directory escaped the owned profile')
-        protected_before = {'size': primary.stat().st_size, 'sha256': digest(primary)}
-        need(protected_before == {key: old['primaryClosed'][key] for key in ('size', 'sha256')}, 'closed predecessor vault bytes differ')
-        executable = upgrade.mac_install(package, target, root, '6.0.65', 'signed65')
-        protected_after = {'size': primary.stat().st_size, 'sha256': digest(primary)}
-        need(protected_after == protected_before, 'package replacement changed the closed encrypted vault')
-        summary['replacement'] = {'before': protected_before, 'after': protected_after, 'accountId': old['account']['accountId'],
-                                  'directory': old['directory'], 'at': int(time.time() * 1000)}
-        summary['installed65'] = installed(executable)
-        request = urllib.request.Request(service['controlURL'], data=b'{"deny":true}', headers={'Authorization': 'Bearer ' + service['controlToken'], 'Content-Type': 'application/json'}, method='POST')
-        with urllib.request.urlopen(request, timeout=5) as response:
-            need(response.status == 200 and json.loads(response.read()) == {'ok': True, 'deny': True}, 'cold signed profile denial control failed')
-        summary['coldNetworkDeniedAt'] = int(time.time() * 1000)
-        drive('read', executable, summary['package'], '6.0.65', summary['installed65'])
+        process_helpers = load('mouse665-update-button.py')
+        sentinel = profile / process_helpers.U.sibling('mouse-637-update-window.py').SENTINEL
+        with sentinel.open('xb') as stream:
+            stream.write(os.urandom(64))
+        sentinel.chmod(0o600)
+        process_config = {'executable': str(executable), 'profile': str(profile),
+                          'ownerSentinel': {'name': sentinel.name, 'sha256': digest(sentinel)}}
+        processes = process_helpers.MacOwnedUpdateProcesses(process_config, root, {**env, 'MOUSE_TEST_PROFILE': str(profile)})
+
+        def signed_transition():
+            old = drive('write', executable, {key: baseline[key] for key in ('name', 'size', 'sha256')}, '6.0.64', summary['installed64'])
+            need(fixture.poll() is None, 'identity fixture exited after the predecessor')
+            primary = Path(old['directory']) / 'mouse-credentials.enc'
+            need(primary.is_relative_to(profile), 'predecessor account directory escaped the owned profile')
+            protected_before = {'size': primary.stat().st_size, 'sha256': digest(primary)}
+            need(protected_before == {key: old['primaryClosed'][key] for key in ('size', 'sha256')}, 'closed predecessor vault bytes differ')
+            replacement_executable = replace_closed_predecessor(processes, old, summary,
+                lambda: upgrade.mac_install(package, target, root, '6.0.65', 'signed65'), helpers=process_helpers)
+            need(replacement_executable == executable, 'package replacement changed the owned executable path')
+            protected_after = {'size': primary.stat().st_size, 'sha256': digest(primary)}
+            need(protected_after == protected_before, 'package replacement changed the closed encrypted vault')
+            summary['replacement'] = {'before': protected_before, 'after': protected_after, 'accountId': old['account']['accountId'],
+                                      'directory': old['directory'], 'at': int(time.time() * 1000)}
+            summary['installed65'] = installed(replacement_executable)
+            request = urllib.request.Request(service['controlURL'], data=b'{"deny":true}', headers={'Authorization': 'Bearer ' + service['controlToken'], 'Content-Type': 'application/json'}, method='POST')
+            with urllib.request.urlopen(request, timeout=5) as response:
+                need(response.status == 200 and json.loads(response.read()) == {'ok': True, 'deny': True}, 'cold signed profile denial control failed')
+            summary['coldNetworkDeniedAt'] = int(time.time() * 1000)
+            new = drive('read', replacement_executable, summary['package'], '6.0.65', summary['installed65'])
+            return old, new
+
+        isolated_signed_native(processes, output, summary, signed_transition, helpers=process_helpers)
         fixture.terminate()
         need(fixture.wait(timeout=10) == 0, 'identity fixture did not close cleanly')
         fixture = None
@@ -138,6 +201,14 @@ def run(args):
         reader.verify(output, package, tree, binding, execution)
         print('MOUSE_665_SIGNED_ACCOUNT_UPGRADE_PASS', flush=True)
     except BaseException as error:
+        if fixture is not None and fixture.poll() is None:
+            fixture.terminate()
+            try:
+                fixture.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                fixture.kill()
+                fixture.wait(timeout=5)
+            fixture = None
         summary.update(passed=False, actualSignedIn64Upgrade=False, failure={'type': type(error).__name__, 'message': str(error)}, completedAt=int(time.time() * 1000))
         summary['artifacts'] = reader.inventory(output)
         write(output / 'account665-upgrade.json', summary)
@@ -150,17 +221,11 @@ def run(args):
             except subprocess.TimeoutExpired:
                 fixture.kill()
                 fixture.wait(timeout=5)
-        # The driver normally proves all exits. This bounded cleanup also
-        # covers subprocess.run terminating the driver before its finally ran.
-        leftovers = stop_owned_native(root / 'Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser')
-        unexpected_native = bool(leftovers and summary['passed'])
-        if unexpected_native:
-            summary.update(passed=False, actualSignedIn64Upgrade=False, failure={'type': 'NativeCleanup', 'message': 'A native process outlived its claimed successful exit'})
-            write(output / 'account665-upgrade.json', summary)
-        # Remove only this fixture's private credentials/data after native exit.
-        shutil.rmtree(root)
-        if unexpected_native:
-            raise RuntimeError('A signed migration process outlived its successful exit')
+        # Only the accepted chain proves there can be no pending detached
+        # relaunch. A failed run retains its private data in the owned runner
+        # directory; neither it nor keychain material enters output/artifacts.
+        if summary['passed']:
+            shutil.rmtree(root)
 
 
 def main():

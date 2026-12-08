@@ -1,0 +1,112 @@
+{
+  "source": {
+    "sha": "45eeabecee8d53d99688a0e5d354c6c6285691e4",
+    "run": 47982313431,
+    "attempt": 1,
+    "job": 147197597302
+  },
+  "verifiedArchive": {
+    "path": "/tmp/mouse65-source7-failure/verification.zip",
+    "artifactId": 16133613138,
+    "size": 19320631,
+    "sha256": "fa55ded34f3ddb889f5dd4f88654dc2f0283579554393db1cfa6bde58302c211",
+    "allNotebookMembersComparedToZIP": true
+  },
+  "failure": {
+    "name": "Error",
+    "message": "Tools64 timeout: native sampled color restored settings"
+  },
+  "postedAt": 1796702840573,
+  "completion": {
+    "requestSerial": 1,
+    "completedSerial": 1,
+    "disposition": "selected",
+    "at": 1796702840595.166
+  },
+  "callbackDelayMs": 22.166015625,
+  "lastObservedAt": 1796702855567,
+  "beforeCleanupAt": 1796702855614,
+  "picking": false,
+  "settingsOpen": true,
+  "settingsVisibility": "visible",
+  "dimDisplay": "block",
+  "nativeActive": false,
+  "color": "#397AC5",
+  "expectedRGB": [
+    57,
+    122,
+    197
+  ],
+  "actualRGB": [
+    57,
+    122,
+    197
+  ],
+  "pageUnchanged": true,
+  "remainingHelpers": [
+    {
+      "windowNumber": 166,
+      "ownerPID": 29433,
+      "alpha": 1,
+      "layer": 2147483631,
+      "onScreen": true,
+      "ownerExecutableQuerySucceeded": true,
+      "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+      "bounds": {
+        "x": 27,
+        "y": 132,
+        "width": 122,
+        "height": 122
+      }
+    }
+  ],
+  "failureImage": {
+    "name": "appearance-dark-select-failed-display.png",
+    "size": 13937,
+    "sha256": "7edce0ff2c83b9774df30d31d38209c00a40a49a9872b0fcf973ac16c94920ab",
+    "width": 216,
+    "height": 256,
+    "source": "macOS screencapture of display region inside owned NSWindow",
+    "pid": 27987,
+    "windowNumber": 123,
+    "permissionRequested": false,
+    "bounds": {
+      "x": 0,
+      "y": 31,
+      "width": 1024,
+      "height": 677
+    },
+    "contentBounds": {
+      "x": 0,
+      "y": 31,
+      "width": 1024,
+      "height": 677
+    },
+    "shellZoom": 1,
+    "region": {
+      "x": 0,
+      "y": 65,
+      "width": 216,
+      "height": 256
+    }
+  },
+  "rawFiles": {
+    "notebook-write.json": {
+      "size": 21086883,
+      "sha256": "bd2be9d9de3f18b9c4c4faf27fb881dfd94ef6b00a638602c495683da710b7c7"
+    },
+    "notebook-write.log": {
+      "size": 2350,
+      "sha256": "02d57de60ec9242f93c2c9e1b40f79307595b3e9c46710ae4476ae19a30b3e54"
+    },
+    "tools64-controls.json": {
+      "size": 6331009,
+      "sha256": "5ead596146fb928d1ae0e14134a29709a255e3b593316626656ab0eebfd30d46"
+    },
+    "appearance-dark-select-failed-display.png": {
+      "size": 13937,
+      "sha256": "7edce0ff2c83b9774df30d31d38209c00a40a49a9872b0fcf973ac16c94920ab"
+    }
+  },
+  "interpretation": "The real selected callback, exact sampled color and Settings restoration succeeded. Acceptance failed because the independently observed AppKit loupe remained visible; NSSpellServer causality is unproven. Follow-up observes one ordinary movement after the real callback and still requires helper disappearance under the original15s deadline; native success requires a subsequent installed CI run."
+}

@@ -19,6 +19,20 @@ function sameLive(before,after){
  assert.deepEqual(after.pages,before.pages,'The same four native WebContents retain their time origin, draft, local state and navigation');
  assert.deepEqual(after.rooms,before.rooms,'Authentication does not replace live rooms or their layout');assert.deepEqual(after.cookies,before.cookies);
 }
+async function snapshotLiveBaseline({js,browser,desktopService,snapshot,panes,ids}){
+ assert.equal(panes.length,4);assert.equal(new Set(panes).size,4);assert.equal(ids.length,4);assert.equal(new Set(ids).size,4);
+ // openPage saves renderer preferences through a 200ms debounce. Flushing
+ // only the main-process queues can still read the earlier two-pane layout.
+ assert.equal(await js('MouseFlush()'),true,'The renderer submits its current four-pane preferences');
+ await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();
+ const before=await snapshot(),room=before.rooms.items.find(item=>item.id===before.rooms.active);
+ assert.ok(room,'The active live room exists before authentication');
+ assert.deepEqual(require('./mouse/layout.js').leaves(room.layout.tree),panes);
+ assert.deepEqual(room.layout.slots,Object.fromEntries(panes.map((pane,index)=>[pane,ids[index]])),'All four actual pages occupy their intended panes before authentication');
+ assert.equal(room.layout.active,panes[3]);assert.deepEqual(before.pages.map(page=>page.tabId),ids);
+ for(const id of ids)assert.equal(before.rooms.members[id],before.rooms.active);
+ return before;
+}
 function syncCache(data){
  const value=data[require('./mouse-config-sync.cjs').CACHE];assert.equal(value?.schema,1);
  return structuredClone({schema:value.schema,accountId:value.accountId,revision:value.revision,local:value.local,cloud:value.cloud});
@@ -137,9 +151,9 @@ module.exports=async function accountSmoke(ctx){
    wc.focus();await wc.insertText(draft);await until(async()=>await wc.executeJavaScript('document.querySelector("#mouse665-draft").value==='+JSON.stringify(draft)),'real text insertion '+i);
    const input=await wc.executeJavaScript('globalThis.__mouse665DraftInput');assert.ok(input.length&&input.every(event=>event.trusted));
   }
-  win.webContents.focus();await browser.save();await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();
+  win.webContents.focus();
   await writePrivateJSON(path.join(profileContext.directory,MARKER),{schema:1,fixtureOnly:true,runId:config.source.runId,ids});
-  receipt.before=await snapshot(ids);assert.equal(receipt.before.cookies.length,1);assert.equal(receipt.before.cookies[0].valueHash,sha(cookieValue));
+  receipt.before=await snapshotLiveBaseline({js,browser,desktopService,snapshot:()=>snapshot(ids),panes,ids});assert.equal(receipt.before.cookies.length,1);assert.equal(receipt.before.cookies[0].valueHash,sha(cookieValue));
   await openAccount();await click('[data-account-mode="register"]');await type('#mouse-register-name',accountFixture.name);await type('#mouse-register-password',accountFixture.password);await type('#mouse-register-confirm',accountFixture.password);await click('#mouse-account-register button[type="submit"]');
   await until(()=>accountService.state().phase==='authenticated'&&accountService.recoveryPending&&!accountService.busy,'verified signup and live vault preparation');
   receipt.accountId=accountService.state().accountId;assert.ok(Number.isSafeInteger(receipt.accountId)&&receipt.accountId>0);await click('#mouse-recovery-ack');
@@ -165,5 +179,6 @@ module.exports=async function accountSmoke(ctx){
 module.exports.NAMES=NAMES;
 module.exports.pageSnapshot=pageSnapshot;
 module.exports.sameLive=sameLive;
+module.exports.snapshotLiveBaseline=snapshotLiveBaseline;
 module.exports.stageRestartConflict=stageRestartConflict;
 module.exports.syncCache=syncCache;

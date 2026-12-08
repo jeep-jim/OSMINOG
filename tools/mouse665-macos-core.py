@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import http.server
+import importlib.util
 import json
 import math
 import os
@@ -32,6 +33,9 @@ VERSION = '6.0.65'
 PACKAGE = 'Mouse-Browser-6.0.65-mac-arm64.dmg'
 SOURCE_BRANCH = 'mouse/macos65-session-continuity'
 PUBLISHER_BRANCH = 'mouse/publish65-macos-session'
+_glass_spec = importlib.util.spec_from_file_location('mouse665_glass_evidence', Path(__file__).with_name('mouse665-glass-evidence.py'))
+glass_tabs = importlib.util.module_from_spec(_glass_spec)
+_glass_spec.loader.exec_module(glass_tabs)
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-main-window.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs', 'desktop/mouse-desktops.cjs', 'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse660-build.cjs', 'desktop/mouse-660-ui-smoke.cjs', 'desktop/mouse-660-glass-smoke.cjs', 'desktop/mouse-662-welcome-smoke.cjs', 'desktop/mouse-660-glass-capture.cjs', 'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-smoke-hit-target.cjs', 'desktop/mouse-633-smoke-helpers.cjs', 'desktop/mouse/index.html', 'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js', 'desktop/mouse/appearance.js', 'desktop/mouse/chrome-glass.js', 'desktop/mouse/chrome-glass.css', 'desktop/mouse/room-surface.js', 'desktop/mouse/room-surface.css', 'desktop/mouse/chrome-surface-settings.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/mouse-616-ui.js', 'desktop/mouse/mac-workspace-polish.css', 'desktop/mouse/settings-overlay.js', 'desktop/mouse/settings-overlay.css', 'desktop/package-lock.json', 'tools/mouse662-macos-native.py', 'desktop/mouse-662-connections-smoke.cjs', 'desktop/mouse-flash.cjs', 'desktop/mouse-flash-preload.cjs', 'desktop/mouse-flash-files.cjs', 'desktop/mouse-flash-accounts.cjs', 'desktop/mouse-flash-contacts.cjs', 'desktop/mouse-flash-inbox.cjs', 'desktop/mouse-flash-request-crypto.cjs', 'desktop/mouse-flash-request-store.cjs', 'desktop/mouse-flash-requests.cjs', 'desktop/mouse-account-client.cjs', 'desktop/mouse-646-downloads.cjs', 'desktop/mouse-browsing.cjs', 'desktop/mouse/browsing.js', 'desktop/mouse-settings-overlay.cjs', 'desktop/mouse-config-sync.cjs', 'desktop/mouse-sync-schema.cjs', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/i18n.js', 'desktop/mouse/layout-history.js', 'desktop/mouse/address-tools.js', 'desktop/mouse/chrome-icons.js', 'desktop/mouse/chrome-icons-ui.js', 'desktop/mouse/icons/mingcute-sources.json', 'desktop/mouse/icons/mingcute-LICENSE.txt', 'desktop/mouse/icons/mingcute-NOTICE.txt', 'desktop/mouse/connections-inbox.js', 'desktop/mouse/connections-inbox.css', 'desktop/mouse/flash/flash.js', 'desktop/mouse/flash/index.html', 'desktop/mouse/flash/connection-ui.js', 'desktop/mouse/flash/connection-ui.css', 'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-fixture.cjs', 'desktop/mouse-search.cjs', 'desktop/mouse-search-suggestions.cjs', 'desktop/mouse/account-ui.js', 'desktop/mouse/search-suggestions.js', 'desktop/mouse/start.js']
 RETIRED_RUNTIME = re.compile(r'^/(?:mouse-(?:port|tv|home-share)[^/]*|mouse/(?:port[^/]*|home-share-indicator[^/]*)(?:/|$)|mouse/tv(?:[-.]|/|$)|mouse/flash/(?:home-share|port-viewer)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
 
@@ -1167,6 +1171,7 @@ def verify(output, package=None, source_tree=None, expected=None):
                          and numeric(search.get('bounds', {}).get('width')) and search['bounds']['width'] > 0
                          and numeric(search.get('bounds', {}).get('height')) and search['bounds']['height'] > 0,
                          'address-menu search focus/rounded focus ring missing')
+        glass_tab_captures = set()
         def material_case(case, top, bottom):
             state, native = case.get('state', {}), case.get('native', {})
             flags = {'top': top, 'bottom': bottom}
@@ -1193,9 +1198,7 @@ def verify(output, package=None, source_tree=None, expected=None):
             tabs = case.get('tabs', [])
             need(type(tabs) is list and len(tabs) >= 1, 'visible top-tab Glass receipt absent')
             if top:
-                need(all(type(tab.get('alpha')) in (int, float) and 0 < tab['alpha'] < 1
-                         and tab.get('image') == 'none' and tab.get('opacity') == 1 for tab in tabs),
-                     'visible top tabs are opaque or dim their text instead of exposing Glass')
+                glass_tabs.verify(case, output, mode, process['pid'], glass_tab_captures)
             return native['windowNumber']
         startup = checks.get('glassStartup', {})
         need(startup.get('afterRelaunch') is (mode == 'read') and startup.get('unchangedPage') is True,

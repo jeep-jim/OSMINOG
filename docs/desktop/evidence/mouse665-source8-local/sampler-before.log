@@ -1,0 +1,94 @@
+✖ 65 selected callback with a visible loupe gets one ordinary movement and still requires actual helper disappearance (5.781138ms)
+✔ 65 selection cannot use movement instead of the exact genuine selected callback (7.752607ms)
+✖ 65 selection refuses a still-visible or pointer-following helper without retries (2.526746ms)
+✖ 65 post-selection observation must retain the color, exact settings and live document (3.699823ms)
+✖ 65 selection never grants another15 seconds after the real callback (1.312076ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.394836
+
+✖ failing tests:
+
+test at mouse-665-sampler-selection.test.cjs:34:1
+✖ 65 selected callback with a visible loupe gets one ordinary movement and still requires actual helper disappearance (5.781138ms)
+  Error: fixture timeout: native sampled color restored settings
+      at until (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:27:152)
+      at async selectNativeSampler (eval at fixture (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:10:2), <anonymous>:117:19)
+      at async TestContext.<anonymous> (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:35:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at mouse-665-sampler-selection.test.cjs:54:1
+✖ 65 selection refuses a still-visible or pointer-following helper without retries (2.526746ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'open',
+      'pointer',
+      'click',
+  -   'pointer'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:57:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'open', 'pointer', 'click' ],
+    expected: [ 'open', 'pointer', 'click', 'pointer' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at mouse-665-sampler-selection.test.cjs:61:1
+✖ 65 post-selection observation must retain the color, exact settings and live document (3.699823ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'open',
+      'pointer',
+      'click',
+  -   'pointer'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:64:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'open', 'pointer', 'click' ],
+    expected: [ 'open', 'pointer', 'click', 'pointer' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at mouse-665-sampler-selection.test.cjs:68:1
+✖ 65 selection never grants another15 seconds after the real callback (1.312076ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /original callback deadline/. Input:
+  
+  'Error: fixture timeout: native sampled color restored settings'
+  
+      at async TestContext.<anonymous> (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:69:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: fixture timeout: native sampled color restored settings
+        at until (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:27:152)
+        at async selectNativeSampler (eval at fixture (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:10:2), <anonymous>:117:19)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (/tmp/mouse65-sampler-select-fix/desktop/mouse-665-sampler-selection.test.cjs:69:46)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /original callback deadline/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

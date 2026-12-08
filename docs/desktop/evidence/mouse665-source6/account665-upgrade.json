@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "passed": false,
+  "actualSignedIn64Upgrade": false,
+  "method": "verified package replacement; actual published64 account/vault creation and installed65 cold read; updater button tested separately",
+  "source": {
+    "sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+    "runId": "47980820302",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+    "runId": "47980820302",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134615666,
+    "sha256": "9db980866689fbe8c6b55c8f409af3ae76b4bf62c3742fdf42ec070d45b07173"
+  },
+  "sourceFileHashes": {
+    "tools/mouse665-account-upgrade.cjs": "ed5c078c3d0ace70107c3a1cfa675fae9313acfe7fc79e076f007c113570ce13",
+    "tools/mouse665-account-upgrade.py": "e3acdebb4c3680e54868a7850436412c6fd4b3dae2a04b41580c45a12614b56c",
+    "tools/mouse665-account-upgrade-evidence.py": "baa493681d36d3d58133567cb5d5970e3831dadbeb002898fcdd8baa07bb548b",
+    "tools/test_mouse665_account_upgrade_evidence.py": "a4663e99f986355ff87662d103559647be3c2f3e2fad5d378d57a16b8ab8e637",
+    "tools/mouse665-owner-fixture.cjs": "938d0e2215594f95f7a58fc6bbd9750051bd15708f19dd96935dbdeee6466ad1",
+    "tools/mouse665-upgrade.py": "63af91ed2d9b88e1cb98544e63bdf0bab40b1a42698b41ba923c681f63fa7776",
+    "desktop/mouse-account-client.cjs": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+    "desktop/mouse-profile-context.cjs": "e874411318230049553a668af658fc606ef969c8b385be6ba265a623bac34fe7",
+    "desktop/mouse-main.cjs": "af866858656d50935f71f1daab3a26b209766d98b8ee21788cf1dda0b1d567a2",
+    "desktop/mouse-password-vault.cjs": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+    "desktop/mouse-password-manager.cjs": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+    "desktop/mouse-password-device-store.cjs": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+    "desktop/mouse-password-account.cjs": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff",
+    "desktop/mouse/passwords-ui.js": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+    "services/mouse-identity/service.cjs": "e2426cbb566b8c6db97da9ab31a498da40a974e94746499763118ffd388f3408",
+    "services/mouse-identity/http.cjs": "52bd6fb3b941dc377b538225a9bd0f9f5acd0e3b561141c3f32f9dff848b751f"
+  },
+  "startedAt": 1796702225050,
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23"
+  },
+  "installed64": {
+    "executableSha256": "710cdf3db3f0b68cc93f63cf360695b6527db4ff09f4ab2fb02f09a4e6fac212",
+    "asarSha256": "8c67d289b1286f5733b70f16b7f27023fa99c05f8e513c058565f051cffa5bfe",
+    "nativeAddonSha256": "86b9f43ad6f811c5e0dc7da9647741add9f03cc52c016f441d02f35d2879d4d9"
+  },
+  "failure": {
+    "type": "ValueError",
+    "message": "Mac62 native: account-upgrade64 installed fixture failed; inspect the retained sanitized log"
+  },
+  "completedAt": 1796702252187,
+  "artifacts": {
+    "account-upgrade64-register-app.log": {
+      "size": 809,
+      "sha256": "fa6bdc6b8cdab0bb02332d4d22fca29cac86d530449fd60115877e4fde9791d4"
+    },
+    "account-upgrade64.json": {
+      "size": 1323,
+      "sha256": "a77d051202f1b828a073e8739bb361c0c7d7ffc26e12dca180a17e28f8ef78f2"
+    },
+    "account-upgrade64.log": {
+      "size": 58,
+      "sha256": "d9be98b3e9e93170ec936ec03da1aca97b075183c50b75bb70e2f77b72112d81"
+    },
+    "owner-fixture.json": {
+      "size": 325,
+      "sha256": "64f7aa6c12d5e4cc756a68327ba0ef8678a93037c7dbbced4c496a2df7f98527"
+    },
+    "owner-fixture.log": {
+      "size": 169,
+      "sha256": "006d21b25e4447dc2e578336f794548f1c9d84da1f828008a0048fbf5c20907c"
+    }
+  }
+}

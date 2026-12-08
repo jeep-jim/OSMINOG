@@ -13,7 +13,9 @@ BASELINE = {'name': 'Mouse-Browser-6.0.64-mac-arm64.dmg', 'tag': 'quadro-macos-v
             'sha256': 'a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c',
             'source': 'e5c7d8a927fc320db8ff89d9599f438f136f3d23'}
 SOURCES = ('tools/mouse665-account-upgrade.cjs', 'tools/mouse665-account-upgrade.py', 'tools/mouse665-account-upgrade-evidence.py',
-           'tools/test_mouse665_account_upgrade_evidence.py', 'tools/mouse665-owner-fixture.cjs', 'tools/mouse665-upgrade.py',
+           'tools/mouse665-account-upgrade.test.cjs', 'tools/test_mouse665_account_upgrade_evidence.py', 'tools/test_mouse665_account_upgrade.py',
+           'tools/mouse665-owner-fixture.cjs', 'tools/mouse665-upgrade.py', 'tools/mouse665-update-button.py',
+           'tools/mouse-637-test-keychain.py', 'tools/mouse-637-update-window.py',
            'desktop/mouse-account-client.cjs', 'desktop/mouse-profile-context.cjs', 'desktop/mouse-main.cjs',
            'desktop/mouse-password-vault.cjs', 'desktop/mouse-password-manager.cjs', 'desktop/mouse-password-device-store.cjs',
            'desktop/mouse-password-account.cjs', 'desktop/mouse/passwords-ui.js',
@@ -145,7 +147,7 @@ def verify_facts(summary, old, new, fixture, binding, execution):
         for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256')):
             observed = raw['installedObserved'][name]; blob(observed)
             need(SHA.fullmatch(installed.get(key, '')) and observed['sha256'] == installed[key], 'native installed bytes differ')
-        process(raw['process']); need(raw.get('nativeExit') == {'code': 0, 'signal': None}, 'real successful installed exit missing')
+        process(raw['process']); need(type(raw.get('nativeExit', {}).get('code')) is int and raw.get('nativeExit') == {'code': 0, 'signal': None}, 'real successful installed exit missing')
         need(raw['startedAt'] <= raw['process']['observedAt'] < raw['completedAt'], 'native lifecycle chronology differs')
         blob(raw['workspaceClosed']); blob(raw['primaryClosed'])
     need(old['process']['pid'] != new['process']['pid'] and summary['installed64']['asarSha256'] != summary['installed65']['asarSha256'], 'actual package/process replacement missing')
@@ -157,9 +159,26 @@ def verify_facts(summary, old, new, fixture, binding, execution):
         need(raw.get('vaultBefore') == {'configured': True, 'accountBound': True, 'accountId': owner, 'unlocked': False}, 'existing account vault did not start locked')
         for key in ('primaryBefore', 'primaryClosed'):
             blob(raw[key]); need(raw[key].get('format') == 1 and raw[key].get('accountId') == owner, 'real v1 account-bound vault required')
-    registration = old['registration']; need(registration['accountId'] == owner and registration['originalExit'] == {'code': 0, 'signal': None} and registration['relaunchedQuitObserved'] is True, 'actual64 registration/relaunch incomplete')
+    registration = old['registration']; need(registration['accountId'] == owner and type(registration.get('originalExit', {}).get('code')) is int and registration['originalExit'] == {'code': 0, 'signal': None} and registration['relaunchedQuitObserved'] is True, 'actual64 registration/relaunch incomplete')
     process(registration['original']); process(registration['relaunched'])
     need(len({registration['original']['pid'], registration['relaunched']['pid'], old['process']['pid'], new['process']['pid']}) == 4, 'distinct64 registration/relaunch/seed and65 processes required')
+    scope, exits, keychain = summary.get('keychainScope', {}), summary.get('keychainNativeExit', {}), summary.get('keychain', {})
+    need(scope.get('enabled') is True and scope.get('boundary') == 'before actual64 registration through actual65 signed read and native exit'
+         and scope.get('oldWriteInsideScope') is True and scope.get('newReadBeforeRestore') is True,
+         'one native keychain must cover the whole signed64 to65 transition')
+    need(type(scope.get('startedAt')) is int and type(scope.get('nativeExitedAt')) is int
+         and scope['startedAt'] <= old['startedAt'] < new['completedAt'] <= scope['nativeExitedAt'] <= summary['completedAt'],
+         'keychain scope does not enclose the actual native lifecycles')
+    need(exits == {'rawLifecycleVerified': True, 'fourDistinctNativeProcessesVerified': True,
+                   'pids': [registration['original']['pid'], registration['relaunched']['pid'], old['process']['pid'], new['process']['pid']],
+                   'ownedBundleEmpty': True, 'confirmedBeforeRestore': True}, 'native keychain exit proof differs from the raw installed receipts')
+    for key in ('testOnly', 'originalSelectionStoredInMemoryOnly', 'activated', 'scenarioSucceeded', 'restored',
+                'ownedProcessesExitedBeforeRestore', 'ownedKeychainRemoved', 'restoredAfterRemoval', 'cleanupSucceeded', 'ok'):
+        need(keychain.get(key) is True, 'native keychain scope or restoration incomplete: ' + key)
+    need(keychain.get('schema') == 1 and keychain.get('loginKeychainModified') is False and keychain.get('isolatedSearchCount') == 1
+         and type(keychain.get('originalSearchCount')) is int and 0 <= keychain['originalSearchCount'] <= 64
+         and SHA.fullmatch(keychain.get('originalSelectionSHA256', ''))
+         and keychain.get('cleanupErrors') == [] and keychain.get('cleanupDiagnostics') == [], 'native keychain isolation facts differ')
     for key in ('before', 'after'):
         pages(old[key], origin)
     for key in ('cold', 'after'):
@@ -174,6 +193,10 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     need(new['primaryBefore'] == old['primaryClosed'] == new['primaryAfterLockedSave'], 'encrypted legacy primary changed before explicit key')
     replacement = summary['replacement']; closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}
     need(replacement['before'] == replacement['after'] == closed and replacement['accountId'] == owner and replacement['directory'] == old['directory'], 'closed v1 vault package-boundary proof differs')
+    predecessor_exit = summary.get('predecessorExitBeforeReplacement', {})
+    need(set(predecessor_exit) == {'pid', 'ownedBundleEmpty', 'observedAt'} and predecessor_exit.get('pid') == old['process']['pid']
+         and predecessor_exit.get('ownedBundleEmpty') is True and type(predecessor_exit.get('observedAt')) is int
+         and old['completedAt'] <= predecessor_exit['observedAt'] <= replacement['at'], 'old app/helpers were not verified absent before bundle rename')
     need(new['noAutomaticAuth'] == {'login': False, 'unlock': False, 'welcomeTargets': 0}, 'cold signed-in startup displayed authentication UI')
     denied, reconnected = summary['coldNetworkDeniedAt'], new['networkEnabled']
     need(old['completedAt'] <= replacement['at'] <= denied <= new['startedAt'] <= new['coldAt'] <= reconnected['at'] < new['completedAt'], 'cold network-independent owner chronology differs')
@@ -199,8 +222,9 @@ def verify(output, package, tree, binding, execution):
     need(summary['package'] == file_identity(package) and summary['sourceFileHashes'] == source_hashes(tree), 'candidate or source bytes differ from signed migration')
     need(summary.get('artifacts') == inventory(output), 'archived signed migration bytes differ')
     required = {'account-upgrade64.json', 'account-upgrade65.json', 'owner-fixture.json', 'owner-fixture.log', 'account-upgrade64.log', 'account-upgrade65.log',
-                'account-upgrade64-register-app.log', 'account-upgrade64-signed-write-app.log', 'account-upgrade65-signed-read-app.log'}
+                'account-upgrade64-register-app.log', 'account-upgrade64-signed-write-app.log', 'account-upgrade65-signed-read-app.log', 'account-upgrade-keychain.json'}
     need(set(summary['artifacts']) == required, 'exact sanitized signed migration artifact set required')
+    need(read(output / 'account-upgrade-keychain.json') == summary.get('keychain'), 'raw native keychain receipt differs from summary')
     for name in ('account-upgrade64-signed-write-app.log', 'account-upgrade65-signed-read-app.log'):
         text = (output / name).read_text(encoding='utf-8', errors='replace')
         need('MOUSE_EXIT_SAVED' in text and 'MOUSE_APP_QUIT' in text, 'real native lifecycle markers missing')

@@ -294,6 +294,21 @@ def validate_sampler_selection(row, pid):
          and after.get('settings') == row.get('after') and after.get('page') == row.get('pageAfter')
          and after.get('color') == row.get('color') and action.get('lastObserved') == after,
          'actual sampler callback/restoration evidence missing')
+    callback, movement = action.get('callback', {}), action.get('postCallbackPointer', {})
+    context = baseline.get('presentation', {})
+    need(callback.get('native', {}).get('colorSamplerActive') is False and callback.get('settings') == row.get('after')
+         and callback.get('page') == row.get('pageAfter') and callback.get('color') == row.get('color')
+         and sampler_finished(callback.get('presentation', {}), context, 'selected', pid)
+         and callback['presentation']['completion'] == after['presentation']['completion'],
+         'selection movement did not follow the exact genuine selected-color callback')
+    point = sampler_neutral_point(row['pageAfter'], callback['presentation']['ownBounds'], callback['presentation']['helpers'], row['point'])
+    need(movement.get('source') == 'CGEvent' and movement.get('pid') == pid and movement.get('point') == point
+         and movement.get('pointer', {}).get('postAccess') is True and movement['pointer'].get('warpResult') == 0
+         and after['presentation'].get('pointer') == point, 'single neutral post-selection pointer observation missing')
+    times = [action.get('postedAt'), callback['presentation']['completion']['at'], callback.get('at'), movement.get('at'), after.get('at')]
+    need(all(finite(value) and value > 0 for value in times) and times == sorted(times)
+         and action.get('deadlineAt') == action['postedAt']+15000 and after['at'] <= action['deadlineAt'],
+         'selection observation exceeded or reordered the original callback deadline')
     validate_sampler_presentation(action, row, pid, 'appearance-'+row.get('theme', '')+'-sampling')
 
 
