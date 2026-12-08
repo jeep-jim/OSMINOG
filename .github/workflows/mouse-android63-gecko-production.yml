@@ -1,9 +1,10 @@
-# Native j1, owned 16 GiB swap and bounded memory observations after runner shutdowns.
+# Preserve bounded build observations with native background and exact completion gates.
 name: Mouse Android63 whole Gecko production candidate
 'on':
   push:
     branches:
     - mouse/android63-gecko-production
+    - mouse/android63-background-capability
     paths:
     - .github/workflows/mouse-android63-gecko-production.yml
     - desktop/home-android/gecko-production/**
@@ -41,6 +42,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
       MOUSE_GECKO_ABI: armeabi-v7a
+      MOUSE_GECKO_OBSERVATION_DONE: 'false'
       MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
     outputs:
       manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
@@ -182,8 +184,381 @@ jobs:
         if-no-files-found: error
         retention-days: 14
     - name: Compile the whole native GeckoView with j1 and memory observations
+      id: native_build
+      background: true
       timeout-minutes: 180
       run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Preserve bounded native build observations 01
+      id: checkpoint_01
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 1
+    - name: Upload native build observations 01
+      if: always() && steps.checkpoint_01.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-01
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-01
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 02
+      id: checkpoint_02
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 2
+    - name: Upload native build observations 02
+      if: always() && steps.checkpoint_02.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-02
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-02
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 03
+      id: checkpoint_03
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 3
+    - name: Upload native build observations 03
+      if: always() && steps.checkpoint_03.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-03
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-03
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 04
+      id: checkpoint_04
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 4
+    - name: Upload native build observations 04
+      if: always() && steps.checkpoint_04.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-04
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-04
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 05
+      id: checkpoint_05
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 5
+    - name: Upload native build observations 05
+      if: always() && steps.checkpoint_05.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-05
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-05
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 06
+      id: checkpoint_06
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 6
+    - name: Upload native build observations 06
+      if: always() && steps.checkpoint_06.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-06
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-06
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 07
+      id: checkpoint_07
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 7
+    - name: Upload native build observations 07
+      if: always() && steps.checkpoint_07.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-07
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-07
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 08
+      id: checkpoint_08
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 8
+    - name: Upload native build observations 08
+      if: always() && steps.checkpoint_08.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-08
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-08
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 09
+      id: checkpoint_09
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 9
+    - name: Upload native build observations 09
+      if: always() && steps.checkpoint_09.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-09
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-09
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 10
+      id: checkpoint_10
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 10
+    - name: Upload native build observations 10
+      if: always() && steps.checkpoint_10.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-10
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-10
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 11
+      id: checkpoint_11
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 11
+    - name: Upload native build observations 11
+      if: always() && steps.checkpoint_11.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-11
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-11
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 12
+      id: checkpoint_12
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 12
+    - name: Upload native build observations 12
+      if: always() && steps.checkpoint_12.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-12
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-12
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 13
+      id: checkpoint_13
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 13
+    - name: Upload native build observations 13
+      if: always() && steps.checkpoint_13.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-13
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-13
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 14
+      id: checkpoint_14
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 14
+    - name: Upload native build observations 14
+      if: always() && steps.checkpoint_14.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-14
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-14
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 15
+      id: checkpoint_15
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 15
+    - name: Upload native build observations 15
+      if: always() && steps.checkpoint_15.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-15
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-15
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 16
+      id: checkpoint_16
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 16
+    - name: Upload native build observations 16
+      if: always() && steps.checkpoint_16.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-16
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-16
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 17
+      id: checkpoint_17
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 17
+    - name: Upload native build observations 17
+      if: always() && steps.checkpoint_17.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-17
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-17
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 18
+      id: checkpoint_18
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 18
+    - name: Upload native build observations 18
+      if: always() && steps.checkpoint_18.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-18
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-18
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 19
+      id: checkpoint_19
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 19
+    - name: Upload native build observations 19
+      if: always() && steps.checkpoint_19.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-19
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-19
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 20
+      id: checkpoint_20
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 20
+    - name: Upload native build observations 20
+      if: always() && steps.checkpoint_20.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-20
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-20
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 21
+      id: checkpoint_21
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 21
+    - name: Upload native build observations 21
+      if: always() && steps.checkpoint_21.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-21
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-21
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 22
+      id: checkpoint_22
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 22
+    - name: Upload native build observations 22
+      if: always() && steps.checkpoint_22.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-22
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-22
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 23
+      id: checkpoint_23
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 23
+    - name: Upload native build observations 23
+      if: always() && steps.checkpoint_23.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-23
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-23
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 24
+      id: checkpoint_24
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 24
+    - name: Upload native build observations 24
+      if: always() && steps.checkpoint_24.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-24
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-24
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 25
+      id: checkpoint_25
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 25
+    - name: Upload native build observations 25
+      if: always() && steps.checkpoint_25.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-25
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-25
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 26
+      id: checkpoint_26
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 26
+    - name: Upload native build observations 26
+      if: always() && steps.checkpoint_26.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-26
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-26
+        if-no-files-found: error
+        retention-days: 14
+    - name: Wait for the exact native compiler step
+      wait: native_build
+    - name: Require actual native compiler outcome and phase success
+      timeout-minutes: 1
+      env:
+        MOUSE_NATIVE_BUILD_OUTCOME: ${{ steps.native_build.outcome }}
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py gate
     - name: Complete upstream stage-package and stripping
       timeout-minutes: 16
       run: python3 desktop/home-android/gecko-production/produce.py stage
@@ -227,6 +602,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
       MOUSE_GECKO_ABI: arm64-v8a
+      MOUSE_GECKO_OBSERVATION_DONE: 'false'
       MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
     outputs:
       manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
@@ -368,8 +744,381 @@ jobs:
         if-no-files-found: error
         retention-days: 14
     - name: Compile the whole native GeckoView with j1 and memory observations
+      id: native_build
+      background: true
       timeout-minutes: 180
       run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Preserve bounded native build observations 01
+      id: checkpoint_01
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 1
+    - name: Upload native build observations 01
+      if: always() && steps.checkpoint_01.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-01
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-01
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 02
+      id: checkpoint_02
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 2
+    - name: Upload native build observations 02
+      if: always() && steps.checkpoint_02.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-02
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-02
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 03
+      id: checkpoint_03
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 3
+    - name: Upload native build observations 03
+      if: always() && steps.checkpoint_03.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-03
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-03
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 04
+      id: checkpoint_04
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 4
+    - name: Upload native build observations 04
+      if: always() && steps.checkpoint_04.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-04
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-04
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 05
+      id: checkpoint_05
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 5
+    - name: Upload native build observations 05
+      if: always() && steps.checkpoint_05.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-05
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-05
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 06
+      id: checkpoint_06
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 6
+    - name: Upload native build observations 06
+      if: always() && steps.checkpoint_06.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-06
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-06
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 07
+      id: checkpoint_07
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 7
+    - name: Upload native build observations 07
+      if: always() && steps.checkpoint_07.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-07
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-07
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 08
+      id: checkpoint_08
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 8
+    - name: Upload native build observations 08
+      if: always() && steps.checkpoint_08.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-08
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-08
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 09
+      id: checkpoint_09
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 9
+    - name: Upload native build observations 09
+      if: always() && steps.checkpoint_09.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-09
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-09
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 10
+      id: checkpoint_10
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 10
+    - name: Upload native build observations 10
+      if: always() && steps.checkpoint_10.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-10
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-10
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 11
+      id: checkpoint_11
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 11
+    - name: Upload native build observations 11
+      if: always() && steps.checkpoint_11.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-11
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-11
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 12
+      id: checkpoint_12
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 12
+    - name: Upload native build observations 12
+      if: always() && steps.checkpoint_12.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-12
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-12
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 13
+      id: checkpoint_13
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 13
+    - name: Upload native build observations 13
+      if: always() && steps.checkpoint_13.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-13
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-13
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 14
+      id: checkpoint_14
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 14
+    - name: Upload native build observations 14
+      if: always() && steps.checkpoint_14.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-14
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-14
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 15
+      id: checkpoint_15
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 15
+    - name: Upload native build observations 15
+      if: always() && steps.checkpoint_15.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-15
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-15
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 16
+      id: checkpoint_16
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 16
+    - name: Upload native build observations 16
+      if: always() && steps.checkpoint_16.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-16
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-16
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 17
+      id: checkpoint_17
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 17
+    - name: Upload native build observations 17
+      if: always() && steps.checkpoint_17.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-17
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-17
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 18
+      id: checkpoint_18
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 18
+    - name: Upload native build observations 18
+      if: always() && steps.checkpoint_18.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-18
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-18
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 19
+      id: checkpoint_19
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 19
+    - name: Upload native build observations 19
+      if: always() && steps.checkpoint_19.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-19
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-19
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 20
+      id: checkpoint_20
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 20
+    - name: Upload native build observations 20
+      if: always() && steps.checkpoint_20.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-20
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-20
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 21
+      id: checkpoint_21
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 21
+    - name: Upload native build observations 21
+      if: always() && steps.checkpoint_21.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-21
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-21
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 22
+      id: checkpoint_22
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 22
+    - name: Upload native build observations 22
+      if: always() && steps.checkpoint_22.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-22
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-22
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 23
+      id: checkpoint_23
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 23
+    - name: Upload native build observations 23
+      if: always() && steps.checkpoint_23.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-23
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-23
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 24
+      id: checkpoint_24
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 24
+    - name: Upload native build observations 24
+      if: always() && steps.checkpoint_24.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-24
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-24
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 25
+      id: checkpoint_25
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 25
+    - name: Upload native build observations 25
+      if: always() && steps.checkpoint_25.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-25
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-25
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 26
+      id: checkpoint_26
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 26
+    - name: Upload native build observations 26
+      if: always() && steps.checkpoint_26.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-26
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-26
+        if-no-files-found: error
+        retention-days: 14
+    - name: Wait for the exact native compiler step
+      wait: native_build
+    - name: Require actual native compiler outcome and phase success
+      timeout-minutes: 1
+      env:
+        MOUSE_NATIVE_BUILD_OUTCOME: ${{ steps.native_build.outcome }}
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py gate
     - name: Complete upstream stage-package and stripping
       timeout-minutes: 16
       run: python3 desktop/home-android/gecko-production/produce.py stage
@@ -413,6 +1162,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
       MOUSE_GECKO_ABI: x86_64
+      MOUSE_GECKO_OBSERVATION_DONE: 'false'
       MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
     outputs:
       manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
@@ -554,8 +1304,381 @@ jobs:
         if-no-files-found: error
         retention-days: 14
     - name: Compile the whole native GeckoView with j1 and memory observations
+      id: native_build
+      background: true
       timeout-minutes: 180
       run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Preserve bounded native build observations 01
+      id: checkpoint_01
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 1
+    - name: Upload native build observations 01
+      if: always() && steps.checkpoint_01.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-01
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-01
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 02
+      id: checkpoint_02
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 2
+    - name: Upload native build observations 02
+      if: always() && steps.checkpoint_02.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-02
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-02
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 03
+      id: checkpoint_03
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 3
+    - name: Upload native build observations 03
+      if: always() && steps.checkpoint_03.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-03
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-03
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 04
+      id: checkpoint_04
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 4
+    - name: Upload native build observations 04
+      if: always() && steps.checkpoint_04.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-04
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-04
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 05
+      id: checkpoint_05
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 5
+    - name: Upload native build observations 05
+      if: always() && steps.checkpoint_05.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-05
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-05
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 06
+      id: checkpoint_06
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 6
+    - name: Upload native build observations 06
+      if: always() && steps.checkpoint_06.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-06
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-06
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 07
+      id: checkpoint_07
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 7
+    - name: Upload native build observations 07
+      if: always() && steps.checkpoint_07.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-07
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-07
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 08
+      id: checkpoint_08
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 8
+    - name: Upload native build observations 08
+      if: always() && steps.checkpoint_08.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-08
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-08
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 09
+      id: checkpoint_09
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 9
+    - name: Upload native build observations 09
+      if: always() && steps.checkpoint_09.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-09
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-09
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 10
+      id: checkpoint_10
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 10
+    - name: Upload native build observations 10
+      if: always() && steps.checkpoint_10.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-10
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-10
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 11
+      id: checkpoint_11
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 11
+    - name: Upload native build observations 11
+      if: always() && steps.checkpoint_11.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-11
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-11
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 12
+      id: checkpoint_12
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 12
+    - name: Upload native build observations 12
+      if: always() && steps.checkpoint_12.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-12
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-12
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 13
+      id: checkpoint_13
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 13
+    - name: Upload native build observations 13
+      if: always() && steps.checkpoint_13.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-13
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-13
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 14
+      id: checkpoint_14
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 14
+    - name: Upload native build observations 14
+      if: always() && steps.checkpoint_14.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-14
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-14
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 15
+      id: checkpoint_15
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 15
+    - name: Upload native build observations 15
+      if: always() && steps.checkpoint_15.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-15
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-15
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 16
+      id: checkpoint_16
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 16
+    - name: Upload native build observations 16
+      if: always() && steps.checkpoint_16.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-16
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-16
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 17
+      id: checkpoint_17
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 17
+    - name: Upload native build observations 17
+      if: always() && steps.checkpoint_17.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-17
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-17
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 18
+      id: checkpoint_18
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 18
+    - name: Upload native build observations 18
+      if: always() && steps.checkpoint_18.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-18
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-18
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 19
+      id: checkpoint_19
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 19
+    - name: Upload native build observations 19
+      if: always() && steps.checkpoint_19.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-19
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-19
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 20
+      id: checkpoint_20
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 20
+    - name: Upload native build observations 20
+      if: always() && steps.checkpoint_20.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-20
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-20
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 21
+      id: checkpoint_21
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 21
+    - name: Upload native build observations 21
+      if: always() && steps.checkpoint_21.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-21
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-21
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 22
+      id: checkpoint_22
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 22
+    - name: Upload native build observations 22
+      if: always() && steps.checkpoint_22.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-22
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-22
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 23
+      id: checkpoint_23
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 23
+    - name: Upload native build observations 23
+      if: always() && steps.checkpoint_23.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-23
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-23
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 24
+      id: checkpoint_24
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 24
+    - name: Upload native build observations 24
+      if: always() && steps.checkpoint_24.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-24
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-24
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 25
+      id: checkpoint_25
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 25
+    - name: Upload native build observations 25
+      if: always() && steps.checkpoint_25.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-25
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-25
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve bounded native build observations 26
+      id: checkpoint_26
+      if: success() && env.MOUSE_GECKO_OBSERVATION_DONE != 'true'
+      timeout-minutes: 8
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py sample --slot 26
+    - name: Upload native build observations 26
+      if: always() && steps.checkpoint_26.outputs.wrote == 'true'
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-checkpoint-${{ env.MOUSE_GECKO_ABI }}-${{ github.run_id }}-${{ github.run_attempt }}-26
+        path: ${{ runner.temp }}/mouse-gecko-production-checkpoint-26
+        if-no-files-found: error
+        retention-days: 14
+    - name: Wait for the exact native compiler step
+      wait: native_build
+    - name: Require actual native compiler outcome and phase success
+      timeout-minutes: 1
+      env:
+        MOUSE_NATIVE_BUILD_OUTCOME: ${{ steps.native_build.outcome }}
+      run: python3 -B desktop/home-android/gecko-production/build-checkpoint.py gate
     - name: Complete upstream stage-package and stripping
       timeout-minutes: 16
       run: python3 desktop/home-android/gecko-production/produce.py stage

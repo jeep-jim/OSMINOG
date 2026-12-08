@@ -1,0 +1,32 @@
+# Focused helper checks only; no engine compilation or package publication.
+name: Mouse Android63 checkpoint helper contracts
+'on':
+  push:
+    branches: [mouse/android63-background-capability]
+    paths:
+    - .github/workflows/mouse-android63-checkpoint-contract.yml
+    - desktop/home-android/gecko-production/build-checkpoint.py
+    - tools/test_gecko_build_checkpoint.py
+    - .github/workflows/mouse-android63-gecko-production.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  helper_contracts:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-background-capability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - name: Check out the exact checkpoint helper and its focused tests
+      timeout-minutes: 2
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /desktop/home-android/gecko-production/
+          /tools/test_gecko_build_checkpoint.py
+    - name: Verify checkpoint bounds and the actual build phase gate
+      timeout-minutes: 2
+      run: python3 -B tools/test_gecko_build_checkpoint.py
