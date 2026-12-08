@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Нижнее меню](desktop/home-android/verification/2026-12-08-bottom-menu-layout.md): меню сайта у нижнего fade, поиск/кнопки10dp выше; viewportv2 diagnostic готов. Gecko44fd/48023262899 компилируется. 24native/подпись/publish pending.
+[Нижнее меню](desktop/home-android/verification/2026-12-08-bottom-menu-layout.md): f539/48025990279 build PASS, native crash порта; исправление готово. Gecko44fd/48023262899 compiling. 24native/подпись/publish pending.
 
 ## Android62 — опубликован
 

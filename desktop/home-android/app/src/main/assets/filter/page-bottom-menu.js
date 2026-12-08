@@ -15,6 +15,10 @@
   config=null;mutations.disconnect();sizes.disconnect();tracked=null;settling=0;lastSent='';
   if(timer)clearTimeout(timer);if(frame)cancelAnimationFrame(frame);timer=frame=0;
  }
+ function disconnect(next){
+  if(!next||port!==next)return;
+  port=null;stop();try{next.disconnect();}catch{}
+ }
  function schedule(){
   if(!config?.enabled||document.hidden||timer||frame)return;
   timer=setTimeout(()=>{timer=0;frame=requestAnimationFrame(measure);},Math.max(0,80-(performance.now()-lastRun)));
@@ -89,7 +93,9 @@
   try{
    const next=browser.runtime.connectNative('mouse_page_geometry');port=next;
    next.onMessage.addListener(value=>{
-    if(port!==next||value?.type!=='observe-bottom-menu'||typeof value.enabled!=='boolean'||
+     if(port!==next)return;
+     if(value?.type==='close-bottom-menu'){disconnect(next);return;}
+     if(value?.type!=='observe-bottom-menu'||typeof value.enabled!=='boolean'||
        !Number.isSafeInteger(value.revision)||value.revision<1||
        !['width','height','bottom'].every(key=>Number.isSafeInteger(value[key])&&value[key]>=0&&value[key]<=32768)||
        value.width<1||value.height<1)return;
@@ -107,7 +113,7 @@
  addEventListener('load',()=>{connect();schedule();},{once:true});
  addEventListener('load',event=>{if(event.target?.nodeName==='LINK')schedule();},true);
  addEventListener('pageshow',()=>{connect();schedule();});
- addEventListener('pagehide',()=>{const previous=port;port=null;stop();try{previous?.disconnect();}catch{}});
+  addEventListener('pagehide',()=>disconnect(port));
  addEventListener('resize',schedule,{passive:true});
  addEventListener('scroll',schedule,{passive:true,capture:true});
  addEventListener('focus',()=>{connect();schedule();});

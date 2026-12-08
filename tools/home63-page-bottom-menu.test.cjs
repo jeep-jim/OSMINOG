@@ -29,9 +29,9 @@ function fixture(){
   MutationObserver:class{constructor(fn){this.fn=fn;this.active=false;observers.push(this);}observe(){this.active=true;}disconnect(){this.active=false;}},
   ResizeObserver:class{constructor(fn){this.fn=fn;this.active=false;resizers.push(this);}observe(){this.active=true;}disconnect(){this.active=false;}},
   getComputedStyle(e){calls++;return e.style;},matchMedia:()=>({addEventListener:(name,fn)=>add('theme-'+name,fn)}),
-  browser:{runtime:{connectNative(name){assert.equal(name,'mouse_page_geometry');const p={sent:[],receive:null,disconnected:false,
+   browser:{runtime:{connectNative(name){assert.equal(name,'mouse_page_geometry');const p={sent:[],receive:null,disconnected:false,disconnectCalls:0,
    onMessage:{addListener:fn=>p.receive=fn},onDisconnect:{addListener:fn=>p.onDisconnect=fn},
-   postMessage(value){p.sent.push(JSON.parse(JSON.stringify(value)));},disconnect(){p.disconnected=true;p.onDisconnect?.();}};ports.push(p);return p;}}}
+    postMessage(value){p.sent.push(JSON.parse(JSON.stringify(value)));},disconnect(){p.disconnectCalls++;p.disconnected=true;p.onDisconnect?.();}};ports.push(p);return p;}}}
  };
  sandbox.window=sandbox;sandbox.top=sandbox;
  vm.runInNewContext(script,sandbox,{filename:'page-bottom-menu.js'});
@@ -103,6 +103,17 @@ test('pause and pagehide stop observations; BFCache pageshow opens a fresh nativ
  f.configure(2,false);f.mutate(menu);f.event('scroll');assert.equal(first.sent.length,count);
  f.event('pagehide');assert.equal(first.disconnected,true);f.event('pageshow');assert.equal(f.ports.length,2);assert.equal(f.ports[1].sent.length,0);
  f.configure(3,true);assert.equal(f.report().revision,3);assert.equal(f.report().found,true);
+});
+test('native retirement and pagehide close a port once in either order, without closing a replacement',()=>{
+ for(const nativeFirst of [true,false]){
+  const f=fixture();f.nav();f.configure();const first=f.ports[0];
+  if(nativeFirst)first.receive({type:'close-bottom-menu'});
+  f.event('pagehide');first.receive({type:'close-bottom-menu'});
+  assert.equal(first.disconnectCalls,1);assert.equal(f.tasks.size,0);
+  const sent=first.sent.length;f.event('pageshow');const current=f.ports[1];
+  first.receive({type:'close-bottom-menu'});assert.equal(current.disconnectCalls,0);
+  f.configure(3);assert.equal(f.report().revision,3);assert.equal(first.sent.length,sent);
+ }
 });
 test('theme-dependent visibility changes are remeasured without rewriting the site',()=>{
  const f=fixture();const menu=f.nav();f.configure();assert.equal(f.report().found,true);

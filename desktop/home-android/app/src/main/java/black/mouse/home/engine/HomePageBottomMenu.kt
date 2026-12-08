@@ -46,9 +46,11 @@ internal class HomePageBottomMenu(private val currentOwner: () -> Owner?) {
                 if (closed || entries[session] !== entry || sender.session !== session ||
                     sender.webExtension.id != EXTENSION || !sender.isTopLevel ||
                     sender.environmentType != WebExtension.MessageSender.ENV_TYPE_CONTENT_SCRIPT) {
-                    port.disconnect(); return
+                    retire(port); return
                 }
-                entry.port?.let { previous -> if (observation?.port === previous) invalidate(); runCatching { previous.disconnect() } }
+                val previous = entry.port
+                entry.port = null
+                previous?.let { if (observation?.port === it) invalidate(); retire(it) }
                 entry.port = port
                 port.setDelegate(object : WebExtension.PortDelegate {
                     override fun onPortMessage(value: Any, source: WebExtension.Port) {
@@ -57,7 +59,7 @@ internal class HomePageBottomMenu(private val currentOwner: () -> Owner?) {
                     override fun onDisconnect(source: WebExtension.Port) {
                         if (entries[session] === entry && entry.port === source) {
                             entry.port = null
-                            if (observation?.port === source) invalidate()
+                            if (observation?.port === source) { observation = null; measured = null }
                         }
                     }
                 })
@@ -111,7 +113,7 @@ internal class HomePageBottomMenu(private val currentOwner: () -> Owner?) {
         if (observation?.owner?.session === session) invalidate()
         val old = entry.port
         entry.port = null
-        runCatching { old?.disconnect() }
+        old?.let(::retire)
     }
 
     fun forget(session: GeckoSession) {
@@ -119,7 +121,7 @@ internal class HomePageBottomMenu(private val currentOwner: () -> Owner?) {
         if (observation?.owner?.session === session) invalidate()
         val entry = entries.remove(session) ?: return
         session.webExtensionController.setMessageDelegate(entry.extension, null, APP)
-        runCatching { entry.port?.disconnect() }
+        entry.port?.let(::retire)
     }
 
     fun close() {
@@ -128,6 +130,15 @@ internal class HomePageBottomMenu(private val currentOwner: () -> Owner?) {
         invalidate(); closed = true
         entries.keys.toList().forEach(::forget)
         layout = null
+    }
+
+    private fun retire(port: WebExtension.Port) {
+        // Gecko161 does not guard a queued extension disconnect after the app
+        // has already shut the same dispatcher down. Revoke our lease first;
+        // the isolated script owns transport closure, including pagehide.
+        // Keep a no-op delegate for any callback already queued by Gecko.
+        port.setDelegate(RETIRED)
+        runCatching { port.postMessage(JSONObject().put("type", "close-bottom-menu")) }
     }
 
     private fun send(port: WebExtension.Port, enabled: Boolean, geometry: Layout?) {
@@ -177,6 +188,7 @@ internal class HomePageBottomMenu(private val currentOwner: () -> Owner?) {
 
     private fun checkMain() = check(Looper.myLooper() == Looper.getMainLooper())
     companion object {
+        private val RETIRED = object : WebExtension.PortDelegate {}
         private const val EXTENSION = "mouse-filter@mouse.black"
         private const val APP = "mouse_page_geometry"
     }

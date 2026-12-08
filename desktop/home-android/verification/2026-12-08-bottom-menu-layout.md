@@ -22,4 +22,14 @@ The explicit `--only-viewport63-diagnostic` selector invokes the existing viewpo
 
 The final geometry script passed14 focused Node checks. The updated viewport reader passed11 synthetic checks;20 existing filter/page-insets checks and the original cleanup/default-scheduler checks also passed in isolated review. Both fixed/sticky fixture scripts parse. Independent static reviews found no remaining concrete blockers in the product, viewport contract and narrow diagnostic workflow. These checks are not Kotlin compilation, actual installed pixels, phone verification or a successful native run.
 
-Actual debug build/native layout results remain pending. The full24 native groups, smooth glass, exact tested APK signing, real signed662→663 preservation and public publication checks remain part of the authorized Android63 release. Earlier failures remain recorded.
+## Actual first diagnostic and port lifetime correction
+
+Source `f53942c735500b97963f0cf8607a0dcd1e18e79b`, [run48025990279/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48025990279): build147338652672 succeeded; native147342359661 failed with a process crash. The original artifact16152872137 is3174093 bytes, SHA256 `9b2d53b0b9c1e2f48c143a385ff44cbbfde0998b262aa2a34e5ecad4f1384412`; all84 files were checked against the complete downloaded ZIP.
+
+Before the crash, original portrait-fixed initial/scrolled captures show the menu bottom at2223px, all three native control bottoms at2071px, and a26.78267px gap at density2.625 (target round(10×2.625)=26px). Scrolled DOM records253.3833 CSSpx and one trusted header/footer tap each. These observations establish that case only; they do not replace the interrupted four-case suite.
+
+The process failed in `WebExtension.Port.disconnectFromExtension` → `disconnected` → `EventDispatcher.shutdownNative`, with `NativeException NullHandle`. Exact Gecko161 Java source shows that a queued extension disconnect can shut the same dispatcher down after an app `Port.disconnect()` already did so: the extension callback has no disconnected guard, and unregistering does not cancel a previously queued UI callback. The crash stack alone does not identify which app close ran first.
+
+The correction revokes native ownership synchronously, retains a no-op delegate for queued events, and asks the isolated script to close its port. Java no longer closes this geometry transport directly. A single script helper checks current-port identity, clears it and stops observation before disconnecting; native retirement and pagehide share this path. A late old-port command cannot close its replacement. Native disconnect callbacks only clear state, without sending back into the closing transport. Owner/session/revision guards and the viewport/motion assertions are unchanged. The focused script suite now passes15 checks, including both close event orders and replacement identity; installed verification of this correction is pending.
+
+The full24 native groups, smooth glass, exact tested APK signing, real signed662→663 preservation and public publication checks remain part of the authorized Android63 release. Earlier failures remain recorded.
