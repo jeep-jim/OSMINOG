@@ -1,0 +1,40 @@
+{
+  "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "run": 48077834775,
+  "artifact": 16176432648,
+  "files": [
+    {
+      "file": "artifact-api.json",
+      "bytes": 768,
+      "sha256": "88af6db2247c87b5ac7ecfa7685edce2b3616efa9d24634e56d5b0b08b03729f"
+    },
+    {
+      "file": "original-member-inventory.json",
+      "bytes": 24318,
+      "sha256": "77c98e018220e66db49521bbf6cab82db1182d0bc65ac83f36de62fa4561e9c0"
+    },
+    {
+      "file": "triage.json",
+      "bytes": 39158,
+      "sha256": "903f6274eb0dde7c269391723dc34411ddacc2ed3866db7aa59e2b48970dae9e"
+    },
+    {
+      "file": "sampler-comparison.json",
+      "bytes": 21398,
+      "sha256": "e3b9452f5b19ffcbe8c95e62e16af919e05b1b4d0c095a039b1b0e85e3608c5c"
+    },
+    {
+      "file": "chain-review.json",
+      "bytes": 11244,
+      "sha256": "4bf6bba3f9124950d8b3d779bb615127495c27d2ac765c8b3d28138d2da634d0"
+    },
+    {
+      "file": "notebook-write.log",
+      "bytes": 3120,
+      "sha256": "3601c8d56ee95bb2d3428ba7e41663b82b687a454905f56bc6c98238dda3a881"
+    }
+  ],
+  "rawArchiveSHA256": "2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e",
+  "codeChanged": false,
+  "testsExecuted": false
+}

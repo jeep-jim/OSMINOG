@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "scope": "Source19 actual notebook extension-popup failure: read-only source/callback-chain triage",
+  "verdict": "CONFIRMED_PRECLICK_POINTER_REFUSAL_AFTER_POPUP; EXACT_CAUSAL_FOCUS_LIMIT_RETAINED",
+  "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+  "tree": "09ccc9ca14f5e29d01e07505234a053a117533c6",
+  "sourceBlobs": {
+    "desktop/mouse-665-extensions-smoke.cjs": "bda9a208dcc1d02308fc612c635ddf3808b544eb",
+    "desktop/mouse-665-tools-smoke.cjs": "44275fbf702a05a1a2699955943b58c88538344d",
+    "desktop/mouse-645-account-smoke.cjs": "29530d15b36d9e5475423f20121baa3229e3c4bf",
+    "desktop/mouse/extensions.js": "86bc269801775306a4daf4fca35506d011f9bb79",
+    "desktop/mouse-extension-compat.cjs": "e99c5c151971310b2e3ef21aa18cbcda932c2399",
+    "desktop/mouse-native-menu.mm": "92a88cae31d9b122140c989413656959e010c160",
+    "tools/mouse665-controls-evidence.py": "ff59b81c69fa761bcb03566a6760ef5f71b9373b",
+    "desktop/package.json": "e426244d57ffe76105d60b69838e83dc03020073"
+  },
+  "originalArtifact": {
+    "id": 16176432648,
+    "run": 48077834775,
+    "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "name": "mouse65-macos-notebook-failure-diagnostics-1",
+    "archiveBytes": 16288783,
+    "archiveSha256": "2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e",
+    "existingPath": "/tmp/mouse65-source19-notebook-triage-20261208",
+    "downloadedAgain": false
+  },
+  "rawControls": {
+    "path": "/tmp/mouse65-source19-notebook-triage-20261208/files/tools64-controls.json",
+    "bytes": 12693016,
+    "sha256": "43d39d9ba553880e709719442f7928427041c76fc2a1dd139854d185fdc90db7",
+    "inputIndex": 57,
+    "nativeInputCount": 58,
+    "completedExtensionInputCount": 5
+  },
+  "actualFailedInput": {
+    "selector": "#mouse-extensions-button",
+    "source": "CGEvent",
+    "action": "click",
+    "pid": 31659,
+    "webContentsId": 2,
+    "point": {
+      "x": 61,
+      "y": 694
+    },
+    "clientPoint": {
+      "x": 61,
+      "y": 663
+    },
+    "at": 1796740100266,
+    "events": [],
+    "posted": false,
+    "pointerReadiness": {
+      "source": "CGEvent",
+      "action": "move",
+      "point": {
+        "x": 61,
+        "y": 694
+      },
+      "clientPoint": {
+        "x": 61,
+        "y": 663
+      },
+      "tolerance": 1,
+      "deadlineAt": 1796740112266,
+      "budgetMs": 12000,
+      "events": [
+        {
+          "type": "pointermove",
+          "at": 1796740100276,
+          "trusted": true,
+          "target": {
+            "id": "",
+            "tag": "IMG"
+          },
+          "matches": false,
+          "x": 111,
+          "y": 663,
+          "button": -1,
+          "buttons": 0,
+          "eventPhase": 1,
+          "defaultPrevented": false,
+          "defaultPreventedAtRead": false
+        }
+      ],
+      "postedAt": 1796740100273,
+      "completed": false,
+      "posted": {
+        "warpResult": 0,
+        "postAccess": true
+      }
+    }
+  },
+  "actualOwnerFocus": {
+    "before": {
+      "windowFocused": false,
+      "webContentsFocused": false,
+      "windowVisible": true,
+      "appActive": true,
+      "keyWindow": false,
+      "mainWindow": false,
+      "keyWindowNumber": 263,
+      "mainWindowNumber": 263
+    },
+    "after": {
+      "windowFocused": false,
+      "webContentsFocused": false,
+      "windowVisible": true,
+      "appActive": true,
+      "keyWindow": false,
+      "mainWindow": false,
+      "keyWindowNumber": 263,
+      "mainWindowNumber": 263
+    }
+  },
+  "actualPopup": {
+    "pid": 31659,
+    "windowId": 3,
+    "parentWindowId": 2,
+    "ownerWebContentsId": 2,
+    "webContentsId": 6,
+    "sessionMatches": true,
+    "visible": true,
+    "bounds": {
+      "x": 99,
+      "y": 456,
+      "width": 420,
+      "height": 222
+    },
+    "document": {
+      "url": "chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/popup.html",
+      "timeOrigin": 1796740099506.3,
+      "readyState": "complete",
+      "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+      "version": "2.0.18"
+    },
+    "closeInputPresent": false,
+    "cleanupPresent": false
+  },
+  "confirmedChain": [
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "lines": "141-146",
+      "meaning": "Successful native pin input opened the genuine persistent-session Google BrowserWindow; exact URL/runtime version and DOM were read before the failure."
+    },
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "lines": "147-149",
+      "meaning": "The next awaited action is the manager-button input; closeInput assignment and popup-destruction success predicate have not completed."
+    },
+    {
+      "path": "desktop/mouse-665-tools-smoke.cjs",
+      "lines": "18-22",
+      "meaning": "The shell-button path directly invokes postNativeClick without restoring or confirming owner focus. The win.focus()/wc.focus() at31 belongs only to the separate record/guest path."
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "lines": "525-545,552-559",
+      "meaning": "Two stable target presentation reads completed and an unposted click ledger row was retained."
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "lines": "609-651",
+      "meaning": "Quartz pointer warp/post was accepted; matching trusted pointermove at the requested point was never observed within the unchanged12s budget."
+    },
+    {
+      "path": "desktop/mouse-645-account-smoke.cjs",
+      "lines": "654-658",
+      "meaning": "The actual native click occurs after the failed pointer gate, so it was not posted and the manager click callback was not reached."
+    },
+    {
+      "path": "desktop/mouse/extensions.js",
+      "lines": "88-94",
+      "meaning": "Manager toggle onclick invokes open(); this callback is downstream of the click that the failed attempt never sent."
+    },
+    {
+      "path": "desktop/mouse-native-menu.mm",
+      "lines": "516-543",
+      "meaning": "testPointer warps and posts a mouse-moved CGEvent; testClick posts the original move/down/up sequence. Neither path activates or focuses the owner. In the actual failure only the pointer method was reached."
+    }
+  ],
+  "relationToContinuationDelta": {
+    "extensionHelperExactFrozen75b": true,
+    "persistentButtonRegressionEstablished": false,
+    "defaultSeedLoadFailureEstablished": false,
+    "newProofTransition": "The introduced Google popup closure path exposes a previously unexercised popup-to-owner input transition. Earlier manager/card/pin steps and the actual Google popup already completed.",
+    "actionableScope": "The source19 extensions native proof owner should review the popup-to-owner transition around line147 and retain exact native/DOM closure evidence. Any revised ownership transition must be reflected honestly in its paired reader. No shared pointer readiness or timeout weakening, DOM-click substitution, startup/private-policy change or package/API modification follows from this evidence."
+  },
+  "causalLimits": [
+    "The immediate mechanism is a missing matching trusted pointermove before any click, with the parent shell unfocused throughout that attempt.",
+    "Native key/main window263 was observed, but these originals do not map263 directly to the Google BrowserWindow3; that identity is not asserted.",
+    "The actual target point lies outside the recorded popup bounds; a direct popup rectangle covering the button is not established.",
+    "No replay establishes that owner focus restoration alone cures delivery; any proposed correction still needs actual installed acceptance.",
+    "Successful Source19 UI/restart step12 does not validate this later extension-popup transition.",
+    "Popup closure, remainder of unpacked-extension lifecycle and overall notebook acceptance remain incomplete.",
+    "The current reader binds closeInput to a native manager action and cleanup to destroyed popup identities; simply adding owner.focus() without updating the causal evidence would make the old click-closure description misleading."
+  ],
+  "actions": {
+    "sourceOrCodeEdits": false,
+    "testOrReplayRuns": false,
+    "newDownloads": false,
+    "ciStarted": false,
+    "canonicalWrites": false
+  },
+  "nativeActivationInspection": {
+    "scope": [
+      "desktop/mouse-native-menu.mm",
+      "desktop/mouse-native-menu.cjs",
+      "desktop/mouse-645-account-smoke.cjs",
+      "desktop/mouse-665-tools-smoke.cjs",
+      "desktop/mouse-665-extensions-smoke.cjs"
+    ],
+    "literalSearch": "testActivate|activateWindow|makeKeyAndOrderFront|activateIgnoringOtherApps|testFocus",
+    "matches": 0,
+    "limit": "This is the inspected source path, not a statement that no activation mechanism exists anywhere in Electron or the application. postNativeClick.beforePost defaults to an empty function in this caller."
+  },
+  "matchingLocalDependencyInspection": {
+    "package": "electron-chrome-extensions",
+    "version": "4.10.0",
+    "packageMetadata": {
+      "path": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules/electron-chrome-extensions/package.json",
+      "bytes": 1899,
+      "sha256": "f47bed215a2f57ccf0a6a2b0afaa5c4837fea6ddffd2ec58ecf535ae8e292466"
+    },
+    "implementation": {
+      "path": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules/electron-chrome-extensions/dist/cjs/index.js",
+      "bytes": 102738,
+      "sha256": "d9065e17c44fcc02453eda134f2b8b235a968edb1317bd7195e10ee4d8d5efca"
+    },
+    "sourcePin": "desktop/package.json pins 4.10.0",
+    "lines": "133-171,180-216",
+    "finding": "PopupView registers its BrowserWindow blur event to maybeClose; unless DevTools are open or no application window is focused, maybeClose calls destroy. An explicit owner focus can therefore close this popup before a following manager click.",
+    "limit": "Read-only inspection of an existing matching-version local dependency, not an independent ASAR dependency-byte verification or a runtime replay of this focus transition."
+  },
+  "minimalOwnerProposal": {
+    "scope": [
+      "desktop/mouse-665-extensions-smoke.cjs popup-to-owner transition at147",
+      "tools/mouse665-controls-evidence.py verify_default_google at842-848",
+      "only directly affected existing fixture if the evidence structure changes"
+    ],
+    "requirement": "Retain a genuine owned popup and actual native manager input. If explicit owner activation is chosen, record and independently validate the owner-focus / popup-blur-close transition before the subsequent native click; do not attribute prior closure to that click. If native outside-click dismissal remains the requirement, preserve that distinct claim and gather its actual causal evidence.",
+    "preserve": [
+      "shared postNativeClick pointer readiness and trusted DOM checks",
+      "existing 12000ms deadline",
+      "native click/pointer implementations and input access guards",
+      "unpacked fixture lifecycle and official package/compatibility bytes"
+    ],
+    "status": "Proposal only; no implementation, replay, causal repair or installed acceptance claimed."
+  },
+  "relatedOriginalRawTriage": {
+    "path": "/tmp/mouse65-source19-notebook-triage-20261208/triage.json",
+    "bytes": 39158,
+    "sha256": "903f6274eb0dde7c269391723dc34411ddacc2ed3866db7aa59e2b48970dae9e"
+  }
+}

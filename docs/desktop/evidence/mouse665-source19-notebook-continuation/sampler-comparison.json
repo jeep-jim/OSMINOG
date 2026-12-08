@@ -1,0 +1,702 @@
+{
+  "source18": {
+    "original": "/mouse65-artifacts/source18/notebook-early/files/tools64-controls.json",
+    "bytes": 10258036,
+    "sha256": "931cede917ea1b6a3b000c156bd8a5262d82525e9b276065aeb26509830a84c8",
+    "source": {
+      "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "runId": "48056171123",
+      "attempt": "1"
+    },
+    "pid": 27542,
+    "failure": {
+      "name": "Error",
+      "message": "Tools64 timeout: native sampled color restored settings and released its visible helper",
+      "stack": "Error: Tools64 timeout: native sampled color restored settings and released its visible helper\n    at until (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-tools-smoke.cjs:15:217)\n    at async selectNativeSampler (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-appearance-smoke.cjs:126:19)\n    at async appearanceSmoke (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-appearance-smoke.cjs:231:4)\n    at async tools64 (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-tools-smoke.cjs:81:3)\n    at async notebookSmoke (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-notebook-smoke.cjs:165:34)\n    at async /Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:406:105"
+    },
+    "appearancePassed": false,
+    "samples": [
+      {
+        "theme": "dark",
+        "point": {
+          "x": 88,
+          "y": 193
+        },
+        "color": "#397AC5",
+        "expectedRGB": [
+          57,
+          122,
+          197
+        ],
+        "selectionPassed": true,
+        "selectionPostedAt": 1796732460361,
+        "selectionDeadlineAt": 1796732475361,
+        "callback": {
+          "at": 1796732460472,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796732460459.5718,
+            "active": false,
+            "completion": {
+              "requestSerial": 1,
+              "completedSerial": 1,
+              "disposition": "selected",
+              "at": 1796732460375.034
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "lastObserved": {
+          "at": 1796732460610,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796732460596.869,
+            "active": false,
+            "completion": {
+              "requestSerial": 1,
+              "completedSerial": 1,
+              "disposition": "selected",
+              "at": 1796732460375.034
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "after": {
+          "at": 1796732460610,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796732460596.869,
+            "active": false,
+            "completion": {
+              "requestSerial": 1,
+              "completedSerial": 1,
+              "disposition": "selected",
+              "at": 1796732460375.034
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "cancelPassed": true,
+        "releasedInputPassed": true
+      },
+      {
+        "theme": "light",
+        "point": {
+          "x": 88,
+          "y": 193
+        },
+        "color": null,
+        "expectedRGB": [
+          57,
+          122,
+          197
+        ],
+        "selectionPassed": false,
+        "selectionPostedAt": 1796732469712,
+        "selectionDeadlineAt": 1796732484712,
+        "callback": {
+          "at": 1796732469767,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796732469760.3281,
+            "active": false,
+            "completion": {
+              "requestSerial": 3,
+              "completedSerial": 3,
+              "disposition": "selected",
+              "at": 1796732469720.605
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "ownerName": null,
+              "onScreen": true,
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "lastObserved": {
+          "at": 1796732484708,
+          "color": null,
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796732484702.6028,
+            "active": false,
+            "completion": {
+              "requestSerial": 3,
+              "completedSerial": 3,
+              "disposition": "selected",
+              "at": 1796732469720.605
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "ownerName": null,
+              "onScreen": true,
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "after": null,
+        "cancelPassed": null,
+        "releasedInputPassed": null
+      }
+    ],
+    "extensionsRecorded": false
+  },
+  "source19": {
+    "original": "/tmp/mouse65-source19-notebook-triage-20261208/files/tools64-controls.json",
+    "bytes": 12693016,
+    "sha256": "43d39d9ba553880e709719442f7928427041c76fc2a1dd139854d185fdc90db7",
+    "source": {
+      "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+      "runId": "48077834775",
+      "attempt": "1"
+    },
+    "pid": 31659,
+    "failure": {
+      "name": "Error",
+      "message": "Account fixture timeout: account trusted native pointer #mouse-extensions-button",
+      "stack": "Error: Account fixture timeout: account trusted native pointer #mouse-extensions-button\n    at timeout (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:563:28)\n    at Timeout.<anonymous> (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:570:70)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)"
+    },
+    "appearancePassed": true,
+    "samples": [
+      {
+        "theme": "dark",
+        "point": {
+          "x": 88,
+          "y": 193
+        },
+        "color": "#397AC5",
+        "expectedRGB": [
+          57,
+          122,
+          197
+        ],
+        "selectionPassed": true,
+        "selectionPostedAt": 1796740085663,
+        "selectionDeadlineAt": 1796740100663,
+        "callback": {
+          "at": 1796740085787,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796740085759.722,
+            "active": false,
+            "completion": {
+              "requestSerial": 1,
+              "completedSerial": 1,
+              "disposition": "selected",
+              "at": 1796740085685.4692
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "lastObserved": {
+          "at": 1796740085901,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796740085886.6128,
+            "active": false,
+            "completion": {
+              "requestSerial": 1,
+              "completedSerial": 1,
+              "disposition": "selected",
+              "at": 1796740085685.4692
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "after": {
+          "at": 1796740085901,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796740085886.6128,
+            "active": false,
+            "completion": {
+              "requestSerial": 1,
+              "completedSerial": 1,
+              "disposition": "selected",
+              "at": 1796740085685.4692
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "cancelPassed": true,
+        "releasedInputPassed": true
+      },
+      {
+        "theme": "light",
+        "point": {
+          "x": 88,
+          "y": 193
+        },
+        "color": "#397AC5",
+        "expectedRGB": [
+          57,
+          122,
+          197
+        ],
+        "selectionPassed": true,
+        "selectionPostedAt": 1796740094868,
+        "selectionDeadlineAt": 1796740109868,
+        "callback": {
+          "at": 1796740094953,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796740094940.409,
+            "active": false,
+            "completion": {
+              "requestSerial": 3,
+              "completedSerial": 3,
+              "disposition": "selected",
+              "at": 1796740094884.56
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "lastObserved": {
+          "at": 1796740095033,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796740095025.88,
+            "active": false,
+            "completion": {
+              "requestSerial": 3,
+              "completedSerial": 3,
+              "disposition": "selected",
+              "at": 1796740094884.56
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "after": {
+          "at": 1796740095033,
+          "color": "#397AC5",
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible"
+          },
+          "native": {
+            "colorSamplerActive": false,
+            "appActive": true,
+            "keyWindow": true
+          },
+          "presentation": {
+            "at": 1796740095025.88,
+            "active": false,
+            "completion": {
+              "requestSerial": 3,
+              "completedSerial": 3,
+              "disposition": "selected",
+              "at": 1796740094884.56
+            },
+            "helpersQuerySucceeded": true,
+            "helpersTruncated": false,
+            "helperCount": null
+          },
+          "helpers": [],
+          "presentationKeys": [
+            "pid",
+            "windowNumber",
+            "at",
+            "active",
+            "captureAlreadyAllowed",
+            "completion",
+            "point",
+            "ownBounds",
+            "pointer",
+            "target",
+            "expectedBundlePath",
+            "expectedExecutablePath",
+            "appKitBundleIdentifier",
+            "appKitExecutablePath",
+            "expectedBundleIdentifier",
+            "appKitBundlePath",
+            "expectedExecutableExists",
+            "expectedResourceWithinAppKit",
+            "helpersQuerySucceeded",
+            "helpersTruncated",
+            "helpers"
+          ]
+        },
+        "cancelPassed": true,
+        "releasedInputPassed": true
+      }
+    ],
+    "extensionsRecorded": true
+  }
+}

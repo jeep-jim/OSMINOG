@@ -1,0 +1,1287 @@
+{
+  "schema": 1,
+  "scope": "Read-only first Source19 Notebook failure triage; no cause repair or native acceptance claim.",
+  "source": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "runId": "48077834775",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 135881680,
+    "sha256": "c59b560aea33c0842ac5779ddeae4e0975b32c250d92ed1e932287d0123883b6"
+  },
+  "job": {
+    "run": 48077834775,
+    "attempt": 1,
+    "id": 147525559077,
+    "step": 14,
+    "stepConclusion": "failure",
+    "stepCompletedAt": "2026-12-08T14:28:34Z",
+    "diagnosticsStep": 15,
+    "diagnosticsConclusion": "success"
+  },
+  "archive": {
+    "path": "/tmp/mouse65-source19-notebook-triage-20261208/artifact.zip",
+    "bytes": 16288783,
+    "sha256": "2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e"
+  },
+  "artifact": {
+    "id": 16176432648,
+    "name": "mouse65-macos-notebook-failure-diagnostics-1",
+    "size_in_bytes": 16288783,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176432648",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16176432648/zip",
+    "expired": false,
+    "created_at": "2026-12-08T14:28:38Z",
+    "expires_at": "2026-12-22T14:28:35Z",
+    "updated_at": "2026-12-08T14:28:38Z",
+    "digest": "sha256:2488a18aeceee10eec642e56196a79fb245f5d38f211a2058447a5118892993e",
+    "workflow_run": {
+      "id": 48077834775,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69"
+    }
+  },
+  "memberCount": 92,
+  "expandedBytes": 51667678,
+  "allMemberCRCAndLengthsVerified": true,
+  "rawIdentity": [
+    {
+      "path": "notebook-write-failure-display.png",
+      "bytes": 140405,
+      "compressedBytes": 129482,
+      "crc32": "560f9109",
+      "sha256": "6e3697109af6eaef87f669c1125d04d703479d1595faa2afc0b1b1afc1839dda",
+      "zipMode": 33152
+    },
+    {
+      "path": "notebook-write.json",
+      "bytes": 21089326,
+      "compressedBytes": 1075302,
+      "crc32": "a90d41fc",
+      "sha256": "bb93e777190f062c4b282de0bfa9c4e55b2917ab9920ecefdd86c53e71d2508d",
+      "zipMode": 33188
+    },
+    {
+      "path": "notebook-write.log",
+      "bytes": 3120,
+      "compressedBytes": 918,
+      "crc32": "eb7ac0be",
+      "sha256": "3601c8d56ee95bb2d3428ba7e41663b82b687a454905f56bc6c98238dda3a881",
+      "zipMode": 33188
+    },
+    {
+      "path": "tools64-controls.json",
+      "bytes": 12693016,
+      "compressedBytes": 1091271,
+      "crc32": "ef51299e",
+      "sha256": "43d39d9ba553880e709719442f7928427041c76fc2a1dd139854d185fdc90db7",
+      "zipMode": 33188
+    }
+  ],
+  "firstFailure": {
+    "name": "Error",
+    "message": "Account fixture timeout: account trusted native pointer #mouse-extensions-button",
+    "stack": "Error: Account fixture timeout: account trusted native pointer #mouse-extensions-button\n    at timeout (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:563:28)\n    at Timeout.<anonymous> (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:570:70)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)"
+  },
+  "failingInput": {
+    "ledger": "tools64-controls.nativeInputs",
+    "zeroBasedIndex": 57,
+    "selector": "#mouse-extensions-button",
+    "pid": 31659,
+    "webContentsId": 2,
+    "point": {
+      "x": 61,
+      "y": 694
+    },
+    "clientPoint": {
+      "x": 61,
+      "y": 663
+    },
+    "at": 1796740100266,
+    "posted": false,
+    "events": [],
+    "presentationReadiness": {
+      "initial": {
+        "native": {
+          "contentBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "zoom": 1,
+          "visible": true,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          "shellVisible": true
+        },
+        "visibility": "visible",
+        "viewport": {
+          "width": 1024,
+          "height": 677
+        },
+        "target": {
+          "x": 49,
+          "y": 652,
+          "width": 23,
+          "height": 22
+        },
+        "point": {
+          "x": 61,
+          "y": 663
+        },
+        "pane": null
+      },
+      "final": {
+        "native": {
+          "contentBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          },
+          "zoom": 1,
+          "visible": true,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          "shellVisible": true
+        },
+        "visibility": "visible",
+        "viewport": {
+          "width": 1024,
+          "height": 677
+        },
+        "target": {
+          "x": 49,
+          "y": 652,
+          "width": 23,
+          "height": 22
+        },
+        "point": {
+          "x": 61,
+          "y": 663
+        },
+        "pane": null
+      },
+      "retargets": 0
+    },
+    "pointerReadiness": {
+      "source": "CGEvent",
+      "action": "move",
+      "point": {
+        "x": 61,
+        "y": 694
+      },
+      "clientPoint": {
+        "x": 61,
+        "y": 663
+      },
+      "tolerance": 1,
+      "deadlineAt": 1796740112266,
+      "budgetMs": 12000,
+      "events": [
+        {
+          "type": "pointermove",
+          "at": 1796740100276,
+          "trusted": true,
+          "target": {
+            "id": "",
+            "tag": "IMG"
+          },
+          "matches": false,
+          "x": 111,
+          "y": 663,
+          "button": -1,
+          "buttons": 0,
+          "eventPhase": 1,
+          "defaultPrevented": false,
+          "defaultPreventedAtRead": false
+        }
+      ],
+      "postedAt": 1796740100273,
+      "completed": false,
+      "posted": {
+        "warpResult": 0,
+        "postAccess": true
+      }
+    },
+    "nativeEvents": [
+      {
+        "at": 1796740100276,
+        "type": "mouseMove",
+        "defaultPrevented": false,
+        "x": 111,
+        "y": 663,
+        "globalX": 111,
+        "globalY": 694,
+        "clickCount": 0,
+        "button": null,
+        "defaultPreventedAfterDispatch": false
+      },
+      {
+        "at": 1796740100277,
+        "type": "mouseLeave",
+        "defaultPrevented": false,
+        "x": 61,
+        "y": 663,
+        "globalX": 61,
+        "globalY": 694,
+        "clickCount": 0,
+        "button": null,
+        "defaultPreventedAfterDispatch": false
+      }
+    ],
+    "nativeDropped": 0,
+    "beforeFocus": {
+      "windowFocused": false,
+      "webContentsFocused": false,
+      "windowVisible": true,
+      "keyWindow": false,
+      "mainWindow": false,
+      "keyWindowNumber": 263,
+      "mainWindowNumber": 263,
+      "pointer": {
+        "screenX": 111,
+        "screenY": 694,
+        "windowNumber": 209,
+        "frontWindowNumber": 209,
+        "windowServerOwn": {
+          "requestedWindowNumber": 209,
+          "querySucceeded": true,
+          "found": true,
+          "resultCount": 1,
+          "windowNumber": 209,
+          "ownerPID": 31659,
+          "layer": 0,
+          "alpha": 1,
+          "ownedByCurrentProcess": true,
+          "onScreen": true,
+          "ownerName": "Mouse",
+          "bounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "windowServerTarget": {
+          "requestedWindowNumber": 209,
+          "querySucceeded": true,
+          "found": true,
+          "resultCount": 1,
+          "windowNumber": 209,
+          "ownerPID": 31659,
+          "layer": 0,
+          "alpha": 1,
+          "ownedByCurrentProcess": true,
+          "onScreen": true,
+          "ownerName": "Mouse",
+          "bounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "pressedMouseButtons": 0,
+        "contentX": 111,
+        "contentY": 663,
+        "insideContent": true,
+        "hasHit": true,
+        "ancestors": [
+          {
+            "className": "RenderWidgetHostViewCocoa",
+            "inMouseWindow": true,
+            "hidden": false,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          {
+            "className": "WebContentsViewCocoa",
+            "inMouseWindow": true,
+            "hidden": false,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          {
+            "className": "BridgedContentView",
+            "inMouseWindow": true,
+            "hidden": false,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          }
+        ]
+      }
+    },
+    "afterFocus": {
+      "windowFocused": false,
+      "webContentsFocused": false,
+      "windowVisible": true,
+      "keyWindow": false,
+      "mainWindow": false,
+      "keyWindowNumber": 263,
+      "mainWindowNumber": 263,
+      "pointer": {
+        "screenX": 61,
+        "screenY": 694,
+        "windowNumber": 209,
+        "frontWindowNumber": 209,
+        "windowServerOwn": {
+          "requestedWindowNumber": 209,
+          "querySucceeded": true,
+          "found": true,
+          "resultCount": 1,
+          "windowNumber": 209,
+          "ownerPID": 31659,
+          "layer": 0,
+          "alpha": 1,
+          "ownedByCurrentProcess": true,
+          "onScreen": true,
+          "ownerName": "Mouse",
+          "bounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "windowServerTarget": {
+          "requestedWindowNumber": 209,
+          "querySucceeded": true,
+          "found": true,
+          "resultCount": 1,
+          "windowNumber": 209,
+          "ownerPID": 31659,
+          "layer": 0,
+          "alpha": 1,
+          "ownedByCurrentProcess": true,
+          "onScreen": true,
+          "ownerName": "Mouse",
+          "bounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "pressedMouseButtons": 0,
+        "contentX": 61,
+        "contentY": 663,
+        "insideContent": true,
+        "hasHit": true,
+        "ancestors": [
+          {
+            "className": "RenderWidgetHostViewCocoa",
+            "inMouseWindow": true,
+            "hidden": false,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          {
+            "className": "WebContentsViewCocoa",
+            "inMouseWindow": true,
+            "hidden": false,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          },
+          {
+            "className": "BridgedContentView",
+            "inMouseWindow": true,
+            "hidden": false,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 677
+          }
+        ]
+      }
+    },
+    "beforeDOM": {
+      "focused": false,
+      "visibility": "visible",
+      "targetCurrent": true,
+      "bodyClass": "",
+      "rootClass": "",
+      "activeElement": {
+        "id": "",
+        "tag": "BODY"
+      },
+      "target": {
+        "id": "mouse-extensions-button",
+        "tag": "BUTTON"
+      },
+      "targetBounds": {
+        "x": 49,
+        "y": 652,
+        "width": 23,
+        "height": 22
+      },
+      "targetStyle": {
+        "display": "grid",
+        "visibility": "visible",
+        "opacity": "1",
+        "pointerEvents": "auto",
+        "zIndex": "auto",
+        "webkitAppRegion": "no-drag"
+      },
+      "elementAtPoint": {
+        "id": "",
+        "tag": "svg"
+      },
+      "settingsDialogOpen": false,
+      "settingsDialogModal": false,
+      "targetInSettings": false,
+      "model": {
+        "settingsOpen": false,
+        "flashOpen": false,
+        "libraryOpen": false,
+        "switching": false,
+        "desktopSliding": false
+      },
+      "settingsOverlayEnabled": true,
+      "overlaysActive": false
+    },
+    "afterDOM": {
+      "events": [
+        {
+          "type": "pointermove",
+          "at": 1796740100276,
+          "trusted": true,
+          "target": {
+            "id": "",
+            "tag": "IMG"
+          },
+          "matches": false,
+          "x": 111,
+          "y": 663,
+          "button": -1,
+          "buttons": 0,
+          "eventPhase": 1,
+          "defaultPrevented": false,
+          "defaultPreventedAtRead": false
+        }
+      ],
+      "dropped": 0,
+      "state": {
+        "focused": false,
+        "visibility": "visible",
+        "targetCurrent": true,
+        "bodyClass": "",
+        "rootClass": "",
+        "activeElement": {
+          "id": "",
+          "tag": "BODY"
+        },
+        "target": {
+          "id": "mouse-extensions-button",
+          "tag": "BUTTON"
+        },
+        "targetBounds": {
+          "x": 49,
+          "y": 652,
+          "width": 23,
+          "height": 22
+        },
+        "targetStyle": {
+          "display": "grid",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "auto",
+          "webkitAppRegion": "no-drag"
+        },
+        "elementAtPoint": {
+          "id": "",
+          "tag": "svg"
+        },
+        "settingsDialogOpen": false,
+        "settingsDialogModal": false,
+        "targetInSettings": false,
+        "model": {
+          "settingsOpen": false,
+          "flashOpen": false,
+          "libraryOpen": false,
+          "switching": false,
+          "desktopSliding": false
+        },
+        "settingsOverlayEnabled": true,
+        "overlaysActive": false
+      }
+    }
+  },
+  "priorGooglePopup": {
+    "pid": 31659,
+    "windowId": 3,
+    "parentWindowId": 2,
+    "ownerWebContentsId": 2,
+    "webContentsId": 6,
+    "sessionMatches": true,
+    "visible": true,
+    "bounds": {
+      "x": 99,
+      "y": 456,
+      "width": 420,
+      "height": 222
+    }
+  },
+  "popupDOMIdentity": {
+    "url": "chrome-extension://aapbdbdomjkkjkaonfhkkikfgjllcleb/popup.html",
+    "timeOrigin": 1796740099506.3,
+    "readyState": "complete",
+    "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "version": "2.0.18",
+    "bodyClass": "gtx-content"
+  },
+  "afterFailureDiagnostic": {
+    "startedAt": 1796740113133,
+    "finishedAt": 1796740113559,
+    "windowServer": {
+      "diagnosticOnly": true,
+      "afterFailure": true,
+      "permissionRequested": false,
+      "pid": 31659,
+      "windowNumber": 209,
+      "mediaSourceId": "window:209:0",
+      "windowBounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "display": {
+        "id": 1,
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "scaleFactor": 1
+      },
+      "images": [
+        {
+          "name": "notebook-write-failure-display.png",
+          "source": "macOS screencapture of primary CI display",
+          "diagnosticOnly": true,
+          "startedAt": 1796740113147,
+          "size": 140405,
+          "sha256": "6e3697109af6eaef87f669c1125d04d703479d1595faa2afc0b1b1afc1839dda",
+          "width": 1024,
+          "height": 768,
+          "completedAt": 1796740113407
+        },
+        {
+          "name": "notebook-write-failure-window.png",
+          "source": "macOS screencapture of owned NSWindow",
+          "diagnosticOnly": true,
+          "startedAt": 1796740113407,
+          "size": 78611,
+          "sha256": "0bde65bae4e154f9a49bf70cee57156147da426cb1d0dee5afafa73a3462b4d5",
+          "width": 1024,
+          "height": 677,
+          "completedAt": 1796740113536
+        }
+      ]
+    },
+    "windowFocused": true,
+    "webContentsFocused": true,
+    "outerLastInputSelector": ".pane.active .page-slot"
+  },
+  "samplerComparison": {
+    "source18": {
+      "original": "/mouse65-artifacts/source18/notebook-early/files/tools64-controls.json",
+      "bytes": 10258036,
+      "sha256": "931cede917ea1b6a3b000c156bd8a5262d82525e9b276065aeb26509830a84c8",
+      "source": {
+        "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "runId": "48056171123",
+        "attempt": "1"
+      },
+      "pid": 27542,
+      "failure": {
+        "name": "Error",
+        "message": "Tools64 timeout: native sampled color restored settings and released its visible helper",
+        "stack": "Error: Tools64 timeout: native sampled color restored settings and released its visible helper\n    at until (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-tools-smoke.cjs:15:217)\n    at async selectNativeSampler (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-appearance-smoke.cjs:126:19)\n    at async appearanceSmoke (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-appearance-smoke.cjs:231:4)\n    at async tools64 (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-tools-smoke.cjs:81:3)\n    at async notebookSmoke (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-notebook-smoke.cjs:165:34)\n    at async /Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:406:105"
+      },
+      "appearancePassed": false,
+      "extensionsRecorded": false,
+      "samples": [
+        {
+          "theme": "dark",
+          "selectionPassed": true,
+          "cancelPassed": true,
+          "releasedInputPassed": true,
+          "callback": {
+            "at": 1796732460472,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796732460459.5718,
+              "active": false,
+              "completion": {
+                "requestSerial": 1,
+                "completedSerial": 1,
+                "disposition": "selected",
+                "at": 1796732460375.034
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "lastObserved": {
+            "at": 1796732460610,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796732460596.869,
+              "active": false,
+              "completion": {
+                "requestSerial": 1,
+                "completedSerial": 1,
+                "disposition": "selected",
+                "at": 1796732460375.034
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "after": {
+            "at": 1796732460610,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796732460596.869,
+              "active": false,
+              "completion": {
+                "requestSerial": 1,
+                "completedSerial": 1,
+                "disposition": "selected",
+                "at": 1796732460375.034
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          }
+        },
+        {
+          "theme": "light",
+          "selectionPassed": false,
+          "cancelPassed": null,
+          "releasedInputPassed": null,
+          "callback": {
+            "at": 1796732469767,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796732469760.3281,
+              "active": false,
+              "completion": {
+                "requestSerial": 3,
+                "completedSerial": 3,
+                "disposition": "selected",
+                "at": 1796732469720.605
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [
+              {
+                "windowNumber": 131,
+                "ownerPID": 28887,
+                "ownerName": null,
+                "onScreen": true,
+                "bounds": {
+                  "x": 27,
+                  "y": 132,
+                  "width": 122,
+                  "height": 122
+                }
+              }
+            ],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "lastObserved": {
+            "at": 1796732484708,
+            "color": null,
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796732484702.6028,
+              "active": false,
+              "completion": {
+                "requestSerial": 3,
+                "completedSerial": 3,
+                "disposition": "selected",
+                "at": 1796732469720.605
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [
+              {
+                "windowNumber": 131,
+                "ownerPID": 28887,
+                "ownerName": null,
+                "onScreen": true,
+                "bounds": {
+                  "x": 27,
+                  "y": 132,
+                  "width": 122,
+                  "height": 122
+                }
+              }
+            ],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "after": null
+        }
+      ]
+    },
+    "source19": {
+      "original": "/tmp/mouse65-source19-notebook-triage-20261208/files/tools64-controls.json",
+      "bytes": 12693016,
+      "sha256": "43d39d9ba553880e709719442f7928427041c76fc2a1dd139854d185fdc90db7",
+      "source": {
+        "sha": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+        "runId": "48077834775",
+        "attempt": "1"
+      },
+      "pid": 31659,
+      "failure": {
+        "name": "Error",
+        "message": "Account fixture timeout: account trusted native pointer #mouse-extensions-button",
+        "stack": "Error: Account fixture timeout: account trusted native pointer #mouse-extensions-button\n    at timeout (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:563:28)\n    at Timeout.<anonymous> (/Users/runner/work/_temp/mouse62-notebook-cxqhb67y/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-645-account-smoke.cjs:570:70)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)"
+      },
+      "appearancePassed": true,
+      "extensionsRecorded": true,
+      "samples": [
+        {
+          "theme": "dark",
+          "selectionPassed": true,
+          "cancelPassed": true,
+          "releasedInputPassed": true,
+          "callback": {
+            "at": 1796740085787,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796740085759.722,
+              "active": false,
+              "completion": {
+                "requestSerial": 1,
+                "completedSerial": 1,
+                "disposition": "selected",
+                "at": 1796740085685.4692
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "lastObserved": {
+            "at": 1796740085901,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796740085886.6128,
+              "active": false,
+              "completion": {
+                "requestSerial": 1,
+                "completedSerial": 1,
+                "disposition": "selected",
+                "at": 1796740085685.4692
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "after": {
+            "at": 1796740085901,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796740085886.6128,
+              "active": false,
+              "completion": {
+                "requestSerial": 1,
+                "completedSerial": 1,
+                "disposition": "selected",
+                "at": 1796740085685.4692
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          }
+        },
+        {
+          "theme": "light",
+          "selectionPassed": true,
+          "cancelPassed": true,
+          "releasedInputPassed": true,
+          "callback": {
+            "at": 1796740094953,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796740094940.409,
+              "active": false,
+              "completion": {
+                "requestSerial": 3,
+                "completedSerial": 3,
+                "disposition": "selected",
+                "at": 1796740094884.56
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "lastObserved": {
+            "at": 1796740095033,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796740095025.88,
+              "active": false,
+              "completion": {
+                "requestSerial": 3,
+                "completedSerial": 3,
+                "disposition": "selected",
+                "at": 1796740094884.56
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          },
+          "after": {
+            "at": 1796740095033,
+            "color": "#397AC5",
+            "settings": {
+              "open": true,
+              "picking": false,
+              "visibility": "visible"
+            },
+            "native": {
+              "colorSamplerActive": false,
+              "appActive": true,
+              "keyWindow": true
+            },
+            "presentation": {
+              "at": 1796740095025.88,
+              "active": false,
+              "completion": {
+                "requestSerial": 3,
+                "completedSerial": 3,
+                "disposition": "selected",
+                "at": 1796740094884.56
+              },
+              "helpersQuerySucceeded": true,
+              "helpersTruncated": false,
+              "helperCount": null
+            },
+            "helpers": [],
+            "presentationKeys": [
+              "pid",
+              "windowNumber",
+              "at",
+              "active",
+              "captureAlreadyAllowed",
+              "completion",
+              "point",
+              "ownBounds",
+              "pointer",
+              "target",
+              "expectedBundlePath",
+              "expectedExecutablePath",
+              "appKitBundleIdentifier",
+              "appKitExecutablePath",
+              "expectedBundleIdentifier",
+              "appKitBundlePath",
+              "expectedExecutableExists",
+              "expectedResourceWithinAppKit",
+              "helpersQuerySucceeded",
+              "helpersTruncated",
+              "helpers"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "factualMainHandoff": "46a26999bfd67b2735ba2d344fcc54d1ae7da65d",
+  "confirmed": "The trusted pointer prerequisite for the owner extensions button timed out; no click receipt was completed. The owner shell stayed non-key/non-focused during that failed prerequisite after an observed real Google popup. Both Source19 sampler themes completed their existing selection/cancellation/released-input checks.",
+  "limits": [
+    "No direct native-window263 to BrowserWindow3 mapping is recorded in this raw projection.",
+    "After-failure diagnostics are later than the failed pointer window and show restored owner focus; they do not replace before/after input observations.",
+    "Actual application log extension warnings are preserved but are not causally bound to the pointer timeout.",
+    "No deterministic root cause or runtime repair is claimed by these observations alone.",
+    "Source18 sampler failure remains historical; its cause is not transferred to Source19.",
+    "Source/callback chain and bootstrap reviews are separately assigned; no code, guard, deadline, test or CI change made."
+  ]
+}
