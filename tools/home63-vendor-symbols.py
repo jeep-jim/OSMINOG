@@ -148,7 +148,7 @@ def collect(output):
         need(command(['adb', 'shell', 'id', '-u'], limit=128).strip() == b'2000', 'Guest capture requires the ordinary shell UID')
         receipt['guestShellUid'] = 2000
         emulator = str(Path(os.environ['ANDROID_HOME']) / 'emulator/emulator')
-        save('emulator-version.txt', command([emulator, '-version'], limit=16384))
+        save('emulator-version.txt', command([emulator, '-no-window', '-version'], limit=16384))
         save('readelf-version.txt', command(['readelf', '--version'], limit=16384))
         save('guest-kernel.txt', command(['adb', 'shell', 'uname', '-a'], limit=4096))
         receipt['guestBootTransport'] = command(['adb', 'shell', 'getprop', 'ro.boot.hardware.gltransport'], limit=128).decode().strip()
