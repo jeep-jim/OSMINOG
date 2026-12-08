@@ -125,6 +125,86 @@ def child_env(extra=None):
     return env
 
 
+def emit_build_resources(started, sample, point, line_start=True):
+    """Best-effort host and cgroup mount-root counters; stdout only, never a build gate."""
+    try:
+        if not 0 <= sample < 724:
+            return False
+        errors = {}
+
+        def read_metric(path, limit):
+            with open(path, "rb") as stream:
+                value = stream.read(limit + 1)
+            if len(value) > limit:
+                raise ValueError("Metric exceeds byte limit")
+            return value.decode("ascii")
+
+        def number(value):
+            if re.fullmatch(r"[0-9]{1,20}", value) is None:
+                raise ValueError("Metric is not a bounded integer")
+            result = int(value)
+            if result > 2**64 - 1:
+                raise ValueError("Metric exceeds integer limit")
+            return result
+
+        def failed(key, error):
+            errors[key] = type(error).__name__[:64]
+
+        memory = {}
+        try:
+            lines = read_metric("/proc/meminfo", 16384).splitlines()
+            for key in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
+                try:
+                    matches = [line.split() for line in lines if line.startswith(key + ":")]
+                    if len(matches) != 1 or len(matches[0]) != 3 or matches[0][2] != "kB":
+                        raise ValueError("Metric missing or malformed")
+                    value = number(matches[0][1]) * 1024
+                    if value > 2**64 - 1:
+                        raise ValueError("Metric exceeds integer limit")
+                    memory[key] = value
+                except Exception as error:
+                    failed("meminfo." + key, error)
+        except Exception as error:
+            failed("meminfo", error)
+
+        cgroup = {}
+        for key in ("memory.current", "memory.peak", "memory.max"):
+            try:
+                cgroup[key] = number(read_metric("/sys/fs/cgroup/" + key, 128).strip())
+            except Exception as error:
+                failed("cgroup." + key, error)
+        try:
+            events = {}
+            for line in read_metric("/sys/fs/cgroup/memory.events", 4096).splitlines():
+                parts = line.split()
+                if not parts or parts[0] not in ("low", "high", "max", "oom", "oom_kill", "oom_group_kill"):
+                    continue
+                if len(parts) != 2 or parts[0] in events:
+                    raise ValueError("Event metric malformed")
+                events[parts[0]] = number(parts[1])
+            if not events:
+                raise ValueError("Event metrics unavailable")
+            cgroup["memory.events"] = events
+        except Exception as error:
+            failed("cgroup.memory.events", error)
+
+        row = {"sample": sample + 1, "point": point, "utc": utc(),
+               "elapsedSeconds": round(time.monotonic() - started, 6),
+               "meminfoBytes": memory, "cgroupV2MountRoot": cgroup, "errors": errors}
+        prefix = "" if line_start else "\n"
+        line = prefix + "MOUSE_BUILD_RESOURCES " + json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n"
+        if len(line.encode("ascii")) > 4096:
+            row = {key: row[key] for key in ("sample", "point", "utc", "elapsedSeconds")}
+            row["errors"] = {"observer": "RecordTooLarge"}
+            line = prefix + "MOUSE_BUILD_RESOURCES " + json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n"
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        return True
+    except Exception:
+        # Observation or stdout failure must not replace the original child outcome.
+        return False
+
+
 def command(argv, cwd, evidence, label, timeout=None, extra=None):
     timeout = timeout or {"build": 10800 if abi() != "fat" else 1800, "bootstrap": 2100,
                           "git-fetch": 1500, "dependency-preflight": 900,
@@ -133,6 +213,11 @@ def command(argv, cwd, evidence, label, timeout=None, extra=None):
     record = {"argv": list(map(str, argv)), "startedAtUtc": utc(), "finished": False, "timeoutSeconds": timeout}
     write_json(evidence / ("phase-" + label + ".json"), record)
     print("Running " + shlex.join(list(map(str, argv))), flush=True)
+    observe_resources = label == "build" and abi() != "fat"
+    resource_samples, resource_next, resource_line_start = 0, started + 15.0, True
+    if observe_resources:
+        emit_build_resources(started, resource_samples, "before")
+        resource_samples += 1
     process = subprocess.Popen(argv, cwd=cwd, env=child_env(extra), stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     size, error = 0, None
@@ -141,6 +226,11 @@ def command(argv, cwd, evidence, label, timeout=None, extra=None):
             selector.register(process.stdout, selectors.EVENT_READ)
             while selector.get_map():
                 require(time.monotonic() - started < timeout, "Phase deadline exceeded: " + label)
+                if observe_resources and resource_samples < 723 and time.monotonic() >= resource_next:
+                    if emit_build_resources(started, resource_samples, "during", resource_line_start):
+                        resource_line_start = True
+                    resource_samples += 1
+                    resource_next = time.monotonic() + 15.0
                 for key, _ in selector.select(1):
                     chunk = os.read(key.fileobj.fileno(), 65536)
                     if not chunk:
@@ -152,6 +242,8 @@ def command(argv, cwd, evidence, label, timeout=None, extra=None):
                     log.flush()
                     sys.stdout.buffer.write(chunk)
                     sys.stdout.buffer.flush()
+                    if observe_resources:
+                        resource_line_start = chunk.endswith(b"\n")
             result = process.wait(timeout=10)
         require(result == 0, "Phase failed: " + label)
     except Exception as failure:
@@ -165,6 +257,8 @@ def command(argv, cwd, evidence, label, timeout=None, extra=None):
                 process.wait(timeout=5)
     finally:
         process.stdout.close()
+        if observe_resources and resource_samples < 724:
+            emit_build_resources(started, resource_samples, "after", resource_line_start)
         record.update(finished=True, exitCode=process.poll(), finishedAtUtc=utc(),
                       elapsedSeconds=time.monotonic() - started, logBytes=size,
                       wrapperFailure=None if error is None else type(error).__name__)
@@ -254,7 +348,7 @@ def bootstrap(source, state, evidence):
 
 def build(source, state, evidence):
     assert_source(source, True)
-    command(["./mach", "--no-interactive", "build", "-j2"], source, evidence, "build")
+    command(["./mach", "--no-interactive", "build", "-j1" if abi() != "fat" else "-j2"], source, evidence, "build")
     assert_source(source, True)
     resources(evidence, "after-build")
 

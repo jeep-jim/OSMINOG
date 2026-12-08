@@ -1,5 +1,4 @@
-# Retry one full cohort after run48053554676 ARM64 runner shutdown/exit143; engine, config and flags unchanged.
-# Full cohort recovery after run48041467761 ARM64 failed without terminal logs; recipe unchanged.
+# Native j1, owned 16 GiB swap and bounded memory observations after runner shutdowns.
 name: Mouse Android63 whole Gecko production candidate
 'on':
   push:
@@ -72,7 +71,7 @@ jobs:
                 assert path.is_absolute() and '\n' not in value and '\r' not in value
                 output.write(f'{key}={value}\n')
         PY_PATHS
-    - name: Enable owned 4 GiB swap
+    - name: Enable owned 16 GiB swap
       timeout-minutes: 2
       shell: bash
       run: |-
@@ -113,8 +112,8 @@ jobs:
         require(raw_root.is_absolute() and raw_root == temp_root and temp_root.is_dir()
                 and not raw_root.is_symlink() and not any(c.isspace() or c == chr(92) for c in str(temp_root)),
                 'Canonical owned RUNNER_TEMP directory required')
-        swap_file = temp_root / 'mouse-gecko-production-owned-swap-4g'
-        size = 4 * 1024**3
+        swap_file = temp_root / 'mouse-gecko-production-owned-swap-16g'
+        size = 16 * 1024**3
         page_size = os.sysconf('SC_PAGE_SIZE')
         require(size % page_size == 0 and page_size >= 1024, 'Unexpected system page size')
         before = active_swaps()
@@ -148,9 +147,9 @@ jobs:
         verify_owned_file(size)
         after = active_swaps()
         after_total = swap_total_bytes()
-        # Linux reserves one page for the swap header; the file itself is exactly 4 GiB.
+        # Linux reserves one page for the swap header; the file itself is exactly 16 GiB.
         usable = size - page_size
-        require(after.get(str(swap_file)) == ('file', usable), 'Owned 4 GiB swap is not active at the expected usable capacity')
+        require(after.get(str(swap_file)) == ('file', usable), 'Owned 16 GiB swap is not active at the expected usable capacity')
         require(all(after.get(name) == row for name, row in before.items()), 'Existing active swap entries changed')
         require(after_total >= before_total + usable, 'Kernel SwapTotal did not increase by the owned usable capacity')
         print(json.dumps({'ownedSwapFile': str(swap_file), 'fileBytes': size, 'mode': '0600',
@@ -182,7 +181,7 @@ jobs:
         path: ${{ runner.temp }}/mouse-gecko-production-evidence
         if-no-files-found: error
         retention-days: 14
-    - name: Compile the whole native GeckoView with j2
+    - name: Compile the whole native GeckoView with j1 and memory observations
       timeout-minutes: 180
       run: python3 desktop/home-android/gecko-production/produce.py build
     - name: Complete upstream stage-package and stripping
@@ -258,7 +257,7 @@ jobs:
                 assert path.is_absolute() and '\n' not in value and '\r' not in value
                 output.write(f'{key}={value}\n')
         PY_PATHS
-    - name: Enable owned 4 GiB swap
+    - name: Enable owned 16 GiB swap
       timeout-minutes: 2
       shell: bash
       run: |-
@@ -299,8 +298,8 @@ jobs:
         require(raw_root.is_absolute() and raw_root == temp_root and temp_root.is_dir()
                 and not raw_root.is_symlink() and not any(c.isspace() or c == chr(92) for c in str(temp_root)),
                 'Canonical owned RUNNER_TEMP directory required')
-        swap_file = temp_root / 'mouse-gecko-production-owned-swap-4g'
-        size = 4 * 1024**3
+        swap_file = temp_root / 'mouse-gecko-production-owned-swap-16g'
+        size = 16 * 1024**3
         page_size = os.sysconf('SC_PAGE_SIZE')
         require(size % page_size == 0 and page_size >= 1024, 'Unexpected system page size')
         before = active_swaps()
@@ -334,9 +333,9 @@ jobs:
         verify_owned_file(size)
         after = active_swaps()
         after_total = swap_total_bytes()
-        # Linux reserves one page for the swap header; the file itself is exactly 4 GiB.
+        # Linux reserves one page for the swap header; the file itself is exactly 16 GiB.
         usable = size - page_size
-        require(after.get(str(swap_file)) == ('file', usable), 'Owned 4 GiB swap is not active at the expected usable capacity')
+        require(after.get(str(swap_file)) == ('file', usable), 'Owned 16 GiB swap is not active at the expected usable capacity')
         require(all(after.get(name) == row for name, row in before.items()), 'Existing active swap entries changed')
         require(after_total >= before_total + usable, 'Kernel SwapTotal did not increase by the owned usable capacity')
         print(json.dumps({'ownedSwapFile': str(swap_file), 'fileBytes': size, 'mode': '0600',
@@ -368,7 +367,7 @@ jobs:
         path: ${{ runner.temp }}/mouse-gecko-production-evidence
         if-no-files-found: error
         retention-days: 14
-    - name: Compile the whole native GeckoView with j2
+    - name: Compile the whole native GeckoView with j1 and memory observations
       timeout-minutes: 180
       run: python3 desktop/home-android/gecko-production/produce.py build
     - name: Complete upstream stage-package and stripping
@@ -444,7 +443,7 @@ jobs:
                 assert path.is_absolute() and '\n' not in value and '\r' not in value
                 output.write(f'{key}={value}\n')
         PY_PATHS
-    - name: Enable owned 4 GiB swap
+    - name: Enable owned 16 GiB swap
       timeout-minutes: 2
       shell: bash
       run: |-
@@ -485,8 +484,8 @@ jobs:
         require(raw_root.is_absolute() and raw_root == temp_root and temp_root.is_dir()
                 and not raw_root.is_symlink() and not any(c.isspace() or c == chr(92) for c in str(temp_root)),
                 'Canonical owned RUNNER_TEMP directory required')
-        swap_file = temp_root / 'mouse-gecko-production-owned-swap-4g'
-        size = 4 * 1024**3
+        swap_file = temp_root / 'mouse-gecko-production-owned-swap-16g'
+        size = 16 * 1024**3
         page_size = os.sysconf('SC_PAGE_SIZE')
         require(size % page_size == 0 and page_size >= 1024, 'Unexpected system page size')
         before = active_swaps()
@@ -520,9 +519,9 @@ jobs:
         verify_owned_file(size)
         after = active_swaps()
         after_total = swap_total_bytes()
-        # Linux reserves one page for the swap header; the file itself is exactly 4 GiB.
+        # Linux reserves one page for the swap header; the file itself is exactly 16 GiB.
         usable = size - page_size
-        require(after.get(str(swap_file)) == ('file', usable), 'Owned 4 GiB swap is not active at the expected usable capacity')
+        require(after.get(str(swap_file)) == ('file', usable), 'Owned 16 GiB swap is not active at the expected usable capacity')
         require(all(after.get(name) == row for name, row in before.items()), 'Existing active swap entries changed')
         require(after_total >= before_total + usable, 'Kernel SwapTotal did not increase by the owned usable capacity')
         print(json.dumps({'ownedSwapFile': str(swap_file), 'fileBytes': size, 'mode': '0600',
@@ -554,7 +553,7 @@ jobs:
         path: ${{ runner.temp }}/mouse-gecko-production-evidence
         if-no-files-found: error
         retention-days: 14
-    - name: Compile the whole native GeckoView with j2
+    - name: Compile the whole native GeckoView with j1 and memory observations
       timeout-minutes: 180
       run: python3 desktop/home-android/gecko-production/produce.py build
     - name: Complete upstream stage-package and stripping

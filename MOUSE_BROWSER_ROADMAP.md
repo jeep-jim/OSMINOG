@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-Меню c10: 4 viewport PASS. e010/48053554676/1: ARM64 shutdown/143, причина неизвестна. Full3ABI retry PENDING; engine/config/flags прежние. [Статус](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md). Full24/signed662→663/publish pending.
+Меню c10: 4 viewport PASS.80b:ARMv7 shutdown/143, причина неизвестна. Новый build:j1/swap16GiB/метрики RAM — pending. [Статус](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md).24/signed662→663/publish pending.
 
 ## Android62 — опубликован
 

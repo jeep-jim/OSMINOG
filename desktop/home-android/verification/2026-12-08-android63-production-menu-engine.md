@@ -70,6 +70,16 @@ Producer `e01005b146adba641b4b3e7215e5b7b132e9e7e5`, [run48053554676/1](https://
 
 Решение — один полный инфраструктурный повтор с точно прежними engine/source/patch/config/versions/flags, настройкой swap и всеми gates. Для push-trigger добавлен только комментарий workflow; после его удаления весь файл побайтно равен e010. Все recipe files остаются прежними. Повтор PENDING: будущие commit SHA, run/attempt и новый общий BuildID ещё не наблюдались и здесь не задаются. Нужны все пять успешных jobs одного нового cohort; ABI из разных runs/attempts не смешиваются. Это повтор исполнения, не доказанное устранение причины.
 
+## Консервативный режим исполнения после повторного shutdown80b
+
+В [run48060513264/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48060513264), source `80b71815ac725dad5356484c340e1aa26f60ac2c`, BuildID `20261208123635`, ARMv7 job147460114605 завершил compile step в 13:05:08 UTC 08.12.2026 с сообщением runner shutdown signal и exit143. С начала compile прошло1282с при лимите10800с. Original log:1565031B, SHA256 `717491ea1ca36fffda31a7d2970756910a99cf72c2d74cd3225d59271fbf34ee`, `/workspace/scratch/90d2cc84fff8/gecko-production-80b71815-armv7-shutdown.log`. Источник сигнала остаётся неизвестным; нехватка памяти не доказана. Прежние e010 ARM64/x86 shutdown предшествовали его замене; они сохранены отдельно в [документе продолжения](../../../docs/desktop/2026-12-08-android63-continuation.md).
+
+Следующий полный запуск уменьшает параллельность native compile с2 до1 и увеличивает собственный swap-файл с4 до16GiB на тех же disposable workers. Порог фактически свободного диска30GiB и памяти12GiB, сохранение существующей подкачки, guards собственного файла и проверка фактической активации остаются обязательными. Это изменение режима исполнения, не установленное исправление причины shutdown.
+
+Wrapper добавляет ограниченные по частоте и объёму наблюдения памяти только в native build stdout: доступная RAM/подкачка и, когда доступны, cgroupv2 counters. Недоступные показатели маркируются ошибкой чтения; они не подменяют результат компиляции. Child/session/signal handling, phase schema, лимиты времени и объёма compiler log сохраняются; fat build не получает новый режим native parallelism. Дополнительных файлов в финальном Maven package нет.
+
+Upstream engine source/tree, трёхстрочная RGBA patch, compiler optimization/configuration/reference и выпускные gates прежние. Новый wrapper входит в actual recipe hashes; существующие receiver8fe и assembler1419 проверяют новый фактический pin без изменения downstream-кода. Новый source/run/BuildID ещё PENDING; полный24/signed662→663/publish также PENDING. Нужны все5 успешных jobs и3ABI одного source/run/attempt. Сохранённые прежние prebuild observations не являются новым native PASS.
+
 ## Оставшаяся приёмка
 
 Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.
