@@ -1,0 +1,1969 @@
+Mouse unit test files: 19
+Mouse unit batch: 19 files, concurrency 4
+TAP version 13
+# Subtest: verified native file lifecycle reaches the common shelf, counts completion once and never exposes staging paths
+ok 1 - verified native file lifecycle reaches the common shelf, counts completion once and never exposes staging paths
+  ---
+  duration_ms: 2.4304
+  type: 'test'
+  ...
+# Subtest: instant recovery export triggers the same completion/bounce counter and interrupted receives do not
+ok 2 - instant recovery export triggers the same completion/bounce counter and interrupted receives do not
+  ---
+  duration_ms: 0.5295
+  type: 'test'
+  ...
+# Subtest: a resumed native transfer can complete after its interruption indicator expires
+ok 3 - a resumed native transfer can complete after its interruption indicator expires
+  ---
+  duration_ms: 0.6499
+  type: 'test'
+  ...
+# Subtest: invalid or private-boundary native events cannot forge a completed file
+ok 4 - invalid or private-boundary native events cannot forge a completed file
+  ---
+  duration_ms: 0.7486
+  type: 'test'
+  ...
+# Subtest: Port, Files and main inbox share one account-scoped status read and presence without sharing mutable replies
+ok 5 - Port, Files and main inbox share one account-scoped status read and presence without sharing mutable replies
+  ---
+  duration_ms: 5.2887
+  type: 'test'
+  ...
+# Subtest: a mutation invalidates a pending earlier list and an account change rejects the old result
+ok 6 - a mutation invalidates a pending earlier list and an account change rejects the old result
+  ---
+  duration_ms: 1.5262
+  type: 'test'
+  ...
+# Subtest: each connection mutation clears the shared read cache and failed reads are not treated as empty inboxes
+ok 7 - each connection mutation clears the shared read cache and failed reads are not treated as empty inboxes
+  ---
+  duration_ms: 1.1231
+  type: 'test'
+  ...
+# Subtest: native account transport allows exact base64url request IDs but no broader underscore or arbitrary route
+ok 8 - native account transport allows exact base64url request IDs but no broader underscore or arbitrary route
+  ---
+  duration_ms: 38.5416
+  type: 'test'
+  ...
+# Subtest: main inbox shows only verified summaries and explicit open/decline actions never accept or capture
+ok 9 - main inbox shows only verified summaries and explicit open/decline actions never accept or capture
+  ---
+  duration_ms: 4.3142
+  type: 'test'
+  ...
+# Subtest: privacy revocation discards an in-flight inbox and clears the main renderer before its late reply
+ok 10 - privacy revocation discards an in-flight inbox and clears the main renderer before its late reply
+  ---
+  duration_ms: 0.8294
+  type: 'test'
+  ...
+# Subtest: concurrent main refreshes share one read and an unavailable server is an explicit failed state
+ok 11 - concurrent main refreshes share one read and an unavailable server is an explicit failed state
+  ---
+  duration_ms: 0.9248
+  type: 'test'
+  ...
+# Subtest: native inbox hides legacy screen requests and never exposes their invitation fragment
+ok 12 - native inbox hides legacy screen requests and never exposes their invitation fragment
+  ---
+  duration_ms: 0.4874
+  type: 'test'
+  ...
+# Subtest: canonical connection transcripts are shared byte-for-byte with the Android vector
+ok 13 - canonical connection transcripts are shared byte-for-byte with the Android vector
+  ---
+  duration_ms: 3.3049
+  type: 'test'
+  ...
+# Subtest: signed files/send request and signed acceptance bind both devices and persist encrypted receipts
+ok 14 - signed files/send request and signed acceptance bind both devices and persist encrypted receipts
+  ---
+  duration_ms: 345.4029
+  type: 'test'
+  ...
+# Subtest: signed files/receive request and signed acceptance bind both devices and persist encrypted receipts
+ok 15 - signed files/receive request and signed acceptance bind both devices and persist encrypted receipts
+  ---
+  duration_ms: 428.1346
+  type: 'test'
+  ...
+# Subtest: signed screen/send request and signed acceptance bind both devices and persist encrypted receipts
+ok 16 - signed screen/send request and signed acceptance bind both devices and persist encrypted receipts
+  ---
+  duration_ms: 277.684
+  type: 'test'
+  ...
+# Subtest: server acceptance without a device signature and cross-purpose/cross-request signed replies cannot start a connection
+ok 17 - server acceptance without a device signature and cross-purpose/cross-request signed replies cannot start a connection
+  ---
+  duration_ms: 269.68
+  type: 'test'
+  ...
+# Subtest: lost create and decision responses retry the exact encrypted bytes after native restart
+ok 18 - lost create and decision responses retry the exact encrypted bytes after native restart
+  ---
+  duration_ms: 259.0407
+  type: 'test'
+  ...
+# Subtest: request creation requires fresh purpose capability and acceptance must use the right surface and owned invite
+ok 19 - request creation requires fresh purpose capability and acceptance must use the right surface and owned invite
+  ---
+  duration_ms: 222.5595
+  type: 'test'
+  ...
+# Subtest: lost final finish-ok with real durable files survives both process stores reopening and retransmits zero payload
+ok 20 - lost final finish-ok with real durable files survives both process stores reopening and retransmits zero payload
+  ---
+  duration_ms: 581.7207
+  type: 'test'
+  ...
+# Subtest: manifest canonical bytes and validation agree with privileged file layer
+ok 21 - manifest canonical bytes and validation agree with privileged file layer
+  ---
+  duration_ms: 2.9572
+  type: 'test'
+  ...
+# Subtest: no content is read or sent until both approvals and destination consent resolve
+ok 22 - no content is read or sent until both approvals and destination consent resolve
+  ---
+  duration_ms: 25.7813
+  type: 'test'
+  ...
+# Subtest: four outstanding disk blocks bound memory and ACK waits for durable write receipt
+ok 23 - four outstanding disk blocks bound memory and ACK waits for durable write receipt
+  ---
+  duration_ms: 83.2268
+  type: 'test'
+  ...
+# Subtest: resume starts at confirmed offset and still verifies final file and empty file
+ok 24 - resume starts at confirmed offset and still verifies final file and empty file
+  ---
+  duration_ms: 29.6908
+  type: 'test'
+  ...
+# Subtest: a batch of 17 small files pipelines at most four files without dropping durable checks
+ok 25 - a batch of 17 small files pipelines at most four files without dropping durable checks
+  ---
+  duration_ms: 231.1932
+  type: 'test'
+  ...
+# Subtest: out-of-order file acknowledgements are refused during a pipelined batch
+ok 26 - out-of-order file acknowledgements are refused during a pipelined batch
+  ---
+  duration_ms: 2.6479
+  type: 'test'
+  ...
+# Subtest: empty folders finish without content frames or synthetic files
+ok 27 - empty folders finish without content frames or synthetic files
+  ---
+  duration_ms: 1.8711
+  type: 'test'
+  ...
+# Subtest: manifest and resume inventories use bounded pages even for thousands of entries
+ok 28 - manifest and resume inventories use bounded pages even for thousands of entries
+  ---
+  duration_ms: 66.954
+  type: 'test'
+  ...
+# Subtest: premature binary content is rejected before any native write
+ok 29 - premature binary content is rejected before any native write
+  ---
+  duration_ms: 1.6671
+  type: 'test'
+  ...
+# Subtest: tampered block is rejected before write and does not receive ACK
+ok 30 - tampered block is rejected before write and does not receive ACK
+  ---
+  duration_ms: 2.9127
+  type: 'test'
+  ...
+# Subtest: unexpected durable offset never becomes a sender ACK
+ok 31 - unexpected durable offset never becomes a sender ACK
+  ---
+  duration_ms: 1.7084
+  type: 'test'
+  ...
+# Subtest: full-file checksum failure prevents completion even after valid block ACKs
+ok 32 - full-file checksum failure prevents completion even after valid block ACKs
+  ---
+  duration_ms: 3.4047
+  type: 'test'
+  ...
+# Subtest: long source hash, receiver hash and finish are not limited by block ACK timeout
+ok 33 - long source hash, receiver hash and finish are not limited by block ACK timeout
+  ---
+  duration_ms: 509.256
+  type: 'test'
+  ...
+# Subtest: backpressure waits below configured high watermark and releases on low event
+ok 34 - backpressure waits below configured high watermark and releases on low event
+  ---
+  duration_ms: 1.8405
+  type: 'test'
+  ...
+# Subtest: disconnect during backpressure rejects wait and preserves resumable state through pause
+ok 35 - disconnect during backpressure rejects wait and preserves resumable state through pause
+  ---
+  duration_ms: 1.8317
+  type: 'test'
+  ...
+# Subtest: resume offsets reject gaps, duplicate ids, overflows and unaligned positions
+ok 36 - resume offsets reject gaps, duplicate ids, overflows and unaligned positions
+  ---
+  duration_ms: 0.4137
+  type: 'test'
+  ...
+# Subtest: direct-route evidence requires selected successful pair and both direct candidates
+ok 37 - direct-route evidence requires selected successful pair and both direct candidates
+  ---
+  duration_ms: 0.4999
+  type: 'test'
+  ...
+# Subtest: the real Flash renderer fixture starts with both LF and Windows CRLF source files
+ok 38 - the real Flash renderer fixture starts with both LF and Windows CRLF source files
+  ---
+  duration_ms: 205.8372
+  type: 'test'
+  ...
+# Subtest: Flash exposes only Send and Receive and starts without any Home Share runtime
+ok 39 - Flash exposes only Send and Receive and starts without any Home Share runtime
+  ---
+  duration_ms: 81.6255
+  type: 'test'
+  ...
+# Subtest: file and folder controls remain separate; closing a session clears its draft through bounded native actions
+ok 40 - file and folder controls remain separate; closing a session clears its draft through bounded native actions
+  ---
+  duration_ms: 220.4256
+  type: 'test'
+  ...
+# Subtest: saved contacts trigger fresh device discovery and can be removed without sending or accepting files
+ok 41 - saved contacts trigger fresh device discovery and can be removed without sending or accepting files
+  ---
+  duration_ms: 184.0729
+  type: 'test'
+  ...
+# Subtest: paused and completed transfer rows offer record deletion without resuming a connection
+ok 42 - paused and completed transfer rows offer record deletion without resuming a connection
+  ---
+  duration_ms: 126.8143
+  type: 'test'
+  ...
+# Subtest: a native receiver retains its service after durable completion until the sender closes after finish-ok
+ok 43 - a native receiver retains its service after durable completion until the sender closes after finish-ok
+  ---
+  duration_ms: 94.7594
+  type: 'test'
+  ...
+# Subtest: a native sender releases only its completed source capability; legacy desktop receives no new bridge operation
+ok 44 - a native sender releases only its completed source capability; legacy desktop receives no new bridge operation
+  ---
+  duration_ms: 155.6596
+  type: 'test'
+  ...
+# Subtest: opening a subsequent session waits for the completed native capability to be released
+ok 45 - opening a subsequent session waits for the completed native capability to be released
+  ---
+  duration_ms: 85.2416
+  type: 'test'
+  ...
+# Subtest: opted-in file setup removes avoidable poll waits without overlapping requests or changing legacy cadence
+ok 46 - opted-in file setup removes avoidable poll waits without overlapping requests or changing legacy cadence
+  ---
+  duration_ms: 83.3847
+  type: 'test'
+  ...
+# {"fixture":"local synthetic signaling schedule; not network throughput","legacy":{"elapsedMs":2030,"polls":3,"waits":[1000,1000]},"enabled":{"elapsedMs":530,"polls":3,"waits":[250,250]},"avoidedWaitMs":1500}
+# Subtest: shorter signal polling has one bounded late-peer boost and stops after authentication
+ok 47 - shorter signal polling has one bounded late-peer boost and stops after authentication
+  ---
+  duration_ms: 89.3888
+  type: 'test'
+  ...
+# Subtest: invalid signaling is rejected before scheduling a faster retry
+ok 48 - invalid signaling is rejected before scheduling a faster retry
+  ---
+  duration_ms: 38.4628
+  type: 'test'
+  ...
+# Subtest: timing separates durable payload, native operations and trailing verification without counting resumed bytes again
+ok 49 - timing separates durable payload, native operations and trailing verification without counting resumed bytes again
+  ---
+  duration_ms: 193.05
+  type: 'test'
+  ...
+# Subtest: failed native work is timed once and never converted to a successful write or replayed
+ok 50 - failed native work is timed once and never converted to a successful write or replayed
+  ---
+  duration_ms: 108.3611
+  type: 'test'
+  ...
+# Subtest: received folder control requires completed receive and sends only its transfer identity
+ok 51 - received folder control requires completed receive and sends only its transfer identity
+  ---
+  duration_ms: 368.3319
+  type: 'test'
+  ...
+# Subtest: persisted completed folders remain explicit actions while older native bridges offer none
+ok 52 - persisted completed folders remain explicit actions while older native bridges offer none
+  ---
+  duration_ms: 307.9373
+  type: 'test'
+  ...
+# Subtest: legacy screen offers and purpose-stripped Home fields are rejected before RTC or proof work
+ok 53 - legacy screen offers and purpose-stripped Home fields are rejected before RTC or proof work
+  ---
+  duration_ms: 368.8905
+  type: 'test'
+  ...
+# Subtest: screen answers are refused and unextended Files offers still use the existing v1 answer
+ok 54 - screen answers are refused and unextended Files offers still use the existing v1 answer
+  ---
+  duration_ms: 234.4155
+  type: 'test'
+  ...
+# Subtest: Files signed proof preserves the immutable manifest hash and both RTC device identities
+ok 55 - Files signed proof preserves the immutable manifest hash and both RTC device identities
+  ---
+  duration_ms: 89.7544
+  type: 'test'
+  ...
+# Subtest: native ID binding finishes before auth-ready and an immediate real transfer control is accepted
+ok 56 - native ID binding finishes before auth-ready and an immediate real transfer control is accepted
+  ---
+  duration_ms: 145.0881
+  type: 'test'
+  ...
+# Subtest: cancelled or mismatched readiness during ID binding never enables transfer
+ok 57 - cancelled or mismatched readiness during ID binding never enables transfer
+  ---
+  duration_ms: 173.008
+  type: 'test'
+  ...
+# Subtest: renderer blocks every alternative start while an ID request waits and native pause cancels it
+ok 58 - renderer blocks every alternative start while an ID request waits and native pause cancels it
+  ---
+  duration_ms: 323.8392
+  type: 'test'
+  ...
+# Subtest: active Files recover on the same PC and channel with a fresh bounded window only after actual recovery
+ok 59 - active Files recover on the same PC and channel with a fresh bounded window only after actual recovery
+  ---
+  duration_ms: 485.5546
+  type: 'test'
+  ...
+# Subtest: duplicate disconnected and connecting events cannot extend the first Files deadline or a late connected event
+ok 60 - duplicate disconnected and connecting events cannot extend the first Files deadline or a late connected event
+  ---
+  duration_ms: 224.6265
+  type: 'test'
+  ...
+# Subtest: unapproved Files never receive grace; terminal PC and channel events still stop immediately
+ok 61 - unapproved Files never receive grace; terminal PC and channel events still stop immediately
+  ---
+  duration_ms: 1071.6171
+  type: 'test'
+  ...
+# Subtest: Stop and native privacy events clear Files grace before awaiting teardown; stale callbacks never stop replacements
+ok 62 - Stop and native privacy events clear Files grace before awaiting teardown; stale callbacks never stop replacements
+  ---
+  duration_ms: 713.9984
+  type: 'test'
+  ...
+# Subtest: completion during Files grace preserves the receiver finish-ok lifetime until sender close
+ok 63 - completion during Files grace preserves the receiver finish-ok lifetime until sender close
+  ---
+  duration_ms: 118.6757
+  type: 'test'
+  ...
+# Subtest: real Transfer engines retain durable capabilities and finish exact files once after a same-channel Files outage
+ok 64 - real Transfer engines retain durable capabilities and finish exact files once after a same-channel Files outage
+  ---
+  duration_ms: 953.6408
+  type: 'test'
+  ...
+# Subtest: Flash window has separate ephemeral session, sandbox and denied navigation/network/permissions
+ok 65 - Flash window has separate ephemeral session, sandbox and denied navigation/network/permissions
+  ---
+  duration_ms: 24.9928
+  type: 'test'
+  ...
+# Subtest: only exact owning WebContents, main frame and local document can call native Flash
+ok 66 - only exact owning WebContents, main frame and local document can call native Flash
+  ---
+  duration_ms: 11.1689
+  type: 'test'
+  ...
+# Subtest: private-mode guard blocks opening and all calls from an existing window
+ok 67 - private-mode guard blocks opening and all calls from an existing window
+  ---
+  duration_ms: 4.0914
+  type: 'test'
+  ...
+# Subtest: copy invitation waits for the native asynchronous clipboard and propagates write failure
+ok 68 - copy invitation waits for the native asynchronous clipboard and propagates write failure
+  ---
+  duration_ms: 3.6019
+  type: 'test'
+  ...
+# Subtest: mode change while native file dialog is open rejects selection before creating a capability
+ok 69 - mode change while native file dialog is open rejects selection before creating a capability
+  ---
+  duration_ms: 5.1216
+  type: 'test'
+  ...
+# Subtest: closing window revokes capabilities, retains selected transfer for explicit resume and removes handler on dispose
+ok 70 - closing window revokes capabilities, retains selected transfer for explicit resume and removes handler on dispose
+  ---
+  duration_ms: 51.2415
+  type: 'test'
+  ...
+# Subtest: native pause releases the receive capability only after the final durable disk block settles
+ok 71 - native pause releases the receive capability only after the final durable disk block settles
+  ---
+  duration_ms: 250.0714
+  type: 'test'
+  ...
+# Subtest: late async results from a closed window are rejected and cannot escape to its renderer
+ok 72 - late async results from a closed window are rejected and cannot escape to its renderer
+  ---
+  duration_ms: 4.5628
+  type: 'test'
+  ...
+# Subtest: two services use independent native channels and reject each other’s renderer
+ok 73 - two services use independent native channels and reject each other’s renderer
+  ---
+  duration_ms: 11.1519
+  type: 'test'
+  ...
+# Subtest: TURN and untrusted schemes are refused before window or network creation
+ok 74 - TURN and untrusted schemes are refused before window or network creation
+  ---
+  duration_ms: 0.6323
+  type: 'test'
+  ...
+# Subtest: sandbox preload exposes only allowlisted calls in main frame and keeps unique channel internal
+ok 75 - sandbox preload exposes only allowlisted calls in main frame and keeps unique channel internal
+  ---
+  duration_ms: 11.3922
+  type: 'test'
+  ...
+# Subtest: sidebar uses its own sandboxed WebContentsView, bounded inside parent; hide retains active capability
+ok 76 - sidebar uses its own sandboxed WebContentsView, bounded inside parent; hide retains active capability
+  ---
+  duration_ms: 63.1692
+  type: 'test'
+  ...
+# Subtest: closing a sidebar while its document loads cannot make a late view cover the browser
+ok 77 - closing a sidebar while its document loads cannot make a late view cover the browser
+  ---
+  duration_ms: 7.5922
+  type: 'test'
+  ...
+# Subtest: file and folder selection use separate unrestricted native dialogs on both desktop platforms
+ok 78 - file and folder selection use separate unrestricted native dialogs on both desktop platforms
+  ---
+  duration_ms: 82.525
+  type: 'test'
+  ...
+# Subtest: default downloads, hidden receive, native progress, safe resume and record deletion preserve actual received files
+ok 79 - default downloads, hidden receive, native progress, safe resume and record deletion preserve actual received files
+  ---
+  duration_ms: 258.7221
+  type: 'test'
+  ...
+# Subtest: contacts require native certificate binding, device-key possession and a successfully completed receive
+ok 80 - contacts require native certificate binding, device-key possession and a successfully completed receive
+  ---
+  duration_ms: 245.8509
+  type: 'test'
+  ...
+# Subtest: verified Mac Flash completion waits for persisted Downloads and survives native/Library reopen without duplicates
+ok 81 - verified Mac Flash completion waits for persisted Downloads and survives native/Library reopen without duplicates
+  ---
+  duration_ms: 277.6974
+  type: 'test'
+  ...
+# Subtest: failed Mac Downloads flush recovers only history after reopen and never republishes completed bytes
+ok 82 - failed Mac Downloads flush recovers only history after reopen and never republishes completed bytes
+  ---
+  duration_ms: 172.8039
+  type: 'test'
+  ...
+# Subtest: an unrecorded durable receipt restores Downloads after a fresh file bridge and Store are created
+ok 83 - an unrecorded durable receipt restores Downloads after a fresh file bridge and Store are created
+  ---
+  duration_ms: 278.3241
+  type: 'test'
+  ...
+# Subtest: retired capture and viewer actions issue no capability even after a valid peer proof
+ok 84 - retired capture and viewer actions issue no capability even after a valid peer proof
+  ---
+  duration_ms: 31.5464
+  type: 'test'
+  ...
+# Subtest: retired Port or legacy surfaces are refused before native handlers or windows are created
+ok 85 - retired Port or legacy surfaces are refused before native handlers or windows are created
+  ---
+  duration_ms: 0.4931
+  type: 'test'
+  ...
+# Subtest: Files request bridge rejects screen creation and binds every decision and RTC proof to files
+ok 86 - Files request bridge rejects screen creation and binds every decision and RTC proof to files
+  ---
+  duration_ms: 6.5604
+  type: 'test'
+  ...
+# Subtest: production preloads expose Files and screenshot APIs without Port or Home Share capability
+ok 87 - production preloads expose Files and screenshot APIs without Port or Home Share capability
+  ---
+  duration_ms: 9.9379
+  type: 'test'
+  ...
+# Subtest: the exact owner example is converted by keys, retaining its typo and punctuation
+ok 88 - the exact owner example is converted by keys, retaining its typo and punctuation
+  ---
+  duration_ms: 3.8797
+  type: 'test'
+  ...
+# Subtest: mapping is reversible for supported letter rows and preserves case and unrelated keys
+ok 89 - mapping is reversible for supported letter rows and preserves case and unrelated keys
+  ---
+  duration_ms: 0.3279
+  type: 'test'
+  ...
+# Subtest: a common acknowledgement supplies dictionary evidence without correcting an unfinished word
+ok 90 - a common acknowledgement supplies dictionary evidence without correcting an unfinished word
+  ---
+  duration_ms: 1.8801
+  type: 'test'
+  ...
+# Subtest: an acknowledgement proposal still waits for consent and preserves native undo
+ok 91 - an acknowledgement proposal still waits for consent and preserves native undo
+  ---
+  duration_ms: 4.4117
+  type: 'test'
+  ...
+# Subtest: normal English, Russian, mixed text, addresses, identifiers and code do not alert
+ok 92 - normal English, Russian, mixed text, addresses, identifiers and code do not alert
+  ---
+  duration_ms: 0.2822
+  type: 'test'
+  ...
+# Subtest: both directions offer explicit choices and never change normal source words
+ok 93 - both directions offer explicit choices and never change normal source words
+  ---
+  duration_ms: 0.1677
+  type: 'test'
+  ...
+# Subtest: factory serializes into an isolated preload without imports or ambient state
+ok 94 - factory serializes into an isolated preload without imports or ambient state
+  ---
+  duration_ms: 2.9163
+  type: 'test'
+  ...
+# Subtest: trusted input offers a bounded suggestion without changing text or focus
+ok 95 - trusted input offers a bounded suggestion without changing text or focus
+  ---
+  duration_ms: 0.5337
+  type: 'test'
+  ...
+# Subtest: explicit consent uses one undoable edit, preserves the field and emits input once
+ok 96 - explicit consent uses one undoable edit, preserves the field and emits input once
+  ---
+  duration_ms: 0.8817
+  type: 'test'
+  ...
+# Subtest: declining or using an unrelated token never changes the field
+ok 97 - declining or using an unrelated token never changes the field
+  ---
+  duration_ms: 0.7882
+  type: 'test'
+  ...
+# Subtest: new user input invalidates the old token even when it restores the same text
+ok 98 - new user input invalidates the old token even when it restores the same text
+  ---
+  duration_ms: 0.5637
+  type: 'test'
+  ...
+# Subtest: the full field snapshot is private but guards prefix edits outside the proposal
+ok 99 - the full field snapshot is private but guards prefix edits outside the proposal
+  ---
+  duration_ms: 0.3774
+  type: 'test'
+  ...
+# Subtest: caret movement invalidates a token even if the user later returns it
+ok 100 - caret movement invalidates a token even if the user later returns it
+  ---
+  duration_ms: 0.524
+  type: 'test'
+  ...
+# Subtest: text edits, disabled fields, changed documents and detached elements reject acceptance
+ok 101 - text edits, disabled fields, changed documents and detached elements reject acceptance
+  ---
+  duration_ms: 1.0721
+  type: 'test'
+  ...
+# Subtest: selection cannot be silently replaced or expanded
+ok 102 - selection cannot be silently replaced or expanded
+  ---
+  duration_ms: 0.1802
+  type: 'test'
+  ...
+# Subtest: password, email, URL, numeric, payment and code editors are excluded
+ok 103 - password, email, URL, numeric, payment and code editors are excluded
+  ---
+  duration_ms: 1.1366
+  type: 'test'
+  ...
+# Subtest: synthetic input cannot produce a suggestion and invalidates existing proposals
+ok 104 - synthetic input cannot produce a suggestion and invalidates existing proposals
+  ---
+  duration_ms: 0.3814
+  type: 'test'
+  ...
+# Subtest: IME composition and its final event are ignored until ordinary typing resumes
+ok 105 - IME composition and its final event are ignored until ordinary typing resumes
+  ---
+  duration_ms: 0.4255
+  type: 'test'
+  ...
+# Subtest: pagehide, field mutations, focus changes and disposal invalidate proposals
+ok 106 - pagehide, field mutations, focus changes and disposal invalidate proposals
+  ---
+  duration_ms: 0.8664
+  type: 'test'
+  ...
+# Subtest: a cancellable beforeinput lets the page refuse the replacement
+ok 107 - a cancellable beforeinput lets the page refuse the replacement
+  ---
+  duration_ms: 0.2633
+  type: 'test'
+  ...
+# Subtest: beforeinput handlers cannot redirect an approved replacement onto newer text or selection
+ok 108 - beforeinput handlers cannot redirect an approved replacement onto newer text or selection
+  ---
+  duration_ms: 0.6473
+  type: 'test'
+  ...
+# Subtest: unsupported native editing falls back to a precise edit and reports no undo guarantee
+ok 109 - unsupported native editing falls back to a precise edit and reports no undo guarantee
+  ---
+  duration_ms: 0.584
+  type: 'test'
+  ...
+# Subtest: a native beforeinput cancellation is respected without bypassing it through fallback
+ok 110 - a native beforeinput cancellation is respected without bypassing it through fallback
+  ---
+  duration_ms: 0.7024
+  type: 'test'
+  ...
+# Subtest: failed editing commands cannot move a fallback into another range
+ok 111 - failed editing commands cannot move a fallback into another range
+  ---
+  duration_ms: 0.4116
+  type: 'test'
+  ...
+# Subtest: plain contenteditable retains its host and updates its real selection
+ok 112 - plain contenteditable retains its host and updates its real selection
+  ---
+  duration_ms: 1.5474
+  type: 'test'
+  ...
+# Subtest: changed contenteditable node identity and rich markup are excluded
+ok 113 - changed contenteditable node identity and rich markup are excluded
+  ---
+  duration_ms: 0.6056
+  type: 'test'
+  ...
+# Subtest: only the bounded trailing line is proposed and accepted; earlier text stays intact
+ok 114 - only the bounded trailing line is proposed and accepted; earlier text stays intact
+  ---
+  duration_ms: 0.454
+  type: 'test'
+  ...
+# Subtest: a chat editor corrects its current plain paragraph and preserves every existing node
+ok 115 - a chat editor corrects its current plain paragraph and preserves every existing node
+  ---
+  duration_ms: 1.1314
+  type: 'test'
+  ...
+# Subtest: native paragraph replacement can replace only the edited text slot while preserving native undo
+ok 116 - native paragraph replacement can replace only the edited text slot while preserving native undo
+  ---
+  duration_ms: 0.6726
+  type: 'test'
+  ...
+# Subtest: adding or removing the browser reading-tone marker after typing preserves a valid paragraph proposal
+ok 117 - adding or removing the browser reading-tone marker after typing preserves a valid paragraph proposal
+  ---
+  duration_ms: 0.7212
+  type: 'test'
+  ...
+# Subtest: reading-tone mutation records cannot hide author attributes, style, child or text mutations
+ok 118 - reading-tone mutation records cannot hide author attributes, style, child or text mutations
+  ---
+  duration_ms: 1.1684
+  type: 'test'
+  ...
+# Subtest: post-command selection uses the verified live text slot and preserves text outside the accepted segment
+ok 119 - post-command selection uses the verified live text slot and preserves text outside the accepted segment
+  ---
+  duration_ms: 0.4308
+  type: 'test'
+  ...
+# Subtest: native edited-slot replacement cannot excuse changed earlier nodes, wrappers, attributes or topology
+ok 120 - native edited-slot replacement cannot excuse changed earlier nodes, wrappers, attributes or topology
+  ---
+  duration_ms: 4.0569
+  type: 'test'
+  ...
+# Subtest: nested plain DIV/P wrappers and BR line breaks are retained without flattening text
+ok 121 - nested plain DIV/P wrappers and BR line breaks are retained without flattening text
+  ---
+  duration_ms: 0.8392
+  type: 'test'
+  ...
+# Subtest: paragraph-boundary caret representation resolves only its adjacent text node
+ok 122 - paragraph-boundary caret representation resolves only its adjacent text node
+  ---
+  duration_ms: 0.6769
+  type: 'test'
+  ...
+# Subtest: replaced paragraphs, text nodes and wrapper state invalidate a chat proposal
+ok 123 - replaced paragraphs, text nodes and wrapper state invalidate a chat proposal
+  ---
+  duration_ms: 2.0254
+  type: 'test'
+  ...
+# Subtest: earlier paragraph content or topology changes cancel acceptance even outside the proposed text
+ok 124 - earlier paragraph content or topology changes cancel acceptance even outside the proposed text
+  ---
+  duration_ms: 0.8072
+  type: 'test'
+  ...
+# Subtest: rich child tags, embeds and nested editable islands remain excluded
+ok 125 - rich child tags, embeds and nested editable islands remain excluded
+  ---
+  duration_ms: 1.5564
+  type: 'test'
+  ...
+# Subtest: cross-node and cross-paragraph selections never become a larger replacement
+ok 126 - cross-node and cross-paragraph selections never become a larger replacement
+  ---
+  duration_ms: 0.4021
+  type: 'test'
+  ...
+# Subtest: plain paragraph fallback mutates only the existing text node and reports its undo limitation
+ok 127 - plain paragraph fallback mutates only the existing text node and reports its undo limitation
+  ---
+  duration_ms: 2.0491
+  type: 'test'
+  ...
+# Subtest: beforeinput cannot reparent a paragraph or redirect fallback into an earlier one
+ok 128 - beforeinput cannot reparent a paragraph or redirect fallback into an earlier one
+  ---
+  duration_ms: 0.8063
+  type: 'test'
+  ...
+# Subtest: synthetic/IME input and incomplete words split across text nodes do not offer paragraph corrections
+ok 129 - synthetic/IME input and incomplete words split across text nodes do not offer paragraph corrections
+  ---
+  duration_ms: 0.5987
+  type: 'test'
+  ...
+# Subtest: plain editor traversal and retained text are bounded
+ok 130 - plain editor traversal and retained text are bounded
+  ---
+  duration_ms: 3.6973
+  type: 'test'
+  ...
+# Subtest: a visible layout suggestion persists through typing and updates without a hidden intermediate state
+ok 131 - a visible layout suggestion persists through typing and updates without a hidden intermediate state
+  ---
+  duration_ms: 0.617
+  type: 'test'
+  ...
+# Subtest: Mac anchored suggestions stay visible through every real append event and authorize only the fresh partial snapshot
+ok 132 - Mac anchored suggestions stay visible through every real append event and authorize only the fresh partial snapshot
+  ---
+  duration_ms: 3.3193
+  type: 'test'
+  ...
+# Subtest: Mac stopping on a partially typed continuation applies that fresh partial text with native undo
+ok 133 - Mac stopping on a partially typed continuation applies that fresh partial text with native undo
+  ---
+  duration_ms: 0.9534
+  type: 'test'
+  ...
+# Subtest: Mac continued typing stays visible when an unfinished word temporarily matches an English word
+ok 134 - Mac continued typing stays visible when an unfinished word temporarily matches an English word
+  ---
+  duration_ms: 2.5713
+  type: 'test'
+  ...
+# Subtest: Mac editable continuation retains the observed trailing NBSP then authorizes its exact trusted append normalization
+ok 135 - Mac editable continuation retains the observed trailing NBSP then authorizes its exact trusted append normalization
+  ---
+  duration_ms: 0.9165
+  type: 'test'
+  ...
+# Subtest: Mac observed space normalization cannot rewrite other prefixes, earlier spaces or ordinary controls
+ok 136 - Mac observed space normalization cannot rewrite other prefixes, earlier spaces or ordinary controls
+  ---
+  duration_ms: 4.7941
+  type: 'test'
+  ...
+# Subtest: Mac late same-host text-node reconciliation preserves presentation and replaces snapshot authority
+ok 137 - Mac late same-host text-node reconciliation preserves presentation and replaces snapshot authority
+  ---
+  duration_ms: 1.5586
+  type: 'test'
+  ...
+# Subtest: Mac typing and reconciliation invalidate old Apply authority before their settling frame
+ok 138 - Mac typing and reconciliation invalidate old Apply authority before their settling frame
+  ---
+  duration_ms: 0.9967
+  type: 'test'
+  ...
+# Subtest: Mac late reconciliation cannot authorize text, caret, wrapper, earlier paragraph or owner changes
+ok 139 - Mac late reconciliation cannot authorize text, caret, wrapper, earlier paragraph or owner changes
+  ---
+  duration_ms: 1.4185
+  type: 'test'
+  ...
+# Subtest: Mac continuation keeps hard source-language and unsafe-text exclusions
+ok 140 - Mac continuation keeps hard source-language and unsafe-text exclusions
+  ---
+  duration_ms: 2.165
+  type: 'test'
+  ...
+# Subtest: closing a suggestion suppresses the current draft until it is cleared
+ok 141 - closing a suggestion suppresses the current draft until it is cleared
+  ---
+  duration_ms: 0.3901
+  type: 'test'
+  ...
+# Subtest: Mac field proposals settle after trusted input and follow only that field geometry
+ok 142 - Mac field proposals settle after trusted input and follow only that field geometry
+  ---
+  duration_ms: 0.5793
+  type: 'test'
+  ...
+# Subtest: Mac rejection suppresses the same text while a new word can offer without clearing the draft
+ok 143 - Mac rejection suppresses the same text while a new word can offer without clearing the draft
+  ---
+  duration_ms: 0.6306
+  type: 'test'
+  ...
+# Subtest: Mac late input/geometry/cancel cannot move consent to a different field or newer token
+ok 144 - Mac late input/geometry/cancel cannot move consent to a different field or newer token
+  ---
+  duration_ms: 0.6402
+  type: 'test'
+  ...
+# Subtest: Mac keeps the original DOM field for overlay focus but still rejects passwords, IME and synthetic input
+ok 145 - Mac keeps the original DOM field for overlay focus but still rejects passwords, IME and synthetic input
+  ---
+  duration_ms: 0.792
+  type: 'test'
+  ...
+# Subtest: OS metadata is independent from UI locale and current state cannot be fabricated
+ok 146 - OS metadata is independent from UI locale and current state cannot be fabricated
+  ---
+  duration_ms: 4.1433
+  type: 'test'
+  ...
+# Subtest: native selection must read back the requested actual source
+ok 147 - native selection must read back the requested actual source
+  ---
+  duration_ms: 1.0808
+  type: 'test'
+  ...
+# Subtest: missing native modules and Wayland remain explicitly unavailable
+ok 148 - missing native modules and Wayland remain explicitly unavailable
+  ---
+  duration_ms: 0.3272
+  type: 'test'
+  ...
+# Subtest: bounded proposals must equal the local keyboard mapping
+ok 149 - bounded proposals must equal the local keyboard mapping
+  ---
+  duration_ms: 0.932
+  type: 'test'
+  ...
+# Subtest: only the trusted shell can request a native selection
+ok 150 - only the trusted shell can request a native selection
+  ---
+  duration_ms: 2.4949
+  type: 'test'
+  ...
+# Subtest: native observation never steals focus, explicit select restores the current field only
+ok 151 - native observation never steals focus, explicit select restores the current field only
+  ---
+  duration_ms: 1.1947
+  type: 'test'
+  ...
+# Subtest: foreign, child, hidden, obsolete and background page proposals are rejected
+ok 152 - foreign, child, hidden, obsolete and background page proposals are rejected
+  ---
+  duration_ms: 1.8895
+  type: 'test'
+  ...
+# Subtest: accept is one-use, bound to exact main frame and requires matching acknowledgement
+ok 153 - accept is one-use, bound to exact main frame and requires matching acknowledgement
+  ---
+  duration_ms: 1.5445
+  type: 'test'
+  ...
+# Subtest: a controller clearing its consumed proposal cannot cancel its in-flight acknowledgement
+ok 154 - a controller clearing its consumed proposal cannot cancel its in-flight acknowledgement
+  ---
+  duration_ms: 0.8542
+  type: 'test'
+  ...
+# Subtest: rejection, navigation and profile change never apply text
+ok 155 - rejection, navigation and profile change never apply text
+  ---
+  duration_ms: 1.6306
+  type: 'test'
+  ...
+# Subtest: navigation while consent is pending resolves as stale without accepting a later frame
+ok 156 - navigation while consent is pending resolves as stale without accepting a later frame
+  ---
+  duration_ms: 0.5178
+  type: 'test'
+  ...
+# Subtest: guest factory is lexical and the bundled preload exposes no language API to pages
+ok 157 - guest factory is lexical and the bundled preload exposes no language API to pages
+  ---
+  duration_ms: 4.0354
+  type: 'test'
+  ...
+# Subtest: CI fixture cannot enable or install layouts in an ordinary product process
+ok 158 - CI fixture cannot enable or install layouts in an ordinary product process
+  ---
+  duration_ms: 0.2529
+  type: 'test'
+  ...
+# Subtest: CI cleanup retries a temporarily in-use source and still restores the exact original set
+ok 159 - CI cleanup retries a temporarily in-use source and still restores the exact original set
+  ---
+  duration_ms: 1.3373
+  type: 'test'
+  ...
+# Subtest: CI cleanup rejects unrelated source drift and persists exact before/after IDs and native reason
+ok 160 - CI cleanup rejects unrelated source drift and persists exact before/after IDs and native reason
+  ---
+  duration_ms: 1.3951
+  type: 'test'
+  ...
+# Subtest: Linux map changes select actual group zero first and then restore the original selected group
+ok 161 - Linux map changes select actual group zero first and then restore the original selected group
+  ---
+  duration_ms: 1.8088
+  type: 'test'
+  ...
+# Subtest: a visible proposal has no timer dismissal and survives window blur and shell focus
+ok 162 - a visible proposal has no timer dismissal and survives window blur and shell focus
+  ---
+  duration_ms: 0.5175
+  type: 'test'
+  ...
+# Subtest: successive trusted proposals replace the visible value without a null IPC flash
+ok 163 - successive trusted proposals replace the visible value without a null IPC flash
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: Mac anchor conversion uses real clipped view, guest zoom and shell CSS coordinates
+ok 164 - Mac anchor conversion uses real clipped view, guest zoom and shell CSS coordinates
+  ---
+  duration_ms: 1.1144
+  type: 'test'
+  ...
+# Subtest: Desktop page geometry moves a one-use offer without changing its token or another pane · darwin
+ok 165 - Desktop page geometry moves a one-use offer without changing its token or another pane · darwin
+  ---
+  duration_ms: 1.4463
+  type: 'test'
+  ...
+# Subtest: Desktop page geometry moves a one-use offer without changing its token or another pane · win32
+ok 166 - Desktop page geometry moves a one-use offer without changing its token or another pane · win32
+  ---
+  duration_ms: 0.7945
+  type: 'test'
+  ...
+# Subtest: Desktop stale/offscreen geometry hides its own offer and cannot be accepted at the footer · darwin
+ok 167 - Desktop stale/offscreen geometry hides its own offer and cannot be accepted at the footer · darwin
+  ---
+  duration_ms: 0.7645
+  type: 'test'
+  ...
+# Subtest: Desktop stale/offscreen geometry hides its own offer and cannot be accepted at the footer · win32
+ok 168 - Desktop stale/offscreen geometry hides its own offer and cannot be accepted at the footer · win32
+  ---
+  duration_ms: 0.5803
+  type: 'test'
+  ...
+# Subtest: Desktop disallows detached/background fields and invalidates consent on lock, account or room changes · darwin
+ok 169 - Desktop disallows detached/background fields and invalidates consent on lock, account or room changes · darwin
+  ---
+  duration_ms: 1.4852
+  type: 'test'
+  ...
+# Subtest: Desktop disallows detached/background fields and invalidates consent on lock, account or room changes · win32
+ok 170 - Desktop disallows detached/background fields and invalidates consent on lock, account or room changes · win32
+  ---
+  duration_ms: 0.8289
+  type: 'test'
+  ...
+# Subtest: Mac bubble is ten CSS pixels above its own field or stays inside its own pane
+ok 171 - Mac bubble is ten CSS pixels above its own field or stays inside its own pane
+  ---
+  duration_ms: 2.119
+  type: 'test'
+  ...
+# Subtest: Windows controls fixture keeps the real anchored offer clear of both live capture regions and pointer parking
+ok 172 - Windows controls fixture keeps the real anchored offer clear of both live capture regions and pointer parking
+  ---
+  duration_ms: 7.5883
+  type: 'test'
+  ...
+# Subtest: Desktop forwards a bubble wheel only into the exact current visible page without focusing it · darwin
+ok 173 - Desktop forwards a bubble wheel only into the exact current visible page without focusing it · darwin
+  ---
+  duration_ms: 2.3164
+  type: 'test'
+  ...
+# Subtest: Desktop forwards a bubble wheel only into the exact current visible page without focusing it · win32
+ok 174 - Desktop forwards a bubble wheel only into the exact current visible page without focusing it · win32
+  ---
+  duration_ms: 0.6593
+  type: 'test'
+  ...
+# Subtest: downloads preserves live row, thumbnail, checkbox, focus and selection through background progress
+ok 175 - downloads preserves live row, thumbnail, checkbox, focus and selection through background progress
+  ---
+  duration_ms: 84.9072
+  type: 'test'
+  ...
+# Subtest: captures preserves live row, thumbnail, checkbox, focus and selection through background progress
+ok 176 - captures preserves live row, thumbnail, checkbox, focus and selection through background progress
+  ---
+  duration_ms: 36.0775
+  type: 'test'
+  ...
+# Subtest: same download row and image accept changed file preview, then clear stale pixels when the file disappears
+ok 177 - same download row and image accept changed file preview, then clear stale pixels when the file disappears
+  ---
+  duration_ms: 15.3513
+  type: 'test'
+  ...
+# Subtest: completion/paused state updates controls and genuine insertion/removal leaves unaffected rows attached
+ok 178 - completion/paused state updates controls and genuine insertion/removal leaves unaffected rows attached
+  ---
+  duration_ms: 21.7987
+  type: 'test'
+  ...
+# Subtest: an explicit capture preview survives unrelated updates, while the latest click wins older replies
+ok 179 - an explicit capture preview survives unrelated updates, while the latest click wins older replies
+  ---
+  duration_ms: 14.2066
+  type: 'test'
+  ...
+# Subtest: removed rows, closed library and private archive cannot receive late image or preview replies
+ok 180 - removed rows, closed library and private archive cannot receive late image or preview replies
+  ---
+  duration_ms: 37.0455
+  type: 'test'
+  ...
+# Subtest: late list and capture-settings replies cannot overwrite the selected section or newer query
+ok 181 - late list and capture-settings replies cannot overwrite the selected section or newer query
+  ---
+  duration_ms: 13.3207
+  type: 'test'
+  ...
+# Subtest: an empty list updates its existing hint after a private section or locale change
+ok 182 - an empty list updates its existing hint after a private section or locale change
+  ---
+  duration_ms: 8.8526
+  type: 'test'
+  ...
+# Subtest: a delayed native overlay show cannot reopen a closed library or expose a private capture
+ok 183 - a delayed native overlay show cannot reopen a closed library or expose a private capture
+  ---
+  duration_ms: 24.4302
+  type: 'test'
+  ...
+# Subtest: an older overlay show cannot close or erase the newer preview already displayed
+ok 184 - an older overlay show cannot close or erase the newer preview already displayed
+  ---
+  duration_ms: 6.9063
+  type: 'test'
+  ...
+# Subtest: dismissing an obsolete overlay show preserves a newer pending preview request
+ok 185 - dismissing an obsolete overlay show preserves a newer pending preview request
+  ---
+  duration_ms: 6.7918
+  type: 'test'
+  ...
+# Subtest: archive content and named downloads retain one accessible native open action
+ok 186 - archive content and named downloads retain one accessible native open action
+  ---
+  duration_ms: 9.6281
+  type: 'test'
+  ...
+# Subtest: retained download readiness binds the shipped content-only action to its exact native ID, accessible name and exposed hit target
+ok 187 - retained download readiness binds the shipped content-only action to its exact native ID, accessible name and exposed hit target
+  ---
+  duration_ms: 22.9762
+  type: 'test'
+  ...
+# Subtest: only a trusted file drag invokes the ID-only native bridge and leaves selection and clipboard alone
+ok 188 - only a trusted file drag invokes the ID-only native bridge and leaves selection and clipboard alone
+  ---
+  duration_ms: 12.3787
+  type: 'test'
+  ...
+# Subtest: file context menus preserve existing actions and ignore late choices from a closed or different section
+ok 189 - file context menus preserve existing actions and ignore late choices from a closed or different section
+  ---
+  duration_ms: 9.5706
+  type: 'test'
+  ...
+# Subtest: cancelled removal from the archive context menu keeps the selected entry
+ok 190 - cancelled removal from the archive context menu keeps the selected entry
+  ---
+  duration_ms: 6.315
+  type: 'test'
+  ...
+# Subtest: darwin Flash downloads retain the file name, source and explicit native Open/Folder actions
+ok 191 - darwin Flash downloads retain the file name, source and explicit native Open/Folder actions
+  ---
+  duration_ms: 19.3014
+  type: 'test'
+  ...
+# Subtest: win32 Flash downloads retain the file name, source and explicit native Open/Folder actions
+ok 192 - win32 Flash downloads retain the file name, source and explicit native Open/Folder actions
+  ---
+  duration_ms: 36.5338
+  type: 'test'
+  ...
+# Subtest: current Windows64 list decode preserves actual reserved slots and natural centered previews
+ok 193 - current Windows64 list decode preserves actual reserved slots and natural centered previews
+  ---
+  duration_ms: 14.8661
+  type: 'test'
+  ...
+# Subtest: current Windows64 grid decode preserves actual reserved slots and natural centered previews
+ok 194 - current Windows64 grid decode preserves actual reserved slots and natural centered previews
+  ---
+  duration_ms: 12.1755
+  type: 'test'
+  ...
+# Subtest: current preview contract refuses shifted slots, controls, pixels, scroll, wrong identities and false decode
+ok 195 - current preview contract refuses shifted slots, controls, pixels, scroll, wrong identities and false decode
+  ---
+  duration_ms: 20.8307
+  type: 'test'
+  ...
+# Subtest: current preview observer binds exact renderer scope while preserving other-platform and historical records
+ok 196 - current preview observer binds exact renderer scope while preserving other-platform and historical records
+  ---
+  duration_ms: 11.368
+  type: 'test'
+  ...
+# Subtest: current Windows64 archive text uses actual Notebook and restores closed original notes/UI
+ok 197 - current Windows64 archive text uses actual Notebook and restores closed original notes/UI
+  ---
+  duration_ms: 213.0492
+  type: 'test'
+  ...
+# Subtest: current Windows64 archive text uses actual Notebook and restores already-open original notes/UI
+ok 198 - current Windows64 archive text uses actual Notebook and restores already-open original notes/UI
+  ---
+  duration_ms: 211.4214
+  type: 'test'
+  ...
+# Subtest: current Notebook proof refuses foreign source/text/identity/renderer and blocked native close targets
+ok 199 - current Notebook proof refuses foreign source/text/identity/renderer and blocked native close targets
+  ---
+  duration_ms: 163.3742
+  type: 'test'
+  ...
+# Subtest: Notebook cleanup handles an originally empty profile and refuses a pre-existing or changed note without deleting it
+ok 200 - Notebook cleanup handles an originally empty profile and refuses a pre-existing or changed note without deleting it
+  ---
+  duration_ms: 80.6735
+  type: 'test'
+  ...
+# Subtest: download baseline waits for the same acknowledged page after the real queued library close event
+ok 201 - download baseline waits for the same acknowledged page after the real queued library close event
+  ---
+  duration_ms: 34.0233
+  type: 'test'
+  ...
+# Subtest: download return baseline refuses changed owners, geometry, active widgets and stale native bounds within its original budget
+ok 202 - download return baseline refuses changed owners, geometry, active widgets and stale native bounds within its original budget
+  ---
+  duration_ms: 86.5169
+  type: 'test'
+  ...
+# Subtest: Mac shell has one stable owned WebContents with the same security/profile preferences and native window
+ok 203 - Mac shell has one stable owned WebContents with the same security/profile preferences and native window
+  ---
+  duration_ms: 4.1199
+  type: 'test'
+  ...
+# Subtest: content resize changes only the owned shell and preserves live guest bounds and overlay order
+ok 204 - content resize changes only the owned shell and preserves live guest bounds and overlay order
+  ---
+  duration_ms: 0.7395
+  type: 'test'
+  ...
+# Subtest: background and BrowserWindow shell aliases reach the same live shell with original arguments and return values
+ok 205 - background and BrowserWindow shell aliases reach the same live shell with original arguments and return values
+  ---
+  duration_ms: 1.8621
+  type: 'test'
+  ...
+# Subtest: partial bounds preserve native position and unspecified dimensions while shell uses content geometry
+ok 206 - partial bounds preserve native position and unspecified dimensions while shell uses content geometry
+  ---
+  duration_ms: 0.9204
+  type: 'test'
+  ...
+# Subtest: a cancelled close keeps the shell alive; completed native close releases it exactly once after the save barrier
+ok 207 - a cancelled close keeps the shell alive; completed native close releases it exactly once after the save barrier
+  ---
+  duration_ms: 0.787
+  type: 'test'
+  ...
+# Subtest: closing after an already destroyed shell neither closes it twice nor changes guest ownership
+ok 208 - closing after an already destroyed shell neither closes it twice nor changes guest ownership
+  ---
+  duration_ms: 0.5731
+  type: 'test'
+  ...
+# Subtest: a failed window construction releases any shell and native window it already owns
+ok 209 - a failed window construction releases any shell and native window it already owns
+  ---
+  duration_ms: 0.6038
+  type: 'test'
+  ...
+# Subtest: Mac constructor options fit the small work area before any later resizing
+ok 210 - Mac constructor options fit the small work area before any later resizing
+  ---
+  duration_ms: 0.8456
+  type: 'test'
+  ...
+# Subtest: Mac startup retains the established size on large displays and fits shifted or smaller work areas
+ok 211 - Mac startup retains the established size on large displays and fits shifted or smaller work areas
+  ---
+  duration_ms: 1.0053
+  type: 'test'
+  ...
+# Subtest: invalid Mac work areas fail before creating an unusable native frame
+ok 212 - invalid Mac work areas fail before creating an unusable native frame
+  ---
+  duration_ms: 0.878
+  type: 'test'
+  ...
+# Subtest: language is installation-wide and survives account selection, guest rotation and service recreation
+ok 213 - language is installation-wide and survives account selection, guest rotation and service recreation
+  ---
+  duration_ms: 88.7792
+  type: 'test'
+  ...
+# Subtest: startup failure preserves selected account, its cookies and every existing guest without selecting a new profile
+ok 214 - startup failure preserves selected account, its cookies and every existing guest without selecting a new profile
+  ---
+  duration_ms: 31.3251
+  type: 'test'
+  ...
+# Subtest: renderer-visible account phase cannot bypass the native startup decision
+ok 215 - renderer-visible account phase cannot bypass the native startup decision
+  ---
+  duration_ms: 38.681
+  type: 'test'
+  ...
+# Subtest: continue rechecks authentication after an earlier successful startup and never opens an expired profile
+ok 216 - continue rechecks authentication after an earlier successful startup and never opens an expired profile
+  ---
+  duration_ms: 34.521
+  type: 'test'
+  ...
+# Subtest: closing a locked screen is a deliberate fresh guest transition while keeping the old profile on disk
+ok 217 - closing a locked screen is a deliberate fresh guest transition while keeping the old profile on disk
+  ---
+  duration_ms: 57.1923
+  type: 'test'
+  ...
+# Subtest: ordinary welcome close preserves an already authorized profile and never invokes guest selection
+ok 218 - ordinary welcome close preserves an already authorized profile and never invokes guest selection
+  ---
+  duration_ms: 32.8331
+  type: 'test'
+  ...
+# Subtest: explicit guest choice is distinguished from ordinary close and profile mutation remains a main callback
+ok 219 - explicit guest choice is distinguished from ordinary close and profile mutation remains a main callback
+  ---
+  duration_ms: 57.5077
+  type: 'test'
+  ...
+# Subtest: a selected language is required for continue, invalid payloads never persist, and preferences contain no account secrets
+ok 220 - a selected language is required for continue, invalid payloads never persist, and preferences contain no account secrets
+  ---
+  duration_ms: 57.8445
+  type: 'test'
+  ...
+# Subtest: network retry is explicit, remains fail-closed, and returns a settled busy flag
+ok 221 - network retry is explicit, remains fail-closed, and returns a settled busy flag
+  ---
+  duration_ms: 21.4756
+  type: 'test'
+  ...
+# Subtest: duplicate continue clicks cannot invoke profile callbacks twice
+ok 222 - duplicate continue clicks cannot invoke profile callbacks twice
+  ---
+  duration_ms: 38.7367
+  type: 'test'
+  ...
+# Subtest: failed preference persistence never transitions or destroys existing data
+ok 223 - failed preference persistence never transitions or destroys existing data
+  ---
+  duration_ms: 92.2597
+  type: 'test'
+  ...
+# Subtest: unsafe or malformed language records fail closed without replacing their bytes
+ok 224 - unsafe or malformed language records fail closed without replacing their bytes
+  ---
+  duration_ms: 7.7285
+  type: 'test'
+  ...
+# Subtest: the production import adapter requires Mouse ID before the chooser and all guest credential operations
+ok 225 - the production import adapter requires Mouse ID before the chooser and all guest credential operations
+  ---
+  duration_ms: 24.5887
+  type: 'test'
+  ...
+# Subtest: a verified new account imports encrypted CSV without a second password and still cancels at a private boundary
+ok 226 - a verified new account imports encrypted CSV without a second password and still cancels at a private boundary
+  ---
+  duration_ms: 1537.4685
+  type: 'test'
+  ...
+# Subtest: an unlocked legacy vault cannot bypass account-required imports and verified migration preserves old entries
+ok 227 - an unlocked legacy vault cannot bypass account-required imports and verified migration preserves old entries
+  ---
+  duration_ms: 4325.5884
+  type: 'test'
+  ...
+# Subtest: the Windows46 encrypted import store is unchanged until verified account migration
+ok 228 - the Windows46 encrypted import store is unchanged until verified account migration
+  ---
+  duration_ms: 704.612
+  type: 'test'
+  ...
+# Subtest: new account vault uses Mouse ID password immediately with no second recovery setup
+ok 229 - new account vault uses Mouse ID password immediately with no second recovery setup
+  ---
+  duration_ms: 2648.4092
+  type: 'test'
+  ...
+# Subtest: the authenticated registration hook creates only a Mouse ID-bound vault and a guest hook writes nothing
+ok 230 - the authenticated registration hook creates only a Mouse ID-bound vault and a guest hook writes nothing
+  ---
+  duration_ms: 1121.1086
+  type: 'test'
+  ...
+# Subtest: legacy migration preserves IDs, settings and entries and fails without old access
+ok 231 - legacy migration preserves IDs, settings and entries and fails without old access
+  ---
+  duration_ms: 3826.9696
+  type: 'test'
+  ...
+# Subtest: existing recovery binds legacy entries to the verified Mouse ID password without a new code or data key
+ok 232 - existing recovery binds legacy entries to the verified Mouse ID password without a new code or data key
+  ---
+  duration_ms: 2701.0366
+  type: 'test'
+  ...
+# Subtest: recovery binding refuses wrong code, account password, guest, mixed authority and changed profile without mutation
+ok 233 - recovery binding refuses wrong code, account password, guest, mixed authority and changed profile without mutation
+  ---
+  duration_ms: 566.148
+  type: 'test'
+  ...
+# Subtest: an existing-recovery request cannot create an empty vault or use a guest setup path
+ok 234 - an existing-recovery request cannot create an empty vault or use a guest setup path
+  ---
+  duration_ms: 2.6447
+  type: 'test'
+  ...
+# Subtest: account binding and profile namespace reject cross-account reuse and metadata tampering
+ok 235 - account binding and profile namespace reject cross-account reuse and metadata tampering
+  ---
+  duration_ms: 1105.4488
+  type: 'test'
+  ...
+# Subtest: same-account password rewrap preserves data and current password setup never destroys old vault
+ok 236 - same-account password rewrap preserves data and current password setup never destroys old vault
+  ---
+  duration_ms: 3900.9158
+  type: 'test'
+  ...
+# Subtest: network verification failure and cancelled profile context leave bytes unchanged
+ok 237 - network verification failure and cancelled profile context leave bytes unchanged
+  ---
+  duration_ms: 590.4123
+  type: 'test'
+  ...
+# Subtest: form and state notifications describe the authoritative selected password form
+ok 238 - form and state notifications describe the authoritative selected password form
+  ---
+  duration_ms: 5.7536
+  type: 'test'
+  ...
+# Subtest: switching the actual selected origin still cancels an already awaited fill
+ok 239 - switching the actual selected origin still cancels an already awaited fill
+  ---
+  duration_ms: 8.2335
+  type: 'test'
+  ...
+# Subtest: document replacement, navigation, renderer exit and destruction publish the cleared context
+ok 240 - document replacement, navigation, renderer exit and destruction publish the cleared context
+  ---
+  duration_ms: 1.6328
+  type: 'test'
+  ...
+# Subtest: only an owned main frame with the current native nonce can offer a login; metadata excludes secrets
+ok 241 - only an owned main frame with the current native nonce can offer a login; metadata excludes secrets
+  ---
+  duration_ms: 1.1484
+  type: 'test'
+  ...
+# Subtest: a guest receives only an account-required offer and cannot retain or save the site password
+ok 242 - a guest receives only an account-required offer and cannot retain or save the site password
+  ---
+  duration_ms: 5.6389
+  type: 'test'
+  ...
+# Subtest: candidate TTL, no-save preference, private mode and OS lock revoke pending values
+ok 243 - candidate TTL, no-save preference, private mode and OS lock revoke pending values
+  ---
+  duration_ms: 3.4422
+  type: 'test'
+  ...
+# Subtest: fill authorization uses the actual focused origin and one current form ACK
+ok 244 - fill authorization uses the actual focused origin and one current form ACK
+  ---
+  duration_ms: 1.3254
+  type: 'test'
+  ...
+# Subtest: form notifications retain the authoritative selected form when another pane reports a plain input
+ok 245 - form notifications retain the authoritative selected form when another pane reports a plain input
+  ---
+  duration_ms: 1.1746
+  type: 'test'
+  ...
+# Subtest: navigation, desktop changes and a replaced document cannot receive an awaited secret
+ok 246 - navigation, desktop changes and a replaced document cannot receive an awaited secret
+  ---
+  duration_ms: 1.9183
+  type: 'test'
+  ...
+# Subtest: BFCache-style page-ready replaces the nonce and rejects a pending fill immediately
+ok 247 - BFCache-style page-ready replaces the nonce and rejects a pending fill immediately
+  ---
+  duration_ms: 1.6487
+  type: 'test'
+  ...
+# Subtest: suspend and screen lock are independent; resume cannot unblock a locked screen
+ok 248 - suspend and screen lock are independent; resume cannot unblock a locked screen
+  ---
+  duration_ms: 0.988
+  type: 'test'
+  ...
+# Subtest: a cancelled asynchronous recovery copy is cleared, but later user clipboard is preserved
+ok 249 - a cancelled asynchronous recovery copy is cleared, but later user clipboard is preserved
+  ---
+  duration_ms: 2.273
+  type: 'test'
+  ...
+# Subtest: disposal removes page, power and IPC listeners without preserving recovery or login candidates
+ok 250 - disposal removes page, power and IPC listeners without preserving recovery or login candidates
+  ---
+  duration_ms: 0.5462
+  type: 'test'
+  ...
+# Subtest: actual bundled preload starts the same scoped password handshake on Mac and Windows
+ok 251 - actual bundled preload starts the same scoped password handshake on Mac and Windows
+  ---
+  duration_ms: 35.7967
+  type: 'test'
+  ...
+# Subtest: bundled password listeners remain excluded from private, subframe, Linux and unsupported origins
+ok 252 - bundled password listeners remain excluded from private, subframe, Linux and unsupported origins
+  ---
+  duration_ms: 11.7315
+  type: 'test'
+  ...
+# Subtest: Windows bundled password submit and fill retain trusted-event, origin and nonce authority
+ok 253 - Windows bundled password submit and fill retain trusted-event, origin and nonce authority
+  ---
+  duration_ms: 6.011
+  type: 'test'
+  ...
+# Subtest: policy alone cannot select BODY or an input without an observed trusted focus
+ok 254 - policy alone cannot select BODY or an input without an observed trusted focus
+  ---
+  duration_ms: 1.3286
+  type: 'test'
+  ...
+# Subtest: one actual field focus may await the first nonce but policy cannot replay or restamp it
+ok 255 - one actual field focus may await the first nonce but policy cannot replay or restamp it
+  ---
+  duration_ms: 1.2244
+  type: 'test'
+  ...
+# Subtest: first-handshake focus is discarded if its active field, form, connection or document focus changed
+ok 256 - first-handshake focus is discarded if its active field, form, connection or document focus changed
+  ---
+  duration_ms: 1.3088
+  type: 'test'
+  ...
+# Subtest: known disabled policy clears old focus and does not remember a focus made while disabled
+ok 257 - known disabled policy clears old focus and does not remember a focus made while disabled
+  ---
+  duration_ms: 0.524
+  type: 'test'
+  ...
+# Subtest: pagehide and BFCache policy cannot restore an old selection without a new focus
+ok 258 - pagehide and BFCache policy cannot restore an old selection without a new focus
+  ---
+  duration_ms: 0.4295
+  type: 'test'
+  ...
+# Subtest: authorized fill still reaches its exact remembered form while the shell owns focus
+ok 259 - authorized fill still reaches its exact remembered form while the shell owns focus
+  ---
+  duration_ms: 0.5877
+  type: 'test'
+  ...
+# Subtest: configure commits encrypted state before recovery disclosure, requires real ACK, and exposes metadata only
+ok 260 - configure commits encrypted state before recovery disclosure, requires real ACK, and exposes metadata only
+  ---
+  duration_ms: 913.9008
+  type: 'test'
+  ...
+# Subtest: locked/private vault and the import facade cannot expose or change passwords
+ok 261 - locked/private vault and the import facade cannot expose or change passwords
+  ---
+  duration_ms: 2175.8105
+  type: 'test'
+  ...
+# Subtest: fresh grants bind exact entry, origin, purpose and expiry and are consumed once before secret delivery
+ok 262 - fresh grants bind exact entry, origin, purpose and expiry and are consumed once before secret delivery
+  ---
+  duration_ms: 5406.6187
+  type: 'test'
+  ...
+# Subtest: relaunch/update reopens the same profile, preserves IDs and passwords, and does not unlock automatically
+ok 263 - relaunch/update reopens the same profile, preserves IDs and passwords, and does not unlock automatically
+  ---
+  duration_ms: 1778.1572
+  type: 'test'
+  ...
+# Subtest: legacy safeStorage credentials migrate in place with original IDs and no second permanent store
+ok 264 - legacy safeStorage credentials migrate in place with original IDs and no second permanent store
+  ---
+  duration_ms: 1101.6011
+  type: 'test'
+  ...
+# Subtest: failed migration, failed decryption and failed atomic rename never destroy the legacy encrypted file
+ok 265 - failed migration, failed decryption and failed atomic rename never destroy the legacy encrypted file
+  ---
+  duration_ms: 576.5451
+  type: 'test'
+  ...
+# Subtest: GCM and profile binding reject altered ciphertext/header/KDF and copied foreign-profile files
+ok 266 - GCM and profile binding reject altered ciphertext/header/KDF and copied foreign-profile files
+  ---
+  duration_ms: 1598.2405
+  type: 'test'
+  ...
+# Subtest: recovery resets the master password, preserves entries, rotates keys/codes and requires a new ACK
+ok 267 - recovery resets the master password, preserves entries, rotates keys/codes and requires a new ACK
+  ---
+  duration_ms: 2671.5766
+  type: 'test'
+  ...
+# Subtest: recovery may be reissued after closing before ACK; rotation preserves the master and disables the old code
+ok 268 - recovery may be reissued after closing before ACK; rotation preserves the master and disables the old code
+  ---
+  duration_ms: 2741.8019
+  type: 'test'
+  ...
+# Subtest: system path is unavailable without an actual protected-key capability and never treats a flag as authentication
+ok 269 - system path is unavailable without an actual protected-key capability and never treats a flag as authentication
+  ---
+  duration_ms: 1142.1647
+  type: 'test'
+  ...
+# Subtest: native-key path authenticates for each secret and supports recovery rotation without storing the master password
+ok 270 - native-key path authenticates for each secret and supports recovery rotation without storing the master password
+  ---
+  duration_ms: 2309.8943
+  type: 'test'
+  ...
+# Subtest: settings persist, cannot change authentication policy, and timeout/revocation clears one-shot grants
+ok 271 - settings persist, cannot change authentication policy, and timeout/revocation clears one-shot grants
+  ---
+  duration_ms: 2041.5851
+  type: 'test'
+  ...
+# Subtest: update/import changes invalidate previous grants while preserving duplicate/conflict semantics
+ok 272 - update/import changes invalidate previous grants while preserving duplicate/conflict semantics
+  ---
+  duration_ms: 1063.0225
+  type: 'test'
+  ...
+# Subtest: lock during pending native authorization cannot resurrect keys or grants after re-enabling the UI
+ok 273 - lock during pending native authorization cannot resurrect keys or grants after re-enabling the UI
+  ---
+  duration_ms: 1046.2603
+  type: 'test'
+  ...
+# Subtest: cancellation during an atomic write preserves previous encrypted bytes and removes temporary files
+ok 274 - cancellation during an atomic write preserves previous encrypted bytes and removes temporary files
+  ---
+  duration_ms: 1032.8526
+  type: 'test'
+  ...
+# Subtest: a grant expiring during disk I/O cannot release a password or delete its entry; import flush observes pending work
+ok 275 - a grant expiring during disk I/O cannot release a password or delete its entry; import flush observes pending work
+  ---
+  duration_ms: 2019.0582
+  type: 'test'
+  ...
+# Subtest: guest offer explains local storage and routes Create/Login without save or separate setup
+ok 276 - guest offer explains local storage and routes Create/Login without save or separate setup
+  ---
+  duration_ms: 445.9804
+  type: 'test'
+  ...
+# Subtest: authenticated offer saves only after the explicit action and sends only the opaque candidate ID
+ok 277 - authenticated offer saves only after the explicit action and sends only the opaque candidate ID
+  ---
+  duration_ms: 230.4177
+  type: 'test'
+  ...
+# Subtest: a locked Mouse ID vault opens management in Settings without auto-saving or changing credentials
+ok 278 - a locked Mouse ID vault opens management in Settings without auto-saving or changing credentials
+  ---
+  duration_ms: 187.5586
+  type: 'test'
+  ...
+# Subtest: a real PasswordManager state-read notification lets the same locked account or guest open management
+ok 279 - a real PasswordManager state-read notification lets the same locked account or guest open management
+  ---
+  duration_ms: 374.6887
+  type: 'test'
+  ...
+# Subtest: a pending guest dismissal cannot route Create/Login after a private lock or account replacement
+ok 280 - a pending guest dismissal cannot route Create/Login after a private lock or account replacement
+  ---
+  duration_ms: 403.8269
+  type: 'test'
+  ...
+# Subtest: late offer state and show completions cannot reopen after private mode, account change or disposal
+ok 281 - late offer state and show completions cannot reopen after private mode, account change or disposal
+  ---
+  duration_ms: 964.2321
+  type: 'test'
+  ...
+# Subtest: management opening cannot survive a real lock, private mode, account replacement or disposal during awaited state/show work
+ok 282 - management opening cannot survive a real lock, private mode, account replacement or disposal during awaited state/show work
+  ---
+  duration_ms: 1100.8017
+  type: 'test'
+  ...
+# Subtest: existing recovery submits only the current Mouse ID password and old code, then clears both fields
+ok 283 - existing recovery submits only the current Mouse ID password and old code, then clears both fields
+  ---
+  duration_ms: 306.5876
+  type: 'test'
+  ...
+# Subtest: private lock clears displayed credentials and prevents a late offer from the previous context
+ok 284 - private lock clears displayed credentials and prevents a late offer from the previous context
+  ---
+  duration_ms: 302.2382
+  type: 'test'
+  ...
+# Subtest: search marks old results unavailable immediately, then exposes only the settled current row to the actual native reader
+ok 285 - search marks old results unavailable immediately, then exposes only the settled current row to the actual native reader
+  ---
+  duration_ms: 185.1401
+  type: 'test'
+  ...
+# Subtest: overlapping searches issue the latest query while the previous read is unresolved and ignore its late success or failure
+ok 286 - overlapping searches issue the latest query while the previous read is unresolved and ignore its late success or failure
+  ---
+  duration_ms: 281.9756
+  type: 'test'
+  ...
+# Subtest: close, lock, private mode and disposal revoke debounced or in-flight list work without reviving results
+ok 287 - close, lock, private mode and disposal revoke debounced or in-flight list work without reviving results
+  ---
+  duration_ms: 1282.0273
+  type: 'test'
+  ...
+# Subtest: state refresh owns loading through its list response and re-derives every result action after a global command
+ok 288 - state refresh owns loading through its list response and re-derives every result action after a global command
+  ---
+  duration_ms: 236.4622
+  type: 'test'
+  ...
+# Subtest: late cancelled list completion cannot remove the busy state of a new authentication action
+ok 289 - late cancelled list completion cannot remove the busy state of a new authentication action
+  ---
+  duration_ms: 254.6406
+  type: 'test'
+  ...
+# Subtest: failed and superseded queries cannot reuse the prior pagination offset or leave old actions available
+ok 290 - failed and superseded queries cannot reuse the prior pagination offset or leave old actions available
+  ---
+  duration_ms: 167.5665
+  type: 'test'
+  ...
+# Subtest: actual vault list observations keep renderer clock skew diagnostic and bracket replies with one main clock
+ok 291 - actual vault list observations keep renderer clock skew diagnostic and bracket replies with one main clock
+  ---
+  duration_ms: 121.2831
+  type: 'test'
+  ...
+# Subtest: vault readiness refuses out-of-bracket, reordered, unready and expired observations without clock tolerance
+ok 292 - vault readiness refuses out-of-bracket, reordered, unready and expired observations without clock tolerance
+  ---
+  duration_ms: 189.9245
+  type: 'test'
+  ...
+# Subtest: a ready renderer reply at the existing ten-second deadline cannot advance to a native vault action
+ok 293 - a ready renderer reply at the existing ten-second deadline cannot advance to a native vault action
+  ---
+  duration_ms: 301.064
+  type: 'test'
+  ...
+# Subtest: final vault validation persists safe failure evidence and excludes secret-bearing or malformed receipts
+ok 294 - final vault validation persists safe failure evidence and excludes secret-bearing or malformed receipts
+  ---
+  duration_ms: 151.7078
+  type: 'test'
+  ...
+# Subtest: private JSON atomically replaces the exact record after transient Windows rename denials
+ok 295 - private JSON atomically replaces the exact record after transient Windows rename denials
+  ---
+  duration_ms: 147.587
+  type: 'test'
+  ...
+# Subtest: permanent Windows rename denial preserves the old record and cleans the owned temporary
+ok 296 - permanent Windows rename denial preserves the old record and cleans the owned temporary
+  ---
+  duration_ms: 1030.1219
+  type: 'test'
+  ...
+# Subtest: private JSON does not retry other rename errors or non-Windows failures
+ok 297 - private JSON does not retry other rename errors or non-Windows failures
+  ---
+  duration_ms: 32.9888
+  type: 'test'
+  ...
+# Subtest: private account records reject existing and dangling symbolic links
+ok 298 - private account records reject existing and dangling symbolic links
+  ---
+  duration_ms: 9.4385
+  type: 'test'
+  ...
+# Subtest: first login preserves legacy bytes, while logout opens a clean guest separate from both accounts
+ok 299 - first login preserves legacy bytes, while logout opens a clean guest separate from both accounts
+  ---
+  duration_ms: 105.898
+  type: 'test'
+  ...
+# Subtest: locked startup can commit clean guest before creating any account pages
+ok 300 - locked startup can commit clean guest before creating any account pages
+  ---
+  duration_ms: 64.5621
+  type: 'test'
+  ...
+# Subtest: v1 account migration retains its exact directory and upgrades to isolated guest on logout
+ok 301 - v1 account migration retains its exact directory and upgrades to isolated guest on logout
+  ---
+  duration_ms: 26.5777
+  type: 'test'
+  ...
+# Subtest: v1 guest and never-authenticated v2 guest preserve the published legacy profile
+ok 302 - v1 guest and never-authenticated v2 guest preserve the published legacy profile
+  ---
+  duration_ms: 20.0314
+  type: 'test'
+  ...
+# Subtest: v2 guest migration retains its data on ordinary restart, then replaces the selected guest after logout
+ok 303 - v2 guest migration retains its data on ordinary restart, then replaces the selected guest after logout
+  ---
+  duration_ms: 51.9675
+  type: 'test'
+  ...
+# Subtest: ordinary guest restart preserves its generation, while explicit fresh guest rotates even before profile activation
+ok 304 - ordinary guest restart preserves its generation, while explicit fresh guest rotates even before profile activation
+  ---
+  duration_ms: 49.5733
+  type: 'test'
+  ...
+# Subtest: stale contexts and queued selections cannot clear committed guest isolation
+ok 305 - stale contexts and queued selections cannot clear committed guest isolation
+  ---
+  duration_ms: 72.6045
+  type: 'test'
+  ...
+# Subtest: failed selector commit cannot switch the running profile or claim isolation was saved
+ok 306 - failed selector commit cannot switch the running profile or claim isolation was saved
+  ---
+  duration_ms: 35.8965
+  type: 'test'
+  ...
+# Subtest: profile selectors reject traversal, malformed IDs, symlink directories and unsafe marker files
+ok 307 - profile selectors reject traversal, malformed IDs, symlink directories and unsafe marker files
+  ---
+  duration_ms: 33.2016
+  type: 'test'
+  ...
+# Subtest: selectors reject malformed fields and an account marker that disables guest isolation
+ok 308 - selectors reject malformed fields and an account marker that disables guest isolation
+  ---
+  duration_ms: 17.0122
+  type: 'test'
+  ...
+# Subtest: v3 generation paths reject traversal, aliases, malformed types and symlink generations
+ok 309 - v3 generation paths reject traversal, aliases, malformed types and symlink generations
+  ---
+  duration_ms: 15.129
+  type: 'test'
+  ...
+# Subtest: Windows isolated profile receives only the wrapped key and its true audit provenance
+ok 310 - Windows isolated profile receives only the wrapped key and its true audit provenance
+  ---
+  duration_ms: 28.9166
+  type: 'test'
+  ...
+# Subtest: Windows key seeding supports a fresh guest and never replaces a different existing key or audit
+ok 311 - Windows key seeding supports a fresh guest and never replaces a different existing key or audit
+  ---
+  duration_ms: 42.9313
+  type: 'test'
+  ...
+# Subtest: Windows source keys must be canonical wrapped DPAPI with real audit provenance
+ok 312 - Windows source keys must be canonical wrapped DPAPI with real audit provenance
+  ---
+  duration_ms: 15.3208
+  type: 'test'
+  ...
+# Subtest: Windows key preparation refuses foreign paths, links, hardlinks and oversized records
+ok 313 - Windows key preparation refuses foreign paths, links, hardlinks and oversized records
+  ---
+  duration_ms: 28.0036
+  type: 'test'
+  ...
+# Subtest: Windows key preparation fails closed when a state file changes before commit
+ok 314 - Windows key preparation fails closed when a state file changes before commit
+  ---
+  duration_ms: 21.8556
+  type: 'test'
+  ...
+# Subtest: Windows key preparation binds the opened descriptor and preserves records on read or write failure
+ok 315 - Windows key preparation binds the opened descriptor and preserves records on read or write failure
+  ---
+  duration_ms: 31.2746
+  type: 'test'
+  ...
+# Subtest: Windows no-replace publication cannot overwrite a foreign target created at the commit boundary
+ok 316 - Windows no-replace publication cannot overwrite a foreign target created at the commit boundary
+  ---
+  duration_ms: 22.4075
+  type: 'test'
+  ...
+# Subtest: Windows production directory guard uses the native all-reparse-tag check
+ok 317 - Windows production directory guard uses the native all-reparse-tag check
+  ---
+  duration_ms: 7.2525
+  type: 'test'
+  ...
+# Subtest: Windows protection retains every directory lease through commit and releases them on failure
+ok 318 - Windows protection retains every directory lease through commit and releases them on failure
+  ---
+  duration_ms: 42.1516
+  type: 'test'
+  ...
+# Subtest: without startup ownership, completing the sole welcome window reproduces default quit
+ok 319 - without startup ownership, completing the sole welcome window reproduces default quit
+  ---
+  duration_ms: 45.964
+  type: 'test'
+  ...
+# Subtest: startup ownership survives continue and the async zero-window gap, then hands closing to the save lifecycle
+ok 320 - startup ownership survives continue and the async zero-window gap, then hands closing to the save lifecycle
+  ---
+  duration_ms: 28.6767
+  type: 'test'
+  ...
+# Subtest: startup ownership survives dismiss and the async zero-window gap, then hands closing to the save lifecycle
+ok 321 - startup ownership survives dismiss and the async zero-window gap, then hands closing to the save lifecycle
+  ---
+  duration_ms: 16.835
+  type: 'test'
+  ...
+# Subtest: explicit app.quit during the actual welcome gate is not blocked and releases startup ownership
+ok 322 - explicit app.quit during the actual welcome gate is not blocked and releases startup ownership
+  ---
+  duration_ms: 4.1672
+  type: 'test'
+  ...
+# Subtest: a cancelled will-quit preserves startup ownership until a final quit
+ok 323 - a cancelled will-quit preserves startup ownership until a final quit
+  ---
+  duration_ms: 0.6495
+  type: 'test'
+  ...
+# Subtest: release is idempotent and removes only its own listeners, including with overlapping ownership
+ok 324 - release is idempotent and removes only its own listeners, including with overlapping ownership
+  ---
+  duration_ms: 0.3712
+  type: 'test'
+  ...
+# Subtest: startup loadURL rejection destroys the gate before error cleanup releases ownership
+ok 325 - startup loadURL rejection destroys the gate before error cleanup releases ownership
+  ---
+  duration_ms: 3.9472
+  type: 'test'
+  ...
+# Subtest: startup onReady rejection destroys the gate before error cleanup releases ownership
+ok 326 - startup onReady rejection destroys the gate before error cleanup releases ownership
+  ---
+  duration_ms: 2.3706
+  type: 'test'
+  ...
+1..326
+# tests 326
+# suites 0
+# pass 326
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32858.1535

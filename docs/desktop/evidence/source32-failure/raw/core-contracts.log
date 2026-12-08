@@ -1,0 +1,1110 @@
+
+> trader-os-desktop@6.0.59 pretest
+> node prepare-protocol.cjs
+
+
+> trader-os-desktop@6.0.59 test
+> node --test contracts.test.cjs trust.test.cjs updates.test.cjs browser-state.test.cjs network.test.cjs page-preload.test.cjs provider-clean.test.cjs control.test.cjs media.test.cjs direct-chat.test.cjs startup.test.cjs context-menu.test.cjs session-transport.test.cjs agent-tools.test.cjs original-actions.test.cjs file-clipboard.test.cjs office.test.cjs browser-context.test.cjs connection-diagnostics.test.cjs adapter.test.cjs module-transport.test.cjs workspace-tools.test.cjs action-policy.test.cjs orchestrator.test.cjs pointer-context.test.cjs element-refs.test.cjs tile-layout.test.cjs mcp-host.test.cjs code-project.test.cjs code-format.test.cjs wallet-vault.test.cjs trader-shell.test.cjs
+
+TAP version 13
+# Subtest: ordinary fields and clipboard shortcuts are automatic
+ok 1 - ordinary fields and clipboard shortcuts are automatic
+  ---
+  duration_ms: 1.4299
+  type: 'test'
+  ...
+# Subtest: passwords payment deletion and forbidden modifiers are blocked
+ok 2 - passwords payment deletion and forbidden modifiers are blocked
+  ---
+  duration_ms: 0.397
+  type: 'test'
+  ...
+# Subtest: submit publish buy and unknown controls require confirmation
+ok 3 - submit publish buy and unknown controls require confirmation
+  ---
+  duration_ms: 0.4172
+  type: 'test'
+  ...
+# Subtest: sensitive forms block submit and tokens are never typed automatically
+ok 4 - sensitive forms block submit and tokens are never typed automatically
+  ---
+  duration_ms: 0.1626
+  type: 'test'
+  ...
+# Subtest: known filter controls are safe and bare card fields are blocked
+ok 5 - known filter controls are safe and bare card fields are blocked
+  ---
+  duration_ms: 0.1885
+  type: 'test'
+  ...
+# Subtest: search submit is automatic; publication in a search form still asks
+ok 6 - search submit is automatic; publication in a search form still asks
+  ---
+  duration_ms: 1.0851
+  type: 'test'
+  ...
+# Subtest: Figma drawing gestures are automatic only on recognized editor surfaces
+ok 7 - Figma drawing gestures are automatic only on recognized editor surfaces
+  ---
+  duration_ms: 0.2059
+  type: 'test'
+  ...
+# Subtest: generated inspector executes and recognizes plain GET search forms
+ok 8 - generated inspector executes and recognizes plain GET search forms
+  ---
+  duration_ms: 1.1909
+  type: 'test'
+  ...
+# Subtest: native internal chat permits web image/research origins before tool dispatch
+ok 9 - native internal chat permits web image/research origins before tool dispatch
+  ---
+  duration_ms: 3.8787
+  type: 'test'
+  ...
+# Subtest: native HTTP permission compatibility grants no filesystem or Chrome privileged permissions
+ok 10 - native HTTP permission compatibility grants no filesystem or Chrome privileged permissions
+  ---
+  duration_ms: 1.5231
+  type: 'test'
+  ...
+# Subtest: browser actions consume exactly one current snapshot
+ok 11 - browser actions consume exactly one current snapshot
+  ---
+  duration_ms: 4.694
+  type: 'test'
+  ...
+# Subtest: navigation, project switch and Stop invalidate tab actions
+ok 12 - navigation, project switch and Stop invalidate tab actions
+  ---
+  duration_ms: 0.9204
+  type: 'test'
+  ...
+# Subtest: reading a hidden tab reveals it before capturing the action snapshot
+ok 13 - reading a hidden tab reveals it before capturing the action snapshot
+  ---
+  duration_ms: 0.3219
+  type: 'test'
+  ...
+# Subtest: unavailable display capture keeps DOM metadata and reports the missing image
+ok 14 - unavailable display capture keeps DOM metadata and reports the missing image
+  ---
+  duration_ms: 0.6111
+  type: 'test'
+  ...
+# Subtest: closed sources cannot be read and changed access invalidates existing actions
+ok 15 - closed sources cannot be read and changed access invalidates existing actions
+  ---
+  duration_ms: 0.6649
+  type: 'test'
+  ...
+# Subtest: autopilot returns observed state and fresh token after every action
+ok 16 - autopilot returns observed state and fresh token after every action
+  ---
+  duration_ms: 0.4802
+  type: 'test'
+  ...
+# Subtest: autopilot rejects blind batches before input
+ok 17 - autopilot rejects blind batches before input
+  ---
+  duration_ms: 0.5184
+  type: 'test'
+  ...
+# Subtest: failed action returns error and observation for replanning
+ok 18 - failed action returns error and observation for replanning
+  ---
+  duration_ms: 0.9215
+  type: 'test'
+  ...
+# Subtest: DOM-only reads and action feedback do not force image transport for normal pages
+ok 19 - DOM-only reads and action feedback do not force image transport for normal pages
+  ---
+  duration_ms: 0.8912
+  type: 'test'
+  ...
+# Subtest: canvas reading retains screenshots even in DOM-first executor mode
+ok 20 - canvas reading retains screenshots even in DOM-first executor mode
+  ---
+  duration_ms: 0.8647
+  type: 'test'
+  ...
+# Subtest: ref action resolves current node coordinates and binds final input check
+ok 21 - ref action resolves current node coordinates and binds final input check
+  ---
+  duration_ms: 0.8197
+  type: 'test'
+  ...
+# Subtest: stale ref never reaches native input
+ok 22 - stale ref never reaches native input
+  ---
+  duration_ms: 0.4147
+  type: 'test'
+  ...
+# Subtest: shared live snapshot includes board selection, fresh DOM and no screenshot text injection
+ok 23 - shared live snapshot includes board selection, fresh DOM and no screenshot text injection
+  ---
+  duration_ms: 3.3504
+  type: 'test'
+  ...
+# Subtest: project changes clear old board and reject stale asynchronous page reads
+ok 24 - project changes clear old board and reject stale asynchronous page reads
+  ---
+  duration_ms: 1.3363
+  type: 'test'
+  ...
+# Subtest: revoking sources clears canvas and ignores in-flight DOM
+ok 25 - revoking sources clears canvas and ignores in-flight DOM
+  ---
+  duration_ms: 0.5173
+  type: 'test'
+  ...
+# Subtest: restores local browser lanes and provider conversations; rejects another project
+ok 26 - restores local browser lanes and provider conversations; rejects another project
+  ---
+  duration_ms: 13.6338
+  type: 'test'
+  ...
+# Subtest: tab changes preserve live view identity; validates URLs and clamps native bounds
+ok 27 - tab changes preserve live view identity; validates URLs and clamps native bounds
+  ---
+  duration_ms: 1.2612
+  type: 'test'
+  ...
+# Subtest: fresh context includes hidden main tabs, isolates projects, and only shares peer AI with explicit scope
+ok 28 - fresh context includes hidden main tabs, isolates projects, and only shares peer AI with explicit scope
+  ---
+  duration_ms: 3.8243
+  type: 'test'
+  ...
+# Subtest: provider tabs navigate in place and normal pages cannot enable the original-chat connector
+ok 29 - provider tabs navigate in place and normal pages cannot enable the original-chat connector
+  ---
+  duration_ms: 0.7239
+  type: 'test'
+  ...
+# Subtest: project switch while reading rejects stale context
+ok 30 - project switch while reading rejects stale context
+  ---
+  duration_ms: 0.9701
+  type: 'test'
+  ...
+# Subtest: unchanged layouts do not hide/show views or reset their bounds
+ok 31 - unchanged layouts do not hide/show views or reset their bounds
+  ---
+  duration_ms: 1.2528
+  type: 'test'
+  ...
+# Subtest: late provider requests cannot switch the visible project
+ok 32 - late provider requests cannot switch the visible project
+  ---
+  duration_ms: 3.8414
+  type: 'test'
+  ...
+# Subtest: eye scope excludes unselected pages and includes explicitly selected peer chat
+ok 33 - eye scope excludes unselected pages and includes explicitly selected peer chat
+  ---
+  duration_ms: 1.2239
+  type: 'test'
+  ...
+# Subtest: scroll clips native content without resizing its document
+ok 34 - scroll clips native content without resizing its document
+  ---
+  duration_ms: 1.048
+  type: 'test'
+  ...
+# Subtest: background execution sessions never replace visible AI, persist or appear as duplicate tabs
+ok 35 - background execution sessions never replace visible AI, persist or appear as duplicate tabs
+  ---
+  duration_ms: 1.1353
+  type: 'test'
+  ...
+# Subtest: workspace context is available by default; explicit revocation survives project switches
+ok 36 - workspace context is available by default; explicit revocation survives project switches
+  ---
+  duration_ms: 1.231
+  type: 'test'
+  ...
+# Subtest: code iframe navigation leaves native chat visible; host navigation hides it
+ok 37 - code iframe navigation leaves native chat visible; host navigation hides it
+  ---
+  duration_ms: 0.5418
+  type: 'test'
+  ...
+# Subtest: a lower AI preview retains its chat relation on disk and closes with that chat only
+ok 38 - a lower AI preview retains its chat relation on disk and closes with that chat only
+  ---
+  duration_ms: 1.1222
+  type: 'test'
+  ...
+# Subtest: AI outbound same-window links call the preview route without navigating the chat or main pages
+ok 39 - AI outbound same-window links call the preview route without navigating the chat or main pages
+  ---
+  duration_ms: 2.832
+  type: 'test'
+  ...
+# Subtest: navigation retains a known favicon when Electron suppresses the same URL set
+ok 40 - navigation retains a known favicon when Electron suppresses the same URL set
+  ---
+  duration_ms: 1.0878
+  type: 'test'
+  ...
+# Subtest: changed and empty favicon events replace metadata before or after a navigation commit
+ok 41 - changed and empty favicon events replace metadata before or after a navigation commit
+  ---
+  duration_ms: 1.5318
+  type: 'test'
+  ...
+# Subtest: a failed main navigation keeps its error and last favicon until an actual empty update
+ok 42 - a failed main navigation keeps its error and last favicon until an actual empty update
+  ---
+  duration_ms: 0.7033
+  type: 'test'
+  ...
+# Subtest: Python containing embedded HTML is not executed as HTML
+ok 43 - Python containing embedded HTML is not executed as HTML
+  ---
+  duration_ms: 2.7792
+  type: 'test'
+  ...
+# Subtest: single DeepSeek HTML fence is unwrapped without losing source
+ok 44 - single DeepSeek HTML fence is unwrapped without losing source
+  ---
+  duration_ms: 0.3833
+  type: 'test'
+  ...
+# Subtest: multiple files are not silently discarded; HTML module is not misclassified
+ok 45 - multiple files are not silently discarded; HTML module is not misclassified
+  ---
+  duration_ms: 0.773
+  type: 'test'
+  ...
+# Subtest: folder tree preserves nested sources and binary assets; save detects conflicts
+ok 46 - folder tree preserves nested sources and binary assets; save detects conflicts
+  ---
+  duration_ms: 22.1718
+  type: 'test'
+  ...
+# Subtest: preview serves scoped HTML and assets, revokes previous project token
+ok 47 - preview serves scoped HTML and assets, revokes previous project token
+  ---
+  duration_ms: 50.9649
+  type: 'test'
+  ...
+# Subtest: report records request lifecycle without secrets or conversation identifiers
+ok 48 - report records request lifecycle without secrets or conversation identifiers
+  ---
+  duration_ms: 3.0797
+  type: 'test'
+  ...
+# Subtest: passive observers never alter request headers, body or response and retain bounded data
+ok 49 - passive observers never alter request headers, body or response and retain bounded data
+  ---
+  duration_ms: 1.4521
+  type: 'test'
+  ...
+# Subtest: link, image and editable context menus call the owning webContents
+ok 50 - link, image and editable context menus call the owning webContents
+  ---
+  duration_ms: 3.247
+  type: 'test'
+  ...
+# Subtest: durable serialized writes, defaults, deletion and readable backup
+ok 51 - durable serialized writes, defaults, deletion and readable backup
+  ---
+  duration_ms: 27.4221
+  type: 'test'
+  ...
+# Subtest: corruption never silently resets a workspace
+ok 52 - corruption never silently resets a workspace
+  ---
+  duration_ms: 6.3379
+  type: 'test'
+  ...
+# Subtest: Windows identity repairs only shortcuts targeting this executable
+ok 53 - Windows identity repairs only shortcuts targeting this executable
+  ---
+  duration_ms: 115.2582
+  type: 'test'
+  ...
+# Subtest: metadata cache avoids full project reads, bounds retention, invalidates and returns independent objects
+ok 54 - metadata cache avoids full project reads, bounds retention, invalidates and returns independent objects
+  ---
+  duration_ms: 85.3051
+  type: 'test'
+  ...
+# Subtest: resource report counts shared processes once and omits sensitive URL paths
+ok 55 - resource report counts shared processes once and omits sensitive URL paths
+  ---
+  duration_ms: 2.7103
+  type: 'test'
+  ...
+# Subtest: model plan is inert until approval, native actions execute once, replay fails
+ok 56 - model plan is inert until approval, native actions execute once, replay fails
+  ---
+  duration_ms: 350.0655
+  type: 'test'
+  ...
+# Subtest: malformed and excessive model actions are rejected before input events
+ok 57 - malformed and excessive model actions are rejected before input events
+  ---
+  duration_ms: 4.1298
+  type: 'test'
+  ...
+# Subtest: Stop, project, navigation and viewport changes invalidate approval
+ok 58 - Stop, project, navigation and viewport changes invalidate approval
+  ---
+  duration_ms: 1.6895
+  type: 'test'
+  ...
+# Subtest: all coordinates are checked before the first action
+ok 59 - all coordinates are checked before the first action
+  ---
+  duration_ms: 0.8815
+  type: 'test'
+  ...
+# Subtest: Stop during drag releases held mouse and cancels following actions
+ok 60 - Stop during drag releases held mouse and cancels following actions
+  ---
+  duration_ms: 65.7669
+  type: 'test'
+  ...
+# Subtest: late model reply after Stop cannot create an executable plan
+ok 61 - late model reply after Stop cannot create an executable plan
+  ---
+  duration_ms: 1.6039
+  type: 'test'
+  ...
+# Subtest: provider code-block labels are removed, incomplete or ambiguous plans rejected
+ok 62 - provider code-block labels are removed, incomplete or ambiguous plans rejected
+  ---
+  duration_ms: 3.1245
+  type: 'test'
+  ...
+# Subtest: display capture failure keeps the working DOM read and sends no broken image
+ok 63 - display capture failure keeps the working DOM read and sends no broken image
+  ---
+  duration_ms: 1.1165
+  type: 'test'
+  ...
+# Subtest: autopilot blocks password before native input
+ok 64 - autopilot blocks password before native input
+  ---
+  duration_ms: 1.6916
+  type: 'test'
+  ...
+# Subtest: autopilot asks once for submit and obeys cancellation
+ok 65 - autopilot asks once for submit and obeys cancellation
+  ---
+  duration_ms: 163.6181
+  type: 'test'
+  ...
+# Subtest: context revoked during confirmation prevents execution
+ok 66 - context revoked during confirmation prevents execution
+  ---
+  duration_ms: 0.9915
+  type: 'test'
+  ...
+# Subtest: autoExecute off asks even for a safe field, on runs without confirmation
+ok 67 - autoExecute off asks even for a safe field, on runs without confirmation
+  ---
+  duration_ms: 342.7812
+  type: 'test'
+  ...
+# Subtest: Enter sends the character event needed by native form submission
+ok 68 - Enter sends the character event needed by native form submission
+  ---
+  duration_ms: 172.0494
+  type: 'test'
+  ...
+# Subtest: ref revalidation after confirmation prevents input into moved or replaced targets
+ok 69 - ref revalidation after confirmation prevents input into moved or replaced targets
+  ---
+  duration_ms: 1.662
+  type: 'test'
+  ...
+# Subtest: only one complete response bearing this turn nonce can execute
+ok 70 - only one complete response bearing this turn nonce can execute
+  ---
+  duration_ms: 2.7589
+  type: 'test'
+  ...
+# Subtest: direct response executes once and returns verified result
+ok 71 - direct response executes once and returns verified result
+  ---
+  duration_ms: 2.9145
+  type: 'test'
+  ...
+# Subtest: stop and project change reject stale execution
+ok 72 - stop and project change reject stale execution
+  ---
+  duration_ms: 0.9928
+  type: 'test'
+  ...
+# Subtest: repeated action is not executed again after feedback
+ok 73 - repeated action is not executed again after feedback
+  ---
+  duration_ms: 1.2199
+  type: 'test'
+  ...
+# Subtest: reference follows the same live node after layout movement
+ok 74 - reference follows the same live node after layout movement
+  ---
+  duration_ms: 2.0284
+  type: 'test'
+  ...
+# Subtest: removed, renamed, covered, disabled and offscreen targets fail closed
+ok 75 - removed, renamed, covered, disabled and offscreen targets fail closed
+  ---
+  duration_ms: 4.2462
+  type: 'test'
+  ...
+# Subtest: refs cannot cross snapshots; typing cannot target another active field
+ok 76 - refs cannot cross snapshots; typing cannot target another active field
+  ---
+  duration_ms: 1.4025
+  type: 'test'
+  ...
+# Subtest: clipboard uses original bytes, distinct paths, Unicode filenames and no executable interpolation
+ok 77 - clipboard uses original bytes, distinct paths, Unicode filenames and no executable interpolation
+  ---
+  duration_ms: 13.8393
+  type: 'test'
+  ...
+# Subtest: rejects missing bytes and excessive clipboard input
+ok 78 - rejects missing bytes and excessive clipboard input
+  ---
+  duration_ms: 1.5149
+  type: 'test'
+  ...
+# Subtest: actual socket handshake discovers tools and dispatches validated calls
+ok 79 - actual socket handshake discovers tools and dispatches validated calls
+  ---
+  duration_ms: 24.5324
+  type: 'test'
+  ...
+# Subtest: unknown methods and malformed actions never reach executor
+ok 80 - unknown methods and malformed actions never reach executor
+  ---
+  duration_ms: 7.857
+  type: 'test'
+  ...
+# Subtest: project and access changes invalidate an existing client
+ok 81 - project and access changes invalidate an existing client
+  ---
+  duration_ms: 7.1507
+  type: 'test'
+  ...
+# Subtest: unauthenticated local connection is rejected and not shown as connected
+ok 82 - unauthenticated local connection is rejected and not shown as connected
+  ---
+  duration_ms: 9.2348
+  type: 'test'
+  ...
+# Subtest: parallel calls are rejected and disable invalidates in-flight guard
+ok 83 - parallel calls are rejected and disable invalidates in-flight guard
+  ---
+  duration_ms: 6.5621
+  type: 'test'
+  ...
+# Subtest: media transfer preserves binary bytes and rejects HTML or oversized content
+ok 84 - media transfer preserves binary bytes and rejects HTML or oversized content
+  ---
+  duration_ms: 39.9778
+  type: 'test'
+  ...
+# Subtest: media result cannot land in another project after a slow download
+ok 85 - media result cannot land in another project after a slow download
+  ---
+  duration_ms: 1.2221
+  type: 'test'
+  ...
+# Subtest: real bundled module status is routed without exposing credentials
+ok 86 - real bundled module status is routed without exposing credentials
+  ---
+  duration_ms: 8.2287
+  type: 'test'
+  ...
+# Subtest: model approval cannot authorize a GitHub write
+ok 87 - model approval cannot authorize a GitHub write
+  ---
+  duration_ms: 29.95
+  type: 'test'
+  ...
+# Subtest: native approval permits the exact proposed branch; project changes cancel it
+ok 88 - native approval permits the exact proposed branch; project changes cancel it
+  ---
+  duration_ms: 6.3244
+  type: 'test'
+  ...
+# Subtest: legacy extension publishing and external credential destinations are not exposed
+ok 89 - legacy extension publishing and external credential destinations are not exposed
+  ---
+  duration_ms: 1.4892
+  type: 'test'
+  ...
+# Subtest: project changes during network verification stop before any GitHub write
+ok 90 - project changes during network verification stop before any GitHub write
+  ---
+  duration_ms: 1.815
+  type: 'test'
+  ...
+# Subtest: network defaults to system and accepts explicit SOCKS5 / HTTP endpoints
+ok 91 - network defaults to system and accepts explicit SOCKS5 / HTTP endpoints
+  ---
+  duration_ms: 1.7617
+  type: 'test'
+  ...
+# Subtest: browser compatibility keeps real Chromium and platform, removes only app tokens
+ok 92 - browser compatibility keeps real Chromium and platform, removes only app tokens
+  ---
+  duration_ms: 0.4217
+  type: 'test'
+  ...
+# Subtest: packaged Mouse user agent removes its own product token while retaining the actual engine and platform
+ok 93 - packaged Mouse user agent removes its own product token while retaining the actual engine and platform
+  ---
+  duration_ms: 0.1883
+  type: 'test'
+  ...
+# Subtest: Office reads only bounded preview parts and rejects truncation
+ok 94 - Office reads only bounded preview parts and rejects truncation
+  ---
+  duration_ms: 39.0287
+  type: 'test'
+  ...
+# Subtest: reads XLSX workbook and sheet relationship parts
+ok 95 - reads XLSX workbook and sheet relationship parts
+  ---
+  duration_ms: 1.4848
+  type: 'test'
+  ...
+# Subtest: session defaults are off, scoped by project and frozen when execution starts
+ok 96 - session defaults are off, scoped by project and frozen when execution starts
+  ---
+  duration_ms: 2.3432
+  type: 'test'
+  ...
+# Subtest: queue returns observations in order and stops at first error; replanning can resume
+ok 97 - queue returns observations in order and stops at first error; replanning can resume
+  ---
+  duration_ms: 1.6756
+  type: 'test'
+  ...
+# Subtest: guard and cancellation prevent subsequent actions, concurrent queue cannot overlap
+ok 98 - guard and cancellation prevent subsequent actions, concurrent queue cannot overlap
+  ---
+  duration_ms: 0.5229
+  type: 'test'
+  ...
+# Subtest: logs record timing and result without field values, messages, screenshots or tokens
+ok 99 - logs record timing and result without field values, messages, screenshots or tokens
+  ---
+  duration_ms: 13.7164
+  type: 'test'
+  ...
+# Subtest: ordinary user message runs read/action/verification loop privately without relying on original reply JSON
+ok 100 - ordinary user message runs read/action/verification loop privately without relying on original reply JSON
+  ---
+  duration_ms: 7.1929
+  type: 'test'
+  ...
+# Subtest: guessed tokens and read-and-act in the same model response cannot execute
+ok 101 - guessed tokens and read-and-act in the same model response cannot execute
+  ---
+  duration_ms: 3.2756
+  type: 'test'
+  ...
+# Subtest: stale viewport action errors go back to the model for a fresh read, not blind retries
+ok 102 - stale viewport action errors go back to the model for a fresh read, not blind retries
+  ---
+  duration_ms: 1.5841
+  type: 'test'
+  ...
+# Subtest: Stop and project changes during planning prevent mutation
+ok 103 - Stop and project changes during planning prevent mutation
+  ---
+  duration_ms: 0.8002
+  type: 'test'
+  ...
+# Subtest: canvas patches use guarded local executor and return actual result before completion
+ok 104 - canvas patches use guarded local executor and return actual result before completion
+  ---
+  duration_ms: 0.9269
+  type: 'test'
+  ...
+# Subtest: plain conversation does not cause actions; privileged and unknown tools are rejected
+ok 105 - plain conversation does not cause actions; privileged and unknown tools are rejected
+  ---
+  duration_ms: 1.7086
+  type: 'test'
+  ...
+# Subtest: double-send deduplicates even after completed turn
+ok 106 - double-send deduplicates even after completed turn
+  ---
+  duration_ms: 0.5071
+  type: 'test'
+  ...
+# Subtest: visible provider panel sends start execution; ephemeral, foreign and detached chats cannot
+ok 107 - visible provider panel sends start execution; ephemeral, foreign and detached chats cannot
+  ---
+  duration_ms: 0.635
+  type: 'test'
+  ...
+# Subtest: post-action observation token is usable on the next model hop
+ok 108 - post-action observation token is usable on the next model hop
+  ---
+  duration_ms: 1.4429
+  type: 'test'
+  ...
+# Subtest: plain first response gets one format repair and then executes returned tools
+ok 109 - plain first response gets one format repair and then executes returned tools
+  ---
+  duration_ms: 2.2449
+  type: 'test'
+  ...
+# Subtest: failure stops remaining calls in same response and returns error for replanning
+ok 110 - failure stops remaining calls in same response and returns error for replanning
+  ---
+  duration_ms: 0.8535
+  type: 'test'
+  ...
+# Subtest: invalid command schema has bounded repair and never reaches executor
+ok 111 - invalid command schema has bounded repair and never reaches executor
+  ---
+  duration_ms: 0.5218
+  type: 'test'
+  ...
+# Subtest: execution prompt overrides generic conversational instructions in shared transport
+ok 112 - execution prompt overrides generic conversational instructions in shared transport
+  ---
+  duration_ms: 1.1751
+  type: 'test'
+  ...
+# Subtest: raw and fenced action envelopes execute only with a previously issued snapshot
+ok 113 - raw and fenced action envelopes execute only with a previously issued snapshot
+  ---
+  duration_ms: 1.1812
+  type: 'test'
+  ...
+# Subtest: action envelope validates target, finite coordinates, unsupported actions and batch size
+ok 114 - action envelope validates target, finite coordinates, unsupported actions and batch size
+  ---
+  duration_ms: 0.2954
+  type: 'test'
+  ...
+# Subtest: follow-up receives recent owner turns but another route never inherits them
+ok 115 - follow-up receives recent owner turns but another route never inherits them
+  ---
+  duration_ms: 0.839
+  type: 'test'
+  ...
+# Subtest: source conversation reference reaches execution without writing to the visible chat
+ok 116 - source conversation reference reaches execution without writing to the visible chat
+  ---
+  duration_ms: 0.4443
+  type: 'test'
+  ...
+# Subtest: workspace error-only result is returned as failure and stops later calls
+ok 117 - workspace error-only result is returned as failure and stops later calls
+  ---
+  duration_ms: 0.5271
+  type: 'test'
+  ...
+# Subtest: image search bytes stay in host and assetRef imports the exact downloaded image
+ok 118 - image search bytes stay in host and assetRef imports the exact downloaded image
+  ---
+  duration_ms: 1.0192
+  type: 'test'
+  ...
+# Subtest: navigation acts on the requested tab and returns fresh observation
+ok 119 - navigation acts on the requested tab and returns fresh observation
+  ---
+  duration_ms: 0.6257
+  type: 'test'
+  ...
+# Subtest: opening a tab counts as execution and returns a usable observed token without a manual read
+ok 120 - opening a tab counts as execution and returns a usable observed token without a manual read
+  ---
+  duration_ms: 1.1654
+  type: 'test'
+  ...
+# Subtest: a task can continue beyond sixteen observed model turns
+ok 121 - a task can continue beyond sixteen observed model turns
+  ---
+  duration_ms: 2.5237
+  type: 'test'
+  ...
+# Subtest: original chat send is never intercepted, even by legacy context-enable messages
+ok 122 - original chat send is never intercepted, even by legacy context-enable messages
+  ---
+  duration_ms: 4.2292
+  type: 'test'
+  ...
+# Subtest: subframes do not install handlers
+ok 123 - subframes do not install handlers
+  ---
+  duration_ms: 1.3081
+  type: 'test'
+  ...
+# Subtest: provider send observation preserves original text and never cancels or repeats Enter
+ok 124 - provider send observation preserves original text and never cancels or repeats Enter
+  ---
+  duration_ms: 2.0813
+  type: 'test'
+  ...
+# Subtest: unlabelled provider send button is observed only after the site clears its composer
+ok 125 - unlabelled provider send button is observed only after the site clears its composer
+  ---
+  duration_ms: 2.9098
+  type: 'test'
+  ...
+# Subtest: rejected sends and edited drafts never start workspace execution
+ok 126 - rejected sends and edited drafts never start workspace execution
+  ---
+  duration_ms: 2.9982
+  type: 'test'
+  ...
+# Subtest: pointer stores a real source region, captures only that rectangle and expires on navigation
+ok 127 - pointer stores a real source region, captures only that rectangle and expires on navigation
+  ---
+  duration_ms: 3.2562
+  type: 'test'
+  ...
+# Subtest: pointer rejects disabled, disallowed, other-project and malformed targets
+ok 128 - pointer rejects disabled, disallowed, other-project and malformed targets
+  ---
+  duration_ms: 0.3971
+  type: 'test'
+  ...
+# Subtest: left-click clears region, move retains selection, scroll invalidates it
+ok 129 - left-click clears region, move retains selection, scroll invalidates it
+  ---
+  duration_ms: 0.5147
+  type: 'test'
+  ...
+# Subtest: model blocked JSON is a failure, never a raw success message
+ok 130 - model blocked JSON is a failure, never a raw success message
+  ---
+  duration_ms: 5.9659
+  type: 'test'
+  ...
+# Subtest: internal chat sends context through session transport and receives executable structured replies
+ok 131 - internal chat sends context through session transport and receives executable structured replies
+  ---
+  duration_ms: 3.3222
+  type: 'test'
+  ...
+# Subtest: tool results use the same session transport without posting to page composers
+ok 132 - tool results use the same session transport without posting to page composers
+  ---
+  duration_ms: 1.3492
+  type: 'test'
+  ...
+# Subtest: Stop completes even when a retained provider document never becomes ready
+ok 133 - Stop completes even when a retained provider document never becomes ready
+  ---
+  duration_ms: 755.9401
+  type: 'test'
+  ...
+# Subtest: existing ordinary DeepSeek tab is reused as the authenticated session source
+ok 134 - existing ordinary DeepSeek tab is reused as the authenticated session source
+  ---
+  duration_ms: 0.5416
+  type: 'test'
+  ...
+# Subtest: native session failure falls back to a separate managed service, never the original composer
+ok 135 - native session failure falls back to a separate managed service, never the original composer
+  ---
+  duration_ms: 0.5195
+  type: 'test'
+  ...
+# Subtest: automatic execution receives a compact context index, with full state retained locally
+ok 136 - automatic execution receives a compact context index, with full state retained locally
+  ---
+  duration_ms: 0.4632
+  type: 'test'
+  ...
+# Subtest: failed session API probe falls back to the original page readiness check
+ok 137 - failed session API probe falls back to the original page readiness check
+  ---
+  duration_ms: 0.4016
+  type: 'test'
+  ...
+# Subtest: failed session and page checks never claim a connected provider
+ok 138 - failed session and page checks never claim a connected provider
+  ---
+  duration_ms: 0.2509
+  type: 'test'
+  ...
+# Subtest: internal desktop chat never uses stored or supplied model API keys
+ok 139 - internal desktop chat never uses stored or supplied model API keys
+  ---
+  duration_ms: 0.4243
+  type: 'test'
+  ...
+# Subtest: Poseidon module requests reach the native module gateway and respect project isolation
+ok 140 - Poseidon module requests reach the native module gateway and respect project isolation
+  ---
+  duration_ms: 0.5469
+  type: 'test'
+  ...
+# Subtest: extension session transport authenticates, sends structured context and parses a canvas patch without DOM writes
+ok 141 - extension session transport authenticates, sends structured context and parses a canvas patch without DOM writes
+  ---
+  duration_ms: 43.9604
+  type: 'test'
+  ...
+# Subtest: DeepSeek image turns select the managed adapter instead of failing on automatic context images
+ok 142 - DeepSeek image turns select the managed adapter instead of failing on automatic context images
+  ---
+  duration_ms: 2.2866
+  type: 'test'
+  ...
+# Subtest: DeepSeek fresh service session retains execution instructions and current context after tool feedback
+ok 143 - DeepSeek fresh service session retains execution instructions and current context after tool feedback
+  ---
+  duration_ms: 3.5589
+  type: 'test'
+  ...
+# Subtest: second launch makes an existing hidden or minimized window visible
+ok 144 - second launch makes an existing hidden or minimized window visible
+  ---
+  duration_ms: 1.4455
+  type: 'test'
+  ...
+# Subtest: old overlapping layouts migrate without hiding any pane
+ok 145 - old overlapping layouts migrate without hiding any pane
+  ---
+  duration_ms: 5.0148
+  type: 'test'
+  ...
+# Subtest: dragged pane snaps to adjacent edge and leaves neighbours fixed
+ok 146 - dragged pane snaps to adjacent edge and leaves neighbours fixed
+  ---
+  duration_ms: 0.2386
+  type: 'test'
+  ...
+# Subtest: resize collision relocates only edited pane; viewport shrink stays in bounds
+ok 147 - resize collision relocates only edited pane; viewport shrink stays in bounds
+  ---
+  duration_ms: 0.2224
+  type: 'test'
+  ...
+# Subtest: many placements and repeated resizes never overlap or create horizontal overflow
+ok 148 - many placements and repeated resizes never overlap or create horizontal overflow
+  ---
+  duration_ms: 29.7581
+  type: 'test'
+  ...
+# Subtest: resize stops at adjacent boundaries and never shifts the window
+ok 149 - resize stops at adjacent boundaries and never shifts the window
+  ---
+  duration_ms: 0.3417
+  type: 'test'
+  ...
+# Subtest: closing a pane fills its column from below without moving the other column
+ok 150 - closing a pane fills its column from below without moving the other column
+  ---
+  duration_ms: 0.3493
+  type: 'test'
+  ...
+# Subtest: central dividers resize both neighbours while preserving outer bounds
+ok 151 - central dividers resize both neighbours while preserving outer bounds
+  ---
+  duration_ms: 0.345
+  type: 'test'
+  ...
+# Subtest: central dividers cannot overlap a third window
+ok 152 - central dividers cannot overlap a third window
+  ---
+  duration_ms: 0.1289
+  type: 'test'
+  ...
+# Subtest: Trader OS shell is lightweight, branded and exposes trading, AI and wallet regions
+ok 153 - Trader OS shell is lightweight, branded and exposes trading, AI and wallet regions
+  ---
+  duration_ms: 5.2606
+  type: 'test'
+  ...
+# Subtest: Windows packaged paths tolerate Chromium URL normalization, spaces, Unicode and drive case
+ok 154 - Windows packaged paths tolerate Chromium URL normalization, spaces, Unicode and drive case
+  ---
+  duration_ms: 2.1787
+  type: 'test'
+  ...
+# Subtest: only the host main frame can call native capabilities
+ok 155 - only the host main frame can call native capabilities
+  ---
+  duration_ms: 0.8928
+  type: 'test'
+  ...
+# Subtest: explicit check -> verified download -> final save -> silent install; no background install
+ok 156 - explicit check -> verified download -> final save -> silent install; no background install
+  ---
+  duration_ms: 2.6105
+  type: 'test'
+  ...
+# Subtest: cannot install without verified download; failed download allows retry through a fresh check
+ok 157 - cannot install without verified download; failed download allows retry through a fresh check
+  ---
+  duration_ms: 1.8938
+  type: 'test'
+  ...
+# Subtest: save failure prevents installer and preserves process
+ok 158 - save failure prevents installer and preserves process
+  ---
+  duration_ms: 0.396
+  type: 'test'
+  ...
+# Subtest: duplicate clicks share one check; error never means up to date
+ok 159 - duplicate clicks share one check; error never means up to date
+  ---
+  duration_ms: 0.3542
+  type: 'test'
+  ...
+# Subtest: progress and no-update result are reported accurately
+ok 160 - progress and no-update result are reported accurately
+  ---
+  duration_ms: 0.3891
+  type: 'test'
+  ...
+# Subtest: release notes and transfer metrics survive update state transitions
+ok 161 - release notes and transfer metrics survive update state transitions
+  ---
+  duration_ms: 0.3855
+  type: 'test'
+  ...
+# Subtest: wallet boundary stores only validated public watch addresses
+ok 162 - wallet boundary stores only validated public watch addresses
+  ---
+  duration_ms: 2.7137
+  type: 'test'
+  ...
+# Subtest: writeFile embeds exact Unicode bytes; readFile resolves a real board file
+ok 163 - writeFile embeds exact Unicode bytes; readFile resolves a real board file
+  ---
+  duration_ms: 3.2277
+  type: 'test'
+  ...
+# Subtest: canvas operations use existing IDs and guarded patch application
+ok 164 - canvas operations use existing IDs and guarded patch application
+  ---
+  duration_ms: 0.7066
+  type: 'test'
+  ...
+# Subtest: project switches and source revocation before applying prevent mutation
+ok 165 - project switches and source revocation before applying prevent mutation
+  ---
+  duration_ms: 0.3468
+  type: 'test'
+  ...
+# Subtest: agent.ask records only an actual returned reply and rejects recursive asks
+ok 166 - agent.ask records only an actual returned reply and rejects recursive asks
+  ---
+  duration_ms: 0.6382
+  type: 'test'
+  ...
+# Subtest: failed or stale agent responses never become invented team messages
+ok 167 - failed or stale agent responses never become invented team messages
+  ---
+  duration_ms: 0.3418
+  type: 'test'
+  ...
+# Subtest: copy/paste keeps original geometry immutable and returns real canvas observation
+ok 168 - copy/paste keeps original geometry immutable and returns real canvas observation
+  ---
+  duration_ms: 0.363
+  type: 'test'
+  ...
+# Subtest: clipboard cannot cross projects or revoked permissions
+ok 169 - clipboard cannot cross projects or revoked permissions
+  ---
+  duration_ms: 0.4172
+  type: 'test'
+  ...
+# Subtest: copy/paste a board file uses its actual bytes
+ok 170 - copy/paste a board file uses its actual bytes
+  ---
+  duration_ms: 0.2873
+  type: 'test'
+  ...
+# Subtest: large board feedback includes newly created objects beyond the observation cap
+ok 171 - large board feedback includes newly created objects beyond the observation cap
+  ---
+  duration_ms: 1.4993
+  type: 'test'
+  ...
+# Subtest: native chat returns the actual persisted ID and serializes identical messages
+ok 172 - native chat returns the actual persisted ID and serializes identical messages
+  ---
+  duration_ms: 2.8116
+  type: 'test'
+  ...
+# Subtest: native chat rejects missing persistence and recovers the message queue
+ok 173 - native chat rejects missing persistence and recovers the message queue
+  ---
+  duration_ms: 1.051
+  type: 'test'
+  ...
+# Subtest: queued or in-flight messages never cross a project switch or history clear
+ok 174 - queued or in-flight messages never cross a project switch or history clear
+  ---
+  duration_ms: 1.9745
+  type: 'test'
+  ...
+# Subtest: explicit foreign project fails before appending
+ok 175 - explicit foreign project fails before appending
+  ---
+  duration_ms: 0.8952
+  type: 'test'
+  ...
+# Subtest: native integration replacement fails closed if the shared contract changes
+ok 176 - native integration replacement fails closed if the shared contract changes
+  ---
+  duration_ms: 1.1048
+  type: 'test'
+  ...
+# Subtest: workspace material kinds cover captured text, text files, image/audio/video and binary files
+ok 177 - workspace material kinds cover captured text, text files, image/audio/video and binary files
+  ---
+  duration_ms: 1.8415
+  type: 'test'
+  ...
+# Subtest: folder counts ignore stale cached member IDs and include real children
+ok 178 - folder counts ignore stale cached member IDs and include real children
+  ---
+  duration_ms: 1.0309
+  type: 'test'
+  ...
+# Subtest: retained external links reject privileged and script protocols before opening a tab
+ok 179 - retained external links reject privileged and script protocols before opening a tab
+  ---
+  duration_ms: 1.1888
+  type: 'test'
+  ...
+# Subtest: native shell retains its browser and does not install the Chrome Layers cache
+ok 180 - native shell retains its browser and does not install the Chrome Layers cache
+  ---
+  duration_ms: 1.1467
+  type: 'test'
+  ...
+# Subtest: lens follows bounded finite motion and skips unchanged style writes
+ok 181 - lens follows bounded finite motion and skips unchanged style writes
+  ---
+  duration_ms: 0.9886
+  type: 'test'
+  ...
+# Subtest: shared I/O scheduler coalesces same-turn calls and returns the saved value
+ok 182 - shared I/O scheduler coalesces same-turn calls and returns the saved value
+  ---
+  duration_ms: 0.9965
+  type: 'test'
+  ...
+1..182
+# tests 182
+# suites 0
+# pass 182
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1970.769

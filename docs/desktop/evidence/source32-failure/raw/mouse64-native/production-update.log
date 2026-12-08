@@ -1,0 +1,20 @@
+
+MOUSE_637_UPGRADE_PROFILE_WRITE_PASS
+
+MOUSE_637_UPDATE_BUTTON_NATIVE_PASS
+
+MOUSE_637_UPGRADE_PROFILE_READ_PASS
+
+MOUSE_638_UPGRADE_CLEANUP_PASS {"ok": true, "attempts": 1, "retryBudgetMs": 10000.0, "nativeExitsVerified": true, "errors": [], "elapsedMs": 62.0}
+Traceback (most recent call last):
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-update-button.py", line 138, in <module>
+    main()
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-update-button.py", line 127, in main
+    base.transition(candidate, root, output, node, facts)
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse656-update-button.py", line 409, in transition
+    run_profile_update()
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse656-update-button.py", line 400, in run_profile_update
+    U.require(before['pid'] != after['pid'], 'Current636 update reused the writer native process')
+  File "D:\a\OSMINOG\OSMINOG\tools\mouse656-upgrade.py", line 62, in require
+    raise RuntimeError(message)
+RuntimeError: Current636 update reused the writer native process

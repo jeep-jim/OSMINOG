@@ -1,0 +1,676 @@
+{
+  "ok": false,
+  "schema": 1,
+  "version": "6.0.64",
+  "fromVersion": "6.0.56",
+  "toVersion": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "method": "actual immutable published predecessor native update buttons and actual656 profile restart",
+  "physicalUserDeviceVerified": false,
+  "publicChannelDownloadVerified": false,
+  "baseline": {
+    "name": "Mouse-Browser-6.0.56-Windows-x64.exe",
+    "tag": "mouse-windows-v6.0.56-x64",
+    "size": 123386906,
+    "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+    "source": "c258f519821f5d3240463145c27f5c893dbf83a2",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.56-x64/Mouse-Browser-6.0.56-Windows-x64.exe",
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.64-Windows-x64.exe",
+    "size": 119634682,
+    "sha256": "edddf980a76b32799892097ed5e740022629941127b381d9001223e68f3928f3"
+  },
+  "oldInstallation": {
+    "pid": 3696,
+    "exitCode": 0,
+    "startedAtMs": 1248625.0,
+    "finishedAtMs": 1286031.0,
+    "elapsedMs": 37406,
+    "log": "mouse-637-update-button-old-install.log",
+    "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+    "peMachine": "0x8664",
+    "executableSha256": "4ad6c47d36885bdc692f05539fd08c694fce5b8ec3c8d2ea0593eab2c9537c37",
+    "unicodeAndSpaces": true
+  },
+  "ownerSentinel": {
+    "name": "mouse637-update-owner.txt",
+    "sha256": "0a832224e3ec7b7a77f9adf5cb8a453b64bf8938bb513f1b4a60f2e6a77bc16a"
+  },
+  "oldWrite": {
+    "report": "mouse-637-update-button-profile-write.json",
+    "reportSha256": "994abb67eefb22250b72680652c4d4cc91f3bb6b800581d714bd7335281ed9e0",
+    "log": "mouse-637-update-button-profile-write.log",
+    "logSha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+    "result": {
+      "ok": true,
+      "mode": "write",
+      "version": "6.0.56",
+      "platform": "win32",
+      "arch": "x64",
+      "pid": 7444,
+      "launcherPid": 7444,
+      "reportPrefix": "mouse-637-update-button-profile",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "identity": {
+        "version": "6.0.56",
+        "platform": "win32",
+        "arch": "x64",
+        "test": true
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "745E88985DFBE089ABED6068236C0CDF",
+          "url": "http://127.0.0.1:60075/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:60075/persisted",
+        "expectedOrigin": "http://127.0.0.1:60075",
+        "attempts": 1,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:60075/persisted",
+          "origin": "http://127.0.0.1:60075",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "00f4803c-fc0b-4eda-94c6-59e8dc078ccb",
+        "url": "http://127.0.0.1:60075/persisted",
+        "tokenSha256": "f9b3bd2e788a4fa0234d0ed2786832b001b2f5eb27217072d70533587146e37f",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  },
+  "native": {
+    "pid": 1620,
+    "exitCode": 0,
+    "elapsedMs": 27875,
+    "log": "mouse-637-update-button-native.log",
+    "logSha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c",
+    "requiredMarkers": [
+      "MOUSE_637_UPDATE_BUTTON_NATIVE_PASS"
+    ],
+    "report": "mouse-637-update-button-native.json",
+    "reportSha256": "6f11750abd37004cdfdd878ac87899bb2b65bd481574aa7ea5ba269c95d7589a",
+    "result": {
+      "schema": 1,
+      "ok": true,
+      "fromVersion": "6.0.56",
+      "toVersion": "6.0.64",
+      "platform": "win32",
+      "arch": "x64",
+      "budgetMs": 300000,
+      "physicalUserDeviceVerified": false,
+      "publicChannelDownloadVerified": false,
+      "method": "unchanged installed predecessor with CI-only fetch transport; native UI and stock installer",
+      "stage": "complete",
+      "baseline": {
+        "name": "Mouse-Browser-6.0.56-Windows-x64.exe",
+        "tag": "mouse-windows-v6.0.56-x64",
+        "size": 123386906,
+        "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+        "source": "c258f519821f5d3240463145c27f5c893dbf83a2",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.56-x64/Mouse-Browser-6.0.56-Windows-x64.exe",
+        "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+      },
+      "package": {
+        "name": "Mouse-Browser-6.0.64-Windows-x64.exe",
+        "size": 119634682,
+        "sha256": "edddf980a76b32799892097ed5e740022629941127b381d9001223e68f3928f3",
+        "version": "6.0.64",
+        "path": "D:\\a\\_temp\\mouse64-windows-candidate\\Mouse-Browser-6.0.64-Windows-x64.exe",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.64-x64/Mouse-Browser-6.0.64-Windows-x64.exe"
+      },
+      "nativeInputs": [
+        {
+          "selector": "#settings-button",
+          "point": {
+            "x": 1004,
+            "y": 714
+          },
+          "source": "User32",
+          "at": 1796696641892,
+          "driver": {
+            "schema": 1,
+            "action": "click",
+            "ok": true,
+            "platform": "win32",
+            "profile": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Existing636 profile",
+            "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+            "sentinelSha256": "0a832224e3ec7b7a77f9adf5cb8a453b64bf8938bb513f1b4a60f2e6a77bc16a",
+            "terminationUsed": false,
+            "process": {
+              "pid": 7144,
+              "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+              "sameUser": true,
+              "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+              "identity": {
+                "pid": 7144,
+                "creationTime100ns": "134411702407591065",
+                "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+              }
+            },
+            "window": {
+              "handle": 262294,
+              "pid": 7144,
+              "title": "Mouse",
+              "minimized": false,
+              "bounds": {
+                "x": -8,
+                "y": 0,
+                "width": 1040,
+                "height": 736
+              },
+              "visible": true,
+              "source": "User32 EnumWindows top-level visible window"
+            },
+            "nativeInput": {
+              "backend": "User32",
+              "coordinateSpace": "physical-screen-pixels",
+              "foregroundVerified": true,
+              "action": "click",
+              "x": 1004,
+              "y": 714
+            },
+            "elapsedMs": 94
+          },
+          "event": {
+            "selector": "#settings-button",
+            "trusted": true,
+            "type": "click",
+            "button": 0,
+            "x": 1004,
+            "y": 714,
+            "at": 1796696641858
+          }
+        },
+        {
+          "selector": "#settings-sidebar-update",
+          "point": {
+            "x": 422,
+            "y": 666
+          },
+          "source": "User32",
+          "at": 1796696642169,
+          "driver": {
+            "schema": 1,
+            "action": "click",
+            "ok": true,
+            "platform": "win32",
+            "profile": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Existing636 profile",
+            "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+            "sentinelSha256": "0a832224e3ec7b7a77f9adf5cb8a453b64bf8938bb513f1b4a60f2e6a77bc16a",
+            "terminationUsed": false,
+            "process": {
+              "pid": 7144,
+              "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+              "sameUser": true,
+              "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+              "identity": {
+                "pid": 7144,
+                "creationTime100ns": "134411702407591065",
+                "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+              }
+            },
+            "window": {
+              "handle": 262294,
+              "pid": 7144,
+              "title": "Mouse",
+              "minimized": false,
+              "bounds": {
+                "x": -8,
+                "y": 0,
+                "width": 1040,
+                "height": 736
+              },
+              "visible": true,
+              "source": "User32 EnumWindows top-level visible window"
+            },
+            "nativeInput": {
+              "backend": "User32",
+              "coordinateSpace": "physical-screen-pixels",
+              "foregroundVerified": true,
+              "action": "click",
+              "x": 422,
+              "y": 666
+            },
+            "elapsedMs": 109
+          },
+          "event": {
+            "selector": "#settings-sidebar-update",
+            "trusted": true,
+            "type": "click",
+            "button": 0,
+            "x": 422,
+            "y": 666,
+            "at": 1796696642142
+          }
+        },
+        {
+          "selector": "#update-download",
+          "point": {
+            "x": 302,
+            "y": 553
+          },
+          "source": "User32",
+          "at": 1796696643868,
+          "driver": {
+            "schema": 1,
+            "action": "click",
+            "ok": true,
+            "platform": "win32",
+            "profile": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Existing636 profile",
+            "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+            "sentinelSha256": "0a832224e3ec7b7a77f9adf5cb8a453b64bf8938bb513f1b4a60f2e6a77bc16a",
+            "terminationUsed": false,
+            "process": {
+              "pid": 7144,
+              "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+              "sameUser": true,
+              "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+              "identity": {
+                "pid": 7144,
+                "creationTime100ns": "134411702407591065",
+                "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+              }
+            },
+            "window": {
+              "handle": 262294,
+              "pid": 7144,
+              "title": "Mouse",
+              "minimized": false,
+              "bounds": {
+                "x": -8,
+                "y": 0,
+                "width": 1040,
+                "height": 736
+              },
+              "visible": true,
+              "source": "User32 EnumWindows top-level visible window"
+            },
+            "nativeInput": {
+              "backend": "User32",
+              "coordinateSpace": "physical-screen-pixels",
+              "foregroundVerified": true,
+              "action": "click",
+              "x": 302,
+              "y": 553
+            },
+            "elapsedMs": 110
+          },
+          "event": {
+            "selector": "#update-download",
+            "trusted": true,
+            "type": "click",
+            "button": 0,
+            "x": 302,
+            "y": 553,
+            "at": 1796696642689
+          }
+        },
+        {
+          "selector": "#update-install",
+          "point": {
+            "x": 322,
+            "y": 538
+          },
+          "source": "User32",
+          "at": 1796696646384,
+          "driver": {
+            "schema": 1,
+            "action": "click",
+            "ok": true,
+            "platform": "win32",
+            "profile": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Existing636 profile",
+            "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+            "sentinelSha256": "0a832224e3ec7b7a77f9adf5cb8a453b64bf8938bb513f1b4a60f2e6a77bc16a",
+            "terminationUsed": false,
+            "process": {
+              "pid": 7144,
+              "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+              "sameUser": true,
+              "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+              "identity": {
+                "pid": 7144,
+                "creationTime100ns": "134411702407591065",
+                "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+              }
+            },
+            "window": {
+              "handle": 262294,
+              "pid": 7144,
+              "title": "Mouse",
+              "minimized": false,
+              "bounds": {
+                "x": -8,
+                "y": 0,
+                "width": 1040,
+                "height": 736
+              },
+              "visible": true,
+              "source": "User32 EnumWindows top-level visible window"
+            },
+            "nativeInput": {
+              "backend": "User32",
+              "coordinateSpace": "physical-screen-pixels",
+              "foregroundVerified": true,
+              "action": "click",
+              "x": 322,
+              "y": 538
+            },
+            "elapsedMs": 78
+          },
+          "event": {
+            "selector": "#update-install",
+            "trusted": true,
+            "type": "click",
+            "button": 0,
+            "x": 322,
+            "y": 538,
+            "at": 1796696646359
+          }
+        }
+      ],
+      "captures": [
+        {
+          "filename": "mouse-637-update-button-available.png",
+          "bytes": 186852,
+          "sha256": "85b7b4cf4e5ea15d7dd08fbc4370c1a7c853b0fd4104198e2fb077e000f1c88a",
+          "source": "installed shell compositor",
+          "width": 1024,
+          "height": 728
+        },
+        {
+          "filename": "mouse-637-update-button-ready.png",
+          "bytes": 127841,
+          "sha256": "84a9e3e9c9cbb970eedc2fdc4b7d5870cc27e09165e3940f350f3c5405e31931",
+          "source": "installed shell compositor",
+          "width": 1024,
+          "height": 728
+        }
+      ],
+      "fixtureRequests": [
+        {
+          "path": "/channel",
+          "method": "GET",
+          "at": 1796696642170,
+          "bytes": 338,
+          "complete": true
+        },
+        {
+          "path": "/package",
+          "method": "GET",
+          "at": 1796696642685,
+          "bytes": 119634682,
+          "complete": true
+        }
+      ],
+      "previousWriterPid": 7444,
+      "launcherPid": 7144,
+      "oldProcess": {
+        "version": "6.0.56",
+        "platform": "win32",
+        "arch": "x64",
+        "pid": 7144,
+        "packaged": true,
+        "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+        "profile": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Existing636 profile",
+        "appPath": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\resources\\app.asar",
+        "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264",
+        "installerSha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa",
+        "transportOnly": true,
+        "selectionUnchanged": true,
+        "verificationUnchanged": true,
+        "installerUnchanged": true
+      },
+      "available": {
+        "phase": "available",
+        "currentVersion": "6.0.56",
+        "percent": 0,
+        "availableVersion": "6.0.64",
+        "error": "",
+        "channel": "static",
+        "latestVersion": "6.0.64"
+      },
+      "downloaded": {
+        "phase": "ready",
+        "currentVersion": "6.0.56",
+        "percent": 100,
+        "availableVersion": "6.0.64",
+        "error": "",
+        "channel": "static",
+        "latestVersion": "6.0.64",
+        "canInstall": true
+      },
+      "download": {
+        "file": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\mouse-update-download-J4FcwF\\Mouse-Browser-6.0.64-Windows-x64.exe",
+        "candidate": {
+          "version": "6.0.64",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.64-x64/Mouse-Browser-6.0.64-Windows-x64.exe",
+          "size": 119634682,
+          "hash": "edddf980a76b32799892097ed5e740022629941127b381d9001223e68f3928f3",
+          "name": "Mouse-Browser-6.0.64-Windows-x64.exe"
+        },
+        "requests": [
+          {
+            "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+            "fixtureURL": "http://127.0.0.1:60087/channel",
+            "at": 1796696642159
+          },
+          {
+            "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.64-x64/Mouse-Browser-6.0.64-Windows-x64.exe",
+            "fixtureURL": "http://127.0.0.1:60087/package",
+            "at": 1796696642685
+          }
+        ]
+      },
+      "inspectorClosedBeforeInstall": true,
+      "installerReceipt": {
+        "platform": "win32",
+        "version": "6.0.64",
+        "target": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+        "stage": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\mouse-update-install-MI3XNk"
+      },
+      "oldExit": {
+        "code": 0,
+        "signal": null
+      },
+      "oldLifecycle": {
+        "exitSaved": true,
+        "quit": true,
+        "appLog": {
+          "filename": "mouse-637-update-button-native-app.log",
+          "bytes": 1818,
+          "sha256": "a14e8c1bac3d405f99b77af3f749b5f09d15d271dfbf9a1ef9cf11cd9c08d5f4"
+        }
+      },
+      "acknowledgement": {
+        "version": "6.0.64",
+        "readyPath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\mouse-update-install-MI3XNk\\READY",
+        "readySha256": "d4ad6e1ee005507fd2ec0dd11a5ff0864efe6a69daae68dea9a3caf3dc61c64f",
+        "receiptRemoved": true,
+        "startupLogSha256": "fedbac3119fc63e9c0207de46945c4dc0cccf4fba71591de14ac57fe0e7b5c42",
+        "startupReady": true,
+        "evidence": {
+          "ready": {
+            "filename": "mouse-637-update-button-native-ready.log",
+            "bytes": 6,
+            "sha256": "d4ad6e1ee005507fd2ec0dd11a5ff0864efe6a69daae68dea9a3caf3dc61c64f"
+          },
+          "startup": {
+            "filename": "mouse-637-update-button-native-startup-ready.log",
+            "bytes": 458,
+            "sha256": "fedbac3119fc63e9c0207de46945c4dc0cccf4fba71591de14ac57fe0e7b5c42"
+          }
+        }
+      },
+      "newProcess": {
+        "schema": 1,
+        "action": "witness-quit",
+        "ok": true,
+        "platform": "win32",
+        "profile": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Existing636 profile",
+        "expectedExecutable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+        "sentinelSha256": "0a832224e3ec7b7a77f9adf5cb8a453b64bf8938bb513f1b4a60f2e6a77bc16a",
+        "terminationUsed": false,
+        "process": {
+          "pid": 8112,
+          "executable": "D:\\a\\_temp\\mouse664-windows-button-fdb0obie\\Mouse installed\\Mouse Browser.exe",
+          "sameUser": true,
+          "userSID": "S-1-5-21-3699051342-101845505-2735656583-500",
+          "identity": {
+            "pid": 8112,
+            "creationTime100ns": "134411702669093118",
+            "userSID": "S-1-5-21-3699051342-101845505-2735656583-500"
+          }
+        },
+        "window": {
+          "handle": 328176,
+          "pid": 8112,
+          "title": "Mouse",
+          "minimized": false,
+          "bounds": {
+            "x": -8,
+            "y": 0,
+            "width": 1040,
+            "height": 736
+          },
+          "visible": true,
+          "source": "User32 EnumWindows top-level visible window"
+        },
+        "nativeInput": {
+          "backend": "User32",
+          "coordinateSpace": "physical-screen-pixels",
+          "foregroundVerified": true,
+          "action": "witness-quit",
+          "accelerator": "Ctrl+Q"
+        },
+        "exit": {
+          "observed": true,
+          "exitCode": 0,
+          "graceful": true,
+          "terminationUsed": false,
+          "method": "production native quit accelerator"
+        },
+        "elapsedMs": 218
+      },
+      "newLifecycle": {
+        "ready": true,
+        "exitSaved": true,
+        "quit": true,
+        "startupLogSha256": "4b799ac86a08757dbfcf6963f229af2788632d0fb65e52c8dde2982d8f227b8b",
+        "evidence": {
+          "filename": "mouse-637-update-button-native-startup-quit.log",
+          "bytes": 585,
+          "sha256": "4b799ac86a08757dbfcf6963f229af2788632d0fb65e52c8dde2982d8f227b8b"
+        }
+      },
+      "elapsedMs": 27795
+    }
+  },
+  "newRead": {
+    "report": "mouse-637-update-button-profile-read.json",
+    "reportSha256": "eb1924b66664bc819835b291e0e3072976511d83960f86b6c7a4692a1ab48873",
+    "log": "mouse-637-update-button-profile-read.log",
+    "logSha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19",
+    "result": {
+      "ok": true,
+      "mode": "read",
+      "version": "6.0.64",
+      "platform": "win32",
+      "arch": "x64",
+      "pid": 7444,
+      "launcherPid": 7444,
+      "reportPrefix": "mouse-637-update-button-profile",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "identity": {
+        "version": "6.0.64",
+        "platform": "win32",
+        "arch": "x64",
+        "test": true
+      },
+      "avatarStartup": {
+        "required": false,
+        "mainCompleted": true,
+        "ready": true,
+        "last": {
+          "pending": false,
+          "open": false
+        }
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "A573B294C3ECB2761BD14874718BD9EA",
+          "url": "http://127.0.0.1:60075/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:60075/persisted",
+        "expectedOrigin": "http://127.0.0.1:60075",
+        "attempts": 1,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:60075/persisted",
+          "origin": "http://127.0.0.1:60075",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "00f4803c-fc0b-4eda-94c6-59e8dc078ccb",
+        "url": "http://127.0.0.1:60075/persisted",
+        "tokenSha256": "f9b3bd2e788a4fa0234d0ed2786832b001b2f5eb27217072d70533587146e37f",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  },
+  "cleanup": {
+    "ok": true,
+    "attempts": 1,
+    "retryBudgetMs": 10000.0,
+    "nativeExitsVerified": true,
+    "errors": [],
+    "elapsedMs": 62.0
+  },
+  "error": {
+    "type": "RuntimeError",
+    "message": "Current636 update reused the writer native process"
+  }
+}

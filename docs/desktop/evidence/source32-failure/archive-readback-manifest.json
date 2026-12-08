@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "kind": "source32-full-original-archive-read",
+  "source": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+  "run": 47968604310,
+  "attempt": 1,
+  "terminalCheckpoint": "9cbf3f54888dbab975d31107561ada616c65b541",
+  "artifact": {
+    "id": 16127553899,
+    "size": 441672,
+    "sha256": "3105b132a55c06c9429e7f929cf6f6954f7620a9f108733006eff102b577c8f1"
+  },
+  "memberCount": 26,
+  "uncompressedBytes": 733063,
+  "allMembersReadAndCRCVerified": true,
+  "allOriginalTextMembersPreserved": true,
+  "pngsFullyReadAndHashBoundButNotDuplicatedIntoGit": 2,
+  "apiAfterFullReadUnchanged": true,
+  "observations": {
+    "error": {
+      "type": "RuntimeError",
+      "message": "Current636 update reused the writer native process"
+    },
+    "before": {
+      "pid": 7444,
+      "launcherPid": 7444,
+      "version": "6.0.56",
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "after": {
+      "pid": 7444,
+      "launcherPid": 7444,
+      "version": "6.0.64",
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "actualUpdateNative": {
+      "ok": true,
+      "oldPid": 7144,
+      "oldExit": {
+        "code": 0,
+        "signal": null
+      },
+      "newPid": 8112,
+      "newExit": {
+        "observed": true,
+        "exitCode": 0,
+        "graceful": true,
+        "terminationUsed": false,
+        "method": "production native quit accelerator"
+      }
+    },
+    "cleanup": {
+      "ok": true,
+      "attempts": 1,
+      "retryBudgetMs": 10000,
+      "nativeExitsVerified": true,
+      "errors": [],
+      "elapsedMs": 62
+    }
+  },
+  "limits": {
+    "rootCauseStillUnderIndependentReview": true,
+    "nativeWholeAcceptance": false,
+    "laterRetainedNotebookDocumentsConnectionsToolsNotReached": true,
+    "source33SeparateRunPending": true,
+    "publicationAllowed": false
+  },
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source32-failure/archive-inventory.json",
+      "size": 5917,
+      "sha256": "bd37304b3c02aad4075d7542cb993d9a15973b72c2e956a4a9ba81c3d1e29513"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/audit.json",
+      "size": 387,
+      "sha256": "167d609456ecb3ec1efdb84d77c98d5def9db298c29a5f0589b96e60c898580e"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/build.log",
+      "size": 1763,
+      "sha256": "4f4e9675a312f4b3c2f78e1697d732d95083a0ec8bffbca824ecaa47ac941b07"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/core-contracts.log",
+      "size": 40812,
+      "sha256": "6b40e1b917ae3258200ea840366ca908f573685e285989089b752de4b8b41c69"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/dependencies.log",
+      "size": 974,
+      "sha256": "32e3d80a48a4f235fd8e48f52de3088c8b19948bddd913a4442d2b1e7a61a819"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/production-update.log",
+      "size": 1046,
+      "sha256": "aff654dd91bca67b1304af4bf041f1ae80ffb46c01025f06b4e45c7eb981db82"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/summary.json",
+      "size": 229920,
+      "sha256": "8b8c2a5559d81c4eacac3a1dc5c97a8557a71184ab6821c11871ec8f2a59b665"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-native-app.log",
+      "size": 1818,
+      "sha256": "a14e8c1bac3d405f99b77af3f749b5f09d15d271dfbf9a1ef9cf11cd9c08d5f4"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-native-ready.log",
+      "size": 6,
+      "sha256": "d4ad6e1ee005507fd2ec0dd11a5ff0864efe6a69daae68dea9a3caf3dc61c64f"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-native-startup-quit.log",
+      "size": 585,
+      "sha256": "4b799ac86a08757dbfcf6963f229af2788632d0fb65e52c8dde2982d8f227b8b"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-native.json",
+      "size": 15234,
+      "sha256": "6f11750abd37004cdfdd878ac87899bb2b65bd481574aa7ea5ba269c95d7589a"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-native.log",
+      "size": 36,
+      "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-native-startup-ready.log",
+      "size": 458,
+      "sha256": "fedbac3119fc63e9c0207de46945c4dc0cccf4fba71591de14ac57fe0e7b5c42"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-old-install.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read-app.log",
+      "size": 1320,
+      "sha256": "6e8ba437512a9e61c3522e483fc86c17c10056d2b1e8a627b90dd432ab8ec527"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read.json",
+      "size": 1676,
+      "sha256": "eb1924b66664bc819835b291e0e3072976511d83960f86b6c7a4692a1ab48873"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read.log",
+      "size": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write.json",
+      "size": 1518,
+      "sha256": "994abb67eefb22250b72680652c4d4cc91f3bb6b800581d714bd7335281ed9e0"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write-app.log",
+      "size": 1303,
+      "sha256": "5b02002210ce257b2d92365e0efa16a0439db31856c55cff3702df1fdd7ef3b8"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write.log",
+      "size": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/mouse64-native/upgrades/windows56/mouse-637-update-button.json",
+      "size": 24440,
+      "sha256": "c094fb0665393622a81677f5bebad0edf8ba33b0c6272bc19fa9f310ca3bed06"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/native-components.log",
+      "size": 5364,
+      "sha256": "1f2b1915f94958323a69e05b5e5b7153ee2b44a26592b0ef60eff259b8508451"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/native-build.log",
+      "size": 5456,
+      "sha256": "b2d1e38ac8dbed6b70eebc54fcd7dd99275118fbbf77590c921b7d7be7f17a8f"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/native-toolchain.log",
+      "size": 27,
+      "sha256": "753c66d30190e7bd5107e65b7587b7bd5a712d031662aa774d28cc382bc8f9f6"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/raw/retained-contracts.log",
+      "size": 84154,
+      "sha256": "f5ae5f3123cea63f00849b5ba9e965e55eaaa2a7b667d49e49769e9770719b11"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/artifact-api-after-full-read.json",
+      "size": 2165,
+      "sha256": "cf620cb427248271f1c57e70daf99cd6932bf48ef86526a122b5f6cbd61ef9ef"
+    }
+  ]
+}

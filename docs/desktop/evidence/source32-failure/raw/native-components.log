@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: bundled HEIF decoder reads the owned primary image with bounded RGBA and sRGB PNG
+ok 1 - bundled HEIF decoder reads the owned primary image with bounded RGBA and sRGB PNG
+  ---
+  duration_ms: 374.0161
+  type: 'test'
+  ...
+# Subtest: invalid containers and oversized encoded image bounds fail before returning pixels
+ok 2 - invalid containers and oversized encoded image bounds fail before returning pixels
+  ---
+  duration_ms: 9.8132
+  type: 'test'
+  ...
+# Subtest: Windows adapter keeps native success and failures, validates bounds before native work
+ok 3 - Windows adapter keeps native success and failures, validates bounds before native work
+  ---
+  duration_ms: 1.1489
+  type: 'test'
+  ...
+# Subtest: actual worker fallback leaves the event loop responsive and sends profiled pixels back through native conversion
+ok 4 - actual worker fallback leaves the event loop responsive and sends profiled pixels back through native conversion
+  ---
+  duration_ms: 289.2305
+  type: 'test'
+  ...
+# Subtest: async document preparation retains decoded bytes and propagates unavailable decodes
+ok 5 - async document preparation retains decoded bytes and propagates unavailable decodes
+  ---
+  duration_ms: 248.8455
+  type: 'test'
+  ...
+# Subtest: P3 NCLX becomes an ICC profile and embedded source ICC is preserved byte for byte
+ok 6 - P3 NCLX becomes an ICC profile and embedded source ICC is preserved byte for byte
+  ---
+  duration_ms: 496.6624
+  type: 'test'
+  ...
+# Subtest: native focus is allowed while hide/minimize/closed cancel the one active request and reject late color
+ok 7 - native focus is allowed while hide/minimize/closed cancel the one active request and reject late color
+  ---
+  duration_ms: 2.6209
+  type: 'test'
+  ...
+# Subtest: cleanup remains idempotent when native owner destruction raced cancellation
+ok 8 - cleanup remains idempotent when native owner destruction raced cancellation
+  ---
+  duration_ms: 0.4192
+  type: 'test'
+  ...
+# Subtest: production physical-pixel DIB bounds handle negative monitors and reject overflow; a complete click or cancellation settles once
+ok 9 - production physical-pixel DIB bounds handle negative monitors and reject overflow; a complete click or cancellation settles once # SKIP
+  ---
+  duration_ms: 0.0904
+  type: 'test'
+  ...
+# Subtest: native picker uses an owned physical desktop image and consumes the complete native click without global hooks
+ok 10 - native picker uses an owned physical desktop image and consumes the complete native click without global hooks
+  ---
+  duration_ms: 1.8637
+  type: 'test'
+  ...
+# Subtest: actual Windows addon rejects malformed or foreign owner handles before showing a sampler
+ok 11 - actual Windows addon rejects malformed or foreign owner handles before showing a sampler
+  ---
+  duration_ms: 2.9586
+  type: 'test'
+  ...
+# Subtest: installed driver refuses input before actual popup/capture/physical-point observation and rejects stale completions
+ok 12 - installed driver refuses input before actual popup/capture/physical-point observation and rejects stale completions
+  ---
+  duration_ms: 4.3241
+  type: 'test'
+  ...
+# Subtest: Windows64 color proof guard binds the exact installed profile and flag and preserves unrelated Settings values
+ok 13 - Windows64 color proof guard binds the exact installed profile and flag and preserves unrelated Settings values
+  ---
+  duration_ms: 9.9175
+  type: 'test'
+  ...
+# Subtest: production image bounds and WIC orientation plan preserve all eight EXIF layouts
+ok 14 - production image bounds and WIC orientation plan preserve all eight EXIF layouts # SKIP
+  ---
+  duration_ms: 1.3063
+  type: 'test'
+  ...
+# Subtest: actual WIC decoder returns correctly oriented TIFF pixels and original header identity
+ok 15 - actual WIC decoder returns correctly oriented TIFF pixels and original header identity
+  ---
+  duration_ms: 98.9924
+  type: 'test'
+  ...
+# Subtest: actual Windows HEIC adapter preserves the owned portrait image colors and proportional thumbnail
+ok 16 - actual Windows HEIC adapter preserves the owned portrait image colors and proportional thumbnail
+  ---
+  duration_ms: 1045.5284
+  type: 'test'
+  ...
+# Subtest: actual WIC rejects malformed input, overlarge headers and invalid bounds before returning pixels
+ok 17 - actual WIC rejects malformed input, overlarge headers and invalid bounds before returning pixels
+  ---
+  duration_ms: 31.3755
+  type: 'test'
+  ...
+# Subtest: actual bundled HEIC and WIC chain converts P3 NCLX and ICC against independent LittleCMS reference
+ok 18 - actual bundled HEIC and WIC chain converts P3 NCLX and ICC against independent LittleCMS reference
+  ---
+  duration_ms: 1313.7312
+  type: 'test'
+  ...
+# Subtest: Windows build links the byte decoder and requires its actual export
+ok 19 - Windows build links the byte decoder and requires its actual export
+  ---
+  duration_ms: 0.8445
+  type: 'test'
+  ...
+# Subtest: actual material query refuses absent, malformed and unowned HWND input
+ok 20 - actual material query refuses absent, malformed and unowned HWND input
+  ---
+  duration_ms: 0.2863
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 2599.4927
