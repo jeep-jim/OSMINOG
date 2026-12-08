@@ -1,0 +1,23 @@
+{
+  "ownerCommit": "3713cf4d5094ee0ec14df6613ce18e3d55e2185f",
+  "baseParentEquivalent": true,
+  "exactTestSections": [
+    {
+      "opening": " function node(",
+      "bytes": 435,
+      "sha256": "49010926842951ca41c6be5743483445716b797fa5b5c515b5d1fda83ae7049e"
+    },
+    {
+      "opening": "function fitPolishPaintHost(",
+      "bytes": 2574,
+      "sha256": "bb84faeaf40ee298884bb21ad3f15065525e3723e50002e8d04ed09bcdc1a73f"
+    },
+    {
+      "opening": "test('current65 Windows literal fit keeps classic tabs readable",
+      "bytes": 1464,
+      "sha256": "b41e0dbb79e0df251b0c69c7216fa9dd42caa89da543a72ee08cbb49e9a4c1e7"
+    }
+  ],
+  "workflowPatchSha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525",
+  "sourceOwnerMutated": false
+}

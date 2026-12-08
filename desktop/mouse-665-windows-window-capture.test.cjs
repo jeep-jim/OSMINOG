@@ -53,7 +53,10 @@ function polishSourceFunctions(){
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-retained-643-polish-smoke.cjs'),'utf8'),frames=fs.readFileSync(require.resolve('./mouse-smoke-frames.cjs'),'utf8');
  const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
  const theme=extract(source,'function polishThemeProbe(','\nfunction polishCaptureRegion('),region=extract(source,'function polishCaptureRegion(','\nfunction chromeReadback('),home=extract(source,'function polishHomeMark(','\nfunction schemeReadback('),oldTheme=extract(frames,'function staticThemeProbe(','\nfunction nativeStaticFrameMatch(');
- return{source,theme:vm.runInNewContext('('+theme+')'),region:vm.runInNewContext('('+region+')'),home:vm.runInNewContext('('+home+')'),oldTheme:vm.runInNewContext('('+oldTheme+')')};
+ const canonical=vm.runInNewContext('('+extract(source,'function polishCanonicalReadback(','\nasync function polishCanonicalSnapshot(')+')'),oldProbe=vm.runInNewContext('('+oldTheme+')');
+ const snapshot=vm.runInNewContext('('+extract(source,'async function polishCanonicalSnapshot(','\nfunction polishRestoredThemeProbe(')+')',{assert,polishCanonicalReadback:canonical});
+ const restored=vm.runInNewContext('('+extract(source,'function polishRestoredThemeProbe(','\nmodule.exports=async ctx=>')+')',{polishCanonicalReadback:canonical,staticThemeProbe:oldProbe});
+ return{source,theme:vm.runInNewContext('('+theme+')'),region:vm.runInNewContext('('+region+')'),home:vm.runInNewContext('('+home+')'),oldTheme:oldProbe,canonical,snapshot,restored};
 }
 function polishPaintHost(theme='light',mode='rounded'){
  const A=require('./mouse/appearance.js'),surfaces={light:{top:{mode:'solid',color:'#EACB92',endColor:'#EACB92',angle:0,opacity:100}},dark:{top:{mode:'solid',color:'#1D4B5C',endColor:'#1D4B5C',angle:0,opacity:100}}},appearance=A.normalize({surfaces,paneMode:mode}),y=mode==='square'?0:4,h=40-y*2;
@@ -84,6 +87,25 @@ function fitPolishPaintHost(host){
  const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),endSpace=parseFloat(strip.style['--mouse-tab-end-space']),group=tabs.some(tab=>tab.dataset.roomGap==='true')?8:0,width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*(tabs.length-1)-group-endSpace)/tabs.length));let x=strip.bounds.x;
  tabs.forEach(tab=>{if(tab.dataset.roomGap==='true')x+=8;tab.bounds.x=x;tab.bounds.width=width;x+=width+gap;});
  return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap,minWidth,endSpace,tabWidth:width,group,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
+}
+
+function restorePolishPaintHost(host,{oldStartup=false}={}){
+ const fs=require('node:fs'),vm=require('node:vm'),A=require('./mouse/appearance.js'),model=host.scope.MouseTest.model,values=new Map([[A.KEY,JSON.stringify(model.appearance)]]),storage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
+ Object.assign(host.root.style,{getPropertyValue(key){return this[key]||'';},setProperty(key,value){this[key]=value;},removeProperty(key){delete this[key];}});
+ host.root.dataset.private='false';model.privateMode=false;host.scope.MouseAppearance=A;
+ const context={m:model,p:{appearance:{paneMode:'rounded',whiteTone:55}},MouseAppearance:{...A,update:(previous,changes,options)=>A.update(previous,changes,{...options,target:host.root,storage})}};
+ const actual=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8').match(/if\(p\.appearance&&typeof p\.appearance==='object'\)m\.appearance=[^;]+;/)[0];
+ // Exact pre-eb1 startup operand is the negative control. Real Appearance
+ // merge/apply/storage code supplies the retained CUSTOM versus reset result.
+ const code=oldStartup?actual.replace('MouseAppearance.update(MouseAppearance.DEFAULTS,','MouseAppearance.update(m.appearance,'):actual;
+ if(oldStartup)assert.notEqual(code,actual);vm.runInNewContext(code,context);host.appearance=model.appearance;
+ const css=fs.readFileSync(require.resolve('./mouse/browser.css'),'utf8'),rootRule=css.slice(css.indexOf(':root{')+6,css.indexOf('}',css.indexOf(':root{'))),panel=/--panel:(#[0-9a-f]{6})(?:;|$)/i.exec(rootRule)[1];
+ const controls=fs.readFileSync(require.resolve('./mouse/mouse-621.css'),'utf8'),index=fs.readFileSync(require.resolve('./mouse/index.html'),'utf8');
+ assert.match(controls,/:root\[data-theme\] \.toolbar>#new-tab\{[^}]*background:var\(--panel\)!important/);assert.ok(index.includes('mouse-621.css'));
+ // Computed CSS and rectangles are modeled, never a browser/pixel claim.
+ // The new-tab control has the shipped root --panel only after default restore.
+ if(!model.appearance.surfaces){const rgb=panel.slice(1).match(/../g).map(n=>parseInt(n,16));host.nodes.find(e=>e.id==='new-tab').style.backgroundColor='rgb('+rgb.join(', ')+')';}
+ host.storage=storage;return host;
 }
 
 test('current65 Windows literal fit keeps classic tabs readable and scrollable with one small outside-room gap',()=>{
@@ -181,12 +203,12 @@ test('current643 home mark refuses mismatched owners, themes, private state and 
   const legacy=polishHomeHost();assert.deepEqual(JSON.parse(JSON.stringify(home(other,'light',legacy.scope))),{src:'mouse-head.svg',filter:'none'});
  }
 });
-test('current643 owns both phase callbacks while shared631 keeps its original default and pixel checks',async()=>{
+test('current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks',async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows65=[^\n]+;\n(?:[^\n]*\n)*? const readThemeProbe=[^\n]+;/);
  assert.ok(route);const owner={platform:'win32',version:'6.0.65'};
  for(const [platform,version,read,expected] of [['win32','6.0.65',false,true],['win32','6.0.65',true,true],['darwin','6.0.65',false,false],['darwin','6.0.65',true,false],['win32','6.0.63',false,false],['win32','6.0.63',true,false]]){
-  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWindows65,readThemeProbe};})()',ctx);
-  assert.equal(run.currentWindows65,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
+  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},polishRestoredThemeProbe:function restored(){},polishCanonicalReadback:function canonical(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWindows65,readThemeProbe};})()',ctx);
+  assert.equal(run.currentWindows65,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected&&!read);assert.equal(calls[0].includes('function restored'),expected&&read);assert.equal(calls[0].includes('function canonical'),expected&&read);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
  }
  const signature=shared.match(/async function captureContent\([^\n]+\)\{\n\s+if\(shellThemeProbe!==undefined\)[^\n]+;/);assert.ok(signature);
  const validate=vm.runInNewContext('('+signature[0]+'return true;})',{assert});for(const value of [null,{},false,1])await assert.rejects(validate('x',[],{shellThemeProbe:value}),/must be a function/);assert.equal(await validate('x',[],{}),true);
@@ -195,7 +217,7 @@ test('current643 owns both phase callbacks while shared631 keeps its original de
  assert.match(source,/\.\.\.\(currentWindows65\?\{shellThemeProbe:readThemeProbe\}:\{\}\)/);assert.match(source,/probe=await readThemeProbe\(\),background=\{\.\.\.probe,\.\.\.cornerBackground\(probe\.css\)\}/);assert.match(shared,/background=themeProbe\?\{\.\.\.themeProbe,\.\.\.cornerBackground\(themeProbe\.css\)\}:null/);
  assert.match(shared,/nativeStaticFrameMatch\(/);assert.match(source,/nativeStaticFrameMatch\(/);
 });
-test('current643 restored capture reaches native acquisition through its actual shared route, reproducing Source29 read refusal',async()=>{
+test('current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition',async()=>{
  const fs=require('node:fs'),vm=require('node:vm'),parts=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),corners=fs.readFileSync(require.resolve('./mouse-628-ui-smoke.cjs'),'utf8');
  const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
  const route=parts.source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows65=[^\n]+;\n(?:[^\n]*\n)*? const readThemeProbe=[^\n]+;/)[0];
@@ -203,8 +225,11 @@ test('current643 restored capture reaches native acquisition through its actual 
  const prefix=extract(shared,' async function captureContent(','  const attempts=[],begin=performance.now();');
  const containsRect=vm.runInNewContext('('+extract(shared,'function containsRect(','\nfunction fixtureWindowBounds(')+')');
  const cornerBackground=vm.runInNewContext('('+extract(corners,'function cornerBackground(','\n// Current Windows64')+')',{assert});
- function host({read=true,originalPhaseScope=false,change}={}){
+ // Exact pre-tone route from da5d: the historical Source29 variant adds !read.
+ const priorRoute="const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows65=ownerScope.platform==='win32'&&ownerScope.version==='6.0.65';\n const readThemeProbe=()=>fixture.js(currentWindows65?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);";
+ function host({read=true,originalPhaseScope=false,canonical=false,oldStartup=false,change}={}){
   const paint=polishPaintHost('light','rounded'),records=[0,1].map(index=>({id:'page-'+index,index,before:{identity:'owned-'+index}})),facts={captures:[],restart:{}},calls={parked:0,boundary:0,saved:0};
+  if(canonical)restorePolishPaintHost(paint,{oldStartup});
   change?.(paint);assert.equal(paint.strip.bounds.width,461);
   const js=async expression=>vm.runInNewContext(expression,paint.scope),checkpoint=Error('Portable test stops before actual native acquisition');
   const sharedContext={assert,process:{platform:'win32'},globalCapture:{permission:()=> 'not-required'},win:{getContentBounds:()=>({x:0,y:0,width:1200,height:820}),getBounds:()=>({})},screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1200,height:820}})},geometry:{},
@@ -215,24 +240,60 @@ test('current643 restored capture reaches native acquisition through its actual 
   // boundary. Do not create a synthetic screenshot or a passing native receipt.
   const captureContent=vm.runInNewContext('('+prefix+'throw stopBeforeAcquisition({filename,records,shellWindowCapture,shellRegions,background});\n })',sharedContext);
   const context={assert,process:{platform:'win32',pid:730},app:{getVersion:()=> '6.0.65'},read,records,facts,
-   fixture:{js,frame:async()=>{},captureContent},polishThemeProbe:parts.theme,polishCaptureRegion:parts.region,staticThemeProbe:parts.oldTheme,save:async()=>{calls.saved++;}};
+   fixture:{js,frame:async()=>{},captureContent},polishThemeProbe:parts.theme,polishRestoredThemeProbe:parts.restored,polishCanonicalReadback:parts.canonical,polishCaptureRegion:parts.region,staticThemeProbe:parts.oldTheme,save:async()=>{calls.saved++;}};
   // Restore Source29's exact phase predicate as the negative control. The
   // measured DOM, real fit() and capture/shared callback code stay identical.
-  const selected=originalPhaseScope?route.replace("version==='6.0.65';","version==='6.0.65'&&!read;"):route;
+  const selected=originalPhaseScope?priorRoute.replace("version==='6.0.65';","version==='6.0.65'&&!read;"):route;
   if(originalPhaseScope)assert.notEqual(selected,route);
   return{paint,records,facts,calls,checkpoint,run:()=>vm.runInNewContext('(async()=>{'+selected+'\n'+capture+'\n'+restart+'})()',context)};
  }
  const originalRead=host({originalPhaseScope:true});await assert.rejects(originalRead.run(),/Static theme button must be visible opaque chrome/);assert.equal(originalRead.calls.boundary,0);assert.equal(originalRead.calls.parked,1);
- for(const options of [{read:false,originalPhaseScope:true},{read:false},{read:true}]){
+ for(const options of [{read:false,originalPhaseScope:true},{read:false},{read:true,canonical:true}]){
   const f=host(options),before=JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)});
   await assert.rejects(f.run(),error=>{assert.equal(error,f.checkpoint);return true;});
   const value=f.checkpoint.observed;assert.equal(value.filename,'mouse-643-restored.png');assert.equal(value.records,f.records);assert.equal(value.shellWindowCapture,true);assert.equal(value.shellRegions[0].label,'.toolbar');
-  assert.equal(value.background.source,'computed opaque custom toolbar between its fitted controls');assert.equal(value.background.theme,'light');assert.equal(value.background.bounds.x,511);assert.equal(value.background.hitCount,5);
-  assert.deepEqual(JSON.parse(JSON.stringify(value.background.rgb)),[234,203,146]);assert.deepEqual(JSON.parse(JSON.stringify(value.background.renderer)),{platform:'win32',version:'6.0.65'});
+  assert.equal(value.background.source,options.canonical?'computed opaque toolbar button':'computed opaque custom toolbar between its fitted controls');assert.equal(value.background.theme,'light');
+  if(options.canonical){assert.deepEqual(JSON.parse(JSON.stringify(value.background.canonicalAppearance)),{paneMode:'rounded',whiteTone:55});assert.equal(value.background.selector,'.toolbar>#new-tab');}
+  else{assert.equal(value.background.bounds.x,511);assert.equal(value.background.hitCount,5);}
+  assert.deepEqual(JSON.parse(JSON.stringify(value.background.rgb)),options.canonical?[255,255,255]:[234,203,146]);assert.deepEqual(JSON.parse(JSON.stringify(value.background.renderer)),{platform:'win32',version:'6.0.65'});
   assert.equal(f.calls.boundary,1);assert.equal(f.calls.parked,1);assert.equal(f.calls.saved,0);assert.equal(f.facts.captures.length,0);assert.equal(f.facts.restart.capture,undefined);
   assert.equal(before,JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)}));
  }
- for(const change of [f=>f.scope.MouseNative.version='6.0.63',f=>f.root.dataset.surfaceTop='default',f=>f.toolbar.style.backgroundColor='rgb(0, 0, 0)']){
-  const f=host({change});await assert.rejects(f.run(),error=>{assert.notEqual(error,f.checkpoint);return true;});assert.equal(f.calls.boundary,0);assert.equal(f.facts.captures.length,0);
+ for(const options of [{read:true},{read:true,canonical:true,oldStartup:true},...[
+  f=>f.scope.MouseNative.version='6.0.63',f=>f.root.dataset.surfaceTop='default',f=>f.toolbar.style.backgroundColor='rgb(0, 0, 0)'
+ ].map(change=>({read:false,change})),...[
+  f=>f.scope.MouseNative.version='6.0.63',f=>f.scope.MouseTest.model.appearance.whiteTone=56,f=>f.nodes.find(e=>e.id==='new-tab').style.backgroundColor='rgba(255, 255, 255, 0.5)'
+ ].map(change=>({read:true,canonical:true,change}))]){
+  const f=host(options);await assert.rejects(f.run(),error=>{assert.notEqual(error,f.checkpoint);return true;});assert.equal(f.calls.boundary,0);assert.equal(f.facts.captures.length,0);
  }
+});
+
+test('current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture',async()=>{
+ const vm=require('node:vm'),parts=polishSourceFunctions(),owner={platform:'win32',version:'6.0.65'},copy=value=>JSON.parse(JSON.stringify(value));
+ async function observe(host,stored){
+  if(arguments.length===1)stored={paneMode:'rounded',whiteTone:55};
+  let settled=false,gets=0;const store={queue:Promise.resolve().then(()=>{settled=true;}),async get(key){assert.equal(key,'mouseAppearance');assert.equal(settled,true);gets++;return{mouseAppearance:stored};}};
+  const value=await parts.snapshot(async expression=>copy(vm.runInNewContext(expression,host.scope)),store,owner);assert.equal(gets,1);return copy(value);
+ }
+ const f=restorePolishPaintHost(polishPaintHost()),expected={renderer:owner,theme:'light',privateMode:false,appearance:{paneMode:'rounded',whiteTone:55},nativeAppearance:{paneMode:'rounded',whiteTone:55}},before=await observe(f);
+ assert.deepEqual(before,expected);assert.deepEqual(JSON.parse(f.storage.getItem('mouseAppearance')),expected.appearance);
+ const readLine=parts.source.match(/  if\(read&&currentWindows65\)\{facts\.restart\.canonicalAppearance=[^\n]+/)[0],finalLine=parts.source.match(/if\(currentWindows65\)\{const restored=facts\.write\.canonicalAppearance;[^}]+\}/)[0];
+ assert.ok(parts.source.indexOf(readLine)<parts.source.indexOf("fixture=await createFixture"),'cold read is measured before createFixture saves any renderer state');
+ const record={write:{canonicalAppearance:{before}},restart:{}},js=async expression=>copy(vm.runInNewContext(expression,f.scope)),store={queue:Promise.resolve(),get:async()=>({mouseAppearance:copy(expected.appearance)})};
+ const context={assert,read:true,currentWindows65:true,ownerScope:owner,facts:record,polishCanonicalSnapshot:async(...args)=>copy(await parts.snapshot(...args)),win:{webContents:{executeJavaScript:js}},fixture:{js},store};
+ await vm.runInNewContext('(async()=>{'+finalLine+'})()',context);assert.deepEqual(copy(record.write.canonicalAppearance.after),before);
+ await vm.runInNewContext('(async()=>{'+readLine+'})()',context);assert.deepEqual(copy(record.restart.canonicalAppearance),before);
+ record.write.canonicalAppearance.after.appearance.whiteTone=56;await assert.rejects(vm.runInNewContext('(async()=>{'+readLine+'})()',context),/saved canonical baseline/);
+ const mutations=[
+  f=>f.scope.MouseNative.platform='darwin',f=>f.scope.MouseNative.version='6.0.64',f=>delete f.scope.MouseNative,
+  f=>f.root.dataset.platform='darwin',f=>f.root.dataset.theme='dark',f=>f.scope.MouseTest.model.theme='dark',
+  f=>f.root.dataset.private='true',f=>f.scope.MouseTest.model.privateMode=true,
+  f=>f.scope.MouseTest.model.appearance.paneMode='square',f=>f.scope.MouseTest.model.appearance.whiteTone=56,
+  f=>f.scope.MouseTest.model.appearance.whiteTone='55',f=>f.scope.MouseTest.model.appearance.themeTones={},
+  f=>f.scope.MouseTest.model.appearance.surfaces={},f=>f.root.dataset.surfaceTop='custom',f=>f.root.dataset.glassTop='true'
+ ];
+ for(const mutate of mutations){const host=restorePolishPaintHost(polishPaintHost());mutate(host);await assert.rejects(observe(host));}
+ for(const stored of [undefined,null,{paneMode:'rounded',whiteTone:56},{paneMode:'rounded',whiteTone:55,surfaces:{}},{paneMode:'square',whiteTone:55}])await assert.rejects(observe(restorePolishPaintHost(polishPaintHost()),stored));
+ const stale=restorePolishPaintHost(polishPaintHost(),{oldStartup:true});assert.ok(stale.appearance.surfaces);await assert.rejects(observe(stale),/canonical appearance was not restored/);
+ for(const foreign of [null,{platform:'darwin',version:'6.0.65'},{platform:'win32',version:'6.0.64'}])assert.throws(()=>parts.canonical(foreign,f.scope),/actual ordinary Windows65/);
 });

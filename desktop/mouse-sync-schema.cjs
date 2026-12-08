@@ -80,10 +80,11 @@ function layout(value) {
   return out;
 }
 function appearance(value,{local=false}={}) {
-  shape(value,['paneMode','whiteTone'],['surfaces','tones',...(local?['glass']:[])]);
+  shape(value,['paneMode','whiteTone'],['surfaces','tones',...(local?['glass','themeTones']:[])]);
   if (!['rounded','square'].includes(value.paneMode) || !Number.isInteger(value.whiteTone)) bad();
   number(value.whiteTone,0,100);
   if(value.glass!==undefined&&!A.validGlass(value.glass))bad();
+  if(value.themeTones!==undefined&&!A.validThemeTones(value.themeTones))bad();
   if (value.tones !== undefined) {
     shape(value.tones,[],['whiteTemperature','blackTone','blackTemperature']);
     if (!A.validTones(value.tones)) bad();

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "at": "2026-12-08T08:39:57.352952+00:00",
+  "base": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "source": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+  "files": [
+    {
+      "path": "desktop/mouse-665-theme-tones.test.cjs",
+      "before": null,
+      "mac": {
+        "bytes": 13125,
+        "sha256": "e97317d8df0d3f64116151e561b90c3d0ce6475c7a588cae61f3d329012adacf"
+      },
+      "candidate": {
+        "bytes": 13254,
+        "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd"
+      }
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "before": {
+        "bytes": 21129,
+        "sha256": "292bd3e5f74c6fa654395fc852995a1301c23ab82effbc48bd7584613a154808"
+      },
+      "mac": {
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+      },
+      "candidate": {
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+      }
+    },
+    {
+      "path": "desktop/mouse-settings-ui.test.cjs",
+      "before": {
+        "bytes": 65222,
+        "sha256": "0aa7590f39682577785b1211d7c5a6c4ab477e0356fc258d9e0ad674960bdbe7"
+      },
+      "mac": {
+        "bytes": 45023,
+        "sha256": "28554a1188405f55d8ba13cf1a4cc6aa2164b4c3b3b6acbe8f4c2788ccd452c6"
+      },
+      "candidate": {
+        "bytes": 65488,
+        "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93"
+      }
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "before": {
+        "bytes": 10946,
+        "sha256": "f909b26d5a2b95d7c560f03520a497e03e22050b8c0b4136f4369a5cb8255732"
+      },
+      "mac": {
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+      },
+      "candidate": {
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+      }
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "before": {
+        "bytes": 20732,
+        "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886"
+      },
+      "mac": {
+        "bytes": 22599,
+        "sha256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2"
+      },
+      "candidate": {
+        "bytes": 22671,
+        "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+      }
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "before": {
+        "bytes": 83839,
+        "sha256": "265d2aa9752a62f8c61794841777808ac0880cb1c13ce4e205e512d463ef1fd6"
+      },
+      "mac": {
+        "bytes": 83693,
+        "sha256": "526143c3c6fe1dd77e79652be93e427c9946b3f5bd4553589e563672067d535f"
+      },
+      "candidate": {
+        "bytes": 83930,
+        "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e"
+      }
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "before": {
+        "bytes": 9188,
+        "sha256": "5a67fe6fd5620ec4f330e7446f3343318a28f3e9835036b3366daf4d66211cfd"
+      },
+      "mac": {
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+      },
+      "candidate": {
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+      }
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "before": {
+        "bytes": 16507,
+        "sha256": "79ec5243bf541f65b890a4158dd7bdf1cf4bbc5c0e667804a6ca21c0a70860b7"
+      },
+      "candidate": {
+        "bytes": 16538,
+        "sha256": "02768ea5b6fc18561455b72e08d42e6ef19f2dc57de974d79e63578f1e356ad6"
+      }
+    }
+  ],
+  "executedTests": false,
+  "nativeAcceptance": false
+}

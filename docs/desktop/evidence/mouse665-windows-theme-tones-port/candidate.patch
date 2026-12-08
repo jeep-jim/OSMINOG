@@ -1,0 +1,796 @@
+diff --git a/.github/workflows/mouse-windows-ui65.yml b/.github/workflows/mouse-windows-ui65.yml
+index e5299d4b4d31b6c32ecccaf33cd398937aba5e41..11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d 100644
+--- a/.github/workflows/mouse-windows-ui65.yml
++++ b/.github/workflows/mouse-windows-ui65.yml
+@@ -57,7 +57,7 @@ jobs:
+       working-directory: desktop
+       run: |
+         mkdir -p "$RUNNER_TEMP/mouse65-windows-unit-logs"
+-        node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > "$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log" 2>&1
++        node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-665-theme-tones.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > "$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log" 2>&1
+         python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > "$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log" 2>&1
+         python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > "$RUNNER_TEMP/mouse65-windows-unit-logs/retained-renderer.log" 2>&1
+         python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > "$RUNNER_TEMP/mouse65-windows-unit-logs/capture-reader.log" 2>&1
+@@ -91,6 +91,14 @@ jobs:
+         for MOUSE65_WINDOWS_LOG in "$RUNNER_TEMP"/mouse65-windows-unit-logs/*.log; do
+           test ! -f "$MOUSE65_WINDOWS_LOG" || tail -n 100 "$MOUSE65_WINDOWS_LOG"
+         done
++    - name: Preserve complete failing portable contract logs
++      if: failure()
++      uses: actions/upload-artifact@v4
++      with:
++        name: mouse65-windows-portable-failure-${{ github.run_attempt }}
++        path: ${{ runner.temp }}/mouse65-windows-unit-logs/*.log
++        if-no-files-found: warn
++        retention-days: 14
+     - uses: actions/upload-artifact@v4
+       if: always()
+       with:
+diff --git a/desktop/mouse-665-theme-tones.test.cjs b/desktop/mouse-665-theme-tones.test.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..272f89f3e39059ff1433e8b37662fc424cfcfe99
+--- /dev/null
++++ b/desktop/mouse-665-theme-tones.test.cjs
+@@ -0,0 +1,98 @@
++'use strict';
++const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
++const A=require('./mouse/appearance.js'),pageTone=require('./mouse-page-tone.cjs'),schema=require('./mouse-sync-schema.cjs'),sync=require('./mouse-config-sync.cjs');
++const clone=value=>JSON.parse(JSON.stringify(value));
++const memory=()=>{const values=new Map();return{getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};};
++const target=(theme='light',platform='darwin')=>{const values=new Map();return{dataset:{theme,platform},style:{getPropertyValue:key=>values.get(key)||'',setProperty:(key,value)=>values.set(key,value),removeProperty:key=>values.delete(key)}};};
++const legacy=A.normalize({paneMode:'square',whiteTone:80,tones:{whiteTemperature:50,blackTone:85,blackTemperature:-40},surfaces:{light:{workspace:{mode:'solid',color:'#D1C5E6',endColor:'#D1C5E6',angle:0,opacity:100}}}});
++function profiles(){let value=legacy;for(const [theme,tones]of Object.entries({light:{whiteTone:71,whiteTemperature:65,blackTone:35,blackTemperature:15},dark:{whiteTone:63,whiteTemperature:-40,blackTone:45,blackTemperature:-75},glass:{whiteTone:89,whiteTemperature:-65,blackTone:75,blackTemperature:30}}))value=A.normalize({...value,...A.toneChanges(value,tones,theme)});return value;}
++
++test('first themed edit migrates the installed colors without sharing mutable tone sets or changing other settings',()=>{
++ const original=clone(legacy),old=A.toneSettings(legacy),changed=A.normalize({...legacy,...A.toneChanges(legacy,{whiteTemperature:70},'light')});
++ assert.deepEqual(legacy,original);assert.deepEqual(changed.surfaces,original.surfaces);assert.equal(changed.paneMode,'square');
++ assert.deepEqual(A.toneSettings(changed,'light'),{...old,whiteTemperature:70});
++ for(const theme of ['dark','glass'])assert.deepEqual(A.toneSettings(changed,theme),old);
++ assert.equal(changed.whiteTone,legacy.whiteTone);assert.deepEqual(changed.tones,legacy.tones);
++ changed.themeTones.light.blackTemperature=99;assert.equal(changed.themeTones.dark.blackTemperature,-40);assert.equal(changed.themeTones.glass.blackTemperature,-40);
++ assert.deepEqual(A.normalize(original),original,'merely loading old preferences does not rewrite their format');
++});
++
++test('selected theme drives shell text, neutral surfaces, native page payloads and Glass independently of its base scheme',()=>{
++ const value=profiles();
++ for(const platform of ['darwin','win32'])for(const theme of ['light','dark'])for(const choice of [theme,'glass']){
++  const settings=A.normalize({...value,glass:{top:choice==='glass',bottom:choice==='glass'}}),node=target(theme,platform);A.apply(settings,node);
++  const tones=A.toneSettings(settings,choice),expected=A.normalize({whiteTone:tones.whiteTone,tones:A.normalizeTones(tones)});
++  assert.equal(node.dataset.themeChoice,choice);assert.equal(node.style.getPropertyValue('--text-primary'),A.whiteColor(expected));assert.equal(node.style.getPropertyValue('--text-black'),A.blackColor(expected));
++  assert.deepEqual(A.themePalette(settings,theme),A.themePalette(expected,theme));
++  const payload=A.pageTone(settings,theme);assert.deepEqual(payload,A.pageTone(expected,theme));assert.equal('themeTones'in payload,false);
++  const native=pageTone.normalize(payload);assert.equal(native.color,node.style.getPropertyValue('--text-primary'));assert.equal(native.blackColor,node.style.getPropertyValue('--text-black'));
++  assert.equal(node.style.getPropertyValue('--mouse-tone-panel'),A.themePalette(expected,theme).panel);
++  assert.deepEqual(A.surfaceInk(settings,theme,'top'),A.surfaceInk({...expected,surfaces:settings.surfaces},theme,'top'));
++ }
++ for(const glass of [{top:false,bottom:false},{top:true,bottom:false},{top:false,bottom:true}]){
++  const settings=A.normalize({...value,glass});assert.equal(A.themeChoice('dark',settings),'dark');assert.deepEqual(A.pageTone(settings,'dark'),A.pageTone(value,'dark'));
++ }
++});
++
++test('fresh loaders restore all three tone sets while private edits and invalid writes leave saved bytes unchanged',()=>{
++ const storage=memory(),node=target('dark'),value=profiles(),current=A.update(A.DEFAULTS,value,{target:node,storage}).settings,saved=storage.getItem(A.KEY);
++ for(const theme of ['light','dark']){
++  const loaded=target(theme),context=vm.createContext({document:{documentElement:loaded},localStorage:storage});vm.runInContext(fs.readFileSync(require.resolve('./mouse/appearance.js'),'utf8'),context);
++  assert.deepEqual(clone(context.MouseAppearance.read(storage)),current);assert.equal(loaded.style.getPropertyValue('--text-primary'),A.whiteColor(current,theme));
++ }
++ const privateValue=A.update(current,A.tonePreset(current,'white','warm','glass'),{target:node,storage,privateMode:true});
++ assert.equal(privateValue.persisted,null);assert.equal(A.toneSettings(privateValue.settings,'glass').whiteTemperature,100);assert.equal(storage.getItem(A.KEY),saved);
++ for(const theme of ['light','dark'])assert.deepEqual(A.toneSettings(privateValue.settings,theme),A.toneSettings(current,theme));
++ assert.deepEqual(A.read(storage),current);
++ for(const themeTones of [null,[],{system:A.toneSettings(current)},{light:{whiteTone:55}},{light:{...A.toneSettings(current),blackTone:101}},{light:{...A.toneSettings(current),whiteTemperature:'60'}},{light:{...A.toneSettings(current),blackTemperature:NaN}},{light:{...A.toneSettings(current),css:'url(private)'}}]){
++  assert.throws(()=>A.update(current,{themeTones},{target:node,storage}));assert.throws(()=>schema.appearance({...current,themeTones},{local:true}));assert.equal(storage.getItem(A.KEY),saved);
++ }
++ assert.throws(()=>A.toneChanges(current,{whiteTemperature:70},'system'));assert.throws(()=>A.toneSettings(current,'system'));
++ const otherProfile={paneMode:'rounded',whiteTone:35},context=vm.createContext({m:{appearance:current,privateMode:false},p:{appearance:otherProfile},MouseAppearance:{...A,update:(previous,changes,options)=>A.update(previous,changes,{...options,target:node,storage})}});
++ const initialization=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8').match(/if\(p\.appearance&&typeof p\.appearance==='object'\)m\.appearance=[^;]+;/)[0];vm.runInContext(initialization,context);
++ assert.deepEqual(context.m.appearance,otherProfile);assert.equal(context.m.appearance.themeTones,undefined,'authoritative startup preferences cannot inherit another profile tone set');
++});
++
++test('per-theme preferences stay local through deployed sync v1, cold restore and incoming color changes',()=>{
++ const value=A.normalize({...profiles(),glass:{top:true,bottom:true}}),data={mouseAppearance:value,quadroPreferences:{theme:'dark',appearance:value}},wire=sync.exportWorkspace(data);
++ assert.deepEqual(schema.appearance(value,{local:true}),value);assert.equal(wire.appearance.themeTones,undefined);assert.equal(wire.appearance.glass,undefined);schema.validateSyncState(wire);
++ assert.throws(()=>schema.appearance(value));assert.throws(()=>schema.validateSyncState({...wire,appearance:{...wire.appearance,themeTones:value.themeTones}}));
++ wire.appearance.whiteTone=10;wire.appearance.tones={blackTemperature:90};wire.preferences.theme='light';
++ const imported=sync.importWorkspace(data,wire);assert.equal(imported.mouseAppearance.whiteTone,10);assert.deepEqual(imported.mouseAppearance.themeTones,value.themeTones);assert.deepEqual(imported.mouseAppearance.glass,value.glass);assert.deepEqual(imported.quadroPreferences.appearance,imported.mouseAppearance);
++ const cold=sync.restoreWorkspaceAtStartup(data,sync.exportWorkspace(data),wire).data;assert.deepEqual(cold.mouseAppearance.themeTones,value.themeTones);assert.deepEqual(cold.quadroPreferences.appearance.themeTones,value.themeTones);
++ for(const theme of A.TONE_THEMES)assert.deepEqual(A.toneSettings(imported.mouseAppearance,theme),A.toneSettings(value,theme));
++ const preferencesOnly=sync.importWorkspace({quadroPreferences:{appearance:value}},wire);assert.deepEqual(preferencesOnly.mouseAppearance.themeTones,value.themeTones);
++ const otherProfile=sync.importWorkspace({},wire);assert.equal(otherProfile.mouseAppearance.themeTones,undefined);
++ assert.deepEqual(sync.exportWorkspace(imported),schema.validateSyncState(wire));
++});
++
++// Use the existing small DOM and the shipped setTheme/setAppearance functions;
++// native material delivery and actual pixels remain installed-app checks.
++const panelTest=fs.readFileSync(require.resolve('./mouse-settings-ui.test.cjs'),'utf8'),domSource=panelTest.slice(panelTest.indexOf('function dom(){'),panelTest.indexOf('\nfunction fixture('));
++const dom=vm.runInNewContext('('+domSource+')');
++function controlsFixture(platform='darwin'){
++ const document=dom(),storage=memory(),m={theme:'dark',locale:'ru',appearance:A.normalize(legacy),privateMode:false},payloads=[],errors=[];
++ document.documentElement.dataset.theme=m.theme;document.documentElement.dataset.platform=platform;
++ const icon=document.createElement('link');icon.setAttribute('rel','icon');document.body.append(icon);const brand=document.createElement('img');brand.id='test-brand';document.body.append(brand);
++ const query=document.querySelector;document.querySelector=selector=>query(selector==='.brand img'?'#test-brand':selector);
++ const controls=[],context=vm.createContext({document,m,N:{platform,appearance:async value=>payloads.push(clone(value))},MouseAppearance:{...A,apply:value=>A.apply(value,document.documentElement),update:(current,changes,options)=>A.update(current,changes,{...options,target:document.documentElement,storage})},roomSurfaceUI:null,glassUI:{sync:async()=>{}},settingsUI:null,toneUI:{sync(){for(const control of controls)control.sync();}},roomTabsUI:null,chromeControls:null,requestLayout(){},save(){},setStatus:message=>errors.push(message),privateArtwork:()=>''});
++ const browser=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8');vm.runInContext(browser.match(/ function setAppearance\(changes\)\{[^\n]+/)[0]+'\n'+browser.match(/ function setTheme\(theme,[^\n]+/)[0],context);vm.runInContext(fs.readFileSync(require.resolve('./mouse/temperature.js'),'utf8'),context);
++ for(const prefix of ['quick','settings']){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup(prefix);document.body.append(container);controls.push(context.MouseToneControls.create({container,prefix,model:m,setAppearance:changes=>context.setAppearance(changes)}));}
++ const $=selector=>document.querySelector(selector);
++ return{document,storage,m,payloads,errors,$,setTheme:context.setTheme,setAppearance:context.setAppearance,edit(prefix,field,value){const input=$('#'+prefix+'-'+field);input.focus();input.value=value;input.oninput();assert.equal(document.activeElement,input);}};
++}
++
++for(const platform of ['darwin','win32'])test('shipped '+platform+' controls and theme switching restore three independent values, presets and resets without replacing controls',async()=>{
++ const f=controlsFixture(platform),seed=A.toneSettings(legacy),expected={light:{...seed,whiteTemperature:70},dark:{...seed,whiteTone:31,blackTemperature:-80},glass:{...seed,whiteTemperature:-65,blackTone:22}},liveControls=f.document.querySelectorAll('[data-tone-field]');
++ await f.setTheme('light');f.edit('quick','white-temperature','70');await f.setTheme('dark');f.edit('settings','black-temperature','-80');f.edit('quick','white-tone','31');await f.setTheme('glass');f.edit('quick','white-temperature','-65');f.edit('settings','black-tone','22');
++ for(const choice of ['light','glass','dark','glass','light','dark']){
++  await f.setTheme(choice);assert.deepEqual(A.toneSettings(f.m.appearance,choice),expected[choice]);
++  for(const prefix of ['quick','settings'])for(const [field,n]of Object.entries(expected[choice]))assert.equal(f.$('#'+prefix+'-'+field.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())).value,String(n));
++  assert.equal(f.document.documentElement.style.getPropertyValue('--text-primary'),A.whiteColor(f.m.appearance,choice));assert.equal(f.document.documentElement.style.getPropertyValue('--text-black'),A.blackColor(f.m.appearance,choice));assert.deepEqual(f.payloads.at(-1),A.pageTone(f.m.appearance,f.m.theme));
++ }
++ await f.setTheme('light');f.$('#settings-white-tone-reset').onclick();assert.deepEqual(A.toneSettings(f.m.appearance,'light'),{...expected.light,whiteTone:55,whiteTemperature:0});
++ for(const choice of ['dark','glass'])assert.deepEqual(A.toneSettings(f.m.appearance,choice),expected[choice]);
++ await f.setTheme('dark');const warm=f.$('#quick-black-tone').closest('[data-tone-kind=black]').querySelector('[data-tone-preset=warm]');warm.focus();warm.onclick();assert.equal(f.document.activeElement,warm);assert.equal(f.$('#settings-black-temperature').value,'75');assert.equal(f.$('#settings-black-tone').value,'55');assert.deepEqual(A.toneSettings(f.m.appearance,'glass'),expected.glass);
++ assert.deepEqual(f.document.querySelectorAll('[data-tone-field]'),liveControls);assert.deepEqual(A.read(f.storage),f.m.appearance);assert.deepEqual(f.errors,[]);
++ const saved=f.storage.getItem(A.KEY);f.m.privateMode=true;await f.setTheme('glass');f.edit('quick','white-temperature','45');assert.equal(A.toneSettings(f.m.appearance,'glass').whiteTemperature,45);assert.equal(f.storage.getItem(A.KEY),saved);
++});
+diff --git a/desktop/mouse-665-windows-retained-643-polish-smoke.cjs b/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
+index 42a23bfef81fbbe7eb3689e18bc934631306e889..032b8aae2ca8eca4f9194c2a7a132cb65835d9f6 100644
+--- a/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
++++ b/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
+@@ -106,12 +106,34 @@ function polishHomeMark(ownerScope,expectedTheme,scope=globalThis){
+  return mark;
+ }
+ function schemeReadback(){return{dark:matchMedia('(prefers-color-scheme: dark)').matches,light:matchMedia('(prefers-color-scheme: light)').matches,initial:globalThis.mouse643Scheme.initial,changes:[...mouse643Scheme.changes],background:getComputedStyle(document.querySelector('#scheme')).backgroundColor,identity:mouse631.identity,timeOrigin:performance.timeOrigin,url:location.href};}
++function polishCanonicalReadback(ownerScope,scope=globalThis){
++ const root=scope.document?.documentElement,model=scope.MouseTest?.model,native=scope.MouseNative;
++ if(ownerScope?.platform!=='win32'||ownerScope?.version!=='6.0.65'||native?.platform!==ownerScope.platform||native?.version!==ownerScope.version||root?.dataset.platform!=='win32'||model?.privateMode!==false||root.dataset.private!=='false')throw Error('643 canonical appearance requires the actual ordinary Windows65 owner and renderer');
++ // The dedicated runner refuses a nonempty profile before WRITE. Preserve its
++ // original baseline across fixture cleanup and process restart, rather than
++ // allowing a stale renderer cache to become the expected saved appearance.
++ const exactDefault=value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join(',')==='paneMode,whiteTone'&&value.paneMode==='rounded'&&value.whiteTone===55;
++ if(!exactDefault(scope.MouseAppearance?.DEFAULTS)||!exactDefault(model.appearance)||model.theme!=='light'||root.dataset.theme!=='light'||root.dataset.surfaceTop==='custom'||root.dataset.glassTop==='true')throw Error('643 fresh-profile canonical appearance was not restored');
++ return{renderer:{platform:native.platform,version:native.version},theme:model.theme,privateMode:model.privateMode,appearance:JSON.parse(JSON.stringify(model.appearance))};
++}
++async function polishCanonicalSnapshot(js,store,ownerScope){
++ const observed=await js(`(${polishCanonicalReadback.toString()})(${JSON.stringify(ownerScope)})`);await store.queue;
++ const nativeAppearance=(await store.get('mouseAppearance')).mouseAppearance;
++ assert.deepEqual(nativeAppearance,observed.appearance,'643 canonical store and actual renderer must agree');
++ return{...observed,nativeAppearance};
++}
++function polishRestoredThemeProbe(ownerScope,scope=globalThis,readCanonical=polishCanonicalReadback,readProbe=staticThemeProbe){
++ const canonical=readCanonical(ownerScope,scope),probe=readProbe(scope);
++ if(probe.source!=='computed opaque toolbar button'||probe.selector!=='.toolbar>#new-tab'||probe.theme!==canonical.theme)throw Error('643 restored capture must observe its canonical ordinary toolbar');
++ return{...probe,renderer:canonical.renderer,canonicalAppearance:canonical.appearance};
++}
+ module.exports=async ctx=>{
+  const {app,win,browser,store,privateMode,startService,globalCapture}=ctx,read=process.argv.includes('--mouse-643-polish-read'),started=Date.now(),budget=read?90000:270000,exit=require('./mouse-smoke-exit.cjs')({app,win});
+  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],drags:[],captures:[]},fixture,native,server,base,error,wrappedWC,originalLoad,originalMake;
+  const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows65=ownerScope.platform==='win32'&&ownerScope.version==='6.0.65';
+- // Restart retains these exact custom surfaces, so both phases observe the same owned paint.
+- const readThemeProbe=()=>fixture.js(currentWindows65?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
++ // WRITE measures CUSTOM; cleanup restores the owned empty-profile baseline.
++ // READ binds that canonical state before measuring its unchanged static probe.
++ const readThemeProbe=()=>fixture.js(currentWindows65?(read?`(${polishRestoredThemeProbe.toString()})(${JSON.stringify(ownerScope)},globalThis,(${polishCanonicalReadback.toString()}),(${staticThemeProbe.toString()}))`:`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`):`(${staticThemeProbe.toString()})()`);
+  const httpHits=[],save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),2500,'643 receipt');
+  const watchdog=setTimeout(()=>{facts.error={stage:facts.stage,message:'643 fixed native budget exceeded'};void save().finally(()=>exit(1));},budget);
+  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_643_POLISH_STAGE '+name);return work();};
+@@ -152,14 +174,16 @@ module.exports=async ctx=>{
+  try{
+   assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.ok((process.platform==='darwin'&&process.arch==='arm64')||(process.platform==='win32'&&process.arch==='x64'),'Supported installed platform/architecture');assert.equal(process.env.CI,'true');assert.equal(facts.profile,path.resolve(process.env.MOUSE_TEST_PROFILE||''));
+   if(read){const previous=JSON.parse(await fs.readFile(REPORT,'utf8'));assert.equal(previous.writeComplete,true);assert.equal(previous.awaitingRestart,true);assert.notEqual(previous.pid,process.pid);assert.equal(previous.profile,facts.profile);facts={...previous,phase:'read',ok:false,restart:{pid:process.pid,startedAt:Date.now(),initialNative:{source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors},initialRenderer:await win.webContents.executeJavaScript('({theme:MouseTest.model.theme,dark:matchMedia("(prefers-color-scheme: dark)").matches})')}};}
++  if(read&&currentWindows65){facts.restart.canonicalAppearance=await polishCanonicalSnapshot(source=>win.webContents.executeJavaScript(source),store,ownerScope);assert.deepEqual(facts.restart.canonicalAppearance,facts.write.canonicalAppearance?.after,'643 restart must restore the saved canonical baseline');}
+   native=process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-native-menu.node');fixture=await createFixture({...ctx,nativeInput:native},'polish643-'+(read?'read':'write'),budget-15000);
+   const icon=nativeImage.createFromBitmap(Buffer.alloc(16*16*4,180),{width:16,height:16,scaleFactor:1}).toPNG();
+   server=http.createServer((req,res)=>{const url=new URL(req.url,base||'http://127.0.0.1'),index=/^\/page\/(\d+)\/$/.exec(url.pathname);httpHits.push({path:url.pathname,query:url.searchParams.get('q'),method:req.method,at:Date.now()});res.setHeader('Cache-Control','no-store');if(url.pathname==='/suggest'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify([url.searchParams.get('q'),[SUGGESTION,'mouse browser tabs']]));return;}if(url.pathname==='/icon.png'){res.setHeader('Content-Type','image/png');res.end(icon);return;}if(!index){res.writeHead(404);res.end();return;}res.setHeader('Content-Type','text/html; charset=utf-8');res.end(pageHTML(Number(index[1])).replace('</head>','<link rel="icon" href="/icon.png"><style>#scheme{position:fixed;left:20px;top:230px;width:120px;height:40px;background:rgb(241,244,249)}@media(prefers-color-scheme:dark){#scheme{background:rgb(27,41,55)}}</style></head>').replace('</body>','<div id="scheme">Actual page theme</div><script>globalThis.mouse643Scheme={initial:matchMedia("(prefers-color-scheme:dark)").matches,changes:[]};matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>mouse643Scheme.changes.push(e.matches));</script></body>'));});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;if(read)facts.restart.fixtureOrigin=base;else facts.fixtureOrigin=base;
+   const first=await fixture.open(base+'/page/0/',0),second=await fixture.open(base+'/page/1/',1),records=[first,second];await fixture.setLayout(records);
+   if(read){
+-   await stage('actual-restored-native-theme',async()=>{facts.restart.media=await media(first);facts.restart.appearance=await fixture.js('structuredClone(MouseTest.model.appearance)');assert.equal(facts.restart.initialNative.source,'light');assert.equal(facts.restart.initialNative.dark,false);assert.equal(facts.restart.initialRenderer.theme,'light');assert.equal(facts.restart.initialRenderer.dark,false);assert.equal(facts.restart.media.initial,false);assert.equal(facts.restart.media.dark,false);facts.restart.capture=await capture('restored','.toolbar',records);facts.restart.completedAt=Date.now();});
++   await stage('actual-restored-native-theme',async()=>{facts.restart.media=await media(first);facts.restart.appearance=await fixture.js('structuredClone(MouseTest.model.appearance)');if(currentWindows65)assert.deepEqual(facts.restart.appearance,facts.write.canonicalAppearance.after.appearance);assert.equal(facts.restart.initialNative.source,'light');assert.equal(facts.restart.initialNative.dark,false);assert.equal(facts.restart.initialRenderer.theme,'light');assert.equal(facts.restart.initialRenderer.dark,false);assert.equal(facts.restart.media.initial,false);assert.equal(facts.restart.media.dark,false);facts.restart.capture=await capture('restored','.toolbar',records);facts.restart.completedAt=Date.now();});
+   }else{
+    facts.write={pid:process.pid,startedAt:Date.now(),chrome:[],search:[],scheme:[],address:{},fixtureOnly:true,fixtureOrigin:base,externalSearchProviderVerified:false};
++   if(currentWindows65)facts.write.canonicalAppearance={before:await polishCanonicalSnapshot(fixture.js,store,ownerScope)};
+    await stage('native-theme-and-custom-header',async()=>{
+     await fixture.js(`MouseTest.setAppearance({surfaces:${JSON.stringify(CUSTOM)}})`);
+     for(const mode of ['rounded','square']){
+@@ -205,7 +229,9 @@ module.exports=async ctx=>{
+   try{if(privateMode.current)await privateMode.leave();if(fixture)facts.cleanup=await fixture.cleanup();}catch(cause){facts.cleanupError={message:cause.message};error||=cause;}
+   if(server)await closeFixtureServer(server);if(!read&&facts.write)facts.write.httpHits=httpHits;else if(read)facts.restart.httpHits=httpHits;
+  }
+- if(!error){if(!read){await win.webContents.executeJavaScript('MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)');await store.queue;facts.write.persistedTheme='light';facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_643_POLISH_NATIVE_PASS':'MOUSE_643_POLISH_WRITE_PASS');return exit(0);}
++ if(!error){try{if(!read){await win.webContents.executeJavaScript('MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)');await store.queue;if(currentWindows65){const restored=facts.write.canonicalAppearance;restored.after=await polishCanonicalSnapshot(fixture.js,store,ownerScope);assert.deepEqual(restored.after,restored.before,'643 cleanup must restore the original canonical appearance');}facts.write.persistedTheme='light';facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}}catch(cause){if(!currentWindows65)throw cause;error=cause;facts.error={stage:'canonical-appearance-restored',message:cause.message,stack:cause.stack};}}
++ if(!error){facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_643_POLISH_NATIVE_PASS':'MOUSE_643_POLISH_WRITE_PASS');return exit(0);}
+  facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.error(error);return exit(1);
+ };
+ module.exports.chromeReadback=chromeReadback;module.exports.schemeReadback=schemeReadback;module.exports.polishThemeProbe=polishThemeProbe;module.exports.polishCaptureRegion=polishCaptureRegion;
++module.exports.polishCanonicalReadback=polishCanonicalReadback;module.exports.polishCanonicalSnapshot=polishCanonicalSnapshot;module.exports.polishRestoredThemeProbe=polishRestoredThemeProbe;
+diff --git a/desktop/mouse-665-windows-window-capture.test.cjs b/desktop/mouse-665-windows-window-capture.test.cjs
+index d28a4c96f21919ed07b92b37404a3d09ac92883f..1e1746e85f244ad342bf5a05ceeab305cdaf6579 100644
+--- a/desktop/mouse-665-windows-window-capture.test.cjs
++++ b/desktop/mouse-665-windows-window-capture.test.cjs
+@@ -53,14 +53,17 @@ function polishSourceFunctions(){
+  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('./mouse-665-windows-retained-643-polish-smoke.cjs'),'utf8'),frames=fs.readFileSync(require.resolve('./mouse-smoke-frames.cjs'),'utf8');
+  const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
+  const theme=extract(source,'function polishThemeProbe(','\nfunction polishCaptureRegion('),region=extract(source,'function polishCaptureRegion(','\nfunction chromeReadback('),home=extract(source,'function polishHomeMark(','\nfunction schemeReadback('),oldTheme=extract(frames,'function staticThemeProbe(','\nfunction nativeStaticFrameMatch(');
+- return{source,theme:vm.runInNewContext('('+theme+')'),region:vm.runInNewContext('('+region+')'),home:vm.runInNewContext('('+home+')'),oldTheme:vm.runInNewContext('('+oldTheme+')')};
++ const canonical=vm.runInNewContext('('+extract(source,'function polishCanonicalReadback(','\nasync function polishCanonicalSnapshot(')+')'),oldProbe=vm.runInNewContext('('+oldTheme+')');
++ const snapshot=vm.runInNewContext('('+extract(source,'async function polishCanonicalSnapshot(','\nfunction polishRestoredThemeProbe(')+')',{assert,polishCanonicalReadback:canonical});
++ const restored=vm.runInNewContext('('+extract(source,'function polishRestoredThemeProbe(','\nmodule.exports=async ctx=>')+')',{polishCanonicalReadback:canonical,staticThemeProbe:oldProbe});
++ return{source,theme:vm.runInNewContext('('+theme+')'),region:vm.runInNewContext('('+region+')'),home:vm.runInNewContext('('+home+')'),oldTheme:oldProbe,canonical,snapshot,restored};
+ }
+ function polishPaintHost(theme='light',mode='rounded'){
+  const A=require('./mouse/appearance.js'),surfaces={light:{top:{mode:'solid',color:'#EACB92',endColor:'#EACB92',angle:0,opacity:100}},dark:{top:{mode:'solid',color:'#1D4B5C',endColor:'#1D4B5C',angle:0,opacity:100}}},appearance=A.normalize({surfaces,paneMode:mode}),y=mode==='square'?0:4,h=40-y*2;
+  // This host models DOM rectangles and computed styles; actual native capture
+  // remains in the installed fixture. Appearance supplies the real solid CSS.
+  const base={display:'block',visibility:'visible',opacity:'1',filter:'none',backgroundColor:'rgba(0, 0, 0, 0)',backgroundImage:'none',boxShadow:'none',content:'none'};
+- function node(tag,id,bounds,parent=null,style={}){return{tagName:tag,id,parentElement:parent,isConnected:true,bounds:{...bounds},style:{...base,...style},dataset:{},classList:{contains:()=>false},getBoundingClientRect(){return this.bounds;},contains(other){for(let e=other;e;e=e.parentElement)if(e===this)return true;return false;},querySelectorAll(){return[];}};}
++ function node(tag,id,bounds,parent=null,style={}){return{tagName:tag,id,parentElement:parent,isConnected:true,bounds:{...bounds},style:{...base,...style},dataset:{},classList:{contains:()=>false},getBoundingClientRect(){const b=this.bounds;return{...b,left:b.x,top:b.y,right:b.x+b.width,bottom:b.y+b.height};},contains(other){for(let e=other;e;e=e.parentElement)if(e===this)return true;return false;},querySelectorAll(){return[];}};}
+  const root=node('HTML','',{x:0,y:0,width:1200,height:820}),body=node('BODY','',{x:0,y:0,width:1200,height:820},root),toolbar=node('HEADER','',{x:0,y:0,width:1200,height:40},body,{backgroundColor:A.surfaceCSS(appearance.surfaces[theme].top)}),strip=node('DIV','tabstrip',{x:42,y,width:1028,height:h},toolbar);
+  root.dataset={platform:'win32',theme,paneMode:mode,viewMode:'grid',surfaceTop:'custom',glassTop:'false'};body.classList={contains:()=>false};
+  const tabs=[node('DIV','',{x:42,y,width:230,height:h},strip),node('DIV','',{x:273,y,width:230,height:h},strip)],title=node('BUTTON','',{x:86,y,width:186,height:h},tabs[0]),close=node('BUTTON','',{x:37,y,width:20,height:h},tabs[0]),traffic=node('DIV','traffic',{x:1074,y:4,width:126,height:32},toolbar),buttons=[0,1,2].map((v)=>node('BUTTON','window-'+v,{x:1077+v*40,y:4,width:40,height:32},traffic)),newTab=node('BUTTON','new-tab',{x:8,y:4,width:28,height:32},toolbar,{backgroundColor:'rgba(255, 255, 255, 0.16)'});
+@@ -73,17 +76,36 @@ function polishPaintHost(theme='light',mode='rounded'){
+ 
+ 
+ function fitPolishPaintHost(host){
+- const fs=require('node:fs'),vm=require('node:vm'),arrangement=fs.readFileSync(require.resolve('./mouse/mouse-613-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8'),{tabstripAvailableWidth,tabstripFit}=require('./mouse/mouse-613-ui.js'),start=arrangement.indexOf('  function fit(){'),end=arrangement.indexOf('\n  function refresh(){',start);
++ const fs=require('node:fs'),vm=require('node:vm'),arrangement=fs.readFileSync(require.resolve('./mouse/mouse-613-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8'),{tabstripAvailableWidth,tabstripFit,tabstripScrollPosition}=require('./mouse/mouse-613-ui.js'),start=arrangement.indexOf('  function fit(){'),end=arrangement.indexOf('\n  function refresh(){',start);
+  assert.ok(start>=0&&end>start);assert.match(css,/\.toolbar #tabstrip\{flex:0 1 auto;min-width:0;/);assert.match(css,/\.toolbar #tabstrip \.tab-item\{flex:0 1 230px;min-width:var\(--mouse-tab-min-width,0px\);max-width:230px;/);
+  const {toolbar,strip,tabs,scope}=host,frames=[];toolbar.clientWidth=toolbar.bounds.width;toolbar.style={...toolbar.style,paddingLeft:'8px',paddingRight:'126px',columnGap:'6px'};toolbar.children=host.nodes.filter(e=>e.parentElement===toolbar);host.nodes.find(e=>e.id==='traffic').style.position='absolute';
+- strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
+- const context={sizeFrame:0,fitSignature:'',strip,$:selector=>selector==='.toolbar'?toolbar:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripFit,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
++ strip.scrollLeft=0;strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
++ const context={sizeFrame:0,fitSignature:'',strip,$:selector=>selector==='.toolbar'?toolbar:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripFit,tabstripScrollPosition,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
+  vm.runInNewContext(arrangement.slice(start,end)+';fit();',context);assert.equal(frames.length,1);frames[0]();
+  // Only CSS flex geometry is modeled here. The sizing callback and available
+  // width calculation above are the literal shipped production functions.
+- const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),group=tabs.some(tab=>tab.dataset.roomGap==='true')?8:0,width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*(tabs.length-1)-group)/tabs.length));let x=strip.bounds.x;
++ const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),endSpace=parseFloat(strip.style['--mouse-tab-end-space']),group=tabs.some(tab=>tab.dataset.roomGap==='true')?8:0,width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*(tabs.length-1)-group-endSpace)/tabs.length));let x=strip.bounds.x;
+  tabs.forEach(tab=>{if(tab.dataset.roomGap==='true')x+=8;tab.bounds.x=x;tab.bounds.width=width;x+=width+gap;});
+- return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap,minWidth,tabWidth:width,group,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
++ return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap,minWidth,endSpace,tabWidth:width,group,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
++}
++
++function restorePolishPaintHost(host,{oldStartup=false}={}){
++ const fs=require('node:fs'),vm=require('node:vm'),A=require('./mouse/appearance.js'),model=host.scope.MouseTest.model,values=new Map([[A.KEY,JSON.stringify(model.appearance)]]),storage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
++ Object.assign(host.root.style,{getPropertyValue(key){return this[key]||'';},setProperty(key,value){this[key]=value;},removeProperty(key){delete this[key];}});
++ host.root.dataset.private='false';model.privateMode=false;host.scope.MouseAppearance=A;
++ const context={m:model,p:{appearance:{paneMode:'rounded',whiteTone:55}},MouseAppearance:{...A,update:(previous,changes,options)=>A.update(previous,changes,{...options,target:host.root,storage})}};
++ const actual=fs.readFileSync(require.resolve('./mouse/browser.js'),'utf8').match(/if\(p\.appearance&&typeof p\.appearance==='object'\)m\.appearance=[^;]+;/)[0];
++ // Exact pre-eb1 startup operand is the negative control. Real Appearance
++ // merge/apply/storage code supplies the retained CUSTOM versus reset result.
++ const code=oldStartup?actual.replace('MouseAppearance.update(MouseAppearance.DEFAULTS,','MouseAppearance.update(m.appearance,'):actual;
++ if(oldStartup)assert.notEqual(code,actual);vm.runInNewContext(code,context);host.appearance=model.appearance;
++ const css=fs.readFileSync(require.resolve('./mouse/browser.css'),'utf8'),rootRule=css.slice(css.indexOf(':root{')+6,css.indexOf('}',css.indexOf(':root{'))),panel=/--panel:(#[0-9a-f]{6})(?:;|$)/i.exec(rootRule)[1];
++ const controls=fs.readFileSync(require.resolve('./mouse/mouse-621.css'),'utf8'),index=fs.readFileSync(require.resolve('./mouse/index.html'),'utf8');
++ assert.match(controls,/:root\[data-theme\] \.toolbar>#new-tab\{[^}]*background:var\(--panel\)!important/);assert.ok(index.includes('mouse-621.css'));
++ // Computed CSS and rectangles are modeled, never a browser/pixel claim.
++ // The new-tab control has the shipped root --panel only after default restore.
++ if(!model.appearance.surfaces){const rgb=panel.slice(1).match(/../g).map(n=>parseInt(n,16));host.nodes.find(e=>e.id==='new-tab').style.backgroundColor='rgb('+rgb.join(', ')+')';}
++ host.storage=storage;return host;
+ }
+ 
+ test('current65 Windows literal fit keeps classic tabs readable and scrollable with one small outside-room gap',()=>{
+@@ -92,10 +114,10 @@ test('current65 Windows literal fit keeps classic tabs readable and scrollable w
+  for(const count of [13,100]){
+   const f=polishPaintHost();f.scope.MouseTest.model.classicTabId='owned-selected';f.tabs[1].dataset.roomGap='true';
+   while(f.tabs.length<count){const tab=f.node('DIV','',{x:0,y:4,width:230,height:32},f.strip);f.tabs.push(tab);f.nodes.push(tab);f.controls.push(tab);}
+-  const fit=fitPolishPaintHost(f);assert.equal(fit.singleWindow,'true');assert.equal(fit.minWidth,28);assert.equal(fit.group,8);assert.equal(fit.stripWidth,1032);assert.ok(fit.tabWidth>=28);assert.ok(fit.gap>0&&fit.gap<=4);
++  const fit=fitPolishPaintHost(f);assert.equal(fit.singleWindow,'true');assert.equal(fit.minWidth,28);assert.equal(fit.group,8);assert.equal(fit.stripWidth,1032);assert.equal(fit.endSpace,1);assert.equal(f.strip.scrollLeft,0);assert.ok(fit.tabWidth>=28);assert.ok(fit.gap>0&&fit.gap<=4);
+   assert.ok(Math.abs(f.tabs[1].bounds.x-(f.tabs[0].bounds.x+f.tabs[0].bounds.width)-fit.gap-8)<1e-9);
+   if(count===100){assert.equal(fit.tabWidth,28);assert.equal(fit.density,'icons');assert.ok(fit.lastTabRight>f.strip.bounds.x+fit.stripWidth,'Long classic lists retain icon widths and use the shipped horizontal scroll');}
+-  else{assert.equal(fit.density,'compact');assert.ok(Math.abs(fit.lastTabRight-f.strip.bounds.x-fit.stripWidth)<1e-9);}
++  else{assert.equal(fit.density,'compact');assert.ok(Math.abs(fit.lastTabRight+fit.endSpace-f.strip.bounds.x-fit.stripWidth)<1e-9);}
+  }
+ });
+ 
+@@ -181,12 +203,12 @@ test('current643 home mark refuses mismatched owners, themes, private state and
+   const legacy=polishHomeHost();assert.deepEqual(JSON.parse(JSON.stringify(home(other,'light',legacy.scope))),{src:'mouse-head.svg',filter:'none'});
+  }
+ });
+-test('current643 owns both phase callbacks while shared631 keeps its original default and pixel checks',async()=>{
++test('current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks',async()=>{
+  const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows65=[^\n]+;\n(?:[^\n]*\n)*? const readThemeProbe=[^\n]+;/);
+  assert.ok(route);const owner={platform:'win32',version:'6.0.65'};
+  for(const [platform,version,read,expected] of [['win32','6.0.65',false,true],['win32','6.0.65',true,true],['darwin','6.0.65',false,false],['darwin','6.0.65',true,false],['win32','6.0.63',false,false],['win32','6.0.63',true,false]]){
+-  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWindows65,readThemeProbe};})()',ctx);
+-  assert.equal(run.currentWindows65,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
++  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},polishRestoredThemeProbe:function restored(){},polishCanonicalReadback:function canonical(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWindows65,readThemeProbe};})()',ctx);
++  assert.equal(run.currentWindows65,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected&&!read);assert.equal(calls[0].includes('function restored'),expected&&read);assert.equal(calls[0].includes('function canonical'),expected&&read);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
+  }
+  const signature=shared.match(/async function captureContent\([^\n]+\)\{\n\s+if\(shellThemeProbe!==undefined\)[^\n]+;/);assert.ok(signature);
+  const validate=vm.runInNewContext('('+signature[0]+'return true;})',{assert});for(const value of [null,{},false,1])await assert.rejects(validate('x',[],{shellThemeProbe:value}),/must be a function/);assert.equal(await validate('x',[],{}),true);
+@@ -195,7 +217,7 @@ test('current643 owns both phase callbacks while shared631 keeps its original de
+  assert.match(source,/\.\.\.\(currentWindows65\?\{shellThemeProbe:readThemeProbe\}:\{\}\)/);assert.match(source,/probe=await readThemeProbe\(\),background=\{\.\.\.probe,\.\.\.cornerBackground\(probe\.css\)\}/);assert.match(shared,/background=themeProbe\?\{\.\.\.themeProbe,\.\.\.cornerBackground\(themeProbe\.css\)\}:null/);
+  assert.match(shared,/nativeStaticFrameMatch\(/);assert.match(source,/nativeStaticFrameMatch\(/);
+ });
+-test('current643 restored capture reaches native acquisition through its actual shared route, reproducing Source29 read refusal',async()=>{
++test('current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition',async()=>{
+  const fs=require('node:fs'),vm=require('node:vm'),parts=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),corners=fs.readFileSync(require.resolve('./mouse-628-ui-smoke.cjs'),'utf8');
+  const extract=(text,start,end)=>{const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a);return text.slice(a,b);};
+  const route=parts.source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows65=[^\n]+;\n(?:[^\n]*\n)*? const readThemeProbe=[^\n]+;/)[0];
+@@ -203,8 +225,11 @@ test('current643 restored capture reaches native acquisition through its actual
+  const prefix=extract(shared,' async function captureContent(','  const attempts=[],begin=performance.now();');
+  const containsRect=vm.runInNewContext('('+extract(shared,'function containsRect(','\nfunction fixtureWindowBounds(')+')');
+  const cornerBackground=vm.runInNewContext('('+extract(corners,'function cornerBackground(','\n// Current Windows64')+')',{assert});
+- function host({read=true,originalPhaseScope=false,change}={}){
++ // Exact pre-tone route from da5d: the historical Source29 variant adds !read.
++ const priorRoute="const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows65=ownerScope.platform==='win32'&&ownerScope.version==='6.0.65';\n const readThemeProbe=()=>fixture.js(currentWindows65?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);";
++ function host({read=true,originalPhaseScope=false,canonical=false,oldStartup=false,change}={}){
+   const paint=polishPaintHost('light','rounded'),records=[0,1].map(index=>({id:'page-'+index,index,before:{identity:'owned-'+index}})),facts={captures:[],restart:{}},calls={parked:0,boundary:0,saved:0};
++  if(canonical)restorePolishPaintHost(paint,{oldStartup});
+   change?.(paint);assert.equal(paint.strip.bounds.width,461);
+   const js=async expression=>vm.runInNewContext(expression,paint.scope),checkpoint=Error('Portable test stops before actual native acquisition');
+   const sharedContext={assert,process:{platform:'win32'},globalCapture:{permission:()=> 'not-required'},win:{getContentBounds:()=>({x:0,y:0,width:1200,height:820}),getBounds:()=>({})},screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1200,height:820}})},geometry:{},
+@@ -215,24 +240,60 @@ test('current643 restored capture reaches native acquisition through its actual
+   // boundary. Do not create a synthetic screenshot or a passing native receipt.
+   const captureContent=vm.runInNewContext('('+prefix+'throw stopBeforeAcquisition({filename,records,shellWindowCapture,shellRegions,background});\n })',sharedContext);
+   const context={assert,process:{platform:'win32',pid:730},app:{getVersion:()=> '6.0.65'},read,records,facts,
+-   fixture:{js,frame:async()=>{},captureContent},polishThemeProbe:parts.theme,polishCaptureRegion:parts.region,staticThemeProbe:parts.oldTheme,save:async()=>{calls.saved++;}};
++   fixture:{js,frame:async()=>{},captureContent},polishThemeProbe:parts.theme,polishRestoredThemeProbe:parts.restored,polishCanonicalReadback:parts.canonical,polishCaptureRegion:parts.region,staticThemeProbe:parts.oldTheme,save:async()=>{calls.saved++;}};
+   // Restore Source29's exact phase predicate as the negative control. The
+   // measured DOM, real fit() and capture/shared callback code stay identical.
+-  const selected=originalPhaseScope?route.replace("version==='6.0.65';","version==='6.0.65'&&!read;"):route;
++  const selected=originalPhaseScope?priorRoute.replace("version==='6.0.65';","version==='6.0.65'&&!read;"):route;
+   if(originalPhaseScope)assert.notEqual(selected,route);
+   return{paint,records,facts,calls,checkpoint,run:()=>vm.runInNewContext('(async()=>{'+selected+'\n'+capture+'\n'+restart+'})()',context)};
+  }
+  const originalRead=host({originalPhaseScope:true});await assert.rejects(originalRead.run(),/Static theme button must be visible opaque chrome/);assert.equal(originalRead.calls.boundary,0);assert.equal(originalRead.calls.parked,1);
+- for(const options of [{read:false,originalPhaseScope:true},{read:false},{read:true}]){
++ for(const options of [{read:false,originalPhaseScope:true},{read:false},{read:true,canonical:true}]){
+   const f=host(options),before=JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)});
+   await assert.rejects(f.run(),error=>{assert.equal(error,f.checkpoint);return true;});
+   const value=f.checkpoint.observed;assert.equal(value.filename,'mouse-643-restored.png');assert.equal(value.records,f.records);assert.equal(value.shellWindowCapture,true);assert.equal(value.shellRegions[0].label,'.toolbar');
+-  assert.equal(value.background.source,'computed opaque custom toolbar between its fitted controls');assert.equal(value.background.theme,'light');assert.equal(value.background.bounds.x,511);assert.equal(value.background.hitCount,5);
+-  assert.deepEqual(JSON.parse(JSON.stringify(value.background.rgb)),[234,203,146]);assert.deepEqual(JSON.parse(JSON.stringify(value.background.renderer)),{platform:'win32',version:'6.0.65'});
++  assert.equal(value.background.source,options.canonical?'computed opaque toolbar button':'computed opaque custom toolbar between its fitted controls');assert.equal(value.background.theme,'light');
++  if(options.canonical){assert.deepEqual(JSON.parse(JSON.stringify(value.background.canonicalAppearance)),{paneMode:'rounded',whiteTone:55});assert.equal(value.background.selector,'.toolbar>#new-tab');}
++  else{assert.equal(value.background.bounds.x,511);assert.equal(value.background.hitCount,5);}
++  assert.deepEqual(JSON.parse(JSON.stringify(value.background.rgb)),options.canonical?[255,255,255]:[234,203,146]);assert.deepEqual(JSON.parse(JSON.stringify(value.background.renderer)),{platform:'win32',version:'6.0.65'});
+   assert.equal(f.calls.boundary,1);assert.equal(f.calls.parked,1);assert.equal(f.calls.saved,0);assert.equal(f.facts.captures.length,0);assert.equal(f.facts.restart.capture,undefined);
+   assert.equal(before,JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)}));
+  }
+- for(const change of [f=>f.scope.MouseNative.version='6.0.63',f=>f.root.dataset.surfaceTop='default',f=>f.toolbar.style.backgroundColor='rgb(0, 0, 0)']){
+-  const f=host({change});await assert.rejects(f.run(),error=>{assert.notEqual(error,f.checkpoint);return true;});assert.equal(f.calls.boundary,0);assert.equal(f.facts.captures.length,0);
++ for(const options of [{read:true},{read:true,canonical:true,oldStartup:true},...[
++  f=>f.scope.MouseNative.version='6.0.63',f=>f.root.dataset.surfaceTop='default',f=>f.toolbar.style.backgroundColor='rgb(0, 0, 0)'
++ ].map(change=>({read:false,change})),...[
++  f=>f.scope.MouseNative.version='6.0.63',f=>f.scope.MouseTest.model.appearance.whiteTone=56,f=>f.nodes.find(e=>e.id==='new-tab').style.backgroundColor='rgba(255, 255, 255, 0.5)'
++ ].map(change=>({read:true,canonical:true,change}))]){
++  const f=host(options);await assert.rejects(f.run(),error=>{assert.notEqual(error,f.checkpoint);return true;});assert.equal(f.calls.boundary,0);assert.equal(f.facts.captures.length,0);
++ }
++});
++
++test('current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture',async()=>{
++ const vm=require('node:vm'),parts=polishSourceFunctions(),owner={platform:'win32',version:'6.0.65'},copy=value=>JSON.parse(JSON.stringify(value));
++ async function observe(host,stored){
++  if(arguments.length===1)stored={paneMode:'rounded',whiteTone:55};
++  let settled=false,gets=0;const store={queue:Promise.resolve().then(()=>{settled=true;}),async get(key){assert.equal(key,'mouseAppearance');assert.equal(settled,true);gets++;return{mouseAppearance:stored};}};
++  const value=await parts.snapshot(async expression=>copy(vm.runInNewContext(expression,host.scope)),store,owner);assert.equal(gets,1);return copy(value);
+  }
++ const f=restorePolishPaintHost(polishPaintHost()),expected={renderer:owner,theme:'light',privateMode:false,appearance:{paneMode:'rounded',whiteTone:55},nativeAppearance:{paneMode:'rounded',whiteTone:55}},before=await observe(f);
++ assert.deepEqual(before,expected);assert.deepEqual(JSON.parse(f.storage.getItem('mouseAppearance')),expected.appearance);
++ const readLine=parts.source.match(/  if\(read&&currentWindows65\)\{facts\.restart\.canonicalAppearance=[^\n]+/)[0],finalLine=parts.source.match(/if\(currentWindows65\)\{const restored=facts\.write\.canonicalAppearance;[^}]+\}/)[0];
++ assert.ok(parts.source.indexOf(readLine)<parts.source.indexOf("fixture=await createFixture"),'cold read is measured before createFixture saves any renderer state');
++ const record={write:{canonicalAppearance:{before}},restart:{}},js=async expression=>copy(vm.runInNewContext(expression,f.scope)),store={queue:Promise.resolve(),get:async()=>({mouseAppearance:copy(expected.appearance)})};
++ const context={assert,read:true,currentWindows65:true,ownerScope:owner,facts:record,polishCanonicalSnapshot:async(...args)=>copy(await parts.snapshot(...args)),win:{webContents:{executeJavaScript:js}},fixture:{js},store};
++ await vm.runInNewContext('(async()=>{'+finalLine+'})()',context);assert.deepEqual(copy(record.write.canonicalAppearance.after),before);
++ await vm.runInNewContext('(async()=>{'+readLine+'})()',context);assert.deepEqual(copy(record.restart.canonicalAppearance),before);
++ record.write.canonicalAppearance.after.appearance.whiteTone=56;await assert.rejects(vm.runInNewContext('(async()=>{'+readLine+'})()',context),/saved canonical baseline/);
++ const mutations=[
++  f=>f.scope.MouseNative.platform='darwin',f=>f.scope.MouseNative.version='6.0.64',f=>delete f.scope.MouseNative,
++  f=>f.root.dataset.platform='darwin',f=>f.root.dataset.theme='dark',f=>f.scope.MouseTest.model.theme='dark',
++  f=>f.root.dataset.private='true',f=>f.scope.MouseTest.model.privateMode=true,
++  f=>f.scope.MouseTest.model.appearance.paneMode='square',f=>f.scope.MouseTest.model.appearance.whiteTone=56,
++  f=>f.scope.MouseTest.model.appearance.whiteTone='55',f=>f.scope.MouseTest.model.appearance.themeTones={},
++  f=>f.scope.MouseTest.model.appearance.surfaces={},f=>f.root.dataset.surfaceTop='custom',f=>f.root.dataset.glassTop='true'
++ ];
++ for(const mutate of mutations){const host=restorePolishPaintHost(polishPaintHost());mutate(host);await assert.rejects(observe(host));}
++ for(const stored of [undefined,null,{paneMode:'rounded',whiteTone:56},{paneMode:'rounded',whiteTone:55,surfaces:{}},{paneMode:'square',whiteTone:55}])await assert.rejects(observe(restorePolishPaintHost(polishPaintHost()),stored));
++ const stale=restorePolishPaintHost(polishPaintHost(),{oldStartup:true});assert.ok(stale.appearance.surfaces);await assert.rejects(observe(stale),/canonical appearance was not restored/);
++ for(const foreign of [null,{platform:'darwin',version:'6.0.65'},{platform:'win32',version:'6.0.64'}])assert.throws(()=>parts.canonical(foreign,f.scope),/actual ordinary Windows65/);
+ });
+diff --git a/desktop/mouse-config-sync.cjs b/desktop/mouse-config-sync.cjs
+index 2ae80b321a042dc477c868901ed6c40f0d06585c..a199ce229e76620195b5e83ac93997dd3ef5d6b8 100644
+--- a/desktop/mouse-config-sync.cjs
++++ b/desktop/mouse-config-sync.cjs
+@@ -41,7 +41,7 @@ function exportWorkspace(data){
+  const width=(x,min,fallback)=>Math.max(min,Math.min(1600,Number(x)||fallback));
+  return validateSyncState({schema:1,desktops:{active:bank.active,items,members},tabs,bookmarks,
+   preferences:{theme:p.theme==='dark'?'dark':'light',locale:p.locale==='en'?'en':'ru',libraryWidth:width(p.libraryWidth,300,380),settingsWidth:width(p.settingsWidth,340,760),flashWidth:width(p.flashWidth,300,420),aiSites:aiSites.slice(0,12)},
+-  appearance:(()=>{const value=A.normalize(data.mouseAppearance||p.appearance);delete value.glass;return value;})(),settings:Controls.normalize(data.mouseControlSettings),
++  appearance:(()=>{const value=A.normalize(data.mouseAppearance||p.appearance);delete value.glass;delete value.themeTones;return value;})(),settings:Controls.normalize(data.mouseControlSettings),
+   start:{background:['dusk','sea','aurora','plain'].includes(data.quadroStartPage?.background)?data.quadroStartPage.background:'dusk',showRecent:data.quadroStartPage?.showRecent!==false},
+    search:{engine:Search.syncEngineFor(data)},
+   zoom:Math.max(.25,Math.min(5,Number(data.mouseGlobalZoom)||1)),...(Array.isArray(data.mouseSyncLayoutAlternatives)&&data.mouseSyncLayoutAlternatives.length?{layoutAlternatives:clone(data.mouseSyncLayoutAlternatives)}:{})});
+@@ -49,9 +49,9 @@ function exportWorkspace(data){
+ 
+ function importWorkspace(data,raw){
+  const state=validateSyncState(raw),out=clone(data),byId=new Map((data.mouseDesktopsV1?.items||[]).map(x=>[x.id,x]));
+- // Native Mac material is a device-local choice. Keep the deployed sync wire
+- // unchanged and retain that choice when ordinary colors/layout arrive.
+- const localGlass=A.glassSettings(data.mouseAppearance||data.quadroPreferences?.appearance),localAppearance=A.normalize({...state.appearance,...(localGlass.top||localGlass.bottom?{glass:localGlass}:{})});
++ // Native material and per-theme tones are device-local choices. Keep the
++ // deployed v1 wire unchanged and retain them when colors/layout arrive.
++ const local=A.normalize(data.mouseAppearance||data.quadroPreferences?.appearance),localGlass=A.glassSettings(local),localAppearance=A.normalize({...state.appearance,...(local.themeTones?{themeTones:local.themeTones}:{}),...(localGlass.top||localGlass.bottom?{glass:localGlass}:{})});
+  const items=state.desktops.items.map(d=>({...clone(d),...(equal(byId.get(d.id)?.layout,d.layout)&&byId.get(d.id)?.history?{history:clone(byId.get(d.id).history)}:{})}));
+  for(const item of items){const alternatives=(state.layoutAlternatives||[]).filter(x=>x.desktopId===item.id);if(alternatives.length){item.history||={schema:1,current:{id:randomUUID(),createdAt:Date.now(),reason:'sync'},past:[],future:[]};const seen=new Set([...item.history.past,...item.history.future].map(x=>x.id));for(const alt of alternatives)if(!seen.has(alt.id))item.history.past.push({id:alt.id,createdAt:Date.now(),reason:'Другой вариант с устройства',layout:clone(alt.layout)});item.history.past=item.history.past.slice(-30);}}
+  const localTabs=(data.browserSessions?.[PROJECT]||[]).filter(t=>tabID(t.id)&&(t.provider||!maybeURL(t.url,true))),localIDs=new Set(localTabs.map(t=>t.id));
+diff --git a/desktop/mouse-settings-ui.test.cjs b/desktop/mouse-settings-ui.test.cjs
+index 35969aac64b70dee8043fa1d49d052e90348f6a2..d78de94ac6fe75694c9cdd80bf43342493f607ba 100644
+--- a/desktop/mouse-settings-ui.test.cjs
++++ b/desktop/mouse-settings-ui.test.cjs
+@@ -275,23 +275,25 @@ test('quick and Settings tone controls share committed presets and sliders witho
+  for(const button of f.document.querySelectorAll('[data-tone-preset]'))assert.equal(button.getAttribute('type'),'button');
+  const quickWarm=f.$('#quick-white-tone').closest('[data-tone-kind=white]').querySelector('[data-tone-preset=warm]');quickWarm.focus();quickWarm.onclick();
+  assert.equal(f.document.activeElement,quickWarm);assert.equal(quickWarm.getAttribute('aria-pressed'),'true');assert.equal(warm.getAttribute('aria-pressed'),'true');
+- assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance),{whiteTone:55,whiteTemperature:100,blackTone:85,blackTemperature:-40});
++ assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),{whiteTone:55,whiteTemperature:100,blackTone:85,blackTemperature:-40});
+  assert.equal(f.$('#settings-white-temperature').value,'100');assert.equal(f.$('#settings-white-tone-value').textContent,'#D4C6B4');assert.equal(f.$('#quick-white-tone-value').textContent,'#D4C6B4');
+  assert.deepEqual(MouseAppearance.read(f.storage),f.model.appearance);assert.deepEqual(f.toneCalls.at(-1),{theme:'dark',whiteTone:55,tones:{whiteTemperature:100,blackTone:85,blackTemperature:-40}});
+  const deep=f.$('#settings-black-tone').closest('[data-tone-kind=black]').querySelector('[data-tone-preset=deep]');deep.focus();deep.onclick();
+  assert.equal(f.document.activeElement,deep);assert.equal(f.$('#quick-black-tone').value,'0');assert.equal(f.$('#quick-black-temperature').value,'0');assert.equal(f.$('#quick-black-tone-value').textContent,'#000000');
+- assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance),{whiteTone:55,whiteTemperature:100,blackTone:0,blackTemperature:0});
++ assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),{whiteTone:55,whiteTemperature:100,blackTone:0,blackTemperature:0});
+  const slider=f.$('#settings-white-tone');slider.focus();slider.value='30';slider.oninput();
+  assert.equal(f.document.activeElement,slider);assert.equal(f.$('#quick-white-tone').value,'30');assert.equal(warm.getAttribute('aria-pressed'),'false');assert.equal(quickWarm.getAttribute('aria-pressed'),'false');assert.equal(deep.getAttribute('aria-pressed'),'true');
+  assert.deepEqual(f.errors,[]);
+ });
+ 
+-test('the retained white reset clears white temperature, preserves black, and the black reset restores exact defaults',async()=>{
++test('white and black reset restore only the current theme while preserving the other themes',async()=>{
+  const f=fixture({appearance:{whiteTone:100,tones:{whiteTemperature:80,blackTone:85,blackTemperature:75}}});await f.ui.open();f.quickControls();
++ const original=MouseAppearance.toneSettings(f.model.appearance);
+  f.$('#settings-white-tone-reset').onclick();
+- assert.deepEqual(f.model.appearance,{paneMode:'rounded',whiteTone:55,tones:{blackTone:85,blackTemperature:75}});
++ assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),{whiteTone:55,whiteTemperature:0,blackTone:85,blackTemperature:75});
+  for(const prefix of ['settings','quick']){assert.equal(f.$('#'+prefix+'-white-tone').value,'55');assert.equal(f.$('#'+prefix+'-white-temperature').value,'0');assert.equal(f.$('#'+prefix+'-black-tone').value,'85');assert.equal(f.$('#'+prefix+'-black-temperature').value,'75');}
+- f.$('#quick-black-tone-reset').onclick();assert.deepEqual(f.model.appearance,MouseAppearance.DEFAULTS);assert.deepEqual(MouseAppearance.read(f.storage),MouseAppearance.DEFAULTS);
++ f.$('#quick-black-tone-reset').onclick();assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),MouseAppearance.toneSettings(MouseAppearance.DEFAULTS));assert.deepEqual(MouseAppearance.read(f.storage),f.model.appearance);
++ for(const theme of ['light','glass'])assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,theme),original);
+  assert.deepEqual(f.toneCalls.at(-1),{theme:'dark',whiteTone:55});
+ });
+ 
+diff --git a/desktop/mouse-sync-schema.cjs b/desktop/mouse-sync-schema.cjs
+index 3eee072481bd0868b33343c9bd9af9b9e4f72d20..b97441ab96a64722cf5668a4e42f5e3f4f41cef4 100644
+--- a/desktop/mouse-sync-schema.cjs
++++ b/desktop/mouse-sync-schema.cjs
+@@ -80,10 +80,11 @@ function layout(value) {
+   return out;
+ }
+ function appearance(value,{local=false}={}) {
+-  shape(value,['paneMode','whiteTone'],['surfaces','tones',...(local?['glass']:[])]);
++  shape(value,['paneMode','whiteTone'],['surfaces','tones',...(local?['glass','themeTones']:[])]);
+   if (!['rounded','square'].includes(value.paneMode) || !Number.isInteger(value.whiteTone)) bad();
+   number(value.whiteTone,0,100);
+   if(value.glass!==undefined&&!A.validGlass(value.glass))bad();
++  if(value.themeTones!==undefined&&!A.validThemeTones(value.themeTones))bad();
+   if (value.tones !== undefined) {
+     shape(value.tones,[],['whiteTemperature','blackTone','blackTemperature']);
+     if (!A.validTones(value.tones)) bad();
+diff --git a/desktop/mouse/appearance.js b/desktop/mouse/appearance.js
+index af017de2544e8ca8c0675d20503eec48d1b9d822..bc2a72bfb18fa331331942d40222c555c923108e 100644
+--- a/desktop/mouse/appearance.js
++++ b/desktop/mouse/appearance.js
+@@ -9,7 +9,7 @@
+   white:Object.freeze([preset('soft','Мягкий','Soft',{whiteTone:55,whiteTemperature:0}),preset('pure','Чистый','Pure',{whiteTone:100,whiteTemperature:0}),preset('paper','Бумажный','Paper',{whiteTone:80,whiteTemperature:50}),preset('warm','Тёплый','Warm',{whiteTone:55,whiteTemperature:100}),preset('cool','Холодный','Cool',{whiteTone:75,whiteTemperature:-70})]),
+   black:Object.freeze([preset('classic','Классический','Classic',{blackTone:55,blackTemperature:0}),preset('deep','Глубокий','Deep',{blackTone:0,blackTemperature:0}),preset('graphite','Графит','Graphite',{blackTone:85,blackTemperature:0}),preset('warm','Тёплый','Warm',{blackTone:55,blackTemperature:75}),preset('cool','Холодный','Cool',{blackTone:55,blackTemperature:-75})])
+  });
+- const THEMES=Object.freeze(['light','dark']),SURFACES=Object.freeze(['top','bottom','workspace']);
++ const THEMES=Object.freeze(['light','dark']),TONE_THEMES=Object.freeze(['light','dark','glass']),SURFACES=Object.freeze(['top','bottom','workspace']);
+  const surface=(color,endColor,mode='solid',opacity=100,angle=135)=>Object.freeze({mode,color,endColor,angle,opacity});
+  const SURFACE_DEFAULTS=Object.freeze({
+   light:Object.freeze({top:surface('#FFFFFF','#F3F5F9','gradient',94,180),bottom:surface('#FFFFFF','#F3F5F9','gradient',94,180),workspace:surface('#C7CFDF','#DCE4F2')}),
+@@ -26,6 +26,18 @@
+   return out;
+  }
+  function validTones(value){return plain(value)&&Object.entries(value).every(([key,n])=>Object.hasOwn(TONE_DEFAULTS,key)&&Number.isInteger(n)&&n>=(key==='blackTone'?0:-100)&&n<=100);}
++ function normalizeThemeTones(value,fallback){
++  const out={};if(!plain(value))return out;
++  for(const theme of TONE_THEMES){
++   if(!plain(value[theme]))continue;const tones={};
++   for(const[key,n]of Object.entries(fallback))tones[key]=Number.isFinite(value[theme][key])?Math.round(Math.max(['whiteTone','blackTone'].includes(key)?0:-100,Math.min(100,value[theme][key]))):n;
++   out[theme]=tones;
++  }return out;
++ }
++ function validThemeTones(value){
++  const fields=['whiteTone',...Object.keys(TONE_DEFAULTS)];
++  return plain(value)&&Object.entries(value).every(([theme,tones])=>TONE_THEMES.includes(theme)&&plain(tones)&&Object.keys(tones).length===fields.length&&Object.entries(tones).every(([key,n])=>fields.includes(key)&&Number.isInteger(n)&&n>=(['whiteTone','blackTone'].includes(key)?0:-100)&&n<=100));
++ }
+  function normalizeSurface(value,fallback){
+   value=plain(value)?value:{};
+   return{mode:['solid','gradient'].includes(value.mode)?value.mode:fallback.mode,color:hex(value.color)||fallback.color,endColor:hex(value.endColor)||fallback.endColor,angle:Number.isFinite(value.angle)?Math.round(Math.max(0,Math.min(359,value.angle))):fallback.angle,opacity:Number.isFinite(value.opacity)?Math.round(Math.max(0,Math.min(100,value.opacity))):fallback.opacity};
+@@ -37,16 +49,23 @@
+  }
+  function normalize(value){
+   const settings={paneMode:value?.paneMode==='square'?'square':'rounded',whiteTone:typeof value?.whiteTone==='number'&&Number.isFinite(value.whiteTone)?Math.round(Math.max(0,Math.min(100,value.whiteTone))):DEFAULTS.whiteTone},surfaces=normalizeSurfaces(value?.surfaces),tones=normalizeTones(value?.tones);
+-  if(Object.keys(surfaces).length)settings.surfaces=surfaces;if(Object.keys(tones).length)settings.tones=tones;const glass=glassSettings(value);if(glass.top||glass.bottom)settings.glass=glass;return settings;
++  if(Object.keys(surfaces).length)settings.surfaces=surfaces;if(Object.keys(tones).length)settings.tones=tones;const themeTones=normalizeThemeTones(value?.themeTones,{whiteTone:settings.whiteTone,...TONE_DEFAULTS,...tones});if(Object.keys(themeTones).length)settings.themeTones=themeTones;const glass=glassSettings(value);if(glass.top||glass.bottom)settings.glass=glass;return settings;
+  }
+  function color(value){const n=normalize({whiteTone:value}).whiteTone,hex=Math.round(160+95*n/100).toString(16).padStart(2,'0').toUpperCase();return'#'+hex.repeat(3);}
+- function toneSettings(value){const settings=normalize(value);return{whiteTone:settings.whiteTone,...TONE_DEFAULTS,...settings.tones};}
+- function toneChanges(current,changes){
++ function toneSettings(value,theme){const settings=normalize(value);if(theme!==undefined&&!TONE_THEMES.includes(theme))throw Error('Некорректная тема');return{whiteTone:settings.whiteTone,...TONE_DEFAULTS,...settings.tones,...settings.themeTones?.[theme]};}
++ function toneChanges(current,changes,theme){
+   if(!plain(changes)||!Object.keys(changes).length||Object.entries(changes).some(([key,n])=>!['whiteTone',...Object.keys(TONE_DEFAULTS)].includes(key)||!Number.isInteger(n)||n<(['whiteTone','blackTone'].includes(key)?0:-100)||n>100))throw Error('Некорректные оттенки');
++  if(theme!==undefined){
++   if(!TONE_THEMES.includes(theme))throw Error('Некорректная тема');
++   // Seed every theme from the retained legacy appearance on first edit. This
++   // preserves the installed look, then isolates all later sliders and resets.
++   const themeTones=Object.fromEntries(TONE_THEMES.map(name=>[name,toneSettings(current,name)]));
++   themeTones[theme]={...themeTones[theme],...changes};return{themeTones};
++  }
+   const next={...toneSettings(current),...changes};return{whiteTone:next.whiteTone,tones:normalizeTones(next)};
+  }
+- function tonePreset(current,kind,id){const item=TONE_PRESETS[kind]?.find(value=>value.id===id);if(!item)throw Error('Неизвестный оттенок');return toneChanges(current,item.values);}
+- function pageTone(value,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const settings=normalize(value);return{theme,whiteTone:settings.whiteTone,...(settings.tones?{tones:{...settings.tones}}:{})};}
++ function tonePreset(current,kind,id,theme){const item=TONE_PRESETS[kind]?.find(value=>value.id===id);if(!item)throw Error('Неизвестный оттенок');return toneChanges(current,item.values,theme);}
++ function pageTone(value,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const settings=toneSettings(value,themeChoice(theme,value)),tones=normalizeTones(settings);return{theme,whiteTone:settings.whiteTone,...(Object.keys(tones).length?{tones}:{})};}
+  function gap(value){return normalize(value).paneMode==='square'?1:6;}
+  function read(storage){try{return normalize(JSON.parse((storage||root.localStorage).getItem(KEY)));}catch{return{...DEFAULTS};}}
+  function getSurface(value,theme,name,{platform=root.MouseNative?.platform||root.document?.documentElement?.dataset.platform,...geometry}={}){
+@@ -70,19 +89,19 @@
+  const toHex=channels=>'#'+channels.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('').toUpperCase();
+  const clampByte=n=>Math.max(0,Math.min(255,n));
+  function whiteTemperature(value,temperature){const weight=Math.abs(temperature)/100,offsets=temperature>=0?[0,-14,-32]:[-24,-10,0];return toHex(rgb(value).map((n,i)=>clampByte(n+offsets[i]*weight)));}
+- function whiteColor(value){const settings=toneSettings(value);return whiteTemperature(color(settings.whiteTone),settings.whiteTemperature);}
+- function blackColor(value){
+-  const settings=toneSettings(value),n=settings.blackTone,base=[23,32,51].map(channel=>n<=55?channel*n/55:channel+(80-channel)*(n-55)/45),weight=Math.abs(settings.blackTemperature)/100*Math.min(1,n/55),offsets=settings.blackTemperature>=0?[14,2,-19]:[-10,-3,12];
++ function whiteColor(value,theme){const settings=toneSettings(value,theme);return whiteTemperature(color(settings.whiteTone),settings.whiteTemperature);}
++ function blackColor(value,theme){
++  const settings=toneSettings(value,theme),n=settings.blackTone,base=[23,32,51].map(channel=>n<=55?channel*n/55:channel+(80-channel)*(n-55)/45),weight=Math.abs(settings.blackTemperature)/100*Math.min(1,n/55),offsets=settings.blackTemperature>=0?[14,2,-19]:[-10,-3,12];
+   return toHex(base.map((channel,i)=>clampByte(channel+offsets[i]*weight)));
+  }
+  function themePalette(value,theme){
+-  const tones=toneSettings(value),light=theme==='light',active=light?tones.whiteTemperature!==0:tones.blackTone!==55||tones.blackTemperature!==0;
++  const tones=toneSettings(value,themeChoice(theme,value)),light=theme==='light',active=light?tones.whiteTemperature!==0:tones.blackTone!==55||tones.blackTemperature!==0;
+   if(!THEMES.includes(theme)||!active)return null;
+   const defaults=light?{bg:'#F3F5F9',panel:'#FFFFFF',button:'#E9EDF5',hover:'#DCE4F2',line:'#C7CFDF',seam:'#C7CFDF'}:{bg:'#10151E',panel:'#19212E',button:'#263348',hover:'#34455E',line:'#43536B',seam:'#354357'};
+   const shift=tones.blackTone<55?-16*(55-tones.blackTone)/55:10*(tones.blackTone-55)/45,weight=Math.abs(tones.blackTemperature)/100,offsets=tones.blackTemperature>=0?[9,2,-9]:[-5,-2,8];
+   return Object.fromEntries(Object.entries(defaults).map(([key,base])=>[key,light?whiteTemperature(base,tones.whiteTemperature):toHex(rgb(base).map((n,i)=>clampByte(n+shift+offsets[i]*weight)))]));
+  }
+- function defaultWorkspaceColor(value,theme,platform){return ['darwin','win32'].includes(platform)&&theme==='light'?whiteTemperature('#D8D8D8',toneSettings(value).whiteTemperature):themePalette(value,theme)?.seam||SURFACE_DEFAULTS[theme].workspace.color;}
++ function defaultWorkspaceColor(value,theme,platform){return ['darwin','win32'].includes(platform)&&theme==='light'?whiteTemperature('#D8D8D8',toneSettings(value,themeChoice(theme,value)).whiteTemperature):themePalette(value,theme)?.seam||SURFACE_DEFAULTS[theme].workspace.color;}
+  function surfaceSample(value,theme,name,fraction=.5){
+   const s=getSurface(value,theme,name),a=rgb(s.color),b=rgb(s.mode==='gradient'?s.endColor:s.color),base=rgb(themePalette(value,theme)?.bg||(theme==='dark'?'#10151E':'#F3F5F9')),p=Math.max(0,Math.min(1,Number.isFinite(fraction)?fraction:.5)),alpha=s.opacity/100;
+   return toHex(a.map((n,i)=>(n+(b[i]-n)*p)*alpha+base[i]*(1-alpha)));
+@@ -121,7 +140,7 @@
+   return'linear-gradient('+paint.angle+'deg in srgb, '+color(paint.start)+' 1px, '+color(paint.start,0)+' calc(100% - 1px)), linear-gradient(90deg in srgb, '+paint.edge.map(stop=>color(stop.rgba)+' '+number(stop.offset*100)+'%').join(', ')+')';
+  }
+  function surfaceInk(value,theme,name){
+-  const dark=blackColor(value),light=whiteColor(value),samples=[0,.25,.5,.75,1].map(p=>surfaceSample(value,theme,name,p)),darkScore=Math.min(...samples.map(s=>contrast(dark,s))),lightScore=Math.min(...samples.map(s=>contrast(light,s))),isLight=lightScore>darkScore;
++  const choice=themeChoice(theme,value),dark=blackColor(value,choice),light=whiteColor(value,choice),samples=[0,.25,.5,.75,1].map(p=>surfaceSample(value,theme,name,p)),darkScore=Math.min(...samples.map(s=>contrast(dark,s))),lightScore=Math.min(...samples.map(s=>contrast(light,s))),isLight=lightScore>darkScore;
+   return{ink:isLight?light:dark,control:isLight?'rgba(16, 23, 35, 0.96)':'rgba(248, 250, 255, 0.96)',hover:isLight?'#263348':'#FFFFFF',line:isLight?'rgba(220, 232, 250, 0.27)':'rgba(30, 52, 86, 0.23)',focus:isLight?'#9BCBFF':'#155EBB',scheme:isLight?'dark':'light'};
+  }
+  function setStyle(target,name,value){if(target.style.getPropertyValue(name)!==value)target.style.setProperty(name,value);}
+@@ -129,11 +148,11 @@
+  function apply(value,target=root.document?.documentElement){
+   const settings=normalize(value);if(!target)return settings;
+   if(target.dataset.paneMode!==settings.paneMode)target.dataset.paneMode=settings.paneMode;
+-  const text=whiteColor(settings);if(target.style.getPropertyValue('--text-primary')!==text)target.style.setProperty('--text-primary',text);
+-  setStyle(target,'--text-black',blackColor(settings));const tones=toneSettings(settings);
++  const theme=target.dataset.theme==='dark'?'dark':'light',choice=themeChoice(theme,settings);
++  const text=whiteColor(settings,choice);if(target.style.getPropertyValue('--text-primary')!==text)target.style.setProperty('--text-primary',text);
++  setStyle(target,'--text-black',blackColor(settings,choice));const tones=toneSettings(settings,choice);
+   if(tones.blackTone!==55||tones.blackTemperature!==0)target.dataset.toneBlack='custom';else delete target.dataset.toneBlack;
+   if(tones.whiteTemperature!==0)target.dataset.toneWhite='custom';else delete target.dataset.toneWhite;
+-  const theme=target.dataset.theme==='dark'?'dark':'light';
+   const glass=glassSettings(settings);target.dataset.themeChoice=themeChoice(theme,settings);target.dataset.glassRequestedTop=String(glass.top);target.dataset.glassRequestedBottom=String(glass.bottom);
+   for(const name of ['top','bottom'])setStyle(target,'--mouse-'+name+'-glass-background',glassCSS(settings,theme,name));
+   const palette=themePalette(settings,theme);if(palette)target.dataset.toneSurfaces='custom';else delete target.dataset.toneSurfaces;
+@@ -161,14 +180,14 @@
+  function resetSurfaces(current,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const surfaces=normalizeSurfaces(current?.surfaces);delete surfaces[theme];return{surfaces};}
+  function update(current,changes,{privateMode=false,target=root.document?.documentElement,storage}={}){
+   if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length)throw Error('Некорректные настройки внешнего вида');
+-  for(const [key,value]of Object.entries(changes))if(key==='paneMode'?!['rounded','square'].includes(value):key==='whiteTone'?!Number.isInteger(value)||value<0||value>100:key==='surfaces'?!validSurfaces(value):key==='tones'?!validTones(value):key==='glass'?!validGlass(value):true)throw Error('Некорректные настройки внешнего вида');
++  for(const [key,value]of Object.entries(changes))if(key==='paneMode'?!['rounded','square'].includes(value):key==='whiteTone'?!Number.isInteger(value)||value<0||value>100:key==='surfaces'?!validSurfaces(value):key==='tones'?!validTones(value):key==='themeTones'?!validThemeTones(value):key==='glass'?!validGlass(value):true)throw Error('Некорректные настройки внешнего вида');
+   const settings=apply({...normalize(current),...changes},target);let persisted=null;
+   // The shell survives a switch into incognito. Never write its normal-profile
+   // localStorage from that private view; returning reloads the saved choice.
+   if(!privateMode){try{(storage||root.localStorage).setItem(KEY,JSON.stringify(settings));persisted=true;}catch{persisted=false;}}
+   return{settings,persisted};
+  }
+- const api=Object.freeze({KEY,DEFAULTS,TONE_DEFAULTS,TONE_PRESETS,THEMES,SURFACES,SURFACE_DEFAULTS,normalize,glassSettings,validGlass,themeChoice,glassSurface,glassCSS,normalizeTones,validTones,toneSettings,toneChanges,tonePreset,whiteColor,blackColor,pageTone,themePalette,normalizeSurfaces,getSurface,surfaceCSS,surfaceSample,workspaceColor,workspaceGradient,defaultChromePaint,defaultChromeCSS,surfaceInk,changeSurface,resetSurfaces,color,gap,read,apply,update});
++ const api=Object.freeze({KEY,DEFAULTS,TONE_DEFAULTS,TONE_PRESETS,THEMES,TONE_THEMES,SURFACES,SURFACE_DEFAULTS,normalize,glassSettings,validGlass,themeChoice,glassSurface,glassCSS,normalizeTones,validTones,validThemeTones,toneSettings,toneChanges,tonePreset,whiteColor,blackColor,pageTone,themePalette,normalizeSurfaces,getSurface,surfaceCSS,surfaceSample,workspaceColor,workspaceGradient,defaultChromePaint,defaultChromeCSS,surfaceInk,changeSurface,resetSurfaces,color,gap,read,apply,update});
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else{root.MouseAppearance=api;apply(read());}
+ })(globalThis);
+diff --git a/desktop/mouse/browser.js b/desktop/mouse/browser.js
+index 2c3392bc99864de5099ad1202f4a9b80de3375f5..a8125adcdc23f616b7cf5235b5e58b0697de3664 100644
+--- a/desktop/mouse/browser.js
++++ b/desktop/mouse/browser.js
+@@ -101,7 +101,7 @@
+  const home=createMouseStart({N,overlays,navigate:navigateStart,locale:()=>m.locale,status:setStatus,currentTabs:mainTabs,chooseTab:placeHomeTab});
+  settingsUI=createMouseSettings({N,model:m,show:(d,options)=>overlays.show(d,options),action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});
+  flashUI=createMouseFlashSidebar({N,model:m,onSidebar:open=>{if(open)roomTabsUI?.close();m.flashOpen=open;applySide();},restore:requestLayout,status:setStatus});
+- function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;roomSurfaceUI?.sync();if(JSON.stringify(previous.glass)!==JSON.stringify(m.appearance.glass))void glassUI.sync();settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}
++ function setAppearance(changes){const previous=m.appearance,result=MouseAppearance.update(previous,changes,{privateMode:m.privateMode!==false});m.appearance=result.settings;roomSurfaceUI?.sync();if(JSON.stringify(previous.glass)!==JSON.stringify(m.appearance.glass))void glassUI.sync();settingsUI?.sync();toneUI?.sync();void N.appearance?.(MouseAppearance.pageTone(m.appearance,m.theme)).catch(e=>setStatus(e.message));if(previous.paneMode!==m.appearance.paneMode||JSON.stringify(previous.surfaces)!==JSON.stringify(m.appearance.surfaces)||JSON.stringify(previous.tones)!==JSON.stringify(m.appearance.tones)||JSON.stringify(previous.themeTones)!==JSON.stringify(m.appearance.themeTones)){chromeControls?.round();requestLayout();}if(result.persisted===false)setStatus(m.locale==='en'?'The appearance changed for this session, but could not be saved.':'Вид изменён для текущего сеанса, но сохранить настройку не удалось.');if(m.ready)save('appearance');return m.appearance;}
+  function controlSettings(value){m.controlSettings=value||{};for(const [key,attribute]of [['showBrandName','showBrandName'],['showFavicons','showFavicons'],['downloadBounce','downloadBounce'],['downloadBadge','downloadBadge']])document.documentElement.dataset[attribute]=String(value?.[key]!==false);settingsUI?.sync();requestLayout();}
+  N.onSettings(controlSettings);
+  function renderTabs(){
+@@ -458,5 +458,5 @@
+   if(kind==='settings'&&!chromeAction){dismissClick=true;event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+  new ResizeObserver(()=>{applySide();requestLayout()}).observe($('#workspace'));window.addEventListener('resize',requestLayout);
+- try{const initial=await N.init();m.privateMode=initial.privateMode===true;controlSettings(await N.settings('state'));document.documentElement.dataset.private=String(m.privateMode);$('#private-button').setAttribute('aria-pressed',String(m.privateMode));$('#private-button').title=m.privateMode?'Выйти из инкогнито · ⌘⇧N':'Инкогнито · ⌘⇧N';$('#global-capture-enabled').disabled=m.privateMode;const p=initial.preferences||{};m.desktopId=p.desktopId||initial.state.desktopId;stateReceiver.init(initial.state,m.desktopId);m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tabOrder=Array.isArray(p.tabOrder)?p.tabOrder.filter(id=>typeof id==='string'):[];try{m.tree=L.validate(p.tree)}catch{m.tree=L.preset(Math.min(4,Math.max(1,mainTabs().length)))}m.slots=p.slots&&typeof p.slots==='object'?p.slots:{};m.pinnedPanes=L.pins({...p,tree:m.tree,slots:m.slots});m.active=String(p.active||'p1');m.theme=['dark','light'].includes(p.theme)?p.theme:'light';if(p.appearance&&typeof p.appearance==='object')m.appearance=MouseAppearance.update(m.appearance,MouseAppearance.normalize(p.appearance),{privateMode:m.privateMode}).settings;m.aiOpen=p.aiOpen===true;m.libraryWidth=Number.isFinite(p.libraryWidth)?L.clamp(p.libraryWidth,300,1600):380;m.flashWidth=Number.isFinite(p.flashWidth)?L.clamp(p.flashWidth,300,1600):420;m.settingsWidth=Number.isFinite(p.settingsWidth)?L.clamp(p.settingsWidth,340,1600):760;m.aiWidth=Number.isFinite(p.aiWidth)?L.clamp(p.aiWidth,240,1200):360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=String(p.aiId||'');m.aiSites=Array.isArray(p.aiSites)?p.aiSites.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'&&/^https?:\/\//.test(x.url)).slice(0,12):[];m.aiSessions=p.aiSessions&&typeof p.aiSessions==='object'?p.aiSessions:{};if(!p.slots)reconcile(true);setLocale(p.locale);await setTheme(m.theme,{preserveGlass:true});$('#version-button').hidden=true;$('#version-button').textContent='v'+N.version+' · Обновить';flashUI.sync();$('#version-button').dataset.compactLabel='v'+N.version;renderTree();renderAISites();applySide();m.ready=true;notebookUI?.sync();if(!m.privateMode)void notebookUI?.init();void settingsUI.promptAvatar();connectionInboxUI?.sync();desktopUI.render(m.state.desktops);progressUI?.render();document.documentElement.dataset.mouseReady='true';setStatus(m.privateMode?'Инкогнито — сессия не сохраняется':'');save();if(!m.privateMode){safe(async()=>renderUpdate(await N.update('state')));const archiveState=()=>N.archive('state').then(s=>globalThis.Mouse620UI.renderArchive(s)).catch(()=>{});void archiveState();N.onLibrary(archiveState);}if(N.test)globalThis.MouseTest={model:m,desktopUI,roomTabsUI,placeRoomTab,zoomUI,toneUI,inputLanguageUI,progressUI,downloadUI,documentsUI,settingsUI,flashUI,passwordsUI,settingsOverlay,contextUI,aiPreviewUI,moveAIPreview,restoreLayout,feedback,switchDesktop,applyMode,prefs,chromeControls,renderUpdate,arrangement,capture,browsing,addressTools,overlays,home,action,togglePaneFullscreen,toggleAIFullscreen,restorePane,returnToGrid,showClassic,placeHomeTab,paneTabId,setLocale,changeLayout,openPage,openAI,setTheme,setAppearance,split,pinPane,removePane,mutateDesktopTabs,activateDesktopTab,renderTree,renderAISites,applySide,save:()=>N.save(prefs()),requestLayout};}catch(e){setStatus(e.message);document.documentElement.dataset.mouseReady='error'}
++ try{const initial=await N.init();m.privateMode=initial.privateMode===true;controlSettings(await N.settings('state'));document.documentElement.dataset.private=String(m.privateMode);$('#private-button').setAttribute('aria-pressed',String(m.privateMode));$('#private-button').title=m.privateMode?'Выйти из инкогнито · ⌘⇧N':'Инкогнито · ⌘⇧N';$('#global-capture-enabled').disabled=m.privateMode;const p=initial.preferences||{};m.desktopId=p.desktopId||initial.state.desktopId;stateReceiver.init(initial.state,m.desktopId);m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tabOrder=Array.isArray(p.tabOrder)?p.tabOrder.filter(id=>typeof id==='string'):[];try{m.tree=L.validate(p.tree)}catch{m.tree=L.preset(Math.min(4,Math.max(1,mainTabs().length)))}m.slots=p.slots&&typeof p.slots==='object'?p.slots:{};m.pinnedPanes=L.pins({...p,tree:m.tree,slots:m.slots});m.active=String(p.active||'p1');m.theme=['dark','light'].includes(p.theme)?p.theme:'light';if(p.appearance&&typeof p.appearance==='object')m.appearance=MouseAppearance.update(MouseAppearance.DEFAULTS,MouseAppearance.normalize(p.appearance),{privateMode:m.privateMode}).settings;m.aiOpen=p.aiOpen===true;m.libraryWidth=Number.isFinite(p.libraryWidth)?L.clamp(p.libraryWidth,300,1600):380;m.flashWidth=Number.isFinite(p.flashWidth)?L.clamp(p.flashWidth,300,1600):420;m.settingsWidth=Number.isFinite(p.settingsWidth)?L.clamp(p.settingsWidth,340,1600):760;m.aiWidth=Number.isFinite(p.aiWidth)?L.clamp(p.aiWidth,240,1200):360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=String(p.aiId||'');m.aiSites=Array.isArray(p.aiSites)?p.aiSites.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'&&/^https?:\/\//.test(x.url)).slice(0,12):[];m.aiSessions=p.aiSessions&&typeof p.aiSessions==='object'?p.aiSessions:{};if(!p.slots)reconcile(true);setLocale(p.locale);await setTheme(m.theme,{preserveGlass:true});$('#version-button').hidden=true;$('#version-button').textContent='v'+N.version+' · Обновить';flashUI.sync();$('#version-button').dataset.compactLabel='v'+N.version;renderTree();renderAISites();applySide();m.ready=true;notebookUI?.sync();if(!m.privateMode)void notebookUI?.init();void settingsUI.promptAvatar();connectionInboxUI?.sync();desktopUI.render(m.state.desktops);progressUI?.render();document.documentElement.dataset.mouseReady='true';setStatus(m.privateMode?'Инкогнито — сессия не сохраняется':'');save();if(!m.privateMode){safe(async()=>renderUpdate(await N.update('state')));const archiveState=()=>N.archive('state').then(s=>globalThis.Mouse620UI.renderArchive(s)).catch(()=>{});void archiveState();N.onLibrary(archiveState);}if(N.test)globalThis.MouseTest={model:m,desktopUI,roomTabsUI,placeRoomTab,zoomUI,toneUI,inputLanguageUI,progressUI,downloadUI,documentsUI,settingsUI,flashUI,passwordsUI,settingsOverlay,contextUI,aiPreviewUI,moveAIPreview,restoreLayout,feedback,switchDesktop,applyMode,prefs,chromeControls,renderUpdate,arrangement,capture,browsing,addressTools,overlays,home,action,togglePaneFullscreen,toggleAIFullscreen,restorePane,returnToGrid,showClassic,placeHomeTab,paneTabId,setLocale,changeLayout,openPage,openAI,setTheme,setAppearance,split,pinPane,removePane,mutateDesktopTabs,activateDesktopTab,renderTree,renderAISites,applySide,save:()=>N.save(prefs()),requestLayout};}catch(e){setStatus(e.message);document.documentElement.dataset.mouseReady='error'}
+ })();
+diff --git a/desktop/mouse/temperature.js b/desktop/mouse/temperature.js
+index 8c499aa8ef375bea7726fe25fd0e43a75a346e39..fe1d898227072568c46b4da79ccc58a2b38ccf71 100644
+--- a/desktop/mouse/temperature.js
++++ b/desktop/mouse/temperature.js
+@@ -1,29 +1,29 @@
+ 'use strict';
+ (function(root){
+  const A=()=>root.MouseAppearance;
+- const copy={ru:{white:'Белый',black:'Чёрный',brightness:'Яркость',depth:'Глубина',temperature:'Температура',cool:'Холоднее',warm:'Теплее',neutral:'Нейтральный',reset:'Сбросить',preview:'Мягкий белый для чтения',title:'Оттенки белого и чёрного',light:'Светлая',dark:'Тёмная',glass:'Стекло',close:'Закрыть оттенки',hint:'Готовый режим или свой оттенок. Изменения видны сразу.',private:'В инкогнито — только для этого сеанса.'},en:{white:'White',black:'Black',brightness:'Brightness',depth:'Depth',temperature:'Temperature',cool:'Cooler',warm:'Warmer',neutral:'Neutral',reset:'Reset',preview:'Soft white for reading',title:'White and black tones',light:'Light',dark:'Dark',glass:'Glass',close:'Close tones',hint:'Choose a preset or adjust your own tone. Changes appear immediately.',private:'In incognito, changes last for this session.'}};
++ const copy={ru:{white:'Белый',black:'Чёрный',brightness:'Яркость',depth:'Глубина',temperature:'Температура',cool:'Холоднее',warm:'Теплее',neutral:'Нейтральный',reset:'Сбросить',preview:'Мягкий белый для чтения',title:'Оттенки белого и чёрного',light:'Светлая',dark:'Тёмная',glass:'Стекло',close:'Закрыть оттенки',hint:'Настройки оттенков сохраняются отдельно для каждой темы.',private:'В инкогнито — только для этого сеанса.'},en:{white:'White',black:'Black',brightness:'Brightness',depth:'Depth',temperature:'Temperature',cool:'Cooler',warm:'Warmer',neutral:'Neutral',reset:'Reset',preview:'Soft white for reading',title:'White and black tones',light:'Light',dark:'Dark',glass:'Glass',close:'Close tones',hint:'Tone settings are saved separately for each theme.',private:'In incognito, changes last for this session.'}};
+  const t=locale=>copy[locale==='en'?'en':'ru'];
+  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function markup(prefix){
+   return ['white','black'].map(kind=>`<section class="mouse-tone-group ${kind==='white'?'settings-white-tone':''}" data-tone-kind="${kind}"><div class="mouse-tone-heading"><span class="mouse-tone-swatch" data-tone-swatch="${kind}" aria-hidden="true"></span><strong data-tone-copy="${kind}">${t()[kind]||''}</strong><output id="${prefix}-${kind}-tone-value" for="${prefix}-${kind}-tone"></output></div><div class="mouse-tone-presets" role="group" data-tone-presets="${kind}">${(A().TONE_PRESETS?.[kind]||[]).map(p=>`<button type="button" data-tone-preset="${esc(p.id)}" data-tone-family="${kind}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div><div class="mouse-tone-range"><label for="${prefix}-${kind}-tone" data-tone-copy="${kind==='white'?'brightness':'depth'}"></label><input id="${prefix}-${kind}-tone" type="range" min="0" max="100" step="1" data-tone-field="${kind}Tone"></div><div class="mouse-tone-range"><label for="${prefix}-${kind}-temperature" data-tone-copy="temperature"></label><output id="${prefix}-${kind}-temperature-value" for="${prefix}-${kind}-temperature"></output><input id="${prefix}-${kind}-temperature" type="range" min="-100" max="100" step="1" data-tone-field="${kind}Temperature"><span class="mouse-tone-endpoints"><span data-tone-copy="cool"></span><span data-tone-copy="warm"></span></span></div>${kind==='white'?`<span id="${prefix}-white-tone-preview" class="mouse-tone-preview" data-tone-copy="preview"></span>`:''}<button id="${prefix}-${kind}-tone-reset" class="mouse-tone-reset" type="button" data-tone-reset="${kind}" data-tone-copy="reset"></button></section>`).join('');
+  }
+  function create({container,prefix,model:m,setAppearance}){
+-  const $=selector=>container.querySelector(selector);
++  const $=selector=>container.querySelector(selector),theme=()=>A().themeChoice(m.theme,m.appearance);
+   function sync(){
+-   const values=A().toneSettings(m.appearance),text=t(m.locale);
++   const choice=theme(),values=A().toneSettings(m.appearance,choice),text=t(m.locale);
+    for(const node of container.querySelectorAll('[data-tone-copy]'))node.textContent=text[node.dataset.toneCopy]||'';
+    for(const kind of ['white','black']){
+-    const color=kind==='white'?A().whiteColor(m.appearance):A().blackColor(m.appearance),tone=$('#'+prefix+'-'+kind+'-tone'),temperature=$('#'+prefix+'-'+kind+'-temperature'),amount=values[kind+'Temperature'];
++    const color=kind==='white'?A().whiteColor(m.appearance,choice):A().blackColor(m.appearance,choice),tone=$('#'+prefix+'-'+kind+'-tone'),temperature=$('#'+prefix+'-'+kind+'-temperature'),amount=values[kind+'Temperature'];
+     tone.value=values[kind+'Tone'];tone.setAttribute('aria-valuetext',color);temperature.value=amount;temperature.setAttribute('aria-valuetext',amount===0?text.neutral:(amount<0?text.cool:text.warm)+' '+Math.abs(amount));
+     $('#'+prefix+'-'+kind+'-tone-value').textContent=color;$('#'+prefix+'-'+kind+'-temperature-value').textContent=amount===0?text.neutral:(amount>0?'+':'')+amount;
+     $('[data-tone-swatch='+kind+']').style.background=color;
+     for(const button of container.querySelectorAll('[data-tone-family='+kind+']')){const p=A().TONE_PRESETS[kind].find(p=>p.id===button.dataset.tonePreset);button.textContent=m.locale==='en'?(p.labelEn||p.label):p.label;button.setAttribute('aria-pressed',String(Object.entries(p.values).every(([key,value])=>values[key]===value)));}
+    }
+-   const preview=$('#'+prefix+'-white-tone-preview');preview.style.color=A().whiteColor(m.appearance);preview.style.background=A().blackColor(m.appearance);
++   const preview=$('#'+prefix+'-white-tone-preview');preview.style.color=A().whiteColor(m.appearance,choice);preview.style.background=A().blackColor(m.appearance,choice);
+   }
+-  for(const input of container.querySelectorAll('[data-tone-field]'))input.oninput=()=>setAppearance(A().toneChanges(m.appearance,{[input.dataset.toneField]:Number(input.value)}));
+-  for(const button of container.querySelectorAll('[data-tone-preset]'))button.onclick=()=>setAppearance(A().tonePreset(m.appearance,button.dataset.toneFamily,button.dataset.tonePreset));
+-  for(const button of container.querySelectorAll('[data-tone-reset]'))button.onclick=()=>{const kind=button.dataset.toneReset;setAppearance(A().toneChanges(m.appearance,kind==='white'?{whiteTone:A().DEFAULTS.whiteTone,whiteTemperature:0}:{blackTone:A().TONE_DEFAULTS.blackTone,blackTemperature:0}));};
++  for(const input of container.querySelectorAll('[data-tone-field]'))input.oninput=()=>setAppearance(A().toneChanges(m.appearance,{[input.dataset.toneField]:Number(input.value)},theme()));
++  for(const button of container.querySelectorAll('[data-tone-preset]'))button.onclick=()=>setAppearance(A().tonePreset(m.appearance,button.dataset.toneFamily,button.dataset.tonePreset,theme()));
++  for(const button of container.querySelectorAll('[data-tone-reset]'))button.onclick=()=>{const kind=button.dataset.toneReset;setAppearance(A().toneChanges(m.appearance,kind==='white'?{whiteTone:A().DEFAULTS.whiteTone,whiteTemperature:0}:{blackTone:A().TONE_DEFAULTS.blackTone,blackTemperature:0},theme()));};
+   sync();return{sync};
+  }
+  root.MouseToneControls=Object.freeze({markup,create});
+diff --git a/tools/mouse665-windows-retained-643-polish-acceptance.py b/tools/mouse665-windows-retained-643-polish-acceptance.py
+index 2f69b2ee8b3f3528ef4e1ebc9cdc1ea41fa8a1f4..60a082c02f380c500aee704547bd4c94a2e46a1c 100644
+--- a/tools/mouse665-windows-retained-643-polish-acceptance.py
++++ b/tools/mouse665-windows-retained-643-polish-acceptance.py
+@@ -46,6 +46,32 @@ def same_page(before, after):
+          and P.finite(after.get('ticks')) and after['ticks'] >= before.get('ticks', 0), 'actual live document ownership/timer is missing')
+ 
+ 
++def windows_canonical_restart(write, restart, background):
++    # This dedicated runner validates an empty profile before WRITE. CUSTOM
++    # header exercises are temporary; the original baseline must survive both
++    # cleanup and a new installed process, independently of renderer caching.
++    appearance = {'paneMode': 'rounded', 'whiteTone': 55}
++    expected = {'renderer': {'platform': 'win32', 'version': VERSION}, 'theme': 'light',
++                'privateMode': False, 'appearance': appearance, 'nativeAppearance': appearance}
++    saved = write.get('canonicalAppearance')
++    need(isinstance(saved, dict) and set(saved) == {'before', 'after'},
++         'original canonical appearance observations are missing')
++    for observed in (saved['before'], saved['after'], restart.get('canonicalAppearance')):
++        need(isinstance(observed, dict) and observed == expected
++             and observed.get('privateMode') is False
++             and type(observed['appearance'].get('whiteTone')) is int
++             and type(observed['nativeAppearance'].get('whiteTone')) is int,
++             'canonical appearance changed between owned profile, cleanup and restart')
++    need(restart.get('appearance') == appearance and type(restart['appearance'].get('whiteTone')) is int,
++         'actual restarted renderer appearance differs from the saved baseline')
++    need(isinstance(background, dict) and background.get('renderer') == expected['renderer']
++         and background.get('canonicalAppearance') == appearance
++         and type(background['canonicalAppearance'].get('whiteTone')) is int
++         and background.get('source') == 'computed opaque toolbar button'
++         and background.get('selector') == '.toolbar>#new-tab' and background.get('theme') == 'light',
++         'restart capture is not bound to its canonical ordinary toolbar')
++
++
+ def native_input(value, pid, platform='darwin'):
+     need(platform in PLATFORMS, 'unsupported native input platform')
+     need(isinstance(value, dict) and value.get('pid') == pid and value.get('source') == ('User32' if platform == 'win32' else 'CGEvent')
+@@ -638,6 +664,8 @@ def verify(read, expected_platform=None, expected_arch=None):
+     need(restart.get('capture') == CAPTURES[-1], 'restart native frame missing')
+     # The restarted owned pair is bound directly to its native capture metadata.
+     final = by_name[CAPTURES[-1]]
++    if platform == 'win32':
++        windows_canonical_restart(write, restart, final.get('shell', {}).get('background'))
+     expected = [{'id': n['tabId'], 'index': n['index'], 'desk': n['desk'], 'webContentsId': n['webContentsId'],
+                  'identity': next(c['identity'] for c in final['content'] if c['tabId'] == n['tabId'])} for n in final.get('native', [])]
+     need(len(expected) == 2 and {p['index'] for p in expected} == {0, 1}
+diff --git a/tools/test_mouse665_windows_polish_restart.py b/tools/test_mouse665_windows_polish_restart.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1283221086941933565a07ad574dcfec6f0da81
+--- /dev/null
++++ b/tools/test_mouse665_windows_polish_restart.py
+@@ -0,0 +1,90 @@
++"""Portable strict643 canonical restart controls; fixtures are not native proof."""
++import ast
++import copy
++import importlib.util
++import json
++from pathlib import Path
++import unittest
++
++
++PATH = Path(__file__).with_name('mouse665-windows-retained-643-polish-acceptance.py')
++SPEC = importlib.util.spec_from_file_location('polish665_canonical_reader', PATH)
++READER = importlib.util.module_from_spec(SPEC)
++SPEC.loader.exec_module(READER)
++
++
++def observations():
++    appearance = {'paneMode': 'rounded', 'whiteTone': 55}
++    observed = {'renderer': {'platform': 'win32', 'version': '6.0.65'}, 'theme': 'light',
++                'privateMode': False, 'appearance': appearance, 'nativeAppearance': appearance}
++    return json.loads(json.dumps(({'canonicalAppearance': {'before': observed, 'after': observed}},
++                                 {'canonicalAppearance': observed, 'appearance': appearance},
++                                 {'source': 'computed opaque toolbar button', 'selector': '.toolbar>#new-tab',
++                                  'theme': 'light', 'renderer': observed['renderer'], 'canonicalAppearance': appearance})))
++
++
++class CanonicalPolishRestart(unittest.TestCase):
++    def test_writer_cleanup_and_cold_reader_require_one_exact_canonical_baseline(self):
++        write, restart, background = observations()
++        before = copy.deepcopy((write, restart, background))
++        READER.windows_canonical_restart(write, restart, background)
++        self.assertEqual((write, restart, background), before)
++        # This new check is reached in the existing completed receipt reader,
++        # after its immutable original WRITE equality/process/capture guards.
++        tree = ast.parse(PATH.read_text())
++        verify = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'verify')
++        callers = [node for node in ast.walk(verify) if isinstance(node, ast.If)
++                   and any(isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
++                           and call.func.id == 'windows_canonical_restart' for child in node.body for call in ast.walk(child))]
++        self.assertEqual(len(callers), 1)
++        self.assertEqual(ast.unparse(callers[0].test), "platform == 'win32'")
++        self.assertEqual(ast.unparse(callers[0].body[0].value),
++                         "windows_canonical_restart(write, restart, final.get('shell', {}).get('background'))")
++
++    def test_every_record_rejects_stale_custom_tones_private_or_foreign_identity(self):
++        for which in ('before', 'after', 'restart'):
++            for change in (
++                    lambda row: row.pop('nativeAppearance'),
++                    lambda row: row['nativeAppearance'].update(whiteTone=56),
++                    lambda row: row.update(nativeAppearance={'paneMode': 'rounded', 'whiteTone': 55.0}),
++                    lambda row: row['appearance'].update(surfaces={'light': {'top': {'color': '#EACB92'}}}),
++                    lambda row: row['appearance'].update(themeTones={}),
++                    lambda row: row['appearance'].update(paneMode='square'),
++                    lambda row: row['appearance'].update(whiteTone='55'),
++                    lambda row: row.update(theme='dark'),
++                    lambda row: row.update(privateMode=True),
++                    lambda row: row.update(privateMode=0),
++                    lambda row: row['renderer'].update(version='6.0.64'),
++                    lambda row: row['renderer'].update(platform='darwin'),
++                    lambda row: row.pop('renderer')):
++                write, restart, background = observations()
++                row = restart['canonicalAppearance'] if which == 'restart' else write['canonicalAppearance'][which]
++                change(row)
++                with self.subTest(record=which, row=row), self.assertRaises(ValueError):
++                    READER.windows_canonical_restart(write, restart, background)
++        for which in ('before', 'after'):
++            write, restart, background = observations()
++            del write['canonicalAppearance'][which]
++            with self.assertRaises(ValueError):
++                READER.windows_canonical_restart(write, restart, background)
++
++    def test_actual_restart_and_native_witness_cannot_substitute_arbitrary_observed_paint(self):
++        for change in (
++                lambda write, restart, background: restart.pop('appearance'),
++                lambda write, restart, background: restart['appearance'].update(whiteTone=56),
++                lambda write, restart, background: restart.update(appearance={'paneMode': 'rounded', 'whiteTone': 55.0}),
++                lambda write, restart, background: background.pop('canonicalAppearance'),
++                lambda write, restart, background: background['canonicalAppearance'].update(themeTones={}),
++                lambda write, restart, background: background['renderer'].update(version='6.0.64'),
++                lambda write, restart, background: background['renderer'].update(platform='darwin'),
++                lambda write, restart, background: background.update(source='computed opaque custom toolbar between its fitted controls'),
++                lambda write, restart, background: background.update(selector='.toolbar'),
++                lambda write, restart, background: background.update(theme='dark')):
++            write, restart, background = observations()
++            change(write, restart, background)
++            with self.subTest(background=background), self.assertRaises(ValueError):
++                READER.windows_canonical_restart(write, restart, background)
++
++
++if __name__ == '__main__':
++    unittest.main()

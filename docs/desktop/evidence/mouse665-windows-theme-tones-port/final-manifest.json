@@ -1,0 +1,661 @@
+{
+  "schema": 1,
+  "at": "2026-12-08T08:55:30.817950+00:00",
+  "scope": "Windows65 independent theme temperatures and current643 canonical restart",
+  "commit": "eb92b68e1e81830b8264b4811fcd752422ee8f8b",
+  "tree": "b6efcffbe48ac80876bdfea14eb337a586da73f7",
+  "parent": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+  "macCore": "eb1f0ff27a10e0f846df1447176079bb7f0e24ed",
+  "files": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "status": "M",
+      "before": {
+        "bytes": 16507,
+        "sha256": "79ec5243bf541f65b890a4158dd7bdf1cf4bbc5c0e667804a6ca21c0a70860b7",
+        "blob": "e5299d4b4d31b6c32ecccaf33cd398937aba5e41"
+      },
+      "candidate": {
+        "bytes": 16867,
+        "sha256": "9d21da2e529c7c79280d459a37d809ad8eab4ede27acf2ef9d2b888d661ac356",
+        "blob": "11782bd9b28b2b6e931bfcd2bb8bc6ec7861148d"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-665-theme-tones.test.cjs",
+      "status": "A",
+      "before": null,
+      "candidate": {
+        "bytes": 13254,
+        "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd",
+        "blob": "272f89f3e39059ff1433e8b37662fc424cfcfe99"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "status": "M",
+      "before": {
+        "bytes": 40514,
+        "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363",
+        "blob": "42a23bfef81fbbe7eb3689e18bc934631306e889"
+      },
+      "candidate": {
+        "bytes": 44185,
+        "sha256": "246bdf3d7fcbaf102202b8b7051cd9077364caa1c1425611037881621ccd8392",
+        "blob": "032b8aae2ca8eca4f9194c2a7a132cb65835d9f6"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "status": "M",
+      "before": {
+        "bytes": 41422,
+        "sha256": "50827ffbd3d4c00f91e4d97102d23e8429ead9cd2e38f5b962b1206f663789d5",
+        "blob": "d28a4c96f21919ed07b92b37404a3d09ac92883f"
+      },
+      "candidate": {
+        "bytes": 49787,
+        "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714",
+        "blob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "status": "M",
+      "before": {
+        "bytes": 21129,
+        "sha256": "292bd3e5f74c6fa654395fc852995a1301c23ab82effbc48bd7584613a154808",
+        "blob": "2ae80b321a042dc477c868901ed6c40f0d06585c"
+      },
+      "candidate": {
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+        "blob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-settings-ui.test.cjs",
+      "status": "M",
+      "before": {
+        "bytes": 65222,
+        "sha256": "0aa7590f39682577785b1211d7c5a6c4ab477e0356fc258d9e0ad674960bdbe7",
+        "blob": "35969aac64b70dee8043fa1d49d052e90348f6a2"
+      },
+      "candidate": {
+        "bytes": 65488,
+        "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93",
+        "blob": "d78de94ac6fe75694c9cdd80bf43342493f607ba"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "status": "M",
+      "before": {
+        "bytes": 10946,
+        "sha256": "f909b26d5a2b95d7c560f03520a497e03e22050b8c0b4136f4369a5cb8255732",
+        "blob": "3eee072481bd0868b33343c9bd9af9b9e4f72d20"
+      },
+      "candidate": {
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+        "blob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "status": "M",
+      "before": {
+        "bytes": 20732,
+        "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+        "blob": "af017de2544e8ca8c0675d20503eec48d1b9d822"
+      },
+      "candidate": {
+        "bytes": 22671,
+        "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+        "blob": "bc2a72bfb18fa331331942d40222c555c923108e"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "status": "M",
+      "before": {
+        "bytes": 83839,
+        "sha256": "265d2aa9752a62f8c61794841777808ac0880cb1c13ce4e205e512d463ef1fd6",
+        "blob": "2c3392bc99864de5099ad1202f4a9b80de3375f5"
+      },
+      "candidate": {
+        "bytes": 83930,
+        "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+        "blob": "a8125adcdc23f616b7cf5235b5e58b0697de3664"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "status": "M",
+      "before": {
+        "bytes": 9188,
+        "sha256": "5a67fe6fd5620ec4f330e7446f3343318a28f3e9835036b3366daf4d66211cfd",
+        "blob": "8c499aa8ef375bea7726fe25fd0e43a75a346e39"
+      },
+      "candidate": {
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+        "blob": "fe1d898227072568c46b4da79ccc58a2b38ccf71"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "status": "M",
+      "before": {
+        "bytes": 48446,
+        "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8",
+        "blob": "2f69b2ee8b3f3528ef4e1ebc9cdc1ea41fa8a1f4"
+      },
+      "candidate": {
+        "bytes": 50405,
+        "sha256": "006d8649696b76eed38f60f93d26071b5d51b7e4ce3269d4972ed3bd34e8cc9e",
+        "blob": "60a082c02f380c500aee704547bd4c94a2e46a1c"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "tools/test_mouse665_windows_polish_restart.py",
+      "status": "A",
+      "before": null,
+      "candidate": {
+        "bytes": 10025,
+        "sha256": "14abe17578e81147b8c4ab37c8bb46c095ac606b7aa6edcd6bf1c1de8e2f0a65",
+        "blob": "5f5280bca35df5934fdd20214a77c6a9248bec31"
+      },
+      "mode": "100644"
+    }
+  ],
+  "unchangedBaseEntries": 3428,
+  "baseEntryCount": 3438,
+  "candidateEntryCount": 3440,
+  "deletedPaths": [],
+  "protectedUnchanged": [
+    {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+      "blob": "29f128b61e93cb14da77b3bdd4e5f7ab9b01ba49"
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "bytes": 18063,
+      "sha256": "f47f98790515c2b1bfb3074efbc4bb97d7d22c873029bea69c4e4dc2ee977ff2",
+      "blob": "941179b1751ada3f18e80e3aba6a0375c916a8d0"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-645-smoke.cjs",
+      "bytes": 26448,
+      "sha256": "91afa93f9888837cbc3aedb1084f5a5576cdb50b1178af9e558ef5005eba1b44",
+      "blob": "806794269756a1a3c009562722526158715933f1"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-run.py",
+      "bytes": 7584,
+      "sha256": "1b48568da8d2d2b828bff4db3d3329a1835796544bea1cb5cb0062c7303c73b4",
+      "blob": "74f098010011ae3445e2c945c7a9110e71eb6e4d"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 25119,
+      "sha256": "3fea4509c38c94c1d9e4d24dbc2fee26b83aac16a63c12ff94fe3bc7d4ec6264",
+      "blob": "4e4dc6666f61cc00577db450bd4cc2d415b25867"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "bytes": 4404,
+      "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40",
+      "blob": "71a6f731fa042740627784621268ba6fb01690bd"
+    },
+    {
+      "path": "desktop/mouse/mac-workspace-polish.css",
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+      "blob": "e486a4039b83e5b12589d2b197fbbb6a12f071b2"
+    },
+    {
+      "path": "desktop/mouse/appearance.css",
+      "bytes": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+      "blob": "3944951247ff6cce166655e6ad6d30b60bc404d6"
+    },
+    {
+      "path": "desktop/mouse/mouse-621.css",
+      "bytes": 7201,
+      "sha256": "03785fb0514031d4992c273719dbc420ecb467bd96048e8a0fb42b4f182c8c07",
+      "blob": "53a34ae03599ce6bc1e0c834c821884d8772d7c4"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "blob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+    }
+  ],
+  "exactMacRuntimeFiles": [
+    "desktop/mouse-config-sync.cjs",
+    "desktop/mouse-sync-schema.cjs",
+    "desktop/mouse/temperature.js"
+  ],
+  "windowsAppearanceConditionsPreserved": 4,
+  "browserDelta": "Only themeTones relayout and canonical startup DEFAULTS operand; exact reverse equals Windows base.",
+  "unchanged643PaintNativeFunctions": [
+    {
+      "opening": "function polishThemeProbe(",
+      "bytes": 4805,
+      "sha256": "5d60f8ea75ba113498dd25aae6e2587fc0289c8e96bc01519cd88a04e3a4701b",
+      "blob": "0116d97620c76556b1d56f47558c6d7db1a2440b"
+    },
+    {
+      "opening": "function polishCaptureRegion(",
+      "bytes": 2558,
+      "sha256": "20eecb3aeb69f369d1c72d97c5a1797749295c6ecd470c76f787d663c48a8f1d",
+      "blob": "dd2b10ef4451f6cfd0f6cbed0c0a7453f085f8e3"
+    },
+    {
+      "opening": "function chromeReadback(",
+      "bytes": 2522,
+      "sha256": "b4c37502790188684a8bce770b6369593bf1b367adceb15c0a3647d3f01a7899",
+      "blob": "49983916ed8e5d6763e9e9d838f10fb042a027d0"
+    },
+    {
+      "opening": "function polishHomeMark(",
+      "bytes": 1416,
+      "sha256": "0cbb9da4fc464c8d2eed311d09096534ff79a9ef5ef96b6ed250556e6ccac045",
+      "blob": "b19273616515214b84562150d195ef98986f7a35"
+    },
+    {
+      "opening": " async function capture(",
+      "bytes": 3076,
+      "sha256": "6935e6ff016298c62dc7ac097ce391a8e35507f65183120e8003fb45fb2c8c0b",
+      "blob": "beca884ab58621b499e2a1d8b407f4b3d4f4f49e"
+    },
+    {
+      "opening": " async function drag(",
+      "bytes": 2452,
+      "sha256": "074bbcd2e6fd9a28901b370a110b69763d2dbd2a6b06b7967d942f1696db55b7",
+      "blob": "fbe90437edb054ab393c62494307e01754a4a70b"
+    }
+  ],
+  "owner3713": {
+    "ownerCommit": "3713cf4d5094ee0ec14df6613ce18e3d55e2185f",
+    "baseParentEquivalent": true,
+    "exactTestSections": [
+      {
+        "opening": " function node(",
+        "bytes": 435,
+        "sha256": "49010926842951ca41c6be5743483445716b797fa5b5c515b5d1fda83ae7049e"
+      },
+      {
+        "opening": "function fitPolishPaintHost(",
+        "bytes": 2574,
+        "sha256": "bb84faeaf40ee298884bb21ad3f15065525e3723e50002e8d04ed09bcdc1a73f"
+      },
+      {
+        "opening": "test('current65 Windows literal fit keeps classic tabs readable",
+        "bytes": 1464,
+        "sha256": "b41e0dbb79e0df251b0c69c7216fa9dd42caa89da543a72ee08cbb49e9a4c1e7"
+      }
+    ],
+    "workflowPatchSha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525",
+    "sourceOwnerMutated": false
+  },
+  "ownerObservation": {
+    "headBefore": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+    "headAfter": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+    "status": "",
+    "coreTargets": [
+      {
+        "path": "desktop/mouse-665-theme-tones.test.cjs",
+        "state": "absent",
+        "pin": null
+      },
+      {
+        "path": "desktop/mouse-config-sync.cjs",
+        "state": "preimage",
+        "pin": {
+          "bytes": 21129,
+          "sha256": "292bd3e5f74c6fa654395fc852995a1301c23ab82effbc48bd7584613a154808",
+          "blob": "2ae80b321a042dc477c868901ed6c40f0d06585c"
+        }
+      },
+      {
+        "path": "desktop/mouse-settings-ui.test.cjs",
+        "state": "preimage",
+        "pin": {
+          "bytes": 65222,
+          "sha256": "0aa7590f39682577785b1211d7c5a6c4ab477e0356fc258d9e0ad674960bdbe7",
+          "blob": "35969aac64b70dee8043fa1d49d052e90348f6a2"
+        }
+      },
+      {
+        "path": "desktop/mouse-sync-schema.cjs",
+        "state": "preimage",
+        "pin": {
+          "bytes": 10946,
+          "sha256": "f909b26d5a2b95d7c560f03520a497e03e22050b8c0b4136f4369a5cb8255732",
+          "blob": "3eee072481bd0868b33343c9bd9af9b9e4f72d20"
+        }
+      },
+      {
+        "path": "desktop/mouse/appearance.js",
+        "state": "preimage",
+        "pin": {
+          "bytes": 20732,
+          "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+          "blob": "af017de2544e8ca8c0675d20503eec48d1b9d822"
+        }
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "state": "preimage",
+        "pin": {
+          "bytes": 83839,
+          "sha256": "265d2aa9752a62f8c61794841777808ac0880cb1c13ce4e205e512d463ef1fd6",
+          "blob": "2c3392bc99864de5099ad1202f4a9b80de3375f5"
+        }
+      },
+      {
+        "path": "desktop/mouse/temperature.js",
+        "state": "preimage",
+        "pin": {
+          "bytes": 9188,
+          "sha256": "5a67fe6fd5620ec4f330e7446f3343318a28f3e9835036b3366daf4d66211cfd",
+          "blob": "8c499aa8ef375bea7726fe25fd0e43a75a346e39"
+        }
+      }
+    ],
+    "mutated": false,
+    "roomFixtureA8": "Not duplicated; source owner must preserve its separate a8 fixture in final assembly."
+  },
+  "validation": {
+    "runtime": {
+      "node": "v24.22.3",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "hostedNodeRequired": "22.23.5"
+    },
+    "attempt1": {
+      "node": {
+        "tests": 112,
+        "pass": 104,
+        "fail": 2,
+        "skip": 6
+      },
+      "python": {
+        "tests": 10,
+        "pass": 10
+      },
+      "failures": [
+        "Inherited header test host omitted actual tabstripScrollPosition and DOMRect/end-space bindings.",
+        "New canonical test compared separate VM outer object prototypes before serialization."
+      ]
+    },
+    "attempt2": {
+      "suite": "mouse-665-windows-window-capture.test.cjs",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    },
+    "uniqueNode": {
+      "tests": 112,
+      "pass": 106,
+      "fail": 0,
+      "skip": 6,
+      "derivation": "104 original successes + 2 repaired failed cases; 13 repeat successes in the 15-case recovery are counted once."
+    },
+    "skipReasons": [
+      "One optional Chromium/Playwright DOM test unavailable.",
+      "Five optional jsdom tests unavailable."
+    ],
+    "inputCountEachAttempt": 2169,
+    "inputsStableEachAttempt": true,
+    "betweenAttemptChangedPaths": [
+      ".github/workflows/mouse-windows-ui65.yml",
+      "desktop/mouse-665-windows-window-capture.test.cjs"
+    ],
+    "healthySuitesRepeated": false,
+    "currentCandidateMatchesFinalInputs": true,
+    "uniquePython": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "derivation": "10 original successful methods plus one new independently requested counterexample; previous methods were not rerun."
+    },
+    "attempt3": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "scope": "Exact old restart validation block (1016 bytes/SHA256 d55f41d9c0b8340724b0cc23daafe922e5ed50010c25609c6731238b3144353c) versus actual current block; modeled native/media/page identity fields stay fixed and only appearance changes. Both stop before P.verify_capture. No full-reader/native PASS."
+    },
+    "attempt2To3ChangedPaths": [
+      "tools/test_mouse665_windows_polish_restart.py"
+    ],
+    "finalCandidateMatchesAttempt3Inputs": true
+  },
+  "canonicalContract": {
+    "profilePrecondition": "Dedicated643 runner rejects nonempty profile; no user or upgrade profile opt-in.",
+    "before": "Observe exact ordinary Win65 renderer DEFAULTS and canonical native store before temporary CUSTOM exercises.",
+    "after": "Existing cleanup + light/MouseFlush/store.queue, then exact before/after equality.",
+    "read": "Observe startup renderer/store and compare saved WRITE after before createFixture can save state.",
+    "paint": "WRITE uses unchanged strict custom toolbar probe; validated default READ uses unchanged staticThemeProbe and native pixel gates.",
+    "reader": "Exact source-bound before/after/restart/nativeAppearance and capture background required for trusted win32/65 only."
+  },
+  "artifacts": [
+    {
+      "path": "opening.json",
+      "bytes": 547,
+      "sha256": "7621aec93ef6d2cad1914e8ec66f3ff4dff7977ee2e8c507cf48805ce00540c3",
+      "blob": "69885d01e4168d9691cbc17419d2d43c1fcd1845"
+    },
+    {
+      "path": "core-port.json",
+      "bytes": 3747,
+      "sha256": "9f72f070a275fd785de6025e99b1e698206cf89303a10712d41b1168d30f948e",
+      "blob": "c615e473d747e3b58a7f38a541b6826c3e819c8a"
+    },
+    {
+      "path": "core-port-tracked.patch",
+      "bytes": 47319,
+      "sha256": "eea20de3b928e7af2cac2db3e309c9c605923ee1e7033b4554b0377552c776d0",
+      "blob": "5ccb6a8549c24a89f789aaf44b7c7fe3eeba617d"
+    },
+    {
+      "path": "owner-3713-adoption.json",
+      "bytes": 768,
+      "sha256": "c31db896db490f937009a0a9fd048432a42ac0f3b0f851bd818c3c543ee588f6",
+      "blob": "6b9c7d82a7489dfc825fc320b1113e8bc6fe914e"
+    },
+    {
+      "path": "owner-3713-workflow.patch",
+      "bytes": 841,
+      "sha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525",
+      "blob": "e47f8a996b6bfedb0bccede65e0885f04fe081ad"
+    },
+    {
+      "path": "validation-attempt1/execution.json",
+      "bytes": 3184,
+      "sha256": "e718673f300efddfe654cd1d4a3583c1a4e15d95a234a1e73104a5805cb8705e",
+      "blob": "2cd4d5678d8dbe22ef599b86f4495026ea8c3a15"
+    },
+    {
+      "path": "validation-attempt1/inputs-before.json",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "blob": "d158dc490421b234fc7099af7853021d43c3fd23"
+    },
+    {
+      "path": "validation-attempt1/inputs-after.json",
+      "bytes": 358621,
+      "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8",
+      "blob": "d158dc490421b234fc7099af7853021d43c3fd23"
+    },
+    {
+      "path": "validation-attempt1/node-stdout.log",
+      "bytes": 15462,
+      "sha256": "3a4d286f4e5b9b0e705d681883dd577f3660dd7e7e03c6d9d6d73d5b6076d9e6",
+      "blob": "70e7f2a6cabb52096942acea99b1b9f336e431e7"
+    },
+    {
+      "path": "validation-attempt1/node-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "validation-attempt1/python-stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "validation-attempt1/python-stderr.log",
+      "bytes": 2319,
+      "sha256": "70e86c9098a8a89460678f735a0bfcc06338dbb8af3648f55df9ce67e567068f",
+      "blob": "abfbc8c7c3d0c90683c517dc8213e7a08a50adb9"
+    },
+    {
+      "path": "validation-attempt1/window-capture-tested-source.cjs",
+      "bytes": 49463,
+      "sha256": "0e4713e960cadb93945a91f72765a980a470a40b9c620ccca1c68cff2ffb1e0c",
+      "blob": "76a22a08885926514f29b810ed6fd6a30a9c496e"
+    },
+    {
+      "path": "validation-attempt1/source-reconstruction.json",
+      "bytes": 380,
+      "sha256": "43ef8aecf1c35a607bca4d67b7bf279dc3deeceb61b09a3fcb489088676673db",
+      "blob": "36140e81061622a3a077cf809f646c5972f28bdc"
+    },
+    {
+      "path": "validation-attempt2/execution.json",
+      "bytes": 1220,
+      "sha256": "9587904e637f59d85f95b38bd4da3214ca4aab4c8081828f57a032152fdb7ac3",
+      "blob": "b2916efedea774fa4fd057f0cf2cb72ae0440560"
+    },
+    {
+      "path": "validation-attempt2/inputs-before.json",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29"
+    },
+    {
+      "path": "validation-attempt2/inputs-after.json",
+      "bytes": 358621,
+      "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288",
+      "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29"
+    },
+    {
+      "path": "validation-attempt2/node-window-capture-stdout.log",
+      "bytes": 1969,
+      "sha256": "53b168bb76aadac34dbbdfac53ae4a2afa89f44e3f8e067a8a5ed30130d17d94",
+      "blob": "90920f02ab26908086c76ddf423563dee8d7210d"
+    },
+    {
+      "path": "validation-attempt2/node-window-capture-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "port_core.py",
+      "bytes": 5424,
+      "sha256": "de57d0937154360fb5563bdd9dd7a6010876d61a15cc4bea9ace699bb3bbcc6e",
+      "blob": "9af6772900c05b4578c33bebd95655f1a62f0a8a"
+    },
+    {
+      "path": "validate.py",
+      "bytes": 3652,
+      "sha256": "c3212411b90f1e7f6e759878e165da18d98810dc69c125eb393e92214ce8ed99",
+      "blob": "69eb41b3972bcc6ba620fb5e53485fbc349a5f45"
+    },
+    {
+      "path": "validate-recovery.py",
+      "bytes": 3335,
+      "sha256": "4c12398df31f6fa2e389f41e136ae92c62c3527e54393892f604c634209d4a07",
+      "blob": "ef29acfe809e6a988c1cd93fbdea67c995c73b46"
+    },
+    {
+      "path": "candidate.patch",
+      "bytes": 111106,
+      "sha256": "e03bb14e791b1f36fdc2061221113e9d662484e80153fa08aee1c2daaef156bb",
+      "blob": "7847d3f5e7f934960a57a2abad525638a713e895"
+    },
+    {
+      "path": "validation-attempt3/execution.json",
+      "bytes": 1407,
+      "sha256": "87bca57ed3736fd590fab45e451f3e4a29583f9b94c7bdab38f42af0aa6271e3",
+      "blob": "c87e6e1cd796af220957828d1a58cf4d5855a3fa"
+    },
+    {
+      "path": "validation-attempt3/inputs-before.json",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46"
+    },
+    {
+      "path": "validation-attempt3/inputs-after.json",
+      "bytes": 358622,
+      "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb",
+      "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46"
+    },
+    {
+      "path": "validation-attempt3/python-old-restart-counterexample-stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "validation-attempt3/python-old-restart-counterexample-stderr.log",
+      "bytes": 328,
+      "sha256": "193dba6caec91405df06d57fcc2502fed4795aec155a97f7b35e66bb1b585c36",
+      "blob": "0e24f558e3ac6f96dbd78851355367d933df0d19"
+    },
+    {
+      "path": "validate-counterexample.py",
+      "bytes": 3476,
+      "sha256": "b62dbf0f2cd40cfd370f66c2c9db7d8b0e763b99765dcf90fbb4aef4cec43379",
+      "blob": "093e99a9a6217f4dd71f962cecb4516498028b7f"
+    },
+    {
+      "path": "final-candidate.patch",
+      "bytes": 115544,
+      "sha256": "6975f4e4d17fcfab7a9cabbe7971b1887dc5f1e6524a7c876ec102befc0f61b4",
+      "blob": "a63ec5d61243367da832b66f7dfebfb6d113a3e6"
+    }
+  ],
+  "peerStatus": "pending independent final read",
+  "nativeAcceptance": false,
+  "rendererAcceptance": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "ready": false,
+  "limits": [
+    "Portable controlled DOM/computed styles are modeled.",
+    "No Windows native run, screenshot, hosted whole CI or publication was executed.",
+    "Native theme-temperature producer/reader is separately owned and not included.",
+    "Six optional DOM controls remain pending their installed runtimes."
+  ],
+  "sourceBase": "da5d5cf4484a10a4693f5dcc7d75cdc1280d635f",
+  "firstCodeCommit": "c61f2581b56c9a4ee7b73d35cfe26a9475a62506",
+  "historicalManifest": {
+    "path": "manifest.json",
+    "bytes": 21229,
+    "sha256": "29768b2ea5cb1aa02d16c64f1d538a993f0de493803bf91d82f39349eabe9ff1",
+    "blob": "c3ca29df638badec79d034ed569537c30a47ae61"
+  }
+}

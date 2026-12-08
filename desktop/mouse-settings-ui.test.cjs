@@ -275,23 +275,25 @@ test('quick and Settings tone controls share committed presets and sliders witho
  for(const button of f.document.querySelectorAll('[data-tone-preset]'))assert.equal(button.getAttribute('type'),'button');
  const quickWarm=f.$('#quick-white-tone').closest('[data-tone-kind=white]').querySelector('[data-tone-preset=warm]');quickWarm.focus();quickWarm.onclick();
  assert.equal(f.document.activeElement,quickWarm);assert.equal(quickWarm.getAttribute('aria-pressed'),'true');assert.equal(warm.getAttribute('aria-pressed'),'true');
- assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance),{whiteTone:55,whiteTemperature:100,blackTone:85,blackTemperature:-40});
+ assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),{whiteTone:55,whiteTemperature:100,blackTone:85,blackTemperature:-40});
  assert.equal(f.$('#settings-white-temperature').value,'100');assert.equal(f.$('#settings-white-tone-value').textContent,'#D4C6B4');assert.equal(f.$('#quick-white-tone-value').textContent,'#D4C6B4');
  assert.deepEqual(MouseAppearance.read(f.storage),f.model.appearance);assert.deepEqual(f.toneCalls.at(-1),{theme:'dark',whiteTone:55,tones:{whiteTemperature:100,blackTone:85,blackTemperature:-40}});
  const deep=f.$('#settings-black-tone').closest('[data-tone-kind=black]').querySelector('[data-tone-preset=deep]');deep.focus();deep.onclick();
  assert.equal(f.document.activeElement,deep);assert.equal(f.$('#quick-black-tone').value,'0');assert.equal(f.$('#quick-black-temperature').value,'0');assert.equal(f.$('#quick-black-tone-value').textContent,'#000000');
- assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance),{whiteTone:55,whiteTemperature:100,blackTone:0,blackTemperature:0});
+ assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),{whiteTone:55,whiteTemperature:100,blackTone:0,blackTemperature:0});
  const slider=f.$('#settings-white-tone');slider.focus();slider.value='30';slider.oninput();
  assert.equal(f.document.activeElement,slider);assert.equal(f.$('#quick-white-tone').value,'30');assert.equal(warm.getAttribute('aria-pressed'),'false');assert.equal(quickWarm.getAttribute('aria-pressed'),'false');assert.equal(deep.getAttribute('aria-pressed'),'true');
  assert.deepEqual(f.errors,[]);
 });
 
-test('the retained white reset clears white temperature, preserves black, and the black reset restores exact defaults',async()=>{
+test('white and black reset restore only the current theme while preserving the other themes',async()=>{
  const f=fixture({appearance:{whiteTone:100,tones:{whiteTemperature:80,blackTone:85,blackTemperature:75}}});await f.ui.open();f.quickControls();
+ const original=MouseAppearance.toneSettings(f.model.appearance);
  f.$('#settings-white-tone-reset').onclick();
- assert.deepEqual(f.model.appearance,{paneMode:'rounded',whiteTone:55,tones:{blackTone:85,blackTemperature:75}});
+ assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),{whiteTone:55,whiteTemperature:0,blackTone:85,blackTemperature:75});
  for(const prefix of ['settings','quick']){assert.equal(f.$('#'+prefix+'-white-tone').value,'55');assert.equal(f.$('#'+prefix+'-white-temperature').value,'0');assert.equal(f.$('#'+prefix+'-black-tone').value,'85');assert.equal(f.$('#'+prefix+'-black-temperature').value,'75');}
- f.$('#quick-black-tone-reset').onclick();assert.deepEqual(f.model.appearance,MouseAppearance.DEFAULTS);assert.deepEqual(MouseAppearance.read(f.storage),MouseAppearance.DEFAULTS);
+ f.$('#quick-black-tone-reset').onclick();assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,'dark'),MouseAppearance.toneSettings(MouseAppearance.DEFAULTS));assert.deepEqual(MouseAppearance.read(f.storage),f.model.appearance);
+ for(const theme of ['light','glass'])assert.deepEqual(MouseAppearance.toneSettings(f.model.appearance,theme),original);
  assert.deepEqual(f.toneCalls.at(-1),{theme:'dark',whiteTone:55});
 });
 
