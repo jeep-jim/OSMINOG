@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "kind": "early read-only Windows65 owner integration byte-snapshot review",
+  "createdAtUTC": "2026-12-08T07:01:08.237110+00:00",
+  "repository": "/tmp/mouse65-windows-release",
+  "scope": "Bounded caller/adapter/smoke/reader/workflow linkage plus two exact palette adoptions and three Rect qualifiers. No whole-source or native acceptance.",
+  "opening": {
+    "path": "/tmp/mouse65-peer-live-integration-early/pass-01/opening-snapshot.json",
+    "size": 22731,
+    "sha256": "04146fa348abf7990a4081a2e896eb391d01e986ea5522511263e4cebc4ee594"
+  },
+  "closing": {
+    "path": "/tmp/mouse65-peer-live-integration-early/pass-01/closing-snapshot.json",
+    "size": 8408,
+    "sha256": "bf7af1936cad44b475ed327c019cfb6b9325dcc75b8f425082a28f3a33684b7b"
+  },
+  "snapshotCounts": {
+    "files": 39,
+    "bytes": 863741
+  },
+  "openingHead": "992d4754fc7f96ae46ba2f47a2332e06d665ee79",
+  "closingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "verdict": "Scoped adoption and runtime linkage observed in WIP; old menu schema defect fixed in owner f051, clock quantization defect separately demonstrated and isolated candidate prepared. No overall PASS.",
+  "paletteAdoption": {
+    "status": "EXACT_HANDOFF_BYTES_IN_WIP",
+    "rootHandoff": "c3781e38",
+    "files": [
+      {
+        "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+        "size": 20623,
+        "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653",
+        "sameAsEarlySnapshot": true
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+        "size": 16186,
+        "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026",
+        "sameAsEarlySnapshot": true
+      }
+    ],
+    "authorCandidateDirectory": "/tmp/mouse65-peer-focused-palette/candidate",
+    "noOldStartPatchRequired": true
+  },
+  "Mac13RectAdoption": {
+    "status": "EXACT_QUALIFIED_HEADER_IN_WIP",
+    "referenceSource": "421d27b5cca72a4349dce9e06cf38df26552ea6b",
+    "file": {
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "size": 12850,
+      "sha256": "0a048866e3598382ed3ed9b902c986caf0ad927f86ae7ccc3800d5f77a1b0ff7",
+      "sameAsEarlySnapshot": true
+    },
+    "qualifiedTypes": 3,
+    "referencePriorPeer": {
+      "path": "/tmp/mouse65-peer-source-adoption/peer-report-992d.json",
+      "size": 25300,
+      "sha256": "de6e095a341739228ef83cac0566a9b16a65eca1dba25e04877c1e40a54d4afe"
+    },
+    "compileOrNativeRunByThisTask": false
+  },
+  "boundedCallGraph": [
+    {
+      "from": "desktop/mouse-main.cjs:292-293",
+      "to": "GlobalCapture.installNativePriority",
+      "evidence": "After MouseShell.install, actual Mac or win32 owner installs the native priority facade."
+    },
+    {
+      "from": "desktop/mouse-global-capture.cjs",
+      "to": "desktop/mouse-windows-capture-priority.cjs and own-thread native capture exports",
+      "evidence": "Native state/callback uses actual installed owned HWND/UI thread and serialized request lifecycle; asynchronous capture preserves owned menu through first original frame."
+    },
+    {
+      "from": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "to": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "evidence": "Installed WRITE records actual preservation proof/file identity; no standalone menu acceptance inferred."
+    },
+    {
+      "from": "desktop/mouse-665-windows-capture-preservation-smoke.cjs:166",
+      "to": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "evidence": "Runs the four positive/three negative matrix inside preservation proof and stores nativeMenus."
+    },
+    {
+      "from": "tools/mouse665-windows-notebook-evidence.py",
+      "to": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "evidence": "Notebook reader replays the original preservation report; source inventory names the current native menu producer/reader and inputs."
+    },
+    {
+      "from": "tools/mouse665-windows-capture-preservation-evidence.py:301-303",
+      "to": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "evidence": "Independent native menu reader consumes original JSON/PNGs and requires embedded nativeMenus equality."
+    },
+    {
+      "from": "tools/mouse665-windows-notebook-evidence.py:739",
+      "to": "tools/mouse665-windows-menu-capture.py / acknowledged capture-input driver",
+      "evidence": "Owned profile/config/installed executable input setup supplies the current Windows native menu driver."
+    },
+    {
+      "from": "tools/mouse665-windows-owner-native.py:326",
+      "to": "workspace_restore.run",
+      "evidence": "Owner driver starts the separate installed continuation after existing owner phases and binds workspaceRestore."
+    },
+    {
+      "from": "desktop/mouse-665-windows-owner-smoke.cjs:15",
+      "to": "desktop/mouse-665-windows-workspace-restore-smoke.cjs",
+      "evidence": "Owned MOUSE_665_RESTORE_STATE dispatch selects the dedicated continuation fixture."
+    },
+    {
+      "from": "tools/mouse665-windows-owner-evidence.py:568-575",
+      "to": "workspace restore independent reader",
+      "evidence": "Dedicated current continuation requires its expanded denial/restoration lifecycle and returns workspaceRestore."
+    },
+    {
+      "from": ".github/workflows/mouse-windows-ui65.yml",
+      "to": "native priority/menu/preservation/workspace/input portable tests",
+      "evidence": "Snapshot explicit native tests include the new boundary suites; no execution inferred from source wiring."
+    }
+  ],
+  "menuReaderEvolution": {
+    "earlierStableSnapshot": {
+      "sha256": "61ec47817226cfa72fc2f997ed10db5130ffa663911d85877ecd47c304f8ee61",
+      "finding": {
+        "path": "/tmp/mouse65-peer-menu-reader/early-finding.json",
+        "size": 4394,
+        "sha256": "2a8ad81bb44d43b9d5ac3debe7707026dd6fb8bba68b3ceed525fe7cb9217752"
+      },
+      "defect": "Old reader expected two positives and a flat shortcut envelope; actual installed producer emits four positives plus three acknowledged negative cases."
+    },
+    "ownerFix": {
+      "commit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+      "reader": {
+        "path": "/tmp/mouse65-peer-menu-reader/owner-f051/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+      },
+      "tests": {
+        "path": "/tmp/mouse65-peer-menu-reader/owner-f051/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 36324,
+        "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+      },
+      "status": "Major matrix/protocol/strict type boundary corrected by owner; our broad draft superseded."
+    },
+    "remainingClockFindingAndCandidate": {
+      "path": "/tmp/mouse65-peer-menu-clock/report.json",
+      "size": 10764,
+      "sha256": "748c7a0a32d5c113f9c226a736c2cfb167049ad8ce3f445a2c2b3dc49292a5b9"
+    }
+  },
+  "concurrency": {
+    "initial39FilesStableDuringInitialCapture": true,
+    "currentDifferences": [
+      {
+        "path": "desktop/mouse-main.cjs",
+        "size": 75376,
+        "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "desktop/mouse-global-capture.cjs",
+        "size": 17145,
+        "sha256": "00fcc0818a40640aa521e64ef47686febfd3a40918c43d6982dd7fd6388fce12",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "desktop/mouse-native/capture-priority-windows.cc",
+        "size": 24215,
+        "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "desktop/mouse-native/capture-priority-windows-policy.h",
+        "size": 4499,
+        "sha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+        "size": 27897,
+        "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "desktop/mouse-665-windows-capture-input.cjs",
+        "size": 5520,
+        "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+        "size": 6958,
+        "sha256": "3d965e96c1ed5201fd2e241b44ed358ded9aac4c5f4c5192e3f62462171a35ce",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+        "size": 27324,
+        "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "tools/mouse665-windows-capture-input.py",
+        "size": 10417,
+        "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "tools/mouse665-windows-owner-native.py",
+        "size": 23437,
+        "sha256": "f17d16a2a8021bc3704455cba1007accf1f34fa27bfac9d5224f6027f5324e3b",
+        "sameAsEarlySnapshot": false
+      },
+      {
+        "path": "tools/mouse665-windows-owner-evidence.py",
+        "size": 47424,
+        "sha256": "23d5afc95537f5715c9eb2644d75c928b032ee7d175ff68b84a7fdf90ce63dd9",
+        "sameAsEarlySnapshot": false
+      }
+    ],
+    "immutableCommitIsNotWholeWip": true,
+    "noOwnerEditsByReviewer": true
+  },
+  "limits": [
+    "WIP snapshot is not claimed equal to immutable HEAD. Opening and closing bytes are separately recorded.",
+    "No CI/native/browser execution, user input, original job logs/ZIP fetch, source/ref/index write or publisher activation.",
+    "The isolated clock task executed only explicit portable counterexample and affected reader suite; its exact attempts/limits are separately recorded.",
+    "Existing owner start changes were preserved; no old full start-page patch requested.",
+    "Publisher P3/Q/T and native artifact production/acceptance remain separately owned and gated."
+  ]
+}

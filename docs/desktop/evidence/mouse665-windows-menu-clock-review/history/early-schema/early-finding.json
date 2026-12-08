@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "kind": "blocking-native-menu-reader-schema-mismatch",
+  "observedAtUTC": "2026-12-08T06:34:08.297162+00:00",
+  "head": "992d4754fc7f96ae46ba2f47a2332e06d665ee79",
+  "preimages": {
+    "name": "preimages.json",
+    "size": 5529,
+    "sha256": "4034845d14d6b21fdfc6b236372463284e27d9c5d98939a8874d98ed025c7c99"
+  },
+  "sourceBoundaries": [
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 28808,
+      "sha256": "61ec47817226cfa72fc2f997ed10db5130ffa663911d85877ecd47c304f8ee61",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "size": 22550,
+      "sha256": "66da1f51f5b2f25ad2e49fab71e2744223939bb12a711c0168dfcb6c21348ba4",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "size": 5153,
+      "sha256": "4006cbb2ec9495a2061e3b3d221e65a1a72024b8acde04b4eeb381abd4c79eb0",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "size": 9929,
+      "sha256": "bf56038638af1782b8f8be5a80fe3b157c2a0f883d378a94b68dd8651d451e02",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    },
+    {
+      "path": "tools/mouse665-windows-menu-capture.py",
+      "size": 14599,
+      "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "size": 25899,
+      "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198",
+      "stableDuringRead": true,
+      "sameAtEnd": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "positive-matrix",
+      "producer": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs:96",
+      "actual": [
+        "button",
+        "shortcut",
+        "alt-ctrl-s",
+        "alt-repeat-ctrl-s"
+      ],
+      "reader": "tools/mouse665-windows-native-menu-capture-evidence.py:299-303",
+      "expected": [
+        "button",
+        "shortcut"
+      ],
+      "result": "Every successfully completed new4-row proof is rejected by len(rows)==2."
+    },
+    {
+      "id": "acknowledged-input-envelope",
+      "producer": "desktop/mouse-665-windows-capture-input.cjs:24",
+      "actualFields": [
+        "source",
+        "request",
+        "ready",
+        "phases",
+        "done",
+        "driverOutput"
+      ],
+      "reader": "tools/mouse665-windows-native-menu-capture-evidence.py:237-245",
+      "obsoleteFields": [
+        "schema",
+        "released",
+        "cleanup",
+        "observations"
+      ],
+      "result": "New actual acknowledged shortcut input envelope is incompatible with the old flat SendInput receipt; merely changing row count does not fix this."
+    },
+    {
+      "id": "negative-matrix",
+      "producer": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs:126",
+      "actual": [
+        "alt-only",
+        "ctrl-alt-no-s",
+        "disabled-ctrl-alt-s"
+      ],
+      "reader": "tools/mouse665-windows-native-menu-capture-evidence.py:286-402",
+      "result": "Reader contains no validation of proof.negative; the new required no-capture and Alt replay cases are not independently replayed."
+    }
+  ],
+  "proposedScope": [
+    "tools/mouse665-windows-native-menu-capture-evidence.py",
+    "tools/test_mouse665_windows_native_menu_capture_evidence.py"
+  ],
+  "constraints": [
+    "Require exactly4positive+3negative current matrix, never dualaccept obsolete completed shapes.",
+    "Replay actual protocol rawbytes and per-phase native/dequeue acknowledgements with exact scalar types and owner bindings.",
+    "Preserve original OS PNG/source-to-frozen equivalence, full native geometry, menu source ownership and all existing tolerances.",
+    "Require disabled/ordinary Alt cases do not acquire or open editor and prove release/replay behavior."
+  ],
+  "nativeProof": false,
+  "testsRun": false,
+  "ownerFilesEdited": false,
+  "status": "PRE_AUTHORING_FINDING"
+}

@@ -1,0 +1,439 @@
+{
+  "schema": 1,
+  "kind": "closed-add-only-windows65-menu-clock-handoff",
+  "createdAt": "2026-12-08T07:07:30.295997+00:00",
+  "repository": "jeep-jim/OSMINOG",
+  "targetReviewBranch": "mouse/prepare65-windows-integration",
+  "expectedParentCommit": "a064c34f7a0100d498e52cd52971eea0bd3d6177",
+  "inheritedBaseTree": "3eff53b4af726fb484e614c4748cfc1c000b1518",
+  "archivePrefix": "docs/desktop/evidence/mouse665-windows-menu-clock-review",
+  "candidateBaseCommit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "addOnly": true,
+  "productionPathsWritten": false,
+  "nativeExecuted": false,
+  "selfHashRule": "Every payload file except this closed-manifest.json is listed exactly once. This manifest and complete request have independent outer identities.",
+  "fileCountExcludingThisManifest": 52,
+  "bytesExcludingThisManifest": 881477,
+  "beforeSourceCount": 21,
+  "candidateSourceCount": 2,
+  "peerVerdicts": {
+    "root": "SCOPED_STATIC_AND_PATCH_APPLICATION_PASS",
+    "release": "SCOPED_PASS; no runtime repeat"
+  },
+  "peerScopeLimit": "Contemporaneous owner WIP inputs are hash bound. Author historical closing20/21 stable and later independent peer17/21 stable are distinct observations; tested clock sources and exact2 targets remain stable in both.",
+  "files": [
+    {
+      "path": "README.md",
+      "size": 6121,
+      "sha256": "ffd62a7c76e5e5ec9d442334ce8893064f82d9381cbd99483618eec7384157c7",
+      "gitBlobSha1": "8bf4bfffd79ef911d4d4491c76779739d78ec45e",
+      "kind": "new-packaging-metadata-only"
+    },
+    {
+      "path": "before/.github/workflows/mouse-windows-ui65.yml",
+      "size": 16439,
+      "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505",
+      "gitBlobSha1": "8db131103d4a43c80f1591b0ae90839820a6a1b2",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/.github/workflows/mouse-windows-ui65.yml",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-665-windows-capture-input.cjs",
+      "size": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+      "gitBlobSha1": "51dd808502212ef32fbd87b2e9c493a367480fd2",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-capture-input.cjs",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "size": 25480,
+      "sha256": "fb59436d0812ecff0f424ec8c959411380a5034ea44c7018a0355e7fb7869113",
+      "gitBlobSha1": "e97e0b4c7a68c22b4557091cfcea057d9b3253a5",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "gitBlobSha1": "d108140237e24437eec7e8cfc3fbcf0be196856b",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33927,
+      "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+      "gitBlobSha1": "ce4391c05c9b81dd6348e2f05d1b0b9d97d0b561",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-notebook-smoke.cjs",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-global-capture.cjs",
+      "size": 16818,
+      "sha256": "7d8f41c9044028ab635ab5a4723e40b8788968057bbd864ee253cb66729df173",
+      "gitBlobSha1": "d42328e9912708975509213d658e3a34cc9e539e",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-global-capture.cjs",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-native/capture-priority-windows.cc",
+      "size": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "gitBlobSha1": "56ccd007546674829e941f7e87f6f1a4f953ee62",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-native/capture-priority-windows.cc",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/mouse-windows-capture-priority.cjs",
+      "size": 3368,
+      "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+      "gitBlobSha1": "a3c325a5d624b57cf1d5414be81e25a6a84565d2",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-windows-capture-priority.cjs",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/desktop/package.json",
+      "size": 3973,
+      "sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f",
+      "gitBlobSha1": "08f2d366c1148151c7cffe9a72aab74dfabd3816",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/desktop/package.json",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse660-avatar-pixels.py",
+      "size": 12292,
+      "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+      "gitBlobSha1": "ee1fbc80facb79fbf09bef11542987b6994db209",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse660-avatar-pixels.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-capture-input.py",
+      "size": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+      "gitBlobSha1": "856f762cc64cacc40c7051e8e1038edd6e9fdf24",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-capture-input.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-capture-preservation-evidence.py",
+      "size": 25899,
+      "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198",
+      "gitBlobSha1": "7cfa5d8d692d06a8edc2549360abc5eff0f4b5fe",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-capture-preservation-evidence.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-common.py",
+      "size": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "gitBlobSha1": "11d1bdef2873b6e0061c269203a6b362ce229c27",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-common.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-menu-capture.py",
+      "size": 14599,
+      "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5",
+      "gitBlobSha1": "879d343fb5d2f1f70bbadc031758f163fa391637",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-menu-capture.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 44003,
+      "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "gitBlobSha1": "a7855bb4bd16661093a6b4afc1a2d87f44f78706",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-native-menu-capture-evidence.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-notebook-evidence.py",
+      "size": 63745,
+      "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f",
+      "gitBlobSha1": "ab7ee96990269e6a4ebc7465715d08a21bb753fd",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-notebook-evidence.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-owner-pixels.py",
+      "size": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+      "gitBlobSha1": "7bae0d394c22b7ce90084b49b48bdadcb87fd828",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-owner-pixels.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-retained-631-acceptance.py",
+      "size": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+      "gitBlobSha1": "a49a3ec7dcb30385f58166a69ef7cb605ff2aa32",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-retained-631-acceptance.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "gitBlobSha1": "3996f5b1c39cef4fc6bac6b0afa132d9d2365246",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-retained.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/test_mouse665_windows_capture_input.py",
+      "size": 3818,
+      "sha256": "fac2ef14b79093320055d89b2986e6c8578fc53d7d3affb631dbf9cfa3d7558a",
+      "gitBlobSha1": "dd2ed4347405a5f89edb3fccdbfb52eda0e0ded8",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/test_mouse665_windows_capture_input.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "before/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "size": 36324,
+      "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864",
+      "gitBlobSha1": "91cb373f9ec96d2e2f9dbec83f3f89cb403da5a9",
+      "origin": "/tmp/mouse65-peer-menu-clock/before/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "kind": "actual-tested-before-source-snapshot"
+    },
+    {
+      "path": "candidate/tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 44698,
+      "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363",
+      "gitBlobSha1": "8746f65cb6ec353a36366c9621371762687d8fc4",
+      "origin": "/tmp/mouse65-peer-menu-clock/candidate/tools/mouse665-windows-native-menu-capture-evidence.py",
+      "kind": "apply-only-this-current-candidate"
+    },
+    {
+      "path": "candidate/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "size": 42343,
+      "sha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701",
+      "gitBlobSha1": "7e5910a2650edf607a607e93ae07fb2ef67a4368",
+      "origin": "/tmp/mouse65-peer-menu-clock/candidate/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "kind": "apply-only-this-current-candidate"
+    },
+    {
+      "path": "candidate-suite-run.json",
+      "size": 783,
+      "sha256": "4522a6b83241972590912ed5c3ca3c3e8d19b93df1e76f1a7525fbeba748599e",
+      "gitBlobSha1": "1754b429464227a17331d0cb9b5509748a6efa57",
+      "origin": "/tmp/mouse65-peer-menu-clock/candidate-suite-run.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "candidate-suite.log",
+      "size": 4099,
+      "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c",
+      "gitBlobSha1": "6b971555f932759d7d1c62cd6ba6f9c2467ef70d",
+      "origin": "/tmp/mouse65-peer-menu-clock/candidate-suite.log",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "candidate.patch",
+      "size": 10909,
+      "sha256": "a22fb2e229314fc3529e5ac38015537f059edd1ee26cf0041b23d2765a65852c",
+      "gitBlobSha1": "8fd278c89107064850477095688fbbd7ad0d1a9a",
+      "origin": "/tmp/mouse65-peer-menu-clock/candidate.patch",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "closing-inputs.json",
+      "size": 4672,
+      "sha256": "1b717eaf46ad0b66a81063ce7c5d181067d7114254c10b742039777ed45f79b7",
+      "gitBlobSha1": "729e252bb1fcda4b66a3c5b74573d7fc9e2733c8",
+      "origin": "/tmp/mouse65-peer-menu-clock/closing-inputs.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "closing-owner/desktop/mouse-global-capture.cjs",
+      "size": 17145,
+      "sha256": "00fcc0818a40640aa521e64ef47686febfd3a40918c43d6982dd7fd6388fce12",
+      "gitBlobSha1": "385010e0c459b9d6afd9246513df5962128f4cbf",
+      "origin": "/tmp/mouse65-peer-menu-clock/closing-owner/desktop/mouse-global-capture.cjs",
+      "kind": "observed-concurrent-owner-drift-not-candidate"
+    },
+    {
+      "path": "counterexample-attempt1.py",
+      "size": 4606,
+      "sha256": "11f932d59b9d3a8282b6dc419b952053ba759a924717b63ec77305714c6da638",
+      "gitBlobSha1": "cac045e22bb031b5c8fdf3918df2ec3e44bf3aa0",
+      "origin": "/tmp/mouse65-peer-menu-clock/counterexample-attempt1.py",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "counterexample.py",
+      "size": 4633,
+      "sha256": "436d15437a44c2783da27cc9e9a7634a25cb8c01a60c34be2690c7c52f1ec084",
+      "gitBlobSha1": "c4cfe69a020f08db8cfea59b0157444f1028685c",
+      "origin": "/tmp/mouse65-peer-menu-clock/counterexample.py",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "history/early-schema/additional-dependencies.json",
+      "size": 377,
+      "sha256": "5262e0fb475909086b409a4e996930b8bac14ff8a47578b9273941c9b61604e0",
+      "gitBlobSha1": "c4c4d3088c27b19dbd588279d06e998c73e1dde1",
+      "origin": "/tmp/mouse65-peer-menu-reader/additional-dependencies.json",
+      "kind": "historical-superseded-schema-task-no-acceptance"
+    },
+    {
+      "path": "history/early-schema/early-finding.json",
+      "size": 4394,
+      "sha256": "2a8ad81bb44d43b9d5ac3debe7707026dd6fb8bba68b3ceed525fe7cb9217752",
+      "gitBlobSha1": "8ea51a77de7196fd7237a56a4cc040da828a2600",
+      "origin": "/tmp/mouse65-peer-menu-reader/early-finding.json",
+      "kind": "historical-superseded-schema-task-no-acceptance"
+    },
+    {
+      "path": "history/early-schema/preimages.json",
+      "size": 5529,
+      "sha256": "4034845d14d6b21fdfc6b236372463284e27d9c5d98939a8874d98ed025c7c99",
+      "gitBlobSha1": "2be483df06ff858945dc6c07d4b98c4fb785228a",
+      "origin": "/tmp/mouse65-peer-menu-reader/preimages.json",
+      "kind": "historical-superseded-schema-task-no-acceptance"
+    },
+    {
+      "path": "history/early-schema/schema-plan.json",
+      "size": 3779,
+      "sha256": "5ab6dda33f412068c081571534c26c5befcdeed91f4a0328bf3b9eb55f506562",
+      "gitBlobSha1": "2fe63082bc39ae5e8d230f588beaf9a7d224e25b",
+      "origin": "/tmp/mouse65-peer-menu-reader/schema-plan.json",
+      "kind": "historical-superseded-schema-task-no-acceptance"
+    },
+    {
+      "path": "history/early-schema/source-reader-before.py",
+      "size": 28808,
+      "sha256": "61ec47817226cfa72fc2f997ed10db5130ffa663911d85877ecd47c304f8ee61",
+      "gitBlobSha1": "37604387d337e72316673de000d51995bd60aabf",
+      "origin": "/tmp/mouse65-peer-menu-reader/base/tools/mouse665-windows-native-menu-capture-evidence.py",
+      "kind": "historical-old-two-row-reader"
+    },
+    {
+      "path": "history/early-schema/superseded-draft.json",
+      "size": 1210,
+      "sha256": "7a33ecf365f8d63d2be7d6529ecbb13ddbb85be82c20b56836a49caa2be9e72a",
+      "gitBlobSha1": "b48ed21b922e4dc548e5f49a25721aa37b45f31e",
+      "origin": "/tmp/mouse65-peer-menu-reader/superseded-draft.json",
+      "kind": "historical-superseded-schema-task-no-acceptance"
+    },
+    {
+      "path": "history/early-schema/unfinished-reader-SUPERSEDED.py",
+      "size": 45160,
+      "sha256": "77de141c2c8349ff67003cb5a3fcce7a12bc089200184282d05c8978ef06f8a3",
+      "gitBlobSha1": "b29d901f98e09beeae61d1ee33a3540ffb589b15",
+      "origin": "/tmp/mouse65-peer-menu-reader/candidate/tools/mouse665-windows-native-menu-capture-evidence.py",
+      "kind": "SUPERSEDED-unfinished-never-apply-never-tested"
+    },
+    {
+      "path": "history/wip-adoption/closing-snapshot.json",
+      "size": 8408,
+      "sha256": "bf7af1936cad44b475ed327c019cfb6b9325dcc75b8f425082a28f3a33684b7b",
+      "gitBlobSha1": "a42ed6ffcbc27950e52664c6270895ebc6413b7c",
+      "origin": "/tmp/mouse65-peer-live-integration-early/pass-01/closing-snapshot.json",
+      "kind": "read-only-early-wip-adoption-and-caller-linkage"
+    },
+    {
+      "path": "history/wip-adoption/opening-snapshot.json",
+      "size": 22731,
+      "sha256": "04146fa348abf7990a4081a2e896eb391d01e986ea5522511263e4cebc4ee594",
+      "gitBlobSha1": "28121801acdce04b7c62caba4e769ffca6cf6565",
+      "origin": "/tmp/mouse65-peer-live-integration-early/pass-01/opening-snapshot.json",
+      "kind": "read-only-early-wip-adoption-and-caller-linkage"
+    },
+    {
+      "path": "history/wip-adoption/peer-report.json",
+      "size": 10533,
+      "sha256": "0e5b1774f0eff2770e6d2adbdcc8197bf4a970adcd1a0ba3c31998af05fcc9a7",
+      "gitBlobSha1": "dd8879eb31df04affc28b70143620e7ade089ce2",
+      "origin": "/tmp/mouse65-peer-live-integration-early/pass-01/peer-report.json",
+      "kind": "read-only-early-wip-adoption-and-caller-linkage"
+    },
+    {
+      "path": "manifest.json",
+      "size": 13624,
+      "sha256": "9cf7a18cb329247b008aa46bace06e865612379fbf3236c97e003c93105caf53",
+      "gitBlobSha1": "313e23816fc2afe9ecb8fff83be332b2eeb0b599",
+      "origin": "/tmp/mouse65-peer-menu-clock/manifest.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "original-counterexample-attempt1.log",
+      "size": 346,
+      "sha256": "202997e14b2fb2ba2daf124ba9ec45edf84b2732eb695a3a4a81de130c7af23e",
+      "gitBlobSha1": "81706763c177c7cfcbe99fca2ce553f725d76317",
+      "origin": "/tmp/mouse65-peer-menu-clock/original-counterexample-attempt1.log",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "original-counterexample-run-attempt1.json",
+      "size": 733,
+      "sha256": "b5dd458bec73e6610a9a11c162f2150d2b75f1d0ed49b750d7985ab71f0d8508",
+      "gitBlobSha1": "811fd5eb602eb4d257b0ffe5528dccbfdb9c6aa5",
+      "origin": "/tmp/mouse65-peer-menu-clock/original-counterexample-run-attempt1.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "original-counterexample-run.json",
+      "size": 887,
+      "sha256": "9767f94f8c5415118e2dbfbd39f3c381a8bc5f0ea228cc5c78a24a01b25240d1",
+      "gitBlobSha1": "bb7379d930521c4ad07ef6f22511cbce7f264d90",
+      "origin": "/tmp/mouse65-peer-menu-clock/original-counterexample-run.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "original-counterexample.log",
+      "size": 2823,
+      "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09",
+      "gitBlobSha1": "6666a9ae8e7da384ac9b7a9999a2f54dd41a527b",
+      "origin": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "peer/release-peer-review.json",
+      "size": 41007,
+      "sha256": "5ef5baf9006db6d7d6536ceb802f175a7c2c5dccbf1622637834bb73a50b904d",
+      "gitBlobSha1": "df7aa9ec7ed651e3134b37dc268ebf4a8e0f5abf",
+      "origin": "/tmp/mouse65-peer-menu-clock/release-peer-review.json",
+      "kind": "independent-release-peer-no-test-rerun"
+    },
+    {
+      "path": "peer/root-peer-review.json",
+      "size": 2840,
+      "sha256": "3cf9aac392de4c616e2ad578fc33dd7701a01f0c70851f0b863d4bb6fb8c45d5",
+      "gitBlobSha1": "1451dffd952bdc4be6fe6fa748bc088da2a66777",
+      "origin": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-menu-clock-root-peer.json",
+      "kind": "independent-root-peer-no-test-rerun"
+    },
+    {
+      "path": "preimages.json",
+      "size": 4724,
+      "sha256": "de36701d045ed935f166a065d713f6a7736dca4aa904a38a8dd48dccb985b1e3",
+      "gitBlobSha1": "beaef7e3e2bd10c2f590dc2a183d7f05446b91e7",
+      "origin": "/tmp/mouse65-peer-menu-clock/preimages.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "report.json",
+      "size": 10764,
+      "sha256": "748c7a0a32d5c113f9c226a736c2cfb167049ad8ce3f445a2c2b3dc49292a5b9",
+      "gitBlobSha1": "be15ee5dc1ba2d824d64d4adcf57530ac96fe4bd",
+      "origin": "/tmp/mouse65-peer-menu-clock/report.json",
+      "kind": "original-author-artifact-unmodified"
+    },
+    {
+      "path": "source-inventory.json",
+      "size": 8202,
+      "sha256": "391900e7ca9cabdc326c8808120a285c77d95a7d3ff9932b448f663be05e461e",
+      "gitBlobSha1": "24c6e5d2c21c00ccfbfae6baf705cf9eb0415d6a",
+      "kind": "new-packaging-metadata-only"
+    },
+    {
+      "path": "source-locations.json",
+      "size": 2446,
+      "sha256": "c7d264130d9a423e1474df6d895ce15ec566aff5710c8054e7b582ad2ad8379f",
+      "gitBlobSha1": "05f253fc4f5609a9f41de5a52bbf05acdc3f7d0c",
+      "kind": "new-packaging-metadata-only"
+    }
+  ]
+}

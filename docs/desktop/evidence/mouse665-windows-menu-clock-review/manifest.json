@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "status": "FROZEN_LOCAL_TARGETED_PASS_PENDING_PEER_AND_NATIVE",
+  "ownerCommit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "sourceOwnerPath": "/tmp/mouse65-windows-release",
+  "root": "/tmp/mouse65-peer-menu-clock",
+  "createdAt": "2026-12-08T06:58:30.747597+00:00",
+  "changedFiles": [
+    {
+      "relativePath": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44698,
+        "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363"
+      }
+    },
+    {
+      "relativePath": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 36324,
+        "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 42343,
+        "sha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701"
+      }
+    }
+  ],
+  "closure": {
+    "onlyAcknowledgedInputChangedInReader": true,
+    "allOtherReaderBytesIdentical": true,
+    "unchangedOriginalTestMethods": 23,
+    "unchangedOriginalTests": 19,
+    "additiveTestMethods": [
+      "test_actual_clock_sources_can_invert_only_one_ms_when_causally_ordered",
+      "test_cross_clock_boundaries_accept_one_ms_and_refuse_two_ms",
+      "test_each_clock_keeps_its_exact_order_across_application_acknowledgements",
+      "test_relaxed_edges_require_integer_floor_stamps_and_no_general_slack"
+    ],
+    "allOtherCopiedSourceFilesIdentical": true,
+    "closingOwner": {
+      "schema": 1,
+      "createdAt": "2026-12-08T06:58:30.695105+00:00",
+      "openingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+      "closingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+      "files": [
+        {
+          "path": ".github/workflows/mouse-windows-ui65.yml",
+          "size": 16439,
+          "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/mouse-665-windows-capture-input.cjs",
+          "size": 5520,
+          "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+          "size": 25480,
+          "sha256": "fb59436d0812ecff0f424ec8c959411380a5034ea44c7018a0355e7fb7869113",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+          "size": 19336,
+          "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+          "size": 33927,
+          "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/mouse-global-capture.cjs",
+          "size": 17145,
+          "sha256": "00fcc0818a40640aa521e64ef47686febfd3a40918c43d6982dd7fd6388fce12",
+          "sameAsSnapshot": false
+        },
+        {
+          "path": "desktop/mouse-native/capture-priority-windows.cc",
+          "size": 24215,
+          "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/mouse-windows-capture-priority.cjs",
+          "size": 3368,
+          "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "desktop/package.json",
+          "size": 3973,
+          "sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse660-avatar-pixels.py",
+          "size": 12292,
+          "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-capture-input.py",
+          "size": 10417,
+          "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+          "size": 25899,
+          "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-common.py",
+          "size": 20188,
+          "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-menu-capture.py",
+          "size": 14599,
+          "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+          "size": 44003,
+          "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-notebook-evidence.py",
+          "size": 63745,
+          "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-owner-pixels.py",
+          "size": 10762,
+          "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-retained-631-acceptance.py",
+          "size": 44788,
+          "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/mouse665-windows-retained.py",
+          "size": 86232,
+          "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_capture_input.py",
+          "size": 3818,
+          "sha256": "fac2ef14b79093320055d89b2986e6c8578fc53d7d3affb631dbf9cfa3d7558a",
+          "sameAsSnapshot": true
+        },
+        {
+          "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+          "size": 36324,
+          "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864",
+          "sameAsSnapshot": true
+        }
+      ],
+      "all21SnapshotFilesUnchanged": false,
+      "targetStatus": "",
+      "ownerWorktreeModifiedByThisTask": false
+    }
+  },
+  "behavior": {
+    "clockDifferenceMs": 1,
+    "onlyDirectedEdges": [
+      "Python phase.after.at <= JS checkedAt + 1",
+      "Python S postedAt <= integer C++ queuedAt + 1",
+      "Python done.at <= integer JS closedObservedAt + 1"
+    ],
+    "sameClockOrdering": "Exact Python ready/ack/before/post/after and inter-phase order; exact JS acknowledgement order; exact JS-to-Python acknowledgement order; exact closedObservedAt <= completedAt.",
+    "strictFloorTypes": true,
+    "deadlineMsUnchanged": 60000,
+    "matrixUnchanged": {
+      "positive": [
+        "button",
+        "shortcut",
+        "alt-ctrl-s",
+        "alt-repeat-ctrl-s"
+      ],
+      "negative": [
+        "alt-only",
+        "ctrl-alt-no-s",
+        "disabled-ctrl-alt-s"
+      ]
+    },
+    "ownerGeometryNativePixelAndArtifactGuardsUnchanged": true
+  },
+  "runs": [
+    {
+      "schema": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/tmp/mouse65-peer-menu-clock/counterexample.py"
+      ],
+      "cwd": "/tmp/mouse65-peer-menu-clock",
+      "startedAt": "2026-12-08T06:53:21.208380+00:00",
+      "durationSeconds": 0.45793745999981184,
+      "exitCode": 1,
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "log": {
+        "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+        "size": 346,
+        "sha256": "202997e14b2fb2ba2daf124ba9ec45edf84b2732eb695a3a4a81de130c7af23e"
+      },
+      "nativeExecuted": false,
+      "runScope": "One actual f051 reader baseline plus three modeled clock boundaries at +1ms and +2ms; no unittest suite rerun."
+    },
+    {
+      "schema": 1,
+      "attempt": 2,
+      "reason": "Exact error assertion corrected to include unchanged capture-preservation prefix; attempt1 retained verbatim. No reader/fixture change.",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/tmp/mouse65-peer-menu-clock/counterexample.py"
+      ],
+      "cwd": "/tmp/mouse65-peer-menu-clock",
+      "startedAt": "2026-12-08T06:53:44.327303+00:00",
+      "durationSeconds": 0.6092739749983593,
+      "exitCode": 0,
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "log": {
+        "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+        "size": 2823,
+        "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09"
+      },
+      "nativeExecuted": false,
+      "runScope": "Actual f051 reader baseline and three modeled clock boundaries at +1ms and +2ms, not whole suite."
+    },
+    {
+      "schema": 1,
+      "attempt": 1,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "-v"
+      ],
+      "cwd": "/tmp/mouse65-peer-menu-clock/candidate",
+      "startedAt": "2026-12-08T06:56:30.265815+00:00",
+      "durationSeconds": 10.123803198999667,
+      "exitCode": 0,
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "log": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate-suite.log",
+        "size": 4099,
+        "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c"
+      },
+      "nativeExecuted": false,
+      "scope": "Existing native-menu reader suite only, including four additive clock methods; generated observations/PNGs remain modeled."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/preimages.json",
+      "size": 4724,
+      "sha256": "de36701d045ed935f166a065d713f6a7736dca4aa904a38a8dd48dccb985b1e3"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/closing-inputs.json",
+      "size": 4672,
+      "sha256": "1b717eaf46ad0b66a81063ce7c5d181067d7114254c10b742039777ed45f79b7"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/counterexample-attempt1.py",
+      "size": 4606,
+      "sha256": "11f932d59b9d3a8282b6dc419b952053ba759a924717b63ec77305714c6da638"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/counterexample.py",
+      "size": 4633,
+      "sha256": "436d15437a44c2783da27cc9e9a7634a25cb8c01a60c34be2690c7c52f1ec084"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/original-counterexample-attempt1.log",
+      "size": 346,
+      "sha256": "202997e14b2fb2ba2daf124ba9ec45edf84b2732eb695a3a4a81de130c7af23e"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+      "size": 2823,
+      "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/original-counterexample-run-attempt1.json",
+      "size": 733,
+      "sha256": "b5dd458bec73e6610a9a11c162f2150d2b75f1d0ed49b750d7985ab71f0d8508"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/original-counterexample-run.json",
+      "size": 887,
+      "sha256": "9767f94f8c5415118e2dbfbd39f3c381a8bc5f0ea228cc5c78a24a01b25240d1"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/candidate-suite.log",
+      "size": 4099,
+      "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/candidate-suite-run.json",
+      "size": 783,
+      "sha256": "4522a6b83241972590912ed5c3ca3c3e8d19b93df1e76f1a7525fbeba748599e"
+    },
+    {
+      "path": "/tmp/mouse65-peer-menu-clock/candidate.patch",
+      "size": 10909,
+      "sha256": "a22fb2e229314fc3529e5ac38015537f059edd1ee26cf0041b23d2765a65852c"
+    }
+  ],
+  "limits": [
+    "All boundary fixtures and images are the owner portable model; no native Windows/user input/browser/CI executed.",
+    "Actual driver default Python clock executed; C++ integer clock arithmetic is source-bound and modeled, not compiled or native-run.",
+    "Original counterexample attempt1 stopped on an expected-message harness prefix mismatch; its script/log/record remain intact. Corrected counterexample attempt2 completed; candidate affected suite ran once.",
+    "No installed receipts fabricated or amended. No owner worktree/index/ref edited. No source or publication accepted.",
+    "Earlier unfinished broad schema patch is superseded by owner f051; this two-file patch begins at exact f051 only."
+  ]
+}

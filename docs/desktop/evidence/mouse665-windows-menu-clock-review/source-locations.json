@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "purpose": "Exact locations in the actual tested21-file snapshot; metadata errata for preserved report.json grounding line numbers.",
+  "errata": {
+    "report.json:grounding.pythonClock.lines": {
+      "historicalReported": [
+        42,
+        148
+      ],
+      "correctTestedSnapshot": [
+        44,
+        153
+      ]
+    },
+    "report.json:grounding.nativeClock.line": {
+      "historicalReported": 37,
+      "correctTestedSnapshot": 40
+    }
+  },
+  "codeOrRuntimeChanged": false,
+  "locations": [
+    {
+      "path": "before/tools/mouse665-windows-capture-input.py",
+      "size": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+      "matches": [
+        {
+          "needle": "def drive(",
+          "lines": [
+            44
+          ]
+        },
+        {
+          "needle": "'at': round(time.time()*1000)",
+          "lines": [
+            153
+          ]
+        }
+      ]
+    },
+    {
+      "path": "before/desktop/mouse-native/capture-priority-windows.cc",
+      "size": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "matches": [
+        {
+          "needle": "double now()",
+          "lines": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "path": "before/desktop/mouse-665-windows-capture-input.cjs",
+      "size": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+      "matches": [
+        {
+          "needle": "checkedAt:Date.now()",
+          "lines": [
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "path": "before/desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "matches": [
+        {
+          "needle": "row.menu.closedObservedAt=Date.now()",
+          "lines": [
+            121,
+            135
+          ]
+        },
+        {
+          "needle": "row.completedAt=Date.now()",
+          "lines": [
+            124,
+            138
+          ]
+        }
+      ]
+    },
+    {
+      "path": "before/.github/workflows/mouse-windows-ui65.yml",
+      "size": 16439,
+      "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505",
+      "matches": [
+        {
+          "needle": "test_mouse665_windows*.py",
+          "lines": [
+            61
+          ]
+        }
+      ]
+    }
+  ]
+}

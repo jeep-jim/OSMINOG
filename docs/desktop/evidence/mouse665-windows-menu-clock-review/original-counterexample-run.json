@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "attempt": 2,
+  "reason": "Exact error assertion corrected to include unchanged capture-preservation prefix; attempt1 retained verbatim. No reader/fixture change.",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/tmp/mouse65-peer-menu-clock/counterexample.py"
+  ],
+  "cwd": "/tmp/mouse65-peer-menu-clock",
+  "startedAt": "2026-12-08T06:53:44.327303+00:00",
+  "durationSeconds": 0.6092739749983593,
+  "exitCode": 0,
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "log": {
+    "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+    "size": 2823,
+    "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09"
+  },
+  "nativeExecuted": false,
+  "runScope": "Actual f051 reader baseline and three modeled clock boundaries at +1ms and +2ms, not whole suite."
+}

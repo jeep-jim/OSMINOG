@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "SUPERSEDED_UNFINISHED_NO_ACCEPTANCE",
+  "reason": "Active owner committed the same2 targets; parent requested stop before any local regression execution.",
+  "supersededBy": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "createdAtUTC": "2026-12-08T06:46:15.722107+00:00",
+  "testsExecuted": false,
+  "candidateFiles": [
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 45160,
+      "sha256": "77de141c2c8349ff67003cb5a3fcce7a12bc089200184282d05c8978ef06f8a3",
+      "sameAsPreimage": false
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "size": 22550,
+      "sha256": "66da1f51f5b2f25ad2e49fab71e2744223939bb12a711c0168dfcb6c21348ba4",
+      "sameAsPreimage": true
+    }
+  ],
+  "ownerSourceFiles": [
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 44003,
+      "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "size": 36324,
+      "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+    }
+  ]
+}

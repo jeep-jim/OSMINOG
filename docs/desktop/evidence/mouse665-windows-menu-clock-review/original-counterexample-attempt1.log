@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/mouse65-peer-menu-clock/counterexample.py", line 73, in <module>
+    assert message == errors[edge], (edge, delta, message)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('phase-after-to-checked', 1, 'capture preservation: next User32 phase arrived before actual application acknowledgement')

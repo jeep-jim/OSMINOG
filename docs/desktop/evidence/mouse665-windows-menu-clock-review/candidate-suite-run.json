@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "attempt": 1,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+    "-v"
+  ],
+  "cwd": "/tmp/mouse65-peer-menu-clock/candidate",
+  "startedAt": "2026-12-08T06:56:30.265815+00:00",
+  "durationSeconds": 10.123803198999667,
+  "exitCode": 0,
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "log": {
+    "path": "/tmp/mouse65-peer-menu-clock/candidate-suite.log",
+    "size": 4099,
+    "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c"
+  },
+  "nativeExecuted": false,
+  "scope": "Existing native-menu reader suite only, including four additive clock methods; generated observations/PNGs remain modeled."
+}

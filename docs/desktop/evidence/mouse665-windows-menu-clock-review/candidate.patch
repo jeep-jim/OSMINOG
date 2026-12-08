@@ -1,0 +1,167 @@
+--- a/tools/mouse665-windows-native-menu-capture-evidence.py
++++ b/tools/mouse665-windows-native-menu-capture-evidence.py
+@@ -379,7 +379,8 @@
+     phase_observation(ready['observation'], request)
+     need(ready['observation']['at'] <= ready['at'], 'native key ready precedes its ownership observation')
+     need(type(rows) is list and len(rows) == len(ORDERS[order]), 'complete acknowledged native key sequence required')
+-    held, saw_alt, saw_s, cancelled, last_checked = set(), False, False, False, ready['at']
++    held, saw_alt, saw_s, cancelled = set(), False, False, False
++    last_native, last_checked = ready['at'], None
+     for index, (record, (key, down)) in enumerate(zip(rows, ORDERS[order])):
+         need(type(record) is dict and set(record) == {'native', 'observed', 'checkedAt'}, 'actual native phase and application acknowledgement required')
+         phase, observed = record['native'], record['observed']
+@@ -389,10 +390,14 @@
+              and same(phase, originals[index + 1]), 'original User32 single-key phase differs')
+         for name in ('before', 'after'):
+             phase_observation(phase[name], request)
+-        times = [last_checked, phase['acknowledgedAt'], phase['before']['at'], phase['postedAt'], phase['after']['at'], record['checkedAt']]
+-        need(all(integer(t, 1) for t in times) and times == sorted(times),
++        # The driver rounds epoch milliseconds; JS and the native hook floor
++        # them. Only this directed round-to-floor edge can differ by 1ms.
++        times = [last_native, phase['acknowledgedAt'], phase['before']['at'], phase['postedAt'], phase['after']['at']]
++        need(all(integer(t, 1) for t in times) and times == sorted(times)
++             and integer(record['checkedAt'], 1) and phase['after']['at'] <= record['checkedAt'] + 1
++             and (last_checked is None or last_checked <= phase['acknowledgedAt'] and last_checked <= record['checkedAt']),
+              'next User32 phase arrived before actual application acknowledgement')
+-        last_checked = record['checkedAt']
++        last_native, last_checked = phase['after']['at'], record['checkedAt']
+         need(type(observed) is dict and set(observed) == {'native', 'menuClosedAt', 'requests', 'captures', 'editor'}
+              and type(observed['editor']) is bool, 'actual application dequeue/capture observation required')
+         observed_counts = counts({name: observed[name] for name in ('requests', 'captures')})
+@@ -421,7 +426,9 @@
+                      ('pendingSerial', 'queuedAt', 'deliveredAt', 'completedAt', 'menuEndedAt')),
+                  'application acknowledgement differs from the actual completed source request')
+             if key == 'S' and down:
+-                need(phase['postedAt'] <= row['acquisition']['before']['queuedAt'], 'original S-post must precede its actual native dequeue')
++                queued_at = row['acquisition']['before']['queuedAt']
++                need(integer(queued_at, 1) and phase['postedAt'] <= queued_at + 1,
++                     'original S-post must precede its actual native dequeue')
+         else:
+             need(observed_counts == before_counts and observed['editor'] is False and state['serial'] == initial['serial'],
+                  'unresolved or disabled keys must not request or open a screenshot')
+@@ -448,7 +455,10 @@
+     need(type(done) is dict and set(done) == {'type', 'passed', 'phaseCount', 'cleanup', 'at'}
+          and same(done, originals[-1]) and done['type'] == 'done' and done['passed'] is True
+          and type(done['phaseCount']) is int and done['phaseCount'] == len(rows) and done['cleanup'] == [] and not held
+-         and integer(done['at'], 1) and last_checked <= done['at'] <= row['menu']['closedObservedAt'] <= row['completedAt']
++         and integer(done['at'], 1) and last_native <= done['at'] and last_checked <= done['at']
++         and integer(row['menu']['closedObservedAt'], 1) and integer(row['completedAt'], 1)
++         and done['at'] <= row['menu']['closedObservedAt'] + 1
++         and row['menu']['closedObservedAt'] <= row['completedAt']
+          and done['at'] - ready['at'] <= 60000,
+          'final native acknowledgement must follow every actual dequeued release without emergency cleanup')
+     return value
+--- a/tools/test_mouse665_windows_native_menu_capture_evidence.py
++++ b/tools/test_mouse665_windows_native_menu_capture_evidence.py
+@@ -8,6 +8,7 @@
+ import struct
+ import tempfile
+ import unittest
++from unittest import mock
+ import zlib
+ 
+ 
+@@ -552,6 +553,103 @@
+         result = reader.menu_pixels(closed, current, current, current, {'x': 0, 'y': 0, 'width': 30, 'height': 20})
+         self.assertEqual((result['stable'], result['missing'], result['matched']), (500, 0, True))
+ 
++    def test_actual_clock_sources_can_invert_only_one_ms_when_causally_ordered(self):
++        # Execute the actual driver's default clock. The C++ arithmetic is
++        # source-bound and modeled here; this portable test does not run Win32.
++        tools = Path(__file__).parent
++        spec = importlib.util.spec_from_file_location('menu_clock_driver', tools / 'mouse665-windows-capture-input.py')
++        driver = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(driver)
++        native = (tools.parent / 'desktop/mouse-native/capture-priority-windows.cc').read_text()
++        bridge = (tools.parent / 'desktop/mouse-665-windows-capture-input.cjs').read_text()
++        producer = (tools.parent / 'desktop/mouse-665-windows-native-menu-capture-smoke.cjs').read_text()
++        self.assertIn('value.QuadPart/10000ULL-11644473600000ULL', native)
++        self.assertIn('checkedAt:Date.now()', bridge)
++        self.assertIn('row.menu.closedObservedAt=Date.now()', producer)
++        self.assertIn('row.completedAt=Date.now()', producer)
++        self.assertIn("'at': round(time.time()*1000)", (tools / 'mouse665-windows-capture-input.py').read_text())
++        for floor_ms in (4135, 4332, 4647):
++            with self.subTest(floor_ms=floor_ms):
++                with mock.patch.object(driver.time, 'time', return_value=(floor_ms + .6) / 1000):
++                    rounded = driver.drive.__kwdefaults__['now']()
++                later_filetime = 116444736000000000 + floor_ms * 10000 + 7000
++                floored = later_filetime // 10000 - 11644473600000
++                self.assertEqual((rounded, floored), (floor_ms + 1, floor_ms))
++
++    def test_cross_clock_boundaries_accept_one_ms_and_refuse_two_ms(self):
++        for edge in ('after', 'queued', 'done'):
++            for delta in (1, 2):
++                with self.subTest(edge=edge, delta=delta):
++                    proof, _ = fixture(self.directory)
++                    row = proof['rows'][1]
++                    value = row['input']['native']
++                    if edge == 'after':
++                        value['phases'][0]['native']['after']['at'] = value['phases'][0]['checkedAt'] + delta
++                        pattern = 'next User32 phase'
++                    elif edge == 'queued':
++                        phase = value['phases'][2]['native']
++                        phase['postedAt'] = row['acquisition']['before']['queuedAt'] + delta
++                        phase['after']['at'] = max(phase['after']['at'], phase['postedAt'])
++                        pattern = 'original S-post'
++                    else:
++                        value['done']['at'] = row['menu']['closedObservedAt'] + delta
++                        pattern = 'final native acknowledgement'
++                    add_driver_output(value)
++                    set_input(self.directory, row, value)
++                    if delta == 1:
++                        self.assertTrue(self.verify(proof)['passed'])
++                    else:
++                        with self.assertRaisesRegex(ValueError, pattern):
++                            self.verify(proof)
++
++    def test_each_clock_keeps_its_exact_order_across_application_acknowledgements(self):
++        def ready_and_first_phase_in_same_millisecond(value):
++            first = value['phases'][0]
++            stamp = first['checkedAt'] + 1
++            value['ready']['at'] = stamp
++            first['native'].update(acknowledgedAt=stamp, postedAt=stamp)
++            first['native']['before']['at'] = first['native']['after']['at'] = stamp
++        proof, _ = fixture(self.directory)
++        self.input_edit(proof, 1, ready_and_first_phase_in_same_millisecond)
++        self.assertTrue(self.verify(proof)['passed'])
++
++        def reverse_python_between_phases(value):
++            first, second = value['phases'][:2]
++            first['native']['after']['at'] = first['checkedAt'] + 1
++            second['native']['acknowledgedAt'] = first['checkedAt']
++        def reverse_javascript_between_phases(value):
++            first, second = value['phases'][:2]
++            stamp = first['checkedAt']
++            second['native'].update(acknowledgedAt=stamp, postedAt=stamp)
++            second['native']['before']['at'] = second['native']['after']['at'] = stamp
++            second['checkedAt'] = stamp - 1
++        for edit in (reverse_python_between_phases, reverse_javascript_between_phases,
++                     lambda value: value['phases'][1]['native'].update(acknowledgedAt=value['phases'][0]['checkedAt'] - 1),
++                     lambda value: value['phases'][0]['native']['before'].update(at=value['phases'][0]['native']['postedAt'] + 1)):
++            with self.subTest(edit=edit):
++                self.refuse(lambda p: self.input_edit(p, 1, edit), 'next User32 phase')
++
++    def test_relaxed_edges_require_integer_floor_stamps_and_no_general_slack(self):
++        for field in ('closedObservedAt', 'completedAt'):
++            def edit(proof):
++                row = proof['rows'][1]
++                target = row['menu'] if field == 'closedObservedAt' else row
++                target[field] = float(target[field])
++            with self.subTest(field=field):
++                self.refuse(edit, 'final native acknowledgement')
++        for replacement in (4332.0, 4332.5):
++            def edit(proof):
++                row = proof['rows'][1]
++                states = [row['acquisition']['before'], row['acquisition']['after'], row['completedNative']]
++                states += [record['observed']['native'] for record in row['input']['native']['phases'][2:]]
++                for state in states:
++                    state['queuedAt'] = replacement
++                set_input(self.directory, row, row['input']['native'])
++            with self.subTest(queuedAt=replacement):
++                self.refuse(edit, 'original S-post')
++        self.refuse(lambda p: p['rows'][1]['menu'].update(closedObservedAt=p['rows'][1]['completedAt'] + 1),
++                    'actual OS frame before that menu closes|real source request')
++
+ 
+ if __name__ == '__main__':
+     unittest.main()

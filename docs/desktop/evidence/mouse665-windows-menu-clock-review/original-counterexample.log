@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "python": "3.12.16",
+  "immutableOwnerCommit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "readerSha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+  "nativeExecuted": false,
+  "fixture": "owner actual portable fixture; generated receipts and PNGs",
+  "actualDriverClockUsed": true,
+  "nativeClock": "exact source-bound integer arithmetic, no Win32 execution",
+  "quantization": [
+    {
+      "earlierHundredNsAfterEpoch": 41356000,
+      "laterHundredNsAfterEpoch": 41357000,
+      "pythonRoundedMs": 4136,
+      "sourceBoundNativeFloorMs": 4135
+    },
+    {
+      "earlierHundredNsAfterEpoch": 43326000,
+      "laterHundredNsAfterEpoch": 43327000,
+      "pythonRoundedMs": 4333,
+      "sourceBoundNativeFloorMs": 4332
+    },
+    {
+      "earlierHundredNsAfterEpoch": 46476000,
+      "laterHundredNsAfterEpoch": 46477000,
+      "pythonRoundedMs": 4648,
+      "sourceBoundNativeFloorMs": 4647
+    }
+  ],
+  "results": [
+    {
+      "edge": "unchanged-fixture",
+      "deltaMs": 0,
+      "actualReaderAccepted": true,
+      "actualError": null,
+      "sameInstantQuantizationPermitsCase": null
+    },
+    {
+      "edge": "phase-after-to-checked",
+      "deltaMs": 1,
+      "actualReaderAccepted": false,
+      "actualError": "capture preservation: next User32 phase arrived before actual application acknowledgement",
+      "sameInstantQuantizationPermitsCase": true
+    },
+    {
+      "edge": "phase-after-to-checked",
+      "deltaMs": 2,
+      "actualReaderAccepted": false,
+      "actualError": "capture preservation: next User32 phase arrived before actual application acknowledgement",
+      "sameInstantQuantizationPermitsCase": false
+    },
+    {
+      "edge": "s-post-to-dequeue",
+      "deltaMs": 1,
+      "actualReaderAccepted": false,
+      "actualError": "capture preservation: original S-post must precede its actual native dequeue",
+      "sameInstantQuantizationPermitsCase": true
+    },
+    {
+      "edge": "s-post-to-dequeue",
+      "deltaMs": 2,
+      "actualReaderAccepted": false,
+      "actualError": "capture preservation: original S-post must precede its actual native dequeue",
+      "sameInstantQuantizationPermitsCase": false
+    },
+    {
+      "edge": "done-to-closed-observation",
+      "deltaMs": 1,
+      "actualReaderAccepted": false,
+      "actualError": "capture preservation: final native acknowledgement must follow every actual dequeued release without emergency cleanup",
+      "sameInstantQuantizationPermitsCase": true
+    },
+    {
+      "edge": "done-to-closed-observation",
+      "deltaMs": 2,
+      "actualReaderAccepted": false,
+      "actualError": "capture preservation: final native acknowledgement must follow every actual dequeued release without emergency cleanup",
+      "sameInstantQuantizationPermitsCase": false
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "independent-root-menu-clock-review",
+  "verdict": "SCOPED_STATIC_AND_PATCH_APPLICATION_PASS",
+  "baseCommit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "files": [
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "beforeBytes": 44003,
+      "beforeSha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "candidateBytes": 44698,
+      "candidateSha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "beforeBytes": 36324,
+      "beforeSha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864",
+      "candidateBytes": 42343,
+      "candidateSha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701"
+    }
+  ],
+  "changedReaderFunctions": [
+    "acknowledged_input"
+  ],
+  "unchangedReaderFunctions": 18,
+  "original19TestMethodsByteExact": true,
+  "additionalTestMethods": [
+    "test_actual_clock_sources_can_invert_only_one_ms_when_causally_ordered",
+    "test_cross_clock_boundaries_accept_one_ms_and_refuse_two_ms",
+    "test_each_clock_keeps_its_exact_order_across_application_acknowledgements",
+    "test_relaxed_edges_require_integer_floor_stamps_and_no_general_slack"
+  ],
+  "clockEdges": [
+    "Python rounded phase-after to JavaScript floored checkedAt",
+    "Python rounded S-post to C++ floored queuedAt",
+    "Python rounded completion to JavaScript floored closedObservedAt"
+  ],
+  "bound": "At most one integer millisecond only at those directed round-to-floor comparisons. Python internal/interphase order, JavaScript interphase order and acknowledgement causality retain exact guards.",
+  "strictIntegerOperands": true,
+  "unchangedDeadlineMs": 60000,
+  "counterexampleLog": {
+    "bytes": 2823,
+    "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09"
+  },
+  "authorCandidateLog": {
+    "bytes": 4099,
+    "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c"
+  },
+  "authorActualTests": {
+    "passed": 23,
+    "total": 23,
+    "runtime": "Python3.12.16",
+    "modeledObservationsAndPngs": true
+  },
+  "sourceTestsRerunByRoot": false,
+  "nativeTestsExecuted": false,
+  "liveOwnerFilesWritten": false,
+  "patchApplication": {
+    "isolatedDirectory": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-menu-clock-patch-application",
+    "checkExitCode": 0,
+    "applyExitCode": 0,
+    "bothFullCandidateBytesVerified": true
+  },
+  "limits": [
+    "No actual Windows clock failure or native acceptance is asserted.",
+    "Owner WIP global-capture changed independently; only the two exact f051 target preimages are the handoff scope.",
+    "Original first counterexample harness prefix failure is preserved separately by the author."
+  ]
+}

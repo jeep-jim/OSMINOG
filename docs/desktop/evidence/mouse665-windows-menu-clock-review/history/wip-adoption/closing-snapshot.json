@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "createdAtUTC": "2026-12-08T07:01:08.236615+00:00",
+  "openingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "closingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "files": [
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "size": 17145,
+      "sha256": "00fcc0818a40640aa521e64ef47686febfd3a40918c43d6982dd7fd6388fce12",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-shell.cjs",
+      "size": 11551,
+      "sha256": "e8a4bd1be51673be5834dad1d55ddde6a17934f4f6444f8417d238080ea6d500",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-preload.cjs",
+      "size": 6807,
+      "sha256": "7d293a018b19d1d7d158bd47f5d2ba684ee887ea4932e1ab351ed33be6c3fe79",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.cjs",
+      "size": 3368,
+      "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "size": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows-policy.h",
+      "size": 4499,
+      "sha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "size": 12850,
+      "sha256": "0a048866e3598382ed3ed9b902c986caf0ad927f86ae7ccc3800d5f77a1b0ff7",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-policy.h",
+      "size": 2184,
+      "sha256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-native-menu.mm",
+      "size": 70485,
+      "sha256": "82183debfcdd22899d1ae6888fac24ac4dfcd25c03a890feae5715c0a6a6f3e7",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-native-build.cjs",
+      "size": 5471,
+      "sha256": "df20a51a92d70b1d085a137d43ef0017ce48515adc9c5035e9238799b1621954",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-native/native-win/binding.gyp",
+      "size": 719,
+      "sha256": "af0ef4d3e100093ce9f45ae17df3f8377b6521e81f291c3d4d96d579c76d108c",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33927,
+      "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "size": 27897,
+      "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "size": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "size": 6958,
+      "sha256": "3d965e96c1ed5201fd2e241b44ed358ded9aac4c5f4c5192e3f62462171a35ce",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "desktop/mouse-665-windows-workspace-restore-smoke.cjs",
+      "size": 42501,
+      "sha256": "9156f9f5f99c0fc42f5154904023af3023d15be88b3e41a43199aa097e2e264f",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse/capture-priority.js",
+      "size": 7248,
+      "sha256": "c3f76fb845fa8bb3f17f39a7a9b99c2dbcdbdddb75712d28d9a2562f170544b7",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse/capture.js",
+      "size": 33184,
+      "sha256": "a1d4bf5a99e9be03abea65448675a1e429981c64caa666d877ae2b270003e044",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 83701,
+      "sha256": "4024d07baee53ed1c7c35c91e6907baf66bb3be73be9582fca7727a386bf421c",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "size": 28604,
+      "sha256": "929afc78d9d09ee9d38a7bd66cf642c0cf331399b1938bb00dce1639ea92d32d",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse665-windows-build.cjs",
+      "size": 537,
+      "sha256": "b104e98f266c0c2ba78be130768c07e83eba610a879476387e09ea825e70a761",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "size": 20623,
+      "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+      "size": 16186,
+      "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-native.py",
+      "size": 28454,
+      "sha256": "d4544d1c3bc363c8896f2f4a02a232f96cbda6fb51fd973e814c024e7e87f753",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "size": 63745,
+      "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 44003,
+      "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "size": 27324,
+      "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "size": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "tools/mouse665-windows-menu-capture.py",
+      "size": 14599,
+      "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-owner-native.py",
+      "size": 23437,
+      "sha256": "f17d16a2a8021bc3704455cba1007accf1f34fa27bfac9d5224f6027f5324e3b",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "size": 47424,
+      "sha256": "23d5afc95537f5715c9eb2644d75c928b032ee7d175ff68b84a7fdf90ce63dd9",
+      "sameAsEarlySnapshot": false
+    },
+    {
+      "path": "tools/mouse665-windows-workspace-restore-native.py",
+      "size": 11509,
+      "sha256": "dc3dc1bd7ad920c2857ef1f13d54611c5f59b0feaffeef481f5d6175c391a3b1",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-workspace-restore-evidence.py",
+      "size": 37302,
+      "sha256": "7d6c68dbb00d83f1b7aba7d0c521a31f5dee9dcfb9dd70596faae4bcdd909047",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16439,
+      "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/package.json",
+      "size": 3973,
+      "sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "desktop/prepare-protocol.cjs",
+      "size": 900,
+      "sha256": "2e83e63e09a7191948a1054327f83b3e95a01539aa4ba05b017834b8385db6ac",
+      "sameAsEarlySnapshot": true
+    },
+    {
+      "path": "tools/mouse-unit-tests.cjs",
+      "size": 2163,
+      "sha256": "f9934bef38a4a88b2547d966db4380767ac9f5bc25a32b99005a5b6b47843ca2",
+      "sameAsEarlySnapshot": true
+    }
+  ],
+  "ownerWorktreeMutation": false
+}

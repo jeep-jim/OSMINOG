@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "kind": "Windows65 native-menu acknowledged-input clock correction",
+  "createdAt": "2026-12-08T07:00:05.777345+00:00",
+  "ownerCommit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "scope": "Independent owner schema review followed by authorized isolated correction of three proven timestamp-quantization boundaries. Exactly two candidate paths.",
+  "verdict": "LOCAL_TARGETED_PASS; independent peer and native execution remain separate",
+  "manifest": {
+    "path": "/tmp/mouse65-peer-menu-clock/manifest.json",
+    "size": 13624,
+    "sha256": "9cf7a18cb329247b008aa46bace06e865612379fbf3236c97e003c93105caf53"
+  },
+  "patch": {
+    "path": "/tmp/mouse65-peer-menu-clock/candidate.patch",
+    "size": 10909,
+    "sha256": "a22fb2e229314fc3529e5ac38015537f059edd1ee26cf0041b23d2765a65852c"
+  },
+  "ownerSchemaFinding": {
+    "previousFailure": "Old 61ec reader accepted only two positive rows and a legacy flat shortcut receipt; current producer emits four positives and three negative acknowledged sequences.",
+    "resolvedBy": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+    "boundedStaticReview": [
+      "Four positives and three negatives are exact and ordered; button uses original flat input, other cases use actual ready/phases/done envelope.",
+      "Original NDJSON, outer archived JSON, size/SHA, raw scalar types, PID/HWND/UI thread, modifier effects, per-phase application acknowledgement, capture counts and negative no-capture state are bound.",
+      "No native acceptance inferred from modeled portable fixtures."
+    ],
+    "remainingDefect": [
+      {
+        "edge": "Python phase.after.at to JS checkedAt",
+        "oldLine": 392,
+        "actualOldError": "capture preservation: next User32 phase arrived before actual application acknowledgement"
+      },
+      {
+        "edge": "Python S postedAt to native queuedAt",
+        "oldLine": 424,
+        "actualOldError": "capture preservation: original S-post must precede its actual native dequeue"
+      },
+      {
+        "edge": "Python done.at to JS closedObservedAt",
+        "oldLine": 451,
+        "actualOldError": "capture preservation: final native acknowledgement must follow every actual dequeued release without emergency cleanup"
+      }
+    ]
+  },
+  "grounding": {
+    "pythonClock": {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "lines": [
+        42,
+        148
+      ],
+      "expression": "round(time.time()*1000)",
+      "actualDefaultClockExecuted": true
+    },
+    "nativeClock": {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "line": 37,
+      "expression": "value.QuadPart/10000ULL-11644473600000ULL",
+      "execution": "Source-bound integer arithmetic in portable test, not native binary"
+    },
+    "javascriptClock": {
+      "paths": [
+        "desktop/mouse-665-windows-capture-input.cjs",
+        "desktop/mouse-665-windows-native-menu-capture-smoke.cjs"
+      ],
+      "expression": "Date.now()",
+      "execution": "Source linkage; no Electron/browser run"
+    },
+    "causalExample": {
+      "pythonInstantMs": 4332.6,
+      "nativeLaterInstantMs": 4332.7,
+      "pythonSerializedMs": 4333,
+      "nativeSerializedMs": 4332,
+      "result": "A real ordering can produce exactly one millisecond apparent inversion; two milliseconds is outside this representation bound."
+    }
+  },
+  "changes": {
+    "clockDifferenceMs": 1,
+    "onlyDirectedEdges": [
+      "Python phase.after.at <= JS checkedAt + 1",
+      "Python S postedAt <= integer C++ queuedAt + 1",
+      "Python done.at <= integer JS closedObservedAt + 1"
+    ],
+    "sameClockOrdering": "Exact Python ready/ack/before/post/after and inter-phase order; exact JS acknowledgement order; exact JS-to-Python acknowledgement order; exact closedObservedAt <= completedAt.",
+    "strictFloorTypes": true,
+    "deadlineMsUnchanged": 60000,
+    "matrixUnchanged": {
+      "positive": [
+        "button",
+        "shortcut",
+        "alt-ctrl-s",
+        "alt-repeat-ctrl-s"
+      ],
+      "negative": [
+        "alt-only",
+        "ctrl-alt-no-s",
+        "disabled-ctrl-alt-s"
+      ]
+    },
+    "ownerGeometryNativePixelAndArtifactGuardsUnchanged": true
+  },
+  "validation": {
+    "originalReader": "Unchanged baseline accepted; all three +1ms and +2ms mutated edges refused at their exact corresponding original guard.",
+    "candidate": "23/23 existing affected-suite tests PASS, including 19 byte-preserved original tests and four additive clock tests.",
+    "actualRuns": [
+      {
+        "schema": 1,
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/tmp/mouse65-peer-menu-clock/counterexample.py"
+        ],
+        "cwd": "/tmp/mouse65-peer-menu-clock",
+        "startedAt": "2026-12-08T06:53:21.208380+00:00",
+        "durationSeconds": 0.45793745999981184,
+        "exitCode": 1,
+        "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+        "log": {
+          "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+          "size": 346,
+          "sha256": "202997e14b2fb2ba2daf124ba9ec45edf84b2732eb695a3a4a81de130c7af23e"
+        },
+        "nativeExecuted": false,
+        "runScope": "One actual f051 reader baseline plus three modeled clock boundaries at +1ms and +2ms; no unittest suite rerun."
+      },
+      {
+        "schema": 1,
+        "attempt": 2,
+        "reason": "Exact error assertion corrected to include unchanged capture-preservation prefix; attempt1 retained verbatim. No reader/fixture change.",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/tmp/mouse65-peer-menu-clock/counterexample.py"
+        ],
+        "cwd": "/tmp/mouse65-peer-menu-clock",
+        "startedAt": "2026-12-08T06:53:44.327303+00:00",
+        "durationSeconds": 0.6092739749983593,
+        "exitCode": 0,
+        "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+        "log": {
+          "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+          "size": 2823,
+          "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09"
+        },
+        "nativeExecuted": false,
+        "runScope": "Actual f051 reader baseline and three modeled clock boundaries at +1ms and +2ms, not whole suite."
+      },
+      {
+        "schema": 1,
+        "attempt": 1,
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+          "-v"
+        ],
+        "cwd": "/tmp/mouse65-peer-menu-clock/candidate",
+        "startedAt": "2026-12-08T06:56:30.265815+00:00",
+        "durationSeconds": 10.123803198999667,
+        "exitCode": 0,
+        "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+        "log": {
+          "path": "/tmp/mouse65-peer-menu-clock/candidate-suite.log",
+          "size": 4099,
+          "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c"
+        },
+        "nativeExecuted": false,
+        "scope": "Existing native-menu reader suite only, including four additive clock methods; generated observations/PNGs remain modeled."
+      }
+    ],
+    "testModel": "The actual reader, actual driver default Python clock and owner portable fixture execute. Original frame/ownership receipts and PNGs in that fixture are explicitly generated, not installed/native evidence."
+  },
+  "concurrency": {
+    "originalSnapshotHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+    "closingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+    "targetStatus": "",
+    "stableInputs": 20,
+    "totalSnapshotInputs": 21,
+    "drift": [
+      {
+        "relativePath": "desktop/mouse-global-capture.cjs",
+        "snapshot": {
+          "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-global-capture.cjs",
+          "size": 16818,
+          "sha256": "7d8f41c9044028ab635ab5a4723e40b8788968057bbd864ee253cb66729df173"
+        },
+        "closing": {
+          "path": "/tmp/mouse65-peer-menu-clock/closing-owner/desktop/mouse-global-capture.cjs",
+          "size": 17145,
+          "sha256": "00fcc0818a40640aa521e64ef47686febfd3a40918c43d6982dd7fd6388fce12"
+        },
+        "diff": "--- snapshot/desktop/mouse-global-capture.cjs\n+++ closing-owner/desktop/mouse-global-capture.cjs\n@@ -134,6 +134,9 @@\n    this.finishNativePriority(nativeRequest?.serial||0,true);nativeRequest=null;\n    await this.openEditor(display);this.lastError='';\n   }catch(error){\n+   // Acquisition can also reject after a new menu opens. Preserve that current\n+   // menu before deciding whether an error may use a modal presentation.\n+   if(!nativeRequest&&!nativeMenuSource&&!nativeMenuAppeared){const after=this.nativePriority?.capturePriorityState();nativeMenuAppeared=!!after?.owned&&after.menuCount>0;}\n    const nativeFailure=!!nativeRequest||!!nativeMenuSource||nativeMenuAppeared;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}\n    this.pending=null;\n    if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;\n",
+        "reviewLimit": "Concurrent GlobalCapture catch observes an already-owned menu before modal error presentation. This does not change any three tested clock sources or reader/input protocol fields. It is not included in the candidate."
+      }
+    ],
+    "ownerMutationByThisTask": false
+  },
+  "preservation": [
+    "All reader bytes outside acknowledged_input are identical to f051.",
+    "All 23 original class methods, including 19 tests, are identical to f051.",
+    "Actual source owner/geometry/pixels/hash/native counters and the 60000ms deadline are unchanged.",
+    "Same-domain Python order, JS order and JS-to-Python acknowledgement order remain exact; no broad timestamp slack.",
+    "Earlier unfinished schema rewrite is explicitly superseded; no old-preimage patch is offered."
+  ],
+  "limitations": [
+    "All boundary fixtures and images are the owner portable model; no native Windows/user input/browser/CI executed.",
+    "Actual driver default Python clock executed; C++ integer clock arithmetic is source-bound and modeled, not compiled or native-run.",
+    "Original counterexample attempt1 stopped on an expected-message harness prefix mismatch; its script/log/record remain intact. Corrected counterexample attempt2 completed; candidate affected suite ran once.",
+    "No installed receipts fabricated or amended. No owner worktree/index/ref edited. No source or publication accepted.",
+    "Earlier unfinished broad schema patch is superseded by owner f051; this two-file patch begins at exact f051 only."
+  ]
+}

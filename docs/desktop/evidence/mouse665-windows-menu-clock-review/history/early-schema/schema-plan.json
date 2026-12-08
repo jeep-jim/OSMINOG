@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "ISOLATED_AUTHORING_PLAN",
+  "targetPaths": [
+    "tools/mouse665-windows-native-menu-capture-evidence.py",
+    "tools/test_mouse665_windows_native_menu_capture_evidence.py"
+  ],
+  "positive": [
+    "button",
+    "shortcut",
+    "alt-ctrl-s",
+    "alt-repeat-ctrl-s"
+  ],
+  "negative": [
+    "alt-only",
+    "ctrl-alt-no-s",
+    "disabled-ctrl-alt-s"
+  ],
+  "button": {
+    "keep": "Existing flat User32 SendInput receipt, original file bytes, request PID/HWND/UI thread/menu capture geometry, before observation, actual2phase LBUTTON down/up, release+cleanup, realsource queued serial, original time/PNG/scene predicates.",
+    "noLegacyShortcut": "Flat shortcut receipt will not be accepted in the current matrix."
+  },
+  "acknowledgedKeyboard": {
+    "producer": "desktop/mouse-665-windows-capture-input.cjs runKeySequence",
+    "driver": "tools/mouse665-windows-capture-input.py validate/drive/main",
+    "envelope": [
+      "source",
+      "request",
+      "ready",
+      "phases",
+      "done",
+      "driverOutput"
+    ],
+    "request": [
+      "schema",
+      "pid",
+      "hwnd",
+      "threadId",
+      "order"
+    ],
+    "rawProtocol": "Exact original UTF8 stream <=131072B and SHA/size, complete final newline, each MOUSE_665_CAPTURE_INPUT JSON parsed by existing strict duplicate/nonfinite parser. Exactlyready +allplannedphase +done; embedded records byte-derived/type-exact to envelope.",
+    "phase": "Exact ordered CTRL/ALT/S+down/sent1/index; actual driver before/after owner observations; next acknowledgedAt after previous JS checkedAt; typed GetKeyState flags equal the already-posted prefix; actual observed menu/editor/request/capture states according to exact case.",
+    "completion": "done true/phaseCount exact/cleanup empty, final actualdequeued modifiers allfalse; no EOF/failure/rebuilt output accepted."
+  },
+  "positiveNative": "Preserve unchanged source ownership/HWND/thread, actual stable-menu firstscreen/frozen decoded equality,2byte frame tolerance/8byte diff/500pixels minimum. Three keyboard cases defer one Alt and never replay; one queued/delivered/completed capture percase.",
+  "negativeNative": "Require exact three rows, original native input files and phase acknowledgements, unchanged requests/captures, editorfalse everyphase, unchangedserial/delivered/completed, no pendingrequest, actualmenuclosure and expected Alt replay1 or disabled0, preserved room/live pages. Disabled must observe shortcutEnabledfalse; normal cases true.",
+  "ownerAndExecutable": "Protocol does not serialize an executable field. Preserve actualdriver main exact process_image+installed SHA guard and notebook source/package/installed bindings; do not invent/backfill an exe receipt field.",
+  "clocksToReview": "New Python drive uses round(time.time()*1000), C++ queuedAt is floor(FILETIME/10000). A causal comparison to integer native queue requires accounting for known submillisecond rounding, not adding arbitrary pixel/wait tolerance. Proposed crossclock check queuedAt+1>=postedAt, documenting the half-open sample interval; all same-domain acknowledgements remain exact order. Root review requested before freeze.",
+  "regression": "Existing fullreader suite retained/adapted to current matrix; use actual driver.drive with explicitly modeled User32 observation/send +actual JS runKeySequence and exactinstalled sequence callback with modeled UI state. One originalreader counterexample against generated current proof, then one candidate affected suite. No native execution claim. Source-bind driver/JS orders and actual constructor snippets; preserve old14 test intents and fixed pixel thresholds.",
+  "WIP": "Before execution/freeze reread targets and dependencies; competing owner fix stops handoff authoring."
+}

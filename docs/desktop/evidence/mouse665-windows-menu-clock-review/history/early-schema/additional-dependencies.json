@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "size": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "size": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+    }
+  ]
+}

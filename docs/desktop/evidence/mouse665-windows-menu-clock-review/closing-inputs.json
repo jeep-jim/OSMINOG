@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-08T06:58:30.695105+00:00",
+  "openingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "closingHead": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "files": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16439,
+      "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "size": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "size": 25480,
+      "sha256": "fb59436d0812ecff0f424ec8c959411380a5034ea44c7018a0355e7fb7869113",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33927,
+      "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "size": 17145,
+      "sha256": "00fcc0818a40640aa521e64ef47686febfd3a40918c43d6982dd7fd6388fce12",
+      "sameAsSnapshot": false
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "size": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.cjs",
+      "size": 3368,
+      "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "desktop/package.json",
+      "size": 3973,
+      "sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse660-avatar-pixels.py",
+      "size": 12292,
+      "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "size": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "size": 25899,
+      "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-menu-capture.py",
+      "size": 14599,
+      "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "size": 44003,
+      "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "size": 63745,
+      "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "size": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "size": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_capture_input.py",
+      "size": 3818,
+      "sha256": "fac2ef14b79093320055d89b2986e6c8578fc53d7d3affb631dbf9cfa3d7558a",
+      "sameAsSnapshot": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "size": 36324,
+      "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864",
+      "sameAsSnapshot": true
+    }
+  ],
+  "all21SnapshotFilesUnchanged": false,
+  "targetStatus": "",
+  "ownerWorktreeModifiedByThisTask": false
+}

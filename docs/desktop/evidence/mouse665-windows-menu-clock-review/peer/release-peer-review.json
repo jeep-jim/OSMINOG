@@ -1,0 +1,727 @@
+{
+  "schema": 1,
+  "kind": "mouse65-native-menu-clock-quantization-independent-peer",
+  "recordedAtUtc": "2026-12-08T07:06:02.272541+00:00",
+  "status": "SCOPED_STATIC_AND_RECORDED_TEST_PASS",
+  "ownerCommitForTwoTargetPreimages": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+  "ownerHeads": {
+    "before": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+    "after": "f05127bc09e717dc520ef25541aa970b6e00fbe7"
+  },
+  "manifest": {
+    "path": "/tmp/mouse65-peer-menu-clock/manifest.json",
+    "size": 13624,
+    "sha256": "9cf7a18cb329247b008aa46bace06e865612379fbf3236c97e003c93105caf53"
+  },
+  "authorReport": {
+    "path": "/tmp/mouse65-peer-menu-clock/report.json",
+    "size": 10764,
+    "sha256": "748c7a0a32d5c113f9c226a736c2cfb167049ad8ce3f445a2c2b3dc49292a5b9"
+  },
+  "patch": {
+    "path": "/tmp/mouse65-peer-menu-clock/candidate.patch",
+    "size": 10909,
+    "sha256": "a22fb2e229314fc3529e5ac38015537f059edd1ee26cf0041b23d2765a65852c"
+  },
+  "changedFiles": [
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44698,
+        "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363"
+      },
+      "immutableBeforeExact": true,
+      "liveTargetStillUnchanged": true,
+      "onlyChangedFunction": "acknowledged_input",
+      "allBytesOutsideFunctionIdentical": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 36324,
+        "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 42343,
+        "sha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701"
+      },
+      "immutableBeforeExact": true,
+      "liveTargetStillUnchanged": true,
+      "preservedMethods": 23,
+      "preservedTests": 19,
+      "addedTests": [
+        "test_actual_clock_sources_can_invert_only_one_ms_when_causally_ordered",
+        "test_cross_clock_boundaries_accept_one_ms_and_refuse_two_ms",
+        "test_each_clock_keeps_its_exact_order_across_application_acknowledgements",
+        "test_relaxed_edges_require_integer_floor_stamps_and_no_general_slack"
+      ],
+      "allOriginalLinesRetained": true
+    }
+  ],
+  "runtimeClockBindings": [
+    {
+      "source": "tools/mouse665-windows-capture-input.py",
+      "sites": [
+        "drive default now:44",
+        "ready/ack/posted/after:48-66",
+        "done:77",
+        "User32 observation at:153"
+      ],
+      "semantics": "Python round(epoch milliseconds)"
+    },
+    {
+      "source": "desktop/mouse-665-windows-capture-input.cjs",
+      "sites": [
+        "await onPhase then checkedAt:41",
+        "next/done write:42"
+      ],
+      "semantics": "JS integer millisecond acknowledgement after actual onPhase completion"
+    },
+    {
+      "source": "desktop/mouse-native/capture-priority-windows.cc",
+      "sites": [
+        "FILETIME integer division:40",
+        "dequeue timestamp:159",
+        "queuedAt assignment:167"
+      ],
+      "semantics": "integer division floors FILETIME before export as epoch-millisecond number"
+    },
+    {
+      "source": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "sites": [
+        "positive closedObservedAt:121",
+        "positive completedAt:124",
+        "negative closedObservedAt:135",
+        "negative completedAt:138"
+      ],
+      "semantics": "JS observation after await sequence; these clock producer bytes unchanged by patch"
+    }
+  ],
+  "threeDirectedEdges": [
+    {
+      "from": "Python phase.after.at",
+      "to": "JS checkedAt",
+      "maximumQuantizationInversionMs": 1
+    },
+    {
+      "from": "Python S postedAt",
+      "to": "C++ queuedAt",
+      "maximumQuantizationInversionMs": 1
+    },
+    {
+      "from": "Python done.at",
+      "to": "JS closedObservedAt",
+      "maximumQuantizationInversionMs": 1
+    }
+  ],
+  "preservedConditions": [
+    "Exact Python ready/ack/before/post/after ordering within each phase and across phases via last_native",
+    "Exact JS acknowledgement ordering via last_checked",
+    "Exact JS-to-Python next acknowledgement and final done ordering",
+    "Exact closedObservedAt <= completedAt",
+    "Integer target timestamps, bool/float refusals",
+    "Original 60000ms ready-to-done bound",
+    "Unchanged source/PID/HWND/thread, complete native key phases/held states/original stdout hashes/cleanup/counts/menu closure/pixel guards"
+  ],
+  "tests": {
+    "original19TestBodiesUnchanged": true,
+    "fourAdditiveTestMethods": [
+      "test_actual_clock_sources_can_invert_only_one_ms_when_causally_ordered",
+      "test_cross_clock_boundaries_accept_one_ms_and_refuse_two_ms",
+      "test_each_clock_keeps_its_exact_order_across_application_acknowledgements",
+      "test_relaxed_edges_require_integer_floor_stamps_and_no_general_slack"
+    ],
+    "actualReaderEntry": "self.verify -> reader.verify_native using updated modeled original input file/stdout bytes and hashes",
+    "originalCounterexample": {
+      "schema": 1,
+      "python": "3.12.16",
+      "immutableOwnerCommit": "f05127bc09e717dc520ef25541aa970b6e00fbe7",
+      "readerSha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "nativeExecuted": false,
+      "fixture": "owner actual portable fixture; generated receipts and PNGs",
+      "actualDriverClockUsed": true,
+      "nativeClock": "exact source-bound integer arithmetic, no Win32 execution",
+      "quantization": [
+        {
+          "earlierHundredNsAfterEpoch": 41356000,
+          "laterHundredNsAfterEpoch": 41357000,
+          "pythonRoundedMs": 4136,
+          "sourceBoundNativeFloorMs": 4135
+        },
+        {
+          "earlierHundredNsAfterEpoch": 43326000,
+          "laterHundredNsAfterEpoch": 43327000,
+          "pythonRoundedMs": 4333,
+          "sourceBoundNativeFloorMs": 4332
+        },
+        {
+          "earlierHundredNsAfterEpoch": 46476000,
+          "laterHundredNsAfterEpoch": 46477000,
+          "pythonRoundedMs": 4648,
+          "sourceBoundNativeFloorMs": 4647
+        }
+      ],
+      "results": [
+        {
+          "edge": "unchanged-fixture",
+          "deltaMs": 0,
+          "actualReaderAccepted": true,
+          "actualError": null,
+          "sameInstantQuantizationPermitsCase": null
+        },
+        {
+          "edge": "phase-after-to-checked",
+          "deltaMs": 1,
+          "actualReaderAccepted": false,
+          "actualError": "capture preservation: next User32 phase arrived before actual application acknowledgement",
+          "sameInstantQuantizationPermitsCase": true
+        },
+        {
+          "edge": "phase-after-to-checked",
+          "deltaMs": 2,
+          "actualReaderAccepted": false,
+          "actualError": "capture preservation: next User32 phase arrived before actual application acknowledgement",
+          "sameInstantQuantizationPermitsCase": false
+        },
+        {
+          "edge": "s-post-to-dequeue",
+          "deltaMs": 1,
+          "actualReaderAccepted": false,
+          "actualError": "capture preservation: original S-post must precede its actual native dequeue",
+          "sameInstantQuantizationPermitsCase": true
+        },
+        {
+          "edge": "s-post-to-dequeue",
+          "deltaMs": 2,
+          "actualReaderAccepted": false,
+          "actualError": "capture preservation: original S-post must precede its actual native dequeue",
+          "sameInstantQuantizationPermitsCase": false
+        },
+        {
+          "edge": "done-to-closed-observation",
+          "deltaMs": 1,
+          "actualReaderAccepted": false,
+          "actualError": "capture preservation: final native acknowledgement must follow every actual dequeued release without emergency cleanup",
+          "sameInstantQuantizationPermitsCase": true
+        },
+        {
+          "edge": "done-to-closed-observation",
+          "deltaMs": 2,
+          "actualReaderAccepted": false,
+          "actualError": "capture preservation: final native acknowledgement must follow every actual dequeued release without emergency cleanup",
+          "sameInstantQuantizationPermitsCase": false
+        }
+      ]
+    },
+    "attempt1": {
+      "originalRecord": {
+        "path": "/tmp/mouse65-peer-menu-clock/original-counterexample-run-attempt1.json",
+        "size": 733,
+        "sha256": "b5dd458bec73e6610a9a11c162f2150d2b75f1d0ed49b750d7985ab71f0d8508"
+      },
+      "archivedLog": {
+        "path": "/tmp/mouse65-peer-menu-clock/original-counterexample-attempt1.log",
+        "size": 346,
+        "sha256": "202997e14b2fb2ba2daf124ba9ec45edf84b2732eb695a3a4a81de130c7af23e"
+      },
+      "recordKeepsOriginalLogPathNowUsedByAttempt2": true,
+      "reason": "First replay stopped at exact error-message prefix mismatch; original script/log/record preserved unchanged."
+    },
+    "attempt2": {
+      "record": {
+        "path": "/tmp/mouse65-peer-menu-clock/original-counterexample-run.json",
+        "size": 887,
+        "sha256": "9767f94f8c5415118e2dbfbd39f3c381a8bc5f0ea228cc5c78a24a01b25240d1"
+      },
+      "log": {
+        "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+        "size": 2823,
+        "sha256": "7ef965b23c92e1d28419908e5389020770a6104b0ec80e21f0c8250ec6e07f09"
+      },
+      "onlyScriptDelta": "expected error prefix, no fixture/reader change"
+    },
+    "candidateExecution": {
+      "record": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate-suite-run.json",
+        "size": 783,
+        "sha256": "4522a6b83241972590912ed5c3ca3c3e8d19b93df1e76f1a7525fbeba748599e"
+      },
+      "log": {
+        "path": "/tmp/mouse65-peer-menu-clock/candidate-suite.log",
+        "size": 4099,
+        "sha256": "df97ca30e681d625b083bcb932e7e1161c35685adbf3081fa5aad5c421d67a9c"
+      },
+      "recordedPython": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "unittestSeconds": 9.953,
+      "wallSeconds": 10.123803198999667,
+      "candidateSuiteRuns": 1
+    },
+    "reviewerExecutions": 0
+  },
+  "sourceSnapshots": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/.github/workflows/mouse-windows-ui65.yml",
+        "size": 16439,
+        "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": false,
+      "f051Sha256": "f602f84d9ac74eca4332f5477c82f59ca0eea6694673adf97bde5fca07e6b3cd",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/.github/workflows/mouse-windows-ui65.yml",
+        "size": 16452,
+        "sha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254"
+      },
+      "sameLiveBytes": false
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-capture-input.cjs",
+        "size": 5520,
+        "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-665-windows-capture-input.cjs",
+        "size": 5520,
+        "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+        "size": 25480,
+        "sha256": "fb59436d0812ecff0f424ec8c959411380a5034ea44c7018a0355e7fb7869113"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+        "size": 27897,
+        "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e"
+      },
+      "sameLiveBytes": false
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+        "size": 19336,
+        "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+        "size": 19336,
+        "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-notebook-smoke.cjs",
+        "size": 33927,
+        "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": false,
+      "f051Sha256": "b0fb7c18dabb523e98ec2ddb1eef39bf899eff91a60dfb3b197a3e21c86e1231",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-665-windows-notebook-smoke.cjs",
+        "size": 33927,
+        "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-global-capture.cjs",
+        "size": 16818,
+        "sha256": "7d8f41c9044028ab635ab5a4723e40b8788968057bbd864ee253cb66729df173"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": false,
+      "f051Sha256": "5d1df4ed3a426d849595f22a7433a98e0dc5ccd0146c9daba4949d3aac29db36",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-global-capture.cjs",
+        "size": 17640,
+        "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd"
+      },
+      "sameLiveBytes": false
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-native/capture-priority-windows.cc",
+        "size": 24215,
+        "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": false,
+      "f051Sha256": "72b8403120486b127fc16657f8b0c049bbb0cb0438f7992aedb1f3274800305e",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-native/capture-priority-windows.cc",
+        "size": 24215,
+        "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.cjs",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-windows-capture-priority.cjs",
+        "size": 3368,
+        "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-windows-capture-priority.cjs",
+        "size": 3368,
+        "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "desktop/package.json",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/package.json",
+        "size": 3973,
+        "sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/desktop/package.json",
+        "size": 3973,
+        "sha256": "a38e9794ac78f7f1f420a3262aba8aca762bc25181e6c0218e224a7badbd321f"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse660-avatar-pixels.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse660-avatar-pixels.py",
+        "size": 12292,
+        "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse660-avatar-pixels.py",
+        "size": 12292,
+        "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-capture-input.py",
+        "size": 10417,
+        "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-capture-input.py",
+        "size": 10417,
+        "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-capture-preservation-evidence.py",
+        "size": 25899,
+        "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-capture-preservation-evidence.py",
+        "size": 27324,
+        "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4"
+      },
+      "sameLiveBytes": false
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-common.py",
+        "size": 20188,
+        "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-common.py",
+        "size": 20188,
+        "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-menu-capture.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-menu-capture.py",
+        "size": 14599,
+        "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-menu-capture.py",
+        "size": 14599,
+        "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-native-menu-capture-evidence.py",
+        "size": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-notebook-evidence.py",
+        "size": 63745,
+        "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": false,
+      "f051Sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-notebook-evidence.py",
+        "size": 63745,
+        "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-owner-pixels.py",
+        "size": 10762,
+        "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-owner-pixels.py",
+        "size": 10762,
+        "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-retained-631-acceptance.py",
+        "size": 44788,
+        "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-retained-631-acceptance.py",
+        "size": 44788,
+        "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-retained.py",
+        "size": 86232,
+        "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-retained.py",
+        "size": 86232,
+        "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_capture_input.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/test_mouse665_windows_capture_input.py",
+        "size": 3818,
+        "sha256": "fac2ef14b79093320055d89b2986e6c8578fc53d7d3affb631dbf9cfa3d7558a"
+      },
+      "presentInF051": false,
+      "snapshotEqualsF051": false,
+      "f051Sha256": null,
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/test_mouse665_windows_capture_input.py",
+        "size": 3818,
+        "sha256": "fac2ef14b79093320055d89b2986e6c8578fc53d7d3affb631dbf9cfa3d7558a"
+      },
+      "sameLiveBytes": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "snapshot": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 36324,
+        "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+      },
+      "presentInF051": true,
+      "snapshotEqualsF051": true,
+      "f051Sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864",
+      "live": {
+        "path": "/tmp/mouse65-windows-release/tools/test_mouse665_windows_native_menu_capture_evidence.py",
+        "size": 36324,
+        "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864"
+      },
+      "sameLiveBytes": true
+    }
+  ],
+  "liveDrift": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/.github/workflows/mouse-windows-ui65.yml",
+        "size": 16439,
+        "sha256": "582f929f035f0cb92d21b164d5bb7a596cb90745a5f378783711c135575a6505"
+      },
+      "current": {
+        "path": "/tmp/mouse65-windows-release/.github/workflows/mouse-windows-ui65.yml",
+        "size": 16452,
+        "sha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254"
+      },
+      "diff": "--- snapshot/.github/workflows/mouse-windows-ui65.yml\n+++ live/.github/workflows/mouse-windows-ui65.yml\n@@ -25,7 +25,7 @@\n     - uses: actions/checkout@v4\n       with: {persist-credentials: false}\n     - name: Require public identity, avatar and files-only rendezvous services\n-      run: python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions\n+      run: python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions --attempts 3\n     - uses: actions/upload-artifact@v4\n       if: always()\n       with:\n"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+        "size": 25480,
+        "sha256": "fb59436d0812ecff0f424ec8c959411380a5034ea44c7018a0355e7fb7869113"
+      },
+      "current": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+        "size": 27897,
+        "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e"
+      },
+      "diff": "--- snapshot/desktop/mouse-665-windows-capture-preservation-smoke.cjs\n+++ live/desktop/mouse-665-windows-capture-preservation-smoke.cjs\n@@ -35,6 +35,19 @@\n  return{frame,captured,acquiredAt};\n }\n const SCENES=[['settings','light','#settings-button','#settings-dialog'],['room-tabs','dark','#room-tabs-button','#room-tabs-panel'],['nora','dark','#desktops-button','#desktop-tray'],['temperature','light','#temperature-button','#temperature-panel'],['address-menu','dark','.pane.active .pane-address-menu','#mouse-address-pages'],['hints','light','.pane.active .pane-address input','#address-suggestions'],['library','dark','#history-button','#library-dialog']];\n+function hintsFixtureQuery(rows){\n+ assert.ok(Array.isArray(rows)&&rows.length>0&&rows.length<=8,'real owned history must provide an address suggestion');\n+ const first=rows[0];assert.ok(first&&typeof first.title==='string'&&typeof first.value==='string'&&first.value.trim());\n+ const query=(first.title.trim()||first.value.trim()).slice(0,2000);assert.ok(query&&!/[\\r\\n]/.test(query),'owned suggestion query must be a single input line');return query;\n+}\n+function readHintsSource(entry){\n+ const input=document.querySelector(entry),panel=document.querySelector('#address-suggestions'),r=panel.getBoundingClientRect(),style=getComputedStyle(panel);\n+ return{query:input.value,focused:document.activeElement===input,expanded:input.getAttribute('aria-expanded'),open:panel.matches(':popover-open'),visible:r.width>0&&r.height>0&&style.visibility==='visible'&&style.display!=='none',rows:[...panel.children].map(row=>({id:row.id,role:row.getAttribute('role'),title:row.querySelector('.suggestion-title')?.textContent,value:row.querySelector('.suggestion-url')?.textContent}))};\n+}\n+function hintsSourceReady(value,query,expected){\n+ if(!value||value.query!==query||value.focused!==true||value.expanded!=='true'||value.open!==true||value.visible!==true||!Array.isArray(expected)||!expected.length||expected.length>8||!Array.isArray(value.rows)||value.rows.length!==expected.length)return false;\n+ return expected.every((row,index)=>row&&typeof row.title==='string'&&typeof row.value==='string'&&row.value.length>0&&value.rows[index]?.id==='address-option-'+index&&value.rows[index]?.role==='option'&&value.rows[index]?.title===row.title&&value.rows[index]?.value===row.value);\n+}\n function sourceDiagnostics({action='read',selector=''}={}){\n  const key='__mouse65CaptureDiagnostics';\n  if(action==='install'){\n@@ -140,7 +153,13 @@\n   await save();\n   for(const [scene,targetTheme,entry,selector]of SCENES)for(const trigger of ['button','shortcut']){\n    current={scene,theme:targetTheme,trigger,selector};raw=null;await js(`(${sourceDiagnostics.toString()})({action:'install'})`);await chooseTheme(targetTheme);\n-   if(scene==='hints')await paste(entry,'Mouse screenshot fixture');else await click(entry);\n+   if(scene==='hints'){\n+    // The real library filters existing records. An arbitrary new phrase has\n+    // no result and can briefly expose the previous focus query's popup.\n+    const query=hintsFixtureQuery(await js(\"MouseNative.library('suggest',{query:''})\")),expected=await js(`MouseNative.library('suggest',{query:${JSON.stringify(query)}})`);\n+    assert.ok(Array.isArray(expected)&&expected.length>0,'selected owned query must have real matching records');await paste(entry,query);\n+    const ready=await until(async()=>{const value=await js(`(${readHintsSource.toString()})(${JSON.stringify(entry)})`);return hintsSourceReady(value,query,expected)?value:null;},'actual address suggestions match the typed owned query');current.hints={query,expected,ready};\n+   }else await click(entry);\n    await until(async()=>{const value=await read();return value.panel.open&&value.panel.visible&&!value.panel.hidden;},'source '+scene+' visibly open');\n    if(scene==='nora')await until(()=>js('MouseTest.desktopUI.motion.sample()?.state===\"open\"'),'settled live Nora');await frames();\n    current.before=await read();current.nativeBefore=nativeState();assert.equal(current.before.captureOpen,false);const requestCount=globalCapture.requests,captureCount=globalCapture.captureCount,eventsBefore=await js('MouseCapturePriority.test.read().length');\n@@ -167,4 +186,4 @@\n  }catch(error){const diagnostics=await js(`(${sourceDiagnostics.toString()})(${JSON.stringify({selector:current?.selector||'#desktop-tray'})})`).catch(reason=>({error:reason.message}));proof.failure={name:error.name,message:error.message,diagnostics,current:{...current,acquisition:raw?{before:raw.before,after:raw.after,startedAt:raw.startedAt,completedAt:raw.completedAt}:null}};await save();throw error;}\n  finally{capturing=false;win.capturePage=oldCapture;globalCapture.acquire=oldAcquire;await js(`(${sourceDiagnostics.toString()})({action:'dispose'})`).catch(()=>{});}\n };\n-module.exports.fixtures={SCENES,readSource,readCaptureTarget,noraRootTarget,sourceDiagnostics,opaquePanelMatch,screenForegroundMatch,observeOwnWindow,captureOriginalScreen};\n+module.exports.fixtures={SCENES,hintsFixtureQuery,readHintsSource,hintsSourceReady,readSource,readCaptureTarget,noraRootTarget,sourceDiagnostics,opaquePanelMatch,screenForegroundMatch,observeOwnWindow,captureOriginalScreen};\n"
+    },
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/desktop/mouse-global-capture.cjs",
+        "size": 16818,
+        "sha256": "7d8f41c9044028ab635ab5a4723e40b8788968057bbd864ee253cb66729df173"
+      },
+      "current": {
+        "path": "/tmp/mouse65-windows-release/desktop/mouse-global-capture.cjs",
+        "size": 17640,
+        "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd"
+      },
+      "diff": "--- snapshot/desktop/mouse-global-capture.cjs\n+++ live/desktop/mouse-global-capture.cjs\n@@ -103,7 +103,14 @@\n    native:status.pickerAvailable&&status.granted?()=>this.nativeCapture.capture(Number(display.id),false):null,\n    // A consent picker changes the source screen. The caller holding an open\n    // native menu must return a permission error instead and leave it intact.\n-   picker:status.pickerAvailable&&!preserveNativeMenu?()=>this.nativeCapture.capture(Number(display.id),true):null});\n+   picker:status.pickerAvailable&&!preserveNativeMenu?()=>{\n+    // A menu may open while the asynchronous backends fail. Check at the UI\n+    // boundary as well: their earlier no-menu snapshot cannot permit a picker\n+    // to replace a newer own menu before any preserved frame exists.\n+    const current=this.nativePriority?.capturePriorityState();\n+    if(current?.owned&&current.menuCount>0)throw Error('Меню изменилось до получения снимка. Откройте его и повторите снимок.');\n+    return this.nativeCapture.capture(Number(display.id),true);\n+   }:null});\n   if(!frame){this.lastError='';return null;}\n   require('./mouse-shell.cjs').pngBuffer(frame.base);this.captureCount++;return frame;\n  }\n@@ -134,6 +141,9 @@\n    this.finishNativePriority(nativeRequest?.serial||0,true);nativeRequest=null;\n    await this.openEditor(display);this.lastError='';\n   }catch(error){\n+   // Acquisition can also reject after a new menu opens. Preserve that current\n+   // menu before deciding whether an error may use a modal presentation.\n+   if(!nativeRequest&&!nativeMenuSource&&!nativeMenuAppeared){const after=this.nativePriority?.capturePriorityState();nativeMenuAppeared=!!after?.owned&&after.menuCount>0;}\n    const nativeFailure=!!nativeRequest||!!nativeMenuSource||nativeMenuAppeared;if(nativeRequest){this.finishNativePriority(nativeRequest.serial,false);nativeRequest=null;}\n    this.pending=null;\n    if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;\n"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-menu-clock/before/tools/mouse665-windows-capture-preservation-evidence.py",
+        "size": 25899,
+        "sha256": "94b3ba41f71c6b45e37f653dc2d023a1b8fbac2bf5a33992a9c3d9a020b5d198"
+      },
+      "current": {
+        "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-capture-preservation-evidence.py",
+        "size": 27324,
+        "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4"
+      },
+      "diff": "--- snapshot/tools/mouse665-windows-capture-preservation-evidence.py\n+++ live/tools/mouse665-windows-capture-preservation-evidence.py\n@@ -25,7 +25,7 @@\n SOURCES = ['desktop/mouse/capture-priority.js', 'desktop/mouse/capture.js', 'desktop/mouse/capture-core.js',\n            'desktop/mouse/browser.js', 'desktop/mouse/browsing.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/address-tools.js',\n            'desktop/mouse/room-tabs.js', 'desktop/mouse/desktops.js', 'desktop/mouse/index.html',\n-           'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js',\n+           'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js',\n            'tools/mouse665-capture-preservation-ui-check.cjs', 'tools/mouse-room-tabs-ui-check.cjs',\n            'tools/mouse-port-ui-check.cjs', 'desktop/mouse-665-windows-capture-preservation-smoke.cjs', 'desktop/mouse-desktops.cjs', 'desktop/mouse-665-room-capacity-smoke.cjs']\n \n@@ -55,6 +55,28 @@\n \n def rectangle(value):\n     return type(value) is dict and all(numeric(value.get(k)) for k in ('x', 'y', 'width', 'height')) and value['width'] > 0 and value['height'] > 0\n+\n+\n+def hints_ready(value):\n+    \"\"\"Bind the accepted popup to the actual input's nonempty library result.\"\"\"\n+    if type(value) is not dict:\n+        return False\n+    query, expected, ready = (value.get(key) for key in ('query', 'expected', 'ready'))\n+    if type(query) is not str or not 0 < len(query) <= 2000 or '\\n' in query or '\\r' in query:\n+        return False\n+    if type(expected) is not list or not 0 < len(expected) <= 8 or type(ready) is not dict:\n+        return False\n+    if ready.get('query') != query or ready.get('focused') is not True or ready.get('expanded') != 'true' or ready.get('open') is not True or ready.get('visible') is not True:\n+        return False\n+    rows = ready.get('rows')\n+    if type(rows) is not list or len(rows) != len(expected):\n+        return False\n+    for index, (source, row) in enumerate(zip(expected, rows)):\n+        if type(source) is not dict or type(source.get('title')) is not str or type(source.get('value')) is not str or not source['value']:\n+            return False\n+        if type(row) is not dict or row.get('id') != 'address-option-' + str(index) or row.get('role') != 'option' or row.get('title') != source['title'] or row.get('value') != source['value']:\n+            return False\n+    return True\n \n \n def nora_root_target(target, before):\n@@ -233,6 +255,8 @@\n         need([row.get(k) for k in ('scene', 'theme', 'selector', 'trigger')] == [scene, theme, selector, trigger], 'native scene matrix differs')\n         before, acquisition = row.get('before', {}), row.get('acquisition', {})\n         source_state(before, selector)\n+        if scene == 'hints':\n+            need(hints_ready(row.get('hints')), 'typed owned query and matching actual suggestion rows required')\n         need(acquisition.get('before') == acquisition.get('after') == before, 'panel/focus changed before the first immutable capture')\n         times = [row.get('startedAt'), acquisition.get('startedAt'), acquisition.get('completedAt'), row.get('completedAt')]\n         need(all(numeric(t) for t in times) and times == sorted(times), 'actual acquisition/cancel chronology required')\n"
+    }
+  ],
+  "concurrency": {
+    "authorClosingRecord": {
+      "path": "/tmp/mouse65-peer-menu-clock/closing-inputs.json",
+      "size": 4672,
+      "sha256": "1b717eaf46ad0b66a81063ce7c5d181067d7114254c10b742039777ed45f79b7"
+    },
+    "authorClosingUnchangedCount": 20,
+    "authorClosingTotal": 21,
+    "freshPeerUnchangedCount": 17,
+    "freshPeerTotal": 21,
+    "all21LiveUnchanged": false,
+    "twoTargetsStillOriginal": true,
+    "fourCriticalClockSourcesStillSnapshot": true,
+    "all21InputsClaimedImmutableF051": false,
+    "scope": "Two target preimages are exact f051; supporting producer/capture/workflow files are explicitly hashed worktree snapshots, including paths absent from that commit. New live drift is not reviewed as whole integration."
+  },
+  "findings": [
+    "No concrete correctness or guard-preservation blocker found in these two candidate files.",
+    "The1ms cases are causal modeled counterexamples against actual f051 reader, not observed native receipts.",
+    "Actual Python default clock callable is exercised in author controls; C++ arithmetic/Windows observations remain source-bound models.",
+    "All prior19 tests and4-positive/3-negative matrix remain intact."
+  ],
+  "reviewerInspectionHistory": [
+    {
+      "toolChunk": "b5ea1b",
+      "outcome": "static inspector assertion stopped on workflow snapshot versus immutableGit mismatch; no test executed",
+      "cause": "overly broad assumption that all supporting snapshots came from f051 Git",
+      "correction": "explicitly distinguish two exact Git target preimages from separately pinned live dependencies, and record current drift"
+    }
+  ],
+  "limits": [
+    "Read-only peer; no tests/job-log/ZIP/native/browser/CI execution or owner/ref mutation.",
+    "Peer acceptance applies to isolated two-file patch and frozen inputs, not an uncommitted moving whole source tree.",
+    "No source/native/public acceptance established."
+  ],
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false
+}

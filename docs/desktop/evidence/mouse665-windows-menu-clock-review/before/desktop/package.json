@@ -1,0 +1,119 @@
+{
+  "name": "trader-os-desktop",
+  "version": "6.0.59",
+  "private": true,
+  "description": "Trader OS local-first trading browser preview",
+  "author": "Trader OS",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare:board": "node prepare.cjs",
+    "prepare:runtime": "node prepare-protocol.cjs",
+    "start": "npm run prepare:runtime && electron .",
+    "test": "node --test contracts.test.cjs trust.test.cjs updates.test.cjs browser-state.test.cjs network.test.cjs page-preload.test.cjs provider-clean.test.cjs control.test.cjs media.test.cjs direct-chat.test.cjs startup.test.cjs context-menu.test.cjs session-transport.test.cjs agent-tools.test.cjs original-actions.test.cjs file-clipboard.test.cjs office.test.cjs browser-context.test.cjs connection-diagnostics.test.cjs adapter.test.cjs module-transport.test.cjs workspace-tools.test.cjs action-policy.test.cjs orchestrator.test.cjs pointer-context.test.cjs element-refs.test.cjs tile-layout.test.cjs mcp-host.test.cjs code-project.test.cjs code-format.test.cjs wallet-vault.test.cjs trader-shell.test.cjs",
+    "build:win": "npm run prepare:runtime && electron-builder --win nsis --x64 --publish never",
+    "postinstall": "node node_modules/electron/install.js",
+    "pretest": "node prepare-protocol.cjs"
+  },
+  "devDependencies": {
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "codemirror": "6.0.2",
+    "electron": "44.5.0",
+    "electron-builder": "26.15.3",
+    "esbuild": "0.28.2"
+  },
+  "build": {
+    "appId": "com.osminog.desktop.preview",
+    "productName": "Trader OS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "storage.cjs",
+      "wallet-vault.cjs",
+      "trader/**/*",
+      "runtime-chat/**/*",
+      "package.json",
+      "browser.cjs",
+      "windows-identity.cjs",
+      "browser-smoke.cjs",
+      "trust.cjs",
+      "updates.cjs",
+      "provider.cjs",
+      "protocol.cjs",
+      "provider-smoke.cjs",
+      "update-smoke.cjs",
+      "shell-smoke.cjs",
+      "network.cjs",
+      "page-context.cjs",
+      "page-preload.cjs",
+      "release-notes.cjs",
+      "control.cjs",
+      "control-smoke.cjs",
+      "file-save.cjs",
+      "files-smoke.cjs",
+      "icons/**/*",
+      "media.cjs",
+      "control-plan.cjs",
+      "direct-chat.cjs",
+      "direct-smoke.cjs",
+      "startup.cjs",
+      "context-menu.cjs",
+      "session-transport.cjs",
+      "agent-tools.cjs",
+      "session-smoke.cjs",
+      "original-actions.cjs",
+      "file-clipboard.cjs",
+      "office.cjs",
+      "browser-context.cjs",
+      "files-live-smoke.cjs",
+      "connection-diagnostics.cjs",
+      "module-transport.cjs",
+      "action-policy.cjs",
+      "orchestrator.cjs",
+      "orchestrator-smoke.cjs",
+      "page-pointer-preload.cjs",
+      "pointer-context.cjs",
+      "capture-window.cjs",
+      "element-refs.cjs",
+      "resources.cjs",
+      "mcp-host.cjs",
+      "mcp-stdio.cjs",
+      "mcp-smoke.cjs",
+      "code-project.cjs"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icons/trader-os.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "icons/trader-os.ico",
+      "uninstallerIcon": "icons/trader-os.ico",
+      "installerHeaderIcon": "icons/trader-os.ico"
+    },
+    "artifactName": "Trader-OS-${version}-${arch}.${ext}",
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/windows-preview/"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-chrome-extensions": "4.10.0",
+    "electron-updater": "6.8.9",
+    "libheif-js": "1.23.7",
+    "multicast-dns": "7.2.5",
+    "tldts": "7.5.5"
+  }
+}

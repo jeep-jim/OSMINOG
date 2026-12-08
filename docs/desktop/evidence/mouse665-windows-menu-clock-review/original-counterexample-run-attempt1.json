@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/tmp/mouse65-peer-menu-clock/counterexample.py"
+  ],
+  "cwd": "/tmp/mouse65-peer-menu-clock",
+  "startedAt": "2026-12-08T06:53:21.208380+00:00",
+  "durationSeconds": 0.45793745999981184,
+  "exitCode": 1,
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "log": {
+    "path": "/tmp/mouse65-peer-menu-clock/original-counterexample.log",
+    "size": 346,
+    "sha256": "202997e14b2fb2ba2daf124ba9ec45edf84b2732eb695a3a4a81de130c7af23e"
+  },
+  "nativeExecuted": false,
+  "runScope": "One actual f051 reader baseline plus three modeled clock boundaries at +1ms and +2ms; no unittest suite rerun."
+}
