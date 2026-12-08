@@ -1,5 +1,35 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## Текущая точка: 08.12.2026, 22:09 KRAT / 15:09 UTC
+
+Поручение прежнее: завершить Android6.0.63/code663 и публикацию mouse.black. Она уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи. Ни готовый APK63, ни полный24 native PASS, ни подпись/signed662→663/публикация пока не получены.
+
+### Фактический отказ текущей сборки
+
+Producer `8fc6ef2fe08eb0a7ab308a22fbfcbdbdb6d7687d`, [run48068502867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48068502867), BuildID `20261208132221`. Все три original prebuild ZIP/90 members сверены; исходники, patch/config/recipe совпали; dependencies завершились с первой попытки. Активация собственного16GiB swap подтверждена до build; это не измерение пика памяти компилятора. Prebuild receipt16783B SHA256 `f63e8f1bd9dc1a73ee0af55335394ac269a0768564441c1f1d3dd00da0052906`.
+
+x86 job147487977857 завершён FAILURE08.12.2026 в14:45:31UTC. GitHub annotation сообщает потерю связи с hosted runner. В terminal API compile step остался in_progress с completed_at=null; failed steps[] пуст. Original stdout в14:45:51 и14:49:58 отвечал404 BlobNotFound, поэтому exit143, последняя compiler phase, MOUSE_BUILD_RESOURCES, OOM или конкретный дефект исходника в этом запуске не установлены. Native-j1/16GiBswap не предотвратили наблюдаемый отказ. Annotation453B SHA256 `a9fe5b44811006d6233ad5c09a2b652d0b750e242347936f433add254c1335e7`; check-run3047B SHA256 `cbf194220d183b4b057f1a1e32bebee8d558ba2c0723e2c00bea0ca4d2d99c56`; failure receipt2205B SHA256 `cd89886b34e5c4adfc33a7cbdadc9fdf6e14bc1c0eea96ef66a27a77d620f66b`. Copies и API originals сохранены в `/workspace/scratch/90d2cc84fff8/gecko-production-8fc6ef2f-*`.
+
+ARM64 job147487977947 иARMv7 job147487977996 ещё Compile по remote API15:08:12UTC; новых failures у них нет. Их не отменяли новым producer push. Пять успешных jobs одной группы уже невозможны из-за x86 failure; входы разных runs/attempts не смешивать. Требуется новый полный producer после проверенной подготовки.
+
+### Проверенный способ сохранять промежуточные данные
+
+Отдельная ветка `mouse/android63-background-capability` не меняет producer. Первый source `8ed6f965c46cbab0f129259ce2fde1421c374c7f`, [run48088083794/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48088083794), получил validation FAILURE/0jobs/0artifacts: два control wait не поддерживают timeout-minutes. Original receipt4714B SHA256 `294d1e2092067a1c0e8e9dee80ab20890a2a816d5f6a523a13c2994e10498af2`; исходная ошибка сохранена.
+
+Исправленный source `acbe940fac8b137190990d9d29217d6b6651b75d`, tree `f57d90327fa9d02ddff62bdaab9d227357129ab8`, [run48088723700/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48088723700): удалены только два wait timeout. Positive job147556207205 SUCCESS; actual checkpoint upload завершён до выхода background worker, exact wait/outcome success. Negative job147556207099 фактически вышел23; exact wait FAILURE, следующий обычный шаг SKIPPED. Общий FAILURE здесь ожидаем от отрицательной проверки. Оба actual runners2.338.2. Все3ZIP/4JSON members сверены по API size/SHA/CRC; observation7684B SHA256 `53c752fcd0304d162e042762dfc2ed79fcfd0e2a2b166ce44d50953406c49b5d`. Полные originals в `/workspace/scratch/90d2cc84fff8/gecko161-rgba-source-fix/background-capability-canary/ci-run48088723700/`.
+
+Эта проверка подтверждает короткий background→foreground upload→точный wait и передачу ошибки. Она не проверяет надёжность многочасовой компиляции, потерю VM, отмену или завершение всех вложенных процессов. Production draft ещё не применён: один штатный background produce.py build с прежними180min, максимум26 контрольных снимков наABI, затем exact wait и проверка actual outcome success плюс original phase-build finished/exit0/no wrapperFailure. Максимум90 artifacts всей группы укладывается в неизменный receiver bound100. Checkpoint helper/финальный workflow требуют завершения review/проверки; готовыми не считать. Existing8 recipe files/engine flags/sourcepatch не планируется менять; добавляется отдельный readonly helper, входящий в recipe inventory. Ни custom PID supervisor, ни tokens/API bypass не нужны.
+
+### Рабочая среда и продолжение
+
+После15:08UTC текущий executor `/workspace/scratch/90d2cc84fff8` объявлен OFFLINE; exec-server transport disconnected/recovery timeout подтверждён. Это отдельный отказ локальной рабочей среды, не новый факт о двух GitHub ARM jobs. GitHub tools доступны; remote monitoring продолжается. Новые local edits/tests/archive intake до восстановления недоступны; не объявлять их выполненными. Временные файлы `/work-android63-90d2cc84fff8` после восстановления нужно проверить, не предполагать их сохранность. Не запускать повторные recovery requests по кругу и не трогать другие roots.
+
+App preparation `d74e7c8597c98351c09c85b561f1e721098e2a35`, publisher `7a3316640b56bbd37deef4a428446cfcdc110364`; оба actual pins остаются disabled/null. Frozen receiver8fe6f0be и assembler1419b7e3 неизменны. Canonical source branch при metadata-проверке14:02–14:03UTC оставалсяdea7361b, publisher branch7a331664; Android feed/release6.0.62/code662 прежний, APK заново не скачивался. Перед любой записью refs нужны свежие leases.
+
+После нового whole producer SUCCESS: семь original API snapshots и два original finalZIP → frozen assemble-production-pin → actual pin и его SHA в sourceworkflow → полный24 native source run → подпись точно проверенного APK → настоящий signed662→663 с сохранением данных → публикация/полная public-byte проверка. Старый frozen source review/prepare helper по умолчанию указывает579e: передавать явно publisher7a и восстановленные checkout paths. Не ослаблять gates и не выдавать диагностический/producer успех за выпуск.
+
+## Предыдущая точка продолжения: история до этого снимка
+
 Точка продолжения: запуск от 08.12.2026, 20:17:16 KRAT (13:17:16 UTC). Поручение владельца прежнее: завершить Mouse Android6.0.63/code663, включая нижнее меню сайтов, viewport/retained previews/glass, полные24 native группы, подпись точного APK, настоящее signed662→663 с сохранением данных и публикацию mouse.black. Публикация уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи.
 
 ## Текущая попытка: одно задание компиляции и расширенный резерв
