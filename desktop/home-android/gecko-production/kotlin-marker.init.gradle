@@ -1,0 +1,63 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+// Exact Kotlin DSL 6.7.6 plugin coordinates belong to the existing Plugin
+// Portal. Do not ask the earlier Google/Central repositories for these two
+// coordinates: a Central HTTP 429 stops resolution before Portal is reached.
+// No endpoint, order, version, project dependency, or failure policy changes.
+if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
+    System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG' ||
+    System.getenv('GITHUB_REF') != 'refs/heads/mouse/android63-gecko-production') {
+    throw new GradleException('Owned production candidate workflow required')
+}
+def sourcePath = System.getenv('MOUSE_GECKO_SOURCE')
+if (!sourcePath || !new File(sourcePath).isDirectory()) {
+    throw new GradleException('Configured source root missing')
+}
+def sourceRoot = new File(sourcePath).canonicalFile.toPath()
+def filteredRepositories = [
+    'https://maven.google.com/',
+    'https://repo.maven.apache.org/maven2/'
+]
+def coordinates = [
+    [group: 'org.gradle.kotlin.kotlin-dsl', name: 'org.gradle.kotlin.kotlin-dsl.gradle.plugin', version: '6.7.6'],
+    [group: 'org.gradle.kotlin', name: 'gradle-kotlin-dsl-plugins', version: '6.7.6']
+]
+
+// The pinned upstream configures each Maven URL before adding its repository.
+// Register before settings evaluation so filters exist before Gradle copies
+// plugin repositories. Included convention builds must receive the same rule.
+gradle.beforeSettings { settings ->
+    def settingsRoot = settings.settingsDir.canonicalFile.toPath()
+    if (!settingsRoot.startsWith(sourceRoot)) {
+        throw new GradleException('Plugin routing outside the owned Gecko source')
+    }
+    if (gradle.extensions.extraProperties.has('mouseKotlinMarkerRoutingPolicy')) {
+        throw new GradleException('Plugin routing registered twice')
+    }
+    def policy = [
+        schema: 'mouse-gecko-kotlin-marker-routing/v1',
+        settingsRoot: sourceRoot.relativize(settingsRoot).toString(),
+        coordinates: coordinates,
+        existingPortal: 'https://plugins.gradle.org/m2/',
+        repositoryEndpointsChanged: false, repositoryOrderChanged: false,
+        pluginVersionsChanged: false, projectRepositoriesChanged: false,
+        filteredRepositories: []
+    ]
+    gradle.ext.mouseKotlinMarkerRoutingPolicy = policy
+    settings.pluginManagement.repositories.withType(MavenArtifactRepository).all { repository ->
+        def endpoint = repository.url.toString()
+        if (filteredRepositories.contains(endpoint)) {
+            repository.content {
+                coordinates.each { coordinate ->
+                    excludeVersion(coordinate.group, coordinate.name, coordinate.version)
+                }
+            }
+            policy.filteredRepositories.add(endpoint)
+            println('MOUSE_KOTLIN_MARKER_ROUTE ' + JsonOutput.toJson([
+                settingsRoot: policy.settingsRoot, repository: endpoint,
+                excludedCoordinates: coordinates
+            ]))
+        }
+    }
+}

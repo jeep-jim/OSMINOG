@@ -110,6 +110,7 @@ def child_env(extra=None):
                 "MOZ_ANDROID_FAT_AAR_ARMEABI_V7A", "MOZ_ANDROID_FAT_AAR_ARM64_V8A", "MOZ_ANDROID_FAT_AAR_X86_64",
                 "GRADLE_FLAGS", "GITHUB_TOKEN", "GH_TOKEN", "ACTIONS_RUNTIME_TOKEN"):
         env.pop(key, None)
+    env["GRADLE_FLAGS"] = "--init-script " + shlex.quote(str(RECIPE / "kotlin-marker.init.gradle"))
     env.update(MOUSE_GECKO_RECIPE=str(RECIPE), MOZ_BUILD_DATE=build_id(), GIT_TERMINAL_PROMPT="0",
                MOZCONFIG=str(RECIPE / ("fat.mozconfig" if abi() == "fat" else "native.mozconfig")))
     if abi() == "fat":
@@ -514,7 +515,7 @@ def dependencies(source, state, evidence):
                 break
             row["backoffSeconds"] = backoff
             print("Retrying the same Kotlin DSL 6.7.6 marker resolution after " + str(backoff)
-                  + " seconds; original failure retained, underlying HTTP cause unproved", flush=True)
+                  + " seconds; original failure and HTTP diagnostics retained", flush=True)
             time.sleep(backoff)
         if failure is not None:
             raise failure
@@ -528,7 +529,8 @@ def dependencies(source, state, evidence):
                   "maximumAttempts": 3, "attemptCount": len(attempts), "attempts": attempts,
                   "logBytes": sum(row["log"]["bytes"] for row in attempts if row["log"]),
                   "wrapperFailure": None if failure is None else type(failure).__name__,
-                  "pluginVersionsChanged": False, "repositoriesChanged": False})
+                  "pluginVersionsChanged": False, "repositoriesChanged": True,
+                  "repositoryEndpointsChanged": False, "repositoryFiltersChanged": True})
 
 
 def stage(source, state, evidence):

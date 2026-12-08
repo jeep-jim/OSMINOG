@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-Меню c10:4 viewport PASS.8fc:x86 runner lost,2ARM pending. Новый whole build:j1/swap16GiB/checkpoints; canary PASS. [Статус](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md).24/signed662→663/publish pending.
+Меню c10:4 viewport PASS.3b:ARM64 HTTP429; новый exact-plugin filter, Gradle fixture PASS. Whole build pending. [Статус](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md).24/signed662→663/publish pending.
 
 ## Android62 — опубликован
 

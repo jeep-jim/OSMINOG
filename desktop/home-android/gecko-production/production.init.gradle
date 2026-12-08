@@ -3,8 +3,8 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.publish.maven.MavenPublication
 import java.security.MessageDigest
 
-// Only the pinned producer's configured Gecko project. No repository, plugin,
-// dependency version, compiler, native stripping or consumer settings change.
+// Only the pinned producer's configured Gecko project. The separate exact
+// Kotlin marker routing filter preserves endpoints, versions and native compiler policy.
 if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
     System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG' ||
     System.getenv('GITHUB_REF') != 'refs/heads/mouse/android63-gecko-production') {
@@ -56,12 +56,23 @@ gradle.beforeProject { gecko ->
                 }
             }
             if (rows.isEmpty()) throw new GradleException('No external dependency artifacts resolved')
+            if (!gradle.extensions.extraProperties.has('mouseKotlinMarkerRoutingPolicy')) {
+                throw new GradleException('Exact Kotlin marker routing was not registered')
+            }
+            def routing = gradle.ext.mouseKotlinMarkerRoutingPolicy
+            if (routing.schema != 'mouse-gecko-kotlin-marker-routing/v1' ||
+                routing.settingsRoot != '' ||
+                routing.filteredRepositories != ['https://maven.google.com/', 'https://repo.maven.apache.org/maven2/']) {
+                throw new GradleException('Exact root plugin repository routing missing')
+            }
             def destination = new File(System.getenv('MOUSE_GECKO_EVIDENCE'), 'gradle-dependencies.json')
             if (destination.exists()) throw new GradleException('Dependency evidence already exists')
             destination.setText(JsonOutput.prettyPrint(JsonOutput.toJson([
                 schema: 'mouse-gecko-production-dependency-preflight/v1', buildId: buildId,
                 dependenciesResolved: true, nativeCompilationPerformed: false,
-                repositoriesChanged: false, pluginVersionsChanged: false, artifacts: rows
+                repositoriesChanged: true, repositoryEndpointsChanged: false,
+                repositoryFiltersChanged: true, pluginVersionsChanged: false,
+                pluginRoutingPolicy: routing, artifacts: rows
             ])) + '\n', 'UTF-8')
         }
     }
