@@ -1,0 +1,308 @@
+{
+  "schema": "mouse65-source16-original-evidence/v1",
+  "source": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "runId": 48023281778,
+  "attempt": 1,
+  "wholeSourceAccepted": false,
+  "candidateSealed": false,
+  "published": false,
+  "files": [
+    {
+      "name": "run.json",
+      "size": 11886,
+      "sha256": "7a103c9fdfdd048f7327fd40ce093fe289f7c1b31faeaa2e1110fd924c70c93f",
+      "originalPath": "/mouse65-artifacts/source16/run.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "jobs.json",
+      "size": 16775,
+      "sha256": "3136c4045008ac29010ab90249bd38d7f5b3b02e1998b0789c1d940a8f98a6e0",
+      "originalPath": "/mouse65-artifacts/source16/jobs.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "artifacts.json",
+      "size": 5102,
+      "sha256": "dc2b83bb71a7a411689b099586a170cd1f2fd5791a19ee0c88c0ad5ee8f00f2d",
+      "originalPath": "/mouse65-artifacts/source16/artifacts.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "native-members.json",
+      "size": 63788,
+      "sha256": "ec62edb36b94628d8fd9a38cdede7e6aa2e1635efcc5dbf711eb13feb46c74d6",
+      "originalPath": "/mouse65-artifacts/source16/native-members.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "native-verification.json",
+      "size": 434,
+      "sha256": "93cceb944407781dbda1887d7e0a931362e34c74354aef09a9b6418c4bf79a75",
+      "originalPath": "/mouse65-artifacts/source16/native-verification.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "native-job-147334010080.log",
+      "size": 321867,
+      "sha256": "6982195a61bbe99d5428f010c91f7ee55f23e97de1cc5543ff7d169858ea386f",
+      "originalPath": "/mouse65-artifacts/source16/native-job-147334010080.log",
+      "byteExactCopy": true
+    },
+    {
+      "name": "public-independent-review.json",
+      "size": 3074,
+      "sha256": "9f6e6b61f66942c6b5562ed114c0c19a4453d91d78fd778555c736c8f387c482",
+      "originalPath": "/tmp/mouse65-source16-acceptance/public-independent-review.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "public-members.json",
+      "size": 210,
+      "sha256": "8c530c1d097c0043664750aa2dbea662ac339c4383758f9deb88c0058b3fdd04",
+      "originalPath": "/tmp/mouse65-source16-acceptance/public-readiness-members.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "renderer-independent.json",
+      "size": 62542,
+      "sha256": "abce654f231c05cda44114e4ea5a94c05758e0c0b950ab7d2364844e5a434912",
+      "originalPath": "/tmp/mouse65-source16-acceptance/renderer-independent.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "renderer-independent-review.json",
+      "size": 11084,
+      "sha256": "3e45c952bbddcce3e25acf6ed50a28b5565eb650cbaf31ca4dc57823ef2b7e7f",
+      "originalPath": "/tmp/mouse65-source16-acceptance/renderer-independent-review.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "renderer-members.json",
+      "size": 72526,
+      "sha256": "b5f772a84f1b1ecb53a0acad5844a12a36cdbfb6c6e4a036acd5e823101b96d7",
+      "originalPath": "/tmp/mouse65-source16-acceptance/ui-contracts-members.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "ui-components-independent-review.json",
+      "size": 25852,
+      "sha256": "86899cafee97cdc65fc0b2169f813caed2f8e09cf0663ba5378bfd18c57561fb",
+      "originalPath": "/mouse65-artifacts/source16/early-ui/components-independent-review.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "ui-inventory-first-refusal.json",
+      "size": 761,
+      "sha256": "8e4c2ebc56878e929f1bb2c7ab2fb270fa91843c2d6eaf860366160283f84840",
+      "originalPath": "/mouse65-artifacts/source16/early-ui/inventory-first-refusal.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "ui-members.json",
+      "size": 27231,
+      "sha256": "f20b443cf4b7a7eae272e9eb0b5b5766a838d8055abd47c6937858503c7df934",
+      "originalPath": "/mouse65-artifacts/source16/early-ui/members.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "ui-archive-verification.json",
+      "size": 1278,
+      "sha256": "3bacc00ead1a1355f71460fda847eed365a6de47e7c2e03ca4e4dba25e5e0d81",
+      "originalPath": "/mouse65-artifacts/source16/early-ui/verification.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "ui-root-inventory-tests.log",
+      "size": 1002,
+      "sha256": "adb33bf73405df31956a0d2459e10deeac472e3a72a5158b18cf48e634ff13c1",
+      "originalPath": "/mouse65-artifacts/source16/root-inventory-review.log",
+      "byteExactCopy": true
+    },
+    {
+      "name": "notebook-diagnosis.json",
+      "size": 23701,
+      "sha256": "5f2afbec54b464e3f8d8af23cf8d88c806eb8d65e24a55f8821b99fd07077f5e",
+      "originalPath": "/tmp/mouse65-source16-notebook-failure/diagnosis.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "notebook-source-binding.json",
+      "size": 1610,
+      "sha256": "7e0d8b19a1690001cb1b3f08b06f4bc7240caeaca41bf2e00a5e00dd8196ca5b",
+      "originalPath": "/tmp/mouse65-source16-notebook-failure/source-binding.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "notebook-original-verification.json",
+      "size": 29466,
+      "sha256": "78b0d21817c2a8f609ebb04d937f805650a627e7057448c001d39c9b4b0aac9f",
+      "originalPath": "/tmp/mouse65-source16-notebook-failure/verification.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "notebook-native-menu-original.json",
+      "size": 19894,
+      "sha256": "af3bb67f611efe7de7f7b2fe0d4fbbda7e558a2eaa6b90ccaca354ac478264e0",
+      "originalPath": "/tmp/mouse65-source16-notebook-failure/files/native-menu-capture65.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "notebook-capture-original.json",
+      "size": 410242,
+      "sha256": "dab88b5838bc847479c45d5e2f3d12ebd352e37feb067e58dd9c46ee58360854",
+      "originalPath": "/tmp/mouse65-source16-notebook-failure/files/capture-preservation65.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-review.md",
+      "size": 5253,
+      "sha256": "682115d7ec5edf3fc009d47c97f0bbed5041f343e25f37fc0f6de752270f6cab",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/README.md",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-independent-component-review.json",
+      "size": 6857,
+      "sha256": "2be0496ec48baef77f53483b83c18d2521d0681bb4e54708d042778b87de07de",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/independent-component-review.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-members.json",
+      "size": 9864,
+      "sha256": "f1f638e5655b11da002e20488d91ac4481eaed5f2d9fa399db8a226a3c08bebc",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/members.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-archive-verification.json",
+      "size": 642,
+      "sha256": "0fa95436815c19aedba64daabdb63a8cf451bdb39c29b74010c7347d73d6e6ac",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/archive-verification.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-fullscreen-original.json",
+      "size": 650401,
+      "sha256": "7905acb8ee6f2ff6ef69c13e6316ab16a8c5e8dd68de0775a289eb856074f594",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/files/mouse665-fullscreen.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-write-failure.json",
+      "size": 1335,
+      "sha256": "b278ce66c94f79150719cd62482e6152200043fbd4cf923b469f6de24aea4ed2",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/files/owner-write-failure.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-sidebar-mismatches.json",
+      "size": 20335,
+      "sha256": "5139fea32ca12f445c7ddf630079eaf0d7d464a358739cfc4f25d23936faee27",
+      "originalPath": "/tmp/mouse65-source16-owner-failure/sidebar-mismatches.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-sidebar-independent-premul.json",
+      "size": 11791,
+      "sha256": "bb1ca4772dae73ba07236cfb6cca31068a62e6404930ec3fe297f05307051d42",
+      "originalPath": "/tmp/mouse65-source16-sidebar-premul-review.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "owner-sidebar-premul-replay.py",
+      "size": 7290,
+      "sha256": "51b81e1fbf48575fd1b80289bc1a5246c5f30029b7f72870a1ba6a7794b5904d",
+      "originalPath": "/tmp/mouse65-source16-sidebar-premul-review.py",
+      "byteExactCopy": true
+    },
+    {
+      "name": "signed65-original.json",
+      "size": 4684,
+      "sha256": "fcdcf8da7ccc6a37a17b0460cf3c59fa5d9ee0af46c27db4a2ffec6f62ca8071",
+      "originalPath": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade65.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "signed-upgrade-original.json",
+      "size": 7811,
+      "sha256": "3e18d88351d709849f7fa322e53c39a6c28510f89e41bdaa9d527b24f89ef4b0",
+      "originalPath": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account665-upgrade.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "signed-upgrade-keychain.json",
+      "size": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3",
+      "originalPath": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade-keychain.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "signed65-startup-app.log",
+      "size": 447,
+      "sha256": "ec880634d49f7b411c9514c6eda7f971f5b0d92cc98934ccc26270cd2ae1f586",
+      "originalPath": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade65-signed-read-app.log",
+      "byteExactCopy": true
+    },
+    {
+      "name": "signed65-startup.sample.txt",
+      "size": 250637,
+      "sha256": "932538242d21dadc53ac233a8de636c851f60bcd88ffe8e5e234089ef5290d2e",
+      "originalPath": "/mouse65-artifacts/source16/precheck/macos/upgrades/account64/account-upgrade65-signed-read-startup.sample.txt",
+      "byteExactCopy": true
+    },
+    {
+      "name": "keychain-readonly-review.json",
+      "size": 14364,
+      "sha256": "b23fa5940b6437eead0390b8025d12bad2a65407dd400365ed6ef6d53ed33336",
+      "originalPath": "/mouse65-artifacts/source16/keychain-readonly-review.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "native-menu-observer-checkpoint.json",
+      "size": 2853,
+      "sha256": "39445c15c3e66c7fd36e563980d83fbdbe9e9a3919f56ae5629f9ea55c158a3a",
+      "originalPath": "/mouse65-artifacts/source17-native-menu-validation/checkpoint.json",
+      "byteExactCopy": true
+    },
+    {
+      "name": "native-menu-observer-focused.log",
+      "size": 1535,
+      "sha256": "eb3ee74ef9408e883b41c9dcf3f2d272f6018cf6f4a5d4e90c71d443a132adfa",
+      "originalPath": "/mouse65-artifacts/source17-native-menu-validation/focused.log",
+      "byteExactCopy": true
+    },
+    {
+      "name": "native-menu-observer-original-negative.log",
+      "size": 5753,
+      "sha256": "1b5d8e61051a743b46344eb4421fcfcfca2ac9919c1ba8f8b5b1bb382e372fde",
+      "originalPath": "/mouse65-artifacts/source17-native-menu-validation/original-negative.log",
+      "byteExactCopy": true
+    }
+  ],
+  "externalOriginalReports": [
+    {
+      "name": "ui-installed-write.json",
+      "size": 30989849,
+      "sha256": "f7fd7acca5a3c036ce29d0170613df8530f24edb4acb6ca6d6a6029df682d4aa",
+      "originalPath": "/mouse65-artifacts/source16/early-ui/files/installed-write.json",
+      "retainedOriginal": true,
+      "includedInGitEvidenceDirectory": false,
+      "artifactId": 16151474797,
+      "archiveMember": "installed-write.json",
+      "reason": "Large original report with embedded raw paint bytes retained in the complete original archive and verified extraction."
+    },
+    {
+      "name": "ui-installed-read.json",
+      "size": 26673009,
+      "sha256": "3c66fd3a3d00c49c94ad661676eff07643abbd733cd73ccdfa2f48b424b900bf",
+      "originalPath": "/mouse65-artifacts/source16/early-ui/files/installed-read.json",
+      "retainedOriginal": true,
+      "includedInGitEvidenceDirectory": false,
+      "artifactId": 16151474797,
+      "archiveMember": "installed-read.json",
+      "reason": "Large original report with embedded raw paint bytes retained in the complete original archive and verified extraction."
+    }
+  ]
+}

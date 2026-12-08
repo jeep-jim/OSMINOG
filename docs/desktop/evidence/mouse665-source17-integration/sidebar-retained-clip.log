@@ -1,0 +1,16 @@
+test_acquisition_must_be_bracketed_by_the_same_real_mask (test_mouse665_window_clip.NativeWindowClip.test_acquisition_must_be_bracketed_by_the_same_real_mask) ... ok
+test_actual_and_reference_footprints_both_constrain_fractional_native_mapping (test_mouse665_window_clip.NativeWindowClip.test_actual_and_reference_footprints_both_constrain_fractional_native_mapping) ... ok
+test_boolean_and_float_integer_aliases_cannot_satisfy_native_identifiers (test_mouse665_window_clip.NativeWindowClip.test_boolean_and_float_integer_aliases_cannot_satisfy_native_identifiers) ... ok
+test_context_identifiers_and_display_scale_reject_boolean_aliases (test_mouse665_window_clip.NativeWindowClip.test_context_identifiers_and_display_scale_reject_boolean_aliases) ... ok
+test_geometry_refuses_foreign_or_unsupported_native_observations (test_mouse665_window_clip.NativeWindowClip.test_geometry_refuses_foreign_or_unsupported_native_observations) ... ok
+test_independent_original_pixels_have_exactly_the46_partial_corner_footprints (test_mouse665_window_clip.NativeWindowClip.test_independent_original_pixels_have_exactly_the46_partial_corner_footprints) ... ok
+test_modified_png_is_refused_even_when_its_hash_or_whole_display_crop_is_updated (test_mouse665_window_clip.NativeWindowClip.test_modified_png_is_refused_even_when_its_hash_or_whole_display_crop_is_updated) ... ok
+test_original_source14_bytes_and_rejection_are_retained (test_mouse665_window_clip.NativeWindowClip.test_original_source14_bytes_and_rejection_are_retained) ... ok
+test_reported_pixel_counts_and_geometry_are_independently_checked (test_mouse665_window_clip.NativeWindowClip.test_reported_pixel_counts_and_geometry_are_independently_checked) ... ok
+test_shell_png_and_theme_cannot_be_substituted (test_mouse665_window_clip.NativeWindowClip.test_shell_png_and_theme_cannot_be_substituted) ... ok
+test_zero_radius_fullscreen_cannot_exclude_any_original_corner_pixels (test_mouse665_window_clip.NativeWindowClip.test_zero_radius_fullscreen_cannot_exclude_any_original_corner_pixels) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 8.245s
+
+OK

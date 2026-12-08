@@ -80,7 +80,7 @@ module.exports=async function fullscreenSmoke(ctx){
  for(const key of ['source','execution','package','installed'])assert.ok(config[key]&&typeof config[key]==='object','Installed binding '+key+' is required');
  const output=config.output,previousCwd=process.cwd(),filename='mouse665-fullscreen.json',facts={schema:1,version:app.getVersion(),mode:'write',fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,pid:process.pid,profile:config.profile,source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:Date.now(),passed:false,cases:[],nativeInputs:[],captures:[],events:[],tabs:{},sidebar:{},limitations:['Owned local site, video and design fixtures; no live Figma account was exercised','Physical user device verification remains separate']};
  const native=ctx.nativeInput||(process.platform==='darwin'?require('./mouse-native-menu.node'):require('./mouse-windows-input.cjs').createWindowsInput());
- let fixture,server,newInternal='',failure,cleaned=false;const listeners=[];
+ let fixture,server,newInternal='',failure,cleaned=false,sidebarUnderlay=null,sidebarSource=null;const listeners=[];
  const save=()=>fs.writeFile(path.join(output,filename),JSON.stringify(facts,null,2)+'\n',{mode:0o600});
  const listen=(emitter,event,handler)=>{emitter.on(event,handler);listeners.push(()=>emitter.removeListener(event,handler));};
  try{
@@ -116,6 +116,11 @@ module.exports=async function fullscreenSmoke(ctx){
    for await(const sequence of captureAttempts(begin)){
     const windowClip=process.platform==='darwin'?{startedAt:Date.now(),before:native.testWindowClip()}:null;
     assert.deepEqual(win.getContentBounds(),contentBounds);const reference=regions.length?await bounded(staticShellReadback(win.webContents,{windowCapture:process.platform==='win32'?{win,regions:[...regions,{label:'current theme',bounds:background.bounds}]}:null}),3500,'665 shell reference'):null;
+    let composition=null;
+    if(name==='sidebar-preview'&&sidebarUnderlay){
+     const state=await bounded(sidebarUnderlay.snapshot(true),1500,'665 current sidebar underlay owners'),samples=sidebarUnderlay.alphaSamples(reference,regions,contentBounds,sidebarSource.receipt.mapping,sidebarSource.clip,state);
+     composition={samples,referenceBitmapSha256:sha256(reference.data),before:await bounded(sidebarUnderlay.readGuests(samples,'before',sequence),1500,'665 current before-candidate guest paint')};
+    }
     if(windowClip)windowClip.acquisitionStartedAt=Date.now();
     const frame=await bounded(globalCapture.acquire(display),4500,'665 actual OS display');assert.equal(frame.kind,'screen');assert.ok(frame.backend);
     if(windowClip){windowClip.acquisitionCompletedAt=Date.now();windowClip.after=native.testWindowClip();windowClip.completedAt=Date.now();}
@@ -125,12 +130,29 @@ module.exports=async function fullscreenSmoke(ctx){
     const screenPixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},geometry=screenCropGeometry(display.bounds,contentBounds,screenPixelSize),image=nativeImage.createFromBuffer(full).crop(geometry.cropPixels),png=image.toPNG({scaleFactor:1}),pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)},bitmap=image.toBitmap({scaleFactor:1});
     const points=expectedRGB?[[3,3],[contentBounds.width/2,3],[contentBounds.width-4,3],[3,contentBounds.height/2],[contentBounds.width-4,contentBounds.height/2],[3,contentBounds.height-4],[contentBounds.width/2,contentBounds.height-4],[contentBounds.width-4,contentBounds.height-4]].map(([x,y])=>({cssPoint:{x,y},expectedRGB,tolerance:3})):[];
     const probes=[...points,...extraProbes].map(probe=>{const x=Math.floor(geometry.mapping.originX+probe.cssPoint.x*geometry.mapping.scaleX),y=Math.floor(geometry.mapping.originY+probe.cssPoint.y*geometry.mapping.scaleY);assert.ok(x>=0&&y>=0&&x<pixelSize.width&&y<pixelSize.height);const at=(y*pixelSize.width+x)*4;return{...probe,x,y,actualRGBA:[bitmap[at+2],bitmap[at+1],bitmap[at],bitmap[at+3]]};});
-    const match=reference?nativeStaticFrameMatch({reference,candidate:{...pixelSize,data:bitmap},viewport:{width:contentBounds.width,height:contentBounds.height},mapping:geometry.mapping,regions,background,windowClip:clipGeometry}):null;
-    const accepted=(!match||match.accepted)&&probes.every(probe=>probe.actualRGBA[3]===255&&probe.actualRGBA.slice(0,3).every((channel,i)=>Math.abs(channel-probe.expectedRGB[i])<=probe.tolerance));attempts.push({sequence,elapsedMs:performance.now()-begin,accepted,match,...(windowClip?{windowClip}:{})});last={full,png,reference,screenPixelSize,pixelSize,...geometry,probes,backend:frame.backend,match,windowClip};if(accepted)break;
+    let observedUnderlay=null;
+    let match=null;
+    try{
+     if(composition){
+      assert.deepEqual(clipGeometry,sidebarSource.clip);assert.deepEqual(geometry.mapping,sidebarSource.receipt.mapping);assert.deepEqual(pixelSize,sidebarSource.receipt.pixelSize);
+      composition.after=await bounded(sidebarUnderlay.readGuests(composition.samples,'after',sequence),1500,'665 current after-candidate guest paint');
+      observedUnderlay=sidebarUnderlay.validatePaint(sidebarSource.bitmap,composition.before.images,composition.after.images,composition.samples,composition.before.before,clipGeometry.backingScaleFactor);
+      composition=await sidebarUnderlay.publish(composition);
+     }
+     match=reference?nativeStaticFrameMatch({reference,candidate:{...pixelSize,data:bitmap},viewport:{width:contentBounds.width,height:contentBounds.height},mapping:geometry.mapping,regions,background,windowClip:clipGeometry,underlay:observedUnderlay}):null;
+    }catch(error){
+     if(sidebarUnderlay&&name==='sidebar-preview'){
+      const failed='mouse665-fullscreen-sidebar-underlay-failure';await fs.writeFile(failed+'-display.png',full);await fs.writeFile(failed+'-shell.png',reference.png);await fs.writeFile(failed+'.png',png);
+      facts.underlayFailure={error:String(error?.message||error),diagnostics:sidebarUnderlay.diagnostics(),files:[failed+'.png',failed+'-display.png',failed+'-shell.png'].map((filename,i)=>({filename,sha256:sha256([png,full,reference.png][i])}))};await save();
+     }
+     throw error;
+    }
+    const accepted=(!match||match.accepted)&&probes.every(probe=>probe.actualRGBA[3]===255&&probe.actualRGBA.slice(0,3).every((channel,i)=>Math.abs(channel-probe.expectedRGB[i])<=probe.tolerance));attempts.push({sequence,elapsedMs:performance.now()-begin,accepted,match,...(windowClip?{windowClip}:{})});last={full,png,reference,screenPixelSize,pixelSize,...geometry,probes,backend:frame.backend,match,windowClip,composition};if(accepted)break;
    }
    assert.ok(last);const file='mouse665-fullscreen-'+name+'.png',displayFile=file.replace('.png','-display.png');await fs.writeFile(file,last.png);await fs.writeFile(displayFile,last.full);
    const row={filename:file,sha256:sha256(last.png),displayFilename:displayFile,displaySha256:sha256(last.full),source:'globalCapture.acquire(display)',kind:'screen',backend:last.backend,pid:process.pid,display:{id:display.id,bounds:display.bounds,workArea:display.workArea,scaleFactor:display.scaleFactor},contentBounds,screenPixelSize:last.screenPixelSize,pixelSize:last.pixelSize,cropPixels:last.cropPixels,mapping:last.mapping,probes:last.probes,attempts,parking,...(last.windowClip?{windowClip:last.windowClip}:{})};
    if(last.reference){const referenceFile=file.replace('.png','-shell.png');await fs.writeFile(referenceFile,last.reference.png);row.shell={filename:referenceFile,sha256:sha256(last.reference.png),source:last.reference.source,regions,background,match:last.match};}
+   if(last.composition)row.underlay=last.composition;
    facts.captures.push(row);await save();assert.equal(attempts.at(-1).accepted,true,'Actual OS pixels show the current fullscreen page or Mouse controls');return file;
   }
   const shellRegion=selector=>js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();return{label:${JSON.stringify(selector)},bounds:{x:r.x,y:r.y,width:r.width,height:r.height}}})()`);
@@ -202,6 +224,7 @@ module.exports=async function fullscreenSmoke(ctx){
   finally{assert.equal(await native.testMouse(to.x,to.y,2),true);}
   await until(()=>js(`MouseTest.model.slots.p1===${JSON.stringify(dragId)}&&!MouseTest.model.swapDrag`),'native header drag places the same tab');await fixture.frame();drag.to=to;drag.events=await js('__mouse665Drag.events');await js('__mouse665Drag.dispose();delete globalThis.__mouse665Drag');for(const type of ['pointerdown','pointermove','pointerup'])assert.ok(drag.events.some(event=>event.type===type&&event.trusted&&(type!=='pointerdown'||event.matches)));drag.after=await identities();retained(drag.before,drag.after);drag.placed=await js('({tree:MouseTest.model.tree,slots:MouseTest.model.slots})');assert.deepEqual(drag.placed.tree,room.tree);for(const pane of L.leaves(room.tree).slice(1))assert.equal(drag.placed.slots[pane],room.slots[pane]);
   facts.tabs.grid=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.grid,12,{single:false});assert.deepEqual([...browser.tabs.keys()],hundredIds);drag.passed=true;
+  if(process.platform==='darwin'){await park();sidebarUnderlay=require('./mouse-665-sidebar-underlay.cjs').createSidebarUnderlay({win,browser,fixture,records,globalCapture,native,screen,nativeImage,output,fixtureOrigin:facts.fixtureOrigin});sidebarSource=await sidebarUnderlay.prepare();facts.sidebar.underlay=sidebarSource.receipt;await save();}
   facts.sidebar.openInput=await click('#room-tabs-button');await until(()=>js('document.querySelector("#room-tabs-panel").open'),'outside room drawer opens');await fixture.frame();facts.sidebar.before=await js(`(${drawerReadback.toString()})()`);assertDrawer(facts.sidebar.before);
   const imageSelector='.room-tab-row[data-tab="'+previewRecord.id+'"] .room-tab-image';
   await until(()=>js(`document.querySelector(${JSON.stringify(imageSelector)})?.naturalWidth>0`),'cached previously visible outside-page preview');
@@ -217,7 +240,7 @@ module.exports=async function fullscreenSmoke(ctx){
   assert.deepEqual([...browser.tabs.keys()],hundredIds.filter(id=>id!==last.id));for(const [id,old]of hundredPages)if(id!==last.id){const current=browser.get(id);assert.equal(current,old.page);assert.equal(current.view.webContents,old.wc);assert.equal(current.view.webContents.getURL(),old.url);assert.equal(current.navigationEpoch||0,old.epoch);}facts.sidebar.identitiesAfter=nativeIdentities();facts.sidebar.exactlyOneClosed=true;facts.sidebar.after=await js(`(${drawerReadback.toString()})()`);assert.equal(facts.sidebar.after.rows.length,facts.sidebar.before.rows.length-1);await press('ESC');
   for(const [id,old]of originalPages){const current=browser.get(id);assert.equal(current,old.page);assert.equal(current.view.webContents,old.wc);assert.equal(current.view.webContents.getURL(),old.url);assert.equal(current.navigationEpoch||0,old.epoch);}facts.originalPagesPreserved=true;
   facts.cleanup=await fixture.cleanup();cleaned=true;facts.originalPagesAfter=nativeIdentities();assert.deepEqual(facts.originalPagesAfter,facts.originalPages);await closeFixtureServer(server);server=null;facts.passed=true;facts.completedAt=Date.now();await save();console.log('MOUSE_665_FULLSCREEN_PASS');
- }catch(error){failure=error;facts.error={name:error.name,message:error.message,stack:error.stack};await save().catch(()=>{});}
+ }catch(error){failure=error;facts.error={name:error.name,message:error.message,stack:error.stack};if(sidebarUnderlay)facts.underlayDiagnostics=sidebarUnderlay.diagnostics();await save().catch(()=>{});}
  finally{
   for(const remove of listeners)remove();
   if(win.mouseHtmlFullscreen?.active)await win.mouseHtmlFullscreen.requestExit().catch(()=>{});

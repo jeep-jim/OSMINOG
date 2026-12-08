@@ -1,0 +1,253 @@
+{
+  "receiptSHA256": "6e6102f9438ff948a9e808c50edd4d4974220a1983267151b38dd342a1470944",
+  "head": "14ad3c0431633f6bcd644d94c8f11b023e2a664c",
+  "headAfter": "14ad3c0431633f6bcd644d94c8f11b023e2a664c",
+  "passed": true,
+  "seconds": 213.637,
+  "node": {
+    "tests": 1376,
+    "pass": 1376,
+    "fail": 0,
+    "skipped": 0
+  },
+  "python": {
+    "tests": 372,
+    "logs": 11
+  },
+  "counts": [
+    {
+      "name": "account65-contracts.log",
+      "kind": "node",
+      "tests": 151,
+      "pass": 151,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "avatar-contracts.log",
+      "kind": "node",
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "avatar-pixel-contracts.log",
+      "kind": "python",
+      "tests": 7,
+      "passed": true
+    },
+    {
+      "name": "capture-reader-contracts.log",
+      "kind": "python",
+      "tests": 10,
+      "passed": true
+    },
+    {
+      "name": "controls-reader-contracts.log",
+      "kind": "python",
+      "tests": 17,
+      "passed": true
+    },
+    {
+      "name": "document-contracts.log",
+      "kind": "node",
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "document-reader-contracts.log",
+      "kind": "python",
+      "tests": 3,
+      "passed": true
+    },
+    {
+      "name": "editing-tools-contracts.log",
+      "kind": "node",
+      "tests": 140,
+      "pass": 140,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "gesture65-contracts.log",
+      "kind": "node",
+      "tests": 127,
+      "pass": 127,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "glass-capture-contracts.log",
+      "kind": "node",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "glass-persistence-contracts.log",
+      "kind": "node",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "identity65-contracts.log",
+      "kind": "node",
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "input-anchor-contracts.log",
+      "kind": "node",
+      "tests": 88,
+      "pass": 88,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "input-typing-reader-contracts.log",
+      "kind": "python",
+      "tests": 7,
+      "passed": true
+    },
+    {
+      "name": "library-thumbnail-contracts.log",
+      "kind": "node",
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "material-fixture-contracts.log",
+      "kind": "python",
+      "tests": 25,
+      "passed": true
+    },
+    {
+      "name": "native-entrypoint-contracts.log",
+      "kind": "python",
+      "tests": 9,
+      "passed": true
+    },
+    {
+      "name": "native-pointer-contracts.log",
+      "kind": "node",
+      "tests": 69,
+      "pass": 69,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "notebook-contracts.log",
+      "kind": "node",
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "owner65-contracts.log",
+      "kind": "node",
+      "tests": 85,
+      "pass": 85,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "page-theme-contracts.log",
+      "kind": "node",
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "public-policy65-contracts.log",
+      "kind": "python",
+      "tests": 11,
+      "passed": true
+    },
+    {
+      "name": "release65-readers.log",
+      "kind": "python",
+      "tests": 250,
+      "passed": true
+    },
+    {
+      "name": "renderer-reader-contracts.log",
+      "kind": "python",
+      "tests": 12,
+      "passed": true
+    },
+    {
+      "name": "room-capacity65-contracts.log",
+      "kind": "node",
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "search-account.log",
+      "kind": "node",
+      "tests": 44,
+      "pass": 44,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "start-page.log",
+      "kind": "node",
+      "tests": 50,
+      "pass": 50,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "theme-temperature65-contracts.log",
+      "kind": "node",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ui-contracts.log",
+      "kind": "node",
+      "tests": 272,
+      "pass": 272,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "update-driver.log",
+      "kind": "node",
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "update65-driver.log",
+      "kind": "node",
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "name": "upgrade-contracts.log",
+      "kind": "python",
+      "tests": 21,
+      "passed": true
+    }
+  ]
+}

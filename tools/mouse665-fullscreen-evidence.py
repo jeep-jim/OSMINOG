@@ -20,6 +20,7 @@ def load(name):
 E = load('mouse665-owner-evidence.py')
 P = load('mouse-631-acceptance.py')
 C = load('mouse665-window-clip-evidence.py')
+U = load('mouse665-sidebar-underlay-evidence.py')
 need, read, regular, number = E.need, E.read, E.regular, E.number
 CASES = ('website', 'video-escape', 'design-in-window-fullscreen', 'design-in-pane-fullscreen')
 CORNERS = ((213, 47, 71), (42, 146, 81), (47, 103, 209), (225, 158, 38))
@@ -82,9 +83,9 @@ def shell_pixels(directory, capture, native, label, clip):
         for y in range(top, bottom):
             for x in range(left, right):
                 actual = point(mapping, {'x': (x + .5) / sx, 'y': (y + .5) / sy})
-                yield P.pixel(reference, x, y), P.pixel(native, *actual), C.fully_visible(clip, x, y, sx, sy, actual, mapping)
+                yield P.pixel(reference, x, y), P.pixel(native, *actual), C.fully_visible(clip, x, y, sx, sy, actual, mapping), (x, y)
     total, solid = 0, 0
-    for expected, actual, visible in scan(background.get('bounds')):
+    for expected, actual, visible, _point in scan(background.get('bounds')):
         need(visible, 'opaque current theme witness intersects the native clipped edge')
         total += 1
         if P.close_rgba(expected, colors + [255], 2):
@@ -93,12 +94,16 @@ def shell_pixels(directory, capture, native, label, clip):
     if foreground:
         need(background.get('source') == 'computed opaque settings heading' and background.get('selector') == '#settings-dialog > header strong', 'invalid foreground theme witness')
     need(solid >= max(16, math.ceil(total / (16 if foreground else 4))), 'current shell has not actually painted the theme')
+    composition = U.verify(directory, capture, reference, clip) if label == '#room-tabs-panel' else {}
+    if label != '#room-tabs-panel':
+        need('underlay' not in capture and 'composition' not in shell.get('match', {}), 'current guest composition is limited to the sidebar alpha pixels')
     seen_expected, seen_actual = set(), set(); compared = clipped = 0
-    for expected, actual, visible in scan(region, 1):
+    for expected, actual, visible, coordinate in scan(region, 1):
         if not visible:
             clipped += 1; continue
         compared += 1
-        need(P.close_rgba(expected, actual, 2), 'actual OS pixels do not contain the current header/sidebar content')
+        target = composition[coordinate] if coordinate in composition else expected
+        need(P.close_rgba(target, actual, 2), 'actual OS pixels do not contain the current header/sidebar content')
         if len(seen_expected) < 3: seen_expected.add(tuple(expected))
         if len(seen_actual) < 3: seen_actual.add(tuple(actual))
     need(len(seen_expected) == len(seen_actual) == 3, 'native header/sidebar is a blank rectangle')
@@ -183,7 +188,7 @@ def verify_capture(directory, row, pid, name, expected=None, shell_label=None, p
         match = shell_pixels(directory, row, native, shell_label, clip)
         need(C.same(attempts[-1].get('match'), match), 'last captured OS frame and shell comparison differ')
     else:
-        need(row.get('shell') is None and attempts[-1].get('match') is None, 'fullscreen must be observed as the page alone')
+        need(row.get('shell') is None and attempts[-1].get('match') is None and 'underlay' not in row, 'fullscreen must be observed as the page alone')
     parking = row.get('parking', {})
     need(parking.get('result', {}).get('postAccess') is True and parking['result'].get('warpResult') == 0
          and all(number(parking.get('point', {}).get(key)) and number(parking.get('actual', {}).get(key))
@@ -469,6 +474,7 @@ def verify(directory, summary, owner, account):
     fitted = {'x': bounds['x'] + (bounds['width'] - preview['width'] * scale) / 2, 'y': bounds['y'] + (bounds['height'] - preview['height'] * scale) / 2,
               'width': preview['width'] * scale, 'height': preview['height'] * scale}
     need(preview.get('fitted') == fitted, 'preview does not use centered full-frame contain geometry')
+    U.bind_fullscreen(row, shot_map[sidebar['capture']])
     verify_capture(directory, shot_map[sidebar['capture']], row['pid'], 'sidebar-preview', shell_label='#room-tabs-panel', preview=preview)
     original_pages = simple_identities(row.get('originalPages')); final_pages = simple_identities(row.get('originalPagesAfter'))
     need(final_pages == original_pages and row.get('originalPagesPreserved') is True

@@ -1,0 +1,63 @@
+{
+  "schema": "mouse65-native-menu-observer-checkpoint/v1",
+  "diagnosticOnly": true,
+  "nativeRuntimeVerified": false,
+  "sourceCommit": "5f5f3ae9b9e48108b32d4b14e1a0e2809690d3ee",
+  "sourceParent": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "branch": "recover/mouse65-native-menu-observer-source17-20261208",
+  "cleanWorktree": true,
+  "productCodeChanged": false,
+  "nativeInputChanged": false,
+  "existingEditorWaitDefaultMs": 15000,
+  "deadlineChanged": false,
+  "readerChanged": false,
+  "files": {
+    "desktop/mouse-665-native-menu-capture-smoke.cjs": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b",
+    "desktop/mouse-665-native-capture-priority.test.cjs": "13458d9b1d5440154ccd17c9cf9b035ddb7a5aa6044ae0d661b8d75dca7d219a"
+  },
+  "sourceClosure": {
+    "sourceBase": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "closure": {
+      "desktop/mouse-665-native-menu-capture-smoke.cjs": {
+        "owned": true,
+        "packaged": true
+      },
+      "desktop/mouse-665-native-capture-priority.test.cjs": {
+        "owned": true,
+        "packaged": false
+      }
+    },
+    "testAlreadyInSourceWorkflow": true,
+    "newArtifactFilenames": []
+  },
+  "focused": {
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "log": "/mouse65-artifacts/source17-native-menu-validation/focused.log",
+    "sha256": "eb3ee74ef9408e883b41c9dcf3f2d272f6018cf6f4a5d4e90c71d443a132adfa"
+  },
+  "originalNegative": {
+    "source": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "helperSha256": "8fabd659d1488d91aecfbbf48f2aa8bb804f12446e6290c93d17f62d466bcc8b",
+    "tests": 10,
+    "passed": 1,
+    "failed": 9,
+    "originalFirstFrameLossExplicitlyRejected": true,
+    "log": "/mouse65-artifacts/source17-native-menu-validation/original-negative.log",
+    "sha256": "1b5d8e61051a743b46344eb4421fcfcfca2ac9919c1ba8f8b5b1bb382e372fde"
+  },
+  "originalInstalledFailure": {
+    "directory": "/tmp/mouse65-source16-notebook-failure",
+    "artifactId": 16152465465,
+    "runId": 48023281778,
+    "attempt": 1,
+    "archiveSha256": "bd9b0ded6bd695383d6d4ddfcff55ed209ece5cf691cf716b5017d11fa05e351",
+    "originalVerificationFileSha256": "78b0d21817c2a8f609ebb04d937f805650a627e7057448c001d39c9b4b0aac9f",
+    "originalSourceBindingFileSha256": "7e0d8b19a1690001cb1b3f08b06f4bc7240caeaca41bf2e00a5e00dd8196ca5b",
+    "originalDiagnosisFileSha256": "5f2afbec54b464e3f8d8af23cf8d88c806eb8d65e24a55f8821b99fd07077f5e",
+    "diagnosticConclusion": "14 DOM cases and native menu button retain source pixels; native menu shortcut times out. Source16 lacks post-input progress and cannot establish the reached stage."
+  },
+  "newArtifactFilenames": [],
+  "runtimeFollowup": "Use the unchanged installed Notebook driver and strict native-menu reader. This checkpoint adds observations only; no shortcut runtime repair or native PASS is claimed."
+}

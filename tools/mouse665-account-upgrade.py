@@ -84,7 +84,7 @@ def native_exit_facts(old, new):
             'ownedBundleEmpty': False, 'confirmedBeforeRestore': False}
 
 
-def isolated_signed_native(processes, output, facts, scenario, *, helpers=None, keychains=None):
+def isolated_signed_native(processes, output, facts, scenario, *, helpers=None, keychains=None, scope_factory=None):
     """Use real safeStorage with one disposable keychain across both packages.
 
     The existing login keychain is not unlocked or edited. A failed driver may
@@ -99,11 +99,11 @@ def isolated_signed_native(processes, output, facts, scenario, *, helpers=None, 
                                           'oldWriteInsideScope': False, 'newReadBeforeRestore': False}
     body_error = None
     try:
-        with keychains.OwnedTestKeychain(receipt) as scope:
+        with (scope_factory(receipt) if scope_factory is not None else keychains.OwnedTestKeychain(receipt)) as scope:
             scope_facts['startedAt'] = int(time.time() * 1000)
             scope.processes_started()
             try:
-                old, new = scenario()
+                old, new = scenario(scope) if scope_factory is not None else scenario()
                 scope_facts.update(oldWriteInsideScope=True, newReadBeforeRestore=True)
                 proof = facts['keychainNativeExit'] = native_exit_facts(old, new)
                 proof['ownedBundleEmpty'] = helpers.wait_mac_bundle_empty(processes)
@@ -199,6 +199,11 @@ def run(args):
     try:
         startup_observer = prepare_startup_observer(tree, root, env)
         summary['startupObserverPreparation'] = {key: value for key, value in startup_observer.items() if key != 'executable'}
+        consent_support = load('mouse665-keychain-consent.py')
+        consent_helper = consent_support.prepare(tree, root, env)
+        summary['keychainConsentPreparation'] = consent_support.public_preparation(consent_helper)
+        summary['keychainConsentPreparedAt'] = int(time.time() * 1000)
+        need(consent_helper.get('status') == 'prepared', 'Owned fixture consent preparation failed; inspect its bounded original compiler/self-test diagnostics')
         baseline = upgrade.configure_baseline('6.0.64')
         summary['baseline'] = dict(baseline)
         if args.baseline_package:
@@ -222,14 +227,36 @@ def run(args):
             return {'executableSha256': digest(executable), 'asarSha256': digest(target / 'Contents/Resources/app.asar'),
                     'nativeAddonSha256': digest(target / 'Contents/Resources/app.asar.unpacked/mouse-native-menu.node')}
 
-        def drive(mode, executable, package_fact, version, installed_fact):
+        def drive(mode, executable, package_fact, version, installed_fact, *, consent_scope=None, admission=None):
             config = {'executable': str(executable), 'profile': str(profile), 'output': str(output), 'state': str(state), 'descriptor': str(descriptor),
                       'mode': mode, 'version': version, 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed_fact,
                       'startupObserver': startup_observer}
             name = 'account-upgrade' + version.split('.')[-1]
             with (output / (name + '.log')).open('x') as stream:
-                result = subprocess.run(['node', str(tree / 'tools/mouse665-account-upgrade.cjs'), json.dumps(config)], cwd=tree, env=env,
-                                        stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+                def invoke(pipes=None):
+                    command = ['node', str(tree / 'tools/mouse665-account-upgrade.cjs'), json.dumps(config)]
+                    if pipes is None:
+                        return subprocess.run(command, cwd=tree, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+                    try:
+                        child = subprocess.Popen(command, cwd=tree, env=env, stdout=stream, stderr=subprocess.STDOUT, pass_fds=pipes.fds)
+                    finally:
+                        pipes.close_parent()
+                    try:
+                        return subprocess.CompletedProcess(command, child.wait(timeout=180))
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                        child.wait(timeout=5)
+                        raise
+                if mode == 'read':
+                    need(consent_scope is not None and version == '6.0.65', 'Generated fixture consent scope required for signed65-read')
+                    config['keychainConsent'] = consent_scope.public_config(admission)
+                    with consent_scope.material_pipe() as pipes:
+                        config['keychainConsent'].update(materialFD=pipes.material_fd, packetReadFD=pipes.packet_read,
+                                                        packetWriteFD=pipes.packet_write, pipeBinding=pipes.binding)
+                        result = invoke(pipes)
+                else:
+                    need(consent_scope is None, 'Consent must never be offered to immutable64')
+                    result = invoke()
             need(result.returncode == 0, name + ' installed fixture failed; inspect the retained sanitized log')
             raw = read(output / (name + '.json'))
             need(raw.get('ok') is True and raw.get('nativeExit') == {'code': 0, 'signal': None}, name + ' has no actual successful native exit')
@@ -246,7 +273,7 @@ def run(args):
                           'ownerSentinel': {'name': sentinel.name, 'sha256': digest(sentinel)}}
         processes = process_helpers.MacOwnedUpdateProcesses(process_config, root, {**env, 'MOUSE_TEST_PROFILE': str(profile)})
 
-        def signed_transition():
+        def signed_transition(consent_scope):
             old = drive('write', executable, {key: baseline[key] for key in ('name', 'size', 'sha256')}, '6.0.64', summary['installed64'])
             need(fixture.poll() is None, 'identity fixture exited after the predecessor')
             primary = Path(old['directory']) / 'mouse-credentials.enc'
@@ -265,10 +292,16 @@ def run(args):
             with urllib.request.urlopen(request, timeout=5) as response:
                 need(response.status == 200 and json.loads(response.read()) == {'ok': True, 'deny': True}, 'cold signed profile denial control failed')
             summary['coldNetworkDeniedAt'] = int(time.time() * 1000)
-            new = drive('read', replacement_executable, summary['package'], '6.0.65', summary['installed65'])
+            admission = {'mode': 'read', 'version': '6.0.65', 'predecessorExited': True,
+                         'predecessorPID': old['process']['pid'],
+                         'closedAt': summary['predecessorExitBeforeReplacement']['observedAt'],
+                         'replacementAt': summary['replacement']['at'], 'coldNetworkDeniedAt': summary['coldNetworkDeniedAt']}
+            new = drive('read', replacement_executable, summary['package'], '6.0.65', summary['installed65'],
+                        consent_scope=consent_scope, admission=admission)
             return old, new
 
-        isolated_signed_native(processes, output, summary, signed_transition, helpers=process_helpers)
+        isolated_signed_native(processes, output, summary, signed_transition, helpers=process_helpers,
+                               scope_factory=lambda receipt: consent_support.OwnedFixtureKeychain(receipt, helper=consent_helper, env=env))
         fixture.terminate()
         need(fixture.wait(timeout=10) == 0, 'identity fixture did not close cleanly')
         fixture = None

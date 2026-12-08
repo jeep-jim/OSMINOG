@@ -1,0 +1,715 @@
+{
+  "schema": "mouse65-native-menu-capture/v2",
+  "clock": "NSDate.timeIntervalSince1970*1000",
+  "passed": false,
+  "actualInstalled": true,
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "platform": "darwin",
+  "arch": "arm64",
+  "version": "6.0.65",
+  "pid": 31307,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134706018,
+    "sha256": "41b8d37a9a126e076381823c01b644d610461a45a19a84194e9f5a183cdc8588"
+  },
+  "installed": {
+    "executableSha256": "a1185b0ec167d74a80606d90d04f626d68d8f83fc0727d937739e00f0bc47b61",
+    "asarSha256": "8605b6884b7bdf923d2c32a83de64854091e3ac62e6ae041621d4aecdc0fbd04",
+    "nativeAddonSha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+  },
+  "rows": [
+    {
+      "scene": "layout-native",
+      "trigger": "button",
+      "target": {
+        "rect": {
+          "x": 802.71875,
+          "y": 652,
+          "width": 24,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 815,
+          "y": 694
+        }
+      },
+      "layoutTarget": {
+        "rect": {
+          "x": 112.3125,
+          "y": 652,
+          "width": 54,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 139,
+          "y": 694
+        }
+      },
+      "menu": {
+        "items": [
+          {
+            "id": "mouse-context-layout-1",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-x",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-y",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-3",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-4",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-6",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-8",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-9",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-12",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-custom",
+            "enabled": false,
+            "visible": true
+          }
+        ],
+        "shownAt": 1796720853203.101,
+        "closedAt": 1796720853911.195,
+        "shown": {
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "pid": 31307,
+          "observedAt": 1796720853203.101
+        },
+        "closed": {
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "pid": 31307,
+          "observedAt": 1796720853911.195
+        }
+      },
+      "menuState": {
+        "installed": true,
+        "owned": true,
+        "pending": false,
+        "shortcutEnabled": true,
+        "screenAlreadyAllowed": true,
+        "buttonRegion": true,
+        "menuCount": 1,
+        "windowNumber": 209,
+        "serial": 0,
+        "pendingSerial": 0,
+        "delivered": 0,
+        "completed": 0,
+        "queuedAt": 0,
+        "deliveredAt": 0,
+        "completedAt": 0,
+        "menuBeganAt": 1796720853170.6619,
+        "menuEndedAt": 0,
+        "lastTrigger": 0,
+        "lastCaptured": false,
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "observedAt": 1796720853442.363,
+        "pid": 31307
+      },
+      "closed": {
+        "name": "capture65-native-menu-button-closed.png",
+        "size": 103752,
+        "sha256": "1816a86e79ecb3fd7f1ff454ece754fa3bdc1466fada3b0caebe4f307ebe71e1",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "4e18048c6b3d176a2c993069a927d02abc0cf810f545176f9b836de143e27712",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceFirst": {
+        "name": "capture65-native-menu-button-menu-first.png",
+        "size": 116243,
+        "sha256": "eeb7e75fe3b82fc42e5a234ebeda9bc23c23dc4251710b00d60ec984ea51df1c",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "e992c7760111ebada18540035472bf5f4e7763c5cc7795bb4ee4bc4a44f0e68e",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceSecond": {
+        "name": "capture65-native-menu-button-menu-second.png",
+        "size": 116242,
+        "sha256": "cba3ddd46eb19785d1fb5c108c9304ad8ad9cc2b2b1768eb4c7c070f3d781f52",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "87ec06edc52ca16229e93f1997c9c95a0f5c9c73115e24932dd360056e188b64",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "roomBefore": {
+        "desktopId": "desk-3",
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "p2": "34079a56-e4d5-4afe-b9bb-310fdd9a88bb"
+        },
+        "active": "p1",
+        "ids": [
+          "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "34079a56-e4d5-4afe-b9bb-310fdd9a88bb",
+          "079b548a-7f76-4260-8f24-274ff8221323"
+        ]
+      },
+      "liveBefore": [
+        {
+          "id": "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "webContentsId": 3,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "34079a56-e4d5-4afe-b9bb-310fdd9a88bb",
+          "webContentsId": 4,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "079b548a-7f76-4260-8f24-274ff8221323",
+          "webContentsId": 5,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          }
+        }
+      ],
+      "inputStarted": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 31307,
+        "observedAt": 1796720853844.386
+      },
+      "startedAt": 1796720853844.386,
+      "input": {
+        "source": "CGEvent",
+        "trigger": "button",
+        "pid": 31307,
+        "pointer": {
+          "warpResult": 0,
+          "postAccess": true
+        },
+        "posted": true,
+        "requests": {
+          "before": 7,
+          "after": 8
+        },
+        "captures": {
+          "before": 10,
+          "after": 11
+        }
+      },
+      "acquisition": {
+        "before": {
+          "installed": true,
+          "owned": true,
+          "pending": true,
+          "shortcutEnabled": true,
+          "screenAlreadyAllowed": true,
+          "buttonRegion": true,
+          "menuCount": 1,
+          "windowNumber": 209,
+          "serial": 1,
+          "pendingSerial": 1,
+          "delivered": 1,
+          "completed": 0,
+          "queuedAt": 1796720853846.222,
+          "deliveredAt": 1796720853846.3591,
+          "completedAt": 0,
+          "menuBeganAt": 1796720853170.6619,
+          "menuEndedAt": 0,
+          "lastTrigger": 1,
+          "lastCaptured": false,
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "observedAt": 1796720853846.8862,
+          "pid": 31307
+        },
+        "after": {
+          "installed": true,
+          "owned": true,
+          "pending": true,
+          "shortcutEnabled": true,
+          "screenAlreadyAllowed": true,
+          "buttonRegion": true,
+          "menuCount": 1,
+          "windowNumber": 209,
+          "serial": 1,
+          "pendingSerial": 1,
+          "delivered": 1,
+          "completed": 0,
+          "queuedAt": 1796720853846.222,
+          "deliveredAt": 1796720853846.3591,
+          "completedAt": 0,
+          "menuBeganAt": 1796720853170.6619,
+          "menuEndedAt": 0,
+          "lastTrigger": 1,
+          "lastCaptured": false,
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "observedAt": 1796720853909.1047,
+          "pid": 31307
+        },
+        "startedAt": 1796720853846.8862,
+        "completedAt": 1796720853909.1047,
+        "backend": "desktopCapturer",
+        "display": {
+          "id": 1,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 768
+          },
+          "scaleFactor": 1
+        }
+      },
+      "screen": {
+        "name": "capture65-native-menu-button-screen.png",
+        "size": 116242,
+        "sha256": "cba3ddd46eb19785d1fb5c108c9304ad8ad9cc2b2b1768eb4c7c070f3d781f52",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "87ec06edc52ca16229e93f1997c9c95a0f5c9c73115e24932dd360056e188b64",
+        "source": "first production globalCapture.acquire(display) frame"
+      },
+      "frozen": {
+        "name": "capture65-native-menu-button-frozen.png",
+        "size": 171517,
+        "sha256": "a1a014ab70f369176f6b1e6d08ccfac993f9af8ffd01b8ccedddf893302a1e6b",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "87ec06edc52ca16229e93f1997c9c95a0f5c9c73115e24932dd360056e188b64",
+        "source": "production capture editor original bitmap"
+      },
+      "pixels": {
+        "algorithm": "stable-menu-difference/v1",
+        "region": {
+          "x": 123,
+          "y": 94,
+          "width": 396,
+          "height": 584
+        },
+        "differenceTolerance": 8,
+        "frameTolerance": 2,
+        "maskSha256": "820640aad4aa1a6012c1de898b38e1660836821cd6dac730e51b1d9f371c204e",
+        "stable": 47374,
+        "missing": 0,
+        "matched": true
+      },
+      "completedNative": {
+        "installed": true,
+        "owned": false,
+        "pending": false,
+        "shortcutEnabled": true,
+        "screenAlreadyAllowed": true,
+        "buttonRegion": true,
+        "menuCount": 0,
+        "windowNumber": 209,
+        "serial": 1,
+        "pendingSerial": 0,
+        "delivered": 1,
+        "completed": 1,
+        "queuedAt": 1796720853846.222,
+        "deliveredAt": 1796720853846.3591,
+        "completedAt": 1796720853910.307,
+        "menuBeganAt": 1796720853170.6619,
+        "menuEndedAt": 1796720853947.4348,
+        "lastTrigger": 1,
+        "lastCaptured": true,
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "observedAt": 1796720854480.139,
+        "pid": 31307
+      },
+      "cancel": {
+        "source": "CGEvent",
+        "key": "ESC",
+        "pid": 31307,
+        "posted": true
+      },
+      "roomAfter": {
+        "desktopId": "desk-3",
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "p2": "34079a56-e4d5-4afe-b9bb-310fdd9a88bb"
+        },
+        "active": "p1",
+        "ids": [
+          "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "34079a56-e4d5-4afe-b9bb-310fdd9a88bb",
+          "079b548a-7f76-4260-8f24-274ff8221323"
+        ]
+      },
+      "liveAfter": [
+        {
+          "id": "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "webContentsId": 3,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "34079a56-e4d5-4afe-b9bb-310fdd9a88bb",
+          "webContentsId": 4,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "079b548a-7f76-4260-8f24-274ff8221323",
+          "webContentsId": 5,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          }
+        }
+      ],
+      "completed": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 31307,
+        "observedAt": 1796720854599.5898
+      },
+      "completedAt": 1796720854599.5898
+    }
+  ],
+  "failure": {
+    "name": "Error",
+    "message": "Notebook native fixture timeout: actual menu screenshot editor",
+    "current": {
+      "scene": "layout-native",
+      "trigger": "shortcut",
+      "target": {
+        "rect": {
+          "x": 802.71875,
+          "y": 652,
+          "width": 24,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 815,
+          "y": 694
+        }
+      },
+      "layoutTarget": {
+        "rect": {
+          "x": 112.3125,
+          "y": 652,
+          "width": 54,
+          "height": 22
+        },
+        "content": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "zoom": 1,
+        "point": {
+          "x": 139,
+          "y": 694
+        }
+      },
+      "menu": {
+        "items": [
+          {
+            "id": "mouse-context-layout-1",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-x",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-2-y",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-3",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-4",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-6",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-8",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-9",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-12",
+            "enabled": true,
+            "visible": true
+          },
+          {
+            "id": "mouse-context-layout-custom",
+            "enabled": false,
+            "visible": true
+          }
+        ],
+        "shownAt": 1796720854898.1982,
+        "closedAt": null,
+        "shown": {
+          "clock": "NSDate.timeIntervalSince1970*1000",
+          "pid": 31307,
+          "observedAt": 1796720854898.1982
+        }
+      },
+      "menuState": {
+        "installed": true,
+        "owned": true,
+        "pending": false,
+        "shortcutEnabled": true,
+        "screenAlreadyAllowed": true,
+        "buttonRegion": true,
+        "menuCount": 1,
+        "windowNumber": 209,
+        "serial": 1,
+        "pendingSerial": 0,
+        "delivered": 1,
+        "completed": 1,
+        "queuedAt": 1796720853846.222,
+        "deliveredAt": 1796720853846.3591,
+        "completedAt": 1796720853910.307,
+        "menuBeganAt": 1796720854892.396,
+        "menuEndedAt": 1796720853947.4348,
+        "lastTrigger": 1,
+        "lastCaptured": true,
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "observedAt": 1796720855124.99,
+        "pid": 31307
+      },
+      "closed": {
+        "name": "capture65-native-menu-shortcut-closed.png",
+        "size": 103719,
+        "sha256": "140fb4a89c0639ab0f4839f9d10f1c85b9d4fb69d24ad9e03715f0d4b2ed9ffc",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "b2a4d609d665c3261a7788e8ef7c047d40bd9a0ec823138aefe2f92574c747bd",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceFirst": {
+        "name": "capture65-native-menu-shortcut-menu-first.png",
+        "size": 116247,
+        "sha256": "05e48352f0e3aa57ef8ea140bf7f4d493e061a26a8e58ce36ff80e6d492b1ef5",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "1764b6a797050cedde1965ad37cb95ffd9255b3fb697170237681283002f8123",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "referenceSecond": {
+        "name": "capture65-native-menu-shortcut-menu-second.png",
+        "size": 116243,
+        "sha256": "afcce6f2ef7349fd40a8b8955e323ab41438139d4d2646cb35cefd2077437f18",
+        "width": 1024,
+        "height": 768,
+        "pixelsSha256": "ebf2e7a931544c87a18aaad0b0bca1018890b33539422680dd7828771be52b66",
+        "source": "original OS reference; production globalCapture.acquire"
+      },
+      "roomBefore": {
+        "desktopId": "desk-3",
+        "tree": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "slots": {
+          "p1": "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "p2": "34079a56-e4d5-4afe-b9bb-310fdd9a88bb"
+        },
+        "active": "p1",
+        "ids": [
+          "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "34079a56-e4d5-4afe-b9bb-310fdd9a88bb",
+          "079b548a-7f76-4260-8f24-274ff8221323"
+        ]
+      },
+      "liveBefore": [
+        {
+          "id": "88fccb12-8738-4311-87d2-5c0348ca8bb9",
+          "webContentsId": 3,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "34079a56-e4d5-4afe-b9bb-310fdd9a88bb",
+          "webContentsId": 4,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": true,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 509,
+            "height": 569
+          }
+        },
+        {
+          "id": "079b548a-7f76-4260-8f24-274ff8221323",
+          "webContentsId": 5,
+          "url": "http://127.0.0.1:49283/owned-profile",
+          "epoch": 1,
+          "visible": false,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          }
+        }
+      ],
+      "inputStarted": {
+        "clock": "NSDate.timeIntervalSince1970*1000",
+        "pid": 31307,
+        "observedAt": 1796720855442.089
+      },
+      "startedAt": 1796720855442.089,
+      "input": {
+        "source": "CGEvent",
+        "trigger": "shortcut",
+        "pid": 31307,
+        "pointer": {
+          "warpResult": 0,
+          "postAccess": true
+        },
+        "posted": true
+      }
+    }
+  }
+}

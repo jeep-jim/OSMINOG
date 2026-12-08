@@ -294,8 +294,10 @@ def inventory(output):
             continue
         need(file.is_file() and file.stat().st_size <= 64 * 1024**2, 'unbounded proof file')
         rows.append({'file': file.relative_to(output).as_posix(), **identity(file)})
-    # Three temperature-profile frames in each existing WRITE/READ process.
-    need(1 <= len(rows) <= 106, 'missing/bloated proof inventory')
+    # Retained 100 files, four WRITE/five READ Glass paint-under pairs,
+    # and 1/12/13 capacity plus three temperature frames in both processes.
+    maximum_files = 100 + (4 + 5) * 2 + 2 * 3 + 2 * 3
+    need(1 <= len(rows) <= maximum_files, 'missing/bloated proof inventory')
     return rows
 
 def command(argv, cwd, env, output, name, timeout, marker=None):

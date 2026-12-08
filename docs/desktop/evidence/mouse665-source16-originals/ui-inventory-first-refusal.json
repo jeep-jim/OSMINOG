@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "archiveSHA256": "898bc35638ed3a6008a654a933f80eb4be3c3a0b66c872128a27a695a3767806",
+  "originalMemberCount": 130,
+  "actualCoreInventoryUpperBound": 106,
+  "exactExistingInventoryReplay": {
+    "refused": true,
+    "exceptionType": "ValueError",
+    "message": "Mac62 native: missing/bloated proof inventory"
+  },
+  "summaryFilePresent": false,
+  "sourceCoreSHA256": "d2c165a5a97f2f6dbee267652b5a5f46c338ed8748363056a29e2d9cd71346c5",
+  "boundary": "Reproduced by exact original read-only inventory function on original extracted bytes. Running-job log endpoint returned BlobNotFound; CI traceback not yet available."
+}

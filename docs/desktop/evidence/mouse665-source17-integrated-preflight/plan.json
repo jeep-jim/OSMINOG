@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify retired device runtime and retained profile migration",
+      "script": "step-1.sh"
+    },
+    {
+      "index": 2,
+      "name": "Verify Mac65 account, keyless saving, fullscreen, gestures and release readers",
+      "script": "step-2.sh"
+    },
+    {
+      "index": 3,
+      "name": "Verify scoped Mac material fixture and exact restoration",
+      "script": "step-3.sh"
+    },
+    {
+      "index": 4,
+      "name": "Verify quick panel composition and stateful window controls",
+      "script": "step-4.sh"
+    }
+  ]
+}

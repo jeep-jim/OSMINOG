@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "reviewer": "owner_fullscreen_restore",
+  "verdict": "APPROVE_SCOPED_SOURCE_REVIEW",
+  "commit": "89d24fcb83c9535dd07ff092b94279750b96e300",
+  "tree": "ffe07d0353810d5fc18c7bbd3569b600bc567987",
+  "parent": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "cleanBeforeAndAfter": true,
+  "scope": "Independent read-only Python/CJS/channel/reader review; exact two counterexample regressions replayed. No native OS input, Swift compilation or installed migration performed.",
+  "actualMacCompilation": false,
+  "actualOSConsentPerformed": false,
+  "actualMigrationPassed": false,
+  "source16FailureRetained": true,
+  "authorReceipt": {
+    "path": "docs/desktop/evidence/mouse665-source17-owned-consent/receipt.json",
+    "sha256": "45a44c2549bc1ab3b3c55bef3ec5b9b30c4958ea3fb4d8810e52f01d3bc4ccb4"
+  },
+  "sourceFiles": {
+    "tools/mouse665-account-upgrade.py": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72",
+    "tools/mouse665-account-upgrade.cjs": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+    "tools/mouse665-account-upgrade-evidence.py": "5015c6aecf496bb98bb49d41d272560415166b6292306447050dc8c979408cb9",
+    "tools/mouse665-account-upgrade.test.cjs": "92ce4ddf396bf69005818198f9e31dfd3c74929080070f90c6e55c0c1b2b9a3b",
+    "tools/mouse665-macos-native.py": "5d8e8ced29908e41e6c18c1a778b498f91f57d95c1f8ae64a38f62a793b0460a",
+    "tools/test_mouse665_account_upgrade_evidence.py": "53af278dc7c2e7a3b6e8cd16b014229bf7254dd8358ca61ab484493f9603fca6",
+    "tools/mouse665-keychain-consent.swift": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c",
+    "tools/mouse665-keychain-consent.py": "1a4791251acd4b497c7bedbd4fc69748fabb73610be7e2319840b1b144090b09",
+    "tools/mouse665-keychain-consent.cjs": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+    "tools/mouse665-keychain-consent-evidence.py": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691",
+    "tools/mouse665-keychain-consent.test.cjs": "633d9905b94046027bec3083f8f21800783ae24d9c8038141164b5d2d2fac097",
+    "tools/test_mouse665_keychain_consent.py": "b42eac0f5006a37c12e4e5f13c67006dbf45e6f93049719eb795dd60138bdb2f"
+  },
+  "unchangedFromBase": {
+    "desktop/mouse-account-client.cjs": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+    "desktop/mouse-account-keychain.cjs": "f1f152c41bfb13fb56a828c8c33e0f692047008b20dc876c570a45964cd568fd",
+    "desktop/mouse-account-keychain.mm": "d98d4266490fa0bfa6921cc2fbabc592009eb46eb653f75f7be7fd00e63411d2",
+    "desktop/mouse-main.cjs": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+    "desktop/mouse-password-account.cjs": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff",
+    "desktop/mouse-password-device-store.cjs": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+    "desktop/mouse-password-manager.cjs": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+    "desktop/mouse-password-vault.cjs": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+    "desktop/mouse-profile-context.cjs": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+    "desktop/mouse-profile.cjs": "df61807d52586c7d9aa15095073ce5b4b9a6d4416a2764550bfa76cba96f83bc",
+    "tools/mouse-637-test-keychain.py": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+    "tools/mouse665-startup-observer.swift": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894"
+  },
+  "nativeExitFunctionASTIdentical": true,
+  "sourceClosure": {
+    "newFilesInSignedMigrationSources": [
+      "tools/mouse665-keychain-consent-evidence.py",
+      "tools/mouse665-keychain-consent.cjs",
+      "tools/mouse665-keychain-consent.py",
+      "tools/mouse665-keychain-consent.swift",
+      "tools/mouse665-keychain-consent.test.cjs",
+      "tools/test_mouse665_keychain_consent.py"
+    ],
+    "newFilesInNativeOwnedFiles": [
+      "tools/mouse665-keychain-consent-evidence.py",
+      "tools/mouse665-keychain-consent.cjs",
+      "tools/mouse665-keychain-consent.py",
+      "tools/mouse665-keychain-consent.swift",
+      "tools/mouse665-keychain-consent.test.cjs",
+      "tools/test_mouse665_keychain_consent.py"
+    ],
+    "existingNodeEntryIncludesNewTests": true,
+    "existingPythonDiscoveryIncludesNewTests": true
+  },
+  "rawClosure": {
+    "requiredCount": 13,
+    "newRequiredOriginals": [
+      "account-upgrade-keychain-create.json",
+      "account-upgrade65-keychain-consent.json",
+      "account-upgrade65-keychain-consent-events.jsonl"
+    ],
+    "archiveInventorySizeSHARequired": true,
+    "originalCreateJSONValidated": true,
+    "originalConsentJSONMatchesBridge": true,
+    "originalActionJSONLHasFourExactPhases": true,
+    "allowActionBoundedByWillCallAndReturn": true
+  },
+  "reproducedRegressionResults": {
+    "deadline-frozen-replay.json": {
+      "sha256": "7da4913100c03e8566b9b9e00049e48524d3afa32ca1b382b9f3c7d3a7f01011",
+      "passed": true
+    },
+    "creation-frozen-replay.json": {
+      "sha256": "a57076887099aed1a28e1e8460ee3df1a94edb336ddac3d33796bbe43648b45e",
+      "passed": true
+    }
+  },
+  "reviewedCodeBoundaries": [
+    "Old64 drive receives no consent capability or descriptors; actual predecessor exit precedes replacement and cold fixture denial; admission is only signed65-read.",
+    "consumeMaterial closes its original anonymous descriptor in finally before launch; Python parent copies close immediately after Popen.",
+    "Each Darwin endpoint uses its own UInt64 decimal device/inode and bigint fstat; no cross-endpoint inode equality.",
+    "One-use admission/material and one nonblocking packet write are retained; no retry/deadline extension.",
+    "Original launch+20000 ms guards cover target reads and native consent; late target results reject.",
+    "Valid native action JSONL is archived before final stdout and exit checks, preserving will-call-only failure without inventing API completion.",
+    "Reader binds prepared helper/source, original self-test output, exact resource identity and same subsequent installed65 PID.",
+    "Default637 restoration and four distinct native exit gates remain required before resource deletion; production auth/profile/vault unchanged."
+  ],
+  "notRepeated": [
+    "Author broad Node/Python suites",
+    "Actual Swift/macOS compilation",
+    "OS permission or secure-field action",
+    "Native installed migration"
+  ],
+  "limits": [
+    "This is source/portable review approval only; actual macOS compilation, generated-resource consent and full signed migration remain mandatory in the next installed gate.",
+    "Prompt text is not proof of requester PID; code preserves requestPIDNotProvenByName and later same-process migration assertions."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "scope": "read-only at WIP before freeze",
+  "rows": [
+    {
+      "path": "tools/mouse-637-test-keychain.py",
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+      "sameAsSource16": true
+    },
+    {
+      "path": "tools/mouse665-startup-observer.swift",
+      "sha256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+      "sameAsSource16": true
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+      "sameAsSource16": true
+    },
+    {
+      "path": "desktop/mouse-account-client.cjs",
+      "sha256": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+      "sameAsSource16": true
+    },
+    {
+      "path": "desktop/mouse-account-keychain.cjs",
+      "sha256": "f1f152c41bfb13fb56a828c8c33e0f692047008b20dc876c570a45964cd568fd",
+      "sameAsSource16": true
+    },
+    {
+      "path": "desktop/mouse-account-keychain.mm",
+      "sha256": "d98d4266490fa0bfa6921cc2fbabc592009eb46eb653f75f7be7fd00e63411d2",
+      "sameAsSource16": true
+    },
+    {
+      "path": "desktop/mouse-profile.cjs",
+      "sha256": "df61807d52586c7d9aa15095073ce5b4b9a6d4416a2764550bfa76cba96f83bc",
+      "sameAsSource16": true
+    },
+    {
+      "path": "desktop/mouse-password-vault.cjs",
+      "sha256": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+      "sameAsSource16": true
+    }
+  ]
+}

@@ -5,11 +5,19 @@
 // input is explicitly distinct from the separate native CGEvent owner gate.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path');
 const cp=require('node:child_process'),net=require('node:net'),crypto=require('node:crypto');
+const fixtureConsent=require('./mouse665-keychain-consent.cjs');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const MAGIC='MOUSE-PASSWORD-VAULT-1\n';
 const names={write:'account-upgrade64.json',read:'account-upgrade65.json'};
-async function until(read,label,ms=20000){const end=Date.now()+ms;let last='not ready';do{try{const value=await read();if(value)return value;}catch(error){last=error.name;}await sleep(100);}while(Date.now()<end);throw Error(label+' ('+last+')');}
+async function until(read,label,ms=20000,deadline){
+ const end=deadline===undefined?Date.now()+ms:deadline;let last='not ready';
+ while(Date.now()<end){
+  try{const value=await read();if(Date.now()>=end)break;if(value)return value;}catch(error){last=error.name;}
+  const remaining=end-Date.now();if(remaining<=0)break;await sleep(Math.min(100,remaining));
+ }
+ throw Error(label+' ('+last+')');
+}
 async function connect(url){
  assert.match(url,/^ws:\/\/127\.0\.0\.1:\d+\//);const socket=new WebSocket(url),pending=new Map();let sequence=0;
  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
@@ -111,11 +119,11 @@ async function main(){
  const port=await new Promise((resolve,reject)=>{const server=net.createServer();server.once('error',reject);server.listen(0,'127.0.0.1',()=>{const value=server.address().port;server.close(()=>resolve(value));});});
  const origin=fixture.pageOrigin||fixture.origin,env={...process.env,CI:'true',MOUSE_TEST_PROFILE:input.profile,MOUSE_ACCOUNT_ORIGIN:fixture.origin,MOUSE_ACCOUNT_PUBLIC_KEY:fixture.publicKey};
  for(const key of ['GH_TOKEN','GITHUB_TOKEN','ELECTRON_RUN_AS_NODE','APPIMAGE','APPDIR'])delete env[key];
- const controls=[],sessions=[],clients=[];let live,accountId=prior?.accountId,directory=prior?.directory;
+ const controls=[],sessions=[],clients=[];let live,accountId=prior?.accountId,directory=prior?.directory,consentMaterial=null;
  const save=()=>privateJSON(path.join(input.output,names[input.mode]),report);
  const checkpoint=async phase=>{assert.match(phase,/^[a-z0-9:-]{1,80}$/);report.stage={phase,at:Date.now()};await save();};
  const control=async deny=>{const response=await fetch(fixture.controlURL,{method:'POST',headers:{Authorization:'Bearer '+fixture.controlToken,'Content-Type':'application/json'},body:JSON.stringify({deny})});assert.equal(response.ok,true);const value=await response.json();assert.equal(value.deny,deny);const row={deny,at:Date.now()};controls.push(row);return row;};
- const targets=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);return response.json();};
+ const targets=async deadline=>{const remaining=deadline===undefined?1500:Math.min(1500,deadline-Date.now());assert.ok(remaining>0,'Original shell deadline expired');const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(remaining)});assert.equal(response.ok,true);return response.json();};
  const debuggerPID=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/version',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);const browser=await connect((await response.json()).webSocketDebuggerUrl);try{const list=(await browser.send('SystemInfo.getProcessInfo')).processInfo.filter(row=>row.type==='browser');assert.equal(list.length,1);assert.ok(Number.isSafeInteger(list[0].id)&&list[0].id>0);return list[0].id;}finally{browser.close();}};
  const processFact=async pid=>{const raw=cp.execFileSync('/bin/ps',['-p',String(pid),'-o','pid=','-o','ppid=','-o','comm=','-ww'],{encoding:'utf8',timeout:5000}).trim();const match=/^(\d+)\s+(\d+)\s+(.+)$/.exec(raw);assert.ok(match);assert.equal(Number(match[1]),pid);assert.equal(match[3],input.executable);return{pid,parentPid:Number(match[2]),executable:match[3],raw,observedAt:Date.now()};};
  const startupDiagnostic=async expectedPid=>{
@@ -134,8 +142,8 @@ async function main(){
   }
   report.startupDiagnostic=diagnostic;await save();
  };
- const attach=async expectedPid=>{
-  let target;try{target=await until(async()=>{const values=await targets();return values.find(row=>/\/mouse\/index\.html$/.test(row.url));},'installed Mouse shell');}catch(error){await startupDiagnostic(expectedPid);throw error;}
+ const attach=async(expectedPid,shellDeadline)=>{
+  let target;try{target=await until(async()=>{const values=await targets(shellDeadline);return values.find(row=>/\/mouse\/index\.html$/.test(row.url));},'installed Mouse shell',20000,shellDeadline);}catch(error){await startupDiagnostic(expectedPid);throw error;}
   const shell=await connect(target.webSocketDebuggerUrl);clients.push(shell);
   await checkpoint('attach:shell-ready');
   await until(()=>evaluate(shell,'document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'installed shell ready');
@@ -146,8 +154,24 @@ async function main(){
  const launch=async label=>{
   await checkpoint(label+':launch');
   const logName='account-upgrade'+input.version.split('.').at(-1)+'-'+label+'-app.log',log=sync.createWriteStream(path.join(input.output,logName),{flags:'wx'});
+  const launchedAt=Date.now(),shellDeadline=launchedAt+20000;
   const child=cp.spawn(input.executable,['--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1',...(input.mode==='read'?['--mouse-665-signed-upgrade-probe']:[])],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
-  const row={label,child,log,logName,closed:false};row.exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{row.closed=true;row.exit={code,signal};resolve(row.exit);});});sessions.push(row);live=await attach(child.pid);row.observation=live;return row;
+  const row={label,child,log,logName,closed:false};row.exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{row.closed=true;row.exit={code,signal};resolve(row.exit);});});sessions.push(row);
+  try{
+   if(input.mode==='read'){
+    assert.equal(label,'signed-read');
+    row.consent=await fixtureConsent.begin({input,owned:row,material:consentMaterial,launchedAt,deadline:shellDeadline});consentMaterial=null;
+   }
+   live=await attach(child.pid,shellDeadline);
+   if(row.consent){
+    report.keychainConsent=await row.consent.finish;await save();
+    assert.equal(report.keychainConsent.receipt.status,'allowed','The generated CI keychain received one ordinary OS consent');
+    assert.deepEqual(report.keychainConsent.helperExit,{code:0,signal:null});
+    assert.equal(report.keychainConsent.killedAtDeadline,false);assert.ok(report.keychainConsent.events);
+    assert.equal(report.keychainConsent.receipt.target.pid,live.pid,'Actual migration remains in the consent-bound installed process');
+   }
+   row.observation=live;return row;
+  }catch(error){if(row.consent){report.keychainConsent=await row.consent.stop();await save();}throw error;}
  };
  const waitExit=async row=>{let timer;const value=await Promise.race([row.exited,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Native installed lifecycle did not exit')),25000);})]).finally(()=>clearTimeout(timer));assert.deepEqual(value,{code:0,signal:null});await until(()=>isGone(row.child.pid),'native direct process exit',5000);return value;};
  const quit=async shell=>{await evaluate(shell,'MouseNative.window("quit")').catch(error=>{if(!/closed|redacted/i.test(error.message))throw error;});};
@@ -191,6 +215,8 @@ async function main(){
  try{
   report.installedObserved={executable:await fileFact(input.executable),asar:await fileFact(path.join(path.dirname(input.executable),'../Resources/app.asar')),nativeAddon:await fileFact(path.join(path.dirname(input.executable),'../Resources/app.asar.unpacked/mouse-native-menu.node'))};
   assert.equal(report.installedObserved.executable.sha256,input.installed.executableSha256);assert.equal(report.installedObserved.asar.sha256,input.installed.asarSha256);assert.equal(report.installedObserved.nativeAddon.sha256,input.installed.nativeAddonSha256);
+  if(input.mode==='read')consentMaterial=fixtureConsent.consumeMaterial(input);
+  else assert.equal(input.keychainConsent,undefined,'Immutable64 must never receive consent capability');
   if(input.mode==='write'){
    const registration=await launch('register');await checkpoint('register:close-avatar');await closeAvatar();
    await checkpoint('register:account-request');
@@ -240,6 +266,7 @@ async function main(){
   report.controls=controls;report.ok=true;report.completedAt=Date.now();await save();console.log('MOUSE_665_SIGNED_UPGRADE_'+input.mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800),frames:failureFrames(error)};report.completedAt=Date.now();await save();throw error;}
  finally{
+  if(consentMaterial)consentMaterial.fill(0);
   for(const client of clients)client.close();
   for(const row of sessions){if(!row.closed){row.child.kill('SIGTERM');await Promise.race([row.exited,sleep(3000)]);if(!row.closed){row.child.kill('SIGKILL');await row.exited;}}if(!row.log.writableEnded)await new Promise(resolve=>row.log.end(resolve));}
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}

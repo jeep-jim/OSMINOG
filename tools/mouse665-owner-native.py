@@ -32,7 +32,7 @@ support = load('mouse665-macos-native.py')
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
 VERSION = '6.0.65'
 MODES = ('write', 'read', 'guest-read')
-MAX_FILES = 132  # Original owner artifacts plus the three restore launch receipts and OS frames.
+MAX_FILES = 177  # Retained 132 + two original sidebar underlay PNGs + four guest PNGs per existing 10 attempts + three failure PNGs.
 MAX_BYTES = 128 * 1024**2
 
 

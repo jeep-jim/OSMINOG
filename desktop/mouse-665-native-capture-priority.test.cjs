@@ -15,12 +15,92 @@ test('the shipped menu acquisition brackets the first frame with one native cloc
  const delivery=1002.25,times=[1002.75,1003.125],events=[],base={clock:'NSDate.timeIntervalSince1970*1000',pid:process.pid,installed:true,owned:true,menuCount:1,pending:true,pendingSerial:7,delivered:7,lastTrigger:1,deliveredAt:delivery};
  const native={capturePriorityState:()=>{const observedAt=times.shift();events.push(observedAt);return{...base,observedAt};}},row={startedAt:1001.5,menu:{closedAt:null},roomBefore:{ids:['owned']},liveBefore:[{id:'owned'}],completedNative:{completed:7,lastCaptured:true}};
  const frame={kind:'screen',backend:'controlled-OS-boundary',base:'data:image/png;base64,AQID',capturedAt:1002};
- const context={assert,Buffer,row,trigger:'button',state:()=>nativeClockState(native),room:async()=>row.roomBefore,live:()=>row.liveBefore,globalCapture:{},oldAcquire:async()=>{events.push('first-frame');return frame;},Date:{now(){throw Error('Mixed JavaScript clock');}}};
- vm.runInNewContext('let capturing=true,acquisition=null;'+source.slice(start,end)+';globalThis.readAcquisition=()=>acquisition;globalThis.runOrderCheck=()=>{'+source.split('\n').find(value=>value.includes("if(trigger==='button'){assert.equal(acquisition.before.lastTrigger,1)"))+'};',context);
+ const context={assert,Buffer,row,trigger:'button',state:()=>nativeClockState(native),room:async()=>row.roomBefore,live:()=>row.liveBefore,globalCapture:{},oldAcquire:async()=>{events.push('first-frame');return frame;},observe:()=>{},returnedFrame:()=>{},describe:error=>({name:error.name,message:error.message}),Date:{now(){throw Error('Mixed JavaScript clock');}}};
+ context.nativeRead=()=>({value:context.state()});
+ vm.runInNewContext('let capturing=true,acquisition=null,acquireSerial=0,invokingRequest=1;'+source.slice(start,end)+';globalThis.readAcquisition=()=>acquisition;globalThis.runOrderCheck=()=>{'+source.split('\n').find(value=>value.includes("if(trigger==='button'){assert.equal(acquisition.before.lastTrigger,1)"))+'};',context);
  assert.equal(await context.globalCapture.acquire({id:1,bounds:{x:0,y:0,width:64,height:64},scaleFactor:1},false,{preserveNativeMenu:true}),frame);
  const acquisition=context.readAcquisition();assert.deepEqual(events,[1002.75,'first-frame',1003.125]);assert.equal(acquisition.startedAt,1002.75);assert.equal(acquisition.completedAt,1003.125);assert.equal(acquisition.before.deliveredAt,1002.25);
  context.runOrderCheck();acquisition.startedAt=1002;assert.throws(()=>context.runOrderCheck(),{code:'ERR_ASSERTION'},'The original mixed-precision counterexample still fails');
  acquisition.startedAt=1002.75;acquisition.before.deliveredAt=1002.875;assert.throws(()=>context.runOrderCheck(),{code:'ERR_ASSERTION'},'A truly late callback fails without any tolerance');
+});
+test('the installed request observer preserves this, arguments, Promise identity and original thrown errors',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'mouse-665-native-menu-capture-smoke.cjs'),'utf8'),start=source.indexOf(' globalCapture.request=function('),end=source.indexOf('\n globalCapture.acquire=async function(',start);assert.ok(start>0&&end>start);
+ const stages=[],row={},service={},args=[false,{serial:7,owned:true,tracking:true,trigger:'button'}];let result=Promise.resolve('original'),calls=0,failure=null;
+ const context={row,globalCapture:service,observe:(_row,stage,details)=>stages.push({stage,...details}),describe:error=>({name:error.name,message:error.message}),oldRequest:function(){calls++;assert.equal(this,service);assert.deepEqual([...arguments],args);if(failure)throw failure;return result;}};
+ vm.runInNewContext('let capturing=true,requestSerial=0,invokingRequest=null;'+source.slice(start,end)+';globalThis.disarm=()=>{capturing=false;};',context);
+ const first=service.request(...args);assert.equal(first,result);assert.equal(await first,'original');await Promise.resolve();assert.deepEqual(stages.map(row=>row.stage),['request-entry','request-return']);assert.equal(stages[0].route,'native-serial');assert.equal(stages[0].nativeRequest.serial,7);
+ failure=Error('original synchronous failure');assert.throws(()=>service.request(...args),error=>error===failure);assert.equal(stages.at(-1).stage,'request-error');failure=null;
+ const rejected=Error('original asynchronous failure');result=Promise.reject(rejected);assert.equal(service.request(...args),result);await assert.rejects(result,error=>error===rejected);await Promise.resolve();assert.equal(stages.at(-1).stage,'request-error');
+ const count=stages.length;result=Promise.resolve('unarmed');context.disarm();assert.equal(service.request(...args),result);await result;assert.equal(stages.length,count);assert.equal(calls,4);
+});
+
+function observationPNG(){
+ // A tiny controlled PNG is only a wrapper/file-persistence fixture. It does
+ // not constitute an OS capture or satisfy the native menu pixel acceptance.
+ const crc=bytes=>{let value=0xffffffff;for(const byte of bytes){value^=byte;for(let bit=0;bit<8;bit++)value=(value>>>1)^((value&1)?0xedb88320:0);}return(value^0xffffffff)>>>0;};
+ const chunk=(name,payload)=>{const type=Buffer.from(name),out=Buffer.alloc(payload.length+12);out.writeUInt32BE(payload.length);type.copy(out,4);payload.copy(out,8);out.writeUInt32BE(crc(Buffer.concat([type,payload])),8+payload.length);return out;};
+ const header=Buffer.alloc(13);header.writeUInt32BE(1);header.writeUInt32BE(1,4);header[8]=8;header[9]=6;
+ return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',require('node:zlib').deflateSync(Buffer.from([0,45,90,135,255]))),chunk('IEND',Buffer.alloc(0))]);
+}
+async function nativeMenuObservationFixture(t,{mode,route='native-serial',writeFailure=false}){
+ const output=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-native-menu-observation-'));t.after(()=>fs.rmSync(output,{recursive:true,force:true}));
+ const source=fs.readFileSync(path.join(__dirname,'mouse-665-native-menu-capture-smoke.cjs'),'utf8'),localRequire=require('node:module').createRequire(__filename),f=fixture(),service=f.service,win=service.main,png=observationPNG(),frame={kind:'screen',backend:'controlled-OS-boundary',base:'data:image/png;base64,'+png.toString('base64')};
+ const timeout=Error('Notebook native fixture timeout: actual menu screenshot editor'),osFailure=Error('controlled original OS read rejection'),room={desktopId:'owned-room',tree:{leaf:'owned-pane'},slots:{'owned-pane':'owned-page'},active:'owned-pane',ids:['owned-page']};
+ let tick=1000,menu=null,menuCount=0,menuBeganAt=0,pending=false,serial=0,delivered=0,completed=0,lastCaptured=false,queuedAt=0,deliveredAt=0,completedAt=0,writeBlocked=false,registeredCallback,inputCalls=0,originalAcquires=0;
+ const cleanupReads=[],display={id:1,bounds:{x:0,y:0,width:800,height:700},size:{width:800,height:700},scaleFactor:1};
+ class Menu extends EventEmitter{
+  constructor(){super();this.items=['1','2-x','2-y','3','4','6','8','9','12','custom'].map(id=>({id:'mouse-context-layout-'+id,enabled:true,visible:true}));}
+  popup(){menu=this;menuCount=1;menuBeganAt=tick+=.25;this.emit('menu-will-show');return 'original popup result';}
+  closePopup(owner){assert.equal(owner,win);const name=path.join(output,'native-menu-capture65.json');cleanupReads.push(fs.existsSync(name)?JSON.parse(fs.readFileSync(name,'utf8')):null);if(menuCount){menuCount=0;this.emit('menu-will-close');}}
+ }
+ Object.assign(win,{id:42,getContentBounds:()=>display.bounds,getMediaSourceId:()=> 'window:209:0'});Object.assign(win.webContents,{id:43,getZoomFactor:()=>1});
+ Object.assign(f.native,{capturePriorityState:()=>({clock:'NSDate.timeIntervalSince1970*1000',pid:process.pid,observedAt:tick+=.25,installed:true,owned:true,pending,shortcutEnabled:true,screenAlreadyAllowed:true,buttonRegion:true,menuCount,windowNumber:209,serial,pendingSerial:pending?serial:0,delivered,completed,queuedAt,deliveredAt,completedAt,menuBeganAt,lastTrigger:1,lastCaptured}),capturePriorityFinish:(id,captured)=>{completed=id;lastCaptured=captured;completedAt=tick+=.25;pending=false;if(captured)menu.closePopup(win);},testPointer:()=>({postAccess:true,warpResult:0})});
+ service.e.screen.getDisplayNearestPoint=()=>display;service.e.globalShortcut.register=(_chord,callback)=>{registeredCallback=callback;return true;};
+ await service.init();service.enabled=true;service.register();service.installNativePriority(f.native);
+ service.acquire=async function(actual,choose,options){assert.equal(this,service);assert.equal(actual,display);assert.equal(choose,false);originalAcquires++;if(options?.preserveNativeMenu){if(mode==='acquire-pending'||mode==='request-burst')return new Promise(()=>{});if(mode==='acquire-error')throw osFailure;if(mode==='postflight-error')menu.closePopup(win);}this.captureCount++;return frame;};
+ service.openEditor=async()=>{service.editor={id:54,isDestroyed:()=>false,webContents:{id:55},destroy(){service.editor=null;}};return new Promise(()=>{});};
+ const oldRequest=service.request,oldAcquire=service.acquire,oldPopup=Menu.prototype.popup;
+ f.native.testClick=()=>{inputCalls++;writeBlocked=writeFailure;serial=7;pending=true;queuedAt=tick+=.25;if(mode==='queued-only')return true;delivered=7;deliveredAt=tick+=.25;if(mode==='request-burst')for(let i=0;i<80;i++)registeredCallback();else if(route==='serial-zero')registeredCallback();else f.callback({serial:7,owned:true,tracking:true,trigger:'button'});return true;};f.native.testKey=()=>assert.fail('A failed first case must not synthesize further input');
+ const syncFS=writeFailure?{...fs,writeFileSync(filename,...args){if(writeBlocked&&filename.endsWith('native-menu-capture65.json.tmp'))throw Error('controlled observation write failure');return fs.writeFileSync(filename,...args);}}:fs;
+ const mod={exports:{}},fakeProcess={platform:'darwin',arch:'arm64',pid:process.pid,env:{CI:'true'}};
+ vm.runInNewContext(source,{module:mod,exports:mod.exports,require:id=>id==='electron'?{Menu,screen:{getDisplayNearestPoint:()=>display}}:id==='node:fs'?syncFS:localRequire(id),process:fakeProcess,Buffer,setTimeout,clearTimeout,console},{filename:path.join(__dirname,'mouse-665-native-menu-capture-smoke.cjs')});
+ const js=async value=>value.includes('getBoundingClientRect')?{x:100,y:650,width:30,height:30}:value.includes('MouseTest.model')?room:null;
+ const until=async(check,label)=>{if(label==='actual menu screenshot editor'){for(let i=0;i<6;i++)await new Promise(setImmediate);throw timeout;}const result=await check();assert.ok(result,label);return result;};
+ let actualError;try{await mod.exports({app:{getVersion:()=> '6.0.65',isPackaged:true},win,browser:{tabs:new Map(),providers:new Map()},globalCapture:service,config:{output,source:{sha:'a'.repeat(40),runId:'123',attempt:'1'},execution:{sha:'a'.repeat(40),runId:'123',attempt:'1'},package:{asarSha256:'b'.repeat(64)}},installed:{executableSha256:'c'.repeat(64)},js,until,native:f.native,click:async selector=>{assert.equal(selector,'#layout-menu-button');new Menu().popup({window:win});}});}catch(error){actualError=error;}
+ assert.equal(actualError,timeout,'Diagnostic errors must not replace the original editor timeout');assert.equal(service.request,oldRequest);assert.equal(service.acquire,oldAcquire);assert.equal(Menu.prototype.popup,oldPopup);assert.equal(inputCalls,1);
+ const report=JSON.parse(fs.readFileSync(path.join(output,'native-menu-capture65.json'),'utf8'));return{report,service,png,frame,output,cleanupReads,originalAcquires,osFailure};
+}
+test('durable installed helper observes queued native state before cleanup even when no request runs',async t=>{
+ const f=await nativeMenuObservationFixture(t,{mode:'queued-only'}),events=f.report.failure.current.observation.events,last=events.at(-1);
+ assert.equal(f.report.passed,false);assert.equal(last.stage,'failure-before-cleanup');assert.equal(last.native.pending,true);assert.equal(last.native.serial,7);assert.equal(last.native.delivered,0);assert.equal(last.capture.requests,0);assert.equal(last.capture.busy,false);assert.deepEqual(last.capture.editor,{present:false});assert.equal(last.owner.pid,process.pid);assert.equal(last.owner.windowNumber,209);assert.equal(last.native.pid,process.pid);assert.equal(last.native.clock,'NSDate.timeIntervalSince1970*1000');assert.equal(events.some(event=>event.stage==='request-entry'),false);assert.equal(f.originalAcquires,3);
+ assert.deepEqual(f.cleanupReads.at(-1).failure,f.report.failure,'Failure state was durable before closePopup');assert.equal(f.report.failure.current.menu.closedAt,null);
+});
+test('durable installed helper distinguishes entered acquisition from a returned OS frame',async t=>{
+ const f=await nativeMenuObservationFixture(t,{mode:'acquire-pending'}),events=f.report.failure.current.observation.events,entry=events.find(event=>event.stage==='request-entry'),acquire=events.find(event=>event.stage==='acquire-entry');
+ assert.equal(entry.route,'native-serial');assert.equal(entry.nativeRequest.serial,7);assert.equal(acquire.requestId,entry.requestId);assert.equal(acquire.native.delivered,7);assert.equal(events.some(event=>event.stage==='acquire-return'),false);assert.equal(events.at(-1).capture.busy,true);assert.equal(events.at(-1).capture.requests,1);assert.equal(f.report.failure.current.screen,undefined);assert.equal(f.originalAcquires,4);
+});
+test('durable installed helper saves the original first frame before an editor timeout on either request route',async t=>{
+ for(const route of ['native-serial','serial-zero'])await t.test(route,async t=>{
+  const f=await nativeMenuObservationFixture(t,{mode:'editor-pending',route}),row=f.report.failure.current;assert.ok(row.screen,'The first returned PNG must survive the subsequent editor timeout');const events=row.observation.events;
+  assert.equal(events.find(event=>event.stage==='request-entry').route,route);assert.equal(events.some(event=>event.stage==='request-return'),false);assert.equal(events.at(-1).capture.busy,true);assert.equal(events.at(-1).capture.editor.id,54);assert.equal(events.at(-1).capture.editor.webContentsId,55);assert.equal(events.at(-1).capture.pending,true);
+  assert.deepEqual(fs.readFileSync(path.join(f.output,row.screen.name)),f.png);assert.equal(row.screen.sha256,require('node:crypto').createHash('sha256').update(f.png).digest('hex'));assert.equal(row.screen.pixelsSha256,require('node:crypto').createHash('sha256').update(require('./mouse-660-avatar-pixels.cjs').decodePNG(f.png).data).digest('hex'));
+  assert.equal(row.returnedFrame.diagnosticOnly,true);assert.equal(f.report.passed,false);assert.equal(f.report.rows.length,0);assert.ok(events.findIndex(event=>event.stage==='acquire-return')<events.findIndex(event=>event.stage==='first-frame-written'));assert.equal(f.cleanupReads[0].inProgress.screen.sha256,row.screen.sha256,'Original PNG existed before product menu dismissal');assert.equal(f.cleanupReads.at(-1).failure.message,f.report.failure.message);assert.equal(f.originalAcquires,4);
+ });
+});
+test('durable installed helper keeps original OS errors and frames rejected by later assertions distinct',async t=>{
+ for(const mode of ['acquire-error','postflight-error'])await t.test(mode,async t=>{
+  const f=await nativeMenuObservationFixture(t,{mode}),row=f.report.failure.current,events=row.observation.events,error=events.find(event=>event.stage==='acquire-error');
+  assert.equal(events.find(event=>event.stage==='request-return').requestId,1);assert.equal(events.at(-1).capture.busy,false);assert.equal(events.at(-1).capture.requests,1);assert.equal(f.originalAcquires,4);
+  if(mode==='acquire-error'){assert.equal(error.phase,'original-acquire');assert.equal(error.error.message,f.osFailure.message);assert.equal(events.at(-1).capture.lastError,f.osFailure.message);assert.equal(row.screen,undefined);assert.equal(events.some(event=>event.stage==='acquire-return'),false);}
+  else{assert.equal(error.phase,'postflight');assert.equal(events.some(event=>event.stage==='acquire-return'),true);assert.deepEqual(fs.readFileSync(path.join(f.output,row.screen.name)),f.png);assert.equal(row.acquisition,undefined);assert.equal(f.report.passed,false);}
+ });
+});
+test('durable installed helper cannot replace an original timeout with an observation write error',async t=>{
+ const f=await nativeMenuObservationFixture(t,{mode:'queued-only',writeFailure:true});assert.equal(f.report.passed,false);assert.equal(f.service.requests,0);assert.equal(f.originalAcquires,3);
+});
+test('durable installed helper bounds its event history while always retaining the latest pre-cleanup failure state',async t=>{
+ const f=await nativeMenuObservationFixture(t,{mode:'request-burst'}),observation=f.report.failure.current.observation;
+ assert.equal(observation.events.length,64);assert.ok(observation.omittedEvents>0);assert.equal(observation.failureBeforeCleanup.stage,'failure-before-cleanup');assert.equal(observation.failureBeforeCleanup.capture.requests,80);assert.equal(observation.failureBeforeCleanup.capture.busy,true);assert.equal(observation.failureBeforeCleanup.native.menuCount,1);assert.equal(f.originalAcquires,4);assert.equal(f.report.passed,false);assert.deepEqual(f.cleanupReads.at(-1).failure,f.report.failure);
 });
 test('the actual bridge rectangle declarations compile with the platform global Rect type',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-capture-native-types-'));

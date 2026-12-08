@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -14,6 +15,9 @@ BASELINE = {'name': 'Mouse-Browser-6.0.64-mac-arm64.dmg', 'tag': 'quadro-macos-v
             'source': 'e5c7d8a927fc320db8ff89d9599f438f136f3d23'}
 SOURCES = ('tools/mouse665-account-upgrade.cjs', 'tools/mouse665-account-upgrade.py', 'tools/mouse665-account-upgrade-evidence.py',
            'tools/mouse665-startup-observer.swift',
+           'tools/mouse665-keychain-consent.swift', 'tools/mouse665-keychain-consent.py', 'tools/mouse665-keychain-consent.cjs',
+           'tools/mouse665-keychain-consent-evidence.py', 'tools/test_mouse665_keychain_consent.py',
+           'tools/mouse665-keychain-consent.test.cjs',
            'tools/mouse665-account-upgrade.test.cjs', 'tools/test_mouse665_account_upgrade_evidence.py', 'tools/test_mouse665_account_upgrade.py',
            'tools/mouse665-owner-fixture.cjs', 'tools/mouse665-upgrade.py', 'tools/mouse665-update-button.py',
            'tools/mouse-637-test-keychain.py', 'tools/mouse-637-update-window.py',
@@ -22,6 +26,9 @@ SOURCES = ('tools/mouse665-account-upgrade.cjs', 'tools/mouse665-account-upgrade
            'desktop/mouse-password-account.cjs', 'desktop/mouse/passwords-ui.js',
            'services/mouse-identity/service.cjs', 'services/mouse-identity/http.cjs')
 SHA = re.compile(r'[a-f0-9]{64}')
+_consent_spec = importlib.util.spec_from_file_location('mouse665_consent_evidence', Path(__file__).with_name('mouse665-keychain-consent-evidence.py'))
+CONSENT = importlib.util.module_from_spec(_consent_spec)
+_consent_spec.loader.exec_module(CONSENT)
 
 
 def need(value, message):
@@ -214,6 +221,7 @@ def verify_facts(summary, old, new, fixture, binding, execution):
     need(reveals[0]['entryId'] == reveals[2]['entryId'] != reveals[1]['entryId'] and all(row.get('matches') is True and row.get('length', 0) >= 15 for row in reveals), 'old/new exact encrypted secrets or repeated reveal failed')
     blob(new['primaryAfterExplicitKey']); need(new['primaryAfterExplicitKey']['sha256'] != new['primaryBefore']['sha256'], 'explicit key did not merge the pending entry')
     need(fixture['startedAt'] <= old['startedAt'] and fixture['completedAt'] >= new['completedAt'] and summary['completedAt'] >= fixture['completedAt'], 'one actual identity service must cover the whole transition')
+    CONSENT.verify_facts(summary, old, new)
     return True
 
 
@@ -224,8 +232,17 @@ def verify(output, package, tree, binding, execution):
     need(summary.get('artifacts') == inventory(output), 'archived signed migration bytes differ')
     required = {'account-upgrade64.json', 'account-upgrade65.json', 'owner-fixture.json', 'owner-fixture.log', 'account-upgrade64.log', 'account-upgrade65.log',
                 'account-upgrade64-register-app.log', 'account-upgrade64-signed-write-app.log', 'account-upgrade65-signed-read-app.log', 'account-upgrade-keychain.json'}
+    required.update({CONSENT.CREATE_RAW, CONSENT.RAW, CONSENT.EVENTS})
     need(set(summary['artifacts']) == required, 'exact sanitized signed migration artifact set required')
     need(read(output / 'account-upgrade-keychain.json') == summary.get('keychain'), 'raw native keychain receipt differs from summary')
+    creation = summary['keychain']['consentResourceCreation']
+    need(creation == {'filename': CONSENT.CREATE_RAW, **summary['artifacts'][CONSENT.CREATE_RAW]}, 'raw private creation bytes differ')
+    CONSENT.verify_creation(read(output / CONSENT.CREATE_RAW), summary['keychain']['ownedConsentResource'])
+    consent = new['keychainConsent']
+    need(consent['raw'] == {'name': CONSENT.RAW, **summary['artifacts'][CONSENT.RAW]}
+         and read(output / CONSENT.RAW) == consent['receipt'], 'raw actual OS consent bytes differ')
+    need(consent['events'] == {'name': CONSENT.EVENTS, **summary['artifacts'][CONSENT.EVENTS]}, 'raw action ledger bytes differ')
+    CONSENT.verify_ledger((output / CONSENT.EVENTS).read_bytes(), consent['receipt'])
     for name in ('account-upgrade64-signed-write-app.log', 'account-upgrade65-signed-read-app.log'):
         text = (output / name).read_text(encoding='utf-8', errors='replace')
         need('MOUSE_EXIT_SAVED' in text and 'MOUSE_APP_QUIT' in text, 'real native lifecycle markers missing')

@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "passed": false,
+  "actualSignedIn64Upgrade": false,
+  "method": "verified package replacement; actual published64 account/vault creation and installed65 cold read; updater button tested separately",
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134706018,
+    "sha256": "41b8d37a9a126e076381823c01b644d610461a45a19a84194e9f5a183cdc8588"
+  },
+  "sourceFileHashes": {
+    "tools/mouse665-account-upgrade.cjs": "2d254824fa0b9ebe9e0cf50d31974d1250b2f3110ef4f207b0d7e038c76d0d6e",
+    "tools/mouse665-account-upgrade.py": "7437dd9636ec953e618f4a2ee1577fbca7cbc85ad0bee8663b9feff10f1a2ccc",
+    "tools/mouse665-account-upgrade-evidence.py": "2eb9f7ccdc0817b13682c6030c849c0af320a4000b7584722fdfce2d2f2d9b53",
+    "tools/mouse665-startup-observer.swift": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+    "tools/mouse665-account-upgrade.test.cjs": "6734ba49e3bc9d9e8a7133cd91a1d76cd2d2b79e4b9d24c595fa7c4320a62342",
+    "tools/test_mouse665_account_upgrade_evidence.py": "fd79d8c4aa4620d92f056996d87107a74a64e773ff34abc41255428b44594ef6",
+    "tools/test_mouse665_account_upgrade.py": "5dc71ebec5be45bd76ec8f9e2abed69001812ee295712603f3a1d1c591c4d4db",
+    "tools/mouse665-owner-fixture.cjs": "938d0e2215594f95f7a58fc6bbd9750051bd15708f19dd96935dbdeee6466ad1",
+    "tools/mouse665-upgrade.py": "63af91ed2d9b88e1cb98544e63bdf0bab40b1a42698b41ba923c681f63fa7776",
+    "tools/mouse665-update-button.py": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+    "tools/mouse-637-test-keychain.py": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+    "tools/mouse-637-update-window.py": "179585953564e3ec1308d545fbf7c50fff58ff7caa8355bdf392c986607fe2c5",
+    "desktop/mouse-account-client.cjs": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+    "desktop/mouse-profile-context.cjs": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+    "desktop/mouse-main.cjs": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+    "desktop/mouse-password-vault.cjs": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+    "desktop/mouse-password-manager.cjs": "073c47a6e684e3b2c99383e8839d0be2d1b3abcfa05d935ea634db4487f57bd6",
+    "desktop/mouse-password-device-store.cjs": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+    "desktop/mouse-password-account.cjs": "6fb9d4cb1372fef326fb2ecbed2926c975ffb6f7b6d4f47ded5fdfc74e04eaff",
+    "desktop/mouse/passwords-ui.js": "2dc83d5b224ae7e50a4092832fab3752d74a519f82ac7642cff33bdc26a84551",
+    "services/mouse-identity/service.cjs": "e2426cbb566b8c6db97da9ab31a498da40a974e94746499763118ffd388f3408",
+    "services/mouse-identity/http.cjs": "52bd6fb3b941dc377b538225a9bd0f9f5acd0e3b561141c3f32f9dff848b751f"
+  },
+  "startedAt": 1796721389499,
+  "startupObserverPreparation": {
+    "status": "prepared",
+    "readOnly": true,
+    "diagnosticOnly": true,
+    "sourceSha256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+    "sha256": "6dc6577471ddfb1d81ed7cc4d5a8707ba650932890241bdc3e19989dd44c586a",
+    "selfTests": 33
+  },
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23"
+  },
+  "installed64": {
+    "executableSha256": "710cdf3db3f0b68cc93f63cf360695b6527db4ff09f4ab2fb02f09a4e6fac212",
+    "asarSha256": "8c67d289b1286f5733b70f16b7f27023fa99c05f8e513c058565f051cffa5bfe",
+    "nativeAddonSha256": "86b9f43ad6f811c5e0dc7da9647741add9f03cc52c016f441d02f35d2879d4d9"
+  },
+  "keychainScope": {
+    "enabled": true,
+    "boundary": "before actual64 registration through actual65 signed read and native exit",
+    "oldWriteInsideScope": false,
+    "newReadBeforeRestore": false,
+    "startedAt": 1796721416435
+  },
+  "predecessorExitBeforeReplacement": {
+    "pid": 56321,
+    "ownedBundleEmpty": true,
+    "observedAt": 1796721438267
+  },
+  "replacement": {
+    "before": {
+      "size": 1203,
+      "sha256": "f613e51ca5ef73969a7510f4d61ef2e43b52bb8f2a879b832160e714e6ae1ca9"
+    },
+    "after": {
+      "size": 1203,
+      "sha256": "f613e51ca5ef73969a7510f4d61ef2e43b52bb8f2a879b832160e714e6ae1ca9"
+    },
+    "accountId": 2,
+    "directory": "/Users/runner/work/_temp/mouse665-signed-upgrade-o5_9lb1q/Profile/mouse-accounts/2",
+    "at": 1796721444230
+  },
+  "installed65": {
+    "executableSha256": "a1185b0ec167d74a80606d90d04f626d68d8f83fc0727d937739e00f0bc47b61",
+    "asarSha256": "8605b6884b7bdf923d2c32a83de64854091e3ac62e6ae041621d4aecdc0fbd04",
+    "nativeAddonSha256": "b92493f70cf161a0c2182ed3533f1cb3e90f420b822d3eaa74f9648db9103bf2"
+  },
+  "coldNetworkDeniedAt": 1796721444266,
+  "keychainNativeCleanup": {
+    "acceptance": false,
+    "noFutureRelaunchAssumed": false,
+    "signals": [],
+    "observedEmpty": true,
+    "before": [],
+    "after": []
+  },
+  "keychain": {
+    "schema": 1,
+    "testOnly": true,
+    "loginKeychainModified": false,
+    "originalSelectionStoredInMemoryOnly": true,
+    "ok": false,
+    "activated": true,
+    "restored": true,
+    "ownedKeychainRemoved": false,
+    "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+    "originalSearchCount": 1,
+    "isolatedSearchCount": 1,
+    "scenarioSucceeded": false,
+    "ownedProcessesExitedBeforeRestore": false,
+    "cleanupErrors": [
+      "owned-process-exit-unverified"
+    ],
+    "cleanupDiagnostics": [],
+    "cleanupSucceeded": false
+  },
+  "failure": {
+    "type": "ValueError",
+    "message": "Mac62 native: account-upgrade65 installed fixture failed; inspect the retained sanitized log"
+  },
+  "completedAt": 1796721472719,
+  "artifacts": {
+    "account-upgrade-keychain.json": {
+      "size": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3"
+    },
+    "account-upgrade64-register-app.log": {
+      "size": 1493,
+      "sha256": "52083c041707784b43ef0b057e6ac30866345b3e7274d43be8e8e281376a5450"
+    },
+    "account-upgrade64-signed-write-app.log": {
+      "size": 3605,
+      "sha256": "05eb5ede588fbef4ddc4a49165f4766f56d9d30526fa02c164f6e219f819317a"
+    },
+    "account-upgrade64.json": {
+      "size": 10310,
+      "sha256": "cf4e875daea854da010a23df072fee01cc3506fc59d967f51053dfdb7a3376b7"
+    },
+    "account-upgrade64.log": {
+      "size": 36,
+      "sha256": "25399e5d4467c2acab31c670ea7e1b63e2819c55bfa338e6c753d7c849ccf12d"
+    },
+    "account-upgrade65-signed-read-app.log": {
+      "size": 447,
+      "sha256": "ec880634d49f7b411c9514c6eda7f971f5b0d92cc98934ccc26270cd2ae1f586"
+    },
+    "account-upgrade65-signed-read-startup.sample.txt": {
+      "size": 250637,
+      "sha256": "932538242d21dadc53ac233a8de636c851f60bcd88ffe8e5e234089ef5290d2e"
+    },
+    "account-upgrade65.json": {
+      "size": 4684,
+      "sha256": "fcdcf8da7ccc6a37a17b0460cf3c59fa5d9ee0af46c27db4a2ffec6f62ca8071"
+    },
+    "account-upgrade65.log": {
+      "size": 271,
+      "sha256": "9ade405f0f69ea27aa3ac89bfc5b5624bf2dead0169b4c08433f0081da609bdf"
+    },
+    "owner-fixture.json": {
+      "size": 1955,
+      "sha256": "02a61bc746bcb4b9ecd73aeac45e0a9516f69c71ed13caa2f4cc12b2afcf75ab"
+    },
+    "owner-fixture.log": {
+      "size": 169,
+      "sha256": "1168e2517f681ade4771601b9a097da00c767b9ea12139a1c063bef9e626b7c9"
+    }
+  }
+}

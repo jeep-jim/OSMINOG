@@ -1,0 +1,90 @@
+{
+  "schema": "mouse65-source17-sidebar-root-review/v1",
+  "authorCommit": "638abe87f1f132040806875b0f8571c1ffb0cd27",
+  "authorTree": "e7c656d5d047e92b1a3216d9ae8bb787b196a22f",
+  "soleParent": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "integrationCommit": "44ef8acf7a0a1dcab4c7ae32b6d588b7c771c14f",
+  "scope": "independent source, original-byte, closure and portable refusal review only",
+  "reviewedOriginalFiles": 19,
+  "reviewedOriginalAuthorLogs": 6,
+  "integratedBytesEqualAuthorExceptMergedSourceList": true,
+  "rootTests": {
+    "node": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python": {
+      "passed": 11,
+      "failed": 0,
+      "durationSeconds": 40.841
+    }
+  },
+  "checks": [
+    "Actual pre-open original OS image and full display are preserved, with complete crop and native window/scale binding.",
+    "All 12 live views, documents, current geometry, clip, zoom and visibility are bound before and after the original acquisition.",
+    "Every partially transparent panel pixel maps to one current guest and its observed static corner.",
+    "Both actual guest PNGs surround the same candidate and preserve document identity and pixel paint.",
+    "Independent reader decodes every original PNG and reconstructs premultiplied source-over; all opaque pixels retain tolerance2.",
+    "Original Source16 ten attempts and all84 mismatches remain refused without the missing original native/guest witnesses.",
+    "Header, fullscreen-only capture, native clipping, Escape, retry count and existing deadlines remain unchanged.",
+    "Additional owner inventory bound is132+2+4*10+3=177; original128MiB cap retained.",
+    "Existing packaged mouse-665-*.cjs glob includes helper; all test/reader/original paths are in pinned source hashes; new Node test runs in existing source workflow."
+  ],
+  "limitations": [
+    "Actual full PNG-to-native-bitmap hash roundtrip is a new Source17 gate; Source16 retained only a directly verified partial raw pair.",
+    "Actual installed Source17 owner/sidebar and later workspace restoration remain pending."
+  ],
+  "wholeSourceAccepted": false,
+  "actualNativePassed": false,
+  "records": [
+    {
+      "name": "sidebar-author-checkpoint.json",
+      "size": 5920,
+      "sha256": "f889617555f8b5d15f606c98eb2695f24b3607e4851cf62814ff9354ebb1d6f0",
+      "original": "/mouse65-artifacts/source17-owner-underlay-validation/checkpoint.json"
+    },
+    {
+      "name": "sidebar-author-node.log",
+      "size": 7367,
+      "sha256": "5fd4dd67adc4278ecb5041030320b0fed67769f79d41a5a88e46f1919cc22e56",
+      "original": "/mouse65-artifacts/source17-owner-underlay-node.log"
+    },
+    {
+      "name": "sidebar-author-reader.log",
+      "size": 2381,
+      "sha256": "6ada13a58b9f9731652a752577fc1e58df8f496ed9f603f1a0169717db730497",
+      "original": "/mouse65-artifacts/source17-owner-underlay-python.log"
+    },
+    {
+      "name": "sidebar-retained-clip.log",
+      "size": 2145,
+      "sha256": "acbc50d23db9b7fedb7d4b63ce3157ea9a16795d0cff6e57eb542c055acd3a14",
+      "original": "/mouse65-artifacts/source17-owner-underlay-retained-clip.log"
+    },
+    {
+      "name": "sidebar-retained-escape.log",
+      "size": 730,
+      "sha256": "4c4903f120f6de956f476c86901ae12f0608769695954b449f437b86a590bca3",
+      "original": "/mouse65-artifacts/source17-owner-underlay-retained-escape.log"
+    },
+    {
+      "name": "sidebar-root-node.log",
+      "size": 816,
+      "sha256": "d55e886c1d1e005f468a64bae6f25f9cedf1e5bc961e050b2789c136b629d009",
+      "original": "/mouse65-artifacts/source17-root-validation/sidebar-node.log"
+    },
+    {
+      "name": "sidebar-root-reader.log",
+      "size": 2381,
+      "sha256": "4e6fd9845808894c2fa4a0336bb3a11145f36d1ce1faae9affb61c29c2a2a881",
+      "original": "/mouse65-artifacts/source17-root-validation/sidebar-reader.log"
+    },
+    {
+      "name": "darwin-pipe-primary.json",
+      "size": 1171,
+      "sha256": "41c43eeccf7ec7fefe68ef642a26764256774b71b9ba14c06b293c1a22559cda",
+      "original": "/mouse65-artifacts/source17-keychain-primary/manifest.json"
+    }
+  ]
+}

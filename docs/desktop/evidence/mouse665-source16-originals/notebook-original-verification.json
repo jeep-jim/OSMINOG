@@ -1,0 +1,888 @@
+{
+  "artifactID": 16152465465,
+  "runID": 48023281778,
+  "attempt": 1,
+  "source": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "size": 23478366,
+  "sha256": "bd9b0ded6bd695383d6d4ddfcff55ed209ece5cf691cf716b5017d11fa05e351",
+  "apiDigestMatched": true,
+  "zipCRCVerified": true,
+  "entries": 137,
+  "members": [
+    {
+      "file": "appearance-dark-cancel-sampling.png",
+      "size": 89369,
+      "sha256": "e80e5f8050153b0e16dbe77813620402c0d30329bbfb888d7fb9f625f134b6ff",
+      "crc32": "092ddd3a"
+    },
+    {
+      "file": "appearance-dark-hex.png",
+      "size": 264620,
+      "sha256": "e3d72a9d6746721894bfdbce37f2a6b2ad59a05f69c29332da4c4d1fd794b867",
+      "crc32": "6be10c1a"
+    },
+    {
+      "file": "appearance-dark-restored.png",
+      "size": 238565,
+      "sha256": "9e784410aa0c9d5d71126595e53cd6d7f886beec080150275a95aa123ab3cc66",
+      "crc32": "52b5dec4"
+    },
+    {
+      "file": "appearance-dark-cancel-sampling-display.png",
+      "size": 14880,
+      "sha256": "a46a6aa373300d94f70cc8caabc86a4a96541b6dad8fafec6722b9750cb49659",
+      "crc32": "b7349d74"
+    },
+    {
+      "file": "appearance-dark-sampling-display.png",
+      "size": 14858,
+      "sha256": "f808a2dfb4b135345df3646a26197cc0398fb2f0161a593fb5e9fd0c775efe8d",
+      "crc32": "7964f77f"
+    },
+    {
+      "file": "appearance-dark-sampling.png",
+      "size": 89023,
+      "sha256": "809d739e629694391b9672d35f9c6bbb9fd958a21bd30b0a16d1f9e47e95dade",
+      "crc32": "7e3e69d5"
+    },
+    {
+      "file": "appearance-dark-scroll-0-first.png",
+      "size": 265655,
+      "sha256": "7c749738e7b59fa786471adc2cac8843af007fa301cf6e57594a0279695e006a",
+      "crc32": "43758edd"
+    },
+    {
+      "file": "appearance-dark-scroll-0-settled.png",
+      "size": 265655,
+      "sha256": "7c749738e7b59fa786471adc2cac8843af007fa301cf6e57594a0279695e006a",
+      "crc32": "43758edd"
+    },
+    {
+      "file": "appearance-dark-scroll-1-first.png",
+      "size": 266680,
+      "sha256": "9ab11ec4eac81cd46e8179f8c0d4f23bde5eacaa313ee1ec54aec445e9f2584b",
+      "crc32": "04659669"
+    },
+    {
+      "file": "appearance-dark-scroll-1-settled.png",
+      "size": 266680,
+      "sha256": "9ab11ec4eac81cd46e8179f8c0d4f23bde5eacaa313ee1ec54aec445e9f2584b",
+      "crc32": "04659669"
+    },
+    {
+      "file": "appearance-dark-scroll-2-first.png",
+      "size": 267278,
+      "sha256": "6790f69bc4874984a224e35c79f2d89724774d1bc532c80f8fa079ea9d05fbea",
+      "crc32": "408fad6b"
+    },
+    {
+      "file": "appearance-dark-scroll-2-settled.png",
+      "size": 267278,
+      "sha256": "6790f69bc4874984a224e35c79f2d89724774d1bc532c80f8fa079ea9d05fbea",
+      "crc32": "408fad6b"
+    },
+    {
+      "file": "appearance-dark-scroll-3-first.png",
+      "size": 267569,
+      "sha256": "c74a3b84d2c393449c9c3ddef8859f6d04f497a29fc79e1bd8154a3885b0f1cd",
+      "crc32": "5e9193df"
+    },
+    {
+      "file": "appearance-dark-scroll-3-settled.png",
+      "size": 267569,
+      "sha256": "c74a3b84d2c393449c9c3ddef8859f6d04f497a29fc79e1bd8154a3885b0f1cd",
+      "crc32": "5e9193df"
+    },
+    {
+      "file": "appearance-dark-source-pixel.png",
+      "size": 87,
+      "sha256": "598d4479a79535126a5a48c4874003ef83690a9638ddbeb3bb8c365ba426d9c1",
+      "crc32": "3ad82756"
+    },
+    {
+      "file": "appearance-dark-traffic-hover.png",
+      "size": 89474,
+      "sha256": "ac20572ca334071fe79b44ecda6c5dba33ce7eba16c41f31eee9eee644e93c33",
+      "crc32": "ad8e5b26"
+    },
+    {
+      "file": "appearance-light-cancel-sampling-display.png",
+      "size": 13632,
+      "sha256": "2138496849a42452e92708cba411e42131c5f75fa9b30af2c6f54e0cc5592ebc",
+      "crc32": "8fef12d7"
+    },
+    {
+      "file": "appearance-light-cancel-sampling.png",
+      "size": 87242,
+      "sha256": "86c4cd44e8902876fbe7299e9c34cac68a40ced05e2b263ba9abe944d4001457",
+      "crc32": "9708edf3"
+    },
+    {
+      "file": "appearance-light-hex.png",
+      "size": 244466,
+      "sha256": "46ceb02e60ba30ed58a1884ee34cff3abec3033db0ecef76833f1e3febc42ccd",
+      "crc32": "d1056b40"
+    },
+    {
+      "file": "appearance-light-restored.png",
+      "size": 226788,
+      "sha256": "a34e18bd4b871514e981266494d96bfc71ce09db42f3ca8cf9946d9ebfe4316e",
+      "crc32": "8545a4d7"
+    },
+    {
+      "file": "appearance-light-sampling-display.png",
+      "size": 13591,
+      "sha256": "fae43823de72d349672a9de40505fd2a4559c188307c668484407474be8a5565",
+      "crc32": "91f8f359"
+    },
+    {
+      "file": "appearance-light-sampling.png",
+      "size": 85259,
+      "sha256": "a928c988556149638ce9ffbe348560f07f4990a663e73985508908a77078ecd2",
+      "crc32": "2267343c"
+    },
+    {
+      "file": "appearance-light-scroll-0-first.png",
+      "size": 250700,
+      "sha256": "a593f87d7ebf7a39bead097aa231913d628a832493bb6b7de09850d1285fbe09",
+      "crc32": "09ca919e"
+    },
+    {
+      "file": "appearance-light-scroll-0-settled.png",
+      "size": 250700,
+      "sha256": "a593f87d7ebf7a39bead097aa231913d628a832493bb6b7de09850d1285fbe09",
+      "crc32": "09ca919e"
+    },
+    {
+      "file": "appearance-light-scroll-1-first.png",
+      "size": 253203,
+      "sha256": "ffd10172491230977a7709ea869ea5c08b21f5c45debe0529bf46ef7d14c92e1",
+      "crc32": "2b51e9aa"
+    },
+    {
+      "file": "appearance-light-scroll-1-settled.png",
+      "size": 253203,
+      "sha256": "ffd10172491230977a7709ea869ea5c08b21f5c45debe0529bf46ef7d14c92e1",
+      "crc32": "2b51e9aa"
+    },
+    {
+      "file": "appearance-light-scroll-2-first.png",
+      "size": 251385,
+      "sha256": "7d7c5b74f514b813fd54b697c29113c60fbe5c7b63978e0483873c5328b30cb5",
+      "crc32": "12dc7300"
+    },
+    {
+      "file": "appearance-light-scroll-2-settled.png",
+      "size": 251385,
+      "sha256": "7d7c5b74f514b813fd54b697c29113c60fbe5c7b63978e0483873c5328b30cb5",
+      "crc32": "12dc7300"
+    },
+    {
+      "file": "appearance-light-scroll-3-first.png",
+      "size": 252927,
+      "sha256": "19aefb89f797d5b1f3be42088aa963471c238614e09e536507216938677ef1fc",
+      "crc32": "70ffff39"
+    },
+    {
+      "file": "appearance-light-source-pixel.png",
+      "size": 87,
+      "sha256": "598d4479a79535126a5a48c4874003ef83690a9638ddbeb3bb8c365ba426d9c1",
+      "crc32": "3ad82756"
+    },
+    {
+      "file": "appearance-light-scroll-3-settled.png",
+      "size": 252927,
+      "sha256": "19aefb89f797d5b1f3be42088aa963471c238614e09e536507216938677ef1fc",
+      "crc32": "70ffff39"
+    },
+    {
+      "file": "appearance-light-traffic-hover.png",
+      "size": 87015,
+      "sha256": "5922f875fecdde73524493bb51d9d1ef4c966fe928c0d9483c52b8f0d1b8dc0a",
+      "crc32": "b4fca5eb"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-0-first.png",
+      "size": 361235,
+      "sha256": "23911621b975f030a370f7e048540a4af3032a582125f465398c632175776d53",
+      "crc32": "7f1fd386"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-0-settled.png",
+      "size": 361235,
+      "sha256": "23911621b975f030a370f7e048540a4af3032a582125f465398c632175776d53",
+      "crc32": "7f1fd386"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-1-first.png",
+      "size": 359384,
+      "sha256": "585c1b927798f3d6abb0dc35b57c079d4ff22903ba14dfb5fbafb98933a27d0c",
+      "crc32": "b5eca1c3"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-1-settled.png",
+      "size": 359384,
+      "sha256": "585c1b927798f3d6abb0dc35b57c079d4ff22903ba14dfb5fbafb98933a27d0c",
+      "crc32": "b5eca1c3"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-2-first.png",
+      "size": 359592,
+      "sha256": "a003551a814f33e0d5a428a9ff82d4a7b8694ce2e5e460eb3195ceb6f4b61a9b",
+      "crc32": "c4643e3c"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-2-settled.png",
+      "size": 359592,
+      "sha256": "a003551a814f33e0d5a428a9ff82d4a7b8694ce2e5e460eb3195ceb6f4b61a9b",
+      "crc32": "c4643e3c"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-3-first.png",
+      "size": 359085,
+      "sha256": "7650c8782fabceaa7712700588d211ceabfa3318725542fabe071454478a6ec2",
+      "crc32": "4612a1a9"
+    },
+    {
+      "file": "avatar-overlay-dark-hover-3-settled.png",
+      "size": 359085,
+      "sha256": "7650c8782fabceaa7712700588d211ceabfa3318725542fabe071454478a6ec2",
+      "crc32": "4612a1a9"
+    },
+    {
+      "file": "avatar-overlay-dark-opened.png",
+      "size": 359085,
+      "sha256": "7650c8782fabceaa7712700588d211ceabfa3318725542fabe071454478a6ec2",
+      "crc32": "4612a1a9"
+    },
+    {
+      "file": "avatar-overlay-dark-settings.png",
+      "size": 59402,
+      "sha256": "9cdf75aae9a774d59e75bde3cfd89b30f5c9454c513a92c8b9ceec457a21cfcd",
+      "crc32": "0734e532"
+    },
+    {
+      "file": "avatar-overlay-light-hover-0-first.png",
+      "size": 299646,
+      "sha256": "c59fb87b0c722a0b1cfe0655760164d2bfcdb359062ee17892105228f60dddc9",
+      "crc32": "0421e05f"
+    },
+    {
+      "file": "avatar-overlay-dark-plain.png",
+      "size": 71594,
+      "sha256": "3e9ec5192c772944e1e8bbd739e9dca54eab2d6d4f30fc1a851b5292b0b1200f",
+      "crc32": "986c1145"
+    },
+    {
+      "file": "avatar-overlay-light-hover-0-settled.png",
+      "size": 299646,
+      "sha256": "c59fb87b0c722a0b1cfe0655760164d2bfcdb359062ee17892105228f60dddc9",
+      "crc32": "0421e05f"
+    },
+    {
+      "file": "avatar-overlay-light-hover-1-first.png",
+      "size": 301009,
+      "sha256": "9899750e4fafa350c3f77d982fbb772f5f232e906b5e24fc65c238761fb764e3",
+      "crc32": "0067e692"
+    },
+    {
+      "file": "avatar-overlay-light-hover-1-settled.png",
+      "size": 301009,
+      "sha256": "9899750e4fafa350c3f77d982fbb772f5f232e906b5e24fc65c238761fb764e3",
+      "crc32": "0067e692"
+    },
+    {
+      "file": "avatar-overlay-light-hover-2-first.png",
+      "size": 301280,
+      "sha256": "c21a27f34d882179e5bff65ed113f8eade73cdd78180b3d769855b1df9ca64e6",
+      "crc32": "c862d251"
+    },
+    {
+      "file": "avatar-overlay-light-hover-2-settled.png",
+      "size": 301280,
+      "sha256": "c21a27f34d882179e5bff65ed113f8eade73cdd78180b3d769855b1df9ca64e6",
+      "crc32": "c862d251"
+    },
+    {
+      "file": "avatar-overlay-light-hover-3-first.png",
+      "size": 301051,
+      "sha256": "7747c5f6001728929d22135ad8d23106501c81f78ebd39aa8258f78b0c5800eb",
+      "crc32": "47c7f461"
+    },
+    {
+      "file": "avatar-overlay-light-hover-3-settled.png",
+      "size": 301051,
+      "sha256": "7747c5f6001728929d22135ad8d23106501c81f78ebd39aa8258f78b0c5800eb",
+      "crc32": "47c7f461"
+    },
+    {
+      "file": "avatar-overlay-light-opened.png",
+      "size": 301051,
+      "sha256": "7747c5f6001728929d22135ad8d23106501c81f78ebd39aa8258f78b0c5800eb",
+      "crc32": "47c7f461"
+    },
+    {
+      "file": "avatar-overlay-light-plain.png",
+      "size": 68118,
+      "sha256": "ac0a7ea665b72d57c16aee4fee09087425e53af68db009988a0f2fe67ff291ea",
+      "crc32": "e1686600"
+    },
+    {
+      "file": "avatar-overlay-light-settings.png",
+      "size": 241470,
+      "sha256": "5e95ff41cdd8ab059e83392efb58b5abe9b8cd21ef1cc446e1e9f9c951c45c3f",
+      "crc32": "36c5b180"
+    },
+    {
+      "file": "capture-preservation65.json",
+      "size": 410242,
+      "sha256": "dab88b5838bc847479c45d5e2f3d12ebd352e37feb067e58dd9c46ee58360854",
+      "crc32": "f322b5f3"
+    },
+    {
+      "file": "capture65-address-menu-button-frozen.png",
+      "size": 179850,
+      "sha256": "418db83e26c9d1581cf6f92b23450287a6a060b3e66043eb7ddf19e39b1e461c",
+      "crc32": "55c4554b"
+    },
+    {
+      "file": "capture65-address-menu-button-shell.png",
+      "size": 95530,
+      "sha256": "19068482dbf6680e7ae65289afaedecadf8922bc68c4c6951db7348428fd27e9",
+      "crc32": "4b61d757"
+    },
+    {
+      "file": "capture65-address-menu-shortcut-frozen.png",
+      "size": 249465,
+      "sha256": "f01ca0d94e70ea415aa9e21365276833d3f603d6a5eaaad688c3f32f4834be7c",
+      "crc32": "7bc337fa"
+    },
+    {
+      "file": "capture65-address-menu-shortcut-screen.png",
+      "size": 163064,
+      "sha256": "2add83f4d5b86ae1e6e907d9805df5ddf64186378a8212652e2c05208ce36fe3",
+      "crc32": "50d72c55"
+    },
+    {
+      "file": "capture65-address-menu-shortcut-shell.png",
+      "size": 95304,
+      "sha256": "ca26b481d84165378ed68c4d86de0b2ce6b16b69ee562a616a70c48c1c137667",
+      "crc32": "a2679e49"
+    },
+    {
+      "file": "capture65-hints-button-frozen.png",
+      "size": 102718,
+      "sha256": "8c5edc3599a8be6ec10198cffc7a5d8f76e16831d371e990f4313727ec5ada52",
+      "crc32": "13bc8bda"
+    },
+    {
+      "file": "capture65-hints-button-shell.png",
+      "size": 49571,
+      "sha256": "c0ceb6286d245f4d1918614bfbe494cb6442001036a371b5ef5e93b3c9e6c3ed",
+      "crc32": "c925765d"
+    },
+    {
+      "file": "capture65-hints-shortcut-frozen.png",
+      "size": 173795,
+      "sha256": "c4e16df16a3d57dba2055c399ff5a764fea76a10e29229efbaf6fe5fcc0e4cd5",
+      "crc32": "fe1a1b7f"
+    },
+    {
+      "file": "capture65-hints-shortcut-screen.png",
+      "size": 118402,
+      "sha256": "0bfa14b818608ea28eb32db9aaab6f042ad729a141c188fe1b4af2454396b871",
+      "crc32": "629370a0"
+    },
+    {
+      "file": "capture65-hints-shortcut-shell.png",
+      "size": 49335,
+      "sha256": "d80d2b1529fbc0df5e4be8526cdc2cd6f02757b6190169724b2f73716e7667e7",
+      "crc32": "96109910"
+    },
+    {
+      "file": "capture65-library-button-frozen.png",
+      "size": 189581,
+      "sha256": "0af7e006c5b58bf29aaa8e054c75766fc9ae20f1f29b691c1f7f68a7b08d3934",
+      "crc32": "417d80e9"
+    },
+    {
+      "file": "capture65-library-button-shell.png",
+      "size": 93106,
+      "sha256": "50f770d2a5461957625eecb027f6150f999ee022a6b521dbcd50f3a3714c4c11",
+      "crc32": "52075249"
+    },
+    {
+      "file": "capture65-library-shortcut-frozen.png",
+      "size": 260279,
+      "sha256": "cbd22997a97af31426ccd66927f37453c3559f4f2ad92e6980dcaea52c8aa3a2",
+      "crc32": "9574b392"
+    },
+    {
+      "file": "capture65-library-shortcut-screen.png",
+      "size": 164246,
+      "sha256": "4c58486acbe991de990274cd0d61abdf64543a030833e16d3e425c50df13b537",
+      "crc32": "8fc2fc18"
+    },
+    {
+      "file": "capture65-library-shortcut-shell.png",
+      "size": 93116,
+      "sha256": "a2e7c86da0f9c3fadb29f05c2ffc03974502cb8c1f96a4e8ee9e6506d4ba85f9",
+      "crc32": "fa0ab541"
+    },
+    {
+      "file": "capture65-native-menu-button-closed.png",
+      "size": 103752,
+      "sha256": "1816a86e79ecb3fd7f1ff454ece754fa3bdc1466fada3b0caebe4f307ebe71e1",
+      "crc32": "216db904"
+    },
+    {
+      "file": "capture65-native-menu-button-frozen.png",
+      "size": 171517,
+      "sha256": "a1a014ab70f369176f6b1e6d08ccfac993f9af8ffd01b8ccedddf893302a1e6b",
+      "crc32": "3d1b9889"
+    },
+    {
+      "file": "capture65-native-menu-button-menu-first.png",
+      "size": 116243,
+      "sha256": "eeb7e75fe3b82fc42e5a234ebeda9bc23c23dc4251710b00d60ec984ea51df1c",
+      "crc32": "4eff45fc"
+    },
+    {
+      "file": "capture65-native-menu-button-menu-second.png",
+      "size": 116242,
+      "sha256": "cba3ddd46eb19785d1fb5c108c9304ad8ad9cc2b2b1768eb4c7c070f3d781f52",
+      "crc32": "ecb8e5ad"
+    },
+    {
+      "file": "capture65-native-menu-button-screen.png",
+      "size": 116242,
+      "sha256": "cba3ddd46eb19785d1fb5c108c9304ad8ad9cc2b2b1768eb4c7c070f3d781f52",
+      "crc32": "ecb8e5ad"
+    },
+    {
+      "file": "capture65-native-menu-shortcut-closed.png",
+      "size": 103719,
+      "sha256": "140fb4a89c0639ab0f4839f9d10f1c85b9d4fb69d24ad9e03715f0d4b2ed9ffc",
+      "crc32": "f99f7b19"
+    },
+    {
+      "file": "capture65-native-menu-shortcut-menu-first.png",
+      "size": 116247,
+      "sha256": "05e48352f0e3aa57ef8ea140bf7f4d493e061a26a8e58ce36ff80e6d492b1ef5",
+      "crc32": "99229f3d"
+    },
+    {
+      "file": "capture65-native-menu-shortcut-menu-second.png",
+      "size": 116243,
+      "sha256": "afcce6f2ef7349fd40a8b8955e323ab41438139d4d2646cb35cefd2077437f18",
+      "crc32": "82701f29"
+    },
+    {
+      "file": "capture65-nora-button-frozen.png",
+      "size": 121345,
+      "sha256": "dd4854cfa6520fd68538d46a50d46cdf13032c5068eb59881b4108136959c318",
+      "crc32": "8aa141db"
+    },
+    {
+      "file": "capture65-nora-button-shell.png",
+      "size": 67848,
+      "sha256": "8223c7899a9b91e05f186f7e5cdc46a62dfe136a1a34dfeece63e9a7a0e8cfe4",
+      "crc32": "b4871196"
+    },
+    {
+      "file": "capture65-nora-shortcut-frozen.png",
+      "size": 191508,
+      "sha256": "c1d15cec7828689b866a5fcb347796db9482ff4eb6c6ff0ae2003e62f07a0ed2",
+      "crc32": "0f97f455"
+    },
+    {
+      "file": "capture65-nora-shortcut-screen.png",
+      "size": 131792,
+      "sha256": "7ab4c70958a754a06fc61e58b3541c1e1737bd18c2a3cffc023c41d5bd0ef25f",
+      "crc32": "f4e6af65"
+    },
+    {
+      "file": "capture65-nora-shortcut-shell.png",
+      "size": 67848,
+      "sha256": "8223c7899a9b91e05f186f7e5cdc46a62dfe136a1a34dfeece63e9a7a0e8cfe4",
+      "crc32": "b4871196"
+    },
+    {
+      "file": "capture65-room-tabs-button-frozen.png",
+      "size": 85988,
+      "sha256": "f02c86a09960e4f6be00e8a90313b207f3d234d38ce618a81cddce86b00f7570",
+      "crc32": "7d3592bb"
+    },
+    {
+      "file": "capture65-room-tabs-button-shell.png",
+      "size": 52142,
+      "sha256": "3b6c4364cbc525892e6b49ef5c73eb4db36a867fb7a529e5f3f536c139839c75",
+      "crc32": "f82d5b74"
+    },
+    {
+      "file": "capture65-room-tabs-shortcut-frozen.png",
+      "size": 155415,
+      "sha256": "0580e75a2a022a57704457986e51fc1e5e59ffff16df5c467d219ece31039167",
+      "crc32": "51a99cdc"
+    },
+    {
+      "file": "capture65-room-tabs-shortcut-screen.png",
+      "size": 105741,
+      "sha256": "50ce9f2892c3412a22c7cb2f68a1f045ab2887e4fd3018a9e73e0fa793e454dc",
+      "crc32": "2d7431a8"
+    },
+    {
+      "file": "capture65-room-tabs-shortcut-shell.png",
+      "size": 51915,
+      "sha256": "46ca15dc662e3c932ba7be55b9fc19d28d716f5f8e3c71a8735ac8a82249a109",
+      "crc32": "91bbd505"
+    },
+    {
+      "file": "capture65-settings-button-frozen.png",
+      "size": 293466,
+      "sha256": "dd9e9b2a85f1f7ca6e11ac0408dfd902ea40a948d5754540a5ffb44c944dce3e",
+      "crc32": "03a22ff0"
+    },
+    {
+      "file": "capture65-settings-button-shell.png",
+      "size": 177764,
+      "sha256": "101460ce35303d53cae1425dc7ed67ec79686b20dfa0f4a872e87b86d2841770",
+      "crc32": "7b6f32a3"
+    },
+    {
+      "file": "capture65-settings-shortcut-frozen.png",
+      "size": 364498,
+      "sha256": "4b7f2a0ebbf488d18263fe4595d04633f481776641ad6a952c867f4340a3469e",
+      "crc32": "17fb7784"
+    },
+    {
+      "file": "capture65-settings-shortcut-screen.png",
+      "size": 209695,
+      "sha256": "afc0b7b0c16758554ca37169006a33fb1d27a59e8c01482cc3439fad182c7499",
+      "crc32": "c46f720e"
+    },
+    {
+      "file": "capture65-settings-shortcut-shell.png",
+      "size": 177677,
+      "sha256": "32fdc965943053f371e99d7d48ac56ee9a556fbb77e774c2692e2127e606ea6f",
+      "crc32": "e89189e2"
+    },
+    {
+      "file": "capture65-temperature-button-frozen.png",
+      "size": 112929,
+      "sha256": "19cc065882cd9577045888e75b573904fe093e0f838726c3ef16535ee29946c2",
+      "crc32": "0b171e19"
+    },
+    {
+      "file": "capture65-temperature-button-shell.png",
+      "size": 63323,
+      "sha256": "993ac6e352622ec84aa6cc9162d03d583912ac98a7dc36e8cdbd112d86741526",
+      "crc32": "3a95b9fe"
+    },
+    {
+      "file": "capture65-temperature-shortcut-frozen.png",
+      "size": 184182,
+      "sha256": "ab0e530ac141e06eb8b1c9987c43236353c7832682518c32ecb0401df5f57c76",
+      "crc32": "8ac6e7dc"
+    },
+    {
+      "file": "capture65-temperature-shortcut-screen.png",
+      "size": 124696,
+      "sha256": "6414dd149858133f16cf0d3c72bac2eea05f7399eccf5f777d9ec84b428c6421",
+      "crc32": "39df56f9"
+    },
+    {
+      "file": "capture65-temperature-shortcut-shell.png",
+      "size": 63264,
+      "sha256": "2b8b07c7d297da16f296e16ad1fc531491b6d20b87cd47035d0ca679dcc0319c",
+      "crc32": "a2a57e68"
+    },
+    {
+      "file": "display-preflight.json",
+      "size": 938,
+      "sha256": "86cea43551c6a0f877b9f06be1daccb47444d18cf27b9eef236d1bd8fd51f382",
+      "crc32": "36294dd4"
+    },
+    {
+      "file": "display-preflight.log",
+      "size": 938,
+      "sha256": "86cea43551c6a0f877b9f06be1daccb47444d18cf27b9eef236d1bd8fd51f382",
+      "crc32": "36294dd4"
+    },
+    {
+      "file": "mouse-660-avatar-prompt-31307.json",
+      "size": 20194,
+      "sha256": "9217006f9c24fea62a7ed2cf80edd8b52ebfecfb1c75a635ed192d979368a484",
+      "crc32": "f45ea230"
+    },
+    {
+      "file": "mouse-665-extensions-dark.png",
+      "size": 133902,
+      "sha256": "1a6dc2cc4071533ab9ad3b7aa34104736adf7da6d4c0e7f96b9ea51c095a4cfe",
+      "crc32": "752b7bed"
+    },
+    {
+      "file": "mouse-665-extensions-light.png",
+      "size": 128190,
+      "sha256": "a921838f1449d4ec36c9398e01f85ca93159d7b4c7261578ceb25d44e2120aea",
+      "crc32": "966894e9"
+    },
+    {
+      "file": "mouse-665-extensions-pinned.png",
+      "size": 74648,
+      "sha256": "ae87f81a1d36285283d8418886ba551f1934204c49543aa98dba42fa3b02d096",
+      "crc32": "87dfe211"
+    },
+    {
+      "file": "native-menu-capture65.json",
+      "size": 19894,
+      "sha256": "af3bb67f611efe7de7f7b2fe0d4fbbda7e558a2eaa6b90ccaca354ac478264e0",
+      "crc32": "c9dc2524"
+    },
+    {
+      "file": "notebook-fixture.json",
+      "size": 699,
+      "sha256": "a40bff0149460cc3fbf200c2434c442346a15e371b65ad30e1243cd521e17e3b",
+      "crc32": "d04f7101"
+    },
+    {
+      "file": "notebook-summary.json",
+      "size": 48675,
+      "sha256": "ac8e8e80012b24371f7fd77ee57bb0dd857315ab3fe8bb4c5cba0154bd5ddf0c",
+      "crc32": "ddaf83c9"
+    },
+    {
+      "file": "notebook-write-dark-edit.png",
+      "size": 86976,
+      "sha256": "e9e9e112508680a138471bb9b0fad29cb0c3347fa8f92c4803a11af8115faf3d",
+      "crc32": "818839e9"
+    },
+    {
+      "file": "notebook-write-dark-preview.png",
+      "size": 90085,
+      "sha256": "28a88780b441826ba6c1227992009bb6808e98bd8e7d1c5b6428492c282c0af8",
+      "crc32": "f2865e25"
+    },
+    {
+      "file": "notebook-write-edited.png",
+      "size": 16823,
+      "sha256": "cefae32e458d9505b710a06f7bf54c3fe98949fd58f83368611f8450a227e34f",
+      "crc32": "bda6d919"
+    },
+    {
+      "file": "notebook-write-failure-display.png",
+      "size": 139723,
+      "sha256": "1391b3124933a26538bafd80ef813c0270233db28bfae2a3ff736a1caf04a591",
+      "crc32": "ecb0640f"
+    },
+    {
+      "file": "notebook-write-failure-window.png",
+      "size": 78400,
+      "sha256": "decb84bb4cccef2f59e9566069fa5b0ae8cca023b7462cd40ec7f08865e6e93f",
+      "crc32": "33f5b409"
+    },
+    {
+      "file": "notebook-write-failure.png",
+      "size": 33482,
+      "sha256": "50fa24a567ee8c515c7cbc58de1dcd0bf3eea5f24117cc08f29b74149be7c7a5",
+      "crc32": "00962d9c"
+    },
+    {
+      "file": "notebook-write-image-editor.png",
+      "size": 82339,
+      "sha256": "1599d4124ada912cefbe0548e16f4c25bf65b30d48cd9d4d2bbc9a00a98c37d9",
+      "crc32": "903fdd4b"
+    },
+    {
+      "file": "notebook-write-image-preview.png",
+      "size": 184861,
+      "sha256": "0bc8121bb6b94a5d2b22468067001fa870a7ad24f43ae343d52808a0a69d642a",
+      "crc32": "a31ceb02"
+    },
+    {
+      "file": "notebook-write-input-dark-window-01.png",
+      "size": 92212,
+      "sha256": "f57772482444e191d082b9d3cc562bbb5068f73a9491568c6d1e952f8564f55d",
+      "crc32": "f100357a"
+    },
+    {
+      "file": "notebook-write-input-dark.png",
+      "size": 45420,
+      "sha256": "f0f19192041846b618cea6a8ff4cacf17434976039678e50ba7ce31d24222c3c",
+      "crc32": "9357556d"
+    },
+    {
+      "file": "notebook-write-input-light-window-01.png",
+      "size": 90042,
+      "sha256": "77f41f66ed45fca33ae76a0d7115d401f9b784166839b3dc60fa8839c5742a10",
+      "crc32": "e9eef6b2"
+    },
+    {
+      "file": "notebook-write-input-light.png",
+      "size": 44158,
+      "sha256": "53d52ceb20a8e86bed2c4eccc92ca31c2655e630baf68e13375f0f3b267b444c",
+      "crc32": "576621db"
+    },
+    {
+      "file": "notebook-write-light-edit.png",
+      "size": 85609,
+      "sha256": "902b22fc4099d45e1e511ee5873ec4cc51c1403afe9c64463f9a921d26b58b80",
+      "crc32": "70e36600"
+    },
+    {
+      "file": "notebook-write-light-preview.png",
+      "size": 88598,
+      "sha256": "aa6aed15cc85e7c53a08d4d4df5b07e73dba67e55b3be686854d5505ebfa4ba1",
+      "crc32": "89f7d1be"
+    },
+    {
+      "file": "notebook-write-original-after.png",
+      "size": 15014,
+      "sha256": "39e6dcf615a0cf599cb423f240942868fb64a530c11c53584c66f9aa60bdb547",
+      "crc32": "c8223767"
+    },
+    {
+      "file": "notebook-write-original.png",
+      "size": 15014,
+      "sha256": "39e6dcf615a0cf599cb423f240942868fb64a530c11c53584c66f9aa60bdb547",
+      "crc32": "c8223767"
+    },
+    {
+      "file": "notebook-write-original.txt",
+      "size": 64,
+      "sha256": "9c11c217fef49d5f046da02bc8bd2e954368018399e8e976cf490c2646f4b67a",
+      "crc32": "e45d8d2d"
+    },
+    {
+      "file": "notebook-write.json",
+      "size": 49854827,
+      "sha256": "017c1391a307d5076fe4909c2fe3fd2af718a080c76b95f0217d632a490f919d",
+      "crc32": "5ee364d5"
+    },
+    {
+      "file": "notebook-write.log",
+      "size": 2137,
+      "sha256": "f3dccb11cc766430a869366356fcbb36d31151d9848793054303a6289aca5007",
+      "crc32": "7b45cbda"
+    },
+    {
+      "file": "owned-archive-source.png",
+      "size": 314348,
+      "sha256": "d2ac790b771070f2d2d258b131bd8931d09cc3161e7ee6bab27c7e9f5a9fb0a3",
+      "crc32": "1feda8d4"
+    },
+    {
+      "file": "package-inspection.json",
+      "size": 63458,
+      "sha256": "6beb55c0699133bbdad12e78bbdc0a0eec63505739c6b30dac67d3956b2c0d32",
+      "crc32": "93b6e9d0"
+    },
+    {
+      "file": "python-display-preflight.json",
+      "size": 1008,
+      "sha256": "fe630219c5fae5dc54f603b5ff0bf02c01c58655746ba48258b4ded3804574b1",
+      "crc32": "32d8b42e"
+    },
+    {
+      "file": "python-display-preflight.log",
+      "size": 1008,
+      "sha256": "fe630219c5fae5dc54f603b5ff0bf02c01c58655746ba48258b4ded3804574b1",
+      "crc32": "32d8b42e"
+    },
+    {
+      "file": "tools64-capture-copied.png",
+      "size": 57266,
+      "sha256": "cb7a3b04f74284e58b367dfaa5900710bf293afc7808fd2b9b22aee24478d93d",
+      "crc32": "bdb21b3f"
+    },
+    {
+      "file": "tools64-capture-copy-confirmed.png",
+      "size": 81204,
+      "sha256": "8e9d04bf6cbfeb915f777770f076ad4d3aeac036bd8bdc7d88035aa1a65bc897",
+      "crc32": "0a276da2"
+    },
+    {
+      "file": "tools64-capture-fragment-lens.png",
+      "size": 69251,
+      "sha256": "648f22f876a705d6b58568071a27fd386a2df4ca5a8d58c316429b340eafb19a",
+      "crc32": "a0951042"
+    },
+    {
+      "file": "tools64-capture-eyedropper.png",
+      "size": 74174,
+      "sha256": "762ddc3bdc4c47fde97288775b12dddaf7c8bed975b0ef58d7d996961c6bfa40",
+      "crc32": "cd6acb4a"
+    },
+    {
+      "file": "tools64-capture-inline-moved.png",
+      "size": 61018,
+      "sha256": "1fa4d3145caa0dc1822ec85f22eabbad7ab6e988abd2aaf1d1508da31255468f",
+      "crc32": "c32f3824"
+    },
+    {
+      "file": "tools64-capture.json",
+      "size": 3372952,
+      "sha256": "bf05f4f0e2d151bb10257b23a2fafa1c6a0f0c1e094ae8c6319bc7e0e66784e1",
+      "crc32": "aa9ad634"
+    },
+    {
+      "file": "tools64-controls.json",
+      "size": 15886351,
+      "sha256": "42f2e9e90eb8621113441971c407fcf381b6225b3df5aafd072b40cd42e2ade2",
+      "crc32": "a46dd3f5"
+    }
+  ],
+  "extracted": [
+    "capture-preservation65.json",
+    "capture65-address-menu-button-frozen.png",
+    "capture65-address-menu-button-shell.png",
+    "capture65-address-menu-shortcut-frozen.png",
+    "capture65-address-menu-shortcut-screen.png",
+    "capture65-address-menu-shortcut-shell.png",
+    "capture65-hints-button-frozen.png",
+    "capture65-hints-button-shell.png",
+    "capture65-hints-shortcut-frozen.png",
+    "capture65-hints-shortcut-screen.png",
+    "capture65-hints-shortcut-shell.png",
+    "capture65-library-button-frozen.png",
+    "capture65-library-button-shell.png",
+    "capture65-library-shortcut-frozen.png",
+    "capture65-library-shortcut-screen.png",
+    "capture65-library-shortcut-shell.png",
+    "capture65-native-menu-button-closed.png",
+    "capture65-native-menu-button-frozen.png",
+    "capture65-native-menu-button-menu-first.png",
+    "capture65-native-menu-button-menu-second.png",
+    "capture65-native-menu-button-screen.png",
+    "capture65-native-menu-shortcut-closed.png",
+    "capture65-native-menu-shortcut-menu-first.png",
+    "capture65-native-menu-shortcut-menu-second.png",
+    "capture65-nora-button-frozen.png",
+    "capture65-nora-button-shell.png",
+    "capture65-nora-shortcut-frozen.png",
+    "capture65-nora-shortcut-screen.png",
+    "capture65-nora-shortcut-shell.png",
+    "capture65-room-tabs-button-frozen.png",
+    "capture65-room-tabs-button-shell.png",
+    "capture65-room-tabs-shortcut-frozen.png",
+    "capture65-room-tabs-shortcut-screen.png",
+    "capture65-room-tabs-shortcut-shell.png",
+    "capture65-settings-button-frozen.png",
+    "capture65-settings-button-shell.png",
+    "capture65-settings-shortcut-frozen.png",
+    "capture65-settings-shortcut-screen.png",
+    "capture65-settings-shortcut-shell.png",
+    "capture65-temperature-button-frozen.png",
+    "capture65-temperature-button-shell.png",
+    "capture65-temperature-shortcut-frozen.png",
+    "capture65-temperature-shortcut-screen.png",
+    "capture65-temperature-shortcut-shell.png",
+    "native-menu-capture65.json",
+    "notebook-summary.json",
+    "notebook-write.json",
+    "notebook-write.log"
+  ],
+  "verifiedAt": "2026-12-08T09:09:23.553238+00:00",
+  "diagnosticOnly": true,
+  "overallAccepted": false
+}

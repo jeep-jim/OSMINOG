@@ -120,11 +120,11 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
   const open=async()=>{await page.locator('#notebook-button').click();await page.locator('#mouse-notebook').waitFor({state:'visible'});await settle(page);};
   const save=async(id,text)=>{await editor().focus();await page.keyboard.press('Meta+s');await until(async()=>{const note=await host.service.book.get(id);return note.text===text;},'production note bytes saved');};
   const menu=async name=>{await page.locator('.notebook-menu > summary').click();await command(name).click();};
-  await fresh();assert.equal(await page.locator('#notebook-button').isVisible(),true);assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),'');
+  await fresh();assert.equal(await page.locator('#notebook-button').isVisible(),true);assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),null);assert.equal(await page.locator('#notebook-button').getAttribute('title'),'Блокнот');assert.equal(await page.locator('#notebook-button').getAttribute('aria-label'),'Блокнот');
   await page.waitForFunction(()=>integration.layouts.at(-1)?.panels?.some(panel=>panel.id));
   const originalGrid=await page.evaluate(()=>({tree:MouseTest.model.tree,slots:MouseTest.model.slots,active:MouseTest.model.active,desktopId:MouseTest.model.desktopId}));
   const originalViewport=panelGeometry(await page.evaluate(()=>integration.layouts.at(-1)?.panels));
-  await open();const first=await page.locator('#mouse-notebook').getAttribute('data-note-id');assert.ok(first);assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),'1');
+  await open();const first=await page.locator('#mouse-notebook').getAttribute('data-note-id');assert.ok(first);assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),null);
   await page.locator('.notebook-title').fill('Проверенная заметка');await editor().fill('Сохраняемый текст');await save(first,'Сохраняемый текст');
   const firstSaved=await host.service.book.get(first);assert.equal(firstSaved.title,'Проверенная заметка');
   assert.equal(JSON.parse(fs.readFileSync(host.service.book.file,'utf8')).notes[0].text,'Сохраняемый текст');
@@ -158,7 +158,7 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
   await page.locator('.notebook-header').focus();await page.keyboard.press('ArrowLeft');const keyboardMoved=await panelRect(page);assert.ok(Math.abs(keyboardMoved.x-resized.x+12)<=1);
   await command('maximize').click();const expanded=await panelRect(page);assertInside(expanded);assert.ok(Math.abs(expanded.width-expanded.workspace.width+16)<=1);
   await command('maximize').click();const restored=await panelRect(page);assert.deepEqual(restored,keyboardMoved);
-  await editor().focus();await page.keyboard.press('Meta+w');await page.locator('#mouse-notebook').waitFor({state:'hidden'});assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),'1');
+  await editor().focus();await page.keyboard.press('Meta+w');await page.locator('#mouse-notebook').waitFor({state:'hidden'});assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),null);
   await open();assert.equal(await editor().inputValue(),markdown);assert.deepEqual(await panelRect(page),restored);
   assert.deepEqual(await page.evaluate(()=>({tree:MouseTest.model.tree,slots:MouseTest.model.slots,active:MouseTest.model.active,desktopId:MouseTest.model.desktopId})),originalGrid);
   assert.deepEqual(panelGeometry(await page.evaluate(()=>integration.layouts.at(-1)?.panels)),originalViewport,'Notebook opening/movement never changes native page descriptors');
@@ -168,7 +168,7 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
 
   await command('new').click();await until(async()=>{const id=await page.locator('#mouse-notebook').getAttribute('data-note-id');return id&&id!==first;},'second note created');
   const second=await page.locator('#mouse-notebook').getAttribute('data-note-id');await page.locator('.notebook-title').fill('Вторая заметка');await editor().fill('Вторая сохранённая заметка');await save(second,'Вторая сохранённая заметка');
-  assert.equal(await page.locator('.notebook-note').count(),2);assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),'2');
+  assert.equal(await page.locator('.notebook-note').count(),2);assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),null);
   await page.locator('.notebook-note[data-note="'+first+'"]').click();assert.equal(await editor().inputValue(),markdown);await page.locator('.notebook-note[data-note="'+second+'"]').click();assert.equal(await editor().inputValue(),'Вторая сохранённая заметка');
   await menu('copy');await until(()=>host.clipboard==='Вторая сохранённая заметка','owned clipboard copied');
   await menu('export-md');await until(()=>fs.existsSync(path.join(output,'exported-note.md')),'Markdown exported');assert.equal(fs.readFileSync(path.join(output,'exported-note.md'),'utf8'),'Вторая сохранённая заметка');
@@ -193,8 +193,8 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
   assert.notEqual(freshProcess.pid,process.pid);assert.deepEqual(freshProcess.profile,{size:savedFile.size,sha256:savedFile.sha256});
   const inputLedger=await page.evaluate(()=>__notebookInputs);assert.ok(inputLedger.some(event=>event.type==='keydown'&&event.trusted&&event.meta&&event.key.toLowerCase()==='s'&&event.prevented));assert.ok(inputLedger.some(event=>event.type==='pointerdown'&&event.trusted));
   await page.close();page=null;const oldCalls=host.calls.slice();await host.close();host=new NotebookHost(profile,images);await host.start();await fresh({saved:savedRooms});
-  await page.waitForFunction(()=>document.querySelector('#notebook-button')?.dataset.count==='2');
-  assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),'2');await open();assert.equal(await page.locator('#mouse-notebook').getAttribute('data-note-id'),second);assert.equal(await editor().inputValue(),persisted.notes.find(note=>note.id===second).text);
+  await page.waitForFunction(()=>document.querySelectorAll('#mouse-notebook .notebook-note').length===2);
+  assert.equal(await page.locator('#notebook-button').getAttribute('data-count'),null);await open();assert.equal(await page.locator('#mouse-notebook').getAttribute('data-note-id'),second);assert.equal(await editor().inputValue(),persisted.notes.find(note=>note.id===second).text);
   const afterRestart=await panelRect(page);for(const key of ['x','y','width','height'])assert.ok(Math.abs(afterRestart[key]-persisted.ui.rect[key])<=1,'Notebook geometry survives reload: '+key);
   record('independent-process-and-shell-restart',{savedFile,processFile:artifact('notebook-restart-process.json'),parentPid:process.pid,childPid:freshProcess.pid,persistedNotes:persisted.notes.length,active:second,text:await editor().inputValue(),rect:afterRestart,inputLedger});
 
@@ -204,7 +204,7 @@ for(const type of ['keydown','input','pointerdown','pointerup'])document.addEven
   await editor().fill('Самостоятельно отредактированная заметка');await save(archiveNote,'Самостоятельно отредактированная заметка');assert.equal(host.preview(textId).text,archiveText);
   await menu('delete');await until(()=>host.dialogs.some(dialog=>dialog.type==='remove'&&dialog.response===0),'owned cancel confirmation');assert.equal(await page.locator('#mouse-notebook').getAttribute('data-note-id'),archiveNote);assert.ok((await host.service.book.state()).notes.some(note=>note.id===archiveNote));
   host.confirmation=1;await menu('delete');await until(async()=>!(await host.service.book.state()).notes.some(note=>note.id===archiveNote),'confirmed note removal');
-  await page.waitForFunction(id=>document.querySelector('#notebook-button')?.dataset.count==='2'&&document.querySelector('#mouse-notebook')?.dataset.noteId!==id,archiveNote);assert.equal(host.preview(textId).text,archiveText);
+  await page.waitForFunction(id=>document.querySelectorAll('#mouse-notebook .notebook-note').length===2&&document.querySelector('#mouse-notebook')?.dataset.noteId!==id,archiveNote);assert.equal(host.preview(textId).text,archiveText);
   assert.ok(host.dialogs.filter(dialog=>dialog.type==='remove').every(dialog=>dialog.options.cancelId===0&&dialog.options.defaultId===0));
   record('archive-copy-is-independent-and-note-delete-confirms',{sourceId:textId,noteId:archiveNote,sourceBefore:archiveText,sourceAfter:host.preview(textId).text,sourceSha256:sha(Buffer.from(archiveText)),confirmations:host.dialogs.filter(row=>row.type==='remove').map(row=>row.response),notesAfter:await host.service.book.state()});
 

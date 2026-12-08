@@ -1,0 +1,11 @@
+test_every_inventory_identity_uses_actual_file_bytes (test_mouse665_ui_inventory.UIInventory.test_every_inventory_identity_uses_actual_file_bytes) ... ok
+test_first_extra_131st_file_is_refused (test_mouse665_ui_inventory.UIInventory.test_first_extra_131st_file_is_refused) ... ok
+test_nested_summary_cannot_hide_the_first_extra_file (test_mouse665_ui_inventory.UIInventory.test_nested_summary_cannot_hide_the_first_extra_file) ... ok
+test_original_source16_paths_account_for_every_required_file (test_mouse665_ui_inventory.UIInventory.test_original_source16_paths_account_for_every_required_file) ... ok
+test_regression_and_original_manifest_are_source_bound (test_mouse665_ui_inventory.UIInventory.test_regression_and_original_manifest_are_source_bound) ... ok
+test_regular_file_and_size_limits_are_retained (test_mouse665_ui_inventory.UIInventory.test_regular_file_and_size_limits_are_retained) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.048s
+
+OK

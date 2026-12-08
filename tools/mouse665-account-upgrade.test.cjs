@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const {registrationExpression,savePromptState,failureFrames,startupObserverReceipt,observeStartupFailure}=require('./mouse665-account-upgrade.cjs');
+require('./mouse665-keychain-consent.test.cjs');
 
 test('published predecessor registration reads the nested account state without returning credentials',async()=>{
  const payload={password:'fixture-key-123',name:'Owned migration',email:'owned@example.invalid'};

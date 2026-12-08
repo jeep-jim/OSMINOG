@@ -1,0 +1,998 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "runId": "48023281778",
+    "attempt": "1"
+  },
+  "scope": "Reached component validation of original failed Source16 UI artifact",
+  "wholeUIAcceptance": false,
+  "wholeUIBlocker": "Original inventory has 130 files; exact source limit is 106.",
+  "sourceCoreSHA256": "d2c165a5a97f2f6dbee267652b5a5f46c338ed8748363056a29e2d9cd71346c5",
+  "glassAdapter": {
+    "method": "Execute unchanged contiguous AST statements from exact verify() mode body",
+    "firstLine": 1291,
+    "lastLine": 1368,
+    "outerSummaryOrInventoryBypassedForAcceptance": false,
+    "boundary": "Component observation only; no full verify() success or new summary is created."
+  },
+  "modes": {
+    "write": {
+      "pid": 26048,
+      "appPassed": true,
+      "raw": {
+        "name": "installed-write.json",
+        "sha256": "f7fd7acca5a3c036ce29d0170613df8530f24edb4acb6ca6d6a6029df682d4aa"
+      },
+      "roomCapacity": {
+        "passed": true,
+        "elapsedSeconds": 0.005,
+        "result": true,
+        "caseCount": 16,
+        "exactOriginalRestored": true
+      },
+      "temperatures": {
+        "passed": true,
+        "elapsedSeconds": 0.002,
+        "result": true,
+        "editCount": 12,
+        "guestVisits": 3
+      },
+      "temperaturePNGs": {
+        "passed": true,
+        "elapsedSeconds": 1.179,
+        "result": true,
+        "names": [
+          "write-theme-temperatures-light.png",
+          "write-theme-temperatures-dark.png",
+          "write-theme-temperatures-glass.png"
+        ]
+      },
+      "glass": {
+        "passed": true,
+        "elapsedSeconds": 8.093,
+        "result": {
+          "materialCases": 7,
+          "rawPaintPairs": 4,
+          "rawSamples": 16,
+          "captureNames": [
+            "write-glass-tabs-1-paint.png",
+            "write-glass-tabs-1-under.png",
+            "write-glass-tabs-2-paint.png",
+            "write-glass-tabs-2-under.png",
+            "write-glass-tabs-3-paint.png",
+            "write-glass-tabs-3-under.png",
+            "write-glass-tabs-4-paint.png",
+            "write-glass-tabs-4-under.png"
+          ],
+          "ownedWindowNumber": 66,
+          "samples": [
+            {
+              "name": "write-glass-tabs-1-paint.png",
+              "scrim": null,
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    22,
+                    29,
+                    41,
+                    186
+                  ],
+                  "under": [
+                    22,
+                    28,
+                    40,
+                    173
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    17,
+                    24,
+                    34,
+                    179
+                  ],
+                  "under": [
+                    18,
+                    24,
+                    34,
+                    173
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    17,
+                    22,
+                    32,
+                    175
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                }
+              }
+            },
+            {
+              "name": "write-glass-tabs-2-paint.png",
+              "scrim": {
+                "background": "rgba(0, 0, 0, 0.5)",
+                "rgba": [
+                  0,
+                  0,
+                  0,
+                  128
+                ],
+                "image": "none",
+                "opacity": 1,
+                "position": "fixed",
+                "top": "0px",
+                "right": "0px",
+                "bottom": "0px",
+                "left": "0px",
+                "backdrop": "none"
+              },
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    9,
+                    12,
+                    17,
+                    221
+                  ],
+                  "under": [
+                    8,
+                    11,
+                    15,
+                    214
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    7,
+                    9,
+                    14,
+                    217
+                  ],
+                  "under": [
+                    7,
+                    10,
+                    13,
+                    214
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    215
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                }
+              }
+            },
+            {
+              "name": "write-glass-tabs-3-paint.png",
+              "scrim": {
+                "background": "rgba(0, 0, 0, 0.5)",
+                "rgba": [
+                  0,
+                  0,
+                  0,
+                  128
+                ],
+                "image": "none",
+                "opacity": 1,
+                "position": "fixed",
+                "top": "0px",
+                "right": "0px",
+                "bottom": "0px",
+                "left": "0px",
+                "backdrop": "none"
+              },
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    9,
+                    12,
+                    17,
+                    221
+                  ],
+                  "under": [
+                    8,
+                    11,
+                    15,
+                    214
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    7,
+                    9,
+                    14,
+                    217
+                  ],
+                  "under": [
+                    7,
+                    10,
+                    13,
+                    214
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    215
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                }
+              }
+            },
+            {
+              "name": "write-glass-tabs-4-paint.png",
+              "scrim": null,
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    22,
+                    29,
+                    41,
+                    186
+                  ],
+                  "under": [
+                    22,
+                    28,
+                    40,
+                    173
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    17,
+                    24,
+                    34,
+                    179
+                  ],
+                  "under": [
+                    18,
+                    24,
+                    34,
+                    173
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    17,
+                    22,
+                    32,
+                    175
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                }
+              }
+            }
+          ],
+          "firstNativeFrameGlyphMatch": true,
+          "footerJoin": {
+            "schema": 1,
+            "source": "original first NSWindow frame and later shell opaque footer join",
+            "material": "opaque-fallback",
+            "tolerance": 2,
+            "drawer": {
+              "x": 12,
+              "y": 359,
+              "width": 1000,
+              "height": 291
+            },
+            "footer": {
+              "x": 0,
+              "y": 650,
+              "width": 1024,
+              "height": 28
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 678
+            },
+            "native": {
+              "scaleX": 1,
+              "scaleY": 1,
+              "left": 112,
+              "right": 912,
+              "upperY": 649,
+              "lowerY": 650,
+              "compared": 800,
+              "maximumDelta": 0,
+              "nonOpaque": 0
+            },
+            "reference": {
+              "scaleX": 1,
+              "scaleY": 1,
+              "left": 112,
+              "right": 912,
+              "upperY": 649,
+              "lowerY": 650,
+              "compared": 800,
+              "maximumDelta": 0,
+              "nonOpaque": 0
+            },
+            "referenceMaximumDelta": 0,
+            "matched": true
+          }
+        }
+      }
+    },
+    "read": {
+      "pid": 27854,
+      "appPassed": true,
+      "raw": {
+        "name": "installed-read.json",
+        "sha256": "3c66fd3a3d00c49c94ad661676eff07643abbd733cd73ccdfa2f48b424b900bf"
+      },
+      "roomCapacity": {
+        "passed": true,
+        "elapsedSeconds": 0.009,
+        "result": true,
+        "caseCount": 16,
+        "exactOriginalRestored": true
+      },
+      "temperatures": {
+        "passed": true,
+        "elapsedSeconds": 0.0,
+        "result": true,
+        "editCount": 0,
+        "guestVisits": 3
+      },
+      "temperaturePNGs": {
+        "passed": true,
+        "elapsedSeconds": 0.907,
+        "result": true,
+        "names": [
+          "read-theme-temperatures-light.png",
+          "read-theme-temperatures-dark.png",
+          "read-theme-temperatures-glass.png"
+        ]
+      },
+      "glass": {
+        "passed": true,
+        "elapsedSeconds": 9.318,
+        "result": {
+          "materialCases": 7,
+          "rawPaintPairs": 5,
+          "rawSamples": 20,
+          "captureNames": [
+            "read-glass-tabs-1-paint.png",
+            "read-glass-tabs-1-under.png",
+            "read-glass-tabs-2-paint.png",
+            "read-glass-tabs-2-under.png",
+            "read-glass-tabs-3-paint.png",
+            "read-glass-tabs-3-under.png",
+            "read-glass-tabs-4-paint.png",
+            "read-glass-tabs-4-under.png",
+            "read-glass-tabs-5-paint.png",
+            "read-glass-tabs-5-under.png"
+          ],
+          "ownedWindowNumber": 120,
+          "samples": [
+            {
+              "name": "read-glass-tabs-1-paint.png",
+              "scrim": null,
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    22,
+                    29,
+                    41,
+                    186
+                  ],
+                  "under": [
+                    22,
+                    28,
+                    40,
+                    173
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    17,
+                    24,
+                    34,
+                    179
+                  ],
+                  "under": [
+                    18,
+                    24,
+                    34,
+                    173
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    17,
+                    22,
+                    32,
+                    175
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                }
+              }
+            },
+            {
+              "name": "read-glass-tabs-2-paint.png",
+              "scrim": null,
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    22,
+                    29,
+                    41,
+                    186
+                  ],
+                  "under": [
+                    22,
+                    28,
+                    40,
+                    173
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    17,
+                    24,
+                    34,
+                    179
+                  ],
+                  "under": [
+                    18,
+                    24,
+                    34,
+                    173
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    17,
+                    22,
+                    32,
+                    175
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                }
+              }
+            },
+            {
+              "name": "read-glass-tabs-3-paint.png",
+              "scrim": {
+                "background": "rgba(0, 0, 0, 0.5)",
+                "rgba": [
+                  0,
+                  0,
+                  0,
+                  128
+                ],
+                "image": "none",
+                "opacity": 1,
+                "position": "fixed",
+                "top": "0px",
+                "right": "0px",
+                "bottom": "0px",
+                "left": "0px",
+                "backdrop": "none"
+              },
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    9,
+                    12,
+                    17,
+                    221
+                  ],
+                  "under": [
+                    8,
+                    11,
+                    15,
+                    214
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    7,
+                    9,
+                    14,
+                    217
+                  ],
+                  "under": [
+                    7,
+                    10,
+                    13,
+                    214
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    215
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                }
+              }
+            },
+            {
+              "name": "read-glass-tabs-4-paint.png",
+              "scrim": {
+                "background": "rgba(0, 0, 0, 0.5)",
+                "rgba": [
+                  0,
+                  0,
+                  0,
+                  128
+                ],
+                "image": "none",
+                "opacity": 1,
+                "position": "fixed",
+                "top": "0px",
+                "right": "0px",
+                "bottom": "0px",
+                "left": "0px",
+                "backdrop": "none"
+              },
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    9,
+                    12,
+                    17,
+                    221
+                  ],
+                  "under": [
+                    8,
+                    11,
+                    15,
+                    214
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    7,
+                    9,
+                    14,
+                    217
+                  ],
+                  "under": [
+                    7,
+                    10,
+                    13,
+                    214
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    215
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ],
+                  "under": [
+                    7,
+                    8,
+                    13,
+                    214
+                  ]
+                }
+              }
+            },
+            {
+              "name": "read-glass-tabs-5-paint.png",
+              "scrim": null,
+              "samples": {
+                "upper": {
+                  "point": {
+                    "x": 160,
+                    "y": 12
+                  },
+                  "actual": [
+                    22,
+                    29,
+                    41,
+                    186
+                  ],
+                  "under": [
+                    22,
+                    28,
+                    40,
+                    173
+                  ]
+                },
+                "fade": {
+                  "point": {
+                    "x": 160,
+                    "y": 28
+                  },
+                  "actual": [
+                    17,
+                    24,
+                    34,
+                    179
+                  ],
+                  "under": [
+                    18,
+                    24,
+                    34,
+                    173
+                  ]
+                },
+                "lower": {
+                  "point": {
+                    "x": 160,
+                    "y": 32
+                  },
+                  "actual": [
+                    17,
+                    22,
+                    32,
+                    175
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                },
+                "bottom": {
+                  "point": {
+                    "x": 160,
+                    "y": 35
+                  },
+                  "actual": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ],
+                  "under": [
+                    18,
+                    22,
+                    32,
+                    173
+                  ]
+                }
+              }
+            }
+          ],
+          "firstNativeFrameGlyphMatch": true,
+          "footerJoin": {
+            "schema": 1,
+            "source": "original first NSWindow frame and later shell opaque footer join",
+            "material": "opaque-fallback",
+            "tolerance": 2,
+            "drawer": {
+              "x": 12,
+              "y": 359,
+              "width": 1000,
+              "height": 291
+            },
+            "footer": {
+              "x": 0,
+              "y": 650,
+              "width": 1024,
+              "height": 28
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 678
+            },
+            "native": {
+              "scaleX": 1,
+              "scaleY": 1,
+              "left": 112,
+              "right": 912,
+              "upperY": 649,
+              "lowerY": 650,
+              "compared": 800,
+              "maximumDelta": 0,
+              "nonOpaque": 0
+            },
+            "reference": {
+              "scaleX": 1,
+              "scaleY": 1,
+              "left": 112,
+              "right": 912,
+              "upperY": 649,
+              "lowerY": 650,
+              "compared": 800,
+              "maximumDelta": 0,
+              "nonOpaque": 0
+            },
+            "referenceMaximumDelta": 0,
+            "matched": true
+          }
+        }
+      }
+    }
+  },
+  "failures": [],
+  "temperatureRestart": {
+    "passed": true,
+    "elapsedSeconds": 0.001,
+    "result": true
+  },
+  "allReachedComponentsPassed": true
+}

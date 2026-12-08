@@ -1,0 +1,34 @@
+✔ AI fullscreen replaces only duplicate header plus, custom provider remains available (1.452943ms)
+✔ AI focus is transient and reuses native fullscreen ownership without navigation (0.467833ms)
+✔ the installed fullscreen card predicate retains all ordinary providers in normal and private modes (3.864157ms)
+✔ AI close smoke waits for the real renderer transaction after native removal (10.985007ms)
+✔ AI close smoke retains native window and WebContents completion in the full contract (6.004904ms)
+✔ AI close smoke still times out within240×60ms when the renderer IPC response never arrives (6.89367ms)
+✔ green indicator requires a validated strictly newer version, persists through download errors, clears on current (0.365299ms)
+✔ automatic update watcher checks metadata only in ordinary mode and stops cleanly (0.413362ms)
+✔ burrow remains the same accessible new-tab action without changing mascot assets (0.323376ms)
+✔ new-tab smoke waits beyond the emitted browser state for selection and the active home mount (4.281304ms)
+✔ private Escape is attached to owned workspace pages without relying on reparented window lookup (0.636817ms)
+✔ new placement at zero in/eight outside fills only the new tab and is pure (2.017973ms)
+✔ automatic placement grows one through twelve and the thirteenth stays outside (2.799467ms)
+✔ split uses the largest actual unpinned leaf, not the current tiny classic selection (0.353391ms)
+✔ an empty twelfth pane fills without another split; an empty pin stays empty (0.32619ms)
+✔ automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions (0.583196ms)
+✔ ordinary + from classic or grid fills the room and shows only the new classic tab (5.808849ms)
+✔ rapid + requests all create/place their tab even when responses finish out of order (3.096393ms)
+✔ a later view change prevents stale focus but does not lose a newly created room placement (0.501073ms)
+✔ room and snapshot changes refuse stale placement without touching another room (0.849426ms)
+✔ explicit pane replacement and explicit classic p0 keep their previous semantics (1.069897ms)
+✔ delayed renderer host replies preserve creation-room ownership and real captured reply order (15.915918ms)
+✔ installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action (0.476165ms)
+✔ capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (6.511004ms)
+✔ capacity cleanup refuses original IDs and a changed room or profile before closing anything (3.279638ms)
+✔ capacity cleanup rejects an acknowledged close that leaves its logical start tab present (0.969707ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.660312

@@ -1,0 +1,36 @@
+{
+  "scope": "Linux libuv FD inheritance probe only; no Electron/native UI/secret",
+  "code": 0,
+  "originalPipes": {
+    "3": {
+      "dev": "12",
+      "ino": "6553440"
+    },
+    "5": {
+      "dev": "12",
+      "ino": "6553441"
+    },
+    "6": {
+      "dev": "12",
+      "ino": "6553441"
+    }
+  },
+  "childFDs": {
+    "3": {
+      "dev": "13",
+      "ino": "13",
+      "fifo": false
+    },
+    "5": {
+      "dev": "12",
+      "ino": "6557264",
+      "fifo": true
+    },
+    "6": {
+      "dev": "12",
+      "ino": "6557265",
+      "fifo": true
+    }
+  },
+  "sameOriginalPipeInherited": false
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "mouse65-source17-root-review/v1",
+  "baseSource": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "menuAuthorCommit": "5f5f3ae9b9e48108b32d4b14e1a0e2809690d3ee",
+  "integratedMenuCommit": "037be563",
+  "testExecution": {
+    "command": "node --test desktop/mouse-665-native-capture-priority.test.cjs",
+    "executorSessionId": 14054,
+    "toolOutputChunks": [
+      "7925d4",
+      "4a1ab7"
+    ],
+    "exitCode": 0,
+    "tests": 47,
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 2674.934477,
+    "stdoutPreservedAsFile": false
+  },
+  "independentSourceReview": [
+    "Existing native callback and registered shortcut call this.request dynamically, so both real routes cross the wrapper.",
+    "The request wrapper returns the exact original value/Promise, passes original this/arguments and rethrows original synchronous errors.",
+    "Observation failures are bounded and cannot substitute a product result or replace the original editor timeout.",
+    "The original first PNG is saved before editor readiness and later menu/room assertions; no second capture is requested.",
+    "Native acquisition before/after timestamps still use one fractional native clock, original strict order and same actual PID.",
+    "Existing native menu independent reader and actual 15000ms editor wait remain unchanged."
+  ],
+  "productCodeChanged": false,
+  "nativeRuntimeVerified": false,
+  "wholeSourceAccepted": false
+}

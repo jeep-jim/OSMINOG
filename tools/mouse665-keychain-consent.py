@@ -1,0 +1,300 @@
+"""New, explicitly opted-in CI fixture scope; default637 is left unchanged.
+
+Only generated material crosses anonymous pipes. The executable and all
+receipts are public metadata; no credential is put in argv, env or artifacts.
+"""
+from __future__ import annotations
+from contextlib import contextmanager
+import hashlib
+import fcntl
+import importlib.util
+import json
+import os
+from pathlib import Path
+import secrets
+import stat
+import subprocess
+import tempfile
+
+_spec = importlib.util.spec_from_file_location('mouse665_consent_base', Path(__file__).with_name('mouse-637-test-keychain.py'))
+BASE = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(BASE)
+KIND = 'mouse665-owned-keychain-consent'
+SOURCE = 'tools/mouse665-keychain-consent.swift'
+CREATE_RAW = 'account-upgrade-keychain-create.json'
+
+
+def need(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def digest(file):
+    with Path(file).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def prepare(tree, root, env):
+    """Required compilation/self-tests before old64, outside all shell deadlines."""
+    tree, root = Path(tree), Path(root).resolve()
+    source, executable = tree / SOURCE, root / 'mouse665-keychain-consent'
+    info = root.lstat()
+    need(root.is_relative_to(Path(env['RUNNER_TEMP']).resolve()) and root.name.startswith('mouse665-signed-upgrade-')
+         and stat.S_ISDIR(info.st_mode) and not root.is_symlink() and info.st_uid == os.getuid()
+         and info.st_mode & 0o077 == 0 and not executable.exists(), 'Owned private consent build directory required')
+    need(source.is_file() and not source.is_symlink(), 'Ordinary consent source required')
+    result = {'status': 'unavailable', 'fixtureOnly': True, 'sourceSha256': digest(source), 'diagnostics': {}}
+    def public_result(value):
+        def clean(raw):
+            return raw.decode('utf-8', errors='replace')[:16384].replace(str(tree), '<source-tree>').replace(str(root), '<owned-temp>')
+        return {'returncode': value.returncode, 'stdout': clean(value.stdout), 'stderr': clean(value.stderr),
+                'stdoutTruncated': len(value.stdout) > 16384, 'stderrTruncated': len(value.stderr) > 16384}
+    try:
+        build = subprocess.run(['/usr/bin/xcrun', 'swiftc', '-O', str(source), '-o', str(executable)], cwd=tree, env=env,
+                               capture_output=True, timeout=60)
+        result['diagnostics']['compiler'] = public_result(build)
+        if build.returncode != 0:
+            result['status'] = 'compile-failed'
+            return result
+        executable.chmod(0o700)
+        check = subprocess.run([str(executable), '--self-test'], cwd=tree, env=env, capture_output=True, timeout=5)
+        result['diagnostics']['selfTest'] = public_result(check)
+        if check.returncode != 0 or len(check.stdout) > 65536 or len(check.stderr) > 65536:
+            result['status'] = 'self-test-failed'
+            return result
+    except subprocess.TimeoutExpired as error:
+        result.update(status='preparation-timeout', diagnostics={**result['diagnostics'], 'timeout': {
+            'stdout': (error.stdout or b'').decode('utf-8', errors='replace')[:16384].replace(str(tree), '<source-tree>').replace(str(root), '<owned-temp>'),
+            'stderr': (error.stderr or b'').decode('utf-8', errors='replace')[:16384].replace(str(tree), '<source-tree>').replace(str(root), '<owned-temp>')}})
+        return result
+    except (OSError, subprocess.SubprocessError) as error:
+        result.update(status='preparation-unavailable', error=type(error).__name__)
+        return result
+    try:
+        proof = json.loads(check.stdout)
+    except (ValueError, UnicodeError):
+        result['status'] = 'self-test-receipt-invalid'
+        return result
+    if not (isinstance(proof, dict) and proof == {'schema': 1, 'kind': KIND, 'status': 'self-test-passed', 'selfTests': proof.get('selfTests'), 'nativeActions': False}
+            and type(proof.get('schema')) is int and type(proof.get('selfTests')) is int
+            and proof['selfTests'] >= 40 and proof.get('nativeActions') is False):
+        result['status'] = 'self-test-contract-invalid'
+        return result
+    result.update(status='prepared', executable=str(executable), sha256=digest(executable), selfTests=proof['selfTests'])
+    return result
+
+
+def public_preparation(value):
+    return {key: item for key, item in value.items() if key != 'executable'}
+
+
+class PrivatePipes:
+    """Parent copies close immediately after Popen, so helper stdin gets EOF."""
+    def __init__(self, material_fd, packet_read, packet_write):
+        self.material_fd, self.packet_read, self.packet_write = material_fd, packet_read, packet_write
+        self.fds = (material_fd, packet_read, packet_write)
+        self.closed = False
+        def endpoint(descriptor, access, nonblocking):
+            observed = os.fstat(descriptor)
+            flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
+            expected_access = os.O_RDONLY if access == 'read' else os.O_WRONLY
+            need(stat.S_ISFIFO(observed.st_mode) and flags & os.O_ACCMODE == expected_access
+                 and bool(flags & os.O_NONBLOCK) is nonblocking, 'Created private pipe endpoint differs')
+            # Darwin gives rpipe and wpipe different inode hashes. Bind each
+            # endpoint separately; st_uid reports the caller, not the creator.
+            return {'device': str(observed.st_dev), 'inode': str(observed.st_ino),
+                    'linkCount': str(observed.st_nlink), 'accessMode': access,
+                    'nonblocking': nonblocking}
+        self.binding = {'origin': 'python-os.pipe', 'creatorPID': os.getpid(), 'creatorUID': os.getuid(),
+                        'endpoints': {'materialRead': endpoint(material_fd, 'read', False),
+                                      'packetRead': endpoint(packet_read, 'read', False),
+                                      'packetWrite': endpoint(packet_write, 'write', True)}}
+
+    def close_parent(self):
+        if not self.closed:
+            self.closed = True
+            for descriptor in self.fds:
+                os.close(descriptor)
+
+
+class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
+    """Exact generated resource identity; inherited restore/exit acceptance stays strict."""
+    def __init__(self, receipt, *, helper, env, backend=None, execute=None):
+        super().__init__(receipt, backend=backend)
+        self.helper, self.env = dict(helper), dict(env)
+        self.execute = execute or subprocess.run
+        self._material = None
+        self._created_path = None
+        self._resource = None
+        self._file_identity = None
+        self._admission_issued = False
+        self._material_consumed = False
+
+    def _owned_file(self):
+        need(self._created_path is not None and self.keychain == self._created_path
+             and self.directory is not None and self.keychain.parent == self.directory,
+             'Consent cleanup is limited to the exact generated resource')
+        info = self.directory.lstat()
+        need(stat.S_ISDIR(info.st_mode) and not self.directory.is_symlink() and info.st_uid == os.getuid()
+             and info.st_mode & 0o077 == 0
+             and (info.st_dev, info.st_ino) == self.directory_identity, 'Owned consent directory identity changed')
+        need(self.keychain.name == 'mouse665-consent-' + self._resource['nonce'] + '.keychain-db', 'Owned consent resource name changed')
+        if not self.keychain.exists() and not self.keychain.is_symlink():
+            return False
+        value = self.keychain.lstat()
+        need(stat.S_ISREG(value.st_mode) and not self.keychain.is_symlink() and value.st_uid == os.getuid()
+             and value.st_mode & 0o077 == 0 and self._file_identity is not None
+             and (value.st_dev, value.st_ino) == self._file_identity, 'Owned consent keychain identity changed')
+        return True
+
+    def _release(self):
+        if self._material is not None:
+            self._material[:] = b'\x00' * len(self._material)
+            self._material = None
+        self.facts['privateMaterialReleased'] = True
+
+    def _create(self):
+        file = Path(self.helper['executable'])
+        info = file.lstat()
+        need(self.helper.get('status') == 'prepared' and self.helper.get('fixtureOnly') is True
+             and stat.S_ISREG(info.st_mode) and not file.is_symlink() and info.st_uid == os.getuid()
+             and info.st_mode & 0o077 == 0 and info.st_mode & 0o100 and digest(file) == self.helper['sha256'],
+             'Owned consent helper bytes or ownership differ')
+        packet = json.dumps({'schema': 1, 'mode': 'create', 'resource': self._resource,
+                             'material': self._material.decode('ascii')}).encode('ascii')
+        try:
+            result = self.execute([str(file), '--private-input'], input=packet, env=self.env,
+                                  capture_output=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            raise RuntimeError('Owned keychain private creation failed') from None
+        finally:
+            packet = None
+        need(len(result.stdout) <= 65536 and len(result.stderr) <= 65536
+             and bytes(self._material) not in result.stdout and bytes(self._material) not in result.stderr,
+             'Private creation output rejected')
+        try:
+            raw = json.loads(result.stdout)
+        except (ValueError, UnicodeError):
+            raise RuntimeError('Private creation receipt invalid') from None
+        def safe(value):
+            if isinstance(value, dict):
+                return not {'material', 'password', 'inputValue'}.intersection(value) and all(safe(item) for item in value.values())
+            if isinstance(value, list):
+                return all(safe(item) for item in value)
+            return not isinstance(value, str) or self._material.decode('ascii') not in value
+        need(isinstance(raw, dict) and raw.get('schema') == 1 and raw.get('kind') == KIND and raw.get('fixtureOnly') is True
+             and raw.get('status') in ('created', 'refused') and safe(raw), 'Public creation receipt rejected')
+        filename = self.receipt.parent / CREATE_RAW
+        with filename.open('xb') as stream:
+            os.chmod(filename, 0o600)
+            stream.write(result.stdout)
+        self.facts['consentResourceCreation'] = {'filename': CREATE_RAW, 'size': filename.stat().st_size, 'sha256': digest(filename)}
+        need(result.returncode == 0 and raw['status'] == 'created', 'Native private keychain creation refused; inspect its sanitized original receipt')
+        info = self.keychain.lstat()
+        need(stat.S_ISREG(info.st_mode) and not self.keychain.is_symlink() and info.st_uid == os.getuid()
+             and info.st_mode & 0o077 == 0, 'Created consent keychain identity differs')
+        self._file_identity = (info.st_dev, info.st_ino)
+        self._resource.update(fileDevice=info.st_dev, fileInode=info.st_ino)
+        expected = {'schema': 1, 'kind': KIND, 'mode': 'create', 'fixtureOnly': True, 'status': 'created',
+                    'resource': self.public_resource, 'secretTransport': 'private-pipe', 'secretReadbacks': 0,
+                    'aclOperations': 0, 'loginKeychainOperations': 0}
+        need(result.returncode == 0 and raw == expected and type(raw['schema']) is int
+             and all(type(raw[key]) is int for key in ('secretReadbacks', 'aclOperations', 'loginKeychainOperations'))
+             and all(type(raw['resource'][key]) is int for key in ('uid', 'directoryDevice', 'directoryInode', 'fileDevice', 'fileInode')),
+             'Owned keychain creation was not verified')
+
+    @property
+    def public_resource(self):
+        need(self._resource is not None, 'Owned consent resource absent')
+        value = self._resource
+        result = {'name': 'mouse665-consent-' + value['nonce'], 'nonce': value['nonce'],
+                'pathSHA256': hashlib.sha256(value['path'].encode()).hexdigest(), 'uid': value['uid'],
+                'directoryDevice': value['device'], 'directoryInode': value['inode']}
+        if self._file_identity is not None:
+            result.update(fileDevice=self._file_identity[0], fileInode=self._file_identity[1])
+        return result
+
+    def __enter__(self):
+        runner = self._guard()
+        self.before = self.backend.snapshot()
+        self.facts['originalSelectionSHA256'] = hashlib.sha256(json.dumps(self.before, sort_keys=True).encode()).hexdigest()
+        self.facts['originalSearchCount'] = len(self.before['search'])
+        self.directory = Path(tempfile.mkdtemp(prefix='mouse665-keychain-', dir=runner)).resolve()
+        self.directory.chmod(0o700)
+        info = self.directory.stat()
+        self.directory_identity = (info.st_dev, info.st_ino)
+        nonce = secrets.token_hex(16)
+        self.keychain = self.directory / ('mouse665-consent-' + nonce + '.keychain-db')
+        self._created_path = self.keychain
+        self._resource = {'nonce': nonce, 'path': str(self.keychain), 'directory': str(self.directory),
+                          'device': info.st_dev, 'inode': info.st_ino, 'uid': os.getuid()}
+        self._material = bytearray(secrets.token_urlsafe(48).encode('ascii'))
+        self.facts.update(ownedConsentResource=self.public_resource, privateMaterialReleased=False,
+                          consentScope='only actual signed65-read after closed immutable64 replacement')
+        self._save()
+        try:
+            self.phase = 'create-private-owned-keychain'
+            self._create()
+            need(self._owned_file(), 'Owned consent keychain creation did not produce a file')
+            self.facts['ownedConsentResource'] = self.public_resource
+            self.phase = 'select-owned-keychain'
+            self.backend.default(self.keychain)
+            self.backend.search([self.keychain])
+            need(self.backend.snapshot() == {'default': str(self.keychain), 'search': [str(self.keychain)]}, 'Owned consent selection differs')
+            self.facts.update(activated=True, isolatedSearchCount=1)
+            self._save()
+            return self
+        except BaseException as error:
+            self.facts['activationError'] = {'phase': self.phase}
+            self._release()
+            try:
+                self._restore()
+            except BaseException as cleanup:
+                raise RuntimeError('Owned fixture keychain activation failed at ' + self.phase) from cleanup
+            raise RuntimeError('Owned fixture keychain activation failed at ' + self.phase) from error
+
+    def public_config(self, admission):
+        need(self.facts['activated'] is True and not self.processes_exited and self._material is not None
+             and admission.get('mode') == 'read' and admission.get('version') == '6.0.65'
+             and admission.get('predecessorExited') is True and type(admission.get('predecessorPID')) is int
+             and admission['predecessorPID'] > 1, 'Actual signed65-read admission required')
+        need(not self._admission_issued, 'Consent admission is single-use')
+        need(self.backend.snapshot() == {'default': str(self.keychain), 'search': [str(self.keychain)]} and self._owned_file(),
+             'Owned scope changed before actual65 launch')
+        self._admission_issued = True
+        self.facts['consentAdmissionIssued'] = True
+        self._save()
+        return {'schema': 1, 'kind': KIND, 'fixtureOnly': True, 'helper': self.helper,
+                'resource': dict(self._resource), 'publicResource': self.public_resource, 'admission': dict(admission)}
+
+    @contextmanager
+    def material_pipe(self):
+        need(self.facts['activated'] is True and self._material is not None and len(self._material) == 64,
+             'Live generated material required')
+        need(self._admission_issued and not self._material_consumed, 'Consent material is single-use after admission')
+        self._material_consumed = True
+        self.facts['consentMaterialConsumed'] = True
+        self._save()
+        read_fd, write_fd = os.pipe()
+        packet_read, packet_write = os.pipe()
+        os.set_blocking(packet_write, False)
+        need(not os.get_blocking(packet_write), 'Private packet writer must be nonblocking')
+        pipes = PrivatePipes(read_fd, packet_read, packet_write)
+        try:
+            self.facts['consentPipeBinding'] = pipes.binding
+            self._save()
+            need(os.write(write_fd, self._material) == len(self._material), 'Private material pipe incomplete')
+            os.close(write_fd)
+            write_fd = None
+            yield pipes
+        finally:
+            if write_fd is not None:
+                os.close(write_fd)
+            pipes.close_parent()
+
+    def __exit__(self, *args):
+        try:
+            return super().__exit__(*args)
+        finally:
+            self._release()
+            self._save()

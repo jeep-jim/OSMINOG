@@ -1,5 +1,6 @@
 """Mutation regressions for the independent signed profile/v1-vault reader."""
 import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -73,7 +74,95 @@ def fixture():
               'issuerSha256': 'a' * 64, 'activeSessions': 1, 'controls': [{'deny': True, 'at': 289}, {'deny': False, 'at': 339}],
               'requests': [{'method': 'POST', 'pathname': '/v1/accounts/register', 'status': 200, 'denied': False, 'at': 110},
                            {'method': 'GET', 'pathname': '/v1/accounts/me', 'status': 503, 'denied': True, 'at': 315}], 'startedAt': 90, 'completedAt': 410}
-    return summary, old, new, server, binding, execution
+    return consent_fixture((summary, old, new, server, binding, execution))
+
+
+def consent_fixture(values):
+    """Synthetic contract example only; this never claims a native action."""
+    summary, old, new, server, binding, execution = values
+    epoch = 1700000000000
+    time_keys = {'at', 'startedAt', 'completedAt', 'observedAt', 'nativeExitedAt', 'coldAt', 'coldNetworkDeniedAt'}
+    # The same dictionaries can occur in two receipts; visit each object once.
+    seen = set()
+    def once(value):
+        if not isinstance(value, (dict, list)) or id(value) in seen:
+            return
+        seen.add(id(value))
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key in time_keys and type(item) is int:
+                    value[key] += epoch
+                else:
+                    once(item)
+        else:
+            for item in value:
+                once(item)
+    for value in values[:4]:
+        once(value)
+    c = reader.CONSENT
+    owned = {'name': 'mouse665-consent-' + 'a' * 32, 'nonce': 'a' * 32, 'pathSHA256': '9' * 64,
+             'uid': 501, 'directoryDevice': 1, 'directoryInode': 2, 'fileDevice': 1, 'fileInode': 3}
+    endpoint = lambda number, access, nonblocking: {'device': '0', 'inode': str(number), 'linkCount': '0',
+                                                  'accessMode': access, 'nonblocking': nonblocking}
+    pipes = {'origin': 'python-os.pipe', 'creatorPID': 80, 'creatorUID': 501, 'endpoints': {
+        'materialRead': endpoint(2**63 + 1, 'read', False),
+        'packetRead': endpoint(2**63 + 2, 'read', False),
+        'packetWrite': endpoint(2**63 + 3, 'write', True)}}
+    creation = {'schema': 1, 'kind': c.KIND, 'mode': 'create', 'fixtureOnly': True, 'status': 'created',
+                'resource': owned, 'secretTransport': 'private-pipe', 'secretReadbacks': 0,
+                'aclOperations': 0, 'loginKeychainOperations': 0}
+    creation_bytes = (json.dumps(creation) + '\n').encode()
+    summary['startedAt'] = epoch + 90
+    summary['keychainConsentPreparedAt'] = epoch + 92
+    self_test = {'schema': 1, 'kind': c.KIND, 'status': 'self-test-passed', 'selfTests': 50, 'nativeActions': False}
+    observation = lambda text: {'returncode': 0, 'stdout': text, 'stderr': '', 'stdoutTruncated': False, 'stderrTruncated': False}
+    summary['keychainConsentPreparation'] = {'status': 'prepared', 'fixtureOnly': True, 'sha256': 'c' * 64,
+        'sourceSha256': 'd' * 64, 'selfTests': 50, 'diagnostics': {'compiler': observation(''), 'selfTest': observation(json.dumps(self_test) + '\n')}}
+    summary['sourceFileHashes'] = {c.SWIFT: 'd' * 64}
+    summary['keychain'].update(ownedConsentResource=owned, privateMaterialReleased=True, consentAdmissionIssued=True,
+        consentMaterialConsumed=True, consentScope='only actual signed65-read after closed immutable64 replacement',
+        consentResourceCreation={'filename': c.CREATE_RAW, 'size': len(creation_bytes), 'sha256': hashlib.sha256(creation_bytes).hexdigest()},
+        consentPipeBinding=pipes)
+    timing = {key: epoch + value for key, value in {'launchAt': 301, 'deadline': 20301, 'helperStartedAt': 302,
+              'promptObservedAt': 305, 'actionAt': 308, 'completedAt': 310}.items()}
+    native = {'schema': 1, 'kind': c.KIND, 'mode': 'consent', 'fixtureOnly': True, 'status': 'allowed', 'resource': owned,
+        'selection': {'defaultPathSHA256': owned['pathSHA256'], 'search': [{'name': owned['name'] + '.keychain-db',
+            'pathSHA256': owned['pathSHA256'], 'isOwned': True}]},
+        'target': {'pid': 104, 'parentPid': 90, 'uid': 501, 'startSeconds': 1700000000, 'startMicroseconds': 301000,
+            'executablePathSHA256': c.hash_text(new['process']['executable']), 'executableSHA256': new['installed']['executableSha256']},
+        'targetRevalidated': True, 'resourceOnlyConsent': True, 'requestPIDNotProvenByName': True,
+        'systemOwner': {'pid': 111, 'uid': 501, 'startSeconds': 1700000000, 'startMicroseconds': 303000,
+            'bundleID': 'com.apple.SecurityAgent', 'appleCodeVerified': True, 'executablePathSHA256': c.hash_text(c.SECURITY_PATH),
+            'windowID': 529, 'bounds': {'x': 295, 'y': 155, 'width': 434, 'height': 186}},
+        'prompt': {'texts': ['Mouse wants to use your confidential information stored in “Mouse Safe Storage” in your keychain.',
+            'To allow this, enter the “' + owned['name'] + '” keychain password.', 'Password:'],
+            'buttons': ['Help', 'Always Allow', 'Deny', 'Allow'], 'secureFields': 1},
+        'actions': {'secureValueWrites': 1, 'allowPresses': 1, 'button': 'Allow', 'action': 'AXPress',
+            'valueWriteResult': 0, 'pressResult': 0, 'secretReadbacks': 0, 'alwaysAllowPresses': 0,
+            'aclOperations': 0, 'loginKeychainOperations': 0, 'permissionRequests': 0, 'fallbacks': 0},
+        'timing': timing, 'secretTransport': 'private-pipe'}
+    native_bytes = (json.dumps(native) + '\n').encode()
+    events = consent_events(native)
+    new['keychainConsent'] = {'schema': 1, 'kind': c.KIND, 'fixtureOnly': True,
+        'helper': {'sha256': 'c' * 64, 'sourceSha256': 'd' * 64}, 'resource': owned,
+        'launchAt': timing['launchAt'], 'deadline': timing['deadline'], 'driverPID': 90, 'pipeBinding': pipes,
+        'targetPID': 104, 'helperPID': 110, 'helperExit': {'code': 0, 'signal': None}, 'killedAtDeadline': False,
+        'raw': {'name': c.RAW, 'size': len(native_bytes), 'sha256': hashlib.sha256(native_bytes).hexdigest()},
+        'events': {'name': c.EVENTS, 'size': len(events), 'sha256': hashlib.sha256(events).hexdigest()},
+        'receipt': native, 'secretTransport': 'anonymous-pipe'}
+    return values
+
+
+def consent_events(native):
+    rows = []
+    for i, phase in enumerate(('will-call-write', 'returned-write', 'will-call-allow', 'returned-allow')):
+        written, pressed = int(i >= 1), int(i >= 3)
+        rows.append({'schema': 1, 'kind': reader.CONSENT.KIND + '-event', 'fixtureOnly': True, 'phase': phase,
+            'progress': {'secureValueWriteAttempts': written, 'secureValueWriteReturns': written, 'secureValueWrites': written,
+                'allowPressAttempts': pressed, 'allowPressReturns': pressed, 'allowPresses': pressed,
+                'valueWriteResult': 0 if written else None, 'pressResult': 0 if pressed else None,
+                'lastObservedAt': native['timing']['promptObservedAt'] + i}})
+    return b''.join((json.dumps(row, separators=(',', ':')) + '\n').encode() for row in rows)
 
 
 class SignedAccountUpgradeEvidenceTests(unittest.TestCase):

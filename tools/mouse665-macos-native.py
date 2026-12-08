@@ -77,6 +77,15 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-native/
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['desktop/mouse-613.test.cjs', 'tools/fixtures/mouse665-header-source15.json',
     'docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-665-sidebar-underlay.cjs', 'desktop/mouse-665-sidebar-underlay.test.cjs',
+    'tools/mouse665-sidebar-underlay-evidence.py', 'tools/test_mouse665_sidebar_underlay.py',
+    'tools/fixtures/mouse665-sidebar-underlay-synthetic.json',
+    *['docs/desktop/evidence/mouse665-source16-sidebar-alpha/' + name for name in (
+        'mouse665-fullscreen.json', 'owner-write-failure.json', 'original-archive-manifest.json',
+        'mouse665-fullscreen-sidebar-preview.png', 'mouse665-fullscreen-sidebar-preview-display.png',
+        'mouse665-fullscreen-sidebar-preview-shell.png', 'mouse665-fullscreen-hundred.png')],
+]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'docs/desktop/evidence/mouse665-source14-owner-clip/' + name for name in (
         'mouse665-fullscreen.json', 'owner-write-failure.json', 'original-archive-manifest.json',
         'mouse665-fullscreen-thirteen-light.png', 'mouse665-fullscreen-thirteen-light-display.png',
@@ -90,6 +99,15 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-665-theme-tones.test.cjs', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-page-tone.cjs',
     'desktop/mouse-665-theme-temperatures-smoke.cjs', 'desktop/mouse-665-theme-temperatures-smoke.test.cjs',
     'tools/mouse665-theme-temperatures-evidence.py', 'tools/test_mouse665_theme_temperatures.py',
+]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'tools/test_mouse665_ui_inventory.py', 'tools/fixtures/mouse665-ui-source16-inventory.json',
+]))
+
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'tools/mouse665-keychain-consent.swift', 'tools/mouse665-keychain-consent.py',
+    'tools/mouse665-keychain-consent.cjs', 'tools/mouse665-keychain-consent-evidence.py',
+    'tools/mouse665-keychain-consent.test.cjs', 'tools/test_mouse665_keychain_consent.py',
 ]))
 
 def packaged_source_files():
