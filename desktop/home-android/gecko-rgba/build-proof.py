@@ -23,6 +23,7 @@ ORIGINAL_SHA = "00aca29746d96c2bd0d2fd34d32f14dd6c231b78773935f168481d2dd246f072
 FIXED_SHA = "f8dbd4a2d212a67f6eea2aec52e5f499df2fcbbbec95f2ef9e3025a24e5cbcc2"
 HEADER = "gfx/2d/HelpersSkia.h"
 MIN_FREE = 30 * 1024**3
+MIN_RAM = 12 * 1024**3
 RECIPE = Path(__file__).resolve().parent
 
 
@@ -84,13 +85,14 @@ def resources(evidence, name, minimum=False):
     value = {"observedAtUtc": utc(), "path": str(temp), "disk": disk._asdict(),
              "memory": memory, "logicalCpus": os.cpu_count(),
              "requiredFreeBytes": MIN_FREE if minimum else None,
-             "minimumPassed": disk.free >= MIN_FREE if minimum else None}
+             "requiredMemoryBytes": MIN_RAM if minimum else None,
+             "minimumPassed": (disk.free >= MIN_FREE and memory["MemTotalBytes"] >= MIN_RAM) if minimum else None}
     write_json(evidence / f"resources-{name}.json", value)
     print(json.dumps(value), flush=True)
     if minimum and disk.free < MIN_FREE:
         raise RuntimeError("Insufficient measured disk: full-source trial requires 30 GiB free")
-    if minimum and memory["MemTotalBytes"] < 4 * 1024**3:
-        raise RuntimeError("Insufficient measured RAM: full-source trial requires 4 GiB")
+    if minimum and memory["MemTotalBytes"] < MIN_RAM:
+        raise RuntimeError("Insufficient measured RAM: full-source trial requires 12 GiB")
 
 
 def command(argv, cwd, evidence, label):
@@ -181,7 +183,7 @@ def bootstrap(source, state, evidence):
 
 def build(source, state, evidence):
     assert_source(source, True)
-    command(["./mach", "--no-interactive", "build", "-j4"], source, evidence, "build")
+    command(["./mach", "--no-interactive", "build", "-j2"], source, evidence, "build")
     assert_source(source, True)
     resources(evidence, "after-build")
 

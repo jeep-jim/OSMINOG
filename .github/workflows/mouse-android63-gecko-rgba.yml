@@ -16,7 +16,7 @@ jobs:
   gecko-x86_64:
     name: Exact Gecko source, RGBA fix and whole x86_64 AAR
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 300
     env:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
@@ -56,8 +56,22 @@ jobs:
       - name: Bootstrap the pinned full native build toolchain
         timeout-minutes: 35
         run: python3 desktop/home-android/gecko-rgba/build-proof.py bootstrap
+      - name: Preserve source, bootstrap and resource observations before compilation
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mouse-gecko161-rgba-prebuild-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/mouse-gecko161-evidence/identity.json
+            ${{ runner.temp }}/mouse-gecko161-evidence/source-verification.json
+            ${{ runner.temp }}/mouse-gecko161-evidence/applied-source.diff
+            ${{ runner.temp }}/mouse-gecko161-evidence/resources-*.json
+            ${{ runner.temp }}/mouse-gecko161-evidence/phase-*.json
+            ${{ runner.temp }}/mouse-gecko161-evidence/bootstrap.log
+          if-no-files-found: error
+          retention-days: 14
       - name: Compile and package the whole GeckoView AAR
-        timeout-minutes: 105
+        timeout-minutes: 180
         run: python3 desktop/home-android/gecko-rgba/build-proof.py build
       - name: Verify whole x86_64 Maven outputs and record their bytes
         timeout-minutes: 4
@@ -67,6 +81,7 @@ jobs:
         timeout-minutes: 4
         run: python3 desktop/home-android/gecko-rgba/build-proof.py collect
       - name: Upload diagnostic evidence, including failures
+        timeout-minutes: 5
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -75,6 +90,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload the complete Maven repository only after verification
+        timeout-minutes: 10
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

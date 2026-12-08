@@ -18,9 +18,9 @@ Source review traces the corrected format through SWGL's rejection of the direct
 
 ## Isolated build and evidence
 
-[The dedicated workflow](../../../.github/workflows/mouse-android63-gecko-rgba.yml) runs only on `mouse/android63-gecko-rgba`, using the standard public Ubuntu24.04 runner. It requests no paid runner. Its180-minute job and shorter phase limits bound the trial; they do not predict completion time.
+[The dedicated workflow](../../../.github/workflows/mouse-android63-gecko-rgba.yml) runs only on `mouse/android63-gecko-rgba`, using the standard public Ubuntu24.04 runner. It requests no paid runner. Its300-minute job and shorter phase limits bound the trial; they do not predict completion time.
 
-The [build script](../gecko-rgba/build-proof.py) records actual disk/RAM/CPU and requires at least30GiB free before checkout and again before bootstrap. It checks exact commit/tree, patch/header hashes and the complete tracked three-line diff. It uses the source-defined full `mobile_android` bootstrap with global `--no-interactive`, no agentic tooling, then `mach build -j4`. Artifact mode cannot compile this patch. Source and toolchains live in separate task-owned runner directories.
+The [build script](../gecko-rgba/build-proof.py) records actual disk/RAM/CPU and requires at least30GiB free and12GiB total RAM before checkout and again before bootstrap. It checks exact commit/tree, patch/header hashes and the complete tracked three-line diff. It uses the source-defined full `mobile_android` bootstrap with global `--no-interactive`, no agentic tooling, then `mach build -j2`. Artifact mode cannot compile this patch. Source and toolchains live in separate task-owned runner directories.
 
 The [mozconfig](../gecko-rgba/mozconfig) explicitly disables native debug and Android debuggability. The source's Maven publication is named `debug`; this name does not determine those native flags. The full Maven directory is preserved because a local `-SNAPSHOT` build can be excluded by the upstream automation ZIP helper. All actual coordinates, BuildID, configuration and emitted bytes must be read from the result.
 
@@ -29,6 +29,10 @@ The script checks the complete AAR: classes, manifest, omni.ja and x86_64 ELF na
 ## Remaining boundaries
 
 Initial recipe `ac6afd4339f41e97e827215a705bf95c2b375552`, [run48012620449/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48012620449), failed before any job was created. The recipe incorrectly used `runner.temp` at job-level `env`, where that context is unavailable. Paths are now initialized on the assigned runner through `GITHUB_ENV`; the build script, source pin, patch and resource gates are unchanged. This initial failure provides no engine or resource measurement.
+
+Recipe `e09ed902bbeb9c541550f397327af167fac26292`, [run48012911542/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48012911542), reached full native compilation but the job failed at08:41:18UTC. The GitHub run annotation reports loss of communication with the hosted runner. The precise CPU, memory, network or host cause is unknown: the logs endpoint returned BlobNotFound and the run has zero artifacts. This is not a confirmed C++ compilation error or a successful engine build.
+
+The next controlled trial uses two build workers instead of four and requires12GiB measured total RAM. It uploads source/patch, bootstrap phase and measured resource observations before entering compilation, so a later runner loss cannot erase those earlier observations. The native optimization/debug flags, exact upstream source and three-line patch stay unchanged. The compile phase is bounded at180minutes within the300-minute job. These resource changes reduce concurrent work; they do not claim that the unobserved root cause is fixed.
 
 Local `MOZILLA_OFFICIAL`, channel and related generated flags can change Java behavior and resources. Whole AAR consumption and an exact API/runtime comparison are required before app integration; matching a version label is insufficient. The application currently includes arm64-v8a, armeabi-v7a and x86_64. This first build covers only x86_64. Any universal candidate must use matching per-ABI inputs and the unchanged [upstream fat-AAR compatibility checks](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/python/mozbuild/mozbuild/action/fat_aar.py), without bypass. No native-only binary splicing is proposed.
 
