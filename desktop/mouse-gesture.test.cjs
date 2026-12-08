@@ -122,22 +122,25 @@ class Element{
  removeEventListener(name){this.listeners.delete(name);}
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function uiFixture({changeBank=true,fail=false,open=true,disabled=false}={}){
- const native=await fixture(),observers=[],oldDocument=global.document,oldObserver=global.MutationObserver,oldWindow=global.window,windowListeners=new Map();
+async function uiFixture({changeBank=true,fail=false,open=true,disabled=false,classicTabId='',rooms=null,nativeOptions={}}={}){
+ const native=await fixture(nativeOptions),observers=[],oldDocument=global.document,oldObserver=global.MutationObserver,oldWindow=global.window,windowListeners=new Map();
+ if(rooms)native.service.state=()=>({desktopId:native.active(),desktops:{active:native.active(),items:rooms.map(id=>({id}))}});
  global.document={createElement:()=>new Element()};global.MutationObserver=class{constructor(fn){this.fn=fn;observers.push(this);}observe(){}disconnect(){this.disconnected=true;}};
  global.window={document:global.document,innerHeight:800,performance:{now:native.now},getComputedStyle:node=>node.style||{overflowX:'visible',overflowY:'visible'},addEventListener:(name,fn)=>windowListeners.set(name,fn),removeEventListener:name=>windowListeners.delete(name)};
- const tray=new Element(),content=new Element(),model={desktopId:'b',state:{desktopId:'b'}},errors=[];tray.open=open;tray.hidden=!open;
- let calls=0,resolveSwitch,changed=0;
- const N={test:true,desktopGesture:native.command,onDesktopSwipe:fn=>{native.win.webContents.on(EVENT,fn);return()=>native.win.webContents.removeListener(EVENT,fn);}};
+ const tray=new Element(),content=new Element(),model={desktopId:'b',state:{desktopId:'b'},classicTabId},errors=[];tray.open=open;tray.hidden=!open;
+ let calls=0,returns=0,resolveSwitch,changed=0,ui;
+ const windows=[],N={test:true,window:async action=>{windows.push(action);},desktopGesture:native.command,onDesktopSwipe:fn=>{native.win.webContents.on(EVENT,fn);return()=>native.win.webContents.removeListener(EVENT,fn);}};
  const switchTarget=async(id,wasOpen)=>{calls++;assert.equal(tray.open,wasOpen);assert.equal(tray.hidden,!wasOpen);await new Promise(resolve=>{resolveSwitch=resolve;});if(fail)throw Error('switch failed');model.desktopId=id;if(changeBank)native.setActive(id);return true;};
- const ui=createMouseDesktopGesture({N,tray,content,model,disabled:()=>disabled,now:native.now,changed:()=>changed++,status:error=>errors.push(error),switchBehind:id=>switchTarget(id,true),switchClosed:id=>switchTarget(id,false)});
+ const browserSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),returnSource=browserSource.match(/^ function returnToGrid\(\)\{[^\n]+\}$/m)?.[0];assert.ok(returnSource,'Use the actual classic-to-grid handler');
+ const restore=new Function('m','N','renderTree','applySide','setStatus','return ('+returnSource+');')(model,N,()=>{void ui?.sync();},()=>{},error=>errors.push(error));
+ ui=createMouseDesktopGesture({N,tray,content,model,returnToGrid:()=>{returns++;return restore();},disabled:()=>disabled,now:native.now,changed:()=>changed++,status:error=>errors.push(error),switchBehind:id=>switchTarget(id,true),switchClosed:id=>switchTarget(id,false)});
  await ui.ready;
  const target={closest:selector=>selector==='.desktop-list,.desktop-gesture-hint'?target:null};
  const input=(values={})=>{const event={isTrusted:true,target,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:0,deltaMode:0,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;},...values};content.listeners.get('wheel')?.(event);return event;};
  const wheel=direction=>input({deltaX:direction==='left'?72:-72});
  const control={nodeType:1,matches:selector=>selector==='#desktops-button'};
  const windowInput=(values={})=>{const event={isTrusted:true,target:control,cancelable:true,defaultPrevented:false,deltaX:0,deltaY:0,deltaMode:0,composedPath:()=>[control],preventDefault(){this.defaultPrevented=true;},...values};windowListeners.get('wheel')?.(event);return event;};
- return{...native,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
+ return{...native,ui,tray,content,model,errors,input,wheel,windowInput,windowListeners,windows,returns:()=>returns,setDisabled:value=>{disabled=value;},calls:()=>calls,changes:()=>changed,finish:()=>resolveSwitch(),dispose:()=>{ui.dispose();native.controller.dispose();global.document=oldDocument;global.MutationObserver=oldObserver;global.window=oldWindow;}};
 }
 
 test('the hint stays until a panel wheel really changes the bank, then stays hidden after reopening Nora',async()=>{
@@ -256,6 +259,109 @@ test('closed-shell controller switches without opening Nora and restores its lis
 test('opening/closing and open Nora cannot consume closed-shell wheel',async()=>{
  const f=await uiFixture({open:false,disabled:true});assert.equal(f.windowInput({deltaY:80}).defaultPrevented,false);await tick();assert.equal(f.calls(),0);f.setDisabled(false);f.tray.open=true;f.tray.hidden=false;await f.ui.sync();assert.equal(f.windowInput({deltaY:80}).defaultPrevented,false);await tick();assert.equal(f.calls(),0);f.dispose();
 });
+
+test('classic single view returns to the same saved room in every supported direction, even at an edge or the only room',async()=>{
+ for(const rooms of [['a','b','c'],['b','c'],['a','b'],['b']])for(const route of ['page-left','page-right','control-up','control-down','panel-left','panel-right','nora-left','nora-right','nora-up','nora-down']){
+  const open=route.startsWith('nora'),f=await uiFixture({open,classicTabId:'normal',rooms});
+  try{
+   const saved={tree:{axis:'x',ratio:.4,a:{id:'p1'},b:{id:'p2'}},slots:{p1:'normal',p2:'second'},pinnedPanes:{p2:'second'},active:'p2',tabOrder:['second','normal'],focusPane:''};Object.assign(f.model,saved);
+   const before=structuredClone(saved),page=f.normalPage,wc=page.view.webContents;
+   if(route.startsWith('page')){const deltaX=route.endsWith('left')?56:-56;f.pageWheel(page,{deltaX,deltaY:0});f.advance(20);f.pageWheel(page,{deltaX,deltaY:0});}
+   else if(route.startsWith('panel'))await f.closedWheel(route.endsWith('left')?'left':'right');
+   else if(route.startsWith('control'))f.windowInput({deltaY:route.endsWith('down')?64:-64});
+   else f.input(route.endsWith('up')?{deltaY:-48}:route.endsWith('down')?{deltaY:48}:{deltaX:route.endsWith('left')?48:-48});
+   await tick();await tick();
+   assert.equal(f.returns(),1,route+' '+rooms);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'');assert.equal(f.model.desktopId,'b');assert.equal(f.active(),'b');
+   for(const key of Object.keys(saved)){assert.deepEqual(f.model[key],before[key],key);assert.equal(f.model[key],saved[key],key+' reference');}
+   assert.equal(f.normalBrowser.tabs.get('normal'),page);assert.equal(page.view.webContents,wc);assert.equal(f.tray.open,open);assert.equal(f.writes.length,0);assert.equal(f.ui.diagnostics().learned,false);
+   assert.equal(f.latest().from,'b');assert.equal(f.latest().to,'b');assert.equal(f.latest().returnToGrid,true);assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.completed,false);assert.deepEqual(f.errors,[]);
+  }finally{f.dispose();}
+ }
+});
+
+test('classic return keeps the whole phaseless wheel tail in the same room and the next gesture still changes rooms',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'});
+ try{
+  f.windowInput({deltaY:64});await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
+  for(let n=0;n<8;n++){f.advance(150);f.windowInput({deltaY:n%2?80:-80});await tick();}
+  assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
+  f.advance(Wheel.QUIET_MS+1);f.windowInput({deltaY:64});await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');assert.equal(f.latest().returnToGrid,undefined);
+  f.finish();await tick();await tick();assert.equal(f.active(),'c');assert.equal(f.writes.length,1);
+ }finally{f.dispose();}
+});
+
+test('classic return keeps a physical gesture through a stale held pause, native end and all momentum before a new gesture',async()=>{
+ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
+ const f=await uiFixture({open:false,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
+ const input=deltaX=>f.pageWheel(f.normalPage,{deltaX,deltaY:0});
+ try{
+  input(56);f.advance(20);phase.at=f.now();input(56);await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);
+  f.advance(2400);input(200);await tick();assert.equal(f.calls(),0,'last native timestamp can be stale while the same fingers are still held');
+  phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
+  for(let n=0;n<4;n++){f.advance(700);phase={...phase,phase:'none',momentum:'changed',serial:phase.serial+1,at:f.now()};input(200);await tick();}
+  assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,1);
+  f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:phase.serial+1,at:f.now()};input(56);f.advance(20);phase.at=f.now();input(56);await tick();assert.equal(f.calls(),1);assert.equal(f.latest().to,'c');f.finish();await tick();await tick();assert.equal(f.active(),'c');
+ }finally{f.dispose();}
+});
+
+test('classic Nora return consumes its existing physical wheel lifetime without an adjacent-room preview',async()=>{
+ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
+ const f=await uiFixture({open:true,classicTabId:'normal',nativeOptions:{readNativePhase:()=>({...phase})}});
+ try{
+  let peeks=0;f.service.previews={peek:()=>{peeks++;throw Error('A same-room return must not look up neighboring pixels');}};await f.command('feedback',{enabled:true});
+  f.input({deltaY:48});await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(peeks,0);assert.equal(f.sent.filter(row=>row.channel===Feedback.EVENT&&row.packet.state==='held').length,0);
+  f.advance(2400);f.input({deltaY:80});await tick();assert.equal(f.calls(),0);
+  phase={...phase,held:false,phase:'ended',serial:2,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
+  f.advance(1500);phase={...phase,phase:'none',momentum:'changed',serial:3,at:f.now()};f.input({deltaY:80});await tick();assert.equal(f.calls(),0);
+  f.advance(500);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:4,at:f.now()};f.input({deltaY:80});await tick();assert.equal(f.calls(),1);f.finish();await tick();await tick();assert.equal(f.active(),'c');
+ }finally{f.dispose();}
+});
+
+test('classic internal start page returns through the shell route without requiring a native Page',async()=>{
+ const f=await uiFixture({open:false});
+ try{
+  const original=f.normalBrowser.tabs.get('normal');f.normalBrowser.mouseDesktops.bank.members.start='b';let reads=0;
+  f.normalBrowser.state=()=>{reads++;return{tabs:[{id:'start',internal:true,url:'mouse://start'}]};};
+  f.model.classicTabId='start';await f.ui.sync();assert.equal(reads,1);
+  await f.closedWheel('right');await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.calls(),0);assert.equal(f.active(),'b');assert.equal(f.model.classicTabId,'');assert.equal(f.normalBrowser.tabs.has('start'),false);assert.equal(f.normalBrowser.tabs.get('normal'),original);assert.equal(reads,1,'release polling must not clone the logical tab list');
+ }finally{f.dispose();}
+});
+
+test('classic stale packets for another room or another single tab cannot restore or switch this view',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'});
+ try{
+  for(const patch of [{from:'a',to:'a'},{classicTabId:'old-tab'},{returnToGrid:false,to:'c'}]){
+   f.win.webContents.emit(EVENT,{id:'stale-'+JSON.stringify(patch),source:'trusted-wheel',direction:'left',from:'b',to:'b',returnToGrid:true,classicTabId:'normal',...patch});await tick();
+  }
+  assert.equal(f.returns(),0);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'normal');assert.equal(f.active(),'b');assert.equal(f.writes.length,0);
+ }finally{f.dispose();}
+});
+
+test('classic return preserves native fullscreen ownership and rejects untrusted, scrolling and hidden guest input',async()=>{
+ const f=await uiFixture({open:false,classicTabId:'normal'});
+ try{
+  const page=f.normalPage,input=()=>{f.pageWheel();f.advance(20);f.pageWheel();};
+  f.normalBrowser.mouseHtmlFullscreen={owns:()=>true};input();assert.equal(f.returns(),0);assert.equal(f.sent.filter(row=>row.channel===EVENT).length,0);delete f.normalBrowser.mouseHtmlFullscreen;
+  f.win.isFocused=()=>false;input();f.win.isFocused=()=>true;f.setBusy(true);input();f.setBusy(false);page.visible=false;input();page.visible=true;f.pageWheel(page,undefined,{});f.pageWheel(page,undefined,{});
+  for(const patch of [{isTrusted:false},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{defaultPrevented:true}])f.windowInput({deltaY:80,...patch});
+  const scroll={nodeType:1,scrollWidth:800,clientWidth:200,scrollHeight:2000,clientHeight:100,style:{overflowX:'auto',overflowY:'auto'},matches:selector=>selector==='#desktops-button'};f.windowInput({deltaY:80,composedPath:()=>[scroll]});
+  await tick();assert.equal(f.returns(),0);assert.equal(f.calls(),0);assert.equal(f.model.classicTabId,'normal');assert.equal(f.sent.filter(row=>row.channel===EVENT).length,0);
+  f.advance(500);f.model.focusPane='p0';input();await tick();await tick();assert.equal(f.returns(),1);assert.equal(f.model.focusPane,'');assert.deepEqual(f.windows,['pane-restore']);assert.equal(f.active(),'b');
+ }finally{f.dispose();}
+});
+
+test('classic trusted context is bound to its current room and privacy session',async()=>{
+ const f=await fixture();
+ try{
+  await assert.rejects(f.command('context',{open:false,desktopId:'b',classicTabId:true}),/одной вкладки/);
+  await assert.rejects(f.handlers.get(CHANNEL)({sender:{}},'context',{open:false,desktopId:'b',classicTabId:'normal'}),/Untrusted/);
+  await f.command('context',{open:false,desktopId:'b',classicTabId:'normal'});const privateBrowser=f.privateSession({});
+  f.pageWheel();f.advance(20);f.pageWheel();assert.equal(f.latest(),undefined);
+  const privatePage=privateBrowser.tabs.get('private');f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,undefined,'normal classic context cannot route a private gesture');assert.equal(f.latest().to,'c');await f.command('finish',{id:f.latest().id,changed:false});
+  f.advance(500);await f.command('context',{open:false,desktopId:'b',classicTabId:'private'});f.pageWheel(privatePage);f.advance(20);f.pageWheel(privatePage);assert.equal(f.latest().returnToGrid,true);assert.equal(f.latest().classicTabId,'private');assert.equal(f.latest().to,'b');assert.equal(f.writes.length,0);
+ }finally{f.controller.dispose();}
+});
+
 test('wheel normalization accepts only actual trusted unmodified finite input',()=>{
  const event={isTrusted:true,deltaMode:0,deltaX:18,deltaY:1};assert.deepEqual(Wheel.normalize(event),{deltaX:18,deltaY:1});assert.deepEqual(Wheel.normalize({...event,deltaMode:1}),{deltaX:288,deltaY:16});for(const patch of [{isTrusted:false},{defaultPrevented:true},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{deltaX:NaN},{deltaMode:9}])assert.equal(Wheel.normalize({...event,...patch}),null);
 });

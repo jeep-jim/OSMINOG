@@ -15,7 +15,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
  // Keep the live emitter so teardown can always remove both shell listeners.
  const shellContents=win.webContents,intent=accumulator({now});
  const saved=await store.get(KEY);
- let learned=saved[KEY]?.completed===true,armed=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
+ let learned=saved[KEY]?.completed===true,armed=null,classicView=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
  const privateLearned=new WeakSet();
  const supported=true;
  const feedback=Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,now,setTimer,clearTimer});
@@ -27,26 +27,31 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   // Polling physical release must not clone/reconcile a hundred live tabs.
   const state=bank?{desktopId:bank.active,desktops:{active:bank.active,items:bank.items}}:value.desktopService?.state();
   if(!state)return null;
-  return{identity:value.privateMode||store,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active:state.desktopId||state.desktops?.active,items:state.desktops?.items||[]};
+  const identity=value.privateMode||store,active=state.desktopId||state.desktops?.active,members=bank?.members||value.browser?.mouseDesktops?.bank.members||{};
+  const classicTabId=classicView?.identity===identity&&classicView.desktopId===active&&members[classicView.tabId]===active?classicView.tabId:'';
+  return{identity,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active,members,items:state.desktops?.items||[],classicTabId};
  }
  function state(current=context()){
   return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
  }
  function clearPending(){if(pending?.timer)clearTimer(pending.timer);pending=null;}
  function reset(){armed=null;clearPending();intent.reset();feedback.reset();}
+ function destination(current,direction){
+  const index=current.items.findIndex(item=>item.id===current.active);
+  return index<0?null:current.items[current.classicTabId?index:index+(direction==='left'?1:-1)];
+ }
  function wheel(direction){
   const current=context(),time=now();
   if(disposed||!enabled()||!current||current.busy||armed!==current.identity||pending||feedback.locked()||time-lastWheel<180)return false;
   if(win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
-  const index=current.items.findIndex(item=>item.id===current.active);
-  const next=index<0?null:current.items[index+(direction==='left'?1:-1)];
-  if(!next||next.id===current.active)return false;
+  const next=destination(current,direction);
+  if(!next||!current.classicTabId&&next.id===current.active)return false;
   lastWheel=time;
-  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',expires:time+5000,timer:null};
+  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',classicTabId:current.classicTabId,expires:time+5000,timer:null};
   pending=request;
   feedback.commit(request);
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
-  shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel'});
+  shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel',...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});
   return true;
  }
  // The accepted Nora route above keeps its threshold, tutorial and burst
@@ -57,12 +62,12 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   if(!value||typeof value!=='object'||![value.deltaX,value.deltaY].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1024))return false;
   if(feedback.input(value,surface))return false;
   const gesture=intent.push({...value,scope:surface});if(!gesture||pending)return false;
-  const index=current.items.findIndex(item=>item.id===current.active),next=index<0?null:current.items[index+(gesture.direction==='left'?1:-1)];
-  if(!next||next.id===current.active)return false;
-  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,expires:now()+5000,timer:null};pending=request;
+  const next=destination(current,gesture.direction);
+  if(!next||!current.classicTabId&&next.id===current.active)return false;
+  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,classicTabId:current.classicTabId,expires:now()+5000,timer:null};pending=request;
   feedback.commit(request);
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
-  shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture});return true;
+  shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture,...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});return true;
  }
  function pageWheel(event,value){
   try{
@@ -97,7 +102,18 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
   }
   if(action==='context'){
    if(typeof args.open!=='boolean')throw Error('Некорректное состояние Норы');
+   if(args.classicTabId!==undefined&&(typeof args.classicTabId!=='string'||typeof args.desktopId!=='string'))throw Error('Некорректное состояние одной вкладки');
+   // Internal pages can be logical tabs without a native WebContents. Resolve
+   // them only on a view transition, never in the physical-release poll.
+   let classic=null;
+   if(args.classicTabId&&args.desktopId===current?.active&&current.members[args.classicTabId]===current.active){
+    const tab=current.browser?.tabs.get(args.classicTabId)||current.browser?.state?.().tabs?.find(tab=>tab.id===args.classicTabId);
+    if(tab&&tab.lane!=='side')classic={identity:current.identity,desktopId:current.active,tabId:args.classicTabId};
+   }
+   classicView=classic;
    const next=args.open&&supported&&enabled()&&current&&!current.busy?current.identity:null;
+   // Leaving classic view is the result of this gesture, not a new gesture.
+   // Preserve its accumulator and physical/momentum latch until the old end.
    if(armed!==next){clearPending();intent.reset();feedback.reset();armed=next;}
    return state(current);
   }
@@ -107,13 +123,15 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,re
    clearPending();
    // A renderer promise or a demo animation is not evidence of a switch. The
    // current bank must now select this wheel request's exact adjacent target.
-   const completed=args.changed===true&&current&&!current.busy&&(request.surface!=='nora'||armed===current.identity)&&request.identity===current.identity&&now()<=request.expires&&current.active===request.to&&current.active!==request.from;
+   const owned=current&&!current.busy&&(request.surface!=='nora'||armed===current.identity)&&request.identity===current.identity&&now()<=request.expires;
+   const returnedToGrid=!!(args.returnedToGrid===true&&request.classicTabId&&owned&&!current.classicTabId&&current.active===request.from&&request.to===request.from);
+   const completed=!request.classicTabId&&args.changed===true&&owned&&current.active===request.to&&current.active!==request.from;
    if(completed){
     if(current.privateMode)privateLearned.add(current.privateMode);
     else if(!learned){await store.set({[KEY]:{completed:true}});learned=true;}
    }
    feedback.complete();
-   return{...state(current),accepted:true,completed:!!completed};
+   return{...state(current),accepted:true,completed:!!completed,...(request.classicTabId?{returnedToGrid}:{})};
   }
   throw Error('Неизвестная команда жеста');
  }
