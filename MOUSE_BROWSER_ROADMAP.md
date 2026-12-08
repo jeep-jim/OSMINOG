@@ -2,7 +2,7 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source1 7068283b/run47974845552: FAIL до native на старом test allowlist; [исходные логи](docs/desktop/evidence/mouse665-source1/evidence.json). Исправлены fixtures и refresh аватара; 545+265 contracts и41 client PASS локально. Native/public pending.
+Mac65 Source2 41ecd86d/[47975625105/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47975625105): FAIL на101-tab drag driver; public/contracts/settings renderer PASS, native SKIPPED. [Raw evidence](docs/desktop/evidence/mouse665-source2/evidence.json). Следующий driver проверяет реальный hit/primary DOWN; native/public65 pending.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 

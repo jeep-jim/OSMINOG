@@ -156,6 +156,33 @@ async function classicHeaderReadback(page,total){
  return value;
 }
 
+async function headerDragSource(page,id){
+ const selector='#tabstrip .tab-item[data-tab="'+id+'"] .tab-title';
+ const bounds=await page.locator(selector).boundingBox();assert.ok(bounds,'The existing tab title has a pointer target');
+ // Icon-density tabs retain a 28px target. Their 20px close control appears
+ // over the left side on hover, so the geometric center belongs to Close.
+ // Start in the remaining title area and prove the actual hit after hover;
+ // never force a DOM event or mutate the arrangement state to start a drag.
+ const point={x:bounds.x+bounds.width-3,y:bounds.y+bounds.height/2};
+ await page.mouse.move(point.x,point.y);await settle(page);
+ const observed=await page.evaluate(({id,point})=>{
+  const hit=document.elementFromPoint(point.x,point.y),item=hit?.closest('.tab-item');
+  const close=document.querySelector('#tabstrip .tab-item[data-tab="'+id+'"] .tab-close');
+  const closeBounds=close?.getBoundingClientRect().toJSON();
+  return{point,id:item?.dataset.tab||'',title:!!hit?.closest('.tab-title'),control:!!hit?.closest('.tab-close,[data-tab-mute]'),closeBounds};
+ },{id,point});
+ assert.equal(observed.id,id,'The actual pointer hit belongs to the intended existing tab');
+ assert.equal(observed.title,true,'The drag starts on the actual tab title');
+ assert.equal(observed.control,false,'The drag does not press Close or Mute');
+ await page.evaluate(()=>{integration.headerDragDown=null;document.addEventListener('pointerdown',event=>{
+  integration.headerDragDown={trusted:event.isTrusted,button:event.button,id:event.target.closest('.tab-item')?.dataset.tab||'',title:!!event.target.closest('.tab-title'),control:!!event.target.closest('.tab-close,[data-tab-mute]')};
+ },{capture:true,once:true});});
+ await page.mouse.down();
+ const down=await page.evaluate(()=>integration.headerDragDown);
+ assert.deepEqual(down,{trusted:true,button:0,id,title:true,control:false},'A real primary pointer press reaches the checked title');
+ return{...observed,down};
+}
+
 async function prepareLiteralRoomLocale(page){
  // Keep the host task owned by the page until its outcome has been read. The
  // affected scenario must not leave a CDP-awaited async evaluation spanning
@@ -351,16 +378,15 @@ async function main(){
   const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
   await page.evaluate(id=>MouseTest.showClassic(id),dragId);await classicHeaderReadback(page,101);
-  const source=await page.locator('#tabstrip .tab-item[data-tab="'+dragId+'"] .tab-title').boundingBox();assert.ok(source);
-  await page.mouse.move(source.x+source.width/2,source.y+source.height/2);await page.mouse.down();
-  await page.mouse.move(source.x+source.width/2,source.y+source.height/2+12,{steps:2});await page.waitForFunction(()=>MouseTest.model.swapDrag&&!MouseTest.model.classicTabId);
+  const source=await headerDragSource(page,dragId);
+  await page.mouse.move(source.point.x,source.point.y+12,{steps:2});await page.waitForFunction(()=>MouseTest.model.swapDrag&&!MouseTest.model.classicTabId);
   const destination=await page.locator('.pane[data-pane="p1"] .page-slot').boundingBox();assert.ok(destination);
   await page.mouse.move(destination.x+destination.width/2,destination.y+destination.height/2,{steps:12});await page.mouse.up();
   await page.waitForFunction(id=>MouseTest.model.slots.p1===id&&!MouseTest.model.swapDrag,dragId);await page.evaluate(()=>MouseFlush());
   assert.equal(await page.locator('#tabstrip .tab-item').count(),12,'Only the room view retains the twelve-tab limit');
   assert.equal(host.preferences().slots.p1,dragId,'Real pointer drag places the outside header tab through DesktopBank');
   assert.deepEqual(host.tabs.filter(tab=>hundredIds.includes(tab.id)).map(tab=>tab.id),hundredIds,'Header navigation and dragging preserve every original tab');
-  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,drag:{id:dragId,pane:'p1'},roomPaneLimit:12});
+  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,drag:{id:dragId,pane:'p1',source},roomPaneLimit:12});
 
   await fresh({placed:2,extra:3,platform:'win32'});
   assert.equal(await page.locator('#room-tabs-button').isVisible(),false);assert.equal(await page.locator('#room-tabs-panel').isVisible(),false);
