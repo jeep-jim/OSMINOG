@@ -1,0 +1,774 @@
+{
+  "schema": "mouse65-public-runner-comparison/v1",
+  "scope": "Read-only extraction of four existing GitHub job logs; no server commands or new network probes were run",
+  "repository": "jeep-jim/OSMINOG",
+  "records": [
+    {
+      "name": "source11",
+      "jobId": 147239779752,
+      "jobConclusion": "failure",
+      "checkoutSha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+      "runnerVersion": "Current runner version: '2.338.2'",
+      "region": "Region: us-east-1",
+      "cloud": "Cloud: AWS",
+      "os": [
+        "Ubuntu",
+        "24.04.5",
+        "LTS"
+      ],
+      "image": "Image: ubuntu-24.04",
+      "imageVersion": "Version: 20261129.29.1",
+      "publicProbeExecutedOn": "CI runner",
+      "publicProbeCommand": {
+        "line": 118,
+        "text": "2026-12-08T05:40:52.8580821Z ##[group]Run python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+      },
+      "publicReport": {
+        "schema": 1,
+        "checkedAt": "2026-12-08T05:41:38.930250+00:00",
+        "website": {
+          "ok": false,
+          "error": "URLError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          }
+        },
+        "identity": {
+          "ok": false,
+          "error": "URLError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          },
+          "pinnedIssuerMatches": false,
+          "connectionRequestsReady": false,
+          "avatarPresetsReady": false,
+          "persistentDeviceSessionsVersion": null,
+          "persistentDeviceSessionsReady": false
+        },
+        "broker": {
+          "ok": false,
+          "error": "URLError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          }
+        },
+        "stun": {
+          "host": "mouse.black",
+          "port": 3478,
+          "transport": "udp",
+          "ok": false,
+          "error": "TimeoutError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          }
+        },
+        "connectionRequestsRequired": true,
+        "avatarPresetsRequired": true,
+        "persistentDeviceSessionsRequired": true,
+        "accountsCreated": 0,
+        "transferRoomsCreated": 0,
+        "filesUploaded": 0,
+        "ready": false
+      },
+      "publicReportLine": 123,
+      "stepStartedAt": "2026-12-08T05:40:52.8580821Z",
+      "summaryLoggedAt": "2026-12-08T05:41:47.9424820Z",
+      "elapsedToSummarySeconds": 55.084,
+      "ipAddressesPrintedInLog": [],
+      "dnsResolutionObservationPrinted": false,
+      "first25": [
+        {
+          "line": 1,
+          "text": "﻿2026-12-08T05:40:45.0445701Z Current runner version: '2.338.2'"
+        },
+        {
+          "line": 2,
+          "text": "2026-12-08T05:40:45.0473480Z ##[group]Runner Image Provisioner"
+        },
+        {
+          "line": 3,
+          "text": "2026-12-08T05:40:45.0474288Z Hosted Compute Agent"
+        },
+        {
+          "line": 4,
+          "text": "2026-12-08T05:40:45.0474867Z Version: 20261111.635"
+        },
+        {
+          "line": 5,
+          "text": "2026-12-08T05:40:45.0475515Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed"
+        },
+        {
+          "line": 6,
+          "text": "2026-12-08T05:40:45.0476229Z Build Date: 2026-11-11T01:49:01Z"
+        },
+        {
+          "line": 7,
+          "text": "2026-12-08T05:40:45.0476929Z Worker ID: {c8d03a58-6497-494b-bf2e-32d75488e631}"
+        },
+        {
+          "line": 8,
+          "text": "2026-12-08T05:40:45.0477654Z Region: us-east-1"
+        },
+        {
+          "line": 9,
+          "text": "2026-12-08T05:40:45.0478228Z Cloud: AWS"
+        },
+        {
+          "line": 10,
+          "text": "2026-12-08T05:40:45.0478789Z ##[endgroup]"
+        },
+        {
+          "line": 11,
+          "text": "2026-12-08T05:40:45.0480458Z ##[group]Operating System"
+        },
+        {
+          "line": 12,
+          "text": "2026-12-08T05:40:45.0481134Z Ubuntu"
+        },
+        {
+          "line": 13,
+          "text": "2026-12-08T05:40:45.0481625Z 24.04.5"
+        },
+        {
+          "line": 14,
+          "text": "2026-12-08T05:40:45.0482103Z LTS"
+        },
+        {
+          "line": 15,
+          "text": "2026-12-08T05:40:45.0482644Z ##[endgroup]"
+        },
+        {
+          "line": 16,
+          "text": "2026-12-08T05:40:45.0483175Z ##[group]Runner Image"
+        },
+        {
+          "line": 17,
+          "text": "2026-12-08T05:40:45.0483764Z Image: ubuntu-24.04"
+        },
+        {
+          "line": 18,
+          "text": "2026-12-08T05:40:45.0484314Z Version: 20261129.29.1"
+        },
+        {
+          "line": 19,
+          "text": "2026-12-08T05:40:45.0485592Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md"
+        },
+        {
+          "line": 20,
+          "text": "2026-12-08T05:40:45.0487490Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29"
+        },
+        {
+          "line": 21,
+          "text": "2026-12-08T05:40:45.0488483Z ##[endgroup]"
+        },
+        {
+          "line": 22,
+          "text": "2026-12-08T05:40:45.0489634Z ##[group]GITHUB_TOKEN Permissions"
+        },
+        {
+          "line": 23,
+          "text": "2026-12-08T05:40:45.0492487Z Actions: read"
+        },
+        {
+          "line": 24,
+          "text": "2026-12-08T05:40:45.0493061Z Contents: read"
+        },
+        {
+          "line": 25,
+          "text": "2026-12-08T05:40:45.0493628Z Metadata: read"
+        }
+      ],
+      "selectedFlow": [
+        {
+          "line": 118,
+          "text": "2026-12-08T05:40:52.8580821Z ##[group]Run python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-08T05:40:52.8582014Z python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+        },
+        {
+          "line": 123,
+          "text": "2026-12-08T05:41:47.9424820Z {\"schema\": 1, \"checkedAt\": \"2026-12-08T05:41:38.930250+00:00\", \"website\": {\"ok\": false, \"error\": \"URLError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}}, \"identity\": {\"ok\": false, \"error\": \"URLError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}, \"pinnedIssuerMatches\": false, \"connectionRequestsReady\": false, \"avatarPresetsReady\": false, \"persistentDeviceSessionsVersion\": null, \"persistentDeviceSessionsReady\": false}, \"broker\": {\"ok\": false, \"error\": \"URLError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}}, \"stun\": {\"host\": \"mouse.black\", \"port\": 3478, \"transport\": \"udp\", \"ok\": false, \"error\": \"TimeoutError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}}, \"connectionRequestsRequired\": true, \"avatarPresetsRequired\": true, \"persistentDeviceSessionsRequired\": true, \"accountsCreated\": 0, \"transferRoomsCreated\": 0, \"filesUploaded\": 0, \"ready\": false}"
+        }
+      ]
+    },
+    {
+      "name": "source12",
+      "jobId": 147245686539,
+      "jobConclusion": "success",
+      "checkoutSha": "782e0ed91bc8bba1cf710ec1a2ccadd425cd8c40",
+      "runnerVersion": "Current runner version: '2.338.2'",
+      "region": "Region: us-west-2",
+      "cloud": "Cloud: AWS",
+      "os": [
+        "Ubuntu",
+        "24.04.5",
+        "LTS"
+      ],
+      "image": "Image: ubuntu-24.04",
+      "imageVersion": "Version: 20261129.29.1",
+      "publicProbeExecutedOn": "CI runner",
+      "publicProbeCommand": {
+        "line": 118,
+        "text": "2026-12-08T05:54:44.9712051Z ##[group]Run python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+      },
+      "publicReport": {
+        "schema": 1,
+        "checkedAt": "2026-12-08T05:54:47.800080+00:00",
+        "website": {
+          "status": 200,
+          "ok": true
+        },
+        "identity": {
+          "status": 200,
+          "json": true,
+          "ok": true,
+          "pinnedIssuerMatches": true,
+          "connectionRequestsReady": true,
+          "avatarPresetsReady": true,
+          "persistentDeviceSessionsVersion": 1,
+          "persistentDeviceSessionsReady": true
+        },
+        "broker": {
+          "status": 404,
+          "json": true,
+          "ok": true
+        },
+        "stun": {
+          "host": "mouse.black",
+          "port": 3478,
+          "transport": "udp",
+          "ok": true,
+          "responseBytes": 40,
+          "attempts": 1
+        },
+        "connectionRequestsRequired": true,
+        "avatarPresetsRequired": true,
+        "persistentDeviceSessionsRequired": true,
+        "accountsCreated": 0,
+        "transferRoomsCreated": 0,
+        "filesUploaded": 0,
+        "ready": true
+      },
+      "publicReportLine": 122,
+      "stepStartedAt": "2026-12-08T05:54:44.9712051Z",
+      "summaryLoggedAt": "2026-12-08T05:54:48.0002067Z",
+      "elapsedToSummarySeconds": 3.029,
+      "ipAddressesPrintedInLog": [],
+      "dnsResolutionObservationPrinted": false,
+      "first25": [
+        {
+          "line": 1,
+          "text": "﻿2026-12-08T05:54:37.1024938Z Current runner version: '2.338.2'"
+        },
+        {
+          "line": 2,
+          "text": "2026-12-08T05:54:37.1041423Z ##[group]Runner Image Provisioner"
+        },
+        {
+          "line": 3,
+          "text": "2026-12-08T05:54:37.1042051Z Hosted Compute Agent"
+        },
+        {
+          "line": 4,
+          "text": "2026-12-08T05:54:37.1042495Z Version: 20261111.635"
+        },
+        {
+          "line": 5,
+          "text": "2026-12-08T05:54:37.1042975Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed"
+        },
+        {
+          "line": 6,
+          "text": "2026-12-08T05:54:37.1043496Z Build Date: 2026-11-11T01:49:01Z"
+        },
+        {
+          "line": 7,
+          "text": "2026-12-08T05:54:37.1043992Z Worker ID: {29a03e44-c757-4c68-ad50-ea2e0fbbda39}"
+        },
+        {
+          "line": 8,
+          "text": "2026-12-08T05:54:37.1044493Z Region: us-west-2"
+        },
+        {
+          "line": 9,
+          "text": "2026-12-08T05:54:37.1044864Z Cloud: AWS"
+        },
+        {
+          "line": 10,
+          "text": "2026-12-08T05:54:37.1045485Z ##[endgroup]"
+        },
+        {
+          "line": 11,
+          "text": "2026-12-08T05:54:37.1046643Z ##[group]Operating System"
+        },
+        {
+          "line": 12,
+          "text": "2026-12-08T05:54:37.1047094Z Ubuntu"
+        },
+        {
+          "line": 13,
+          "text": "2026-12-08T05:54:37.1047463Z 24.04.5"
+        },
+        {
+          "line": 14,
+          "text": "2026-12-08T05:54:37.1047810Z LTS"
+        },
+        {
+          "line": 15,
+          "text": "2026-12-08T05:54:37.1048208Z ##[endgroup]"
+        },
+        {
+          "line": 16,
+          "text": "2026-12-08T05:54:37.1048635Z ##[group]Runner Image"
+        },
+        {
+          "line": 17,
+          "text": "2026-12-08T05:54:37.1049053Z Image: ubuntu-24.04"
+        },
+        {
+          "line": 18,
+          "text": "2026-12-08T05:54:37.1049458Z Version: 20261129.29.1"
+        },
+        {
+          "line": 19,
+          "text": "2026-12-08T05:54:37.1050372Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md"
+        },
+        {
+          "line": 20,
+          "text": "2026-12-08T05:54:37.1051451Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29"
+        },
+        {
+          "line": 21,
+          "text": "2026-12-08T05:54:37.1052263Z ##[endgroup]"
+        },
+        {
+          "line": 22,
+          "text": "2026-12-08T05:54:37.1053115Z ##[group]GITHUB_TOKEN Permissions"
+        },
+        {
+          "line": 23,
+          "text": "2026-12-08T05:54:37.1054702Z Actions: read"
+        },
+        {
+          "line": 24,
+          "text": "2026-12-08T05:54:37.1055105Z Contents: read"
+        },
+        {
+          "line": 25,
+          "text": "2026-12-08T05:54:37.1055702Z Metadata: read"
+        }
+      ],
+      "selectedFlow": [
+        {
+          "line": 118,
+          "text": "2026-12-08T05:54:44.9712051Z ##[group]Run python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-08T05:54:44.9713248Z python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+        },
+        {
+          "line": 122,
+          "text": "2026-12-08T05:54:48.0002067Z {\"schema\": 1, \"checkedAt\": \"2026-12-08T05:54:47.800080+00:00\", \"website\": {\"status\": 200, \"ok\": true}, \"identity\": {\"status\": 200, \"json\": true, \"ok\": true, \"pinnedIssuerMatches\": true, \"connectionRequestsReady\": true, \"avatarPresetsReady\": true, \"persistentDeviceSessionsVersion\": 1, \"persistentDeviceSessionsReady\": true}, \"broker\": {\"status\": 404, \"json\": true, \"ok\": true}, \"stun\": {\"host\": \"mouse.black\", \"port\": 3478, \"transport\": \"udp\", \"ok\": true, \"responseBytes\": 40, \"attempts\": 1}, \"connectionRequestsRequired\": true, \"avatarPresetsRequired\": true, \"persistentDeviceSessionsRequired\": true, \"accountsCreated\": 0, \"transferRoomsCreated\": 0, \"filesUploaded\": 0, \"ready\": true}"
+        }
+      ]
+    },
+    {
+      "name": "source13",
+      "jobId": 147253979292,
+      "jobConclusion": "failure",
+      "checkoutSha": "421d27b5cca72a4349dce9e06cf38df26552ea6b",
+      "runnerVersion": "Current runner version: '2.338.2'",
+      "region": "Region: us-west-2",
+      "cloud": "Cloud: AWS",
+      "os": [
+        "Ubuntu",
+        "24.04.5",
+        "LTS"
+      ],
+      "image": "Image: ubuntu-24.04",
+      "imageVersion": "Version: 20261129.29.1",
+      "publicProbeExecutedOn": "CI runner",
+      "publicProbeCommand": {
+        "line": 118,
+        "text": "2026-12-08T06:13:40.6609658Z ##[group]Run python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+      },
+      "publicReport": {
+        "schema": 1,
+        "checkedAt": "2026-12-08T06:14:26.833737+00:00",
+        "website": {
+          "ok": false,
+          "error": "URLError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          }
+        },
+        "identity": {
+          "ok": false,
+          "error": "URLError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          },
+          "pinnedIssuerMatches": false,
+          "connectionRequestsReady": false,
+          "avatarPresetsReady": false,
+          "persistentDeviceSessionsVersion": null,
+          "persistentDeviceSessionsReady": false
+        },
+        "broker": {
+          "ok": false,
+          "error": "URLError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          }
+        },
+        "stun": {
+          "host": "mouse.black",
+          "port": 3478,
+          "transport": "udp",
+          "ok": false,
+          "error": "TimeoutError",
+          "cause": {
+            "type": "TimeoutError",
+            "message": "timed out"
+          }
+        },
+        "connectionRequestsRequired": true,
+        "avatarPresetsRequired": true,
+        "persistentDeviceSessionsRequired": true,
+        "accountsCreated": 0,
+        "transferRoomsCreated": 0,
+        "filesUploaded": 0,
+        "ready": false
+      },
+      "publicReportLine": 123,
+      "stepStartedAt": "2026-12-08T06:13:40.6609658Z",
+      "summaryLoggedAt": "2026-12-08T06:14:35.8465084Z",
+      "elapsedToSummarySeconds": 55.186,
+      "ipAddressesPrintedInLog": [],
+      "dnsResolutionObservationPrinted": false,
+      "first25": [
+        {
+          "line": 1,
+          "text": "﻿2026-12-08T06:13:30.6221598Z Current runner version: '2.338.2'"
+        },
+        {
+          "line": 2,
+          "text": "2026-12-08T06:13:30.6239628Z ##[group]Runner Image Provisioner"
+        },
+        {
+          "line": 3,
+          "text": "2026-12-08T06:13:30.6240295Z Hosted Compute Agent"
+        },
+        {
+          "line": 4,
+          "text": "2026-12-08T06:13:30.6240722Z Version: 20261111.635"
+        },
+        {
+          "line": 5,
+          "text": "2026-12-08T06:13:30.6241174Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed"
+        },
+        {
+          "line": 6,
+          "text": "2026-12-08T06:13:30.6241691Z Build Date: 2026-11-11T01:49:01Z"
+        },
+        {
+          "line": 7,
+          "text": "2026-12-08T06:13:30.6242442Z Worker ID: {48049196-c60a-4d2e-b982-b5952a11c0bd}"
+        },
+        {
+          "line": 8,
+          "text": "2026-12-08T06:13:30.6242947Z Region: us-west-2"
+        },
+        {
+          "line": 9,
+          "text": "2026-12-08T06:13:30.6243324Z Cloud: AWS"
+        },
+        {
+          "line": 10,
+          "text": "2026-12-08T06:13:30.6243776Z ##[endgroup]"
+        },
+        {
+          "line": 11,
+          "text": "2026-12-08T06:13:30.6244723Z ##[group]Operating System"
+        },
+        {
+          "line": 12,
+          "text": "2026-12-08T06:13:30.6245260Z Ubuntu"
+        },
+        {
+          "line": 13,
+          "text": "2026-12-08T06:13:30.6245627Z 24.04.5"
+        },
+        {
+          "line": 14,
+          "text": "2026-12-08T06:13:30.6245972Z LTS"
+        },
+        {
+          "line": 15,
+          "text": "2026-12-08T06:13:30.6246346Z ##[endgroup]"
+        },
+        {
+          "line": 16,
+          "text": "2026-12-08T06:13:30.6246727Z ##[group]Runner Image"
+        },
+        {
+          "line": 17,
+          "text": "2026-12-08T06:13:30.6247159Z Image: ubuntu-24.04"
+        },
+        {
+          "line": 18,
+          "text": "2026-12-08T06:13:30.6247560Z Version: 20261129.29.1"
+        },
+        {
+          "line": 19,
+          "text": "2026-12-08T06:13:30.6248465Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md"
+        },
+        {
+          "line": 20,
+          "text": "2026-12-08T06:13:30.6249533Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29"
+        },
+        {
+          "line": 21,
+          "text": "2026-12-08T06:13:30.6250414Z ##[endgroup]"
+        },
+        {
+          "line": 22,
+          "text": "2026-12-08T06:13:30.6251270Z ##[group]GITHUB_TOKEN Permissions"
+        },
+        {
+          "line": 23,
+          "text": "2026-12-08T06:13:30.6253306Z Actions: read"
+        },
+        {
+          "line": 24,
+          "text": "2026-12-08T06:13:30.6253725Z Contents: read"
+        },
+        {
+          "line": 25,
+          "text": "2026-12-08T06:13:30.6254126Z Metadata: read"
+        }
+      ],
+      "selectedFlow": [
+        {
+          "line": 118,
+          "text": "2026-12-08T06:13:40.6609658Z ##[group]Run python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-08T06:13:40.6610856Z python3 infra/mouse-services/public-probe.py --output \"$RUNNER_TEMP/mouse65-public-readiness.json\" --require-ready --require-connections --require-avatars --require-persistent-device-sessions"
+        },
+        {
+          "line": 123,
+          "text": "2026-12-08T06:14:35.8465084Z {\"schema\": 1, \"checkedAt\": \"2026-12-08T06:14:26.833737+00:00\", \"website\": {\"ok\": false, \"error\": \"URLError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}}, \"identity\": {\"ok\": false, \"error\": \"URLError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}, \"pinnedIssuerMatches\": false, \"connectionRequestsReady\": false, \"avatarPresetsReady\": false, \"persistentDeviceSessionsVersion\": null, \"persistentDeviceSessionsReady\": false}, \"broker\": {\"ok\": false, \"error\": \"URLError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}}, \"stun\": {\"host\": \"mouse.black\", \"port\": 3478, \"transport\": \"udp\", \"ok\": false, \"error\": \"TimeoutError\", \"cause\": {\"type\": \"TimeoutError\", \"message\": \"timed out\"}}, \"connectionRequestsRequired\": true, \"avatarPresetsRequired\": true, \"persistentDeviceSessionsRequired\": true, \"accountsCreated\": 0, \"transferRoomsCreated\": 0, \"filesUploaded\": 0, \"ready\": false}"
+        }
+      ]
+    },
+    {
+      "name": "services65",
+      "jobId": 147245526180,
+      "jobConclusion": "success",
+      "checkoutSha": "5ef7d9b13a446ebf95e6e00f4b1682aa92205852",
+      "runnerVersion": "Current runner version: '2.338.2'",
+      "region": "Region: westus2",
+      "cloud": "Cloud: Azure",
+      "os": [
+        "Ubuntu",
+        "26.04.1",
+        "LTS"
+      ],
+      "image": "Image: ubuntu-26.04",
+      "imageVersion": "Version: 20261129.15.1",
+      "publicProbeExecutedOn": "CI runner",
+      "publicProbeCommand": {
+        "line": 220,
+        "text": "2026-12-08T05:54:27.2443180Z ##[group]Run python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --require-persistent-device-sessions --output \"$RUNNER_TEMP/mouse65-identity-public-probe.json\""
+      },
+      "publicReport": {
+        "schema": 1,
+        "checkedAt": "2026-12-08T05:54:30.297915+00:00",
+        "website": {
+          "status": 200,
+          "ok": true
+        },
+        "identity": {
+          "status": 200,
+          "json": true,
+          "ok": true,
+          "pinnedIssuerMatches": true,
+          "connectionRequestsReady": true,
+          "avatarPresetsReady": true,
+          "persistentDeviceSessionsVersion": 1,
+          "persistentDeviceSessionsReady": true
+        },
+        "broker": {
+          "status": 404,
+          "json": true,
+          "ok": true
+        },
+        "stun": {
+          "host": "mouse.black",
+          "port": 3478,
+          "transport": "udp",
+          "ok": true,
+          "responseBytes": 40,
+          "attempts": 1
+        },
+        "connectionRequestsRequired": true,
+        "avatarPresetsRequired": true,
+        "persistentDeviceSessionsRequired": true,
+        "accountsCreated": 0,
+        "transferRoomsCreated": 0,
+        "filesUploaded": 0,
+        "ready": true
+      },
+      "publicReportLine": 227,
+      "stepStartedAt": "2026-12-08T05:54:27.2443180Z",
+      "summaryLoggedAt": "2026-12-08T05:54:30.4945918Z",
+      "elapsedToSummarySeconds": 3.25,
+      "ipAddressesPrintedInLog": [
+        "151.248.113.177"
+      ],
+      "dnsResolutionObservationPrinted": false,
+      "first25": [
+        {
+          "line": 1,
+          "text": "﻿2026-12-08T05:54:13.9132976Z Current runner version: '2.338.2'"
+        },
+        {
+          "line": 2,
+          "text": "2026-12-08T05:54:13.9154132Z ##[group]Runner Image Provisioner"
+        },
+        {
+          "line": 3,
+          "text": "2026-12-08T05:54:13.9155321Z Hosted Compute Agent"
+        },
+        {
+          "line": 4,
+          "text": "2026-12-08T05:54:13.9155943Z Version: 20261111.635"
+        },
+        {
+          "line": 5,
+          "text": "2026-12-08T05:54:13.9156624Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed"
+        },
+        {
+          "line": 6,
+          "text": "2026-12-08T05:54:13.9157341Z Build Date: 2026-11-11T01:49:01Z"
+        },
+        {
+          "line": 7,
+          "text": "2026-12-08T05:54:13.9158068Z Worker ID: {95e4d251-101f-4d94-9cdd-ac7704dcef4d}"
+        },
+        {
+          "line": 8,
+          "text": "2026-12-08T05:54:13.9158779Z Region: westus2"
+        },
+        {
+          "line": 9,
+          "text": "2026-12-08T05:54:13.9159336Z Cloud: Azure"
+        },
+        {
+          "line": 10,
+          "text": "2026-12-08T05:54:13.9159887Z ##[endgroup]"
+        },
+        {
+          "line": 11,
+          "text": "2026-12-08T05:54:13.9161502Z ##[group]Operating System"
+        },
+        {
+          "line": 12,
+          "text": "2026-12-08T05:54:13.9162125Z Ubuntu"
+        },
+        {
+          "line": 13,
+          "text": "2026-12-08T05:54:13.9162685Z 26.04.1"
+        },
+        {
+          "line": 14,
+          "text": "2026-12-08T05:54:13.9163327Z LTS"
+        },
+        {
+          "line": 15,
+          "text": "2026-12-08T05:54:13.9163867Z ##[endgroup]"
+        },
+        {
+          "line": 16,
+          "text": "2026-12-08T05:54:13.9164399Z ##[group]Runner Image"
+        },
+        {
+          "line": 17,
+          "text": "2026-12-08T05:54:13.9165234Z Image: ubuntu-26.04"
+        },
+        {
+          "line": 18,
+          "text": "2026-12-08T05:54:13.9165859Z Version: 20261129.15.1"
+        },
+        {
+          "line": 19,
+          "text": "2026-12-08T05:54:13.9167037Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md"
+        },
+        {
+          "line": 20,
+          "text": "2026-12-08T05:54:13.9168343Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+        },
+        {
+          "line": 21,
+          "text": "2026-12-08T05:54:13.9169284Z ##[endgroup]"
+        },
+        {
+          "line": 22,
+          "text": "2026-12-08T05:54:13.9170355Z ##[group]GITHUB_TOKEN Permissions"
+        },
+        {
+          "line": 23,
+          "text": "2026-12-08T05:54:13.9172048Z Actions: read"
+        },
+        {
+          "line": 24,
+          "text": "2026-12-08T05:54:13.9172617Z Contents: read"
+        },
+        {
+          "line": 25,
+          "text": "2026-12-08T05:54:13.9173258Z Metadata: read"
+        }
+      ],
+      "selectedFlow": [
+        {
+          "line": 182,
+          "text": "2026-12-08T05:54:21.4339832Z ssh \"${mouse65_ssh[@]}\" osminog@151.248.113.177 \"set -e; umask 077; test \\\"\\$(id -un)\\\" = osminog; test \\\"\\$(id -u)\\\" -ne 0; test ! -L /opt/osminog; test ! -L '$mouse65_remote'; mouse65_temporary=\\$(mktemp '/opt/osminog/.mouse-identity65-inspect-XXXXXXXX'); trap 'rm -f \\\"\\$mouse65_temporary\\\"' EXIT; cat > \\\"\\$mouse65_temporary\\\"; printf '%s  %s\\\\n' '$mouse65_inspector_sha' \\\"\\$mouse65_temporary\\\" | sha256sum --check --status; chmod 600 \\\"\\$mouse65_temporary\\\"; mv -T \\\"\\$mouse65_temporary\\\" '$mouse65_remote'\" < infra/mouse-services/install65-identity.py"
+        },
+        {
+          "line": 183,
+          "text": "2026-12-08T05:54:21.4342003Z timeout 90 ssh \"${mouse65_ssh[@]}\" osminog@151.248.113.177 \"PYTHONDONTWRITEBYTECODE=1 python3 '$mouse65_remote' --inspect-only --expected-identity-source '$MOUSE_IDENTITY_SOURCE'\" | tee \"$RUNNER_TEMP/mouse65-identity-exact-inspection.txt\""
+        },
+        {
+          "line": 220,
+          "text": "2026-12-08T05:54:27.2443180Z ##[group]Run python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --require-persistent-device-sessions --output \"$RUNNER_TEMP/mouse65-identity-public-probe.json\""
+        },
+        {
+          "line": 221,
+          "text": "2026-12-08T05:54:27.2444421Z python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --require-persistent-device-sessions --output \"$RUNNER_TEMP/mouse65-identity-public-probe.json\""
+        },
+        {
+          "line": 227,
+          "text": "2026-12-08T05:54:30.4945918Z {\"schema\": 1, \"checkedAt\": \"2026-12-08T05:54:30.297915+00:00\", \"website\": {\"status\": 200, \"ok\": true}, \"identity\": {\"status\": 200, \"json\": true, \"ok\": true, \"pinnedIssuerMatches\": true, \"connectionRequestsReady\": true, \"avatarPresetsReady\": true, \"persistentDeviceSessionsVersion\": 1, \"persistentDeviceSessionsReady\": true}, \"broker\": {\"status\": 404, \"json\": true, \"ok\": true}, \"stun\": {\"host\": \"mouse.black\", \"port\": 3478, \"transport\": \"udp\", \"ok\": true, \"responseBytes\": 40, \"attempts\": 1}, \"connectionRequestsRequired\": true, \"avatarPresetsRequired\": true, \"persistentDeviceSessionsRequired\": true, \"accountsCreated\": 0, \"transferRoomsCreated\": 0, \"filesUploaded\": 0, \"ready\": true}"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Source12 PASS and Source13 FAIL share AWS us-west-2 and the same Ubuntu24.04 image version.",
+    "All four public-probe commands execute directly in CI bash steps. The services job has a preceding separate SSH inspect-only step targeting osminog@151.248.113.177.",
+    "No log records DNS A/AAAA answers, the resolved public-probe destination IP, runner egress IP, or a TCP/TLS failure phase.",
+    "Elapsed seconds measure the logged Run-group start to the logged JSON report, rounded to milliseconds; they are not individual-request timings.",
+    "The recorded Timeouts do not establish their underlying historical network cause."
+  ]
+}

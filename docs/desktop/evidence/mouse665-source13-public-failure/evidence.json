@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "source": "421d27b5cca72a4349dce9e06cf38df26552ea6b",
+  "runId": 48000441191,
+  "runAttempt": 1,
+  "conclusion": "failure",
+  "jobs": {
+    "public": {
+      "id": 147253979292,
+      "conclusion": "failure"
+    },
+    "renderer": {
+      "id": 147253978774,
+      "conclusion": "success"
+    },
+    "native": {
+      "id": 147257863664,
+      "conclusion": "skipped"
+    }
+  },
+  "publicArtifact": {
+    "id": 16140893316,
+    "bytes": 525,
+    "sha256": "72b217887d192c1ee3997020472ed0a109d36c74b453999253cecec26e364f18",
+    "members": {
+      "mouse65-public-readiness.json": {
+        "bytes": 1109,
+        "sha256": "cac952064b2f852fc3fde8533b0f3b83617d960f501cc467faa3ff111ca1e470",
+        "crc32": "0959c224"
+      }
+    }
+  },
+  "historicalNetworkCause": "not established; successful Source12 and failed Source13 used the same cloud, region and image",
+  "localSuccessorFix": "8176d0c0cb1b7c685e456aa1445c615606ede63e",
+  "localVerification": {
+    "transportTests": 11,
+    "nativeEntrypointTests": 12,
+    "failed": 0,
+    "nativeMacExecution": false
+  },
+  "releaseAdmissionUnchanged": {
+    "wholeRunSuccessRequired": true,
+    "allThreeExactJobsRequired": true,
+    "candidateSealingRequiresPublicAndRendererSuccess": true,
+    "noContinueOnError": true,
+    "freshPublisherPublicProbeRequired": true
+  },
+  "files": {
+    "artifacts.json": {
+      "bytes": 1795,
+      "sha256": "7f22ebff55d16f28aa2342f0731d04f15339efaf21c21346e6ef92fa0ef2965b"
+    },
+    "jobs.json": {
+      "bytes": 8783,
+      "sha256": "e5fb605863790cdbd48fe38c81d78ddb285c04311556e8994f1f8fc6451ecb42"
+    },
+    "native-entrypoint-tests.log": {
+      "bytes": 2625,
+      "sha256": "c778b5ee82c7c52b6b9071f54fcede549b19e3e14121b1adf523b6070b905bb5"
+    },
+    "public-job.log": {
+      "bytes": 14925,
+      "sha256": "4505c9bb848bdebe39cc8d6dd02ce0b0de550f49bf00bb9676f37a8707b6ea6e"
+    },
+    "public-readiness.json": {
+      "bytes": 1109,
+      "sha256": "cac952064b2f852fc3fde8533b0f3b83617d960f501cc467faa3ff111ca1e470"
+    },
+    "retry-tests.log": {
+      "bytes": 1943,
+      "sha256": "193cec2bdc4fc8933270924ed2038b965067aa17f9f41146c7ea3c98732f9bd9"
+    },
+    "run.json": {
+      "bytes": 13201,
+      "sha256": "3cff453c4d5fdb195c4fe5a7187528dea498b6020843c8fc4090b0c308ea0e45"
+    },
+    "runner-comparison.json": {
+      "bytes": 29798,
+      "sha256": "4b864d51f7bf75ba6ea2c1a52e63c27434636856a0052c5c9ae68a7059451055"
+    },
+    "runner-log-extract.txt": {
+      "bytes": 12355,
+      "sha256": "ea3a203e2f0b4871b6e9fd5fc98b7e29d2bf24a047b002270000c7ea99948799"
+    }
+  },
+  "publicationReady": false
+}

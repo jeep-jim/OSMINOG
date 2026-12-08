@@ -1,7 +1,6 @@
 name: Mouse65 Mac session continuity, password saving and fullscreen release candidate
-# Source12 passed public/renderer gates but stopped at the native Rect conflict.
-# This successor qualifies the policy type and repeats every unchanged gate;
-# original failed runs remain separate from accepted release evidence.
+# Repeat only transport timeouts, retaining each complete public observation.
+# All three source jobs must still succeed before pinning or publication.
 'on':
   push:
     branches: [mouse/macos65-session-continuity]
@@ -28,7 +27,7 @@ jobs:
     - uses: actions/checkout@v4
       with: {persist-credentials: false}
     - name: Require actual public identity and rendezvous services
-      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse65-public-readiness.json" --require-ready --require-connections --require-avatars --require-persistent-device-sessions
+      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse65-public-readiness.json" --require-ready --require-connections --require-avatars --require-persistent-device-sessions --attempts 3
     - uses: actions/upload-artifact@v4
       if: always()
       with:
@@ -155,11 +154,11 @@ jobs:
   mouse-arm64:
     name: Mouse65 installed macOS arm64 session continuity
     needs: [public-readiness, tv-contracts]
-    # Keep installed diagnostics available when a later renderer scenario fails.
-    # A failed renderer job still fails the complete source run; both the pin
+    # Keep installed diagnostics available after a public transport failure or
+    # a later renderer failure. Either still fails the whole run; both the pin
     # freezer and publisher require all three exact jobs to succeed separately.
     # No installed work runs after failed portable contracts or cancellation.
-    if: ${{ !cancelled() && needs['public-readiness'].result == 'success' && needs['tv-contracts'].outputs.portable_ready == 'true' }}
+    if: ${{ !cancelled() && needs['tv-contracts'].outputs.portable_ready == 'true' }}
     runs-on: macos-26
     timeout-minutes: 100
     defaults:
@@ -314,6 +313,7 @@ jobs:
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Bind candidate bytes and actual installed native evidence
+      if: ${{ success() && needs['public-readiness'].result == 'success' && needs['tv-contracts'].result == 'success' }}
       run: |
         python3 ../tools/mouse665-macos-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-native" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
         python3 ../tools/mouse665-notebook-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-notebook" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
@@ -365,6 +365,7 @@ jobs:
         print('MOUSE_665_MACOS_CANDIDATE_BYTES_BOUND')
         PY
     - uses: actions/upload-artifact@v4
+      if: ${{ success() && needs['public-readiness'].result == 'success' && needs['tv-contracts'].result == 'success' }}
       with:
         name: mouse65-macos-arm64-candidate
         path: |
@@ -375,7 +376,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
     - uses: actions/upload-artifact@v4
-      if: failure()
+      if: ${{ !cancelled() && (failure() || needs['public-readiness'].result != 'success' || needs['tv-contracts'].result != 'success') }}
       name: Preserve failed bytes without treating them as a release candidate
       with:
         name: mouse65-unverified-build-failure-${{ github.run_attempt }}

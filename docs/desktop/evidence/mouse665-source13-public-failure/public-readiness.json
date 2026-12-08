@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-08T06:14:26.833737+00:00",
+  "website": {
+    "ok": false,
+    "error": "URLError",
+    "cause": {
+      "type": "TimeoutError",
+      "message": "timed out"
+    }
+  },
+  "identity": {
+    "ok": false,
+    "error": "URLError",
+    "cause": {
+      "type": "TimeoutError",
+      "message": "timed out"
+    },
+    "pinnedIssuerMatches": false,
+    "connectionRequestsReady": false,
+    "avatarPresetsReady": false,
+    "persistentDeviceSessionsVersion": null,
+    "persistentDeviceSessionsReady": false
+  },
+  "broker": {
+    "ok": false,
+    "error": "URLError",
+    "cause": {
+      "type": "TimeoutError",
+      "message": "timed out"
+    }
+  },
+  "stun": {
+    "host": "mouse.black",
+    "port": 3478,
+    "transport": "udp",
+    "ok": false,
+    "error": "TimeoutError",
+    "cause": {
+      "type": "TimeoutError",
+      "message": "timed out"
+    }
+  },
+  "connectionRequestsRequired": true,
+  "avatarPresetsRequired": true,
+  "persistentDeviceSessionsRequired": true,
+  "accountsCreated": 0,
+  "transferRoomsCreated": 0,
+  "filesUploaded": 0,
+  "ready": false
+}
