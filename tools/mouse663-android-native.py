@@ -1022,6 +1022,30 @@ class RendererDiagnosticComplete(Exception):
     """Leave the bounded diagnostic scope through the ordinary evidence collector."""
 
 
+def observe_initial_renderer(output, package):
+    """Bind diagnostic HWUI evidence to the owned launch before any test starts."""
+    context = {'schema': 'mouse-home63-initial-renderer/v1', 'diagnosticOnly': True,
+               'probeContext': 'initial-owned-launch', 'beforeStage': 'welcome',
+               'package': package, 'startedAtHostNanos': time.monotonic_ns(), 'stablePid': False}
+    try:
+        before = command('adb', 'shell', 'pidof', package, timeout=5, check=False)
+        graphics = command('adb', 'shell', 'dumpsys', 'gfxinfo', package, timeout=10, check=False)
+        (output / 'hwui-gfxinfo-initial.txt').write_text(graphics.stdout)
+        after = command('adb', 'shell', 'pidof', package, timeout=5, check=False)
+        pid = before.stdout.strip()
+        context.update(pidBefore=pid, pidAfter=after.stdout.strip(),
+                       pidReadExitBefore=before.returncode, pidReadExitAfter=after.returncode,
+                       gfxinfoExitCode=graphics.returncode)
+        context['stablePid'] = (before.returncode == after.returncode == 0
+                                and re.fullmatch(r'[1-9][0-9]*', pid) is not None
+                                and pid == after.stdout.strip())
+    except Exception as error:
+        # Keep a failed renderer observation separate from the original native gates.
+        context['error'] = {'type': type(error).__name__, 'message': str(error)}
+    context['finishedAtHostNanos'] = time.monotonic_ns()
+    (output / 'hwui-initial-context.json').write_text(json.dumps(context, indent=2) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apks', type=Path, required=True)
@@ -1533,6 +1557,8 @@ def main():
         launch = command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
         (args.output / 'initial-launch.txt').write_text(launch.stdout)
         assert 'Status: ok' in launch.stdout, launch.stdout
+        if args.diagnostic_stop_after_glass_motion or args.diagnostic_stop_after_previews:
+            observe_initial_renderer(args.output, package)
         gate('welcome', welcome_tests)
         gate('avatars', avatar_tests)
         # Source4 isolated the remaining failure to this short component gate.

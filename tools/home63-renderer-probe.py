@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Observe frozen APK renderer and functional diagnostics; never release acceptance."""
+"""Compare Mesa worker counts with frozen source25 APKs; never release acceptance."""
 import argparse
 import json
 import os
@@ -10,12 +10,12 @@ import sys
 import threading
 import time
 
-SOURCE = '7b87e4ee028a2e8d92fbe318182bad233bcef7ff'
+SOURCE = '5043cecfecceadd2b9a741596585ab270c0c605c'
 RENDERERS = {
-    'lavapipe-vulkan': ('lavapipe', 'skiavk', 'Skia (Vulkan)', 'glass-motion63'),
-    'host-mesa': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63'),
-    'functional-swangle': ('swangle', 'skiagl', 'Skia (OpenGL)', 'previews63'),
+    'host-mesa-lp1': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63', 1),
+    'host-mesa-lp2': ('host', 'skiagl', 'Skia (OpenGL)', 'glass-motion63', 2),
 }
+RENDERER_ENVIRONMENT = ('DISPLAY', 'LIBGL_ALWAYS_SOFTWARE', 'GALLIUM_DRIVER', 'LP_NUM_THREADS')
 
 
 def read(path):
@@ -34,17 +34,74 @@ def observe_command(output, name, arguments):
 
 
 def verify_pipeline(output, expected_property, expected_pipeline, verification):
-    """Read the actual process pipeline only after the timed native runner exits."""
+    """Verify the saved owned-process observation made before the first native test."""
     current = observe_command(output, 'hwui-property-after-native.txt',
                               ['adb', 'shell', 'getprop', 'debug.hwui.renderer'])
     verification['propertyAfterNative'] = current
-    actual = observe_command(output, 'hwui-gfxinfo-after-native.txt',
-                             ['adb', 'shell', 'dumpsys', 'gfxinfo', 'black.mouse.home.debug'])
-    pipelines = [value.strip() for value in re.findall(r'^\s*Pipeline=(.+)$', actual, re.M)]
+    context = json.loads((output / 'hwui-initial-context.json').read_text())
+    actual = (output / 'hwui-gfxinfo-initial.txt').read_text()
+    verification['pipelineProbeContext'] = context
+    assert (context.get('probeContext') == 'initial-owned-launch' and context.get('beforeStage') == 'welcome'
+            and context.get('package') == 'black.mouse.home.debug' and context.get('stablePid') is True
+            and context.get('gfxinfoExitCode') == 0), 'Initial owned renderer observation was not valid'
+    header = 'Graphics info for pid ' + context['pidBefore'] + ' [black.mouse.home.debug]'
+    assert header in actual, 'Initial renderer output does not bind the observed app PID'
+    owned = re.split(r'\n\*+\s+Graphics info for pid ', actual.split(header, 1)[1], maxsplit=1)[0]
+    pipelines = [value.strip() for value in re.findall(r'^\s*Pipeline=(.+)$', owned, re.M)]
     verification['actualPipelines'] = pipelines
     verification['pipelineVerified'] = bool(pipelines) and all(value == expected_pipeline for value in pipelines)
     if current != expected_property or not verification['pipelineVerified']:
         raise AssertionError('Actual HWUI property/pipeline does not match ' + expected_property + '/' + expected_pipeline)
+
+
+def verify_mesa_runtime(output, requested_threads, verification):
+    """Observe the booted emulator before native setup, outside all timed gates."""
+    runtime = {'schema': 'mouse-home63-mesa-runtime/v1', 'diagnosticOnly': True,
+               'observedBeforeNative': True, 'requestedLpNumThreads': requested_threads,
+               'hostLogicalCpus': os.cpu_count(), 'hostCpuAffinity': sorted(os.sched_getaffinity(0)),
+               'wrapperEnvironment': {key: os.environ.get(key) for key in RENDERER_ENVIRONMENT},
+               'emulators': []}
+    try:
+        assert runtime['hostLogicalCpus'] == 4 and len(runtime['hostCpuAffinity']) == 4, 'Expected four hosted logical CPUs'
+        expected = {'DISPLAY': ':99', 'LIBGL_ALWAYS_SOFTWARE': '1',
+                    'GALLIUM_DRIVER': 'llvmpipe', 'LP_NUM_THREADS': str(requested_threads)}
+        assert runtime['wrapperEnvironment'] == expected, 'Mesa worker environment was not set before emulator launch'
+        for entry in Path('/proc').iterdir():
+            if not entry.name.isdigit() or 'qemu-system' not in read(entry / 'comm'):
+                continue
+            before = (entry / 'stat').read_text().rsplit(')', 1)[1].split()
+            # Never persist the complete process environment: it may contain runner credentials.
+            environment = {}
+            for item in (entry / 'environ').read_bytes().split(b'\0'):
+                key, separator, value = item.partition(b'=')
+                name = key.decode('ascii', errors='replace')
+                if separator and name in RENDERER_ENVIRONMENT:
+                    environment[name] = value.decode('utf-8', errors='replace')
+            threads = sorted((entry / 'task').iterdir(), key=lambda path: int(path.name))
+            assert len(threads) <= 512, 'Emulator thread observation exceeded its bound'
+            names = {thread.name: read(thread / 'comm').strip() for thread in threads}
+            maps = sorted({line.split()[-1] for line in (entry / 'maps').read_text().splitlines()
+                           if re.search(r'/(?:[^/]*(?:libGL|libEGL|libLLVM|libgallium|swrast_dri)[^/]*)$', line)})
+            after = (entry / 'stat').read_text().rsplit(')', 1)[1].split()
+            observed = {'pid': int(entry.name), 'startTicks': int(before[19]),
+                        'stableIdentity': before[19] == after[19], 'rendererEnvironment': environment,
+                        'threadNames': names, 'rendererLibraryMappings': maps}
+            runtime['emulators'].append(observed)
+            assert observed['stableIdentity'] and environment == expected, 'Live QEMU did not inherit the requested Mesa workers'
+        assert len(runtime['emulators']) == 1, 'Expected one owned emulator process'
+        graphics = observe_command(output, 'surfaceflinger-before-native.txt',
+                                   ['adb', 'shell', 'dumpsys', 'SurfaceFlinger'])
+        runtime['guestGles'] = [line.strip() for line in graphics.splitlines()
+                               if line.lstrip().startswith('GLES:')]
+        assert runtime['guestGles'] and all('llvmpipe' in line.lower() for line in runtime['guestGles']), 'Guest GLES did not report llvmpipe'
+        runtime['verified'] = True
+        verification['mesaRuntimeVerified'] = True
+    except Exception as error:
+        runtime['verified'] = False
+        runtime['error'] = {'type': type(error).__name__, 'message': str(error)}
+        raise
+    finally:
+        (output / 'mesa-runtime-before-native.json').write_text(json.dumps(runtime, indent=2) + '\n')
 
 
 def observe_cpu(output, stop):
@@ -80,21 +137,25 @@ def main():
     parser.add_argument('--renderer', choices=tuple(RENDERERS), required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    gpu, hwui, expected_pipeline, stop_after = RENDERERS[args.renderer]
+    gpu, hwui, expected_pipeline, stop_after, lp_threads = RENDERERS[args.renderer]
     motion = stop_after == 'glass-motion63'
     cpu = subprocess.run(['lscpu', '--json'], capture_output=True, text=True, timeout=10)
     (args.output / 'host-cpu.json').write_text(cpu.stdout)
     (args.output / 'host-memory.txt').write_text(read('/proc/meminfo'))
     (args.output / 'renderer-probe.json').write_text(json.dumps({
         'schema': 'mouse-home63-renderer-probe/v1', 'diagnosticOnly': True,
-        'fullAcceptance': False, 'physicalPhoneVerified': False,
+        'fullAcceptance': False, 'nativeSuiteComplete': False, 'physicalPhoneVerified': False,
         'testedSource': SOURCE, 'harnessSource': os.environ.get('GITHUB_SHA'),
-        'sourceRun': 47948272222, 'testArtifact': 16117083369,
-        'testArtifactSha256': 'e2a637a58c60a4f4b126b78a27092863e3f10d4d0b9d603fd1d15ed219a6aca2',
+        'sourceRun': 47955899930, 'testArtifact': 16120009134,
+        'testArtifactBytes': 596361595,
+        'testArtifactSha256': '9f98729f64e32ed7e7f7bf2ffabd5123f58f8401daef15708f155d2264d5fa6c',
         'requestedRenderer': args.renderer, 'requestedEmulatorGpu': gpu,
         'requestedHwuiRenderer': hwui, 'expectedPipeline': expected_pipeline,
+        'requestedLpNumThreads': lp_threads,
+        'lpNumThreadsDocumentation': 'https://docs.mesa3d.org/envvars.html#envvar-LP_NUM_THREADS',
+        'mesaRuntimeObservationScope': 'live QEMU environment, thread names and guest GLES before native setup',
         'diagnosticStopAfter': stop_after,
-        'pipelineObservationScope': 'after native subprocess and its timed gate have completed',
+        'pipelineObservationScope': 'initial owned app launch before welcome; no test or measurement active',
         'cpuObservationCadenceSeconds': 1 if motion else None,
         'cpuObservationScope': ('glass-motion63 only, at most90 observations; no screenshots during measurement'
                                 if motion else 'disabled for functional viewport/previews diagnostic')
@@ -109,14 +170,16 @@ def main():
     result = None
     verification = {
         'schema': 'mouse-home63-renderer-verification/v1', 'diagnosticOnly': True,
-        'fullAcceptance': False, 'passed': False, 'testedSource': SOURCE,
+        'fullAcceptance': False, 'nativeSuiteComplete': False, 'passed': False, 'testedSource': SOURCE,
         'harnessSource': os.environ.get('GITHUB_SHA'), 'requestedRenderer': args.renderer,
         'requestedEmulatorGpu': gpu, 'requestedHwuiRenderer': hwui,
+        'requestedLpNumThreads': lp_threads, 'mesaRuntimeVerified': False,
         'diagnosticStopAfter': stop_after,
         'expectedPipeline': expected_pipeline, 'propertyVerified': False,
         'pipelineVerified': False, 'nativeExitCode': None, 'errors': [],
     }
     try:
+        verify_mesa_runtime(args.output, lp_threads, verification)
         verification['propertyBefore'] = observe_command(args.output, 'hwui-property-before.txt',
             ['adb', 'shell', 'getprop', 'debug.hwui.renderer'])
         observe_command(args.output, 'hwui-set-property.txt',
@@ -141,7 +204,7 @@ def main():
             result = process.wait()
             verification['nativeExitCode'] = result
         verify_pipeline(args.output, hwui, expected_pipeline, verification)
-        verification['passed'] = result == 0 and verification['pipelineVerified']
+        verification['passed'] = result == 0 and verification['pipelineVerified'] and verification['mesaRuntimeVerified']
     except Exception as error:
         verification['errors'].append({'type': type(error).__name__, 'message': str(error)})
         print('Renderer diagnostic failed:', type(error).__name__, str(error), flush=True)
