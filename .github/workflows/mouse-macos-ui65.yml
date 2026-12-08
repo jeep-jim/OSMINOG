@@ -1,7 +1,7 @@
 name: Mouse65 Mac session continuity, password saving and fullscreen release candidate
-# Source11's public runner timed out on all four endpoints; its renderer passed.
-# This successor repeats the complete source workflow with unchanged gates and
-# preserves that failure instead of combining evidence from different attempts.
+# Source12 passed public/renderer gates but stopped at the native Rect conflict.
+# This successor qualifies the policy type and repeats every unchanged gate;
+# original failed runs remain separate from accepted release evidence.
 'on':
   push:
     branches: [mouse/macos65-session-continuity]

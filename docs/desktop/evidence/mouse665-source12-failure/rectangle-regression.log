@@ -1,0 +1,17 @@
+✔ the actual bridge rectangle declarations compile with the platform global Rect type (342.256165ms)
+✔ compiled native dequeue policy consumes only the owned screenshot event and its paired release (211.234988ms)
+✔ a native footer request acquires the original OS bitmap before ending menu tracking or showing the editor (7.774369ms)
+✔ failed acquisition releases the request without dismissing its native source menu (2.830402ms)
+✔ foreign, ended and duplicate native requests never acquire a frame (0.638471ms)
+✔ a menu that changes during the OS read cannot be passed off as a preserved capture (2.876081ms)
+✔ missing screen consent preserves an explicit native footer or registered shortcut request without capture or a modal picker (1.074318ms)
+✔ a native menu read never falls back to consent UI when a granted backend subsequently denies access (0.801647ms)
+✔ only a trusted bounded footer region is mapped from CSS zoom to the native content view (0.789679ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 704.79364

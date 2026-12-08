@@ -17,7 +17,7 @@ static napi_threadsafe_function delivery=nullptr;
 static NSHashTable<NSMenu*>* menus=nil;
 static NSMutableArray* tokens=nil;
 static __weak NSWindow* owner=nil;
-static Rect region;
+static mouse_capture_priority::Rect region;
 static Held held;
 static bool installed=false,shortcutEnabled=false,captureBusy=false;
 static uint64_t serial=0,pendingSerial=0,delivered=0,completed=0;
@@ -96,9 +96,9 @@ static napi_value install(napi_env env,napi_callback_info info){
 static napi_value configure(napi_env env,napi_callback_info info){
  size_t count=2;napi_value values[2];napi_get_cb_info(env,info,&count,values,nullptr,nullptr);bool enabled=false;
  if(count!=2||!NSThread.isMainThread||napi_get_value_bool(env,values[1],&enabled)!=napi_ok){napi_throw_error(env,nullptr,"Invalid screenshot priority configuration");return nullptr;}
- shortcutEnabled=enabled;Rect nextRegion;const char* keys[]={"x","y","width","height","viewportWidth","viewportHeight"};double* target[]={&nextRegion.x,&nextRegion.y,&nextRegion.width,&nextRegion.height,&nextRegion.viewportWidth,&nextRegion.viewportHeight};bool validInput=true;
+ shortcutEnabled=enabled;mouse_capture_priority::Rect nextRegion;const char* keys[]={"x","y","width","height","viewportWidth","viewportHeight"};double* target[]={&nextRegion.x,&nextRegion.y,&nextRegion.width,&nextRegion.height,&nextRegion.viewportWidth,&nextRegion.viewportHeight};bool validInput=true;
  for(size_t i=0;i<6;i++){napi_value value;if(napi_get_named_property(env,values[0],keys[i],&value)!=napi_ok||napi_get_value_double(env,value,target[i])!=napi_ok){validInput=false;break;}}
- region=validInput&&valid(nextRegion)?nextRegion:Rect{};return status(env,nullptr);
+ region=validInput&&valid(nextRegion)?nextRegion:mouse_capture_priority::Rect{};return status(env,nullptr);
 }
 static napi_value finish(napi_env env,napi_callback_info info){
  size_t count=2;napi_value values[2];napi_get_cb_info(env,info,&count,values,nullptr,nullptr);double numberValue=0;bool captured=false;

@@ -1,6 +1,41 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),{EventEmitter}=require('node:events');
 const {GlobalCapture}=require('./mouse-global-capture.cjs');
+test('the actual bridge rectangle declarations compile with the platform global Rect type',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse-capture-native-types-'));
+ try{
+  const bridge=fs.readFileSync(path.join(__dirname,'mouse-native/capture-priority-napi.h'),'utf8');
+  // Compile the declarations from the bridge, so a regression in that file
+  // cannot be hidden by a separately handwritten qualified example.
+  const region=bridge.match(/static [\w:]+ region;/)?.[0];
+  const next=bridge.match(/shortcutEnabled=enabled;([\w:]+ nextRegion;)/)?.[1];
+  const assignment=bridge.match(/region=validInput&&valid\(nextRegion\)\?nextRegion:[\w:]+\{\};/)?.[0];
+  assert.ok(region&&next&&assignment,'Native rectangle binding declarations are present');
+  const source=path.join(dir,'types.cc'),binary=path.join(dir,process.platform==='win32'?'types.exe':'types');
+  fs.writeFileSync(source,`#include <cassert>
+#if defined(__APPLE__)
+#include <MacTypes.h>
+#else
+struct Rect { short top,left,bottom,right; };
+#endif
+#include "capture-priority-policy.h"
+namespace mouse_capture_native {
+using namespace mouse_capture_priority;
+${region}
+void configure(bool validInput){
+ ${next}
+ nextRegion={650,750,36,36,1200,800};
+ ${assignment}
+ assert(validInput?valid(region):region.width==0);
+}
+}
+int main(){::Rect platformRect{};(void)platformRect;mouse_capture_native::configure(true);mouse_capture_native::configure(false);}
+`);
+  const compiler=process.platform==='win32'?'g++':process.env.CXX||'c++';
+  cp.execFileSync(compiler,['-std=c++17','-Wall','-Wextra','-Werror','-I',path.join(__dirname,'mouse-native'),source,'-o',binary],{stdio:'pipe',timeout:30000});
+  cp.execFileSync(binary,[],{stdio:'pipe',timeout:5000});
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
 test('compiled native dequeue policy consumes only the owned screenshot event and its paired release',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mouse65-capture-policy-'));
  try{
