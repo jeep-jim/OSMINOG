@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "inspection": "read-only static exact Git source; no publisher invocation or tests",
+  "publisherCommit": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+  "publisherTree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+  "sourceFile": {
+    "path": "tools/mouse665-macos-publish.py",
+    "gitBlob": "9d824c59cadc5c67d545aba97f878bf05d5e6963",
+    "bytes": 62392,
+    "sha256": "b0399891242b2ea3ba31e5d45abfc36b68fe70062405b68ded860c518864ac8b"
+  },
+  "functions": [
+    {
+      "name": "required_jobs",
+      "firstLine": 264,
+      "lastLine": 266,
+      "sha256": "4e24b6c08dec2691e2f444902b62cd6ea5998fae9974c412f15f2082f9a4083a",
+      "text": "def required_jobs(pin):\n    scoped_kinds(pin)\n    return COMMON_JOBS | PLATFORM_JOBS[pin['scope']]\n"
+    },
+    {
+      "name": "require_ready",
+      "firstLine": 269,
+      "lastLine": 271,
+      "sha256": "399de9eb83f7c1c9efc3914e922ebe712f1d2c0d7fbc5f152583d4c8fa62c7b8",
+      "text": "def require_ready(pin):\n    require(isinstance(pin, dict) and pin.get('template') is False and pin.get('readiness') == 'READY',\n            'NOT_READY desktop65 template cannot prepare or publish')\n"
+    },
+    {
+      "name": "configure",
+      "firstLine": 274,
+      "lastLine": 330,
+      "sha256": "a79b32b80ea3d5dd47067d7d0b52371b0d13be2498c21297c94c81230aca7bd5",
+      "text": "def configure(path):\n    pin = read(path)\n    require_ready(pin)\n    require(set(pin) == {'schema', 'version', 'scope', 'template', 'readiness', 'publicationMode', 'physicalPhoneVerified',\n                        'fullAcceptance', 'source', 'workflow', 'workflowSha256', 'branch', 'run', 'attempt',\n                        'jobs', 'artifacts', 'files', 'changes'}, 'Closed reviewed Mac65 pin required')\n    require(pin.get('schema') == 1 and pin.get('version') == VERSION and pin.get('template') is False,\n            'Unreviewed desktop65 template cannot publish')\n    require(pin.get('publicationMode') == 'desktop-channels-and-website'\n            and pin.get('physicalPhoneVerified') is False and pin.get('fullAcceptance') is False,\n            'Publication scope must remain explicit and truthful')\n    require(exact_sha(pin.get('source'), 40) and pin.get('workflow') == SOURCE_WORKFLOW\n            and pin.get('branch') == SOURCE_BRANCH, 'Exact reviewed desktop source required')\n    require(exact_sha(pin.get('workflowSha256')), 'Exact source workflow bytes required')\n    require(all(type(pin.get(key)) is int and pin[key] > 0 for key in ('run', 'attempt')),\n            'Exact source run and attempt required')\n    kinds = scoped_kinds(pin)\n    jobs = pin.get('jobs', {})\n    require(isinstance(jobs, dict) and set(jobs) == required_jobs(pin), 'Every scoped desktop and retained native job is required')\n    ids = []\n    for key, job in jobs.items():\n        expected_runner = 'macos-26' if key == 'mouse-arm64' else 'ubuntu-24.04'\n        require(set(job) == {'id', 'name', 'runner'} and type(job['id']) is int and job['id'] > 0\n                and job['name'] == JOB_NAMES[key]\n                and job['runner'] == expected_runner, 'Malformed native job pin: ' + key)\n        ids.append(job['id'])\n    require(len(set(ids)) == len(ids), 'Native jobs cannot reuse an identity')\n    artifacts = pin.get('artifacts', {})\n    expected = {pin['scope'] + '-candidate', *PLATFORM_PROOFS[pin['scope']]}\n    require(isinstance(artifacts, dict) and set(artifacts) == expected, 'Scoped candidate and every desktop removal proof archive required')\n    artifact_ids = []\n    for key, item in artifacts.items():\n        require(set(item) == {'id', 'name', 'job', 'size', 'sha256', 'members'} and type(item['id']) is int and item['id'] > 0,\n                'Exact artifact ID required')\n        validate_file_pin({k: item[k] for k in ('size', 'sha256')})\n        kind = key.removesuffix('-candidate')\n        expected_name = KINDS[kind]['candidate'] if key.endswith('-candidate') else PROOF_NAMES[key] + str(pin['attempt'])\n        require(item['name'] == expected_name and item['job'] == ARTIFACT_JOBS[kind], 'Artifact purpose/job mismatch')\n        validate_member_map(item['members'])\n        if key in REQUIRED_PROOF_MEMBERS:\n            require(REQUIRED_PROOF_MEMBERS[key] <= set(item['members']), 'Required raw source proof members missing: ' + key)\n        artifact_ids.append(item['id'])\n    require(len(set(artifact_ids)) == len(artifact_ids), 'Artifacts must be distinct')\n    require(isinstance(pin.get('files'), dict) and set(pin['files']) == set(kinds), 'Scoped platform requires exact files')\n    for kind, definition in kinds.items():\n        names = {definition['package'], definition['manifest'], 'SHA256SUMS'}\n        if kind == 'macos':\n            names.add('Mouse-Browser-6.0.65-mac-arm64.zip')\n        require(set(pin['files'][kind]) == names, 'Candidate member set differs: ' + kind)\n        for item in pin['files'][kind].values():\n            validate_file_pin(item)\n        require(artifacts[kind + '-candidate']['members'] == pin['files'][kind],\n                'Candidate ZIP member map differs from the reviewed package files')\n    require(isinstance(pin.get('changes'), list) and 1 <= len(pin['changes']) <= 12\n            and all(isinstance(value, str) and 0 < len(value) <= 600 for value in pin['changes']),\n            'Reviewed release changes required')\n    return pin\n"
+    },
+    {
+      "name": "source_provenance",
+      "firstLine": 352,
+      "lastLine": 377,
+      "sha256": "751f56c63874fd95c1de26ae3a3d534e34868da7119531d1c1db7b61c65c01bc",
+      "text": "def source_provenance(pin):\n    base = f'repos/{SOURCE_REPO}/actions'\n    run = api(f'{base}/runs/{pin[\"run\"]}/attempts/{pin[\"attempt\"]}')\n    require(run['id'] == pin['run'] and run['run_attempt'] == pin['attempt'] and run['head_sha'] == pin['source']\n            and run['head_branch'] == pin['branch'] and run['path'] == SOURCE_WORKFLOW\n            and run['event'] in ('push', 'workflow_dispatch')\n            and run['repository']['full_name'] == SOURCE_REPO and run['head_repository']['full_name'] == SOURCE_REPO\n            and run['status'] == 'completed' and run['conclusion'] == 'success',\n            'Source run identity or lifecycle differs from the reviewed source')\n    workflow = api(f'repos/{SOURCE_REPO}/contents/{SOURCE_WORKFLOW}?ref={pin[\"source\"]}')\n    require(workflow.get('type') == 'file' and workflow.get('encoding') == 'base64'\n            and hashlib.sha256(base64.b64decode(''.join(workflow['content'].split()), validate=True)).hexdigest() == pin['workflowSha256'],\n            'Source workflow bytes differ from the reviewed run')\n    require(set(pin['jobs']) == required_jobs(pin), 'Scoped source gates are incomplete')\n    result = {'scope': pin['scope'], 'run': run, 'jobs': {}, 'artifacts': {}}\n    for key, expected in pin['jobs'].items():\n        job = api(f'{base}/jobs/{expected[\"id\"]}')\n        require(job['id'] == expected['id'] and job['name'] == expected['name'] and job['labels'] == [expected['runner']]\n                and job['run_id'] == pin['run'] and job['run_attempt'] == pin['attempt'] and job['head_sha'] == pin['source']\n                and job['status'] == 'completed' and job['conclusion'] == 'success', 'Native source job mismatch: ' + key)\n        result['jobs'][key] = job\n    for key, expected in pin['artifacts'].items():\n        item = api(f'{base}/artifacts/{expected[\"id\"]}')\n        verify_artifact_record(item, expected, run, result['jobs'][expected['job']])\n        result['artifacts'][key] = item\n    return result\n"
+    },
+    {
+      "name": "verify_artifact_record",
+      "firstLine": 380,
+      "lastLine": 389,
+      "sha256": "558195bd606dadfd715eba556fd57d7b08c9e9789e28e6947b7043a5456cfedf",
+      "text": "def verify_artifact_record(item, expected, run, job):\n    require(item['id'] == expected['id'] and item['name'] == expected['name'] and item['expired'] is False\n            and item['size_in_bytes'] == expected['size'] and item['digest'] == 'sha256:' + expected['sha256'],\n            'Artifact REST identity differs')\n    binding = item['workflow_run']\n    require(binding['id'] == run['id'] and binding['head_sha'] == run['head_sha']\n            and binding['repository_id'] == run['repository']['id']\n            and binding['head_repository_id'] == run['head_repository']['id'], 'Artifact source/repository differs')\n    require(job['started_at'] <= item['created_at'] <= item['updated_at'] <= job['completed_at'],\n            'Artifact was not created in its exact successful job')\n"
+    }
+  ],
+  "constantsExcerpt": {
+    "firstLine": 30,
+    "lastLine": 44,
+    "text": "    'macos': {'platform': 'darwin', 'arch': 'arm64', 'runner': 'macos-26',\n              'package': 'Mouse-Browser-6.0.65-mac-arm64.dmg',\n              'manifest': 'mouse-build.json', 'candidate': 'mouse65-macos-arm64-candidate',\n              'tag': 'quadro-macos-v6.0.65-arm64', 'feed': 'channels/mouse/macos-arm64.json',\n              'previousVersion': '6.0.64', 'previousBlob': '6561e1de4df71f6475c48090257de3bfc5c429f8'},\n}\nCOMMON_JOBS = {'public-readiness', 'tv-contracts'}\nPLATFORM_JOBS = {'macos': {'mouse-arm64'}}\nPLATFORM_PROOFS = {'macos': ('macos', 'ui-contracts', 'public-readiness')}\nJOB_NAMES = {'public-readiness': 'Mouse65 public identity and file rendezvous readiness',\n             'tv-contracts': 'Mouse65 glass chrome and retained profile contracts',\n             'mouse-arm64': 'Mouse65 installed macOS arm64 session continuity'}\nPROOF_NAMES = {'macos': 'mouse65-macos-arm64-verification-',\n               'ui-contracts': 'mouse65-tv-contracts-', 'public-readiness': 'mouse65-public-readiness-'}\nARTIFACT_JOBS = {'macos': 'mouse-arm64', 'ui-contracts': 'tv-contracts', 'public-readiness': 'public-readiness'}\n"
+  },
+  "currentPin": {
+    "path": "tools/mouse665-macos-pin.json",
+    "gitBlob": "93d336bf8d85ed0b437624171d1b97afdf475261",
+    "bytes": 3752,
+    "sha256": "ffc1ee02a7a21e268452c3794cbcd3712119d53af03274697770f4e4c29c65c0",
+    "template": true,
+    "readiness": "NOT_READY",
+    "modified": false
+  },
+  "conclusions": {
+    "requiredJobs": [
+      "public-readiness",
+      "tv-contracts",
+      "mouse-arm64"
+    ],
+    "requiredArtifactKeys": [
+      "macos-candidate",
+      "macos",
+      "ui-contracts",
+      "public-readiness"
+    ],
+    "allJobsSameSourceRunAttemptAndSuccess": true,
+    "proofArchiveNamesBoundToPinnedAttempt": true,
+    "allArtifactsBoundToExactRunAndSource": true,
+    "allArtifactTimestampsWithinTheirOwnSuccessfulJob": true,
+    "partialNativeRerunDoesNotRecreatePublicAndRendererAttemptProofs": true,
+    "noRelaxationProposed": true
+  }
+}

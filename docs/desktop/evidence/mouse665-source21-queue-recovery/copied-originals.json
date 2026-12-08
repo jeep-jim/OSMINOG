@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "source20NativeOriginalCount": 23,
+  "source20NativeOriginalManifestEntries": 22,
+  "files": [
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/acquire_archive.py",
+      "destination": "source20-native/acquire_archive.py",
+      "bytes": 6384,
+      "sha256": "04391888cf8d9211a8eaf236edac05dac7547c113b55e091041a40796589dd20",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-annotations-response.json",
+      "destination": "source20-native/api/cancel-annotations-response.json",
+      "bytes": 166,
+      "sha256": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-artifacts-response.json",
+      "destination": "source20-native/api/cancel-artifacts-response.json",
+      "bytes": 1669,
+      "sha256": "677461fbb5299cdc452c49bb268d7aac2901a8991ff84e77f208863de3ab01f6",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-check-run-response.json",
+      "destination": "source20-native/api/cancel-check-run-response.json",
+      "bytes": 166,
+      "sha256": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-full-jobs-response.json",
+      "destination": "source20-native/api/cancel-full-jobs-response.json",
+      "bytes": 14663,
+      "sha256": "07475d9b624061616eca9401fe81561e5e1f060f238bbb288ccf8a8ac9bd5587",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-full-jobs.json",
+      "destination": "source20-native/api/cancel-full-jobs.json",
+      "bytes": 8775,
+      "sha256": "ce28995f8c0ca6cc9f7079d732fa890bae1d54f0f67c6e4e6b5ff9e64ebc366d",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-native-job.json",
+      "destination": "source20-native/api/cancel-native-job.json",
+      "bytes": 1061,
+      "sha256": "297f23aad865038a95e98d387d4c6b15bc6a4116055b47a695e68a45a870e62f",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-native-log-response.json",
+      "destination": "source20-native/api/cancel-native-log-response.json",
+      "bytes": 576,
+      "sha256": "03e7d41265cd372952324add9d75eb082e540d59971145b9af105c6047281cc5",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-public-ui-open.json",
+      "destination": "source20-native/api/cancel-public-ui-open.json",
+      "bytes": 746,
+      "sha256": "2491e4656a1a51589bdcd4bbd488253d672a7c966b6d966b1c7cbca32cb129d0",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-run-api.json",
+      "destination": "source20-native/api/cancel-run-api.json",
+      "bytes": 13628,
+      "sha256": "03c4cb2c32be36943a6f9400f2c113bdcce2442c88471c3aecd85c7207cf3ae2",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-run-response.json",
+      "destination": "source20-native/api/cancel-run-response.json",
+      "bytes": 26634,
+      "sha256": "7bc029dcbf2c5743f7f3723e25d5fc1bac1b5ca99768d281b8ad993f0cc8c6a4",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/cancel-steps-response.json",
+      "destination": "source20-native/api/cancel-steps-response.json",
+      "bytes": 18,
+      "sha256": "06a47cf1fb789f4455b297272f9ec7cf2fd1b612e10a35886ecdbce39669b6b4",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/initial-jobs.json",
+      "destination": "source20-native/api/initial-jobs.json",
+      "bytes": 3985,
+      "sha256": "8b4a4e3178fcd7650fbce02fdf1bd6343d4dcd6eff54a80ee483bcdb3b1e22b8",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/initial-run.json",
+      "destination": "source20-native/api/initial-run.json",
+      "bytes": 26614,
+      "sha256": "f410e6c1a53579c9df7fa87f3920067814a4ec20a9f00491a0b0a8743e11da09",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/initial-steps.json",
+      "destination": "source20-native/api/initial-steps.json",
+      "bytes": 64,
+      "sha256": "5a562952f220e0fdc80a7ae0d99ccdb1282f2659a5f15302dec851b1a3c5a587",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/poll-2-jobs.json",
+      "destination": "source20-native/api/poll-2-jobs.json",
+      "bytes": 4031,
+      "sha256": "68318aa6383a12bebb65fb1bbe8b0f9d573c9f57ecef6c10104af3e1653848fc",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/poll-3.json",
+      "destination": "source20-native/api/poll-3.json",
+      "bytes": 4368,
+      "sha256": "4cba0c4df6c84433e554d28cb03f3b595a82ac327acf525d1c302878892c80b7",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/api/poll-4-jobs.json",
+      "destination": "source20-native/api/poll-4-jobs.json",
+      "bytes": 4038,
+      "sha256": "a047b49773cd4258ad1e74b6b30ac00755dc612ba287731fe3f5ac8f71d996eb",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/archive-tool-preparation.json",
+      "destination": "source20-native/archive-tool-preparation.json",
+      "bytes": 786,
+      "sha256": "1216e19a4429c79a0c051f3d9dd58c2631e702f0ab1bfdbc831360afb37a842b",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/manifest.json",
+      "destination": "source20-native/manifest.json",
+      "bytes": 3706,
+      "sha256": "3cb18ac57b23f1817ff230d5fe8259346bd2a18d2261db92864b54fce831e943",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/monitor-plan.json",
+      "destination": "source20-native/monitor-plan.json",
+      "bytes": 718,
+      "sha256": "6063a61de6442aa489f967bd38e5fae5b138d7a4385a27ff6d4a3b70e63bb7d5",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/readback-receipt.json",
+      "destination": "source20-native/readback-receipt.json",
+      "bytes": 6657,
+      "sha256": "0012563dffaf8a67069888bb87c87d8aee2f0c47130b5cc6a26c120772ec0816",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-native-readback/source-gate-map.json",
+      "destination": "source20-native/source-gate-map.json",
+      "bytes": 737,
+      "sha256": "142317a0fa44eff32b105b2ce3f106c58f3944e96135a59f6fa213ccb2e1f200",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-public-readiness/readback-receipt.json",
+      "destination": "source20-public/readback-receipt.json",
+      "bytes": 6533,
+      "sha256": "15b8263720e84ec5dd8277d8c156f1fd9b6c55585e03bcfecea65adc6c1a67a8",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-public-readiness/manifest.json",
+      "destination": "source20-public/manifest.json",
+      "bytes": 2876,
+      "sha256": "610a71a8dcd0084cd5c784cf78e1dcfaeae679eadec547f865a9e81cfa4a2482",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-renderer-readback/readback-receipt.json",
+      "destination": "source20-renderer/readback-receipt.json",
+      "bytes": 5093,
+      "sha256": "67de5e687ef7136f4cf8d5e13b6f1da7ba6f303481ab0d915de6bed06192d714",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-renderer-readback/manifest.json",
+      "destination": "source20-renderer/manifest.json",
+      "bytes": 64920,
+      "sha256": "d1955fdf42a176993b04b39c491992275b2c84a433d37f180a2429c7af867720",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-public-readiness/files/mouse65-public-readiness.json",
+      "destination": "source20-public/mouse65-public-readiness.json",
+      "bytes": 1955,
+      "sha256": "582c307a7799d4a429a9bd9fb4eaa424618c55e50a0bc1cb9e8664e19a907d93",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-renderer-readback/reader-execution.json",
+      "destination": "source20-renderer/reader-execution.json",
+      "bytes": 2640,
+      "sha256": "d55ce41f0c6a7b3b0684d04ed0017357e2d69ff1cb30f72f7dd94f7eee9dd43f",
+      "byteExact": true
+    },
+    {
+      "source": "/mouse65-artifacts/source20-renderer-readback/renderer-independent.json",
+      "destination": "source20-renderer/renderer-independent.json",
+      "bytes": 63191,
+      "sha256": "4006ae559cbd2d5e03f9b96ecdbfe3de030dbe527729cf60224f6357d9f8a355",
+      "byteExact": true
+    }
+  ]
+}

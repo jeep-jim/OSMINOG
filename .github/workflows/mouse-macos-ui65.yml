@@ -1,6 +1,8 @@
 name: Mouse65 Mac session continuity, password saving and fullscreen release candidate
 # Repeat only transport timeouts, retaining each complete public observation.
 # All three source jobs must still succeed before pinning or publication.
+# Source20 (48098884010/1): native cancelled; API showed no steps or assigned runner.
+# Cause unknown; a fresh complete invocation must supply all same-attempt proofs.
 'on':
   push:
     branches: [mouse/macos65-session-continuity]

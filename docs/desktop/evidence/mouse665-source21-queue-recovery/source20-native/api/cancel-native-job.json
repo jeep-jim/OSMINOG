@@ -1,0 +1,27 @@
+{
+  "id": 147606235133,
+  "run_id": 48098884010,
+  "workflow_name": "Mouse65 Mac session continuity, password saving and fullscreen release candidate",
+  "head_branch": "mouse/macos65-session-continuity",
+  "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/48098884010",
+  "run_attempt": 1,
+  "node_id": "CR_kwDOUDlJsM8AAAAiXgRn_Q",
+  "head_sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/147606235133",
+  "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48098884010/job/147606235133",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "created_at": "2026-12-08T16:11:15Z",
+  "started_at": "2026-12-08T16:11:15Z",
+  "completed_at": "2026-12-08T16:26:17Z",
+  "name": "Mouse65 installed macOS arm64 session continuity",
+  "steps": [],
+  "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/147606235133",
+  "labels": [
+    "macos-26"
+  ],
+  "runner_id": 0,
+  "runner_name": "",
+  "runner_group_id": 0,
+  "runner_group_name": ""
+}

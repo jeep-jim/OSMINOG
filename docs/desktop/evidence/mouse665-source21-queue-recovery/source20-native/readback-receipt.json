@@ -1,0 +1,194 @@
+{
+  "schema": "mouse65-source20-native-readback/v1",
+  "observedAtUTC": "2026-12-08T16:28:26.185807+00:00",
+  "decision": "HOLD_NATIVE_NOT_EXECUTED_IN_OBSERVED_STEPS",
+  "source": {
+    "sha": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+    "checkout": "/mouse65-artifacts/source20-exact-source",
+    "trackedClean": true,
+    "workflow": {
+      "name": "/mouse65-artifacts/source20-exact-source/.github/workflows/mouse-macos-ui65.yml",
+      "bytes": 32737,
+      "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+    }
+  },
+  "execution": {
+    "repo": "jeep-jim/OSMINOG",
+    "runId": 48098884010,
+    "attempt": 1,
+    "runNumber": 20,
+    "status": "completed",
+    "conclusion": "failure",
+    "runUpdatedAt": "2026-12-08T16:26:18Z"
+  },
+  "nativeJob": {
+    "id": 147606235133,
+    "name": "Mouse65 installed macOS arm64 session continuity",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-08T16:11:15Z",
+    "started_at": "2026-12-08T16:11:15Z",
+    "completed_at": "2026-12-08T16:26:17Z",
+    "labels": [
+      "macos-26"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "runner_group_id": 0,
+    "runner_group_name": "",
+    "steps": []
+  },
+  "timing": {
+    "apiCreatedToCompletedSeconds": 902.0,
+    "calculation": "2026-12-08T16:26:17Z minus 2026-12-08T16:11:15Z = 902 seconds",
+    "startedAtIsOnlyAnAPIField": true,
+    "noStepExecutionInAPI": true
+  },
+  "otherJobs": [
+    {
+      "id": 147592434535,
+      "name": "Mouse65 glass chrome and retained profile contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147592435171,
+      "name": "Mouse65 public identity and file rendezvous readiness",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifactObservation": {
+    "names": [
+      "mouse65-tv-contracts-1",
+      "mouse65-public-readiness-1"
+    ],
+    "ids": [
+      16185458068,
+      16185322215
+    ],
+    "nativeProofPresent": false,
+    "candidatePresent": false,
+    "notebookEarlyPresent": false,
+    "nativeArchiveDownloads": 0
+  },
+  "limits": {
+    "nativeRuntimePass": false,
+    "productFailureEstablished": false,
+    "cancellationCauseEstablished": false,
+    "cancellingActorEstablished": false,
+    "runInitiatingActor": "jeep-jim",
+    "runTriggeringActor": "jeep-jim",
+    "actorsAreNotCancellationAttribution": true,
+    "nativeLogAvailable": false,
+    "nativeLogResponse": "404 BlobNotFound",
+    "checkRunAndAnnotationsConnectorResponse": "400 unsupported endpoint",
+    "publicGitHubUIResponse": "not accessible via search tool",
+    "wholeSourceAccepted": false,
+    "publisherAccepted": false,
+    "appOrOSReplayPerformed": false,
+    "ciRetried": false,
+    "refsChanged": false
+  },
+  "rawBindings": {
+    "cancel-annotations-response.json": {
+      "name": "api/cancel-annotations-response.json",
+      "bytes": 166,
+      "sha256": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94"
+    },
+    "cancel-artifacts-response.json": {
+      "name": "api/cancel-artifacts-response.json",
+      "bytes": 1669,
+      "sha256": "677461fbb5299cdc452c49bb268d7aac2901a8991ff84e77f208863de3ab01f6"
+    },
+    "cancel-check-run-response.json": {
+      "name": "api/cancel-check-run-response.json",
+      "bytes": 166,
+      "sha256": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94"
+    },
+    "cancel-full-jobs-response.json": {
+      "name": "api/cancel-full-jobs-response.json",
+      "bytes": 14663,
+      "sha256": "07475d9b624061616eca9401fe81561e5e1f060f238bbb288ccf8a8ac9bd5587"
+    },
+    "cancel-full-jobs.json": {
+      "name": "api/cancel-full-jobs.json",
+      "bytes": 8775,
+      "sha256": "ce28995f8c0ca6cc9f7079d732fa890bae1d54f0f67c6e4e6b5ff9e64ebc366d"
+    },
+    "cancel-native-job.json": {
+      "name": "api/cancel-native-job.json",
+      "bytes": 1061,
+      "sha256": "297f23aad865038a95e98d387d4c6b15bc6a4116055b47a695e68a45a870e62f"
+    },
+    "cancel-native-log-response.json": {
+      "name": "api/cancel-native-log-response.json",
+      "bytes": 576,
+      "sha256": "03e7d41265cd372952324add9d75eb082e540d59971145b9af105c6047281cc5"
+    },
+    "cancel-public-ui-open.json": {
+      "name": "api/cancel-public-ui-open.json",
+      "bytes": 746,
+      "sha256": "2491e4656a1a51589bdcd4bbd488253d672a7c966b6d966b1c7cbca32cb129d0"
+    },
+    "cancel-run-api.json": {
+      "name": "api/cancel-run-api.json",
+      "bytes": 13628,
+      "sha256": "03c4cb2c32be36943a6f9400f2c113bdcce2442c88471c3aecd85c7207cf3ae2"
+    },
+    "cancel-run-response.json": {
+      "name": "api/cancel-run-response.json",
+      "bytes": 26634,
+      "sha256": "7bc029dcbf2c5743f7f3723e25d5fc1bac1b5ca99768d281b8ad993f0cc8c6a4"
+    },
+    "cancel-steps-response.json": {
+      "name": "api/cancel-steps-response.json",
+      "bytes": 18,
+      "sha256": "06a47cf1fb789f4455b297272f9ec7cf2fd1b612e10a35886ecdbce39669b6b4"
+    },
+    "initial-jobs.json": {
+      "name": "api/initial-jobs.json",
+      "bytes": 3985,
+      "sha256": "8b4a4e3178fcd7650fbce02fdf1bd6343d4dcd6eff54a80ee483bcdb3b1e22b8"
+    },
+    "initial-run.json": {
+      "name": "api/initial-run.json",
+      "bytes": 26614,
+      "sha256": "f410e6c1a53579c9df7fa87f3920067814a4ec20a9f00491a0b0a8743e11da09"
+    },
+    "initial-steps.json": {
+      "name": "api/initial-steps.json",
+      "bytes": 64,
+      "sha256": "5a562952f220e0fdc80a7ae0d99ccdb1282f2659a5f15302dec851b1a3c5a587"
+    },
+    "poll-2-jobs.json": {
+      "name": "api/poll-2-jobs.json",
+      "bytes": 4031,
+      "sha256": "68318aa6383a12bebb65fb1bbe8b0f9d573c9f57ecef6c10104af3e1653848fc"
+    },
+    "poll-3.json": {
+      "name": "api/poll-3.json",
+      "bytes": 4368,
+      "sha256": "4cba0c4df6c84433e554d28cb03f3b595a82ac327acf525d1c302878892c80b7"
+    },
+    "poll-4-jobs.json": {
+      "name": "api/poll-4-jobs.json",
+      "bytes": 4038,
+      "sha256": "a047b49773cd4258ad1e74b6b30ac00755dc612ba287731fe3f5ac8f71d996eb"
+    }
+  },
+  "priorSuccessfulIndependentReadbacks": [
+    {
+      "name": "/mouse65-artifacts/source20-public-readiness/readback-receipt.json",
+      "bytes": 6533,
+      "sha256": "15b8263720e84ec5dd8277d8c156f1fd9b6c55585e03bcfecea65adc6c1a67a8"
+    },
+    {
+      "name": "/mouse65-artifacts/source20-renderer-readback/readback-receipt.json",
+      "bytes": 5093,
+      "sha256": "67de5e687ef7136f4cf8d5e13b6f1da7ba6f303481ab0d915de6bed06192d714"
+    }
+  ],
+  "nextRequirement": "An actual installed native run and original native evidence are still required; this cancellation supplies no product test result."
+}

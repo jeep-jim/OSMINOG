@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "createdAtUTC": "2026-12-08T16:20:35.885360+00:00",
+  "source": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+  "run": 48098884010,
+  "attempt": 1,
+  "nativeJob": 147606235133,
+  "owner": "/root/native_capture_menu",
+  "publicAndRendererAlreadyVerifiedSeparately": true,
+  "pollIntervalSeconds": [
+    60,
+    90
+  ],
+  "ownedDownloads": [
+    "early Notebook/capture failure archive if present",
+    "full mouse65-macos-arm64-verification-1 once when complete"
+  ],
+  "candidateArchiveOwnedByRoot": true,
+  "localAppOrOSReplayAllowed": false,
+  "CIOrRefMutationAllowed": false,
+  "actualNativeAccepted": false,
+  "initialFreeBytes": 3724308480
+}

@@ -1,0 +1,196 @@
+{
+  "schema": "mouse65-source20-public-readback/v1",
+  "verifiedAtUTC": "2026-12-08T16:02:22.164766+00:00",
+  "decision": "PUBLIC_READINESS_ARTIFACT_VERIFIED",
+  "source": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "tree": "8f05395c1851893128875589c7bb6e6ab3179bdf",
+  "runId": 48098884010,
+  "attempt": 1,
+  "runNumber": 20,
+  "jobId": 147592435171,
+  "jobConclusion": "success",
+  "artifactId": 16185322215,
+  "archive": {
+    "path": "original.zip",
+    "bytes": 687,
+    "sha256": "0cf79edaeea3c56d7cd712a239d773129c79f8854eaeb0e6a13e670c9bf29c97"
+  },
+  "originalReport": {
+    "path": "files/mouse65-public-readiness.json",
+    "bytes": 1955,
+    "sha256": "582c307a7799d4a429a9bd9fb4eaa424618c55e50a0bc1cb9e8664e19a907d93"
+  },
+  "archiveSafety": {
+    "schema": 1,
+    "artifactId": 16185322215,
+    "source": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+    "runId": 48098884010,
+    "attempt": 1,
+    "apiSizeAndSHA256Exact": true,
+    "archive": {
+      "name": "original.zip",
+      "bytes": 687,
+      "sha256": "0cf79edaeea3c56d7cd712a239d773129c79f8854eaeb0e6a13e670c9bf29c97"
+    },
+    "uniqueOrdinarySafeMembers": true,
+    "wholeArchiveCRC": true,
+    "members": 1,
+    "uncompressedBytes": 1955,
+    "allExtractedBytesAndSHA256ReadBack": true,
+    "sourceBodyAndReadinessFactsStillRequireReadback": true
+  },
+  "observedAt": "2026-12-08T15:52:37.751638+00:00",
+  "outerProbeAttempts": 1,
+  "publicFacts": {
+    "schema": 1,
+    "checkedAt": "2026-12-08T15:52:37.751638+00:00",
+    "website": {
+      "status": 200,
+      "ok": true
+    },
+    "identity": {
+      "status": 200,
+      "json": true,
+      "ok": true,
+      "pinnedIssuerMatches": true,
+      "connectionRequestsReady": true,
+      "avatarPresetsReady": true,
+      "persistentDeviceSessionsVersion": 1,
+      "persistentDeviceSessionsReady": true
+    },
+    "broker": {
+      "status": 404,
+      "json": true,
+      "ok": true
+    },
+    "stun": {
+      "host": "mouse.black",
+      "port": 3478,
+      "transport": "udp",
+      "ok": true,
+      "responseBytes": 40,
+      "attempts": 1
+    },
+    "connectionRequestsRequired": true,
+    "avatarPresetsRequired": true,
+    "persistentDeviceSessionsRequired": true,
+    "accountsCreated": 0,
+    "transferRoomsCreated": 0,
+    "filesUploaded": 0,
+    "ready": true
+  },
+  "binding": {
+    "artifactAPIHeadAndRunExact": true,
+    "runAttemptAndNamedArtifactExact": true,
+    "actualCheckoutSHAInOriginalJobLog": true,
+    "requiredCommandMatchesExactSourceWorkflow": true,
+    "originalJobLogJSONMatchesArtifactTypeExactly": true,
+    "allEndpointsFromOneSameObservation": true,
+    "exactSourceTreeAndBothProbeFilesRehashed": true,
+    "reportItselfContainsSourceRunAttempt": false,
+    "sourceRunAttemptProvenance": "Artifact/run API + original job checkout/command/output + exact source tree; not fields invented inside the report."
+  },
+  "execution": {
+    "kind": "new local readback of original Source20 data",
+    "newPublicProbes": 0,
+    "accountsCreatedByReviewer": 0,
+    "transferRoomsCreatedByReviewer": 0,
+    "filesUploadedByReviewer": 0,
+    "nativeExecution": false,
+    "remoteMutations": false,
+    "artifactDownloadToolCalls": 1,
+    "localMaterializationGETs": 1
+  },
+  "limits": [
+    "Raw service response bodies and STUN packets are not members of this artifact; source-bound producer checks and their recorded outcomes are verified.",
+    "persistentDeviceSessions version1 capability readiness is not a substitute for actual installed login/restart/upgrade acceptance.",
+    "The run API snapshot is in_progress; only this completed public job is accepted here. Renderer/native/whole-source and publication acceptance are outside this readback.",
+    "One unsupported generic job-detail API query was retained; the authorized workflow-jobs wrapper and original job log supplied the required job evidence."
+  ],
+  "publicReadinessObserved": true,
+  "nativeAccepted": false,
+  "wholeSourceAccepted": false,
+  "publicationAccepted": false,
+  "evidence": [
+    {
+      "path": "api/artifacts-api.json",
+      "bytes": 846,
+      "sha256": "f2ccf088ab135d3019d70195ead14810dfd46b742bfc59229c2d70435dfe1de0"
+    },
+    {
+      "path": "api/job-query-refusal.json",
+      "bytes": 166,
+      "sha256": "87af17e69a22bbb00512bddcaa53aa02a3abb0c320c9feca494439ed28b70f94"
+    },
+    {
+      "path": "api/jobs-api.json",
+      "bytes": 3554,
+      "sha256": "d0294e770496cf0d62cb081d64980f7588b08636f944ddb9c9d5b2f1eaf08485"
+    },
+    {
+      "path": "api/run-api.json",
+      "bytes": 13625,
+      "sha256": "501d0ec47a7d467bc5381b5f871fa7f7e452e980bce0668687587c4f9bdd8ad5"
+    },
+    {
+      "path": "api/source-commit-api.json",
+      "bytes": 1741,
+      "sha256": "6c932c2039695625a31bbaef0c5f519a29e892bec5be3dde4b703b2bad67fd14"
+    },
+    {
+      "path": "archive-verification.json",
+      "bytes": 537,
+      "sha256": "3b2b486a87162f817412a3f199e046f2f195d25a102087a33ec8ab1d0b14b25b"
+    },
+    {
+      "path": "download.json",
+      "bytes": 440,
+      "sha256": "ac5ebcc1d1299ecd4c9a968a39e5e65c26f9d67b7e1a41fc6ec0ec10625876f8"
+    },
+    {
+      "path": "download_verify.py",
+      "bytes": 6031,
+      "sha256": "07923b8c658c419d635916567fdba041eef220632653e2cff8f66e1c52704dd8"
+    },
+    {
+      "path": "files/mouse65-public-readiness.json",
+      "bytes": 1955,
+      "sha256": "582c307a7799d4a429a9bd9fb4eaa424618c55e50a0bc1cb9e8664e19a907d93"
+    },
+    {
+      "path": "members.json",
+      "bytes": 354,
+      "sha256": "3c234422775189e128586caa697b7283f2f4c43b7c186f96ba546b02a3888b28"
+    },
+    {
+      "path": "original.zip",
+      "bytes": 687,
+      "sha256": "0cf79edaeea3c56d7cd712a239d773129c79f8854eaeb0e6a13e670c9bf29c97"
+    },
+    {
+      "path": "public-job.log",
+      "bytes": 15353,
+      "sha256": "9f37298d2a23ef4c884becad88e8cfa3e01f4c25dce5e597010e35e700f3f6c2"
+    },
+    {
+      "path": "readback.py",
+      "bytes": 9953,
+      "sha256": "bed928e188ff2a73b36081ce078d5c601d66b12f3074f166c5a8968c82219d1e"
+    },
+    {
+      "path": "source/.github/workflows/mouse-macos-ui65.yml",
+      "bytes": 32737,
+      "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+    },
+    {
+      "path": "source/infra/mouse-services/public-probe.py",
+      "bytes": 9121,
+      "sha256": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024"
+    },
+    {
+      "path": "source-binding.json",
+      "bytes": 1032,
+      "sha256": "32ed5c470eaa2d6537e143e3ce6dba3b43e784bab422c5ea6397c57f69f44d99"
+    }
+  ]
+}

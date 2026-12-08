@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/mouse-macos-ui65.yml b/.github/workflows/mouse-macos-ui65.yml
+index cd674758..65adf754 100644
+--- a/.github/workflows/mouse-macos-ui65.yml
++++ b/.github/workflows/mouse-macos-ui65.yml
+@@ -1,6 +1,8 @@
+ name: Mouse65 Mac session continuity, password saving and fullscreen release candidate
+ # Repeat only transport timeouts, retaining each complete public observation.
+ # All three source jobs must still succeed before pinning or publication.
++# Source20 (48098884010/1): native cancelled; API showed no steps or assigned runner.
++# Cause unknown; a fresh complete invocation must supply all same-attempt proofs.
+ 'on':
+   push:
+     branches: [mouse/macos65-session-continuity]

@@ -1,0 +1,70 @@
+{
+  "schema": "mouse65-source21-root-integration/v1",
+  "recordedAtUTC": "2026-12-08T16:43:31.388582+00:00",
+  "baseSource": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+  "reviewedProposal": "432635afa437f372660626c66fe4b3594ddd8801",
+  "reviewedTree": "a3bcca0dee331e6dfb3e32696b451d2789768738",
+  "independentPeerDecision": "SCOPED_APPROVE_FOR_ONE_FRESH_COMPLETE_SOURCE_INVOCATION",
+  "copiedPeerOriginals": [
+    {
+      "path": "peer/capabilities-observed.json",
+      "bytes": 10431,
+      "sha256": "f53e9201c7bd27600136160c72a2caa10f54089a1c5577e716f4d0ec4df6aa78"
+    },
+    {
+      "path": "peer/original-bindings.json",
+      "bytes": 8137,
+      "sha256": "5b16b1e5ce197293f3cf7127c805fe8f2610a3fe2ca97aa79bbde4951978851a"
+    },
+    {
+      "path": "peer/receipt.json",
+      "bytes": 3824,
+      "sha256": "d5a55b62aaa3b56b1ac130ae319873500eb582091289451ffeb8095889db5878"
+    },
+    {
+      "path": "peer/review-setup-observation.json",
+      "bytes": 651,
+      "sha256": "d6c10f0d12f8b136eaca98997c453d3d2aee75eab17f6779cd1c3c6f5d67adf2"
+    },
+    {
+      "path": "peer/review.py",
+      "bytes": 12527,
+      "sha256": "783e99f5438fd2298d309afe2f35390fa96650ae351ebf85087047ddfc03c081"
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/mouse-macos-ui65.yml",
+    "originalBytes": 32737,
+    "originalSHA256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+    "currentBytes": 32905,
+    "currentSHA256": "59b5895cac0cbe268d2821729dad9e94d96f68343dfaeb048411eebe10d15d59",
+    "onlyTwoDocumentaryComments": true,
+    "allOtherOriginalBytesRestoredExactly": true,
+    "parsedWholeWorkflowUnchanged": true
+  },
+  "rootByteComparisons": {
+    "owned": 509,
+    "ownedByteExactExceptWorkflow": 508,
+    "packagedByteExact": 226
+  },
+  "integrationDelta": "Only five byte-exact peer originals and this receipt added to the immutable reviewed proposal. No source/runtime/test/acceptance/publisher changes.",
+  "source20": {
+    "run": 48098884010,
+    "attempt": 1,
+    "wholeConclusion": "failure",
+    "nativeConclusion": "cancelled",
+    "recordedNativeSteps": 0,
+    "recordedRunnerId": 0,
+    "cancellationCause": "UNKNOWN",
+    "cancellingActor": "UNKNOWN"
+  },
+  "scope": {
+    "newSourceActivation": false,
+    "newProjectTests": 0,
+    "newNativeExecution": 0,
+    "newPublisherExecution": 0,
+    "readyPin": false,
+    "publicationAccepted": false
+  },
+  "nextRequired": "One complete fresh invocation must produce all successful jobs and same-source/run/attempt artifacts under the unchanged closed publisher contract."
+}

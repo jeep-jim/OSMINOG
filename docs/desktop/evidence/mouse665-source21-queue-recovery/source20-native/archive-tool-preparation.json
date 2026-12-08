@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "purpose": "Reuse exact successful source20 renderer archive integrity implementation for own native originals only",
+  "source": {
+    "name": "/mouse65-artifacts/source20-renderer-readback/acquire_archive.py",
+    "bytes": 6010,
+    "sha256": "263533b71bd61b1f179a420cbd0458a6340338e6201c91ffa350da615d5375b5"
+  },
+  "output": {
+    "name": "/mouse65-artifacts/source20-native-readback/acquire_archive.py",
+    "bytes": 6384,
+    "sha256": "04391888cf8d9211a8eaf236edac05dac7547c113b55e091041a40796589dd20"
+  },
+  "changes": [
+    "explicit owned immediate child output directory",
+    "only two assigned native artifact names",
+    "archive-only receipt label"
+  ],
+  "parserValidationOnly": true,
+  "downloadPerformed": false,
+  "appOrOSReplayPerformed": false
+}
