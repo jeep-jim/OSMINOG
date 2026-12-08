@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source32 `b2e097f2`/[47983425679](https://github.com/jeep-jim/OSMINOG/actions/runs/47983425679): motion23/40 FAIL. Source33: ASG-only, продукт32/4cores/24gates прежние. Signed662→663/publish pending; Android only.
+[Замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source33 `596b652b`/[47986359825](https://github.com/jeep-jim/OSMINOG/actions/runs/47986359825): build PASS, motion24/40 FAIL. Native blur probe готовится отдельно. Signed662→663/publish pending; Android only.
 
 ## Android62 — опубликован
 

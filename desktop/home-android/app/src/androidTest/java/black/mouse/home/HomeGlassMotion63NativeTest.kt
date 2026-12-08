@@ -414,6 +414,9 @@ class HomeGlassMotion63NativeTest {
         val proof = JSONObject().put("schema", "mouse-home63-glass-motion/v1")
             .put("fixture", true).put("physicalPhoneVerified", false).put("passed", false)
             .put("cases", cases).put("guards", guards)
+        // If capture cleanup cannot be confirmed, no further UI/profile transition
+        // is permitted in this process. The fatal branch terminates instrumentation.
+        var nativeBlurCaptureUnsafe = false
         try {
             onMain { activity.controller.switchProfile(activity.home.newGuest()); activity.home.chooseLanguage("en") }
             HomeNativeNavigation.skipAvatarChoiceIfShown(device)
@@ -510,6 +513,29 @@ class HomeGlassMotion63NativeTest {
                             pipelineMomentOnMain(SystemClock.elapsedRealtimeNanos(), fixtureProfile, fixture.url, windowId)
                         }
                     }
+                    // Preserve the original failed evidence before any diagnostic
+                    // can require terminating this instrumentation process.
+                    proof.put("failure", originalFailure.javaClass.name + ": " + originalFailure.message)
+                    File(evidence, "home63-glass-motion.json").writeText(proof.toString(2) + "\n")
+                    try {
+                        NativeBlurFeasibilityProbe.collect(instrumentation, activity, evidence,
+                            theme, fixtureProfile, fixture.url, windowId, originalFailure) { fixture.latest() }
+                    } catch (fatal: NativeBlurCaptureCleanupUnconfirmed) {
+                        nativeBlurCaptureUnsafe = true
+                        try {
+                            proof.put("nativeBlurDiagnosticFatal", fatal.javaClass.name)
+                                .put("profileRestoreBlocked", true).put("passed", false)
+                            File(evidence, "home63-glass-motion.json").writeText(proof.toString(2) + "\n")
+                        } finally {
+                            // Own app/instrumentation process only. Do not unwind
+                            // into profile restoration with an unconfirmed capture.
+                            android.os.Process.killProcess(android.os.Process.myPid())
+                            Runtime.getRuntime().halt(70)
+                        }
+                        throw originalFailure
+                    } catch (diagnosticFailure: Throwable) {
+                        proof.put("nativeBlurDiagnosticErrorClass", diagnosticFailure.javaClass.name)
+                    }
                     throw originalFailure
                 }
                 row.put("p90DrawIntervalMs", percentile(intervals, .90))
@@ -536,7 +562,7 @@ class HomeGlassMotion63NativeTest {
             throw failure
         } finally {
             File(evidence, "home63-glass-motion.json").writeText(proof.toString(2) + "\n")
-            onMain {
+            if (!nativeBlurCaptureUnsafe) onMain {
                 activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 activity.controller.closePrivate()
                 activity.controller.switchProfile(original)

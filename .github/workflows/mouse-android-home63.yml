@@ -1,7 +1,7 @@
 name: Mouse63 Android interface, viewport and preserved browser state
 on:
   push:
-    branches: [mouse/android63-viewport]
+    branches: [mouse/android63-viewport, mouse/android63-native-blur]
     paths: ['shared/mouse-avatars/**', 'desktop/**', 'tools/**', 'infra/mouse-services/**', 'services/mouse-identity/**', '.github/workflows/mouse-android-home63.yml']
   workflow_dispatch:
 permissions:

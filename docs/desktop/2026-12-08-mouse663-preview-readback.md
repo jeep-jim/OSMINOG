@@ -218,3 +218,8 @@ Unsigned APK272968574B/SHA256 `66bc32496e8c73e3b55e30f0ce374165b51cb3ceccf1fbb57
 Основание отдельного контроля — наблюдённая в Source28 точная цепочка guest QemuPipeStream::commitBufferAndReadFully→qemu_pipe_read→libc read. Пять vendor DSO получены read-only в [run47978524380](https://github.com/jeep-jim/OSMINOG/actions/runs/47978524380) и сопоставлены с GNU/Breakpad IDs и ELF segments. Исходное общее окно профиля всего344.286906ms; нет наблюдённых syscall durations/errno, доказанного busy-spin либо обещания ускорения ASG. Синхронные графические команды сохраняются. Старые ASG/LP/async failures на Source25/двух cores не превращаются в PASS; текущая комбинация прежде не измерялась.
 
 Original24 native группы, fixtures/жесты/light-dark/negative guards и thresholds40samples/12signatures/p90≤120ms/page>20 остаются побайтно прежними. Подготовка release по-прежнему требует whole-source SUCCESS и полной независимой проверки исходных артефактов. После этого обязательны подпись исходного APK, реальное signed662→663 с сохранением данных и public-byte readback; физический телефон этим не считается проверенным.
+
+
+## После Source33
+
+Source33 `596b652b10a6587f80c3fd23031da1efe801c6ae`, [run47986359825](https://github.com/jeep-jim/OSMINOG/actions/runs/47986359825): ASG действительно включён, build PASS, native glass-motion63 FAIL24/40; p90 age232.113041ms. Подробности и ограниченный следующий механизм — [диагностический native blur probe](2026-12-08-mouse663-native-blur-probe.md). Основной интерфейс пока остаётся на PixelCopy, исходные критерии не заменены, подпись и выпуск не выполнены.
