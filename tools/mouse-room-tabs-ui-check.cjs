@@ -159,11 +159,11 @@ async function classicHeaderReadback(page,total){
 async function headerDragSource(page,id){
  const selector='#tabstrip .tab-item[data-tab="'+id+'"] .tab-title';
  const bounds=await page.locator(selector).boundingBox();assert.ok(bounds,'The existing tab title has a pointer target');
- // Icon-density tabs retain a 28px target. Their 20px close control appears
- // over the left side on hover, so the geometric center belongs to Close.
- // Start in the remaining title area and prove the actual hit after hover;
- // never force a DOM event or mutate the arrangement state to start a drag.
- const point={x:bounds.x+bounds.width-3,y:bounds.y+bounds.height/2};
+ // The ordinary favicon centre must remain a real title target after hover.
+ // The separate corner-close must not intercept selection or drag initiation.
+ // Observe trusted pointer input without dispatching DOM events or changing
+ // arrangement state to make the check pass.
+ const point={x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2};
  await page.mouse.move(point.x,point.y);await settle(page);
  const observed=await page.evaluate(({id,point})=>{
   const hit=document.elementFromPoint(point.x,point.y),item=hit?.closest('.tab-item');
@@ -377,16 +377,26 @@ async function main(){
   await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
   const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
-  await page.evaluate(id=>MouseTest.showClassic(id),dragId);await classicHeaderReadback(page,101);
-  const source=await headerDragSource(page,dragId);
-  await page.mouse.move(source.point.x,source.point.y+12,{steps:2});await page.waitForFunction(()=>MouseTest.model.swapDrag&&!MouseTest.model.classicTabId);
+  const newTabId=await page.evaluate(()=>MouseTest.model.classicTabId);
+  const dragTitle=page.locator('#tabstrip .tab-item[data-tab="'+dragId+'"] .tab-title');await dragTitle.scrollIntoViewIfNeeded();
+  const source=await dragTitle.boundingBox();assert.ok(source);
+  await page.mouse.move(source.x+source.width/2,source.y+source.height/2);
+  const iconHit=await page.evaluate(({x,y})=>{const hit=document.elementFromPoint(x,y);return{id:hit?.closest('.tab-item')?.dataset.tab,close:!!hit?.closest('.tab-close'),title:!!hit?.closest('.tab-title')};},{x:source.x+source.width/2,y:source.y+source.height/2});
+  assert.deepEqual(iconHit,{id:dragId,close:false,title:true},'Hovering a compressed favicon must leave its centre available for selection and dragging');
+  await page.mouse.click(source.x+source.width/2,source.y+source.height/2);await page.waitForFunction(id=>MouseTest.model.classicTabId===id,dragId);await classicHeaderReadback(page,101);
+  const newTab=page.locator('#tabstrip .tab-item[data-tab="'+newTabId+'"]');await newTab.hover();
+  const close=await newTab.locator('.tab-close').boundingBox();assert.ok(close&&close.width>=14&&close.height>=14,'Compressed tabs retain a separate close target');
+  await page.mouse.click(close.x+close.width/2,close.y+close.height/2);await classicHeaderReadback(page,100);
+  assert.equal(host.tabs.some(tab=>tab.id===newTabId),false,'An explicit corner-close removes only the new tab');assert.equal(await page.evaluate(()=>MouseTest.model.classicTabId),dragId);
+  await dragTitle.scrollIntoViewIfNeeded();const dragSource=await headerDragSource(page,dragId);
+  await page.mouse.move(dragSource.point.x,dragSource.point.y+12,{steps:2});await page.waitForFunction(()=>MouseTest.model.swapDrag&&!MouseTest.model.classicTabId);
   const destination=await page.locator('.pane[data-pane="p1"] .page-slot').boundingBox();assert.ok(destination);
   await page.mouse.move(destination.x+destination.width/2,destination.y+destination.height/2,{steps:12});await page.mouse.up();
   await page.waitForFunction(id=>MouseTest.model.slots.p1===id&&!MouseTest.model.swapDrag,dragId);await page.evaluate(()=>MouseFlush());
   assert.equal(await page.locator('#tabstrip .tab-item').count(),12,'Only the room view retains the twelve-tab limit');
   assert.equal(host.preferences().slots.p1,dragId,'Real pointer drag places the outside header tab through DesktopBank');
   assert.deepEqual(host.tabs.filter(tab=>hundredIds.includes(tab.id)).map(tab=>tab.id),hundredIds,'Header navigation and dragging preserve every original tab');
-  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,drag:{id:dragId,pane:'p1',source},roomPaneLimit:12});
+  record('hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag',{hundred,newest,iconHit,explicitlyClosedNewTab:newTabId,drag:{id:dragId,pane:'p1',source:dragSource},roomPaneLimit:12});
 
   await fresh({placed:2,extra:3,platform:'win32'});
   assert.equal(await page.locator('#room-tabs-button').isVisible(),false);assert.equal(await page.locator('#room-tabs-panel').isVisible(),false);

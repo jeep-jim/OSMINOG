@@ -5,7 +5,9 @@
 .toolbar #tabstrip .tab-item[data-room-gap=true]{margin-left:8px}
 .toolbar #new-tab{flex:0 0 28px;margin-left:0}
 #tabstrip[data-density=compact] .tab-close,#tabstrip[data-density=icons] .tab-close,#tabstrip[data-density=micro] .tab-close{width:0;min-width:0;padding:0;overflow:hidden}
-#tabstrip[data-density=compact] .tab-item:hover .tab-close,#tabstrip[data-density=icons] .tab-item:hover .tab-close{position:absolute;left:0;top:0;width:20px;z-index:2;background:var(--panel)!important;overflow:visible}
+#tabstrip[data-density=compact] .tab-item:hover .tab-close{position:absolute;left:0;top:0;width:20px;z-index:2;background:var(--panel)!important;overflow:visible}
+/* Keep the favicon centre available for selection and dragging at 28px width. */
+#tabstrip[data-density=icons] .tab-item:is(:hover,:focus-within) .tab-close{position:absolute;left:auto;right:0;top:0;width:14px;height:14px;min-height:14px;line-height:14px;font-size:12px;z-index:2;background:var(--panel)!important;overflow:visible;transform:none}
 #tabstrip[data-density=icons] .tab-item{justify-content:center}
 #tabstrip[data-density=icons] .tab-title,#tabstrip[data-density=micro] .tab-title{position:absolute;inset:0;width:100%;font-size:0;padding:0}
 #tabstrip[data-density=micro] .favicon{display:none}
