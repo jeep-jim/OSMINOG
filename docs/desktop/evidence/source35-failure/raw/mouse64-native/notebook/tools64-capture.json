@@ -1,0 +1,5526 @@
+{
+  "schema": 1,
+  "version": "6.0.64",
+  "actualInstalled": true,
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "pid": 7424,
+  "nativeInputs": [
+    {
+      "selector": "[data-tool=text]",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 159,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 159,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702113961,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "[data-tool=text]",
+          "target": "BUTTON",
+          "key": null,
+          "at": 1796702114154,
+          "x": 159,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702114138,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 159,
+            "y": 23,
+            "globalX": 159,
+            "globalY": 23,
+            "clickCount": 0,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702114139,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 159,
+            "y": 23,
+            "globalX": 159,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702114139,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 159,
+            "y": 23,
+            "globalX": 159,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-canvas",
+            "tag": "CANVAS"
+          },
+          "target": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 144,
+            "y": 8,
+            "width": 30,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702114152,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 159,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702114152,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 159,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702114154,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 159,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702114154,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 159,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702114154,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 159,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": false,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-canvas",
+              "tag": "CANVAS"
+            },
+            "target": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 144,
+              "y": 8,
+              "width": 30,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702114190
+    },
+    {
+      "selector": "#capture-undo",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 493,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 493,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702117956,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-undo",
+          "target": "capture-undo",
+          "key": null,
+          "at": 1796702118134,
+          "x": 493,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702118120,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 493,
+            "y": 23,
+            "globalX": 493,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118120,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 493,
+            "y": 23,
+            "globalX": 493,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118121,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 493,
+            "y": 23,
+            "globalX": 493,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118123,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 493,
+            "y": 23,
+            "globalX": 493,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-canvas",
+            "tag": "CANVAS"
+          },
+          "target": {
+            "id": "capture-undo",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 480,
+            "y": 8,
+            "width": 26,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "capture-undo",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702118132,
+              "trusted": true,
+              "target": {
+                "id": "capture-undo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 493,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702118132,
+              "trusted": true,
+              "target": {
+                "id": "capture-undo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 493,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702118134,
+              "trusted": true,
+              "target": {
+                "id": "capture-undo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 493,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702118134,
+              "trusted": true,
+              "target": {
+                "id": "capture-undo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 493,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702118134,
+              "trusted": true,
+              "target": {
+                "id": "capture-undo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 493,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-undo",
+              "tag": "BUTTON"
+            },
+            "target": {
+              "id": "capture-undo",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 480,
+              "y": 8,
+              "width": 26,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "capture-undo",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702118175
+    },
+    {
+      "selector": "#capture-redo",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 523,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 523,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702118177,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-redo",
+          "target": "capture-redo",
+          "key": null,
+          "at": 1796702118354,
+          "x": 523,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702118341,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 523,
+            "y": 23,
+            "globalX": 523,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118341,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 523,
+            "y": 23,
+            "globalX": 523,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118341,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 523,
+            "y": 23,
+            "globalX": 523,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-undo",
+            "tag": "BUTTON"
+          },
+          "target": {
+            "id": "capture-redo",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 510,
+            "y": 8,
+            "width": 26,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "capture-redo",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702118353,
+              "trusted": true,
+              "target": {
+                "id": "capture-redo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 523,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702118353,
+              "trusted": true,
+              "target": {
+                "id": "capture-redo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 523,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702118353,
+              "trusted": true,
+              "target": {
+                "id": "capture-redo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 523,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702118354,
+              "trusted": true,
+              "target": {
+                "id": "capture-redo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 523,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702118354,
+              "trusted": true,
+              "target": {
+                "id": "capture-redo",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 523,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "BODY"
+            },
+            "target": {
+              "id": "capture-redo",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 510,
+              "y": 8,
+              "width": 26,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "0.55",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "capture-redo",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702118395
+    },
+    {
+      "selector": "#capture-color",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 328,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 328,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702118397,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-color",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796702118579,
+          "x": 328,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702118566,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118566,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118567,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "BODY"
+          },
+          "target": {
+            "id": "capture-color",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 314,
+            "y": 9,
+            "width": 28,
+            "height": 28
+          },
+          "targetStyle": {
+            "display": "grid",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "SPAN"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702118578,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702118578,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702118579,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702118579,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702118579,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-spectrum",
+              "tag": "DIV"
+            },
+            "target": {
+              "id": "capture-color",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 314,
+              "y": 9,
+              "width": 28,
+              "height": 28
+            },
+            "targetStyle": {
+              "display": "grid",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "SPAN"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702118627
+    },
+    {
+      "selector": "#capture-eyedropper",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 383,
+        "y": 435
+      },
+      "clientPoint": {
+        "x": 383,
+        "y": 435
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702118629,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-eyedropper",
+          "target": "capture-eyedropper",
+          "key": null,
+          "at": 1796702118808,
+          "x": 383,
+          "y": 435
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702118795,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 383,
+            "y": 435,
+            "globalX": 383,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118795,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 383,
+            "y": 435,
+            "globalX": 383,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702118796,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 383,
+            "y": 435,
+            "globalX": 383,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-spectrum",
+            "tag": "DIV"
+          },
+          "target": {
+            "id": "capture-eyedropper",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 327,
+            "y": 420,
+            "width": 111,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "capture-eyedropper",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702118807,
+              "trusted": true,
+              "target": {
+                "id": "capture-eyedropper",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 383,
+              "y": 435,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702118807,
+              "trusted": true,
+              "target": {
+                "id": "capture-eyedropper",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 383,
+              "y": 435,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702118808,
+              "trusted": true,
+              "target": {
+                "id": "capture-eyedropper",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 383,
+              "y": 435,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702118808,
+              "trusted": true,
+              "target": {
+                "id": "capture-eyedropper",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 383,
+              "y": 435,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702118808,
+              "trusted": true,
+              "target": {
+                "id": "capture-eyedropper",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 383,
+              "y": 435,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-canvas",
+              "tag": "CANVAS"
+            },
+            "target": {
+              "id": "capture-eyedropper",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "capture-canvas",
+              "tag": "CANVAS"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702118848
+    },
+    {
+      "selector": "#capture-color",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 328,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 328,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702119506,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-color",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796702119689,
+          "x": 328,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702119676,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702119676,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702119676,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-canvas",
+            "tag": "CANVAS"
+          },
+          "target": {
+            "id": "capture-color",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 314,
+            "y": 9,
+            "width": 28,
+            "height": 28
+          },
+          "targetStyle": {
+            "display": "grid",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "SPAN"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702119688,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702119688,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702119689,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702119689,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702119689,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-spectrum",
+              "tag": "DIV"
+            },
+            "target": {
+              "id": "capture-color",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 314,
+              "y": 9,
+              "width": 28,
+              "height": 28
+            },
+            "targetStyle": {
+              "display": "grid",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "SPAN"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702119732
+    },
+    {
+      "selector": "#capture-pin-color",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 502,
+        "y": 435
+      },
+      "clientPoint": {
+        "x": 502,
+        "y": 435
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702119734,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-pin-color",
+          "target": "capture-pin-color",
+          "key": null,
+          "at": 1796702119911,
+          "x": 502,
+          "y": 435
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702119897,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 502,
+            "y": 435,
+            "globalX": 502,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702119898,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 502,
+            "y": 435,
+            "globalX": 502,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702119898,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 502,
+            "y": 435,
+            "globalX": 502,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702119905,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 502,
+            "y": 435,
+            "globalX": 502,
+            "globalY": 435,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-spectrum",
+            "tag": "DIV"
+          },
+          "target": {
+            "id": "capture-pin-color",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 446,
+            "y": 420,
+            "width": 111,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "capture-pin-color",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702119909,
+              "trusted": true,
+              "target": {
+                "id": "capture-pin-color",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 502,
+              "y": 435,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702119910,
+              "trusted": true,
+              "target": {
+                "id": "capture-pin-color",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 502,
+              "y": 435,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702119911,
+              "trusted": true,
+              "target": {
+                "id": "capture-pin-color",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 502,
+              "y": 435,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702119911,
+              "trusted": true,
+              "target": {
+                "id": "capture-pin-color",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 502,
+              "y": 435,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702119911,
+              "trusted": true,
+              "target": {
+                "id": "capture-pin-color",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 502,
+              "y": 435,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "BODY"
+            },
+            "target": {
+              "id": "capture-pin-color",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 446,
+              "y": 456,
+              "width": 111,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "0.55",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "capture-hex",
+              "tag": "INPUT"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702119955
+    },
+    {
+      "selector": "#capture-color",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 328,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 328,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702119957,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-color",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796702120138,
+          "x": 328,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702120125,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120125,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120125,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120127,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 328,
+            "y": 23,
+            "globalX": 328,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "BODY"
+          },
+          "target": {
+            "id": "capture-color",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 314,
+            "y": 9,
+            "width": 28,
+            "height": 28
+          },
+          "targetStyle": {
+            "display": "grid",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "SPAN"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702120137,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702120137,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702120138,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702120138,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702120138,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "SPAN"
+              },
+              "matches": true,
+              "x": 328,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-color",
+              "tag": "BUTTON"
+            },
+            "target": {
+              "id": "capture-color",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 314,
+              "y": 9,
+              "width": 28,
+              "height": 28
+            },
+            "targetStyle": {
+              "display": "grid",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "SPAN"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702120178
+    },
+    {
+      "selector": "[data-tool=select]",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 57,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 57,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702120180,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "[data-tool=select]",
+          "target": "BUTTON",
+          "key": null,
+          "at": 1796702120360,
+          "x": 57,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702120346,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 57,
+            "y": 23,
+            "globalX": 57,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120347,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 57,
+            "y": 23,
+            "globalX": 57,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120347,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 57,
+            "y": 23,
+            "globalX": 57,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120376,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 57,
+            "y": 23,
+            "globalX": 57,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "capture-color",
+            "tag": "BUTTON"
+          },
+          "target": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 42,
+            "y": 8,
+            "width": 30,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702120359,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 57,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702120359,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 57,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702120360,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 57,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702120360,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 57,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702120360,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 57,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": false,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "target": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 42,
+              "y": 8,
+              "width": 30,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702120407
+    },
+    {
+      "selector": "#capture-copy",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 618,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 618,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702120707,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-copy",
+          "target": "capture-copy",
+          "key": null,
+          "at": 1796702120897,
+          "x": 618,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702120880,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 618,
+            "y": 23,
+            "globalX": 618,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120881,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 618,
+            "y": 23,
+            "globalX": 618,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120881,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 618,
+            "y": 23,
+            "globalX": 618,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702120884,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 618,
+            "y": 23,
+            "globalX": 618,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "BUTTON"
+          },
+          "target": {
+            "id": "capture-copy",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 576.90625,
+            "y": 8,
+            "width": 81.421875,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "capture-copy",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702120893,
+              "trusted": true,
+              "target": {
+                "id": "capture-copy",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 618,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702120893,
+              "trusted": true,
+              "target": {
+                "id": "capture-copy",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 618,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702120896,
+              "trusted": true,
+              "target": {
+                "id": "capture-copy",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 618,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702120896,
+              "trusted": true,
+              "target": {
+                "id": "capture-copy",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 618,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702120896,
+              "trusted": true,
+              "target": {
+                "id": "capture-copy",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 618,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "BODY"
+            },
+            "target": {
+              "id": "capture-copy",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 576.90625,
+              "y": 8,
+              "width": 81.421875,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "capture-copy",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702120949
+    },
+    {
+      "selector": "#capture-all",
+      "source": "User32",
+      "action": "click",
+      "pid": 7424,
+      "webContentsId": 2,
+      "point": {
+        "x": 530,
+        "y": 23
+      },
+      "clientPoint": {
+        "x": 530,
+        "y": 23
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796702121256,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-all",
+          "target": "capture-all",
+          "key": null,
+          "at": 1796702121433,
+          "x": 530,
+          "y": 23
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796702121420,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 530,
+            "y": 23,
+            "globalX": 530,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702121420,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 530,
+            "y": 23,
+            "globalX": 530,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796702121420,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 530,
+            "y": 23,
+            "globalX": 530,
+            "globalY": 23,
+            "clickCount": 1,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "BODY"
+          },
+          "target": {
+            "id": "capture-all",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 488,
+            "y": 8,
+            "width": 84.90625,
+            "height": 30
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "capture-all",
+            "tag": "BUTTON"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": true,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": true
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 1,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796702121432,
+              "trusted": true,
+              "target": {
+                "id": "capture-all",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 530,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796702121432,
+              "trusted": true,
+              "target": {
+                "id": "capture-all",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 530,
+              "y": 23,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796702121433,
+              "trusted": true,
+              "target": {
+                "id": "capture-all",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 530,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796702121433,
+              "trusted": true,
+              "target": {
+                "id": "capture-all",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 530,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796702121433,
+              "trusted": true,
+              "target": {
+                "id": "capture-all",
+                "tag": "BUTTON"
+              },
+              "matches": true,
+              "x": 530,
+              "y": 23,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "",
+            "rootClass": "",
+            "activeElement": {
+              "id": "capture-all",
+              "tag": "BUTTON"
+            },
+            "target": {
+              "id": "capture-all",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 488,
+              "y": 8,
+              "width": 84.90625,
+              "height": 30
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "capture-all",
+              "tag": "BUTTON"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": true,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": true
+          }
+        }
+      },
+      "observedAt": 1796702121486
+    }
+  ],
+  "keys": [
+    {
+      "name": "PASTE",
+      "selector": "#capture-inline-text",
+      "posted": true,
+      "source": "User32",
+      "pid": 7424,
+      "events": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": "Control",
+          "at": 1796702114765,
+          "x": null,
+          "y": null
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": "v",
+          "at": 1796702114766,
+          "x": null,
+          "y": null
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": null,
+          "at": 1796702114771,
+          "x": null,
+          "y": null
+        }
+      ],
+      "before": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [],
+        "selected": -1,
+        "text": {
+          "index": -1,
+          "value": ""
+        },
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-inline-text"
+      },
+      "after": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [],
+        "selected": -1,
+        "text": {
+          "index": -1,
+          "value": "Mouse 64"
+        },
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-inline-text"
+      }
+    },
+    {
+      "name": "ENTER",
+      "selector": "#capture-inline-text",
+      "posted": true,
+      "source": "User32",
+      "pid": 7424,
+      "events": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": "Enter",
+          "at": 1796702114987,
+          "x": null,
+          "y": null
+        },
+        {
+          "type": "change",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": null,
+          "at": 1796702114987,
+          "x": null,
+          "y": null
+        }
+      ],
+      "before": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [],
+        "selected": -1,
+        "text": {
+          "index": -1,
+          "value": "Mouse 64"
+        },
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-inline-text"
+      },
+      "after": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 400,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": null,
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-canvas"
+      }
+    },
+    {
+      "name": "RIGHT",
+      "selector": "#capture-canvas",
+      "posted": true,
+      "source": "User32",
+      "pid": 7424,
+      "events": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-canvas",
+          "target": "capture-canvas",
+          "key": "ArrowRight",
+          "at": 1796702115214,
+          "x": null,
+          "y": null
+        }
+      ],
+      "before": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 400,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": null,
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-canvas"
+      },
+      "after": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 401,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": null,
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-canvas"
+      }
+    },
+    {
+      "name": "PASTE",
+      "selector": "#capture-inline-text",
+      "posted": true,
+      "source": "User32",
+      "pid": 7424,
+      "events": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": "Control",
+          "at": 1796702116059,
+          "x": null,
+          "y": null
+        },
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": "v",
+          "at": 1796702116059,
+          "x": null,
+          "y": null
+        },
+        {
+          "type": "input",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": null,
+          "at": 1796702116062,
+          "x": null,
+          "y": null
+        }
+      ],
+      "before": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 401,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": {
+          "index": 0,
+          "value": "Mouse 64"
+        },
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-inline-text"
+      },
+      "after": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 401,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": {
+          "index": 0,
+          "value": "Mouse 64 edited"
+        },
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-inline-text"
+      }
+    },
+    {
+      "name": "ENTER",
+      "selector": "#capture-inline-text",
+      "posted": true,
+      "source": "User32",
+      "pid": 7424,
+      "events": [
+        {
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": "Enter",
+          "at": 1796702116282,
+          "x": null,
+          "y": null
+        },
+        {
+          "type": "change",
+          "trusted": true,
+          "matches": true,
+          "selector": "#capture-inline-text",
+          "target": "capture-inline-text",
+          "key": null,
+          "at": 1796702116283,
+          "x": null,
+          "y": null
+        }
+      ],
+      "before": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 401,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": {
+          "index": 0,
+          "value": "Mouse 64 edited"
+        },
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-inline-text"
+      },
+      "after": {
+        "open": true,
+        "mac": "true",
+        "tool": "text",
+        "width": 1600,
+        "height": 1000,
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 860
+        },
+        "canvas": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 800
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 46
+        },
+        "stage": {
+          "x": 0,
+          "y": 46,
+          "width": 1280,
+          "height": 814
+        },
+        "footer": "none",
+        "viewport": {
+          "width": 1280,
+          "height": 860
+        },
+        "ops": [
+          {
+            "tool": "text",
+            "color": "#32c76a",
+            "width": 3,
+            "font": 24,
+            "points": [
+              {
+                "x": 401,
+                "y": 350
+              }
+            ],
+            "text": "Mouse 64 edited",
+            "inline": true
+          }
+        ],
+        "selected": 0,
+        "text": null,
+        "picking": false,
+        "feedback": null,
+        "focused": "capture-canvas"
+      }
+    }
+  ],
+  "gestures": [
+    {
+      "from": {
+        "x": 327.2,
+        "y": 344.52
+      },
+      "to": {
+        "x": 351.2,
+        "y": 362.52
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "canvas": {
+        "x": 0,
+        "y": 53,
+        "width": 1280,
+        "height": 800
+      },
+      "bitmap": {
+        "width": 1600,
+        "height": 1000
+      },
+      "source": "User32",
+      "pid": 7424,
+      "posts": [
+        {
+          "point": {
+            "x": 327.2,
+            "y": 344.52
+          },
+          "phase": 0,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 331.2,
+            "y": 347.52
+          },
+          "phase": 1,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 335.2,
+            "y": 350.52
+          },
+          "phase": 1,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 339.2,
+            "y": 353.52
+          },
+          "phase": 1,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 343.2,
+            "y": 356.52
+          },
+          "phase": 1,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 347.2,
+            "y": 359.52
+          },
+          "phase": 1,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 351.2,
+            "y": 362.52
+          },
+          "phase": 1,
+          "posted": true
+        },
+        {
+          "point": {
+            "x": 351.2,
+            "y": 362.52
+          },
+          "phase": 2,
+          "posted": true
+        }
+      ],
+      "events": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 327,
+          "y": 345,
+          "pointerId": 1,
+          "at": 1796702116621
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 327,
+          "y": 345,
+          "pointerId": 1,
+          "at": 1796702116623
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 331,
+          "y": 348,
+          "pointerId": 1,
+          "at": 1796702116811
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 335,
+          "y": 351,
+          "pointerId": 1,
+          "at": 1796702116966
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 339,
+          "y": 354,
+          "pointerId": 1,
+          "at": 1796702117138
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 343,
+          "y": 357,
+          "pointerId": 1,
+          "at": 1796702117302
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 347,
+          "y": 360,
+          "pointerId": 1,
+          "at": 1796702117483
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 351,
+          "y": 363,
+          "pointerId": 1,
+          "at": 1796702117639
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 351,
+          "y": 363,
+          "pointerId": 1,
+          "at": 1796702117805
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 351,
+          "y": 363,
+          "pointerId": 1,
+          "at": 1796702117807
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "source": "User32",
+      "pid": 7424,
+      "bitmap": {
+        "x": 400,
+        "y": 350
+      },
+      "client": {
+        "x": 320,
+        "y": 333
+      },
+      "screen": {
+        "x": 320,
+        "y": 333
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": true,
+      "events": [
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 320,
+          "y": 333,
+          "pointerId": 1,
+          "at": 1796702114498
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 320,
+          "y": 333,
+          "pointerId": 1,
+          "at": 1796702114499
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": false,
+          "target": "capture-inline-text",
+          "x": 320,
+          "y": 333,
+          "pointerId": 1,
+          "at": 1796702114504
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "matches": false,
+          "target": "capture-inline-text",
+          "x": 320,
+          "y": 333,
+          "pointerId": 1,
+          "at": 1796702114504
+        }
+      ]
+    },
+    {
+      "source": "User32",
+      "pid": 7424,
+      "bitmap": {
+        "x": 409,
+        "y": 364.4
+      },
+      "client": {
+        "x": 327.2,
+        "y": 344.52
+      },
+      "screen": {
+        "x": 327,
+        "y": 345
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": true,
+      "events": [
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 327,
+          "y": 345,
+          "pointerId": 1,
+          "at": 1796702115559
+        },
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 327,
+          "y": 345,
+          "pointerId": 1,
+          "at": 1796702115560
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 327,
+          "y": 345,
+          "pointerId": 1,
+          "at": 1796702115561
+        }
+      ]
+    },
+    {
+      "source": "User32",
+      "pid": 7424,
+      "bitmap": {
+        "x": 1100,
+        "y": 700
+      },
+      "client": {
+        "x": 880,
+        "y": 613
+      },
+      "screen": {
+        "x": 880,
+        "y": 613
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": null,
+      "events": [
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 880,
+          "y": 613,
+          "pointerId": 1,
+          "at": 1796702118999
+        }
+      ]
+    },
+    {
+      "source": "User32",
+      "pid": 7424,
+      "bitmap": {
+        "x": 1100,
+        "y": 700
+      },
+      "client": {
+        "x": 880,
+        "y": 613
+      },
+      "screen": {
+        "x": 880,
+        "y": 613
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": true,
+      "events": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 880,
+          "y": 613,
+          "pointerId": 1,
+          "at": 1796702119457
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 880,
+          "y": 613,
+          "pointerId": 1,
+          "at": 1796702119466
+        }
+      ]
+    },
+    {
+      "source": "User32",
+      "pid": 7424,
+      "bitmap": {
+        "x": 700,
+        "y": 450
+      },
+      "client": {
+        "x": 560,
+        "y": 413
+      },
+      "screen": {
+        "x": 560,
+        "y": 413
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": null,
+      "events": [
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": false,
+          "target": "BUTTON",
+          "x": 57,
+          "y": 23,
+          "pointerId": 1,
+          "at": 1796702120431
+        },
+        {
+          "type": "pointermove",
+          "trusted": true,
+          "matches": true,
+          "target": "capture-canvas",
+          "x": 560,
+          "y": 413,
+          "pointerId": 1,
+          "at": 1796702120556
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "tools64-capture-inline-moved.png",
+      "size": 59664,
+      "sha256": "1b97e29cde4cbedf6bca9545a1a6eb7a8103ec74d0367fdaa5d9a7edc4009a94",
+      "width": 1280,
+      "height": 860,
+      "source": "installed shell WebContents.capturePage"
+    },
+    {
+      "name": "tools64-capture-eyedropper.png",
+      "size": 71405,
+      "sha256": "83d3ed4ba71db5a5399f15bb6f9c16dea6d3d2ac8a6d985849d71fbe394a3e35",
+      "width": 1280,
+      "height": 860,
+      "source": "installed shell WebContents.capturePage"
+    },
+    {
+      "name": "tools64-capture-fragment-lens.png",
+      "size": 65263,
+      "sha256": "377119896e04518e82db95eae80f694d3b285d2f90224475e57e585bee355802",
+      "width": 1280,
+      "height": 860,
+      "source": "installed shell WebContents.capturePage"
+    },
+    {
+      "name": "tools64-capture-copy-confirmed.png",
+      "size": 53750,
+      "sha256": "57cf4b77d6828b74a8f41c6faacd60c833de3c6aae4fe0cc910ceb106ecc2e1f",
+      "width": 1280,
+      "height": 860,
+      "source": "installed shell WebContents.capturePage"
+    }
+  ],
+  "files": [
+    {
+      "name": "tools64-capture-copied.png",
+      "size": 30507,
+      "sha256": "1c58db408806dd8881aa0bf509813ad03a51ab4c98ddbcb9b367eb966e795f1e",
+      "pixelsSha256": "b05c96ab4fc8e0b536b23f95dd50669d0e8a52d4cb121bc17bf6ce47ba33e473",
+      "width": 1600,
+      "height": 1000,
+      "source": "Electron clipboard.read after actual native Copy"
+    }
+  ],
+  "passed": true,
+  "before": {
+    "open": true,
+    "mac": "true",
+    "tool": "move",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [],
+    "selected": -1,
+    "text": null,
+    "picking": false,
+    "feedback": null,
+    "focused": "capture-canvas"
+  },
+  "inline": {
+    "open": true,
+    "mac": "true",
+    "tool": "text",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [],
+    "selected": -1,
+    "text": {
+      "index": -1,
+      "value": ""
+    },
+    "picking": false,
+    "feedback": null,
+    "focused": "capture-inline-text"
+  },
+  "created": {
+    "open": true,
+    "mac": "true",
+    "tool": "text",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [
+      {
+        "tool": "text",
+        "color": "#32c76a",
+        "width": 3,
+        "font": 24,
+        "points": [
+          {
+            "x": 400,
+            "y": 350
+          }
+        ],
+        "text": "Mouse 64",
+        "inline": true
+      }
+    ],
+    "selected": 0,
+    "text": null,
+    "picking": false,
+    "feedback": null,
+    "focused": "capture-canvas"
+  },
+  "nudged": {
+    "open": true,
+    "mac": "true",
+    "tool": "text",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [
+      {
+        "tool": "text",
+        "color": "#32c76a",
+        "width": 3,
+        "font": 24,
+        "points": [
+          {
+            "x": 401,
+            "y": 350
+          }
+        ],
+        "text": "Mouse 64",
+        "inline": true
+      }
+    ],
+    "selected": 0,
+    "text": null,
+    "picking": false,
+    "feedback": null,
+    "focused": "capture-canvas"
+  },
+  "selectAll": {
+    "source": "User32",
+    "posted": true,
+    "pid": 7424,
+    "nativeEvents": [
+      {
+        "type": "keyDown",
+        "key": "Control",
+        "code": "",
+        "meta": false,
+        "control": true,
+        "alt": false,
+        "shift": false
+      },
+      {
+        "type": "keyDown",
+        "key": "a",
+        "code": "",
+        "meta": false,
+        "control": true,
+        "alt": false,
+        "shift": false
+      }
+    ],
+    "selection": {
+      "focused": true,
+      "start": 0,
+      "end": 8,
+      "length": 8
+    }
+  },
+  "edited": {
+    "open": true,
+    "mac": "true",
+    "tool": "text",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [
+      {
+        "tool": "text",
+        "color": "#32c76a",
+        "width": 3,
+        "font": 24,
+        "points": [
+          {
+            "x": 401,
+            "y": 350
+          }
+        ],
+        "text": "Mouse 64 edited",
+        "inline": true
+      }
+    ],
+    "selected": 0,
+    "text": null,
+    "picking": false,
+    "feedback": null,
+    "focused": "capture-canvas"
+  },
+  "moved": {
+    "open": true,
+    "mac": "true",
+    "tool": "text",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [
+      {
+        "tool": "text",
+        "color": "#32c76a",
+        "width": 3,
+        "font": 24,
+        "points": [
+          {
+            "x": 431,
+            "y": 372.5
+          }
+        ],
+        "text": "Mouse 64 edited",
+        "inline": true
+      }
+    ],
+    "selected": 0,
+    "text": null,
+    "picking": false,
+    "feedback": null,
+    "focused": "capture-canvas"
+  },
+  "eyedropper": {
+    "x": 1100,
+    "y": 700,
+    "color": "#112928",
+    "expected": "#112928",
+    "rgb": [
+      17,
+      41,
+      40
+    ],
+    "smoothing": false,
+    "lensCanvas": {
+      "x": 917,
+      "y": 639,
+      "width": 132,
+      "height": 132
+    }
+  },
+  "chosenColor": "#112928",
+  "favorites": [
+    "#112928",
+    "#32c76a",
+    "#ee364b",
+    "#ffd43b",
+    "#3185ff",
+    "#b270ff",
+    "#ffffff",
+    "#111111",
+    "#ff9838"
+  ],
+  "cropLens": {
+    "hidden": false,
+    "color": "#aebf28",
+    "x": 700,
+    "y": 450
+  },
+  "feedback": {
+    "text": "OK · Скопировано",
+    "width": 238.84375,
+    "height": 161,
+    "icon": 76,
+    "x": 640,
+    "y": 453
+  },
+  "copyMatchesOriginal": true,
+  "after": {
+    "open": true,
+    "mac": "true",
+    "tool": "arrow",
+    "width": 1600,
+    "height": 1000,
+    "dialog": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 860
+    },
+    "canvas": {
+      "x": 0,
+      "y": 53,
+      "width": 1280,
+      "height": 800
+    },
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 46
+    },
+    "stage": {
+      "x": 0,
+      "y": 46,
+      "width": 1280,
+      "height": 814
+    },
+    "footer": "none",
+    "viewport": {
+      "width": 1280,
+      "height": 860
+    },
+    "ops": [],
+    "selected": -1,
+    "text": null,
+    "picking": false,
+    "feedback": "copy",
+    "focused": "capture-all"
+  }
+}

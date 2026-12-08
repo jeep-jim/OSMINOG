@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "kind": "source35-complete-original-failure-diagnostic-checkpoint",
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "run": 47977373021,
+  "attempt": 1,
+  "job": 147180928269,
+  "parentOriginalTerminalCheckpoint": "900f59a104124d7341fef6e606159c8ea7a57c15",
+  "wholeRunResult": "FAILURE",
+  "wholeSourceAccepted": false,
+  "publicationTriggered": false,
+  "archive": {
+    "id": 16132368023,
+    "size": 149221615,
+    "sha256": "ec05988db6f2193e1609c2cf7ff820c4dd125b5c581659d2d982d1e71bbe09a6",
+    "downloads": 1,
+    "allMemberHashesAndCRCVerified": true,
+    "memberCount": 1199,
+    "totalMemberBytes": 236951832,
+    "finalApiUnchanged": true
+  },
+  "findings": [
+    "Actual own enabled native modal completes and preserves original image/file; one full unchanged validate_inputs call passes on unmodified raw35.",
+    "The same run later fails on first actual ordinary typed g because its recorded DOM code is empty; trusted four-event sequence and resulting character are present.",
+    "Following capture Ctrl+A original raw is preserved for separate paired-reader diagnosis; no subsequent full phase/native65 success inferred.",
+    "Fixes are prepared for current65. Frozen64 publication remains prohibited/NOT_READY; no further64 CI is activated by this checkpoint."
+  ],
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source35-failure/inventory.json",
+      "size": 229867,
+      "sha256": "49f69322307e13ae73f8d7ed476a15c28b486201739b14f106e08b37d38ffe1d"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/root-observation.json",
+      "size": 9091,
+      "sha256": "4417df3346466ae9668e03fccc64da8b777ceb38d86da7fef1b3faef6eac0508"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/inspect-source35-archive.py",
+      "size": 3922,
+      "sha256": "5e61afb85161beaf236153390b6303d4d97a3f7085e4d3b6d44e96d16206f9b8"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/observe-source35-failure.py",
+      "size": 5992,
+      "sha256": "02b64d9926ff821976b7b3941475346f67be659b16ba50e69415fcf3edc65abb"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/mouse-660-avatar-prompt-7424.json",
+      "size": 6442,
+      "sha256": "48b201f4e9cfa15eab72c87a05e0fe17b267bf546bfbabf1831095b8e930b062"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/notebook-fixture.json",
+      "size": 714,
+      "sha256": "3b15ad4346cfb011f54ca009ede1aae4a264b493912b5bde38b7cc8cdc4701e7"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/notebook-summary.json",
+      "size": 226789,
+      "sha256": "2555739ed75c1728e95d35ae8b192fd3caf59686f420e585b96ce7de1af9ed15"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/notebook-write.json",
+      "size": 564817,
+      "sha256": "89b236d6fb7bdbbe68069a5601afe4db04af8ad2d90bf88c5001680ef8b67fde"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/package-inspection.json",
+      "size": 103847,
+      "sha256": "5c15d288002992f16fb809b9f004b5857a0f7b53322eda7d0f9f29f52df5ee5c"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/tools64-capture.json",
+      "size": 135580,
+      "sha256": "a01fee4c70dcc9256ddfa2ae0696c60e169ce2c3a391d12e32f41f13148f48c5"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/notebook-write.log",
+      "size": 1577,
+      "sha256": "962055b2ed0ae8e5fc2f1007fb5408c7ec5352123cd2cbddeb4f8a4590070414"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook.log",
+      "size": 2843,
+      "sha256": "889e8df8638f47828ff676fdefef7ef19261a7d793cf5996b1ff64d828f5c780"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/summary.json",
+      "size": 477242,
+      "sha256": "15309547a8c5ca10b7c4a995d0401eef44d8471c09d2022567b8f24a4dd61d0f"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/archive-execution.json",
+      "size": 7663,
+      "sha256": "06b2c7b43828879483f23787b5b59f84274f1ad828723e6b4d85cb0e2fdb70ed"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/focused-reader-execution.json",
+      "size": 712,
+      "sha256": "e5b9f4644343af015b1261a1b27a7e5151d2cf1f28f6c1d36081c247208d71dd"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/artifacts-final-original.json",
+      "size": 2168,
+      "sha256": "768152c1fa9c51d6072c140182f708dcfbdd324aea10ba96986c62e93dcf48ec"
+    },
+    {
+      "path": "docs/desktop/evidence/source35-failure/exact-source-reader.json",
+      "size": 271,
+      "sha256": "0dc9693d183a214548c0ef9df1b52ed1897c15fad0275d021bdea812c6871a8e"
+    }
+  ],
+  "binary": {
+    "path": "docs/desktop/evidence/source35-failure/raw/mouse64-native/notebook/notebook-write-failure.png",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "119626af294b36a4785bd363ac2f566d540b409f",
+    "size": 34775,
+    "sha256": "5c6d74d314ba9692d1bd62fb3e245af8544fbb33e78520ba5a326c85dae117c1",
+    "kind": "Original failure shell capture; not a native-dialog or physical-device acceptance proof"
+  }
+}

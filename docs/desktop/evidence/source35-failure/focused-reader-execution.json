@@ -1,0 +1,7 @@
+{
+  "chunk_id": "c26877",
+  "wall_time_seconds": 0.002205438,
+  "exit_code": 0,
+  "original_token_count": 134,
+  "output": "{\"focusedOriginalInputs\": \"PASS\", \"pid\": 7424, \"modalCount\": 1, \"failure\": \"Expected values to be strictly equal:\\n\\n'' !== 'KeyG'\\n\", \"typingEvents\": [\"keydown\", \"beforeinput\", \"input\", \"keyup\"], \"artifact\": {\"id\": 16132368023, \"size\": 149221615, \"sha256\": \"ec05988db6f2193e1609c2cf7ff820c4dd125b5c581659d2d982d1e71bbe09a6\"}, \"rootObservation\": {\"path\": \"/workspace/scratch/45f4a6378df3/mouse64-root/source35-archive/root-observation.json\", \"bytes\": 9091, \"sha256\": \"4417df3346466ae9668e03fccc64da8b777ceb38d86da7fef1b3faef6eac0508\"}}\n"
+}

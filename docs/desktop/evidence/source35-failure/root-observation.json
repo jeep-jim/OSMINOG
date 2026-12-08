@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "kind": "source35-root-original-failure-observation",
+  "createdAtUTC": "2026-12-08T04:06:18.227930+00:00",
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "run": 47977373021,
+  "attempt": 1,
+  "job": 147180928269,
+  "originalsDurableBeforeDiagnosis": "900f59a104124d7341fef6e606159c8ea7a57c15",
+  "wholeRunResult": "FAILURE",
+  "sourceAccepted": false,
+  "originalTerminalFetches": 1,
+  "archiveDownloads": 1,
+  "archive": {
+    "id": 16132368023,
+    "size": 149221615,
+    "sha256": "ec05988db6f2193e1609c2cf7ff820c4dd125b5c581659d2d982d1e71bbe09a6"
+  },
+  "wholeZipVerified": true,
+  "allMemberHashesAndCRCVerified": true,
+  "memberCount": 1199,
+  "totalMemberBytes": 236951832,
+  "allSelectedOriginalsRehashed": 42,
+  "reader": {
+    "path": "/tmp/mouse64-source35-native-dialog/tools/mouse664-windows-notebook-evidence.py",
+    "bytes": 61035,
+    "sha256": "3e6bdc018bdf3f445badd91f44c0e88e58cde5533981094e30e2994c794ae322"
+  },
+  "raw": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse64-root/source35-archive/raw/mouse64-native/notebook/notebook-write.json",
+    "bytes": 564817,
+    "sha256": "89b236d6fb7bdbbe68069a5601afe4db04af8ad2d90bf88c5001680ef8b67fde"
+  },
+  "focusedOriginalReaderExecution": {
+    "function": "validate_inputs(facts, write)",
+    "inputUnmodified": true,
+    "executions": 1,
+    "result": "PASS",
+    "elapsedSeconds": 0.00024667600155225955,
+    "python": "3.12.16",
+    "scope": "Original observed notebook click/key/gesture/dialog input contracts only; not full failed notebook acceptance"
+  },
+  "modal": {
+    "count": 1,
+    "ownPid": 7424,
+    "observedEnabledButtons": 2,
+    "chosen": {
+      "title": "Удалить локальные копии",
+      "pid": 7424,
+      "enabled": true,
+      "windowTitle": "Mouse",
+      "window": 6684730,
+      "handle": 6357668,
+      "bounds": {
+        "x": 414,
+        "y": 455,
+        "width": 478,
+        "height": 41
+      },
+      "source": "User32",
+      "nativePhysicalBounds": {
+        "x": 414,
+        "y": 455,
+        "width": 478,
+        "height": 41
+      }
+    },
+    "posted": true,
+    "deletedCopyId": "bfcc63b6-bb1c-40ed-b4b2-b5e1aca36310",
+    "originalFileSizeAndSha256Preserved": true,
+    "originalPixelsSha256Preserved": true
+  },
+  "failure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n\n'' !== 'KeyG'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'' !== 'KeyG'\n\n    at validateCharacter (D:\\a\\_temp\\Проверка Mouse Browser 0bdfdb6fd27a\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-input-typing-smoke.cjs:84:100)\n    at typingSmoke (D:\\a\\_temp\\Проверка Mouse Browser 0bdfdb6fd27a\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-input-typing-smoke.cjs:125:136)\n    at async inputAnchorSmoke (D:\\a\\_temp\\Проверка Mouse Browser 0bdfdb6fd27a\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-input-smoke.cjs:167:51)\n    at async notebookSmoke (D:\\a\\_temp\\Проверка Mouse Browser 0bdfdb6fd27a\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:151:34)\n    at async D:\\a\\_temp\\Проверка Mouse Browser 0bdfdb6fd27a\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:412:105"
+  },
+  "typingObservation": {
+    "theme": "dark",
+    "kind": "textarea",
+    "selector": "#typing-control",
+    "inputSource": {
+      "available": true,
+      "platform": "win32",
+      "currentId": "win:0000000004090409",
+      "layouts": [
+        {
+          "id": "win:0000000004090409",
+          "label": "English (United States) (0000000004090409)",
+          "language": "en-US",
+          "active": true
+        }
+      ],
+      "reason": ""
+    },
+    "completeOriginalStep": {
+      "index": 0,
+      "character": "g",
+      "expected": "g",
+      "pid": 7424,
+      "webContentsId": 3,
+      "source": "User32",
+      "startedAt": 1796702127784,
+      "before": {
+        "selector": "#typing-control",
+        "value": "",
+        "focused": true,
+        "rect": {
+          "x": 24,
+          "y": 340,
+          "width": 589,
+          "height": 56
+        },
+        "viewport": {
+          "width": 637,
+          "height": 752
+        },
+        "url": "http://127.0.0.1:60488/owned-profile",
+        "timeOrigin": 1796702098849.4,
+        "scrollX": 0,
+        "scrollY": 0,
+        "nestedScroll": 0,
+        "paint": [
+          {
+            "background": "rgb(255, 255, 255)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "filter": "none",
+            "backdropFilter": "none",
+            "mixBlendMode": "normal"
+          },
+          {
+            "background": "rgb(237, 241, 247)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "filter": "none",
+            "backdropFilter": "none",
+            "mixBlendMode": "normal"
+          },
+          {
+            "background": "rgb(237, 241, 247)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "filter": "none",
+            "backdropFilter": "none",
+            "mixBlendMode": "normal"
+          }
+        ]
+      },
+      "focused": true,
+      "posted": true,
+      "events": [
+        {
+          "at": 1796702127925,
+          "type": "keydown",
+          "trusted": true,
+          "matches": true,
+          "data": null,
+          "key": "g",
+          "code": "",
+          "inputType": null,
+          "isComposing": false,
+          "meta": false,
+          "control": false,
+          "alt": false,
+          "shift": false,
+          "value": "",
+          "focused": true
+        },
+        {
+          "at": 1796702127925,
+          "type": "beforeinput",
+          "trusted": true,
+          "matches": true,
+          "data": "g",
+          "key": null,
+          "code": null,
+          "inputType": "insertText",
+          "isComposing": false,
+          "meta": false,
+          "control": false,
+          "alt": false,
+          "shift": false,
+          "value": "",
+          "focused": true
+        },
+        {
+          "at": 1796702127926,
+          "type": "input",
+          "trusted": true,
+          "matches": true,
+          "data": "g",
+          "key": null,
+          "code": null,
+          "inputType": "insertText",
+          "isComposing": false,
+          "meta": false,
+          "control": false,
+          "alt": false,
+          "shift": false,
+          "value": "g",
+          "focused": true
+        },
+        {
+          "at": 1796702127926,
+          "type": "keyup",
+          "trusted": true,
+          "matches": true,
+          "data": null,
+          "key": "g",
+          "code": "",
+          "inputType": null,
+          "isComposing": false,
+          "meta": false,
+          "control": false,
+          "alt": false,
+          "shift": false,
+          "value": "g",
+          "focused": true
+        }
+      ],
+      "after": {
+        "selector": "#typing-control",
+        "value": "g",
+        "focused": true,
+        "rect": {
+          "x": 24,
+          "y": 340,
+          "width": 589,
+          "height": 56
+        },
+        "viewport": {
+          "width": 637,
+          "height": 752
+        },
+        "url": "http://127.0.0.1:60488/owned-profile",
+        "timeOrigin": 1796702098849.4,
+        "scrollX": 0,
+        "scrollY": 0,
+        "nestedScroll": 0,
+        "paint": [
+          {
+            "background": "rgb(255, 255, 255)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "filter": "none",
+            "backdropFilter": "none",
+            "mixBlendMode": "normal"
+          },
+          {
+            "background": "rgb(237, 241, 247)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "filter": "none",
+            "backdropFilter": "none",
+            "mixBlendMode": "normal"
+          },
+          {
+            "background": "rgb(237, 241, 247)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "filter": "none",
+            "backdropFilter": "none",
+            "mixBlendMode": "normal"
+          }
+        ]
+      },
+      "completedAt": 1796702127971
+    },
+    "note": "Only the first actual character is recorded. No subsequent typing result or Windows65 native proof is inferred."
+  },
+  "limitations": [
+    "This invokes one unchanged reader function on previously measured source35 bytes; no native process or input is replayed.",
+    "The native full run remains failed at a later typed-character validator.",
+    "The original failure and version64 identity are not relabeled as accepted65 proof.",
+    "No source/CI/ref/publication changes are made by this script."
+  ]
+}
