@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "version": "6.0.64",
+  "ok": true,
+  "platform": "win32",
+  "arch": "x64",
+  "processes": {
+    "writePid": 2528,
+    "readPid": 7976
+  },
+  "nativeCaptures": [
+    "mouse-643-chrome-rounded-light.png",
+    "mouse-643-chrome-rounded-dark.png",
+    "mouse-643-chrome-square-light.png",
+    "mouse-643-traffic-light.png",
+    "mouse-643-chrome-square-dark.png",
+    "mouse-643-traffic-dark.png",
+    "mouse-643-address-pages.png",
+    "mouse-643-search-light.png",
+    "mouse-643-search-dark.png",
+    "mouse-643-restored.png"
+  ],
+  "checks": [
+    "native643-windows-chrome-and-tab-shapes",
+    "native643-search-suggestions-and-address-tools",
+    "native643-real-page-theme-and-restart"
+  ],
+  "externalSearchProviderVerified": false,
+  "physicalUserDeviceVerified": false,
+  "artifacts": [
+    {
+      "file": "mouse-643-address-pages-display.png",
+      "bytes": 282576,
+      "sha256": "7d3ce0f85f915edaf821ea8c51191c9a84418ca89b99c6c2e1f1e2e853ade99f"
+    },
+    {
+      "file": "mouse-643-address-pages-shell-reference.png",
+      "bytes": 105333,
+      "sha256": "5316e2ddedb185a2f7dab98070a9166147f7262e786de9232912403ed8e50e56"
+    },
+    {
+      "file": "mouse-643-address-pages.png",
+      "bytes": 89755,
+      "sha256": "df84164757a8ecdc41b7940d58c73bfcd9e6fffb085ac253dacd6a2680c4ca6e"
+    },
+    {
+      "file": "mouse-643-chrome-rounded-dark-display.png",
+      "bytes": 226531,
+      "sha256": "35d510477c7a8e354d363dfcfd153745064a59d0cbf5da30d6ebe9de7defb981"
+    },
+    {
+      "file": "mouse-643-chrome-rounded-dark-shell-reference.png",
+      "bytes": 44576,
+      "sha256": "cc16ba0593109e708e4bc66544a7ca0fc1e3d69fe88100dba43a6874ffee7aa0"
+    },
+    {
+      "file": "mouse-643-chrome-rounded-dark.png",
+      "bytes": 33233,
+      "sha256": "b0a9c859edc4b5f3ce053f8aeed2e578b95482884f5e8d5edc19887ff9f8e33e"
+    },
+    {
+      "file": "mouse-643-chrome-rounded-light-display.png",
+      "bytes": 224364,
+      "sha256": "69034791fc55835a09cc4b7e99be99532a9a343f021557b295c3241d4ceb6cb5"
+    },
+    {
+      "file": "mouse-643-chrome-rounded-light-shell-reference.png",
+      "bytes": 42704,
+      "sha256": "1738584950d98554a1edd1d7d5d6ba3cb76ba89c1752bbb3b0aee399683ae96c"
+    },
+    {
+      "file": "mouse-643-chrome-rounded-light.png",
+      "bytes": 30769,
+      "sha256": "9cc3e3d44ca58854083d58c1a5ffb52eb921b12d872a6cc64278b30bad6c0a41"
+    },
+    {
+      "file": "mouse-643-chrome-square-dark-display.png",
+      "bytes": 225876,
+      "sha256": "cdab7144f6bcab5852b5214a9f0ed7eee54faec76392eb0690cbac1aeba775a6"
+    },
+    {
+      "file": "mouse-643-chrome-square-dark-shell-reference.png",
+      "bytes": 45209,
+      "sha256": "05a2ee62d503c819eb47c12ba199ecd6886af48ac7ae05407305432c2ab7ba1a"
+    },
+    {
+      "file": "mouse-643-chrome-square-dark.png",
+      "bytes": 32778,
+      "sha256": "7337d40c9fdb280f0107f53ad063237ef6eceb72b469e5bf4fb601b688ef5da8"
+    },
+    {
+      "file": "mouse-643-chrome-square-light-display.png",
+      "bytes": 223904,
+      "sha256": "7051f4ffb42bd8fdb92cc568adead5fd5d04471a4ec58cc19705f0ce3b834934"
+    },
+    {
+      "file": "mouse-643-chrome-square-light-shell-reference.png",
+      "bytes": 41381,
+      "sha256": "61c3a388d373eb679bfa77164667a5bb8dd132c688bb4b42e22dc51e78cd9a74"
+    },
+    {
+      "file": "mouse-643-chrome-square-light.png",
+      "bytes": 30394,
+      "sha256": "e9b70b2a5ed5a1769a50fa0c341f21e5781b024f466da3df65581d85815fab18"
+    },
+    {
+      "file": "mouse-643-polish-processes.json",
+      "bytes": 1416,
+      "sha256": "f7cf27e54bfa10eeffaa52939972a04f9d108aa13550b7039ce260a20c42e0ae"
+    },
+    {
+      "file": "mouse-643-polish-read.log",
+      "bytes": 3236,
+      "sha256": "c00ebfc2991dcd8b21afda6cf032bc9bb51cd8fad8d3d0a9d939de85c75f240b"
+    },
+    {
+      "file": "mouse-643-polish-write.json",
+      "bytes": 444053,
+      "sha256": "d362cab2e3629630a95ef7e902728746433b59d6b75cfd80bc15c3719dccbbe3"
+    },
+    {
+      "file": "mouse-643-polish-write.log",
+      "bytes": 6353,
+      "sha256": "b9a435427be5b190234675cffcc58653caa3674856984fa54730c2d84883348e"
+    },
+    {
+      "file": "mouse-643-polish.json",
+      "bytes": 483902,
+      "sha256": "474cae42fc759b6f3a19f415ead4526520199b79f45615a61338006d8bf758e9"
+    },
+    {
+      "file": "mouse-643-restored-display.png",
+      "bytes": 224452,
+      "sha256": "17652e9e0e9995f8b52ff1e1ade72b4f348bfe21687fd73b6180f47fabfdbda2"
+    },
+    {
+      "file": "mouse-643-restored-shell-reference.png",
+      "bytes": 42708,
+      "sha256": "cdcd212d28d4038c52e499a6bb1357e304f10282556052681f430a65e338d88e"
+    },
+    {
+      "file": "mouse-643-restored.png",
+      "bytes": 30860,
+      "sha256": "526cf7a79fe847707ec4b63d8826bc6b0dbd2bcb1945dab42edd1c7d1a4ce57f"
+    },
+    {
+      "file": "mouse-643-search-dark-display.png",
+      "bytes": 758230,
+      "sha256": "bf8096fb719fec00bc730297888ab6cdba9c850496d27186e49537948c087291"
+    },
+    {
+      "file": "mouse-643-search-dark-shell-reference.png",
+      "bytes": 753720,
+      "sha256": "2af19267b0f4c9336d0d1170a56484226e43136cd81767398b154eb1242f1953"
+    },
+    {
+      "file": "mouse-643-search-dark.png",
+      "bytes": 546631,
+      "sha256": "e57167e25d75d05456ac24e4c4cd8a8a65ef23c24007172cc12b8b7a489b7d21"
+    },
+    {
+      "file": "mouse-643-search-light-display.png",
+      "bytes": 746323,
+      "sha256": "cc8acd1406de0b2e0cfe9a494c1e081beeee0538e759df8c4c9995adb3afad18"
+    },
+    {
+      "file": "mouse-643-search-light-shell-reference.png",
+      "bytes": 738123,
+      "sha256": "82cd28ad842ff05674686a1e3d97142399fd6bb80beaeed0272edea16eca9b94"
+    },
+    {
+      "file": "mouse-643-search-light.png",
+      "bytes": 535262,
+      "sha256": "64f924dfad7bfd3d67617f5c7ec948ea4df82bf29bcfa3dd3c59e4373abe760e"
+    },
+    {
+      "file": "mouse-643-traffic-dark-display.png",
+      "bytes": 225910,
+      "sha256": "cf42d931da4964da93b37351f7b193a8930ca13ba6d2fba2debd6c09a481f52c"
+    },
+    {
+      "file": "mouse-643-traffic-dark-shell-reference.png",
+      "bytes": 45306,
+      "sha256": "59caa6f39e6429ea37a7f753df48c8939ea09caf807634317f553938727b6e2f"
+    },
+    {
+      "file": "mouse-643-traffic-dark.png",
+      "bytes": 32696,
+      "sha256": "09882641de3b230590ff665ee45660da11cf21311d7569f4e737460ee563f494"
+    },
+    {
+      "file": "mouse-643-traffic-light-display.png",
+      "bytes": 223944,
+      "sha256": "5328ba8806d8e134df4773a4e604a0d73723eba2117a21f6ea3fc5d30aa00dbf"
+    },
+    {
+      "file": "mouse-643-traffic-light-shell-reference.png",
+      "bytes": 41486,
+      "sha256": "886b84045341e26e2dbec9dc7a94eda4af5af8155b5ab0f7b8d8b6735a559c53"
+    },
+    {
+      "file": "mouse-643-traffic-light.png",
+      "bytes": 30446,
+      "sha256": "4bcd1d8f76e316e814b7a7646914d95c32dad3c183c4bcc6ec7dcd602cdfe118"
+    }
+  ]
+}

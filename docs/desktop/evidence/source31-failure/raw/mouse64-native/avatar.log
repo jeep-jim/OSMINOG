@@ -1,0 +1,38 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:5636) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:5636) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:5636) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 5636
+MOUSE_660_AVATAR_NATIVE_WRITE_PASS
+MOUSE_EXIT_SAVED
+MOUSE_WINDOW_CLOSED
+MOUSE_APP_QUIT
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser bf80cce8e522\Установленная копия x64\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Проверка Mouse Browser bf80cce8e522\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser bf80cce8e522\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+
+
+(node:8708) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:8708) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:8708) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 8708
+MOUSE_660_AVATAR_NATIVE_READ_PASS
+MOUSE_EXIT_SAVED
+MOUSE_WINDOW_CLOSED
+MOUSE_APP_QUIT
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Проверка Mouse Browser bf80cce8e522\Установленная копия x64\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Проверка Mouse Browser bf80cce8e522\Установленная копия x64\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Проверка Mouse Browser bf80cce8e522\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+
+MOUSE_664_WINDOWS_AVATAR_PASS

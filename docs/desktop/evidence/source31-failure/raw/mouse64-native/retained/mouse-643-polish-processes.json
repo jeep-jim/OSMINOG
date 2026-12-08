@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "executable": "D:\\a\\_temp\\\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 Mouse Browser bf80cce8e522\\\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u0430\u044f \u043a\u043e\u043f\u0438\u044f x64\\Mouse Browser.exe",
+  "executableSha256": "c64ddfb6f7180b18c92fed49aadbe1159d76b2e3cac7b7c3633a6a990c352855",
+  "profile": "D:\\a\\_temp\\Mouse645 native 323qxc7e\\Chrome and search profile",
+  "write": {
+    "pid": 2528,
+    "exitCode": 0,
+    "elapsedMs": 31172,
+    "log": "mouse-643-polish-write.log",
+    "logSha256": "b9a435427be5b190234675cffcc58653caa3674856984fa54730c2d84883348e",
+    "requiredMarkers": [
+      "MOUSE_643_POLISH_WRITE_PASS"
+    ],
+    "report": "mouse-643-polish-write.json",
+    "reportSha256": "d362cab2e3629630a95ef7e902728746433b59d6b75cfd80bc15c3719dccbbe3"
+  },
+  "read": {
+    "pid": 7976,
+    "exitCode": 0,
+    "elapsedMs": 2328,
+    "log": "mouse-643-polish-read.log",
+    "logSha256": "c00ebfc2991dcd8b21afda6cf032bc9bb51cd8fad8d3d0a9d939de85c75f240b",
+    "requiredMarkers": [
+      "MOUSE_643_POLISH_NATIVE_PASS"
+    ],
+    "report": "mouse-643-polish.json",
+    "reportSha256": "474cae42fc759b6f3a19f415ead4526520199b79f45615a61338006d8bf758e9"
+  },
+  "reportSha256": "474cae42fc759b6f3a19f415ead4526520199b79f45615a61338006d8bf758e9"
+}

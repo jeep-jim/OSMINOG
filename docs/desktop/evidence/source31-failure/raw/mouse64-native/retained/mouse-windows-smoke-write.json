@@ -1,0 +1,1557 @@
+{
+  "ok": true,
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "mode": "write",
+  "pid": 5336,
+  "checks": {
+    "identityFlash645": {
+      "ok": true,
+      "elapsedMs": 345
+    },
+    "nativePages": {
+      "ok": true,
+      "elapsedMs": 4780
+    },
+    "fiveDesktops": {
+      "ok": true,
+      "elapsedMs": 1293
+    },
+    "windowControls": {
+      "ok": true,
+      "elapsedMs": 982
+    },
+    "shortcuts": {
+      "ok": true,
+      "elapsedMs": 1734
+    },
+    "footer632": {
+      "ok": true,
+      "elapsedMs": 9364
+    },
+    "documents": {
+      "ok": true,
+      "elapsedMs": 45304
+    },
+    "search": {
+      "ok": true,
+      "elapsedMs": 20627
+    },
+    "metadataWorkload": {
+      "ok": true,
+      "elapsedMs": 2445
+    },
+    "perPaneProgress": {
+      "ok": true,
+      "elapsedMs": 15888
+    },
+    "downloadAndCaptureFeedback": {
+      "ok": true,
+      "elapsedMs": 14124
+    },
+    "noraForeground": {
+      "ok": true,
+      "elapsedMs": 9849
+    },
+    "629UIAndScrollbars": {
+      "ok": true,
+      "elapsedMs": 8068
+    },
+    "noraMotionPaletteAndWheel": {
+      "ok": true,
+      "elapsedMs": 56869
+    },
+    "pageWheelNavigation": {
+      "ok": true,
+      "elapsedMs": 7510
+    },
+    "privacy": {
+      "ok": true,
+      "elapsedMs": 4841
+    },
+    "profileWrite": {
+      "ok": true,
+      "elapsedMs": 261
+    }
+  },
+  "physicalTrackpadVerified": false,
+  "liveExternalAccountsVerified": false,
+  "mouse645": {
+    "installed": true,
+    "version": "6.0.64",
+    "pinnedIssuer": true,
+    "guestWithoutRegistration": true,
+    "profileIsolated": true,
+    "flashNativePanel": true,
+    "sandbox": true,
+    "directStun": true
+  },
+  "linkInputAttempts": [
+    {
+      "selector": "#next",
+      "source": "User32",
+      "action": "intercepted-link",
+      "pid": 5336,
+      "at": 1796693982232,
+      "evidence": "Trusted pointerdown on the exact anchor before isolated click interception",
+      "tabId": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+      "webContentsId": 10,
+      "stage": "complete",
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": "next",
+          "href": "http://localhost:56630/second",
+          "matches": true,
+          "trusted": true,
+          "isTrusted": true,
+          "button": 0,
+          "pointerType": "mouse",
+          "at": 1796693982479,
+          "x": 48,
+          "y": 179
+        }
+      ],
+      "deliveryAttempts": [
+        {
+          "selector": "#next",
+          "point": {
+            "x": 48,
+            "y": 253
+          },
+          "tabId": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+          "webContentsId": 10,
+          "hit": {
+            "ready": true,
+            "x": 48,
+            "y": 179
+          },
+          "factor": 1,
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1320,
+            "height": 860
+          },
+          "pageBounds": {
+            "x": 0,
+            "y": 74,
+            "width": 438,
+            "height": 359
+          },
+          "before": {
+            "at": 1796693982261,
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 726,
+                "y": 719
+              },
+              "focus": {
+                "window": true,
+                "shell": false,
+                "guest": true,
+                "webContentsId": 10
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            }
+          },
+          "posted": {
+            "at": 1796693982462,
+            "result": true,
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 48,
+                "y": 253
+              },
+              "focus": {
+                "window": true,
+                "shell": false,
+                "guest": true,
+                "webContentsId": 10
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            }
+          },
+          "poll": {
+            "at": 1796693982515,
+            "events": [
+              {
+                "type": "pointerdown",
+                "id": "next",
+                "href": "http://localhost:56630/second",
+                "matches": true,
+                "trusted": true,
+                "isTrusted": true,
+                "button": 0,
+                "pointerType": "mouse",
+                "at": 1796693982479,
+                "x": 48,
+                "y": 179
+              }
+            ]
+          }
+        }
+      ],
+      "focusReadiness": {
+        "windowFocused": true
+      },
+      "preparation": {
+        "startedAt": 3982.7119,
+        "deadlineAt": 13982.7119,
+        "budgetMs": 10000,
+        "samples": [
+          {
+            "at": 3985.1756,
+            "phase": "visible native target",
+            "dom": {
+              "hit": {
+                "ready": true,
+                "x": 48,
+                "y": 179
+              },
+              "focused": false,
+              "visible": true,
+              "viewport": {
+                "width": 438,
+                "height": 359
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "timeOrigin": 1796693982112.6,
+              "anchor": {
+                "id": "next",
+                "href": "http://localhost:56630/second",
+                "connected": true
+              }
+            },
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 726,
+                "y": 719
+              },
+              "focus": {
+                "window": true,
+                "shell": true,
+                "guest": false,
+                "webContentsId": 2
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            },
+            "factor": 1,
+            "ready": true
+          },
+          {
+            "at": 4010.276,
+            "phase": "focused native target",
+            "dom": {
+              "hit": {
+                "ready": true,
+                "x": 48,
+                "y": 179
+              },
+              "focused": true,
+              "visible": true,
+              "viewport": {
+                "width": 438,
+                "height": 359
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "timeOrigin": 1796693982112.6,
+              "anchor": {
+                "id": "next",
+                "href": "http://localhost:56630/second",
+                "connected": true
+              }
+            },
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 726,
+                "y": 719
+              },
+              "focus": {
+                "window": true,
+                "shell": false,
+                "guest": true,
+                "webContentsId": 10
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            },
+            "factor": 1,
+            "ready": true
+          }
+        ],
+        "sampleCount": 2,
+        "droppedSamples": 0,
+        "latest": {
+          "at": 4010.276,
+          "phase": "focused native target",
+          "dom": {
+            "hit": {
+              "ready": true,
+              "x": 48,
+              "y": 179
+            },
+            "focused": true,
+            "visible": true,
+            "viewport": {
+              "width": 438,
+              "height": 359
+            },
+            "url": "http://127.0.0.1:56630/first",
+            "timeOrigin": 1796693982112.6,
+            "anchor": {
+              "id": "next",
+              "href": "http://localhost:56630/second",
+              "connected": true
+            }
+          },
+          "native": {
+            "windowBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 860
+            },
+            "contentBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 860
+            },
+            "cursor": {
+              "x": 726,
+              "y": 719
+            },
+            "focus": {
+              "window": true,
+              "shell": false,
+              "guest": true,
+              "webContentsId": 10
+            },
+            "native": {
+              "cachedBounds": {
+                "x": 0,
+                "y": 74,
+                "width": 438,
+                "height": 359
+              },
+              "viewBounds": {
+                "x": 0,
+                "y": 74,
+                "width": 438,
+                "height": 359
+              },
+              "parentBounds": null,
+              "visible": true,
+              "parentVisible": true,
+              "cachedVisible": true,
+              "attached": true
+            },
+            "url": "http://127.0.0.1:56630/first",
+            "loading": false,
+            "windowVisible": true,
+            "appActive": true
+          },
+          "factor": 1,
+          "ready": true
+        },
+        "focusRequestedAt": 3985.7177,
+        "preparedAt": 4010.3473
+      },
+      "hit": {
+        "ready": true,
+        "x": 48,
+        "y": 179
+      },
+      "factor": 1,
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1320,
+        "height": 860
+      },
+      "pageBounds": {
+        "x": 0,
+        "y": 74,
+        "width": 438,
+        "height": 359
+      },
+      "point": {
+        "x": 48,
+        "y": 253
+      },
+      "observedEvents": [
+        {
+          "type": "pointerdown",
+          "id": "next",
+          "href": "http://localhost:56630/second",
+          "matches": true,
+          "trusted": true,
+          "isTrusted": true,
+          "button": 0,
+          "pointerType": "mouse",
+          "at": 1796693982479,
+          "x": 48,
+          "y": 179
+        }
+      ],
+      "droppedEvents": 0
+    }
+  ],
+  "navigation": {
+    "id": "57a647fc-f700-4f23-a521-058de67297e0",
+    "link": {
+      "selector": "#next",
+      "source": "User32",
+      "action": "intercepted-link",
+      "pid": 5336,
+      "at": 1796693982232,
+      "evidence": "Trusted pointerdown on the exact anchor before isolated click interception",
+      "tabId": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+      "webContentsId": 10,
+      "stage": "complete",
+      "events": [
+        {
+          "type": "pointerdown",
+          "id": "next",
+          "href": "http://localhost:56630/second",
+          "matches": true,
+          "trusted": true,
+          "isTrusted": true,
+          "button": 0,
+          "pointerType": "mouse",
+          "at": 1796693982479,
+          "x": 48,
+          "y": 179
+        }
+      ],
+      "deliveryAttempts": [
+        {
+          "selector": "#next",
+          "point": {
+            "x": 48,
+            "y": 253
+          },
+          "tabId": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+          "webContentsId": 10,
+          "hit": {
+            "ready": true,
+            "x": 48,
+            "y": 179
+          },
+          "factor": 1,
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1320,
+            "height": 860
+          },
+          "pageBounds": {
+            "x": 0,
+            "y": 74,
+            "width": 438,
+            "height": 359
+          },
+          "before": {
+            "at": 1796693982261,
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 726,
+                "y": 719
+              },
+              "focus": {
+                "window": true,
+                "shell": false,
+                "guest": true,
+                "webContentsId": 10
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            }
+          },
+          "posted": {
+            "at": 1796693982462,
+            "result": true,
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 48,
+                "y": 253
+              },
+              "focus": {
+                "window": true,
+                "shell": false,
+                "guest": true,
+                "webContentsId": 10
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            }
+          },
+          "poll": {
+            "at": 1796693982515,
+            "events": [
+              {
+                "type": "pointerdown",
+                "id": "next",
+                "href": "http://localhost:56630/second",
+                "matches": true,
+                "trusted": true,
+                "isTrusted": true,
+                "button": 0,
+                "pointerType": "mouse",
+                "at": 1796693982479,
+                "x": 48,
+                "y": 179
+              }
+            ]
+          }
+        }
+      ],
+      "focusReadiness": {
+        "windowFocused": true
+      },
+      "preparation": {
+        "startedAt": 3982.7119,
+        "deadlineAt": 13982.7119,
+        "budgetMs": 10000,
+        "samples": [
+          {
+            "at": 3985.1756,
+            "phase": "visible native target",
+            "dom": {
+              "hit": {
+                "ready": true,
+                "x": 48,
+                "y": 179
+              },
+              "focused": false,
+              "visible": true,
+              "viewport": {
+                "width": 438,
+                "height": 359
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "timeOrigin": 1796693982112.6,
+              "anchor": {
+                "id": "next",
+                "href": "http://localhost:56630/second",
+                "connected": true
+              }
+            },
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 726,
+                "y": 719
+              },
+              "focus": {
+                "window": true,
+                "shell": true,
+                "guest": false,
+                "webContentsId": 2
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            },
+            "factor": 1,
+            "ready": true
+          },
+          {
+            "at": 4010.276,
+            "phase": "focused native target",
+            "dom": {
+              "hit": {
+                "ready": true,
+                "x": 48,
+                "y": 179
+              },
+              "focused": true,
+              "visible": true,
+              "viewport": {
+                "width": 438,
+                "height": 359
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "timeOrigin": 1796693982112.6,
+              "anchor": {
+                "id": "next",
+                "href": "http://localhost:56630/second",
+                "connected": true
+              }
+            },
+            "native": {
+              "windowBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "contentBounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1320,
+                "height": 860
+              },
+              "cursor": {
+                "x": 726,
+                "y": 719
+              },
+              "focus": {
+                "window": true,
+                "shell": false,
+                "guest": true,
+                "webContentsId": 10
+              },
+              "native": {
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "viewBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 438,
+                  "height": 359
+                },
+                "parentBounds": null,
+                "visible": true,
+                "parentVisible": true,
+                "cachedVisible": true,
+                "attached": true
+              },
+              "url": "http://127.0.0.1:56630/first",
+              "loading": false,
+              "windowVisible": true,
+              "appActive": true
+            },
+            "factor": 1,
+            "ready": true
+          }
+        ],
+        "sampleCount": 2,
+        "droppedSamples": 0,
+        "latest": {
+          "at": 4010.276,
+          "phase": "focused native target",
+          "dom": {
+            "hit": {
+              "ready": true,
+              "x": 48,
+              "y": 179
+            },
+            "focused": true,
+            "visible": true,
+            "viewport": {
+              "width": 438,
+              "height": 359
+            },
+            "url": "http://127.0.0.1:56630/first",
+            "timeOrigin": 1796693982112.6,
+            "anchor": {
+              "id": "next",
+              "href": "http://localhost:56630/second",
+              "connected": true
+            }
+          },
+          "native": {
+            "windowBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 860
+            },
+            "contentBounds": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 860
+            },
+            "cursor": {
+              "x": 726,
+              "y": 719
+            },
+            "focus": {
+              "window": true,
+              "shell": false,
+              "guest": true,
+              "webContentsId": 10
+            },
+            "native": {
+              "cachedBounds": {
+                "x": 0,
+                "y": 74,
+                "width": 438,
+                "height": 359
+              },
+              "viewBounds": {
+                "x": 0,
+                "y": 74,
+                "width": 438,
+                "height": 359
+              },
+              "parentBounds": null,
+              "visible": true,
+              "parentVisible": true,
+              "cachedVisible": true,
+              "attached": true
+            },
+            "url": "http://127.0.0.1:56630/first",
+            "loading": false,
+            "windowVisible": true,
+            "appActive": true
+          },
+          "factor": 1,
+          "ready": true
+        },
+        "focusRequestedAt": 3985.7177,
+        "preparedAt": 4010.3473
+      },
+      "hit": {
+        "ready": true,
+        "x": 48,
+        "y": 179
+      },
+      "factor": 1,
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1320,
+        "height": 860
+      },
+      "pageBounds": {
+        "x": 0,
+        "y": 74,
+        "width": 438,
+        "height": 359
+      },
+      "point": {
+        "x": 48,
+        "y": 253
+      },
+      "observedEvents": [
+        {
+          "type": "pointerdown",
+          "id": "next",
+          "href": "http://localhost:56630/second",
+          "matches": true,
+          "trusted": true,
+          "isTrusted": true,
+          "button": 0,
+          "pointerType": "mouse",
+          "at": 1796693982479,
+          "x": 48,
+          "y": 179
+        }
+      ],
+      "droppedEvents": 0
+    },
+    "sourceId": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+    "sourceWebContentsId": 10,
+    "beforeGrid": {
+      "classicTabId": "",
+      "view": "grid",
+      "tree": {
+        "axis": "x",
+        "ratio": 0.3333333333333333,
+        "a": {
+          "axis": "y",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "b": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "axis": "y",
+            "ratio": 0.5,
+            "a": {
+              "id": "p3"
+            },
+            "b": {
+              "id": "p4"
+            }
+          },
+          "b": {
+            "axis": "y",
+            "ratio": 0.5,
+            "a": {
+              "id": "p5"
+            },
+            "b": {
+              "id": "p6"
+            }
+          }
+        }
+      },
+      "slots": {
+        "p1": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+        "p2": "dc638c78-432e-4884-8769-c66c95705ecc",
+        "p3": "ccca1409-0bc8-4625-9f3d-9a0a170ab936",
+        "p4": "5c723d07-c570-4aa9-b986-073aba7c33ab",
+        "p5": "db991be7-882e-4dc2-96e9-f0cfd0d48869",
+        "p6": "3abdb0c4-2d7e-4b6f-95a6-bebd12aa8610"
+      },
+      "aiId": "",
+      "previewId": "",
+      "panes": [
+        {
+          "id": "p1",
+          "view": "grid"
+        },
+        {
+          "id": "p2",
+          "view": "grid"
+        },
+        {
+          "id": "p3",
+          "view": "grid"
+        },
+        {
+          "id": "p4",
+          "view": "grid"
+        },
+        {
+          "id": "p5",
+          "view": "grid"
+        },
+        {
+          "id": "p6",
+          "view": "grid"
+        }
+      ],
+      "returnVisible": false
+    },
+    "classic": {
+      "classicTabId": "57a647fc-f700-4f23-a521-058de67297e0",
+      "view": "classic",
+      "tree": {
+        "axis": "x",
+        "ratio": 0.3333333333333333,
+        "a": {
+          "axis": "y",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "b": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "axis": "y",
+            "ratio": 0.5,
+            "a": {
+              "id": "p3"
+            },
+            "b": {
+              "id": "p4"
+            }
+          },
+          "b": {
+            "axis": "y",
+            "ratio": 0.5,
+            "a": {
+              "id": "p5"
+            },
+            "b": {
+              "id": "p6"
+            }
+          }
+        }
+      },
+      "slots": {
+        "p1": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+        "p2": "dc638c78-432e-4884-8769-c66c95705ecc",
+        "p3": "ccca1409-0bc8-4625-9f3d-9a0a170ab936",
+        "p4": "5c723d07-c570-4aa9-b986-073aba7c33ab",
+        "p5": "db991be7-882e-4dc2-96e9-f0cfd0d48869",
+        "p6": "3abdb0c4-2d7e-4b6f-95a6-bebd12aa8610"
+      },
+      "aiId": "",
+      "previewId": "",
+      "panes": [
+        {
+          "id": "p0",
+          "view": "classic"
+        }
+      ],
+      "returnVisible": true
+    },
+    "sourceBefore": {
+      "identity": 0.3451218198551209,
+      "timeOrigin": 1796693982112.6,
+      "url": "http://127.0.0.1:56630/first",
+      "field": "Unsaved Windows field",
+      "scrollX": 0,
+      "scrollY": 51
+    },
+    "sourceAfter": {
+      "identity": 0.3451218198551209,
+      "timeOrigin": 1796693982112.6,
+      "url": "http://127.0.0.1:56630/first",
+      "field": "Unsaved Windows field",
+      "scrollX": 0,
+      "scrollY": 51
+    },
+    "addressInputs": [
+      {
+        "selector": ".pane[data-pane=\"p0\"] .pane-address input",
+        "source": "User32",
+        "pid": 5336,
+        "url": "http://127.0.0.1:56630/first",
+        "stage": "ready",
+        "focus": {
+          "sameInput": true,
+          "connected": true,
+          "focused": true,
+          "documentFocused": true,
+          "value": "http://localhost:56630/second",
+          "selectionStart": 29,
+          "selectionEnd": 29,
+          "keys": [],
+          "at": 1796693983166
+        },
+        "nativeKey": {
+          "source": "webContents.before-input-event",
+          "webContentsId": 2,
+          "armedAt": 1796693983152,
+          "deadlineAt": 1796693998151,
+          "events": [
+            {
+              "webContentsId": 2,
+              "currentShell": true,
+              "type": "keyDown",
+              "key": "Control",
+              "code": "",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "isAutoRepeat": false,
+              "at": 1796693983363
+            },
+            {
+              "webContentsId": 2,
+              "currentShell": true,
+              "type": "keyDown",
+              "key": "a",
+              "code": "",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "isAutoRepeat": false,
+              "at": 1796693983364
+            }
+          ],
+          "truncated": false,
+          "issuedAt": 1796693983152,
+          "disposedAt": 1796693983420
+        },
+        "selection": {
+          "sameInput": true,
+          "connected": true,
+          "focused": true,
+          "documentFocused": true,
+          "value": "http://localhost:56630/second",
+          "selectionStart": 0,
+          "selectionEnd": 29,
+          "keys": [
+            {
+              "key": "Control",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "trusted": true,
+              "targetSame": true,
+              "focused": true,
+              "at": 1796693983378
+            }
+          ],
+          "at": 1796693983430
+        },
+        "inserted": {
+          "sameInput": true,
+          "connected": true,
+          "focused": true,
+          "documentFocused": true,
+          "value": "http://127.0.0.1:56630/first",
+          "selectionStart": 28,
+          "selectionEnd": 28,
+          "keys": [
+            {
+              "key": "Control",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "trusted": true,
+              "targetSame": true,
+              "focused": true,
+              "at": 1796693983378
+            }
+          ],
+          "at": 1796693983434
+        },
+        "events": [
+          {
+            "trusted": true,
+            "at": 1796693983615,
+            "value": "http://127.0.0.1:56630/first"
+          }
+        ]
+      },
+      {
+        "selector": ".pane[data-pane=\"p0\"] .pane-address input",
+        "source": "User32",
+        "pid": 5336,
+        "url": "http://127.0.0.1:56630/second",
+        "stage": "ready",
+        "focus": {
+          "sameInput": true,
+          "connected": true,
+          "focused": true,
+          "documentFocused": true,
+          "value": "http://127.0.0.1:56630/first",
+          "selectionStart": 28,
+          "selectionEnd": 28,
+          "keys": [],
+          "at": 1796693984026
+        },
+        "nativeKey": {
+          "source": "webContents.before-input-event",
+          "webContentsId": 2,
+          "armedAt": 1796693984012,
+          "deadlineAt": 1796693999011,
+          "events": [
+            {
+              "webContentsId": 2,
+              "currentShell": true,
+              "type": "keyDown",
+              "key": "Control",
+              "code": "",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "isAutoRepeat": false,
+              "at": 1796693984219
+            },
+            {
+              "webContentsId": 2,
+              "currentShell": true,
+              "type": "keyDown",
+              "key": "a",
+              "code": "",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "isAutoRepeat": false,
+              "at": 1796693984219
+            }
+          ],
+          "truncated": false,
+          "issuedAt": 1796693984012,
+          "disposedAt": 1796693984272
+        },
+        "selection": {
+          "sameInput": true,
+          "connected": true,
+          "focused": true,
+          "documentFocused": true,
+          "value": "http://127.0.0.1:56630/first",
+          "selectionStart": 0,
+          "selectionEnd": 28,
+          "keys": [
+            {
+              "key": "Control",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "trusted": true,
+              "targetSame": true,
+              "focused": true,
+              "at": 1796693984233
+            }
+          ],
+          "at": 1796693984285
+        },
+        "inserted": {
+          "sameInput": true,
+          "connected": true,
+          "focused": true,
+          "documentFocused": true,
+          "value": "http://127.0.0.1:56630/second",
+          "selectionStart": 29,
+          "selectionEnd": 29,
+          "keys": [
+            {
+              "key": "Control",
+              "control": true,
+              "alt": false,
+              "meta": false,
+              "shift": false,
+              "trusted": true,
+              "targetSame": true,
+              "focused": true,
+              "at": 1796693984233
+            }
+          ],
+          "at": 1796693984287
+        },
+        "events": [
+          {
+            "trusted": true,
+            "at": 1796693984469,
+            "value": "http://127.0.0.1:56630/second"
+          }
+        ]
+      }
+    ],
+    "native": {
+      "url": "http://127.0.0.1:56630/second",
+      "back": true,
+      "forward": false
+    },
+    "guest": {
+      "historyLength": 3,
+      "userActivation": false
+    },
+    "returnedGrid": {
+      "classicTabId": "",
+      "view": "grid",
+      "tree": {
+        "axis": "x",
+        "ratio": 0.3333333333333333,
+        "a": {
+          "axis": "y",
+          "ratio": 0.5,
+          "a": {
+            "id": "p1"
+          },
+          "b": {
+            "id": "p2"
+          }
+        },
+        "b": {
+          "axis": "x",
+          "ratio": 0.5,
+          "a": {
+            "axis": "y",
+            "ratio": 0.5,
+            "a": {
+              "id": "p3"
+            },
+            "b": {
+              "id": "p4"
+            }
+          },
+          "b": {
+            "axis": "y",
+            "ratio": 0.5,
+            "a": {
+              "id": "p5"
+            },
+            "b": {
+              "id": "p6"
+            }
+          }
+        }
+      },
+      "slots": {
+        "p1": "13e5a39d-9b08-4bea-8dd4-7caef96aa68e",
+        "p2": "dc638c78-432e-4884-8769-c66c95705ecc",
+        "p3": "ccca1409-0bc8-4625-9f3d-9a0a170ab936",
+        "p4": "5c723d07-c570-4aa9-b986-073aba7c33ab",
+        "p5": "db991be7-882e-4dc2-96e9-f0cfd0d48869",
+        "p6": "3abdb0c4-2d7e-4b6f-95a6-bebd12aa8610"
+      },
+      "aiId": "",
+      "previewId": "",
+      "panes": [
+        {
+          "id": "p1",
+          "view": "grid"
+        },
+        {
+          "id": "p2",
+          "view": "grid"
+        },
+        {
+          "id": "p3",
+          "view": "grid"
+        },
+        {
+          "id": "p4",
+          "view": "grid"
+        },
+        {
+          "id": "p5",
+          "view": "grid"
+        },
+        {
+          "id": "p6",
+          "view": "grid"
+        }
+      ],
+      "returnVisible": false
+    }
+  },
+  "nativePages": {
+    "layouts": [
+      1,
+      2,
+      4,
+      6
+    ],
+    "pageId": "57a647fc-f700-4f23-a521-058de67297e0",
+    "webContentsId": 11,
+    "back": true,
+    "forward": true,
+    "reload": true,
+    "linkClassic": true,
+    "originalGridPreserved": true
+  },
+  "desktops": [
+    {
+      "desk": "desk-1",
+      "id": "413364f0-7f4a-47ed-b751-1b01b311fccb",
+      "wc": 12,
+      "identity": 0.47695919414497334,
+      "field": "Unsaved desk-1",
+      "url": "http://127.0.0.1:56630/desktop/desk-1"
+    },
+    {
+      "desk": "desk-2",
+      "id": "dd1e7481-7700-4178-b66e-7c0592fb45c9",
+      "wc": 13,
+      "identity": 0.17110365943149142,
+      "field": "Unsaved desk-2",
+      "url": "http://127.0.0.1:56630/desktop/desk-2"
+    },
+    {
+      "desk": "desk-3",
+      "id": "98d179d6-bd0f-424d-979f-39678463fa7a",
+      "wc": 14,
+      "identity": 0.7274689487455188,
+      "field": "Unsaved desk-3",
+      "url": "http://127.0.0.1:56630/desktop/desk-3"
+    },
+    {
+      "desk": "desk-4",
+      "id": "3ad7206b-fb8b-463a-8201-d4aca735ac96",
+      "wc": 15,
+      "identity": 0.961507873345646,
+      "field": "Unsaved desk-4",
+      "url": "http://127.0.0.1:56630/desktop/desk-4"
+    },
+    {
+      "desk": "desk-5",
+      "id": "5f7bae1b-051b-4c54-ad9f-7741c3ce7a28",
+      "wc": 16,
+      "identity": 0.09293839624144029,
+      "field": "Unsaved desk-5",
+      "url": "http://127.0.0.1:56630/desktop/desk-5"
+    }
+  ],
+  "windowControls": {
+    "maximize": true,
+    "restore": true,
+    "minimize": true,
+    "normalClose": "native quit button at the end of this process"
+  },
+  "shortcuts": {
+    "ctrlASelected": true,
+    "ctrlARegistered": false,
+    "captureShortcut": "Control+Alt+S",
+    "realScreenCapture": true
+  },
+  "noraFixture": {
+    "layout": 4,
+    "restored": true,
+    "pageIds": [
+      "c2d88ae8-6841-44ed-84e9-53e919b23cd8",
+      "bce4bc7f-45ac-4ef8-a164-adf0cd816dca",
+      "db75a3b5-e275-4f96-b3c1-af471904504a",
+      "0510ceaf-8190-45f6-b00f-528f443976e7"
+    ],
+    "roundedPageIds": [
+      "c2d88ae8-6841-44ed-84e9-53e919b23cd8",
+      "bce4bc7f-45ac-4ef8-a164-adf0cd816dca",
+      "db75a3b5-e275-4f96-b3c1-af471904504a",
+      "0510ceaf-8190-45f6-b00f-528f443976e7"
+    ]
+  },
+  "privacy": {
+    "persistent": false,
+    "cookiesIsolated": true,
+    "localStorageIsolated": true,
+    "indexedDBInMemory": true,
+    "normalViewPreserved": true,
+    "privateStoreDestroyed": true,
+    "freshPartition": true
+  },
+  "profile": {
+    "tokenSha256": "b7ca8ec8f5c38b9bb8f325a4fec8c314e540c9fc79a95f09dce79a19b7f461bd",
+    "port": 56630,
+    "pageId": "e8c45b0d-3b5a-4c12-b6f9-75220bd9af33",
+    "desktops": [
+      "desk-1",
+      "desk-2",
+      "desk-3",
+      "desk-4",
+      "desk-5"
+    ]
+  },
+  "nativeClose": {
+    "selector": "[data-window=\"quit\"]",
+    "input": "User32"
+  }
+}

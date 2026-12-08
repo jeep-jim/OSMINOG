@@ -1,0 +1,14 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:8840) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:8840) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:8840) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:8840) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:8840) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:8840) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 8840
+MOUSE_662_NOTEBOOK_FAILED write Error Notebook native fixture timeout: native key SELECT_ALL reaches #mouse-notebook .notebook-title
+MOUSE_WINDOW_CLOSED

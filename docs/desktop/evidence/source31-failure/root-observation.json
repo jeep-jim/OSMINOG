@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "source": "a99d59858094bed392537ff090c7672cde224f90",
+  "run": 47960471372,
+  "attempt": 1,
+  "job": 147124360755,
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "archive": {
+    "id": 16125257691,
+    "size": 148514767,
+    "sha256": "7ba5aeda94868ec6a65c50ea5238713aa4531b1f3bd5683b5d3507206f9fedee"
+  },
+  "wholeZipVerified": true,
+  "allMemberHashesAndCRCVerified": true,
+  "memberCount": 1185,
+  "totalMemberBytes": 235402665,
+  "artifactApiRecheckedUnchanged": true,
+  "terminalFetchedOnce": true,
+  "terminal": {
+    "size": 145691,
+    "sha256": "27232c334b1901ca82fe53b4ce00f45591b8853e1797b3610dcd9193032de66a"
+  },
+  "failure": {
+    "phase": "notebook/write",
+    "message": "Notebook native fixture timeout: native key SELECT_ALL reaches #mouse-notebook .notebook-title",
+    "pid": 8840,
+    "keysPersisted": 0,
+    "focusedTitleInputInFailureDiagnostics": true,
+    "failingNativeKeyEventsNotPersisted": true
+  },
+  "current643": {
+    "reportOk": true,
+    "hostedReaderOk": true,
+    "phase": "read",
+    "captures": 10,
+    "originalImageBindingsVerified": 30
+  },
+  "retained630": {
+    "restored": true,
+    "downloadCasesComplete": true,
+    "unknownBeforeWidth": 1320,
+    "unknownWidth": 1320
+  },
+  "sameRunNativeCtrlA": {
+    "file": "raw/mouse64-native/retained/mouse-windows-smoke-write.json",
+    "size": 40036,
+    "sha256": "bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1",
+    "pid": 5336,
+    "successfulAddressReceipts": 2,
+    "key": "a",
+    "code": "",
+    "control": true,
+    "otherModifiers": false,
+    "actualFullSelections": [
+      29,
+      28
+    ]
+  },
+  "failureImage": {
+    "size": 64728,
+    "sha256": "4e9832783e05a915bf308fe8b9f46c19dc3d014f37ebbc07bf7c3a53e3efa9d3",
+    "visualInspectionByRoot": true
+  },
+  "notes": [
+    "The exact Notebook failing key event and last selection were not saved. Their missing values are not synthesized.",
+    "The same installed Windows run contains two real User32 Ctrl+A receipts with empty code and successful full input selection. These establish the valid native representation which the current Notebook-only predicate rejects.",
+    "The first native instance and whole source remain failed; no Modern run, sealed candidate, source acceptance or publication is inferred."
+  ]
+}

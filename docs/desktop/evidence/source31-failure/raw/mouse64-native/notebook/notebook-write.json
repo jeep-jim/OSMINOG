@@ -1,0 +1,1162 @@
+{
+  "schema": 1,
+  "mode": "write",
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "pid": 8840,
+  "actualInstalled": true,
+  "packaged": true,
+  "fixtureOnly": true,
+  "physicalUserDeviceVerified": false,
+  "source": {
+    "sha": "a99d59858094bed392537ff090c7672cde224f90",
+    "runId": "47960471372",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "a99d59858094bed392537ff090c7672cde224f90",
+    "runId": "47960471372",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.64-Windows-x64.exe",
+    "size": 119634626,
+    "sha256": "0d8ce02556e9d1a29cc6ae0882e935179854f6215bb0539b00084635219861dd"
+  },
+  "installed": {
+    "executableSha256": "c64ddfb6f7180b18c92fed49aadbe1159d76b2e3cac7b7c3633a6a990c352855",
+    "asarSha256": "fa76aec025d6e39e031e4f6c10efca098becf1b0d5239ad884e93fc485c6c80b",
+    "nativeAddonSha256": "39bf131ab04f969c0aa80d875d8ec0e15092787f10bae9db9e9e23f0f88c62e2"
+  },
+  "nativeInputs": [
+    {
+      "selector": "#notebook-button",
+      "source": "User32",
+      "action": "click",
+      "pid": 8840,
+      "webContentsId": 2,
+      "point": {
+        "x": 922,
+        "y": 846
+      },
+      "clientPoint": {
+        "x": 922,
+        "y": 846
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796694752817,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#notebook-button",
+          "target": "path",
+          "key": null,
+          "at": 1796694753026,
+          "x": 922,
+          "y": 846
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796694753017,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 922,
+            "y": 846,
+            "globalX": 922,
+            "globalY": 846,
+            "clickCount": 0,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796694753018,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 922,
+            "y": 846,
+            "globalX": 922,
+            "globalY": 846,
+            "clickCount": 0,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796694753018,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 922,
+            "y": 846,
+            "globalX": 922,
+            "globalY": 846,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796694753018,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 922,
+            "y": 846,
+            "globalX": 922,
+            "globalY": 846,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 0,
+          "rootChildCount": 4,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            },
+            {
+              "index": 1,
+              "shell": false,
+              "webContentsId": 3,
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 2,
+              "shell": false,
+              "webContentsId": 4,
+              "bounds": {
+                "x": 643,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 3,
+              "shell": false,
+              "webContentsId": 5,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1000,
+                "height": 800
+              },
+              "visible": false
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "",
+          "rootClass": "",
+          "activeElement": {
+            "id": "private-button",
+            "tag": "BUTTON"
+          },
+          "target": {
+            "id": "notebook-button",
+            "tag": "BUTTON"
+          },
+          "targetBounds": {
+            "x": 910.015625,
+            "y": 835,
+            "width": 24,
+            "height": 22
+          },
+          "targetStyle": {
+            "display": "grid",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "no-drag"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "path"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": false,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": false
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 3,
+          "rootChildCount": 4,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": false,
+              "webContentsId": 3,
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 1,
+              "shell": false,
+              "webContentsId": 4,
+              "bounds": {
+                "x": 643,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 2,
+              "shell": false,
+              "webContentsId": 5,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1000,
+                "height": 800
+              },
+              "visible": false
+            },
+            {
+              "index": 3,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796694753024,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "path"
+              },
+              "matches": true,
+              "x": 922,
+              "y": 846,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796694753024,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "path"
+              },
+              "matches": true,
+              "x": 922,
+              "y": 846,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796694753026,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "path"
+              },
+              "matches": true,
+              "x": 922,
+              "y": 846,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796694753026,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "path"
+              },
+              "matches": true,
+              "x": 922,
+              "y": 846,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796694753026,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "path"
+              },
+              "matches": true,
+              "x": 922,
+              "y": 846,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "quick-overlay-open",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "TEXTAREA"
+            },
+            "target": {
+              "id": "notebook-button",
+              "tag": "BUTTON"
+            },
+            "targetBounds": {
+              "x": 910.015625,
+              "y": 835,
+              "width": 24,
+              "height": 22
+            },
+            "targetStyle": {
+              "display": "grid",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "no-drag"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "path"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": false,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": false
+          }
+        }
+      },
+      "observedAt": 1796694753072
+    },
+    {
+      "selector": "#mouse-notebook .notebook-title",
+      "source": "User32",
+      "action": "click",
+      "pid": 8840,
+      "webContentsId": 2,
+      "point": {
+        "x": 726,
+        "y": 234
+      },
+      "clientPoint": {
+        "x": 726,
+        "y": 234
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "zoom": 1,
+      "at": 1796694753078,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#mouse-notebook .notebook-title",
+          "target": "INPUT",
+          "key": null,
+          "at": 1796694753273,
+          "x": 726,
+          "y": 234
+        }
+      ],
+      "posted": true,
+      "delivery": {
+        "nativeEvents": [
+          {
+            "at": 1796694753263,
+            "type": "mouseMove",
+            "defaultPrevented": false,
+            "x": 726,
+            "y": 234,
+            "globalX": 726,
+            "globalY": 234,
+            "clickCount": 0,
+            "button": null,
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796694753264,
+            "type": "mouseDown",
+            "defaultPrevented": false,
+            "x": 726,
+            "y": 234,
+            "globalX": 726,
+            "globalY": 234,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          },
+          {
+            "at": 1796694753264,
+            "type": "mouseUp",
+            "defaultPrevented": false,
+            "x": 726,
+            "y": 234,
+            "globalX": 726,
+            "globalY": 234,
+            "clickCount": 1,
+            "button": "left",
+            "defaultPreventedAfterDispatch": false
+          }
+        ],
+        "nativeDropped": 0,
+        "beforeNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 3,
+          "rootChildCount": 4,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": false,
+              "webContentsId": 3,
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 1,
+              "shell": false,
+              "webContentsId": 4,
+              "bounds": {
+                "x": 643,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 2,
+              "shell": false,
+              "webContentsId": 5,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1000,
+                "height": 800
+              },
+              "visible": false
+            },
+            {
+              "index": 3,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "beforeDOM": {
+          "focused": true,
+          "visibility": "visible",
+          "targetCurrent": true,
+          "bodyClass": "quick-overlay-open",
+          "rootClass": "",
+          "activeElement": {
+            "id": "",
+            "tag": "TEXTAREA"
+          },
+          "target": {
+            "id": "",
+            "tag": "INPUT"
+          },
+          "targetBounds": {
+            "x": 481.6875,
+            "y": 217,
+            "width": 488.46875,
+            "height": 34
+          },
+          "targetStyle": {
+            "display": "block",
+            "visibility": "visible",
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "zIndex": "auto",
+            "webkitAppRegion": "none"
+          },
+          "elementAtPoint": {
+            "id": "",
+            "tag": "INPUT"
+          },
+          "settingsDialogOpen": false,
+          "settingsDialogModal": false,
+          "targetInSettings": false,
+          "model": {
+            "settingsOpen": false,
+            "flashOpen": false,
+            "libraryOpen": false,
+            "switching": false,
+            "desktopSliding": false
+          },
+          "settingsOverlayEnabled": true,
+          "overlaysActive": false
+        },
+        "nativeObserverInstalled": true,
+        "nativeObserverRemoved": true,
+        "afterNative": {
+          "windowBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "contentBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "windowFocused": true,
+          "windowVisible": true,
+          "webContentsFocused": true,
+          "shellBounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "shellIndex": 3,
+          "rootChildCount": 4,
+          "rootChildren": [
+            {
+              "index": 0,
+              "shell": false,
+              "webContentsId": 3,
+              "bounds": {
+                "x": 0,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 1,
+              "shell": false,
+              "webContentsId": 4,
+              "bounds": {
+                "x": 643,
+                "y": 74,
+                "width": 637,
+                "height": 752
+              },
+              "visible": true
+            },
+            {
+              "index": 2,
+              "shell": false,
+              "webContentsId": 5,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1000,
+                "height": 800
+              },
+              "visible": false
+            },
+            {
+              "index": 3,
+              "shell": true,
+              "webContentsId": 2,
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 860
+              },
+              "visible": true
+            }
+          ],
+          "native": {
+            "available": false
+          }
+        },
+        "afterDOM": {
+          "events": [
+            {
+              "type": "pointerdown",
+              "at": 1796694753270,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "INPUT"
+              },
+              "matches": true,
+              "x": 726,
+              "y": 234,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mousedown",
+              "at": 1796694753271,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "INPUT"
+              },
+              "matches": true,
+              "x": 726,
+              "y": 234,
+              "button": 0,
+              "buttons": 1,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "pointerup",
+              "at": 1796694753272,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "INPUT"
+              },
+              "matches": true,
+              "x": 726,
+              "y": 234,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "mouseup",
+              "at": 1796694753273,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "INPUT"
+              },
+              "matches": true,
+              "x": 726,
+              "y": 234,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            },
+            {
+              "type": "click",
+              "at": 1796694753273,
+              "trusted": true,
+              "target": {
+                "id": "",
+                "tag": "INPUT"
+              },
+              "matches": true,
+              "x": 726,
+              "y": 234,
+              "button": 0,
+              "buttons": 0,
+              "eventPhase": 1,
+              "defaultPrevented": false,
+              "defaultPreventedAtRead": false
+            }
+          ],
+          "dropped": 0,
+          "state": {
+            "focused": true,
+            "visibility": "visible",
+            "targetCurrent": true,
+            "bodyClass": "quick-overlay-open",
+            "rootClass": "",
+            "activeElement": {
+              "id": "",
+              "tag": "INPUT"
+            },
+            "target": {
+              "id": "",
+              "tag": "INPUT"
+            },
+            "targetBounds": {
+              "x": 481.6875,
+              "y": 217,
+              "width": 488.46875,
+              "height": 34
+            },
+            "targetStyle": {
+              "display": "block",
+              "visibility": "visible",
+              "opacity": "1",
+              "pointerEvents": "auto",
+              "zIndex": "auto",
+              "webkitAppRegion": "none"
+            },
+            "elementAtPoint": {
+              "id": "",
+              "tag": "INPUT"
+            },
+            "settingsDialogOpen": false,
+            "settingsDialogModal": false,
+            "targetInSettings": false,
+            "model": {
+              "settingsOpen": false,
+              "flashOpen": false,
+              "libraryOpen": false,
+              "switching": false,
+              "desktopSliding": false
+            },
+            "settingsOverlayEnabled": true,
+            "overlaysActive": false
+          }
+        }
+      },
+      "observedAt": 1796694753315
+    }
+  ],
+  "keys": [],
+  "gestures": [],
+  "dialogs": [],
+  "screenshots": [],
+  "files": [
+    {
+      "name": "notebook-write-original.png",
+      "size": 15014,
+      "sha256": "39e6dcf615a0cf599cb423f240942868fb64a530c11c53584c66f9aa60bdb547",
+      "source": "actual owned CaptureArchive file"
+    },
+    {
+      "name": "notebook-write-original.txt",
+      "size": 64,
+      "sha256": "9c11c217fef49d5f046da02bc8bd2e954368018399e8e976cf490c2646f4b67a",
+      "source": "actual owned CaptureArchive file"
+    }
+  ],
+  "checks": {
+    "archiveDefaultDisabled": true
+  },
+  "passed": false,
+  "before": {
+    "notes": [],
+    "ui": {
+      "active": "",
+      "view": "edit",
+      "listOpen": true
+    }
+  },
+  "fixture": {
+    "imageId": "512853cb-10f1-43d7-be83-0b93bcdbe48e",
+    "textId": "010d0a0b-dc47-4174-be1f-b719606674d7",
+    "image": {
+      "name": "notebook-write-original.png",
+      "size": 15014,
+      "sha256": "39e6dcf615a0cf599cb423f240942868fb64a530c11c53584c66f9aa60bdb547",
+      "source": "actual owned CaptureArchive file",
+      "id": "512853cb-10f1-43d7-be83-0b93bcdbe48e",
+      "type": "image",
+      "sourceKind": "native-notebook-fixture",
+      "width": 1600,
+      "height": 1000,
+      "pixelsSha256": "b05c96ab4fc8e0b536b23f95dd50669d0e8a52d4cb121bc17bf6ce47ba33e473"
+    },
+    "text": {
+      "name": "notebook-write-original.txt",
+      "size": 64,
+      "sha256": "9c11c217fef49d5f046da02bc8bd2e954368018399e8e976cf490c2646f4b67a",
+      "source": "actual owned CaptureArchive file",
+      "id": "010d0a0b-dc47-4174-be1f-b719606674d7",
+      "type": "text",
+      "sourceKind": "native-notebook-fixture",
+      "text": "Original owned archive text.\nThis source must remain unchanged.\n"
+    }
+  },
+  "failure": {
+    "name": "Error",
+    "message": "Notebook native fixture timeout: native key SELECT_ALL reaches #mouse-notebook .notebook-title",
+    "stack": "Error: Notebook native fixture timeout: native key SELECT_ALL reaches #mouse-notebook .notebook-title\n    at until (D:\\a\\_temp\\Проверка Mouse Browser bf80cce8e522\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:27:223)\n    at async key (D:\\a\\_temp\\Проверка Mouse Browser bf80cce8e522\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:80:20)\n    at async paste (D:\\a\\_temp\\Проверка Mouse Browser bf80cce8e522\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:92:26)\n    at async notebookSmoke (D:\\a\\_temp\\Проверка Mouse Browser bf80cce8e522\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-notebook-smoke.cjs:123:98)\n    at async D:\\a\\_temp\\Проверка Mouse Browser bf80cce8e522\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:412:105"
+  },
+  "failureDiagnostics": {
+    "diagnosticOnly": true,
+    "startedAt": 1796694768552,
+    "nativeInputIndex": 1,
+    "native": {
+      "windowBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "windowFocused": true,
+      "windowVisible": true,
+      "webContentsFocused": true,
+      "shellBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 860
+      },
+      "shellIndex": 3,
+      "rootChildCount": 4,
+      "rootChildren": [
+        {
+          "index": 0,
+          "shell": false,
+          "webContentsId": 3,
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 637,
+            "height": 752
+          },
+          "visible": true
+        },
+        {
+          "index": 1,
+          "shell": false,
+          "webContentsId": 4,
+          "bounds": {
+            "x": 643,
+            "y": 74,
+            "width": 637,
+            "height": 752
+          },
+          "visible": true
+        },
+        {
+          "index": 2,
+          "shell": false,
+          "webContentsId": 5,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 800
+          },
+          "visible": false
+        },
+        {
+          "index": 3,
+          "shell": true,
+          "webContentsId": 2,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 860
+          },
+          "visible": true
+        }
+      ],
+      "native": {
+        "available": false
+      }
+    },
+    "windowClient": {
+      "error": {
+        "name": "Error",
+        "message": "Windows client capture timed out"
+      }
+    },
+    "dom": {
+      "at": 1796694772071,
+      "selector": "#mouse-notebook .notebook-title",
+      "point": {
+        "x": 726,
+        "y": 234
+      },
+      "visibility": "visible",
+      "focused": true,
+      "viewport": {
+        "width": 1280,
+        "height": 860,
+        "devicePixelRatio": 1
+      },
+      "quickOverlay": true,
+      "workspace": {
+        "x": 0,
+        "y": 40,
+        "width": 1280,
+        "height": 792
+      },
+      "notebook": {
+        "tag": "SECTION",
+        "id": "mouse-notebook",
+        "connected": true,
+        "hidden": false,
+        "bounds": {
+          "x": 250,
+          "y": 156,
+          "width": 780,
+          "height": 560
+        },
+        "style": {
+          "display": "flex",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "55",
+          "webkitAppRegion": "none"
+        }
+      },
+      "target": {
+        "tag": "INPUT",
+        "id": "",
+        "connected": true,
+        "hidden": false,
+        "bounds": {
+          "x": 481.6875,
+          "y": 217,
+          "width": 488.46875,
+          "height": 34
+        },
+        "style": {
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "auto",
+          "webkitAppRegion": "none"
+        }
+      },
+      "activeElement": {
+        "tag": "INPUT",
+        "id": "",
+        "connected": true,
+        "hidden": false,
+        "bounds": {
+          "x": 481.6875,
+          "y": 217,
+          "width": 488.46875,
+          "height": 34
+        },
+        "style": {
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "auto",
+          "webkitAppRegion": "none"
+        }
+      },
+      "elementAtPoint": {
+        "tag": "INPUT",
+        "id": "",
+        "connected": true,
+        "hidden": false,
+        "bounds": {
+          "x": 481.6875,
+          "y": 217,
+          "width": 488.46875,
+          "height": 34
+        },
+        "style": {
+          "display": "block",
+          "visibility": "visible",
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "zIndex": "auto",
+          "webkitAppRegion": "none"
+        }
+      },
+      "pages": [
+        {
+          "pane": "p1",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 637,
+            "height": 752
+          }
+        },
+        {
+          "pane": "p2",
+          "bounds": {
+            "x": 643,
+            "y": 74,
+            "width": 637,
+            "height": 752
+          }
+        }
+      ]
+    },
+    "image": {
+      "name": "notebook-write-failure.png",
+      "size": 64728,
+      "sha256": "4e9832783e05a915bf308fe8b9f46c19dc3d014f37ebbc07bf7c3a53e3efa9d3",
+      "width": 1280,
+      "height": 860,
+      "source": "installed shell WebContents.capturePage",
+      "diagnosticOnly": true
+    },
+    "finishedAt": 1796694772110
+  }
+}
