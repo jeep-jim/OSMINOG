@@ -162,7 +162,7 @@ def validate_inputs(value, mode):
     for row in keys:
         if row['name'] == 'SELECT_ALL':
             selection = row.get('selection', {})
-            need(any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get('control') is True
+            need(any(event.get('type') == 'keyDown' and (event.get('code') == 'KeyA' or event.get('key') in ('a', 'A')) and event.get('control') is True
                      and all(event.get(modifier) is False for modifier in ('meta', 'alt', 'shift')) for event in row.get('nativeEvents', []))
                  and selection.get('focused') is True and selection.get('start') == 0
                  and type(selection.get('length')) is int and selection['length'] >= 0 and selection.get('end') == selection['length'],

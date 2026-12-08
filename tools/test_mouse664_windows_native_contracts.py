@@ -1,5 +1,6 @@
 import copy
 import importlib.util
+import inspect
 import json
 from pathlib import Path
 import tempfile
@@ -45,6 +46,66 @@ def polish_state(theme='light', mode='rounded'):
             divider['bounds'][axis] = 1
             divider['guide'].update({axis: '1px', offset: '0px', 'transform': 'none'})
     return state
+
+
+
+# Exact native event rows from Source31's original successful retained address
+# input receipts, mouse64-native/retained/mouse-windows-smoke-write.json:
+# 40,036 bytes; SHA256 bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1.
+# These are not the missing failed Notebook key events. The surrounding Notebook
+# ledger below is explicit unit data; selection fields are projected from those
+# two original address selections (0..29 and 0..28), never backfilled evidence.
+SOURCE31_SELECT_ALL_EVENTS = [
+    {'webContentsId': 2, 'currentShell': True, 'type': 'keyDown', 'key': 'a', 'code': '',
+     'control': True, 'alt': False, 'meta': False, 'shift': False, 'isAutoRepeat': False, 'at': 1796693983364},
+    {'webContentsId': 2, 'currentShell': True, 'type': 'keyDown', 'key': 'a', 'code': '',
+     'control': True, 'alt': False, 'meta': False, 'shift': False, 'isAutoRepeat': False, 'at': 1796693984219},
+]
+
+
+def notebook_input_ledger(reader):
+    pid = 5336
+    clicks = {
+        '#notebook-button': 4, '#mouse-notebook [data-note-command="minimize"]': 5,
+        '#mouse-notebook [data-note-view="preview"]': 2, '#mouse-notebook [data-note-view="edit"]': 1,
+        '#mouse-notebook [data-note-command="copy"]': 1, '#mouse-notebook [data-note-command="find-next"]': 2,
+        '#local-preview-dialog [data-preview-action="copy"]': 1,
+        '#local-preview-dialog [data-preview-action="edit"]': 1,
+        '#local-preview-dialog [data-preview-action="remove"]': 1,
+        '#capture-dialog [data-tool="rect"]': 1, '#capture-save-copy': 1, '#capture-close': 1,
+        '#history-button': 1, '[data-library="captures"]': 1, '#library-close': 1,
+    }
+    owner = {'source': 'User32', 'pid': pid, 'posted': True}
+    value = {'pid': pid, 'nativeInputs': [
+        {**owner, 'selector': selector, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
+        for selector, count in clicks.items() for _ in range(count)], 'keys': [], 'gestures': []}
+    pastes = [
+        ('#mouse-notebook .notebook-title', reader.TITLE),
+        ('#mouse-notebook .notebook-editor', reader.MARKDOWN),
+        ('#mouse-notebook .notebook-find input', 'needle'),
+        ('#mouse-notebook .notebook-editor', reader.EDITED_ARCHIVE_TEXT),
+    ]
+    for index, (selector, text) in enumerate(pastes):
+        event = copy.deepcopy(SOURCE31_SELECT_ALL_EVENTS[index % 2])
+        length = (29, 28)[index % 2]
+        value['keys'].append({**owner, 'name': 'SELECT_ALL', 'selector': selector, 'events': [],
+                              'nativeEvents': [event],
+                              'selection': {'focused': True, 'start': 0, 'end': length, 'length': length}})
+        value['keys'].append({**owner, 'name': 'PASTE', 'selector': selector,
+                              'events': [{'type': 'input', 'trusted': True, 'matches': True}],
+                              'textSha256': reader.hashlib.sha256(text.encode()).hexdigest(), 'bytes': len(text.encode())})
+    for name in ('SAVE', 'SAVE', 'FIND'):
+        value['keys'].append({**owner, 'name': name, 'selector': '#mouse-notebook .notebook-editor',
+                              'events': [{'type': 'keydown', 'trusted': True, 'matches': True}]})
+    for selector in ('#mouse-notebook .notebook-resize', '#mouse-notebook .notebook-header', '#capture-canvas'):
+        value['gestures'].append({**owner, 'selector': selector,
+                                  'posts': [{'x': 40 + index, 'y': 80 + index, 'phase': phase, 'posted': True}
+                                            for index, phase in enumerate([0] + [1] * 8 + [2])],
+                                  'events': [{'type': kind, 'trusted': True, 'matches': True}
+                                             for kind in ('pointerdown', 'pointermove', 'pointerup')]})
+    chosen = {'source': 'User32', 'pid': pid, 'enabled': True, 'title': 'Удалить локальные копии'}
+    value['dialogs'] = [{**owner, 'buttons': [chosen], 'chosen': chosen}]
+    return value
 
 
 class Windows64NativeContracts(unittest.TestCase):
@@ -138,6 +199,94 @@ class Windows64NativeContracts(unittest.TestCase):
         value['nativeInputs'][0]['source'] = 'CGEvent'
         with self.assertRaises(ValueError):
             reader.validate_inputs(value, 'read')
+
+
+    def test_windows_notebook_select_all_matches_actual_source31_native_receipts(self):
+        reader = load('mouse664-windows-notebook-evidence.py')
+        value = notebook_input_ledger(reader)
+        reader.validate_inputs(value, 'write')
+        # Execute the exact old reader function after reversing its sole
+        # command-identity change; no native event or selection is synthesized
+        # by the reader. The old predicate rejects these two real event shapes.
+        source = inspect.getsource(reader.validate_inputs)
+        current = "(event.get('code') == 'KeyA' or event.get('key') in ('a', 'A'))"
+        self.assertEqual(source.count(current), 1)
+        old_source = source.replace(current, "event.get('code') == 'KeyA'")
+        namespace = dict(vars(reader))
+        exec(compile(old_source, '<Source31 original validate_inputs>', 'exec'), namespace)
+        old_validate = namespace['validate_inputs']
+        for index, event in enumerate(SOURCE31_SELECT_ALL_EVENTS):
+            candidate = notebook_input_ledger(reader)
+            for row in candidate['keys']:
+                if row['name'] == 'SELECT_ALL':
+                    row['nativeEvents'] = [copy.deepcopy(event)]
+                    length = (29, 28)[index]
+                    row['selection'] = {'focused': True, 'start': 0, 'end': length, 'length': length}
+            with self.subTest(original_receipt=index):
+                reader.validate_inputs(candidate, 'write')
+                with self.assertRaisesRegex(ValueError, 'native Select All'):
+                    old_validate(candidate, 'write')
+        # Both identities accepted by the actual shell remain valid. Empty
+        # fields keep the original full-selection 0..0 behavior.
+        for code, key in (('KeyA', ''), ('', 'A'), ('', 'a')):
+            candidate = notebook_input_ledger(reader)
+            for row in candidate['keys']:
+                if row['name'] == 'SELECT_ALL':
+                    row['nativeEvents'][0].update(code=code, key=key)
+                    row['selection'].update(start=0, end=0, length=0)
+            with self.subTest(code=code, key=key):
+                reader.validate_inputs(candidate, 'write')
+                if code == 'KeyA':
+                    old_validate(candidate, 'write')
+
+    def test_windows_notebook_select_all_preserves_native_owner_and_selection_refusals(self):
+        reader = load('mouse664-windows-notebook-evidence.py')
+        cases = [
+            ('event', {'type': 'keyUp'}),
+            ('event', {'code': 'KeyB', 'key': 'b'}),
+            ('event', {'code': '', 'key': None}),
+            ('event', {'code': 'KeyA ', 'key': ''}),
+            ('event', {'code': '', 'key': 'a '}),
+            ('event', {'code': '', 'key': 'А'}),
+            ('event', {'control': False}),
+            ('event', {'control': 1}),
+            ('event', {'control': None}),
+            ('event', {'meta': True}),
+            ('event', {'alt': True}),
+            ('event', {'shift': True}),
+            ('event', {'meta': None}),
+            ('event', {'alt': None}),
+            ('event', {'shift': None}),
+            ('selection', {'focused': False}),
+            ('selection', {'focused': 1}),
+            ('selection', {'start': 1}),
+            ('selection', {'end': 28}),
+            ('selection', {'length': 28}),
+            ('selection', {'length': -1, 'end': -1}),
+            ('selection', {'length': True, 'end': 1}),
+            ('key', {'nativeEvents': []}),
+            ('key', {'selection': {}}),
+            ('key', {'source': 'CGEvent'}),
+            ('key', {'pid': 5337}),
+            ('key', {'posted': False}),
+        ]
+        for target, changes in cases:
+            candidate = notebook_input_ledger(reader)
+            row = candidate['keys'][0]
+            field = row['nativeEvents'][0] if target == 'event' else row['selection'] if target == 'selection' else row
+            field.update(changes)
+            with self.subTest(target=target, changes=changes), self.assertRaises(ValueError):
+                reader.validate_inputs(candidate, 'write')
+        for mutation in (
+            lambda row: row['keys'].pop(),
+            lambda row: row['keys'][1]['events'][0].update(trusted=False),
+            lambda row: row['keys'][1]['events'][0].update(matches=False),
+            lambda row: row['keys'][1].update(textSha256='0' * 64),
+        ):
+            candidate = notebook_input_ledger(reader)
+            mutation(candidate)
+            with self.assertRaises(ValueError):
+                reader.validate_inputs(candidate, 'write')
 
     def test_windows_643_current_fade_matches_actual_css_and_original_raw_counterexample(self):
         reader = load('mouse664-windows-retained-643-polish-acceptance.py')

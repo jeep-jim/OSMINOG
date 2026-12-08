@@ -73,19 +73,29 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
    // likewise deliver Paste through its menu role without a DOM keydown.
    // Observe their real effect and native receipt instead of demanding an
    // event the product intentionally prevents from reaching the document.
-   const nativeEvents=[],observe=(_event,input)=>{if(nativeEvents.length<12)nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta===true,control:input.control===true,alt:input.alt===true,shift:input.shift===true});};
+   let posted=false,nativeEventCount=0,lastEvents=[],selection=null;
+   const nativeEvents=[],observe=(_event,input)=>{nativeEventCount++;if(nativeEvents.length<12)nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta===true,control:input.control===true,alt:input.alt===true,shift:input.shift===true});};
    win.webContents.on('before-input-event',observe);
    try{
-    const posted=native.testKey(name);assert.equal(posted,true);
+    posted=native.testKey(name);assert.equal(posted,true);
     const observed=await until(async()=>{
-     const events=await js('__mouse633Input.read()');
+     const events=await js('__mouse633Input.read()');lastEvents=events;
      if(name==='SELECT_ALL'){
-      const selection=await js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd,length:input.value.length}})()`);
-      return nativeEvents.some(event=>event.type==='keyDown'&&event.code==='KeyA'&&event.control&&!event.meta&&!event.alt&&!event.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
+      selection=await js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===input,start:input.selectionStart,end:input.selectionEnd,length:input.value.length}})()`);
+      return nativeEvents.some(event=>event.type==='keyDown'&&(event.code==='KeyA'||event.key==='a'||event.key==='A')&&event.control&&!event.meta&&!event.alt&&!event.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
      }
      return events.some(event=>event.type===(name==='PASTE'?'input':'keydown')&&event.trusted&&event.matches)?{events}:null;
     },'native key '+name+' reaches '+selector);
     const value={name,selector,source:'User32',posted,pid:process.pid,nativeEvents,...observed};report.keys.push(value);return value;
+   }catch(error){
+    // Preserve the failed attempt before outer cleanup. These bounded observations
+    // never satisfy a key gate and do not issue another input or renderer read.
+    try{const clip=(value,limit)=>typeof value==='string'?value.slice(0,limit):null,finite=value=>Number.isFinite(value)?value:null;
+     report.failedKey={diagnosticOnly:true,name:clip(name,32),selector:clip(selector,256),source:'User32',posted:posted===true,pid:process.pid,nativeEventCount,nativeTruncated:nativeEventCount>nativeEvents.length,
+      nativeEvents:nativeEvents.map(event=>({...event,type:clip(event.type,32),key:clip(event.key,128),code:clip(event.code,64)})),eventCount:lastEvents.length,eventsTruncated:lastEvents.length>32,
+      events:lastEvents.slice(0,32).map(event=>({type:clip(event.type,32),key:clip(event.key,128),trusted:event.trusted===true,matches:event.matches===true})),
+      selection:selection?{focused:selection.focused===true,start:finite(selection.start),end:finite(selection.end),length:finite(selection.length)}:null};
+    }catch{}throw error;
    }finally{win.webContents.removeListener('before-input-event',observe);}
   };
   const paste=async(selector,text)=>{
