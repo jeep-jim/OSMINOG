@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "kind": "Windows continuation exact snapshot recovery",
+  "base": {
+    "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+    "tree": "0eebb7643d414f6cb2f207bf3ae108110382881b"
+  },
+  "target": {
+    "commit": "590ffcef4426a73d904ca66beedc3ec12a19218f",
+    "tree": "96103092b6877a24a781d5657bb4ab994871d3ad",
+    "parent": "24a692f3935d503c1459402affdcd14ec3661b4d"
+  },
+  "backendEvidence": {
+    "sourceCommit": "6d2c15576762f86739cadcf6a0776ca1dd252966",
+    "addedFiles": 17,
+    "byteExact": true,
+    "productDelta": false
+  },
+  "cumulativeChangedPaths": 48,
+  "patch": {
+    "path": "continuation-from-eb56117c.patch",
+    "bytes": 271514,
+    "sha256": "ac70c5283f7998fddba9f81c69b0b1df0e1fd32e03f1f06c7fdc09f664960ff4",
+    "format": "git diff --binary --full-index",
+    "utf8": true,
+    "excludedPaths": [
+      "desktop/mouse/extension-defaults/google-translate.crx"
+    ]
+  },
+  "omittedCRX": {
+    "path": "desktop/mouse/extension-defaults/google-translate.crx",
+    "mode": "100644",
+    "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "reconstruction": {
+    "separateTemporaryIndex": true,
+    "indexSequence": [
+      "read-tree base",
+      "apply --cached exact patch",
+      "update-index --add --cacheinfo exact CRX blob",
+      "write-tree"
+    ],
+    "actualTree": "96103092b6877a24a781d5657bb4ab994871d3ad",
+    "equalsTargetTree": true,
+    "ownNormalIndexBytesUnchanged": true,
+    "temporaryIndexDeleted": true
+  },
+  "limits": {
+    "canonicalSource6Replaced": false,
+    "activeRefChanged": false,
+    "testSuitesRerun": false,
+    "ciStarted": false,
+    "nativeAcceptance": "PENDING",
+    "publicationStarted": false,
+    "commitAncestryRecreated": false
+  },
+  "readme": {
+    "path": "README.md",
+    "bytes": 3209,
+    "sha256": "2b6afbab321a0e834ca782c44743b2885445c6c1619f9150d2b41099b5895964"
+  },
+  "envelopeOutsideTargetTree": true
+}
