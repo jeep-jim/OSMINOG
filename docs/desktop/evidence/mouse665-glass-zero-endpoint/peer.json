@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "decision": "APPROVE",
+  "scope": "Read-only independent review of zero-factor Glass endpoint follow-up; not native acceptance",
+  "commit": "dfe347779cac67f798a6d88768a7656de257ca18",
+  "soleParent": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+  "tree": "3db4d5907b87cc961650c32e6462dd79993bae9b",
+  "sourceReceipt": {
+    "path": "/tmp/mouse65-glass-zero-endpoint-a4z91cg5/receipt.json",
+    "bytes": 6029,
+    "sha256": "cda55d5ba97e9426af86aa725e594a7c55ae55011ec6a721198bf2f54130fa77"
+  },
+  "sourceFilesIndependentlyMatchedToGitAndWorkingTree": [
+    {
+      "path": "desktop/mouse-665-glass-tabs.cjs",
+      "size": 12629,
+      "sha256": "3c6fc5aaf6d73855b23a7a50b0150d7734df34fe3511c6c197b6e88c6d82b640",
+      "gitBlob": "459231f5bbb823c07ad2cd483c69b79fca29fae9"
+    },
+    {
+      "path": "desktop/mouse-665-glass-tabs.test.cjs",
+      "size": 11795,
+      "sha256": "ed446bd090bb8e52ee1f523b1664cf641b13eafcccb0747405c9ea888710fb9d",
+      "gitBlob": "3f8b55f4d7c9fc2b259f1e4247bb1fbe41c69d29"
+    },
+    {
+      "path": "tools/mouse665-glass-evidence.py",
+      "size": 11048,
+      "sha256": "f9982e3d6985919c32561489048151c8efd5b27e5532b58da9ac12744726cb50",
+      "gitBlob": "cf921c1b590874252885a61e18544e9eca1ac958"
+    },
+    {
+      "path": "tools/test_mouse665_glass_evidence.py",
+      "size": 15452,
+      "sha256": "14bb28cebb967494f6c1d8356b76aee0d603fc6e8415b907cd2955785fdd0d82",
+      "gitBlob": "da8d9d5ee092d56e1d47e3f19d5b7d58f7c50e42"
+    }
+  ],
+  "allEvidenceFileHashesIndependentlyVerified": [
+    {
+      "path": "node-old-negative.log",
+      "size": 2404,
+      "sha256": "c9836518619117c206c7caa17832e22754d05ebf8559e0899981e6a49115b808"
+    },
+    {
+      "path": "python-old-negative.log",
+      "size": 2312,
+      "sha256": "ee4bdab5d068d69a35470bf28d12a2ac893fbdeee6741ba3fa520208bd8c48ab"
+    },
+    {
+      "path": "node-positive.log",
+      "size": 1587,
+      "sha256": "a3adea66f5870d363fd8989f674cf17e3eb63c5332e73b0144bf84d89be58c25"
+    },
+    {
+      "path": "python-positive.log",
+      "size": 2082,
+      "sha256": "71f7a8f602c3be700af19016fe9aa1dc789c7444191122d93cb63768b3f0e0c6"
+    },
+    {
+      "path": "negative.json",
+      "size": 1060,
+      "sha256": "25184ccfdca4e6a7d227bea1dc95aa2ef61d931b0d0cd38f3519c87dfbbc52b1"
+    },
+    {
+      "path": "positive.json",
+      "size": 890,
+      "sha256": "1df14e841193bcb75b9e6b72afa403526535db21d0352b3fcdfbe92a5af94553"
+    },
+    {
+      "path": "endpoint.patch",
+      "size": 5322,
+      "sha256": "182a848ff11eb4fc79e9ff540889f2e7084cc0fb35f7ba9ea4146aaefcb65aa5"
+    }
+  ],
+  "originalCounterexamples": {
+    "path": "/tmp/mouse65-glass15-checkpoint-5cb-review.json",
+    "size": 7365,
+    "sha256": "9a489ff33dc8a3f94d0baffea1676004410a172ed6bfd85ddd2e6d64464cad13"
+  },
+  "verifiedFacts": {
+    "guardPredicate": "derived factor equals zero, independent of sample label",
+    "guardComparison": "exact equality of four RGBA bytes",
+    "fixtureSHA256": "a06906f0656fc59632214992eb5d1b06202d9c61a522037d30badce4fe5b142a",
+    "originalBottom": {
+      "point": {
+        "x": 160,
+        "y": 35
+      },
+      "derivedY": 31.5,
+      "start": 16.0,
+      "end": 31,
+      "factor": 0,
+      "actual": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "under": [
+        7,
+        8,
+        13,
+        214
+      ]
+    },
+    "newPythonControls": "Decode the original PNG, mutate one recorded endpoint pixel, update the declared sample and PNG size/SHA, and require transparent endpoint refusal",
+    "oldNegativeLogFindings": [
+      "Both Node children: Missing expected exception",
+      "Both Python subtests: ValueError not raised"
+    ],
+    "savedPositiveLogTotals": {
+      "node": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0
+      },
+      "python": {
+        "tests": 10,
+        "result": "OK"
+      }
+    },
+    "existingPythonMethodsByteIdentical": 9,
+    "nonzeroFactorResidualChanged": false,
+    "integerPremultipliedReconstructionChanged": false,
+    "rawPngHashSampleGeometryGuardsChanged": false,
+    "productionCssOrCaptureChanged": false,
+    "worktreeCleanAtReview": true
+  },
+  "limits": {
+    "suitesRerunByPeer": false,
+    "nativeExecutedByPeer": false,
+    "downloads": 0,
+    "sourceActivation": false,
+    "publication": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "baseline": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+  "output": "/tmp/mouse65-glass-zero-endpoint-a4z91cg5",
+  "negative": [
+    {
+      "name": "node-old-negative",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=Source15 zero-factor",
+        "desktop/mouse-665-glass-tabs.test.cjs"
+      ],
+      "exitCode": 1,
+      "seconds": 0.2649922960008553,
+      "file": "node-old-negative.log",
+      "size": 2404,
+      "sha256": "c9836518619117c206c7caa17832e22754d05ebf8559e0899981e6a49115b808"
+    },
+    {
+      "name": "python-old-negative",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_mouse665_glass_evidence.py",
+        "-k",
+        "zero_factor_endpoint",
+        "-v"
+      ],
+      "exitCode": 1,
+      "seconds": 5.71252620100131,
+      "file": "python-old-negative.log",
+      "size": 2312,
+      "sha256": "ee4bdab5d068d69a35470bf28d12a2ac893fbdeee6741ba3fa520208bd8c48ab"
+    }
+  ]
+}

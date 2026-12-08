@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "scope": "Independent original PNG replays and controlled mutations; never installed acceptance",
+  "checkpoint": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+  "parent": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "tree": "96c27e25489a4f9a546c066694d51b6d7d0efb2b",
+  "changedFiles": [
+    "desktop/mouse-665-glass-tabs.cjs",
+    "desktop/mouse-665-glass-tabs.test.cjs",
+    "tools/fixtures/mouse665-glass-source15-scrim.json",
+    "tools/mouse665-glass-evidence.py",
+    "tools/mouse665-macos-native.py",
+    "tools/test_mouse665_glass_evidence.py"
+  ],
+  "fileHashes": {
+    "desktop/mouse-665-glass-tabs.cjs": "fba0c2d13f5f7ca76a89c846026ffffbcc4322f62c657a9efaef70b455cbe82d",
+    "desktop/mouse-665-glass-tabs.test.cjs": "3eaa70b3b22115f9c3a3282726c484c64089b8d99b0cbd4db1a2fa72bf200f9e",
+    "tools/fixtures/mouse665-glass-source15-scrim.json": "a06906f0656fc59632214992eb5d1b06202d9c61a522037d30badce4fe5b142a",
+    "tools/mouse665-glass-evidence.py": "85d044d70f43004be508effa1054c8ae6f575d17c9e5bc8c915d788a7fa7a7e2",
+    "tools/mouse665-macos-native.py": "cc062009cd7c793a24a564dc5b7583973bae8b90135c1b88d78d16a1862c8e93",
+    "tools/test_mouse665_glass_evidence.py": "e97c89199e15bcbefa0fea89c8fc7a5583642acbe214a126dccf0c1b71741fcb"
+  },
+  "originals": [
+    {
+      "number": 8,
+      "source": {
+        "sha": "50c75ef2f89255d0b113bad7c91be3b14a817415",
+        "runId": "47986331926",
+        "attempt": "1"
+      },
+      "reportSHA256": "b3e3efc8a3b068108821c8ea50f565c451cac505835e73c998ebbc0d90815fdc",
+      "originalFailure": {
+        "name": "AssertionError",
+        "message": "fade actual fade color differs"
+      },
+      "reader": {
+        "accepted": true
+      },
+      "pngs": {
+        "paint": {
+          "size": 85996,
+          "sha256": "5698fb394770a9b097c317a3bae4828d9a8c4ab7a40fa04c9d0fe500ba7d2a44"
+        },
+        "under": {
+          "size": 85380,
+          "sha256": "aab41bf571026173ff2637c079d3347b695f5b1284251742f835a2ef2a25442a"
+        }
+      }
+    },
+    {
+      "number": 9,
+      "source": {
+        "sha": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+        "runId": "47987376220",
+        "attempt": "1"
+      },
+      "reportSHA256": "069fd836c6c1643340ea2f44f9c3f563c5d56e7f4f077cdac92d961f7ed742cc",
+      "originalFailure": {
+        "name": "AssertionError",
+        "message": "fade actual fade color differs"
+      },
+      "reader": {
+        "accepted": true
+      },
+      "pngs": {
+        "paint": {
+          "size": 85866,
+          "sha256": "f708c46ba8bbb32b573b76ecfdca36a9c5dc4ceb8c006769991bae9644c35046"
+        },
+        "under": {
+          "size": 85252,
+          "sha256": "60b3a8d7027385101ee3d22d8a4cfcba1c817ef156b49f63bd57d428bd3590ec"
+        }
+      }
+    },
+    {
+      "number": 15,
+      "source": {
+        "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+        "runId": "48010608593",
+        "attempt": "1"
+      },
+      "reportSHA256": "55853a97bee175440890982a8a9b9eb075aa2bdd5ebd39eb7389fc6d484ad842",
+      "originalFailure": {
+        "name": "AssertionError",
+        "message": "fade actual fade color differs"
+      },
+      "reader": {
+        "accepted": true
+      },
+      "pngs": {
+        "paint": {
+          "size": 164564,
+          "sha256": "98d2c0bf86993c21594f9050b2b39922b4c5a8723aaa051a284c1fb024e0eb66"
+        },
+        "under": {
+          "size": 164364,
+          "sha256": "3c6179aa9fb70c19d0bcf72990ab1708ae1352e93d0cacd8addfa8db0a9ac258"
+        }
+      }
+    }
+  ],
+  "mutants": [
+    {
+      "mutation": "sample-only",
+      "originalRGBA": [
+        7,
+        9,
+        14,
+        217
+      ],
+      "changedRGBA": [
+        7,
+        15,
+        14,
+        217
+      ],
+      "underRGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "PNGChanged": false,
+      "updatedHash": false,
+      "paintSHA256": "98d2c0bf86993c21594f9050b2b39922b4c5a8723aaa051a284c1fb024e0eb66",
+      "reader": {
+        "accepted": false,
+        "reason": "Mac65 Glass tabs: declared samples differ from raw PNG bytes"
+      }
+    },
+    {
+      "mutation": "raw-unrehashed",
+      "originalRGBA": [
+        7,
+        9,
+        14,
+        217
+      ],
+      "changedRGBA": [
+        7,
+        15,
+        14,
+        217
+      ],
+      "underRGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "PNGChanged": true,
+      "updatedHash": false,
+      "paintSHA256": "9b32dbff3c049849539d5fe58a55b2f968df8b2cd73ce467fafc0e84d8d6c2ef",
+      "reader": {
+        "accepted": false,
+        "reason": "Mac65 Glass tabs: capture bytes differ"
+      }
+    },
+    {
+      "mutation": "fade-visible-color",
+      "originalRGBA": [
+        7,
+        9,
+        14,
+        217
+      ],
+      "changedRGBA": [
+        7,
+        15,
+        14,
+        217
+      ],
+      "underRGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "PNGChanged": true,
+      "updatedHash": true,
+      "paintSHA256": "9b32dbff3c049849539d5fe58a55b2f968df8b2cd73ce467fafc0e84d8d6c2ef",
+      "reader": {
+        "accepted": false,
+        "reason": "Mac65 Glass tabs: actual midpoint fade pixels differ: fade"
+      }
+    },
+    {
+      "mutation": "fade-alpha",
+      "originalRGBA": [
+        7,
+        9,
+        14,
+        217
+      ],
+      "changedRGBA": [
+        7,
+        10,
+        15,
+        209
+      ],
+      "underRGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "PNGChanged": true,
+      "updatedHash": true,
+      "paintSHA256": "a5d989feea1fb337a6cf6da1a3df6536ad523d5827e505fdf0e4f92c12b074a4",
+      "reader": {
+        "accepted": false,
+        "reason": "Mac65 Glass tabs: actual midpoint fade pixels differ: fade"
+      }
+    },
+    {
+      "mutation": "fade-impossible-encoding",
+      "originalRGBA": [
+        7,
+        9,
+        14,
+        217
+      ],
+      "changedRGBA": [
+        7,
+        10,
+        14,
+        217
+      ],
+      "underRGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "PNGChanged": true,
+      "updatedHash": true,
+      "paintSHA256": "cd252bebe4b20f087784b4cbf7761ca06e3974af7572dce9783579e76ba54c8c",
+      "reader": {
+        "accepted": false,
+        "reason": "Mac65 Glass tabs: PNG color has no compatible integer premultiplied byte"
+      }
+    },
+    {
+      "mutation": "bottom-one-premul",
+      "originalRGBA": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "changedRGBA": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "underRGBA": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "PNGChanged": true,
+      "updatedHash": true,
+      "paintSHA256": "047c905866088d75f41b1a764cea995cba6951b9a530136707ed74eca8bf8fc4",
+      "reader": {
+        "accepted": true
+      }
+    },
+    {
+      "mutation": "bottom-one-alpha",
+      "originalRGBA": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "changedRGBA": [
+        7,
+        8,
+        13,
+        215
+      ],
+      "underRGBA": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "PNGChanged": true,
+      "updatedHash": true,
+      "paintSHA256": "a7ff2f5eb3e97b428ccd0b9bc14837b72c506a5267450db4eadb6290013c9bd4",
+      "reader": {
+        "accepted": true
+      }
+    }
+  ],
+  "committedFixtureMatchesOriginal": true,
+  "decision": "BLOCK"
+}

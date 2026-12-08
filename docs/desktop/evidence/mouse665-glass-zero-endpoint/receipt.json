@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "purpose": "Narrow exact zero-factor endpoint follow-up; not native acceptance",
+  "createdAt": "2026-12-08T08:20:12.546135+00:00",
+  "commit": "dfe347779cac67f798a6d88768a7656de257ca18",
+  "soleParent": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+  "tree": "3db4d5907b87cc961650c32e6462dd79993bae9b",
+  "files": [
+    {
+      "path": "desktop/mouse-665-glass-tabs.cjs",
+      "size": 12629,
+      "sha256": "3c6fc5aaf6d73855b23a7a50b0150d7734df34fe3511c6c197b6e88c6d82b640",
+      "gitBlob": "459231f5bbb823c07ad2cd483c69b79fca29fae9"
+    },
+    {
+      "path": "desktop/mouse-665-glass-tabs.test.cjs",
+      "size": 11795,
+      "sha256": "ed446bd090bb8e52ee1f523b1664cf641b13eafcccb0747405c9ea888710fb9d",
+      "gitBlob": "3f8b55f4d7c9fc2b259f1e4247bb1fbe41c69d29"
+    },
+    {
+      "path": "tools/mouse665-glass-evidence.py",
+      "size": 11048,
+      "sha256": "f9982e3d6985919c32561489048151c8efd5b27e5532b58da9ac12744726cb50",
+      "gitBlob": "cf921c1b590874252885a61e18544e9eca1ac958"
+    },
+    {
+      "path": "tools/test_mouse665_glass_evidence.py",
+      "size": 15452,
+      "sha256": "14bb28cebb967494f6c1d8356b76aee0d603fc6e8415b907cd2955785fdd0d82",
+      "gitBlob": "da8d9d5ee092d56e1d47e3f19d5b7d58f7c50e42"
+    }
+  ],
+  "guards": {
+    "condition": "derived fade factor equals zero",
+    "comparison": "exact equality of all four actual and underlying RGBA bytes",
+    "nonzeroFactorToleranceChanged": false,
+    "intervalReconstructionChanged": false,
+    "productionCSSChanged": false,
+    "captureChanged": false,
+    "fingerprintedPathsAdded": false
+  },
+  "originalSource": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "originalSourceResult": "FAILURE",
+  "peerCounterexample": {
+    "path": "/tmp/mouse65-glass15-checkpoint-5cb-review.json",
+    "size": 7365,
+    "sha256": "9a489ff33dc8a3f94d0baffea1676004410a172ed6bfd85ddd2e6d64464cad13"
+  },
+  "mutants": [
+    {
+      "name": "one-premultiplied-byte",
+      "actual": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "under": [
+        7,
+        8,
+        13,
+        214
+      ]
+    },
+    {
+      "name": "one-alpha-byte",
+      "actual": [
+        7,
+        8,
+        13,
+        215
+      ],
+      "under": [
+        7,
+        8,
+        13,
+        214
+      ]
+    }
+  ],
+  "validation": {
+    "original5cbNegative": {
+      "baseline": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+      "output": "/tmp/mouse65-glass-zero-endpoint-a4z91cg5",
+      "negative": [
+        {
+          "name": "node-old-negative",
+          "command": [
+            "node",
+            "--test",
+            "--test-name-pattern=Source15 zero-factor",
+            "desktop/mouse-665-glass-tabs.test.cjs"
+          ],
+          "exitCode": 1,
+          "seconds": 0.2649922960008553,
+          "file": "node-old-negative.log",
+          "size": 2404,
+          "sha256": "c9836518619117c206c7caa17832e22754d05ebf8559e0899981e6a49115b808"
+        },
+        {
+          "name": "python-old-negative",
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_mouse665_glass_evidence.py",
+            "-k",
+            "zero_factor_endpoint",
+            "-v"
+          ],
+          "exitCode": 1,
+          "seconds": 5.71252620100131,
+          "file": "python-old-negative.log",
+          "size": 2312,
+          "sha256": "ee4bdab5d068d69a35470bf28d12a2ac893fbdeee6741ba3fa520208bd8c48ab"
+        }
+      ]
+    },
+    "focusedPositive": {
+      "baseline": "5cb1348acd86229655f1bf3fb77ac4a29f190c6f",
+      "positive": [
+        {
+          "name": "node-positive",
+          "command": [
+            "node",
+            "--test",
+            "desktop/mouse-665-glass-tabs.test.cjs"
+          ],
+          "exitCode": 0,
+          "seconds": 0.40782871099872864,
+          "file": "node-positive.log",
+          "size": 1587,
+          "sha256": "a3adea66f5870d363fd8989f674cf17e3eb63c5332e73b0144bf84d89be58c25"
+        },
+        {
+          "name": "python-positive",
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_mouse665_glass_evidence.py",
+            "-v"
+          ],
+          "exitCode": 0,
+          "seconds": 25.0203001689988,
+          "file": "python-positive.log",
+          "size": 2082,
+          "sha256": "71f7a8f602c3be700af19016fe9aa1dc789c7444191122d93cb63768b3f0e0c6"
+        }
+      ]
+    },
+    "nodeTestsPassed": 14,
+    "pythonTestsPassed": 10,
+    "existingPythonTestMethodsUnchanged": 9,
+    "originalPngsChanged": false,
+    "pythonNegativeReencodesAndRehashesPng": true,
+    "sourceAccepted": false,
+    "nativeExecuted": false,
+    "publicationAttempted": false
+  },
+  "filesOfEvidence": [
+    {
+      "path": "node-old-negative.log",
+      "size": 2404,
+      "sha256": "c9836518619117c206c7caa17832e22754d05ebf8559e0899981e6a49115b808"
+    },
+    {
+      "path": "python-old-negative.log",
+      "size": 2312,
+      "sha256": "ee4bdab5d068d69a35470bf28d12a2ac893fbdeee6741ba3fa520208bd8c48ab"
+    },
+    {
+      "path": "node-positive.log",
+      "size": 1587,
+      "sha256": "a3adea66f5870d363fd8989f674cf17e3eb63c5332e73b0144bf84d89be58c25"
+    },
+    {
+      "path": "python-positive.log",
+      "size": 2082,
+      "sha256": "71f7a8f602c3be700af19016fe9aa1dc789c7444191122d93cb63768b3f0e0c6"
+    },
+    {
+      "path": "negative.json",
+      "size": 1060,
+      "sha256": "25184ccfdca4e6a7d227bea1dc95aa2ef61d931b0d0cd38f3519c87dfbbc52b1"
+    },
+    {
+      "path": "positive.json",
+      "size": 890,
+      "sha256": "1df14e841193bcb75b9e6b72afa403526535db21d0352b3fcdfbe92a5af94553"
+    },
+    {
+      "path": "endpoint.patch",
+      "size": 5322,
+      "sha256": "182a848ff11eb4fc79e9ff540889f2e7084cc0fb35f7ba9ea4146aaefcb65aa5"
+    }
+  ],
+  "workingTreeClean": true
+}

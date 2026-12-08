@@ -1,0 +1,26 @@
+test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes (test_mouse665_glass_evidence.GlassEvidence.test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes) ... 
+  test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes (test_mouse665_glass_evidence.GlassEvidence.test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes) (change='one-premultiplied-byte') ... FAIL
+  test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes (test_mouse665_glass_evidence.GlassEvidence.test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes) (change='one-alpha-byte') ... FAIL
+
+======================================================================
+FAIL: test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes (test_mouse665_glass_evidence.GlassEvidence.test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes) (change='one-premultiplied-byte')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/test_mouse665_glass_evidence.py", line 168, in test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes
+    with self.assertRaisesRegex(ValueError,'transparent endpoint'):R.verify(case,root,'write',25956)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes (test_mouse665_glass_evidence.GlassEvidence.test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes) (change='one-alpha-byte')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/14a9143b77c0/mouse65-account/tools/test_mouse665_glass_evidence.py", line 168, in test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes
+    with self.assertRaisesRegex(ValueError,'transparent endpoint'):R.verify(case,root,'write',25956)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 5.618s
+
+FAILED (failures=2)

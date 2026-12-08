@@ -1,0 +1,71 @@
+diff --git a/desktop/mouse-665-glass-tabs.cjs b/desktop/mouse-665-glass-tabs.cjs
+index b08d3647..459231f5 100644
+--- a/desktop/mouse-665-glass-tabs.cjs
++++ b/desktop/mouse-665-glass-tabs.cjs
+@@ -109,6 +109,7 @@ function assertPixels(tab,proof){
+   const y=(point.y+.5)/sy-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=color[3]/255*factor;
+   const underAlpha=sample.under[3]/255,outAlpha=alpha+underAlpha*(1-alpha);
+   assert.ok(Math.abs(sample.actual[3]-outAlpha*255)<=1,key+' actual fade alpha differs');
++  if(factor===0)assert.deepEqual(sample.actual,sample.under,key+' actual fade color or alpha differs at transparent endpoint');
+   // Recover compatible integer compositor bytes before source-over. Comparing
+   // fractional inverses would count PNG unpremultiplication rounding as paint.
+   const actual=premulBytes(sample.actual),under=premulBytes(sample.under);
+diff --git a/desktop/mouse-665-glass-tabs.test.cjs b/desktop/mouse-665-glass-tabs.test.cjs
+index f66179f0..3f8b55f4 100644
+--- a/desktop/mouse-665-glass-tabs.test.cjs
++++ b/desktop/mouse-665-glass-tabs.test.cjs
+@@ -108,6 +108,18 @@ test('Source15 rejects changed visible color and alpha even with compatible inte
+  const impossible=clone(raw.case.tabPaint);impossible.samples.fade.actual[1]=10;
+  assert.throws(()=>assertPixels(tab,impossible),/no compatible integer premultiplied byte/);
+ });
++test('Source15 zero-factor endpoint requires all four original RGBA bytes',async t=>{
++ const raw=require('../tools/fixtures/mouse665-glass-source15-scrim.json'),tab=raw.case.tabs.find(row=>row.active);
++ assert.deepEqual(raw.case.tabPaint.samples.bottom.actual,[7,8,13,214]);
++ assert.deepEqual(raw.case.tabPaint.samples.bottom.actual,raw.case.tabPaint.samples.bottom.under);
++ for(const [name,rgba]of [['one-premultiplied-byte',[7,10,13,214]],['one-alpha-byte',[7,8,13,215]]]){
++  await t.test(name,()=>{
++   const changed=clone(raw.case.tabPaint);changed.samples.bottom.actual=rgba;
++   assert.doesNotThrow(()=>premulBytes(rgba));
++   assert.throws(()=>assertPixels(tab,changed),/transparent endpoint/);
++  });
++ }
++});
+ test('integer reconstruction accepts pinned ARM64 encoder boundaries and rejects impossible straight bytes',()=>{
+  // Skia e8efd15f, src/opts/SkSwizzler_opts.inc: separate float32 operations,
+  // then vcvtn nearest-even. This equation replay is not ARM64 execution.
+diff --git a/tools/mouse665-glass-evidence.py b/tools/mouse665-glass-evidence.py
+index 3933a36c..cf921c1b 100644
+--- a/tools/mouse665-glass-evidence.py
++++ b/tools/mouse665-glass-evidence.py
+@@ -180,6 +180,7 @@ def verify(case, directory, mode, pid, used=None):
+         need(sample.get('actual') == actual and sample.get('under') == under, 'declared samples differ from raw PNG bytes')
+         y = (point['y']+.5)/(height/viewport['height'])-tab['bounds']['y']-tab['borderTop']
+         factor = max(0, min(1, (end-y)/(end-start)))
++        need(factor != 0 or actual == under, 'actual midpoint fade pixels differ at transparent endpoint: ' + key)
+         alpha, below = color[3]/255*factor, under[3]/255
+         out_alpha = alpha+below*(1-alpha)
+         source = [max(0, min(alpha*255, value*alpha+dither_byte(point)))*gain for value in color[:3]]
+diff --git a/tools/test_mouse665_glass_evidence.py b/tools/test_mouse665_glass_evidence.py
+index 4a755bbf..da8d9d5e 100644
+--- a/tools/test_mouse665_glass_evidence.py
++++ b/tools/test_mouse665_glass_evidence.py
+@@ -154,6 +154,19 @@ class GlassEvidence(unittest.TestCase):
+         for value in [[1,0,0,128],[1,0,0,1],[1,0,0,0],[True,0,0,255],[0,0,0,True],[0,0,0,256],[.5,0,0,255]]:
+             with self.subTest(value=value),self.assertRaises(ValueError):R.premul_bytes(value)
+ 
++    def test_source15_zero_factor_endpoint_rejects_rehashed_one_byte_changes(self):
++        for change,rgba in [('one-premultiplied-byte',[7,10,13,214]),('one-alpha-byte',[7,8,13,215])]:
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as directory:
++                root=Path(directory);_,case=original_source15(root);proof=case['tabPaint'];sample=proof['samples']['bottom']
++                self.assertEqual(sample['actual'],[7,8,13,214]);self.assertEqual(sample['actual'],sample['under'])
++                R.premul_bytes(rgba)
++                image=R.png.decode_png((root/proof['paint']['name']).read_bytes());data=bytearray(image['data'])
++                offset=(sample['point']['y']*image['width']+sample['point']['x'])*4
++                data[offset:offset+4]=bytes(rgba);sample['actual']=rgba
++                changed=png(image['width'],image['height'],data);(root/proof['paint']['name']).write_bytes(changed)
++                proof['paint'].update(size=len(changed),sha256=hashlib.sha256(changed).hexdigest())
++                with self.assertRaisesRegex(ValueError,'transparent endpoint'):R.verify(case,root,'write',25956)
++
+     def test_upper_scrim_and_visible_foreground_are_independently_replayed(self):
+         scrim={'background':'rgba(0, 0, 0, 0.5)','rgba':[0,0,0,128],'image':'none','opacity':1,'position':'fixed','top':'0px','right':'0px','bottom':'0px','left':'0px','backdrop':'none'}
+         foreground=[{'kind':'element','bounds':{'x':193,'y':7,'width':14,'height':14}},{'kind':'text','bounds':{'x':40,'y':12,'width':120,'height':14}}]

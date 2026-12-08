@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "commit": "6fd468e2063a5c64c2c5f00a32e24af32dbf2470",
+  "parent": "2c7708b3149533c07d11645795cb6e005ec77911",
+  "tree": "b4a48cb1e759daf99fe8eb3206e85ebe346009c3",
+  "priorImmutableReview": {
+    "path": "/tmp/mouse65-source15-forensic-0ii5jadk/review.json",
+    "sha256": "e73dda4c16016b20dac2af420263c78a8d0c0d2b164aafc2ce1344b43c8b8390"
+  },
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-613.test.cjs",
+      "bytes": 12807,
+      "sha256": "18c62f936d2c29693bd75db5d9eb29e7a94c8d5f44067db3eb9415fc48c6a394",
+      "gitBlobSha1": "fb5a2b89b7b7aa44fa4c3997821018ecd6dcf2f7"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 25029,
+      "sha256": "a7d97cb6b2dd23ba5adc36ebdbad58026e2854f706d8fdc24599fa8b1c50dae8",
+      "gitBlobSha1": "e64c0f5cff29ade9b02a51b4546cf1dc9bdb8fd3"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "bytes": 4404,
+      "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40",
+      "gitBlobSha1": "71a6f731fa042740627784621268ba6fb01690bd"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/README.md",
+      "bytes": 7481,
+      "sha256": "ea8a4eab9e1671c7cedb785e5494bbe530ba0b5766e056e8acf38f0e4bcdb891",
+      "gitBlobSha1": "bd23d5482081c8ab6c38ed6e1abf6d59a64c2593"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/independent-original-review.json",
+      "bytes": 4792,
+      "sha256": "d4f2a2ad5269ac870fc600cff58f211941dec79268b2eeb93182668c54fcf95f",
+      "gitBlobSha1": "ac46dd5358ea700fdabd4fcc73b3228484f7944c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+      "bytes": 391786,
+      "sha256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7",
+      "gitBlobSha1": "e466bbc6de1bc10f83cdff5c896b96800c56626e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/original-artifact-metadata.json",
+      "bytes": 763,
+      "sha256": "f6b248034210ea0f0bdf22547a106aadf9c552d16beb73a3a35c3c2e8b367a7d",
+      "gitBlobSha1": "42552bf16ad69110719f15d16115e493517e4360"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/original-manifest.json",
+      "bytes": 8198,
+      "sha256": "7422a6edeeae0c902ddf8411be71c6da6f59dade2a3ff2688e2f204538642d9c",
+      "gitBlobSha1": "53ed497503c485d1742dfa13cda80b0453f3d8fe"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/owner-write-failure.json",
+      "bytes": 1313,
+      "sha256": "cfd07408239d7f0d4e10a287934f512e74e4f4d4798c8568180c3902a4503501",
+      "gitBlobSha1": "7b497a8b785be208254fcaede65e2f82298a1218"
+    },
+    {
+      "path": "tools/fixtures/mouse665-header-source15.json",
+      "bytes": 37499,
+      "sha256": "3b0b56654aaa07c749f5c93aa7e7574dc45377a8d858d314f3ace33942800c02",
+      "gitBlobSha1": "e4efd3f15eed326c44092efaefe13efcc4cf8a51"
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 46687,
+      "sha256": "c1d198fdfbb949a2270f39036807b617800d2bbeabb0f389bc41b0a1f8a0c1fa",
+      "gitBlobSha1": "1b4bd3f0506d9a870ceba36b4c2721915377948f"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "bytes": 10636,
+      "sha256": "fd42f9744edd353f61068c93f313212f7b037ba53d0981a649515badb15d352a",
+      "gitBlobSha1": "f06c824e87ab081f03209c641228551d9a249de5"
+    },
+    {
+      "path": "tools/test_mouse665_owner_evidence.py",
+      "bytes": 38756,
+      "sha256": "f7dd17e6c7b76458cea958f157dc4d61e7ae2823856b3ed5af9c254bde154386",
+      "gitBlobSha1": "8ef56d4412e2ddd2c32e8f11cc5086eddb813a07"
+    }
+  ],
+  "unchangedGuards": [
+    {
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "bytes": 40589,
+      "sha256": "2c63876eab1fba324086a8252bab538019600117ad1f5b235c0d16c3fe57ca2b",
+      "unchangedFromParent": true
+    },
+    {
+      "path": "tools/mouse665-owner-evidence.py",
+      "bytes": 45755,
+      "sha256": "48b02cf6fc77494b7eefd1108088e22ac9fb88211a9c2b3cc454c19a7ddd9dbc",
+      "unchangedFromParent": true
+    }
+  ],
+  "originalRawBinding": {
+    "ownerArtifactId": 16145833481,
+    "archiveSHA256": "b7b11d6d66cdfab74038667761da4c006434f235b217d62031ccb5476a629640",
+    "member": "mouse665-fullscreen.json",
+    "memberSHA256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7",
+    "fixtureExactOriginalHundred": true,
+    "originalOwnerAccepted": false,
+    "trackedAndNativeFingerprintRequired": true
+  },
+  "geometry": {
+    "stripRight": 903,
+    "activeTabRight": 903.859375,
+    "overflow": 0.859375,
+    "oldMaxScrollLeft": 2226,
+    "newEndSpace": 1,
+    "newOutwardScrollTarget": 2227,
+    "newCalculatedActiveRight": 902.859375
+  },
+  "newNegativeReaderControl": "test_source15_original_fractional_header_remains_refused binds the original SHA and exact hundred snapshot, then expects the existing F.header to reject it.",
+  "windowsPortRequirement": "The new Node regression must bind the Windows assertHeader/module; committed Windows7e57 has mouse-665-windows-fullscreen-smoke.cjs and lacks the Mac counterpart. Carry the referenced raw/fixture closure.",
+  "limits": {
+    "suiteReruns": 0,
+    "nativeAcceptanceExecuted": false,
+    "foreignEdits": false,
+    "sourceActivation": false
+  }
+}
