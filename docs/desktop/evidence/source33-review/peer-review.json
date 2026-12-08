@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "kind": "root-recorded-peer-review",
+  "reviews": {
+    "producer": {
+      "reviewer": "release_audit",
+      "result": "PASS",
+      "proposal": "467a3294048ce41835a09d97f78315b5315154ef",
+      "scope": "Fresh full bytes; reversing exactly input.key capture and command identity recovers entire parent. Exact old body and six old test bodies preserved; optional fixture selector keeps default. Actual functions exercised with explicit modeled HEX field. No other gate/diagnostic/timing/retry changes."
+    },
+    "reader": {
+      "reviewer": "macos_audit",
+      "result": "PASS",
+      "proposal": "fac99a3d10dc88cfca3d36acdc6defb356928115",
+      "scope": "Fresh full bytes; sole expression reversal recovers parent; additive tests use complete 8/8/2 ledger and both actual Source31 events, exact old rejection and strict native/owner/selection/positive-length/count/paste/ESC refusals."
+    }
+  },
+  "nativeAcceptance": false
+}

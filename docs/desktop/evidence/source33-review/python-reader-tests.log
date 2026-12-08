@@ -1,0 +1,7 @@
+test_windows_tools_select_all_accepts_actual_source31_command_identity (test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_tools_select_all_accepts_actual_source31_command_identity) ... ok
+test_windows_tools_select_all_keeps_positive_length_counts_and_native_refusals (test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_tools_select_all_keeps_positive_length_counts_and_native_refusals) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.058s
+
+OK

@@ -1,0 +1,236 @@
+name: Mouse64 Windows x64 parity
+'on':
+  push:
+    branches: [mouse/windows-parity64]
+    paths:
+    - desktop/**
+    - tools/**
+    - shared/mouse-avatars/**
+    - infra/mouse-services/**
+    - services/mouse-identity/**
+    - .github/workflows/mouse-windows-ui64.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mouse-windows-ui64-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  public-readiness:
+    name: Mouse64 public identity and file rendezvous readiness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - name: Require public identity, avatar and files-only rendezvous services
+      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse64-public-readiness.json" --require-ready --require-connections --require-avatars
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse64-windows-public-readiness-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse64-public-readiness.json
+        if-no-files-found: error
+        retention-days: 14
+  ui-contracts:
+    name: Mouse64 Windows renderer and retained profile contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+    - name: Configure paths after the runner is assigned
+      run: |
+        printf 'PLAYWRIGHT_MODULE=%s\n' "$RUNNER_TEMP/mouse64-windows-playwright/node_modules/playwright" >> "$GITHUB_ENV"
+        printf 'MOUSE_WINDOWS_RENDERER_OUTPUT=%s\n' "$RUNNER_TEMP/mouse64-windows-renderer" >> "$GITHUB_ENV"
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - name: Install exact source dependencies for the portable contracts
+      run: npm ci --prefix desktop --no-audit --no-fund
+    - name: Check shared Windows feature gates and strict evidence refusals
+      working-directory: desktop
+      run: |
+        mkdir -p "$RUNNER_TEMP/mouse64-windows-unit-logs"
+        node --test mouse-641-appearance.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-664-windows-connections.test.cjs mouse-664-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-664-windows-window-capture.test.cjs mouse664-windows-build.test.cjs > "$RUNNER_TEMP/mouse64-windows-unit-logs/ui.log" 2>&1
+        python -B -m unittest discover -s ../tools -p 'test_mouse664_windows*.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/readers.log" 2>&1
+        python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/retained-renderer.log" 2>&1
+        python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/capture-reader.log" 2>&1
+        python -B -m unittest discover -s ../tools -p 'test_mouse664_native_entrypoints.py' -v > "$RUNNER_TEMP/mouse64-windows-unit-logs/entrypoints.log" 2>&1
+    - name: Prepare the real sandboxed Chromium fixture
+      run: |
+        npm install --prefix "$RUNNER_TEMP/mouse64-windows-playwright" --package-lock=false --ignore-scripts playwright@1.62.1
+        "$RUNNER_TEMP/mouse64-windows-playwright/node_modules/.bin/playwright" install --with-deps chromium
+        MOUSE64_WINDOWS_CHROMIUM="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+        test -x "$MOUSE64_WINDOWS_CHROMIUM"
+        MOUSE64_WINDOWS_USERNS=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+        if test -f "$MOUSE64_WINDOWS_USERNS" && test "$(cat "$MOUSE64_WINDOWS_USERNS")" = 1; then
+          case "$MOUSE64_WINDOWS_CHROMIUM" in
+            "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome) ;;
+            *) echo 'Unexpected Playwright executable path' >&2; exit 1 ;;
+          esac
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile mouse64-windows-playwright "%s" flags=(unconfined) {\n  userns,\n}\n' "$MOUSE64_WINDOWS_CHROMIUM" > "$RUNNER_TEMP/mouse64-windows-unit-logs/chromium-apparmor.profile"
+          sudo install -m 0644 "$RUNNER_TEMP/mouse64-windows-unit-logs/chromium-apparmor.profile" /etc/apparmor.d/mouse64-windows-playwright
+          sudo apparmor_parser -r /etc/apparmor.d/mouse64-windows-playwright
+          test "$(cat "$MOUSE64_WINDOWS_USERNS")" = 1
+        fi
+        printf 'PLAYWRIGHT_EXECUTABLE=%s\n' "$MOUSE64_WINDOWS_CHROMIUM" >> "$GITHUB_ENV"
+    - name: Run all nine Windows renderer families and independently read their raw PNGs
+      run: |
+        node tools/mouse664-windows-renderer.cjs
+        python -B tools/mouse664-windows-renderer-evidence.py --directory "$MOUSE_WINDOWS_RENDERER_OUTPUT" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/mouse64-windows-renderer-acceptance.json"
+    - name: Print failing portable contract logs
+      if: failure()
+      run: |
+        for MOUSE64_WINDOWS_LOG in "$RUNNER_TEMP"/mouse64-windows-unit-logs/*.log; do
+          test ! -f "$MOUSE64_WINDOWS_LOG" || tail -n 100 "$MOUSE64_WINDOWS_LOG"
+        done
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse64-windows-ui-contracts-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse64-windows-renderer
+        if-no-files-found: warn
+        retention-days: 14
+  mouse-windows-x64:
+    name: Mouse64 installed Windows x64 editing tools
+    needs: [public-readiness, ui-contracts]
+    runs-on: windows-2022
+    timeout-minutes: 240
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+    - name: Configure the installed verification path
+      run: '"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
+    - name: Preserve exact source bytes before Windows checkout
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - name: Install exact dependencies and the locked VS2026-capable native toolchain
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Path $env:MOUSE_664_WINDOWS_PROOF | Out-Null
+        npm ci --prefix desktop --no-audit --no-fund *> "$env:MOUSE_664_WINDOWS_PROOF/dependencies.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/dependencies.log"; exit $LASTEXITCODE }
+        npm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$env:MOUSE_664_WINDOWS_PROOF/native-toolchain.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-toolchain.log"; exit $LASTEXITCODE }
+    - name: Prepare Windows runtime and compile actual native codec, input and material adapters
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+        $env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'
+        npm run prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        node mouse-native-build.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/native-build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-build.log"; exit $LASTEXITCODE }
+        node --test mouse-windows-image-decoder.test.cjs mouse-heif-codec.test.cjs mouse-windows-color-picker.test.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/native-components.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-components.log"; exit $LASTEXITCODE }
+        node mouse-windows-icon.cjs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Core retained contracts and production dependency audit
+      working-directory: desktop
+      run: |
+        $ErrorActionPreference = 'Stop'
+        npm test *> "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"; exit $LASTEXITCODE }
+        node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"; exit $LASTEXITCODE }
+        npm audit --omit=dev --audit-level=high --json > "$env:MOUSE_664_WINDOWS_PROOF/audit.json"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/audit.json"; exit $LASTEXITCODE }
+    - name: Build the single Windows64 NSIS candidate
+      working-directory: desktop
+      run: |
+        npx electron-builder --config mouse664-windows-build.cjs --win nsis --x64 --publish never *> "$env:MOUSE_664_WINDOWS_PROOF/build.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/build.log"; exit $LASTEXITCODE }
+        New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/mouse64-windows-candidate" | Out-Null
+        Copy-Item -LiteralPath 'dist-mouse-windows/Mouse-Browser-6.0.64-Windows-x64.exe' -Destination "$env:RUNNER_TEMP/mouse64-windows-candidate/Mouse-Browser-6.0.64-Windows-x64.exe"
+    - name: Install exact bytes, prove both published56 upgrades and all retained and new native phases
+      run: |
+        python -B tools/mouse664-windows-native.py --package "$env:RUNNER_TEMP/mouse64-windows-candidate/Mouse-Browser-6.0.64-Windows-x64.exe" --output "$env:MOUSE_664_WINDOWS_PROOF/mouse64-native" --source-tree "$env:GITHUB_WORKSPACE" --source "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_ID" --attempt "$env:GITHUB_RUN_ATTEMPT"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Independently re-read complete native evidence and seal only those exact candidate bytes
+      run: |
+        python -B tools/mouse664-windows-verify.py seal --directory "$env:RUNNER_TEMP/mouse64-windows-candidate" --native "$env:MOUSE_664_WINDOWS_PROOF/mouse64-native" --source-tree "$env:GITHUB_WORKSPACE" --source "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_ID" --attempt "$env:GITHUB_RUN_ATTEMPT"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/upload-artifact@v4
+      with:
+        name: mouse64-windows-x64-candidate
+        path: ${{ runner.temp }}/mouse64-windows-candidate
+        overwrite: true
+        if-no-files-found: error
+        retention-days: 14
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse64-windows-x64-verification-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse64-windows-proof
+        if-no-files-found: error
+        retention-days: 14
+  mouse-windows-x64-modern:
+    name: Mouse64 installed Windows x64 modern runner
+    needs: mouse-windows-x64
+    runs-on: windows-latest
+    timeout-minutes: 240
+    defaults:
+      run: {shell: pwsh}
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+    - name: Configure the installed verification path
+      run: '"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-modern-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append'
+    - name: Preserve exact source bytes before Windows checkout
+      run: |
+        git config --global core.autocrlf false
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/checkout@v4
+      with: {fetch-depth: 0, persist-credentials: false}
+    - uses: actions/setup-node@v4
+      with: {node-version: '22.23.5'}
+    - uses: actions/setup-python@v5
+      with: {python-version: '3.12'}
+    - uses: actions/download-artifact@v4
+      with:
+        name: mouse64-windows-x64-candidate
+        path: ${{ runner.temp }}/mouse64-windows-candidate
+    - name: Prepare source readers and verify the original candidate without rebuilding it
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Path $env:MOUSE_664_WINDOWS_PROOF | Out-Null
+        npm ci --prefix desktop --no-audit --no-fund *> "$env:MOUSE_664_WINDOWS_PROOF/reader-dependencies.log"
+        if ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/reader-dependencies.log"; exit $LASTEXITCODE }
+        npm run --prefix desktop prepare:runtime
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -B tools/mouse664-windows-verify.py candidate --directory "$env:RUNNER_TEMP/mouse64-windows-candidate" --source-tree "$env:GITHUB_WORKSPACE" --source "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_ID" --attempt "$env:GITHUB_RUN_ATTEMPT"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Install the identical EXE and repeat the complete native and production56 upgrade proof
+      run: |
+        python -B tools/mouse664-windows-native.py --package "$env:RUNNER_TEMP/mouse64-windows-candidate/Mouse-Browser-6.0.64-Windows-x64.exe" --output "$env:MOUSE_664_WINDOWS_PROOF/mouse64-native" --source-tree "$env:GITHUB_WORKSPACE" --source "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_ID" --attempt "$env:GITHUB_RUN_ATTEMPT"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: mouse64-windows-x64-modern-verification-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse64-windows-modern-proof
+        if-no-files-found: error
+        retention-days: 14

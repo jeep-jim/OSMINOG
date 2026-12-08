@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "source33-tools-key-regression",
+  "sourceParent": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+  "files": [
+    {
+      "path": "desktop/mouse-664-windows-tools-smoke.cjs",
+      "size": 13019,
+      "sha256": "f87f967994fef3c7a959301530ca9096daa540ce451b032f628a2c0ad109db47"
+    },
+    {
+      "path": "desktop/mouse-664-windows-input.test.cjs",
+      "size": 20722,
+      "sha256": "ed25d42513df91e4ca7d9eaa724db5b3db53fa7b37e31399014150e8ffd947da"
+    }
+  ],
+  "runtime": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "version": "v24.22.3"
+  },
+  "execution": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "mouse-664-windows-input.test.cjs"
+    ],
+    "cwd": "/tmp/mouse64-source33-tools-input/desktop",
+    "exitCode": 0,
+    "counts": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    "combinedOutput": {
+      "path": "/tmp/mouse64-source33-tools-input/node-input-suite.log",
+      "size": 938,
+      "sha256": "24e7dcf8c87a4a26eab56dd7d607d427b84cb5dea7b6974f9fdd131ccd1f4a4c"
+    }
+  },
+  "limitations": {
+    "nativeExecution": false,
+    "windowsRuntimeExecution": false,
+    "wholeSourceAccepted": false,
+    "transportAndSelection": "modeled host; actual installed key functions, input adapters, input probe and product shell handler executed",
+    "priorNotebookTests": "all original test bodies preserved; shared host gains only optional selector with unchanged default"
+  }
+}

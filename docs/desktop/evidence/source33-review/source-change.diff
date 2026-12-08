@@ -1,0 +1,254 @@
+diff --git a/desktop/mouse-664-windows-input.test.cjs b/desktop/mouse-664-windows-input.test.cjs
+--- a/desktop/mouse-664-windows-input.test.cjs
++++ b/desktop/mouse-664-windows-input.test.cjs
+@@ -22,7 +22,7 @@ function installedNotebookKeySource(){
+ function notebookKeyFixture(options={}){
+  // Actual shell and installed observer bodies run here. The Electron event
+  // transport and DOM selection acknowledgment are modeled, not native evidence.
+- const selector='#mouse-notebook .notebook-title',value=options.value??'http://localhost:56630/second';
++ const selector=options.selector??'#mouse-notebook .notebook-title',value=options.value??'http://localhost:56630/second';
+  const target={id:'',tagName:'INPUT',value,selectionStart:value.length,selectionEnd:value.length,contains(node){return node===this;}};
+  const listeners=new Map(),document={activeElement:target,querySelector:s=>s===selector?target:null,
+   addEventListener(type,fn){const set=listeners.get(type)||new Set();set.add(fn);listeners.set(type,set);},
+@@ -133,3 +133,73 @@ test('failed Notebook keys retain bounded passive diagnostics and rethrow the or
+   assert.equal(item.wc.listenerCount('before-input-event'),1);
+  }
+ });
++
++// Exact Source32 controls64.key body. The modeled field below uses its actual
++// HEX selector; Source31's address receipt supplies only the real native event.
++const SOURCE32_TOOLS_KEY=" const key=async(name,selector)=>{\n  await js('__mouse633Input.begin('+JSON.stringify(selector)+');');assert.equal(win.isFocused(),true);assert.equal(win.webContents.isFocused(),true);\n  const nativeEvents=[],observe=(_event,input)=>nativeEvents.push({type:input.type,code:input.code,meta:input.meta,control:input.control,alt:input.alt,shift:input.shift});win.webContents.on('before-input-event',observe);\n  try{\n   const posted=native.testKey(name);assert.equal(posted,true);\n   const observed=await until(async()=>{const events=await js('__mouse633Input.read()');\n    if(name==='SELECT_ALL'){\n     const selection=await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===e,start:e.selectionStart,end:e.selectionEnd,length:e.value.length}})()`);\n     return nativeEvents.some(e=>e.type==='keyDown'&&e.code==='KeyA'&&e.control&&!e.meta&&!e.alt&&!e.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;\n    }\n    return events.some(row=>row.trusted&&row.matches&&row.type===(name==='PASTE'?'input':'keydown'))?{events}:null;\n   },'native key '+name);\n   const row={selector,name,pid:process.pid,source:'User32',posted,nativeEvents,...observed};facts.keys.push(row);return row;\n  }finally{win.webContents.removeListener('before-input-event',observe);}\n };\n";
++
++function installedToolsKeySource(){
++ const source=fs.readFileSync(path.join(__dirname,'mouse-664-windows-tools-smoke.cjs'),'utf8'),a=source.indexOf('const key=async(name,selector)=>{'),b=source.indexOf('const paste=',a);
++ assert.ok(a>=0&&b>a,'installed Tools key-function boundaries remain explicit');
++ return source.slice(source.lastIndexOf('\n',a)+1,source.lastIndexOf('\n',b)+1);
++}
++function toolsKeyFixture(options={}){
++ const keySource='const facts=report;\n'+(options.keySource||installedToolsKeySource());
++ return notebookKeyFixture({...options,selector:'#surface-top-color-value',value:options.value??'#253149',keySource});
++}
++test('installed Tools records the actual logical Ctrl+A key and waits for full HEX selection',async()=>{
++ const f=toolsKeyFixture({selectionDelay:2}),row=await f.key('SELECT_ALL',f.selector);
++ assert.equal(f.selector,'#surface-top-color-value');assert.equal(row.selector,f.selector);
++ assert.deepEqual(row.selection,{focused:true,start:0,end:7,length:7});
++ assert.equal(row.source,'User32');assert.equal(row.pid,77);assert.equal(row.posted,true);
++ const command=row.nativeEvents.find(event=>event.key==='a');
++ assert.ok(command);assert.equal(command.code,'');assert.equal(command.control,true);
++ assert.equal(command.alt,false);assert.equal(command.meta,false);assert.equal(command.shift,false);
++ assert.equal(f.state.selectionCommands,1);assert.equal(f.state.posts,1);assert.equal(f.state.polls,3);
++ assert.deepEqual(f.state.untilCalls,[{label:'native key SELECT_ALL',limit:undefined}]);
++ assert.equal(f.state.prevented.find(event=>event.key==='a').prevented,true);
++ assert.equal(row.events.some(event=>event.key==='a'),false,'the unchanged product handler consumes the A DOM event');
++ assert.equal(f.report.keys.length,1);assert.equal(f.report.failedKey,undefined);
++ assert.equal(f.wc.listenerCount('before-input-event'),1);
++ const old=toolsKeyFixture({keySource:SOURCE32_TOOLS_KEY});
++ let failure;try{await old.key('SELECT_ALL',old.selector);}catch(error){failure=error;}
++ assert.equal(failure,old.originalTimeout,'exact Source32 Tools rejects the actual logical native command');
++ assert.equal(old.target.selectionStart,0);assert.equal(old.target.selectionEnd,7);
++ assert.equal(old.state.selectionCommands,1);assert.equal(old.state.posts,1);assert.equal(old.report.keys.length,0);
++ assert.equal(old.wc.listenerCount('before-input-event'),1);
++ for(const event of [{code:'KeyA',key:'ф'},{code:'',key:'A'}]){
++  const current=toolsKeyFixture({event});await current.key('SELECT_ALL',current.selector);assert.equal(current.report.keys.length,1);
++ }
++ // Keep the original producer's empty-input behavior. The independent controls
++ // reader, exercised by its mandatory Python suite, still requires length > 0.
++ for(const keySource of [SOURCE32_TOOLS_KEY,installedToolsKeySource()]){
++  const empty=toolsKeyFixture({keySource,value:'',event:{code:'KeyA',key:''}});
++  const accepted=await empty.key('SELECT_ALL',empty.selector);
++  assert.deepEqual(accepted.selection,{focused:true,start:0,end:0,length:0});
++ }
++});
++test('Tools logical Ctrl+A retains command, modifier, focus and selection refusals without retry',async()=>{
++ for(const change of [
++  {event:{type:'keyUp'}},{event:{key:'x',code:''}},{event:{key:'x',code:'KeyX'}},
++  {event:{key:'А',code:''}},{event:{key:null,code:''}},{event:{key:'a ',code:''}},
++  {event:{control:false}},{event:{meta:true}},{event:{alt:true}},{event:{shift:true}},
++  {omitCommand:true},{selectionEffect:({target})=>{target.selectionStart=1;target.selectionEnd=7;}},
++  {selectionEffect:({target})=>{target.selectionStart=0;target.selectionEnd=6;}},
++  {selectionEffect:({target,document})=>{target.selectionStart=0;target.selectionEnd=7;document.activeElement={};}}
++ ]){
++  const f=toolsKeyFixture(change);let error;try{await f.key('SELECT_ALL',f.selector);}catch(value){error=value;}
++  assert.equal(error,f.originalTimeout,JSON.stringify(change));assert.equal(f.report.keys.length,0);
++  assert.equal(f.report.failedKey,undefined,'Tools adds no diagnostic behavior');
++  assert.equal(f.state.posts,1);assert.equal(f.state.polls,4);
++  assert.deepEqual(f.state.untilCalls,[{label:'native key SELECT_ALL',limit:undefined}]);
++  assert.equal(f.wc.listenerCount('before-input-event'),1);
++ }
++ for(const option of [{windowFocused:false},{shellFocused:false}]){
++  const f=toolsKeyFixture(option);await assert.rejects(f.key('SELECT_ALL',f.selector),{code:'ERR_ASSERTION'});
++  assert.equal(f.state.posts,0);assert.equal(f.report.keys.length,0);
++ }
++ const original=Error('owned Tools native post failure'),f=toolsKeyFixture({nativeError:original});let failure;
++ try{await f.key('SELECT_ALL',f.selector);}catch(error){failure=error;}
++ assert.equal(failure,original);assert.equal(f.state.posts,1);assert.equal(f.report.keys.length,0);
++ assert.equal(f.wc.listenerCount('before-input-event'),1);
++});
+
+diff --git a/desktop/mouse-664-windows-tools-smoke.cjs b/desktop/mouse-664-windows-tools-smoke.cjs
+--- a/desktop/mouse-664-windows-tools-smoke.cjs
++++ b/desktop/mouse-664-windows-tools-smoke.cjs
+@@ -33,13 +33,13 @@ async function controls64({app,win,browser,extensions,globalCapture,config}){
+  };
+  const key=async(name,selector)=>{
+   await js('__mouse633Input.begin('+JSON.stringify(selector)+');');assert.equal(win.isFocused(),true);assert.equal(win.webContents.isFocused(),true);
+-  const nativeEvents=[],observe=(_event,input)=>nativeEvents.push({type:input.type,code:input.code,meta:input.meta,control:input.control,alt:input.alt,shift:input.shift});win.webContents.on('before-input-event',observe);
++  const nativeEvents=[],observe=(_event,input)=>nativeEvents.push({type:input.type,key:input.key,code:input.code,meta:input.meta,control:input.control,alt:input.alt,shift:input.shift});win.webContents.on('before-input-event',observe);
+   try{
+    const posted=native.testKey(name);assert.equal(posted,true);
+    const observed=await until(async()=>{const events=await js('__mouse633Input.read()');
+     if(name==='SELECT_ALL'){
+      const selection=await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return{focused:document.activeElement===e,start:e.selectionStart,end:e.selectionEnd,length:e.value.length}})()`);
+-     return nativeEvents.some(e=>e.type==='keyDown'&&e.code==='KeyA'&&e.control&&!e.meta&&!e.alt&&!e.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
++     return nativeEvents.some(e=>e.type==='keyDown'&&(e.code==='KeyA'||e.key==='a'||e.key==='A')&&e.control&&!e.meta&&!e.alt&&!e.shift)&&selection.focused&&selection.start===0&&selection.end===selection.length?{events,selection}:null;
+     }
+     return events.some(row=>row.trusted&&row.matches&&row.type===(name==='PASTE'?'input':'keydown'))?{events}:null;
+    },'native key '+name);
+
+diff --git a/tools/mouse664-windows-controls-evidence.py b/tools/mouse664-windows-controls-evidence.py
+--- a/tools/mouse664-windows-controls-evidence.py
++++ b/tools/mouse664-windows-controls-evidence.py
+@@ -126,7 +126,7 @@ def validate_keys(keys, pid):
+             selection = row.get('selection', {})
+             need(selection.get('focused') is True and selection.get('start') == 0
+                  and type(selection.get('length')) is int and selection['length'] > 0 and selection.get('end') == selection['length'], 'Select All did not select the actual code field')
+-            need(any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get('control') is True
++            need(any(event.get('type') == 'keyDown' and (event.get('code') == 'KeyA' or event.get('key') in ('a', 'A')) and event.get('control') is True
+                      and all(event.get(key) is False for key in ('meta', 'alt', 'shift')) for event in row.get('nativeEvents', [])), 'Ctrl+A was not observed natively')
+         else:
+             kind = 'input' if row['name'] == 'PASTE' else 'keydown'
+
+diff --git a/tools/test_mouse664_windows_native_contracts.py b/tools/test_mouse664_windows_native_contracts.py
+--- a/tools/test_mouse664_windows_native_contracts.py
++++ b/tools/test_mouse664_windows_native_contracts.py
+@@ -108,6 +108,28 @@ def notebook_input_ledger(reader):
+     return value
+ 
+ 
++
++def tools_key_ledger(reader):
++    # The native events are the original Source31 address receipts above.
++    # HEX fields, selection lengths and the complete 8/8/2 ledger are unit data,
++    # not claimed Tools execution or additions to an original native report.
++    owner = {'pid': 5336, 'source': 'User32', 'posted': True}
++    rows = []
++    for colors in (('#253149', '#30455E', '#182635'), ('#E5EDF8', '#CCDDEF', '#F3F5FA')):
++        fields = list(zip(('top', 'bottom', 'workspace'), colors)) + [('top', 'invalid')]
++        for index, (name, text) in enumerate(fields):
++            selector = '#surface-' + name + '-color-value'
++            rows.append({**owner, 'name': 'SELECT_ALL', 'selector': selector,
++                         'nativeEvents': [copy.deepcopy(SOURCE31_SELECT_ALL_EVENTS[index % 2])],
++                         'selection': {'focused': True, 'start': 0, 'end': 7, 'length': 7}})
++            rows.append({**owner, 'name': 'PASTE', 'selector': selector,
++                         'events': [{'type': 'input', 'trusted': True, 'matches': True}],
++                         'textSha256': reader.hashlib.sha256(text.encode()).hexdigest(), 'bytes': len(text.encode())})
++        rows.append({**owner, 'name': 'ESC', 'selector': '#surface-top-color-value',
++                     'events': [{'type': 'keydown', 'trusted': True, 'matches': True}]})
++    return rows
++
++
+ class Windows64NativeContracts(unittest.TestCase):
+     def test_source_and_publisher_execution_cannot_be_inferred_from_report(self):
+         common = load('mouse664-windows-common.py')
+@@ -288,6 +310,101 @@ def test_windows_notebook_select_all_preserves_native_owner_and_selection_refusa
+             with self.assertRaises(ValueError):
+                 reader.validate_inputs(candidate, 'write')
+ 
++
++    def test_windows_tools_select_all_accepts_actual_source31_command_identity(self):
++        reader = load('mouse664-windows-controls-evidence.py')
++        keys = tools_key_ledger(reader)
++        self.assertEqual(reader.Counter(row['name'] for row in keys), {'SELECT_ALL': 8, 'PASTE': 8, 'ESC': 2})
++        reader.validate_keys(keys, 5336)
++        source = inspect.getsource(reader.validate_keys)
++        current = "(event.get('code') == 'KeyA' or event.get('key') in ('a', 'A'))"
++        self.assertEqual(source.count(current), 1)
++        namespace = dict(vars(reader))
++        exec(compile(source.replace(current, "event.get('code') == 'KeyA'"),
++                     '<Source32 original validate_keys>', 'exec'), namespace)
++        original = namespace['validate_keys']
++        for index, event in enumerate(SOURCE31_SELECT_ALL_EVENTS):
++            candidate = tools_key_ledger(reader)
++            for row in candidate:
++                if row['name'] == 'SELECT_ALL':
++                    row['nativeEvents'] = [copy.deepcopy(event)]
++            with self.subTest(original_receipt=index):
++                reader.validate_keys(candidate, 5336)
++                with self.assertRaisesRegex(ValueError, r'Ctrl\+A'):
++                    original(candidate, 5336)
++        for code, key in (('KeyA', ''), ('', 'A')):
++            candidate = tools_key_ledger(reader)
++            for row in candidate:
++                if row['name'] == 'SELECT_ALL':
++                    row['nativeEvents'][0].update(code=code, key=key)
++            with self.subTest(code=code, key=key):
++                reader.validate_keys(candidate, 5336)
++                if code == 'KeyA':
++                    original(candidate, 5336)
++
++    def test_windows_tools_select_all_keeps_positive_length_counts_and_native_refusals(self):
++        reader = load('mouse664-windows-controls-evidence.py')
++        cases = [
++            ('event', {'type': 'keyUp'}),
++            ('event', {'code': 'KeyB', 'key': 'b'}),
++            ('event', {'code': '', 'key': None}),
++            ('event', {'code': 'KeyA ', 'key': ''}),
++            ('event', {'code': '', 'key': 'a '}),
++            ('event', {'code': '', 'key': 'А'}),
++            ('event', {'control': False}),
++            ('event', {'control': 1}),
++            ('event', {'control': None}),
++            ('event', {'meta': True}),
++            ('event', {'alt': True}),
++            ('event', {'shift': True}),
++            ('event', {'meta': None}),
++            ('event', {'alt': None}),
++            ('event', {'shift': None}),
++            ('selection', {'focused': False}),
++            ('selection', {'focused': 1}),
++            ('selection', {'start': 1}),
++            ('selection', {'end': 6}),
++            ('selection', {'length': 6}),
++            ('selection', {'start': 0, 'end': 0, 'length': 0}),
++            ('selection', {'length': -1, 'end': -1}),
++            ('selection', {'length': True, 'end': 1}),
++            ('selection', {'length': 7.0}),
++            ('key', {'nativeEvents': []}),
++            ('key', {'selection': {}}),
++            ('key', {'source': 'CGEvent'}),
++            ('key', {'pid': 5337}),
++            ('key', {'posted': False}),
++            ('key', {'posted': 1}),
++        ]
++        for target, changes in cases:
++            candidate = tools_key_ledger(reader)
++            row = candidate[0]
++            field = row['nativeEvents'][0] if target == 'event' else row['selection'] if target == 'selection' else row
++            field.update(changes)
++            with self.subTest(target=target, changes=changes), self.assertRaises(ValueError):
++                reader.validate_keys(candidate, 5336)
++        # Preserve all three exact counts and the independent paste/ESC checks.
++        for removed in ('SELECT_ALL', 'PASTE', 'ESC'):
++            candidate = tools_key_ledger(reader)
++            candidate.pop(next(i for i, row in enumerate(candidate) if row['name'] == removed))
++            with self.subTest(removed=removed), self.assertRaisesRegex(ValueError, 'scenarios'):
++                reader.validate_keys(candidate, 5336)
++        candidate = tools_key_ledger(reader)
++        candidate.append(copy.deepcopy(candidate[0]))
++        with self.assertRaisesRegex(ValueError, 'scenarios'):
++            reader.validate_keys(candidate, 5336)
++        for changes in ({'textSha256': '0' * 64}, {'bytes': 0}, {'selector': '#other-owned-field'}):
++            candidate = tools_key_ledger(reader)
++            candidate[1].update(changes)
++            with self.subTest(paste=changes), self.assertRaises(ValueError):
++                reader.validate_keys(candidate, 5336)
++        for name in ('PASTE', 'ESC'):
++            for changes in ({'trusted': False}, {'matches': False}, {'type': 'click'}):
++                candidate = tools_key_ledger(reader)
++                next(row for row in candidate if row['name'] == name)['events'][0].update(changes)
++                with self.subTest(name=name, event=changes), self.assertRaises(ValueError):
++                    reader.validate_keys(candidate, 5336)
++
+     def test_windows_643_current_fade_matches_actual_css_and_original_raw_counterexample(self):
+         reader = load('mouse664-windows-retained-643-polish-acceptance.py')
+         css = (Path(__file__).resolve().parents[1] / 'desktop/mouse/mac-workspace-polish.css').read_text(encoding='utf-8')

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "Mouse64 Tools Select All reader scoped unit validation",
+  "parent": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "runtime": {
+    "name": "Python",
+    "version": "3.12.16",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+  },
+  "execution": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_tools_select_all_accepts_actual_source31_command_identity",
+      "test_mouse664_windows_native_contracts.Windows64NativeContracts.test_windows_tools_select_all_keeps_positive_length_counts_and_native_refusals"
+    ],
+    "cwd": "/tmp/mouse64-source33-tools-reader/tools",
+    "exitCode": 0,
+    "elapsedSeconds": 0.17141228999935265,
+    "native": false,
+    "selectedTests": 2
+  },
+  "log": {
+    "path": "/tmp/mouse64-source33-tools-reader/reader-tests.log",
+    "size": 544,
+    "sha256": "0c4bc2ed26de145ef7a55132cb78e69bee1226e31ecfc9136e45013f7c569f50"
+  },
+  "files": [
+    {
+      "path": "tools/mouse664-windows-controls-evidence.py",
+      "size": 38252,
+      "sha256": "f5e35a406d2286db9674223467f80e2af363756d63fc0b783ced77f43cdb3a72",
+      "blob": "591a53b7e49a5c077f67ee99d8d100002f14fdfb"
+    },
+    {
+      "path": "tools/test_mouse664_windows_native_contracts.py",
+      "size": 42645,
+      "sha256": "6aa5574d9d6ff61252ff8ac2c25c7f583b66c4f0d4b04102a0f2e47b31947b83",
+      "blob": "2432108fde375312f304409a9808052f5ab451cc"
+    }
+  ],
+  "sameFileBytesAfter": true,
+  "limits": "Only the two named unit tests executed; no native/full-source run. Source31 address events are unit inputs, not missing Tools/Notebook native evidence."
+}

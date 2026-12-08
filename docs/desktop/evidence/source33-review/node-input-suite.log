@@ -1,0 +1,16 @@
+✔ Windows64 field edit aliases use actual Control chords and one DIP conversion (3.844629ms)
+✔ one-character fixture refuses scope expansion and incomplete driver delivery (6.926588ms)
+✔ ordinary runtime and unowned paths cannot invoke Windows64 fixture input (2.329157ms)
+✔ installed Notebook accepts the actual Source31 Control+A representation and awaits actual selection (8.098363ms)
+✔ Notebook Select All still requires the exact native chord and focused complete selection (29.469771ms)
+✔ failed Notebook keys retain bounded passive diagnostics and rethrow the original failure (78.126389ms)
+✔ installed Tools records the actual logical Ctrl+A key and waits for full HEX selection (6.106174ms)
+✔ Tools logical Ctrl+A retains command, modifier, focus and selection refusals without retry (15.078092ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 299.695286

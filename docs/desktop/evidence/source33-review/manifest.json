@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "kind": "mouse64-source33-review",
+  "source": {
+    "sha": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+    "tree": "15eaaf2610f4328e83ef7f8259c96338522dcca0",
+    "parent": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+    "branch": "mouse/windows-parity64",
+    "run": 47970099028,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47970099028"
+  },
+  "reason": {
+    "kind": "bounded follow-up audit of an observed native representation",
+    "actualSource31Receipt": {
+      "member": "mouse64-native/retained/mouse-windows-smoke-write.json",
+      "size": 40036,
+      "sha256": "bc708ce45f6cd311ce8d828d698cfb8835331c2eb354c4f8348adab3a1ee14e1",
+      "key": "a",
+      "code": "",
+      "selectionLengths": [
+        29,
+        28
+      ],
+      "checkpoint": "20a08ed206c2da4753b293ada4c0b36808a6d901"
+    },
+    "affectedPair": "controls64.key omitted input.key and required KeyA; independent controls reader also required KeyA",
+    "reachable": "Tools WRITE -> controls64 -> appearance -> 3 valid and 1 invalid HEX paste per dark/light => 8 SELECT_ALL",
+    "actualToolsNativeFailureObserved": false
+  },
+  "changes": {
+    "files": [
+      {
+        "path": "desktop/mouse-664-windows-tools-smoke.cjs",
+        "sha": "21588262e74de7ef92cdc7a1979399373b46e1e9",
+        "size": 13019,
+        "sha256": "f87f967994fef3c7a959301530ca9096daa540ce451b032f628a2c0ad109db47"
+      },
+      {
+        "path": "desktop/mouse-664-windows-input.test.cjs",
+        "sha": "2507c833ae87fcaed4be48259fe91e4ad8a56869",
+        "size": 20722,
+        "sha256": "ed25d42513df91e4ca7d9eaa724db5b3db53fa7b37e31399014150e8ffd947da"
+      },
+      {
+        "path": "tools/mouse664-windows-controls-evidence.py",
+        "sha": "591a53b7e49a5c077f67ee99d8d100002f14fdfb",
+        "size": 38252,
+        "sha256": "f5e35a406d2286db9674223467f80e2af363756d63fc0b783ced77f43cdb3a72"
+      },
+      {
+        "path": "tools/test_mouse664_windows_native_contracts.py",
+        "sha": "2432108fde375312f304409a9808052f5ab451cc",
+        "size": 42645,
+        "sha256": "6aa5574d9d6ff61252ff8ac2c25c7f583b66c4f0d4b04102a0f2e47b31947b83"
+      }
+    ],
+    "producer": "Exactly raw input.key capture and product-equivalent KeyA OR logical a/A identity; all remaining producer bytes unchanged.",
+    "reader": "Exactly one command identity expression; all remaining reader bytes unchanged.",
+    "preserved": "Control/no Meta Alt Shift; own PID/User32/posted; focus/full selection; independent integer-positive length; exact 8/8/2 action counts; PASTE/ESC and hash/selector binding; no new deadline/retry/diagnostic.",
+    "source32NotebookPreserved": true
+  },
+  "validation": {
+    "node": {
+      "runtime": "v24.22.3",
+      "passed": 8,
+      "total": 8,
+      "durationMs": 299.695286,
+      "executions": 1,
+      "native": false
+    },
+    "python": {
+      "runtime": "3.12.16",
+      "passed": 2,
+      "total": 2,
+      "durationSeconds": 0.058,
+      "executions": 1,
+      "native": false
+    },
+    "originalBodiesAsCounterexamples": true,
+    "transportAndSelection": "explicitly modeled unit host, not a native execution",
+    "bothIndependentPeers": "PASS"
+  },
+  "workflow": {
+    "unchanged": true,
+    "size": 15376,
+    "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74",
+    "existingMandatorySuites": true,
+    "concurrency": "per ref + SHA, cancel-in-progress false"
+  },
+  "parent32": {
+    "run": 47968604310,
+    "attempt": 1,
+    "source": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+    "notCanceled": true,
+    "independentWholeRunStillPending": true,
+    "readinessAndUI": "SUCCESS",
+    "proofMayNotBeMixedWithSource33": true
+  },
+  "limits": {
+    "fullPinnedHostedSuitePending": true,
+    "wholeSource": false,
+    "sealedCandidate": false,
+    "modernWindows": false,
+    "freshPublisher": false,
+    "publicationAllowed": false,
+    "pin": "NOT_READY",
+    "mac65FirstPriorityQuestionPending": true
+  },
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source33-review/source-commit.json",
+      "size": 1608,
+      "sha256": "acff13cc727d66335b585df2a988f9c45f8c710ed32cb431e49376e52f7514c2"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/source-compare.json",
+      "size": 32112,
+      "sha256": "fa6100d4178b3ef75c77a36b062f9cf7c82ee579fbc857b60302c6be2f902cd2"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/source-workflow.yml",
+      "size": 15376,
+      "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/source-change.diff",
+      "size": 18238,
+      "sha256": "4b261adbde1218a551c02e105b0e900d3a926caebf5809a4d77baa59232fb04a"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/node-validation.json",
+      "size": 1576,
+      "sha256": "d8cfe041b023b44f9ff2736dc91db3eac8d38f7bf955c2ea57e9a159f817548f"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/node-input-suite.log",
+      "size": 938,
+      "sha256": "24e7dcf8c87a4a26eab56dd7d607d427b84cb5dea7b6974f9fdd131ccd1f4a4c"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/python-validation.json",
+      "size": 1872,
+      "sha256": "687ae58a9cbb19b007e15504996db1d40d6132f5d325b8ba3f5939c50f1b7c0f"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/python-reader-tests.log",
+      "size": 544,
+      "sha256": "0c4bc2ed26de145ef7a55132cb78e69bee1226e31ecfc9136e45013f7c569f50"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/peer-review.json",
+      "size": 954,
+      "sha256": "21c035aa4f583d020dd4080d12daba7b0d1466d6472a2feada4a9937681176b5"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/run-initial.json",
+      "size": 12291,
+      "sha256": "7eb758e1527e8eb29e70f56a40da7f4c61914ce7c6e1ea877f2587dd80d09805"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/jobs-initial.json",
+      "size": 5106,
+      "sha256": "765b6330c12f84aaac1e98cb75ddb7a535af4af0f0e6b56d66c2590ad2eb7a5b"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-review/parent32-jobs-at-activation.json",
+      "size": 9321,
+      "sha256": "623a92ab3b38b6a2b593c9a05b40e047431279ed6745b3733740a01966ed68db"
+    }
+  ]
+}
