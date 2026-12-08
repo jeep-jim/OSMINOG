@@ -1,4 +1,7 @@
 name: Mouse65 Mac session continuity, password saving and fullscreen release candidate
+# Source11's public runner timed out on all four endpoints; its renderer passed.
+# This successor repeats the complete source workflow with unchanged gates and
+# preserves that failure instead of combining evidence from different attempts.
 'on':
   push:
     branches: [mouse/macos65-session-continuity]

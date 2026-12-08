@@ -1,0 +1,45 @@
+{
+  "total_count": 2,
+  "artifacts": [
+    {
+      "id": 16139392331,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEzOTM5MjMzMQ==",
+      "name": "mouse65-public-readiness-1",
+      "size_in_bytes": 524,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16139392331",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16139392331/zip",
+      "expired": false,
+      "digest": "sha256:4d9fa5c377c51104f119a747846c7f00e454b72ee34b4d218a1786edd4aec300",
+      "created_at": "2026-12-08T05:41:48Z",
+      "updated_at": "2026-12-08T05:41:48Z",
+      "expires_at": "2026-12-22T05:41:48Z",
+      "workflow_run": {
+        "id": 47996126315,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f"
+      }
+    },
+    {
+      "id": 16139018306,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEzOTAxODMwNg==",
+      "name": "mouse65-tv-contracts-1",
+      "size_in_bytes": 39534022,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16139018306",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16139018306/zip",
+      "expired": false,
+      "digest": "sha256:21deecd9aa60f5c3556a1deada738269c9fbab598f611a13d460eceb70e6d960",
+      "created_at": "2026-12-08T05:50:36Z",
+      "updated_at": "2026-12-08T05:50:36Z",
+      "expires_at": "2026-12-22T05:50:33Z",
+      "workflow_run": {
+        "id": 47996126315,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/macos65-session-continuity",
+        "head_sha": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-08T05:44:33.792734+00:00",
+  "proxySchemes": [
+    "all",
+    "bundle_http",
+    "bundle_https",
+    "bundle_no",
+    "docker_http",
+    "docker_https",
+    "electron_get_use",
+    "ftp",
+    "http",
+    "https",
+    "no",
+    "node_use_env",
+    "npm_config",
+    "npm_config_http",
+    "npm_config_https",
+    "pip",
+    "ws",
+    "wss",
+    "yarn_http",
+    "yarn_https"
+  ],
+  "dns": {
+    "mouse.black": {
+      "error": "gaierror",
+      "message": "[Errno -3] Temporary failure in name resolution"
+    },
+    "api.github.com": {
+      "error": "gaierror",
+      "message": "[Errno -3] Temporary failure in name resolution"
+    }
+  },
+  "connections": [
+    {
+      "host": "mouse.black",
+      "port": 443,
+      "route": "direct socket",
+      "phase": "tcp",
+      "ok": false,
+      "error": "gaierror",
+      "message": "[Errno -3] Temporary failure in name resolution",
+      "errno": -3,
+      "elapsedMs": 1
+    },
+    {
+      "host": "151.248.113.177",
+      "port": 22,
+      "route": "direct socket",
+      "phase": "tcp",
+      "ok": false,
+      "error": "OSError",
+      "message": "[Errno 101] Network is unreachable",
+      "errno": 101,
+      "elapsedMs": 0
+    },
+    {
+      "host": "api.github.com",
+      "port": 443,
+      "route": "direct socket",
+      "phase": "tcp",
+      "ok": false,
+      "error": "gaierror",
+      "message": "[Errno -3] Temporary failure in name resolution",
+      "errno": -3,
+      "elapsedMs": 0
+    }
+  ]
+}

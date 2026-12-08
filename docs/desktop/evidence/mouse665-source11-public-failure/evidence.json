@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "source": "5b9bc6915fa1c28fcd49e232b1b2ad3db7e2d03f",
+  "run": 47996126315,
+  "attempt": 1,
+  "wholeConclusion": "failure",
+  "publicConclusion": "failure",
+  "rendererConclusion": "success",
+  "nativeConclusion": "skipped",
+  "publisherPin": "NOT_READY",
+  "serverChanged": false,
+  "historicalTimeoutCauseEstablished": false,
+  "independentHTTPSProbeIsWholeReadiness": false,
+  "publicArchive": {
+    "id": 16139392331,
+    "bytes": 524,
+    "sha256": "4d9fa5c377c51104f119a747846c7f00e454b72ee34b4d218a1786edd4aec300",
+    "zipCRCVerified": true
+  },
+  "files": {
+    "public-readiness.json": {
+      "bytes": 1109,
+      "sha256": "36818ac1f0602765a4a9c6842828a1c9f12c4f744bacc5c9c1abb9dadf9ecfdb"
+    },
+    "public-job.log": {
+      "bytes": 14925,
+      "sha256": "276bdd45e5903aee39cf372a712986757653287e7c541affd13a3545a5e76988"
+    },
+    "independent-https-probe.json": {
+      "bytes": 923,
+      "sha256": "a612d83b930ea119c3371678ae57cfa761d879ae7976e2253a07ef2e0acbf5dd"
+    },
+    "independent-network-limits.json": {
+      "bytes": 1490,
+      "sha256": "c2ad33a4e6c14480a4c54afe12c3f405805b1e7a1800565e5ba73c1ec2b478cd"
+    }
+  }
+}
