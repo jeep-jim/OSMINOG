@@ -217,10 +217,14 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_6
+          cores: '4'
           avd-name: mouse-home60-source
           force-avd-creation: true
           emulator-options: -no-window -gpu host -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
-          script: python3 -B tools/mouse663-android-native.py --apks "$RUNNER_TEMP/mouse-home63-apks" --output "$RUNNER_TEMP/mouse-home63-native"
+          script: |
+            mkdir -p "$RUNNER_TEMP/mouse-home63-native/renderer"
+            adb -s emulator-5554 shell cat /sys/devices/system/cpu/online > "$RUNNER_TEMP/mouse-home63-native/renderer/guest-cpu-online.txt"
+            python3 -B tools/mouse663-android-native.py --apks "$RUNNER_TEMP/mouse-home63-apks" --output "$RUNNER_TEMP/mouse-home63-native"
       - name: Stop only the owned renderer display
         if: always()
         shell: bash

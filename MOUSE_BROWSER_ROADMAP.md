@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Задача/замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source28 build138/138 PASS, motion35/40 FAIL; профиль получен. Source29: display priority для glass worker с безопасным fallback. Whole24/signed662→663/publish pending; Android only.
+[Задача/замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source29 build138/138 PASS, motion30/40 FAIL. Source30: проверка4 guest cores вместо2; код и пороги прежние. Whole24/signed662→663/publish pending; Android only.
 
 ## Android62 — опубликован
 
