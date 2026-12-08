@@ -572,7 +572,7 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 static bool nativeTypingProbeAllowed(){
- const char* typing=std::getenv([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.64"]?"MOUSE_664_NATIVE_TYPING":"MOUSE_663_NATIVE_TYPING");
+ const char* typing=std::getenv([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.65"]?"MOUSE_665_NATIVE_TYPING":[NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.64"]?"MOUSE_664_NATIVE_TYPING":"MOUSE_663_NATIVE_TYPING");
  return nativeInputProbeAllowed()&&typing&&std::strcmp(typing,"1")==0&&
   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]&&
   NSThread.isMainThread&&NSApp.isActive&&mouseWindow&&mouseWindow.isKeyWindow&&NSApp.keyWindow==mouseWindow;

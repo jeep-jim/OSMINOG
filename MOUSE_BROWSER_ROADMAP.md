@@ -1,12 +1,14 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Новый приоритет владельца: исправить сохранение входа, живых комнат/вкладок, паролей, fullscreen, полосы вкладок, превью, жестов и быстрого открытия Дома; опубликовать сначала Mac, затем Windows.** [Текущая задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичная база Mac6.0.64/Windows6.0.56 сохранена. Windows64: историю/CI сохранить; публикацию отложить до Mac65 и переноса исправлений.
+08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
+
+Mac65: d448fbdb защищает новую сессию от запоздалого refresh; 41 client case PASS. Исправлены cwd и native typing65; native/source run и публикация ещё pending.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source31 a99d5985/[47960471372/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47960471372): FAIL на Notebook Ctrl+A; 630/643 и avatar PASS, исходные log/ZIP сохранены. Исправляется распознавание native key. Whole/fresh/public pending; Win56, pin NOT_READY.
+Windows Source33 4b602869/[47970099028/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47970099028): IN_PROGRESS; Ctrl+A согласован в Notebook и Tools. Local 8 Node + 2 Python и peer review PASS; Source31 FAIL сохранён. Whole/fresh/public pending; Win56, pin NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 

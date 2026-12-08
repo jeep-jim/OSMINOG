@@ -51,9 +51,10 @@ module.exports=async function owner(ctx){
    // The key exists only in this transient call; do not serialize helper context.
    delete passwordContext.actualAccountKey;delete passwordContext.accountKey;delete active.accountKey;
    const fullscreen=mode==='write'?await require('./mouse-665-fullscreen-smoke.cjs')(common):null;
+   const gestures=mode==='write'?await require('./mouse-665-gesture-smoke.cjs')(common):null;
    const finalAccount=mode==='write'?await account({...common,phase:'finish'}):active;
    assert.ok(finalAccount?.receipt);
-   result={...base,startup,checks:{account:finalAccount.receipt,passwords,...(fullscreen?{fullscreen}: {})}};
+   result={...base,startup,checks:{account:finalAccount.receipt,passwords,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {})}};
   }
   result.passed=true;result.completedAt=Date.now();
   await write(path.join(config.output,'owner-'+mode+'.json'),result);

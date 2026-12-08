@@ -166,6 +166,42 @@ test('concurrent stale-bearer requests share one signed refresh and retry indepe
   await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
 });
 
+for (const replacement of ['login', 'recover', 'verify-password']) {
+test('a delayed successful refresh cannot replace a newer ' + replacement + ' session', {timeout: 15000}, async t => {
+  const f = await environment(t), name = 'refresh-superseded-' + replacement, client = f.client(name);
+  const registered = await create(client); await client.operation('ack-recovery');
+  const oldFamily = client.tokens.refreshToken;
+  let arrive, release, held = false;
+  const arrived = new Promise(resolve => { arrive = resolve; }), released = new Promise(resolve => { release = resolve; });
+  t.after(() => release());
+  client.transport = async options => {
+    const response = await nativeJSON(options);
+    if (!held && options.pathname.endsWith('/refresh')) { held = true; arrive(); await released; }
+    return response;
+  };
+  // The actual server has committed this refresh, but its successful response
+  // arrives only after an explicit authentication has replaced that family.
+  const pending = client.refresh().then(value => ({value}), error => ({error}));
+  await arrived;
+  if (replacement === 'recover') await client.operation('recover', {accountId: 2, recoveryKey: registered.recoveryKey, password: 'new private recovery mountain phrase'});
+  else if (replacement === 'verify-password') await client.verifyPassword(PASSWORD, {expectedAccountId: 2});
+  else await client.operation('login', {accountId: 2, password: PASSWORD});
+  const current = client.tokens, saved = await fs.readFile(client.filename), recoveryKey = client.state().recoveryKey;
+  assert.notEqual(current.refreshToken, oldFamily);
+  release();
+  const result = await pending;
+  assert.equal(result.error?.code, 'ACCOUNT_CANCELLED');
+  assert.equal(client.tokens, current); assert.deepEqual(await fs.readFile(client.filename), saved);
+  assert.equal(client.state().recoveryKey, recoveryKey); assert.equal(client.state().sessionIssue, '');
+  assert.equal((await client.request('GET', '/me')).account.id, 2);
+  await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
+  client.dispose();
+  const reopened = f.client(name); await reopened.ready;
+  assert.equal(reopened.tokens.refreshToken, current.refreshToken);
+  assert.equal((await reopened.request('GET', '/me')).account.id, 2);
+});
+}
+
 test('explicit logout cancels stale-bearer recovery before another challenge can be sent', async t => {
   const f = await environment(t), client = f.client('lost-fresh-logout'); await create(client); await client.operation('ack-recovery');
   let lost = false;

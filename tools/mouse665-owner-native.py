@@ -98,7 +98,9 @@ def drive(executable, mode, output, environment, summary):
         try:
             # The fullscreen helper owns its original 300-second budget in
             # addition to the preceding real account and password scenarios.
-            deadline = time.monotonic() + (600 if mode == 'write' else 240)
+            # The new independent gesture fixture adds its own 240s to WRITE.
+            # Existing account/vault/fullscreen and individual input budgets stay fixed.
+            deadline = time.monotonic() + (840 if mode == 'write' else 240)
             while time.monotonic() < deadline:
                 for phase in modes:
                     if phase not in seen:
@@ -184,6 +186,7 @@ def run(args):
     summary = {'schema': 1, 'version': VERSION, 'passed': False, 'fixtureOnly': True, 'actualInstalled': True, 'physicalUserDeviceVerified': False,
                'source': binding, 'execution': execution, 'package': identity(package), 'sourceFileHashes': source_hashes(tree), 'processes': {}}
     fixture = None
+    executable = None
     try:
         for suffix, options in (('', []), ('python-', ['--python-loopback-fixture'])):
             support.command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', *options, '--output', output / (suffix + 'display-preflight.json')], tree, env, output, suffix + 'display-preflight', 45)
@@ -228,7 +231,25 @@ def run(args):
                 fixture.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 fixture.kill(); fixture.wait(timeout=5)
+        # A real logout child may fail before the wrapper can write its entry
+        # (for example while crossing its first avatar prompt). The entry-based
+        # runner cannot observe that child yet. Stop only this private installed
+        # executable under the current UID before deleting its credentials.
+        leftovers = []
+        if executable is not None:
+            try:
+                leftovers = load('mouse665-account-upgrade.py').stop_owned_native(executable)
+            except BaseException as error:
+                summary.update(passed=False, failure='Owned native cleanup failed: ' + str(error))
+                write(output / 'owner-summary.json', summary)
+                raise
+        unexpected_native = bool(leftovers and summary['passed'])
+        if unexpected_native:
+            summary.update(passed=False, failure='A native process outlived its claimed successful owner exit')
+            write(output / 'owner-summary.json', summary)
         shutil.rmtree(root)
+        if unexpected_native:
+            raise RuntimeError('An owner process outlived its successful exit')
 
 
 def sys_platform():

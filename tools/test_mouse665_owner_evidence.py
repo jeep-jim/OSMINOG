@@ -45,7 +45,7 @@ def process_fixture(directory):
              'executable': executable, 'entrySha256': entry_hash, 'observedAt': start + 1, 'raw': f" {entry['pid']} 88 {executable}\n"})
         checks = {'account': {}}
         if mode != 'guest-read': checks['passwords'] = {}
-        if mode == 'write': checks['fullscreen'] = {}
+        if mode == 'write': checks.update(fullscreen={}, gestures={})
         save(directory, prefix + '.json', {**entry, 'passed': True, 'checks': checks, 'completedAt': start + 8000})
         save(directory, prefix + '-exit.json', {**entry, 'entrySha256': entry_hash, 'completed': True, 'code': 0, 'endedAt': start + 9000})
         if mode != 'guest-read':

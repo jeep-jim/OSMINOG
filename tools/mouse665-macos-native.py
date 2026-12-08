@@ -36,10 +36,25 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'tools/mouse665-account-upgrade.py', 'tools/mouse665-account-upgrade.cjs',
     'tools/mouse665-account-upgrade-evidence.py', 'tools/test_mouse665_account_upgrade_evidence.py',
 ]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-665-gesture-smoke.cjs', 'desktop/mouse-665-smoke-frames.cjs', 'desktop/mouse-gesture-feedback.cjs', 'desktop/mouse-gesture.cjs',
+    'desktop/mouse-native-menu.mm', 'desktop/mouse-native/desktop-wheel-napi.h', 'desktop/mouse-preload.cjs',
+    'desktop/mouse-desktop-previews.cjs', 'desktop/mouse/desktop-gesture-feedback.js',
+    'desktop/mouse/desktop-gesture.js', 'desktop/mouse/desktop-gesture.css', 'desktop/mouse/desktops.js',
+    'desktop/mouse/index.html', 'desktop/mouse/overlays.js', 'desktop/mouse/settings-overlay.js',
+    'desktop/mouse/settings-overlay.css', 'desktop/mouse/burrow-motion.js', 'desktop/mouse-gesture.test.cjs',
+    'desktop/mouse-burrow.test.cjs', 'desktop/mouse-desktop-previews.test.cjs',
+    'desktop/mouse-647-settings-overlay-geometry.test.cjs', 'desktop/mouse-overlay-metadata.test.cjs',
+    'desktop/mouse-desktop-slide.test.cjs', 'tools/mouse665-gestures-evidence.py',
+    'tools/test_mouse665_gestures_evidence.py',
+]))
 _retained_packaged_source_files = base.packaged_source_files
 
 def packaged_source_files():
-    return [name for name in _retained_packaged_source_files() if name != 'desktop/mouse665-build.cjs']
+    # Native source is fingerprinted with the full source, while its compiled
+    # addon is separately hashed. These build inputs are not runtime ASAR files.
+    return [name for name in _retained_packaged_source_files()
+            if name not in ('desktop/mouse665-build.cjs', 'desktop/mouse-native/desktop-wheel-napi.h')]
 
 base.packaged_source_files = packaged_source_files
 globals().update({key: value for key, value in vars(base).items() if not key.startswith('__')})

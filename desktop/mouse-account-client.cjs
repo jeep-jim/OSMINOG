@@ -136,7 +136,10 @@ class MouseAccountClient{
   if(this.refreshing)return this.refreshing;if(!this.tokens||!this.record)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED,401);
   const epoch=this.epoch,serial=this.logoutSerial,id=this.record.account.id,tokens=this.tokens;
   this.refreshing=(async()=>{const signed=await this.challenge('refresh',{id});const value=await this.raw('POST','/refresh',{challengeId:signed.challengeId,signature:signed.signature,refreshToken:tokens.refreshToken});
-   if(epoch!==this.epoch||serial!==this.logoutSerial||this.record?.account?.id!==id){await this.raw('POST','/logout',{},value.accessToken).catch(()=>{});throw failure('ACCOUNT_CANCELLED','Действие отменено.');}await this.accept(value,{identity:signed.identity,expectedId:id,serial,preserveRecovery:true});return this.state();
+   // An explicit login/recovery may replace this device's session while its
+   // earlier successful refresh is still in transit. Never overwrite that
+   // newer family, even when the account ID and logout epoch are unchanged.
+   if(epoch!==this.epoch||serial!==this.logoutSerial||this.record?.account?.id!==id||this.tokens?.refreshToken!==tokens.refreshToken){await this.raw('POST','/logout',{},value.accessToken).catch(()=>{});throw failure('ACCOUNT_CANCELLED','Действие отменено.');}await this.accept(value,{identity:signed.identity,expectedId:id,serial,preserveRecovery:true});return this.state();
   })().catch(async error=>{if(error.status===401)await this.rejectSession(error,serial,id,tokens);if(serial===this.logoutSerial&&this.record?.account?.id===id&&(!this.tokens||this.tokens===tokens)){this.restoreError=error;this.emit();}throw error;}).finally(()=>{this.refreshing=null;});return this.refreshing;
  }
  async request(method,endpoint,body,{expectedAccountId,signal}={}){

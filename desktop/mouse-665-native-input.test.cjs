@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {nativeSelectAllObserved}=require('./mouse-665-notebook-smoke.cjs').fixtures;
 const event={type:'keyDown',code:'KeyA',meta:false,control:false,alt:false,shift:false};
 const selection={focused:true,start:0,end:12,length:12};
@@ -25,4 +26,25 @@ test('Windows Electron logical a with an empty physical code is accepted only wi
  for(const changed of [{key:'q'},{code:'KeyQ'},{code:undefined},{control:false},{meta:true},{alt:true},{shift:true},{type:'keyUp'}])assert.equal(nativeSelectAllObserved([{...logical,...changed}],selection,'win32'),false);
  assert.equal(nativeSelectAllObserved([{...logical,control:false,meta:true}],selection,'darwin'),false);
  assert.equal(nativeSelectAllObserved([logical],{...selection,end:11},'win32'),false);
+});
+test('each installed Mac typing driver enables only its matching native version opt-in',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'mouse-native-menu.mm'),'utf8');
+ const guard=source.match(/static bool nativeTypingProbeAllowed\(\)\{([\s\S]*?)\n\}/)?.[1];
+ assert.ok(guard,'Actual native typing guard must be present');
+ const selector=guard.match(/const char\* typing=std::getenv\(([^;]+)\);/)?.[1];
+ assert.ok(selector,'Actual native environment selector must be present');
+ // Replay just the version-to-environment expression from the actual addon.
+ // Objective-C string equality is the only substitution; no native input or
+ // successful installed typing is simulated by this cross-platform regression.
+ const expression=selector.replace(/\[NSBundle\.mainBundle\.infoDictionary\[@"CFBundleShortVersionString"\] isEqualToString:@"([0-9.]+)"\]/g,(_,version)=>`version===${JSON.stringify(version)}`);
+ const select=new vm.Script(expression);
+ for(const minor of [63,64,65]){
+  const version='6.0.'+minor;
+  const driver=fs.readFileSync(path.join(__dirname,'../tools/mouse6'+minor+'-notebook-native.py'),'utf8');
+  const enabled=driver.match(/os\.environ\['(MOUSE_[0-9]+_NATIVE_TYPING)'\] = '1'/)?.[1];
+  assert.ok(enabled,'Native driver must opt into typing for '+version);
+  assert.equal(select.runInNewContext({version}),enabled,'Installed '+version+' must read the environment key its own driver enables');
+  for(const other of [63,64,65].filter(value=>value!==minor))assert.notEqual(select.runInNewContext({version:'6.0.'+other}),enabled,'A foreign installed version must not inherit '+enabled);
+ }
+ for(const retained of ['nativeInputProbeAllowed()','std::strcmp(typing,"1")==0','--mouse-662-notebook-smoke','NSThread.isMainThread','NSApp.isActive','mouseWindow.isKeyWindow','NSApp.keyWindow==mouseWindow'])assert.ok(guard.includes(retained),'Retain native typing restriction: '+retained);
 });

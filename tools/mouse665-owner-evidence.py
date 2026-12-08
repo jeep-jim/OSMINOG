@@ -335,7 +335,7 @@ def verify_processes(directory, summary):
              'raw ps evidence names another PID, parent or executable')
         owner = read(directory, prefix + '.json'); owners[mode] = owner; binding(owner, summary)
         need(all(owner.get(key) == value for key, value in entry.items()) and owner.get('passed') is True
-             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
+             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures'} if mode == 'write' else {'account', 'passwords'} if mode == 'read' else {'account'}),
              'owner helper completion did not preserve its actual process and exact required scenarios')
         ended = read(directory, prefix + '-exit.json'); exits[mode] = ended; binding(ended, summary)
         need(all(ended.get(key) == value for key, value in entry.items()) and ended.get('entrySha256') == entry_hash
@@ -343,14 +343,14 @@ def verify_processes(directory, summary):
              'actual owner process exit was absent, failed or belongs to another launch')
         need(all(number(value) for value in (observed.get('observedAt'), owner.get('completedAt'), ended.get('endedAt')))
              and entry['startedAt'] <= observed['observedAt'] <= owner['completedAt'] <= ended['endedAt']
-             and ended['endedAt'] - entry['startedAt'] <= (600000 if mode == 'write' else 240000),
+             and ended['endedAt'] - entry['startedAt'] <= (840000 if mode == 'write' else 240000),
              'observed native owner sequence exceeded its declared launch budget or was reordered')
         need(not (Path(directory) / (prefix + '-failure.json')).exists(), 'native helper failure cannot coexist with accepted evidence')
     need(len({row['pid'] for row in owners.values()}) == 3 and len({row['executable'] for row in owners.values()}) == 1,
          'restart and product logout require three distinct actual processes of the same installed executable')
     need(exits['write']['endedAt'] <= entries['read']['startedAt']
          and exits['read']['endedAt'] <= entries['guest-read']['startedAt'], 'the cold or logout child began before its predecessor exited')
-    for mode, phases, maximum in (('write', ['write'], 610000), ('read', ['read', 'guest-read'], 250000)):
+    for mode, phases, maximum in (('write', ['write'], 850000), ('read', ['read', 'guest-read'], 250000)):
         row = processes[mode]
         need(row.get('pid') == owners[mode]['pid'] and type(row.get('exitCode')) is int and row['exitCode'] == 0
              and row.get('flag') == '--mouse-665-owner-' + mode and row.get('phases') == phases
@@ -467,8 +467,9 @@ def verify(directory, summary):
              and passwords[mode]['userData'] == accounts[mode]['directory'], 'password fixture used another account or native profile partition')
     fixture = verify_fixture(directory, owners, entries, exits, accounts)
     fullscreen = load('mouse665-fullscreen-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
+    gestures = load('mouse665-gestures-evidence.py').verify(directory, summary, owners['write'], accounts['write'])
     need(fullscreen['startedAt'] >= passwords['write']['completedAt']
-         and accounts['write']['sealedAt'] >= fullscreen['completedAt']
-         and accounts['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/seal/restart order')
-    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True,
+         and gestures['startedAt'] >= fullscreen['completedAt'] and accounts['write']['sealedAt'] >= gestures['completedAt']
+         and accounts['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/seal/restart order')
+    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True,
             'persistentDeviceSessions': fixture['persistentDeviceSessions']}
