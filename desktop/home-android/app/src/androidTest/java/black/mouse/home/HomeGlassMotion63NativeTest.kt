@@ -516,25 +516,35 @@ class HomeGlassMotion63NativeTest {
                     // Preserve the original failed evidence before any diagnostic
                     // can require terminating this instrumentation process.
                     proof.put("failure", originalFailure.javaClass.name + ": " + originalFailure.message)
+                        .put("nativeRgbaDiagnosticPending", true)
                     File(evidence, "home63-glass-motion.json").writeText(proof.toString(2) + "\n")
                     try {
-                        NativeBlurFeasibilityProbe.collect(instrumentation, activity, evidence,
+                        NativeBlurRgbaFeasibilityProbe.collect(instrumentation, activity, evidence,
                             theme, fixtureProfile, fixture.url, windowId, originalFailure) { fixture.latest() }
-                    } catch (fatal: NativeBlurCaptureCleanupUnconfirmed) {
+                        proof.put("nativeRgbaDiagnosticPending", false)
+                    } catch (diagnosticFailure: Throwable) {
+                        // Any unhandled RGBA diagnostic failure has no authoritative
+                        // safe-return contract. Block the outer profile finally first.
                         nativeBlurCaptureUnsafe = true
                         try {
-                            proof.put("nativeBlurDiagnosticFatal", fatal.javaClass.name)
+                            proof.put("nativeRgbaDiagnosticFatal", diagnosticFailure.javaClass.name)
                                 .put("profileRestoreBlocked", true).put("passed", false)
-                            File(evidence, "home63-glass-motion.json").writeText(proof.toString(2) + "\n")
+                            val until = (diagnosticFailure as? NativeBlurRgbaCaptureCleanupUnconfirmed)?.deadlineNanos
+                                ?: SystemClock.elapsedRealtimeNanos()
+                            val remaining = minOf(250_000_000L, (until - SystemClock.elapsedRealtimeNanos()).coerceAtLeast(0))
+                            if (remaining > 0) {
+                                val bytes = (proof.toString(2) + "\n").toByteArray(Charsets.UTF_8)
+                                val flush = FutureTask<Unit> { File(evidence, "home63-glass-motion.json").writeBytes(bytes) }
+                                Thread(flush, "MouseRgbaFatalProofFlush").apply { isDaemon = true; start() }
+                                runCatching { flush.get(remaining, TimeUnit.NANOSECONDS) }
+                            }
                         } finally {
-                            // Own app/instrumentation process only. Do not unwind
-                            // into profile restoration with an unconfirmed capture.
-                            android.os.Process.killProcess(android.os.Process.myPid())
-                            Runtime.getRuntime().halt(70)
+                            // Own process only. Original FAIL was saved before arming
+                            // the probe watchdog. Never restore a private/profile UI.
+                            try { android.os.Process.killProcess(android.os.Process.myPid()) }
+                            finally { Runtime.getRuntime().halt(70) }
                         }
                         throw originalFailure
-                    } catch (diagnosticFailure: Throwable) {
-                        proof.put("nativeBlurDiagnosticErrorClass", diagnosticFailure.javaClass.name)
                     }
                     throw originalFailure
                 }

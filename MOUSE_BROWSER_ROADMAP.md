@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Замеры](docs/desktop/2026-12-08-mouse663-preview-readback.md). Source33 `596b652b`/[47986359825](https://github.com/jeep-jim/OSMINOG/actions/runs/47986359825): build PASS, motion24/40 FAIL. Native blur probe готовится отдельно. Signed662→663/publish pending; Android only.
+[RGBA probe3](desktop/home-android/verification/2026-12-08-native-rgba-probe.md): base `a33852c`, run47998015705/1; IME/input проверены, restored paint открыт. Новый failure-only RGBA observer: CI pending. Gates сохранены; signed662→663/publish pending. Android only.
 
 ## Android62 — опубликован
 
