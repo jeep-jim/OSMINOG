@@ -62,6 +62,14 @@ Recovery7fdd1b1ce6facd2c02a4eda82f057101e4d7cc91/[48051494541/1](https://github.
 
 YAML/embedded Python syntax/bash-n и exact3 одинаковых вставки проверены; удаление новых шагов возвращает весь прежний workflow. Root/GPU/Glass static review не выявил конкретного блока. Actual swapon будет проверен только новым CI. Настройка не объявляется доказанным исправлением потери связи или успехомengine. Это новый общий cohort:7fdd не используется как набор готовыхABI, publication/application gates прежние.
 
+## Полный повтор после e010: runner shutdown/exit143
+
+Producer `e01005b146adba641b4b3e7215e5b7b132e9e7e5`, [run48053554676/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676), общий BuildID `20261208115105`: ARM64 [job147433800491](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676/job/147433800491) сообщил `The runner has received a shutdown signal.` в 12:24:13 UTC 08.12.2026; следующая строка — exit code 143. Original stdout: 1554999 B, SHA256 `47fb32481d3d1929816113fba47430f51c6b319b804ec51b7f8c5a95b9a179fc`, сохранён в `/workspace/scratch/90d2cc84fff8/gecko-production-e010-arm64-shutdown.log`.
+
+К отказу compile прошло 25:41 при лимите 180 мин; с начала job — 33:03 при лимите 300 мин. Источник shutdown-сигнала неизвестен. Дефект исходников/компилятора, OOM и достижение заданного timeout этими данными не подтверждены. Неуспех этого compile step сохраняется отдельно от возможной последующей отмены группы.
+
+Решение — один полный инфраструктурный повтор с точно прежними engine/source/patch/config/versions/flags, настройкой swap и всеми gates. Для push-trigger добавлен только комментарий workflow; после его удаления весь файл побайтно равен e010. Все recipe files остаются прежними. Повтор PENDING: будущие commit SHA, run/attempt и новый общий BuildID ещё не наблюдались и здесь не задаются. Нужны все пять успешных jobs одного нового cohort; ABI из разных runs/attempts не смешиваются. Это повтор исполнения, не доказанное устранение причины.
+
 ## Оставшаяся приёмка
 
 Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.

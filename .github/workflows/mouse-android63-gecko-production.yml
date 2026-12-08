@@ -1,3 +1,4 @@
+# Retry one full cohort after run48053554676 ARM64 runner shutdown/exit143; engine, config and flags unchanged.
 # Full cohort recovery after run48041467761 ARM64 failed without terminal logs; recipe unchanged.
 name: Mouse Android63 whole Gecko production candidate
 'on':
