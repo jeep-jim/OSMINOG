@@ -1,6 +1,8 @@
 # Mouse — рабочая сводка
 
-08.12.2026 KRAT. **Новый приоритет владельца: исправить сохранение входа, живых комнат/вкладок, паролей, fullscreen, полосы вкладок, превью, жестов и быстрого открытия Дома; опубликовать сначала Mac, затем Windows.** [Текущая задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичная база Mac6.0.64/Windows6.0.56 сохранена. Windows64: историю/CI сохранить; публикацию отложить до Mac65 и переноса исправлений.
+08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
+
+Mac65 Source2 41ecd86d/[47975625105/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47975625105): IN_PROGRESS. Source1 47974845552 FAIL на старом test allowlist сохранён; исправлены fixtures/refresh аватара. Local545+265+41 PASS; native/public pending.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
