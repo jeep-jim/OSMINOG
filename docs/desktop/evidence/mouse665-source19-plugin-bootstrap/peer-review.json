@@ -1,0 +1,177 @@
+{
+  "schema": "mouse665-independent-bootstrap-ui-review-v1",
+  "reviewer": "/root/native_capture_menu",
+  "decision": "SCOPED_APPROVE_SOURCE_INTEGRATION",
+  "checkout": "/mouse65-artifacts/source19-plugin-ui-bootstrap",
+  "head": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+  "tree": "15e275df7e7925343395df13679f4060acc6043d",
+  "soleParent": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+  "cleanBeforeAndAfter": true,
+  "changedPaths": [
+    "desktop/mouse-extensions-ui.test.cjs",
+    "desktop/mouse/extensions.js",
+    "desktop/mouse/index.html",
+    "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/README.md",
+    "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/after-bootstrap.log",
+    "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/before-bootstrap.log",
+    "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-observation.json",
+    "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-replay.cjs",
+    "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/receipt.json"
+  ],
+  "productDelta": {
+    "extensionController": "Only unknown/invalid privacy classification changes from admitted to blocked; explicit false/true behavior retained. Reverse replacement restores exact parent JS.",
+    "html": "One initial hidden attribute on existing tray; reverse removal restores exact parent HTML.",
+    "hiddenCSS": "Unchanged browser.css [hidden]{display:none!important} outranks unchanged flex layout.",
+    "normalTransition": "Existing observer sees blocked to normal, renders immediately, then requests state; opening works while that request is unresolved. No success-state dependency is added.",
+    "backendGuardsChanged": false,
+    "existingFullscreenLayoutArtworkChanged": false
+  },
+  "bootstrapSourceOrder": {
+    "factoryBeforeInitBeforeSettingsBeforePrivacyAttribute": true,
+    "file": "desktop/mouse/browser.js",
+    "factoryCharacterOffset": 14689,
+    "initCharacterOffset": 78972,
+    "settingsCharacterOffset": 79042,
+    "classificationCharacterOffset": 79085
+  },
+  "tests": {
+    "newCases": 2,
+    "platformLoops": [
+      "darwin",
+      "win32"
+    ],
+    "oldCases": 14,
+    "oldTestSourceByteIdenticalAfterRemovingOnlyNewCasesAndOptionalMissingAttributeFixtureHook": true,
+    "authorLogCounts": {
+      "before-bootstrap.log": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "after-bootstrap.log": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "reviewerExecutedSuites": false,
+    "originalFactoryReplayReviewed": true,
+    "replayScope": "Actual frozen JS factory with synthetic DOM/backend refusal; no installed OS renderer or backend access. Old replay has separate darwin and win32 rows. Before-log tests stop on their first failing darwin assertion; after-log successful loops cover both branches."
+  },
+  "sourceClosure": {
+    "ownedCount": 460,
+    "packagedCount": 222,
+    "allThreeModifiedSourceCovered": true,
+    "bothRuntimeCovered": true,
+    "newMetadataPathsNeeded": false
+  },
+  "ownerReceipt": {
+    "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/receipt.json",
+    "bytes": 4607,
+    "sha256": "32aa770dbaaf91e881b24efd56ea55d6e1fbb42e185648f1bd6dce33d5d65a2c"
+  },
+  "originalHashesChecked": [
+    {
+      "group": "files",
+      "path": "desktop/mouse/extensions.js",
+      "bytes": 13213,
+      "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123"
+    },
+    {
+      "group": "files",
+      "path": "desktop/mouse/index.html",
+      "bytes": 28614,
+      "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c"
+    },
+    {
+      "group": "files",
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 24011,
+      "sha256": "898e4b7beb5ca14dda3a6fd4d6fe2bfdc3d9ee96a04c5f2f4f5ef8c1e68b8265"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse/extensions.css",
+      "bytes": 4691,
+      "sha256": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse/browser.css",
+      "bytes": 9224,
+      "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse-main.cjs",
+      "bytes": 69562,
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse-private.cjs",
+      "bytes": 11821,
+      "sha256": "9b2e5296f64d17ed84a8f410fff9c0ab6d5fd5b4d039b2fd2c92066b1362e321"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse-extensions.cjs",
+      "bytes": 15665,
+      "sha256": "a3976ab94a387252d3fe401e275d7a0a213109327796bd34fa4ca25e6caf0252"
+    },
+    {
+      "group": "unchangedProductAndGuardFiles",
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "bytes": 15186,
+      "sha256": "f5afa5f94fe90964f8b711ffd4ea614f9bde8f33dae07cb69aaa7ad50eca88fb"
+    },
+    {
+      "group": "rawArtifacts",
+      "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-observation.json",
+      "bytes": 2030,
+      "sha256": "d37b91e3d11f0d1740bef4ac452c4a7cd44bec2e0f97c66a805eb7facc9f9841"
+    },
+    {
+      "group": "rawArtifacts",
+      "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-replay.cjs",
+      "bytes": 3234,
+      "sha256": "bf0ed792b800c1dab2547f1d97b45a5bb4e485eb2b04e2f1dd2b5f7597246fde"
+    },
+    {
+      "group": "rawArtifacts",
+      "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/after-bootstrap.log",
+      "bytes": 321,
+      "sha256": "7d7c5ab87d2c21ab8247490b48277c58d62ed38151da49f4b1f8fd6bb850bd9e"
+    },
+    {
+      "group": "rawArtifacts",
+      "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/before-bootstrap.log",
+      "bytes": 1964,
+      "sha256": "7c1c89f7fc861ad45d301e1d6e141d847845c1c17e6f4c83780e8478d07edd49"
+    }
+  ],
+  "limits": {
+    "noNativeOSExecution": true,
+    "noChromiumRasterClaim": true,
+    "noCombinedReleaseAcceptance": true,
+    "noForeignEdits": true,
+    "noSourceActivationOrPublication": true
+  },
+  "receiptCorrection": {
+    "previousReceipt": "receipt.json",
+    "previousSha256": "8effbadeb6ab1f751214ede18ac708358c5c66d65c1f659dc135cae64f09c282",
+    "change": "Four source text index field names changed from ByteOffset to CharacterOffset. Values, checked ordering, evidence and approval unchanged."
+  }
+}

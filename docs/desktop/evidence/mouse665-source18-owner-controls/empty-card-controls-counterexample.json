@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "independent-synthetic-reader-counterexample",
+  "actualNative": false,
+  "source": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+  "readerSha256": "9aa03f79501cacf9aff9baebd2b1502cc6173c76f8a773b748304fb21c9d907d",
+  "sharedReaderSha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+  "results": [
+    {
+      "case": "baseline",
+      "accepted": true,
+      "controlCounts": [
+        39,
+        39,
+        39,
+        39
+      ]
+    },
+    {
+      "case": "all-card-controls-removed",
+      "accepted": true,
+      "controlCounts": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "case": "eleven-cards-removed",
+      "accepted": true,
+      "controlCounts": [
+        6,
+        6,
+        6,
+        6
+      ]
+    }
+  ],
+  "scope": "One existing fixture, real reader. No suite rerun, no product/runtime/pixel/input mutation."
+}

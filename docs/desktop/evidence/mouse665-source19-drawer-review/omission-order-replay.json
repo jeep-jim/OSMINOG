@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "kind": "independent-focused-reader-delta-replay",
+  "base": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+  "head": "a0afd7136cccd631827d88bf97fd207eef27f725",
+  "actualNative": false,
+  "actualChromium": false,
+  "broadSuitesRun": false,
+  "results": [
+    {
+      "case": "complete",
+      "old886": {
+        "accepted": true,
+        "controlCounts": [
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "newA0": {
+        "accepted": true,
+        "controlCounts": [
+          12,
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "case": "all-card-controls-removed",
+      "old886": {
+        "accepted": true,
+        "controlCounts": [
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "newA0": {
+        "accepted": false,
+        "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+      }
+    },
+    {
+      "case": "two-of-three-cards-removed",
+      "old886": {
+        "accepted": true,
+        "controlCounts": [
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "newA0": {
+        "accepted": false,
+        "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+      }
+    },
+    {
+      "case": "reversed-cards-and-controls",
+      "old886": {
+        "accepted": true,
+        "controlCounts": [
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "newA0": {
+        "accepted": false,
+        "error": "Mac62 native: all three exact outside cards from the preceding transition are required"
+      }
+    }
+  ],
+  "scope": "One existing synthetic example; actual old and new reader functions. No original native/pixel archive replay."
+}

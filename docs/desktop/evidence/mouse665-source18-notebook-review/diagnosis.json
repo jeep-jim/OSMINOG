@@ -1,0 +1,330 @@
+{
+  "schema": "mouse665-source18-notebook-independent-review-v1",
+  "reviewer": "/root/native_capture_menu",
+  "conclusion": "FAIL_BEFORE_MENU_SCENARIO_NO_NEW_CONTROL_A_ROUTE_EVIDENCE",
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "sourceTree": "7bce615c4793d74f32e38e6a5b3a66e6b25d9fc2",
+  "nativeJobId": 147447529992,
+  "artifact": {
+    "schema": 1,
+    "artifactId": 16166891087,
+    "runId": 48056171123,
+    "runAttempt": 1,
+    "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "jobId": 147447529992,
+    "apiSize": 15238976,
+    "bytes": 15238976,
+    "apiDigest": "sha256:f474b4c7ed4ef41635ca31675947d0cc72306ee0831422e70d8b06b93feba95f",
+    "sha256": "f474b4c7ed4ef41635ca31675947d0cc72306ee0831422e70d8b06b93feba95f",
+    "allCRCValid": true,
+    "allMemberPathsValidated": true,
+    "allMemberSHA256Recorded": true,
+    "memberCount": 86,
+    "expandedBytes": 48361183,
+    "singleArtifactDownload": true,
+    "extractedAllDiagnosticMembers": true
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134701235,
+    "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7"
+  },
+  "installed": {
+    "executableSha256": "5ff58da8ef6070285eb967ba03b078d192ce3a02374ecfcc9099d96f9a258902",
+    "asarSha256": "02d70f717f46d3bb64660a0805dc9573cc6f7e4e67499650cfdf737e04988290",
+    "nativeAddonSha256": "4696ea90fe1fed4f3e6c2922277be90ed583f315f2d27d38beb7037a28d2673d"
+  },
+  "sourceBinding": {
+    "all487SourceHashesMatch": true,
+    "all223PackagedSourceHashesMatch": true,
+    "nativeMenuProducerObserverReaderBound": true
+  },
+  "actualFailure": {
+    "name": "Error",
+    "message": "Tools64 timeout: native sampled color restored settings and released its visible helper",
+    "stack": "Error: Tools64 timeout: native sampled color restored settings and released its visible helper\n    at until (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-tools-smoke.cjs:15:217)\n    at async selectNativeSampler (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-appearance-smoke.cjs:126:19)\n    at async appearanceSmoke (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-appearance-smoke.cjs:231:4)\n    at async tools64 (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-tools-smoke.cjs:81:3)\n    at async notebookSmoke (/Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-665-notebook-smoke.cjs:165:34)\n    at async /Users/runner/work/_temp/mouse62-notebook-o5215zfs/Installed/Mouse Browser.app/Contents/Resources/app.asar/mouse-main.cjs:406:105"
+  },
+  "executionOrder": {
+    "actualFailureBeforeToolsReturns": true,
+    "capturePreservationInvokedOnlyAfterToolsReturns": true,
+    "nativeMenuInvokedOnlyAfterDOMPreservation": true,
+    "allArchiveMenuRelatedMembers": [],
+    "sourceLocations": {
+      "desktop/mouse-665-notebook-smoke.cjs::await require('./mouse-665-tools-smoke.cjs')": [
+        165
+      ],
+      "desktop/mouse-665-notebook-smoke.cjs::await require('./mouse-665-capture-preservation-smoke.cjs')": [
+        166
+      ],
+      "desktop/mouse-665-capture-preservation-smoke.cjs::require('./mouse-665-native-menu-capture-smoke.cjs')": [
+        158
+      ],
+      "desktop/mouse-665-appearance-smoke.cjs::native sampled color restored settings and released its visible helper": [
+        126
+      ],
+      "desktop/mouse-665-tools-smoke.cjs::require('./mouse-665-appearance-smoke.cjs')": [
+        81
+      ]
+    }
+  },
+  "sampler": {
+    "theme": "light",
+    "pid": 27542,
+    "darkSelectionCompleted": true,
+    "darkCancellationCompleted": true,
+    "selectionPassed": false,
+    "callbackColor": "#397AC5",
+    "expectedRGB": [
+      57,
+      122,
+      197
+    ],
+    "callbackCompletion": {
+      "requestSerial": 3,
+      "completedSerial": 3,
+      "disposition": "selected",
+      "at": 1796732469720.605
+    },
+    "postedAt": 1796732469712,
+    "originalDeadlineAt": 1796732484712,
+    "lastObservedAt": 1796732484708,
+    "conditionComponentsAtLastObservation": {
+      "observedBeforeOriginalDeadline": true,
+      "remainingMilliseconds": 4,
+      "settingsPickingFalse": true,
+      "nativeSamplerActiveFalse": true,
+      "settingsOpenVisible": true,
+      "pointerAtOriginalSingleNeutralMove": true,
+      "sameOwnBounds": true,
+      "sameWindow": true,
+      "helpersEmpty": false,
+      "helperCount": 1
+    },
+    "failureBeforeCleanupAt": 1796732484774,
+    "retainedHelper": {
+      "windowNumber": 131,
+      "ownerPID": 28887,
+      "alpha": 1,
+      "layer": 2147483631,
+      "onScreen": true,
+      "ownerExecutableQuerySucceeded": true,
+      "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+      "bounds": {
+        "x": 27,
+        "y": 132,
+        "width": 122,
+        "height": 122
+      }
+    },
+    "topmostAtOriginalPoint": 131,
+    "failureFrame": {
+      "name": "appearance-light-select-failed-display.png",
+      "size": 12684,
+      "sha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905",
+      "width": 216,
+      "height": 256,
+      "source": "macOS screencapture of display region inside owned NSWindow",
+      "pid": 27542,
+      "windowNumber": 80,
+      "permissionRequested": false,
+      "bounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "shellZoom": 1,
+      "region": {
+        "x": 0,
+        "y": 65,
+        "width": 216,
+        "height": 256
+      }
+    },
+    "visibilityConclusion": "Actual display-region PNG before cleanup retains the same circular loupe at the recorded helper location. This is corroborated by the active display reference and the solid own-window underlay, rather than inferred from onScreen/layer alone.",
+    "cause": "Not established. No controlled product defect is demonstrated by these originals.",
+    "sameSamplerCodeAsPriorSuccessfulRun": [
+      {
+        "path": "desktop/mouse-native/color-sampler-napi.h",
+        "sha256": "5dcdf2a602f62bbd561aed59574f240baab2cda35223274b16d491f4e0b4353b",
+        "bytes": 4314
+      },
+      {
+        "path": "desktop/mouse-color-picker.cjs",
+        "sha256": "e152a95879fa5309d2a70a5e2689e639f4776f6403f28a7b4b624985bba7b1f0",
+        "bytes": 2014
+      },
+      {
+        "path": "desktop/mouse-665-appearance-smoke.cjs",
+        "sha256": "f2fbb257c9a58e9c92829646058baf1c7f9063b114254f569971e3e983403ac0",
+        "bytes": 33813
+      }
+    ],
+    "underlyingFixture": "tools-smoke line79 creates a 128x128 plain rectangular div with background #397ac5, matching the original own-window frame; no circular sampler artwork is in that fixture."
+  },
+  "priorSource17": {
+    "source": {
+      "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "runId": "48039342857",
+      "attempt": "1"
+    },
+    "nativeMenuProducerPassed": false,
+    "completedRows": [
+      "button"
+    ],
+    "failedTrigger": "shortcut",
+    "actualFailure": {
+      "name": "Error",
+      "message": "Notebook native fixture timeout: actual menu screenshot editor"
+    },
+    "stages": [
+      "input-before",
+      "input-after",
+      "failure-before-cleanup"
+    ],
+    "lastNative": {
+      "installed": true,
+      "owned": true,
+      "pending": false,
+      "shortcutEnabled": true,
+      "screenAlreadyAllowed": true,
+      "buttonRegion": true,
+      "menuCount": 1,
+      "windowNumber": 86,
+      "serial": 1,
+      "pendingSerial": 0,
+      "delivered": 1,
+      "completed": 1,
+      "queuedAt": 1796726656121.683,
+      "deliveredAt": 1796726656121.8162,
+      "completedAt": 1796726656211.057,
+      "menuBeganAt": 1796726657213.667,
+      "menuEndedAt": 1796726656243.112,
+      "lastTrigger": 1,
+      "lastCaptured": true,
+      "clock": "NSDate.timeIntervalSince1970*1000",
+      "observedAt": 1796726672795.372,
+      "pid": 29508
+    },
+    "lastCapture": {
+      "requests": 8,
+      "captureCount": 14,
+      "busy": false,
+      "enabled": true,
+      "registered": true,
+      "shortcut": "Control+A",
+      "lastError": "",
+      "activeSession": 0,
+      "pending": false,
+      "editor": {
+        "present": false
+      }
+    },
+    "rawPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/native-menu-capture65.json",
+    "rawSha256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+    "causeUnresolved": true
+  },
+  "action": {
+    "productRepairProposed": false,
+    "extraObserverNeededForVisibilityQuestion": false,
+    "reason": "Existing bounded failure display frame and native owner/window records already resolve visible versus metadata-only retention. They do not establish why the AppKit helper remained. Preserve the original strict gate and failure.",
+    "newInputPosted": false,
+    "deadlineChanged": false,
+    "gateWeakened": false,
+    "foreignHelperTouched": false,
+    "sourceMutated": false,
+    "duplicateArtifactDownloaded": false
+  },
+  "artifacts": [
+    {
+      "path": "artifact.json",
+      "bytes": 768,
+      "sha256": "65869268807e3728f9891b992a0b647a87c9961c573e80ce0bbd2fea723eb73d"
+    },
+    {
+      "path": "run-api.json",
+      "bytes": 12684,
+      "sha256": "57820a97532852c6c138094698ddd841c5679434c4d28b0f8e952553fa12e9af"
+    },
+    {
+      "path": "job-steps.json",
+      "bytes": 4745,
+      "sha256": "6fd76763c829ffca8be8ba3ac377d9ff35b271cf3220057397e01dda6701a817"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 603,
+      "sha256": "f514ec0e89469b44be697f4a6bccde68c6a6a50ddf0dc7e1ac2aaf5373578576"
+    },
+    {
+      "path": "members.json",
+      "bytes": 20028,
+      "sha256": "047e45b59943cc5eea478192f68f5ff7f725f693a59039c1771ba3f9956230f8"
+    },
+    {
+      "path": "source-and-package-binding.json",
+      "bytes": 124955,
+      "sha256": "ec0d7bdca9862c396b77bcd42c197b9359e0168f1f4235aa5085f06f6f63cd10"
+    },
+    {
+      "path": "sampler-frame-comparison.json",
+      "bytes": 6308,
+      "sha256": "7e52b86aa15aaacf0d6ace3cf330c009a5ba1b06a45d8d66a5a4c0ec173c152d"
+    },
+    {
+      "path": "files/notebook-summary.json",
+      "bytes": 56422,
+      "sha256": "96b6bab3ee2725a5074adabb656d1197a88c7bff919fdbf2f47ce0e0f36c4202"
+    },
+    {
+      "path": "files/notebook-write.json",
+      "bytes": 21082696,
+      "sha256": "e8b63ad95e60f5b7a112a1dafc0624baf465d1d7f3ebc040e1a096b69c1058ad"
+    },
+    {
+      "path": "files/notebook-write.log",
+      "bytes": 2162,
+      "sha256": "f21d8433a89907d0c6d7e157050adea31260e0e8d33c381d72c06d657a91d764"
+    },
+    {
+      "path": "files/tools64-controls.json",
+      "bytes": 10258036,
+      "sha256": "931cede917ea1b6a3b000c156bd8a5262d82525e9b276065aeb26509830a84c8"
+    },
+    {
+      "path": "files/tools64-capture.json",
+      "bytes": 3371579,
+      "sha256": "7a3f31810af6c31c064c46acf716a22ae68367451343424287775e2245b00826"
+    },
+    {
+      "path": "files/appearance-light-sampling.png",
+      "bytes": 84708,
+      "sha256": "b7ea4bf521f793020f9bd59af97da8399e7032ea544893133e187afc5a0c386e"
+    },
+    {
+      "path": "files/appearance-light-sampling-display.png",
+      "bytes": 13413,
+      "sha256": "c29f4cb65a4a3927a50a13ab8f803b5c85a91caec91ed425fd80dc613145f380"
+    },
+    {
+      "path": "files/appearance-light-select-failed-display.png",
+      "bytes": 12684,
+      "sha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905"
+    }
+  ]
+}

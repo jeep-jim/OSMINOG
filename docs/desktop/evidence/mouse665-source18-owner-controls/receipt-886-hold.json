@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "decision": "HOLD_RENDERER_CARD_COMPLETENESS_ONLY",
+  "source": {
+    "sha": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+    "tree": "6097a19e93c6fe9db9002dac9546ba32334ed488",
+    "parent": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+    "trackedAndUntrackedClean": true
+  },
+  "sourceFiles": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": {
+      "bytes": 47550,
+      "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8",
+      "gitBlob": "3e3a993781eca710db554e93e9b20624c7382e83"
+    },
+    "desktop/mouse-room-tabs.test.cjs": {
+      "bytes": 26194,
+      "sha256": "3f1eaa1c932bce541d3c5a0967a624b3bd056127ae07d417afab79842bdac234",
+      "gitBlob": "0e72e6c130522b4853d93dbdb5f461423e0e00b6"
+    },
+    "desktop/mouse/room-tabs.css": {
+      "bytes": 10032,
+      "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+      "gitBlob": "6273ccbcf93b2be769f04e597fdb34e443198f33"
+    },
+    "tools/mouse-room-tabs-ui-check.cjs": {
+      "bytes": 51780,
+      "sha256": "63ce25ed94286e09d149ab386a2f59a6e2c193b72cb7211147f04872f8b6607f",
+      "gitBlob": "fc50c0cce848eea191b2bbb516fd76617f2f283e"
+    },
+    "tools/mouse665-fullscreen-evidence.py": {
+      "bytes": 44596,
+      "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+      "gitBlob": "dd7cafa06af2c2582821d3a692bc2945d1f73325"
+    },
+    "tools/mouse665-macos-native.py": {
+      "bytes": 15630,
+      "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413",
+      "gitBlob": "96ac84ea2a32e9e7edcb00f22bf11771e067645d"
+    },
+    "tools/mouse665-renderer-evidence.py": {
+      "bytes": 24081,
+      "sha256": "9aa03f79501cacf9aff9baebd2b1502cc6173c76f8a773b748304fb21c9d907d",
+      "gitBlob": "ca1706b941f2a441277c91a85c77cbdc615f6772"
+    },
+    "tools/test_mouse665_owner_evidence.py": {
+      "bytes": 46905,
+      "sha256": "37b334f3221bbfa97a430e7ff2e3e5c1378e11a72b0ff4b79be6928c5e47b27c",
+      "gitBlob": "fafe6af3bcc6904856011e03ce3ebb6b55fb62da"
+    },
+    "tools/test_mouse665_sidebar_underlay.py": {
+      "bytes": 26718,
+      "sha256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0",
+      "gitBlob": "b82f181d8a25fab0687b272fc47c5c475625486a"
+    }
+  },
+  "checks": {
+    "productRule": "Darwin #room-tabs-panel :is(button,select) only; both filters none; specificity (1,2,1) beats generic (0,0,1)",
+    "appearanceScope": "No theme selector restriction, applies within light/dark/glass. General dialogs and outside controls retain unchanged generic CSS. Actual native effect pending.",
+    "nativeScenarioBodyByteIdentical": true,
+    "otherFullscreenReaderFunctionsASTIdentical": [
+      "load",
+      "rectangle",
+      "inside",
+      "image",
+      "point",
+      "shell_pixels",
+      "verify_capture",
+      "page_identities",
+      "native_views",
+      "escape_delivery",
+      "inputs",
+      "header",
+      "simple_identities",
+      "jpeg_dimensions",
+      "verify"
+    ],
+    "unchangedFiles": {
+      "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+      "desktop/mouse-smoke-frames.cjs": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+      "desktop/mouse-665-sidebar-underlay.cjs": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+      "tools/mouse665-sidebar-underlay-evidence.py": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+      "desktop/mouse-665-window-clip.cjs": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172",
+      "tools/mouse665-window-clip-evidence.py": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+      ".github/workflows/mouse-macos-ui65.yml": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+    },
+    "metadataExactAdditiveBlock": true,
+    "ownedCount": 509,
+    "retainedSourceEvidenceEntries": 17,
+    "originalMembersVerifiedAgainstSharedSource18": [
+      {
+        "path": "mouse65-owner/mouse665-fullscreen.json",
+        "bytes": 2408171,
+        "sha256": "f386c159018fac39a6e125f52cf9e401ab9cfeea47f234cdeb4c39fa43ef1f87",
+        "crc32": "8d16db35"
+      },
+      {
+        "path": "mouse65-owner/owner-write-failure.json",
+        "bytes": 1335,
+        "sha256": "eb74ee2d4042c0f2fbefd66e30952cde876da3c824f8aa434e3df3c3a209fe45",
+        "crc32": "d3f592da"
+      },
+      {
+        "path": "mouse65-owner/package-inspection.json",
+        "bytes": 64268,
+        "sha256": "93710b14cbb408136ae6bf641d595cea9f7202af5b62e90a37e27c69228b015e",
+        "crc32": "1ad26316"
+      },
+      {
+        "path": "mouse65-owner/mouse-631-665-fullscreen-geometry.json",
+        "bytes": 3060,
+        "sha256": "4c176837404daa017566c9d09baa7f4a0154492dcdcc7a89711c5b4ce0c6310c",
+        "crc32": "a06aff6f"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-preview.png",
+        "bytes": 115053,
+        "sha256": "35b7d2b4a4cd5318d3065c282c02b8accd59717a90e916590e12c80dae5c9923",
+        "crc32": "83319ef2"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-preview-display.png",
+        "bytes": 164259,
+        "sha256": "f8ffc7a015ec6ff14dec89459aabd1ff426d58662401964804551fd03a5f1255",
+        "crc32": "0a565bd6"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-preview-shell.png",
+        "bytes": 86188,
+        "sha256": "b39badc63c710e84373c60a1178ab511fd9b131a4d3b655c4a316bd6be45cf26",
+        "crc32": "db49780b"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-underlay.png",
+        "bytes": 83804,
+        "sha256": "5e2bec1bbccb0be91c0b3eabdfab6609f9bd971f1a8d8025b7a16beaf91cd18c",
+        "crc32": "f10445aa"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-display.png",
+        "bytes": 132272,
+        "sha256": "7bdc57d84835c56d464ace3c06f52c33a3c47d7f73b75508699af962d237812f",
+        "crc32": "90e80e99"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-before.png",
+        "bytes": 8050,
+        "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+        "crc32": "90a610d6"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-after.png",
+        "bytes": 8050,
+        "sha256": "209cd4198f6237dbb21004779b83c20c72709794e40081db096f52353daf1151",
+        "crc32": "90a610d6"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-before.png",
+        "bytes": 7164,
+        "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+        "crc32": "9cf67920"
+      },
+      {
+        "path": "mouse65-owner/mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-after.png",
+        "bytes": 7164,
+        "sha256": "b4205ba2ef23eb2b9044683c57a0819f67a1b9ac1601843658b749f8caacd111",
+        "crc32": "9cf67920"
+      }
+    ],
+    "originalGate": "Source18 remains FAIL; retained original refusal log unchanged; no pixel gate rerun or tolerance/native input/deadline changes"
+  },
+  "blockingFinding": {
+    "code": "RENDERER_ALL_CARD_CONTROLS_CAN_BE_REMOVED",
+    "description": "The exact reader accepts all four reports with empty rowIds and only three header controls. It also accepts a one-row subset. Expected identities are derived only from supplied rowIds rather than the existing appearance scenario. Native >10 rows remains strict.",
+    "counterexample": {
+      "path": "/mouse65-artifacts/source19-owner-controls-peer/empty-card-controls-counterexample.json",
+      "bytes": 909,
+      "sha256": "d6ce60d1eebc5807694dd9c0ba8cf38a802d76997c4a66532755cf40696812dc"
+    },
+    "authorNotified": true
+  },
+  "authorRecordedFocusedResults": [
+    {
+      "command": "node --test --test-name-pattern='drawer|opaque root' desktop/mouse-room-tabs.test.cjs",
+      "log": "focused-node.log",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "python3 -B -m unittest tools.test_mouse665_owner_evidence.HeaderAndSidebarContracts -v",
+      "log": "focused-reader.log",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "command": "python3 -B -m unittest tools.test_mouse665_sidebar_underlay.Source18OriginalControlFailure -v",
+      "log": "original-pixel-refusal.log",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "peerExecution": "One existing synthetic real-reader fixture and two omission mutations only; no suite rerun, no browser/native input, no foreign file changes.",
+  "nativeCompileOrRuntimeClaim": false
+}

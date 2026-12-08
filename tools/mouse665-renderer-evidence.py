@@ -17,6 +17,7 @@ base = load('mouse662-renderer-evidence.py')
 base.support = load('mouse665-macos-native.py')
 _capture64 = load('mouse665-capture-evidence.py')
 _preservation65 = load('mouse665-capture-preservation-evidence.py')
+_fullscreen65 = load('mouse665-fullscreen-evidence.py')
 _original_verify = base.verify
 
 CHROME_EDGE_DEFINITIONS = ('default', 'solid', 'horizontal', 'angled-alpha', 'tones', 'explicit-bars')
@@ -196,11 +197,70 @@ def verify(directory, tree, binding):
     result['capturePreservation65'] = _preservation65.verify_renderer(Path(directory) / 'capture-preservation65', tree, binding)
     result['chromeEdges64'] = verify_chrome_edges(Path(directory) / 'room-raster', tree, binding)
     result['startPage65'] = verify_start_page(Path(directory) / 'start-page', tree, binding)
+    result['roomDrawer65'] = verify_room_drawer(Path(directory) / 'room-tabs', tree, binding)
     result['tools64Reader'] = {
         name: base.digest(Path(tree) / name) for name in (
             'tools/mouse665-renderer-evidence.py', 'tools/mouse665-capture-evidence.py', 'tools/mouse660-avatar-pixels.py')
     }
     return result
+
+
+def verify_room_drawer(directory, tree, binding):
+    directory, tree = Path(directory), Path(tree)
+    value = base.read(base.regular(directory, 'summary.json'))
+    names = ('browser.js', 'room-tabs.js', 'room-tabs.css', 'index.html', 'mouse-613-ui.js', 'mouse-613.css',
+             'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js', 'mac-polish.css')
+    hashes = {name: base.digest(tree / 'desktop/mouse' / name) for name in names}
+    base.need(type(value.get('schema')) is int and value['schema'] == 1 and value.get('pass') is True and value.get('sandbox') is True
+              and value.get('pageErrors') == [] and value.get('source') == binding and value.get('sourceHashes') == hashes
+              and value.get('producerSha256') == base.digest(tree / 'tools/mouse-room-tabs-ui-check.cjs'),
+              'room drawer renderer source, producer or sandbox binding differs')
+    reports = value.get('reports', [])
+    cases = [row for row in reports if row.get('name') == 'light-dark-sidebar-screenshots-and-bounded-layout']
+    base.need(len(cases) == 1, 'the existing drawer appearance scenario must occur exactly once')
+    transitions = [row for row in reports if row.get('name') == 'ordinary-new-tab-and-outside-dismissal-preserve-table']
+    base.need(len(transitions) == 1 and reports.index(transitions[0]) < reports.index(cases[0]),
+              'the preceding ordinary plus and outside-dismissal ledger is required')
+    membership = transitions[0].get('drawerMembership', {})
+    expected_ids = ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3']
+    placed = sorted('room-a-tab-' + str(index) for index in range(1, 13))
+    base.need(membership.get('source') == 'existing RoomHost and production DesktopBank after the ordinary plus',
+              'actual existing room host/model membership witness required')
+    before, opened, dismissed, host = (membership.get(key, {}) for key in ('before', 'opened', 'afterDismiss', 'host'))
+    for row, outside in ((before, expected_ids[1:]), (opened, expected_ids), (dismissed, expected_ids)):
+        base.need(row.get('desktopId') == 'desk-3' and row.get('placed') == placed and row.get('outside') == outside
+                  and row.get('main') == sorted(placed + outside) and row.get('ids') == sorted(placed + outside + ['room-a-side'])
+                  and type(row.get('count')) is int and row['count'] == len(outside)
+                  and type(row.get('slots')) is dict and len(row['slots']) == 12 and sorted(row['slots'].values()) == placed,
+                  'exact twelve placed and three expected outside identities must survive the existing transition')
+    base.need(type(before.get('epoch')) is str and before['epoch']
+              and all(opened.get(key) == dismissed.get(key) == before.get(key) for key in ('epoch', 'tree', 'slots', 'pins', 'active'))
+              and before.get('classic') == dismissed.get('classic') == '' and opened.get('classic') == 'fixture-new-1'
+              and host.get('desktopId') == 'desk-3' and host.get('main') == opened['main'] and host.get('slots') == before['slots'],
+              'renderer transition and independently observed RoomHost/DesktopBank disagree')
+    surfaces = cases[0].get('drawerSurfaces')
+    base.need(type(surfaces) is list and len(surfaces) == 4, 'all four existing drawer appearance states required')
+    states = (('light', 'light'), ('light', 'glass'), ('dark', 'dark'), ('dark', 'glass'))
+    counts = []
+    for row, state in zip(surfaces, states):
+        color = re.fullmatch(r'rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)', row.get('backgroundColor', '')) if type(row.get('backgroundColor')) is str else None
+        base.need((row.get('theme'), row.get('themeChoice')) == state and row.get('open') is True
+                  and color is not None and all(int(channel) <= 255 for channel in color.groups())
+                  and row.get('backgroundImage') == 'none' and row.get('backdropFilter') == 'none' and row.get('borderRadius') == '17px'
+                  and type(row.get('webkitBackdropFilterSupported')) is bool
+                  and row.get('webkitBackdropFilter') == ('none' if row['webkitBackdropFilterSupported'] else ''),
+                  'actual opaque drawer paint or existing theme state differs')
+        base.need(row.get('ordinaryDialogBackdrop') == 'blur(22px) saturate(1.15)'
+                  and row.get('ordinaryButtonBackdrop') == 'blur(14px) saturate(1.15)'
+                  and row.get('ordinaryButtonWebkitBackdrop') == ('blur(14px) saturate(1.15)' if row['webkitBackdropFilterSupported'] else ''),
+                  'ordinary controls outside the room drawer must retain their material')
+        base.need(row.get('rowIds') == expected_ids, 'all three exact outside cards from the preceding transition are required')
+        items = _fullscreen65.drawer_controls(row.get('controls'), expected_ids)
+        base.need(row['controls']['webkitBackdropFilterSupported'] is row['webkitBackdropFilterSupported']
+                  and row['rowIds'] == surfaces[0]['rowIds'], 'drawer controls or CSS feature support changed between themes')
+        counts.append(len(items))
+    return {'passed': True, 'actualNative': False, 'source': binding, 'states': [list(state) for state in states],
+            'controlCounts': counts, 'summary': base.identity(directory, 'summary.json')}
 
 
 START_CASES = [('dark-wide', 'dark', 'dusk', 1400, 1000), ('light-wide', 'light', 'dusk', 1400, 1000),

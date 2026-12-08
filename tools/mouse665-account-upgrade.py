@@ -301,7 +301,8 @@ def run(args):
             return old, new
 
         isolated_signed_native(processes, output, summary, signed_transition, helpers=process_helpers,
-                               scope_factory=lambda receipt: consent_support.OwnedFixtureKeychain(receipt, helper=consent_helper, env=env))
+                               scope_factory=lambda receipt: consent_support.OwnedFixtureKeychain(receipt, helper=consent_helper, env=env,
+                                   observe_processes=processes.snapshot))
         fixture.terminate()
         need(fixture.wait(timeout=10) == 0, 'identity fixture did not close cleanly')
         fixture = None

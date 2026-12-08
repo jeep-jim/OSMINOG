@@ -123,6 +123,12 @@ def consent_fixture(values):
         consentMaterialConsumed=True, consentScope='only actual signed65-read after closed immutable64 replacement',
         consentResourceCreation={'filename': c.CREATE_RAW, 'size': len(creation_bytes), 'sha256': hashlib.sha256(creation_bytes).hexdigest()},
         consentPipeBinding=pipes)
+    summary['keychain']['consentClosedAdmission'] = {'schema': 1, 'fixtureOnly': True, 'status': 'unchanged',
+        'boundary': {'mode': 'read', 'version': '6.0.65', 'predecessorExited': True,
+            'predecessorPID': old['process']['pid'], 'closedAt': summary['predecessorExitBeforeReplacement']['observedAt'],
+            'replacementAt': summary['replacement']['at'], 'coldNetworkDeniedAt': summary['coldNetworkDeniedAt']},
+        'before': {'observedAt': epoch + 290, 'processes': []}, 'after': {'observedAt': epoch + 291, 'processes': []},
+        'resource': owned, 'authentication': None}
     timing = {key: epoch + value for key, value in {'launchAt': 301, 'deadline': 20301, 'helperStartedAt': 302,
               'promptObservedAt': 305, 'actionAt': 308, 'completedAt': 310}.items()}
     native = {'schema': 1, 'kind': c.KIND, 'mode': 'consent', 'fixtureOnly': True, 'status': 'allowed', 'resource': owned,

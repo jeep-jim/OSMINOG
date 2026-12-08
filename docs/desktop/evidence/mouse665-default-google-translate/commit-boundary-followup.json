@@ -1,0 +1,90 @@
+{
+  "schema": "mouse665-packaged-google-translate-commit-boundary-v1",
+  "productCommit": "cb68b614ff6c17a266053254b8d2359985e32f68",
+  "productTree": "2f04b465c0254e42c4f53a800eeb86498cad5f8a",
+  "soleParent": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+  "initialProduct": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+  "priorEvidencePreserved": true,
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "bytes": 17418,
+      "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+      "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+    },
+    {
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "bytes": 30545,
+      "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+      "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+    }
+  ],
+  "finding": {
+    "status": "reproduced and corrected",
+    "originalBoundary": "Availability could change during awaited marker-temp cleanup after the last guard but before completion/notification",
+    "guardOnlyFixRejected": "A late guard alone rolls back the registry but leaves the completed marker, preventing retry",
+    "correction": "The final availability check, completion callback, notification and state snapshot run synchronously after the marker rename, before any cleanup await. The awaited completion remains inside the original registry rollback catch. Existing-marker completion is also guarded; only a marker newly created by the operation is removed on rejection.",
+    "manualInstallation": "Original synchronous onCommit boundary after the registry write/guard, without any new await"
+  },
+  "validation": {
+    "negative": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "log": "before-commit-boundary.log",
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9"
+    },
+    "positive": {
+      "existingSuites": [
+        "desktop/mouse-web-store-manager.test.cjs",
+        "desktop/mouse-extensions.test.cjs"
+      ],
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "skipped": 0,
+      "log": "final-manager-extensions-31.log"
+    },
+    "syntaxPass": true,
+    "gitDiffCheckPass": true
+  },
+  "limits": {
+    "portableElectronLoadingStubbed": true,
+    "actualMacOSAcceptance": false,
+    "actualWindowsAcceptance": false,
+    "sourceCIStarted": false,
+    "publisherStarted": false
+  },
+  "evidence": [
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+      "bytes": 1475,
+      "sha256": "05f56eebc36d3dd7f8a191d02fd9269e958a03c05db1743aa5fa764f63ce9f5a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.json",
+      "bytes": 519,
+      "sha256": "dba9d742216deca6902dc117b0ae8b8855d633772d5c99b4817418cacaab0575"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+      "bytes": 3630,
+      "sha256": "40df7448462b6da9dc7b72b73886ad06eae836cdb82c0cffaf8070524935f97e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.json",
+      "bytes": 431,
+      "sha256": "ac9858c4c26189fdae608d142a597f0877b9d92173b713eb1f27f6551b165c0c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.cjs",
+      "bytes": 4366,
+      "sha256": "d41ee26e90828cebd18ce0990dd843ccd5f9730106c7ec05ae98b2331a0ae8ee"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.json",
+      "bytes": 2236,
+      "sha256": "ffb5a8ad9c238cb9ca8d4c3a02772365a42055d7eeb18a907b7a1c942f0b2716"
+    }
+  ]
+}

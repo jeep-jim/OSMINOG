@@ -135,6 +135,28 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
         'independent-component-review.json', 'sidebar-mismatches.json', 'sidebar-corner-localization.json')],
 ]))
 
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    *['docs/desktop/evidence/mouse665-source18-owner-controls/' + name for name in (
+        'mouse665-fullscreen.json', 'owner-write-failure.json', 'package-inspection.json',
+        'mouse-631-665-fullscreen-geometry.json', 'original-archive-manifest.json',
+        'mouse665-fullscreen-sidebar-preview.png', 'mouse665-fullscreen-sidebar-preview-display.png',
+        'mouse665-fullscreen-sidebar-preview-shell.png', 'mouse665-fullscreen-sidebar-underlay.png',
+        'mouse665-fullscreen-sidebar-underlay-display.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-before.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-after.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-before.png',
+        'mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-after.png',
+        'independent-component-review.json', 'sidebar-mismatches.json', 'sidebar-control-spatial-analysis.json')],
+]))
+
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-extension-defaults.cjs',
+    'desktop/mouse/extension-defaults/google-translate.crx',
+    'desktop/mouse-extensions.cjs', 'desktop/mouse-extensions.test.cjs',
+]))
+
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/mouse-638-crx-proof.cjs']))
+
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled
     # addon is separately hashed. These build inputs are not runtime ASAR files.

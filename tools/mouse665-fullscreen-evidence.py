@@ -321,6 +321,33 @@ def header(value, count, single=True):
     return tabs
 
 
+def drawer_controls(value, row_ids):
+    need(type(value) is dict and value.get('source') == 'getComputedStyle'
+         and value.get('selector') == '#room-tabs-panel :is(button,select)'
+         and type(value.get('webkitBackdropFilterSupported')) is bool,
+         'actual computed styles of every room drawer control required')
+    need(type(row_ids) is list and all(type(row_id) is str and row_id for row_id in row_ids)
+         and len(set(row_ids)) == len(row_ids), 'distinct actual room card identities required')
+    expected = [('', 'view-list'), ('', 'view-grid'), ('', 'drawer-close')]
+    expected += [(row_id, kind) for row_id in row_ids for kind in ('open', 'place', 'close')]
+    items = value.get('items')
+    need(type(items) is list and len(items) == len(expected), 'every header and card control must be observed')
+    for index, (item, identity) in enumerate(zip(items, expected)):
+        need(type(item) is dict and set(item) == {'index', 'tagName', 'id', 'rowId', 'kind', 'bounds', 'backdropFilter', 'webkitBackdropFilter'}
+             and type(item.get('index')) is int and item['index'] == index and item.get('tagName') == 'BUTTON'
+             and (item.get('rowId'), item.get('kind')) == identity
+             and item.get('id') == ('room-tabs-close' if identity[1] == 'drawer-close' else ''),
+             'room drawer control identity or complete DOM order differs')
+        need(item.get('backdropFilter') == 'none'
+             and item.get('webkitBackdropFilter') == ('none' if value['webkitBackdropFilterSupported'] else ''),
+             'opaque room drawer controls must not sample the live-page backdrop')
+        box = rectangle(item.get('bounds'))
+        need(set(box) == {'x', 'y', 'width', 'height', 'right', 'bottom'}
+             and box['right'] == box['x'] + box['width'] and box['bottom'] == box['y'] + box['height'],
+             'exact actual drawer control bounds required')
+    return items
+
+
 def drawer(value):
     surface = value.get('surface')
     need(type(surface) is dict and surface.get('source') == 'getComputedStyle'
@@ -343,6 +370,16 @@ def drawer(value):
         for name in ('actions', 'close'):
             need(inside(row.get(name), row.get('card')), 'sidebar actions or close control are clipped by their card')
         need(row['close']['width'] >= 28 and row['close']['height'] >= 28, 'sidebar close target is too small')
+    items = drawer_controls(value.get('controls'), [row['id'] for row in rows])
+    need(value['controls']['webkitBackdropFilterSupported'] is surface['webkitBackdropFilterSupported'],
+         'drawer and control CSS feature support must agree')
+    by_id = {row['id']: row for row in rows}
+    for item in items:
+        if item['rowId']:
+            row = by_id[item['rowId']]
+            need(inside(item['bounds'], row['card']), 'drawer control is outside its actual card')
+            if item['kind'] == 'close':
+                need(item['bounds'] == row['close'], 'control and card close bounds disagree')
     return box, rows
 
 

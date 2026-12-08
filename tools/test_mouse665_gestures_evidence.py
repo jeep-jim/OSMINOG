@@ -242,4 +242,330 @@ class GestureEvidence(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError): G.pages(baseline, after)
 
 
+def single_grid_ledger():
+    """Explicitly modeled AppKit/DOM/View boundary; never an installed receipt.
+
+    This exercises the complete new independent predicate plus the unchanged
+    input, page identity and native geometry readers, without invented PNGs.
+    Actual main/renderer constructors are exercised by the paired Node controls.
+    """
+    facts = {'synthetic': True, 'actualInstalled': False, 'schema': 1, 'version': '6.0.65', 'platform': 'darwin', 'pid': 55,
+             'startedAt': 10000, 'completedAt': 60000, 'rooms': ['desk-1', 'desk-2'], 'initialPages': [], 'originalPages': [], 'nativeInputs': [], 'swipeRequests': []}
+    tree = {'axis': 'x', 'ratio': .5, 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
+            'b': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p4'}}}
+    for index in range(1, 9):
+        facts['initialPages'].append({'id': 'page-'+str(index), 'index': index, 'desk': facts['rooms'][(index-1)//4], 'webContentsId': 100+index,
+             'url': 'http://127.0.0.1:2345/page/'+str(index)+'/', 'navigationEpoch': 3, 'identity': 'identity-'+str(index), 'timeOrigin': 1000+index,
+             'field': 'preserved-'+str(index)+'-данные', 'scrollX': 0, 'scrollY': 130+index,
+             'cookie': 'mouse631_'+str(index)+'=identity-'+str(index), 'ticks': 1, 'viewport': {'width': 594, 'height': 364}})
+    for index in range(4): facts['originalPages'].append({'id': 'original-'+str(index), 'webContentsId': 200+index, 'url': 'http://127.0.0.1:2345/chat/'+str(index), 'navigationEpoch': 2})
+    content = {'x': 10, 'y': 20, 'width': 1200, 'height': 800}; observations = []
+    native_phase = {'attached': True, 'held': False, 'serial': 0, 'gesture': 0, 'at': 10000, 'timestamp': 1, 'releasedAt': 0, 'windowNumber': 19, 'phase': 'none', 'momentum': 'none'}
+
+    def native_map(at, room):
+        result = {'at': at, 'activeRoom': room, 'project': 'normal', 'count': 12, 'pages': []}; observations.append(result)
+        for page in facts['initialPages'] + facts['originalPages']:
+            result['pages'].append({'id': page['id'], 'key': page['id'], 'project': 'normal', 'desk': page.get('desk', 'desk-3'), 'requestedURL': page['url'],
+                 'url': page['url'], 'webContentsId': page['webContentsId'], 'navigationEpoch': page['navigationEpoch'], 'loading': False, 'mainFrameLoading': False,
+                 'error': '', 'samePage': True, 'sameWebContents': True, 'recordSamePage': True, 'destroyed': False})
+        result['pages'].sort(key=lambda row: row['id']); return result
+
+    def native(room, classic=''):
+        rows = []
+        for page in facts['initialPages']:
+            i = page['index']-1; bounds = {'x': i % 2*600, 'y': i % 4//2*370+60, 'width': 594, 'height': 364}
+            if page['id'] == classic: bounds = {'x': 0, 'y': 60, 'width': 1200, 'height': 740}
+            visible = page['id'] == classic if classic else page['desk'] == room
+            rows.append({'tabId': page['id'], 'index': page['index'], 'desk': page['desk'], 'webContentsId': page['webContentsId'], 'bounds': copy.deepcopy(bounds),
+                         'actualBounds': copy.deepcopy(bounds), 'viewBounds': copy.deepcopy(bounds), 'parentBounds': None,
+                         'visible': visible, 'parentVisible': True, 'cachedVisible': visible, 'attached': True})
+        return {'content': copy.deepcopy(content), 'shellLast': True, 'shellVisible': True, 'pages': rows, 'order': [page['id'] for page in facts['initialPages']] + ['shell']}
+
+    def ui(at, room, classic='', result=None):
+        ids = [page['id'] for page in facts['initialPages'] if page['desk'] == room]
+        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': {'hidden': True},
+                'held': False, 'peek': {'hidden': True, 'images': []}, 'gesture': {'running': False, 'currentId': '', 'lastResult': copy.deepcopy(result)},
+                'room': {'desktopId': room, 'tree': copy.deepcopy(tree), 'slots': dict(zip(['p1', 'p2', 'p3', 'p4'], ids)), 'pinnedPanes': {}, 'tabOrder': ids,
+                         'active': 'p1', 'classicTabId': classic, 'focusPane': '', 'focusAI': False, 'mode': 'classic' if classic else 'grid', 'switching': False}}
+
+    def snapshot(at, room, classic='', result=None):
+        pages = copy.deepcopy(facts['initialPages'])
+        for page in pages:
+            page['ticks'] = 5
+            if page['id'] == classic: page['viewport'] = {'width': 1200, 'height': 740}
+        return {'startedAt': at, 'completedAt': at+10, 'retention': native_map(at, room), 'retentionAfter': native_map(at+10, room),
+                'native': native(room, classic), 'nativePhase': copy.deepcopy(native_phase), 'pages': pages, 'ui': ui(at+5, room, classic, result)}
+
+    def post_input(at, page, layout, dx, phase='none', momentum='none'):
+        nonlocal native_phase
+        selected = next((row for row in layout['pages'] if row['tabId'] == page['id']), None); local = {'x': selected['bounds']['width']-94, 'y': 200} if selected else {'x': 60, 'y': 760}
+        target = {'selector': '#gesture-pad' if selected else '#desktops-button', 'tabId': page['id'], 'webContentsId': page['webContentsId'], 'contentBounds': copy.deepcopy(content),
+                  'viewOffset': copy.deepcopy(selected['actualBounds']) if selected else {'x': 0, 'y': 0}, 'zoom': 1, 'clientPoint': local,
+                  'point': {'x': content['x']+(selected['bounds']['x'] if selected else 0)+local['x'], 'y': content['y']+(selected['bounds']['y'] if selected else 0)+local['y']}}
+        prior = copy.deepcopy(native_phase)
+        native_phase = {**native_phase, 'phase': phase, 'momentum': momentum, 'held': phase in ('began', 'changed'), 'at': at+1, 'timestamp': at/1000, 'serial': native_phase['serial']+1}
+        if phase == 'began': native_phase.update(gesture=native_phase['gesture']+1, releasedAt=0)
+        if phase == 'ended': native_phase['releasedAt'] = at+1
+        action = {'action': 'scroll', 'source': 'CGEvent', 'pid': 55, **copy.deepcopy(target), 'deltaX': dx if selected else 0, 'deltaY': 0 if selected else dx, 'phase': phase, 'momentum': momentum,
+                  'at': at, 'posted': True, 'observedAt': at+2, 'nativeBefore': prior, 'nativeAfter': copy.deepcopy(native_phase)}
+        position = len(facts['nativeInputs']); facts['nativeInputs'].append(action); return position, target
+
+    def ack(at, page, count, dx=None):
+        return {'at': at+2, 'tabId': page['id'], 'webContentsId': page['webContentsId'], 'identity': page['identity'], 'timeOrigin': page['timeOrigin'],
+                'start': count, 'count': count+(dx is not None), 'events': [] if dx is None else [{'at': at+1, 'trusted': True, 'target': page.get('eventTarget', 'gesture-pad'), 'deltaX': dx if page['id'] else 0, 'deltaY': 0 if page['id'] else dx, 'deltaMode': 0}]}
+
+    proof = facts['singleViewReturns'] = {'schema': 1, 'scope': {'platform': 'darwin', 'version': '6.0.65', 'pid': 55, 'shellWebContentsId': 5},
+                'phaseSource': 'AppKit-scroll-phases', 'nativeReleaseObserved': True, 'physicalUserDeviceVerified': False, 'holdMs': 2400, 'quietMs': 280,
+                'complete': True, 'before': native_map(10005, facts['rooms'][0]), 'cases': []}
+    proof['controlOwner'] = {'webContentsId': 5, 'identity': 'shell:5', 'timeOrigin': 1000}
+    counters = {'page-1': 0, 'page-5': 0, None: 0}
+    for case_index, input_direction in enumerate(('left', 'right', 'up', 'down')):
+        axis = 'x' if case_index < 2 else 'y'; surface = 'page' if axis == 'x' else 'control'; direction = 'left' if input_direction in ('left', 'down') else 'right'; room_index = 0 if direction == 'left' else 1
+        start = 11000+10000*case_index; room = facts['rooms'][room_index]; page = facts['initialPages'][4*room_index]; dx = (1 if direction == 'left' else -1)*(56 if axis == 'x' else 32)
+        owner = page if surface == 'page' else {**proof['controlOwner'], 'id': None, 'eventTarget': 'desktops-button'}; count = counters[owner['id']]
+        result = {'id': 'single-'+str(case_index), 'from': room, 'to': room, 'completed': False, 'returnedToGrid': True}
+        packet = {'id': result['id'], 'source': 'trusted-wheel', 'surface': surface, 'direction': direction, 'from': room, 'to': room, 'tabId': page['id'] if surface == 'page' else '',
+                  'classicTabId': page['id'], 'returnToGrid': True, 'gesture': {'direction': direction, 'axis': axis, 'count': 2, 'distance': 112 if axis == 'x' else 64, 'startedAt': start+501}}
+        calibration_index, _ = post_input(start+20, owner, native(room), 2)
+        row = {'inputDirection': input_direction, 'axis': axis, 'surface': surface, 'direction': direction, 'originRoom': room, 'adjacentRoom': facts['rooms'][1-room_index], 'classicTabId': page['id'], 'startedAt': start,
+               'completedAt': start+5680, 'stage': 'complete', 'complete': True,
+               'calibration': {'inputIndex': calibration_index, 'beforeCount': count, 'ack': ack(start+20, owner, count, 2), 'quiet': ui(start+400, room)},
+               'baseline': snapshot(start+420, room), 'before': snapshot(start+450, room, page['id']),
+               'entry': {'requestedAt': start+431, 'shown': True, 'context': {'startedAt': start+432, 'accepted': True, 'completedAt': start+433}, 'native': native(room, page['id'])},
+               'requestsStart': case_index, 'requestsEnd': case_index+1, 'request': copy.deepcopy(packet), 'posts': []}
+        facts['swipeRequests'].append({'at': start+582, 'packet': packet})
+        count += 1
+        phases = [('recognition', 'began', 'none', 500), ('recognition', 'changed', 'none', 580)]
+        phases += [('held-tail', 'changed', 'none', at) for at in (3010, 3030, 3050)]
+        phases += [('end', 'ended', 'none', 3070)] + [('momentum', 'none', 'changed', at) for at in (3430, 3790, 4150, 4510)] + [('momentum-end', 'none', 'ended', 4530)]
+        for n, (role, phase, momentum, delay) in enumerate(phases):
+            at = start+delay; prior_classic = page['id'] if n <= 1 else ''; current_classic = page['id'] if n == 0 else ''; zero = role in ('end', 'momentum-end')
+            layout = native(room, prior_classic); position, target = post_input(at, owner, layout, 0 if zero else dx, phase, momentum)
+            post = {'role': role, 'index': position, 'target': target, 'ack': ack(at, owner, count, None if zero else dx), 'retention': native_map(at-4, room),
+                    'preInput': {'at': at-2, 'native': layout, 'retention': native_map(at-1, room)},
+                    'state': ui(at+3, room, current_classic, result if n >= 1 else None), 'native': native(room, current_classic),
+                    'bankActive': room, 'requestsEnd': case_index+(n >= 1)}
+            count = post['ack']['count']
+            if n >= 2: post['afterReturn'] = True
+            row['posts'].append(post)
+            if n == 1:
+                row['returned'] = snapshot(start+584, room, result=result); row['returned']['complete'] = True
+                row['holdStartedAt'] = start+595; row['stationary'] = snapshot(start+2995, room, result=result)
+        row['streamStoppedAt'] = start+4534; row['quiet'] = {'ack': ack(start+5650, owner, count), 'observedAt': start+5653}
+        row['after'] = snapshot(start+5660, room, result=result); proof['cases'].append(row); counters[owner['id']] = count
+    proof['after'] = native_map(47400, facts['rooms'][0]); proof['observerReset'] = {'at': 47420, 'tabId': facts['initialPages'][0]['id'], 'before': 10, 'after': 0}
+    proof['nextGridRequestIndex'] = 4; proof['completedAt'] = 47430
+    # Model the unchanged producer's 17 native inputs: eight page-gesture
+    # phases, Nora open/close, four Nora-wheel inputs, lock begin/cancel, and
+    # privacy open. This is still a predicate fixture, not a full OS receipt.
+    page = facts['initialPages'][0]; layout = native(facts['rooms'][0])
+    shell = {**proof['controlOwner'], 'id': None}
+
+    def legacy_scroll(at, dx, phase='none', momentum='none', control=False):
+        position, _ = post_input(at, shell if control else page, layout, dx, phase, momentum)
+        action = facts['nativeInputs'][position]
+        if control: action['selector'] = '#desktop-tray .desktop-list'
+        return copy.deepcopy(action)
+
+    def legacy_click(at, selector):
+        action = modeled_shell_click(facts, at, selector); facts['nativeInputs'].append(action)
+        return copy.deepcopy(action)
+
+    gesture = facts['pageGesture'] = {'before': {'ui': {'at': 48000}}, 'begin': legacy_scroll(48010, 2, 'began')}
+    gesture['small'] = legacy_scroll(48020, 8, 'changed')
+    gesture['changes'] = [legacy_scroll(50500, 56, 'changed'), legacy_scroll(50520, 56, 'changed')]
+    gesture['extra'] = legacy_scroll(50620, 200, 'changed'); gesture['end'] = legacy_scroll(50720, 0, 'ended')
+    gesture['momentum'] = legacy_scroll(50730, 80, 'none', 'changed'); legacy_scroll(51420, 0, 'none', 'ended')
+    gesture['after'] = {'ui': {'at': 52000, 'gesture': {'lastResult': {'id': 'grid-3', 'from': 'desk-1', 'to': 'desk-2', 'completed': True}}}}
+    facts['swipeRequests'].append({'at': 50525, 'packet': {'id': 'grid-3', 'source': 'trusted-wheel', 'surface': 'page', 'direction': 'left', 'from': 'desk-1', 'to': 'desk-2'}})
+    facts['nora'] = {'click': legacy_click(52200, '#desktops-button'), 'close': legacy_click(52400, '#desks-close')}
+    facts['noraWheel'] = {'open': legacy_click(52500, '#desktops-button'), 'calibrationInput': legacy_scroll(52600, 2, control=True),
+                         'input': legacy_scroll(52700, 80, control=True), 'close': legacy_click(52900, '#desks-close')}
+    legacy_scroll(53000, 8, 'began'); legacy_scroll(53100, 0, 'cancelled'); legacy_click(53200, '#desktops-button')
+    for sequence, value in enumerate(sorted(observations, key=lambda value: value['at'])): value['sequence'] = sequence
+    return facts
+
+
+def modeled_shell_click(facts, at, selector='#desktops-button'):
+    index = facts['singleViewReturns']['cases'][2]['calibration']['inputIndex']
+    action = copy.deepcopy(facts['nativeInputs'][index])
+    for key in ('deltaX', 'deltaY', 'phase', 'momentum', 'nativeBefore', 'nativeAfter'): action.pop(key)
+    action.update(action='click', selector=selector, at=at, observedAt=at+2, events=[{
+        'type': 'click', 'trusted': True, 'matches': True, 'selector': selector,
+        'at': at+1, 'x': action['clientPoint']['x'], 'y': action['clientPoint']['y']}])
+    return action
+
+
+class SingleGridGestureContracts(unittest.TestCase):
+    def checked(self, facts): return G.single_view_returns(facts, G.inputs(facts))
+
+    def test_native_input_prefix_must_begin_at_zero_and_have_no_gaps(self):
+        facts = single_grid_ledger(); proof = facts['singleViewReturns']
+        prefix_end = proof['cases'][-1]['posts'][-1]['index'] + 1
+        self.assertEqual(prefix_end, 48); self.assertEqual(len(facts['nativeInputs']) - prefix_end, 17)
+        self.checked(facts)
+        for case_index, at in ((0, 10500), (1, 19000)):
+            with self.subTest(case=case_index):
+                bad = copy.deepcopy(facts); rows = bad['singleViewReturns']['cases']
+                position = rows[case_index]['calibration']['inputIndex']
+                bad['nativeInputs'].insert(position, modeled_shell_click(bad, at))
+                for row in rows[case_index:]:
+                    row['calibration']['inputIndex'] += 1
+                    for post in row['posts']: post['index'] += 1
+                G.inputs(bad)  # The refusal must come from complete consumption, not malformed input.
+                with self.assertRaisesRegex(ValueError, 'exact input prefix from zero'): self.checked(bad)
+
+    def test_retained_native_input_suffix_preserves_15_to_40_boundary(self):
+        # Count-boundary controls intentionally cover only the two ledger
+        # predicates; trimming/adding rows is not a complete legacy scenario.
+        for count in (14, 15, 17, 40, 41):
+            with self.subTest(suffix=count):
+                facts = single_grid_ledger(); prefix_end = facts['singleViewReturns']['cases'][-1]['posts'][-1]['index'] + 1
+                if count < 17: del facts['nativeInputs'][prefix_end + count:]
+                for index in range(17, count): facts['nativeInputs'].append(modeled_shell_click(facts, 54000 + (index-17)*5))
+                G.inputs(facts)
+                if 15 <= count <= 40: self.assertIs(self.checked(facts), facts['singleViewReturns'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'original 15..40 bound'): self.checked(facts)
+
+    def test_first_suffix_input_and_next_request_bind_the_original_grid_begin(self):
+        facts = single_grid_ledger(); proof = facts['singleViewReturns']; prefix_end = proof['cases'][-1]['posts'][-1]['index'] + 1
+        self.assertEqual(facts['nativeInputs'][prefix_end], facts['pageGesture']['begin'])
+        next_index = proof['nextGridRequestIndex']; self.assertEqual(next_index, proof['cases'][-1]['requestsEnd'])
+        self.assertEqual(facts['swipeRequests'][next_index]['packet']['id'], facts['pageGesture']['after']['ui']['gesture']['lastResult']['id'])
+        self.checked(facts)
+        # A second valid began is still a member of the ledger and precedes
+        # the following request, but cannot replace the first retained input.
+        bad = copy.deepcopy(facts); later = copy.deepcopy(bad['nativeInputs'][prefix_end])
+        later.update(at=48015, observedAt=48017, nativeBefore=copy.deepcopy(later['nativeAfter']))
+        later['nativeAfter'].update(at=48016, timestamp=48.015, serial=later['nativeAfter']['serial']+1, gesture=later['nativeAfter']['gesture']+1)
+        bad['nativeInputs'].insert(prefix_end+1, later); bad['pageGesture']['begin'] = copy.deepcopy(later)
+        G.inputs(bad)
+        with self.assertRaisesRegex(ValueError, 'following grid request is not a new actual AppKit gesture'): self.checked(bad)
+        for next_index in (3, 5):
+            with self.subTest(nextGridRequestIndex=next_index):
+                bad = copy.deepcopy(facts); bad['singleViewReturns']['nextGridRequestIndex'] = next_index
+                with self.assertRaisesRegex(ValueError, 'following distinct original grid request'): self.checked(bad)
+
+    def test_main_request_prefix_has_no_unclaimed_dispatch_between_cases(self):
+        facts = single_grid_ledger(); self.checked(facts)
+        extra = copy.deepcopy(facts['swipeRequests'][0]); extra['at'] = 19000; extra['packet']['id'] = 'unclaimed-extra-request'
+        facts['swipeRequests'].insert(1, extra)
+        for row in facts['singleViewReturns']['cases'][1:]:
+            row['requestsStart'] += 1; row['requestsEnd'] += 1
+            for post in row['posts']: post['requestsEnd'] += 1
+        facts['singleViewReturns']['nextGridRequestIndex'] += 1
+        G.inputs(facts)
+        with self.assertRaisesRegex(ValueError, 'exactly one original main-process request'): self.checked(facts)
+
+    def test_actual_four_direction_phase_ledger_requires_classic_and_following_grid_counterexample(self):
+        facts = single_grid_ledger(); self.assertFalse(facts['actualInstalled']); self.assertTrue(facts['synthetic']); self.assertIs(self.checked(facts), facts['singleViewReturns'])
+        baseline = facts['singleViewReturns']['cases'][0]['baseline']; G.snapshot(baseline, facts, 'desk-1')
+        absent = copy.deepcopy(facts); del absent['singleViewReturns']
+        with self.assertRaisesRegex(ValueError, 'mandatory actual single-view'): self.checked(absent)
+        changes = [lambda f: f['singleViewReturns']['cases'][0].update(before=copy.deepcopy(baseline)),
+                   lambda f: f['swipeRequests'][-1]['packet'].update(to='desk-1'),
+                   lambda f: f['pageGesture']['after']['ui']['gesture']['lastResult'].update(completed=False)]
+        for change in changes:
+            bad = copy.deepcopy(facts); change(bad)
+            with self.assertRaises(ValueError): self.checked(bad)
+
+    def test_scope_context_ownership_and_completion_refusals(self):
+        changes = [
+            lambda f: f['singleViewReturns']['cases'].reverse(),
+            lambda f: f['singleViewReturns']['cases'].pop(),
+            lambda f: f['singleViewReturns']['cases'][2].update(surface='page'),
+            lambda f: f['singleViewReturns']['cases'][2].update(axis='x'),
+            lambda f: f['singleViewReturns']['controlOwner'].update(webContentsId=101),
+            lambda f: f['singleViewReturns']['controlOwner'].update(timeOrigin=999),
+            lambda f: f['singleViewReturns']['cases'][2]['posts'][3]['ack'].update(webContentsId=101),
+            lambda f: f['singleViewReturns']['scope'].update(platform='win32'),
+            lambda f: f['singleViewReturns']['scope'].update(pid=55.0),
+            lambda f: f['singleViewReturns']['scope'].update(shellWebContentsId=101),
+            lambda f: f['singleViewReturns'].update(physicalUserDeviceVerified=True),
+            lambda f: f['singleViewReturns'].update(nativeReleaseObserved=False),
+            lambda f: f['singleViewReturns'].update(holdMs=2400.0),
+            lambda f: f['singleViewReturns']['cases'][0]['entry'].update(shown=False),
+            lambda f: f['singleViewReturns']['cases'][0]['entry']['context'].update(accepted=False),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['ui']['room'].update(classicTabId='', mode='grid'),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['gesture']['lastResult'].update(returnedToGrid=False),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['gesture']['lastResult'].update(completed=True),
+            lambda f: f['singleViewReturns']['cases'][0].update(requestsEnd=0),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['pages'][0].update(field='lost draft'),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['pages'][0].update(timeOrigin=999),
+            lambda f: f['singleViewReturns']['cases'][0]['after']['pages'][0]['viewport'].update(width=1200),
+            lambda f: f['singleViewReturns']['observerReset'].update(before=0),
+            lambda f: f['singleViewReturns'].update(nextGridRequestIndex=True),
+        ]
+        for change in changes:
+            facts = single_grid_ledger(); change(facts)
+            with self.assertRaises(ValueError): self.checked(facts)
+        for field, value in [('from', 'other'), ('to', 'desk-2'), ('returnToGrid', False), ('classicTabId', 'page-2')]:
+            facts = single_grid_ledger(); facts['swipeRequests'][0]['packet'][field] = value; facts['singleViewReturns']['cases'][0]['request'][field] = value
+            with self.assertRaises(ValueError): self.checked(facts)
+
+    def test_all_native_pages_geometry_and_trusted_event_refusals(self):
+        for field, value in [('samePage', False), ('sameWebContents', False), ('recordSamePage', False), ('destroyed', True), ('webContentsId', 101.0), ('navigationEpoch', 4), ('loading', 1), ('mainFrameLoading', True), ('error', 'renderer gone'), ('url', 'https://foreign.invalid/'), ('desk', 'desk-2')]:
+            facts = single_grid_ledger(); row = next(row for row in facts['singleViewReturns']['cases'][0]['posts'][5]['retention']['pages'] if row['id'] == 'page-1'); row[field] = value
+            with self.assertRaises(ValueError): self.checked(facts)
+        changes = [
+            lambda f: f['singleViewReturns']['cases'][1]['after']['retention']['pages'].pop(0),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['preInput']['retention'].update(sequence=0),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'][0].update(trusted=False),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'][0].update(target='other-page'),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'].clear(),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(webContentsId=105),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(timeOrigin=1001.0),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(count=5.0),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3].update(index=True),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][8].update(bankActive='desk-2'),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][8].update(afterReturn=False),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][8].update(requestsEnd=2),
+            lambda f: f['singleViewReturns']['cases'][0]['quiet']['ack'].update(count=22),
+        ]
+        for change in changes:
+            facts = single_grid_ledger(); change(facts)
+            with self.assertRaises(ValueError): self.checked(facts)
+        for position, layout in [(0, 'baseline'), (8, 'before')]:
+            facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; case['posts'][position]['preInput']['native'] = copy.deepcopy(case[layout]['native'])
+            with self.assertRaises(ValueError): self.checked(facts)
+
+        for stage in ('post', 'calibration'):
+            for key, value in [('webContentsId', 9001), ('selector', '#desks-close')]:
+                facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][2]
+                position = case['posts'][0]['index'] if stage == 'post' else case['calibration']['inputIndex']
+                facts['nativeInputs'][position][key] = value
+                if stage == 'post': case['posts'][0]['target'][key] = value
+                with self.assertRaises(ValueError): self.checked(facts)
+
+    def test_same_held_phase_native_release_and_inertia_cannot_be_quiet_or_another_gesture(self):
+        changes = [
+            lambda f: f['singleViewReturns']['cases'][0]['stationary']['nativePhase'].update(held=False),
+            lambda f: f['singleViewReturns']['cases'][0]['stationary']['nativePhase'].update(gesture=2),
+            lambda f: f['singleViewReturns']['cases'][0].update(holdStartedAt=13900),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][6].update(role='held-tail'),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['hud'].update(hidden=False),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['peek']['images'].append({'src': 'foreign'}),
+            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][6]['index']]['nativeAfter'].update(gesture=2),
+            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][5]['index']]['nativeAfter'].update(held=True),
+            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][5]['index']]['nativeAfter'].update(releasedAt=0),
+            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][6]['index']]['nativeAfter'].update(releasedAt=14000),
+            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][6]['index']]['nativeBefore'].update(serial=400),
+            lambda f: f['singleViewReturns']['cases'][0]['quiet']['ack'].update(at=15600),
+            lambda f: f['pageGesture']['begin']['nativeAfter'].update(gesture=2),
+        ]
+        for change in changes:
+            facts = single_grid_ledger(); change(facts)
+            with self.assertRaises(ValueError): self.checked(facts)
+
+    def test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release(self):
+        facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; post = case['posts'][5]; action = facts['nativeInputs'][post['index']]
+        post['ack']['events'] = [{'at': action['at']+1, 'trusted': True, 'target': 'gesture-pad', 'deltaX': 0, 'deltaY': 0, 'deltaMode': 0}]; post['ack']['count'] += 1
+        for later in case['posts'][6:]: later['ack']['start'] += 1; later['ack']['count'] += 1
+        case['quiet']['ack']['start'] += 1; case['quiet']['ack']['count'] += 1; facts['singleViewReturns']['observerReset']['before'] += 1
+        self.checked(facts)
+        action['nativeAfter']['phase'] = 'changed'
+        with self.assertRaises(ValueError): self.checked(facts)
+
+
 if __name__ == '__main__': unittest.main()

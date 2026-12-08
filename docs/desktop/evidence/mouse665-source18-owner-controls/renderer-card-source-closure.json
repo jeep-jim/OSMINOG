@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "base": "886f9704f967bfd2141191ae8e727ff13dd6d2ad",
+  "changedCode": [
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-renderer-evidence.py",
+    "tools/test_mouse665_owner_evidence.py"
+  ],
+  "ownedFilesCount": 509,
+  "ownerSourceFingerprintCount": 518,
+  "packagedSourceCount": 226,
+  "missingChangedSourceInputs": [],
+  "changedPackagedRuntime": [],
+  "metadataChanged": false,
+  "currentAuthoredCode": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": {
+      "bytes": 47550,
+      "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8"
+    },
+    "desktop/mouse-room-tabs.test.cjs": {
+      "bytes": 26571,
+      "sha256": "494d60cf56be9d24038e9f7d7be044c88ab94a28d08c4c28dc06bb8317c45522"
+    },
+    "desktop/mouse/room-tabs.css": {
+      "bytes": 10032,
+      "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c"
+    },
+    "tools/mouse-room-tabs-ui-check.cjs": {
+      "bytes": 53043,
+      "sha256": "6e87762b56151c7ce84147e0285f86ec378e793d7574862024f6b5a76a592fd6"
+    },
+    "tools/mouse665-fullscreen-evidence.py": {
+      "bytes": 44596,
+      "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259"
+    },
+    "tools/mouse665-macos-native.py": {
+      "bytes": 15630,
+      "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413"
+    },
+    "tools/mouse665-renderer-evidence.py": {
+      "bytes": 26278,
+      "sha256": "8c72561b82ce415b653de151fff556de838cd6f78263b48d156036aeb42ff238"
+    },
+    "tools/test_mouse665_owner_evidence.py": {
+      "bytes": 50311,
+      "sha256": "961e26ff0d580dc45e0991ebce6245ad5ffc332474d594e6b3d9d5e3071db853"
+    },
+    "tools/test_mouse665_sidebar_underlay.py": {
+      "bytes": 26718,
+      "sha256": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0"
+    }
+  },
+  "unchangedFrom886": {
+    "desktop/mouse/room-tabs.css": {
+      "bytes": 10032,
+      "sha256": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c"
+    },
+    "desktop/mouse-665-fullscreen-smoke.cjs": {
+      "bytes": 47550,
+      "sha256": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8"
+    },
+    "tools/mouse665-fullscreen-evidence.py": {
+      "bytes": 44596,
+      "sha256": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259"
+    },
+    "tools/mouse665-macos-native.py": {
+      "bytes": 15630,
+      "sha256": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413"
+    },
+    ".github/workflows/mouse-macos-ui65.yml": {
+      "bytes": 32737,
+      "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+    }
+  }
+}

@@ -22,6 +22,9 @@
 }
 :root[data-platform=darwin] #room-tabs-panel[open]{display:flex;flex-direction:column;animation:mouse-room-tabs-enter .18s ease-out}
 :root[data-platform=darwin] #room-tabs-panel[hidden]{display:none!important}
+/* The opaque drawer already paints the controls' backdrop. Keep the global
+   Mac button material out of every card, including partially scrolled rows. */
+:root[data-platform=darwin] #room-tabs-panel :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
 :root[data-platform=darwin] #room-tabs-panel>header{
  display:flex;align-items:center;gap:10px;flex:none;margin:0;padding:16px 14px 12px;
  border:0;background:transparent;

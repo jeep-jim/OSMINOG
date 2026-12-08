@@ -1,0 +1,23 @@
+{
+  "schema": "mouse65-source18-renderer-archive/v1",
+  "artifactId": 16165673439,
+  "source": {
+    "id": 48056171123,
+    "repository_id": 1345931696,
+    "head_repository_id": 1345931696,
+    "head_branch": "mouse/macos65-session-continuity",
+    "head_sha": "2d9230e32e9f6a58782b0db0c313d2c172363121"
+  },
+  "name": "mouse65-tv-contracts-1",
+  "archiveBytes": 39543436,
+  "archiveSHA256": "41ddd4f26633d7ef9649dfb49791c7805d3e8a0b0f7d2ef8b0de0764cfa7dd08",
+  "memberFiles": 321,
+  "allMemberEntries": 321,
+  "expandedBytes": 48236928,
+  "allCRCVerified": true,
+  "safePaths": true,
+  "noLinksOrSpecialEntries": true,
+  "allExtractedBytesVerified": true,
+  "downloadCount": 1,
+  "elapsedSeconds": 1.4953948900001706
+}

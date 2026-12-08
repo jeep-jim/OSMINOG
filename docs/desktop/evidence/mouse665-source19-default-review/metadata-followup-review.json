@@ -1,0 +1,27 @@
+{
+  "metadataCommit": "37bc7324546347557e2701c8c1b469b8f134fbbd",
+  "metadataTree": "83c625382dc247183d859677d63481c4288b26cb",
+  "parent": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+  "file": "tools/mouse665-macos-native.py",
+  "fileSha256": "1ca51fca5e9136ae467c21fa9bc357cdb2e53379a79fed27d9afe2165e9a2ff3",
+  "fileGitBlob": "0eb032a7094e7995529adf7e65cd39b816e6011f",
+  "diff": "diff --git a/tools/mouse665-macos-native.py b/tools/mouse665-macos-native.py\nindex 1b105ecf..0eb032a7 100644\n--- a/tools/mouse665-macos-native.py\n+++ b/tools/mouse665-macos-native.py\n@@ -115,6 +115,12 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [\n     'desktop/mouse/mouse-628.css', 'desktop/mouse/tab-flow.css',\n ]))\n \n+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [\n+    'desktop/mouse-extension-defaults.cjs',\n+    'desktop/mouse/extension-defaults/google-translate.crx',\n+    'desktop/mouse-extensions.cjs', 'desktop/mouse-extensions.test.cjs',\n+]))\n+\n def packaged_source_files():\n     # Native source is fingerprinted with the full source, while its compiled\n     # addon is separately hashed. These build inputs are not runtime ASAR files.\n",
+  "evaluation": "Read immutable metadata module through sibling backend dependencies, no checkout write or suite execution",
+  "sourceCount": 464,
+  "packagedCount": 225,
+  "sourceAdded": [
+    "desktop/mouse-extension-defaults.cjs",
+    "desktop/mouse-extensions.cjs",
+    "desktop/mouse-extensions.test.cjs",
+    "desktop/mouse/extension-defaults/google-translate.crx"
+  ],
+  "sourceRemoved": [],
+  "packagedAdded": [
+    "desktop/mouse-extension-defaults.cjs",
+    "desktop/mouse-extensions.cjs",
+    "desktop/mouse/extension-defaults/google-translate.crx"
+  ],
+  "packagedRemoved": [],
+  "remainingCodeMissing": [],
+  "remainingRuntimeMissing": []
+}

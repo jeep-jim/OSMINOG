@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "reviewer": "/root/audit_requested_fixes",
+  "reviewedAtUTC": "2026-12-08T11:45:01.458628+00:00",
+  "source": {
+    "base": "d164557407829f3172fa19baf103f3efba71234a",
+    "productCommit": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+    "productTree": "cdd64cfbb86e6e40d183baa73743452bfb64dcbd",
+    "evidenceHead": "cf37087906b4733e4d9e80f0f2d71568b74f96f6",
+    "checkout": "/tmp/mouse65-extensions-entry",
+    "clean": true
+  },
+  "blockers": [],
+  "findings": [
+    "Normal-mode visibility is no longer conditional on the first successful state response; initial render and markup expose the existing control.",
+    "The existing dialog opens during loading; an initial failure has explicit text and a reopen retries state.",
+    "A busy state refresh is coalesced into one pending request. Private entry clears pending work, hides/closes the manager, and return to normal requests fresh state even if an older operation is still busy.",
+    "Current private-mode checks remain before actions, after awaited state/dialog work, and in the unchanged store-page epoch/current-tab checks. Private CSS also remains unchanged.",
+    "The footer position, puzzle artwork, existing Mac/Windows card differences, CSS/fullscreen hiding, store installation and pinned-action handlers are preserved."
+  ],
+  "sourceClosure": {
+    "sourceFunction": "tools/mouse665-macos-native.py fingerprints(root)",
+    "sourceCount": 460,
+    "packageFunction": "tools/mouse665-macos-native.py packaged_source_files()",
+    "packagedCount": 222,
+    "changedSourceCovered": 3,
+    "changedRuntimeCovered": 2,
+    "missingSource": [],
+    "missingRuntime": [],
+    "files": {
+      "desktop/mouse/extensions.js": {
+        "bytes": 13054,
+        "sha256": "7d9eaeba63fd209e7bed70d759023b27657913724b8c2ce85d9c3fe7eac054ec",
+        "sourceFingerprintCovered": true,
+        "packagedRuntimeCovered": true
+      },
+      "desktop/mouse/index.html": {
+        "bytes": 28607,
+        "sha256": "58419177ae3fe2d30ab5b86dbe2e3e9eb925bc42ec4eef6fa605f0c083ed82cf",
+        "sourceFingerprintCovered": true,
+        "packagedRuntimeCovered": true
+      },
+      "desktop/mouse-extensions-ui.test.cjs": {
+        "bytes": 22057,
+        "sha256": "0a5783f61532fe26ce66bd447e4182c18391d9f3ff58466392842380b9dcd311",
+        "sourceFingerprintCovered": true,
+        "packagedRuntimeCovered": false
+      }
+    }
+  },
+  "originalEvidence": {
+    "logs": [
+      {
+        "file": "before-visibility-fix.log",
+        "bytes": 2540,
+        "sha256": "29fe666b002e7780ae862cfbf09444f3fd37d547c0b669d7ea2b04e2732d1b20",
+        "tests": 3,
+        "pass": 0,
+        "fail": 3,
+        "skipped": 0
+      },
+      {
+        "file": "final-extensions-ui.log",
+        "bytes": 1669,
+        "sha256": "ced0f4e3ad6e4bcade06634de0fa023d4bc24c33b6fbec8baac02d6e24b53a4b",
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "skipped": 0
+      }
+    ],
+    "finalTests": 14,
+    "finalPassed": 14,
+    "finalFailed": 0,
+    "originalNegativeTests": 3,
+    "originalNegativeFailed": 3,
+    "reviewerRanTests": false,
+    "interpretation": "Read original local fixture outputs. These are not installed/native or screenshot-trigger proof."
+  },
+  "windowsApplicability": {
+    "head": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+    "checkout": "/tmp/mouse65-windows-continuation-recovery",
+    "command": "git apply --check (frozen three-path patch supplied on stdin)",
+    "combinedExit": 1,
+    "runtimeChecks": {
+      "desktop/mouse/extensions.js": 0,
+      "desktop/mouse/index.html": 0
+    },
+    "testCheck": {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "exit": 1,
+      "reason": "Context at the next pre-existing test differs: Windows wraps three card/icon/disabled regressions in darwin/win32 loops and retains two additional native capture-wrapper tests.",
+      "requiredPort": "Transfer fixture loadState/privateMode hooks and the three new cases while preserving the existing Windows loops and appended capture tests; do not replace the entire test file."
+    },
+    "workingTreeUnchanged": true
+  },
+  "reviewExecutionNotes": [
+    "The first read-only metadata inspection used an extra argument for zero-argument packaged_source_files and raised TypeError; the corrected exact function call completed with the recorded closure. No product failure or test execution is inferred from that inspection error."
+  ],
+  "limits": [
+    "The deterministic missing-entry path is reproduced by the author originals; the exact runtime cause of the user screenshot is not established without its logs.",
+    "Root-owned default Google Translate backend/catalog is separate and was not reviewed here.",
+    "No product edits, test suites, native execution, CI or publication were performed by this reviewer."
+  ]
+}

@@ -1,6 +1,8 @@
 """Successor adapters must exercise their own fixed release and branch guards."""
 import importlib.util
+import ast
 import binascii
+from collections import Counter
 import copy
 import json
 import math
@@ -19,6 +21,63 @@ def load(name):
 
 
 class Mac65Entrypoints(unittest.TestCase):
+    def test_room_close_reader_binds_fresh_identity_and_exact_native_target(self):
+        current = load('mouse665-macos-core')
+        tree = ast.parse(Path(current.__file__).read_text())
+        verify = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'verify')
+        def assigns_outside(node):
+            return isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == 'outside' for target in node.targets)
+        body = next(node.body for node in ast.walk(verify) if isinstance(node, ast.For) and any(assigns_outside(item) for item in node.body))
+        start = next(i for i, node in enumerate(body) if assigns_outside(node))
+        end = next(i for i in range(start, len(body)) if isinstance(body[i], ast.Expr) and isinstance(body[i].value, ast.Call)
+                   and isinstance(body[i].value.func, ast.Attribute) and isinstance(body[i].value.func.value, ast.Name)
+                   and body[i].value.func.value.id == 'room_capacity' and body[i].value.func.attr == 'verify')
+        selector_update = next(node for node in ast.walk(verify) if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                               and isinstance(node.value.func, ast.Attribute) and isinstance(node.value.func.value, ast.Name)
+                               and node.value.func.value.id == 'required_selectors' and node.value.func.attr == 'update'
+                               and any(isinstance(value, ast.Constant) and isinstance(value.value, str) and '[data-room-tab-close]' in value.value for value in ast.walk(node)))
+        exact_count = next(node for node in ast.walk(verify) if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                           and any(isinstance(value, ast.Constant) and value.value == 'required native controls were not exercised exactly once per scenario' for value in ast.walk(node)))
+        code = compile(ast.fix_missing_locations(ast.Module(body=body[start:end] + [selector_update, exact_count], type_ignores=[])), current.__file__, 'exec')
+        first, second, old, fresh = ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222',
+                                    '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444')
+        layout = {'tree': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}}, 'slots': {'p1': first, 'p2': second}, 'active': 'p1', 'pins': {}}
+        before = {'desktopId': 'desk-3', 'count': 1, 'label': '1', 'classic': '', 'last': True, 'rightGap': 0, 'paddingRight': 0,
+                  'ids': [first, second, old], 'order': [first, second, old], 'layout': layout, 'header': [first, second]}
+        tree3 = {'axis': 'x', 'ratio': .5, 'a': layout['tree'], 'b': {'id': 'p3'}}
+        added = {**before, 'classic': fresh, 'ids': [first, second, old, fresh], 'order': [first, second, fresh, old],
+                 'layout': {**layout, 'tree': tree3, 'slots': {**layout['slots'], 'p3': fresh}, 'active': 'p3'}}
+        outside = {'actualCGEvent': True, 'preservedOutside': True, 'afterRelaunch': False, 'outsideId': old, 'closedId': fresh, 'before': before, 'after': copy.deepcopy(before),
+                   'preview': {**before, 'classic': old, 'header': [first, second, old]},
+                   'placed': {**before, 'count': 0, 'header': [first, second, old], 'layout': {**layout, 'slots': {**layout['slots'], 'p3': old}}},
+                   'added': added, 'released': {**before, 'count': 2, 'ids': added['ids'], 'order': added['order']}}
+        selector = '#room-tabs-panel .room-tab-row[data-tab="' + fresh + '"] [data-room-tab-close]'
+        inputs = Counter({'#room-tabs-button': 5, '[data-room-tab-open]': 1, '[data-room-tab-place]': 1, '#return-to-grid': 2, '#room-tabs-close': 4, '#new-tab': 1, selector: 1})
+        def check(value, controls=inputs):
+            env = {'checks': {'roomTabs': value}, 'mode': 'write', 'need': current.need, 'room_capacity': current.room_capacity,
+                   'json': json, 'Counter': Counter, 'required_selectors': Counter(), 'report': {'nativeInputs': [{'selector': key} for key in controls.elements()]}}
+            exec(code, env)
+        check(outside)
+        mutations = [lambda row: row.update(closedId=old), lambda row: row['added'].update(classic=old),
+                     lambda row: row['added'].update(ids=[first, second, fresh, fresh]),
+                     lambda row: row['added']['layout']['slots'].update(p3=old),
+                     lambda row: row['added']['layout'].update(pins={'p1': first}),
+                     lambda row: row['added'].update(order=[first, second, old, fresh]),
+                     lambda row: row['released'].update(order=[first, second, old, fresh]),
+                     lambda row: row['after'].update(count=2)]
+        for mutate in mutations:
+            bad = copy.deepcopy(outside); mutate(bad)
+            with self.subTest(mutation=mutations.index(mutate)), self.assertRaises(ValueError):
+                check(bad)
+        for target in ('#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]', selector.replace(fresh, old), ''):
+            bad = inputs.copy(); del bad[selector]
+            if target: bad[target] = 1
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                check(outside, bad)
+        duplicate = inputs.copy(); duplicate[selector] = 2
+        with self.assertRaises(ValueError):
+            check(outside, duplicate)
+
     def test_select_all_observes_the_exact_native_platform_modifier_and_field_selection(self):
         helper = load('mouse665-notebook-core').native_select_all_observed
         event = {'type': 'keyDown', 'code': 'KeyA', 'meta': False, 'control': False, 'alt': False, 'shift': False}

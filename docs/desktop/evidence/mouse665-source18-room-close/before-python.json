@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "test_mouse665_native_entrypoints.Mac65Entrypoints.test_room_close_reader_binds_fresh_identity_and_exact_native_target"
+  ],
+  "cwd": "tools",
+  "returncode": 1,
+  "bytes": 1314,
+  "sha256": "17262447c52925b275c87aa54968b7fb9641a22fa0ff455ccf1ed5451aa3a8b0",
+  "scope": "New focused independent reader case against unchanged f579 reader"
+}

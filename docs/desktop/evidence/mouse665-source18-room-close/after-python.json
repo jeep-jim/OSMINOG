@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "test_mouse665_native_entrypoints.Mac65Entrypoints.test_room_close_reader_binds_fresh_identity_and_exact_native_target"
+  ],
+  "cwd": "tools",
+  "returncode": 0,
+  "bytes": 98,
+  "sha256": "c3342b1933452bb0edf40c747cb3f3254b4552d59cf1675a6a97965b06994f1c",
+  "scope": "One new focused installed-probe/reader regression only"
+}

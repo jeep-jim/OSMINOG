@@ -1,0 +1,616 @@
+{
+  "schema": "mouse665-source19-plugin-handoff-inventory-v1",
+  "reviewer": "/root/glass_source8",
+  "decision": "SCOPED_APPROVE_MAC_UI_WITH_FROZEN_BOOTSTRAP_FOLLOWUP",
+  "mainOriginals": [
+    {
+      "path": "/mouse65-artifacts/source19-plugin-ui-review/main-022b09f0.md",
+      "gitBlob": "0bf5ebc5b536d0e75d5133f7218bf28acc827f61",
+      "bytes": 253330,
+      "sha256": "396815de9c9ac4c39125a444bd215e71e9b8a8d3f4ac9ff2cb3713ebcdf5deef",
+      "savedExactConnectorContent": true
+    },
+    {
+      "path": "/mouse65-artifacts/source19-plugin-ui-review/main-2f663bba.md",
+      "gitBlob": "2f663bba269fc65a294dc71e0b22ed2226a47561",
+      "bytes": 259572,
+      "sha256": "f67388f6182ad68ac5579a15ca16716e05ce5b37bcb519690553fe85a016934e",
+      "savedExactConnectorContent": true
+    }
+  ],
+  "handoffChains": {
+    "macUI": [
+      {
+        "head": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+        "parents": [
+          "d164557407829f3172fa19baf103f3efba71234a"
+        ],
+        "tree": "cdd64cfbb86e6e40d183baa73743452bfb64dcbd"
+      },
+      {
+        "head": "cf37087906b4733e4d9e80f0f2d71568b74f96f6",
+        "parents": [
+          "aa96b1a0a13350105efec6eef65ae0b37f638dd0"
+        ],
+        "tree": "c5d41e0ebd6efbbc080565dfc1d3025392aa7637"
+      },
+      {
+        "head": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+        "parents": [
+          "cf37087906b4733e4d9e80f0f2d71568b74f96f6"
+        ],
+        "tree": "0941caae9f37c4a16373ab4dd269e0304b49fce1"
+      },
+      {
+        "head": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+        "parents": [
+          "36e07f90ca31e780edf2c772bcaf922f32efccd6"
+        ],
+        "tree": "15e275df7e7925343395df13679f4060acc6043d"
+      }
+    ],
+    "defaultGoogleTranslate": [
+      {
+        "head": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+        "parents": [
+          "d164557407829f3172fa19baf103f3efba71234a"
+        ],
+        "tree": "5d795b78046e8d84e14ce2027d83e4686af49b28"
+      },
+      {
+        "head": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+        "parents": [
+          "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9"
+        ],
+        "tree": "b6046234e8b1975d0dcc78ce576e1be1694b0e7f"
+      },
+      {
+        "head": "cb68b614ff6c17a266053254b8d2359985e32f68",
+        "parents": [
+          "9fe490c2bf35d811575d0e6b9b9ea28179eacad0"
+        ],
+        "tree": "2f04b465c0254e42c4f53a800eeb86498cad5f8a"
+      },
+      {
+        "head": "fe5082967b403db16554f73b03565ccd52752584",
+        "parents": [
+          "cb68b614ff6c17a266053254b8d2359985e32f68"
+        ],
+        "tree": "3a6bbeb805b07e8d3709587d52484c88670598ec"
+      },
+      {
+        "head": "48e5926e78d557e44285da437392383b24914316",
+        "parents": [
+          "fe5082967b403db16554f73b03565ccd52752584"
+        ],
+        "tree": "d7364477c9c1f5543e5866d02a98e979bdc14eef"
+      }
+    ],
+    "windowsUI": [
+      {
+        "head": "e9f98bc84e72f7cb6d309c5e92e9af934f063d92",
+        "parents": [
+          "eb56117c4747d7542f48ad55d8a93692a66540bc"
+        ],
+        "tree": "12550388e757be112e8886afbfa9b8c0d315481b"
+      },
+      {
+        "head": "2b8511dd38bd3acfc9dd92624327750c4b6289f3",
+        "parents": [
+          "e9f98bc84e72f7cb6d309c5e92e9af934f063d92"
+        ],
+        "tree": "3b2829f050ef829ff3d0de969d01c0e9a58f9012"
+      }
+    ]
+  },
+  "verifiedFiles": [
+    {
+      "source": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+      "path": "desktop/mouse/extensions.js",
+      "bytes": 13054,
+      "sha256": "7d9eaeba63fd209e7bed70d759023b27657913724b8c2ce85d9c3fe7eac054ec",
+      "gitBlob": "9e6050868af827bdda1ec87cc3d14cfc2cd3f0f9"
+    },
+    {
+      "source": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+      "path": "desktop/mouse/index.html",
+      "bytes": 28607,
+      "sha256": "58419177ae3fe2d30ab5b86dbe2e3e9eb925bc42ec4eef6fa605f0c083ed82cf",
+      "gitBlob": "738fdd768fd4ba8350d388e46930420439898867"
+    },
+    {
+      "source": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 22057,
+      "sha256": "0a5783f61532fe26ce66bd447e4182c18391d9f3ff58466392842380b9dcd311",
+      "gitBlob": "ff09eb89373a06df7bfe5708143f7f888d7f17ea"
+    },
+    {
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+      "path": "desktop/mouse-extension-defaults.cjs",
+      "bytes": 1423,
+      "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+      "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+    },
+    {
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+      "path": "desktop/mouse-extensions.cjs",
+      "bytes": 15692,
+      "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+      "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+    },
+    {
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+      "path": "desktop/mouse-extensions.test.cjs",
+      "bytes": 10625,
+      "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+      "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+    },
+    {
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "bytes": 17159,
+      "sha256": "25d4e8b29878083689e3aa1a0ee8162126caea2b416d0287cc628ed01e7c8562",
+      "gitBlob": "962779bf7097e464687e76c7c15a4d0df9c1f76f"
+    },
+    {
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "bytes": 28968,
+      "sha256": "72f58dfe89d9932bb4a20161252040f42272feecee421366b022894abc631fae",
+      "gitBlob": "162e175d14a1a4eacf45485149609fea6dc0de3a"
+    },
+    {
+      "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+      "path": "desktop/mouse/extension-defaults/google-translate.crx",
+      "bytes": 1156366,
+      "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+      "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+    },
+    {
+      "source": "e9f98bc84e72f7cb6d309c5e92e9af934f063d92",
+      "path": "desktop/mouse/extensions.js",
+      "bytes": 13072,
+      "sha256": "12b03022d52e711c95dbd59a7cbced9da30d8b7dac71e2adc884ca7fc8f0ebf6",
+      "gitBlob": "1e895dac6887e2a63a82aa7de14f92e1c550a9e7"
+    },
+    {
+      "source": "e9f98bc84e72f7cb6d309c5e92e9af934f063d92",
+      "path": "desktop/mouse/index.html",
+      "bytes": 28599,
+      "sha256": "afa4bc9fe674beb6e54c8b12a5693de216ae9b90a6220bddca76239b3812c437",
+      "gitBlob": "1502b85e84b745f65bfa9be9061024a107d5ba81"
+    },
+    {
+      "source": "e9f98bc84e72f7cb6d309c5e92e9af934f063d92",
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 26275,
+      "sha256": "5d9eb67b37fd1a7947989e33feb48888de71dd66e68f9e0565b0d7d92d6c7edd",
+      "gitBlob": "1575b5ef6f30dcce1899f94a887165ff1442a53e"
+    },
+    {
+      "source": "cb68b614ff6c17a266053254b8d2359985e32f68",
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "bytes": 17418,
+      "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+      "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+    },
+    {
+      "source": "cb68b614ff6c17a266053254b8d2359985e32f68",
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "bytes": 30545,
+      "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+      "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "desktop/mouse-extension-defaults.cjs",
+      "bytes": 1423,
+      "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+      "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "desktop/mouse-extensions.cjs",
+      "bytes": 15692,
+      "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+      "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "desktop/mouse-extensions.test.cjs",
+      "bytes": 10625,
+      "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+      "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "desktop/mouse-web-store-manager.cjs",
+      "bytes": 17418,
+      "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+      "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "desktop/mouse-web-store-manager.test.cjs",
+      "bytes": 30545,
+      "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+      "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "desktop/mouse/extension-defaults/google-translate.crx",
+      "bytes": 1156366,
+      "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+      "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+    }
+  ],
+  "verifiedEvidence": [
+    {
+      "source": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/receipt.json",
+      "bytes": 3430,
+      "sha256": "48204ec5eeba1b67e88930c70443415810f67c912983045b15f1b9754ab3071d",
+      "gitBlob": "5d1d1daebde090c8b30fe653154f923010fc4a82"
+    },
+    {
+      "source": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/peer.json",
+      "bytes": 4862,
+      "sha256": "6aa93d0a5e3403f17d6c87b71ffc177944e99ec36917dc2917fc21de4e089833",
+      "gitBlob": "857a2995216bd63b36a563377cd634ba1cdcc37f"
+    },
+    {
+      "source": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/receipt.json",
+      "bytes": 5257,
+      "sha256": "2c7fdb6202783b819709b7e0d8f39626b7e0359594f5fad5cf523bf8306a38fe",
+      "gitBlob": "0df983594c0d5c94e1a344b8053035f5171610de"
+    },
+    {
+      "source": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.json",
+      "bytes": 429,
+      "sha256": "a2a4bc2fdb59bf63f3181b81d05c6deb4bf3c2682f787cb3ccf80c3ca3f134bc",
+      "gitBlob": "c7f973e7849509384aed4bceaa40f4adf3d9da9f"
+    },
+    {
+      "source": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.log",
+      "bytes": 3514,
+      "sha256": "e3ebeaa8af0bb831fc45014784e02055bacd6b052a2a4d1e92833332daf19782",
+      "gitBlob": "5415d48bde38f37d54be6c2335d42d24684f1230"
+    },
+    {
+      "source": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/package-provenance.json",
+      "bytes": 1707,
+      "sha256": "9be0c0c995f105fa1f312e3dcd00d210a9968203dc1c1759b312b6fe0e20bdcc",
+      "gitBlob": "61858bc2f5a2cba2ee5c8bb0b7b61a84ce931b4e"
+    },
+    {
+      "source": "2b8511dd38bd3acfc9dd92624327750c4b6289f3",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry-windows/receipt.json",
+      "bytes": 2399,
+      "sha256": "83233db751bbe533a5561c311ef2a4b8156f6d937a3760cb471adc1d4394162b",
+      "gitBlob": "ed0483c6d311f85b9aaf59f10dbb11d938983ea0"
+    },
+    {
+      "source": "2b8511dd38bd3acfc9dd92624327750c4b6289f3",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry-windows/peer.json",
+      "bytes": 1424,
+      "sha256": "8e6c474c5dae3362ff9aa95355ee1c8c5f12f7c72a580ad4feafb05f26878254",
+      "gitBlob": "c1351d7777bb41539ae1f6b58771d4a796b951c2"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/commit-boundary-followup.json",
+      "bytes": 3721,
+      "sha256": "44d9b7be00112f165cccba429f07e6af6381cbfa12aad0543f3e84d37f8cfd44",
+      "gitBlob": "129b145e6c14d03766c8dd621a301d627b87c9a7"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+      "bytes": 1475,
+      "sha256": "05f56eebc36d3dd7f8a191d02fd9269e958a03c05db1743aa5fa764f63ce9f5a",
+      "gitBlob": "625c95a2cb6a5feab1dea9694b9d070d17046736"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.json",
+      "bytes": 519,
+      "sha256": "dba9d742216deca6902dc117b0ae8b8855d633772d5c99b4817418cacaab0575",
+      "gitBlob": "237ac039a8f189a65a433a2b0ebc1abcb360b1e0"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+      "bytes": 3630,
+      "sha256": "40df7448462b6da9dc7b72b73886ad06eae836cdb82c0cffaf8070524935f97e",
+      "gitBlob": "d6ce398857b94c4acc4ac3200f94a193d646b492"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.json",
+      "bytes": 431,
+      "sha256": "ac9858c4c26189fdae608d142a597f0877b9d92173b713eb1f27f6551b165c0c",
+      "gitBlob": "db91a2d6802bdfd5359b4d43fdd56281909aeccf"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.cjs",
+      "bytes": 4366,
+      "sha256": "d41ee26e90828cebd18ce0990dd843ccd5f9730106c7ec05ae98b2331a0ae8ee",
+      "gitBlob": "dfc90d020e51a1e6eaa263ab024be305a9be6b91"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-repro-after-save.json",
+      "bytes": 2236,
+      "sha256": "ffb5a8ad9c238cb9ca8d4c3a02772365a42055d7eeb18a907b7a1c942f0b2716",
+      "gitBlob": "02eecb3e5e38fb81c5272a5a9752ce7b360e7447"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-source-inspection.json",
+      "bytes": 1520,
+      "sha256": "9942bc327d9b156084fb8fe2dd25d70f92c7bd5cbe5d7a799d4e24f7948fbca7",
+      "gitBlob": "6e3d6f222deddf7edc5bf2d2a88791a939549642"
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/peer-final-cb68.json",
+      "bytes": 7601,
+      "sha256": "54fd54732d3ec998b7b29b0a82bf779ba91bb4bce4ee4064774643d272112bea",
+      "gitBlob": "4f2f28b9caf87ed94d7761577db55e2d285a9ab4"
+    }
+  ],
+  "originalLogCounts": [
+    {
+      "source": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/before-visibility-fix.log",
+      "bytes": 2540,
+      "sha256": "29fe666b002e7780ae862cfbf09444f3fd37d547c0b669d7ea2b04e2732d1b20",
+      "gitBlob": "eefa5989c019ec0c4683458a17a08be06ca6a1b0",
+      "counts": {
+        "tests": 3,
+        "pass": 0,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry/final-extensions-ui.log",
+      "bytes": 1669,
+      "sha256": "ced0f4e3ad6e4bcade06634de0fa023d4bc24c33b6fbec8baac02d6e24b53a4b",
+      "gitBlob": "1c2357bf3c94243244d4a5c661308c9e78ec6a49",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "9fe490c2bf35d811575d0e6b9b9ea28179eacad0",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/manager-extensions-30.log",
+      "bytes": 3514,
+      "sha256": "e3ebeaa8af0bb831fc45014784e02055bacd6b052a2a4d1e92833332daf19782",
+      "gitBlob": "5415d48bde38f37d54be6c2335d42d24684f1230",
+      "counts": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "2b8511dd38bd3acfc9dd92624327750c4b6289f3",
+      "path": "docs/desktop/evidence/mouse665-extensions-entry-windows/final-extensions-ui.log",
+      "bytes": 2343,
+      "sha256": "8f0cb5327febd665a0ec27d6230d4faa18654b27ccb1789d4c3b117e639dcf35",
+      "gitBlob": "907502df03d9412f73473794c5761b436a737a73",
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/before-commit-boundary.log",
+      "bytes": 1475,
+      "sha256": "05f56eebc36d3dd7f8a191d02fd9269e958a03c05db1743aa5fa764f63ce9f5a",
+      "gitBlob": "625c95a2cb6a5feab1dea9694b9d070d17046736",
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "48e5926e78d557e44285da437392383b24914316",
+      "path": "docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+      "bytes": 3630,
+      "sha256": "40df7448462b6da9dc7b72b73886ad06eae836cdb82c0cffaf8070524935f97e",
+      "gitBlob": "d6ce398857b94c4acc4ac3200f94a193d646b492",
+      "counts": {
+        "tests": 31,
+        "pass": 31,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/before-bootstrap.log",
+      "bytes": 1964,
+      "sha256": "7c1c89f7fc861ad45d301e1d6e141d847845c1c17e6f4c83780e8478d07edd49",
+      "gitBlob": "c72d445ca02f76aa7972456009ecdd34802cf30c",
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "source": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "path": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/after-bootstrap.log",
+      "bytes": 321,
+      "sha256": "7d7c5ab87d2c21ab8247490b48277c58d62ed38151da49f4b1f8fd6bb850bd9e",
+      "gitBlob": "ea067fea715995467116e81c4d9fd155dbf05168",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ],
+  "uiReview": {
+    "bootstrapDefect": "Actual factory executes before N.init/settings establishes data-private; aa96 admits absent privacy as normal. Actual-factory synthetic DOM replay on darwin/win32 shows/opened entry, while private backend refuses. No backend bypass is claimed.",
+    "fix": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+    "minimalDelta": "Initial hidden markup and known normal privacy admission only; two new cases, unchanged14 previous tests.",
+    "peer": {
+      "path": "/mouse65-artifacts/source19-ui-bootstrap-peer/receipt-v2.json",
+      "bytes": 6956,
+      "sha256": "adcb37577cb96abaf26615b2e9aa1d6590cb98fc94aa806d7d4ccdcf0af6c6c7",
+      "decision": "SCOPED_APPROVE_SOURCE_INTEGRATION"
+    },
+    "retained": [
+      "Exact footer placement beside brand controls",
+      "Known normal visibility and opening while state IPC unresolved",
+      "Loading/error/reopen retry and queued private-to-normal state",
+      "Private action/manager guards and existing fullscreen CSS",
+      "Backend/profile/manual install guards unchanged"
+    ]
+  },
+  "defaultBackendBoundary": {
+    "finalProduct": "cb68b614ff6c17a266053254b8d2359985e32f68",
+    "sourceAndOriginalEvidenceReviewed": true,
+    "actualPackagedCrxHashIndependentlyCheckedHere": true,
+    "signatureVerificationNotRerunHere": true,
+    "independentBackendReviewPath": "/mouse65-artifacts/source19-default-translate-review/receipt.json",
+    "independentBackendReviewSHA256": "4c4ba470d3c169492e4aae589374244b560bc82f6d6d81aea5769af21b69abff",
+    "scope": "Official pinned2.0.18 package; one-time normal-profile install; explicit existing disabled/unpinned/removal choices retained; synchronous guarded commit precedes async cleanup."
+  },
+  "integration": {
+    "head": "f579f86d49190e1eb31f21550d74bba1022e685a",
+    "parents": [
+      "1ac61c6c7fc53410edc2eb937bbcca636f1bc0f9"
+    ],
+    "tree": "c90d25514e7b92b263249a2bcba5f748e9b6b5c5",
+    "exactFiles": [
+      {
+        "source": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+        "path": "desktop/mouse/extensions.js",
+        "bytes": 13213,
+        "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+        "gitBlob": "86bc269801775306a4daf4fca35506d011f9bb79"
+      },
+      {
+        "source": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+        "path": "desktop/mouse/index.html",
+        "bytes": 28614,
+        "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+        "gitBlob": "a3896753833706779529bcbe3ca1949578b0d038"
+      },
+      {
+        "source": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "bytes": 24011,
+        "sha256": "898e4b7beb5ca14dda3a6fd4d6fe2bfdc3d9ee96a04c5f2f4f5ef8c1e68b8265",
+        "gitBlob": "3f5f80f4c0e340ba8fcf022f195fee06a8c40675"
+      },
+      {
+        "source": "48e5926e78d557e44285da437392383b24914316",
+        "path": "desktop/mouse-extension-defaults.cjs",
+        "bytes": 1423,
+        "sha256": "04b14269843b0510be83871b04da6ab33dd4bc24affeeb3bb01f52ebddcef075",
+        "gitBlob": "3eef6ed8a4158b16a4525c4abfe3b384f0ee48d2"
+      },
+      {
+        "source": "48e5926e78d557e44285da437392383b24914316",
+        "path": "desktop/mouse-extensions.cjs",
+        "bytes": 15692,
+        "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+        "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b"
+      },
+      {
+        "source": "48e5926e78d557e44285da437392383b24914316",
+        "path": "desktop/mouse-extensions.test.cjs",
+        "bytes": 10625,
+        "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+        "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+      },
+      {
+        "source": "48e5926e78d557e44285da437392383b24914316",
+        "path": "desktop/mouse-web-store-manager.cjs",
+        "bytes": 17418,
+        "sha256": "cfd841488d0a63656e8578387761ba9b59dc321fdabce3f3a4064f912f810efa",
+        "gitBlob": "a7fe2d30b53da16f7d6b5ae05bb2f0da2409ff4e"
+      },
+      {
+        "source": "48e5926e78d557e44285da437392383b24914316",
+        "path": "desktop/mouse-web-store-manager.test.cjs",
+        "bytes": 30545,
+        "sha256": "41ba68feaaaf2848dc81eeb168a6749e117839728ecf71b53a0a4ce092f12ef6",
+        "gitBlob": "56c9c01815c749568ea5ea7997872b4c578a1092"
+      },
+      {
+        "source": "48e5926e78d557e44285da437392383b24914316",
+        "path": "desktop/mouse/extension-defaults/google-translate.crx",
+        "bytes": 1156366,
+        "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+        "gitBlob": "e0070db4ae6e107d66399f641b8c55774133f343"
+      }
+    ],
+    "metadataByteIdenticalToReviewedC1cd7a99": true,
+    "closurePeer": {
+      "path": "/mouse65-artifacts/source19-default-translate-review/integration-c1cd7a99.json",
+      "bytes": 6810,
+      "sha256": "4c641f1f50dd33645f9aef8d38150fd54c9bf105ec9cfb307b77cccef5112776",
+      "decision": "APPROVE_EXACT_INTEGRATION"
+    },
+    "sourceClosureReview": "Actual OWNED_FILES and packaged_source_files read on f579 with clean tracked code before/after; all9 scoped paths source-covered, all6 runtime paths packaged-covered."
+  },
+  "windows": {
+    "reviewedHandoff": "2b8511dd38bd3acfc9dd92624327750c4b6289f3",
+    "bootstrapEquivalentStillRequiredForThisHandoff": true,
+    "portScope": "Equivalent predicate/hidden markup and two new cases; preserve all Windows extra platform/capture tests.",
+    "backendNotIncludedInThisUIHandoff": true
+  },
+  "limits": {
+    "allCountsFromRetainedOriginalsNotSummedAcrossVersions": true,
+    "noOriginal14UIOr30Or31BackendOr19WindowsSuiteReruns": true,
+    "onlyNewFocusedBootstrapCasesExecuted": true,
+    "noInstalledMacOrWindowsAcceptance": true,
+    "noChromiumRasterClaim": true,
+    "noActualTranslationNetworkClaim": true,
+    "noForeignEdits": true,
+    "noSource18Edits": true,
+    "noActivationOrPublication": true,
+    "installedProducerReaderHandoff": "Pending in checked fresh Main; separately owned."
+  }
+}

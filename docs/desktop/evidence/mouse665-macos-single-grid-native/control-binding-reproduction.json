@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_HOLD_READER_BINDING",
+  "reviewer": "audit_requested_fixes",
+  "source": "61ce168372fc211d48cabf3e888a8e8f57e78470",
+  "tree": "fd124759dfb7613808c490e1612e6316e01acc91",
+  "path": "/tmp/mouse65-macos-single-grid-proof",
+  "method": "One targeted in-memory invocation of the frozen existing synthetic single_grid_ledger fixture, then actual G.inputs(facts) and G.single_view_returns(facts, native_inputs). Original results were read from the execution stdout and are recorded here; no whole suite or installed execution was run.",
+  "fixtureModule": "tools/test_mouse665_gestures_evidence.py",
+  "reader": "tools/mouse665-gestures-evidence.py",
+  "caseIndex": 2,
+  "case": "control/up",
+  "invocation": "facts = module.single_grid_ledger(); apply mutation below; module.G.single_view_returns(facts, module.G.inputs(facts))",
+  "results": [
+    {
+      "name": "control-native-webcontents",
+      "mutation": "case = facts['singleViewReturns']['cases'][2]; post = case['posts'][0]; facts['nativeInputs'][post['index']]['webContentsId'] = 9001; post['target']['webContentsId'] = 9001",
+      "observed": "ACCEPTED"
+    },
+    {
+      "name": "control-native-selector",
+      "mutation": "case = facts['singleViewReturns']['cases'][2]; post = case['posts'][0]; facts['nativeInputs'][post['index']]['selector'] = '#desks-close'; post['target']['selector'] = '#desks-close'",
+      "observed": "ACCEPTED"
+    },
+    {
+      "name": "control-calibration-owner",
+      "mutation": "case = facts['singleViewReturns']['cases'][2]; facts['nativeInputs'][case['calibration']['inputIndex']]['webContentsId'] = 9001",
+      "observed": "ACCEPTED"
+    }
+  ],
+  "conclusion": "Trusted DOM ACK is bound to the shell, but the independent reader has not yet cross-bound each original control native action and target to that shell WebContents ID and exact #desktops-button selector. Producer already enforces those bindings.",
+  "requestedMinimalCorrection": "Require action.webContentsId equal the selected owner and action.selector equal the exact expected selector, for calibration and every post; add the narrow mutation negatives in the existing reader suite. No product/runtime/new-family changes.",
+  "nativeAcceptance": false,
+  "wholeSuiteRun": false,
+  "canonicalWrites": false
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "mouse65-source18-public-original-review/v1",
+  "decision": "PUBLIC_REPORT_SOURCE_BOUND_READY",
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1",
+    "tree": "7bce615c4793d74f32e38e6a5b3a66e6b25d9fc2"
+  },
+  "jobId": 147442124227,
+  "artifactId": 16164084642,
+  "archiveBytes": 687,
+  "archiveSHA256": "7ba845731153bb95cec049b5636e9dfc2131b45d72835610ba4ce2efb271badd",
+  "rawReport": {
+    "path": "files/mouse65-public-readiness.json",
+    "bytes": 1955,
+    "sha256": "990fe1c6d6ec2df6c50259005d08081e06742885490bb1d0318906097df0b173"
+  },
+  "allArchiveCRCPathsAndExtractedBytesVerified": true,
+  "checkedAt": "2026-12-08T12:06:19.809416+00:00",
+  "completeObservationCount": 1,
+  "readyOnAttempt": 1,
+  "requirements": [
+    "website200",
+    "pinned identity200",
+    "connections and avatar presets",
+    "persistent device sessions v1",
+    "expected broker NOT_FOUND404",
+    "STUN UDP3478 response40bytes"
+  ],
+  "sideEffectsRecorded": {
+    "accountsCreated": 0,
+    "transferRoomsCreated": 0,
+    "filesUploaded": 0
+  },
+  "sourceFiles": {
+    "infra/mouse-services/public-probe.py": {
+      "gitBlob": "1d466b5df05b220d5c1ef928849293fd389613b2",
+      "sha256": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024",
+      "bytes": 9121,
+      "savedAs": "source-public-probe.py"
+    },
+    ".github/workflows/mouse-macos-ui65.yml": {
+      "gitBlob": "6ecfe2a9611f73029945f40e73d31422da72b316",
+      "sha256": "8ce6967f67e641420b2c2dfd8ffa4bd9d51a0372180bc5a023c06f48f5d715c1",
+      "bytes": 32703,
+      "savedAs": "source-workflow.yml"
+    }
+  },
+  "limits": {
+    "publicProbeRerun": false,
+    "rawHTTPAndUDPPayloadsArchived": false,
+    "rendererAccepted": false,
+    "installedNativeAccepted": false,
+    "releasePinApproved": false
+  }
+}

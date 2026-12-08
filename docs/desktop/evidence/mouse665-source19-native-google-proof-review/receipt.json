@@ -1,0 +1,213 @@
+{
+  "schema": "mouse65-source19-packaged-google-native-proof-independent-review/v1",
+  "checkedAt": "2026-12-08T12:29:32.222932+00:00",
+  "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+  "blockers": [],
+  "scope": "Read-only immutable Mac75 producer/paired-reader review, preserved author originals and peer follow-up, and additive Source19 metadata/UI-test integration requirements. No suite or native rerun.",
+  "mainReadback": {
+    "repository": "jeep-jim/OSMINOG",
+    "ref": "main",
+    "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "blob": "900b2f65917fe6b4aeb7294025f15cbbab230806",
+    "snapshot": {
+      "path": "/mouse65-artifacts/source19-native-google-proof-review/main-task.md",
+      "bytes": 268495,
+      "sha256": "7df62fd30bb6a40ee1d73c180a0ddf8dcae6319561c3fc32eff1ab11858f627f"
+    }
+  },
+  "code": {
+    "source": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+    "tree": "b5478856a6ad33952c56f822294527f72f2e120c",
+    "parent": "cb68b614ff6c17a266053254b8d2359985e32f68",
+    "files": [
+      {
+        "path": "desktop/mouse-665-extensions-smoke.cjs",
+        "bytes": 21910,
+        "sha256": "c93fa6364eb2b4271fa4ee6f703a897782298679c692b938b26d3123779bb059",
+        "gitBlob": "bda9a208dcc1d02308fc612c635ddf3808b544eb"
+      },
+      {
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "bytes": 23136,
+        "sha256": "146bd1934c66a9bbf845082a54dc1fe0480f15aa110d33873113c8283f062274",
+        "gitBlob": "cfc51f2bb04f411b6adcdf49c97818ae0c4bcbfd"
+      },
+      {
+        "path": "tools/mouse665-controls-evidence.py",
+        "bytes": 74818,
+        "sha256": "f38a554b51a49ee3e9a49d0fa521570a127d5d63d84627795afa20704d12f74e",
+        "gitBlob": "ff59b81c69fa761bcb03566a6760ef5f71b9373b"
+      },
+      {
+        "path": "tools/mouse665-macos-native.py",
+        "bytes": 12727,
+        "sha256": "1f97579d1e876e613e3e16e0f8e85de16046ba29a4c615fa5bce0ed954e7cd59",
+        "gitBlob": "6c7ae6a7878df922fbf83c209da506582698dfe2"
+      },
+      {
+        "path": "tools/test_mouse665_controls_evidence.py",
+        "bytes": 48238,
+        "sha256": "bcb05c1339dbd4e4bf72b6fb586d6b86ec21c01240c6c8e7a2cd7825e46543e5",
+        "gitBlob": "4ae026c8157efd1e8ecb663a69dd3eb605dde955"
+      }
+    ]
+  },
+  "evidenceChain": [
+    "55b7af4fde48319a202af75327457634fa880e6b",
+    "47af5139ebfd0f479a8be29e4d2a1f06a6639032"
+  ],
+  "preservedEvidenceVerification": {
+    "path": "/mouse65-artifacts/source19-native-google-proof-review/evidence-source-checks.json",
+    "bytes": 3825,
+    "sha256": "a7526d589c3ae16599eb15efdaad295f38307e7a459722040a69dcd088267691"
+  },
+  "reviewed": [
+    {
+      "files": [
+        "desktop/mouse-665-extensions-smoke.cjs:42-70",
+        "tools/mouse665-controls-evidence.py:729-787"
+      ],
+      "result": "Signed fixed 2.0.18 CRX/ID/size/SHA is checked with production reader in installed producer and independent original 638 verifier in Python reader; actual stored CRX, all-runtime verification count, three installed popup/icon resources, UUID registry and one-time marker are bound to actual persistent-session path/ID/version. No synthetic default is installed by this helper."
+    },
+    {
+      "files": [
+        "desktop/mouse-main.cjs:303-304,343-364,406",
+        "desktop/mouse-665-tools-smoke.cjs:6-22,55-83",
+        "desktop/mouse-665-extensions-smoke.cjs:79-92,127-150"
+      ],
+      "result": "Existing installed Mac guard, isolated MOUSE_TEST_PROFILE equality, awaited default restore, trusted normal-mode action IPC, Quartz click observer, and existing own native window captures remain. The exact official pin opens a newly observed BrowserWindow with the correct parent/session/URL; actual chrome.runtime ID/version and packaged DOM are read. Ordinary native manager click closes and destroys both popup window and WebContents."
+    },
+    {
+      "files": [
+        "tools/mouse665-controls-evidence.py:789-848"
+      ],
+      "result": "Paired reader retains source-bound original native images, signed icon identity/interior-pixel observations in both themes and pin, on-screen card bounds/actions, actual popup identity/session/readiness/DOM and native open/close events in the common ledger. Cleanup requires exact window/WebContents identifiers and actual destruction/removal flags."
+    },
+    {
+      "files": [
+        "desktop/mouse-665-extensions-smoke.cjs:113-137,151-178",
+        "tools/mouse665-controls-evidence.py:853-906"
+      ],
+      "result": "Original unpacked install fixture answers remain explicitly labeled; original pin/disable/enable/unpin/repin/remove and two trusted guest actions are retained. Original live page object identities and full room layout must be unchanged, both owned guests must be destroyed and removed, while official default collection and registry remain byte-type-equivalent before/after."
+    }
+  ],
+  "preservation": {
+    "existingReaderFunctionsASTUnchanged": 35,
+    "existingReaderFunctionsRemoved": [],
+    "onlyChangedExistingFunction": "verify_extensions (adds mandatory default branch)",
+    "newReaderFunctions": [
+      "packaged_google_source",
+      "verify_default_google"
+    ],
+    "oldUITestPrefixExact": true,
+    "sourceWorkflowByteIdenticalToCodeParent": true,
+    "productionRuntimeChangesInThisProofCommit": false,
+    "newNativePNGs": 0,
+    "pixelToleranceUnchanged": true,
+    "actualInputThresholdsAndDeadlinesUnchanged": true
+  },
+  "authorPortableEvidence": {
+    "newMacProofNode": 13,
+    "newMacProofPython": 20,
+    "suiteRerunsByThisReviewer": 0,
+    "originalSyntaxAndBoolAliasFailuresRetained": true,
+    "verifiedOriginalFiles": [
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-node-final.log",
+        "bytes": 1518,
+        "sha256": "a9246d1acc3c8af9f62c74fa1ac2c63c21aa5067592455c6fa36c89bea3553df"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-node.log",
+        "bytes": 1303,
+        "sha256": "24dbd61bd0422a4f268432e33de385d1448a6d9e10bc0eab981afd74f46e9917"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-reader-final.log",
+        "bytes": 119,
+        "sha256": "cadaf21b7b409e3ab153d05e044b98ba143bdaad5a3384f63eff8d315f958605"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-reader-initial.log",
+        "bytes": 871,
+        "sha256": "823e152b10504d73c388d4669f449719815db8ad2eb74beda1f0b186201b0163"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-reader.log",
+        "bytes": 119,
+        "sha256": "28655ae02da134f4c2c301fc489ddb59ce1264e741326b44e8f78e7f0e40c3ae"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/mac-source-closure.json",
+        "bytes": 559,
+        "sha256": "2c0e212c7a8919a30dc8615363545f9fc881eb0c5e7389f4f5e750ea698313b4"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/native-proof.patch",
+        "bytes": 38412,
+        "sha256": "ff09d2b47dfca81a3a47811d43388b5f66b25096d840762087a40d91df4a9891"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/independent-review.json",
+        "bytes": 8834,
+        "sha256": "4551922194c1977238817ef854b6d110620c9f301f6c4d6412b8e41144dfdc52"
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/source-closure-and-preservation.json",
+        "bytes": 1885,
+        "sha256": "7e48811570d3c03cd3d69d876d12f3208f8e0b080068bf80593d2f9968bb0dcd"
+      }
+    ],
+    "backendNode31Original": {
+      "path": "/mouse65-artifacts/source19-native-google-proof-review/handoff-evidence/docs/desktop/evidence/mouse665-default-google-translate/final-manager-extensions-31.log",
+      "bytes": 3630,
+      "sha256": "40df7448462b6da9dc7b72b73886ad06eae836cdb82c0cffaf8070524935f97e"
+    },
+    "backendRestartScope": "Existing real-filesystem registry/marker/package restart tests recreate manager objects with an injected extension loader in Node. They cover persisted disable/unpin/removal and default non-resurrection; they are not a new installed Electron process or OS-native restart result."
+  },
+  "integration": {
+    "currentRootSource": "85d5a84cba5958464c370ed1266fee33938ee190",
+    "closureReceipt": {
+      "path": "/mouse65-artifacts/source19-native-google-proof-review/current-integration-closure.json",
+      "bytes": 32529,
+      "sha256": "db81d941598851c3a3bcdc80426ada5749e5b40213dcfff29ab111a03a939f95"
+    },
+    "ownedBefore": 491,
+    "ownedAfterAdditive638Union": 492,
+    "packagedCount": 226,
+    "missingChangedPathsAfterUnion": [],
+    "backend37MetadataAlreadyPresent": true,
+    "requiredAdditionalSourceOnlyPath": "tools/mouse-638-crx-proof.cjs",
+    "sharedUITestMerge": "Append only the two new Mac75 cases; retain all current Source19 permanent-entry/platform/unknown-private-bootstrap tests. Do not replace the full older test file.",
+    "newUITests": [
+      "installed default proof binds the signed packaged bytes to the actual persistent-session identity",
+      "Google popup observation only reads the real extension runtime and packaged DOM"
+    ],
+    "currentRootUITestCount": 16,
+    "proofOlderBaseUITestCount": 13,
+    "fullCompositeAcceptance": "Pending actual combined preflight/native successor; this review does not accept a future merge."
+  },
+  "windowsBoundary": {
+    "frozenCode": "75cc73ede4a437be703508eba6675276510b350a",
+    "tree": "aeefd9a60db96f1db1ec5d9866415e7041f4df98",
+    "readOnlyDiffInventoryObserved": true,
+    "existingPeerReceipt": {
+      "path": "docs/desktop/evidence/mouse665-packaged-google-native-macos/independent-review.json",
+      "bytes": 8834,
+      "sha256": "4551922194c1977238817ef854b6d110620c9f301f6c4d6412b8e41144dfdc52"
+    },
+    "independentRuntimeAcceptanceByThisReviewer": false,
+    "scope": "This review owns Mac75; the preserved peer receipt separately reviews Windows User32/SID/profile and retained637 adaptation."
+  },
+  "limits": {
+    "installedNativeSuccessorRun": "PENDING",
+    "physicalUserDeviceVerified": false,
+    "translationNetworkSuccess": false,
+    "audioVerified": false,
+    "liveChromeStoreDownloadVerified": false,
+    "fullChromeCompatibility": false,
+    "installedCrossProcessDefaultDisableUnpinRemoveVerified": false,
+    "privateIsolationNativeAcceptanceAddedByThisProof": false,
+    "portableTestsAreNativeProof": false
+  }
+}

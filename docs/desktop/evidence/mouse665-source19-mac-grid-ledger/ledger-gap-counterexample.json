@@ -1,0 +1,26 @@
+{
+  "scope": "Synthetic exact-function counterexample only; no complete installed verify, native input, PNG or suite execution",
+  "head": "7aa684d12e1cb81a6d7073eac327244441289e87",
+  "sourceSHA256": {
+    "tools/mouse665-gestures-evidence.py": "66c09cef7c778a4242bd549eeff4e81c2b57fd754970bce8c2f6258937e1f8ba",
+    "tools/test_mouse665_gestures_evidence.py": "3be2b9ce7992cbf1fb130d46bce7fb1c6c7fe8bd755f6f31acc3162b08786c81"
+  },
+  "baseline": {
+    "accepted": true,
+    "inputCount": 49,
+    "prefixCount": 48
+  },
+  "unclaimedBetweenCases": {
+    "accepted": true,
+    "inputCount": 50,
+    "unclaimedIndex": 12,
+    "event": "additional valid owned shell click at 19000, between case 0 and case 1; all later case indices shifted"
+  },
+  "suffix41": {
+    "accepted": true,
+    "inputCount": 89,
+    "prefixCount": 48,
+    "suffixCount": 41,
+    "change": "40 additional valid owned shell clicks after the one retained modeled grid-began input"
+  }
+}

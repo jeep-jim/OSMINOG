@@ -1,0 +1,17 @@
+✔ actual Windows Ctrl+A and Mac Cmd+A retain their own native modifier contract (1.497434ms)
+✔ successful Select All requires keyDown KeyA and the actual complete focused selection (0.380793ms)
+✔ Windows Electron logical a with an empty physical code is accepted only with the exact native chord and selection (0.365681ms)
+✔ each installed Mac typing driver enables only its matching native version opt-in (10.716057ms)
+✔ single-grid native proof rejects stale objects and retains every original map owner (27.234947ms)
+✔ single-grid guards bind both actual runtime directions, held pause, AppKit end and momentum (25.220206ms)
+✔ single-grid preconditions and native geometry cannot skip or reverse the measured view transition (6.184447ms)
+✔ single-grid installed entry preserves a refused or pending context ACK before any tested native input (2.253642ms)
+✔ single-grid installed phase witness rejects replacement gestures and unobserved release (3.797675ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.543729

@@ -13,6 +13,7 @@ KIND = 'mouse665-owned-keychain-consent'
 RAW = 'account-upgrade65-keychain-consent.json'
 EVENTS = 'account-upgrade65-keychain-consent-events.jsonl'
 CREATE_RAW = 'account-upgrade-keychain-create.json'
+ADMIT_RAW = 'account-upgrade-keychain-admit.json'
 SWIFT = 'tools/mouse665-keychain-consent.swift'
 SYSTEM_PATH = '/Library/Keychains/System.keychain'
 SECURITY_PATH = '/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent'
@@ -81,6 +82,101 @@ def verify_creation(raw, expected):
     no_private_fields(raw)
 
 
+def verify_closed_authentication(raw, creation, current, boundary, execution):
+    """Authenticate a rotated inode only at the closed64 boundary, never live."""
+    resource(creation); resource(current)
+    need({key for key in RESOURCE_KEYS if creation[key] != current[key]} == {'fileInode'},
+         'closed admission may change only the file inode')
+    need(isinstance(raw, dict) and set(raw) == {'schema', 'kind', 'mode', 'fixtureOnly', 'status', 'creation', 'resource',
+         'selection', 'process', 'boundary', 'timing', 'authentication', 'secretTransport'}, 'exact closed authentication receipt required')
+    need(type(raw['schema']) is int and raw['schema'] == 1 and raw['kind'] == KIND and raw['mode'] == 'admit'
+         and raw['fixtureOnly'] is True and raw['status'] == 'authenticated' and raw['creation'] == creation
+         and raw['resource'] == current and raw['secretTransport'] == 'private-pipe', 'closed authentication scope differs')
+    resource(raw['creation']); resource(raw['resource'])
+    need(set(execution) == {'pid', 'parentPid', 'uid', 'returncode', 'timedOut', 'startedAt', 'deadline', 'completedAt', 'stderr'}
+         and all(positive(execution[key]) for key in ('pid', 'parentPid', 'uid', 'startedAt', 'deadline', 'completedAt'))
+         and type(execution['returncode']) is int and execution['returncode'] == 0 and execution['timedOut'] is False
+         and execution['stderr'] == '', 'closed authentication actual process exit missing')
+    process = raw['process']
+    need(isinstance(process, dict) and set(process) == {'pid', 'parentPid', 'uid'}
+         and all(positive(process[key]) and process[key] == execution[key] for key in process)
+         and process['uid'] == current['uid'] and len({process['pid'], process['parentPid'], boundary['predecessorPID']}) == 3,
+         'closed helper process ownership differs')
+    expected = {key: boundary[key] for key in ('predecessorPID', 'closedAt', 'replacementAt', 'coldNetworkDeniedAt')}
+    need(raw['boundary'] == expected and all(positive(raw['boundary'][key]) for key in expected), 'closed predecessor boundary differs')
+    timing = raw['timing']
+    need(isinstance(timing, dict) and set(timing) == {'startedAt', 'deadline', 'helperStartedAt', 'completedAt'}
+         and all(positive(value) for value in timing.values()) and timing['startedAt'] == execution['startedAt']
+         and timing['deadline'] == execution['deadline'] == timing['startedAt'] + 5000
+         and boundary['closedAt'] <= boundary['replacementAt'] <= boundary['coldNetworkDeniedAt'] <= timing['startedAt']
+         <= timing['helperStartedAt'] <= timing['completedAt'] <= execution['completedAt'] < timing['deadline'],
+         'closed authentication escaped its fixed deadline')
+    selected = raw['selection']
+    first = {'name': current['name'] + '.keychain-db', 'pathSHA256': current['pathSHA256'], 'isOwned': True}
+    system = {'name': 'System.keychain', 'pathSHA256': hash_text(SYSTEM_PATH), 'isOwned': False}
+    need(isinstance(selected, dict) and set(selected) == {'defaultPathSHA256', 'search'}
+         and selected['defaultPathSHA256'] == current['pathSHA256'] and selected['search'] in ([first], [first, system])
+         and all(type(entry['isOwned']) is bool for entry in selected['search']), 'closed authentication selected another keychain')
+    proof = raw['authentication']
+    states = ('initialStatus', 'lockedStatus', 'unlockedStatus', 'finalStatus')
+    counters = ('openResult', 'lockResult', 'unlockResult', 'secretReadbacks', 'aclOperations', 'loginKeychainOperations')
+    need(isinstance(proof, dict) and set(proof) == {*states, *counters, 'initialUnlocked', 'lockedObserved', 'unlockedObserved',
+         'restoreLockResult', 'finalUnlocked', 'resourceRevalidated'}
+         and all(type(proof[key]) is int and proof[key] == 0 for key in counters), 'closed authentication API results differ')
+    for name in states:
+        state = proof[name]
+        need(isinstance(state, dict) and set(state) == {'result', 'flags'} and type(state['result']) is int and state['result'] == 0
+             and type(state['flags']) is int and 0 <= state['flags'] <= 2**32 - 1, 'actual keychain status missing')
+    initial = bool(proof['initialStatus']['flags'] & 1)
+    need(proof['initialUnlocked'] is initial and proof['finalUnlocked'] is initial
+         and proof['lockedObserved'] is True and proof['unlockedObserved'] is True and proof['resourceRevalidated'] is True
+         and proof['lockedStatus']['flags'] & 1 == 0 and proof['unlockedStatus']['flags'] & 1 == 1
+         and bool(proof['finalStatus']['flags'] & 1) is initial, 'locked-to-unlocked authentication or original state restoration missing')
+    need(proof['restoreLockResult'] is None if initial else type(proof['restoreLockResult']) is int and proof['restoreLockResult'] == 0,
+         'initially locked resource was not actually restored')
+    no_private_fields(raw)
+    return True
+
+
+def verify_closed_admission(keychain, summary, old, new):
+    creation = keychain['ownedConsentResource']; resource(creation)
+    row = keychain.get('consentClosedAdmission')
+    need(isinstance(row, dict) and set(row) == {'schema', 'fixtureOnly', 'status', 'boundary', 'before', 'after', 'resource', 'authentication'}
+         and type(row['schema']) is int and row['schema'] == 1 and row['fixtureOnly'] is True
+         and row['status'] in ('unchanged', 'authenticated'), 'closed admission checkpoint required')
+    boundary = row['boundary']
+    need(isinstance(boundary, dict) and set(boundary) == {'mode', 'version', 'predecessorExited', 'predecessorPID', 'closedAt', 'replacementAt', 'coldNetworkDeniedAt'}
+         and boundary['mode'] == 'read' and boundary['version'] == '6.0.65' and boundary['predecessorExited'] is True
+         and all(positive(boundary[key]) for key in ('predecessorPID', 'closedAt', 'replacementAt', 'coldNetworkDeniedAt'))
+         and boundary['predecessorPID'] == old['process']['pid'] == summary['predecessorExitBeforeReplacement']['pid']
+         and boundary['closedAt'] == summary['predecessorExitBeforeReplacement']['observedAt']
+         and boundary['replacementAt'] == summary['replacement']['at'] and boundary['coldNetworkDeniedAt'] == summary['coldNetworkDeniedAt'],
+         'admission does not bind closed64 replacement')
+    for name in ('before', 'after'):
+        observation = row[name]
+        need(isinstance(observation, dict) and set(observation) == {'observedAt', 'processes'}
+             and positive(observation['observedAt']) and observation['processes'] == [], 'closed admission requires empty owned bundle observations')
+    need(boundary['closedAt'] <= boundary['replacementAt'] <= boundary['coldNetworkDeniedAt'] <= row['before']['observedAt']
+         <= row['after']['observedAt'] <= new['startedAt'], 'admission overlapped a live65 launch')
+    current = row['resource']; resource(current)
+    if row['status'] == 'unchanged':
+        need(current == creation and row['authentication'] is None, 'unchanged identity cannot admit a new inode')
+    else:
+        auth = row['authentication']
+        need(isinstance(auth, dict) and set(auth) == {'execution', 'raw', 'receipt'}, 'original closed authentication facts required')
+        original = auth['raw']
+        need(isinstance(original, dict) and set(original) == {'filename', 'size', 'sha256'} and original['filename'] == ADMIT_RAW
+             and positive(original['size']) and original['size'] <= 65536 and SHA.fullmatch(original['sha256']), 'closed authentication raw bytes missing')
+        verify_closed_authentication(auth['receipt'], creation, current, boundary, auth['execution'])
+        origin = keychain.get('consentPipeBinding', {})
+        need(auth['execution']['parentPid'] == origin.get('creatorPID') and auth['execution']['uid'] == origin.get('creatorUID'),
+             'closed helper parent differs from the actual private material owner')
+        need(row['before']['observedAt'] <= auth['execution']['startedAt'] <= auth['execution']['completedAt'] <= row['after']['observedAt'],
+             'authentication was not enclosed by actual quiescent observations')
+    no_private_fields(row)
+    return current
+
+
 def verify_ledger(data, receipt):
     need(isinstance(data, bytes) and 0 < len(data) <= 65536 and data.endswith(b'\n'), 'complete original action JSONL required')
     lines = data.splitlines(keepends=True)
@@ -137,8 +233,7 @@ def verify_facts(summary, old, new):
     prepared = summary.get('keychainConsentPreparedAt')
     need(positive(prepared) and summary['startedAt'] <= prepared <= summary['keychainScope']['startedAt'] <= old['startedAt'],
          'helper compilation must finish before immutable64 scope')
-    keychain = summary['keychain']; owned = keychain.get('ownedConsentResource')
-    resource(owned)
+    keychain = summary['keychain']; owned = verify_closed_admission(keychain, summary, old, new)
     need(keychain.get('privateMaterialReleased') is True and keychain.get('consentAdmissionIssued') is True
          and keychain.get('consentMaterialConsumed') is True
          and keychain.get('consentScope') == 'only actual signed65-read after closed immutable64 replacement',

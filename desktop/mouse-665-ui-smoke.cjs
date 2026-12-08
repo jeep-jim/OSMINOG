@@ -272,14 +272,16 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
    // Ordinary plus remains a classic view while adding only the new tab to
    // an available room pane. The existing outside HTTP page stays outside.
    await click('#new-tab');await until(()=>js('document.querySelector("#room-tabs-button").dataset.count==="1"&&!!MouseTest.model.classicTabId&&Object.values(MouseTest.model.slots).includes(MouseTest.model.classicTabId)'),'ordinary new tab is placed in the room');
-   const added=await state(),ephemeralId=added.classic;assert.ok(!before.ids.includes(ephemeralId));assert.equal(added.layout.slots.p1,before.layout.slots.p1);assert.equal(added.layout.slots.p2,before.layout.slots.p2);assert.equal(added.layout.slots.p3,ephemeralId);assert.equal(desktopService.bank.members[ephemeralId],'desk-3');
+   const added=await state(),createdIds=added.ids.filter(id=>!before.ids.includes(id));assert.equal(createdIds.length,1);const [ephemeralId]=createdIds;assert.equal(added.classic,ephemeralId);assert.deepEqual(added.ids,[...before.ids,ephemeralId].sort());assert.equal(added.layout.slots.p1,before.layout.slots.p1);assert.equal(added.layout.slots.p2,before.layout.slots.p2);assert.equal(added.layout.slots.p3,ephemeralId);assert.equal(desktopService.bank.members[ephemeralId],'desk-3');
+   const boundary=before.order.indexOf(config.outsideId);assert.deepEqual(added.order,[...before.order.slice(0,boundary),ephemeralId,...before.order.slice(boundary)]);
    await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from the new placed tab');
    // Two ordinary layout choices retain the original pages first, returning
    // the temporary page outside so its existing native close gate still runs.
    await js('MouseTest.changeLayout(2,{firstTab:'+JSON.stringify(before.layout.slots.p2)+'});MouseTest.changeLayout(2,{firstTab:'+JSON.stringify(before.layout.slots.p1)+'});true');
-   const released=await state();assert.deepEqual(released.layout,before.layout);assert.equal(released.count,2);
-   await open();assert.equal(await js('document.querySelector("#room-tabs-panel .room-tab-row:last-child").dataset.tab'),ephemeralId);
-   await click('#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]');await until(async()=>!browser.tabs.has(ephemeralId)&&await js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'close only the selected outside tab');
+   const released=await state();assert.deepEqual(released.layout,before.layout);assert.equal(released.count,2);assert.deepEqual(released.order,added.order);
+   const closeSelector='#room-tabs-panel .room-tab-row[data-tab='+JSON.stringify(ephemeralId)+'] [data-room-tab-close]';
+   await open();assert.equal(await js('document.querySelectorAll('+JSON.stringify(closeSelector)+').length'),1);assert.equal(await js('document.querySelector('+JSON.stringify(closeSelector)+').closest(".room-tab-row").dataset.tab'),ephemeralId);
+   await click(closeSelector);await until(async()=>!browser.tabs.has(ephemeralId)&&await js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'close only the selected outside tab');
    await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close outside drawer after removal');
    await flush();const after=await state();assert.deepEqual(after,before);assert.ok(desktopService.bank.preferences().tabOrder.includes(config.outsideId));assert.equal(desktopService.bank.members[config.outsideId],'desk-3');
    return{actualCGEvent:true,outsideId:config.outsideId,afterRelaunch:mode==='read',before,preview,outsideShown,cachedPreview,views,placed,added,released,closedId:ephemeralId,after,preservedOutside:true};

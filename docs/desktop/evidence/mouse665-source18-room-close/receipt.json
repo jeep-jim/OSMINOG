@@ -1,0 +1,285 @@
+{
+  "schema": "mouse665-source18-room-close-identity-v1",
+  "base": "f579f86d49190e1eb31f21550d74bba1022e685a",
+  "source18Original": {
+    "schema": 1,
+    "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "sourceTree": "7bce615c4793d74f32e38e6a5b3a66e6b25d9fc2",
+    "runId": 48056171123,
+    "runAttempt": 1,
+    "nativeJobId": 147447529992,
+    "nativeUIStep12": "failure",
+    "artifactId": 16164724781,
+    "artifactName": "mouse65-macos-ui-failure-diagnostics-1",
+    "archiveBytes": 1997025,
+    "archiveSHA256": "6e10766eb8106a5327b64c0c28b69ff302b052fc98d77bd29c74c80c35540189",
+    "apiSizeAndDigestMatched": true,
+    "memberCount": 35,
+    "uncompressedBytes": 8759803,
+    "allMemberCRC32Verified": true,
+    "allMemberSHA256Recorded": true,
+    "allExtractedBytesMatchMembers": true,
+    "safeRelativePathsNoLinksOrDuplicateNames": true,
+    "downloadedOriginalOnce": true,
+    "noAcceptanceClaim": true
+  },
+  "originalPackage": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134701235,
+    "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7"
+  },
+  "actualFailure": {
+    "locationByLastInputAndExactSource": "desktop/mouse-665-ui-smoke.cjs:281 last outside row equality, before any close input",
+    "actualOldOutsideId": "4f37f7e7-75b5-4e30-8e79-3981b8b116e9",
+    "expectedFreshId": "01f015a8-f07a-4f87-bc31-c9d086e66afb",
+    "home69Reached": false,
+    "rawReportDoesNotContainCompletedRoomTabs": true,
+    "source17OriginalStillFailed": true
+  },
+  "cause": "Accepted room-boundary insertion places the newly created tab before the retained old outside tab. After restoring the two original panes, the real partition orders outside tabs as [new,old]; the old last-child probe therefore observes the wrong identity. The actual-source replay with original UUIDs reproduces this exact mismatch.",
+  "change": "Derive one new tab from complete before/after live IDs, require unchanged old IDs and correct boundary order, preserve order while releasing the temporary tab, then issue one unchanged native click against its unique data-tab close control. Independent reader derives that same identity-bound native selector and requires both intermediate orders.",
+  "changedFiles": [
+    {
+      "path": "desktop/mouse-665-ui-smoke.cjs",
+      "bytes": 53973,
+      "sha256": "3d501b8cece254fd46ec2e710db8055eb253c6d167f853a4eae8c25071617afc"
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "bytes": 21667,
+      "sha256": "f6251090565fce454dc1bcaa367aa5a976498bac870bcfbeed110fb1c6129f4a"
+    },
+    {
+      "path": "tools/mouse665-macos-core.py",
+      "bytes": 134965,
+      "sha256": "cb6c5a8d068129b98110ea3410407d1ddc3343b1a34948d55a75aadcc6e19b00"
+    },
+    {
+      "path": "tools/test_mouse665_native_entrypoints.py",
+      "bytes": 25518,
+      "sha256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543"
+    }
+  ],
+  "validation": {
+    "beforeNode": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "failure": "old outside ID vs fresh ID, matching the actual Source18 predicate"
+    },
+    "afterNode": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cases": [
+        "old classic ID",
+        "lost old outside tab",
+        "additional new ID",
+        "missing target",
+        "foreign target"
+      ],
+      "preCloseInputRefusals": 5
+    },
+    "beforePython": {
+      "tests": 1,
+      "errors": 1,
+      "failure": "unchanged reader requires old last-child native selector"
+    },
+    "afterPython": {
+      "tests": 1,
+      "pass": 1,
+      "identityOrderSelectorCountRefusals": 12
+    },
+    "fixturePreparationFailurePreserved": "Initial test fixture called real newPlacement before adding the real-model fresh tab; fixed only that fixture chronology before the meaningful negative. It is not a product failure or acceptance result.",
+    "oldExistingTestBodiesUnchanged": true,
+    "nativeSmokeOutsideRoomTabsByteIdentical": true,
+    "sourceClosure": {
+      "oldNodeTestsByteIdenticalAfterRemovingOnlyNewFixtureAndCase": true,
+      "oldPythonTestsByteIdenticalAfterRemovingOnlyNewImportsAndCase": true,
+      "sourceCount": 491,
+      "packagedCount": 226,
+      "coverage": {
+        "desktop/mouse-665-ui-smoke.cjs": {
+          "source": true,
+          "packaged": true
+        },
+        "desktop/mouse-room-tabs.test.cjs": {
+          "source": true,
+          "packaged": false
+        },
+        "tools/mouse665-macos-core.py": {
+          "source": true,
+          "packaged": false
+        },
+        "tools/test_mouse665_native_entrypoints.py": {
+          "source": true,
+          "packaged": false
+        }
+      },
+      "unchangedRuntimeInputHomeWorkflowFiles": [
+        {
+          "path": "desktop/mouse/browser.js",
+          "bytes": 84173,
+          "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae"
+        },
+        {
+          "path": "desktop/mouse/mouse-613-ui.js",
+          "bytes": 25999,
+          "sha256": "484bef4bc1ffcf8954c9981e60a862313cf49b4e3d3a235253219c744953bac4"
+        },
+        {
+          "path": "desktop/mouse/room-tabs.js",
+          "bytes": 17767,
+          "sha256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6"
+        },
+        {
+          "path": "desktop/mouse/room-tabs.css",
+          "bytes": 9761,
+          "sha256": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b"
+        },
+        {
+          "path": "desktop/mouse/layout.js",
+          "bytes": 7085,
+          "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+        },
+        {
+          "path": "desktop/mouse-665-home-smoke.cjs",
+          "bytes": 38275,
+          "sha256": "5ced7c0d4e3a6c665b5507b0ea86e8ceeb370191397438f599612d6a532b500e"
+        },
+        {
+          "path": "desktop/mouse-smoke-hit-target.cjs",
+          "bytes": 4136,
+          "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794"
+        },
+        {
+          "path": "desktop/mouse-633-smoke-helpers.cjs",
+          "bytes": 7886,
+          "sha256": "5758624e1319c31a667c78dfec7d6f50cd507875c7965a95952f8c836f5a667a"
+        },
+        {
+          "path": ".github/workflows/mouse-macos-ui65.yml",
+          "bytes": 32737,
+          "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+        }
+      ]
+    },
+    "nodeCheckNativeProof": true,
+    "gitDiffCheck": true
+  },
+  "limits": {
+    "actualNativeRerun": false,
+    "installedSource18Acceptance": "FAILED",
+    "actualHome69Acceptance": false,
+    "actualRoomCapacityThisRunReached": false,
+    "glassAndTemperatureMatrixThisRunReached": false,
+    "noProductionRuntimeChanges": true,
+    "noNativeInputOrDeadlineChanges": true,
+    "noMaskOrPixelToleranceChanges": true,
+    "noWorkflowOrGateRemoval": true,
+    "noBroadSuiteRerun": true,
+    "noSourceActivationOrPublication": true
+  },
+  "evidence": [
+    {
+      "path": "README.md",
+      "bytes": 3603,
+      "sha256": "af4a806559859be63a6a898d90392aa2bca0b5802068d221a4c85209518e905b"
+    },
+    {
+      "path": "after-node.json",
+      "bytes": 330,
+      "sha256": "96f420ec381fa32adb50af5584c7eba29b0f406973c605933a9d5f49f64a762e"
+    },
+    {
+      "path": "after-node.log",
+      "bytes": 210,
+      "sha256": "b24bc98f4aeb694ea4c1ef321c8e7c00d3b6f022e55bfb1fa08bb5d2a748b314"
+    },
+    {
+      "path": "after-python.json",
+      "bytes": 395,
+      "sha256": "e04376e0483d900f9ddde973a091ddbcd4707e2ab2a258751ddb4fb351fbd5ed"
+    },
+    {
+      "path": "after-python.log",
+      "bytes": 98,
+      "sha256": "c3342b1933452bb0edf40c747cb3f3254b4552d59cf1675a6a97965b06994f1c"
+    },
+    {
+      "path": "before-node.json",
+      "bytes": 335,
+      "sha256": "a06952e36c976a3d582fef0792b5d457c965364547983031ea70d62fe03369d6"
+    },
+    {
+      "path": "before-node.log",
+      "bytes": 1070,
+      "sha256": "0d59b8602b0dd39cecbe68e5f59bd0a791d4265bce6791631c24e2381b5faa1c"
+    },
+    {
+      "path": "before-python.json",
+      "bytes": 408,
+      "sha256": "c7bd3cd64da3f801b1f7b1911fe1d5d5fe28fcf026730de7410df7ae5d0bf471"
+    },
+    {
+      "path": "before-python.log",
+      "bytes": 1314,
+      "sha256": "17262447c52925b275c87aa54968b7fb9641a22fa0ff455ccf1ed5451aa3a8b0"
+    },
+    {
+      "path": "causal-replay-command.json",
+      "bytes": 412,
+      "sha256": "552fe7753914ce1ac2f71420ffbd3cd3d9745fa87a182d5b5f51353dad6b9c1e"
+    },
+    {
+      "path": "causal-replay.cjs",
+      "bytes": 3270,
+      "sha256": "f1dfdad8fbc28493024b00185f2a9f2f4ad4bdb968b82e5bb5bf4769dc213051"
+    },
+    {
+      "path": "causal-replay.json",
+      "bytes": 3693,
+      "sha256": "41dd82e3e615add934736316efa5fec415370a8e3ec68cdbaedc21f8afe1ad9d"
+    },
+    {
+      "path": "fixture-preparation-failure.json",
+      "bytes": 335,
+      "sha256": "1c0e9562e3cb8810e6665c56104ce4d74f26312d46026444693d469b76ba187c"
+    },
+    {
+      "path": "fixture-preparation-failure.log",
+      "bytes": 1091,
+      "sha256": "5e4b7de76631ba3f60443e2960d701fcfcf54a376dff5a959c7c62796f5e2ef0"
+    },
+    {
+      "path": "source-check.json",
+      "bytes": 2133,
+      "sha256": "8b4e737b3a97407cbe3f2f1e17b147a692ee8b2172d90db9ae3c1fc1cfa11cac"
+    },
+    {
+      "path": "source17-comparison.json",
+      "bytes": 1511,
+      "sha256": "927b7b10ee212d5ea89e698d63c12fbcced168726943df20ebe1a5d9521e88c5"
+    },
+    {
+      "path": "source18-artifacts.json",
+      "bytes": 862,
+      "sha256": "da9bbf753ec37d5f6c4b1dfd12fe74dbbc4d4fee589567c35f6e55e5912d5504"
+    },
+    {
+      "path": "source18-failure.json",
+      "bytes": 6128,
+      "sha256": "9a310429cfe90805e3e8dbc22aa1922f7882afb1cf9bce0c3c293b8b08698918"
+    },
+    {
+      "path": "source18-members.json",
+      "bytes": 8212,
+      "sha256": "961ed5309f0fb989d5d4569bd1645a3099b8119ecfaa221ede70d24e189d9773"
+    },
+    {
+      "path": "source18-verification.json",
+      "bytes": 755,
+      "sha256": "593488df9934420826bae284f2a30618d7c3bf2b3c1f0009b61ceaba58d5cdf7"
+    }
+  ]
+}

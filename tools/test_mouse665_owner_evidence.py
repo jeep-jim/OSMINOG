@@ -420,13 +420,61 @@ def header_fixture(count):
 
 def drawer_fixture():
     def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
-    return {'open': True, 'bounds': rect(0, 0, 300, 400), 'scrollHeight': 1080, 'clientHeight': 400,
+    result = {'open': True, 'bounds': rect(0, 0, 300, 400), 'scrollHeight': 1080, 'clientHeight': 400,
             'scrollWidth': 300, 'clientWidth': 300, 'scrollTop': 0, 'overflowY': 'auto',
             'surface': {'source': 'getComputedStyle', 'selector': '#room-tabs-panel', 'tagName': 'DIALOG',
                         'backgroundColor': 'rgb(25, 33, 46)', 'backgroundImage': 'none', 'opacity': '1',
                         'backdropFilter': 'none', 'webkitBackdropFilter': '', 'webkitBackdropFilterSupported': False},
             'rows': [{'id': str(index), 'card': rect(0, index * 90, 300, 88), 'actions': rect(230, index * 90 + 20, 68, 40),
                       'close': rect(266, index * 90 + 20, 32, 40)} for index in range(12)]}
+    items = []
+    def add(row_id, kind, bounds):
+        items.append({'index': len(items), 'tagName': 'BUTTON', 'id': 'room-tabs-close' if kind == 'drawer-close' else '',
+                      'rowId': row_id, 'kind': kind, 'bounds': bounds, 'backdropFilter': 'none', 'webkitBackdropFilter': ''})
+    for kind in ('view-list', 'view-grid', 'drawer-close'):
+        add('', kind, rect(len(items) * 32, -36, 28, 28))
+    for index, row in enumerate(result['rows']):
+        add(row['id'], 'open', rect(2, index * 90 + 2, 220, 84))
+        add(row['id'], 'place', rect(232, index * 90 + 22, 28, 36))
+        add(row['id'], 'close', row['close'].copy())
+    result['controls'] = {'source': 'getComputedStyle', 'selector': '#room-tabs-panel :is(button,select)',
+                          'webkitBackdropFilterSupported': False, 'items': items}
+    return result
+
+
+def renderer_drawer_fixture(tree):
+    """Synthetic refusal input for the existing three-card appearance scenario."""
+    R = load('mouse665-renderer-evidence.py')
+    binding = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+    ids = ['fixture-new-1', 'room-a-extra-1', 'room-a-extra-3']
+    placed = sorted('room-a-tab-' + str(index) for index in range(1, 13))
+    slots = {'p' + str(index): 'room-a-tab-' + str(index) for index in range(1, 13)}
+    def branch(panes):
+        if len(panes) == 1: return {'id': panes[0]}
+        middle = len(panes) // 2
+        return {'axis': 'x', 'ratio': .5, 'a': branch(panes[:middle]), 'b': branch(panes[middle:])}
+    def state(outside, classic):
+        return {'desktopId': 'desk-3', 'epoch': 'synthetic-room-epoch', 'tree': branch(list(slots)), 'slots': slots.copy(),
+                'pins': {}, 'active': 'p1', 'classic': classic, 'main': sorted(placed + outside), 'placed': placed,
+                'outside': outside, 'ids': sorted(placed + outside + ['room-a-side']), 'count': len(outside)}
+    membership = {'source': 'existing RoomHost and production DesktopBank after the ordinary plus',
+                  'before': state(ids[1:], ''), 'opened': state(ids, ids[0]), 'afterDismiss': state(ids, ''),
+                  'host': {'desktopId': 'desk-3', 'main': sorted(placed + ids), 'slots': slots.copy()}}
+    surfaces = []
+    for theme, choice in (('light', 'light'), ('light', 'glass'), ('dark', 'dark'), ('dark', 'glass')):
+        fixture = drawer_fixture(); fixture['controls']['items'] = fixture['controls']['items'][:12]
+        for item in fixture['controls']['items']:
+            if item['rowId']: item['rowId'] = ids[int(item['rowId'])]
+        surfaces.append({**fixture['surface'], 'open': True, 'theme': theme, 'themeChoice': choice, 'borderRadius': '17px',
+                         'ordinaryDialogBackdrop': 'blur(22px) saturate(1.15)', 'ordinaryButtonBackdrop': 'blur(14px) saturate(1.15)',
+                         'ordinaryButtonWebkitBackdrop': '', 'rowIds': ids.copy(), 'controls': fixture['controls']})
+    names = ('browser.js', 'room-tabs.js', 'room-tabs.css', 'index.html', 'mouse-613-ui.js', 'mouse-613.css',
+             'mac-workspace-polish.css', 'browser.css', 'chrome-glass.css', 'layout.js', 'mac-polish.css')
+    return {'schema': 1, 'pass': True, 'sandbox': True, 'pageErrors': [], 'source': binding,
+            'sourceHashes': {name: R.digest(tree / 'desktop/mouse' / name) for name in names},
+            'producerSha256': R.digest(tree / 'tools/mouse-room-tabs-ui-check.cjs'),
+            'reports': [{'name': 'ordinary-new-tab-and-outside-dismissal-preserve-table', 'drawerMembership': membership},
+                        {'name': 'light-dark-sidebar-screenshots-and-bounded-layout', 'drawerSurfaces': surfaces}]}
 
 
 class HeaderAndSidebarContracts(unittest.TestCase):
@@ -466,6 +514,8 @@ class HeaderAndSidebarContracts(unittest.TestCase):
                 row = drawer_fixture()
                 row['surface'].update(backgroundColor=color, webkitBackdropFilterSupported=supported,
                                       webkitBackdropFilter='none' if supported else '', opacity='0.25')
+                row['controls']['webkitBackdropFilterSupported'] = supported
+                for item in row['controls']['items']: item['webkitBackdropFilter'] = 'none' if supported else ''
                 F.drawer(row)
         for change in ({'backdropFilter': 'blur(22px) saturate(1.15)'}, {'webkitBackdropFilterSupported': True, 'webkitBackdropFilter': 'blur(22px)'},
                        {'webkitBackdropFilterSupported': False, 'webkitBackdropFilter': 'none'}, {'webkitBackdropFilterSupported': 0},
@@ -477,6 +527,73 @@ class HeaderAndSidebarContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'drawer|backdrop'): F.drawer(row)
         row = drawer_fixture(); row.pop('surface')
         with self.assertRaisesRegex(ValueError, 'computed room drawer'): F.drawer(row)
+
+    def test_sidebar_controls_reject_original_button_blur_missing_foreign_and_boolean_evidence(self):
+        row = drawer_fixture()
+        self.assertEqual(len(F.drawer_controls(row['controls'], [item['id'] for item in row['rows']])), 39)
+        changes = (lambda value: value.pop('controls'), lambda value: value['controls']['items'].pop(),
+                   lambda value: value['controls']['items'][3].update(backdropFilter='blur(14px) saturate(1.15)'),
+                   lambda value: value['controls']['items'][3].update(webkitBackdropFilter='none'),
+                   lambda value: value['controls']['items'][0].update(index=False),
+                   lambda value: value['controls']['items'][1].update(index=True),
+                   lambda value: value['controls']['items'][3].update(rowId='foreign'),
+                   lambda value: value['controls']['items'][3].update(kind='close'),
+                   lambda value: value['controls'].update(webkitBackdropFilterSupported=0),
+                   lambda value: value['controls'].update(webkitBackdropFilterSupported=1),
+                   lambda value: value['controls']['items'][3]['bounds'].update(right=223),
+                   lambda value: value['controls']['items'][3]['bounds'].update(x=-10, right=210),
+                   lambda value: value['controls']['items'][5]['bounds'].update(y=21, bottom=61))
+        for change in changes:
+            with self.subTest(change=change):
+                bad = copy.deepcopy(row); change(bad)
+                with self.assertRaises(ValueError): F.drawer(bad)
+
+    def test_existing_renderer_drawer_surfaces_bind_controls_and_ordinary_material(self):
+        R = load('mouse665-renderer-evidence.py')
+        tree = Path(__file__).resolve().parents[1]
+        raw = renderer_drawer_fixture(tree); binding = raw['source'].copy()
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            save(directory, 'summary.json', raw)
+            result = R.verify_room_drawer(directory, tree, binding)
+            self.assertEqual(result['controlCounts'], [12] * 4)
+            self.assertIs(result['actualNative'], False)
+            changes = (lambda value: value.update(schema=True), lambda value: value.update(producerSha256='b' * 64),
+                       lambda value: value['source'].update(sha='b' * 40), lambda value: value['sourceHashes'].pop('mac-polish.css'),
+                       lambda value: value['reports'].append(copy.deepcopy(value['reports'][0])),
+                       lambda value: value['reports'][1]['drawerSurfaces'].pop(),
+                       lambda value: value['reports'][1]['drawerSurfaces'][2]['controls']['items'][3].update(backdropFilter='blur(14px) saturate(1.15)'),
+                       lambda value: value['reports'][1]['drawerSurfaces'][0].update(ordinaryButtonBackdrop='none'),
+                       lambda value: value['reports'][1]['drawerSurfaces'][0].update(ordinaryDialogBackdrop='none'),
+                       lambda value: value['reports'][1]['drawerSurfaces'][0].update(webkitBackdropFilterSupported=0))
+            for change in changes:
+                with self.subTest(change=change):
+                    bad = copy.deepcopy(raw); change(bad); save(directory, 'summary.json', bad)
+                    with self.assertRaises(ValueError): R.verify_room_drawer(directory, tree, binding)
+
+    def test_renderer_card_omissions_and_foreign_sets_cannot_redefine_expected_membership(self):
+        R = load('mouse665-renderer-evidence.py'); tree = Path(__file__).resolve().parents[1]
+        raw = renderer_drawer_fixture(tree); binding = raw['source'].copy()
+        def retain_cards(value, count):
+            for row in value['reports'][1]['drawerSurfaces']:
+                row['rowIds'] = row['rowIds'][:count]
+                row['controls']['items'] = row['controls']['items'][:3 + 3 * count]
+        def replace_card(value):
+            for row in value['reports'][1]['drawerSurfaces']:
+                row['rowIds'][0] = 'foreign-tab'
+                for item in row['controls']['items'][3:6]: item['rowId'] = 'foreign-tab'
+        changes = (lambda value: retain_cards(value, 0), lambda value: retain_cards(value, 1), lambda value: retain_cards(value, 2), replace_card,
+                   lambda value: value['reports'].pop(0), lambda value: value['reports'].reverse(),
+                   lambda value: value['reports'][0]['drawerMembership']['opened'].update(outside=[]),
+                   lambda value: value['reports'][0]['drawerMembership']['host']['main'].pop(),
+                   lambda value: value['reports'][0]['drawerMembership']['afterDismiss'].update(count=True),
+                   lambda value: value['reports'][0]['drawerMembership']['opened'].update(classic='foreign-tab'))
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            for index, change in enumerate(changes):
+                with self.subTest(index=index):
+                    value = copy.deepcopy(raw); change(value); save(directory, 'summary.json', value)
+                    with self.assertRaises(ValueError): R.verify_room_drawer(directory, tree, binding)
 
 
 if __name__ == '__main__': unittest.main()

@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "scope": "fail closed only until shell privacy classification, retaining immediate known-normal entry",
+  "base": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+  "originalUIProduct": "aa96b1a0a13350105efec6eef65ae0b37f638dd0",
+  "originalEvidence": "cf37087906b4733e4d9e80f0f2d71568b74f96f6",
+  "cause": "Actual UI factory precedes await init/settings and data-private assignment. Missing privacy attribute was classified as normal; removing hidden exposed the control during a private bootstrap gap. Native backend guards still refuse private extension operations.",
+  "runtimeChanges": [
+    "Initial HTML tray is hidden before JavaScript classifies the shell.",
+    "Only explicit data-private=false admits rendering/opening/backend actions; known normal remains independent of extension state IPC."
+  ],
+  "files": {
+    "desktop/mouse/extensions.js": {
+      "size": 13213,
+      "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123"
+    },
+    "desktop/mouse/index.html": {
+      "size": 28614,
+      "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c"
+    },
+    "desktop/mouse-extensions-ui.test.cjs": {
+      "size": 24011,
+      "sha256": "898e4b7beb5ca14dda3a6fd4d6fe2bfdc3d9ee96a04c5f2f4f5ef8c1e68b8265"
+    }
+  },
+  "retainedOriginalTestBodies": {
+    "count": 14,
+    "byteEqualAfterRemovingOnlyNewCasesAndOptionalFixtureHook": true,
+    "rerun": false
+  },
+  "focusedValidation": {
+    "before": {
+      "argv": [
+        "node",
+        "--test",
+        "--test-name-pattern=^extensions entry .*bootstrap",
+        "mouse-extensions-ui.test.cjs"
+      ],
+      "cwd": "/mouse65-artifacts/source19-plugin-ui-bootstrap/desktop",
+      "returncode": 1
+    },
+    "after": {
+      "argv": [
+        "node",
+        "--test",
+        "--test-name-pattern=^extensions entry .*bootstrap",
+        "mouse-extensions-ui.test.cjs"
+      ],
+      "cwd": "/mouse65-artifacts/source19-plugin-ui-bootstrap/desktop",
+      "returncode": 0
+    },
+    "counts": {
+      "before-bootstrap.log": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "after-bootstrap.log": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "cases": [
+      "unknown to normal with real UI factory and unresolved state IPC",
+      "unknown to private with blocked opening/actions"
+    ],
+    "platforms": [
+      "darwin",
+      "win32"
+    ],
+    "native": false,
+    "chromiumRenderer": false
+  },
+  "sourceClosure": {
+    "ownedCount": 460,
+    "packagedCount": 222,
+    "allThreeSourceCovered": true,
+    "bothRuntimeCovered": true,
+    "fingerprintEditsRequired": false
+  },
+  "unchangedProductAndGuardFiles": {
+    "desktop/mouse/browser.js": {
+      "size": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae"
+    },
+    "desktop/mouse/extensions.css": {
+      "size": 4691,
+      "sha256": "7c1d6e2ee1d14b5898c70fa80ac3519fb7e8cd5e24928c292f3d45a2ca680352"
+    },
+    "desktop/mouse/browser.css": {
+      "size": 9224,
+      "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333"
+    },
+    "desktop/mouse-main.cjs": {
+      "size": 69562,
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047"
+    },
+    "desktop/mouse-private.cjs": {
+      "size": 11821,
+      "sha256": "9b2e5296f64d17ed84a8f410fff9c0ab6d5fd5b4d039b2fd2c92066b1362e321"
+    },
+    "desktop/mouse-extensions.cjs": {
+      "size": 15665,
+      "sha256": "a3976ab94a387252d3fe401e275d7a0a213109327796bd34fa4ca25e6caf0252"
+    },
+    "desktop/mouse-web-store-manager.cjs": {
+      "size": 15186,
+      "sha256": "f5afa5f94fe90964f8b711ffd4ea614f9bde8f33dae07cb69aaa7ad50eca88fb"
+    }
+  },
+  "rawArtifacts": {
+    "bootstrap-observation.json": {
+      "size": 2030,
+      "sha256": "d37b91e3d11f0d1740bef4ac452c4a7cd44bec2e0f97c66a805eb7facc9f9841"
+    },
+    "bootstrap-replay.cjs": {
+      "size": 3234,
+      "sha256": "bf0ed792b800c1dab2547f1d97b45a5bb4e485eb2b04e2f1dd2b5f7597246fde"
+    },
+    "after-bootstrap.log": {
+      "size": 321,
+      "sha256": "7d7c5ab87d2c21ab8247490b48277c58d62ed38151da49f4b1f8fd6bb850bd9e"
+    },
+    "before-bootstrap.log": {
+      "size": 1964,
+      "sha256": "7c1c89f7fc861ad45d301e1d6e141d847845c1c17e6f4c83780e8478d07edd49"
+    }
+  },
+  "installedAcceptance": "PENDING",
+  "fullPortableRerun": false,
+  "workflowOrPublisherActions": false,
+  "foreignWorktreesModified": false
+}

@@ -1,0 +1,40 @@
+{
+  "rawOriginal": {
+    "path": "/mouse65-artifacts/source17/full-native/files/mouse65-native/installed-write.json",
+    "bytes": 18898573,
+    "sha256": "40f993c993ff70a74b53919264ced712bda2129e0a9a82ba71f3a16fffea8089"
+  },
+  "source": {
+    "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+    "runId": "48039342857",
+    "attempt": "1"
+  },
+  "originalOverallPass": false,
+  "originalFailure": {
+    "name": "AssertionError",
+    "message": "The expression evaluated to a falsy value:\n\n  assert.ok(row.events.some(event=>event.type==='pointerup'&&event.trusted&&event.source))\n"
+  },
+  "outsideId": "812bd2a4-1356-4335-a34c-feeae4b0bce6",
+  "closedId": "c4d15072-39d7-4eee-8b2d-8c825c691675",
+  "beforeOrder": [
+    "5ade7e44-391d-43a1-8443-0dc8a20c1a5f",
+    "c412f104-7d8b-42cc-b7f8-554369b06249",
+    "812bd2a4-1356-4335-a34c-feeae4b0bce6"
+  ],
+  "addedOrder": [
+    "5ade7e44-391d-43a1-8443-0dc8a20c1a5f",
+    "c412f104-7d8b-42cc-b7f8-554369b06249",
+    "812bd2a4-1356-4335-a34c-feeae4b0bce6",
+    "c4d15072-39d7-4eee-8b2d-8c825c691675"
+  ],
+  "releasedOrder": [
+    "5ade7e44-391d-43a1-8443-0dc8a20c1a5f",
+    "c412f104-7d8b-42cc-b7f8-554369b06249",
+    "812bd2a4-1356-4335-a34c-feeae4b0bce6",
+    "c4d15072-39d7-4eee-8b2d-8c825c691675"
+  ],
+  "actualCloseSelectors": [
+    "#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]"
+  ],
+  "scope": "Source17 completed this retained close under append order, then failed later at Home pointerup witness. Original whole failure remains."
+}

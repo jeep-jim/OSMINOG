@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "tools/test_mouse665_keychain_consent.py",
+    "tools/test_mouse665_account_upgrade_evidence.py"
+  ],
+  "returncode": 0,
+  "durationSeconds": 0.4742617607116699,
+  "nativeActions": false
+}

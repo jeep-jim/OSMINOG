@@ -1,0 +1,34 @@
+{
+  "schema": "mouse65-source18-start-page-visual-review/v1",
+  "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "runId": 48056171123,
+  "attempt": 1,
+  "artifactId": 16165673439,
+  "archiveSHA256": "41ddd4f26633d7ef9649dfb49791c7805d3e8a0b0f7d2ef8b0de0764cfa7dd08",
+  "review": "Root inspected these three unmodified original PNGs with the image viewer. The wide images show a rounded prominent search field with the Google provider logo, separate open/recent link cards with icons, and distinct light/dark card fills. The 240x190 image shows the search field within the available width; lower content continues below the viewport. Site names and blue checkmark icons are explicitly fixture inputs, not live websites. This is renderer visual review, not physical macOS acceptance.",
+  "files": [
+    {
+      "name": "light-wide.png",
+      "bytes": 854103,
+      "sha256": "68551ce8ec0a9d43c07208ea5836b76fa14f0cc0dada2e9609f0c3902c6f3d77",
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "name": "dark-wide.png",
+      "bytes": 847685,
+      "sha256": "f717a0bfe970c214c3c727c7f1f52d8f43498c69147db020859227bf351130ea",
+      "width": 1400,
+      "height": 1000
+    },
+    {
+      "name": "dark-room-tile.png",
+      "bytes": 38861,
+      "sha256": "72b8c6d34b22e2dd804966f768cb291301d3b9f7c9d425c9eb0d0896f9dd5d58",
+      "width": 240,
+      "height": 190
+    }
+  ],
+  "imagesModified": false,
+  "nativeAcceptanceClaimed": false
+}

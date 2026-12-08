@@ -1,0 +1,79 @@
+{
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "codeChanged": [
+    "desktop/mouse-665-fullscreen-smoke.cjs",
+    "desktop/mouse-room-tabs.test.cjs",
+    "desktop/mouse/room-tabs.css",
+    "tools/mouse-room-tabs-ui-check.cjs",
+    "tools/mouse665-fullscreen-evidence.py",
+    "tools/mouse665-macos-native.py",
+    "tools/mouse665-renderer-evidence.py",
+    "tools/test_mouse665_owner_evidence.py",
+    "tools/test_mouse665_sidebar_underlay.py"
+  ],
+  "packagedFingerprintCount": 226,
+  "missingChangedSourceInputs": [],
+  "changedPackagedRuntime": [
+    "desktop/mouse-665-fullscreen-smoke.cjs",
+    "desktop/mouse/room-tabs.css"
+  ],
+  "originalFullNativeScenarioBodyByteIdentical": true,
+  "allOtherFullscreenReaderFunctionsASTIdentical": [
+    "load",
+    "rectangle",
+    "inside",
+    "image",
+    "point",
+    "shell_pixels",
+    "verify_capture",
+    "page_identities",
+    "native_views",
+    "escape_delivery",
+    "inputs",
+    "header",
+    "simple_identities",
+    "jpeg_dimensions",
+    "verify"
+  ],
+  "unchangedFiles": {
+    "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "desktop/mouse-smoke-frames.cjs": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+    "desktop/mouse-665-sidebar-underlay.cjs": "3cab23871cd9784c6a972732647174ff36983fa9598dbb35b3afe86765d1f955",
+    "tools/mouse665-sidebar-underlay-evidence.py": "71aa621c5a5220eccb49cd82cd837c7a6c6b257947af8a60d95ef6061738da89",
+    "desktop/mouse-665-window-clip.cjs": "94dcc603d13d6755a783433800693ac5a4193474f7e787dae53e2d6fff61f172",
+    "tools/mouse665-window-clip-evidence.py": "012e60dc7a3b761c40ecc96c2f6c83fc3d00c218e770b2468d34f3f7a7209c15",
+    ".github/workflows/mouse-macos-ui65.yml": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa"
+  },
+  "sourceFiles": {
+    "desktop/mouse-665-fullscreen-smoke.cjs": "5bedb51e982727c1af6350edffb8472ca7e9a52a80be79ce76ab23ad91ce07c8",
+    "desktop/mouse-room-tabs.test.cjs": "3f1eaa1c932bce541d3c5a0967a624b3bd056127ae07d417afab79842bdac234",
+    "desktop/mouse/room-tabs.css": "37db711ebec69230bb625cd2ebd85c6d28d260b6d095eb1326496b552a16ac8c",
+    "tools/mouse-room-tabs-ui-check.cjs": "63ce25ed94286e09d149ab386a2f59a6e2c193b72cb7211147f04872f8b6607f",
+    "tools/mouse665-fullscreen-evidence.py": "d26b5d461653e6e1ce03b109ca4964d8ae2954c5fe77bc5b935af77a7d06b259",
+    "tools/mouse665-macos-native.py": "1625a2856bd1a09fc0185a13449bdaa751280fbeba19840fd19a47264a358413",
+    "tools/mouse665-renderer-evidence.py": "9aa03f79501cacf9aff9baebd2b1502cc6173c76f8a773b748304fb21c9d907d",
+    "tools/test_mouse665_owner_evidence.py": "37b334f3221bbfa97a430e7ff2e3e5c1378e11a72b0ff4b79be6928c5e47b27c",
+    "tools/test_mouse665_sidebar_underlay.py": "94cd31017ca1d8406c55548d2db579f68d011fd0a59fb4bc3fb1919286e9cdc0"
+  },
+  "originalFixtureMembersSourceBound": [
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-after.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-9-before.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/sidebar-mismatches.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/independent-component-review.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/sidebar-control-spatial-analysis.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-preview-display.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/original-archive-manifest.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/owner-write-failure.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-after.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-preview-shell.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-attempt-6-page-12-before.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-preview.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse665-fullscreen-sidebar-underlay-display.png",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/package-inspection.json",
+    "docs/desktop/evidence/mouse665-source18-owner-controls/mouse-631-665-fullscreen-geometry.json"
+  ],
+  "ownedFilesCount": 509,
+  "actualOwnerSourceHashCount": 518
+}

@@ -1,0 +1,244 @@
+{
+  "schema": "mouse665-source19-room-close-peer-v1",
+  "decision": "APPROVE_SCOPED_SOURCE_INTEGRATION",
+  "reviewer": "/root/native_capture_menu",
+  "commit": "9b5024a151d4fd1d3a0d7f333758afa021104428",
+  "tree": "fef01ecb62b79f4a3db3efebab66cfac20127489",
+  "parent": "f579f86d49190e1eb31f21550d74bba1022e685a",
+  "cleanFrozenAuthorTree": true,
+  "scope": "Read-only review; no suite rerun, OS input, source edit, activation or publication.",
+  "codeFiles": [
+    {
+      "path": "desktop/mouse-665-ui-smoke.cjs",
+      "bytes": 53973,
+      "sha256": "3d501b8cece254fd46ec2e710db8055eb253c6d167f853a4eae8c25071617afc"
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "bytes": 21667,
+      "sha256": "f6251090565fce454dc1bcaa367aa5a976498bac870bcfbeed110fb1c6129f4a"
+    },
+    {
+      "path": "tools/mouse665-macos-core.py",
+      "bytes": 134965,
+      "sha256": "cb6c5a8d068129b98110ea3410407d1ddc3343b1a34948d55a75aadcc6e19b00"
+    },
+    {
+      "path": "tools/test_mouse665_native_entrypoints.py",
+      "bytes": 25518,
+      "sha256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543"
+    }
+  ],
+  "authorReceipt": {
+    "bytes": 10060,
+    "sha256": "c4d9e751835a4fca7fc5e764b35cbd16627dfe07cdfbafde1d90f16df1f50fe2"
+  },
+  "authorEvidenceFilesHashedAgainstReceiptAndExactGit": 20,
+  "original": {
+    "source": {
+      "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "runId": "48056171123",
+      "attempt": "1"
+    },
+    "pid": 25678,
+    "failure": {
+      "name": "AssertionError",
+      "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '4f37f7e7-75b5-4e30-8e79-3981b8b116e9'\n- '01f015a8-f07a-4f87-bc31-c9d086e66afb'\n"
+    },
+    "archive": {
+      "bytes": 1997025,
+      "sha256": "6e10766eb8106a5327b64c0c28b69ff302b052fc98d77bd29c74c80c35540189"
+    },
+    "members": 35,
+    "allCRCMemberSHAAndExtractionVerified": true,
+    "rawFiles": {
+      "installed-write.json": {
+        "bytes": 7105239,
+        "sha256": "c4657609f5348497d2db593fd479ce0e343f8ed3ed6f9c867a2c849874dc61b3"
+      },
+      "installed-write.log": {
+        "bytes": 2231,
+        "sha256": "722ac88bd898accbcd29269baf4693dec0a3290bb1678a33caaafcc5e3f984f1"
+      },
+      "summary.json": {
+        "bytes": 63709,
+        "sha256": "cc767f191a4c5b6e12bba01be1e4640b9c2a30e0d70fc0c3e181474e1a7dc519"
+      }
+    },
+    "actualOldOutsideId": "4f37f7e7-75b5-4e30-8e79-3981b8b116e9",
+    "expectedFreshId": "01f015a8-f07a-4f87-bc31-c9d086e66afb",
+    "nativeCloseNeverReached": true,
+    "completedRoomTabsAbsent": true,
+    "retainedObservationFieldsMatchRaw": true,
+    "inputObservationOmissions": [
+      {
+        "selector": "#new-tab",
+        "omittedFields": [
+          "delivery",
+          "pointerReadiness",
+          "presentationReadiness",
+          "webContentsId"
+        ]
+      },
+      {
+        "selector": "#return-to-grid",
+        "omittedFields": [
+          "delivery",
+          "pointerReadiness",
+          "presentationReadiness",
+          "webContentsId"
+        ]
+      },
+      {
+        "selector": "#room-tabs-button",
+        "omittedFields": [
+          "delivery",
+          "pointerReadiness",
+          "presentationReadiness",
+          "webContentsId"
+        ]
+      }
+    ],
+    "causeEvidence": "Original helper requires last-child equality. Original failure identifies the old outside tab instead of fresh tab. Hash-bound source replay of real boundary insertion and partition with the original IDs yields [fresh,old]. Completed actual drawer order was not retained; replay remains source-level."
+  },
+  "codeReview": {
+    "soleNewIdentity": "Exactly one new ID, complete sorted live IDs retain every original ID plus fresh ID, classic ID equals fresh ID.",
+    "placementAndOrder": "Original p1/p2, fresh p3, desk-3 membership, before-boundary insertion, unchanged released order, restored original layout/count and final full state equality required.",
+    "nativeTarget": "Exactly one data-tab close control; closest row ID must equal fresh ID before unchanged postNativeClick. Reader independently derives the same selector from closed_id.",
+    "preserved": [
+      "old live IDs, layout, pins and counts",
+      "cached preview and attached guest identity/geometry",
+      "actual native driver, trusted matching target click and PID",
+      "exact input Counter including one close",
+      "15-second deadline",
+      "capacity, Home, source/package/hash/pixel gates",
+      "WRITE/READ persisted outside ID/order/layout and independent process checks"
+    ],
+    "outsideRoomTabsHelperByteIdentical": true,
+    "productNativeInputAndWorkflowUnchanged": true,
+    "codeOnlyDiffCheck": "PASS",
+    "wholeDiffCheck": "Four whitespace findings in two retained original stderr logs only; raw log bytes preserved, no code blocker."
+  },
+  "testEvidence": {
+    "reviewerRanTests": false,
+    "authorLogs": {
+      "before-node": {
+        "command": [
+          "node",
+          "--test",
+          "--test-name-pattern=^installed room close",
+          "mouse-room-tabs.test.cjs"
+        ],
+        "returncode": 1,
+        "bytes": 1070,
+        "sha256": "0d59b8602b0dd39cecbe68e5f59bd0a791d4265bce6791631c24e2381b5faa1c"
+      },
+      "after-node": {
+        "command": [
+          "node",
+          "--test",
+          "--test-name-pattern=^installed room close",
+          "mouse-room-tabs.test.cjs"
+        ],
+        "returncode": 0,
+        "bytes": 210,
+        "sha256": "b24bc98f4aeb694ea4c1ef321c8e7c00d3b6f022e55bfb1fa08bb5d2a748b314"
+      },
+      "before-python": {
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "test_mouse665_native_entrypoints.Mac65Entrypoints.test_room_close_reader_binds_fresh_identity_and_exact_native_target"
+        ],
+        "returncode": 1,
+        "bytes": 1314,
+        "sha256": "17262447c52925b275c87aa54968b7fb9641a22fa0ff455ccf1ed5451aa3a8b0"
+      },
+      "after-python": {
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "test_mouse665_native_entrypoints.Mac65Entrypoints.test_room_close_reader_binds_fresh_identity_and_exact_native_target"
+        ],
+        "returncode": 0,
+        "bytes": 98,
+        "sha256": "c3342b1933452bb0edf40c747cb3f3254b4552d59cf1675a6a97965b06994f1c"
+      },
+      "fixture-preparation-failure": {
+        "command": [
+          "node",
+          "--test",
+          "--test-name-pattern=^installed room close",
+          "mouse-room-tabs.test.cjs"
+        ],
+        "returncode": 1,
+        "bytes": 1091,
+        "sha256": "5e4b7de76631ba3f60443e2960d701fcfcf54a376dff5a959c7c62796f5e2ef0"
+      }
+    },
+    "oldTestBodies": {
+      "desktop/mouse-room-tabs.test.cjs": {
+        "onlyInsertions": true,
+        "oldSHA256": "a37a62beb019bf39951cd460ab591b00d644d537943a55e6d12a2a419d013cd3",
+        "newSHA256": "f6251090565fce454dc1bcaa367aa5a976498bac870bcfbeed110fb1c6129f4a"
+      },
+      "tools/test_mouse665_native_entrypoints.py": {
+        "onlyInsertions": true,
+        "oldSHA256": "9fde8104db1671534dc5fd149042506f43351e5d8b9b6fb37b027f390e153148",
+        "newSHA256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543"
+      }
+    },
+    "newNode": "One passing real-source excerpt fixture and five invalid identity/row refusals before close input; portable VM/model only.",
+    "newPython": "One actual reader excerpt positive with twelve identity/order/selector/count refusals; portable reader only.",
+    "fixturePreparationFailure": "Retained separately; initial fixture called placement before fresh tab was added. Excluded from product cause and acceptance."
+  },
+  "sourceClosure": {
+    "source": 491,
+    "packaged": 226,
+    "coverage": {
+      "desktop/mouse-665-ui-smoke.cjs": {
+        "source": true,
+        "packaged": true
+      },
+      "desktop/mouse-room-tabs.test.cjs": {
+        "source": true,
+        "packaged": false
+      },
+      "tools/mouse665-macos-core.py": {
+        "source": true,
+        "packaged": false
+      },
+      "tools/test_mouse665_native_entrypoints.py": {
+        "source": true,
+        "packaged": false
+      }
+    }
+  },
+  "integration": {
+    "commit": "99389db90012f84ea7e364a6c05449f23fffae37",
+    "tree": "2adf0609c94a1481985d16506ba3df334eb66ff1",
+    "changedPathIntersection": [],
+    "allFourBaseFilesEqualIntegration": true,
+    "source": 492,
+    "packaged": 226,
+    "extraSourceOnly": [
+      "tools/mouse-638-crx-proof.cjs"
+    ],
+    "Mac75GoogleProofNoFileConflict": true
+  },
+  "peerPreparationNotes": [
+    "An initial inventory assertion used an incorrect guessed additional filename; direct module inspection corrected it to tools/mouse-638-crx-proof.cjs.",
+    "A second comparison assumed compact failure input rows included all raw fields. They are faithful subsets; omitted fields are recorded above and originals remain retained. Neither review-preparation mismatch is a product failure."
+  ],
+  "limits": {
+    "originalSource18": "FAILED, unchanged",
+    "nativeRepairAcceptance": "PENDING installed rerun",
+    "sourceReplayIsNotNativeReceipt": true,
+    "noPublicationApproval": true,
+    "noGateRelaxationOrExtraInput": true
+  }
+}

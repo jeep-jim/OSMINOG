@@ -21,7 +21,7 @@ test('build and IPC isolate the manager to the persistent page session and trust
  assert.match(preload,/extensions:\(action,args\)=>ipcRenderer\.invoke\('mouse:extensions',action,args\)/);
  assert.match(build,/'mouse-extensions\.cjs'/);
 });
-function storeManagerFixture({platform='linux'}={}){
+function storeManagerFixture({platform='linux',loadState,privateMode=false}={}){
  const vm=require('node:vm');
  class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.textContent='';this.className='';this.isConnected=true;this.listeners={};this.open=false;}
@@ -34,21 +34,76 @@ function storeManagerFixture({platform='linux'}={}){
  }
  const nodes=new Map(['tray','button','pins','dialog','list','install','status','title','note'].map(id=>['mouse-extensions-'+id,new Element()]));
  nodes.get('mouse-extensions-button').append(new Element('svg'));
- const root={lang:'ru',dataset:{private:'false'}},document={documentElement:root,getElementById:id=>nodes.get(id),createElement:tag=>new Element(tag)},calls=[];
+ nodes.get('mouse-extensions-tray').hidden=/id="mouse-extensions-tray"[^>]*\shidden/.test(read('mouse/index.html'));
+ const root={lang:'ru',dataset:privateMode===null?{}:{private:String(privateMode)}},document={documentElement:root,getElementById:id=>nodes.get(id),createElement:tag=>new Element(tag)},calls=[];
  let observer;
- const f={nodes,root,calls,tabId:'owned-tab',entries:[],page:{tabId:'owned-tab',extensionId:'a'.repeat(32),url:'https://chromewebstore.google.com/detail/fixture/'+'a'.repeat(32)},
+ const f={nodes,root,calls,loadState,tabId:'owned-tab',entries:[],page:{tabId:'owned-tab',extensionId:'a'.repeat(32),url:'https://chromewebstore.google.com/detail/fixture/'+'a'.repeat(32)},
   result:{result:'user_cancelled',extensions:[]},flush:()=>new Promise(resolve=>setImmediate(resolve)),observe:()=>observer()};
  const context=vm.createContext({document,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
  vm.runInContext(read('mouse/extensions.js'),context);
  context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{platform,extensions:async(action,args)=>{
   calls.push({action,args});if(action==='store-page')return typeof f.page==='function'?f.page(args):f.page;
   if(action==='install-store-page')return typeof f.result==='function'?f.result(args):f.result;
+  if(action==='state'&&f.loadState)return f.loadState();
   return f.entries;
  }}});
  f.install=nodes.get('mouse-extensions-note').afterElements.find(el=>el.id==='mouse-extensions-install-page');
  f.open=async()=>{nodes.get('mouse-extensions-button').onclick();await f.flush()};
  return f;
 }
+test('extensions entry waits for bootstrap privacy classification before showing normal loading UI',async()=>{
+ for(const platform of ['darwin','win32']){
+  let answer;const f=storeManagerFixture({platform,privateMode:null,loadState:()=>new Promise(resolve=>{answer=resolve;})});
+  assert.equal(Object.hasOwn(f.root.dataset,'private'),false);assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true,platform);
+  await f.open();f.nodes.get('mouse-extensions-install').onclick();await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);assert.equal(f.calls.length,0,'Unclassified bootstrap must not request extension state or actions');
+  f.root.dataset.private='false';f.observe();await f.open();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);assert.equal(f.nodes.get('mouse-extensions-dialog').open,true);
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Загрузка расширений…');
+  assert.equal(f.nodes.get('mouse-extensions-install').disabled,true,'The normal entry is available while its state IPC is still pending');
+  f.loadState=()=>f.entries;answer([]);await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry remains closed when bootstrap classifies the shell as private',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=storeManagerFixture({platform,privateMode:null});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true,platform);
+  f.root.dataset.private='true';f.observe();await f.open();f.nodes.get('mouse-extensions-install').onclick();await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);assert.equal(f.calls.length,0);
+ }
+});
+test('extensions entry remains visible and opens while the initial state is still loading on Mac and Windows',async()=>{
+ for(const platform of ['darwin','win32']){
+  let answer;const f=storeManagerFixture({platform,loadState:()=>new Promise(resolve=>{answer=resolve;})});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false,platform);
+  await f.open();assert.equal(f.nodes.get('mouse-extensions-dialog').open,true,platform);
+  assert.equal(f.nodes.get('mouse-extensions-install').disabled,true);assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Загрузка расширений…');
+  f.loadState=()=>f.entries;answer([]);await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry survives a failed initial state and retries when reopened on Mac and Windows',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=storeManagerFixture({platform,loadState:()=>Promise.reject(Error('Fixture unavailable'))});await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false,platform);
+  await f.open();assert.equal(f.nodes.get('mouse-extensions-dialog').open,true);assert.match(f.nodes.get('mouse-extensions-list').children[0].textContent,/Не удалось/);
+  f.nodes.get('mouse-extensions-dialog').close();f.loadState=()=>f.entries;await f.open();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-install').disabled,false);
+  assert.equal(f.calls.filter(c=>c.action==='state').length,3);assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry stays private and refreshes after a private transition overlaps an unfinished state on Mac and Windows',async()=>{
+ for(const platform of ['darwin','win32']){
+  let reject;const f=storeManagerFixture({platform,privateMode:true,loadState:()=>new Promise((_,no)=>{reject=no;})});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.calls.length,0);
+  f.root.dataset.private='false';f.observe();await f.open();assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+  f.root.dataset.private='true';f.observe();assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);
+  const count=f.calls.length;f.nodes.get('mouse-extensions-install').onclick();f.nodes.get('mouse-extensions-button').onclick();await f.flush();assert.equal(f.calls.length,count);
+  f.loadState=()=>f.entries;f.root.dataset.private='false';f.observe();reject(Error('Fixture private transition'));await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false,platform);assert.equal(f.calls.filter(c=>c.action==='state').length,2);assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');
+ }
+});
 test('Mac installed cards retain a named icon and a separate action row; pinned icons use the same safe resource',async()=>{
  const f=storeManagerFixture({platform:'darwin'}),icon='data:image/png;base64,'+'A'.repeat(50000);
  f.entries.push({id:'a'.repeat(32),name:'Long extension name with visible identity',version:'12.3',source:'chrome-web-store',enabled:true,pinned:true,browserAction:true,optionsPage:true,icon});
@@ -207,4 +262,41 @@ test('a missing extension view getter alone never proves destruction of its reta
  assert.throws(()=>retainExtensionPage(page,'owned-room'),/exposes its live WebContents/);
  destroyed=true;assert.equal(record.webContents.isDestroyed(),true);
  exposed=true;assert.throws(()=>retainExtensionPage(page,'owned-room'),assert.AssertionError);
+});
+
+test('installed default proof binds the signed packaged bytes to the actual persistent-session identity',async()=>{
+ // A portable helper regression, never an installed native acceptance receipt.
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const {packagedGoogleReadback}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ const {GOOGLE_TRANSLATE:g,readPackagedGoogleTranslate}=require('./mouse-extension-defaults.cjs');
+ const crx=await readPackagedGoogleTranslate(),files=require('./mouse-extension-crx.cjs').runtimeFiles(crx);
+ const profile=await fs.mkdtemp(path.join(os.tmpdir(),'mouse665-default-proof-'));
+ try{
+  const registry=[{id:g.id,package:'01234567-89ab-cdef-0123-456789abcdef',crxSha256:g.sha256,version:g.version,enabled:true,pinned:true}];
+  const root=path.join(profile,'mouse-local-extensions','web-store'),directory=path.join(root,'packages',registry[0].package,'extension');
+  await fs.mkdir(path.join(directory,'icons'),{recursive:true});
+  await fs.writeFile(path.join(root,'registry.json'),JSON.stringify(registry));await fs.writeFile(path.join(root,'defaults-v1.json'),JSON.stringify({schema:1,googleTranslate:g.id}));
+  await fs.writeFile(path.join(path.dirname(directory),'extension.crx'),crx.bytes);
+  for(const name of ['icons/32.png','popup.html','popup_compiled.js'])await fs.writeFile(path.join(directory,...name.split('/')),files.get(name));
+  const entry={id:g.id,name:'Google Translate',version:g.version,source:'chrome-web-store',enabled:true,pinned:true,actionPopup:true,browserAction:true,icon:'data:image/png;base64,'+files.get('icons/32.png').toString('base64')};
+  const actual={id:g.id,path:directory,version:g.version,manifest:JSON.parse(files.get('manifest.json').toString())};
+  const evidence={...crx.evidence,version:g.version,installedFilesVerified:files.size};
+  const extensions={state:()=>[structuredClone(entry)],storeEvidence:()=>structuredClone(evidence),getStoreExtension:()=>actual,chromiumId:()=>g.id};
+  const context={app:{getPath:key=>{assert.equal(key,'userData');return profile;}},browser:{session:{extensions:{getExtension:id=>{assert.equal(id,g.id);return actual;}}}},extensions};
+  const result=await packagedGoogleReadback(context);assert.equal(result.session.id,g.id);assert.equal(result.resources.length,3);assert.equal(result.translationVerified,false);
+  for(const changes of [{state:()=>[]},{state:()=>[{...entry,pinned:false}]},{chromiumId:()=> 'b'.repeat(32)},
+   {storeEvidence:()=>({...evidence,publisherVerified:false})},{getStoreExtension:()=>undefined}])
+   await assert.rejects(packagedGoogleReadback({...context,extensions:{...extensions,...changes}}),assert.AssertionError);
+  await assert.rejects(packagedGoogleReadback({...context,browser:{session:{extensions:{getExtension:()=>({...actual,path:path.join(profile,'foreign')})}}}}),assert.AssertionError);
+  await fs.writeFile(path.join(directory,'popup.html'),'altered');await assert.rejects(packagedGoogleReadback(context),/resource matches signed package/);
+ }finally{await fs.rm(profile,{recursive:true,force:true});}
+});
+
+test('Google popup observation only reads the real extension runtime and packaged DOM',()=>{
+ const vm=require('node:vm'),{googlePopupReadback}=require('./mouse-665-extensions-smoke.cjs').fixtures;
+ const id='aapbdbdomjkkjkaonfhkkikfgjllcleb',nodes=new Map(['text-input','help','options-link','translate-link'].map(id=>[id,{tagName:id==='text-input'?'INPUT':'A',getAttribute:name=>name==='type'?'text':null,getBoundingClientRect:()=>({x:2,y:3,width:30,height:20}),textContent:id}]));
+ const document={readyState:'complete',body:{className:'gtx-content',innerText:'2024 Google'},getElementById:id=>nodes.get(id)};
+ const result=vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}});
+ assert.equal(result.id,id);assert.equal(result.version,'2.0.18');assert.equal(result.nodes.length,4);assert.equal(result.nodes[0].tag,'INPUT');
+ nodes.delete('help');assert.equal(vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}}).nodes[1].missing,true);
 });

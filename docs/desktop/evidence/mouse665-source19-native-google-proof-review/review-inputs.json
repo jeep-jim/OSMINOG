@@ -1,0 +1,37 @@
+{
+  "source": "75b2753a8c412b31ad28bb965a8fc85394339fae",
+  "tree": "b5478856a6ad33952c56f822294527f72f2e120c",
+  "parent": "cb68b614ff6c17a266053254b8d2359985e32f68",
+  "files": [
+    {
+      "path": "desktop/mouse-665-extensions-smoke.cjs",
+      "bytes": 21910,
+      "sha256": "c93fa6364eb2b4271fa4ee6f703a897782298679c692b938b26d3123779bb059",
+      "gitBlob": "bda9a208dcc1d02308fc612c635ddf3808b544eb"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "bytes": 23136,
+      "sha256": "146bd1934c66a9bbf845082a54dc1fe0480f15aa110d33873113c8283f062274",
+      "gitBlob": "cfc51f2bb04f411b6adcdf49c97818ae0c4bcbfd"
+    },
+    {
+      "path": "tools/mouse665-controls-evidence.py",
+      "bytes": 74818,
+      "sha256": "f38a554b51a49ee3e9a49d0fa521570a127d5d63d84627795afa20704d12f74e",
+      "gitBlob": "ff59b81c69fa761bcb03566a6760ef5f71b9373b"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "bytes": 12727,
+      "sha256": "1f97579d1e876e613e3e16e0f8e85de16046ba29a4c615fa5bce0ed954e7cd59",
+      "gitBlob": "6c7ae6a7878df922fbf83c209da506582698dfe2"
+    },
+    {
+      "path": "tools/test_mouse665_controls_evidence.py",
+      "bytes": 48238,
+      "sha256": "bcb05c1339dbd4e4bf72b6fb586d6b86ec21c01240c6c8e7a2cd7825e46543e5",
+      "gitBlob": "4ae026c8157efd1e8ecb663a69dd3eb605dde955"
+    }
+  ]
+}

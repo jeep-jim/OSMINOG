@@ -123,11 +123,15 @@ async function openPanel(page){if(!await page.locator('#room-tabs-panel').evalua
 async function closePanel(page){if(await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);await settle(page);}
 const row=(page,id)=>page.locator('.room-tab-row[data-tab="'+id+'"]');
 
-async function drawerSurfaceReadback(page){
- const value=await page.evaluate(()=>{const panel=document.querySelector('#room-tabs-panel'),s=getComputedStyle(panel),ordinary=getComputedStyle(document.querySelector('#website-dialog'));return{open:panel.open,theme:document.documentElement.dataset.theme,themeChoice:document.documentElement.dataset.themeChoice,backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,backdropFilter:s.backdropFilter,webkitBackdropFilter:s.getPropertyValue('-webkit-backdrop-filter'),webkitBackdropFilterSupported:CSS.supports('-webkit-backdrop-filter','none'),borderRadius:s.borderRadius,ordinaryDialogBackdrop:ordinary.backdropFilter};});
- assert.equal(value.open,true);assert.equal(value.backgroundImage,'none');assert.equal(value.backdropFilter,'none');assert.equal(value.webkitBackdropFilter,value.webkitBackdropFilterSupported?'none':'');assert.equal(value.borderRadius,'17px');
+async function drawerSurfaceReadback(page,expectedIds){
+ const value=await page.evaluate(()=>{const panel=document.querySelector('#room-tabs-panel'),s=getComputedStyle(panel),ordinary=getComputedStyle(document.querySelector('#website-dialog')),ordinaryButton=getComputedStyle(document.querySelector('#website-dialog button')),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};return{open:panel.open,theme:document.documentElement.dataset.theme,themeChoice:document.documentElement.dataset.themeChoice,backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,backdropFilter:s.backdropFilter,webkitBackdropFilter:s.getPropertyValue('-webkit-backdrop-filter'),webkitBackdropFilterSupported:CSS.supports('-webkit-backdrop-filter','none'),borderRadius:s.borderRadius,ordinaryDialogBackdrop:ordinary.backdropFilter,ordinaryButtonBackdrop:ordinaryButton.backdropFilter,ordinaryButtonWebkitBackdrop:ordinaryButton.getPropertyValue('-webkit-backdrop-filter'),rowIds:[...panel.querySelectorAll('.room-tab-row')].map(row=>row.dataset.tab),
+  controls:{source:'getComputedStyle',selector:'#room-tabs-panel :is(button,select)',webkitBackdropFilterSupported:CSS.supports('-webkit-backdrop-filter','none'),items:[...panel.querySelectorAll('button,select')].map((control,index)=>{const style=getComputedStyle(control);return{index,tagName:control.tagName,id:control.id,rowId:control.closest('.room-tab-row')?.dataset.tab||'',kind:control.id==='room-tabs-close'?'drawer-close':control.dataset.roomView?'view-'+control.dataset.roomView:control.hasAttribute('data-room-tab-open')?'open':control.hasAttribute('data-room-tab-place')?'place':control.hasAttribute('data-room-tab-close')?'close':'',bounds:rect(control),backdropFilter:style.backdropFilter,webkitBackdropFilter:style.getPropertyValue('-webkit-backdrop-filter')};})}};});
+ assert.equal(value.open,true);assert.equal(value.backgroundImage,'none');assert.equal(value.backdropFilter,'none');assert.equal(typeof value.webkitBackdropFilterSupported,'boolean');assert.equal(value.webkitBackdropFilter,value.webkitBackdropFilterSupported?'none':'');assert.equal(value.borderRadius,'17px');assert.equal(value.controls.webkitBackdropFilterSupported,value.webkitBackdropFilterSupported);
  const color=/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(value.backgroundColor);assert.ok(color&&color.slice(1).every(channel=>Number(channel)<=255),'Room drawer stays opaque in the selected appearance');
- assert.equal(value.ordinaryDialogBackdrop,'blur(22px) saturate(1.15)','The opaque drawer override does not remove other dialogs’ material');return value;
+ assert.equal(value.ordinaryDialogBackdrop,'blur(22px) saturate(1.15)','The opaque drawer override does not remove other dialogs’ material');assert.equal(value.ordinaryButtonBackdrop,'blur(14px) saturate(1.15)');assert.equal(value.ordinaryButtonWebkitBackdrop,value.webkitBackdropFilterSupported?'blur(14px) saturate(1.15)':'');
+ assert.deepEqual([...value.rowIds],[...expectedIds],'Every outside tab from the preceding actual model transition has a drawer card');
+ const expected=[['','view-list'],['','view-grid'],['','drawer-close'],...value.rowIds.flatMap(id=>['open','place','close'].map(kind=>[id,kind]))];assert.equal(value.controls.items.length,expected.length);
+ for(const [index,control]of value.controls.items.entries()){assert.equal(control.index,index);assert.equal(control.tagName,'BUTTON');assert.deepEqual([control.rowId,control.kind],expected[index]);assert.equal(control.id,control.kind==='drawer-close'?'room-tabs-close':'');assert.equal(control.backdropFilter,'none');assert.equal(control.webkitBackdropFilter,value.controls.webkitBackdropFilterSupported?'none':'');}return value;
 }
 
 async function drawerScrollReadback(page){
@@ -333,7 +337,9 @@ async function main(){
   record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:14,roomPaneLimit:12});
 
   await page.evaluate(()=>MouseTest.returnToGrid());
+  const drawerBefore=await page.evaluate(capacity.readback);
   await page.locator('#new-tab').click();await count(page,3);
+  const drawerOpened=await page.evaluate(capacity.readback);assert.equal(drawerOpened.classic,'fixture-new-1');assert.deepEqual(drawerOpened.main,[...drawerBefore.main,drawerOpened.classic].sort());assert.deepEqual(drawerOpened.placed,drawerBefore.placed);
   assert.deepEqual(await grid(page),original,'The ordinary plus keeps twelve occupied panes and creates an outside tab');
   assert.equal(await page.locator('#tabstrip .tab-item').count(),15,'The newly opened outside tab stays in the complete single-window header');
   assert.equal(await page.evaluate(()=>MouseTest.model.state.tabs.find(tab=>tab.id===MouseTest.model.classicTabId)?.internal),true);
@@ -341,11 +347,13 @@ async function main(){
   const outside=await page.locator('.pane .page-slot').first().boundingBox();assert.ok(outside);
   await page.mouse.click(outside.x+20,outside.y+20);await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);
   assert.deepEqual(await grid(page),original,'Outside dismissal does not activate or rearrange a page underneath');
-  record('ordinary-new-tab-and-outside-dismissal-preserve-table');
+  const drawerMembership={source:'existing RoomHost and production DesktopBank after the ordinary plus',before:drawerBefore,opened:drawerOpened,afterDismiss:await page.evaluate(capacity.readback),host:{desktopId:host.bank.active,main:host.tabs.filter(tab=>host.bank.members[tab.id]===host.bank.active&&tab.lane!=='side').map(tab=>tab.id).sort(),slots:clone(host.preferences().slots)}};
+  assert.deepEqual(drawerMembership.opened.outside,['fixture-new-1','room-a-extra-1','room-a-extra-3']);assert.deepEqual(drawerMembership.afterDismiss.outside,drawerMembership.opened.outside);assert.deepEqual(drawerMembership.host.main,drawerMembership.opened.main);assert.deepEqual(drawerMembership.host.slots,original.slots);
+  record('ordinary-new-tab-and-outside-dismissal-preserve-table',{drawerMembership});
   const drawerSurfaces=[];
   for(const theme of ['light','dark']){
    await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await openPanel(page);
-   drawerSurfaces.push(await drawerSurfaceReadback(page));await page.evaluate(()=>MouseTest.setTheme('glass'));await settle(page);drawerSurfaces.push(await drawerSurfaceReadback(page));
+   drawerSurfaces.push(await drawerSurfaceReadback(page,drawerMembership.opened.outside));await page.evaluate(()=>MouseTest.setTheme('glass'));await settle(page);drawerSurfaces.push(await drawerSurfaceReadback(page,drawerMembership.opened.outside));
    await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await settle(page);
    const bounds=await page.locator('#room-tabs-panel').boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=1441&&bounds.y>=0&&bounds.y+bounds.height<=961);
    assert.equal(await page.locator('#room-tabs-button').getAttribute('aria-expanded'),'true');
@@ -477,7 +485,7 @@ async function main(){
   assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Windows retains its previous complete tab strip');
   record('macos-only-feature-boundary-windows-tab-strip-preserved');
   assert.deepEqual(errors,[],'Complete shipped shell must not emit uncaught page errors');
-  const summary={schema:1,pass:true,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native macOS elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+  const summary={schema:1,pass:true,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,source:process.env.GITHUB_SHA?{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT}:null,producerSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),limitations:['Native macOS elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html','mouse-613-ui.js','mouse-613.css','mac-workspace-polish.css','browser.css','chrome-glass.css','layout.js','mac-polish.css'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_ROOM_TABS_UI_PASS '+reports.length);
  }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({pass:false,message:error.message,stack:error.stack,errors,reports},null,2)+'\n');throw error;}
  finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

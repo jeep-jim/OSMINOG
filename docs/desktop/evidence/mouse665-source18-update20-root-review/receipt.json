@@ -1,0 +1,49 @@
+{
+  "schema": "mouse665-source18-update20-readonly-review-v1",
+  "decision": "HOLD_ORIGINAL_GATE_UNCHANGED",
+  "reviewer": "/root/native_capture_menu",
+  "baselineSource": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+  "candidateSource": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "comparisonSource": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "evidence": [
+    {
+      "name": "baseline64-callgraph.json",
+      "bytes": 17760,
+      "sha256": "83d60fe3e5623a5aeb05c7dcb171303d27d41f987dbd5079e482eab8a2b6e234"
+    },
+    {
+      "name": "original-comparison.json",
+      "bytes": 14350,
+      "sha256": "038d05456094a432c282007e61aa9c07a510b9a544f92a6b4c5e963cc0a57f86"
+    }
+  ],
+  "confirmed": [
+    "Source18 stops at predecessor-avatar in the actual unchanged published6.0.64 process49407: pending=true, avatar absent, picker present but closed/nonmodal before and lastObserved.",
+    "No native preparation or update clicks, no normal captures, no channel/package fixture requests; a separate failure capture exists. Elapsed29630ms includes startup and existing avatar20s wait.",
+    "Original app log contains Settings document is navigating in mouse:settings-overlay before MOUSE_READY6.0.64. Failure screenshot, inspected directly, shows the ordinary preserved page without the avatar dialog.",
+    "Source17 uses exactly the same pinned predecessor DMG/source/updater and byte-identical update-driver sources; its original modal screenshot, one trusted Skip and completed update path passed.",
+    "Source18 direct replacement64to65 WRITE/READ passed separately and does not replace the failed ordinary update-button gate."
+  ],
+  "baselineControlFlow": [
+    "browser.js431 sets model ready, calls void settingsUI.promptAvatar(), then sets data-mouse-ready. Main370-372 awaits loadURL and that ready marker, not prompt completion.",
+    "settings-panel202-205 sets avatarPrompted before the async state read, passes firstRun:true, and does not reset that latch after failure.",
+    "avatar-picker89-96 awaits overlays.show; on failure it closes local state and reports status without changing profile choice.",
+    "overlays37-44 preserves live pages for the avatar via layoutNow before showModal. layoutNow264-266 awaits settingsOverlay.sync, which invokes mouse:settings-overlay.",
+    "native overlay33-39 rejects opening while navigatingMain; did-finish-load clears that flag at69-72. Renderer failure callback closes Settings and avatar picker."
+  ],
+  "limits": [
+    "Original log lacks the IPC payload, originating renderer request ID and navigation/offer timing; the static error path is compatible with the observed failure but is not proof that the recorded IPC came from that avatar attempt.",
+    "No claim that extra waiting, retry, relaunch, manual Settings or source change would repair the observed run.",
+    "No ASAR mutation, private runtime call, profile flag preseed, additional input, timeout extension, skipped gate or new native execution."
+  ],
+  "ordinaryUIAssessment": {
+    "publicManualRouteExists": "Settings profile choose button calls openAvatar({profile}); it uses firstRun:false.",
+    "cancelIsNotEquivalent": "avatar-picker105 returns hide() for non-first-run Cancel; only first-run cancel calls profile skip-avatar. Manual Cancel leaves avatarChoicePending unchanged.",
+    "selectWouldChangeProfile": "Choosing an avatar calls select-avatar and changes the preserved profile; it cannot substitute for the current no-avatar Skip condition.",
+    "recoveryDecision": "No verified equivalent ordinary-native recovery is established by these originals. Retain strict gate for the already-required Source19 installed run."
+  },
+  "noSuiteRerun": true,
+  "noProductEdits": true,
+  "noAdditionalDownload": true,
+  "noPublicationApproval": true
+}

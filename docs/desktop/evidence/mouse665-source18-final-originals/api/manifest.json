@@ -1,0 +1,31 @@
+{
+  "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "runId": 48056171123,
+  "attempt": 1,
+  "conclusion": "failure",
+  "toolDecodedJSCharacters": 313520,
+  "toolUnicodeCodepoints": 313520,
+  "toolDecodedUTF8Bytes": 313628,
+  "files": [
+    {
+      "path": "artifacts.json",
+      "bytes": 5101,
+      "sha256": "adf1ec92e33ae87997f274019a6ea1d92bac132e95fe0683e5523b1be56e65af"
+    },
+    {
+      "path": "jobs.json",
+      "bytes": 11881,
+      "sha256": "641ae64203eccfd1edcd53fc4df8dd785ce012536010d903e8d7b2c64f69e9a2"
+    },
+    {
+      "path": "native-job.log",
+      "bytes": 313628,
+      "sha256": "78eaa1a0792007334697aab7efea9b5914b17198169dc07dfa6dbac7d2c7f316"
+    },
+    {
+      "path": "run.json",
+      "bytes": 12687,
+      "sha256": "780abbc6078e240959c0b86fa02b4c7e8c779cbe3721d2ac6104ea7893bf5310"
+    }
+  ]
+}

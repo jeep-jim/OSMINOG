@@ -1,0 +1,380 @@
+diff --git a/desktop/mouse-665-extensions-smoke.cjs b/desktop/mouse-665-extensions-smoke.cjs
+index d28c1a295329a007148e8a3d4182cff32f90115b..bda9a208dcc1d02308fc612c635ddf3808b544eb 100644
+--- a/desktop/mouse-665-extensions-smoke.cjs
++++ b/desktop/mouse-665-extensions-smoke.cjs
+@@ -2,2 +2,3 @@
+-// Hermetic installed-Mac acceptance. A generated unpacked extension exercises
+-// the real persistent-session manager and native UI actions. The two native
++// Installed-Mac acceptance of the signed packaged Google Translate default and
++// the generated unpacked extension's persistent-session/native UI lifecycle.
++// The two native
+@@ -14 +15 @@ function extensionReadback(id){
+- return{theme:document.documentElement.dataset.theme,open:modal.open,dialog:rect(modal),row:row?{state:row.dataset.state,rect:rect(row),heading:rect(heading),name:{text:name?.textContent,rect:rect(name)},detail:row.querySelector('.mouse-extension-detail')?.textContent,image:image(row),actions:rect(actions),controls:[...actions.querySelectorAll('button')].map(button=>({text:button.textContent,action:button.dataset.action||'',disabled:button.disabled,rect:rect(button)}))}:null,pin:pin?{rect:rect(pin),title:pin.title,image:image(pin)}:null};
++ return{theme:document.documentElement.dataset.theme,open:modal.open,dialog:rect(modal),list:rect(document.querySelector('#mouse-extensions-list')),row:row?{id:row.dataset.id,state:row.dataset.state,rect:rect(row),heading:rect(heading),name:{text:name?.textContent,rect:rect(name)},detail:row.querySelector('.mouse-extension-detail')?.textContent,image:image(row),actions:rect(actions),controls:[...actions.querySelectorAll('button')].map(button=>({text:button.textContent,action:button.dataset.action||'',disabled:button.disabled,rect:rect(button)}))}:null,pin:pin?{id:pin.dataset.id,rect:rect(pin),title:pin.title,image:image(pin)}:null};
+@@ -40,0 +42,35 @@ function retainExtensionPage(page,desk){
++async function packagedGoogleReadback({app,browser,extensions}){
++ const {GOOGLE_TRANSLATE:expected,readPackagedGoogleTranslate}=require('./mouse-extension-defaults.cjs');
++ const crx=await readPackagedGoogleTranslate(),files=require('./mouse-extension-crx.cjs').runtimeFiles(crx);
++ const collection=extensions.state(),entry=collection.find(value=>value.id===expected.id);
++ assert.equal(collection.length,1,'The cold owned profile contains only its packaged default before unpacked installation');
++ assert.ok(entry);assert.equal(entry.source,'chrome-web-store');assert.equal(entry.version,expected.version);
++ assert.equal(entry.enabled,true);assert.equal(entry.pinned,true);assert.equal(entry.actionPopup,true);assert.equal(entry.browserAction,true);assert.equal(entry.error,undefined);
++ const signed=extensions.storeEvidence(expected.id),loaded=extensions.getStoreExtension(expected.id),actual=browser.session.extensions.getExtension(expected.id);
++ assert.ok(loaded&&actual,'The default is loaded in the actual normal persistent session');
++ assert.equal(extensions.chromiumId(expected.id),expected.id);assert.equal(loaded.id,expected.id);assert.equal(actual.id,expected.id);
++ assert.equal(actual.version,expected.version);assert.equal(actual.manifest.version,expected.version);assert.equal(actual.manifest.action.default_popup,'popup.html');
++ const root=path.join(app.getPath('userData'),'mouse-local-extensions','web-store');
++ const registry=JSON.parse(await fs.readFile(path.join(root,'registry.json'),'utf8')),saved=registry.find(value=>value.id===expected.id);
++ assert.ok(saved);assert.match(saved.package,/^[a-f0-9-]{36}$/);assert.equal(saved.enabled,true);assert.equal(saved.pinned,true);assert.equal(saved.crxSha256,expected.sha256);
++ const directory=path.join(root,'packages',saved.package,'extension');assert.equal(path.resolve(actual.path),directory);assert.equal(path.resolve(loaded.path),directory);
++ const installed=await fs.readFile(path.join(path.dirname(directory),'extension.crx'));
++ assert.equal(installed.length,expected.bytes);assert.equal(sha(installed),expected.sha256);
++ const marker=JSON.parse(await fs.readFile(path.join(root,'defaults-v1.json'),'utf8'));assert.deepEqual(marker,{schema:1,googleTranslate:expected.id});
++ for(const key of ['format','extensionId','bytes','sha256','developerVerified','publisherVerified'])assert.deepEqual(signed[key],crx.evidence[key]);
++ assert.equal(signed.version,expected.version);assert.equal(signed.installedFilesVerified,files.size);
++ const resources=[];for(const name of ['icons/32.png','popup.html','popup_compiled.js']){
++  const bytes=await fs.readFile(path.join(directory,...name.split('/')));assert.ok(bytes.equals(files.get(name)),'Actual installed resource matches signed package: '+name);
++  resources.push({name,bytes:bytes.length,sha256:sha(bytes)});
++ }
++ assert.equal(entry.icon,'data:image/png;base64,'+files.get('icons/32.png').toString('base64'));
++ return{scope:'packaged-default-google-translate',fixtureOnly:false,translationVerified:false,liveStoreDownloadVerified:false,
++  id:expected.id,version:expected.version,collectionBefore:collection,entry,profile:app.getPath('userData'),registry,marker,signed,
++  packaged:{path:'mouse/extension-defaults/google-translate.crx',...crx.evidence},installedPackage:{bytes:installed.length,sha256:sha(installed)},resources,
++  session:{id:actual.id,version:actual.version,manifestVersion:actual.manifest.version,popup:actual.manifest.action.default_popup,path:actual.path,chromiumId:extensions.chromiumId(expected.id)},cards:[]};
++}
++function googlePopupReadback(){
++ const names=['text-input','help','options-link','translate-link'],rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
++ return{url:location.href,timeOrigin:performance.timeOrigin,readyState:document.readyState,id:chrome.runtime.id,version:chrome.runtime.getManifest().version,
++  bodyClass:document.body.className,bodyText:document.body.innerText.slice(0,4000),nodes:names.map(id=>{const node=document.getElementById(id);return node?{id,tag:node.tagName,href:node.getAttribute('href'),type:node.getAttribute('type'),rect:rect(node),text:node.textContent.slice(0,500)}:{id,missing:true};})};
++}
+@@ -45 +81 @@ module.exports=async function extensions64(ctx){
+- const output=facts.extensions64={fixtureOnly:true,chromeWebStoreVerified:false,physicalUserDeviceVerified:false,version:app.getVersion(),pid:process.pid,dialogResponses:'Fixture-supplied folder and consent; native clicks drive all manager actions',dialogs:[],inputs:[],cards:[],captures:[],passed:false};
++ const output=facts.extensions64={fixtureOnly:false,unpackedFixture:true,chromeWebStoreVerified:false,physicalUserDeviceVerified:false,version:app.getVersion(),pid:process.pid,dialogResponses:'Fixture-supplied folder and consent; native clicks drive all manager actions',dialogs:[],inputs:[],cards:[],captures:[],passed:false};
+@@ -55 +91 @@ module.exports=async function extensions64(ctx){
+- let folder,id,originalDialogs;
++ let folder,id,originalDialogs,googlePopup;
+@@ -74,0 +111,2 @@ module.exports=async function extensions64(ctx){
++  await until(()=>extensions.state().some(entry=>entry.id==='aapbdbdomjkkjkaonfhkkikfgjllcleb'&&entry.enabled),'packaged Google Translate restored');
++  const google=output.defaultGoogle=await packagedGoogleReadback({app,browser,extensions});
+@@ -91 +129,3 @@ module.exports=async function extensions64(ctx){
+-   const value=await read(id);assertCard(value,{id,name,icon:expectedIcon});output.cards.push(value);output.captures.push(await capture('mouse-665-extensions-'+theme+'.png',{meta:{kind:'owned-extension-card',theme,id}}));
++   const value=await read(id);assertCard(value,{id,name,icon:expectedIcon});output.cards.push(value);
++   const actualGoogle=await read(google.id);assertCard(actualGoogle,google.entry);assert.equal(actualGoogle.row.state,'enabled');google.cards.push(actualGoogle);
++   output.captures.push(await capture('mouse-665-extensions-'+theme+'.png',{meta:{kind:'owned-extension-card',theme,id}}));
+@@ -95,0 +136 @@ module.exports=async function extensions64(ctx){
++  google.pin=await read(google.id);assert.equal(google.pin.pin.id,google.id);assert.equal(google.pin.pin.title,google.entry.name);assert.equal(google.pin.pin.image.src,google.entry.icon);assert.equal(google.pin.pin.image.complete,true);
+@@ -96,0 +138,13 @@ module.exports=async function extensions64(ctx){
++  // Observe the real browser-action popup. Google is never substituted by the
++  // unpacked fixture or opened through a synthetic managed-tab navigation.
++  const {BrowserWindow}=require('electron'),previousWindows=new Set(BrowserWindow.getAllWindows().map(window=>window.id));
++  const openInput=await input('.mouse-extension-pin[data-id="'+google.id+'"]');
++  await until(()=>{googlePopup=BrowserWindow.getAllWindows().find(window=>!previousWindows.has(window.id)&&window.getParentWindow()===win&&window.webContents.session===browser.session&&window.webContents.getURL()==='chrome-extension://'+google.id+'/popup.html');return googlePopup&&!googlePopup.isDestroyed()&&googlePopup.isVisible()&&!googlePopup.webContents.isLoading();},'genuine Google browser-action popup');
++  const popupContents=googlePopup.webContents,windowId=googlePopup.id,webContentsId=popupContents.id;
++  const dom=await popupContents.executeJavaScript('('+googlePopupReadback.toString()+')()');
++  assert.equal(dom.id,google.id);assert.equal(dom.version,google.version);assert.equal(dom.url,'chrome-extension://'+google.id+'/popup.html');assert.ok(['interactive','complete'].includes(dom.readyState));assert.ok(dom.nodes.every(node=>!node.missing));
++  google.popup={openInput,pid:process.pid,windowId,parentWindowId:win.id,ownerWebContentsId:win.webContents.id,webContentsId,sessionMatches:true,visible:googlePopup.isVisible(),bounds:googlePopup.getBounds(),dom};
++  google.popup.closeInput=await input('#mouse-extensions-button');await until(modalOpen,'ordinary manager click returns from Google popup');
++  await until(()=>googlePopup.isDestroyed()&&popupContents.isDestroyed(),'ordinary owner focus destroys Google popup');
++  google.popup.cleanup={windowId,webContentsId,windowDestroyed:googlePopup.isDestroyed(),webContentsDestroyed:popupContents.isDestroyed(),registered:BrowserWindow.getAllWindows().some(window=>window.id===windowId)};
++  await close();googlePopup=null;
+@@ -105,0 +160,2 @@ module.exports=async function extensions64(ctx){
++  google.collectionAfter=extensions.state();assert.deepEqual(google.collectionAfter,google.collectionBefore,'The real default survives the entire unpacked fixture lifecycle unchanged');
++  google.registryAfter=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'mouse-local-extensions','web-store','registry.json'),'utf8'));assert.deepEqual(google.registryAfter,google.registry);
+@@ -107,0 +164 @@ module.exports=async function extensions64(ctx){
++  if(googlePopup&&!googlePopup.isDestroyed())googlePopup.close();
+@@ -123 +180 @@ module.exports=async function extensions64(ctx){
+-module.exports.fixtures={extensionReadback,assertCard,extensionLayout,retainExtensionPage};
++module.exports.fixtures={extensionReadback,assertCard,extensionLayout,retainExtensionPage,packagedGoogleReadback,googlePopupReadback};
+diff --git a/desktop/mouse-extensions-ui.test.cjs b/desktop/mouse-extensions-ui.test.cjs
+index f5a590b69f9fe67babf9810179e4b38c3217a34a..cfc51f2bb04f411b6adcdf49c97818ae0c4bcbfd 100644
+--- a/desktop/mouse-extensions-ui.test.cjs
++++ b/desktop/mouse-extensions-ui.test.cjs
+@@ -210,0 +211,37 @@ test('a missing extension view getter alone never proves destruction of its reta
++
++test('installed default proof binds the signed packaged bytes to the actual persistent-session identity',async()=>{
++ // A portable helper regression, never an installed native acceptance receipt.
++ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
++ const {packagedGoogleReadback}=require('./mouse-665-extensions-smoke.cjs').fixtures;
++ const {GOOGLE_TRANSLATE:g,readPackagedGoogleTranslate}=require('./mouse-extension-defaults.cjs');
++ const crx=await readPackagedGoogleTranslate(),files=require('./mouse-extension-crx.cjs').runtimeFiles(crx);
++ const profile=await fs.mkdtemp(path.join(os.tmpdir(),'mouse665-default-proof-'));
++ try{
++  const registry=[{id:g.id,package:'01234567-89ab-cdef-0123-456789abcdef',crxSha256:g.sha256,version:g.version,enabled:true,pinned:true}];
++  const root=path.join(profile,'mouse-local-extensions','web-store'),directory=path.join(root,'packages',registry[0].package,'extension');
++  await fs.mkdir(path.join(directory,'icons'),{recursive:true});
++  await fs.writeFile(path.join(root,'registry.json'),JSON.stringify(registry));await fs.writeFile(path.join(root,'defaults-v1.json'),JSON.stringify({schema:1,googleTranslate:g.id}));
++  await fs.writeFile(path.join(path.dirname(directory),'extension.crx'),crx.bytes);
++  for(const name of ['icons/32.png','popup.html','popup_compiled.js'])await fs.writeFile(path.join(directory,...name.split('/')),files.get(name));
++  const entry={id:g.id,name:'Google Translate',version:g.version,source:'chrome-web-store',enabled:true,pinned:true,actionPopup:true,browserAction:true,icon:'data:image/png;base64,'+files.get('icons/32.png').toString('base64')};
++  const actual={id:g.id,path:directory,version:g.version,manifest:JSON.parse(files.get('manifest.json').toString())};
++  const evidence={...crx.evidence,version:g.version,installedFilesVerified:files.size};
++  const extensions={state:()=>[structuredClone(entry)],storeEvidence:()=>structuredClone(evidence),getStoreExtension:()=>actual,chromiumId:()=>g.id};
++  const context={app:{getPath:key=>{assert.equal(key,'userData');return profile;}},browser:{session:{extensions:{getExtension:id=>{assert.equal(id,g.id);return actual;}}}},extensions};
++  const result=await packagedGoogleReadback(context);assert.equal(result.session.id,g.id);assert.equal(result.resources.length,3);assert.equal(result.translationVerified,false);
++  for(const changes of [{state:()=>[]},{state:()=>[{...entry,pinned:false}]},{chromiumId:()=> 'b'.repeat(32)},
++   {storeEvidence:()=>({...evidence,publisherVerified:false})},{getStoreExtension:()=>undefined}])
++   await assert.rejects(packagedGoogleReadback({...context,extensions:{...extensions,...changes}}),assert.AssertionError);
++  await assert.rejects(packagedGoogleReadback({...context,browser:{session:{extensions:{getExtension:()=>({...actual,path:path.join(profile,'foreign')})}}}}),assert.AssertionError);
++  await fs.writeFile(path.join(directory,'popup.html'),'altered');await assert.rejects(packagedGoogleReadback(context),/resource matches signed package/);
++ }finally{await fs.rm(profile,{recursive:true,force:true});}
++});
++
++test('Google popup observation only reads the real extension runtime and packaged DOM',()=>{
++ const vm=require('node:vm'),{googlePopupReadback}=require('./mouse-665-extensions-smoke.cjs').fixtures;
++ const id='aapbdbdomjkkjkaonfhkkikfgjllcleb',nodes=new Map(['text-input','help','options-link','translate-link'].map(id=>[id,{tagName:id==='text-input'?'INPUT':'A',getAttribute:name=>name==='type'?'text':null,getBoundingClientRect:()=>({x:2,y:3,width:30,height:20}),textContent:id}]));
++ const document={readyState:'complete',body:{className:'gtx-content',innerText:'2024 Google'},getElementById:id=>nodes.get(id)};
++ const result=vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}});
++ assert.equal(result.id,id);assert.equal(result.version,'2.0.18');assert.equal(result.nodes.length,4);assert.equal(result.nodes[0].tag,'INPUT');
++ nodes.delete('help');assert.equal(vm.runInNewContext('('+googlePopupReadback.toString()+')()',{document,location:{href:'chrome-extension://'+id+'/popup.html'},performance:{timeOrigin:123456},chrome:{runtime:{id,getManifest:()=>({version:'2.0.18'})}}}).nodes[1].missing,true);
++});
+diff --git a/tools/mouse665-controls-evidence.py b/tools/mouse665-controls-evidence.py
+index 68ec29aad8fee20b03bccbf4588e39bcd858b7c6..ff59b81c69fa761bcb03566a6760ef5f71b9373b 100644
+--- a/tools/mouse665-controls-evidence.py
++++ b/tools/mouse665-controls-evidence.py
+@@ -13,0 +14 @@ import importlib.util
++import io
+@@ -16 +17 @@ import math
+-from pathlib import Path
++from pathlib import Path, PurePosixPath
+@@ -17,0 +19,2 @@ import re
++import subprocess
++import zipfile
+@@ -725,0 +729,124 @@ def validate_extension_workspace(extension):
++def packaged_google_source():
++    """Read the exact source asset and use the existing independent CRX3 reader."""
++    ident, version = 'aapbdbdomjkkjkaonfhkkikfgjllcleb', '2.0.18'
++    raw = (Path(__file__).resolve().parents[1] / 'desktop/mouse/extension-defaults/google-translate.crx').read_bytes()
++    need(len(raw) == 1156366 and hashlib.sha256(raw).hexdigest() == 'f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd',
++         'packaged default Google source bytes differ')
++    checked = subprocess.run(['node', str(Path(__file__).with_name('mouse-638-crx-proof.cjs')), '--id', ident],
++                             input=raw, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, check=False)
++    need(checked.returncode == 0, 'independent packaged Google CRX3 signatures failed')
++    signed = json.loads(checked.stdout)
++    need(signed.get('id') == ident and signed.get('developerVerified') is True and signed.get('publisherVerified') is True,
++         'packaged Google developer/publisher signatures missing')
++    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
++        manifest = json.loads(archive.read('manifest.json'))
++        need(manifest.get('version') == version and manifest.get('action', {}).get('default_popup') == 'popup.html', 'packaged Google manifest differs')
++        name = json.loads(archive.read('_locales/en/messages.json'))[manifest['name'][6:-2]]['message']
++        files = {name: archive.read(name) for name in ('icons/32.png', 'popup.html', 'popup_compiled.js')}
++        count = len([name for name in archive.namelist() if not name.endswith('/') and name != '_metadata/verified_contents.json'])
++    return {'id': ident, 'version': version, 'name': name, 'signed': signed, 'files': files, 'count': count}
++
++
++def verify_default_google(value, extension, parent, image):
++    source = packaged_google_source()
++    ident, version, signed = source['id'], source['version'], source['signed']
++    exact = lambda left, right: json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
++    need(type(value) is dict and value.get('scope') == 'packaged-default-google-translate' and value.get('fixtureOnly') is False
++         and value.get('translationVerified') is False and value.get('liveStoreDownloadVerified') is False
++         and value.get('id') == ident and value.get('version') == version, 'actual packaged Google default proof missing or overclaims compatibility')
++    expected = {'format': 'CRX3', 'extensionId': ident, 'bytes': signed['bytes'], 'sha256': signed['sha256'],
++                'developerVerified': True, 'publisherVerified': True}
++    for key in ('packaged', 'signed'):
++        row = value.get(key, {})
++        need(all(row.get(name) == item and type(row.get(name)) is type(item) for name, item in expected.items()), 'Google '+key+' is not the signed packaged archive')
++        need(exact(row.get('proofs'), [{**proof, 'verified': True} for proof in signed['proofs']]), 'Google actual signature proofs differ from independent source verification')
++    need(value['packaged'].get('path') == 'mouse/extension-defaults/google-translate.crx'
++         and value.get('installedPackage') == {key: signed[key] for key in ('bytes', 'sha256')}
++         and value['signed'].get('version') == version and type(value['signed'].get('installedFilesVerified')) is int
++         and value['signed']['installedFilesVerified'] == source['count'], 'Google installed package or verified extraction differs')
++    need(value.get('resources') == [{'name': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()} for name, raw in source['files'].items()],
++         'Google installed popup/icon resources differ from signed source')
++    before, after, entry = value.get('collectionBefore'), value.get('collectionAfter'), value.get('entry', {})
++    need(type(before) is list and len(before) == 1 and exact(before, after) and exact(before[0], entry) and entry.get('id') == ident
++         and entry.get('version') == version and entry.get('name') == source['name'] and entry.get('source') == 'chrome-web-store'
++         and all(entry.get(key) is True for key in ('enabled', 'pinned', 'actionPopup', 'browserAction')) and not entry.get('error'),
++         'cold Google default absent, disabled, unpinned or altered by fixture cleanup')
++    icon_raw = source['files']['icons/32.png']
++    icon_src = 'data:image/png;base64,' + base64.b64encode(icon_raw).decode()
++    need(entry.get('icon') == icon_src and value.get('marker') == {'schema': 1, 'googleTranslate': ident}
++         and type(value['marker']['schema']) is int, 'packaged Google icon or one-time marker differs')
++    registry = value.get('registry')
++    need(type(registry) is list and len(registry) == 1 and exact(registry, value.get('registryAfter')), 'Google persistent registry changed')
++    saved = registry[0]
++    need(saved.get('id') == ident and saved.get('version') == version and saved.get('enabled') is True and saved.get('pinned') is True
++         and saved.get('crxSha256') == signed['sha256'] and re.fullmatch(r'[a-f0-9-]{36}', saved.get('package', '')), 'Google persistent entry differs')
++    profile, session = value.get('profile'), value.get('session', {})
++    need(type(profile) is str and PurePosixPath(profile).is_absolute(), 'Google isolated profile path missing')
++    expected_path = PurePosixPath(profile) / 'mouse-local-extensions/web-store/packages' / saved['package'] / 'extension'
++    need(session.get('id') == session.get('chromiumId') == ident and session.get('version') == session.get('manifestVersion') == version
++         and session.get('popup') == 'popup.html' and PurePosixPath(session.get('path', '')) == expected_path, 'Google actual persistent-session identity/path differs')
++
++    def inside(outer, inner):
++        outer, inner = rect(outer), rect(inner)
++        return inner['x'] >= outer['x']-1 and inner['y'] >= outer['y']-1 and inner['x']+inner['width'] <= outer['x']+outer['width']+1 and inner['y']+inner['height'] <= outer['y']+outer['height']+1
++
++    def visible_icon(record, capture, minimum):
++        need(type(record) is dict and record.get('complete') is True and record.get('src') == icon_src
++             and type(record.get('width')) is int and record['width'] == 32 and type(record.get('height')) is int and record['height'] == 32,
++             'Google native UI icon did not decode from the actual package')
++        box = rect(record.get('rect'));need(box['width'] >= minimum and box['height'] >= minimum, 'Google native icon collapsed')
++        actual, canonical = image(capture), pixels.decode_png(icon_raw)
++        map_css(actual, capture, box)  # Retain the same strict on-screen geometry gate.
++        bounds, content, zoom = rect(capture['bounds']), rect(capture['contentBounds']), capture['shellZoom']
++        sx, sy = actual['width']/bounds['width'], actual['height']/bounds['height']
++        # Three opaque interiors selected from the signed 32px icon, before any
++        # capture: two blue regions and the grey sheet. Same 12-level tolerance.
++        for u, v in ((.25, .15), (.81, .25), (.30, .70)):
++            x = math.floor((content['x']-bounds['x']+(box['x']+box['width']*u)*zoom)*sx)
++            y = math.floor((content['y']-bounds['y']+(box['y']+box['height']*v)*zoom)*sy)
++            a, b = sample(actual, x, y), sample(canonical, int(32*u), int(32*v))
++            need(a[3] >= 250 and b[3] == 255 and all(abs(a[c]-b[c]) <= 12 for c in range(3)), 'signed Google icon pixels absent/inverted in native capture')
++
++    cards = value.get('cards', [])
++    need(type(cards) is list and [card.get('theme') for card in cards] == ['dark', 'light'], 'Google actual cards in both themes missing')
++    for card, capture in zip(cards, extension['captures']):
++        row = card.get('row', {})
++        need(card.get('open') is True and row.get('id') == ident and row.get('state') == 'enabled' and row.get('name', {}).get('text') == source['name']
++             and row['name']['rect']['width'] >= 100 and row['name']['rect']['height'] >= 12
++             and row['actions']['y'] >= row['heading']['y']+row['heading']['height']-1
++             and inside(card.get('dialog'), row.get('rect')) and inside(card.get('list'), row.get('rect')), 'Google card identity is clipped, missing or below its controls')
++        controls = row.get('controls', [])
++        need({'activate', 'set-enabled', 'set-pinned', 'remove', 'open-store'} <= {button.get('action') for button in controls}
++             and all(button.get('disabled') is False and rect(button['rect'])['height'] >= 28 and inside(row['rect'], button['rect']) for button in controls),
++             'Google actual card controls missing or clipped')
++        visible_icon(row.get('image'), capture, 24)
++    pin = value.get('pin', {}).get('pin', {})
++    need(pin.get('id') == ident and pin.get('title') == source['name'], 'Google pinned action identity missing')
++    visible_icon(pin.get('image'), extension['pinCapture'], 16)
++    popup, workspace = value.get('popup', {}), extension['workspaceBefore']
++    for key in ('windowId', 'parentWindowId', 'ownerWebContentsId', 'webContentsId'):
++        need(type(popup.get(key)) is int and popup[key] > 0, 'Google actual popup identity missing')
++    need(popup['windowId'] != popup['parentWindowId'] and popup['webContentsId'] != popup['ownerWebContentsId']
++         and popup['webContentsId'] not in {page['webContentsId'] for page in workspace['pages']}
++         and popup.get('pid') == parent['pid'] and popup.get('sessionMatches') is True and popup.get('visible') is True, 'Google popup owner/session differs')
++    rect(popup.get('bounds'))
++    dom = popup.get('dom', {})
++    need(dom.get('url') == 'chrome-extension://'+ident+'/popup.html' and dom.get('id') == ident and dom.get('version') == version
++         and dom.get('readyState') in ('interactive', 'complete') and finite(dom.get('timeOrigin')) and dom['timeOrigin'] > 0
++         and 'gtx-content' in dom.get('bodyClass', '').split() and 'Google' in dom.get('bodyText', ''), 'Google genuine popup DOM/runtime identity differs')
++    nodes = dom.get('nodes', [])
++    need([node.get('id') for node in nodes] == ['text-input', 'help', 'options-link', 'translate-link'] and not any(node.get('missing') for node in nodes)
++         and nodes[0].get('tag') == 'INPUT' and nodes[0].get('type') == 'text' and all(node.get('tag') == 'A' for node in nodes[1:])
++         and re.fullmatch(r'https://support\.google\.com/chrome/answer/173424(?:\?hl=[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*)?', nodes[1].get('href', ''))
++         and nodes[3].get('href') == 'https://translate.google.com/?source=gtx', 'Google popup is not its actual packaged UI')
++    for key, selector in (('openInput', '.mouse-extension-pin[data-id="'+ident+'"]'), ('closeInput', '#mouse-extensions-button')):
++        event = popup.get(key)
++        need(type(event) is dict and event.get('selector') == selector and event.get('webContentsId') == popup['ownerWebContentsId']
++             and event in extension['inputs'] and event in parent['nativeInputs'], 'Google popup has no bound actual native open/close action')
++        native_input(event, parent['pid'])
++    need(exact(popup.get('cleanup'), {'windowId': popup['windowId'], 'webContentsId': popup['webContentsId'],
++                                    'windowDestroyed': True, 'webContentsDestroyed': True, 'registered': False}), 'Google owned popup survived ordinary owner focus')
++    return {'id': ident, 'version': version, 'sha256': signed['sha256'], 'packagedSignedDefault': True, 'actualSession': True,
++            'iconThemes': 2, 'pinnedIcon': True, 'genuinePopupDOM': True, 'unchanged': True, 'translationVerified': False, 'liveStoreDownloadVerified': False}
++
++
+@@ -727 +854 @@ def verify_extensions(extension, parent, image):
+-    need(type(extension) is dict and extension.get('passed') is True and extension.get('fixtureOnly') is True
++    need(type(extension) is dict and extension.get('passed') is True and extension.get('fixtureOnly') is False and extension.get('unpackedFixture') is True
+@@ -776,0 +904 @@ def verify_extensions(extension, parent, image):
++    google = verify_default_google(extension.get('defaultGoogle'), extension, parent, image)
+@@ -778 +906 @@ def verify_extensions(extension, parent, image):
+-            'realPageExecutions': 2, 'removed': True, 'chromeWebStoreVerified': False}
++            'realPageExecutions': 2, 'removed': True, 'chromeWebStoreVerified': False, 'packagedGoogleTranslate': google}
+diff --git a/tools/mouse665-macos-native.py b/tools/mouse665-macos-native.py
+index 1b105ecfd78d3f51b4b8d4f3420882aa87e7949d..6c7ae6a7878df922fbf83c209da506582698dfe2 100644
+--- a/tools/mouse665-macos-native.py
++++ b/tools/mouse665-macos-native.py
+@@ -117,0 +118,2 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
++base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/mouse-638-crx-proof.cjs']))
++
+diff --git a/tools/test_mouse665_controls_evidence.py b/tools/test_mouse665_controls_evidence.py
+index 461255913145104599e786eca29c6e5bcfa15688..4ae026c8157efd1e8ecb663a69dd3eb605dde955 100644
+--- a/tools/test_mouse665_controls_evidence.py
++++ b/tools/test_mouse665_controls_evidence.py
+@@ -2,0 +3 @@
++import base64
+@@ -12,0 +14,92 @@ spec.loader.exec_module(reader)
++def google_default_case(module=reader, platform='darwin'):
++    """Synthetic reader inputs using the real signed icon; never native proof."""
++    source = module.packaged_google_source();ident, signed = source['id'], source['signed']
++    icon = source['files']['icons/32.png'];icon_src = 'data:image/png;base64,'+base64.b64encode(icon).decode()
++    entry = {'id': ident, 'name': source['name'], 'version': source['version'], 'source': 'chrome-web-store',
++             'enabled': True, 'pinned': True, 'actionPopup': True, 'browserAction': True, 'icon': icon_src}
++    saved = {'id': ident, 'version': source['version'], 'enabled': True, 'pinned': True,
++             'package': '01234567-89ab-cdef-0123-456789abcdef', 'crxSha256': signed['sha256']}
++    evidence = {key: signed[key] for key in ('format', 'bytes', 'sha256', 'developerVerified', 'publisherVerified')}
++    evidence.update(extensionId=ident, proofs=[{**proof, 'verified': True} for proof in signed['proofs']])
++    profile = '/tmp/owned-profile' if platform == 'darwin' else 'C:\\owned\\profile'
++    path_type = module.PurePosixPath if platform == 'darwin' else module.PureWindowsPath
++    root = path_type(profile) / 'mouse-local-extensions/web-store/packages' / saved['package'] / 'extension'
++    value = {'scope': 'packaged-default-google-translate', 'fixtureOnly': False, 'translationVerified': False, 'liveStoreDownloadVerified': False,
++             'id': ident, 'version': source['version'], 'entry': entry, 'collectionBefore': [entry], 'collectionAfter': [copy.deepcopy(entry)],
++             'profile': profile, 'marker': {'schema': 1, 'googleTranslate': ident}, 'registry': [saved], 'registryAfter': [copy.deepcopy(saved)],
++             'packaged': {**evidence, 'path': 'mouse/extension-defaults/google-translate.crx'},
++             'signed': {**evidence, 'version': source['version'], 'installedFilesVerified': source['count']},
++             'installedPackage': {key: signed[key] for key in ('bytes', 'sha256')},
++             'resources': [{'name': name, 'bytes': len(raw), 'sha256': module.hashlib.sha256(raw).hexdigest()} for name, raw in source['files'].items()],
++             'session': {'id': ident, 'chromiumId': ident, 'version': source['version'], 'manifestVersion': source['version'], 'popup': 'popup.html', 'path': str(root)}, 'cards': []}
++    images = {};extension = {'captures': [], 'inputs': [], 'workspaceBefore': {'pages': [{'webContentsId': 3}]}}
++    parent = {'pid': 1234, 'nativeInputs': []}
++    def box(x, y, w, h):
++        return {'x': x, 'y': y, 'width': w, 'height': h}
++    def image_record(area):
++        return {'src': icon_src, 'complete': True, 'width': 32, 'height': 32, 'rect': area}
++    canonical = module.pixels.decode_png(icon)
++    def shot(name, area, dark=False):
++        width, height = 800, 600;back = (24, 32, 44) if dark else (240, 244, 250)
++        pixels = bytearray(bytes((*back, 255))*(width*height))
++        for y in range(area['height']):
++            for x in range(area['width']):
++                color = module.sample(canonical, int((x+.5)*32/area['width']), int((y+.5)*32/area['height']))
++                rgba = [round(color[c]*color[3]/255+back[c]*(1-color[3]/255)) for c in range(3)]+[255]
++                offset = ((area['y']+y)*width+area['x']+x)*4;pixels[offset:offset+4] = bytes(rgba)
++        images[name] = {'width': width, 'height': height, 'data': bytes(pixels)}
++        return {'name': name, 'bounds': box(0, 0, width, height), 'contentBounds': box(0, 0, width, height), 'shellZoom': 1}
++    for theme in ('dark', 'light'):
++        area = box(128, 260, 28, 28)
++        controls = [{'action': action, 'disabled': False, 'rect': box(128+i*80, 320, 76, 30)}
++                    for i, action in enumerate(('activate', 'set-enabled', 'set-pinned', 'remove', 'open-store'))]
++        value['cards'].append({'theme': theme, 'open': True, 'dialog': box(100, 40, 550, 450), 'list': box(114, 160, 520, 280),
++                              'row': {'id': ident, 'state': 'enabled', 'rect': box(114, 246, 520, 120),
++                                      'name': {'text': source['name'], 'rect': box(170, 260, 390, 20)},
++                                      'heading': box(128, 260, 492, 40), 'actions': box(128, 320, 492, 30),
++                                      'controls': controls, 'image': image_record(area)}})
++        extension['captures'].append(shot('extensions-'+theme+'.png', area, theme == 'dark'))
++    area = box(740, 560, 16, 16);value['pin'] = {'pin': {'id': ident, 'title': source['name'], 'image': image_record(area)}}
++    extension['pinCapture'] = shot('extensions-pinned.png', area)
++    def click(selector):
++        row = {'source': 'CGEvent' if platform == 'darwin' else 'User32', 'pid': 1234, 'posted': True, 'webContentsId': 2,
++               'selector': selector, 'point': {'x': 740, 'y': 560}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
++        parent['nativeInputs'].append(row);extension['inputs'].append(row);return row
++    nodes = [{'id': 'text-input', 'tag': 'INPUT', 'type': 'text'}, {'id': 'help', 'tag': 'A', 'href': 'https://support.google.com/chrome/answer/173424?hl=en'},
++             {'id': 'options-link', 'tag': 'A'}, {'id': 'translate-link', 'tag': 'A', 'href': 'https://translate.google.com/?source=gtx'}]
++    value['popup'] = {'pid': 1234, 'windowId': 2, 'parentWindowId': 1, 'ownerWebContentsId': 2, 'webContentsId': 10,
++                      'sessionMatches': True, 'visible': True, 'bounds': box(400, 300, 280, 180),
++                      'dom': {'id': ident, 'url': 'chrome-extension://'+ident+'/popup.html', 'version': source['version'],
++                              'timeOrigin': 1000000, 'readyState': 'complete', 'bodyClass': 'gtx-content', 'bodyText': '2024 Google', 'nodes': nodes},
++                      'openInput': click('.mouse-extension-pin[data-id="'+ident+'"]'), 'closeInput': click('#mouse-extensions-button'),
++                      'cleanup': {'windowId': 2, 'webContentsId': 10, 'windowDestroyed': True, 'webContentsDestroyed': True, 'registered': False}}
++    return value, extension, parent, images
++
++
++class PackagedGoogleEvidence(unittest.TestCase):
++    def test_signed_source_actual_session_card_pin_popup_and_cleanup_are_required(self):
++        value, extension, parent, images = google_default_case()
++        result = reader.verify_default_google(value, extension, parent, lambda proof: images[proof['name']])
++        self.assertTrue(result['genuinePopupDOM']);self.assertFalse(result['translationVerified'])
++        changes = [lambda v: v['packaged'].update(sha256='0'*64), lambda v: v['signed'].update(installedFilesVerified=1),
++                   lambda v: v['resources'][1].update(sha256='0'*64), lambda v: v['session'].update(path='/foreign/extension'),
++                   lambda v: v['collectionAfter'][0].update(pinned=False), lambda v: v['registryAfter'][0].update(enabled=1),
++                   lambda v: v['cards'][0]['list'].update(height=40), lambda v: v['pin']['pin'].update(id='fixture'),
++                   lambda v: v['popup']['dom'].update(id='b'*32), lambda v: v['popup']['dom']['nodes'][1].update(href='https://foreign.example/'), lambda v: v['popup'].update(webContentsId=3),
++                   lambda v: v['popup']['openInput'].update(source='DOM'), lambda v: v['popup']['cleanup'].update(windowDestroyed=False),
++                   lambda v: v.update(translationVerified=True)]
++        for index, change in enumerate(changes):
++            candidate = copy.deepcopy(value);change(candidate)
++            with self.subTest(index=index), self.assertRaises(ValueError):
++                reader.verify_default_google(candidate, extension, parent, lambda proof: images[proof['name']])
++
++    def test_actual_default_icon_pixels_cannot_be_replaced_by_blank_or_inverted_capture(self):
++        value, extension, parent, images = google_default_case()
++        for key in images:
++            for inverted in (False, True):
++                frames = copy.deepcopy(images);raw = frames[key]['data']
++                frames[key]['data'] = bytes((255-channel if i%4 != 3 else channel) for i, channel in enumerate(raw)) if inverted else bytes([240, 244, 250, 255])*(800*600)
++                with self.subTest(capture=key, inverted=inverted), self.assertRaises(ValueError):
++                    reader.verify_default_google(value, extension, parent, lambda proof: frames[proof['name']])
++
++

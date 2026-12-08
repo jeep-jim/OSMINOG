@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "status": "actual-source18-failure-preserved",
+  "artifact": {
+    "id": 16167960992,
+    "node_id": "MDg6QXJ0aWZhY3QxNjE2Nzk2MDk5Mg==",
+    "name": "mouse65-macos-arm64-verification-1",
+    "size_in_bytes": 20942510,
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16167960992",
+    "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16167960992/zip",
+    "expired": false,
+    "digest": "sha256:3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a",
+    "created_at": "2026-12-08T12:32:19Z",
+    "updated_at": "2026-12-08T12:32:19Z",
+    "expires_at": "2026-12-22T12:32:16Z",
+    "workflow_run": {
+      "id": 48056171123,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/macos65-session-continuity",
+      "head_sha": "2d9230e32e9f6a58782b0db0c313d2c172363121"
+    }
+  },
+  "run": 48056171123,
+  "attempt": 1,
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "failure": {
+    "type": "RuntimeError",
+    "message": "Owned consent keychain identity changed"
+  },
+  "actualOld64": {
+    "ok": true,
+    "mode": "write",
+    "startedAt": 1796733086667,
+    "completedAt": 1796733114870,
+    "nativeExit": {
+      "code": 0,
+      "signal": null
+    }
+  },
+  "predecessorExitBeforeReplacement": {
+    "pid": 52696,
+    "ownedBundleEmpty": true,
+    "observedAt": 1796733115374
+  },
+  "replacementAt": 1796733122642,
+  "vaultBytesUnchanged": true,
+  "coldNetworkDeniedAt": 1796733122684,
+  "actualNamedPredicates": [
+    {
+      "phase": "fixture-create",
+      "subject": "directory",
+      "observedAt": 1796733086461,
+      "actual": {
+        "device": 16777226,
+        "inode": 3145039,
+        "uid": 501,
+        "mode": 448,
+        "type": 16384
+      },
+      "expected": {
+        "device": 16777226,
+        "inode": 3145039,
+        "uid": 501
+      },
+      "predicates": {
+        "kind": true,
+        "notSymlink": true,
+        "uid": true,
+        "privateMode": true,
+        "identity": true
+      }
+    },
+    {
+      "phase": "fixture-create",
+      "subject": "keychain",
+      "observedAt": 1796733086461,
+      "actual": {
+        "device": 16777226,
+        "inode": 3145043,
+        "uid": 501,
+        "mode": 384,
+        "type": 32768
+      },
+      "expected": {
+        "device": 16777226,
+        "inode": 3145043,
+        "uid": 501
+      },
+      "predicates": {
+        "kind": true,
+        "notSymlink": true,
+        "uid": true,
+        "privateMode": true,
+        "identity": true
+      }
+    },
+    {
+      "phase": "signed65-admission",
+      "subject": "directory",
+      "observedAt": 1796733122811,
+      "actual": {
+        "device": 16777226,
+        "inode": 3145039,
+        "uid": 501,
+        "mode": 448,
+        "type": 16384
+      },
+      "expected": {
+        "device": 16777226,
+        "inode": 3145039,
+        "uid": 501
+      },
+      "predicates": {
+        "kind": true,
+        "notSymlink": true,
+        "uid": true,
+        "privateMode": true,
+        "identity": true
+      }
+    },
+    {
+      "phase": "signed65-admission",
+      "subject": "keychain",
+      "observedAt": 1796733122812,
+      "actual": {
+        "device": 16777226,
+        "inode": 3145198,
+        "uid": 501,
+        "mode": 384,
+        "type": 32768
+      },
+      "expected": {
+        "device": 16777226,
+        "inode": 3145043,
+        "uid": 501
+      },
+      "predicates": {
+        "kind": true,
+        "notSymlink": true,
+        "uid": true,
+        "privateMode": true,
+        "identity": false
+      }
+    }
+  ],
+  "onlyChangedFileStat": "inode",
+  "native65Admitted": false,
+  "observedNewAuthentication": false,
+  "keychainNativeCleanup": {
+    "acceptance": false,
+    "noFutureRelaunchAssumed": false,
+    "signals": [],
+    "observedEmpty": true,
+    "before": [],
+    "after": []
+  },
+  "verifiedMembers": [
+    {
+      "path": "upgrades/account64/account-upgrade-keychain-create.json",
+      "bytes": 506,
+      "sha256": "7246d5834ce17be0d0f176980ad679557ef6a5b47312704717e1294bb9b43c95",
+      "crc32": "733f3d10"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade-keychain.json",
+      "bytes": 3572,
+      "sha256": "85e54a4e216a00b061b3999cdb5f79ade0bc2a92ce2efc19c1442823efc0353a",
+      "crc32": "00b5117c"
+    },
+    {
+      "path": "upgrades/account64/account665-upgrade.json",
+      "bytes": 16427,
+      "sha256": "993ab0bed80701612eed652cf96ed3593b9b30a1153caff900c9869ebd7aa0e0",
+      "crc32": "455b6862"
+    },
+    {
+      "path": "upgrades/account64/account-upgrade64.json",
+      "bytes": 10310,
+      "sha256": "eb6b56a6649a5f53af846e70209fc7c5ef59fa677af5099206610fe81ad22e98",
+      "crc32": "25dee8e6"
+    }
+  ],
+  "exactSourceFiles": [
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "bytes": 18857,
+      "sha256": "794ef4f531c375261d0c80fb989984cb1d1618f0e87f77c64fc4cf7e37abfd4b"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "bytes": 40660,
+      "sha256": "bcdd02defdc8dd7c017cd87fb5d85cfffc736c8a5c99580dce876b4468b36d8c"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.cjs",
+      "bytes": 15500,
+      "sha256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "bytes": 17244,
+      "sha256": "107651705f3065e95b272aeef18de36296ef3d8d22837075010c2e4247c88691"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "bytes": 21851,
+      "sha256": "3c24b234164be6fc709d381e1d1e84efb998ef29240fa6a2ea0a00be13b3ec72"
+    }
+  ],
+  "limits": [
+    "Original Source18 remains failed; no65 process was admitted by this failing check.",
+    "Changed inode matches a documented possible Security atomic-file write; actual responsible syscall is not recorded.",
+    "No inference that a future inode rotation during65 or cleanup is safe."
+  ]
+}

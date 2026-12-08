@@ -1,0 +1,16 @@
+{
+  "reader": "current",
+  "case": "input",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+    "--reader",
+    "current",
+    "--case",
+    "input"
+  ],
+  "returncode": 0,
+  "durationSeconds": 0.6092196129975491,
+  "log": "focused-input-final.log"
+}

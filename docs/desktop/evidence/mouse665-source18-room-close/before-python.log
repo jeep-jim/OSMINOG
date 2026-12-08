@@ -1,0 +1,19 @@
+E
+======================================================================
+ERROR: test_room_close_reader_binds_fresh_identity_and_exact_native_target (test_mouse665_native_entrypoints.Mac65Entrypoints.test_room_close_reader_binds_fresh_identity_and_exact_native_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mouse65-artifacts/source19-room-close/tools/test_mouse665_native_entrypoints.py", line 60, in test_room_close_reader_binds_fresh_identity_and_exact_native_target
+    check(outside)
+  File "/mouse65-artifacts/source19-room-close/tools/test_mouse665_native_entrypoints.py", line 59, in check
+    exec(code, env)
+  File "/mouse65-artifacts/source19-room-close/tools/mouse665-macos-core.py", line 1498, in <module>
+    need(Counter(row.get('selector') for row in report['nativeInputs']) == required_selectors, 'required native controls were not exercised exactly once per scenario')
+  File "/mouse65-artifacts/source19-room-close/tools/mouse665-macos-core.py", line 53, in need
+    raise ValueError('Mac62 native: ' + message)
+ValueError: Mac62 native: required native controls were not exercised exactly once per scenario
+
+----------------------------------------------------------------------
+Ran 1 test in 0.110s
+
+FAILED (errors=1)

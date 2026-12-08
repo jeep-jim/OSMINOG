@@ -3,25 +3,46 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Room=require('./mouse/room-tabs.js'),L=require('./mouse/layout.js'),createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const vm=require('node:vm'),{prepareLiteralRoomLocale}=require('../tools/mouse-room-tabs-ui-check.cjs');
 
-function drawerSurfaceFixture({color='rgb(25, 33, 46)',opacity='1',backdrop='none',prefixed=false,prefixedValue=prefixed?'none':''}={}){
+function drawerSurfaceFixture({color='rgb(25, 33, 46)',opacity='1',backdrop='none',prefixed=false,prefixedValue=prefixed?'none':'',controlBackdrop='none',controlPrefixedValue=prefixed?'none':''}={}){
  const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8');
  const begin=source.indexOf('function drawerReadback(){'),end=source.indexOf('\n\nmodule.exports=async function fullscreenSmoke',begin);assert.ok(begin>=0&&end>begin);
  const rect=(x,y,width,height)=>({x,y,width,height,right:x+width,bottom:y+height});
- const cards=Array.from({length:12},(_,i)=>({dataset:{tab:String(i)},getBoundingClientRect:()=>rect(0,i*90,300,88),querySelector(selector){return{getBoundingClientRect:()=>selector==='.room-tab-close'?rect(266,i*90+20,32,40):rect(230,i*90+20,68,40)};}}));
- const panel={open:true,tagName:'DIALOG'},list={scrollHeight:1080,clientHeight:400,scrollWidth:300,clientWidth:300,scrollTop:0,getBoundingClientRect:()=>rect(0,0,300,400),querySelectorAll(selector){assert.equal(selector,'.room-tab-row');return cards;}},reads=[];
- const document={querySelector(selector){assert.ok(['#room-tabs-panel','.room-tabs-list'].includes(selector));return selector==='#room-tabs-panel'?panel:list;}};
- const getComputedStyle=node=>{reads.push(node===panel?'panel':'list');assert.ok(node===panel||node===list);return node===list?{overflowY:'auto'}:{backgroundColor:color,backgroundImage:'none',opacity,backdropFilter:backdrop,getPropertyValue(name){assert.equal(name,'-webkit-backdrop-filter');return prefixedValue;}};};
+ const controls=[],makeControl=(kind,card,bounds)=>{const item={tagName:'BUTTON',id:kind==='drawer-close'?'room-tabs-close':'',dataset:kind.startsWith('view-')?{roomView:kind.slice(5)}:{},getBoundingClientRect:()=>bounds,closest(selector){assert.equal(selector,'.room-tab-row');return card;},hasAttribute(name){return name==='data-room-tab-'+kind;}};controls.push(item);return item;};
+ for(const kind of ['view-list','view-grid','drawer-close'])makeControl(kind,null,rect(controls.length*32,-36,28,28));
+ const cards=Array.from({length:12},(_,i)=>{const card={dataset:{tab:String(i)},getBoundingClientRect:()=>rect(0,i*90,300,88)},open=makeControl('open',card,rect(2,i*90+2,220,84)),place=makeControl('place',card,rect(232,i*90+22,28,36)),close=makeControl('close',card,rect(266,i*90+20,32,40));card.querySelector=selector=>selector==='.room-tab-close'?close:{getBoundingClientRect:()=>rect(230,i*90+20,68,40)};return card;});
+ const panel={open:true,tagName:'DIALOG',querySelectorAll(selector){assert.ok(['button,select','.room-tab-row'].includes(selector));return selector==='button,select'?controls:cards;}},list={scrollHeight:1080,clientHeight:400,scrollWidth:300,clientWidth:300,scrollTop:0,getBoundingClientRect:()=>rect(0,0,300,400),querySelectorAll(selector){assert.equal(selector,'.room-tab-row');return cards;}},ordinary={},ordinaryButton={},reads=[];
+ const document={documentElement:{dataset:{theme:'dark',themeChoice:'dark'}},querySelector(selector){const elements={'#room-tabs-panel':panel,'.room-tabs-list':list,'#website-dialog':ordinary,'#website-dialog button':ordinaryButton};assert.ok(Object.hasOwn(elements,selector));return elements[selector];}};
+ const getComputedStyle=node=>{reads.push(node===panel?'panel':node===list?'list':node===ordinary?'ordinary':node===ordinaryButton?'ordinary-button':'control-'+controls.indexOf(node));assert.ok([panel,list,ordinary,ordinaryButton].includes(node)||controls.includes(node));return node===list?{overflowY:'auto'}:{backgroundColor:color,backgroundImage:'none',opacity,borderRadius:'17px',backdropFilter:node===panel?backdrop:node===ordinary?'blur(22px) saturate(1.15)':node===ordinaryButton?'blur(14px) saturate(1.15)':controlBackdrop,getPropertyValue(name){assert.equal(name,'-webkit-backdrop-filter');return node===panel?prefixedValue:node===ordinaryButton?(prefixed?'blur(14px) saturate(1.15)':''):controlPrefixedValue;}};};
  const CSS={supports(name,value){assert.equal(name,'-webkit-backdrop-filter');assert.equal(value,'none');return prefixed;}};
  const api=vm.runInNewContext(source.slice(begin,end)+'\n({drawerReadback,assertDrawer})',{document,getComputedStyle,CSS,assert});
- return{api,reads};
+ return{api,reads,controls,environment:{document,getComputedStyle,CSS}};
 }
 
 test('installed drawer readback records actual computed paint and unsupported prefixed properties without normalizing them',()=>{
  for(const color of ['rgb(255, 255, 255)','rgb(25, 33, 46)','rgb(34, 42, 61)'])for(const prefixed of [false,true]){
   const f=drawerSurfaceFixture({color,prefixed}),row=f.api.drawerReadback();f.api.assertDrawer(row);
-  assert.equal(row.surface.backgroundColor,color);assert.equal(row.surface.webkitBackdropFilterSupported,prefixed);assert.equal(row.surface.webkitBackdropFilter,prefixed?'none':'');assert.deepEqual(f.reads,['panel','list']);
+  assert.equal(row.surface.backgroundColor,color);assert.equal(row.surface.webkitBackdropFilterSupported,prefixed);assert.equal(row.surface.webkitBackdropFilter,prefixed?'none':'');assert.deepEqual(f.reads,['panel','list',...f.controls.map((_,i)=>'control-'+i)]);assert.equal(row.controls.items.length,3+3*12);assert.equal(row.controls.items.at(-3).rowId,'11');assert.equal(row.controls.items.at(-3).bounds.y,992,'Offscreen controls are observed too');
  }
  const entering=drawerSurfaceFixture({opacity:'0.25'}),row=entering.api.drawerReadback();entering.api.assertDrawer(row);assert.equal(row.surface.opacity,'0.25','Passive paint proof preserves the existing opening animation');
+});
+
+test('drawer control guard refuses the remaining generic button blur and incomplete or foreign control receipts',()=>{
+ for(const options of [{controlBackdrop:'blur(14px) saturate(1.15)'},{prefixed:true,controlPrefixedValue:'blur(14px)'},{prefixed:false,controlPrefixedValue:'none'}]){const f=drawerSurfaceFixture(options);assert.throws(()=>f.api.assertDrawer(f.api.drawerReadback()));}
+ const f=drawerSurfaceFixture(),original=f.api.drawerReadback();
+ for(const change of [row=>delete row.controls,row=>row.controls.items.pop(),row=>row.controls.items[0].index=false,row=>row.controls.items[5].rowId='foreign',row=>row.controls.items[3].kind='close',row=>row.controls.webkitBackdropFilterSupported=0,row=>row.controls.items[3].bounds.right+=1,row=>row.controls.items[3].bounds.x=-10,row=>row.controls.items[5].bounds.y+=1]){const row=JSON.parse(JSON.stringify(original));change(row);assert.throws(()=>f.api.assertDrawer(row));}
+});
+
+test('only Darwin opaque drawer controls override the shared button material',()=>{
+ const fs=require('node:fs'),path=require('node:path'),css=fs.readFileSync(path.join(__dirname,'mouse/room-tabs.css'),'utf8'),shared=fs.readFileSync(path.join(__dirname,'mouse/mac-polish.css'),'utf8');
+ const rule=css.match(/:root\[data-platform=darwin\] #room-tabs-panel :is\(button,select\)\{([^}]+)\}/);assert.ok(rule);assert.equal(rule[1],'backdrop-filter:none;-webkit-backdrop-filter:none');
+ assert.match(shared,/button,select\{[^}]*backdrop-filter:blur\(14px\) saturate\(1\.15\);-webkit-backdrop-filter:blur\(14px\) saturate\(1\.15\)/);assert.match(shared,/dialog\{[^}]*backdrop-filter:blur\(22px\) saturate\(1\.15\)/);
+});
+
+test('existing renderer appearance probe observes every drawer control and retains the ordinary button material',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'../tools/mouse-room-tabs-ui-check.cjs'),'utf8'),begin=source.indexOf('async function drawerSurfaceReadback(page,expectedIds){'),end=source.indexOf('\nasync function drawerScrollReadback',begin);assert.ok(begin>=0&&end>begin);const expectedIds=Array.from({length:12},(_,i)=>String(i));
+ for(const prefixed of [false,true]){const f=drawerSurfaceFixture({prefixed}),read=vm.runInNewContext(source.slice(begin,end)+'\ndrawerSurfaceReadback',{...f.environment,assert}),value=await read({evaluate:async fn=>fn()},expectedIds);assert.equal(value.controls.items.length,39);assert.equal(value.ordinaryButtonBackdrop,'blur(14px) saturate(1.15)');assert.equal(f.reads.filter(name=>name.startsWith('control-')).length,39);}
+ for(const options of [{controlBackdrop:'blur(14px) saturate(1.15)'},{prefixed:0}]){const f=drawerSurfaceFixture(options),read=vm.runInNewContext(source.slice(begin,end)+'\ndrawerSurfaceReadback',{...f.environment,assert});await assert.rejects(()=>read({evaluate:async fn=>fn()},expectedIds));}
+ const f=drawerSurfaceFixture(),read=vm.runInNewContext(source.slice(begin,end)+'\ndrawerSurfaceReadback',{...f.environment,assert});for(const ids of [[],expectedIds.slice(1),expectedIds.map(id=>id==='0'?'foreign':id)])await assert.rejects(()=>read({evaluate:async fn=>fn()},ids));
 });
 
 test('installed drawer guard refuses the original generic dialog blur and altered opaque surface evidence',()=>{
@@ -40,6 +61,47 @@ test('room drawer keeps an opaque root panel palette for light dark and glass te
 });
 
 function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};}
+
+function installedRoomCloseFixture(change={}){
+ const fs=require('node:fs'),path=require('node:path'),Order=require('./mouse/mouse-613-ui.js'),source=fs.readFileSync(path.join(__dirname,'mouse-665-ui-smoke.cjs'),'utf8');
+ const begin=source.indexOf('const added=await state()'),end=source.indexOf("await click('#room-tabs-close');await until(()=>js('!document.querySelector(\"#room-tabs-panel\").open'),'close outside drawer after removal');",begin);
+ assert.ok(begin>=0&&end>begin);
+ const first='11111111-1111-4111-8111-111111111111',second='22222222-2222-4222-8222-222222222222',outside='33333333-3333-4333-8333-333333333333',fresh='44444444-4444-4444-8444-444444444444',ids=[first,second,outside];
+ const m={desktopId:'desk-3',tree:L.preset(2),slots:{p1:first,p2:second},pinnedPanes:{},active:'p1',classicTabId:'',tabOrder:[...ids],state:{desktopId:'desk-3',tabs:ids.map(id=>({id,lane:'main'}))}};
+ const state=()=>({layout:{tree:structuredClone(m.tree),slots:{...m.slots},active:m.active,pins:{...m.pinnedPanes}},desktopId:m.desktopId,ids:m.state.tabs.map(tab=>tab.id).sort(),order:[...m.tabOrder],classic:m.classicTabId,count:Room.partition(m,L,Order.ordered(m.state.tabs,m.tabOrder)).outside.length,header:Order.headerTabs(m,L,Order.ordered(m.state.tabs,m.tabOrder),true).tabs.map(tab=>tab.id)});
+ const before=state();m.state.tabs.push({id:fresh,lane:'main'});const placement=Room.newPlacement(m,L,fresh,{width:1024,height:570,gap:8});assert.ok(placement);
+ m.tree=placement.tree;m.slots=placement.slots;m.active=placement.active;m.classicTabId=fresh;
+ m.tabOrder=Order.insertAtRoomBoundary(m.state.tabs,m.tabOrder,fresh,L.leaves(m.tree).map(pane=>m.slots[pane]));
+ assert.deepEqual(m.tabOrder,[first,second,fresh,outside],'Use the real product boundary insertion, which puts the retained outside tab last');
+ if(change.classic)m.classicTabId=change.classic==='old'?outside:change.classic;
+ if(change.lost)m.state.tabs=m.state.tabs.filter(tab=>tab.id!==outside);
+ if(change.extra)m.state.tabs.push({id:'55555555-5555-4555-8555-555555555555',lane:'main'});
+ const browser={tabs:new Map(m.state.tabs.map(tab=>[tab.id,tab]))},closed=[],calls=[];let opened=false;
+ const rows=()=>Room.partition(m,L,Order.ordered(m.state.tabs,m.tabOrder)).outside.map(tab=>{const row={dataset:{tab:tab.id}};row.close={closest:()=>row};return row;});
+ const document={querySelectorAll(selector){
+  if(selector==='#room-tabs-panel .room-tab-row:last-child')return rows().slice(-1);
+  const id=/\[data-tab=("(?:\\.|[^"])*")\]/.exec(selector);assert.ok(id,selector);if(change.missing)return[];
+  return rows().filter(row=>row.dataset.tab===(change.foreign?outside:JSON.parse(id[1]))).map(row=>selector.endsWith('[data-room-tab-close]')?row.close:row);
+ },querySelector(selector){if(selector==='#room-tabs-button')return{dataset:{count:String(state().count)}};return this.querySelectorAll(selector)[0]||null;}};
+ const context=vm.createContext({m,L,document,before,state,browser,config:{outsideId:outside},desktopService:{bank:{members:Object.fromEntries(m.state.tabs.map(tab=>[tab.id,'desk-3']))}},tab:id=>m.state.tabs.find(tab=>tab.id===id),reconcile(){},renderTree(){},save(){},applySide(){},restorePane(){assert.fail('No fullscreen fixture')},assert:{...assert,deepEqual:(a,b,message)=>assert.deepEqual(structuredClone(a),structuredClone(b),message)},
+  open:async()=>{opened=true;calls.push('open');},
+  click:async selector=>{calls.push(selector);if(selector==='#return-to-grid'){m.classicTabId='';return;}assert.equal(opened,true);const matches=document.querySelectorAll(selector);assert.equal(matches.length,1);const id=matches[0].closest('.room-tab-row').dataset.tab;closed.push(id);browser.tabs.delete(id);m.state.tabs=m.state.tabs.filter(tab=>tab.id!==id);m.tabOrder=m.tabOrder.filter(tab=>tab!==id);},
+  until:async(read,label)=>{const value=await read();assert.ok(value,label);return value;}
+ });
+ context.js=code=>vm.runInContext(code,context);
+ const browserSource=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),layout=browserSource.split('\n').find(line=>line.startsWith(' function changeLayout('));assert.ok(layout);
+ vm.runInContext(layout+'\nglobalThis.MouseTest={model:m,changeLayout};',context);
+ return{run:()=>vm.runInContext('(async()=>{'+source.slice(begin,end)+'})()',context),before,state,closed,calls,fresh,outside};
+}
+
+test('installed room close follows the new live ID instead of the last outside row',async()=>{
+ const f=installedRoomCloseFixture();await f.run();assert.deepEqual(f.closed,[f.fresh]);assert.ok(f.state().ids.includes(f.outside));assert.deepEqual(f.state().ids,f.before.ids);
+ assert.equal(f.calls.at(-1),'#room-tabs-panel .room-tab-row[data-tab="'+f.fresh+'"] [data-room-tab-close]');
+ for(const change of [{classic:'old'},{lost:true},{extra:true},{missing:true},{foreign:true}]){
+  const invalid=installedRoomCloseFixture(change);await assert.rejects(invalid.run());assert.deepEqual(invalid.closed,[],'Invalid identity or row must be refused before the real close input');
+ }
+});
+
 function model(){return{ready:true,desktopId:'desk-3',locale:'ru',theme:'dark',tree:L.preset(1),slots:{p1:'placed'},pinnedPanes:{},active:'p1',state:{desktopId:'desk-3',tabs:[{id:'placed',lane:'main',url:'https://placed.test'},{id:'outside',lane:'main',url:'https://outside.test'},{id:'side',lane:'side',url:'https://side.test'}],desktops:{items:[{id:'desk-3',name:'Стол 3'}]}}};}
 function fixture({requestThumbnail}={}){
  const document=createDOM();document.addEventListener=()=>{};document.defaultView={addEventListener(){}};

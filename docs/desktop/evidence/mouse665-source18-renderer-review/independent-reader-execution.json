@@ -1,0 +1,25 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "tools/mouse665-renderer-evidence.py",
+    "--directory",
+    "/mouse65-artifacts/source18/renderer/files",
+    "--source-tree",
+    "/mouse65-artifacts/source18/reader-source",
+    "--source",
+    "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "--run",
+    "48056171123",
+    "--attempt",
+    "1",
+    "--output",
+    "/mouse65-artifacts/source18/renderer/independent-renderer-acceptance.json"
+  ],
+  "cwd": "/mouse65-artifacts/source18/reader-source",
+  "startedAt": "2026-12-08T12:17:23.868938+00:00",
+  "outputOutsideOriginals": true,
+  "returncode": 0,
+  "elapsedSeconds": 243.4400123039959,
+  "completedAt": "2026-12-08T12:21:27.309036+00:00"
+}

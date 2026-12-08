@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "head": "f953d6d3e6825c94d8b3de0639f3c7ad0727fb1f",
+  "scope": "Only original three synthetic counterexamples replayed through exact functions; no suite/full-native verifier/OS input",
+  "sourceSHA256": {
+    "tools/mouse665-gestures-evidence.py": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7",
+    "tools/test_mouse665_gestures_evidence.py": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475"
+  },
+  "results": [
+    {
+      "case": "unchanged modeled fixture",
+      "accepted": true,
+      "prefix": 48,
+      "suffix": 17
+    },
+    {
+      "case": "original between-case input gap",
+      "accepted": false,
+      "genericInputsStillValid": true,
+      "refusal": "single-grid calibration must continue the exact input prefix from zero"
+    },
+    {
+      "case": "original suffix41",
+      "accepted": false,
+      "genericInputsStillValid": true,
+      "refusal": "the unchanged gesture input suffix must retain its original 15..40 bound"
+    },
+    {
+      "case": "original between-case request gap",
+      "accepted": false,
+      "genericInputsStillValid": true,
+      "refusal": "single-grid must own exactly one original main-process request"
+    }
+  ]
+}

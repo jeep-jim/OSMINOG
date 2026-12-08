@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "decision": "APPROVE_SCOPED_SOURCE_INTEGRATION_NATIVE_PENDING",
+  "source": {
+    "sha": "c5d1e38116b13d5afeb323bfec3c57eb7e2bf9be",
+    "tree": "74ce037821d6c8fdc6089126881189520a6d0cdb",
+    "parent": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+    "trackedAndUntrackedClean": true
+  },
+  "codeFiles": [
+    {
+      "path": "tools/mouse665-account-upgrade-evidence.py",
+      "bytes": 22832,
+      "sha256": "22a7b866c7b7e02973062c20f0bb9523b893cea5407cad14d7056f8b2344a7e1",
+      "gitBlob": "f4c5676045d99226aa8066d9d37b693620dfa7fd"
+    },
+    {
+      "path": "tools/mouse665-account-upgrade.py",
+      "bytes": 21924,
+      "sha256": "33a2735bda4c26f66fb09ae983c4d43d45f77875752a4081f16494443118b86a",
+      "gitBlob": "879149bd922a838d578bd72a8c67a94cc311d5a7"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent-evidence.py",
+      "bytes": 25495,
+      "sha256": "e18128d649d7e1b34b37497be68317d932aca23ef128b59c4b370db6e89d179d",
+      "gitBlob": "fc075c481fb518c15706e5c63fe98c59f2a78af7"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.py",
+      "bytes": 28220,
+      "sha256": "dae1d1c495c1c27b4e4170a93e97fe7880b1f7bc4142fb365b7aae85cbeb618e",
+      "gitBlob": "414bf563c943187565b6a8ea7d3d2394e0794809"
+    },
+    {
+      "path": "tools/mouse665-keychain-consent.swift",
+      "bytes": 50266,
+      "sha256": "31b01b6dc03b3b9c60552eadb49af3bae7d4ffdc66a2fe9f4f52e72d7b63f000",
+      "gitBlob": "46aeae08ad0c800130049a1551ecf0adaf0121a0"
+    },
+    {
+      "path": "tools/test_mouse665_account_upgrade_evidence.py",
+      "bytes": 20159,
+      "sha256": "6468693440a79f0a4d6dcc2bde0690ac99a05f61a1f6402d75ef99e6679aab00",
+      "gitBlob": "24ed48060779dd96ed90295cf01b547002c2f3ae"
+    },
+    {
+      "path": "tools/test_mouse665_keychain_consent.py",
+      "bytes": 41596,
+      "sha256": "c79fb45fa34b52cbf880c66923c9d83378fd0d72cb62c816a90cc0f13cc91cea",
+      "gitBlob": "4eec57096faaebc9f31529fc3b8efd706c703571"
+    }
+  ],
+  "scope": "One conditional authenticated inode adoption for the generated private signed64 fixture, after closed predecessor replacement and before65 launch. No production runtime edits.",
+  "verification": {
+    "retainedExactFiles": {
+      "tools/mouse-637-test-keychain.py": {
+        "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+        "bytes": 12589
+      },
+      "tools/mouse665-startup-observer.swift": {
+        "sha256": "c755c3a2decea7c08ef841929a86b990e72ae392f44191bf6bc988f4ced3d894",
+        "bytes": 26963
+      },
+      "tools/mouse665-keychain-consent.cjs": {
+        "sha256": "1519e1a54d940a1837b2320ce800d190e5670f4e415d05a4a16579b185767f22",
+        "bytes": 15500
+      },
+      "tools/mouse665-account-upgrade.cjs": {
+        "sha256": "27cb19bb6d8458e94b1f3d6b598f22fa79315fcde4903896ece72e91898b89b9",
+        "bytes": 36944
+      },
+      "tools/mouse665-update-button.py": {
+        "sha256": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+        "bytes": 27108
+      },
+      ".github/workflows/mouse-macos-ui65.yml": {
+        "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+        "bytes": 32737
+      },
+      "desktop/mouse-account-client.cjs": {
+        "sha256": "a815a1e46c90374a5a042b2b2ed6f122027b6a52f644225b5979102991fcd4a9",
+        "bytes": 44938
+      },
+      "desktop/mouse-profile-context.cjs": {
+        "sha256": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+        "bytes": 30210
+      },
+      "desktop/mouse-password-vault.cjs": {
+        "sha256": "1e002e1914742f44ae6921cbf2240da4ea9ceb922d4f9d8c05367f8773db18cf",
+        "bytes": 49944
+      },
+      "desktop/mouse-password-device-store.cjs": {
+        "sha256": "8abb02fcba159d94cd8a717aa28866d7c0d4499d1ea74f4f61b4c632c900e77b",
+        "bytes": 10187
+      },
+      "desktop/mouse-main.cjs": {
+        "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+        "bytes": 69562
+      },
+      "tools/mouse665-macos-native.py": {
+        "sha256": "67f717c7d2276a510c298670a16768c07e20df5396bd1351874e5417767878a0",
+        "bytes": 14624
+      }
+    },
+    "retainedPythonMethodsByteIdentical": [
+      "tools/mouse665-keychain-consent.py:_owned_file",
+      "tools/mouse665-account-upgrade.py:native_exit_facts",
+      "tools/mouse665-account-upgrade.py:isolated_signed_native",
+      "tools/mouse665-account-upgrade.py:replace_closed_predecessor"
+    ],
+    "retainedSwiftMethodsByteIdentical": [
+      "create",
+      "consent",
+      "resourceCheck",
+      "selectionCheck",
+      "candidateFiles",
+      "processFact",
+      "armDeadline"
+    ],
+    "swiftBlob": "46aeae08ad0c800130049a1551ecf0adaf0121a0",
+    "sourceInventoryCount": 492,
+    "packagedInventoryCount": 226,
+    "allChangedCodeInBothFullAndAccountSourceLists": true,
+    "changedPackagedBytes": 0,
+    "originalSource18Members": [
+      {
+        "path": "upgrades/account64/account-upgrade-keychain-create.json",
+        "bytes": 506,
+        "sha256": "7246d5834ce17be0d0f176980ad679557ef6a5b47312704717e1294bb9b43c95",
+        "crc32": "733f3d10"
+      },
+      {
+        "path": "upgrades/account64/account-upgrade-keychain.json",
+        "bytes": 3572,
+        "sha256": "85e54a4e216a00b061b3999cdb5f79ade0bc2a92ce2efc19c1442823efc0353a",
+        "crc32": "00b5117c"
+      },
+      {
+        "path": "upgrades/account64/account665-upgrade.json",
+        "bytes": 16427,
+        "sha256": "993ab0bed80701612eed652cf96ed3593b9b30a1153caff900c9869ebd7aa0e0",
+        "crc32": "455b6862"
+      },
+      {
+        "path": "upgrades/account64/account-upgrade64.json",
+        "bytes": 10310,
+        "sha256": "eb6b56a6649a5f53af846e70209fc7c5ef59fa677af5099206610fe81ad22e98",
+        "crc32": "25dee8e6"
+      }
+    ],
+    "originalNamedPredicatesEqualRaw": true,
+    "onlyChangedOriginalStat": "inode",
+    "originalSource18Failed": true,
+    "original65NotAdmitted": true
+  },
+  "reviewedBoundaryChecks": [
+    "Single attempt, even after failure; exact signed65 read admission only.",
+    "No Security child for unchanged inode; only fileInode may change in rotated path.",
+    "Owned process snapshots before and after; predecessor PID absence and exact parent enforced inside helper.",
+    "Exact nonce/path/directory/device/UID/mode, held O_NOFOLLOW FD and named path revalidated around every API; current pair adopted only after complete reader acceptance and final quiescent identity check.",
+    "Original generated material goes through Python anonymous stdin pipe; private-input FIFO and bounded packet guard retained.",
+    "Explicit SecKeychainOpen with nonnil exact path; initial status, Lock, observed locked, explicit Unlock, observed unlocked, optional restore Lock, original unlock-bit restoration.",
+    "Five-second absolute admission budget; original twenty-second65 shell deadline and consent bridge unchanged.",
+    "Raw authenticated receipt bound to actual child/parent/UID/private material creator, original/current resources and before65 chronology; thirteen unchanged or fourteen rotated raw files, exact hash/size and full independent validation.",
+    "Live consent, filesystem ownership checks, four-native-exit acceptance, selection restoration and cleanup remain strict; future inode changes refuse.",
+    "Signal or timeout with incomplete output retains exit/output counts/hashes and remains refusal; no partial action or restoration claim."
+  ],
+  "portableEvidence": {
+    "authorCommand": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "tools/test_mouse665_keychain_consent.py",
+      "tools/test_mouse665_account_upgrade_evidence.py",
+      "tools/test_mouse665_account_upgrade.py"
+    ],
+    "authorReportedTests": 47,
+    "failed": 0,
+    "rerunByPeer": false,
+    "includesRealLocalPythonPipeChild": true,
+    "wrongMaterialCase": "Synthetic returned Security transcript refusal, not an actual Darwin password experiment.",
+    "fullRehashNegative": "Read the actual test which rehashes raw lockedStatus.flags=7 and expects refusal; source/log hashes verified."
+  },
+  "primaryCacheReview": {
+    "path": "/mouse65-artifacts/source19-keychain-admission-peer/cache-boundary-review.json",
+    "bytes": 17113,
+    "sha256": "03293b8f7cea392dfd9cb3c3a4ba31fe8afde3444a5f80514f87f74709022f49"
+  },
+  "remainingNativeValidation": [
+    "Actual SDK compile/self-test in the existing before64 gate.",
+    "Actual signed64-to65 fixture admission and original consent/migration/live/cleanup gates in the already-required successor run."
+  ],
+  "limits": [
+    "Original creation raw and ownedConsentResource remain immutable.",
+    "Only the unlock bit is restored; full status flag equality is not claimed.",
+    "SIGALRM may leave incomplete stdout; exit and output hashes do not establish partial action history or restoration.",
+    "Closed private resource plus no competing clients is required; public Security APIs are separate calls, not an atomic FD-based authentication.",
+    "Authentication covers the DBBlob identified in pinned primary source, not whole-file integrity/anti-rollback or exact installed framework equivalence.",
+    "Future live or cleanup inode changes remain hard refusals.",
+    "No source/reference/publisher activation or production runtime change."
+  ],
+  "peerExecution": "Read-only exact source/AST/byte/hash/CRC review. No suite rerun, new native experiment, OS action, keychain mutation, remote write, source ref or publication change.",
+  "acceptanceBlockersFound": [],
+  "source18FailureSuperseded": false
+}

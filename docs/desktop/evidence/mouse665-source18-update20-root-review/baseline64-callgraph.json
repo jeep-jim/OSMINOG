@@ -1,0 +1,132 @@
+[
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/browser.js",
+    "gitBlob": "ba88adb1c8fb0edef7a5d6d2695699dd9db556ba",
+    "bytes": 81141,
+    "sha256": "e1540eba5f135b27aecb82bd2780a37217cd9f42c8a494af7bd44280c0bf5da7",
+    "firstLine": 21,
+    "lastLine": 21,
+    "excerpt": " const settingsOverlay=createMouseSettingsOverlay({N,model:m,onFailure:()=>{settingsUI?.close();zoomUI?.close();toneUI?.close();void inputLanguageUI?.close();roomTabsUI?.close();notebookUI?.hide();addressTools?.close();}});"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/browser.js",
+    "gitBlob": "ba88adb1c8fb0edef7a5d6d2695699dd9db556ba",
+    "bytes": 81141,
+    "sha256": "e1540eba5f135b27aecb82bd2780a37217cd9f42c8a494af7bd44280c0bf5da7",
+    "firstLine": 86,
+    "lastLine": 86,
+    "excerpt": " const overlays=createMouseOverlays({N,restore:requestLayout,error:setStatus,prepare:()=>flashUI?.layout({visible:false}),preservePages:settingsOverlay.enabled?()=>layoutNow():null});"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/browser.js",
+    "gitBlob": "ba88adb1c8fb0edef7a5d6d2695699dd9db556ba",
+    "bytes": 81141,
+    "sha256": "e1540eba5f135b27aecb82bd2780a37217cd9f42c8a494af7bd44280c0bf5da7",
+    "firstLine": 100,
+    "lastLine": 100,
+    "excerpt": " settingsUI=createMouseSettings({N,model:m,show:(d,options)=>overlays.show(d,options),action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom:(...args)=>zoomUI?.change(...args),onSidebar:open=>{if(open)roomTabsUI?.close();if(open&&!settingsOverlay.enabled)flashUI?.close(false);m.settingsOpen=open;applySide();},status:setStatus});"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/browser.js",
+    "gitBlob": "ba88adb1c8fb0edef7a5d6d2695699dd9db556ba",
+    "bytes": 81141,
+    "sha256": "e1540eba5f135b27aecb82bd2780a37217cd9f42c8a494af7bd44280c0bf5da7",
+    "firstLine": 264,
+    "lastLine": 267,
+    "excerpt": "  // A native layout ACK can arrive after the owner closes or switches a panel.\n  // Read its current visibility here so an old rectangle cannot raise a stale shell.\n  await settingsOverlay.sync(panels,[roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressTools?.bounds():null].find(Boolean)||null);\n  }finally{globalThis.MouseDesktopSlide?.trace?.('layout.end');}"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/browser.js",
+    "gitBlob": "ba88adb1c8fb0edef7a5d6d2695699dd9db556ba",
+    "bytes": 81141,
+    "sha256": "e1540eba5f135b27aecb82bd2780a37217cd9f42c8a494af7bd44280c0bf5da7",
+    "firstLine": 431,
+    "lastLine": 431,
+    "excerpt": " try{const initial=await N.init();m.privateMode=initial.privateMode===true;controlSettings(await N.settings('state'));document.documentElement.dataset.private=String(m.privateMode);$('#private-button').setAttribute('aria-pressed',String(m.privateMode));$('#private-button').title=m.privateMode?'Выйти из инкогнито · ⌘⇧N':'Инкогнито · ⌘⇧N';$('#global-capture-enabled').disabled=m.privateMode;const p=initial.preferences||{};m.desktopId=p.desktopId||initial.state.desktopId;stateReceiver.init(initial.state,m.desktopId);m.mode=p.mode||'';m.presetTabs=p.presetTabs||{};m.tabOrder=Array.isArray(p.tabOrder)?p.tabOrder.filter(id=>typeof id==='string'):[];try{m.tree=L.validate(p.tree)}catch{m.tree=L.preset(Math.min(4,Math.max(1,mainTabs().length)))}m.slots=p.slots&&typeof p.slots==='object'?p.slots:{};m.pinnedPanes=L.pins({...p,tree:m.tree,slots:m.slots});m.active=String(p.active||'p1');m.theme=['dark','light'].includes(p.theme)?p.theme:'light';if(p.appearance&&typeof p.appearance==='object')m.appearance=MouseAppearance.update(m.appearance,MouseAppearance.normalize(p.appearance),{privateMode:m.privateMode}).settings;m.aiOpen=p.aiOpen===true;m.libraryWidth=Number.isFinite(p.libraryWidth)?L.clamp(p.libraryWidth,300,1600):380;m.flashWidth=Number.isFinite(p.flashWidth)?L.clamp(p.flashWidth,300,1600):420;m.settingsWidth=Number.isFinite(p.settingsWidth)?L.clamp(p.settingsWidth,340,1600):760;m.aiWidth=Number.isFinite(p.aiWidth)?L.clamp(p.aiWidth,240,1200):360;m.aiPreviewRatio=L.previewRatio(p.aiPreviewRatio);m.aiId=String(p.aiId||'');m.aiSites=Array.isArray(p.aiSites)?p.aiSites.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'&&/^https?:\\/\\//.test(x.url)).slice(0,12):[];m.aiSessions=p.aiSessions&&typeof p.aiSessions==='object'?p.aiSessions:{};if(!p.slots)reconcile(true);setLocale(p.locale);await setTheme(m.theme,{preserveGlass:true});$('#version-button').hidden=true;$('#version-button').textContent='v'+N.version+' · Обновить';flashUI.sync();$('#version-button').dataset.compactLabel='v'+N.version;renderTree();renderAISites();applySide();m.ready=true;notebookUI?.sync();if(!m.privateMode)void notebookUI?.init();void settingsUI.promptAvatar();connectionInboxUI?.sync();desktopUI.render(m.state.desktops);progressUI?.render();document.documentElement.dataset.mouseReady='true';setStatus(m.privateMode?'Инкогнито — сессия не сохраняется':'');save();if(!m.privateMode){safe(async()=>renderUpdate(await N.update('state')));const archiveState=()=>N.archive('state').then(s=>globalThis.Mouse620UI.renderArchive(s)).catch(()=>{});void archiveState();N.onLibrary(archiveState);}if(N.test)globalThis.MouseTest={model:m,desktopUI,roomTabsUI,placeRoomTab,zoomUI,toneUI,inputLanguageUI,progressUI,downloadUI,documentsUI,settingsUI,flashUI,passwordsUI,settingsOverlay,contextUI,aiPreviewUI,moveAIPreview,restoreLayout,feedback,switchDesktop,applyMode,prefs,chromeControls,renderUpdate,arrangement,capture,browsing,addressTools,overlays,home,action,togglePaneFullscreen,toggleAIFullscreen,restorePane,returnToGrid,showClassic,placeHomeTab,paneTabId,setLocale,changeLayout,openPage,openAI,setTheme,setAppearance,split,pinPane,removePane,mutateDesktopTabs,activateDesktopTab,renderTree,renderAISites,applySide,save:()=>N.save(prefs()),requestLayout};}catch(e){setStatus(e.message);document.documentElement.dataset.mouseReady='error'}"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/settings-panel.js",
+    "gitBlob": "12611c49a1e08f896be7b7b357a7c291bf40a042",
+    "bytes": 49520,
+    "sha256": "a8322046dc471cce628adac573ead827196f8460d8d0a1bd6e03d11295beb52d",
+    "firstLine": 196,
+    "lastLine": 205,
+    "excerpt": " async function openAvatar(){\n  if(!opened||m.privateMode||profileBusy||!avatarPicker)return false;\n  if(!profileState)await refreshProfile();if(!profileState||m.privateMode)return false;\n  return avatarPicker.open({profile:profileState});\n }\n async function promptAvatar(){\n  if(avatarPrompted||m.privateMode||!m.ready||!avatarPicker)return false;\n  avatarPrompted=true;const ticket=profileSerial;\n  try{const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode||!value?.avatarChoicePending||value.avatar)return false;profileState=value;renderProfile();return await avatarPicker.open({profile:value,firstRun:true});}\n  catch{return false;}"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/avatar-picker.js",
+    "gitBlob": "05d039b5bd1a28acefb020eb44fe7282928bf544",
+    "bytes": 15227,
+    "sha256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9",
+    "firstLine": 89,
+    "lastLine": 110,
+    "excerpt": " async function open({profile:nextProfile=null,firstRun:initial=false}={}){\n  if(m.privateMode||opening||opened)return false;\n  if(doc.querySelector('dialog[open]:not([data-nonmodal])'))return false;\n  profile=nextProfile;firstRun=initial;selected=profile?.avatarPresetId||null;filter='all';items=[];unlocked=new Set();catalogue=null;opening=true;anchor=doc.activeElement;\n  const ticket=++serial;opened=true;loading=true;render();\n  try{const shown=await show(dialog,{isCurrent:()=>ticket===serial&&opened&&!m.privateMode});if(ticket!==serial)return false;if(m.privateMode||shown===false){hide();return false;}opening=false;await load(ticket);if(ticket===serial)$('#mouse-avatar-grid').querySelector('[tabindex=\"0\"]')?.focus({preventScroll:true});return ticket===serial&&opened;}\n  catch{if(ticket===serial){hide();status(tr('Не удалось открыть выбор Мауса.','Could not open the Mouse picker.'));}return false;}\n }\n async function save(){\n  const item=current();if(!opened||busy||loading||m.privateMode||!item||!allowed(item))return;\n  const ticket=serial;busy=true;notice();render();\n  try{const value=await N.profile('select-avatar',{presetId:item.presetId});if(ticket!==serial||!opened||m.privateMode)return;onChange(value);hide();}\n  catch{if(ticket===serial&&opened&&!m.privateMode){notice(tr('Не удалось сохранить Мауса. Прежний аватар остаётся с тобой. Попробуй ещё раз.','Could not save your Mouse. Your previous avatar is still selected. Please try again.'),true);}}\n  finally{if(ticket===serial){busy=false;render();}}\n }\n async function cancel(){\n  if(!opened||busy)return;if(!firstRun){hide();return;}\n  const ticket=serial;busy=true;notice();render();\n  try{const value=await N.profile('skip-avatar');if(ticket!==serial||!opened||m.privateMode)return;onChange(value);hide();}\n  catch{if(ticket===serial&&opened&&!m.privateMode)notice(tr('Не удалось запомнить выбор. Попробуй ещё раз.','Could not remember your choice. Please try again.'),true);}\n  finally{if(ticket===serial){busy=false;render();}}\n }"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/overlays.js",
+    "gitBlob": "57a9719cfe670b6bdb0b953d23402d18abe40c8e",
+    "bytes": 11385,
+    "sha256": "a14fc6966dd975787bb1443e18e7c1262d44ca218e9ae86dccca20f6165c029d",
+    "firstLine": 32,
+    "lastLine": 44,
+    "excerpt": " async function show(d,{isCurrent=()=>true}={}){\n  const ticket={};opening.set(d,ticket);const owns=()=>opening.get(d)===ticket,current=()=>owns()&&d.isConnected&&isCurrent();\n  if(prepare)await prepare();\n  if(!current()){if(owns())opening.delete(d);return false;}\n  bind(d);held.add(d);\n  const keepPages=N.platform==='darwin'&&d.id==='mouse-avatar-picker'&&typeof preservePages==='function';\n  if(keepPages){live.add(d);d.setAttribute('data-native-page-overlay','true');}\n  try{\n   if(keepPages){await publish();await preservePages();}else await publish(true);\n   if(!current()){if(owns())await reconcile(release(d));return false;}\n   if(!d.open)d.showModal();d.querySelector('input,button,[tabindex]')?.focus();opening.delete(d);return true;\n  }\n  catch(e){if(owns()){release(d);if(d.open)d.close();await publish(true).catch(()=>{});restore();}throw e;}"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse/settings-overlay.js",
+    "gitBlob": "378121ac64188fe05a2df3d7c6b20e28c84ac419",
+    "bytes": 4897,
+    "sha256": "7346c38cda408d66be001444d2ff9c0fd890c07c1fca739791a9e486df65f6a8",
+    "firstLine": 35,
+    "lastLine": 56,
+    "excerpt": " return{enabled:true,sync(panels=[],quickPanel=null){\n  clearNativeSlots();const settingsOpen=model.settingsOpen===true,quickOpen=!!quickPanel,avatarOpen=!!doc.querySelector('#mouse-avatar-picker[data-native-page-overlay]'),open=settingsOpen||quickOpen||avatarOpen;\n  doc.body.classList.toggle('quick-overlay-open',quickOpen);\n  doc.body.classList.toggle('avatar-overlay-open',avatarOpen);\n  if(!open&&!wasOpen)return Promise.resolve();wasOpen=open;doc.body.classList.toggle('settings-overlay-open',settingsOpen);\n  const workspace=doc.querySelector('#workspace'),rect=workspace.getBoundingClientRect(),anchorRect=settingsOpen||avatarOpen||!quickOpen?doc.querySelector('#settings-button').getBoundingClientRect():quickPanel;\n  if(open){\n   const viewport={width:doc.defaultView.innerWidth,height:doc.defaultView.innerHeight};\n   const visible=panels.slice(0,100).map(panel=>({panel,geometry:nativePanelGeometry(panel,viewport)})).filter(value=>value.geometry);\n   markNativeSlots(visible.map(value=>value.panel));\n   let path=`M0 0H${rect.width}V${rect.height}H0Z`;\n   for(const {geometry}of visible)path+=panelHolePath(geometry,rect);\n   // Flash has its own rectangular native surface and keeps its existing hole.\n   const flash=doc.querySelector('#flash-native-slot');if(model.flashOpen&&flash){const r=flash.getBoundingClientRect();if(r.width>0&&r.height>0)path+=panelHolePath(r,rect);}\n   underlay.style.clipPath=`path(evenodd, \"${path}\")`;\n  }\n  const value={open,anchor:{x:anchorRect.x+anchorRect.width/2,y:anchorRect.y+anchorRect.height/2}};\n  const ticket=++revision;\n  const work=serial.catch(()=>{}).then(()=>ticket===revision?N.settingsOverlay(value):true).catch(error=>{\n   if(ticket===revision&&open){wasOpen=false;clearNativeSlots();doc.body.classList.remove('settings-overlay-open','quick-overlay-open','avatar-overlay-open');onFailure(error);}\n   throw error;\n  });serial=work;return work;"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse-settings-overlay.cjs",
+    "gitBlob": "5cdd0089a5610d3e9716354d233881c868c14e43",
+    "bytes": 4954,
+    "sha256": "94963fcc4b9b925fcdddc20b4563463fbabde6f370f99dc5b8e33121aac7d707",
+    "firstLine": 33,
+    "lastLine": 44,
+    "excerpt": " root.addChildView=addWithOverlay;\n function set(value){\n  if(disposed||win.isDestroyed())return false;\n  if(!value||typeof value!=='object'||typeof value.open!=='boolean')throw Error('Invalid settings overlay');\n  if(!value.open&&!opened)return true;\n  if(value.open){\n   if(navigatingMain)throw Error('Settings document is navigating');\n   const {x,y}=value.anchor||{},[width,height]=win.getContentSize();\n   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=width||y>=height)throw Error('Invalid settings anchor');\n   if(!root.children.includes(shell))throw Error('Settings shell is not attached');\n   const firstOpen=!opened;\n   if(firstOpen)originalIndex=root.children.indexOf(shell);"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse-settings-overlay.cjs",
+    "gitBlob": "5cdd0089a5610d3e9716354d233881c868c14e43",
+    "bytes": 4954,
+    "sha256": "94963fcc4b9b925fcdddc20b4563463fbabde6f370f99dc5b8e33121aac7d707",
+    "firstLine": 61,
+    "lastLine": 73,
+    "excerpt": " ipcMain.handle('mouse:settings-overlay',(event,value)=>{trusted(event);return set(value);});\n const reset=()=>{\n  // A new shell/private context must receive fresh geometry from its actual\n  // next layout, never a restored cache from the previous document.\n  cornerOwner=null;cornerRects=[];\n  if(disposed||win.isDestroyed()){opened=false;return;}\n  try{if(opened)set({open:false});else paintCorners([]);}\n  catch{opened=false;applyBackground(false);paintCorners([]);}\n };\n const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){navigatingMain=true;reset();}};\n const ready=()=>{navigatingMain=false;};\n const gone=()=>{navigatingMain=true;reset();};\n win.webContents.on('did-start-navigation',navigating);win.webContents.on('did-finish-load',ready);win.webContents.on('render-process-gone',gone);"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse-main.cjs",
+    "gitBlob": "b7e5ae6ef7d6193d47f78bbb4083e8d3f9ae7950",
+    "bytes": 66204,
+    "sha256": "e5abae2a12f8978b87a87d4fe8ae2747799b7387223499012265fa519222cb00",
+    "firstLine": 370,
+    "lastLine": 372,
+    "excerpt": " await win.loadURL(entry);show();\n await win.webContents.executeJavaScript(\"new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>300){clearInterval(t);reject(Error('Mouse UI failed to start'))}},100)})\");\n log('MOUSE_READY '+app.getVersion());"
+  },
+  {
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "path": "desktop/mouse-profile.cjs",
+    "gitBlob": "a951942e081354f216537b9675d02f7e8591283a",
+    "bytes": 14347,
+    "sha256": "52f95d934095ef9b7f258a82b6a3b2f5e744fcb4988e19f1e8f5a6307fd9d9ff",
+    "firstLine": 68,
+    "lastLine": 83,
+    "excerpt": "    const value = this.value;\n    const result = {name: value.name, avatar: value.avatar, mouseId: null, verified: false,\n      deviceName: os.hostname().replace(/[\\x00-\\x1f\\x7f]/g, '').slice(0, 100) || 'Mouse', flashAvailable: !!this.flashAvailable()};\n    if (value.certificate && this.serverPublicKey && this.getIdentity) {\n      try {\n        const device = await this.getIdentity(); this.check(epoch);\n        const verified = require('./mouse-account-proof.cjs').verifyAccountCertificate({certificate: value.certificate, serverPublicKey: this.serverPublicKey, deviceId: device.identity.deviceId});\n        if (verified.ok && verified.claims.name === value.name && verified.claims.avatarHash === avatarHash(value.avatar)) {\n          result.mouseId = verified.accountId; result.verified = true;\n        }\n      } catch { /* A draft or invalid/expired certificate never becomes a public Mouse ID. */ }\n    }\n    result.avatarChoicePending = !!this.avatarCatalog && value.avatar === null && value.avatarChoiceVersion !== 1;\n    const preset = value.avatar && this.avatarCatalog?.byHash(avatarHash(value.avatar));\n    result.avatarPresetId = preset && (preset.rarity === 'common' || result.verified) ? preset.presetId : null;\n    this.check(epoch); return result;"
+  }
+]

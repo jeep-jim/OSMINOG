@@ -33,9 +33,18 @@ struct Target: Codable {
     let executable: String, executableSHA256: String
 }
 struct Timing: Codable { let launchAt: Int64, deadline: Int64 }
+struct ClosedAdmission: Codable {
+    let creation: Resource
+    let predecessorPID: Int32, parentPid: Int32
+    let closedAt: Int64, replacementAt: Int64, coldNetworkDeniedAt: Int64, startedAt: Int64, deadline: Int64
+}
 struct Packet: Decodable {
     let schema: Int, mode: String, resource: Resource, material: String
     let target: Target?, timing: Timing?
+    let closed: ClosedAdmission?
+    init(schema: Int, mode: String, resource: Resource, material: String, target: Target?, timing: Timing?, closed: ClosedAdmission? = nil) {
+        self.schema=schema;self.mode=mode;self.resource=resource;self.material=material;self.target=target;self.timing=timing;self.closed=closed
+    }
 }
 struct ProcessFact: Equatable {
     let pid: Int32, parent: Int32
@@ -81,13 +90,30 @@ func resourceShape(_ resource: Resource) -> Bool {
         && ((resource.fileDevice == nil && resource.fileInode == nil)
             || ((resource.fileDevice ?? 0) > 0 && (resource.fileInode ?? 0) > 0))
 }
+func inodeRotation(_ original: Resource,_ current: Resource) -> Bool {
+    resourceShape(original) && resourceShape(current) && original.nonce == current.nonce && original.path == current.path
+        && original.directory == current.directory && original.device == current.device && original.inode == current.inode
+        && original.uid == current.uid && original.fileDevice == current.fileDevice && (original.fileDevice ?? 0) > 0
+        && (original.fileInode ?? 0) > 0 && (current.fileInode ?? 0) > 0 && original.fileInode != current.fileInode
+}
+func closedTimeAllowed(_ value: ClosedAdmission,_ now: Int64) -> Bool {
+    value.predecessorPID > 1 && value.parentPid > 1 && value.predecessorPID != value.parentPid && value.closedAt > 0
+        && value.closedAt <= value.replacementAt && value.replacementAt <= value.coldNetworkDeniedAt
+        && value.coldNetworkDeniedAt <= value.startedAt && value.startedAt <= Int64.max - 5000
+        && value.deadline == value.startedAt + 5000 && now >= value.startedAt && now < value.deadline
+}
+func authenticatedStates(_ initial: UInt32,_ locked: UInt32,_ unlocked: UInt32,_ final: UInt32) -> Bool {
+    (locked & 1) == 0 && (unlocked & 1) == 1 && (initial & 1) == (final & 1)
+}
 func inputShape(_ packet: Packet) -> Bool {
-    packet.schema == 1 && ["create", "consent"].contains(packet.mode) && resourceShape(packet.resource)
+    packet.schema == 1 && ["create", "consent", "admit"].contains(packet.mode) && resourceShape(packet.resource)
         && matches(packet.material, "^[A-Za-z0-9_-]{64}$")
-        && ((packet.mode == "create" && packet.target == nil && packet.timing == nil
+        && ((packet.mode == "create" && packet.target == nil && packet.timing == nil && packet.closed == nil
              && packet.resource.fileDevice == nil && packet.resource.fileInode == nil)
-            || (packet.mode == "consent" && packet.target != nil && packet.timing != nil
-                && (packet.resource.fileDevice ?? 0) > 0 && (packet.resource.fileInode ?? 0) > 0))
+            || (packet.mode == "consent" && packet.target != nil && packet.timing != nil && packet.closed == nil
+                && (packet.resource.fileDevice ?? 0) > 0 && (packet.resource.fileInode ?? 0) > 0)
+            || (packet.mode == "admit" && packet.target == nil && packet.timing == nil && packet.closed != nil
+                && inodeRotation(packet.closed!.creation,packet.resource)))
 }
 func selfTest() throws -> Int {
     var count = 0
@@ -149,6 +175,21 @@ func selfTest() throws -> Int {
     try check(inputShape(Packet(schema:1,mode:"consent",resource:created,material:String(repeating:"a",count:64),target:target,timing:timing)))
     try check(!inputShape(Packet(schema:1,mode:"consent",resource:resource,material:String(repeating:"a",count:64),target:target,timing:timing)))
     created.fileInode=nil;try check(!resourceShape(created));created.fileInode=0;try check(!resourceShape(created))
+    var original=resource;original.fileDevice=1;original.fileInode=3
+    var rotated=original;rotated.fileInode=4
+    let closed=ClosedAdmission(creation:original,predecessorPID:42,parentPid:41,closedAt:90000,replacementAt:91000,coldNetworkDeniedAt:92000,startedAt:100000,deadline:105000)
+    try check(inodeRotation(original,rotated));try check(!inodeRotation(original,original))
+    var foreign=rotated;foreign.fileDevice=2;try check(!inodeRotation(original,foreign))
+    foreign.fileDevice=1;foreign.fileInode=nil;try check(!inodeRotation(original,foreign))
+    try check(closedTimeAllowed(closed,100000));try check(closedTimeAllowed(closed,104999))
+    for value in [99999,105000,105001] {try check(!closedTimeAllowed(closed,Int64(value)))}
+    try check(inputShape(Packet(schema:1,mode:"admit",resource:rotated,material:String(repeating:"a",count:64),target:nil,timing:nil,closed:closed)))
+    try check(!inputShape(Packet(schema:1,mode:"admit",resource:rotated,material:String(repeating:"a",count:64),target:target,timing:nil,closed:closed)))
+    try check(!inputShape(Packet(schema:1,mode:"admit",resource:rotated,material:String(repeating:"a",count:64),target:nil,timing:timing,closed:closed)))
+    try check(!inputShape(Packet(schema:1,mode:"consent",resource:rotated,material:String(repeating:"a",count:64),target:target,timing:timing,closed:closed)))
+    try check(authenticatedStates(7,6,7,7));try check(authenticatedStates(6,6,7,6))
+    let badStates:[[UInt32]] = [[7,7,7,7],[7,6,6,7],[6,6,7,7],[7,6,7,6]]
+    for states in badStates {try check(!authenticatedStates(states[0],states[1],states[2],states[3]))}
     return count
 }
 
@@ -275,6 +316,87 @@ func create(_ packet: Packet) throws -> [String:Any] {
     try require(unlocked == errSecSuccess,"unlock-owned-keychain-failed")
     try resourceCheck(resource,created:true)
     return ["schema":1,"kind":kind,"mode":"create","fixtureOnly":true,"status":"created","resource":resourceReceipt(resource),"secretTransport":"private-pipe","secretReadbacks":0,"aclOperations":0,"loginKeychainOperations":0]
+}
+var admissionProgress:[String:Any]?=nil
+func admit(_ packet: Packet) throws -> [String:Any] {
+    guard let closed=packet.closed else {throw Refusal(code:"closed-admission-missing")}
+    let started=nowMS(),resource=packet.resource
+    try require(inodeRotation(closed.creation,resource) && closedTimeAllowed(closed,started),"closed-admission-boundary")
+    try require(getppid()==closed.parentPid && getpid()>1 && getpid() != closed.predecessorPID,"closed-admission-parent")
+    let remaining=closed.deadline-started
+    var timer=itimerval();timer.it_value.tv_sec=numericCast(remaining/1000);timer.it_value.tv_usec=numericCast((remaining%1000)*1000)
+    try require(setitimer(ITIMER_REAL,&timer,nil)==0,"closed-admission-timer")
+    try resourceCheck(resource,created:true)
+    let descriptor=open(resource.path,O_RDONLY|O_CLOEXEC|O_NOFOLLOW)
+    try require(descriptor>=0,"closed-resource-open");defer{close(descriptor)}
+    var authentication:[String:Any] = ["openResult":NSNull(),"initialStatus":NSNull(),"initialUnlocked":NSNull(),
+        "lockResult":NSNull(),"lockedStatus":NSNull(),"lockedObserved":false,"unlockResult":NSNull(),
+        "unlockedStatus":NSNull(),"unlockedObserved":false,"restoreLockResult":NSNull(),"finalStatus":NSNull(),
+        "finalUnlocked":NSNull(),"resourceRevalidated":false,"secretReadbacks":0,"aclOperations":0,"loginKeychainOperations":0]
+    func progress(_ phase:String) {admissionProgress=["phase":phase,"authentication":authentication,"observedAt":nowMS()]}
+    func bound() throws {
+        try require(closedTimeAllowed(closed,nowMS()) && getppid()==closed.parentPid,"closed-admission-expired-or-orphaned")
+        errno=0;let exists=kill(closed.predecessorPID,0)
+        try require(exists == -1 && errno == ESRCH,"closed-predecessor-still-present")
+        try resourceCheck(resource,created:true)
+        var opened=stat();try require(fstat(descriptor,&opened)==0,"closed-resource-stat")
+        try require(opened.st_dev>0 && opened.st_ino>0 && UInt64(opened.st_dev)==resource.fileDevice
+            && UInt64(opened.st_ino)==resource.fileInode && opened.st_uid==resource.uid
+            && opened.st_mode & mode_t(S_IFMT)==mode_t(S_IFREG) && opened.st_mode & 0o7777 == 0o600,
+            "closed-resource-descriptor-changed")
+        _ = try selectionCheck(resource)
+    }
+    try bound();progress("open")
+    var optionalKey:SecKeychain?
+    let openResult=resource.path.withCString{SecKeychainOpen($0,&optionalKey)}
+    authentication["openResult"]=openResult;progress("opened")
+    try bound();try require(openResult==errSecSuccess && optionalKey != nil,"closed-keychain-open-failed")
+    let key=optionalKey!
+    try require(try keychainPath(key)==resource.path,"closed-keychain-path")
+    func status(_ label:String) throws -> UInt32 {
+        try bound();progress(label)
+        var flags:SecKeychainStatus=0
+        let result=SecKeychainGetStatus(key,&flags)
+        authentication[label]=["result":result,"flags":flags];progress(label+"-returned")
+        try bound();try require(result==errSecSuccess,"closed-keychain-status-failed")
+        return UInt32(flags)
+    }
+    let initial=try status("initialStatus"),initialUnlocked=(initial & UInt32(kSecUnlockStateStatus)) != 0
+    authentication["initialUnlocked"]=initialUnlocked
+    try bound();progress("lock")
+    let lockResult=SecKeychainLock(key)
+    authentication["lockResult"]=lockResult;progress("lock-returned")
+    try bound();try require(lockResult==errSecSuccess,"closed-keychain-lock-failed")
+    let locked=try status("lockedStatus")
+    try require((locked & UInt32(kSecUnlockStateStatus))==0,"closed-keychain-not-observed-locked")
+    authentication["lockedObserved"]=true
+    // A success from an already-unlocked Keychain is not password proof.
+    // This call is admitted only after the actual locked status above.
+    try bound();progress("unlock")
+    var material=Array(packet.material.utf8);defer{material.withUnsafeMutableBytes{$0.initializeMemory(as:UInt8.self,repeating:0)}}
+    let unlockResult=material.withUnsafeBytes{SecKeychainUnlock(key,UInt32(material.count),$0.baseAddress,true)}
+    authentication["unlockResult"]=unlockResult;progress("unlock-returned")
+    try bound();try require(unlockResult==errSecSuccess,"closed-keychain-original-material-refused")
+    let unlocked=try status("unlockedStatus")
+    try require((unlocked & UInt32(kSecUnlockStateStatus)) != 0,"closed-keychain-not-observed-unlocked")
+    authentication["unlockedObserved"]=true
+    if !initialUnlocked {
+        try bound();progress("restore-lock")
+        let result=SecKeychainLock(key)
+        authentication["restoreLockResult"]=result;progress("restore-lock-returned")
+        try bound();try require(result==errSecSuccess,"closed-keychain-lock-state-restore-failed")
+    }
+    let final=try status("finalStatus")
+    authentication["finalUnlocked"]=(final & UInt32(kSecUnlockStateStatus)) != 0
+    try require(authenticatedStates(initial,locked,unlocked,final),"closed-keychain-authentication-state-differs")
+    try bound();let selection=try selectionCheck(resource);try bound()
+    authentication["resourceRevalidated"]=true;progress("authenticated")
+    return ["schema":1,"kind":kind,"mode":"admit","fixtureOnly":true,"status":"authenticated",
+        "creation":resourceReceipt(closed.creation),"resource":resourceReceipt(resource),"selection":selection,
+        "process":["pid":getpid(),"parentPid":getppid(),"uid":getuid()],
+        "boundary":["predecessorPID":closed.predecessorPID,"closedAt":closed.closedAt,"replacementAt":closed.replacementAt,"coldNetworkDeniedAt":closed.coldNetworkDeniedAt],
+        "timing":["startedAt":closed.startedAt,"deadline":closed.deadline,"helperStartedAt":started,"completedAt":nowMS()],
+        "authentication":authentication,"secretTransport":"private-pipe"]
 }
 final class Budget {
     let timing: Timing
@@ -486,7 +608,7 @@ do {
         while true { let part=try FileHandle.standardInput.read(upToCount:32769-data.count) ?? Data();if part.isEmpty {break};data.append(part);try require(data.count <= 32768,"private-input-bound") }
         let packet=try JSONDecoder().decode(Packet.self,from:data);try require(inputShape(packet),"private-input-shape")
         let result:[String:Any]
-        if packet.mode=="create" {result=try create(packet)} else {result=try consent(packet)}
+        if packet.mode=="create" {result=try create(packet)} else if packet.mode=="admit" {result=try admit(packet)} else {result=try consent(packet)}
         try emit(result)
         #else
         throw Refusal(code:"native-macos-required")
@@ -497,6 +619,7 @@ do {
     var report:[String:Any] = ["schema":1,"kind":kind,"status":"refused","error":code,"fixtureOnly":true]
     #if os(macOS)
     if let progress=actionProgress {report["progress"]=progress.receipt(includePhase:true)}
+    if let progress=admissionProgress {report["admissionProgress"]=progress}
     #endif
     try? emit(report)
     exit(1)

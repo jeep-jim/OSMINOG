@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "scope": "Passive diagnostics on a rejected pending predecessor-avatar sample; not a runtime repair or native acceptance",
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "source": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+  "tree": "39a2ba109fa82d9ce67a2ac9608ce5f515f884f7",
+  "worktree": "/tmp/mouse65-update-button-avatar-observer",
+  "commonGitDirectory": "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+  "mainOwnershipCommit": "9e276ddd5b89c020469fe88897a332267c37e1f5",
+  "originalFailureEvidenceCommit": "a81f840aee0b36f2853cc2bc8c482c667b9d5f85",
+  "changes": [
+    "Collect only whitelisted owned shell loading/ready/private/modal state for pending choices whose modal predicate is currently false.",
+    "Read synchronous main WebContents state inside the same existing renderer evaluation; preserve a bounded unavailable flag if optional diagnostic getters throw.",
+    "Attach passive fields only to the existing rejected sample before/lastObserved; omit them from accepted observations, including a modal that becomes ready after an initial rejected sample."
+  ],
+  "preserved": [
+    "Exact published64 bytes and test-fixture ownership checks",
+    "Original modal predicate, profile hash preservation and no-click-before-observed-modal rule",
+    "Original until default20000ms/shared deadline/sleep100ms",
+    "Original failure reporter, cleanup, real native input, fetch transport and acceptance paths"
+  ],
+  "privacy": "No page URL, text, profile presentation, arbitrary dialog ID or raw optional error message is added. Unknown modal IDs become other; list maximum16.",
+  "validation": {
+    "command": [
+      "node",
+      "--test",
+      "tools/mouse665-update-button.test.cjs"
+    ],
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "originalTestsPreserved": 17,
+    "newFocusedControls": 3,
+    "rawLog": {
+      "path": "update-button-focused.log",
+      "bytes": 1997,
+      "sha256": "578990c02b89dbca4e363c80bae0811fe2ce3da8655721337ed428adef7d88a5"
+    },
+    "syntaxAndDiffCheck": true,
+    "reruns": 0
+  },
+  "closure": {
+    "sourceCount": 492,
+    "packagedCount": 226,
+    "changedSource": 2,
+    "changedPackaged": 0,
+    "sourceMetadataEditRequired": false,
+    "packagingEditRequired": false
+  },
+  "limits": [
+    "The Source18 no-click failure remains unchanged.",
+    "These synthetic VM controls do not establish an installed/native pass or the cause of the published64 failure.",
+    "Failure-time state cannot retrospectively establish an earlier navigation/request correlation.",
+    "No source/CI/publisher activation or published64 runtime patch."
+  ],
+  "independentReview": {
+    "verdict": "SCOPED_APPROVE_PASSIVE_DIAGNOSTICS",
+    "blockers": [],
+    "reviewer": "audit_requested_fixes",
+    "source": "dbb35ec7bfcb38cc9ab5d3d57633f8ba4e1ad9ce",
+    "tree": "39a2ba109fa82d9ce67a2ac9608ce5f515f884f7",
+    "path": "independent-review.json",
+    "bytes": 4448,
+    "sha256": "c53c3fb9e723185baf0e003ac888bc1fcd8c1da160fd1a456f17c8c0bbb9ba31",
+    "testsRerun": false,
+    "scope": "Passive diagnostic implementation only; no causal fix or installed/native acceptance."
+  },
+  "evidenceHistory": {
+    "originalEvidenceCommit": "0ee23a99a0286ea6922fbe2d49f4df946535557a",
+    "originalReceiptBytes": 2747,
+    "originalReceiptSha256": "7a2d7a892db5cd724e1ced0c133cae88ee4676fb21e6b35b25762c47bd5d1ec7",
+    "change": "Add the exact independent peer and replace only the pending-review field in this derived receipt; original source-closure and execution log remain exact."
+  }
+}

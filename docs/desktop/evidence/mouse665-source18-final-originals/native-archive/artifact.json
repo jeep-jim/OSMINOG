@@ -1,0 +1,20 @@
+{
+  "id": 16167960992,
+  "node_id": "MDg6QXJ0aWZhY3QxNjE2Nzk2MDk5Mg==",
+  "name": "mouse65-macos-arm64-verification-1",
+  "size_in_bytes": 20942510,
+  "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16167960992",
+  "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16167960992/zip",
+  "expired": false,
+  "digest": "sha256:3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a",
+  "created_at": "2026-12-08T12:32:19Z",
+  "updated_at": "2026-12-08T12:32:19Z",
+  "expires_at": "2026-12-22T12:32:16Z",
+  "workflow_run": {
+    "id": 48056171123,
+    "repository_id": 1345931696,
+    "head_repository_id": 1345931696,
+    "head_branch": "mouse/macos65-session-continuity",
+    "head_sha": "2d9230e32e9f6a58782b0db0c313d2c172363121"
+  }
+}

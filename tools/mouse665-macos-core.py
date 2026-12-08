@@ -1296,10 +1296,12 @@ def verify(output, package=None, source_tree=None, expected=None):
              and added.get('count') == 1 and added.get('layout', {}).get('slots') == {**slots, 'p3': closed_id}
              and added['layout'].get('active') == 'p3' and added['layout'].get('pins') == layout.get('pins')
              and len(room_capacity.leaves(added['layout'].get('tree'))) == 3
-             and len(added.get('ids', [])) == 4 and set(added['ids']) == set(ids) | {closed_id},
+             and len(added.get('ids', [])) == 4 and set(added['ids']) == set(ids) | {closed_id}
+             and added.get('order') == order[:order.index(outside_id)] + [closed_id] + order[order.index(outside_id):],
              'normal new-tab must occupy the available room capacity without moving old outside tabs')
         need(released.get('layout') == layout and released.get('count') == 2 and released.get('classic') == ''
-             and released.get('ids') == added['ids'] and released.get('header') == before['header'],
+             and released.get('ids') == added['ids'] and released.get('header') == before['header']
+             and released.get('order') == added['order'],
              'temporary new tab was not explicitly moved outside before its native close')
         room_capacity.verify(checks.get('roomCapacity', {}), report, mode)
         verify_room_views(outside, output, mode, checks['legacyPaneReconciled'].get('roomName'),
@@ -1480,7 +1482,7 @@ def verify(output, package=None, source_tree=None, expected=None):
         required_selectors.update({'#room-tabs-button': 5,
                                    '[data-room-tab-open]': 1, '[data-room-tab-place]': 1,
                                    '#return-to-grid': 2, '#room-tabs-close': 4, '#new-tab': 1,
-                                   '#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]': 1})
+                                   '#room-tabs-panel .room-tab-row[data-tab=' + json.dumps(closed_id, ensure_ascii=False) + '] [data-room-tab-close]': 1})
         required_selectors.update({'#new-tab': 15})
         required_selectors.update({'#settings-button': 2, '#settings-sidebar-update': 2,
                                    '#update-details-toggle': 4, '#update-close': 2, '#settings-dialog .settings-close': 2})

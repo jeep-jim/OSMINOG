@@ -1,0 +1,889 @@
+diff --git a/desktop/mouse-665-gesture-smoke.cjs b/desktop/mouse-665-gesture-smoke.cjs
+index 14209c5ffc7c650569c0752089ff6c03961c6290..e996fb163e681afbf9a14aa5beb0c395275fdfc0 100644
+--- a/desktop/mouse-665-gesture-smoke.cjs
++++ b/desktop/mouse-665-gesture-smoke.cjs
+@@ -9,6 +9,8 @@ const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./m
+ const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
+ const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
+ const {EVENT}=require('./mouse-gesture-feedback.cjs');
++const {EVENT:SWIPE_EVENT}=require('./mouse-gesture.cjs');
++const {QUIET_MS,HORIZONTAL_THRESHOLD,CONTROL_THRESHOLD}=require('./mouse/desktop-wheel.js');
+ const {nativeNoraFrameMatch}=require('./mouse-665-smoke-frames.cjs');
+ function noraThemeProbe(scope=globalThis){
+  const selector='#desktop-tray .desk-title > strong',tray=scope.document.querySelector('#desktop-tray'),heading=scope.document.querySelector(selector),motionState=scope.MouseTest.desktopUI.motion.sample()?.state;
+@@ -27,13 +29,165 @@ function noraThemeProbe(scope=globalThis){
+ const themeProbeFor=name=>name==='held'?staticThemeProbe:noraThemeProbe;
+ const frameMatchFor=name=>name==='held'?nativeStaticFrameMatch:nativeNoraFrameMatch;
+ function readUI(){
+- const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},ui=MouseTest.desktopUI,feedback=ui.gesture.diagnostics().feedback,hud=document.querySelector('#desktop-gesture-status'),peek=document.querySelector('#desktop-gesture-peek');
++ const rect=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},ui=MouseTest.desktopUI,diagnostics=ui.gesture.diagnostics(),feedback=diagnostics.feedback,hud=document.querySelector('#desktop-gesture-status'),peek=document.querySelector('#desktop-gesture-peek'),m=MouseTest.model;
+  return{at:Date.now(),performanceNow:performance.now(),timeOrigin:performance.timeOrigin,desktop:MouseTest.model.desktopId,private:MouseTest.model.privateMode,
++   room:structuredClone({desktopId:m.desktopId,tree:m.tree,slots:m.slots,pinnedPanes:m.pinnedPanes,tabOrder:MouseTest.prefs().tabOrder,active:m.active,classicTabId:m.classicTabId,focusPane:m.focusPane,focusAI:m.focusAI,mode:document.body.dataset.viewMode,switching:m.switching===true}),gesture:{running:diagnostics.running,currentId:diagnostics.currentId,lastResult:diagnostics.lastResult},
+   nora:{open:ui.isOpen,preparing:ui.isPreparing,presentation:ui.presentation,usesLivePages:ui.usesLivePages,holdsNative:ui.holdsNative,motion:ui.motion.sample(),diagnostics:ui.motion.diagnostics(),backdrop:ui.diagnostics()},
+   feedback:feedback?{...feedback,packet:feedback.packet?{...feedback.packet,preview:undefined,hasCachedPreview:!!feedback.packet.preview}:null}:null,held:document.body.dataset.desktopGestureHeld==='true',overlay:document.body.classList.contains('desktop-overlay-open'),
+   hud:hud?{hidden:hud.hidden,bounds:rect(hud),text:hud.textContent,opacity:Number(getComputedStyle(hud).opacity),state:hud.dataset.state}:null,
+   peek:peek?{hidden:peek.hidden,bounds:rect(peek),room:peek.dataset.room,images:[...peek.querySelectorAll('.desk-page-image')].map(image=>({srcLength:(image.getAttribute('src')||'').length,complete:image.complete,width:image.naturalWidth,height:image.naturalHeight,bounds:rect(image),fit:getComputedStyle(image).objectFit,objectPosition:getComputedStyle(image).objectPosition}))}:null};
+ }
++function observeSingleGridNative(browser,bank,records,references,observation){
++ // Capture the whole actual map before checking it. Failed observations remain
++ // in facts, including a replacement object that happens to reuse an ID.
++ Object.assign(observation,{at:Date.now(),activeRoom:bank.active,project:browser.project,count:browser.tabs.size,pages:[]});
++ const created=new Map(records.map(record=>[record.id,record]));
++ for(const [id,page]of browser.tabs){
++  const wc=page?.view?.webContents,old=references.get(id),record=created.get(id);
++  const row={id,key:id,project:page?.project,desk:bank.members[id]??null,requestedURL:page?.url,webContentsId:wc?.id,navigationEpoch:page?.navigationEpoch===undefined?0:page.navigationEpoch,loading:page?.loading,error:page?.error,samePage:page===old?.page,sameWebContents:wc===old?.wc,recordSamePage:!record||record.page===page};observation.pages.push(row);
++  row.destroyed=wc.isDestroyed();row.url=row.destroyed?null:wc.getURL();row.mainFrameLoading=row.destroyed?null:wc.isLoadingMainFrame();
++ }
++ observation.pages.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return observation;
++}
++function assertSingleGridNative(before,value){
++ assert.ok(Number.isSafeInteger(value.at)&&value.at>0);assert.equal(typeof value.activeRoom,'string');assert.equal(typeof value.project,'string');
++ assert.ok(Array.isArray(value.pages)&&value.pages.length>0);assert.equal(value.count,value.pages.length);
++ assert.equal(new Set(value.pages.map(row=>row.id)).size,value.count);assert.equal(new Set(value.pages.map(row=>row.webContentsId)).size,value.count);
++ for(const row of value.pages){
++  assert.ok(typeof row.id==='string'&&row.id&&row.key===row.id);assert.ok(row.desk===null||typeof row.desk==='string'&&row.desk);
++  assert.ok(Number.isSafeInteger(row.webContentsId)&&row.webContentsId>0&&Number.isSafeInteger(row.navigationEpoch)&&row.navigationEpoch>=0);
++  for(const key of ['project','requestedURL','url','error'])assert.equal(typeof row[key],'string');assert.ok(row.requestedURL);
++  for(const key of ['samePage','sameWebContents','recordSamePage'])assert.equal(row[key],true,'Every actual Page/WebContents reference is retained');
++  assert.equal(row.destroyed,false);for(const key of ['loading','mainFrameLoading'])assert.equal(typeof row[key],'boolean');
++ }
++ if(before){
++  assert.ok(value.at>=before.at);assert.equal(value.project,before.project);assert.deepEqual(value.pages.map(row=>row.id),before.pages.map(row=>row.id));
++  value.pages.forEach((row,index)=>{const old=before.pages[index];for(const key of ['key','id','project','desk','requestedURL','webContentsId','navigationEpoch','error'])assert.deepEqual(row[key],old[key]);
++   assert.ok(!row.mainFrameLoading||old.mainFrameLoading,'No old native page starts a navigation');
++   if(row.url!==old.url)assert.ok(old.mainFrameLoading&&row.url===old.requestedURL,'Only an already-loading original target may finish');
++  });
++ }
++ return value;
++}
++function singleGridNativeState(win,records,bank){
++ return{content:win.getContentBounds(),shellLast:win.contentView.children.at(-1)===win.mouseShellView,shellVisible:win.mouseShellView.getVisible(),pages:records.map(record=>{
++  const page=record.page,root=page.clipView||page.view,view=page.view.getBounds(),parent=page.clipView?.getBounds()||null;
++  return{tabId:page.id,index:record.index,desk:bank.members[page.id],webContentsId:page.view.webContents.id,bounds:{...page.bounds},viewBounds:view,parentBounds:parent,actualBounds:{x:view.x+(parent?.x||0),y:view.y+(parent?.y||0),width:view.width,height:view.height},visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,cachedVisible:!!page.visible,attached:win.contentView.children.includes(root)};
++ }),order:win.contentView.children.map(view=>view===win.mouseShellView?'shell':records.find(record=>(record.page.clipView||record.page.view)===view)?.id||'other')};
++}
++function assertSingleGridRoom(saved,value,classicTabId){
++ assert.equal(value.desktop,saved.desktop);assert.equal(value.private,false);assert.equal(value.room.switching,false);assert.equal(value.nora.open,false);assert.equal(value.overlay,false);
++ for(const key of ['desktopId','tree','slots','pinnedPanes','tabOrder','active','focusPane','focusAI'])assert.deepEqual(value.room[key],saved.room[key],'Single view preserves saved room '+key);
++ assert.equal(value.room.classicTabId,classicTabId);assert.equal(value.room.mode,classicTabId?'classic':'grid');
++ assert.equal(value.held,false);assert.equal(value.hud.hidden,true);assert.equal(value.peek.hidden,true);assert.deepEqual(value.peek.images,[]);
++}
++function assertSingleGridViews(value,ids){
++ assert.equal(value.shellVisible,true);assert.equal(value.pages.length,8);assert.equal(new Set(value.pages.map(row=>row.tabId)).size,8);
++ for(const row of value.pages){
++  const parent=row.parentBounds,view=row.viewBounds;
++  assert.deepEqual(row.actualBounds,{x:view.x+(parent?.x||0),y:view.y+(parent?.y||0),width:view.width,height:view.height});assert.deepEqual(row.actualBounds,row.bounds);
++  for(const key of ['visible','parentVisible','cachedVisible','attached'])assert.equal(typeof row[key],'boolean');
++ }
++ assert.deepEqual(value.pages.filter(row=>row.visible&&row.parentVisible&&row.cachedVisible&&row.attached).map(row=>row.tabId),ids);
++}
++function assertSingleGridRequest(row,requests){
++ assert.equal(requests.length,1,'Exactly one actual main-process return request owns this stream');const {packet}=requests[0];
++ assert.ok(typeof packet.id==='string'&&packet.id);assert.equal(packet.source,'trusted-wheel');assert.equal(packet.surface,row.surface);assert.equal(packet.direction,row.direction);
++ assert.equal(packet.from,row.originRoom);assert.equal(packet.to,row.originRoom);assert.equal(packet.returnToGrid,true);assert.equal(packet.classicTabId,row.classicTabId);assert.equal(packet.tabId,row.surface==='page'?row.classicTabId:'');
++ assert.equal(packet.gesture.direction,row.direction);assert.equal(packet.gesture.axis,row.axis);assert.ok(packet.gesture.count>=(row.axis==='x'?2:1)&&packet.gesture.distance>=(row.axis==='x'?HORIZONTAL_THRESHOLD:CONTROL_THRESHOLD));
++ return packet;
++}
++function assertSingleGridInputStage(row,post,stage){
++ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),classic=same(post.preInput.native.pages,row.before.native.pages),grid=same(post.preInput.native.pages,row.baseline.native.pages);
++ assert.ok(classic||grid,'Input uses the measured classic or saved-grid layout');assert.ok(stage.posts!==0||classic,'The first tested input starts in one actual native view');assert.ok(!stage.grid||grid,'A returned native grid cannot become classic again in this stream');
++ stage.grid=stage.grid||grid;stage.posts++;
++}
++function assertSingleGridPhase(action,first){
++ const before=action.nativeBefore,after=action.nativeAfter;
++ assert.equal(action.source,'CGEvent');assert.equal(action.posted,true);assert.equal(after.attached,true);
++ assert.equal(after.phase,action.phase);assert.equal(after.momentum,action.momentum);assert.equal(after.held,['began','changed'].includes(action.phase));
++ assert.ok(Number.isSafeInteger(after.serial)&&after.serial>before.serial);assert.ok(Number.isSafeInteger(after.gesture)&&after.gesture>0);
++ if(action.phase==='began')assert.equal(after.gesture,before.gesture+1,'A distinct actual AppKit began starts this gesture');
++ if(first){assert.equal(after.gesture,first.nativeAfter.gesture,'Held and momentum posts retain the same AppKit gesture');assert.equal(after.windowNumber,first.nativeAfter.windowNumber);}
++}
++async function singleGridProof({facts,fixture,win,browser,records,rooms,focus,target,scroll,readNativePhase,save}){
++ const {js,pageJS,until,frame,bank}=fixture,references=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents}]));
++ const proof=facts.singleViewReturns={schema:1,scope:{platform:facts.platform,version:facts.version,pid:facts.pid,shellWebContentsId:win.webContents.id},phaseSource:'AppKit-scroll-phases',nativeReleaseObserved:true,physicalUserDeviceVerified:false,holdMs:2400,quietMs:QUIET_MS,before:{},cases:[],complete:false};
++ observeSingleGridNative(browser,bank,records,references,proof.before);proof.before.sequence=0;assertSingleGridNative(null,proof.before);let previousNative=proof.before,sequence=0;
++ const observe=value=>{observeSingleGridNative(browser,bank,records,references,value);value.sequence=++sequence;assertSingleGridNative(previousNative,value);previousNative=value;return value;};
++ const capture=async value=>{
++  value.startedAt=Date.now();value.retention={};observe(value.retention);value.native=singleGridNativeState(win,records,bank);value.nativePhase=readNativePhase();value.pages=[];
++  await Promise.all(records.map(async(record,index)=>{value.pages[index]={...await fixture.identity(record),viewport:await pageJS(record,'({width:innerWidth,height:innerHeight})')};}));
++  value.ui=await js(`(${readUI.toString()})()`);value.completedAt=Date.now();value.retentionAfter={};observe(value.retentionAfter);assert.equal(value.retentionAfter.activeRoom,value.ui.desktop);return value;
++ };
++ const samePages=(before,after)=>{assert.equal(after.length,8);before.forEach((value,index)=>fixture.assertIdentity(value,after[index]));};
++ proof.controlOwner=await js(`({webContentsId:${win.webContents.id},identity:'shell:'+${win.webContents.id},timeOrigin:performance.timeOrigin})`);
++ await js(`window.__mouse665ReturnWheels=[];window.__mouse665ReturnListener=e=>{if(e.target.closest?.('#desktops-button'))__mouse665ReturnWheels.push({at:Date.now(),trusted:e.isTrusted,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,target:'desktops-button'});};addEventListener('wheel',__mouse665ReturnListener)`);
++ try{
++ for(const inputDirection of ['left','right','up','down']){
++  const axis=['up','down'].includes(inputDirection)?'y':'x',surface=axis==='x'?'page':'control',direction=['left','down'].includes(inputDirection)?'left':'right',index=direction==='left'?0:1;
++  const originRoom=rooms[index],record=records[index*4],visible=records.slice(index*4,index*4+4).map(record=>record.id),row={inputDirection,axis,surface,direction,originRoom,adjacentRoom:rooms[1-index],classicTabId:record.id,startedAt:Date.now(),stage:'prepare',calibration:{},baseline:{},entry:{},before:{},posts:[],requestsStart:facts.swipeRequests.length,complete:false};proof.cases.push(row);
++  await fixture.switchDesk(originRoom);await frame();await focus(surface==='page'?record:undefined);
++  const evaluate=surface==='page'?source=>pageJS(record,source):js,eventArray=surface==='page'?'mouse665Wheels':'__mouse665ReturnWheels',owner=surface==='page'?{id:record.id,webContentsId:record.page.view.webContents.id}: {...proof.controlOwner,id:null},selector=surface==='page'?'#gesture-pad':'#desktops-button',eventTarget=surface==='page'?'gesture-pad':'desktops-button';
++  const eventRead=async start=>({...await evaluate(`({at:Date.now(),identity:${surface==='page'?'mouse631.identity':JSON.stringify(owner.identity)},timeOrigin:performance.timeOrigin,start:${start},count:${eventArray}.length,events:${eventArray}.slice(${start})})`),tabId:owner.id,webContentsId:owner.webContentsId});
++  let cursor=await evaluate(eventArray+'.length');row.calibration.beforeCount=cursor;const where=await target(selector,surface==='page'?record:undefined);row.calibration.inputIndex=facts.nativeInputs.length;
++  await scroll(where,axis==='x'?2:0,axis==='y'?2:0,'none');await until(async()=>{row.calibration.ack=await eventRead(cursor);return row.calibration.ack.events.length>0;},'trusted single-view wheel calibration');
++  const calibration=row.calibration.ack.events;assert.equal(calibration.length,1);assert.equal(calibration[0].trusted,true);assert.equal(calibration[0].target,eventTarget);assert.ok(Number.isFinite(calibration[0][axis==='x'?'deltaX':'deltaY'])&&calibration[0][axis==='x'?'deltaX':'deltaY']!==0);cursor++;
++  await until(async()=>{row.calibration.quiet=await js(`(${readUI.toString()})()`);return row.calibration.quiet.at-calibration[0].at>QUIET_MS&&row.calibration.quiet.hud.hidden;},'calibration quiet before actual classic entry');
++  const deltaKey=axis==='x'?'deltaX':'deltaY',scale=calibration[0].deltaMode===1?16:calibration[0].deltaMode===2?Math.max(120,Math.min(800,await evaluate('innerHeight'))):1,units=Math.max(1,Math.ceil((axis==='x'?56:32)/(Math.abs(calibration[0][deltaKey])*scale/2))),delta=(direction==='left'?1:-1)*Math.sign(calibration[0][deltaKey])*units;assert.ok(units<=256);
++  await js('MouseFlush()');await capture(row.baseline);assertSingleGridRoom(row.baseline.ui,row.baseline.ui,'');assertSingleGridViews(row.baseline.native,visible);
++  row.stage='classic-entry';row.entry.requestedAt=Date.now();row.entry.shown=await js(`MouseTest.showClassic(${JSON.stringify(record.id)})`);assert.equal(row.entry.shown,true);
++  // Await the shipped context IPC before the first native post. A snapshot of
++  // renderer-only classicTabId is not an accepted main-process precondition.
++  row.entry.context={startedAt:Date.now()};row.entry.context.accepted=await js('MouseTest.desktopUI.gesture.sync()');row.entry.context.completedAt=Date.now();assert.equal(row.entry.context.accepted,true);
++  await until(()=>{row.entry.native=singleGridNativeState(win,records,bank);return row.entry.native.pages.filter(page=>page.visible&&page.parentVisible&&page.cachedVisible&&page.attached).map(page=>page.tabId).join()===record.id;},'one actual native classic view');
++  await frame();await focus(surface==='page'?record:undefined);await capture(row.before);assertSingleGridRoom(row.baseline.ui,row.before.ui,record.id);assertSingleGridViews(row.before.native,[record.id]);samePages(row.baseline.pages,row.before.pages);
++  row.requestsStart=facts.swipeRequests.length;row.stage='native-stream';const inputStage={posts:0,grid:false};let first=null,lastRecognitionAt=0;
++  const post=async(role,phase,momentum='none',zero=false)=>{
++   assert.ok(row.posts.length<24&&facts.nativeInputs.length<128,'Additional phased native inputs stay bounded');
++   const value={role,index:facts.nativeInputs.length,target:null,ack:null,state:null,retention:{}};row.posts.push(value);observe(value.retention);assert.equal(value.retention.activeRoom,originRoom);
++   value.target=await target(selector,surface==='page'?record:undefined);value.preInput={at:Date.now(),native:singleGridNativeState(win,records,bank),retention:{}};observe(value.preInput.retention);assertSingleGridInputStage(row,value,inputStage);
++   const selected=value.preInput.native.pages.find(page=>page.tabId===record.id);assert.ok(selected?.visible&&selected.parentVisible&&selected.cachedVisible&&selected.attached);assert.equal(value.target.webContentsId,owner.webContentsId);
++   assert.deepEqual(value.target.viewOffset,surface==='page'?selected.actualBounds:{x:0,y:0});assert.deepEqual(value.target.contentBounds,value.preInput.native.content);
++   const action=await scroll(value.target,!zero&&axis==='x'?delta:0,!zero&&axis==='y'?delta:0,phase,momentum);assertSingleGridPhase(action,first);if(!first){assert.deepEqual(action.nativeBefore,row.before.nativePhase);first=action;}
++   if(zero){await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');value.ack=await eventRead(cursor);assert.ok(value.ack.events.length<=1);}
++   else await until(async()=>{value.ack=await eventRead(cursor);return value.ack.events.length>0;},'actual trusted phased page wheel');
++   assert.equal(value.ack.count,cursor+value.ack.events.length);assert.equal(value.ack.identity,surface==='page'?row.before.pages[index*4].identity:owner.identity);assert.equal(value.ack.timeOrigin,surface==='page'?row.before.pages[index*4].timeOrigin:owner.timeOrigin);
++   if(!zero)assert.equal(value.ack.events.length,1);
++   for(const event of value.ack.events){assert.equal(event.trusted,true);assert.equal(event.target,eventTarget);assert.equal(event[axis==='x'?'deltaY':'deltaX'],0);assert.ok(zero?event[deltaKey]===0:(direction==='left'?1:-1)*event[deltaKey]>0);assert.ok(event.at>=action.at&&event.at<=value.ack.at);}
++   if(role==='recognition'){const at=value.ack.events[0].at;if(lastRecognitionAt)assert.ok(at-lastRecognitionAt<=QUIET_MS,'Threshold inputs remain one recognition burst');lastRecognitionAt=at;}
++   cursor=value.ack.count;value.state=await js(`(${readUI.toString()})()`);value.native=singleGridNativeState(win,records,bank);value.bankActive=bank.active;value.requestsEnd=facts.swipeRequests.length;
++   assert.equal(value.state.desktop,originRoom);assert.equal(value.bankActive,originRoom);assert.ok(['',record.id].includes(value.state.room.classicTabId));assertSingleGridRoom(row.baseline.ui,value.state,value.state.room.classicTabId);
++   if(JSON.stringify(value.native.pages)===JSON.stringify(row.baseline.native.pages))inputStage.grid=true;
++   if(role!=='recognition'){value.afterReturn=true;assertSingleGridRoom(row.baseline.ui,value.state,'');assertSingleGridViews(value.native,visible);assert.deepEqual(value.native.pages,row.baseline.native.pages);assert.equal(value.requestsEnd,row.requestsStart+1);}
++   return value;
++  };
++  await until(async()=>{
++   await post('recognition',row.posts.length?'changed':'began');
++   return row.posts.at(-1).state.gesture.lastResult?.returnedToGrid===true&&row.posts.at(-1).state.gesture.lastResult?.id!==row.before.ui.gesture.lastResult?.id&&JSON.stringify(row.posts.at(-1).native.pages)===JSON.stringify(row.baseline.native.pages);
++  },'native same-room return to the saved grid');
++  row.returned={};await capture(row.returned);row.returned.complete=true;row.request=assertSingleGridRequest(row,facts.swipeRequests.slice(row.requestsStart));assert.equal(row.returned.ui.gesture.lastResult.id,row.request.id);assert.equal(row.returned.ui.gesture.lastResult.completed,false);
++  // A real AppKit held phase, including a pause longer than wheel quiet and
++  // native freshness, must keep ownership after the classic-to-grid result.
++  row.holdStartedAt=Date.now();await sleep(proof.holdMs);row.stationary={};await capture(row.stationary);
++  assert.equal(row.stationary.nativePhase.held,true);assert.equal(row.stationary.nativePhase.gesture,first.nativeAfter.gesture);assert.equal(row.stationary.nativePhase.serial,facts.nativeInputs[row.posts.at(-1).index].nativeAfter.serial);
++  for(let n=0;n<3;n++)await post('held-tail','changed');
++  await post('end','ended','none',true);
++  for(let n=0;n<4;n++){await sleep(350);await post('momentum','none','changed');}
++  await post('momentum-end','none','ended',true);row.streamStoppedAt=Date.now();row.requestsEnd=facts.swipeRequests.length;
++  assertSingleGridRequest(row,facts.swipeRequests.slice(row.requestsStart,row.requestsEnd));
++  row.quiet={};await until(async()=>{row.quiet.ack=await eventRead(cursor);row.quiet.observedAt=Date.now();return row.quiet.ack.at-row.streamStoppedAt>=1100;},'native ended and inertia settle before a distinct grid gesture');assert.deepEqual(row.quiet.ack.events,[]);
++  row.after={};await capture(row.after);
++  for(const value of [row.returned,row.stationary,row.after]){assertSingleGridRoom(row.baseline.ui,value.ui,'');assertSingleGridViews(value.native,visible);assert.deepEqual(value.native.pages,row.baseline.native.pages);samePages(row.baseline.pages,value.pages);row.baseline.pages.forEach((page,index)=>assert.deepEqual(value.pages[index].viewport,page.viewport));assert.equal(value.ui.gesture.lastResult.id,row.request.id);assert.equal(value.ui.gesture.lastResult.returnedToGrid,true);}
++  assert.equal(facts.swipeRequests.length,row.requestsEnd);row.stage='complete';row.complete=true;row.completedAt=Date.now();await save();
++ }
++ proof.after={};observe(proof.after);await fixture.switchDesk(rooms[0]);await frame();
++ // Preserve the new raw events before resetting only this fixture diagnostic
++ // array. The unchanged following grid scenario calibrates with Array.find.
++ proof.observerReset=await pageJS(records[0],'(()=>{const before=mouse665Wheels.length,at=Date.now();mouse665Wheels.length=0;return{at,before,after:mouse665Wheels.length}})()');proof.observerReset.tabId=records[0].id;
++ assert.equal(proof.observerReset.before,proof.cases[0].quiet.ack.count);assert.equal(proof.observerReset.after,0);proof.nextGridRequestIndex=facts.swipeRequests.length;proof.complete=true;proof.completedAt=Date.now();
++ }finally{await js("removeEventListener('wheel',__mouse665ReturnListener);delete window.__mouse665ReturnListener;delete window.__mouse665ReturnWheels").catch(()=>{});}
++}
+ function observeOpening(){
+  globalThis.__mouse665Opening={click:null,frames:[],done:false};
+  const handler=event=>{
+@@ -50,14 +204,14 @@ module.exports=async function gestureSmoke(ctx){
+  const {app,win,browser,globalCapture}=ctx,config=ctx.config||JSON.parse(await fs.readFile(process.env.MOUSE_665_OWNER_CONFIG,'utf8'));
+  assert.equal(process.platform,'darwin');assert.equal(app.getVersion(),'6.0.65');assert.equal(app.isPackaged,true);assert.equal(process.env.CI,'true');assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.ok(path.isAbsolute(config.output)&&path.isAbsolute(config.profile));assert.equal(path.resolve(process.env.MOUSE_TEST_PROFILE),path.resolve(config.profile));
+  for(const key of ['source','execution','package','installed'])assert.ok(config[key]&&typeof config[key]==='object');
+- const native=ctx.nativeInput||require('./mouse-native-menu.node'),previousCwd=process.cwd(),facts={schema:1,version:app.getVersion(),mode:'write',fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,pid:process.pid,profile:config.profile,source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:Date.now(),passed:false,nativeInputs:[],captures:[],feedbackEvents:[],pageCaptures:[],limitations:['Quartz posted trackpad phases; no physical user trackpad was exercised','Lock clearing dispatches the Electron lock-screen notification; it does not lock the CI desktop']};
++ const native=ctx.nativeInput||require('./mouse-native-menu.node'),previousCwd=process.cwd(),facts={schema:1,version:app.getVersion(),mode:'write',fixtureOnly:true,actualInstalled:true,physicalUserDeviceVerified:false,platform:process.platform,arch:process.arch,pid:process.pid,profile:config.profile,source:config.source,execution:config.execution,package:config.package,installed:config.installed,startedAt:Date.now(),passed:false,nativeInputs:[],captures:[],feedbackEvents:[],swipeRequests:[],pageCaptures:[],limitations:['Quartz posted trackpad phases; no physical user trackpad was exercised','Lock clearing dispatches the Electron lock-screen notification; it does not lock the CI desktop']};
+  const save=()=>fs.writeFile(path.join(config.output,'mouse665-gestures.json'),JSON.stringify(facts,null,2)+'\n',{mode:0o600});let fixture,server,failure,cleaned=false;const restore=[],records=[];
+- const send=win.webContents.send;win.webContents.send=function(channel,...args){if(channel===EVENT){const {preview,...packet}=args[0];facts.feedbackEvents.push({at:Date.now(),packet,hasCachedPreview:!!preview});}return send.call(this,channel,...args);};restore.push(()=>{win.webContents.send=send;});
++ const send=win.webContents.send;win.webContents.send=function(channel,...args){if(channel===EVENT){const {preview,...packet}=args[0];facts.feedbackEvents.push({at:Date.now(),packet,hasCachedPreview:!!preview});}if(channel===SWIPE_EVENT)facts.swipeRequests.push({at:Date.now(),packet:structuredClone(args[0])});return send.call(this,channel,...args);};restore.push(()=>{win.webContents.send=send;});
+  try{
+   await fs.mkdir(config.output,{recursive:true});process.chdir(config.output);await save();fixture=await createFixture({...ctx,nativeInput:native},'665-gestures',240000);const {js,pageJS,until}=fixture;
+   const originals=new Map([...browser.tabs.values()].map(page=>[page.id,{page,wc:page.view.webContents,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0}]));
+   const originalRows=()=>[...originals].map(([id,before])=>{const page=browser.tabs.get(id);assert.equal(page,before.page);assert.equal(page.view.webContents,before.wc);assert.equal(page.view.webContents.getURL(),before.url);assert.equal(page.navigationEpoch||0,before.epoch);return{id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),navigationEpoch:page.navigationEpoch||0};});facts.originalPages=originalRows();
+-  server=http.createServer((request,response)=>{const match=/^\/page\/(\d+)\/$/.exec(request.url||'');if(!match){response.writeHead(404);response.end();return;}response.setHeader('Content-Type','text/html; charset=utf-8');response.setHeader('Cache-Control','no-store');response.end(pageHTML(Number(match[1])).replace('</body>','<div id="gesture-pad" style="position:fixed;right:14px;top:180px;width:160px;height:70px;background:#d9e8df">Owned scroll target</div><script>window.mouse665Wheels=[];addEventListener("wheel",e=>{mouse665Wheels.push({at:Date.now(),trusted:e.isTrusted,deltaX:e.deltaX,deltaY:e.deltaY,target:e.target.id});});</script></body>'));});
++  server=http.createServer((request,response)=>{const match=/^\/page\/(\d+)\/$/.exec(request.url||'');if(!match){response.writeHead(404);response.end();return;}response.setHeader('Content-Type','text/html; charset=utf-8');response.setHeader('Cache-Control','no-store');response.end(pageHTML(Number(match[1])).replace('</body>','<div id="gesture-pad" style="position:fixed;right:14px;top:180px;width:160px;height:70px;background:#d9e8df">Owned scroll target</div><script>window.mouse665Wheels=[];addEventListener("wheel",e=>{mouse665Wheels.push({at:Date.now(),trusted:e.isTrusted,deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,target:e.target.id});});</script></body>'));});
+   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));facts.fixtureOrigin='http://127.0.0.1:'+server.address().port;const rooms=[];
+   for(let room=0;room<2;room++){
+    await js("MouseTest.switchDesktop('',true)");await until(()=>js('!MouseTest.model.switching'),'owned gesture room');const id=fixture.bank.active;assert.ok(!rooms.includes(id));rooms.push(id);assert.equal((await js('MouseTest.model.state.tabs')).length,0);
+@@ -90,6 +244,7 @@ module.exports=async function gestureSmoke(ctx){
+    const filename='mouse665-gestures-'+name+'.png',displayFilename=filename.replace('.png','-display.png'),referenceFilename=filename.replace('.png','-shell.png');await fs.writeFile(filename,last.png);await fs.writeFile(displayFilename,last.full);await fs.writeFile(referenceFilename,last.reference.png);
+    const row={filename,sha256:sha256(last.png),displayFilename,displaySha256:sha256(last.full),source:'globalCapture.acquire(display)',kind:'screen',pid:process.pid,startedAt,capturedAt:last.capturedAt,backend:last.backend,contentBounds,display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor},screenPixelSize:last.screenPixelSize,pixelSize:last.pixelSize,cropPixels:last.cropPixels,mapping:last.mapping,attempts,parking,shell:{filename:referenceFilename,sha256:sha256(last.reference.png),source:last.reference.source,regions,background,match:last.match}};facts.captures.push(row);await save();assert.equal(last.match.accepted,true);return filename;
+   }
++  await singleGridProof({facts,fixture,win,browser,records,rooms,focus,target,scroll,readNativePhase:()=>native.wheelState(),save});
+   const gesture=facts.pageGesture={before:await snapshot(),captureCountBefore:facts.pageCaptures.length};assert.deepEqual(gesture.before.native.pages.filter(row=>row.visible&&row.parentVisible&&row.cachedVisible&&row.attached).map(row=>row.tabId),records.slice(0,4).map(row=>row.id));await focus(records[0]);const where=await target('#gesture-pad',records[0]);gesture.begin=await scroll(where,2,0,'began');let calibration;
+   await until(async()=>{calibration=(await pageJS(records[0],'mouse665Wheels')).find(row=>row.trusted&&row.deltaX);return calibration;},'actual trusted wheel calibration');gesture.calibration=calibration;const sign=Math.sign(calibration.deltaX);assert.ok(sign);
+   gesture.small=await scroll(where,sign*8,0,'changed');await until(()=>js('MouseTest.desktopUI.gesture.diagnostics().feedback?.held'),'room label before threshold');gesture.first=await snapshot();assert.equal(gesture.first.ui.desktop,rooms[0]);assert.equal(gesture.first.ui.feedback.packet.physical,true);
+@@ -103,7 +258,7 @@ module.exports=async function gestureSmoke(ctx){
+   gesture.selected=await snapshot();retain(gesture.before.pages,gesture.selected.pages);gesture.extra=await scroll(where,sign*200,0,'changed');await sleep(100);assert.equal(fixture.bank.active,rooms[1]);gesture.end=await scroll(where,0,0,'ended');
+   await until(()=>js('MouseTest.desktopUI.gesture.diagnostics().feedback?.state==="released"'),'physical release reaches indicator');gesture.released=await snapshot();assert.equal(gesture.released.ui.held,false);assert.equal(gesture.released.ui.feedback.packet.native.held,false);const releasedAt=gesture.released.ui.feedback.packet.releasedAt;
+   gesture.momentum=await scroll(where,sign*80,0,'none','changed');await sleep(Math.max(0,releasedAt+700-Date.now()));gesture.at700=await js(`(${readUI.toString()})()`);assert.equal(gesture.at700.hud.hidden,false);assert.equal(gesture.at700.feedback.packet.releasedAt,releasedAt);assert.equal(fixture.bank.active,rooms[1]);await scroll(where,0,0,'none','ended');
+-  await until(()=>js('document.querySelector("#desktop-gesture-status").hidden'),'fade after native end');gesture.after=await snapshot();const hidden=gesture.after.ui.feedback.events.findLast(row=>row.state==='hidden');assert.ok(hidden.at-releasedAt>=1000&&hidden.at-releasedAt<=1200);retain(gesture.before.pages,gesture.after.pages);await save();
++  await until(()=>js('document.querySelector("#desktop-gesture-status").hidden'),'fade after native end');gesture.after=await snapshot();const hidden=gesture.after.ui.feedback.events.findLast(row=>row.state==='hidden');assert.ok(hidden.at-releasedAt>=1000&&hidden.at-releasedAt<=1200);retain(gesture.before.pages,gesture.after.pages);const next=facts.swipeRequests[facts.singleViewReturns.nextGridRequestIndex];assert.equal(next.packet.from,rooms[0]);assert.equal(next.packet.to,rooms[1]);assert.equal(next.packet.returnToGrid,undefined);assert.equal(gesture.after.ui.gesture.lastResult.id,next.packet.id);assert.equal(gesture.after.ui.gesture.lastResult.completed,true);assert.ok(gesture.begin.nativeAfter.gesture>facts.nativeInputs[facts.singleViewReturns.cases.at(-1).posts.at(-1).index].nativeAfter.gesture);await save();
+   await fixture.switchDesk(rooms[0]);await fixture.frame();const nora=facts.nora={before:await snapshot(),captureCountBefore:facts.pageCaptures.length};await js(`(${observeOpening.toString()})()`);nora.click=await click('#desktops-button');
+   await until(()=>win.contentView.children.at(-1)===win.mouseShellView,'live shell compositor ACK');nora.nativeDuring=nativeState();await until(()=>js('__mouse665Opening.done&&!MouseTest.desktopUI.isPreparing'),'unchanged Nora animation completes');nora.opened=await snapshot();nora.trace=await js('__mouse665Opening');assert.equal(nora.trace.click.trusted,true);
+   const first=nora.trace.frames.find(row=>row.progress>0&&row.progress<1),complete=nora.opened.ui.nora.diagnostics.events.findLast(row=>row.event==='complete'&&row.to===1);assert.ok(first&&complete);nora.firstMovingDelayMs=first.at-nora.trace.click.at;assert.ok(nora.firstMovingDelayMs>=0&&nora.firstMovingDelayMs<=150,'The first moving frame must start within150ms of the actual click');assert.ok(nora.trace.frames.filter(row=>row.progress>0&&row.progress<1).length>=3);assert.equal(first.overlay,true);assert.equal(first.holdsNative,false);
+@@ -123,3 +278,4 @@ module.exports.readUI=readUI;
+ module.exports.observeOpening=observeOpening;
+ module.exports.themeProbeFor=themeProbeFor;
+ module.exports.frameMatchFor=frameMatchFor;
++module.exports.singleGrid={observeSingleGridNative,assertSingleGridNative,singleGridNativeState,assertSingleGridRoom,assertSingleGridViews,assertSingleGridRequest,assertSingleGridInputStage,assertSingleGridPhase};
+diff --git a/desktop/mouse-665-native-input.test.cjs b/desktop/mouse-665-native-input.test.cjs
+index 76c015ea121e08e33fbaffed1bf2245c3dfb24d8..f0f7b5381ccdba5d334259fc0f5f4d014a4f9849 100644
+--- a/desktop/mouse-665-native-input.test.cjs
++++ b/desktop/mouse-665-native-input.test.cjs
+@@ -48,3 +48,113 @@ test('each installed Mac typing driver enables only its matching native version
+  }
+  for(const retained of ['nativeInputProbeAllowed()','std::strcmp(typing,"1")==0','--mouse-662-notebook-smoke','NSThread.isMainThread','NSApp.isActive','mouseWindow.isKeyWindow','NSApp.keyWindow==mouseWindow'])assert.ok(guard.includes(retained),'Retain native typing restriction: '+retained);
+ });
++
++function installedSingleGrid(){
++ const fs=require('node:fs'),filename=require.resolve('./mouse-665-gesture-smoke.cjs'),source=fs.readFileSync(filename,'utf8'),module={exports:{}};
++ // Native-only top-level imports are unused by these exported actual guards.
++ // The real installed functions, assertions, recognizer and controller stay intact.
++ const dep=id=>id.startsWith('node:')||['./mouse-gesture.cjs','./mouse/desktop-wheel.js'].includes(id)?require(id):{};
++ new Function('require','module','exports',source)(dep,module,module.exports);return{...module.exports.singleGrid,readUI:module.exports.readUI,source};
++}
++function singleGridNativeHost(){
++ const {DesktopBank}=require('./mouse-desktops.cjs'),L=require('./mouse/layout.js'),bank=new DesktopBank(null,{},'darwin'),browser={project:'normal',tabs:new Map()},records=[];
++ bank.select('desk-1');const shell={getVisible:()=>true},win={mouseShellView:shell,getContentBounds:()=>({x:10,y:20,width:1200,height:800}),contentView:{children:[]}};
++ for(let i=1;i<=12;i++){
++  const id='page-'+i,desk=i<=4?'desk-1':i<=8?'desk-2':'desk-3',bounds={x:(i-1)%2*600,y:Math.floor((i-1)%4/2)*370+60,width:594,height:364};
++  const wc={id:100+i,dead:false,mainLoading:false,url:'http://127.0.0.1:2345/page/'+i+'/',isDestroyed(){return this.dead;},isLoadingMainFrame(){return this.mainLoading;},getURL(){return this.url;}},view={webContents:wc,getBounds:()=>({...bounds}),getVisible:()=>i<=4};
++  const page={id,project:'normal',url:wc.url,navigationEpoch:3,loading:false,error:'',view,bounds,visible:i<=4};browser.tabs.set(id,page);bank.assign(id,desk);win.contentView.children.push(view);
++  if(i<=8)records.push({id,index:i,desk,page});
++ }
++ win.contentView.children.push(shell);
++ const references=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents}]));
++ const room={desktopId:bank.active,tree:L.preset(4),slots:Object.fromEntries(L.leaves(L.preset(4)).map((id,i)=>[id,records[i].id])),pinnedPanes:{},tabOrder:records.slice(0,4).map(row=>row.id),active:'p1',classicTabId:'',focusPane:'',focusAI:false,mode:'grid',switching:false};
++ return{bank,browser,records,references,win,room};
++}
++function actualGestureFixtures(){
++ const fs=require('node:fs'),path=require('node:path'),filename=require.resolve('./mouse-gesture.test.cjs'),source=fs.readFileSync(filename,'utf8'),module={exports:{}};
++ const dep=id=>id==='node:test'?()=>{}:require(require('node:module').createRequire(filename).resolve(id));
++ // Reuse only existing controlled host definitions. No old test is registered
++ // or re-executed. uiFixture constructs the actual main and renderer controllers
++ // and extracts the shipped browser.returnToGrid implementation.
++ new Function('require','module','exports','__filename','__dirname',source+'\nmodule.exports={uiFixture,tick};')(dep,module,module.exports,filename,path.dirname(filename));return module.exports;
++}
++
++test('single-grid native proof rejects stale objects and retains every original map owner',()=>{
++ const H=installedSingleGrid(),observe=f=>{const value={};H.observeSingleGridNative(f.browser,f.bank,f.records,f.references,value);return value;},f=singleGridNativeHost(),before=observe(f);H.assertSingleGridNative(null,before);
++ const fs=require('node:fs'),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),start=shared.indexOf(' function assertIdentity(before,after){'),end=shared.indexOf(' function nativeState(record){',start);assert.ok(start>=0&&end>start);
++ const assertIdentity=new Function('assert',shared.slice(start,end)+';return assertIdentity;')(assert),oldText='const retain=(before,after)=>{assert.equal(after.length,before.length);before.forEach((row,index)=>{fixture.assertIdentity(row,after[index]);assert.deepEqual(after[index].viewport,row.viewport);});};';assert.ok(H.source.includes(oldText));
++ const oldRetain=new Function('assert','fixture',oldText+'return retain;')(assert,{assertIdentity}),identity={id:'page-1',index:1,desk:'desk-1',webContentsId:101,url:'http://127.0.0.1:2345/page/1/',navigationEpoch:3,identity:'old-document',timeOrigin:12,field:'preserved-1-данные',scrollX:0,scrollY:131,cookie:'x',ticks:4,viewport:{width:594,height:364}};
++ f.browser.tabs.set('page-1',{...f.records[0].page});oldRetain([identity],[structuredClone(identity)]);
++ const stale=observe(f);assert.equal(stale.pages.find(row=>row.id==='page-1').samePage,false);assert.equal(stale.pages.find(row=>row.id==='page-1').recordSamePage,false);assert.throws(()=>H.assertSingleGridNative(before,stale),/reference/,'ID-only old preservation does not detect the replaced Page object');
++ const changes=[
++  host=>host.browser.tabs.delete('page-12'),
++  host=>host.browser.tabs.get('page-1').view.webContents={...host.browser.tabs.get('page-1').view.webContents},
++  host=>host.records[0].page={...host.records[0].page},
++  host=>host.browser.tabs.get('page-8').navigationEpoch++,
++  host=>host.browser.tabs.get('page-8').navigationEpoch=3.5,
++  host=>host.browser.tabs.get('page-8').view.webContents.dead=true,
++  host=>host.browser.tabs.get('page-8').view.webContents.mainLoading=true,
++  host=>host.browser.tabs.get('page-8').error='renderer gone',
++  host=>host.bank.members['page-8']='desk-3',
++  host=>host.browser.tabs.get('page-8').view.webContents.url='https://unrelated.invalid/'
++ ];
++ for(const change of changes){const host=singleGridNativeHost(),old=observe(host);change(host);const actual=observe(host);assert.ok(actual.pages.length,'Failed raw observation is retained before the assertion');assert.throws(()=>H.assertSingleGridNative(old,actual));}
++ const loading=singleGridNativeHost(),page=loading.browser.tabs.get('page-12');page.loading=true;page.view.webContents.mainLoading=true;page.view.webContents.url='';const loadingBefore=observe(loading);page.loading=false;page.view.webContents.mainLoading=false;page.view.webContents.url=page.url;H.assertSingleGridNative(loadingBefore,observe(loading));
++ const native=H.singleGridNativeState(f.win,f.records,f.bank);H.assertSingleGridViews(native,f.records.slice(0,4).map(row=>row.id));native.pages[1].visible=false;assert.throws(()=>H.assertSingleGridViews(native,f.records.slice(0,4).map(row=>row.id)));
++});
++
++test('single-grid guards bind four supported directions, held pause, AppKit end and momentum',async()=>{
++ const H=installedSingleGrid(),{uiFixture,tick}=actualGestureFixtures(),L=require('./mouse/layout.js');
++ for(const inputDirection of ['left','right','up','down']){
++  const axis=['up','down'].includes(inputDirection)?'y':'x',surface=axis==='x'?'page':'control',direction=['left','down'].includes(inputDirection)?'left':'right';
++  let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000,windowNumber:7};
++  const f=await uiFixture({open:false,classicTabId:'normal',rooms:direction==='left'?['b','c']:['a','b'],nativeOptions:{readNativePhase:()=>({...phase})}});
++  try{
++   const saved={tree:L.preset(4),slots:{p1:'normal',p2:'second',p3:'third',p4:'fourth'},pinnedPanes:{},active:'p1',tabOrder:['normal','second','third','fourth'],focusPane:'',focusAI:false};Object.assign(f.model,structuredClone(saved));assert.equal(await f.ui.sync(),true);
++   const delta=(direction==='left'?1:-1)*(axis==='x'?56:32),input=()=>axis==='x'?f.pageWheel(f.normalPage,{deltaX:delta,deltaY:0}):f.windowInput({deltaX:0,deltaY:delta});input();f.advance(40);phase={...phase,phase:'changed',serial:2,at:f.now()};input();await tick();await tick();
++   const request={at:f.now(),packet:f.latest()},row={direction,axis,surface,originRoom:'b',classicTabId:'normal'};H.assertSingleGridRequest(row,[request]);
++   assert.equal(f.ui.diagnostics().lastResult.returnedToGrid,true);assert.equal(f.ui.diagnostics().lastResult.completed,false);assert.equal(f.active(),'b');assert.equal(f.model.classicTabId,'');for(const key of Object.keys(saved))assert.deepEqual(f.model[key],saved[key]);
++   f.advance(2400);input();await tick();assert.equal(f.calls(),0,'Stale last-event time cannot release a physically held same-room gesture');
++   for(let n=0;n<3;n++){phase={...phase,serial:phase.serial+1,at:f.now()};input();await tick();assert.equal(f.active(),'b');assert.equal(f.calls(),0);}
++   phase={...phase,held:false,phase:'ended',serial:phase.serial+1,at:f.now()};for(const [id,run]of [...f.timers]){f.timers.delete(id);run();}
++   for(let n=0;n<4;n++){f.advance(350);phase={...phase,phase:'none',momentum:'changed',serial:phase.serial+1,at:f.now()};input();await tick();assert.equal(f.active(),'b');assert.equal(f.calls(),0);}
++   assert.equal(f.sent.filter(value=>value.channel==='mouse:desktop-swipe').length,1);
++   for(const change of [packet=>packet.to=direction==='left'?'c':'a',packet=>packet.from='other',packet=>packet.returnToGrid=false,packet=>packet.classicTabId='other',packet=>packet.direction=direction==='left'?'right':'left',packet=>packet.gesture.distance=axis==='x'?111:63,packet=>packet.gesture.count=axis==='x'?1:0]){const bad=structuredClone(request);change(bad.packet);assert.throws(()=>H.assertSingleGridRequest(row,[bad]));}
++   assert.throws(()=>H.assertSingleGridRequest(row,[]));assert.throws(()=>H.assertSingleGridRequest(row,[request,request]));
++   f.advance(1100);phase={...phase,held:true,phase:'began',momentum:'none',gesture:2,serial:phase.serial+1,at:f.now()};input();f.advance(40);phase={...phase,phase:'changed',serial:phase.serial+1,at:f.now()};input();await tick();assert.equal(f.calls(),1,'A distinct AppKit began in grid still reaches its neighbor');f.finish();await tick();await tick();assert.equal(f.active(),direction==='left'?'c':'a');
++  }finally{f.dispose();}
++ }
++});
++
++test('single-grid preconditions and native geometry cannot skip or reverse the measured view transition',()=>{
++ const H=installedSingleGrid(),f=singleGridNativeHost(),saved={desktop:'desk-1',private:false,overlay:false,nora:{open:false},held:false,hud:{hidden:true},peek:{hidden:true,images:[]},room:structuredClone(f.room)},classic=structuredClone(saved);classic.room.classicTabId='page-1';classic.room.mode='classic';H.assertSingleGridRoom(saved,classic,'page-1');
++ for(const change of [value=>value.desktop='desk-2',value=>value.room.desktopId='desk-2',value=>value.room.slots.p2='other',value=>value.room.pinnedPanes.p1='page-1',value=>value.room.tree.ratio=.4,value=>value.room.mode='grid',value=>value.room.switching=true,value=>value.nora.open=true,value=>value.hud.hidden=false,value=>value.peek.images.push({})]){const value=structuredClone(classic);change(value);assert.throws(()=>H.assertSingleGridRoom(saved,value,'page-1'));}
++ const grid=H.singleGridNativeState(f.win,f.records,f.bank),single=structuredClone(grid);for(const row of single.pages)if(row.tabId!=='page-1'){row.visible=false;row.cachedVisible=false;}H.assertSingleGridViews(single,['page-1']);
++ const row={before:{native:single},baseline:{native:grid}},stage={posts:0,grid:false};H.assertSingleGridInputStage(row,{preInput:{native:single}},stage);H.assertSingleGridInputStage(row,{preInput:{native:grid}},stage);
++ assert.throws(()=>H.assertSingleGridInputStage(row,{preInput:{native:single}},stage),/cannot become classic/);assert.throws(()=>H.assertSingleGridInputStage(row,{preInput:{native:grid}},{posts:0,grid:false}),/first tested input/);
++ const corrupt=structuredClone(single);corrupt.pages[0].actualBounds.x++;assert.throws(()=>H.assertSingleGridViews(corrupt,['page-1']));
++});
++
++test('single-grid installed entry preserves a refused or pending context ACK before any tested native input',async()=>{
++ const H=installedSingleGrid();
++ const start=H.source.indexOf("row.stage='classic-entry';"),end=H.source.indexOf("  row.requestsStart=",start);assert.ok(start>=0&&end>start);
++ const stageSource=H.source.slice(start,end),run=new Function('assert','row','record','js','until','singleGridNativeState','win','records','bank','frame','focus','capture','assertSingleGridRoom','assertSingleGridViews','samePages','return(async()=>{'+stageSource+'})();');
++ for(const shown of [false,true]){
++  const facts={cases:[{entry:{},baseline:{},before:{}}]},row=facts.cases[0],calls=[];let release,entered;
++  const contextEntered=new Promise(resolve=>{entered=resolve;}),js=async source=>{calls.push(source);if(source.startsWith('MouseTest.showClassic'))return shown;return new Promise(resolve=>{release=resolve;entered();});},unexpected=()=>{throw Error('No native precondition or input may run before an accepted context');};
++  const promise=run(assert,row,{id:'page-1'},js,unexpected,unexpected,null,null,null,unexpected,unexpected,unexpected,unexpected,unexpected,unexpected);
++  if(shown){await contextEntered;assert.equal(typeof release,'function');assert.ok(row.entry.context.startedAt>0);assert.equal(Object.hasOwn(row.entry.context,'accepted'),false);release(false);}
++  await assert.rejects(promise);assert.equal(row.entry.shown,shown);if(shown)assert.equal(row.entry.context.accepted,false);else assert.equal(row.entry.context,undefined);
++  assert.equal(calls.length,shown?2:1);assert.equal(facts.cases[0],row,'The actual pending/failure row remains attached');
++ }
++});
++
++test('single-grid installed phase witness rejects replacement gestures and unobserved release',()=>{
++ const H=installedSingleGrid(),before={attached:true,held:false,serial:8,gesture:2,phase:'none',momentum:'none',windowNumber:7},first={source:'CGEvent',posted:true,phase:'began',momentum:'none',nativeBefore:before,nativeAfter:{...before,held:true,serial:9,gesture:3,phase:'began'}};
++ H.assertSingleGridPhase(first,null);
++ const held={...first,phase:'changed',nativeBefore:first.nativeAfter,nativeAfter:{...first.nativeAfter,phase:'changed',serial:10}};H.assertSingleGridPhase(held,first);
++ const ended={...held,phase:'ended',nativeBefore:held.nativeAfter,nativeAfter:{...held.nativeAfter,phase:'ended',held:false,serial:11}};H.assertSingleGridPhase(ended,first);
++ const momentum={...ended,phase:'none',momentum:'changed',nativeBefore:ended.nativeAfter,nativeAfter:{...ended.nativeAfter,phase:'none',momentum:'changed',serial:12}};H.assertSingleGridPhase(momentum,first);
++ for(const change of [a=>a.source='User32',a=>a.posted=false,a=>a.nativeAfter.attached=false,a=>a.nativeAfter.gesture++,a=>a.nativeAfter.gesture=3.5,a=>a.nativeAfter.serial=10,a=>a.nativeAfter.windowNumber=8,a=>a.nativeAfter.held=true,a=>a.nativeAfter.phase='changed',a=>a.nativeAfter.momentum='none']){const bad=structuredClone(momentum);change(bad);assert.throws(()=>H.assertSingleGridPhase(bad,first));}
++ const reused=structuredClone(first);reused.nativeAfter.gesture=before.gesture;assert.throws(()=>H.assertSingleGridPhase(reused,null));
++});
+diff --git a/tools/mouse665-gestures-evidence.py b/tools/mouse665-gestures-evidence.py
+index 381b9a42d83ceb6d7207e0f9f78bf99296d338b7..5bbef76f1d3c7871c41ea7c40f6cc1f74d14febc 100644
+--- a/tools/mouse665-gestures-evidence.py
++++ b/tools/mouse665-gestures-evidence.py
+@@ -159,7 +159,7 @@ def verify_capture(directory, row, facts, name):
+ 
+ def inputs(facts):
+     values = facts.get('nativeInputs'); pages = {page['id']: page for page in facts['initialPages']}
+-    need(isinstance(values, list) and 15 <= len(values) <= 40, 'complete actual gesture native input ledger required')
++    need(isinstance(values, list) and 15 <= len(values) <= 128, 'complete actual gesture native input ledger required')
+     previous, window = facts['startedAt'], None
+     for row in values:
+         need(row.get('source') == 'CGEvent' and row.get('pid') == facts['pid'] and row.get('posted') is True
+@@ -273,6 +273,286 @@ def release_timing(gesture):
+     hidden(after)
+ 
+ 
++def exact_value(left, right):
++    """JSON equality without Python's bool/int or int/float aliases."""
++    if type(left) is not type(right): return False
++    if isinstance(left, dict): return left.keys() == right.keys() and all(exact_value(left[key], right[key]) for key in left)
++    if isinstance(left, list): return len(left) == len(right) and all(exact_value(a, b) for a, b in zip(left, right))
++    return left == right
++
++
++def single_native(value, facts, scope):
++    need(isinstance(value, dict) and type(value.get('sequence')) is int and value['sequence'] >= 0, 'single-grid native observation/order missing')
++    interval(value.get('at'), facts['startedAt'], facts['completedAt'], 'single-grid native observation')
++    rows = value.get('pages')
++    need(type(value.get('count')) is int and isinstance(rows, list) and value['count'] == len(rows) >= 8
++         and isinstance(value.get('project'), str) and value.get('activeRoom') in facts['rooms'], 'single-grid whole native map missing')
++    ids, contents = [], set()
++    for row in rows:
++        need(isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'] and row.get('key') == row['id'], 'single-grid actual native map key differs')
++        need(type(row.get('webContentsId')) is int and row['webContentsId'] > 0 and row['webContentsId'] != scope['shellWebContentsId']
++             and row['webContentsId'] not in contents and type(row.get('navigationEpoch')) is int and row['navigationEpoch'] >= 0,
++             'single-grid native identity must be a distinct actual integer')
++        ids.append(row['id']); contents.add(row['webContentsId'])
++        need(row.get('desk') is None or isinstance(row.get('desk'), str) and row['desk'], 'single-grid room membership malformed')
++        need(all(isinstance(row.get(key), str) for key in ('project', 'requestedURL', 'url', 'error')) and row['requestedURL'], 'single-grid native URL/project/error observation missing')
++        need(all(row.get(key) is True for key in ('samePage', 'sameWebContents', 'recordSamePage')) and row.get('destroyed') is False
++             and all(type(row.get(key)) is bool for key in ('loading', 'mainFrameLoading')), 'single-grid live Page/WebContents object was replaced or lost')
++    need(ids == sorted(set(ids)), 'single-grid complete native map is duplicated or reordered')
++    return {row['id']: row for row in rows}
++
++
++def single_room(value, saved, facts, classic):
++    ui_clock(value, facts)
++    room, before = value.get('room', {}), saved.get('room', {})
++    need(value.get('desktop') == saved.get('desktop') == room.get('desktopId') and value.get('private') is False
++         and room.get('switching') is False and value.get('nora', {}).get('open') is False and value.get('overlay') is False,
++         'single-grid observation left the settled normal origin room')
++    for key in ('desktopId', 'tree', 'slots', 'pinnedPanes', 'tabOrder', 'active', 'focusPane', 'focusAI'):
++        need(key in room and key in before and exact_value(room[key], before[key]), 'single-grid saved room changed: ' + key)
++    need(room.get('classicTabId') == classic and room.get('mode') == ('classic' if classic else 'grid'), 'single-grid classic/view-mode precondition differs')
++    need(value.get('held') is False and value.get('hud', {}).get('hidden') is True and value.get('peek', {}).get('hidden') is True
++         and value['peek'].get('images') == [], 'same-room return exposed an adjacent-room label or cached preview')
++
++
++def single_pages(before, after):
++    need(isinstance(before, list) and isinstance(after, list) and len(before) == len(after) == 8, 'single-grid requires every one of the eight real documents')
++    for old, new in zip(before, after):
++        for row in (old, new):
++            need(type(row.get('index')) is int and type(row.get('webContentsId')) is int and row['webContentsId'] > 0
++                 and type(row.get('navigationEpoch')) is int and row['navigationEpoch'] >= 0, 'single-grid document integer identity changed type')
++        P.verify_identity(old, new)
++        need(isinstance(new.get('viewport'), dict) and all(number(new['viewport'].get(key)) and new['viewport'][key] > 0 for key in ('width', 'height')), 'single-grid actual viewport missing')
++
++
++def single_views(value, page_rows, visible):
++    need(isinstance(value, dict) and value.get('shellVisible') is True, 'single-grid native shell lost its owner')
++    rectangle(value.get('content')); rows = value.get('pages')
++    need(isinstance(rows, list) and len(rows) == 8 and [row.get('tabId') for row in rows] == [page['id'] for page in page_rows], 'single-grid native views omitted a document')
++    for row, page in zip(rows, page_rows):
++        need(type(row.get('webContentsId')) is int and type(row.get('index')) is int and row['webContentsId'] == page['webContentsId'] and row['index'] == page['index'], 'single-grid native view integer owner differs')
++    for start in (0, 4): F.native_views(rows[start:start + 4], page_rows[start:start + 4])
++    need([row['tabId'] for row in rows if row['visible'] and row['parentVisible'] and row['cachedVisible'] and row['attached']] == visible, 'single-grid actual visible native children differ')
++    need(isinstance(value.get('order'), list) and value['order'].count('shell') == 1 and type(value.get('shellLast')) is bool
++         and value['shellLast'] == (value['order'][-1] == 'shell'), 'single-grid shell child ordering missing')
++
++
++def single_view_returns(facts, native_inputs):
++    proof = facts.get('singleViewReturns', {}); scope = proof.get('scope', {})
++    need(type(proof.get('schema')) is int and proof['schema'] == 1 and proof.get('complete') is True and proof.get('phaseSource') == 'AppKit-scroll-phases'
++         and proof.get('nativeReleaseObserved') is True and proof.get('physicalUserDeviceVerified') is False
++         and type(proof.get('holdMs')) is int and proof['holdMs'] == 2400 and type(proof.get('quietMs')) is int and proof['quietMs'] == 280,
++         'mandatory actual single-view-to-same-room-grid wheel proof missing')
++    need(scope.get('platform') == 'darwin' and scope.get('version') == '6.0.65' and type(scope.get('pid')) is int and scope['pid'] == facts['pid']
++         and type(scope.get('shellWebContentsId')) is int and scope['shellWebContentsId'] > 0, 'single-grid actual process/shell scope differs')
++    rows, requests = proof.get('cases'), facts.get('swipeRequests')
++    need(isinstance(rows, list) and len(rows) == 4 and [row.get('inputDirection') for row in rows] == ['left', 'right', 'up', 'down'], 'both page-horizontal and supported control-vertical directions are mandatory')
++    control = proof.get('controlOwner', {})
++    need(type(control.get('webContentsId')) is int and control['webContentsId'] == scope['shellWebContentsId'] and control.get('identity') == 'shell:' + str(scope['shellWebContentsId'])
++         and number(control.get('timeOrigin')) and control['timeOrigin'] > 0, 'single-grid native control observer lost its actual shell owner')
++    need(isinstance(requests, list) and 4 <= len(requests) <= 512, 'actual main-process swipe request ledger missing')
++    observations, consumed, previous_end, previous_request_end = [proof.get('before')], set(), facts['startedAt'], 0
++    original = single_native(proof['before'], facts, scope)
++    anchors = facts['initialPages'] + facts['originalPages']
++    need(len(anchors) == len(original) and {row['id'] for row in anchors} == set(original), 'single-grid native map omits original or fixture pages')
++    for page in anchors:
++        need(type(page.get('webContentsId')) is int and page['webContentsId'] > 0 and type(page.get('navigationEpoch')) is int and page['navigationEpoch'] >= 0, 'single-grid original identity anchor is not an integer')
++        old = original[page['id']]
++        need(all(exact_value(old[key], page[key]) for key in ('webContentsId', 'url', 'navigationEpoch')), 'single-grid original native map differs from its actual page anchor')
++
++    def acknowledge(ack, action, page, count, zero=False):
++        events = ack.get('events') if isinstance(ack, dict) else None
++        need(isinstance(events, list) and (len(events) <= 1 if zero else len(events) == 1), 'single-grid native post lacks its original page event acknowledgement')
++        need(ack.get('tabId') == page['id'] and type(ack.get('webContentsId')) is int and ack['webContentsId'] == page['webContentsId']
++             and ack.get('identity') == page['identity'] and exact_value(ack.get('timeOrigin'), page['timeOrigin'])
++             and type(ack.get('start')) is int and ack['start'] == count and type(ack.get('count')) is int and ack['count'] == count + len(events),
++             'single-grid trusted event belongs to another live document or counter')
++        interval(ack.get('at'), action['at'], facts['completedAt'], 'actual page wheel acknowledgement')
++        for event in events:
++            need(event.get('trusted') is True and event.get('target') == page['eventTarget'] and number(event.get(page['deltaKey']))
++                 and (event[page['deltaKey']] == 0 if zero else event[page['deltaKey']] != 0)
++                 and type(event.get('deltaMode')) is int and event['deltaMode'] in (0, 1, 2) and number(event.get(page['otherDeltaKey'])) and event[page['otherDeltaKey']] == 0,
++                 'single-grid wheel was untrusted, vertical or missed the actual page target')
++            interval(event.get('at'), action['at'], ack['at'], 'trusted page wheel event')
++        return events[0] if events else None
++
++    def observed(value, saved, classic, visible):
++        need(isinstance(value, dict), 'single-grid original observation missing')
++        interval(value.get('startedAt'), facts['startedAt'], facts['completedAt'], 'single-grid snapshot start')
++        interval(value.get('completedAt'), value['startedAt'], facts['completedAt'], 'single-grid snapshot completion')
++        observations.extend([value.get('retention'), value.get('retentionAfter')])
++        single_pages(facts['initialPages'], value.get('pages')); single_room(value.get('ui', {}), saved, facts, classic)
++        single_views(value.get('native'), value['pages'], visible)
++        need(value['startedAt'] <= value['ui']['at'] <= value['completedAt'] and value['retentionAfter']['activeRoom'] == value['ui']['desktop'], 'single-grid asynchronous readback crossed its owner or interval')
++
++    for case_index, row in enumerate(rows):
++        input_direction = ['left', 'right', 'up', 'down'][case_index]; axis = 'x' if case_index < 2 else 'y'; surface = 'page' if axis == 'x' else 'control'
++        direction = 'left' if input_direction in ('left', 'down') else 'right'; index = 0 if direction == 'left' else 1
++        delta_key, other_delta = ('deltaX', 'deltaY') if axis == 'x' else ('deltaY', 'deltaX')
++        origin, neighbor = facts['rooms'][index], facts['rooms'][1-index]; page = facts['initialPages'][index*4]; visible = [value['id'] for value in facts['initialPages'][index*4:index*4+4]]
++        need(row.get('axis') == axis and row.get('surface') == surface and row.get('direction') == direction and row.get('originRoom') == origin and row.get('adjacentRoom') == neighbor and row.get('classicTabId') == page['id']
++             and row.get('complete') is True and row.get('stage') == 'complete', 'single-grid direction lacks an actual available counterfactual neighbor or completed own case')
++        interval(row.get('startedAt'), previous_end, facts['completedAt'], 'single-grid case start'); interval(row.get('completedAt'), row['startedAt'], facts['completedAt'], 'single-grid case completion'); previous_end = row['completedAt']
++        baseline, before, returned, stationary, after = (row.get(key, {}) for key in ('baseline', 'before', 'returned', 'stationary', 'after')); saved = baseline.get('ui', {})
++        room = saved.get('room', {}); slots = room.get('slots'); order = room.get('tabOrder')
++        owner = {**(page if surface == 'page' else {**control, 'id': None}), 'deltaKey': delta_key, 'otherDeltaKey': other_delta, 'eventTarget': 'gesture-pad' if surface == 'page' else 'desktops-button'}
++        if surface == 'control': need(exact_value(control['timeOrigin'], saved.get('timeOrigin')), 'single-grid control wheel observed another renderer generation')
++        preset_four = {'axis': 'x', 'ratio': .5, 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
++                       'b': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p4'}}}
++        need(exact_value(room.get('tree'), preset_four) and isinstance(slots, dict) and list(slots) == ['p1', 'p2', 'p3', 'p4'] and list(slots.values()) == visible
++             and room.get('pinnedPanes') == {} and room.get('active') in slots and isinstance(order, list) and len(set(order)) == len(order)
++             and set(order) == set(visible) and room.get('focusPane') == '' and room.get('focusAI') is False and saved.get('desktop') == origin,
++             'single-grid baseline is not the saved four-page room arrangement')
++        observed(baseline, saved, '', visible); snapshot({'native': baseline['native'], 'pages': baseline['pages'], 'ui': saved}, facts, origin)
++        observed(before, saved, page['id'], [page['id']]); observed(returned, saved, '', visible); observed(stationary, saved, '', visible); observed(after, saved, '', visible)
++        for value in (returned, stationary, after):
++            need(exact_value(value['native']['pages'], baseline['native']['pages']), 'single-grid did not restore the actual saved native view geometry')
++            pages(baseline['pages'], value['pages'])
++        entry, context = row.get('entry', {}), row.get('entry', {}).get('context', {})
++        need(entry.get('shown') is True and context.get('accepted') is True, 'single-grid production classic entry or awaited context ACK missing')
++        interval(entry.get('requestedAt'), baseline['completedAt'], before['startedAt'], 'actual classic entry')
++        interval(context.get('startedAt'), entry['requestedAt'], context.get('completedAt', -1), 'actual classic context submission')
++        interval(context.get('completedAt'), context['startedAt'], before['startedAt'], 'actual classic context acknowledgement')
++        single_views(entry.get('native'), before['pages'], [page['id']])
++        calibration = row.get('calibration', {}); calibration_index = calibration.get('inputIndex')
++        need(type(calibration_index) is int and 0 <= calibration_index < len(native_inputs) and calibration_index not in consumed, 'single-grid calibration does not bind an original input position'); consumed.add(calibration_index)
++        action = native_inputs[calibration_index]
++        need(action.get('action') == 'scroll' and action.get('tabId') == owner['id'] and action.get('webContentsId') == owner['webContentsId']
++             and action.get('selector') == ('#gesture-pad' if surface == 'page' else '#desktops-button') and action[delta_key] == 2 and action[other_delta] == 0 and action.get('phase') == action.get('momentum') == 'none', 'single-grid calibration is not the original owned horizontal Quartz post')
++        count = calibration.get('beforeCount'); need(type(count) is int and count >= 0, 'single-grid original diagnostic counter missing')
++        sample = acknowledge(calibration.get('ack'), action, owner, count); count += 1
++        ui_clock(calibration.get('quiet', {}), facts)
++        need(calibration['quiet']['at'] - sample['at'] > 280 and calibration['quiet'].get('hud', {}).get('hidden') is True
++             and calibration['quiet']['at'] <= baseline['startedAt'], 'single-grid calibration did not finish before the measured precondition')
++        posts = row.get('posts'); need(isinstance(posts, list) and 10 <= len(posts) <= 24, 'single-grid actual phased native input ledger missing')
++        need([post.get('index') for post in posts] == list(range(calibration_index+1, calibration_index+1+len(posts))), 'single-grid input positions were skipped or reordered')
++        last_at, delta, native_grid_seen, request_end = None, None, False, row.get('requestsEnd')
++        roles = [post.get('role') for post in posts]; recognition_count = roles.count('recognition')
++        need((2 if axis == 'x' else 1) <= recognition_count <= 15 and roles == ['recognition'] * recognition_count + ['held-tail'] * 3 + ['end'] + ['momentum'] * 4 + ['momentum-end'], 'single-grid actual recognition, held tail, release and inertia sequence differs')
++        first_action = native_inputs[posts[0]['index']]; prior_native = None; momentum_times = []
++        held_action = native_inputs[posts[recognition_count-1]['index']]
++        need(type(first_action.get('nativeBefore', {}).get('gesture')) is int and exact_value(first_action['nativeBefore'], before.get('nativePhase')), 'single-grid began does not continue its measured classic native owner')
++        interval(row.get('holdStartedAt'), returned['completedAt'], stationary['startedAt'], 'single-grid held pause begins')
++        need(stationary['startedAt'] - row['holdStartedAt'] >= 2400 and exact_value(stationary.get('nativePhase'), held_action.get('nativeAfter'))
++             and stationary['nativePhase'].get('held') is True and stationary['ui']['at'] - stationary['nativePhase']['at'] > 1000, 'single-grid did not retain the same actual stationary held gesture beyond native freshness and quiet')
++        request_start = row.get('requestsStart')
++        need(type(request_start) is int and type(request_end) is int and previous_request_end <= request_start < request_end <= len(requests)
++             and request_end == request_start + 1, 'single-grid must own exactly one original main-process request'); previous_request_end = request_end
++        request = requests[request_start]; packet = request.get('packet', {})
++        need(exact_value(row.get('request'), packet) and isinstance(packet.get('id'), str) and packet['id'] and packet.get('source') == 'trusted-wheel'
++             and packet.get('surface') == surface and packet.get('direction') == row['direction'] and packet.get('from') == packet.get('to') == origin
++             and packet.get('returnToGrid') is True and packet.get('classicTabId') == page['id'] and packet.get('tabId') == (page['id'] if surface == 'page' else ''), 'single-grid main request selected a neighbor or another page')
++        gesture = packet.get('gesture', {})
++        need(gesture.get('direction') == row['direction'] and gesture.get('axis') == axis and type(gesture.get('count')) is int and gesture['count'] >= (2 if axis == 'x' else 1)
++             and number(gesture.get('distance')) and gesture['distance'] >= (112 if axis == 'x' else 64), 'single-grid request lacks the actual horizontal recognizer threshold')
++        for post_number, post in enumerate(posts):
++            position = post.get('index'); need(type(position) is int and position not in consumed, 'single-grid native input reused or changed integer type'); consumed.add(position); action = native_inputs[position]
++            role = post['role']; zero = role in ('end', 'momentum-end')
++            phase, momentum = ('began' if post_number == 0 else 'changed', 'none') if role in ('recognition', 'held-tail') else ('ended', 'none') if role == 'end' else ('none', 'changed' if role == 'momentum' else 'ended')
++            need(action.get('tabId') == owner['id'] and action.get('webContentsId') == owner['webContentsId']
++                 and action.get('selector') == ('#gesture-pad' if surface == 'page' else '#desktops-button') and action.get('action') == 'scroll' and action[other_delta] == 0
++                 and action.get('phase') == phase and action.get('momentum') == momentum and (action[delta_key] == 0 if zero else action[delta_key] != 0), 'single-grid tail left its actual Quartz page target or phase')
++            actual_native = action['nativeAfter']
++            need(actual_native['gesture'] == first_action['nativeAfter']['gesture'] and actual_native['windowNumber'] == first_action['nativeAfter']['windowNumber']
++                 and first_action['nativeAfter']['gesture'] == first_action['nativeBefore']['gesture'] + 1, 'single-grid stream was replaced by another AppKit gesture/window')
++            if prior_native is not None: need(exact_value(action['nativeBefore'], prior_native), 'single-grid native phase ledger hides an intervening event')
++            prior_native = actual_native
++            target = post.get('target', {})
++            need(set(target) == {'selector', 'tabId', 'webContentsId', 'contentBounds', 'viewOffset', 'zoom', 'clientPoint', 'point'}
++                 and exact_value(target, {key: action[key] for key in target}), 'single-grid remeasured target differs from the original native input')
++            pre = post.get('preInput', {}); native_before = pre.get('native', {}); before_rows = native_before.get('pages', [])
++            is_classic, is_grid = exact_value(before_rows, before['native']['pages']), exact_value(before_rows, baseline['native']['pages'])
++            need(is_classic or is_grid, 'single-grid input is not bound to an actual classic or restored native layout')
++            need((post_number != 0 or is_classic) and (not native_grid_seen or is_grid), 'single-grid input skipped classic or reverted after a native grid return')
++            native_grid_seen = native_grid_seen or is_grid
++            visible_before = [item['tabId'] for item in before_rows if item['visible'] and item['parentVisible'] and item['cachedVisible'] and item['attached']]
++            single_views(native_before, before['pages'], visible_before)
++            selected = next((item for item in before_rows if item['tabId'] == page['id']), {})
++            need(page['id'] in visible_before and exact_value(target['viewOffset'], selected.get('actualBounds') if surface == 'page' else {'x': 0, 'y': 0})
++                 and exact_value(target['contentBounds'], native_before.get('content')), 'single-grid actual pre-post native Page bounds differ from the Quartz point')
++            interval(pre.get('at'), row['startedAt'], action['at'], 'single-grid pre-post native target observation')
++            observations.append(pre.get('retention')); need(pre['retention']['activeRoom'] == origin, 'single-grid pre-post actual bank owner changed')
++            event = acknowledge(post.get('ack'), action, owner, count, zero); count = post['ack']['count']
++            if event is not None and not zero: need((1 if row['direction'] == 'left' else -1) * event[delta_key] > 0, 'single-grid native wheel did not exercise its stated horizontal direction')
++            if post_number == 0:
++                need(action['at'] >= before['completedAt'], 'single-grid native input preceded the one-view/context precondition'); delta = action[delta_key]
++            elif not zero: need(action[delta_key] == delta, 'single-grid continuing native delta reversed or changed')
++            if role == 'recognition':
++                if last_at is not None: need(0 <= event['at'] - last_at <= 280, 'single-grid threshold inputs were separated into different recognition bursts')
++                last_at = event['at']
++            else:
++                need(action['at'] >= stationary['completedAt'], 'single-grid tail preceded the measured held pause')
++                if role == 'momentum': momentum_times.append(action['at'])
++            observations.append(post.get('retention'))
++            need(post.get('bankActive') == origin and post['retention']['activeRoom'] == origin, 'single-grid actual room bank moved during the continuing input')
++            state = post.get('state', {}); classic = state.get('room', {}).get('classicTabId'); need(classic in ('', page['id']), 'single-grid tail selected another classic page')
++            single_room(state, saved, facts, classic); need(state['at'] >= post['ack']['at'], 'single-grid state predates its actual event ACK')
++            if exact_value(post.get('native', {}).get('pages'), baseline['native']['pages']): native_grid_seen = True
++            need(type(post.get('requestsEnd')) is int and request_start <= post['requestsEnd'] <= request_end, 'single-grid tail dispatched another room request')
++            if role != 'recognition':
++                need(post.get('afterReturn') is True and classic == '' and action['at'] >= returned['completedAt'], 'single-grid continuing phase was counted before the actual restored-grid acknowledgement')
++                single_views(post.get('native'), before['pages'], visible)
++                need(exact_value(post['native']['pages'], baseline['native']['pages']) and post['requestsEnd'] == request_end, 'single-grid continuing input changed the grid or dispatched another request')
++            else: need('afterReturn' not in post, 'single-grid recognition was mislabeled as a returned tail')
++        end_action = native_inputs[posts[recognition_count+3]['index']]
++        need(type(end_action['nativeAfter'].get('releasedAt')) in (int, float) and end_action['at'] - 1 <= end_action['nativeAfter']['releasedAt'] <= end_action['observedAt'] + 1,
++             'single-grid AppKit end lacks its observed release time')
++        need(momentum_times[0] - end_action['observedAt'] >= 350 and all(right - left >= 350 for left, right in zip(momentum_times, momentum_times[1:])),
++             'single-grid inertia did not continue across quiet/fade boundaries')
++        for post in posts[recognition_count+4:]:
++            need(exact_value(native_inputs[post['index']]['nativeAfter'].get('releasedAt'), end_action['nativeAfter']['releasedAt']), 'single-grid inertia changed the physical phase release time')
++        interval(request.get('at'), native_inputs[posts[0]['index']]['at'], returned['ui']['at'], 'actual main single-grid request')
++        interval(row.get('streamStoppedAt'), posts[-1]['ack']['at'], facts['completedAt'], 'single-grid input stream stops')
++        for value in (returned, stationary, after):
++            result = value['ui'].get('gesture', {}).get('lastResult', {})
++            need(result.get('id') == packet['id'] and result.get('from') == result.get('to') == origin
++                 and result.get('completed') is False and result.get('returnedToGrid') is True, 'single-grid renderer/main completion ACK missing or changed')
++        need(returned.get('complete') is True, 'single-grid return observation did not complete')
++        quiet, ack = row.get('quiet', {}), row.get('quiet', {}).get('ack', {})
++        need(ack.get('tabId') == owner['id'] and type(ack.get('webContentsId')) is int and ack['webContentsId'] == owner['webContentsId']
++             and ack.get('identity') == owner['identity'] and exact_value(ack.get('timeOrigin'), owner['timeOrigin'])
++             and type(ack.get('start')) is int and type(ack.get('count')) is int and ack['start'] == ack['count'] == count and ack.get('events') == [],
++             'single-grid quiet window lost its original document or hid later wheel events')
++        interval(ack.get('at'), row['streamStoppedAt'], quiet.get('observedAt', -1), 'actual final wheel observation')
++        need(ack['at'] - row['streamStoppedAt'] >= 1100 and quiet['observedAt'] <= after['startedAt'] <= after['completedAt'] <= row['completedAt'], 'single-grid final snapshot preceded observed ended/inertia quiet')
++
++    observations.append(proof.get('after'))
++    need(all(isinstance(value, dict) for value in observations), 'single-grid original native observation omitted')
++    observations.sort(key=lambda value: value.get('sequence', -1))
++    need([value.get('sequence') for value in observations] == list(range(len(observations))), 'single-grid native retention ledger is incomplete or duplicated')
++    previous = None
++    for value in observations:
++        current = single_native(value, facts, scope)
++        if previous is not None:
++            need(list(current) == list(previous[1]) and value['project'] == previous[0]['project'] and value['at'] >= previous[0]['at'], 'single-grid native map membership or chronological identity changed')
++            for key, old in previous[1].items():
++                now = current[key]
++                need(all(exact_value(now[name], old[name]) for name in ('key', 'id', 'project', 'desk', 'requestedURL', 'webContentsId', 'navigationEpoch', 'error')),
++                     'single-grid original native Page/WebContents/navigation/data identity changed')
++                need(not now['mainFrameLoading'] or old['mainFrameLoading'], 'single-grid started a new navigation in an old page')
++                need(now['url'] == old['url'] or old['mainFrameLoading'] and now['url'] == old['requestedURL'], 'single-grid old page navigated to another target')
++        previous = (value, current)
++    reset = proof.get('observerReset', {})
++    need(reset.get('tabId') == facts['initialPages'][0]['id'] and type(reset.get('before')) is int and reset['before'] == rows[0]['quiet']['ack']['count']
++         and type(reset.get('after')) is int and reset['after'] == 0, 'single-grid old diagnostic events were not preserved before the following calibration')
++    interval(reset.get('at'), rows[-1]['completedAt'], proof.get('completedAt', -1), 'fixture-only event observer reset')
++    need(proof['completedAt'] <= facts.get('pageGesture', {}).get('before', {}).get('ui', {}).get('at', -1), 'the unchanged grid-to-neighbor proof must follow both single-grid cases')
++    next_index = proof.get('nextGridRequestIndex')
++    need(type(next_index) is int and next_index == rows[-1]['requestsEnd'] < len(requests), 'single-grid did not bind the following distinct original grid request')
++    next_request = requests[next_index]; packet = next_request.get('packet', {}); grid = facts.get('pageGesture', {})
++    need(packet.get('source') == 'trusted-wheel' and packet.get('surface') == 'page' and packet.get('direction') == 'left'
++         and packet.get('from') == facts['rooms'][0] and packet.get('to') == facts['rooms'][1] and 'returnToGrid' not in packet and 'classicTabId' not in packet,
++         'a distinct following grid gesture must retain its ordinary adjacent-room behavior')
++    last_phase = native_inputs[rows[-1]['posts'][-1]['index']]['nativeAfter']; began = grid.get('begin', {})
++    need(began in native_inputs and began.get('phase') == 'began' and began['nativeAfter']['gesture'] > last_phase['gesture']
++         and began['nativeAfter']['windowNumber'] == last_phase['windowNumber'] and began['at'] >= proof['completedAt'], 'following grid request is not a new actual AppKit gesture')
++    result = grid.get('after', {}).get('ui', {}).get('gesture', {}).get('lastResult', {})
++    need(result.get('id') == packet.get('id') and result.get('from') == packet['from'] and result.get('to') == packet['to'] and result.get('completed') is True,
++         'following native grid switch lacks the actual renderer/main completion')
++    interval(next_request.get('at'), began['at'], grid['after']['ui']['at'], 'following distinct grid request')
++    return proof
++
++
+ def opening(nora, facts):
+     trace = nora.get('trace', {}); click = trace.get('click', {}); rows = trace.get('frames')
+     need(trace.get('done') is True and click.get('trusted') is True and number(click.get('at')) and number(click.get('timeOrigin'))
+@@ -342,6 +622,7 @@ def verify(directory, summary, owner, account):
+          and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}', facts.get('fixtureOrigin', ''))
+          and all(page['url'] == facts['fixtureOrigin'] + '/page/' + str(page['index']) + '/' for page in facts['initialPages']), 'eight live documents belong to another HTTP fixture or room')
+     native_inputs = inputs(facts)
++    single_view_returns(facts, native_inputs)
+     captures = facts.get('captures'); need(isinstance(captures, list) and len(captures) == 3, 'three actual HUD/Nora OS captures required')
+     by_capture = {name: verify_capture(directory, capture, facts, name) for name, capture in zip(CAPTURES, captures)}
+     page_captures = facts.get('pageCaptures'); need(isinstance(page_captures, list) and len(page_captures) <= 256, 'bounded full guest-capture ledger required')
+diff --git a/tools/test_mouse665_gestures_evidence.py b/tools/test_mouse665_gestures_evidence.py
+index 93d2bcf3ac6c32459a7e1a55c0b79464887a828e..8ee13ad9d6de7a28a5bde82c1256557e0d601ebb 100644
+--- a/tools/test_mouse665_gestures_evidence.py
++++ b/tools/test_mouse665_gestures_evidence.py
+@@ -242,4 +242,238 @@ class GestureEvidence(unittest.TestCase):
+             with self.subTest(field=field), self.assertRaises(ValueError): G.pages(baseline, after)
+ 
+ 
++def single_grid_ledger():
++    """Explicitly modeled AppKit/DOM/View boundary; never an installed receipt.
++
++    This exercises the complete new independent predicate plus the unchanged
++    input, page identity and native geometry readers, without invented PNGs.
++    Actual main/renderer constructors are exercised by the paired Node controls.
++    """
++    facts = {'synthetic': True, 'actualInstalled': False, 'schema': 1, 'version': '6.0.65', 'platform': 'darwin', 'pid': 55,
++             'startedAt': 10000, 'completedAt': 50000, 'rooms': ['desk-1', 'desk-2'], 'initialPages': [], 'originalPages': [], 'nativeInputs': [], 'swipeRequests': []}
++    tree = {'axis': 'x', 'ratio': .5, 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
++            'b': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p4'}}}
++    for index in range(1, 9):
++        facts['initialPages'].append({'id': 'page-'+str(index), 'index': index, 'desk': facts['rooms'][(index-1)//4], 'webContentsId': 100+index,
++             'url': 'http://127.0.0.1:2345/page/'+str(index)+'/', 'navigationEpoch': 3, 'identity': 'identity-'+str(index), 'timeOrigin': 1000+index,
++             'field': 'preserved-'+str(index)+'-данные', 'scrollX': 0, 'scrollY': 130+index,
++             'cookie': 'mouse631_'+str(index)+'=identity-'+str(index), 'ticks': 1, 'viewport': {'width': 594, 'height': 364}})
++    for index in range(4): facts['originalPages'].append({'id': 'original-'+str(index), 'webContentsId': 200+index, 'url': 'http://127.0.0.1:2345/chat/'+str(index), 'navigationEpoch': 2})
++    content = {'x': 10, 'y': 20, 'width': 1200, 'height': 800}; observations = []
++    native_phase = {'attached': True, 'held': False, 'serial': 0, 'gesture': 0, 'at': 10000, 'timestamp': 1, 'releasedAt': 0, 'windowNumber': 19, 'phase': 'none', 'momentum': 'none'}
++
++    def native_map(at, room):
++        result = {'at': at, 'activeRoom': room, 'project': 'normal', 'count': 12, 'pages': []}; observations.append(result)
++        for page in facts['initialPages'] + facts['originalPages']:
++            result['pages'].append({'id': page['id'], 'key': page['id'], 'project': 'normal', 'desk': page.get('desk', 'desk-3'), 'requestedURL': page['url'],
++                 'url': page['url'], 'webContentsId': page['webContentsId'], 'navigationEpoch': page['navigationEpoch'], 'loading': False, 'mainFrameLoading': False,
++                 'error': '', 'samePage': True, 'sameWebContents': True, 'recordSamePage': True, 'destroyed': False})
++        result['pages'].sort(key=lambda row: row['id']); return result
++
++    def native(room, classic=''):
++        rows = []
++        for page in facts['initialPages']:
++            i = page['index']-1; bounds = {'x': i % 2*600, 'y': i % 4//2*370+60, 'width': 594, 'height': 364}
++            if page['id'] == classic: bounds = {'x': 0, 'y': 60, 'width': 1200, 'height': 740}
++            visible = page['id'] == classic if classic else page['desk'] == room
++            rows.append({'tabId': page['id'], 'index': page['index'], 'desk': page['desk'], 'webContentsId': page['webContentsId'], 'bounds': copy.deepcopy(bounds),
++                         'actualBounds': copy.deepcopy(bounds), 'viewBounds': copy.deepcopy(bounds), 'parentBounds': None,
++                         'visible': visible, 'parentVisible': True, 'cachedVisible': visible, 'attached': True})
++        return {'content': copy.deepcopy(content), 'shellLast': True, 'shellVisible': True, 'pages': rows, 'order': [page['id'] for page in facts['initialPages']] + ['shell']}
++
++    def ui(at, room, classic='', result=None):
++        ids = [page['id'] for page in facts['initialPages'] if page['desk'] == room]
++        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': {'hidden': True},
++                'held': False, 'peek': {'hidden': True, 'images': []}, 'gesture': {'running': False, 'currentId': '', 'lastResult': copy.deepcopy(result)},
++                'room': {'desktopId': room, 'tree': copy.deepcopy(tree), 'slots': dict(zip(['p1', 'p2', 'p3', 'p4'], ids)), 'pinnedPanes': {}, 'tabOrder': ids,
++                         'active': 'p1', 'classicTabId': classic, 'focusPane': '', 'focusAI': False, 'mode': 'classic' if classic else 'grid', 'switching': False}}
++
++    def snapshot(at, room, classic='', result=None):
++        pages = copy.deepcopy(facts['initialPages'])
++        for page in pages:
++            page['ticks'] = 5
++            if page['id'] == classic: page['viewport'] = {'width': 1200, 'height': 740}
++        return {'startedAt': at, 'completedAt': at+10, 'retention': native_map(at, room), 'retentionAfter': native_map(at+10, room),
++                'native': native(room, classic), 'nativePhase': copy.deepcopy(native_phase), 'pages': pages, 'ui': ui(at+5, room, classic, result)}
++
++    def post_input(at, page, layout, dx, phase='none', momentum='none'):
++        nonlocal native_phase
++        selected = next((row for row in layout['pages'] if row['tabId'] == page['id']), None); local = {'x': selected['bounds']['width']-94, 'y': 200} if selected else {'x': 60, 'y': 760}
++        target = {'selector': '#gesture-pad' if selected else '#desktops-button', 'tabId': page['id'], 'webContentsId': page['webContentsId'], 'contentBounds': copy.deepcopy(content),
++                  'viewOffset': copy.deepcopy(selected['actualBounds']) if selected else {'x': 0, 'y': 0}, 'zoom': 1, 'clientPoint': local,
++                  'point': {'x': content['x']+(selected['bounds']['x'] if selected else 0)+local['x'], 'y': content['y']+(selected['bounds']['y'] if selected else 0)+local['y']}}
++        prior = copy.deepcopy(native_phase)
++        native_phase = {**native_phase, 'phase': phase, 'momentum': momentum, 'held': phase in ('began', 'changed'), 'at': at+1, 'timestamp': at/1000, 'serial': native_phase['serial']+1}
++        if phase == 'began': native_phase.update(gesture=native_phase['gesture']+1, releasedAt=0)
++        if phase == 'ended': native_phase['releasedAt'] = at+1
++        action = {'action': 'scroll', 'source': 'CGEvent', 'pid': 55, **copy.deepcopy(target), 'deltaX': dx if selected else 0, 'deltaY': 0 if selected else dx, 'phase': phase, 'momentum': momentum,
++                  'at': at, 'posted': True, 'observedAt': at+2, 'nativeBefore': prior, 'nativeAfter': copy.deepcopy(native_phase)}
++        position = len(facts['nativeInputs']); facts['nativeInputs'].append(action); return position, target
++
++    def ack(at, page, count, dx=None):
++        return {'at': at+2, 'tabId': page['id'], 'webContentsId': page['webContentsId'], 'identity': page['identity'], 'timeOrigin': page['timeOrigin'],
++                'start': count, 'count': count+(dx is not None), 'events': [] if dx is None else [{'at': at+1, 'trusted': True, 'target': page.get('eventTarget', 'gesture-pad'), 'deltaX': dx if page['id'] else 0, 'deltaY': 0 if page['id'] else dx, 'deltaMode': 0}]}
++
++    proof = facts['singleViewReturns'] = {'schema': 1, 'scope': {'platform': 'darwin', 'version': '6.0.65', 'pid': 55, 'shellWebContentsId': 5},
++                'phaseSource': 'AppKit-scroll-phases', 'nativeReleaseObserved': True, 'physicalUserDeviceVerified': False, 'holdMs': 2400, 'quietMs': 280,
++                'complete': True, 'before': native_map(10005, facts['rooms'][0]), 'cases': []}
++    proof['controlOwner'] = {'webContentsId': 5, 'identity': 'shell:5', 'timeOrigin': 1000}
++    counters = {'page-1': 0, 'page-5': 0, None: 0}
++    for case_index, input_direction in enumerate(('left', 'right', 'up', 'down')):
++        axis = 'x' if case_index < 2 else 'y'; surface = 'page' if axis == 'x' else 'control'; direction = 'left' if input_direction in ('left', 'down') else 'right'; room_index = 0 if direction == 'left' else 1
++        start = 11000+10000*case_index; room = facts['rooms'][room_index]; page = facts['initialPages'][4*room_index]; dx = (1 if direction == 'left' else -1)*(56 if axis == 'x' else 32)
++        owner = page if surface == 'page' else {**proof['controlOwner'], 'id': None, 'eventTarget': 'desktops-button'}; count = counters[owner['id']]
++        result = {'id': 'single-'+str(case_index), 'from': room, 'to': room, 'completed': False, 'returnedToGrid': True}
++        packet = {'id': result['id'], 'source': 'trusted-wheel', 'surface': surface, 'direction': direction, 'from': room, 'to': room, 'tabId': page['id'] if surface == 'page' else '',
++                  'classicTabId': page['id'], 'returnToGrid': True, 'gesture': {'direction': direction, 'axis': axis, 'count': 2, 'distance': 112 if axis == 'x' else 64, 'startedAt': start+501}}
++        calibration_index, _ = post_input(start+20, owner, native(room), 2)
++        row = {'inputDirection': input_direction, 'axis': axis, 'surface': surface, 'direction': direction, 'originRoom': room, 'adjacentRoom': facts['rooms'][1-room_index], 'classicTabId': page['id'], 'startedAt': start,
++               'completedAt': start+5680, 'stage': 'complete', 'complete': True,
++               'calibration': {'inputIndex': calibration_index, 'beforeCount': count, 'ack': ack(start+20, owner, count, 2), 'quiet': ui(start+400, room)},
++               'baseline': snapshot(start+420, room), 'before': snapshot(start+450, room, page['id']),
++               'entry': {'requestedAt': start+431, 'shown': True, 'context': {'startedAt': start+432, 'accepted': True, 'completedAt': start+433}, 'native': native(room, page['id'])},
++               'requestsStart': case_index, 'requestsEnd': case_index+1, 'request': copy.deepcopy(packet), 'posts': []}
++        facts['swipeRequests'].append({'at': start+582, 'packet': packet})
++        count += 1
++        phases = [('recognition', 'began', 'none', 500), ('recognition', 'changed', 'none', 580)]
++        phases += [('held-tail', 'changed', 'none', at) for at in (3010, 3030, 3050)]
++        phases += [('end', 'ended', 'none', 3070)] + [('momentum', 'none', 'changed', at) for at in (3430, 3790, 4150, 4510)] + [('momentum-end', 'none', 'ended', 4530)]
++        for n, (role, phase, momentum, delay) in enumerate(phases):
++            at = start+delay; prior_classic = page['id'] if n <= 1 else ''; current_classic = page['id'] if n == 0 else ''; zero = role in ('end', 'momentum-end')
++            layout = native(room, prior_classic); position, target = post_input(at, owner, layout, 0 if zero else dx, phase, momentum)
++            post = {'role': role, 'index': position, 'target': target, 'ack': ack(at, owner, count, None if zero else dx), 'retention': native_map(at-4, room),
++                    'preInput': {'at': at-2, 'native': layout, 'retention': native_map(at-1, room)},
++                    'state': ui(at+3, room, current_classic, result if n >= 1 else None), 'native': native(room, current_classic),
++                    'bankActive': room, 'requestsEnd': case_index+(n >= 1)}
++            count = post['ack']['count']
++            if n >= 2: post['afterReturn'] = True
++            row['posts'].append(post)
++            if n == 1:
++                row['returned'] = snapshot(start+584, room, result=result); row['returned']['complete'] = True
++                row['holdStartedAt'] = start+595; row['stationary'] = snapshot(start+2995, room, result=result)
++        row['streamStoppedAt'] = start+4534; row['quiet'] = {'ack': ack(start+5650, owner, count), 'observedAt': start+5653}
++        row['after'] = snapshot(start+5660, room, result=result); proof['cases'].append(row); counters[owner['id']] = count
++    proof['after'] = native_map(47400, facts['rooms'][0]); proof['observerReset'] = {'at': 47420, 'tabId': facts['initialPages'][0]['id'], 'before': 10, 'after': 0}
++    proof['nextGridRequestIndex'] = 4; proof['completedAt'] = 47430
++    position, _ = post_input(48010, facts['initialPages'][0], native(facts['rooms'][0]), 2, 'began')
++    facts['pageGesture'] = {'before': {'ui': {'at': 48000}}, 'begin': copy.deepcopy(facts['nativeInputs'][position]),
++                          'after': {'ui': {'at': 49500, 'gesture': {'lastResult': {'id': 'grid-3', 'from': 'desk-1', 'to': 'desk-2', 'completed': True}}}}}
++    facts['swipeRequests'].append({'at': 49000, 'packet': {'id': 'grid-3', 'source': 'trusted-wheel', 'surface': 'page', 'direction': 'left', 'from': 'desk-1', 'to': 'desk-2'}})
++    for sequence, value in enumerate(sorted(observations, key=lambda value: value['at'])): value['sequence'] = sequence
++    return facts
++
++
++class SingleGridGestureContracts(unittest.TestCase):
++    def checked(self, facts): return G.single_view_returns(facts, G.inputs(facts))
++
++    def test_actual_four_direction_phase_ledger_requires_classic_and_following_grid_counterexample(self):
++        facts = single_grid_ledger(); self.assertFalse(facts['actualInstalled']); self.assertTrue(facts['synthetic']); self.assertIs(self.checked(facts), facts['singleViewReturns'])
++        baseline = facts['singleViewReturns']['cases'][0]['baseline']; G.snapshot(baseline, facts, 'desk-1')
++        absent = copy.deepcopy(facts); del absent['singleViewReturns']
++        with self.assertRaisesRegex(ValueError, 'mandatory actual single-view'): self.checked(absent)
++        changes = [lambda f: f['singleViewReturns']['cases'][0].update(before=copy.deepcopy(baseline)),
++                   lambda f: f['swipeRequests'][-1]['packet'].update(to='desk-1'),
++                   lambda f: f['pageGesture']['after']['ui']['gesture']['lastResult'].update(completed=False)]
++        for change in changes:
++            bad = copy.deepcopy(facts); change(bad)
++            with self.assertRaises(ValueError): self.checked(bad)
++
++    def test_scope_context_ownership_and_completion_refusals(self):
++        changes = [
++            lambda f: f['singleViewReturns']['cases'].reverse(),
++            lambda f: f['singleViewReturns']['cases'].pop(),
++            lambda f: f['singleViewReturns']['cases'][2].update(surface='page'),
++            lambda f: f['singleViewReturns']['cases'][2].update(axis='x'),
++            lambda f: f['singleViewReturns']['controlOwner'].update(webContentsId=101),
++            lambda f: f['singleViewReturns']['controlOwner'].update(timeOrigin=999),
++            lambda f: f['singleViewReturns']['cases'][2]['posts'][3]['ack'].update(webContentsId=101),
++            lambda f: f['singleViewReturns']['scope'].update(platform='win32'),
++            lambda f: f['singleViewReturns']['scope'].update(pid=55.0),
++            lambda f: f['singleViewReturns']['scope'].update(shellWebContentsId=101),
++            lambda f: f['singleViewReturns'].update(physicalUserDeviceVerified=True),
++            lambda f: f['singleViewReturns'].update(nativeReleaseObserved=False),
++            lambda f: f['singleViewReturns'].update(holdMs=2400.0),
++            lambda f: f['singleViewReturns']['cases'][0]['entry'].update(shown=False),
++            lambda f: f['singleViewReturns']['cases'][0]['entry']['context'].update(accepted=False),
++            lambda f: f['singleViewReturns']['cases'][0]['before']['ui']['room'].update(classicTabId='', mode='grid'),
++            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['gesture']['lastResult'].update(returnedToGrid=False),
++            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['gesture']['lastResult'].update(completed=True),
++            lambda f: f['singleViewReturns']['cases'][0].update(requestsEnd=0),
++            lambda f: f['singleViewReturns']['cases'][0]['before']['pages'][0].update(field='lost draft'),
++            lambda f: f['singleViewReturns']['cases'][0]['before']['pages'][0].update(timeOrigin=999),
++            lambda f: f['singleViewReturns']['cases'][0]['after']['pages'][0]['viewport'].update(width=1200),
++            lambda f: f['singleViewReturns']['observerReset'].update(before=0),
++            lambda f: f['singleViewReturns'].update(nextGridRequestIndex=True),
++        ]
++        for change in changes:
++            facts = single_grid_ledger(); change(facts)
++            with self.assertRaises(ValueError): self.checked(facts)
++        for field, value in [('from', 'other'), ('to', 'desk-2'), ('returnToGrid', False), ('classicTabId', 'page-2')]:
++            facts = single_grid_ledger(); facts['swipeRequests'][0]['packet'][field] = value; facts['singleViewReturns']['cases'][0]['request'][field] = value
++            with self.assertRaises(ValueError): self.checked(facts)
++
++    def test_all_native_pages_geometry_and_trusted_event_refusals(self):
++        for field, value in [('samePage', False), ('sameWebContents', False), ('recordSamePage', False), ('destroyed', True), ('webContentsId', 101.0), ('navigationEpoch', 4), ('loading', 1), ('mainFrameLoading', True), ('error', 'renderer gone'), ('url', 'https://foreign.invalid/'), ('desk', 'desk-2')]:
++            facts = single_grid_ledger(); row = next(row for row in facts['singleViewReturns']['cases'][0]['posts'][5]['retention']['pages'] if row['id'] == 'page-1'); row[field] = value
++            with self.assertRaises(ValueError): self.checked(facts)
++        changes = [
++            lambda f: f['singleViewReturns']['cases'][1]['after']['retention']['pages'].pop(0),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['preInput']['retention'].update(sequence=0),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'][0].update(trusted=False),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'][0].update(target='other-page'),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'].clear(),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(webContentsId=105),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(timeOrigin=1001.0),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(count=5.0),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][3].update(index=True),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][8].update(bankActive='desk-2'),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][8].update(afterReturn=False),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][8].update(requestsEnd=2),
++            lambda f: f['singleViewReturns']['cases'][0]['quiet']['ack'].update(count=22),
++        ]
++        for change in changes:
++            facts = single_grid_ledger(); change(facts)
++            with self.assertRaises(ValueError): self.checked(facts)
++        for position, layout in [(0, 'baseline'), (8, 'before')]:
++            facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; case['posts'][position]['preInput']['native'] = copy.deepcopy(case[layout]['native'])
++            with self.assertRaises(ValueError): self.checked(facts)
++
++        for stage in ('post', 'calibration'):
++            for key, value in [('webContentsId', 9001), ('selector', '#desks-close')]:
++                facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][2]
++                position = case['posts'][0]['index'] if stage == 'post' else case['calibration']['inputIndex']
++                facts['nativeInputs'][position][key] = value
++                if stage == 'post': case['posts'][0]['target'][key] = value
++                with self.assertRaises(ValueError): self.checked(facts)
++
++    def test_same_held_phase_native_release_and_inertia_cannot_be_quiet_or_another_gesture(self):
++        changes = [
++            lambda f: f['singleViewReturns']['cases'][0]['stationary']['nativePhase'].update(held=False),
++            lambda f: f['singleViewReturns']['cases'][0]['stationary']['nativePhase'].update(gesture=2),
++            lambda f: f['singleViewReturns']['cases'][0].update(holdStartedAt=13900),
++            lambda f: f['singleViewReturns']['cases'][0]['posts'][6].update(role='held-tail'),
++            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['hud'].update(hidden=False),
++            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['peek']['images'].append({'src': 'foreign'}),
++            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][6]['index']]['nativeAfter'].update(gesture=2),
++            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][5]['index']]['nativeAfter'].update(held=True),
++            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][5]['index']]['nativeAfter'].update(releasedAt=0),
++            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][6]['index']]['nativeAfter'].update(releasedAt=14000),
++            lambda f: f['nativeInputs'][f['singleViewReturns']['cases'][0]['posts'][6]['index']]['nativeBefore'].update(serial=400),
++            lambda f: f['singleViewReturns']['cases'][0]['quiet']['ack'].update(at=15600),
++            lambda f: f['pageGesture']['begin']['nativeAfter'].update(gesture=2),
++        ]
++        for change in changes:
++            facts = single_grid_ledger(); change(facts)
++            with self.assertRaises(ValueError): self.checked(facts)
++
++    def test_zero_delta_dom_delivery_is_optional_but_cannot_replace_native_release(self):
++        facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; post = case['posts'][5]; action = facts['nativeInputs'][post['index']]
++        post['ack']['events'] = [{'at': action['at']+1, 'trusted': True, 'target': 'gesture-pad', 'deltaX': 0, 'deltaY': 0, 'deltaMode': 0}]; post['ack']['count'] += 1
++        for later in case['posts'][6:]: later['ack']['start'] += 1; later['ack']['count'] += 1
++        case['quiet']['ack']['start'] += 1; case['quiet']['ack']['count'] += 1; facts['singleViewReturns']['observerReset']['before'] += 1
++        self.checked(facts)
++        action['nativeAfter']['phase'] = 'changed'
++        with self.assertRaises(ValueError): self.checked(facts)
++
++
+ if __name__ == '__main__': unittest.main()

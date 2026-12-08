@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "scope": "Actual-source algorithm replay, not retained actual roomTabs completion or native rerun",
+  "source": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": "48056171123",
+    "attempt": "1"
+  },
+  "pid": 25678,
+  "actualFailure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '4f37f7e7-75b5-4e30-8e79-3981b8b116e9'\n- '01f015a8-f07a-4f87-bc31-c9d086e66afb'\n"
+  },
+  "sourceFiles": [
+    {
+      "file": "desktop/mouse/browser.js",
+      "bytes": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae"
+    },
+    {
+      "file": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 25999,
+      "sha256": "484bef4bc1ffcf8954c9981e60a862313cf49b4e3d3a235253219c744953bac4"
+    },
+    {
+      "file": "desktop/mouse/room-tabs.js",
+      "bytes": 17767,
+      "sha256": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6"
+    },
+    {
+      "file": "desktop/mouse/layout.js",
+      "bytes": 7085,
+      "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+    },
+    {
+      "file": "desktop/mouse-665-ui-smoke.cjs",
+      "bytes": 53425,
+      "sha256": "a125edb1d1cc58593f715ef16e1cb0e09bb8e5f14661b6065cb759e66e62bc84"
+    },
+    {
+      "file": "tools/mouse665-macos-core.py",
+      "bytes": 134740,
+      "sha256": "833afbef68dd4be85cf2675ab8b1972ad6f58c116c067b1ba1020ed895ef64f7"
+    }
+  ],
+  "actualInitialIds": [
+    "4f37f7e7-75b5-4e30-8e79-3981b8b116e9",
+    "c34709ad-e2d0-463d-a453-f5e112539fae",
+    "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd"
+  ],
+  "actualInitialSlots": {
+    "p1": "c34709ad-e2d0-463d-a453-f5e112539fae",
+    "p2": "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd"
+  },
+  "soleOldOutside": "4f37f7e7-75b5-4e30-8e79-3981b8b116e9",
+  "expectedFreshFromOriginalAssertion": "01f015a8-f07a-4f87-bc31-c9d086e66afb",
+  "seededOrderFromSource": [
+    "c34709ad-e2d0-463d-a453-f5e112539fae",
+    "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd",
+    "4f37f7e7-75b5-4e30-8e79-3981b8b116e9"
+  ],
+  "replayedNewOrder": [
+    "c34709ad-e2d0-463d-a453-f5e112539fae",
+    "f0bc7f16-b588-4bc4-89b3-69b43a6f91bd",
+    "01f015a8-f07a-4f87-bc31-c9d086e66afb",
+    "4f37f7e7-75b5-4e30-8e79-3981b8b116e9"
+  ],
+  "replayedReleasedOutsideOrder": [
+    "01f015a8-f07a-4f87-bc31-c9d086e66afb",
+    "4f37f7e7-75b5-4e30-8e79-3981b8b116e9"
+  ],
+  "legacyLastChildIsOldOutside": true,
+  "identitySelectorTargetsFresh": true,
+  "nativePrefix": [
+    {
+      "selector": "#new-tab",
+      "posted": true,
+      "pid": 25678,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#new-tab",
+          "target": "new-tab",
+          "key": null,
+          "at": 1796732350599,
+          "x": 590,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "selector": "#return-to-grid",
+      "posted": true,
+      "pid": 25678,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#return-to-grid",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796732350788,
+          "x": 158,
+          "y": 20
+        }
+      ]
+    },
+    {
+      "selector": "#room-tabs-button",
+      "posted": true,
+      "pid": 25678,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": true,
+          "selector": "#room-tabs-button",
+          "target": "SPAN",
+          "key": null,
+          "at": 1796732350998,
+          "x": 998,
+          "y": 20
+        }
+      ]
+    }
+  ],
+  "homeReached": false,
+  "originalStatus": "FAILED"
+}

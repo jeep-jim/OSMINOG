@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "rawFullscreen": {
+    "path": "/mouse65-artifacts/source18/full-native/files/mouse65-owner/mouse665-fullscreen.json",
+    "sha256": "f386c159018fac39a6e125f52cf9e401ab9cfeea47f234cdeb4c39fa43ef1f87"
+  },
+  "pixelMapSha256": "94f6a596403609ab6d1c4b6d8df9d35e1ecd895edf8470657c4601550767d190",
+  "sourceFiles": {
+    "desktop/mouse/index.html": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+    "desktop/mouse/mac-polish.css": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9",
+    "desktop/mouse/room-tabs.css": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b",
+    "desktop/mouse/room-tabs.js": "6eb26b2633ea79c616d52a69f5e58807d0e4191c754508698c61bd56df6f67d6"
+  },
+  "opaqueMismatches": 5260,
+  "allOpaque": true,
+  "firstY": 610,
+  "lastY": 631,
+  "actualScrollport": {
+    "x": 589,
+    "y": 163.890625,
+    "width": 418,
+    "height": 468.109375,
+    "right": 1007,
+    "bottom": 632
+  },
+  "cards": [
+    {
+      "id": "de5142d5-bc7b-4360-a53d-cdcce6e09976",
+      "actualCard": {
+        "x": 601,
+        "y": 582.515625,
+        "width": 186.5,
+        "height": 199.3125,
+        "right": 787.5,
+        "bottom": 781.828125
+      },
+      "actualActions": {
+        "x": 608,
+        "y": 738.828125,
+        "width": 172.5,
+        "height": 36,
+        "right": 780.5,
+        "bottom": 774.828125
+      },
+      "derivedOpenButtonBounds": {
+        "x": 608,
+        "y": 589.515625,
+        "width": 172.5,
+        "right": 780.5,
+        "bottom": 738.828125
+      },
+      "derivation": "Production border 1px plus padding 6px, grid column alignment stretch; open padding 0 and gap 0 to actions. These are source-derived bounds, NOT an additional measured DOM receipt.",
+      "mismatchesWithin": 2633
+    },
+    {
+      "id": "05f34629-0f9b-4292-90c3-b6a30c8d206d",
+      "actualCard": {
+        "x": 797.5,
+        "y": 582.515625,
+        "width": 186.5,
+        "height": 199.3125,
+        "right": 984,
+        "bottom": 781.828125
+      },
+      "actualActions": {
+        "x": 804.5,
+        "y": 738.828125,
+        "width": 172.5,
+        "height": 36,
+        "right": 977,
+        "bottom": 774.828125
+      },
+      "derivedOpenButtonBounds": {
+        "x": 804.5,
+        "y": 589.515625,
+        "width": 172.5,
+        "right": 977,
+        "bottom": 738.828125
+      },
+      "derivation": "Production border 1px plus padding 6px, grid column alignment stretch; open padding 0 and gap 0 to actions. These are source-derived bounds, NOT an additional measured DOM receipt.",
+      "mismatchesWithin": 2627
+    }
+  ],
+  "outsideDerivedButtons": 0,
+  "cascade": {
+    "globalSelector": "button,select",
+    "globalFile": "desktop/mouse/mac-polish.css",
+    "globalBackdropFilter": "blur(14px) saturate(1.15)",
+    "actualDOMProducer": "room-tabs.js: row/article \u2192 open/button \u2192 picture/span",
+    "localOpenBackground": "transparent",
+    "localDrawerBackdropFilter": "none",
+    "controlOverridePresent": false,
+    "macPolishBeforeRoomTabs": true
+  },
+  "factsOnly": {
+    "actualChildComputedStylesWereRecorded": false,
+    "noLocalChromiumExecutable": true,
+    "nativeCausalityEstablished": false,
+    "alphaPixelsExcluded": false,
+    "toleranceRaised": false
+  },
+  "interpretation": "The exact spatial map and production cascade identify per-control backdrop sampling as a narrow candidate. A successor actual native run is needed to establish the effect of clearing the unnecessary filter on the already opaque drawer controls."
+}

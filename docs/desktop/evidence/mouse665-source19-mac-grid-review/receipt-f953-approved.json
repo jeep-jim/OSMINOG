@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "decision": "APPROVE_SCOPED_SOURCE_INTEGRATION_NATIVE_PENDING",
+  "reviewer": "/root/native_capture_menu",
+  "head": "f953d6d3e6825c94d8b3de0639f3c7ad0727fb1f",
+  "tree": "1966523a6708551a2a1f36a503872c5c97990cd5",
+  "parent": "7d5906f9d4b5fa8790456e718b123cf32ce7a299",
+  "scope": "Delta-only closure of input-prefix/retained-suffix and request-prefix completeness; no product/native/scenario changes",
+  "closedFindings": [
+    {
+      "id": "OLD_INPUT_SUFFIX_BOUND_AND_EXACT_PREFIX",
+      "closure": "prefix_end starts0; each calibration must equal the prior prefix_end; exact consecutive posts advance it; consumed equals range(prefix_end); original suffix retains15..40; first suffix entry exactly equals pageGesture.begin using type-strict exact_value. The existing next distinct gesture/NSWindow/request/result checks remain."
+    },
+    {
+      "id": "REQUEST_PREFIX_COMPLETENESS",
+      "closure": "previous_request_end starts0 and equals each case.requestsStart. Existing exactly-one-per-case count, per-post request counts and nextGridRequestIndex==last requestsEnd remain."
+    }
+  ],
+  "preserved": {
+    "codeDelta": [
+      "tools/mouse665-gestures-evidence.py",
+      "tools/test_mouse665_gestures_evidence.py"
+    ],
+    "changedReaderFunctionOnly": "single_view_returns",
+    "oldTestMethodBodiesASTExact": 17,
+    "unchangedRuntimeNativeWorkflowMetadata": [
+      "desktop/mouse-665-gesture-smoke.cjs",
+      "desktop/mouse-665-native-input.test.cjs",
+      ".github/workflows/mouse-macos-ui65.yml",
+      "tools/mouse665-macos-native.py",
+      "desktop/mouse-native/desktop-wheel-napi.h",
+      "desktop/mouse/desktop-wheel.js"
+    ],
+    "sourceOwned": 492,
+    "packaged": 226,
+    "newSourcePaths": 0,
+    "newPackagedPaths": 0,
+    "originalReviewFilesByteExact": [
+      "receipt-7aa-hold.json",
+      "ledger-gap-counterexample.py",
+      "ledger-gap-counterexample.json",
+      "request-gap-counterexample.py",
+      "request-gap-counterexample.json"
+    ],
+    "docsOnlyAdditions": 18
+  },
+  "independentActualFunctionReplay": [
+    {
+      "case": "unchanged modeled fixture",
+      "accepted": true,
+      "prefix": 48,
+      "suffix": 17
+    },
+    {
+      "case": "original between-case input gap",
+      "accepted": false,
+      "genericInputsStillValid": true,
+      "refusal": "single-grid calibration must continue the exact input prefix from zero"
+    },
+    {
+      "case": "original suffix41",
+      "accepted": false,
+      "genericInputsStillValid": true,
+      "refusal": "the unchanged gesture input suffix must retain its original 15..40 bound"
+    },
+    {
+      "case": "original between-case request gap",
+      "accepted": false,
+      "genericInputsStillValid": true,
+      "refusal": "single-grid must own exactly one original main-process request"
+    }
+  ],
+  "authorPairedEvidence": {
+    "receipt": {
+      "path": "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/receipt.json",
+      "bytes": 6988,
+      "sha256": "1f79f438611bdc00503231ce7d48731a136ac1deab926ec7b69c90e07cec410b"
+    },
+    "verifiedSourceAndRawEntries": 19,
+    "finalDistinctPortablePass": 9,
+    "priorTests": 4,
+    "priorExpectedAssertionFailures": 6,
+    "reviewerReranSuite": false,
+    "meaning": "Same final synthetic fixture with exact prior single_view_returns accepts the adversarial records; final function rejects them. Synthetic fixture now models original17 native-input suffix; this is not a complete OS receipt."
+  },
+  "limits": [
+    "No actual Mac/CGEvent/AppKit/physical input execution by reviewer. Installed native acceptance remains mandatory and pending.",
+    "No OS PNG/pixel or timing gate relaxed; producer, input routines and overall native fixture deadlines are unchanged. The synthetic unit fixture alone has a longer modeled timestamp interval to hold17 old suffix inputs.",
+    "No broad suite/full-native verifier rerun. Only unchanged synthetic baseline plus three original adversarial predicate calls were executed independently.",
+    "Previous7aa HOLD and supplemental request-gap receipts remain immutable and are closed by this successor, not rewritten.",
+    "Windows unavailable-reference and modifier-observation limits recorded in original review are unchanged; no Windows/native modifier claim.",
+    "No foreign code/index/HEAD or public/source/publisher refs modified."
+  ],
+  "evidence": [
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/receipt-7aa-hold.json",
+      "bytes": 8776,
+      "sha256": "cbb3df61a9d084e7da5b31523b42667d68433aed5b2cce43dcd8d02f689abaf5"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/receipt-7aa-request-gap-supplement.json",
+      "bytes": 1560,
+      "sha256": "59ba3780ff710856ad286d585f64b320ec1cb0ac8f90be51f64799f2214c7bca"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/closure-f953-static.json",
+      "bytes": 8193,
+      "sha256": "51ce4a06ae2a4b328c663e5ad320da40ed5d6a2b3fe14fc3db10a9c3c4eed93b"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/closure-f953-counterexamples.json",
+      "bytes": 1224,
+      "sha256": "dd36f0b679deb31ec11aa7725f99df8443bb2cca815c347178ba4be095be7920"
+    }
+  ]
+}

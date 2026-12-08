@@ -23,6 +23,10 @@ _spec.loader.exec_module(BASE)
 KIND = 'mouse665-owned-keychain-consent'
 SOURCE = 'tools/mouse665-keychain-consent.swift'
 CREATE_RAW = 'account-upgrade-keychain-create.json'
+ADMIT_RAW = 'account-upgrade-keychain-admit.json'
+_reader_spec = importlib.util.spec_from_file_location('mouse665_closed_consent_reader', Path(__file__).with_name('mouse665-keychain-consent-evidence.py'))
+READER = importlib.util.module_from_spec(_reader_spec)
+_reader_spec.loader.exec_module(READER)
 
 
 def need(value, message):
@@ -89,6 +93,26 @@ def public_preparation(value):
     return {key: item for key, item in value.items() if key != 'executable'}
 
 
+def execute_closed(argv, *, input, env, deadline):
+    """One actual child, private Python pipe, fixed absolute pre-launch budget."""
+    need(int(time.time() * 1000) < deadline, 'Closed authentication deadline expired before spawn')
+    child = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    timed_out = False
+    try:
+        remaining = (deadline - int(time.time() * 1000)) / 1000
+        need(remaining > 0, 'Closed authentication deadline expired before private write')
+        stdout, stderr = child.communicate(input=input, timeout=remaining)
+    except (subprocess.TimeoutExpired, RuntimeError):
+        timed_out = True
+        child.kill()
+        stdout, stderr = child.communicate(timeout=1)
+    except BaseException:
+        child.kill()
+        child.communicate(timeout=1)
+        raise
+    return {'pid': child.pid, 'returncode': child.returncode, 'timedOut': timed_out, 'stdout': stdout, 'stderr': stderr}
+
+
 class PrivatePipes:
     """Parent copies close immediately after Popen, so helper stdin gets EOF."""
     def __init__(self, material_fd, packet_read, packet_write):
@@ -120,15 +144,18 @@ class PrivatePipes:
 
 class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
     """Exact generated resource identity; inherited restore/exit acceptance stays strict."""
-    def __init__(self, receipt, *, helper, env, backend=None, execute=None):
+    def __init__(self, receipt, *, helper, env, backend=None, execute=None, observe_processes=None, execute_admission=None):
         super().__init__(receipt, backend=backend)
         self.helper, self.env = dict(helper), dict(env)
         self.execute = execute or subprocess.run
+        self.observe_processes = observe_processes
+        self.execute_admission = execute_admission or execute_closed
         self._material = None
         self._created_path = None
         self._resource = None
         self._file_identity = None
         self._admission_issued = False
+        self._closed_admission_attempted = False
         self._material_consumed = False
         self._identity_phase = 'fixture-create'
 
@@ -283,18 +310,121 @@ class OwnedFixtureKeychain(BASE.OwnedTestKeychain):
 
     def public_config(self, admission):
         need(self.facts['activated'] is True and not self.processes_exited and self._material is not None
+             and isinstance(admission, dict)
+             and set(admission) == {'mode', 'version', 'predecessorExited', 'predecessorPID', 'closedAt', 'replacementAt', 'coldNetworkDeniedAt'}
              and admission.get('mode') == 'read' and admission.get('version') == '6.0.65'
              and admission.get('predecessorExited') is True and type(admission.get('predecessorPID')) is int
-             and admission['predecessorPID'] > 1, 'Actual signed65-read admission required')
-        need(not self._admission_issued, 'Consent admission is single-use')
+             and admission['predecessorPID'] > 1 and admission['predecessorPID'] != os.getpid()
+             and all(type(admission[key]) is int and admission[key] > 0 for key in ('closedAt', 'replacementAt', 'coldNetworkDeniedAt'))
+             and admission['closedAt'] <= admission['replacementAt'] <= admission['coldNetworkDeniedAt'] <= int(time.time() * 1000),
+             'Actual signed65-read admission required')
+        need(not self._admission_issued and not self._closed_admission_attempted, 'Consent admission is single-use')
+        need(callable(self.observe_processes), 'Actual closed bundle observer required')
+        self._closed_admission_attempted = True
         self._identity_phase = 'signed65-admission'
-        need(self.backend.snapshot() == {'default': str(self.keychain), 'search': [str(self.keychain)]} and self._owned_file(),
+        need(self.backend.snapshot() == {'default': str(self.keychain), 'search': [str(self.keychain)]},
              'Owned scope changed before actual65 launch')
+        checkpoint = self.facts['consentClosedAdmission'] = {'schema': 1, 'fixtureOnly': True, 'status': 'refused',
+            'boundary': dict(admission), 'before': self._quiescent(), 'after': None, 'resource': None, 'authentication': None}
+        self._save()
+        candidate = self._closed_candidate()
+        identity = (candidate.st_dev, candidate.st_ino)
+        current = {**self.public_resource, 'fileDevice': identity[0], 'fileInode': identity[1]}
+        checkpoint['resource'] = current
+        if identity != self._file_identity:
+            checkpoint['authentication'] = self._authenticate_closed(admission, current, checkpoint)
+        # No background/live rebind is offered: observe all owned processes
+        # again, then verify the same candidate before adopting its new inode.
+        checkpoint['after'] = self._quiescent()
+        final = self._closed_candidate()
+        need((final.st_dev, final.st_ino) == identity, 'Owned consent keychain changed during closed admission')
+        need(self.backend.snapshot() == {'default': str(self.keychain), 'search': [str(self.keychain)]}, 'Owned scope changed during closed admission')
+        self._file_identity = identity
+        self._resource.update(fileDevice=identity[0], fileInode=identity[1])
+        need(self._owned_file(), 'Owned consent keychain unavailable after closed admission')
+        checkpoint['status'] = 'authenticated' if checkpoint['authentication'] is not None else 'unchanged'
         self._admission_issued = True
         self.facts['consentAdmissionIssued'] = True
         self._save()
         return {'schema': 1, 'kind': KIND, 'fixtureOnly': True, 'helper': self.helper,
                 'resource': dict(self._resource), 'publicResource': self.public_resource, 'admission': dict(admission)}
+
+    def _quiescent(self):
+        rows = self.observe_processes()
+        need(type(rows) is list and rows == [], 'Owned bundle must remain empty during closed admission')
+        return {'observedAt': int(time.time() * 1000), 'processes': rows}
+
+    def _closed_candidate(self):
+        """Observe a possible inode rotation without changing the global guard."""
+        need(self._created_path is not None and self.keychain == self._created_path and self.directory is not None
+             and self.keychain.parent == self.directory and self.directory.resolve() == self.directory,
+             'Closed admission is limited to the exact created resource')
+        directory = self.directory.lstat()
+        self._observe_identity('directory', directory, self.directory_identity)
+        need(stat.S_ISDIR(directory.st_mode) and not self.directory.is_symlink() and directory.st_uid == os.getuid()
+             and directory.st_mode & 0o077 == 0 and (directory.st_dev, directory.st_ino) == self.directory_identity,
+             'Owned consent directory identity changed')
+        need(self.keychain.name == 'mouse665-consent-' + self._resource['nonce'] + '.keychain-db', 'Owned consent resource name changed')
+        value = self.keychain.lstat()
+        self._observe_identity('keychain', value, self._file_identity)
+        need(stat.S_ISREG(value.st_mode) and not self.keychain.is_symlink() and self.keychain.resolve() == self.keychain
+             and value.st_uid == os.getuid() and stat.S_IMODE(value.st_mode) == 0o600 and self._file_identity is not None
+             and value.st_dev == self._file_identity[0] and value.st_ino > 0, 'Owned consent keychain identity changed')
+        return value
+
+    def _authenticate_closed(self, boundary, current, checkpoint):
+        helper = Path(self.helper['executable']); info = helper.lstat()
+        need(self.helper.get('status') == 'prepared' and self.helper.get('fixtureOnly') is True
+             and stat.S_ISREG(info.st_mode) and not helper.is_symlink() and info.st_uid == os.getuid()
+             and info.st_mode & 0o077 == 0 and info.st_mode & 0o100 and digest(helper) == self.helper['sha256'],
+             'Owned consent helper bytes or ownership differ')
+        started = int(time.time() * 1000); deadline = started + 5000
+        closed = {key: boundary[key] for key in ('predecessorPID', 'closedAt', 'replacementAt', 'coldNetworkDeniedAt')}
+        closed.update(creation=dict(self._resource), parentPid=os.getpid(), startedAt=started, deadline=deadline)
+        candidate = {**self._resource, 'fileDevice': current['fileDevice'], 'fileInode': current['fileInode']}
+        packet = json.dumps({'schema': 1, 'mode': 'admit', 'resource': candidate, 'material': self._material.decode('ascii'),
+                             'closed': closed}).encode('ascii')
+        need(len(packet) <= 32768, 'Closed private packet exceeds its bound')
+        try:
+            result = self.execute_admission([str(helper), '--private-input'], input=packet, env=self.env, deadline=deadline)
+        except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+            checkpoint['authentication'] = {'failure': type(error).__name__, 'startedAt': started, 'deadline': deadline}
+            self._save()
+            raise RuntimeError('Owned closed keychain authentication unavailable') from None
+        finally:
+            packet = None
+        completed = int(time.time() * 1000)
+        need(len(result['stdout']) <= 65536 and len(result['stderr']) <= 65536
+             and bytes(self._material) not in result['stdout'] and bytes(self._material) not in result['stderr'],
+             'Private closed authentication output rejected')
+        # Keep the original bounded public result on failure as well as success.
+        # A refusal after Lock must not claim that the original state returned.
+        execution = {key: result[key] for key in ('pid', 'returncode', 'timedOut')}
+        execution.update(parentPid=os.getpid(), uid=os.getuid(), startedAt=started, deadline=deadline,
+                         completedAt=completed, stderr=result['stderr'].decode('utf-8', errors='replace'))
+        checkpoint['authentication'] = {'execution': execution, 'raw': None, 'receipt': None,
+            'output': {'stdoutBytes': len(result['stdout']), 'stdoutSHA256': hashlib.sha256(result['stdout']).hexdigest(),
+                       'stderrBytes': len(result['stderr']), 'stderrSHA256': hashlib.sha256(result['stderr']).hexdigest()}}
+        self._save()
+        try:
+            raw = json.loads(result['stdout'])
+            READER.no_private_fields(raw)
+        except (ValueError, UnicodeError):
+            raise RuntimeError('Private closed authentication receipt invalid') from None
+        need(isinstance(raw, dict) and raw.get('schema') == 1 and raw.get('kind') == KIND and raw.get('fixtureOnly') is True
+             and raw.get('status') in ('authenticated', 'refused'), 'Public closed authentication receipt rejected')
+        filename = self.receipt.parent / ADMIT_RAW
+        with filename.open('xb') as stream:
+            os.chmod(filename, 0o600)
+            stream.write(result['stdout'])
+        auth = {'execution': execution, 'raw': {'filename': ADMIT_RAW, 'size': filename.stat().st_size, 'sha256': digest(filename)}, 'receipt': raw}
+        checkpoint['authentication'] = auth
+        self._save()
+        try:
+            READER.verify_closed_authentication(raw, self.facts['ownedConsentResource'], current, boundary, execution)
+        except (ValueError, KeyError, TypeError):
+            raise RuntimeError('Native closed keychain authentication refused; inspect its sanitized original receipt') from None
+        return auth
 
     @contextmanager
     def material_pipe(self):

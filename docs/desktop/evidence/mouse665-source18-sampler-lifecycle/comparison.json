@@ -1,0 +1,3857 @@
+{
+  "schema": 1,
+  "scope": "bounded read-only comparison of original sampler lifecycle, event source and cleanup order",
+  "sources": {
+    "17": {
+      "source": {
+        "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+        "runId": "48039342857",
+        "attempt": "1"
+      },
+      "pid": 29508,
+      "package": {
+        "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+        "size": 134697077,
+        "sha256": "9dfc3b3b65655b8ceeff86bb1f0c95e22f3dd09314688ce304c02069c9cf1a46"
+      },
+      "samplingPoint": {
+        "x": 88,
+        "y": 193
+      },
+      "sourceField": {
+        "x": 88,
+        "y": 88,
+        "width": 128,
+        "height": 128,
+        "background": "rgb(57, 122, 197)"
+      },
+      "pageGeometry": {
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 509,
+          "height": 569
+        },
+        "parent": {
+          "x": 0,
+          "y": 74,
+          "width": 509,
+          "height": 569
+        },
+        "zoom": 1
+      },
+      "callbackColor": "#397AC5",
+      "posted": true,
+      "postedAt": 1796726618310,
+      "deadlineAt": 1796726633310,
+      "budgetMS": 15000,
+      "selectionPassed": true,
+      "phases": {
+        "baseline": {
+          "observedAt": 1796726617553,
+          "relativeToPostMS": -757,
+          "nativeObservationAt": 1796726617542.388,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 0
+          },
+          "pointer": {
+            "x": 376,
+            "y": 352
+          },
+          "completion": {
+            "requestSerial": 2,
+            "completedSerial": 2,
+            "disposition": "cancelled",
+            "at": 1796726607692.878
+          },
+          "helperCount": 0,
+          "helpers": [],
+          "windowNumber": 86,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "opened": {
+          "observedAt": 1796726617726,
+          "relativeToPostMS": -584,
+          "nativeObservationAt": 1796726617717.039,
+          "nativeActive": true,
+          "nativeState": {
+            "colorSamplerActive": true,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": true,
+            "visibility": "hidden",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 719,
+            "y": 638
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 2,
+            "disposition": "pending",
+            "at": 1796726607692.878
+          },
+          "helperCount": 0,
+          "helpers": [],
+          "windowNumber": 86,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "before": {
+          "observedAt": 1796726618241,
+          "relativeToPostMS": -69,
+          "nativeObservationAt": 1796726618232.887,
+          "nativeActive": true,
+          "nativeState": {
+            "colorSamplerActive": true,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": true,
+            "visibility": "hidden",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 88,
+            "y": 193
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 2,
+            "disposition": "pending",
+            "at": 1796726607692.878
+          },
+          "helperCount": 1,
+          "helpers": [
+            {
+              "windowNumber": 135,
+              "ownerPID": 31034,
+              "alpha": 1,
+              "layer": 2147483631,
+              "onScreen": true,
+              "ownerExecutableQuerySucceeded": true,
+              "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "windowNumber": 86,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "callback": {
+          "observedAt": 1796726618380,
+          "relativeToPostMS": 70,
+          "nativeObservationAt": 1796726618371.9448,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 88,
+            "y": 193
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 3,
+            "disposition": "selected",
+            "at": 1796726618322.853
+          },
+          "helperCount": 0,
+          "helpers": [],
+          "windowNumber": 86,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "after": {
+          "observedAt": 1796726618520,
+          "relativeToPostMS": 210,
+          "nativeObservationAt": 1796726618509.1199,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 8,
+            "y": 113
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 3,
+            "disposition": "selected",
+            "at": 1796726618322.853
+          },
+          "helperCount": 0,
+          "helpers": [],
+          "windowNumber": 86,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "lastObserved": {
+          "observedAt": 1796726618520,
+          "relativeToPostMS": 210,
+          "nativeObservationAt": 1796726618509.1199,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 8,
+            "y": 113
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 3,
+            "disposition": "selected",
+            "at": 1796726618322.853
+          },
+          "helperCount": 0,
+          "helpers": [],
+          "windowNumber": 86,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        }
+      },
+      "postCallbackPointer": {
+        "source": "CGEvent",
+        "pid": 29508,
+        "point": {
+          "x": 8,
+          "y": 113
+        },
+        "at": 1796726618442,
+        "pointer": {
+          "warpResult": 0,
+          "postAccess": true
+        }
+      },
+      "intervalsMS": {
+        "lastActiveObservationBeforePost": 69,
+        "presentationReadyBeforePost": 524,
+        "displayCaptureDuration": 181,
+        "nativeCompletionAfterPost": 12.853,
+        "callbackObservationAfterPost": 70,
+        "neutralPointerAfterPost": 132,
+        "lastObservationAfterPost": 210
+      },
+      "precedingDarkSelectionPassed": true,
+      "precedingDarkCancellationPassed": true,
+      "precedingDarkCancellationHelperCount": 0,
+      "first49ObservedUIInputs": [
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "#settings-profile-open",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 519
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 488
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-profile-open",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 488
+            }
+          ]
+        },
+        {
+          "selector": "#mouse-account-choose-mouse",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 783,
+            "y": 361
+          },
+          "clientPoint": {
+            "x": 783,
+            "y": 330
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#mouse-account-choose-mouse",
+              "target": "mouse-account-choose-mouse",
+              "key": null,
+              "x": 783,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "selector": "#settings-dialog .settings-close",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 985,
+            "y": 120
+          },
+          "clientPoint": {
+            "x": 985,
+            "y": 89
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-dialog .settings-close",
+              "target": "path",
+              "key": null,
+              "x": 985,
+              "y": 89
+            }
+          ]
+        },
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "#settings-profile-open",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 519
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 488
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-profile-open",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 488
+            }
+          ]
+        },
+        {
+          "selector": "#mouse-account-choose-mouse",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 783,
+            "y": 361
+          },
+          "clientPoint": {
+            "x": 783,
+            "y": 330
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#mouse-account-choose-mouse",
+              "target": "mouse-account-choose-mouse",
+              "key": null,
+              "x": 783,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "selector": "#settings-dialog .settings-close",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 985,
+            "y": 120
+          },
+          "clientPoint": {
+            "x": 985,
+            "y": 89
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-dialog .settings-close",
+              "target": "path",
+              "key": null,
+              "x": 985,
+              "y": 89
+            }
+          ]
+        },
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-bottom-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-bottom-color-value",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-workspace-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-workspace-color-value",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 199
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 168
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 168
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "#settings-page-title",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 748,
+            "y": 197
+          },
+          "clientPoint": {
+            "x": 748,
+            "y": 166
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-page-title",
+              "target": "settings-page-title",
+              "key": null,
+              "x": 748,
+              "y": 166
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 719,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 719,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 719,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 719,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 719,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 719,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "#settings-dialog .settings-close",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 985,
+            "y": 120
+          },
+          "clientPoint": {
+            "x": 985,
+            "y": 89
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-dialog .settings-close",
+              "target": "path",
+              "key": null,
+              "x": 985,
+              "y": 89
+            }
+          ]
+        },
+        {
+          "selector": "#mouse665-sampler-release",
+          "source": "CGEvent",
+          "action": null,
+          "point": {
+            "x": 114,
+            "y": 305
+          },
+          "clientPoint": null,
+          "zoom": null,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#mouse665-sampler-release",
+              "target": "mouse665-sampler-release",
+              "key": null,
+              "x": 114,
+              "y": 200
+            }
+          ]
+        },
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-bottom-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-bottom-color-value",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-workspace-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-workspace-color-value",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 199
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 168
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 168
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "#settings-page-title",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 748,
+            "y": 197
+          },
+          "clientPoint": {
+            "x": 748,
+            "y": 166
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-page-title",
+              "target": "settings-page-title",
+              "key": null,
+              "x": 748,
+              "y": 166
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 719,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 719,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 719,
+              "y": 607
+            }
+          ]
+        }
+      ],
+      "nextObservedUIAction": {
+        "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+        "source": "CGEvent",
+        "action": "click",
+        "point": {
+          "x": 719,
+          "y": 638
+        },
+        "clientPoint": {
+          "x": 719,
+          "y": 607
+        },
+        "zoom": 1,
+        "posted": true,
+        "events": [
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+            "target": "BUTTON",
+            "key": null,
+            "x": 719,
+            "y": 607
+          }
+        ]
+      },
+      "nextObservedUIActionAt": 1796726618620,
+      "outerAppearanceRestored": {
+        "theme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 55
+        }
+      },
+      "failure": null
+    },
+    "18": {
+      "source": {
+        "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+        "runId": "48056171123",
+        "attempt": "1"
+      },
+      "pid": 27542,
+      "package": {
+        "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+        "size": 134701235,
+        "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7"
+      },
+      "samplingPoint": {
+        "x": 88,
+        "y": 193
+      },
+      "sourceField": {
+        "x": 88,
+        "y": 88,
+        "width": 128,
+        "height": 128,
+        "background": "rgb(57, 122, 197)"
+      },
+      "pageGeometry": {
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 509,
+          "height": 569
+        },
+        "parent": {
+          "x": 0,
+          "y": 74,
+          "width": 509,
+          "height": 569
+        },
+        "zoom": 1
+      },
+      "callbackColor": "#397AC5",
+      "posted": true,
+      "postedAt": 1796732469712,
+      "deadlineAt": 1796732484712,
+      "budgetMS": 15000,
+      "selectionPassed": false,
+      "phases": {
+        "baseline": {
+          "observedAt": 1796732469110,
+          "relativeToPostMS": -602,
+          "nativeObservationAt": 1796732469104.671,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 0
+          },
+          "pointer": {
+            "x": 376,
+            "y": 352
+          },
+          "completion": {
+            "requestSerial": 2,
+            "completedSerial": 2,
+            "disposition": "cancelled",
+            "at": 1796732461628.9912
+          },
+          "helperCount": 0,
+          "helpers": [],
+          "windowNumber": 80,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "opened": {
+          "observedAt": 1796732469260,
+          "relativeToPostMS": -452,
+          "nativeObservationAt": 1796732469253.0789,
+          "nativeActive": true,
+          "nativeState": {
+            "colorSamplerActive": true,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": true,
+            "visibility": "hidden",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 719,
+            "y": 638
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 2,
+            "disposition": "pending",
+            "at": 1796732461628.9912
+          },
+          "helperCount": 1,
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "alpha": 1,
+              "layer": 2147483631,
+              "onScreen": true,
+              "ownerExecutableQuerySucceeded": true,
+              "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+              "bounds": {
+                "x": 658,
+                "y": 577,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "windowNumber": 80,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "before": {
+          "observedAt": 1796732469670,
+          "relativeToPostMS": -42,
+          "nativeObservationAt": 1796732469664.413,
+          "nativeActive": true,
+          "nativeState": {
+            "colorSamplerActive": true,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": true,
+            "visibility": "hidden",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 88,
+            "y": 193
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 2,
+            "disposition": "pending",
+            "at": 1796732461628.9912
+          },
+          "helperCount": 1,
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "alpha": 1,
+              "layer": 2147483631,
+              "onScreen": true,
+              "ownerExecutableQuerySucceeded": true,
+              "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "windowNumber": 80,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "callback": {
+          "observedAt": 1796732469767,
+          "relativeToPostMS": 55,
+          "nativeObservationAt": 1796732469760.3281,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 88,
+            "y": 193
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 3,
+            "disposition": "selected",
+            "at": 1796732469720.605
+          },
+          "helperCount": 1,
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "alpha": 1,
+              "layer": 2147483631,
+              "onScreen": true,
+              "ownerExecutableQuerySucceeded": true,
+              "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "windowNumber": 80,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "lastObserved": {
+          "observedAt": 1796732484708,
+          "relativeToPostMS": 14996,
+          "nativeObservationAt": 1796732484702.6028,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 8,
+            "y": 113
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 3,
+            "disposition": "selected",
+            "at": 1796732469720.605
+          },
+          "helperCount": 1,
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "alpha": 1,
+              "layer": 2147483631,
+              "onScreen": true,
+              "ownerExecutableQuerySucceeded": true,
+              "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "windowNumber": 80,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        },
+        "failureBeforeCleanup": {
+          "observedAt": 1796732484774,
+          "relativeToPostMS": 15062,
+          "nativeObservationAt": 1796732484757.1978,
+          "nativeActive": false,
+          "nativeState": {
+            "colorSamplerActive": false,
+            "attached": true,
+            "fullscreen": false,
+            "appActive": true,
+            "keyWindow": true,
+            "held": false,
+            "titled": false,
+            "styleMask": 14,
+            "menuVisible": true,
+            "menuHidden": false,
+            "appleMenuDisabled": false,
+            "systemDark": false,
+            "presentation": 0,
+            "systemPresentation": 0,
+            "activationPolicy": 0,
+            "suppressedTitleViews": 0,
+            "suppressedTitleWindows": 0,
+            "mainMenuItems": 6,
+            "windowLevel": 0,
+            "menuHeight": 22,
+            "contentTopGap": 31,
+            "inset": 0
+          },
+          "settings": {
+            "open": true,
+            "picking": false,
+            "visibility": "visible",
+            "scrollTop": 222
+          },
+          "pointer": {
+            "x": 8,
+            "y": 113
+          },
+          "completion": {
+            "requestSerial": 3,
+            "completedSerial": 3,
+            "disposition": "selected",
+            "at": 1796732469720.605
+          },
+          "helperCount": 1,
+          "helpers": [
+            {
+              "windowNumber": 131,
+              "ownerPID": 28887,
+              "alpha": 1,
+              "layer": 2147483631,
+              "onScreen": true,
+              "ownerExecutableQuerySucceeded": true,
+              "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+              "bounds": {
+                "x": 27,
+                "y": 132,
+                "width": 122,
+                "height": 122
+              }
+            }
+          ],
+          "windowNumber": 80,
+          "ownBounds": {
+            "x": 0,
+            "y": 31,
+            "width": 1024,
+            "height": 677
+          }
+        }
+      },
+      "postCallbackPointer": {
+        "source": "CGEvent",
+        "pid": 27542,
+        "point": {
+          "x": 8,
+          "y": 113
+        },
+        "at": 1796732469833,
+        "pointer": {
+          "warpResult": 0,
+          "postAccess": true
+        }
+      },
+      "intervalsMS": {
+        "lastActiveObservationBeforePost": 42,
+        "presentationReadyBeforePost": 397,
+        "displayCaptureDuration": 134,
+        "nativeCompletionAfterPost": 8.605,
+        "callbackObservationAfterPost": 55,
+        "neutralPointerAfterPost": 121,
+        "lastObservationAfterPost": 14996
+      },
+      "precedingDarkSelectionPassed": true,
+      "precedingDarkCancellationPassed": true,
+      "precedingDarkCancellationHelperCount": 0,
+      "first49ObservedUIInputs": [
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "#settings-profile-open",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 519
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 488
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-profile-open",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 488
+            }
+          ]
+        },
+        {
+          "selector": "#mouse-account-choose-mouse",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 783,
+            "y": 361
+          },
+          "clientPoint": {
+            "x": 783,
+            "y": 330
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#mouse-account-choose-mouse",
+              "target": "mouse-account-choose-mouse",
+              "key": null,
+              "x": 783,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "selector": "#settings-dialog .settings-close",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 985,
+            "y": 120
+          },
+          "clientPoint": {
+            "x": 985,
+            "y": 89
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-dialog .settings-close",
+              "target": "path",
+              "key": null,
+              "x": 985,
+              "y": 89
+            }
+          ]
+        },
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "#settings-profile-open",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 519
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 488
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-profile-open",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 488
+            }
+          ]
+        },
+        {
+          "selector": "#mouse-account-choose-mouse",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 783,
+            "y": 361
+          },
+          "clientPoint": {
+            "x": 783,
+            "y": 330
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#mouse-account-choose-mouse",
+              "target": "mouse-account-choose-mouse",
+              "key": null,
+              "x": 783,
+              "y": 330
+            }
+          ]
+        },
+        {
+          "selector": "#settings-dialog .settings-close",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 985,
+            "y": 120
+          },
+          "clientPoint": {
+            "x": 985,
+            "y": 89
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-dialog .settings-close",
+              "target": "path",
+              "key": null,
+              "x": 985,
+              "y": 89
+            }
+          ]
+        },
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-bottom-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-bottom-color-value",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-workspace-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-workspace-color-value",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 199
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 168
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 168
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "#settings-page-title",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 748,
+            "y": 197
+          },
+          "clientPoint": {
+            "x": 748,
+            "y": 166
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-page-title",
+              "target": "settings-page-title",
+              "key": null,
+              "x": 748,
+              "y": 166
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 719,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 719,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 719,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 719,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 719,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 719,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "#settings-dialog .settings-close",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 985,
+            "y": 120
+          },
+          "clientPoint": {
+            "x": 985,
+            "y": 89
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-dialog .settings-close",
+              "target": "path",
+              "key": null,
+              "x": 985,
+              "y": 89
+            }
+          ]
+        },
+        {
+          "selector": "#mouse665-sampler-release",
+          "source": "CGEvent",
+          "action": null,
+          "point": {
+            "x": 114,
+            "y": 305
+          },
+          "clientPoint": null,
+          "zoom": null,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#mouse665-sampler-release",
+              "target": "mouse665-sampler-release",
+              "key": null,
+              "x": 114,
+              "y": 200
+            }
+          ]
+        },
+        {
+          "selector": "#settings-button",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 1004,
+            "y": 694
+          },
+          "clientPoint": {
+            "x": 1004,
+            "y": 663
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-button",
+              "target": "svg",
+              "key": null,
+              "x": 1004,
+              "y": 663
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-bottom-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-bottom-color-value",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-bottom-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"bottom\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 876,
+            "y": 635
+          },
+          "clientPoint": {
+            "x": 876,
+            "y": 604
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-mode=\"gradient\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 876,
+              "y": 604
+            }
+          ]
+        },
+        {
+          "selector": "#surface-workspace-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-workspace-color-value",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": 617,
+              "y": 607
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 849,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 849,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "change",
+              "trusted": true,
+              "matches": false,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "surface-workspace-color-value",
+              "key": null,
+              "x": null,
+              "y": null
+            },
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-paste=\"endColor\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 849,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 523,
+            "y": 640
+          },
+          "clientPoint": {
+            "x": 523,
+            "y": 609
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"workspace\"][data-surface-copy=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 523,
+              "y": 609
+            }
+          ]
+        },
+        {
+          "selector": "#surface-top-color-value",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 617,
+            "y": 199
+          },
+          "clientPoint": {
+            "x": 617,
+            "y": 168
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#surface-top-color-value",
+              "target": "surface-top-color-value",
+              "key": null,
+              "x": 617,
+              "y": 168
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "#settings-page-title",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 748,
+            "y": 197
+          },
+          "clientPoint": {
+            "x": 748,
+            "y": 166
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "#settings-page-title",
+              "target": "settings-page-title",
+              "key": null,
+              "x": 748,
+              "y": 166
+            }
+          ]
+        },
+        {
+          "selector": "[data-settings-page=\"surfaces\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 376,
+            "y": 352
+          },
+          "clientPoint": {
+            "x": 376,
+            "y": 321
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-settings-page=\"surfaces\"]",
+              "target": "SPAN",
+              "key": null,
+              "x": 376,
+              "y": 321
+            }
+          ]
+        },
+        {
+          "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+          "source": "CGEvent",
+          "action": "click",
+          "point": {
+            "x": 719,
+            "y": 638
+          },
+          "clientPoint": {
+            "x": 719,
+            "y": 607
+          },
+          "zoom": 1,
+          "posted": true,
+          "events": [
+            {
+              "type": "click",
+              "trusted": true,
+              "matches": true,
+              "selector": "[data-surface=\"top\"][data-surface-pick=\"color\"]",
+              "target": "BUTTON",
+              "key": null,
+              "x": 719,
+              "y": 607
+            }
+          ]
+        }
+      ],
+      "nextObservedUIAction": {
+        "selector": "#settings-dialog .settings-close",
+        "source": "CGEvent",
+        "action": "click",
+        "point": {
+          "x": 985,
+          "y": 120
+        },
+        "clientPoint": {
+          "x": 985,
+          "y": 89
+        },
+        "zoom": 1,
+        "posted": true,
+        "events": [
+          {
+            "type": "click",
+            "trusted": true,
+            "matches": true,
+            "selector": "#settings-dialog .settings-close",
+            "target": "path",
+            "key": null,
+            "x": 985,
+            "y": 89
+          }
+        ]
+      },
+      "nextObservedUIActionAt": 1796732485564,
+      "outerAppearanceRestored": {
+        "theme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 55
+        }
+      },
+      "failure": {
+        "name": "Error",
+        "message": "Tools64 timeout: native sampled color restored settings and released its visible helper"
+      }
+    }
+  },
+  "first49ObservedUIInputSignatureDifferences": [],
+  "sameNativeStateAt": {
+    "baseline": true,
+    "before": true,
+    "callback": true
+  },
+  "unchangedCode": [
+    {
+      "path": "desktop/mouse-native/color-sampler-napi.h",
+      "bytes": 4314,
+      "sha256": "5dcdf2a602f62bbd561aed59574f240baab2cda35223274b16d491f4e0b4353b"
+    },
+    {
+      "path": "desktop/mouse-color-picker.cjs",
+      "bytes": 2014,
+      "sha256": "e152a95879fa5309d2a70a5e2689e639f4776f6403f28a7b4b624985bba7b1f0"
+    },
+    {
+      "path": "desktop/mouse-665-appearance-smoke.cjs",
+      "bytes": 33813,
+      "sha256": "f2fbb257c9a58e9c92829646058baf1c7f9063b114254f569971e3e983403ac0"
+    },
+    {
+      "path": "desktop/mouse/chrome-surface-settings.js",
+      "bytes": 19331,
+      "sha256": "28ec21707109509f0e3297e0540fab170b5d885f8d1ad72399ac5ebbf05a608b"
+    },
+    {
+      "path": "desktop/mouse-native-menu.mm",
+      "bytes": 70669,
+      "sha256": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f"
+    },
+    {
+      "path": "desktop/mouse-665-tools-smoke.cjs",
+      "bytes": 9557,
+      "sha256": "e5c8ff842300f45ca7a769bcda0de44ce6064c3984da89c949bd82d79ee60ad3"
+    },
+    {
+      "path": "desktop/mouse-665-notebook-smoke.cjs",
+      "bytes": 34760,
+      "sha256": "24a026182c70dcce9af653c416f4dfcb6833d73c45d176015f31758e25da2e5e"
+    },
+    {
+      "path": "desktop/mouse-preload.cjs",
+      "bytes": 6601,
+      "sha256": "c73ff4c39cc69fb6c41b38f22a6d09f8e00c740b9a0ed3b4df52aa733ac93063"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-policy.h",
+      "bytes": 2184,
+      "sha256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196"
+    }
+  ],
+  "source18ObserverFiles": [
+    {
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "bytes": 14044,
+      "sha256": "22736c46bb204f3bf4396149defa77c5f933785a1f506aec31e9ae27af04ae90"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-observation-napi.h",
+      "bytes": 10201,
+      "sha256": "cb264573a58bb86631d2c2b3ad44142acc7f43c308fede87f40459d10fdc5bec"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-observation.h",
+      "bytes": 4942,
+      "sha256": "949f0d738446d8c45c6ba7586d6533c60b3959168d104400186909ef1d5106c2"
+    },
+    {
+      "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "bytes": 19901,
+      "sha256": "478a3e420a6ac519d32763c8f53a4967e4ea2446b7534e6e03646df47c51cf84"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/tools64-controls.json",
+      "bytes": 15868382,
+      "sha256": "c95152640f72e93c40d5e96879d267bc1c3fd465e4a21383bb0ea3ef216f04e9"
+    },
+    {
+      "path": "/mouse65-artifacts/source17/full-native/members.json",
+      "bytes": 67704,
+      "sha256": "c41aa9e0f5715cb08759ac3f9dd3468b04f1356ada6d058678f5856913758358"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/tools64-controls.json",
+      "bytes": 10258036,
+      "sha256": "931cede917ea1b6a3b000c156bd8a5262d82525e9b276065aeb26509830a84c8"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/full-native/members.json",
+      "bytes": 53504,
+      "sha256": "b5c9514b567cb2d14eea46d0ab0525981e704839d0af82650c73f8c9c641b40a"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/notebook-early/diagnosis.json",
+      "bytes": 12002,
+      "sha256": "fd746adc25c7d6390c5b75a712df79d41128b47d5e8aa9152f6f1adc4b1aa9c8"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/notebook-early/sampler-frame-comparison.json",
+      "bytes": 6308,
+      "sha256": "7e52b86aa15aaacf0d6ace3cf330c009a5ba1b06a45d8d66a5a4c0ec173c152d"
+    },
+    {
+      "path": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/appearance-light-select-failed-display.png",
+      "bytes": 12684,
+      "sha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905"
+    }
+  ]
+}

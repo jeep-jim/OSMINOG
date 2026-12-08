@@ -1,0 +1,38 @@
+✔ conservative Manifest V3 admits bounded sites but rejects privileged/executable capabilities (3.942478ms)
+✔ explicit consent, verified managed copy, pin and enable survive restoring; removing keeps bytes (41.95404ms)
+✔ cancel and entering private after prompt cannot load; session must be persistent (7.134358ms)
+✔ source changes after consent or managed changes before restore fail closed; never load symlink (18.855855ms)
+✔ a disabled extension has a distinct restore failure and clears it after valid bytes return (8.029726ms)
+✔ only a bounded manifest-selected PNG is exposed, never paths or raw manifest data (10.190751ms)
+✔ opens only a declared managed HTML resource for an enabled registered extension (26.560335ms)
+✔ only strict relative packaged HTML action declarations may be opened (0.986808ms)
+✔ normal profile restore seeds the packaged default once, with private and profile isolation (1181.614078ms)
+✔ Mac Store icons try verified action resources and valid fallback sizes without accepting outside paths (4.347077ms)
+✔ Mac options action opens only the declared verified options resource and preserves popup defaults (81.267837ms)
+✔ store install shows the signed manifest, uses the verified ID and restores pin/disable state (37.255932ms)
+✔ cancel, page navigation and privacy transition after consent never execute an extension (9.429446ms)
+✔ Chromium ID mismatch removes the rejected extension and leaves no active registry (20.385108ms)
+✔ restoration re-verifies signed bytes and every unpacked byte before loading (41.112949ms)
+✔ Electron metadata deletion during load keeps disable/enable and restart integrity stable (15.909223ms)
+✔ metadata normalization never permits missing code/resources or injected runtime metadata (55.464652ms)
+✔ failed atomic registry commit unloads the new extension instead of reporting an installed success (9.62785ms)
+✔ navigation, privacy or abort during the real registry rename rolls back disk, loaded state and package before completion (32.417023ms)
+✔ a rejected final commit restores the previous disabled pinned registry and keeps its original package (16.440457ms)
+✔ Store completion observes the actual loaded ID and persisted registry before later owner changes, including already loaded entries (10.697735ms)
+✔ packaged Google Translate has the pinned signed ID/version/hash and becomes enabled/pinned on both platforms without network (863.848422ms)
+✔ a modified, truncated or linked bundled CRX is refused before installation (6.488249ms)
+✔ default completion preserves pre-existing disabled/unpinned versions and their original registry bytes (4.435018ms)
+✔ completed defaults respect disable, unpin and removal across restarts without deleting managed bytes (353.09608ms)
+✔ registry-committed crash recovery completes only the marker and explicit pre-migration removal cannot resurrect the default (715.875547ms)
+✔ registry or marker failure rolls back the default and can retry without a false completed marker (1173.168704ms)
+✔ load failure or a different Chromium ID leaves defaults retryable and reports no installed success (1216.649582ms)
+✔ private transition before reading, during load or either commit cannot seed a default (2463.965429ms)
+✔ tampered installed defaults and corrupt completion markers are not repaired by a silent reinstall (320.443455ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7575.741671

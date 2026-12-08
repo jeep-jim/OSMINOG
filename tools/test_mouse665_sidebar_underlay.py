@@ -1,6 +1,6 @@
 """Original failed pixels plus explicitly synthetic missing-proof unit data.
 
-Nothing in this file is an installed run. The Source16/17 raw receipts and PNGs are
+Nothing in this file is an installed run. The Source16/17/18 raw receipts and PNGs are
 never rewritten; only temporary unit directories contain the model's new PNGs.
 """
 import copy
@@ -280,6 +280,45 @@ class Source17OriginalDrawerFailure(unittest.TestCase):
         original_map = E.read(directory, 'sidebar-mismatches.json')
         self.assertEqual(mismatch, {group: [[pixel['x'], pixel['y']] for pixel in pixels] for group, pixels in original_map.items()})
         self.assertEqual(compared, 243694); self.assertEqual([len(mismatch[group]) for group in ('opaque', 'alpha')], [24, 22])
+
+
+class Source18OriginalControlFailure(unittest.TestCase):
+    def test_original_lower_card_pixels_remain_refused_and_old_corners_match(self):
+        directory = ROOT / 'docs/desktop/evidence/mouse665-source18-owner-controls'
+        manifest = E.read(directory, 'original-archive-manifest.json')
+        self.assertEqual(manifest['artifact']['digest'], 'sha256:3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a')
+        for member in manifest['retainedOriginalMembers']:
+            raw = (directory / member['path'].removeprefix('mouse65-owner/')).read_bytes()
+            self.assertEqual(len(raw), member['bytes']); self.assertEqual(E.sha(raw), member['sha256'])
+            self.assertEqual(format(zlib.crc32(raw), '08x'), member['crc32'])
+        row = E.read(directory, 'mouse665-fullscreen.json'); capture = row['captures'][-1]
+        self.assertEqual(row['source'], {'sha': '2d9230e32e9f6a58782b0db0c313d2c172363121', 'runId': '48056171123', 'attempt': '1'})
+        self.assertIs(row['passed'], False); self.assertNotIn('completedAt', row)
+        self.assertEqual([attempt['match']['regions'][0]['mismatched'] for attempt in capture['attempts']], [6212, 6212, 5260, 5260, 5260, 5260])
+        with self.assertRaisesRegex(KeyError, 'completedAt'): U.bind_fullscreen(row, capture)
+        with self.assertRaisesRegex(ValueError, 'every room drawer control'): F.drawer(row['sidebar']['before'])
+        reference = F.image(directory, capture['shell']['filename'], capture['shell']['sha256'])
+        native = F.image(directory, capture['filename'], capture['sha256'], capture['pixelSize'])
+        clip = C.geometry(capture['windowClip'], row['pid'], capture['contentBounds'], capture['display'])
+        composition = U.verify(directory, capture, reference, clip)
+        self.assertEqual(len(composition), 84)
+        with self.assertRaisesRegex(ValueError, 'actual OS pixels do not contain'): F.shell_pixels(directory, capture, native, '#room-tabs-panel', clip)
+        mismatch = {'opaque': [], 'alpha': []}; bounds = capture['shell']['regions'][0]['bounds']
+        scale, mapping = clip['backingScaleFactor'], capture['mapping']; compared = 0
+        for y in range(math.ceil((bounds['y'] + 1) * scale), math.floor((bounds['y'] + bounds['height'] - 1) * scale)):
+            for x in range(math.ceil((bounds['x'] + 1) * scale), math.floor((bounds['x'] + bounds['width'] - 1) * scale)):
+                actual = F.point(mapping, {'x': (x + .5) / scale, 'y': (y + .5) / scale})
+                self.assertTrue(C.fully_visible(clip, x, y, scale, scale, actual, mapping)); compared += 1
+                pixel = P.pixel(reference, x, y); expected = composition.get((x, y), pixel); native_pixel = P.pixel(native, *actual)
+                if not P.close_rgba(expected, native_pixel, 2):
+                    mismatch['opaque' if pixel[3] == 255 else 'alpha'].append({'x': x, 'y': y, 'referenceRGBA': list(pixel), 'actualRGBA': list(native_pixel)})
+        self.assertEqual(mismatch, E.read(directory, 'sidebar-mismatches.json'))
+        self.assertEqual(compared, 243694); self.assertEqual([len(mismatch[group]) for group in ('opaque', 'alpha')], [5260, 0])
+        points = {(p['x'], p['y']) for p in mismatch['opaque']}
+        self.assertEqual((min(x for x, _ in points), min(y for _, y in points), max(x for x, _ in points), max(y for _, y in points)), (608, 610, 976, 631))
+        old = E.read(ROOT / 'docs/desktop/evidence/mouse665-source17-owner-drawer', 'sidebar-mismatches.json')
+        old_points = {(p['x'], p['y']) for group in old.values() for p in group}
+        self.assertEqual(len(old_points), 46); self.assertEqual(points & old_points, set())
 
 
 if __name__ == '__main__': unittest.main()

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "decision": "SUPPLEMENTAL_HOLD_REQUEST_PREFIX_COMPLETENESS",
+  "code": "7aa684d12e1cb81a6d7073eac327244441289e87",
+  "originalReceiptUnchanged": {
+    "path": "/mouse65-artifacts/source19-mac-grid-peer-review/receipt-7aa-hold.json",
+    "bytes": 8776,
+    "sha256": "cbb3df61a9d084e7da5b31523b42667d68433aed5b2cce43dcd8d02f689abaf5"
+  },
+  "reader": "tools/mouse665-gestures-evidence.py:439",
+  "finding": "previous_request_end <= request_start admits one unclaimed actual request between the four cases. Initial0 alone does not establish an exact request prefix. The actual frozen functions accepted the controlled insertion with every subsequent reference updated.",
+  "suggestedNarrowClosure": "previous_request_end == request_start, retaining existing one-request, timestamp, packet, post-count and following original grid-request checks",
+  "evidence": [
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/request-gap-counterexample.py",
+      "bytes": 2256,
+      "sha256": "6c241e9d9d9570821cf003d4bdeaf55ebbe9177cfb9615edeacf85a80690a66e"
+    },
+    {
+      "path": "/mouse65-artifacts/source19-mac-grid-peer-review/request-gap-counterexample.json",
+      "bytes": 1159,
+      "sha256": "b298ba322caf141bf73ae488c1944b8abe0f403cf94480568a22407db1311f73"
+    }
+  ],
+  "limits": [
+    "Only inputs + single_view_returns predicates invoked on author-labeled synthetic fixture.",
+    "No full native acceptance verifier, OS action, suite, remote/source write.",
+    "No change to original HOLD or source bytes."
+  ]
+}

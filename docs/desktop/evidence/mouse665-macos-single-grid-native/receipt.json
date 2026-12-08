@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "status": "AUTHOR_CHECKS_PASS_INDEPENDENT_SCOPED_APPROVE_IMPLEMENTATION",
+  "code": "7aa684d12e1cb81a6d7073eac327244441289e87",
+  "tree": "40854344e84ff69d366545d036e44b290f22a135",
+  "base": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "changedPaths": [
+    "desktop/mouse-665-gesture-smoke.cjs",
+    "desktop/mouse-665-native-input.test.cjs",
+    "tools/mouse665-gestures-evidence.py",
+    "tools/test_mouse665_gestures_evidence.py"
+  ],
+  "fourInputDirections": [
+    "page-left",
+    "page-right",
+    "control-up",
+    "control-down"
+  ],
+  "originalNode": {
+    "log": "node-four-directions-initial.log",
+    "tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "originalReader": {
+    "log": "reader-control-binding-final.log",
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0
+  },
+  "initialIndependentBlock": "control-binding-reproduction.json",
+  "beforeFixNegative": "before-control-binding.log",
+  "installedAcceptance": "pending",
+  "physicalUserDeviceVerified": false,
+  "ciDispatched": false,
+  "publisherChanged": false,
+  "originals": {
+    "README.md": {
+      "bytes": 4240,
+      "sha256": "b3e6490d3458e829393db66703e06371d4c08a3c88eb5f30f92913e001535c34"
+    },
+    "before-control-binding.log": {
+      "bytes": 749,
+      "sha256": "737d8aaa8958f405571f3926e0d3601c866f14a6fabb38e09d077df97caacd4c"
+    },
+    "code-only.patch": {
+      "bytes": 106768,
+      "sha256": "d92ac59e9c4ccd27d3fb559e25e4da1f2fe661b161ffd58de5a8d41bb866e2f4"
+    },
+    "control-binding-reproduction.json": {
+      "bytes": 2310,
+      "sha256": "a86d4696dc3f7f1cd1a1a57c0fa4ee94e9813e8aa8924f65691186d615ee06e1"
+    },
+    "node-final.log": {
+      "bytes": 1094,
+      "sha256": "005e49a4108239dd551fefb8d5dfb9cc38a2bb3d2bda4321ee7a2f220bd8eb13"
+    },
+    "node-four-directions-initial.log": {
+      "bytes": 1087,
+      "sha256": "91f2d63069a6fa0d1ea64e3a504ff9324d87af3ec8a929c630b69fdf0db120be"
+    },
+    "node-initial.log": {
+      "bytes": 1092,
+      "sha256": "b566a0e4a3e965e1592af2543cdbe9a5077ba7f6c5a317974e23a9e0c05c64ea"
+    },
+    "preservation.json": {
+      "bytes": 1634,
+      "sha256": "9279638e8a6f724144a028e90d5bd82aac8d9fb469e27b3af7bfe04a48d05ce2"
+    },
+    "reader-control-binding-final.log": {
+      "bytes": 116,
+      "sha256": "da4b94c8cee9c8e416433f9c1e884bb6af9838c8bbd9e1cd4b014302f385fb8b"
+    },
+    "reader-final.log": {
+      "bytes": 116,
+      "sha256": "abfc451e6b8733ce3e96d417150e7ec1e83e053e8b78d460ab75635b03bb4421"
+    },
+    "reader-four-directions-final.log": {
+      "bytes": 116,
+      "sha256": "1a433b4b452ae56911c3ec3f3755c0c26996a8242e584739ad2d57377e495f16"
+    },
+    "reader-four-directions-initial.log": {
+      "bytes": 3103,
+      "sha256": "6f5279e4a4049352316b5f7366e6ba82490e82e1bce6bbab40635fce5b12d599"
+    },
+    "reader-initial.log": {
+      "bytes": 116,
+      "sha256": "e5649827f48ec1e5880db77cddc27187f02158b2e7288ebbdd871ab43bd1ffba"
+    },
+    "independent-review.json": {
+      "bytes": 8245,
+      "sha256": "36bcbca18a775b5761dad0d59d7235ab889b3331119cb4f7e934dcc2fd07c2f3"
+    }
+  },
+  "peer": {
+    "file": "independent-review.json",
+    "bytes": 8245,
+    "sha256": "36bcbca18a775b5761dad0d59d7235ab889b3331119cb4f7e934dcc2fd07c2f3",
+    "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+    "blockers": []
+  },
+  "sourceClosure": {
+    "actualOwnedSourceCount": 492,
+    "actualPackagedCount": 226,
+    "allFourOwned": true,
+    "changedPackagedPaths": [
+      "desktop/mouse-665-gesture-smoke.cjs"
+    ],
+    "metadataChanges": false
+  }
+}

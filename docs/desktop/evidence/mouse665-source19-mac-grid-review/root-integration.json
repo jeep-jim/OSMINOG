@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "integrationHead": "91e1484891b5b4a0f884bbbd19b436d657cba837",
+  "tree": "aef93a0919d38d7a4c16a8ecc9943a944a1af7b1",
+  "author": "f953d6d3e6825c94d8b3de0639f3c7ad0727fb1f",
+  "changedPaths": [
+    {
+      "path": "desktop/mouse-665-gesture-smoke.cjs",
+      "bytes": 49764,
+      "sha256": "5dfdf16d9eee71e85f214346451866f4295c5a1e43c2f1750debd08ad2c38d0c"
+    },
+    {
+      "path": "desktop/mouse-665-native-input.test.cjs",
+      "bytes": 18800,
+      "sha256": "38ce5cb26328b6735758f473c9a00fb9dd561a154aa26252ccd6c48f3043b43e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/README.md",
+      "bytes": 4240,
+      "sha256": "b3e6490d3458e829393db66703e06371d4c08a3c88eb5f30f92913e001535c34"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/before-control-binding.log",
+      "bytes": 749,
+      "sha256": "737d8aaa8958f405571f3926e0d3601c866f14a6fabb38e09d077df97caacd4c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/code-only.patch",
+      "bytes": 106768,
+      "sha256": "d92ac59e9c4ccd27d3fb559e25e4da1f2fe661b161ffd58de5a8d41bb866e2f4"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/control-binding-reproduction.json",
+      "bytes": 2310,
+      "sha256": "a86d4696dc3f7f1cd1a1a57c0fa4ee94e9813e8aa8924f65691186d615ee06e1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/independent-review.json",
+      "bytes": 8245,
+      "sha256": "36bcbca18a775b5761dad0d59d7235ab889b3331119cb4f7e934dcc2fd07c2f3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/node-final.log",
+      "bytes": 1094,
+      "sha256": "005e49a4108239dd551fefb8d5dfb9cc38a2bb3d2bda4321ee7a2f220bd8eb13"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/node-four-directions-initial.log",
+      "bytes": 1087,
+      "sha256": "91f2d63069a6fa0d1ea64e3a504ff9324d87af3ec8a929c630b69fdf0db120be"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/node-initial.log",
+      "bytes": 1092,
+      "sha256": "b566a0e4a3e965e1592af2543cdbe9a5077ba7f6c5a317974e23a9e0c05c64ea"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/preservation.json",
+      "bytes": 1634,
+      "sha256": "9279638e8a6f724144a028e90d5bd82aac8d9fb469e27b3af7bfe04a48d05ce2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/reader-control-binding-final.log",
+      "bytes": 116,
+      "sha256": "da4b94c8cee9c8e416433f9c1e884bb6af9838c8bbd9e1cd4b014302f385fb8b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/reader-final.log",
+      "bytes": 116,
+      "sha256": "abfc451e6b8733ce3e96d417150e7ec1e83e053e8b78d460ab75635b03bb4421"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/reader-four-directions-final.log",
+      "bytes": 116,
+      "sha256": "1a433b4b452ae56911c3ec3f3755c0c26996a8242e584739ad2d57377e495f16"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/reader-four-directions-initial.log",
+      "bytes": 3103,
+      "sha256": "6f5279e4a4049352316b5f7366e6ba82490e82e1bce6bbab40635fce5b12d599"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/reader-initial.log",
+      "bytes": 116,
+      "sha256": "e5649827f48ec1e5880db77cddc27187f02158b2e7288ebbdd871ab43bd1ffba"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-macos-single-grid-native/receipt.json",
+      "bytes": 3577,
+      "sha256": "268f8661202847dbf3b3c4a57b4ac7c588ee6345ca97b08e4638f5e8cfc2e6c2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/README.md",
+      "bytes": 3123,
+      "sha256": "a3e4692db3847eee974234ad54324f8a1dadfe72820e9dc0d4c237d774555594"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-current.log",
+      "bytes": 963,
+      "sha256": "3af0647ae7f0e12387884d17d345a69b0ff96c6ca83e76de1f4f300c13fb6a1d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-execution.json",
+      "bytes": 829,
+      "sha256": "6984e632410af333f94cf6b0834e9ca322edb6b3bf8861c76a7d100fe11f0487"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-input-final-execution.json",
+      "bytes": 439,
+      "sha256": "d69463831590ca6ba9f1ad5101d76f31140a1bcb7d4cab06a28a5f2e3a9a9843"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-input-final.log",
+      "bytes": 980,
+      "sha256": "62a152b90fdaaff0e5faf8cd282fb7a032cd1e8851c7ef22037d0acbcaa19c7b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-prior.log",
+      "bytes": 5461,
+      "sha256": "9c4ade30bb032a8c5331b43de1f3954100d00033d9047efa266626878f82ff44"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-request-current.log",
+      "bytes": 627,
+      "sha256": "b152a7af6877aeec0563f9f9ba9b1ec66107a3a408b05adcafe283873ebbd467"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-request-prior.log",
+      "bytes": 1410,
+      "sha256": "bc8b82537e2d262119c5ed5919cbf0a0ef6ca1d3b8e07f95307f10f4b0841671"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-request-retained-execution.json",
+      "bytes": 1440,
+      "sha256": "bb5e11000cb68f5aced679d8d84000b245b79e726734963ccffae125faa80511"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/focused-retained-current.log",
+      "bytes": 1415,
+      "sha256": "b544058c91f8507ed8a248390d33d8694d3e0ee474a26903d8112e7a9028cf0e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/ledger-gap-counterexample.json",
+      "bytes": 958,
+      "sha256": "f02ca7c6bb60e6a63fb242cb815bb284282de6509df5f1c259e8b09f12a658f5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/ledger-gap-counterexample.py",
+      "bytes": 2749,
+      "sha256": "2595a9aa8724b30d1a15747731ebbc04894205081469b40af74284676ff4b3fe"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "bytes": 2957,
+      "sha256": "c75a0ca8b1a0f6741a71c00b0fc77fde55c5b026b40ad1968fd6c7a3a1a64671"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/receipt-7aa-hold.json",
+      "bytes": 8776,
+      "sha256": "cbb3df61a9d084e7da5b31523b42667d68433aed5b2cce43dcd8d02f689abaf5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/receipt.json",
+      "bytes": 6988,
+      "sha256": "1f79f438611bdc00503231ce7d48731a136ac1deab926ec7b69c90e07cec410b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/request-gap-counterexample.json",
+      "bytes": 1159,
+      "sha256": "b298ba322caf141bf73ae488c1944b8abe0f403cf94480568a22407db1311f73"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/request-gap-counterexample.py",
+      "bytes": 2256,
+      "sha256": "6c241e9d9d9570821cf003d4bdeaf55ebbe9177cfb9615edeacf85a80690a66e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-ledger/source-preservation.json",
+      "bytes": 3131,
+      "sha256": "c978a839643acf97cdf923a83ceb5a3c38a393cf2954336ff87ad907011b2fb3"
+    },
+    {
+      "path": "tools/mouse665-gestures-evidence.py",
+      "bytes": 70908,
+      "sha256": "8b0c8eec3eeb98ebc4501146a8d885234ec6d519b35109af907122053d13bbe7"
+    },
+    {
+      "path": "tools/test_mouse665_gestures_evidence.py",
+      "bytes": 46259,
+      "sha256": "f420b604bb8d34f7874d594ec488281d722ae29fb7450ce28c88ce1866897475"
+    }
+  ],
+  "all37AuthorPathsByteExact": true,
+  "prior18ApprovedPathsStillByteExact": true,
+  "owned": 509,
+  "packaged": 226,
+  "allOwnedInputsPresent": true,
+  "allFourGesturePathsOwned": true,
+  "changedPackagedPaths": [
+    "desktop/mouse-665-gesture-smoke.cjs"
+  ],
+  "workflow": {
+    "sha256": "b40443986a604b35a39b4cdb26ccafd06c75089561d8d938e1a33720927733aa",
+    "onlyChangeFromSource18": "Adds the existing desktop/mouse-extensions.test.cjs wrapper to its current portable block; all original bytes retained"
+  },
+  "preservedPeerFiles": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/closure-f953-counterexamples.json",
+      "bytes": 1224,
+      "sha256": "dd36f0b679deb31ec11aa7725f99df8443bb2cca815c347178ba4be095be7920"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/closure-f953-static.json",
+      "bytes": 8193,
+      "sha256": "51ce4a06ae2a4b328c663e5ad320da40ed5d6a2b3fe14fc3db10a9c3c4eed93b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/ledger-gap-counterexample.json",
+      "bytes": 958,
+      "sha256": "f02ca7c6bb60e6a63fb242cb815bb284282de6509df5f1c259e8b09f12a658f5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/ledger-gap-counterexample.py",
+      "bytes": 2749,
+      "sha256": "2595a9aa8724b30d1a15747731ebbc04894205081469b40af74284676ff4b3fe"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/manifest-7aa.json",
+      "bytes": 1065,
+      "sha256": "a80c20eea706aa932ad99c61e40b9bff45379d9c171fc47182c866f1adb95343"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/preservation-and-originals.json",
+      "bytes": 3781,
+      "sha256": "a1770861d39d253c86963e83ca17f1f20ad200b3476e85a3e3f9fad25ea38773"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/receipt-7aa-hold.json",
+      "bytes": 8776,
+      "sha256": "cbb3df61a9d084e7da5b31523b42667d68433aed5b2cce43dcd8d02f689abaf5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/receipt-7aa-request-gap-supplement.json",
+      "bytes": 1560,
+      "sha256": "59ba3780ff710856ad286d585f64b320ec1cb0ac8f90be51f64799f2214c7bca"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/receipt-f953-approved.json",
+      "bytes": 5295,
+      "sha256": "1f99a176e8b6f25a35482d47f124114b2c4f65701cff5e2c6b9fd51562896b68"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/request-gap-counterexample.json",
+      "bytes": 1159,
+      "sha256": "b298ba322caf141bf73ae488c1944b8abe0f403cf94480568a22407db1311f73"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-mac-grid-review/request-gap-counterexample.py",
+      "bytes": 2256,
+      "sha256": "6c241e9d9d9570821cf003d4bdeaf55ebbe9177cfb9615edeacf85a80690a66e"
+    }
+  ],
+  "testsRerun": false,
+  "nativeAcceptance": "pending",
+  "next": "Freeze this combined source and execute all four exact portable workflow blocks once"
+}

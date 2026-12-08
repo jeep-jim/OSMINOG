@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "name": "receipt.json",
+      "bytes": 3513,
+      "sha256": "d20a468974c8e2e98ab64e017018dc112f87e62a2ffc07703d9ba6ddb1287fd9"
+    },
+    {
+      "name": "comparison.json",
+      "bytes": 103622,
+      "sha256": "5c7d441a4ccbff4de8bb889149f8e132a3fd7bc26aa06e7a22b5f0fa140371cd"
+    }
+  ]
+}

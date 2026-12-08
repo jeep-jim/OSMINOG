@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "scope": "Read-only original PNG comparison; diagnostic only, no acceptance threshold or image modification",
+  "region": {
+    "x": 0,
+    "y": 65,
+    "width": 216,
+    "height": 256
+  },
+  "helperGlobalBounds": {
+    "x": 27,
+    "y": 132,
+    "width": 122,
+    "height": 122
+  },
+  "helperLocalBounds": {
+    "x": 27,
+    "y": 67,
+    "width": 122,
+    "height": 122
+  },
+  "exactPixelCountsInHelperRectangle": {
+    "total": 14884,
+    "activeEqualUnderlying": 13888,
+    "failureEqualActive": 11245,
+    "failureEqualUnderlying": 10673,
+    "underlyingUniqueRGBA": 1
+  },
+  "samplePoints": {
+    "insideLoupeAwayFromCrosshair": {
+      "displayCropPoint": {
+        "x": 108,
+        "y": 128
+      },
+      "underlyingOwnWindowRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "activeDisplayRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "failureDisplayRGBA": [
+        57,
+        122,
+        197,
+        255
+      ]
+    },
+    "upperLeftCornerOfHelperBounds": {
+      "displayCropPoint": {
+        "x": 28,
+        "y": 68
+      },
+      "underlyingOwnWindowRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "activeDisplayRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "failureDisplayRGBA": [
+        156,
+        189,
+        226,
+        255
+      ]
+    },
+    "outsideHelperInsideField": {
+      "displayCropPoint": {
+        "x": 25,
+        "y": 70
+      },
+      "underlyingOwnWindowRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "activeDisplayRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "failureDisplayRGBA": [
+        156,
+        189,
+        226,
+        255
+      ]
+    },
+    "atCrosshair": {
+      "displayCropPoint": {
+        "x": 88,
+        "y": 128
+      },
+      "underlyingOwnWindowRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "activeDisplayRGBA": [
+        57,
+        122,
+        197,
+        255
+      ],
+      "failureDisplayRGBA": [
+        57,
+        122,
+        197,
+        255
+      ]
+    }
+  },
+  "source18ObservedWindowOrder": {
+    "ownWindowNumber": 80,
+    "ownLayer": 0,
+    "helper": {
+      "windowNumber": 131,
+      "ownerPID": 28887,
+      "alpha": 1,
+      "layer": 2147483631,
+      "onScreen": true,
+      "ownerExecutableQuerySucceeded": true,
+      "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+      "bounds": {
+        "x": 27,
+        "y": 132,
+        "width": 122,
+        "height": 122
+      }
+    },
+    "originalPointTopmostAfterFailure": 131
+  },
+  "priorSource17": {
+    "source": {
+      "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "runId": "48039342857",
+      "attempt": "1"
+    },
+    "selectionPassed": true,
+    "callbackHelperCount": 0,
+    "afterHelperCount": 0,
+    "originalPointTopmostAfter": 86,
+    "ownWindowNumber": 86,
+    "afterNativeAt": 1796726618509.1199,
+    "completedNativeAt": 1796726618322.853,
+    "postSelectionDisplayRegionFramePresent": false,
+    "limitation": "The retained restored frame isolates the own NSWindow; it cannot independently establish absence of another process window. Prior helper disappearance is evidenced by native WindowServer observations."
+  },
+  "inputs": [
+    {
+      "label": "source18-own-window-before-selection",
+      "path": "/mouse65-artifacts/source18/notebook-early/files/appearance-light-sampling.png",
+      "bytes": 84708,
+      "sha256": "b7ea4bf521f793020f9bd59af97da8399e7032ea544893133e187afc5a0c386e",
+      "width": 1024,
+      "height": 677,
+      "source": "macOS screencapture of owned NSWindow"
+    },
+    {
+      "label": "source18-active-display-region",
+      "path": "/mouse65-artifacts/source18/notebook-early/files/appearance-light-sampling-display.png",
+      "bytes": 13413,
+      "sha256": "c29f4cb65a4a3927a50a13ab8f803b5c85a91caec91ed425fd80dc613145f380",
+      "width": 216,
+      "height": 256,
+      "source": "macOS screencapture of display region inside owned NSWindow"
+    },
+    {
+      "label": "source18-failure-display-region",
+      "path": "/mouse65-artifacts/source18/notebook-early/files/appearance-light-select-failed-display.png",
+      "bytes": 12684,
+      "sha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905",
+      "width": 216,
+      "height": 256,
+      "source": "macOS screencapture of display region inside owned NSWindow"
+    },
+    {
+      "label": "source17-active-display-region",
+      "path": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/appearance-light-sampling-display.png",
+      "bytes": 13492,
+      "sha256": "fa2ba637e75c6b207231dc0f53414bbfd82e33584c6a25f8b195ef05778cfc3f",
+      "width": 216,
+      "height": 256,
+      "source": "macOS screencapture of display region inside owned NSWindow"
+    },
+    {
+      "label": "source17-owned-window-restored",
+      "path": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/appearance-light-restored.png",
+      "bytes": 226375,
+      "sha256": "69b1f8c7f622a6342df30cee31d0d39049342b2961be3fbfc6cbbfc1f6216a3b",
+      "width": 1024,
+      "height": 677,
+      "source": "macOS screencapture of owned NSWindow"
+    }
+  ],
+  "source17OriginalZipMemberChecks": [
+    {
+      "member": "mouse65-notebook/tools64-controls.json",
+      "bytes": 15868382,
+      "sha256": "c95152640f72e93c40d5e96879d267bc1c3fd465e4a21383bb0ea3ef216f04e9"
+    },
+    {
+      "member": "mouse65-notebook/appearance-light-sampling-display.png",
+      "bytes": 13492,
+      "sha256": "fa2ba637e75c6b207231dc0f53414bbfd82e33584c6a25f8b195ef05778cfc3f"
+    },
+    {
+      "member": "mouse65-notebook/appearance-light-restored.png",
+      "bytes": 226375,
+      "sha256": "69b1f8c7f622a6342df30cee31d0d39049342b2961be3fbfc6cbbfc1f6216a3b"
+    }
+  ],
+  "visualObservation": "The Source18 active and failure display crops both contain the circular sampler at the recorded helper location; the same own-window region before selection is a plain solid field. The failure crop is captured before cleanup. This supports visible retention in this sampled region, without inferring occlusion from layer/onscreen metadata alone."
+}

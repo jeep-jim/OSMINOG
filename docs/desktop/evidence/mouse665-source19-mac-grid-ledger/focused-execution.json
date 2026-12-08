@@ -1,0 +1,28 @@
+[
+  {
+    "reader": "prior",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "--reader",
+      "prior"
+    ],
+    "returncode": 1,
+    "durationSeconds": 0.7605472059949534,
+    "log": "focused-prior.log"
+  },
+  {
+    "reader": "current",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/mouse65-artifacts/source19-mac-grid-ledger/docs/desktop/evidence/mouse665-source19-mac-grid-ledger/paired-ledger-replay.py",
+      "--reader",
+      "current"
+    ],
+    "returncode": 0,
+    "durationSeconds": 0.6111141179935657,
+    "log": "focused-current.log"
+  }
+]

@@ -233,11 +233,18 @@ def verify(output, package, tree, binding, execution):
     required = {'account-upgrade64.json', 'account-upgrade65.json', 'owner-fixture.json', 'owner-fixture.log', 'account-upgrade64.log', 'account-upgrade65.log',
                 'account-upgrade64-register-app.log', 'account-upgrade64-signed-write-app.log', 'account-upgrade65-signed-read-app.log', 'account-upgrade-keychain.json'}
     required.update({CONSENT.CREATE_RAW, CONSENT.RAW, CONSENT.EVENTS})
+    closed = summary['keychain'].get('consentClosedAdmission', {})
+    if closed.get('status') == 'authenticated':
+        required.add(CONSENT.ADMIT_RAW)
     need(set(summary['artifacts']) == required, 'exact sanitized signed migration artifact set required')
     need(read(output / 'account-upgrade-keychain.json') == summary.get('keychain'), 'raw native keychain receipt differs from summary')
     creation = summary['keychain']['consentResourceCreation']
     need(creation == {'filename': CONSENT.CREATE_RAW, **summary['artifacts'][CONSENT.CREATE_RAW]}, 'raw private creation bytes differ')
     CONSENT.verify_creation(read(output / CONSENT.CREATE_RAW), summary['keychain']['ownedConsentResource'])
+    if closed.get('status') == 'authenticated':
+        auth = closed['authentication']
+        need(auth['raw'] == {'filename': CONSENT.ADMIT_RAW, **summary['artifacts'][CONSENT.ADMIT_RAW]}
+             and read(output / CONSENT.ADMIT_RAW) == auth['receipt'], 'raw closed authentication bytes differ')
     consent = new['keychainConsent']
     need(consent['raw'] == {'name': CONSENT.RAW, **summary['artifacts'][CONSENT.RAW]}
          and read(output / CONSENT.RAW) == consent['receipt'], 'raw actual OS consent bytes differ')

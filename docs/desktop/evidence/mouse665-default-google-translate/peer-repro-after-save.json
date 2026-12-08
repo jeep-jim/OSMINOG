@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "source": "98232cdac5bc0ed03ccb8fc07bfb0db18f3353b9",
+  "sourceSha256": "25d4e8b29878083689e3aa1a0ee8162126caea2b416d0287cc628ed01e7c8562",
+  "scope": "One actual post-marker async availability boundary and one in-memory guard-only counterexample; no production edits or broad test run",
+  "realSignedPackage": {
+    "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+    "version": "2.0.18",
+    "bytes": 1156366,
+    "sha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd"
+  },
+  "results": [
+    {
+      "variant": "frozen",
+      "sourceChangedOnlyInMemory": false,
+      "beforeRetry": {
+        "outcome": "resolved",
+        "returnedCount": 0,
+        "available": false,
+        "flipped": true,
+        "loadedCount": 1,
+        "registry": [
+          {
+            "id": "aapbdbdomjkkjkaonfhkkikfgjllcleb",
+            "package": "43ca8bd9-b1c2-4d82-905c-f280ed4c009e",
+            "crxSha256": "f2717e06e01c458959f5935c45eb2bff9286ca66cff0fc51980803f3a3dbd1fd",
+            "version": "2.0.18",
+            "enabled": true,
+            "pinned": true
+          }
+        ],
+        "markerExists": true,
+        "packages": [
+          "43ca8bd9-b1c2-4d82-905c-f280ed4c009e"
+        ]
+      },
+      "normalModeRetryCount": 1,
+      "events": [
+        {
+          "phase": "after real marker-temp cleanup, before completeDefault/afterSave resolves",
+          "available": false,
+          "markerExists": true
+        },
+        {
+          "phase": "notify",
+          "available": false
+        }
+      ]
+    },
+    {
+      "variant": "hypothetical_guard_after_afterSave_only",
+      "sourceChangedOnlyInMemory": true,
+      "beforeRetry": {
+        "outcome": "rejected",
+        "error": "Расширения доступны только в обычном режиме",
+        "available": false,
+        "flipped": true,
+        "loadedCount": 0,
+        "registry": [],
+        "markerExists": true,
+        "packages": []
+      },
+      "normalModeRetryCount": 0,
+      "events": [
+        {
+          "phase": "after real marker-temp cleanup, before completeDefault/afterSave resolves",
+          "available": false,
+          "markerExists": true
+        }
+      ]
+    }
+  ]
+}

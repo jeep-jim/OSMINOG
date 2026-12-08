@@ -1,0 +1,606 @@
+{
+  "schema": 1,
+  "source18": {
+    "sha": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+    "runId": 48056171123,
+    "attempt": 1,
+    "conclusion": "failure",
+    "nativeArtifactId": 16167960992,
+    "nativeArchiveBytes": 20942510,
+    "nativeArchiveSha256": "3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a"
+  },
+  "integrationBefore": "90ba7f1dd362071d2cc8647139758ff9f63797a0",
+  "roomCloseAuthor": "9b5024a151d4fd1d3a0d7f333758afa021104428",
+  "roomCloseExactFileChecks": [
+    {
+      "path": "desktop/mouse-665-ui-smoke.cjs",
+      "bytes": 53973,
+      "sha256": "3d501b8cece254fd46ec2e710db8055eb253c6d167f853a4eae8c25071617afc",
+      "authorEqualsIntegrated": true
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "bytes": 21667,
+      "sha256": "f6251090565fce454dc1bcaa367aa5a976498bac870bcfbeed110fb1c6129f4a",
+      "authorEqualsIntegrated": true
+    },
+    {
+      "path": "tools/mouse665-macos-core.py",
+      "bytes": 134965,
+      "sha256": "cb6c5a8d068129b98110ea3410407d1ddc3343b1a34948d55a75aadcc6e19b00",
+      "authorEqualsIntegrated": true
+    },
+    {
+      "path": "tools/test_mouse665_native_entrypoints.py",
+      "bytes": 25518,
+      "sha256": "b52887f42eab3bbd372949f27104e7a680d79818d6d98d07b2ad6212f03e8543",
+      "authorEqualsIntegrated": true
+    }
+  ],
+  "preserved": [
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/api/artifacts.json",
+      "source": "/mouse65-artifacts/source18/final-api/artifacts.json",
+      "bytes": 5101,
+      "sha256": "adf1ec92e33ae87997f274019a6ea1d92bac132e95fe0683e5523b1be56e65af",
+      "encoding": "original-bytes",
+      "originalBytes": 5101,
+      "originalSha256": "adf1ec92e33ae87997f274019a6ea1d92bac132e95fe0683e5523b1be56e65af"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/api/jobs.json",
+      "source": "/mouse65-artifacts/source18/final-api/jobs.json",
+      "bytes": 11881,
+      "sha256": "641ae64203eccfd1edcd53fc4df8dd785ce012536010d903e8d7b2c64f69e9a2",
+      "encoding": "original-bytes",
+      "originalBytes": 11881,
+      "originalSha256": "641ae64203eccfd1edcd53fc4df8dd785ce012536010d903e8d7b2c64f69e9a2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/api/manifest.json",
+      "source": "/mouse65-artifacts/source18/final-api/manifest.json",
+      "bytes": 838,
+      "sha256": "76b6fcacb22f145125579fe6e1b0bd82101a8be6b1ea53912a65f2bfb6e31f3e",
+      "encoding": "original-bytes",
+      "originalBytes": 838,
+      "originalSha256": "76b6fcacb22f145125579fe6e1b0bd82101a8be6b1ea53912a65f2bfb6e31f3e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/api/native-job.log",
+      "source": "/mouse65-artifacts/source18/final-api/native-job.log",
+      "bytes": 313628,
+      "sha256": "78eaa1a0792007334697aab7efea9b5914b17198169dc07dfa6dbac7d2c7f316",
+      "encoding": "original-bytes",
+      "originalBytes": 313628,
+      "originalSha256": "78eaa1a0792007334697aab7efea9b5914b17198169dc07dfa6dbac7d2c7f316"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/api/run.json",
+      "source": "/mouse65-artifacts/source18/final-api/run.json",
+      "bytes": 12687,
+      "sha256": "780abbc6078e240959c0b86fa02b4c7e8c779cbe3721d2ac6104ea7893bf5310",
+      "encoding": "original-bytes",
+      "originalBytes": 12687,
+      "originalSha256": "780abbc6078e240959c0b86fa02b4c7e8c779cbe3721d2ac6104ea7893bf5310"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/native-archive/artifact.json",
+      "source": "/mouse65-artifacts/source18/full-native/artifact.json",
+      "bytes": 807,
+      "sha256": "2ef04c768f9b2e02446ddf8d9b6701d1e22909d728d05367735f99d7e2c43bc2",
+      "encoding": "original-bytes",
+      "originalBytes": 807,
+      "originalSha256": "2ef04c768f9b2e02446ddf8d9b6701d1e22909d728d05367735f99d7e2c43bc2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/native-archive/members.json",
+      "source": "/mouse65-artifacts/source18/full-native/members.json",
+      "bytes": 53504,
+      "sha256": "b5c9514b567cb2d14eea46d0ab0525981e704839d0af82650c73f8c9c641b40a",
+      "encoding": "original-bytes",
+      "originalBytes": 53504,
+      "originalSha256": "b5c9514b567cb2d14eea46d0ab0525981e704839d0af82650c73f8c9c641b40a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/native-archive/verification.json",
+      "source": "/mouse65-artifacts/source18/full-native/verification.json",
+      "bytes": 462,
+      "sha256": "032f4eb0e7bb7f583951f7defe749d5908ba46a2803332e3a4633f62b2f537ec",
+      "encoding": "original-bytes",
+      "originalBytes": 462,
+      "originalSha256": "032f4eb0e7bb7f583951f7defe749d5908ba46a2803332e3a4633f62b2f537ec"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/native-archive/ui-early-comparison.json",
+      "source": "/mouse65-artifacts/source18/full-native/ui-early-comparison.json",
+      "bytes": 10562,
+      "sha256": "ce94354d820e2689d683a9af7c2bb4367faf39102caf74afb9a6c79b7bd49b0e",
+      "encoding": "original-bytes",
+      "originalBytes": 10562,
+      "originalSha256": "ce94354d820e2689d683a9af7c2bb4367faf39102caf74afb9a6c79b7bd49b0e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-final-originals/native-archive/notebook-early-comparison.json",
+      "source": "/mouse65-artifacts/source18/full-native/notebook-early-comparison.json",
+      "bytes": 26423,
+      "sha256": "9f27a3167f33914f059b9e61edb7d46cdfbe0ef4cc782da75ea217a390a14e8f",
+      "encoding": "original-bytes",
+      "originalBytes": 26423,
+      "originalSha256": "9f27a3167f33914f059b9e61edb7d46cdfbe0ef4cc782da75ea217a390a14e8f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/archive-verification.json",
+      "source": "/mouse65-artifacts/source18/renderer/archive-verification.json",
+      "bytes": 721,
+      "sha256": "ed57e59b7e2b96bc06aae45a70b649c485a2d33375b835c4854c75da6af9f368",
+      "encoding": "original-bytes",
+      "originalBytes": 721,
+      "originalSha256": "ed57e59b7e2b96bc06aae45a70b649c485a2d33375b835c4854c75da6af9f368"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/artifact.json",
+      "source": "/mouse65-artifacts/source18/renderer/artifact.json",
+      "bytes": 746,
+      "sha256": "bdb685189745ee13a7120ed01d206c1957ee05f6f0a9f862fdc8cf45d9ca2736",
+      "encoding": "original-bytes",
+      "originalBytes": 746,
+      "originalSha256": "bdb685189745ee13a7120ed01d206c1957ee05f6f0a9f862fdc8cf45d9ca2736"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/independent-reader-execution.json",
+      "source": "/mouse65-artifacts/source18/renderer/independent-reader-execution.json",
+      "bytes": 698,
+      "sha256": "09c2e6f76b0ba058f3ddfc1ff3b8633adb858b4a9797f1d0bfdf3284d57d4044",
+      "encoding": "original-bytes",
+      "originalBytes": 698,
+      "originalSha256": "09c2e6f76b0ba058f3ddfc1ff3b8633adb858b4a9797f1d0bfdf3284d57d4044"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/independent-reader.log",
+      "source": "/mouse65-artifacts/source18/renderer/independent-reader.log",
+      "bytes": 33,
+      "sha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5",
+      "encoding": "original-bytes",
+      "originalBytes": 33,
+      "originalSha256": "2575bd2fc3680b0c14b9c4e6594583796f711ade84aaf7e3e8f4914fd0dc15d5"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/independent-renderer-acceptance.json",
+      "source": "/mouse65-artifacts/source18/renderer/independent-renderer-acceptance.json",
+      "bytes": 62542,
+      "sha256": "af840ec70a5c8383c11470d78654eccfa8c98ad567b670999831ed33b41a99f1",
+      "encoding": "original-bytes",
+      "originalBytes": 62542,
+      "originalSha256": "af840ec70a5c8383c11470d78654eccfa8c98ad567b670999831ed33b41a99f1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/job-steps.json",
+      "source": "/mouse65-artifacts/source18/renderer/job-steps.json",
+      "bytes": 1997,
+      "sha256": "337297164335aed1e97a9ffc022825fbf5226f1fc665bdebbe7f4df914324167",
+      "encoding": "original-bytes",
+      "originalBytes": 1997,
+      "originalSha256": "337297164335aed1e97a9ffc022825fbf5226f1fc665bdebbe7f4df914324167"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/members.json",
+      "source": "/mouse65-artifacts/source18/renderer/members.json",
+      "bytes": 71818,
+      "sha256": "62c5f7b8c012b1c3612b09b8159c18769a1fff06bbefc99d150b35cf009335ae",
+      "encoding": "original-bytes",
+      "originalBytes": 71818,
+      "originalSha256": "62c5f7b8c012b1c3612b09b8159c18769a1fff06bbefc99d150b35cf009335ae"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/original-components.json",
+      "source": "/mouse65-artifacts/source18/renderer/original-components.json",
+      "bytes": 13557,
+      "sha256": "a01e770141a9029970ec1d3d125160408de76ed30b76be37ee6524e909419860",
+      "encoding": "original-bytes",
+      "originalBytes": 13557,
+      "originalSha256": "a01e770141a9029970ec1d3d125160408de76ed30b76be37ee6524e909419860"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/reader-source-before.json",
+      "source": "/mouse65-artifacts/source18/renderer/reader-source-before.json",
+      "bytes": 302,
+      "sha256": "c25077d43ff65672b14d6710bcbf37d3b581a55de134a71b1ad905e09406519c",
+      "encoding": "original-bytes",
+      "originalBytes": 302,
+      "originalSha256": "c25077d43ff65672b14d6710bcbf37d3b581a55de134a71b1ad905e09406519c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-renderer-review/receipt.json",
+      "source": "/mouse65-artifacts/source18/renderer/receipt.json",
+      "bytes": 8381,
+      "sha256": "d839bdbdffa8de4d341aa209c80234ba7266e76adf9fea3f2c479e7ddc7eafcc",
+      "encoding": "original-bytes",
+      "originalBytes": 8381,
+      "originalSha256": "d839bdbdffa8de4d341aa209c80234ba7266e76adf9fea3f2c479e7ddc7eafcc"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/artifact.json",
+      "source": "/mouse65-artifacts/source18/notebook-early/artifact.json",
+      "bytes": 768,
+      "sha256": "65869268807e3728f9891b992a0b647a87c9961c573e80ce0bbd2fea723eb73d",
+      "encoding": "original-bytes",
+      "originalBytes": 768,
+      "originalSha256": "65869268807e3728f9891b992a0b647a87c9961c573e80ce0bbd2fea723eb73d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/diagnosis.json",
+      "source": "/mouse65-artifacts/source18/notebook-early/diagnosis.json",
+      "bytes": 12002,
+      "sha256": "fd746adc25c7d6390c5b75a712df79d41128b47d5e8aa9152f6f1adc4b1aa9c8",
+      "encoding": "original-bytes",
+      "originalBytes": 12002,
+      "originalSha256": "fd746adc25c7d6390c5b75a712df79d41128b47d5e8aa9152f6f1adc4b1aa9c8"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/members.json",
+      "source": "/mouse65-artifacts/source18/notebook-early/members.json",
+      "bytes": 20028,
+      "sha256": "047e45b59943cc5eea478192f68f5ff7f725f693a59039c1771ba3f9956230f8",
+      "encoding": "original-bytes",
+      "originalBytes": 20028,
+      "originalSha256": "047e45b59943cc5eea478192f68f5ff7f725f693a59039c1771ba3f9956230f8"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/sampler-frame-comparison.json",
+      "source": "/mouse65-artifacts/source18/notebook-early/sampler-frame-comparison.json",
+      "bytes": 6308,
+      "sha256": "7e52b86aa15aaacf0d6ace3cf330c009a5ba1b06a45d8d66a5a4c0ec173c152d",
+      "encoding": "original-bytes",
+      "originalBytes": 6308,
+      "originalSha256": "7e52b86aa15aaacf0d6ace3cf330c009a5ba1b06a45d8d66a5a4c0ec173c152d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/source-and-package-binding.json",
+      "source": "/mouse65-artifacts/source18/notebook-early/source-and-package-binding.json",
+      "bytes": 124955,
+      "sha256": "ec0d7bdca9862c396b77bcd42c197b9359e0168f1f4235aa5085f06f6f63cd10",
+      "encoding": "original-bytes",
+      "originalBytes": 124955,
+      "originalSha256": "ec0d7bdca9862c396b77bcd42c197b9359e0168f1f4235aa5085f06f6f63cd10"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/verification.json",
+      "source": "/mouse65-artifacts/source18/notebook-early/verification.json",
+      "bytes": 603,
+      "sha256": "f514ec0e89469b44be697f4a6bccde68c6a6a50ddf0dc7e1ac2aaf5373578576",
+      "encoding": "original-bytes",
+      "originalBytes": 603,
+      "originalSha256": "f514ec0e89469b44be697f4a6bccde68c6a6a50ddf0dc7e1ac2aaf5373578576"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/notebook-write.json.gz",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/notebook-write.json",
+      "bytes": 952707,
+      "sha256": "d7d9ffe5bb93ef9b96c624c132228426d49433ce9add98d65a034ad7aa6b3e13",
+      "encoding": "gzip-original-bytes",
+      "originalBytes": 21082696,
+      "originalSha256": "e8b63ad95e60f5b7a112a1dafc0624baf465d1d7f3ebc040e1a096b69c1058ad",
+      "archiveMember": "mouse65-notebook/notebook-write.json",
+      "crc32": "087bbc9e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/notebook-summary.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/notebook-summary.json",
+      "bytes": 56422,
+      "sha256": "96b6bab3ee2725a5074adabb656d1197a88c7bff919fdbf2f47ce0e0f36c4202",
+      "encoding": "original-bytes",
+      "originalBytes": 56422,
+      "originalSha256": "96b6bab3ee2725a5074adabb656d1197a88c7bff919fdbf2f47ce0e0f36c4202",
+      "archiveMember": "mouse65-notebook/notebook-summary.json",
+      "crc32": "62bd7f63"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/package-inspection.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/package-inspection.json",
+      "bytes": 64268,
+      "sha256": "93710b14cbb408136ae6bf641d595cea9f7202af5b62e90a37e27c69228b015e",
+      "encoding": "original-bytes",
+      "originalBytes": 64268,
+      "originalSha256": "93710b14cbb408136ae6bf641d595cea9f7202af5b62e90a37e27c69228b015e",
+      "archiveMember": "mouse65-notebook/package-inspection.json",
+      "crc32": "1ad26316"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/display-preflight.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/display-preflight.json",
+      "bytes": 938,
+      "sha256": "f4709a24d00a9ba7970e0c6274514e3854752382b2b0e5f9f5cbcea4e41b0075",
+      "encoding": "original-bytes",
+      "originalBytes": 938,
+      "originalSha256": "f4709a24d00a9ba7970e0c6274514e3854752382b2b0e5f9f5cbcea4e41b0075",
+      "archiveMember": "mouse65-notebook/display-preflight.json",
+      "crc32": "0f9c0115"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/appearance-light-select-failed-display.png",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/appearance-light-select-failed-display.png",
+      "bytes": 12684,
+      "sha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905",
+      "encoding": "original-bytes",
+      "originalBytes": 12684,
+      "originalSha256": "cdaf6ed19d6ab2e809c2360d879b3f91d94caa9ad30be83f8190403ac24a4905",
+      "archiveMember": "mouse65-notebook/appearance-light-select-failed-display.png",
+      "crc32": "72b8be0f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/appearance-light-sampling-display.png",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/appearance-light-sampling-display.png",
+      "bytes": 13413,
+      "sha256": "c29f4cb65a4a3927a50a13ab8f803b5c85a91caec91ed425fd80dc613145f380",
+      "encoding": "original-bytes",
+      "originalBytes": 13413,
+      "originalSha256": "c29f4cb65a4a3927a50a13ab8f803b5c85a91caec91ed425fd80dc613145f380",
+      "archiveMember": "mouse65-notebook/appearance-light-sampling-display.png",
+      "crc32": "83397a2c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-notebook-review/originals/appearance-light-source-pixel.png",
+      "source": "/mouse65-artifacts/source18/full-native/files/mouse65-notebook/appearance-light-source-pixel.png",
+      "bytes": 87,
+      "sha256": "598d4479a79535126a5a48c4874003ef83690a9638ddbeb3bb8c365ba426d9c1",
+      "encoding": "original-bytes",
+      "originalBytes": 87,
+      "originalSha256": "598d4479a79535126a5a48c4874003ef83690a9638ddbeb3bb8c365ba426d9c1",
+      "archiveMember": "mouse65-notebook/appearance-light-source-pixel.png",
+      "crc32": "3ad82756"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/receipt.json",
+      "source": "/mouse65-artifacts/source18-update20-review/receipt.json",
+      "bytes": 3795,
+      "sha256": "8da49ec978fab0d8e317228c1ab2412a38ff6ea1d7f713d543879bed6ebb03a3",
+      "encoding": "original-bytes",
+      "originalBytes": 3795,
+      "originalSha256": "8da49ec978fab0d8e317228c1ab2412a38ff6ea1d7f713d543879bed6ebb03a3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/baseline64-callgraph.json",
+      "source": "/mouse65-artifacts/source18-update20-review/baseline64-callgraph.json",
+      "bytes": 17760,
+      "sha256": "83d60fe3e5623a5aeb05c7dcb171303d27d41f987dbd5079e482eab8a2b6e234",
+      "encoding": "original-bytes",
+      "originalBytes": 17760,
+      "originalSha256": "83d60fe3e5623a5aeb05c7dcb171303d27d41f987dbd5079e482eab8a2b6e234"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/original-comparison.json",
+      "source": "/mouse65-artifacts/source18-update20-review/original-comparison.json",
+      "bytes": 14350,
+      "sha256": "038d05456094a432c282007e61aa9c07a510b9a544f92a6b4c5e963cc0a57f86",
+      "encoding": "original-bytes",
+      "originalBytes": 14350,
+      "originalSha256": "038d05456094a432c282007e61aa9c07a510b9a544f92a6b4c5e963cc0a57f86"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-keychain.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-keychain.json",
+      "bytes": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3",
+      "encoding": "original-bytes",
+      "originalBytes": 556,
+      "originalSha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3",
+      "archiveMember": "upgrades/mac64/mouse-637-keychain.json",
+      "crc32": "328974fa"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-failure.png",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-failure.png",
+      "bytes": 27970,
+      "sha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+      "encoding": "original-bytes",
+      "originalBytes": 27970,
+      "originalSha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-failure.png",
+      "crc32": "94d8bfcf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-native-app.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-native-app.log",
+      "bytes": 1938,
+      "sha256": "7de654ef39f2a97eeab8d559d6c646f925392316b2a69c42f532402e29cb6b89",
+      "encoding": "original-bytes",
+      "originalBytes": 1938,
+      "originalSha256": "7de654ef39f2a97eeab8d559d6c646f925392316b2a69c42f532402e29cb6b89",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-native-app.log",
+      "crc32": "760d9518"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-native.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-native.json",
+      "bytes": 3761,
+      "sha256": "a385f5081a426445a5b19cd4ae34e0d7e832c32c2f0998fd0b87a577c2eb44fa",
+      "encoding": "original-bytes",
+      "originalBytes": 3761,
+      "originalSha256": "a385f5081a426445a5b19cd4ae34e0d7e832c32c2f0998fd0b87a577c2eb44fa",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-native.json",
+      "crc32": "63c3e855"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-native.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-native.log",
+      "bytes": 358,
+      "sha256": "3cc70700dd531b9ae0b6899305705bec6d476db372e64856c508aaa015d354f9",
+      "encoding": "original-bytes",
+      "originalBytes": 358,
+      "originalSha256": "3cc70700dd531b9ae0b6899305705bec6d476db372e64856c508aaa015d354f9",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-native.log",
+      "crc32": "96c60927"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-profile-write-app.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-profile-write-app.log",
+      "bytes": 1929,
+      "sha256": "8a0b9280fd995c93b938006a62528ead1e2c2f37f84d400390acf499daba2cdd",
+      "encoding": "original-bytes",
+      "originalBytes": 1929,
+      "originalSha256": "8a0b9280fd995c93b938006a62528ead1e2c2f37f84d400390acf499daba2cdd",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-profile-write-app.log",
+      "crc32": "4a9359c3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-profile-write.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-profile-write.json",
+      "bytes": 1526,
+      "sha256": "d81bde2e14b647b78516e6cca4639f2dd9193bf445aec0d5bb540b2cad3dbd08",
+      "encoding": "original-bytes",
+      "originalBytes": 1526,
+      "originalSha256": "d81bde2e14b647b78516e6cca4639f2dd9193bf445aec0d5bb540b2cad3dbd08",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-profile-write.json",
+      "crc32": "4d8194ca"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button-profile-write.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button-profile-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+      "encoding": "original-bytes",
+      "originalBytes": 37,
+      "originalSha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-profile-write.log",
+      "crc32": "a00c4b57"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-update-button.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-update-button.json",
+      "bytes": 4856,
+      "sha256": "c902afa1ebaec37460ce899397662981ab32903d5b249bcdb3383d12a6b37a8e",
+      "encoding": "original-bytes",
+      "originalBytes": 4856,
+      "originalSha256": "c902afa1ebaec37460ce899397662981ab32903d5b249bcdb3383d12a6b37a8e",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button.json",
+      "crc32": "e82d1f06"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade-read-app.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-read-app.log",
+      "bytes": 1424,
+      "sha256": "3bda1d2d5251e18a991c4cd25aa3385d21f8fcb06e743fd809885aac9b0da771",
+      "encoding": "original-bytes",
+      "originalBytes": 1424,
+      "originalSha256": "3bda1d2d5251e18a991c4cd25aa3385d21f8fcb06e743fd809885aac9b0da771",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-read-app.log",
+      "crc32": "58bd77a7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade-read.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-read.json",
+      "bytes": 1511,
+      "sha256": "6b8e88f0f180f619676a721e2d697c7b5f3708bcbbc5172904521e29e9e4a292",
+      "encoding": "original-bytes",
+      "originalBytes": 1511,
+      "originalSha256": "6b8e88f0f180f619676a721e2d697c7b5f3708bcbbc5172904521e29e9e4a292",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-read.json",
+      "crc32": "6d573ece"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade-write-app.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-write-app.log",
+      "bytes": 1073,
+      "sha256": "38da6ba77281c3df3a48474f004d23b64752afea86b4e93faf3dbe5801fc97ad",
+      "encoding": "original-bytes",
+      "originalBytes": 1073,
+      "originalSha256": "38da6ba77281c3df3a48474f004d23b64752afea86b4e93faf3dbe5801fc97ad",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-write-app.log",
+      "crc32": "8b3d3b9a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade-write.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-write.json",
+      "bytes": 1512,
+      "sha256": "44288010fa1661bdca1b1346acecd204f540ea5312906fb81252dee0352771cd",
+      "encoding": "original-bytes",
+      "originalBytes": 1512,
+      "originalSha256": "44288010fa1661bdca1b1346acecd204f540ea5312906fb81252dee0352771cd",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-write.json",
+      "crc32": "015aeed2"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade-read.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19",
+      "encoding": "original-bytes",
+      "originalBytes": 36,
+      "originalSha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-read.log",
+      "crc32": "56dd24d3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade-write.log",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+      "encoding": "original-bytes",
+      "originalBytes": 37,
+      "originalSha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-write.log",
+      "crc32": "a00c4b57"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source18-update20-root-review/originals/mouse-637-upgrade.json",
+      "source": "/mouse65-artifacts/source18/full-native/files/upgrades/mac64/mouse-637-upgrade.json",
+      "bytes": 5269,
+      "sha256": "0488cf90fafea2d09c7d280468514339a90b8bac4e88b2d14454690ac8e73658",
+      "encoding": "original-bytes",
+      "originalBytes": 5269,
+      "originalSha256": "0488cf90fafea2d09c7d280468514339a90b8bac4e88b2d14454690ac8e73658",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade.json",
+      "crc32": "b6a17e3b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-room-close-peer/receipt.json",
+      "source": "/mouse65-artifacts/source19-room-close-peer/receipt.json",
+      "bytes": 9269,
+      "sha256": "87b67f8f72afc5716fb5f8781bfde1d4fb78f8c5890ae75e7cf45c4662f005cf",
+      "encoding": "original-bytes",
+      "originalBytes": 9269,
+      "originalSha256": "87b67f8f72afc5716fb5f8781bfde1d4fb78f8c5890ae75e7cf45c4662f005cf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-native-google-proof-review/receipt.json",
+      "source": "/mouse65-artifacts/source19-native-google-proof-review/receipt.json",
+      "bytes": 10565,
+      "sha256": "ed27e80efbc1bb1b803b156e8fdce69cef9bd391415a2214c0ead124126ca93c",
+      "encoding": "original-bytes",
+      "originalBytes": 10565,
+      "originalSha256": "ed27e80efbc1bb1b803b156e8fdce69cef9bd391415a2214c0ead124126ca93c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-native-google-proof-review/current-integration-closure.json",
+      "source": "/mouse65-artifacts/source19-native-google-proof-review/current-integration-closure.json",
+      "bytes": 32529,
+      "sha256": "db81d941598851c3a3bcdc80426ada5749e5b40213dcfff29ab111a03a939f95",
+      "encoding": "original-bytes",
+      "originalBytes": 32529,
+      "originalSha256": "db81d941598851c3a3bcdc80426ada5749e5b40213dcfff29ab111a03a939f95"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-native-google-proof-review/evidence-source-checks.json",
+      "source": "/mouse65-artifacts/source19-native-google-proof-review/evidence-source-checks.json",
+      "bytes": 3825,
+      "sha256": "a7526d589c3ae16599eb15efdaad295f38307e7a459722040a69dcd088267691",
+      "encoding": "original-bytes",
+      "originalBytes": 3825,
+      "originalSha256": "a7526d589c3ae16599eb15efdaad295f38307e7a459722040a69dcd088267691"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source19-native-google-proof-review/review-inputs.json",
+      "source": "/mouse65-artifacts/source19-native-google-proof-review/review-inputs.json",
+      "bytes": 1350,
+      "sha256": "94af04641ee684731ef286ff972ddb13286014915acc67f296859114c992cd1f",
+      "encoding": "original-bytes",
+      "originalBytes": 1350,
+      "originalSha256": "94af04641ee684731ef286ff972ddb13286014915acc67f296859114c992cd1f"
+    }
+  ],
+  "limitations": [
+    "No new suite or native execution was performed by this preservation step.",
+    "The gzip member decompresses to the complete original Notebook WRITE bytes; no JSON rewriting occurred.",
+    "Source18 native failed and the release pin remains NOT_READY."
+  ]
+}

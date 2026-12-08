@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "node",
+    "/mouse65-artifacts/source19-room-close-validation/causal-replay.cjs",
+    "/mouse65-artifacts/source18-prep",
+    "/mouse65-artifacts/source18/ui-early/files/installed-write.json",
+    "/mouse65-artifacts/source18/ui-early/files/summary.json"
+  ],
+  "returncode": 0,
+  "stderr": "",
+  "bytes": 3693,
+  "sha256": "41dd82e3e615add934736316efa5fec415370a8e3ec68cdbaedc21f8afe1ad9d"
+}
