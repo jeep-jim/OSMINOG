@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "kind": "independent-focused-windows65-palette-peer-review",
+  "reviewer": "/root/macos_audit",
+  "reviewedAtUtc": "2026-12-08T05:53:36.038029+00:00",
+  "verdict": "SCOPED_PASS",
+  "blockers": [],
+  "source": {
+    "source": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "parent": "007f4b5e4c73da40185760e3a27c90304269f417",
+    "tree": "b32a3fc7600d2217970bd5969517d404655018c2"
+  },
+  "scope": {
+    "changedPaths": [
+      "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "desktop/mouse-665-windows-retained-palette.test.cjs"
+    ],
+    "manifest": {
+      "path": "/tmp/mouse65-peer-focused-palette/manifest.json",
+      "size": 3438,
+      "sha256": "ae0dbdd45eaecb8861ba224eccf8d816b9e413278cc0a3bd2a0328f1563b9f9b"
+    },
+    "candidateFiles": [
+      {
+        "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+        "before": {
+          "path": "/tmp/mouse65-peer-focused-palette/before/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+          "size": 20602,
+          "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+        },
+        "after": {
+          "path": "/tmp/mouse65-peer-focused-palette/candidate/desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+          "size": 20623,
+          "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653"
+        }
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+        "before": {
+          "path": "/tmp/mouse65-peer-focused-palette/before/desktop/mouse-665-windows-retained-palette.test.cjs",
+          "size": 7847,
+          "sha256": "49fd244052fea846fea075075c14b4fb01023f2e4e4489fdd5819d20f92df2f8"
+        },
+        "after": {
+          "path": "/tmp/mouse65-peer-focused-palette/candidate/desktop/mouse-665-windows-retained-palette.test.cjs",
+          "size": 16186,
+          "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026"
+        }
+      }
+    ],
+    "authorReport": {
+      "path": "/tmp/mouse65-peer-focused-palette/report.json",
+      "size": 14278,
+      "sha256": "2ac8bdcafbd3afacde999189cc49feedeb9d65b584974f063bc502aaad147faa"
+    }
+  },
+  "independentIntegrity": {
+    "manifestFilePinsVerified": 14,
+    "immutableBeforeFilesVerifiedAgainstGitSource": 21,
+    "closedChangedPathCount": 2,
+    "onlyProducerChange": "Replace the generic mouse-smoke-seam-palette.cjs import with the existing dedicated mouse-665-windows-retained-smoke-seam-palette.cjs import.",
+    "wholeOriginalProducerRecoveredByExactSingleImportReversal": true,
+    "existingTestPrefixBytesPreserved": 7847,
+    "existingSixTestBodiesPreserved": true,
+    "newTestCount": 5,
+    "testsExecutedByReviewer": 0,
+    "remoteMutations": 0,
+    "ownerWorktreeWrites": 0
+  },
+  "runtimeLinkage": [
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "lines": "1319-1323",
+      "finding": "The retained installed route invokes --mouse-636-retained-smoke and collects its report."
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "lines": "17,446",
+      "finding": "Actual win32/app version6.0.65 selects dedicated665 dispatch for the retained flag; other platform/version dispatch remains outside this patch."
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+      "lines": "10,29,35",
+      "finding": "The closed map selects the dedicated636 module. A dispatch map entry does not rewrite the focused module’s internal generic require."
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-636-retained-smoke.cjs",
+      "lines": "109",
+      "finding": "The retained owner invokes the dedicated focused-chrome verifier with actual fixture/window/native input and screen capture dependencies."
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "lines": "7,91-115",
+      "finding": "The one changed import now selects the existing exact win32/6.0.65 palette using measured facts.version and facts.platform. All capture, pixel, geometry, input, identity, restoration and deadline code is byte-identical."
+    }
+  ],
+  "paintContract": {
+    "actualProductInputs": [
+      {
+        "path": "desktop/mouse/appearance.js",
+        "size": 20732,
+        "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+        "blob": "af017de2544e8ca8c0675d20503eec48d1b9d822"
+      },
+      {
+        "path": "desktop/mouse/room-surface.js",
+        "size": 15957,
+        "sha256": "9c2cc4b88a5f28691b738cee9b26e0fd8f4483730ced2ee5c4f6549b2e3651a9",
+        "blob": "1f276aea39c1839b7caf7dd71bc5ae8147a1c007"
+      },
+      {
+        "path": "desktop/mouse/appearance.css",
+        "size": 8339,
+        "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+        "blob": "3944951247ff6cce166655e6ad6d30b60bc404d6"
+      },
+      {
+        "path": "desktop/mouse-665-windows-retained-smoke-seam-palette.cjs",
+        "size": 902,
+        "sha256": "4eaafa262301300b61c8fe2781fc53eeca30b8421ad6289a08bc9803e3a3e3ca",
+        "blob": "207cdaac63e6ba753c1952816543128fd729e61e"
+      },
+      {
+        "path": "desktop/mouse-smoke-seam-palette.cjs",
+        "size": 902,
+        "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019",
+        "blob": "d5e63fe73b43a1f1d2be2733352966237ffbe3b6"
+      }
+    ],
+    "light": {
+      "productDefaultRgb": [
+        216,
+        216,
+        216
+      ],
+      "oldImportedExpectedRgb": [
+        199,
+        207,
+        223
+      ],
+      "absoluteChannelDifferences": [
+        17,
+        9,
+        7
+      ],
+      "maximumDifference": 17
+    },
+    "dark": {
+      "productDefaultRgb": [
+        53,
+        67,
+        87
+      ],
+      "oldImportedExpectedRgb": [
+        67,
+        83,
+        107
+      ],
+      "absoluteChannelDifferences": [
+        14,
+        16,
+        20
+      ],
+      "maximumDifference": 20
+    },
+    "unchangedCornerTolerance": 12,
+    "calculation": "max(abs(observedChannel-expectedChannel)) across RGB; both original references exceed12 for actual default paint.",
+    "limits": "These are source-derived and portable modeled-image comparisons, not observations from a new installed Windows capture.",
+    "preserved": "Page interior RGB243/240/232, expanded corners, Nora omission, measured Chrome pair delta<=6, image bounds, native inputs, capture attempt count, deadlines and cleanup remain unchanged. Generic palette and historical focused caller files are untouched. No claim is made that dedicated and generic historical palette outputs are identical for every version."
+  },
+  "regressionReview": {
+    "actualCodeExecutedByAuthorTests": [
+      "The focused producer’s actual palette require, target-construction body and <=12 sampling predicate are extracted from the selected source file.",
+      "Actual Appearance.apply/getSurface and RoomSurface.canonicalPaint provide the default workspace paint; independent neutral constants verify the expected result.",
+      "The actual pixelAt/probeDelta functions read explicit modeled BGRA bytes. The Electron capture dependency is stubbed only outside the extracted native acquisition path.",
+      "The exact original whole focused source SHA6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8 is restored by reversing the sole import before the old-source counterexample."
+    ],
+    "strictCases": [
+      "Both light/dark actual default corners",
+      "Exact old-import refusal in both themes",
+      "Page interior and expanded corners",
+      "Nora no-corner case",
+      "delta12 accepted and delta13 refused",
+      "Out-of-bitmap and short-bitmap refusal",
+      "Wrong guest background refusal",
+      "Unchanged generic caller and omitted/foreign/nonexact version behavior"
+    ],
+    "falsePositiveCheck": "Counterexample assertions identify the actual focused-paint assertion and then compare the three actual sampler results; unrelated test failures are not accepted as the intended old-source refusal.",
+    "mandatoryWiring": {
+      "path": "tools/test_mouse665_windows_retained_palette.py",
+      "lines": "113-120",
+      "finding": "The existing mandatory Python wrapper requires Node, runs this actual CJS suite with a40s subprocess limit and requires returnCode0; missing Node is a hard failure. The unchanged Windows65 workflow includes test_mouse665_windows*.py."
+    },
+    "modelBoundary": "DOM/geometry and bitmap data in these portable tests are modeled. The product paint functions, source-selected target and sampler predicates are actual code. This peer does not claim native Windows pixel acceptance."
+  },
+  "authorExecutionEvidence": {
+    "reviewerAction": "Read both original full stdout logs and execution records; independently rehashed their bytes and the tested producer/test identities. Did not rerun.",
+    "runtime": {
+      "node": "v24.22.3",
+      "nodePath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    "old": {
+      "record": {
+        "path": "/tmp/mouse65-peer-focused-palette/original-counterexample.json",
+        "size": 1358,
+        "sha256": "208d48267481eae090c70ce73c9bdfc35ded25d6a7b03a762e13d3a0668ceba4"
+      },
+      "log": {
+        "path": "/tmp/mouse65-peer-focused-palette/original-counterexample.log",
+        "size": 4597,
+        "sha256": "904fa38599198ceb8afd3d113815732e125222e514df95e73bbe4869bf0dfb82"
+      },
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "/tmp/mouse65-peer-focused-palette/candidate/desktop/mouse-665-windows-retained-palette.test.cjs"
+      ],
+      "cwd": "/tmp/mouse65-peer-focused-palette/candidate/desktop",
+      "environment": {
+        "MOUSE_PALETTE_TEST_SOURCE": "/tmp/mouse65-peer-focused-palette/before/desktop"
+      },
+      "exitCode": 1,
+      "tests": 11,
+      "pass": 8,
+      "fail": 3,
+      "skip": 0,
+      "durationMs": 226.522739
+    },
+    "candidate": {
+      "record": {
+        "path": "/tmp/mouse65-peer-focused-palette/candidate-suite.json",
+        "size": 1348,
+        "sha256": "0f952fb6321f13a4ef5da6dfdee3510e4023de9a67aacc5de294eff154c62a4a"
+      },
+      "log": {
+        "path": "/tmp/mouse65-peer-focused-palette/candidate-suite.log",
+        "size": 1536,
+        "sha256": "833248f67d7d66d6b3ee9630e126d8df1ea6f4f606ec0357976305310e9b0e9e"
+      },
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "/tmp/mouse65-peer-focused-palette/candidate/desktop/mouse-665-windows-retained-palette.test.cjs"
+      ],
+      "cwd": "/tmp/mouse65-peer-focused-palette/candidate/desktop",
+      "environment": {
+        "MOUSE_PALETTE_TEST_SOURCE": "/tmp/mouse65-peer-focused-palette/candidate/desktop"
+      },
+      "exitCode": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "durationMs": 233.936977
+    },
+    "thirdOldFailure": "The boundary test also exposes the wrong reference: the modeled current-light channel minus13 remains within12 of the old palette, so the old predicate wrongly accepts it. This is documented as a consequence of the stale reference, not an additional native failure.",
+    "draftCorrections": "The author reports the missing generic.PALETTE export assumption and extraction-whitespace issue were corrected before either recorded execution; these were not extra runtime attempts."
+  },
+  "liveVersusImmutableBoundary": {
+    "inputRecord": {
+      "path": "/tmp/mouse65-peer-focused-palette/inputs.json",
+      "size": 8270,
+      "sha256": "a9523a73c4edcbed2b23b738295cc208bd89edf4ca1f9e60e16bcd1f2de11174"
+    },
+    "closingRecord": {
+      "path": "/tmp/mouse65-peer-focused-palette/closing-live-pins.json",
+      "size": 5233,
+      "sha256": "9dfb255a9aa7d8451d48aac35cf11fd19d0510a6c1381c21b0a86d7ccca550a1"
+    },
+    "authorClosingHeadBefore": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "authorClosingHeadAfter": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+    "allLiveInputsUnchangedDuringAuthorReview": true,
+    "allLiveInputsEqualImmutable": false,
+    "preexistingLiveDifferences": [
+      {
+        "path": "desktop/mouse/browser.js",
+        "size": 83701,
+        "sha256": "4024d07baee53ed1c7c35c91e6907baf66bb3be73be9582fca7727a386bf421c",
+        "equalsBefore": true,
+        "equalsImmutable": false
+      },
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "size": 16180,
+        "sha256": "d90032aa4b570602c583db14f754edac6f6aaf2887f0eebae7910db9353f28e3",
+        "equalsBefore": true,
+        "equalsImmutable": false
+      }
+    ],
+    "interpretation": "Live browser.js and workflow already differed from immutable3cbb and remained stable across the author review. All21 before/test input snapshots were independently verified against immutable3cbb. This review approves that frozen pair and does not certify unrelated live worktree changes."
+  },
+  "evidenceArtifacts": [
+    {
+      "path": "/tmp/mouse65-peer-focused-palette/candidate.patch",
+      "size": 9371,
+      "sha256": "b438e64de425a6f63303b4164fcef946c132c1c8cb4f5f422ea8bfedc2239821"
+    },
+    {
+      "path": "/tmp/mouse65-peer-focused-palette/focused-import.patch",
+      "size": 717,
+      "sha256": "af6551361279a71c980ef164d87e4d1dcc8b2892acfeeef4d7e6132105a48abb"
+    },
+    {
+      "path": "/tmp/mouse65-peer-focused-palette/README.md",
+      "size": 2850,
+      "sha256": "019cd0f69d14ed100fa8fd4f846b4e7ebdcf0c0d1c8b0e327b54bd3073605693"
+    }
+  ],
+  "boundaries": {
+    "nativeTestsRerun": false,
+    "newNativeCaptureExamined": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false,
+    "physicalUserDeviceVerified": false,
+    "workflowOrProductChanges": false,
+    "noAdditionalVerificationRequested": true
+  }
+}

@@ -1,0 +1,1113 @@
+{
+  "schema": 1,
+  "kind": "mouse65-residual-shared-helper-version-route-review",
+  "createdAtUTC": "2026-12-08T05:50:12.733470+00:00",
+  "author": "/root/windows_review",
+  "status": "NO_ADDITIONAL_CONFIRMED_VERSION_BLOCKER_IN_REVIEWED_ROUTES",
+  "source": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "sourceTree": "b32a3fc7600d2217970bd5969517d404655018c2",
+  "scope": "Static exact3cbb main/dispatch/current Windows65 require routes and selected old-version guards; known634-focused palette issue belongs release_audit.",
+  "publicationAllowed": false,
+  "sourceAcceptanceClaimed": false,
+  "runtimeCorrectnessClaimed": false,
+  "testsRun": false,
+  "nativeOrRawDownloads": false,
+  "ownerFilesOrRefsWritten": false,
+  "patchCreated": false,
+  "startingOwnerHead": "3cbb2db874c9126ab9ca4cdbd704128596871888",
+  "startingOwnerWorktreeDirty": true,
+  "closingOwner": {
+    "headBefore": "41e2f4880a8746227cc60ebadee656bb20f3e02b",
+    "headAfter": "41e2f4880a8746227cc60ebadee656bb20f3e02b",
+    "statusBefore": " M .github/workflows/mouse-windows-ui65.yml\n M desktop/mouse-614.test.cjs\n M desktop/mouse-665-windows-notebook-smoke.cjs\n M desktop/mouse-665-windows-retained-641-workspace-smoke.cjs\n M desktop/mouse-global-capture.cjs\n M desktop/mouse-global-capture.test.cjs\n M desktop/mouse-input-correction.test.cjs\n M desktop/mouse-preload.cjs\n M desktop/mouse-shell.cjs\n M desktop/mouse/address-tools.js\n M desktop/mouse/browser.js\n M desktop/mouse/browsing.js\n M desktop/mouse/capture.js\n M desktop/mouse/index.html\n M desktop/mouse/input-correction.js\n M desktop/mouse/input-language-ui.js\n M desktop/mouse/room-tabs.js\n M desktop/mouse/settings-panel.js\n M tools/mouse-room-tabs-ui-check.cjs\n M tools/mouse665-windows-notebook-evidence.py\n M tools/mouse665-windows-renderer-evidence.py\n M tools/mouse665-windows-renderer.cjs\n M tools/mouse665-windows-retained-641-workspace-acceptance.py\n M tools/test_mouse665_windows_renderer_evidence.py\n?? desktop/mouse-665-capture-preservation.test.cjs\n?? desktop/mouse-665-room-capacity-smoke.cjs\n?? desktop/mouse-665-room-capacity.test.cjs\n?? desktop/mouse-665-windows-capture-preservation-smoke.cjs\n?? desktop/mouse-665-windows-capture-preservation.test.cjs\n?? desktop/mouse-665-windows-room-capacity-smoke.cjs\n?? desktop/mouse-665-windows-room-capacity.test.cjs\n?? desktop/mouse/capture-priority.js\n?? tools/mouse665-capture-preservation-ui-check.cjs\n?? tools/mouse665-windows-capture-preservation-evidence.py\n?? tools/mouse665-windows-room-capacity-evidence.py\n?? tools/test_mouse665_windows_capture_preservation.py\n?? tools/test_mouse665_windows_room_capacity_evidence.py\n",
+    "statusAfter": " M .github/workflows/mouse-windows-ui65.yml\n M desktop/mouse-614.test.cjs\n M desktop/mouse-665-windows-notebook-smoke.cjs\n M desktop/mouse-665-windows-retained-641-workspace-smoke.cjs\n M desktop/mouse-global-capture.cjs\n M desktop/mouse-global-capture.test.cjs\n M desktop/mouse-input-correction.test.cjs\n M desktop/mouse-preload.cjs\n M desktop/mouse-shell.cjs\n M desktop/mouse/address-tools.js\n M desktop/mouse/browser.js\n M desktop/mouse/browsing.js\n M desktop/mouse/capture.js\n M desktop/mouse/index.html\n M desktop/mouse/input-correction.js\n M desktop/mouse/input-language-ui.js\n M desktop/mouse/room-tabs.js\n M desktop/mouse/settings-panel.js\n M tools/mouse-room-tabs-ui-check.cjs\n M tools/mouse665-windows-notebook-evidence.py\n M tools/mouse665-windows-renderer-evidence.py\n M tools/mouse665-windows-renderer.cjs\n M tools/mouse665-windows-retained-641-workspace-acceptance.py\n M tools/test_mouse665_windows_renderer_evidence.py\n?? desktop/mouse-665-capture-preservation.test.cjs\n?? desktop/mouse-665-room-capacity-smoke.cjs\n?? desktop/mouse-665-room-capacity.test.cjs\n?? desktop/mouse-665-windows-capture-preservation-smoke.cjs\n?? desktop/mouse-665-windows-capture-preservation.test.cjs\n?? desktop/mouse-665-windows-room-capacity-smoke.cjs\n?? desktop/mouse-665-windows-room-capacity.test.cjs\n?? desktop/mouse/capture-priority.js\n?? tools/mouse665-capture-preservation-ui-check.cjs\n?? tools/mouse665-windows-capture-preservation-evidence.py\n?? tools/mouse665-windows-room-capacity-evidence.py\n?? tools/test_mouse665_windows_capture_preservation.py\n?? tools/test_mouse665_windows_room_capacity_evidence.py\n",
+    "stableDuringClosingRead": true,
+    "stillReviewedHead": false
+  },
+  "dispatch": {
+    "file": {
+      "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+      "blob": "c780646836afaf3a2f43f0bf2ea47ac485ebf96d",
+      "bytes": 2943,
+      "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33"
+    },
+    "entryCount": 30,
+    "paths": {
+      "./mouse-611-smoke.cjs": "./mouse-665-windows-retained-611-smoke.cjs",
+      "./mouse-615-smoke.cjs": "./mouse-665-windows-retained-615-smoke.cjs",
+      "./mouse-629-ui-smoke.cjs": "./mouse-665-windows-retained-629-ui-smoke.cjs",
+      "./mouse-630-nora-smoke.cjs": "./mouse-665-windows-retained-630-nora-smoke.cjs",
+      "./mouse-631-smoke.cjs": "./mouse-665-windows-retained-631-smoke.cjs",
+      "./mouse-633-smoke.cjs": "./mouse-665-windows-retained-633-smoke.cjs",
+      "./mouse-636-retained-smoke.cjs": "./mouse-665-windows-retained-636-retained-smoke.cjs",
+      "./mouse-636-search-removal-smoke.cjs": "./mouse-665-windows-retained-636-search-removal-smoke.cjs",
+      "./mouse-637-agent-removal-smoke.cjs": "./mouse-665-windows-retained-637-agent-removal-smoke.cjs",
+      "./mouse-637-features-smoke.cjs": "./mouse-665-windows-retained-637-features-smoke.cjs",
+      "./mouse-637-owner-feedback-smoke.cjs": "./mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+      "./mouse-637-performance-smoke.cjs": "./mouse-665-windows-retained-637-performance-smoke.cjs",
+      "./mouse-637-profile-compat.cjs": "./mouse-665-windows-retained-637-profile-compat.cjs",
+      "./mouse-637-sidebar-focus-smoke.cjs": "./mouse-665-windows-retained-637-sidebar-focus-smoke.cjs",
+      "./mouse-637-zoom-smoke.cjs": "./mouse-665-windows-retained-637-zoom-smoke.cjs",
+      "./mouse-638-feedback-smoke.cjs": "./mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "./mouse-639-adblock-smoke.cjs": "./mouse-665-windows-retained-639-adblock-smoke.cjs",
+      "./mouse-640-settings-smoke.cjs": "./mouse-665-windows-retained-640-settings-smoke.cjs",
+      "./mouse-641-workspace-smoke.cjs": "./mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "./mouse-642-controls-smoke.cjs": "./mouse-665-windows-retained-642-controls-smoke.cjs",
+      "./mouse-643-polish-smoke.cjs": "./mouse-665-windows-retained-643-polish-smoke.cjs",
+      "./mouse-644-sync-smoke.cjs": "./mouse-665-windows-retained-644-sync-smoke.cjs",
+      "./mouse-645-account-smoke.cjs": "./mouse-665-windows-retained-645-account-smoke.cjs",
+      "./mouse-645-smoke.cjs": "./mouse-665-windows-retained-645-smoke.cjs",
+      "./mouse-656-vault-smoke.cjs": "./mouse-665-windows-retained-656-vault-smoke.cjs",
+      "./mouse-smoke-seam-palette.cjs": "./mouse-665-windows-retained-smoke-seam-palette.cjs",
+      "./mouse-windows-smoke.cjs": "./mouse-665-windows-retained-windows-smoke.cjs",
+      "./mouse-647-settings-overlay-readback.cjs": "./mouse-665-windows-retained-647-settings-overlay-readback.cjs",
+      "./mouse-632-native-sidebar.cjs": "./mouse-665-windows-retained-632-native-sidebar.cjs",
+      "./mouse-632-documents-smoke.cjs": "./mouse-665-windows-retained-632-documents-smoke.cjs"
+    },
+    "mainLiteralCalls": [
+      "./mouse-645-account-smoke.cjs",
+      "./mouse-645-account-smoke.cjs",
+      "./mouse-645-smoke.cjs",
+      "./mouse-644-sync-smoke.cjs",
+      "./mouse-643-polish-smoke.cjs",
+      "./mouse-642-controls-smoke.cjs",
+      "./mouse-641-workspace-smoke.cjs",
+      "./mouse-639-adblock-smoke.cjs",
+      "./mouse-638-feedback-smoke.cjs",
+      "./mouse-637-features-smoke.cjs",
+      "./mouse-637-owner-feedback-smoke.cjs",
+      "./mouse-636-retained-smoke.cjs",
+      "./mouse-633-smoke.cjs",
+      "./mouse-631-smoke.cjs",
+      "./mouse-windows-smoke.cjs"
+    ],
+    "unmappedMainLiteralCalls": [],
+    "targetsAllExist": true,
+    "mainSelection": {
+      "path": "desktop/mouse-main.cjs",
+      "matches": [
+        {
+          "line": 17,
+          "text": "function retainedSmoke(name){if(isWindows&&app.getVersion()==='6.0.65')return require('./mouse-665-windows-retained-dispatch.cjs').resolve(name);return isWindows&&app.getVersion()==='6.0.64'?require('./mouse-664-windows-retained-dispatch.cjs').resolve(name):name;}"
+        },
+        {
+          "line": 405,
+          "text": " if(test&&isWindows&&app.getVersion()==='6.0.65'){"
+        },
+        {
+          "line": 413,
+          "text": "   await require('./mouse-665-windows-owner-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService,profileService,profileContext,accountService:accountClient,accountSync,onboardingService,passwordVault,passwordManager,globalCapture,paneFocus,localCaptures,settingsService,documentService,notebookService,updates,extensions});return;"
+        },
+        {
+          "line": 452,
+          "text": " if(test&&isWindows&&app.getVersion()==='6.0.65'&&process.argv.includes('--mouse-windows-smoke'))await require('./mouse-665-windows-tools-smoke.cjs').run({app,win,browser,store,desktopService,notebookService,libraryService,overlayGate,startService,globalCapture,paneFocus,localCaptures,updates,documentService,privateMode,accountClient,profileService,flashService,profileContext,settingsService,inputLanguageService:inputLanguage,extensions,webStore,chromeMaterial,settingsOverlay,ipcMain});"
+        }
+      ]
+    }
+  },
+  "candidateGraph": {
+    "roots": 61,
+    "nodes": 185,
+    "literalEdges": 563,
+    "literal64ScanCount": 131,
+    "literal64IntersectionCount": 17,
+    "nonJSUnresolvedRequestCount": 40,
+    "nonJSUnresolvedRequests": [
+      "./mouse-local-auth.node",
+      "./mouse-native-menu.node",
+      "./mouse-platform.node"
+    ],
+    "basis": "Conservative literal-relative-require graph is an inventory, not proof all module entries execute. Export/branch use is classified below."
+  },
+  "literal64Classifications": [
+    {
+      "file": {
+        "path": "desktop/mouse-625-search-smoke.cjs",
+        "blob": "8b3d4f2ed8c0abf1ca2f10f178ad4e84ba40041c",
+        "bytes": 29304,
+        "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+      },
+      "literalHits": [
+        {
+          "line": 18,
+          "text": "const isCurrentSearchOwner=scope=>scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);"
+        },
+        {
+          "line": 27,
+          "text": " const current=ownerScope.platform==='win32'&&['6.0.64','6.0.65'].includes(ownerScope.version),renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Installed main app/platform selects exact64/65 owner branch; current renderer must match. Real Windows65 retained base wrapper calls this shared search entry.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-windows-smoke.cjs",
+          "line": 329,
+          "text": "   await step('documents',()=>require('./mouse-665-windows-retained-632-documents-smoke.cjs')(shared));await step('search',()=>require('./mouse-625-search-smoke.cjs')(shared));"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-628-ui-smoke.cjs",
+        "blob": "6b107cce7865574bef9dc8ca3d2630072a4eafa7",
+        "bytes": 119056,
+        "sha256": "9da64f1671169eb6589e6e8ad7f352f13c5a52eaea9045fa27ab616e38cd6b57"
+      },
+      "literalHits": [
+        {
+          "line": 48,
+          "text": " if(ownerScope?.platform!=='win32'||ownerScope?.version!=='6.0.64')throw Error('Current room paint requires its installed Windows64 owner');"
+        },
+        {
+          "line": 63,
+          "text": " assert.deepEqual(ownerScope,{platform:'win32',version:'6.0.64'},'Current room paint is selected by the actual installed owner');"
+        },
+        {
+          "line": 184,
+          "text": " const chromeScope={platform:process.platform,version:app.getVersion()},currentRoomPaint=chromeScope.platform==='win32'&&chromeScope.version==='6.0.64';"
+        }
+      ],
+      "classification": "pure-exports-only-for-current65",
+      "reviewedReason": "Current65 imports from this generic module are screenCropGeometry/cornerBackground. These functions have no app-version selection. Whole Nora motion/room-paint uses dedicated665-retained628 instead.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-gesture-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-633-smoke.cjs",
+          "line": 8,
+          "text": "const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-636-retained-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+          "line": 8,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-639-adblock-smoke.cjs",
+          "line": 90,
+          "text": " const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs'),{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs'),{SOURCES,validRecord}=require('./mouse-adblock.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+          "line": 96,
+          "text": " const {createFixture,pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs'),{screenCropGeometry}=require('./mouse-628-ui-smoke.cjs'),{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-644-sync-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-645-account-smoke.cjs",
+          "line": 706,
+          "text": "  const {screenCropGeometry} = require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-645-account-smoke.cjs",
+          "line": 1165,
+          "text": "    const {screenCropGeometry, cornerBackground} = require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-645-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-656-vault-smoke.cjs",
+          "line": 155,
+          "text": " const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs'),{staticShellReadback,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');"
+        },
+        {
+          "from": "desktop/mouse-645-account-smoke.cjs",
+          "line": 701,
+          "text": "  const {screenCropGeometry} = require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-645-account-smoke.cjs",
+          "line": 1233,
+          "text": "    const {screenCropGeometry, cornerBackground} = require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-631-smoke-helpers.cjs",
+          "line": 9,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-628-progress-smoke.cjs",
+          "line": 7,
+          "text": "const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');"
+        },
+        {
+          "from": "desktop/mouse-639-adblock-smoke.cjs",
+          "line": 90,
+          "text": " const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs'),{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs'),{SOURCES,validRecord}=require('./mouse-adblock.cjs');"
+        },
+        {
+          "from": "desktop/mouse-656-vault-smoke.cjs",
+          "line": 122,
+          "text": " const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs'),{staticShellReadback,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-633-context-smoke.cjs",
+        "blob": "ff3bd1b56072339caf8cca3add33002523f9ea1b",
+        "bytes": 20059,
+        "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+      },
+      "literalHits": [
+        {
+          "line": 11,
+          "text": "function currentWindows64(scope){return scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);}"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Shared context predicate expressly includes exact6.0.65; dedicated665-retained633 executes it with the installed context.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-633-smoke.cjs",
+          "line": 132,
+          "text": "   facts.contextMenu=await require('./mouse-633-context-smoke.cjs')({...ctx,fixture,nativeInput});"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-634-chrome-reference.cjs",
+        "blob": "cfc48b46835f8005ee2320dda90bf03045eda640",
+        "bytes": 8747,
+        "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+      },
+      "literalHits": [
+        {
+          "line": 7,
+          "text": " const workspaceEdges=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);"
+        },
+        {
+          "line": 44,
+          "text": " const workspaceEdges=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);"
+        },
+        {
+          "line": 70,
+          "text": " if(scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version))for(const key of ['contract','scope','theme','domTheme',...(scope.version==='6.0.65'?['renderer']:[])])assert.deepEqual(current[key],before[key],'Nora retains the current chrome '+key);"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Shared chrome reference expressly includes65 with actual renderer binding and65 contract name. Dedicated665-retained628 supplies actual app/platform scope.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-628-ui-smoke.cjs",
+          "line": 12,
+          "text": "const {chromeGradientReference,assertChromeReference,sampleChromeReference,reusePreModalChromeReference}=require('./mouse-634-chrome-reference.cjs');"
+        },
+        {
+          "from": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+          "line": 8,
+          "text": "const {assertWindows64DefaultChrome}=require('./mouse-634-chrome-reference.cjs');"
+        },
+        {
+          "from": "desktop/mouse-628-ui-smoke.cjs",
+          "line": 12,
+          "text": "const {chromeGradientReference,assertChromeReference,sampleChromeReference,reusePreModalChromeReference}=require('./mouse-634-chrome-reference.cjs');"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-635-layout-smoke.cjs",
+        "blob": "eb6c154755824493b7a7764e0d2042523757352c",
+        "bytes": 16260,
+        "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+      },
+      "literalHits": [
+        {
+          "line": 9,
+          "text": "function currentWindows64(scope){return scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);}"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Shared native menu route derives process/app scope and includes65; versionless ordered menu contract is reusable despite664 in its filename.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+          "line": 70,
+          "text": "  facts.panes=await stage('pinned-panes',()=>require('./mouse-635-layout-smoke.cjs')(ctx,helpers));"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-635-library-smoke.cjs",
+        "blob": "384ce4fe55e73e822eadcfee664ce86997d0094a",
+        "bytes": 26233,
+        "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+      },
+      "literalHits": [
+        {
+          "line": 34,
+          "text": " const current=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);"
+        },
+        {
+          "line": 40,
+          "text": " const current=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Current preview branch includes65 and requires actual renderer/platform/version plus65 preview-contract marker.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+          "line": 66,
+          "text": "  facts.library=await stage('stable-file-library',()=>require('./mouse-635-library-smoke.cjs')(ctx,helpers));"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-637-library-actions-smoke.cjs",
+        "blob": "a671a899c727e2255e3c7efd761335937a771514",
+        "bytes": 34272,
+        "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+      },
+      "literalHits": [
+        {
+          "line": 11,
+          "text": "const currentWindows64=scope=>scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);"
+        },
+        {
+          "line": 29,
+          "text": " if(scope?.platform!=='win32'||!['6.0.64','6.0.65'].includes(scope?.version)||globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version)throw Error('Current Windows64 notebook owner mismatch');"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Current archive/Notebook route includes65 and binds the actual renderer and65 Notebook marker. Main supplies notebookService to the65 features caller.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+          "line": 318,
+          "text": "   await stage('native-library-file-actions',()=>require('./mouse-637-library-actions-smoke.cjs')(combinedContext));"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-637-update-ui-smoke.cjs",
+        "blob": "73764c307f23cf5786e3102c46c25ed3fb687736",
+        "bytes": 18387,
+        "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+      },
+      "literalHits": [
+        {
+          "line": 13,
+          "text": "function annularControls(value){return value.platform==='darwin'||value.platform==='win32'&&['6.0.64','6.0.65'].includes(value.version);}"
+        },
+        {
+          "line": 15,
+          "text": " const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'',version=globalThis.MouseNative?.version||'',currentWindows64=scope.platform==='win32'&&['6.0.64','6.0.65'].includes(scope.version);"
+        }
+      ],
+      "classification": "current65-supported",
+      "reviewedReason": "Current annular controls include65; caller scope derives installed process/app and readback rejects a different renderer.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+          "line": 350,
+          "text": "   await stage('native-update-burrow',()=>require('./mouse-637-update-ui-smoke.cjs')(combinedContext));"
+        },
+        {
+          "from": "desktop/mouse-660-ui-smoke.cjs",
+          "line": 185,
+          "text": "   const helper=require('./mouse-637-update-ui-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-641-layout-flow.cjs",
+        "blob": "110a874b1d2f15c736935a077c46907bcaa64138",
+        "bytes": 22160,
+        "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e"
+      },
+      "literalHits": [
+        {
+          "line": 48,
+          "text": "  if(ownerScope===null)assert.equal(app.getVersion(),'6.0.64');"
+        }
+      ],
+      "classification": "owner-already-corrected-in3cbb",
+      "reviewedReason": "Explicit current65 owner from dedicated workspace caller selects strict installed+renderer65 path. Omitted scope deliberately keeps64. Independent earlier review is linked.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+          "line": 152,
+          "text": "   facts.stage='gap-insertion-and-empty-pane';part.layout=await require('./mouse-641-layout-flow.cjs')({ctx,fixture,records,part,grid,click,key,hit,capture,nativeInput,source,until,js,inputProbe,stage:layoutStage,remainingMs:()=>Math.max(1,startedAt+budgetMs-Date.now()),insertionMode:'placed-tab-reorder',selectTheme:value=>theme(value,'641-header'),ownerScope:{platform:process.platform,version:app.getVersion()}});"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-660-ui-smoke.cjs",
+        "blob": "cad611181091f62e217191f8742e510df0d7ccdc",
+        "bytes": 51467,
+        "sha256": "75733f51694f7d7a5144550237cd6b75aca9d850a72454d2645ff8274348141c"
+      },
+      "literalHits": [
+        {
+          "line": 45,
+          "text": " assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63','6.0.64'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);"
+        },
+        {
+          "line": 160,
+          "text": "   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu'],['#room-tabs-button','#room-tabs-panel'],...(['6.0.62','6.0.63','6.0.64'].includes(app.getVersion())?[[\".pane.active .pane-address-menu\",\"#mouse-address-pages\"]]:[])]){"
+        }
+      ],
+      "classification": "pure-exports-only-for-current65",
+      "reviewedReason": "Windows65 Notebook imports only fixtures.readGridLayout/waitForNativeGrid. The Darwin62/63/64 entry function is not invoked by that use.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-notebook-smoke.cjs",
+          "line": 65,
+          "text": "  const {readGridLayout,waitForNativeGrid}=require('./mouse-660-ui-smoke.cjs').fixtures;"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-662-connections-smoke.cjs",
+        "blob": "844ee1f7a4602f0e358ce6c147413602509b2078",
+        "bytes": 21925,
+        "sha256": "e09476627ae35ebdd125dde155422ec905f74cca55b437b4cabe57dbf7aed0ce"
+      },
+      "literalHits": [
+        {
+          "line": 65,
+          "text": " assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63','6.0.64'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);"
+        }
+      ],
+      "classification": "pure-exports-only-for-current65",
+      "reviewedReason": "Dedicated Windows65 connections imports observeRTC/readRTC/observeMainGeometry/labelConnectionInput; its own run guard is65. Legacy Darwin entry is not called.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-connections-smoke.cjs",
+          "line": 6,
+          "text": "const {observeRTC,readRTC,observeMainGeometry,labelConnectionInput}=require('./mouse-662-connections-smoke.cjs');"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-662-documents-smoke.cjs",
+        "blob": "c675e35e89581c34402b7e41cb35fcaa5f80b67a",
+        "bytes": 29874,
+        "sha256": "d75ed92bec7d4fab60f188f0bfefa767d0485bf97b4ed1a5bbd19d2d3b0d538a"
+      },
+      "literalHits": [
+        {
+          "line": 113,
+          "text": " assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(process.env.CI,'true');assert.equal(app.isPackaged,true);assert.ok(['6.0.62','6.0.63','6.0.64'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);"
+        }
+      ],
+      "classification": "pure-exports-only-for-current65",
+      "reviewedReason": "Dedicated Windows65 document driver imports named fixtures; it has its own65 run/config/native guards. Legacy Darwin entry is not called.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-documents-smoke.cjs",
+          "line": 6,
+          "text": "const {installDropProbe,readDocument,validDocument,driverCommand,createRendererDiagnostics,observeDocumentClose,readDocumentClose,documentCloseReady,readClassicSlot,isolateFinderFixtures}=require('./mouse-662-documents-smoke.cjs').fixtures;"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-662-home-smoke.cjs",
+        "blob": "b51d500aee6364f68a81d6ea4440fe85696885b5",
+        "bytes": 29883,
+        "sha256": "f084e9579ee357370fc96d24cce42b191fcb244595c93716fdd62dd213f6d197"
+      },
+      "literalHits": [
+        {
+          "line": 51,
+          "text": " assert.equal(process.platform,'darwin');assert.ok(['6.0.62','6.0.63','6.0.64'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);"
+        }
+      ],
+      "classification": "inactive-transitive-entry",
+      "reviewedReason": "Only incoming candidate edge is from the unexecuted legacy660 main smoke body. Notebook calls exported grid functions, not that body.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-660-ui-smoke.cjs",
+          "line": 341,
+          "text": "  await require('./mouse-662-home-smoke.cjs')({expectedVersion,app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report});"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-662-input-smoke.cjs",
+        "blob": "e134e1a318a4b536393511f1c3c6ee724a7a4ac5",
+        "bytes": 25976,
+        "sha256": "405277d7ab20e235cee7002abb1987e77f5c49923db1c240e18022cf161072f9"
+      },
+      "literalHits": [
+        {
+          "line": 164,
+          "text": "  if(['6.0.63','6.0.64'].includes(report.version))await require(report.version==='6.0.64'?'./mouse-664-input-typing-smoke.cjs':'./mouse-663-input-typing-smoke.cjs')({win,wc,native,guest,js,until,dom,nativeState,snapshot,geometry,close,hidden,chooseTheme,click,result});"
+        }
+      ],
+      "classification": "pure-exports-only-for-current65",
+      "reviewedReason": "Current color helper imports only fixtures.requireCorrectionGridPreserved. Current Notebook invokes dedicated665-input and665-typing; legacy63/64 conditional typing entry is not used.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-color-smoke.cjs",
+          "line": 61,
+          "text": " const preserve=require('./mouse-662-input-smoke.cjs').fixtures.requireCorrectionGridPreserved;"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-664-welcome-smoke.cjs",
+        "blob": "063b9341ae34354b858acde3b4a68d4b8f2c45f4",
+        "bytes": 5844,
+        "sha256": "bbf14d22a81559da57091055ef66510a8d584b360c8675280d4b4c9a59f1b28f"
+      },
+      "literalHits": [
+        {
+          "line": 15,
+          "text": " assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.64');assert.equal(path.resolve(profileContext.base),path.resolve(process.env.MOUSE_TEST_PROFILE));"
+        },
+        {
+          "line": 20,
+          "text": "  assert.equal(permit?.schema,1);assert.equal(permit.fixtureOnly,true);assert.equal(permit.version,'6.0.64');"
+        }
+      ],
+      "classification": "entry-not-selected",
+      "reviewedReason": "Only candidate edge reads enabled() from avatar-smoke.normal. Actual65 startup calls owner-avatar.normal→665-welcome; avatar flag entry calls avatar-smoke.run. Even enabled() itself has no64 version assertion; assertions belong welcome entry.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-avatar-smoke.cjs",
+          "line": 42,
+          "text": " if(!require('./mouse-664-welcome-smoke.cjs').enabled()||FLAGS.some(flag=>process.argv.includes(flag)))return false;"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-664-windows-retained-room-route.cjs",
+        "blob": "d1456f75b6c76c34ad90afa0bfd18fd60086015c",
+        "bytes": 7230,
+        "sha256": "f00239734c6d2eecadb8f04cc4782f01141ac3ee4631664d71619ea4daccfe34"
+      },
+      "literalHits": [
+        {
+          "line": 11,
+          "text": "const isCurrentRoomOwner=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';"
+        },
+        {
+          "line": 17,
+          "text": " if(scope?.platform!=='win32'||scope?.version!=='6.0.64'||N?.platform!==scope.platform||N?.version!==scope.version)throw Error('Current room route renderer does not match its native owner');"
+        }
+      ],
+      "classification": "versionless-owner-export-before-dedicated65-selection",
+      "reviewedReason": "Shared632 uses only nativeOwnerScope from64 module to derive actual app/platform and validate provided scope. It then selects dedicated665 module for win32/6.0.65 before calling current room operations.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-632-controls-smoke.cjs",
+          "line": 5,
+          "text": "const roomRoute64=require('./mouse-664-windows-retained-room-route.cjs');"
+        }
+      ]
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-smoke-seam-palette.cjs",
+        "blob": "d5e63fe73b43a1f1d2be2733352966237ffbe3b6",
+        "bytes": 902,
+        "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019"
+      },
+      "literalHits": [
+        {
+          "line": 5,
+          "text": "const paletteForVersion=(version,platform)=>platform==='win32'&&version==='6.0.64'?{light:{hex:'#D8D8D8',rgb:[216,216,216]},dark:{hex:'#354357',rgb:[53,67,87]}}:['6.0.37','6.0.38','6.0.44','6.0.46','6.0.47','6.0.56'].includes(version)?{...PALETTE,dark:{hex:'#354357',rgb:[53,67,87]}}:PALETTE;"
+        }
+      ],
+      "classification": "known-external-owner-scope",
+      "reviewedReason": "Concrete dedicated634-focused palette import is assigned to release_audit and intentionally not duplicated. The other incoming edge is generic628, whose current65 used exports do not invoke its workspaceSeamToken path.",
+      "incomingCandidateEdges": [
+        {
+          "from": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+          "line": 7,
+          "text": "const {paletteForVersion}=require('./mouse-smoke-seam-palette.cjs');"
+        },
+        {
+          "from": "desktop/mouse-628-ui-smoke.cjs",
+          "line": 8,
+          "text": "const {workspaceSeamToken}=require('./mouse-smoke-seam-palette.cjs');"
+        }
+      ]
+    }
+  ],
+  "additionalSelectedRoutes": [
+    {
+      "module": "desktop/mouse-632-controls-smoke.cjs",
+      "classification": "current65-selected",
+      "evidence": {
+        "path": "desktop/mouse-632-controls-smoke.cjs",
+        "matches": [
+          {
+            "line": 7,
+            "text": " const nativeScope=roomRoute64.nativeOwnerScope(require('electron').app,process.platform,ownerScope),roomRoute=nativeScope.platform==='win32'&&nativeScope.version==='6.0.65'?require('./mouse-665-windows-retained-room-route.cjs'):roomRoute64;"
+          },
+          {
+            "line": 32,
+            "text": "  if(roomRoute.isCurrentRoomOwner(nativeScope))roomReturn=await roomRoute.currentRoomAction({js,click,until,ownerScope:nativeScope,id:startId,action:'open'});"
+          }
+        ]
+      }
+    },
+    {
+      "module": "desktop/mouse-636-search-removal-smoke.cjs",
+      "classification": "old36/46/47/56-entry-not-invoked",
+      "reason": "Shared637 AI preview imports only inputProbe. Current owner-feedback executes dedicated665 search-removal instead.",
+      "evidence": [
+        {
+          "path": "desktop/mouse-637-ai-preview-smoke.cjs",
+          "matches": [
+            {
+              "line": 7,
+              "text": "const {inputProbe}=require('./mouse-636-search-removal-smoke.cjs');"
+            }
+          ]
+        },
+        {
+          "path": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+          "matches": [
+            {
+              "line": 73,
+              "text": "  facts.searchRemoval=await stage('tile-search-removed',()=>require('./mouse-665-windows-retained-636-search-removal-smoke.cjs')(ctx,helpers));"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "desktop/mouse-639-adblock-smoke.cjs",
+      "classification": "old56-entry-not-invoked",
+      "reason": "Candidate graph edge is only legacy account helper fixtures.noraReadback. Main and current retained/account/workspace use dedicated665 adblock entry.",
+      "evidence": [
+        {
+          "path": "desktop/mouse-645-account-smoke.cjs",
+          "matches": [
+            {
+              "line": 672,
+              "text": "  const {noraReadback} = require('./mouse-639-adblock-smoke.cjs').fixtures;"
+            }
+          ]
+        },
+        {
+          "path": "desktop/mouse-665-windows-retained-645-account-smoke.cjs",
+          "matches": [
+            {
+              "line": 677,
+              "text": "  const {noraReadback} = require('./mouse-665-windows-retained-639-adblock-smoke.cjs').fixtures;"
+            }
+          ]
+        },
+        {
+          "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+          "matches": [
+            {
+              "line": 130,
+              "text": "  const hits=httpHits=[],html=httpHTML=new Map(),ads=require('./mouse-665-windows-retained-639-adblock-smoke.cjs').fixtures;let base,externalBase;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "desktop/mouse-645-account-smoke.cjs",
+      "classification": "native-input-exports-only",
+      "reason": "Current65 modules import postNativeClick, replaceAccountControlText, accountClickNativeState, nativeClickPresentation. Old account entry/version proof is not invoked by these imports; current retained account is dedicated665.",
+      "evidence": [
+        {
+          "path": "desktop/mouse-665-windows-account-smoke.cjs",
+          "matches": [
+            {
+              "line": 140,
+              "text": " const click=async(selector,options={})=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:\"nearest\",inline:\"nearest\"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');return helpers.postNativeClick({selector,win,nativeInput,js,until:options.until||until,beforePost:options.beforePost,ledger:receipt.nativeInputs});};"
+            },
+            {
+              "line": 141,
+              "text": " const type=(selector,value)=>helpers.replaceAccountControlText({selector,value,win,js,until,proof:receipt,click:options=>click(selector,options)});"
+            }
+          ]
+        },
+        {
+          "path": "desktop/mouse-645-account-smoke.cjs",
+          "matches": [
+            {
+              "line": 1445,
+              "text": "module.exports = smoke;"
+            },
+            {
+              "line": 1463,
+              "text": "module.exports.postNativeClick = postNativeClick;"
+            },
+            {
+              "line": 1465,
+              "text": "module.exports.accountClickNativeState = accountClickNativeState;"
+            },
+            {
+              "line": 1467,
+              "text": "module.exports.nativeClickPresentation = nativeClickPresentation;"
+            },
+            {
+              "line": 1470,
+              "text": "module.exports.replaceAccountControlText = replaceAccountControlText;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "desktop/mouse-647-passwords-smoke.cjs",
+      "classification": "darwin47-branch-inactive",
+      "reason": "Dedicated665-retained633 executes its password-vault fixture only when vaultOnMac=process.platform darwin and app6.0.47; false for win32/65.",
+      "evidence": {
+        "path": "desktop/mouse-665-windows-retained-633-smoke.cjs",
+        "matches": [
+          {
+            "line": 50,
+            "text": " const vaultOnMac=process.platform==='darwin'&&app.getVersion()==='6.0.47',credentialFile=['darwin','win32'].includes(process.platform)?path.join(app.getPath('userData'),'mouse-credentials.enc'):importService.store.file;"
+          },
+          {
+            "line": 157,
+            "text": "   if(vaultOnMac){await closeSettings();vaultFixture=require('./mouse-647-passwords-smoke.cjs').createVaultFixture({app,win,fixture,nativeInput,importService,importEvents,clipboard,facts,file:credentialFile,base,screenCapture});await vaultFixture.setup();await openSettings();await selectCategory('imports');}"
+          },
+          {
+            "line": 159,
+            "text": "   if(vaultOnMac)assert.equal(available.available,true,'The real configured Mac vault must allow the retained import');"
+          },
+          {
+            "line": 160,
+            "text": "   if(available.available){passwords.first=await importResult('passwords','#settings-import-passwords',csvFile);assert.equal(passwords.first.imported,1);assert.equal(passwords.first.skipped,1);passwords.duplicate=await importResult('passwords','#settings-import-passwords',csvFile);assert.equal(passwords.duplicate.imported,0);assert.equal(passwords.duplicate.duplicates,1);passwords.conflict=await importResult('passwords','#settings-import-passwords',conflictFile);assert.equal(passwords.conflict.imported,0);assert.equal(passwords.conflict.conflicts,1);const list=await fixture.js(`MouseNative.import('credentials/list',{query:${JSON.stringify(username)}})`);assert.equal(list.total,1);assert.ok(list.items.every(row=>!('password'in row)));assert.equal(JSON.stringify(list).includes(secret),false);const bytes=await fs.readFile(credentialFile);assert.equal(bytes.includes(Buffer.from(secret)),false);assert.equal(bytes.includes(Buffer.from(username)),false);const stat=await fs.stat(credentialFile);if(process.platform!=='win32')assert.equal(stat.mode&0o777,0o600);if(vaultOnMac){await closeSettings();passwords.explicitCopy=await vaultFixture.copied({id:list.items[0].id,username,password:secret});passwords.encryption={cipherBytes:bytes.length,cipherSha256:sha256(bytes),plaintextPasswordPresent:false,plaintextUsernamePresent:false,mode:stat.mode&0o777,readbackMatches:passwords.explicitCopy.clipboardMatched,metadata:list};await vaultFixture.exerciseWebsite();}"
+          },
+          {
+            "line": 195,
+            "text": " if(facts.ok){if(vaultOnMac){require('./mouse-647-passwords-smoke.cjs').assertVaultProof(facts.vault647);console.log('MOUSE_647_NATIVE_PASSWORD_VAULT_PASS');}console.log('MOUSE_633_OWNER_FEEDBACK_PASS');exit(0);}else{console.error('MOUSE_633_OWNER_FEEDBACK_FAILED '+facts.error?.message+' '+(facts.cleanupError?.message||''));exit(1);}"
+          }
+        ]
+      }
+    },
+    {
+      "module": "desktop/mouse-656-vault-smoke.cjs",
+      "classification": "old56-entry-not-invoked",
+      "reason": "Only candidate edges are inside the legacy645 account smoke entry, not its reused native-input exports. Dedicated665 account uses dedicated665 vault.",
+      "evidence": {
+        "path": "desktop/mouse-665-windows-retained-645-account-smoke.cjs",
+        "matches": [
+          {
+            "line": 1344,
+            "text": "      if(spec.index===1){facts.vault656=await require('./mouse-665-windows-retained-656-vault-smoke.cjs')({...ctx,nativeInput,accountPassword:PASSWORDS.A,output,runId:staged.runId,profileBase:base,accountDirectory:app.getPath('userData')});await save();}"
+          },
+          {
+            "line": 1359,
+            "text": "      facts.vault656Boundary=await require('./mouse-665-windows-retained-656-vault-smoke.cjs').profileBoundary({...ctx,nativeInput,output,runId:staged.runId,profileBase:base,accountDirectory:app.getPath('userData')});await save();"
+          }
+        ]
+      }
+    },
+    {
+      "module": "tools/mouse-637-update-window.py",
+      "classification": "current65-process-route-is-dedicated",
+      "reason": "The current profile/update CJS dispatches mouse665-windows-update-window.py with actual65 owner scope; that helper requires WINDOWS65_OWNER. This is a narrow bridge check, not a full Python-upgrade audit.",
+      "evidence": [
+        {
+          "path": "tools/mouse665-windows-profile-upgrade.cjs",
+          "matches": [
+            {
+              "line": 189,
+              "text": " return new Promise((resolve,reject)=>cp.execFile(input.python,[path.join(__dirname,'mouse665-windows-update-window.py'),JSON.stringify(config)],{env:{...process.env,CI:'true',MOUSE_TEST_PROFILE:input.profile},timeout:20000,maxBuffer:2*1024*1024,windowsHide:true},(error,stdout,stderr)=>{"
+            }
+          ]
+        },
+        {
+          "path": "tools/mouse665-windows-update-button.cjs",
+          "matches": [
+            {
+              "line": 194,
+              "text": "  const args=[path.join(__dirname,'mouse665-windows-update-window.py'),JSON.stringify({...config,ownerScope:WINDOWS_PROCESS_SCOPE,profile:input.profile,executable:input.executable,packageFormat:input.packageFormat,output:input.output,ownerSentinel:input.ownerSentinel,timeoutMs:20000,quitTimeoutMs:20000})];"
+            }
+          ]
+        },
+        {
+          "path": "tools/mouse665-windows-update-window.py",
+          "matches": [
+            {
+              "line": 30,
+              "text": "WINDOWS65_OWNER = {'platform': 'win32', 'version': '6.0.65'}"
+            },
+            {
+              "line": 48,
+              "text": "    require(type(value['ownerScope']) is dict and value['ownerScope'] == WINDOWS65_OWNER,"
+            },
+            {
+              "line": 807,
+              "text": "            facts['ownerScope'] = dict(WINDOWS65_OWNER)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "otherSharedRuntimeVersionReadsReviewed": [
+    {
+      "file": {
+        "path": "desktop/mouse-627-performance-smoke.cjs",
+        "blob": "2ada11b85bed1aefdca339d91ab02b0077c42edf",
+        "bytes": 11248,
+        "sha256": "60dbd7ee53d45e23ca44207a42eabf36ad366a76887df54761be2ac162cb916a"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-628-progress-smoke.cjs",
+        "blob": "78529024c6245722a268ac564b14d27e45dd404a",
+        "bytes": 28651,
+        "sha256": "1349355fdfa59643551ca665fff62789569949df9593142d925b8def12806944"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-629-scrollbars-smoke.cjs",
+        "blob": "fa786166d1d0384a267bd8a4b4e83e3932c9e9f8",
+        "bytes": 28069,
+        "sha256": "f031e21c807eb8e2d4e06353a588869e39765132f0a95547574789a12e854c82"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-630-feedback-smoke.cjs",
+        "blob": "8e79fce83b816fa20c3dad8580e389947c216d62",
+        "bytes": 40566,
+        "sha256": "1cf7f05f7ace6c3f95a1660a3ce7072a643e295d433702451ed49fe1183fd9c1"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-630-gesture-smoke.cjs",
+        "blob": "12a33202f9124dabe920ff4511f243a53ab2dbf0",
+        "bytes": 25235,
+        "sha256": "50ea2f71386fb7ce0b404c593e221e0e9cac61c8f54179b783636fc4b1a24403"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-631-smoke-helpers.cjs",
+        "blob": "29f128b61e93cb14da77b3bdd4e5f7ab9b01ba49",
+        "bytes": 24671,
+        "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-633-smoke-helpers.cjs",
+        "blob": "7fac670b68ce34767c9f72cd8b5380c232180faf",
+        "bytes": 7886,
+        "sha256": "5758624e1319c31a667c78dfec7d6f50cd507875c7965a95952f8c836f5a667a"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-637-ai-preview-smoke.cjs",
+        "blob": "e759c240ff238deec88dbb7f7187f3c117472d72",
+        "bytes": 29594,
+        "sha256": "916f90220d779959fdec3c6903562964d9ab83017f1b1df3321431c6f42996f2"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-637-presets-helpers.cjs",
+        "blob": "7cd62b9dae1340b3ba9ed296d525c2630780907e",
+        "bytes": 9256,
+        "sha256": "92112479df19e090f6cd573cc01710baf343b037dc0677dc8c586b1675c7f1ba"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-638-webstore-smoke.cjs",
+        "blob": "428630a81447452d457141bf4d965e6bd4ad0f14",
+        "bytes": 25900,
+        "sha256": "58f4544e56008c0a5cf36548d48a3065f378a2244f9257a2c59fee51012516e6"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    },
+    {
+      "file": {
+        "path": "desktop/mouse-664-windows-retained-menu-contract.cjs",
+        "blob": "101646f811f98a78169752a94a1958ca6f94b0eb",
+        "bytes": 5807,
+        "sha256": "4932343bd88ab0e8f66b282d22a123e197e97d65f86c019c88947b4ccb651a86"
+      },
+      "conclusion": "No additional fixed old-app-version refusal found in the inspected selected entry/helper. Dynamic report version, caller-supplied branding, extension version and versionless contracts are not treated as stale app guards."
+    }
+  ],
+  "oldEntryFlagScope": {
+    "gitArgs": [
+      "grep",
+      "-n",
+      "-E",
+      "--",
+      "--mouse-(656-parity|656-flash|636-smoke|smoke-write|smoke-read)",
+      "3cbb2db874c9126ab9ca4cdbd704128596871888",
+      "--",
+      "tools/*665*",
+      ".github/workflows/mouse-windows-ui65.yml"
+    ],
+    "result": "No literal matches in current tools/*665* or current65 workflow. This supports excluding generic legacy656 parity/flash,636smoke and generic smoke-write/read main entry flags; it does not prove arbitrary externally supplied flags impossible."
+  },
+  "reuse": {
+    "retainedProposalManifest": {
+      "path": "/tmp/mouse65-peer-retained-optins/manifest.json",
+      "bytes": 16442,
+      "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+    },
+    "allNineCommittedFilesMatchFrozenProposal": [
+      {
+        "path": "desktop/mouse-625-search-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 29304,
+        "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+      },
+      {
+        "path": "desktop/mouse-632-controls-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 8224,
+        "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+      },
+      {
+        "path": "desktop/mouse-633-context-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 20059,
+        "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+      },
+      {
+        "path": "desktop/mouse-634-chrome-reference.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 8747,
+        "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+      },
+      {
+        "path": "desktop/mouse-635-layout-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 16260,
+        "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+      },
+      {
+        "path": "desktop/mouse-635-library-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 26233,
+        "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+      },
+      {
+        "path": "desktop/mouse-637-library-actions-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 34272,
+        "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+      },
+      {
+        "path": "desktop/mouse-637-update-ui-smoke.cjs",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 18387,
+        "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+      },
+      {
+        "path": "tools/test_mouse665_windows_retained_dispatch.py",
+        "committedMatchesFrozenCandidate": true,
+        "bytes": 95728,
+        "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37"
+      }
+    ],
+    "prior641Review": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-source2-641-review.json",
+      "bytes": 23326,
+      "sha256": "ae536340e0003088d59872c2ea37af0f6dd0812e47eacc19ce61c1685f84cf8a"
+    },
+    "priorCa71DependencyReview": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-retained-ca71-dependency-review.json",
+      "bytes": 124712,
+      "sha256": "1ae70e4c31290a01cbd8701ad9f98b71efcc57086d48d09fe09bc36b34888522"
+    }
+  },
+  "knownExcludedIssue": {
+    "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+    "owner": "/root/release_audit",
+    "description": "Dedicated634 focus import of legacy palette is independently assigned; no duplicate review/patch/test of its correction here."
+  },
+  "newConfirmedBlockers": [],
+  "minimalPlan": "No additional version-guard patch justified by this bounded review. Preserve existing legacy defaults; coordinate the separate palette correction with its owner.",
+  "inputArtifacts": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-residual-version-scan.json",
+      "bytes": 80380,
+      "sha256": "a5d80bdde35e9f7afc48c3e484e8f9b804e027e5b4bf19759b00493c9297fce8"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse64-root/windows65-residual-version-import-map.json",
+      "bytes": 231263,
+      "sha256": "d7e400244256558f00f9b33e8f354f3071741f3348962fe1dcd0f640f6726348"
+    }
+  ],
+  "limits": [
+    "This is not complete runtime or native correctness and is not source acceptance.",
+    "The185-node graph includes inactive branches and imported pure exports; manual classification, not raw grep counts, establishes the reviewed route conclusions.",
+    "Dynamic nonliteral requires outside the explicitly reviewed main dispatch, supplied functions and build-generated native addons are not proved by the literal graph.",
+    "The40 unresolved literal requests are build-generated .node modules, not a claim of missing runtime binaries.",
+    "No complete second audit of every Python reader, all product behavior, geometry, palette or private/fullscreen semantics was performed.",
+    "Current live worktree has unrelated uncommitted owner changes. Conclusions bind immutable3cbb; they do not certify those evolving changes.",
+    "Known dedicated634 palette issue remains with its assigned author and is not hidden by the no-additional-blocker status."
+  ]
+}
