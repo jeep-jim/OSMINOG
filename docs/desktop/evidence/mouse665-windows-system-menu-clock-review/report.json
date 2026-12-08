@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "kind": "windows65-system-menu-clock-correction",
+  "frozenSource": "4d54b38506517aafc72b7f58bf38133cca8ff006",
+  "ownerHeadAtClosing": "346508bf8b83243cd68c75e65f84d9954227ed20",
+  "targets": [
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "before": {
+        "bytes": 8536,
+        "sha256": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947"
+      },
+      "candidate": {
+        "bytes": 8993,
+        "sha256": "4225bb839cf12c98ffe89318cbc04bcf12005281029d125cd4e4cf6f78c8f263"
+      },
+      "ownerAtClosing": {
+        "bytes": 8536,
+        "sha256": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "before": {
+        "bytes": 22622,
+        "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+      },
+      "candidate": {
+        "bytes": 22851,
+        "sha256": "d2a72b12e7895e5856f07a87f7b811c47402b8c41acb5f5ad76b3717e8bae4b2"
+      },
+      "ownerAtClosing": {
+        "bytes": 22622,
+        "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_system_menu_capture.py",
+      "before": {
+        "bytes": 23991,
+        "sha256": "1220b7345f5a7cdc1325061225a5c90942341559666280b9016166d77305867b"
+      },
+      "candidate": {
+        "bytes": 29159,
+        "sha256": "f26100f17c1b2265eab7000cf57dc7888020fe98c7fd082626ddd03b53e0021e"
+      },
+      "ownerAtClosing": {
+        "bytes": 23991,
+        "sha256": "1220b7345f5a7cdc1325061225a5c90942341559666280b9016166d77305867b"
+      }
+    }
+  ],
+  "patch": {
+    "bytes": 9665,
+    "sha256": "90cc401434ab65cfd2f1ea32a24a5ed26f4fe18515a31ebeaf6866a89c7915d2"
+  },
+  "definitionPreservation": {
+    "tools/mouse665-windows-capture-input-evidence.py": {
+      "changedExistingDefinitions": [
+        "verify_sequence"
+      ],
+      "addedDefinitions": [],
+      "preservedExistingDefinitions": 8
+    },
+    "tools/mouse665-windows-system-menu-capture-evidence.py": {
+      "changedExistingDefinitions": [
+        "verify_opening"
+      ],
+      "addedDefinitions": [],
+      "preservedExistingDefinitions": 10
+    },
+    "tools/test_mouse665_windows_system_menu_capture.py": {
+      "changedExistingDefinitions": [],
+      "addedDefinitions": [
+        "SystemMenuClockTests.test_one_millisecond_rounding_boundary_on_every_opener_phase",
+        "SystemMenuClockTests.test_two_milliseconds_and_noninteger_phase_stamps_are_refused",
+        "SystemMenuClockTests.test_space_post_to_native_entry_allows_only_one_millisecond",
+        "SystemMenuClockTests.test_native_entry_keeps_finite_monotonic_fraction_and_js_order",
+        "SystemMenuClockTests.test_python_js_and_acknowledgement_orders_remain_exact",
+        "SystemMenuClockTests.test_final_native_order_js_ack_and_original_lifetime_are_preserved"
+      ],
+      "preservedExistingDefinitions": 20
+    }
+  },
+  "allNonTargetCandidateInputsByteIdenticalToFrozenSource": true,
+  "allTargetLivePreimagesStillMatchFrozen": true,
+  "frozenInputCount": 66,
+  "inputInventoryTiming": "Closed byte inventory after execution; no independently sampled runtime before/after inventory is claimed.",
+  "problem": [
+    "Python rounded phase-after may be one millisecond above the later JS floor acknowledgement.",
+    "Python rounded Space postedAt may be one millisecond above the later native FILETIME menuBeganAt."
+  ],
+  "correction": [
+    "Only those two directed round-to-floor edges permit +1ms; Python/JS stamps remain strict integers; native menu-start retains finite monotonic fractions.",
+    "Python internal/interphase chronology, JS chronology, JS-to-Python acknowledgement and final Python chronology remain exact.",
+    "Native-to-JS menu-entry order remains exact; the 60000ms lifetime and all native/pixel/owner/receipt checks remain."
+  ],
+  "originalCounterexample": {
+    "execution": "counterexample-complete.execution.json",
+    "log": {
+      "bytes": 2002,
+      "sha256": "24473110080ce2f2205c9572ad88f122bbee81914afe77a30c1924e6f70870d9"
+    },
+    "results": "Unchanged original opening accepted; both valid +1ms examples rejected; both invalid +2ms examples rejected."
+  },
+  "candidateRun": {
+    "execution": "candidate-final.execution.json",
+    "log": {
+      "bytes": 2777,
+      "sha256": "c578a0d2e26a2b39fda5de250be8c074bae09853c35344af1fa1ef36e204a644"
+    },
+    "passed": 17,
+    "failed": 0,
+    "runtime": "Python 3.12.16",
+    "nativeExecuted": false
+  },
+  "preservedPreparationFailures": [
+    "First copy stopped because the unrelated live layout test changed while copying; partial copies retained.",
+    "First counterexample import failed because the initial closure missed the second literal load argument; original log/execution retained.",
+    "First candidate run passed15 and had2 import errors because Path.with_name dependency was missing; original log/execution retained.",
+    "Only immutable source dependencies were then added; no candidate code/test changed between15PASS+2ERROR and17PASS."
+  ],
+  "limitations": [
+    "Generated portable protocol receipts and PNGs; no Win32, native SDK or installed Windows invocation.",
+    "Native FILETIME behavior is source-bound arithmetic, not a native execution.",
+    "The related two-file layout clock patch remains a separate prerequisite; do not replace it.",
+    "All copied66 inputs are a conservative static literal closure, not a claim that every path executes."
+  ],
+  "ownerMutated": false,
+  "publicationAllowed": false
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/candidate/tools/test_mouse665_windows_system_menu_capture.py",
+    "-v"
+  ],
+  "pythonVersion": "3.12.16",
+  "startedAtEpochSeconds": 1796714768.3928196,
+  "elapsedSeconds": 0.16239690780639648,
+  "exitCode": 1,
+  "log": {
+    "bytes": 6569,
+    "sha256": "76c0530703aac32101c977d96de6ca148f26520f7e872fc42c19d62790b3ee29"
+  },
+  "nativeExecuted": false,
+  "ownerMutated": false
+}

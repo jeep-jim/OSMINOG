@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "kind": "independent-readonly-source15-windows-parity-review",
+  "reviewedAtUtc": "2026-12-08T07:29:34.863549+00:00",
+  "verdict": "SCOPED_PARITY_CONFIRMED_WITH_SEPARATE_SYSTEM_MENU_CLOCK_FOLLOWUP_PENDING",
+  "source": {
+    "repository": "/tmp/mouse65-windows-release",
+    "openingHead": "346508bf8b83243cd68c75e65f84d9954227ed20",
+    "closingHead": "346508bf8b83243cd68c75e65f84d9954227ed20",
+    "parent": "4d54b38506517aafc72b7f58bf38133cca8ff006",
+    "tree": "660d2c935ef3799e8e0d90c81820e32ab8b70568",
+    "snapshotTrackedFiles": 25,
+    "selectedPaths": 26,
+    "cleanOpening": true,
+    "cleanClosing": true,
+    "snapshotFilesEqualImmutableCommit": true,
+    "closingStable": true
+  },
+  "facts": [
+    {
+      "id": "clock2-adopted",
+      "status": "EXACT_CANDIDATE_ADOPTED",
+      "evidence": [
+        {
+          "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+          "bytes": 44698,
+          "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363",
+          "blob": "8746f65cb6ec353a36366c9621371762687d8fc4"
+        },
+        {
+          "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+          "bytes": 42343,
+          "sha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701",
+          "blob": "7e5910a2650edf607a607e93ae07fb2ef67a4368"
+        }
+      ],
+      "detail": "Owner committed 346508bf as sole child of4d54. Both full files equal the reviewed 41c6/7bf0 clock2 candidates. Earlier4d omission is superseded, not a current blocker. I did not execute or rely on owner followup logs."
+    },
+    {
+      "id": "capacity",
+      "status": "PRESENT",
+      "paths": [
+        "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+        "tools/mouse665-windows-room-capacity-evidence.py"
+      ],
+      "locations": [
+        "smoke:28-41",
+        "smoke:81-83",
+        "reader:194-201"
+      ],
+      "detail": "Owned cleanup tests browser.state().tabs, checks desktop/epoch and original IDs, and closes through normal mutateDesktopTabs. After deleting the owned twelfth tab, the fixture waits for its actual logical absence before the next open. Reader requires the exact removed ID across ids/main/placed/header/slots and preserves the remaining state. The entire index13 block equals Mac reference910753. Windows User32/native owner/PNG constraints remain in its dedicated paths; no Mac native-input substitution."
+    },
+    {
+      "id": "hints-lease",
+      "status": "PRESENT",
+      "paths": [
+        "desktop/mouse/browsing.js",
+        "desktop/mouse/mouse-613-ui.js",
+        "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+        "tools/mouse665-windows-capture-preservation-evidence.py"
+      ],
+      "locations": [
+        "browsing:142-162",
+        "mouse-613-ui:52",
+        "smoke:38-49,156-161",
+        "reader:60-79,258-259"
+      ],
+      "detail": "The exact77709 added guards occur in current code: active capture lease freezes hideHints, delayed/returned suggestions and blur cleanup. Windows fixture chooses an actual owned library query, types it, and waits for the matching rows; reader verifies query/focus/popover/visibility/ID/role/title/value rather than accepting a stale popup."
+    },
+    {
+      "id": "global-capture-menu",
+      "status": "PRESENT",
+      "paths": [
+        "desktop/mouse-global-capture.cjs"
+      ],
+      "locations": [
+        "51-59",
+        "99-115",
+        "121-161"
+      ],
+      "detail": "Exact guards from6a841, c0e28 and918c occur in current source: new menu after acquisition, new menu after rejected acquisition, and immediate owned-menu recheck before a Mac consent picker. Native failures retain the existing status channel, not a new modal. Windows keeps its own createWindowsCapturePriority adapter and legacyFrame screen acquisition branch. Static source observation only."
+    },
+    {
+      "id": "rect",
+      "status": "EXACT_MAC13_FILE",
+      "evidence": [
+        {
+          "path": "desktop/mouse-native/capture-priority-napi.h",
+          "bytes": 12850,
+          "sha256": "0a048866e3598382ed3ed9b902c986caf0ad927f86ae7ccc3800d5f77a1b0ff7",
+          "blob": "262a58d5e50a1cdeb7241a1f062b434615b64767"
+        }
+      ],
+      "detail": "Full12850-byte header equals421d27b5; all3 mouse_capture_priority::Rect qualifications are present."
+    },
+    {
+      "id": "palette",
+      "status": "EXACT_REVIEWED_FILES",
+      "evidence": [
+        {
+          "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+          "bytes": 20623,
+          "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653",
+          "blob": "42954ac8d0e1b48191fb39cbcf490aaa6b8f1aa7"
+        },
+        {
+          "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+          "bytes": 16186,
+          "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026",
+          "blob": "dc10f93f3cd29f341d1c0e25c1a671f02531458b"
+        }
+      ],
+      "detail": "Both final focused-palette files remain byte-exact to the previously reviewed26419/09a732 candidates. No start-page overwrite or new palette test run performed."
+    },
+    {
+      "id": "system-menu21",
+      "status": "EXISTING_PEER_LINKAGE_CONFIRMED_STATIC_INVENTORY",
+      "peerReport": {
+        "path": "/tmp/mouse65-peer-publisher-system-menu77/semantic-peer-report.json",
+        "bytes": 27604,
+        "sha256": "f0443b3338482263298be0a45afc96e637d6f338a5484961df1492e2121427a5"
+      },
+      "peerPins": {
+        "path": "/tmp/mouse65-peer-publisher-system-menu77/source-binding/pins.json",
+        "bytes": 1505,
+        "sha256": "c50112414040f9e0c81e132d49d23675556fa39c4e0c4d2aa279607f8eb043e2"
+      },
+      "sourceComparison": [
+        {
+          "path": "tools/mouse665-windows-owner-native.py",
+          "equalsPeerPinnedSource": true,
+          "sha256": "f17d16a2a8021bc3704455cba1007accf1f34fa27bfac9d5224f6027f5324e3b"
+        },
+        {
+          "path": "tools/mouse665-windows-owner-evidence.py",
+          "equalsPeerPinnedSource": true,
+          "sha256": "23d5afc95537f5715c9eb2644d75c928b032ee7d175ff68b84a7fdf90ce63dd9"
+        },
+        {
+          "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+          "equalsPeerPinnedSource": true,
+          "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+        },
+        {
+          "path": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+          "equalsPeerPinnedSource": true,
+          "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539"
+        }
+      ],
+      "trackedByActualCommonSourcePaths": [
+        {
+          "path": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+          "tracked": true
+        },
+        {
+          "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+          "tracked": true
+        },
+        {
+          "path": "tools/mouse665-windows-capture-input-evidence.py",
+          "tracked": true
+        },
+        {
+          "path": "tools/mouse665-windows-owner-native.py",
+          "tracked": true
+        },
+        {
+          "path": "tools/mouse665-windows-owner-evidence.py",
+          "tracked": true
+        },
+        {
+          "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+          "tracked": true
+        }
+      ],
+      "detail": "Reuse release_audit4d peer for actual21-file set/4positive3negative/failure, write-only owner invocation and replay in owner-native/owner-evidence. Its4 runtime pins equal this snapshot. Independently read common.source_paths175-187: all tracked desktop/tools are fingerprinted; the6 relevant producers/readers/runners are tracked and included. No duplicate native or semantic replay. Parent owns newly found clock precision corrections in reusable capture-input and SystemMenu readers; they are not part of adopted clock2 and remain a separate followup."
+    },
+    {
+      "id": "native-keychain",
+      "status": "MAC_PLATFORM_GUARD_CONFIRMED_NO_NEW_WINDOWS_PORT_CHANGE_IDENTIFIED",
+      "paths": [
+        "desktop/mouse-account-keychain.cjs",
+        "desktop/mouse-main.cjs"
+      ],
+      "locations": [
+        "keychain:19-34,49-50",
+        "main:43,88-95"
+      ],
+      "detail": "The native Keychain addon is loaded only for darwin; without it ready resolves false and available/remove retain darwin guards. Windows device/account secrets continue through Electron safeStorage. No exact new nativeKeychain source change was supplied or found in this bounded scope. This does not certify Windows safeStorage runtime or resolve Mac startup diagnosis; parent explicitly closed expansion of that investigation."
+    }
+  ],
+  "context": {
+    "mainSha": "412e68ad6829c5cf2ed031f5e32ef55fbe55f9d1",
+    "fullTask": {
+      "path": "/tmp/mouse65-peer-source15-parity/metadata/Task65.md",
+      "bytes": 91674,
+      "sha256": "8654df0b792663b4a84597f4dda11cf85d65c15a0106554ca23d490edd693746"
+    },
+    "roadmap": {
+      "path": "/tmp/mouse65-peer-source15-parity/metadata/MOUSE_BROWSER_ROADMAP.md",
+      "bytes": 7851,
+      "sha256": "bd8bd23e2c6f7a8f157d199b50bb27217666bae026d7c46a503ef56f7b86bc60"
+    },
+    "mainRef": {
+      "path": "/tmp/mouse65-peer-source15-parity/metadata/main-ref.json",
+      "bytes": 331,
+      "sha256": "3300126b92ab65e3bd14aad950b86b6b5fb41040b6647834c3c144c373646d13"
+    },
+    "taskFacts": "Source15 preparation and Mac14 failures are contextual statements in the exact fetched Task65. Mac native acceptance was not reverified. Source65 publication remains gated; no64 PASS is transferred."
+  },
+  "scopeBoundary": {
+    "sourceChangesMade": false,
+    "ownerWorktreeModified": false,
+    "testsRun": false,
+    "nativeExecuted": false,
+    "logsOrArchivesDownloaded": false,
+    "refsOrCIActivated": false,
+    "nativeAcceptanceClaimed": false,
+    "reads": "Bounded current source, immutable reference diffs and existing peer/source metadata. Original native logs and ZIPs were not fetched.",
+    "absentSelectedPath": {
+      "path": "tools/mouse665-room-capacity-evidence.py",
+      "meaning": "Generic Mac reader absent from live Windows owner tree. Not a selected Windows runtime dependency; exact immutable Mac reference910753 was read instead for block comparison. Dedicated Windows reader is present."
+    }
+  },
+  "artifacts": {
+    "snapshotManifest": {
+      "path": "/tmp/mouse65-peer-source15-parity/snapshot-manifest.json",
+      "bytes": 16930,
+      "sha256": "29dbb1ed44c720e8874026066aac764af0c4b4de6e15c8db5fe5292126c7f00d"
+    },
+    "comparisons": {
+      "path": "/tmp/mouse65-peer-source15-parity/reference-comparisons.json",
+      "bytes": 3409,
+      "sha256": "3dde6de0e3b973e037c97caa028fcf9e75ced4ce76f40e0579ae9d266c13fe64"
+    },
+    "closing": {
+      "path": "/tmp/mouse65-peer-source15-parity/closing.json",
+      "bytes": 5078,
+      "sha256": "a056e7aa2f64e60c374e082f58065598b7b42fa4942e7d9e928409d5fd33f0c5"
+    }
+  }
+}

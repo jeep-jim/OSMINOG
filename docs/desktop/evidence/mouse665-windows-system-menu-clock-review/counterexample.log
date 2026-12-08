@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/counterexample.py", line 18, in <module>
+    suite = load('test_mouse665_windows_system_menu_capture.py')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/counterexample.py", line 14, in load
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/test_mouse665_windows_system_menu_capture.py", line 19, in <module>
+    reader = load('mouse665-windows-system-menu-capture-evidence.py')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/test_mouse665_windows_system_menu_capture.py", line 15, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/mouse665-windows-system-menu-capture-evidence.py", line 14, in <module>
+    base = load('mouse665-windows-capture-evidence.py')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/mouse665-windows-system-menu-capture-evidence.py", line 10, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/mouse665-windows-capture-evidence.py", line 26, in <module>
+    pixels = load('mouse664_capture_pixels', 'mouse660-avatar-pixels.py')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/mouse665-windows-capture-evidence.py", line 22, in load
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/45f4a6378df3/mouse65-system-menu-clock/before/tools/mouse660-avatar-pixels.py'

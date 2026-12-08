@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "kind": "owner-adopted-equivalent-system-menu-clock-correction",
+  "head": "cf600e31089c30b4764c9b9587522799068bec47",
+  "runtimeFix": "f9c1dd015269c42b4b0203ed42460a45f8a75daa",
+  "files": [
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "bytes": 8995,
+      "sha256": "6ccd025f10e2c51552985bde70524e9e7b2bce7f50b83c87eda45c1e6e03141e",
+      "runtimeAstEquivalentToRootFinalProposal": true
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "bytes": 22852,
+      "sha256": "ed7e7d5caa86bbd95b3d2e5c31630fc43ff92b7785db0eec5f06c498216b2633",
+      "runtimeAstEquivalentToRootFinalProposal": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_system_menu_capture.py",
+      "bytes": 29493,
+      "sha256": "492dfafa42c5df3daf30c1dba6d994797a39dfda3a61ed1c166f1beb7d565da3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/adoption.json",
+      "bytes": 3585,
+      "sha256": "e76350c738290b09de83837797d09654a7dbe65c9eeac587763194a10212876f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/fix.patch",
+      "bytes": 10757,
+      "sha256": "6ea7542c13969f3520b48f4be157bf90c8195822ec59d7b5d5ba78d5cea9476c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/focused-tests.json",
+      "bytes": 523,
+      "sha256": "4e48547779fe90480a147be39442023101e889d64d2cad16983fe3c03d3217e1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/focused-tests.log",
+      "bytes": 2427,
+      "sha256": "d99a10869f023e7c4db125e897ca0640b70c34cd179da6a56feea7562290a219"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.json",
+      "bytes": 961,
+      "sha256": "6dd4ff282a72b2186df3064d7e5ad260a7c7df30caef159f0199f726a100ba3f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.log",
+      "bytes": 5163,
+      "sha256": "b699eab1d516b7660521f79e64a9ee8b59a60c801b53e8855d833a398f09ce0e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/receipt.json",
+      "bytes": 3529,
+      "sha256": "649dc134aeb6d1a57ac05d06331786c7346ef4e5d61d9f514b3b28cf621b0b26"
+    }
+  ],
+  "ownerWorkingStatusAtClosing": "",
+  "bothFullReaderModulesAstEquivalentToRootFinalProposal": true,
+  "testFilesDifferIntentionally": true,
+  "nextAction": "Preserve the owner runtime and its existing regression tests. Do not apply the root alternate candidate files.",
+  "rootMutatedOwner": false,
+  "rootRepeatedOwnerTests": false,
+  "nativeAcceptanceClaimed": false
+}

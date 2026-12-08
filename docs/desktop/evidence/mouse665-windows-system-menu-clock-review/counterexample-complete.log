@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "source": "4d54b38506517aafc72b7f58bf38133cca8ff006",
+  "nativeExecuted": false,
+  "actualReaderAndPythonDefaultClockExecuted": true,
+  "fixture": "original portable opening receipt; causal timestamps modeled",
+  "nativeClock": "exact source-bound FILETIME integer arithmetic, no native call",
+  "quantization": [
+    {
+      "earlierHundredNsAfterEpoch": 156000,
+      "laterHundredNsAfterEpoch": 157000,
+      "pythonRoundedMs": 16,
+      "sourceBoundNativeFloorMs": 15
+    },
+    {
+      "earlierHundredNsAfterEpoch": 246000,
+      "laterHundredNsAfterEpoch": 247000,
+      "pythonRoundedMs": 25,
+      "sourceBoundNativeFloorMs": 24
+    }
+  ],
+  "results": [
+    {
+      "edge": "unchanged-fixture",
+      "deltaMs": 0,
+      "actualReaderAccepted": true,
+      "actualError": null,
+      "orderedInstantsPermitQuantizationDifference": null
+    },
+    {
+      "edge": "phase-after-to-checked",
+      "deltaMs": 1,
+      "actualReaderAccepted": false,
+      "actualError": "Windows65 capture input: a next key was posted before Mouse acknowledged the prior phase",
+      "orderedInstantsPermitQuantizationDifference": true
+    },
+    {
+      "edge": "phase-after-to-checked",
+      "deltaMs": 2,
+      "actualReaderAccepted": false,
+      "actualError": "Windows65 capture input: a next key was posted before Mouse acknowledged the prior phase",
+      "orderedInstantsPermitQuantizationDifference": false
+    },
+    {
+      "edge": "space-post-to-menu-entry",
+      "deltaMs": 1,
+      "actualReaderAccepted": false,
+      "actualError": "Windows65 capture input: actual menu entry is not correlated with the posted Space key",
+      "orderedInstantsPermitQuantizationDifference": true
+    },
+    {
+      "edge": "space-post-to-menu-entry",
+      "deltaMs": 2,
+      "actualReaderAccepted": false,
+      "actualError": "Windows65 capture input: actual menu entry is not correlated with the posted Space key",
+      "orderedInstantsPermitQuantizationDifference": false
+    }
+  ]
+}

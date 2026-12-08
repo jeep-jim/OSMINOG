@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "base": "4d54b38506517aafc72b7f58bf38133cca8ff006",
+  "worktree": "/tmp/mouse65-windows-system-menu-clock",
+  "branch": "fix/mouse65-windows-system-menu-clock",
+  "files": [
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "before": {
+        "bytes": 8536,
+        "sha256": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947"
+      },
+      "after": {
+        "bytes": 8995,
+        "sha256": "6ccd025f10e2c51552985bde70524e9e7b2bce7f50b83c87eda45c1e6e03141e"
+      },
+      "changedFunctions": [
+        "verify_sequence"
+      ],
+      "unchangedFunctions": 8
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "before": {
+        "bytes": 22622,
+        "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+      },
+      "after": {
+        "bytes": 22852,
+        "sha256": "ed7e7d5caa86bbd95b3d2e5c31630fc43ff92b7785db0eec5f06c498216b2633"
+      },
+      "changedFunctions": [
+        "verify_opening"
+      ],
+      "unchangedFunctions": 10
+    },
+    {
+      "path": "tools/test_mouse665_windows_system_menu_capture.py",
+      "before": {
+        "bytes": 23991,
+        "sha256": "1220b7345f5a7cdc1325061225a5c90942341559666280b9016166d77305867b"
+      },
+      "after": {
+        "bytes": 29493,
+        "sha256": "492dfafa42c5df3daf30c1dba6d994797a39dfda3a61ed1c166f1beb7d565da3"
+      },
+      "oldMethodsUnchanged": 11,
+      "newMethods": 4
+    }
+  ],
+  "tests": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "tools/test_mouse665_windows_system_menu_capture.py",
+      "-v"
+    ],
+    "cwd": "/tmp/mouse65-windows-system-menu-clock",
+    "exitCode": 0,
+    "durationSeconds": 0.770021915435791,
+    "python": "3.12.16",
+    "nativeExecuted": false,
+    "log": {
+      "path": "/tmp/mouse65-system-menu-clock-proof-ardvmt_c/focused-tests.log",
+      "bytes": 2427,
+      "sha256": "d99a10869f023e7c4db125e897ca0640b70c34cd179da6a56feea7562290a219"
+    }
+  },
+  "originalNegative": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "tools/test_mouse665_windows_system_menu_capture.py",
+      "InputTests.test_round_to_floor_edges_allow_only_one_millisecond",
+      "InputTests.test_fractional_native_menu_begin_preserves_its_existing_contract",
+      "-v"
+    ],
+    "cwd": "/tmp/mouse65-windows-system-menu-clock",
+    "exitCode": 1,
+    "durationSeconds": 0.15230011940002441,
+    "expectedFailure": true,
+    "nativeExecuted": false,
+    "log": {
+      "path": "/tmp/mouse65-system-menu-clock-proof-ardvmt_c/original-reader-negative.log",
+      "bytes": 5163,
+      "sha256": "b699eab1d516b7660521f79e64a9ee8b59a60c801b53e8855d833a398f09ce0e"
+    },
+    "readerSha256": {
+      "mouse665-windows-capture-input-evidence.py": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947",
+      "mouse665-windows-system-menu-capture-evidence.py": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+    }
+  },
+  "patch": {
+    "bytes": 10757,
+    "sha256": "6ea7542c13969f3520b48f4be157bf90c8195822ec59d7b5d5ba78d5cea9476c"
+  },
+  "nativeExecuted": false,
+  "remoteActions": false,
+  "scope": "Only Python rounded after.at to JS checkedAt and Python rounded Space postedAt to native menuBeganAt; other clock direction and original raw/native/pixel/lifetime gates preserved.",
+  "commit": "f3c789d5346e0a98993909726cefb97abeea52f7",
+  "clean": true
+}

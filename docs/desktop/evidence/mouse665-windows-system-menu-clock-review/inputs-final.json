@@ -1,0 +1,750 @@
+{
+  "schema": 1,
+  "kind": "system-menu-clock-frozen-inputs",
+  "owner": "/tmp/mouse65-windows-release",
+  "head": "4d54b38506517aafc72b7f58bf38133cca8ff006",
+  "targetPaths": [
+    "tools/mouse665-windows-capture-input-evidence.py",
+    "tools/mouse665-windows-system-menu-capture-evidence.py",
+    "tools/test_mouse665_windows_system_menu_capture.py"
+  ],
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "bytes": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "bytes": 16892,
+      "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "bytes": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-631-acceptance.py",
+      "bytes": 43714,
+      "sha256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-637-baseline-performance.py",
+      "bytes": 11111,
+      "sha256": "a42fe25206e59953e63459dd329aaf5b256b72e060095a18a1ca709d244b014a",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-637-test-keychain.py",
+      "bytes": 12589,
+      "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-637-update-button.py",
+      "bytes": 26310,
+      "sha256": "f7528bc911eaf62f7cd430e6ae94a35a1c573c598f70b0617278076ca7b4a52d",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-637-update-window.py",
+      "bytes": 50899,
+      "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-637-upgrade.py",
+      "bytes": 18023,
+      "sha256": "b52ba4a70d7dea2dc2764e4b7b7843b9f0d593f2d2cc2a106ad5d33c849a2380",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-638-acceptance.py",
+      "bytes": 41108,
+      "sha256": "8b89a0236fc04dd44d9c75043f781331eda100b3e9ca2af0068deaef5ba64335",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-638-feedback-run.py",
+      "bytes": 6828,
+      "sha256": "82d013996c0c683b9e42a1a57119f80b043ec5811deaa3916ac0e9b13d41df94",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-639-acceptance.py",
+      "bytes": 33903,
+      "sha256": "264a025c7a905055a088301fb6722e7d419053b602ad5103d96a491740f9643e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-639-adblock-run.py",
+      "bytes": 10516,
+      "sha256": "37b18e1be6b803a8c5d588015cc00fd943514369f9e99a648050d8368c47b98a",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-640-settings-acceptance.py",
+      "bytes": 15674,
+      "sha256": "6d29df47a5f3620751dd619cb470b1d257e8397889a142fb5c4514e0fe794919",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-641-workspace-acceptance.py",
+      "bytes": 60962,
+      "sha256": "7475d83c973821c84688d5a136d6989b7dfbeaf22a5db7d36a9dd0356292dd8b",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-641-workspace-run.py",
+      "bytes": 11497,
+      "sha256": "2e4d2fcd845607d04ea6665ad7185b504bb178401549be633fce18bd5590aed1",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-642-controls-acceptance.py",
+      "bytes": 33221,
+      "sha256": "e411d05b362dc20e3675d8fdda3cff5d094c74c9627937121f71ee1c07bea3f5",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-642-controls-run.py",
+      "bytes": 7635,
+      "sha256": "9bdbf47dfd8aa251145210656a95881ef8cd74ba01d4c28f12ff23efced4a2b2",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-linux-verify.py",
+      "bytes": 21593,
+      "sha256": "c17b8282db3c0dfcd7745463eb1680d98b4e2e866bcdf2d856c868ff1ca81c3b",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse-windows-verify.py",
+      "bytes": 63359,
+      "sha256": "5f2acd1c6f11d91236286561cb3e6f841100059faaa7f08035087071af086312",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-display-evidence.py",
+      "bytes": 5464,
+      "sha256": "13317c35dded039f6b5133055acec3cc8beb191fbabf2e79b4fb0418d53d222e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-fixture.py",
+      "bytes": 1309,
+      "sha256": "1b63fcf7eddd2856f19ab3b784db99d7e55a91f551254c445a86d0bf08bd17f8",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-631-acceptance.py",
+      "bytes": 43714,
+      "sha256": "7b1192587371728e8a1273b25dfbb52055a9d3a7d469f611bc2ee1081739d953",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-637-baseline-performance.py",
+      "bytes": 11164,
+      "sha256": "6bd95eb70cc845e6278967868beadb86ee66b943c968170d3daca650076e6df3",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-638-acceptance.py",
+      "bytes": 41132,
+      "sha256": "dbaae25ebb87a3ab5c6c7cf51c01314b5be499460165b6781149f30517c87967",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-638-feedback-run.py",
+      "bytes": 6840,
+      "sha256": "4feabfcbc03f0da0ad20ae57fae1cf3a63495d6d5a6652c1d607e2f86bb9c350",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-639-acceptance.py",
+      "bytes": 33930,
+      "sha256": "a1c44d3b9dd414e1f650d183e5c57e98ebe335a2c160acfb91365946e88d1e6f",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-639-adblock-run.py",
+      "bytes": 10528,
+      "sha256": "98c23a743c119d21a45089b4f466c5df08ecc8be91c4e366fcad666027978f09",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-640-settings-acceptance.py",
+      "bytes": 15697,
+      "sha256": "22451a33592d91a8b5b627dec3aa4e1de557cb6e635601388f9706910376b441",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-641-workspace-acceptance.py",
+      "bytes": 61000,
+      "sha256": "ad3ddd4b0eb99961d77a832881e607019e27f452d76f94a34965edd41abf83e8",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-641-workspace-run.py",
+      "bytes": 11509,
+      "sha256": "35cb483e1f36ef225595658da9c0d1aae34baae9e5e86bad24270c7f7ff8b0d4",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-642-controls-acceptance.py",
+      "bytes": 33233,
+      "sha256": "3dd7cd290c839f583cd55abfba21c1cf900d95104a1af71424be1fd0a1dea005",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-retained-642-controls-run.py",
+      "bytes": 7647,
+      "sha256": "14d15c0565ff039aa0c53ca1a76750a2c76e781b06b4f1ae77f2e29d0317cea8",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-update-button.py",
+      "bytes": 27346,
+      "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-upgrade.py",
+      "bytes": 18913,
+      "sha256": "b99744e4ec67f14d4da7031e8de79aa4ce8e49ecbe735bc9143321716b689566",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse656-windows-verify.py",
+      "bytes": 72913,
+      "sha256": "21af203b99e89ff39ce9facb126499650e0dea68f39f591af75f5cb98fc2d358",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse660-avatar-pixels.py",
+      "bytes": 12292,
+      "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse662-macos-native.py",
+      "bytes": 114789,
+      "sha256": "afe0b3d3104a041efc45420dd359d94c96647bfeaa080110456f5ed0318e3711",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "bytes": 8536,
+      "sha256": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "bytes": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "bytes": 27324,
+      "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-display-evidence.py",
+      "bytes": 5464,
+      "sha256": "fb221d8f3781721b411f19742109efab7d52f38472c4c5d2bd991843e6c4f51e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-fixture.py",
+      "bytes": 1386,
+      "sha256": "c92d6f3d8d9647323553fc1c6122eff9d640062a735f5e90922b9c85daffcec4",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-legacy-observer.py",
+      "bytes": 14613,
+      "sha256": "772e4fdf37a6a30ed561386bb6510e9a749b1d61144e9912818833d2496dec84",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "bytes": 44003,
+      "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+      "liveEqualsFrozenAtClosing": false
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "bytes": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "bytes": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-637-baseline-performance.py",
+      "bytes": 11346,
+      "sha256": "862b10d372bba5b4540be8360f7ac765044dd37ad342415587e9a11b55196419",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-acceptance.py",
+      "bytes": 41321,
+      "sha256": "542cc8aaeb6426f5c01cd0881fd273fe8cced7edc68ed06b3dd31306e819bfcf",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-feedback-run.py",
+      "bytes": 6848,
+      "sha256": "47516761ef95490bcf5d04d54ac7f0d82cf8e42cef2915280e31d62060423c6c",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-acceptance.py",
+      "bytes": 33938,
+      "sha256": "0f34f9b9c91e0d21be7e8f233fa468aaec5981c71764f0cefd71b4ca2617020e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-adblock-run.py",
+      "bytes": 10536,
+      "sha256": "caa3dc836f7d96c47aab6bb7b330f89b10fe57dd2a7814af0a5a8d27504854ce",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-640-settings-acceptance.py",
+      "bytes": 16526,
+      "sha256": "de54e335bb16074931df7f4a193fdad5a5e80793ac0cae77326a5515f1235e9b",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "bytes": 71293,
+      "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-run.py",
+      "bytes": 11517,
+      "sha256": "3fc99b10ce04c4940c536df16658ac84190321829b79a553cd9e1686677a6e14",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-controls-acceptance.py",
+      "bytes": 33241,
+      "sha256": "3ced39292ce8a790e2cd46e6acbaa5fac676b3106000db94dff45c6872cd2119",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-controls-run.py",
+      "bytes": 7655,
+      "sha256": "089dd4bf40c60e3045fedc7b3e72e0968980d9e9adda6307272cf92a8f525a8e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "bytes": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-room-capacity-evidence.py",
+      "bytes": 22816,
+      "sha256": "d6d119fb48b4b8c83d1b1c2d327c93d0f39e0d22031a7f697f46c24a27ee57ff",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "bytes": 22622,
+      "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-source.py",
+      "bytes": 13247,
+      "sha256": "b24e30c860a345825b281daa4a23faac2698a3ed05993f87e4d740e3bc1fd9a9",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade.py",
+      "bytes": 13808,
+      "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+      "liveEqualsFrozenAtClosing": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "bytes": 36324,
+      "sha256": "e8cc64aca6376d3ad8c17fbe3b689ff1b945f71af36d32a386cae09b96bb9864",
+      "liveEqualsFrozenAtClosing": false
+    },
+    {
+      "path": "tools/test_mouse665_windows_system_menu_capture.py",
+      "bytes": 23991,
+      "sha256": "1220b7345f5a7cdc1325061225a5c90942341559666280b9016166d77305867b",
+      "liveEqualsFrozenAtClosing": true
+    }
+  ],
+  "allFrozenFilesReadFromImmutableHead": true,
+  "allTargetPreimagesStillMatchLive": true,
+  "firstFreeze": {
+    "success": false,
+    "reason": "Working-copy layout test changed during copy before any runtime execution.",
+    "failedPath": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+    "partialCopiesPreserved": true
+  },
+  "nativeExecuted": false,
+  "ownerMutated": false,
+  "dependencyRecovery": {
+    "firstInvocation": "counterexample.execution.json",
+    "firstLog": "counterexample.log",
+    "cause": "Initial static import closure missed load(name, filename) second arguments.",
+    "productCodeFailure": false,
+    "addedFiles": [
+      {
+        "path": "tools/mouse660-avatar-pixels.py",
+        "bytes": 12292,
+        "sha256": "e51c461f76eb5a1b2850f9d363a45564c46f4c8af9155899ec6051d53c9ea857",
+        "liveEqualsFrozenAtClosing": true
+      }
+    ],
+    "originalInputsChanged": false
+  },
+  "wholeFixtureDependencyRecovery": {
+    "firstInvocation": "candidate.execution.json",
+    "firstLog": "candidate.log",
+    "cause": "Original PNG helper imports its reader through Path.with_name rather than load().",
+    "productCodeFailure": false,
+    "addedFiles": [
+      {
+        "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+        "bytes": 44003,
+        "sha256": "d0c25ea9b8b7ede1925764b12949a0d04fe7647fc2d39447e110f8360a9a210a",
+        "liveEqualsFrozenAtClosing": false
+      },
+      {
+        "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+        "bytes": 27324,
+        "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-owner-pixels.py",
+        "bytes": 10762,
+        "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-631-acceptance.py",
+        "bytes": 44788,
+        "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-638-feedback-run.py",
+        "bytes": 6848,
+        "sha256": "47516761ef95490bcf5d04d54ac7f0d82cf8e42cef2915280e31d62060423c6c",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-639-adblock-run.py",
+        "bytes": 10536,
+        "sha256": "caa3dc836f7d96c47aab6bb7b330f89b10fe57dd2a7814af0a5a8d27504854ce",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-641-workspace-run.py",
+        "bytes": 11517,
+        "sha256": "3fc99b10ce04c4940c536df16658ac84190321829b79a553cd9e1686677a6e14",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-642-controls-run.py",
+        "bytes": 7655,
+        "sha256": "089dd4bf40c60e3045fedc7b3e72e0968980d9e9adda6307272cf92a8f525a8e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-640-settings-acceptance.py",
+        "bytes": 16526,
+        "sha256": "de54e335bb16074931df7f4a193fdad5a5e80793ac0cae77326a5515f1235e9b",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-display-evidence.py",
+        "bytes": 5464,
+        "sha256": "fb221d8f3781721b411f19742109efab7d52f38472c4c5d2bd991843e6c4f51e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-legacy-observer.py",
+        "bytes": 14613,
+        "sha256": "772e4fdf37a6a30ed561386bb6510e9a749b1d61144e9912818833d2496dec84",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-637-baseline-performance.py",
+        "bytes": 11346,
+        "sha256": "862b10d372bba5b4540be8360f7ac765044dd37ad342415587e9a11b55196419",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-upgrade.py",
+        "bytes": 13808,
+        "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-637-upgrade.py",
+        "bytes": 18023,
+        "sha256": "b52ba4a70d7dea2dc2764e4b7b7843b9f0d593f2d2cc2a106ad5d33c849a2380",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-windows-verify.py",
+        "bytes": 63359,
+        "sha256": "5f2acd1c6f11d91236286561cb3e6f841100059faaa7f08035087071af086312",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-linux-verify.py",
+        "bytes": 21593,
+        "sha256": "c17b8282db3c0dfcd7745463eb1680d98b4e2e866bcdf2d856c868ff1ca81c3b",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-639-adblock-run.py",
+        "bytes": 10516,
+        "sha256": "37b18e1be6b803a8c5d588015cc00fd943514369f9e99a648050d8368c47b98a",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-641-workspace-run.py",
+        "bytes": 11497,
+        "sha256": "2e4d2fcd845607d04ea6665ad7185b504bb178401549be633fce18bd5590aed1",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-642-controls-run.py",
+        "bytes": 7635,
+        "sha256": "9bdbf47dfd8aa251145210656a95881ef8cd74ba01d4c28f12ff23efced4a2b2",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-640-settings-acceptance.py",
+        "bytes": 15674,
+        "sha256": "6d29df47a5f3620751dd619cb470b1d257e8397889a142fb5c4514e0fe794919",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-638-feedback-run.py",
+        "bytes": 6828,
+        "sha256": "82d013996c0c683b9e42a1a57119f80b043ec5811deaa3916ac0e9b13d41df94",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-637-baseline-performance.py",
+        "bytes": 11111,
+        "sha256": "a42fe25206e59953e63459dd329aaf5b256b72e060095a18a1ca709d244b014a",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-637-update-button.py",
+        "bytes": 26310,
+        "sha256": "f7528bc911eaf62f7cd430e6ae94a35a1c573c598f70b0617278076ca7b4a52d",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-631-acceptance.py",
+        "bytes": 43714,
+        "sha256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-637-test-keychain.py",
+        "bytes": 12589,
+        "sha256": "e82bc070170c2c9d18a6290e2045cfc2fc65a636e7f43e6bacd4eaf379ea947e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-637-update-window.py",
+        "bytes": 50899,
+        "sha256": "e224e5730cf7043e350959ad3cc377e54f100ebc1645b44176ce9de34c468667",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-641-workspace-acceptance.py",
+        "bytes": 60962,
+        "sha256": "7475d83c973821c84688d5a136d6989b7dfbeaf22a5db7d36a9dd0356292dd8b",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-642-controls-acceptance.py",
+        "bytes": 33221,
+        "sha256": "e411d05b362dc20e3675d8fdda3cff5d094c74c9627937121f71ee1c07bea3f5",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-639-acceptance.py",
+        "bytes": 33903,
+        "sha256": "264a025c7a905055a088301fb6722e7d419053b602ad5103d96a491740f9643e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse-638-acceptance.py",
+        "bytes": 41108,
+        "sha256": "8b89a0236fc04dd44d9c75043f781331eda100b3e9ca2af0068deaef5ba64335",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-upgrade.py",
+        "bytes": 18913,
+        "sha256": "b99744e4ec67f14d4da7031e8de79aa4ce8e49ecbe735bc9143321716b689566",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-windows-verify.py",
+        "bytes": 72913,
+        "sha256": "21af203b99e89ff39ce9facb126499650e0dea68f39f591af75f5cb98fc2d358",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-fixture.py",
+        "bytes": 1309,
+        "sha256": "1b63fcf7eddd2856f19ab3b784db99d7e55a91f551254c445a86d0bf08bd17f8",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-638-feedback-run.py",
+        "bytes": 6840,
+        "sha256": "4feabfcbc03f0da0ad20ae57fae1cf3a63495d6d5a6652c1d607e2f86bb9c350",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-639-adblock-run.py",
+        "bytes": 10528,
+        "sha256": "98c23a743c119d21a45089b4f466c5df08ecc8be91c4e366fcad666027978f09",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-641-workspace-run.py",
+        "bytes": 11509,
+        "sha256": "35cb483e1f36ef225595658da9c0d1aae34baae9e5e86bad24270c7f7ff8b0d4",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-642-controls-run.py",
+        "bytes": 7647,
+        "sha256": "14d15c0565ff039aa0c53ca1a76750a2c76e781b06b4f1ae77f2e29d0317cea8",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-640-settings-acceptance.py",
+        "bytes": 15697,
+        "sha256": "22451a33592d91a8b5b627dec3aa4e1de557cb6e635601388f9706910376b441",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-display-evidence.py",
+        "bytes": 5464,
+        "sha256": "13317c35dded039f6b5133055acec3cc8beb191fbabf2e79b4fb0418d53d222e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-637-baseline-performance.py",
+        "bytes": 11164,
+        "sha256": "6bd95eb70cc845e6278967868beadb86ee66b943c968170d3daca650076e6df3",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-update-button.py",
+        "bytes": 27346,
+        "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-631-acceptance.py",
+        "bytes": 43714,
+        "sha256": "7b1192587371728e8a1273b25dfbb52055a9d3a7d469f611bc2ee1081739d953",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-641-workspace-acceptance.py",
+        "bytes": 61000,
+        "sha256": "ad3ddd4b0eb99961d77a832881e607019e27f452d76f94a34965edd41abf83e8",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-642-controls-acceptance.py",
+        "bytes": 33233,
+        "sha256": "3dd7cd290c839f583cd55abfba21c1cf900d95104a1af71424be1fd0a1dea005",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-639-acceptance.py",
+        "bytes": 33930,
+        "sha256": "a1c44d3b9dd414e1f650d183e5c57e98ebe335a2c160acfb91365946e88d1e6f",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse656-retained-638-acceptance.py",
+        "bytes": 41132,
+        "sha256": "dbaae25ebb87a3ab5c6c7cf51c01314b5be499460165b6781149f30517c87967",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+        "bytes": 71293,
+        "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-room-capacity-evidence.py",
+        "bytes": 22816,
+        "sha256": "d6d119fb48b4b8c83d1b1c2d327c93d0f39e0d22031a7f697f46c24a27ee57ff",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-642-controls-acceptance.py",
+        "bytes": 33241,
+        "sha256": "3ced39292ce8a790e2cd46e6acbaa5fac676b3106000db94dff45c6872cd2119",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-639-acceptance.py",
+        "bytes": 33938,
+        "sha256": "0f34f9b9c91e0d21be7e8f233fa468aaec5981c71764f0cefd71b4ca2617020e",
+        "liveEqualsFrozenAtClosing": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-638-acceptance.py",
+        "bytes": 41321,
+        "sha256": "542cc8aaeb6426f5c01cd0881fd273fe8cced7edc68ed06b3dd31306e819bfcf",
+        "liveEqualsFrozenAtClosing": true
+      }
+    ],
+    "candidateFilesChanged": false,
+    "firstInvocationResult": "15 PASS, 2 import ERROR; all original bytes preserved"
+  }
+}

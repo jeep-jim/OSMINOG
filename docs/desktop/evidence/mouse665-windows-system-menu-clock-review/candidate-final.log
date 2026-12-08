@@ -1,0 +1,22 @@
+test_frame_exists_before_owned_cancel_and_actual_exit (__main__.CompletionTests.test_frame_exists_before_owned_cancel_and_actual_exit) ... ok
+test_rejects_early_exit_stale_serial_and_integer_aliases (__main__.CompletionTests.test_rejects_early_exit_stale_serial_and_integer_aliases) ... ok
+test_actual_alt_space_order_has_ack_before_each_next_phase (__main__.InputTests.test_actual_alt_space_order_has_ack_before_each_next_phase) ... ok
+test_opening_rejects_collapsed_keys_wrong_lifetime_or_fabricated_bar (__main__.InputTests.test_opening_rejects_collapsed_keys_wrong_lifetime_or_fabricated_bar) ... ok
+test_original_stdout_final_ack_and_exact_application_flags_are_required (__main__.InputTests.test_original_stdout_final_ack_and_exact_application_flags_are_required) ... ok
+test_registered_staggered_orders_and_all_ordinary_alt_cases (__main__.InputTests.test_registered_staggered_orders_and_all_ordinary_alt_cases) ... ok
+test_exact_hmenu_popup_and_z_order_observation (__main__.SourceTests.test_exact_hmenu_popup_and_z_order_observation) ... ok
+test_original_menu_pixels_reject_early_dismissal_and_one_changed_pixel (__main__.SourceTests.test_original_menu_pixels_reject_early_dismissal_and_one_changed_pixel) ... ok
+test_refuses_foreign_menu_aliases_occlusion_and_outside_input (__main__.SourceTests.test_refuses_foreign_menu_aliases_occlusion_and_outside_input) ... ok
+test_final_native_order_js_ack_and_original_lifetime_are_preserved (__main__.SystemMenuClockTests.test_final_native_order_js_ack_and_original_lifetime_are_preserved) ... ok
+test_native_entry_keeps_finite_monotonic_fraction_and_js_order (__main__.SystemMenuClockTests.test_native_entry_keeps_finite_monotonic_fraction_and_js_order) ... ok
+test_one_millisecond_rounding_boundary_on_every_opener_phase (__main__.SystemMenuClockTests.test_one_millisecond_rounding_boundary_on_every_opener_phase) ... ok
+test_python_js_and_acknowledgement_orders_remain_exact (__main__.SystemMenuClockTests.test_python_js_and_acknowledgement_orders_remain_exact) ... ok
+test_space_post_to_native_entry_allows_only_one_millisecond (__main__.SystemMenuClockTests.test_space_post_to_native_entry_allows_only_one_millisecond) ... ok
+test_two_milliseconds_and_noninteger_phase_stamps_are_refused (__main__.SystemMenuClockTests.test_two_milliseconds_and_noninteger_phase_stamps_are_refused) ... ok
+test_complete_original_packets_and_bgra_raster_hashes_are_read (__main__.WholeSystemMenuTests.test_complete_original_packets_and_bgra_raster_hashes_are_read) ... ok
+test_nested_owner_mismatch_and_changed_original_png_are_refused (__main__.WholeSystemMenuTests.test_nested_owner_mismatch_and_changed_original_png_are_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.491s
+
+OK

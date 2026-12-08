@@ -1,0 +1,40 @@
+{
+  "status": "SUPERSEDED: peer found native menuBeganAt can legitimately be fractional; added integer gate must be removed",
+  "files": [
+    {
+      "path": "report.json",
+      "bytes": 5591,
+      "sha256": "0a346cdf334759651e7660d7886eefe0653e88216c560051985456f7a70198e9"
+    },
+    {
+      "path": "candidate.patch",
+      "bytes": 9555,
+      "sha256": "bc32fb596f3ead578055410e563f2083e955416013b6d5146960fdb82b3d7272"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4713,
+      "sha256": "2b91dc50c089da8e4069119d6fc97e375c6d2e15db7ae2e6a37ee3994a25ed51"
+    },
+    {
+      "path": "finalize_review.py",
+      "bytes": 5655,
+      "sha256": "60ffc07c4c1ae712f4e250db17accf903712d335d384d2230111b06a83f26c5e"
+    },
+    {
+      "path": "candidate/tools/mouse665-windows-capture-input-evidence.py",
+      "bytes": 8993,
+      "sha256": "4225bb839cf12c98ffe89318cbc04bcf12005281029d125cd4e4cf6f78c8f263"
+    },
+    {
+      "path": "candidate/tools/mouse665-windows-system-menu-capture-evidence.py",
+      "bytes": 22910,
+      "sha256": "f5004941fbb05a138f250e130b93946667e352bbdd534839333a2ea3bf96aed7"
+    },
+    {
+      "path": "candidate/tools/test_mouse665_windows_system_menu_capture.py",
+      "bytes": 28993,
+      "sha256": "4b05f3109dd791c38ce047a3bc29fb212c2fd7fe6a7b01bbc7e13c4886932039"
+    }
+  ]
+}

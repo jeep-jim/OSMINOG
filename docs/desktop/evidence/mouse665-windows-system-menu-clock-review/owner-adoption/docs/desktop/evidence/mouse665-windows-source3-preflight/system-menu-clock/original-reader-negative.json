@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "tools/test_mouse665_windows_system_menu_capture.py",
+    "InputTests.test_round_to_floor_edges_allow_only_one_millisecond",
+    "InputTests.test_fractional_native_menu_begin_preserves_its_existing_contract",
+    "-v"
+  ],
+  "cwd": "/tmp/mouse65-windows-system-menu-clock",
+  "exitCode": 1,
+  "durationSeconds": 0.15230011940002441,
+  "expectedFailure": true,
+  "nativeExecuted": false,
+  "log": {
+    "path": "/tmp/mouse65-system-menu-clock-proof-ardvmt_c/original-reader-negative.log",
+    "bytes": 5163,
+    "sha256": "b699eab1d516b7660521f79e64a9ee8b59a60c801b53e8855d833a398f09ce0e"
+  },
+  "readerSha256": {
+    "mouse665-windows-capture-input-evidence.py": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947",
+    "mouse665-windows-system-menu-capture-evidence.py": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+  }
+}

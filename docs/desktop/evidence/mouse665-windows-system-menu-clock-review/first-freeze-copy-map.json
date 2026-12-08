@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "failure": "Live unrelated layout test changed during first freeze before any runtime.",
+  "originalFailure": "AssertionError: tools/test_mouse665_windows_native_menu_capture_evidence.py",
+  "files": [
+    {
+      "originalPartialPath": "before/desktop/mouse-665-windows-capture-input.cjs",
+      "preservedAt": "before/desktop/mouse-665-windows-capture-input.cjs",
+      "bytes": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c"
+    },
+    {
+      "originalPartialPath": "before/desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "preservedAt": "before/desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "bytes": 16892,
+      "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539"
+    },
+    {
+      "originalPartialPath": "before/desktop/mouse-native/capture-priority-windows.cc",
+      "preservedAt": "before/desktop/mouse-native/capture-priority-windows.cc",
+      "bytes": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse662-macos-native.py",
+      "preservedAt": "before/tools/mouse662-macos-native.py",
+      "bytes": 114789,
+      "sha256": "afe0b3d3104a041efc45420dd359d94c96647bfeaa080110456f5ed0318e3711"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-capture-evidence.py",
+      "preservedAt": "before/tools/mouse665-windows-capture-evidence.py",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-capture-input-evidence.py",
+      "preservedAt": "before/tools/mouse665-windows-capture-input-evidence.py",
+      "bytes": 8536,
+      "sha256": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-capture-input.py",
+      "preservedAt": "before/tools/mouse665-windows-capture-input.py",
+      "bytes": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-common.py",
+      "preservedAt": "before/tools/mouse665-windows-common.py",
+      "bytes": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-fixture.py",
+      "preservedAt": "before/tools/mouse665-windows-fixture.py",
+      "bytes": 1386,
+      "sha256": "c92d6f3d8d9647323553fc1c6122eff9d640062a735f5e90922b9c85daffcec4"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-retained.py",
+      "preservedAt": "before/tools/mouse665-windows-retained.py",
+      "bytes": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-system-menu-capture-evidence.py",
+      "preservedAt": "before/tools/mouse665-windows-system-menu-capture-evidence.py",
+      "bytes": 22622,
+      "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+    },
+    {
+      "originalPartialPath": "before/tools/mouse665-windows-system-menu-source.py",
+      "preservedAt": "before/tools/mouse665-windows-system-menu-source.py",
+      "bytes": 13247,
+      "sha256": "b24e30c860a345825b281daa4a23faac2698a3ed05993f87e4d740e3bc1fd9a9"
+    },
+    {
+      "originalPartialPath": "candidate/desktop/mouse-665-windows-capture-input.cjs",
+      "preservedAt": "before/desktop/mouse-665-windows-capture-input.cjs",
+      "bytes": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c"
+    },
+    {
+      "originalPartialPath": "candidate/desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "preservedAt": "before/desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "bytes": 16892,
+      "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539"
+    },
+    {
+      "originalPartialPath": "candidate/desktop/mouse-native/capture-priority-windows.cc",
+      "preservedAt": "before/desktop/mouse-native/capture-priority-windows.cc",
+      "bytes": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse662-macos-native.py",
+      "preservedAt": "before/tools/mouse662-macos-native.py",
+      "bytes": 114789,
+      "sha256": "afe0b3d3104a041efc45420dd359d94c96647bfeaa080110456f5ed0318e3711"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-capture-evidence.py",
+      "preservedAt": "before/tools/mouse665-windows-capture-evidence.py",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-capture-input-evidence.py",
+      "preservedAt": "before/tools/mouse665-windows-capture-input-evidence.py",
+      "bytes": 8536,
+      "sha256": "53cd57d40e7b907d351a1447cab252b9ff402ec8dc42b2e8daec6089cea20947"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-capture-input.py",
+      "preservedAt": "before/tools/mouse665-windows-capture-input.py",
+      "bytes": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-common.py",
+      "preservedAt": "before/tools/mouse665-windows-common.py",
+      "bytes": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-fixture.py",
+      "preservedAt": "before/tools/mouse665-windows-fixture.py",
+      "bytes": 1386,
+      "sha256": "c92d6f3d8d9647323553fc1c6122eff9d640062a735f5e90922b9c85daffcec4"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-retained.py",
+      "preservedAt": "before/tools/mouse665-windows-retained.py",
+      "bytes": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-system-menu-capture-evidence.py",
+      "preservedAt": "before/tools/mouse665-windows-system-menu-capture-evidence.py",
+      "bytes": 22622,
+      "sha256": "7a5ae032df9a758216a851467bc3fa6ffb7e11614d3c6e0a68619dc7a245ecf4"
+    },
+    {
+      "originalPartialPath": "candidate/tools/mouse665-windows-system-menu-source.py",
+      "preservedAt": "before/tools/mouse665-windows-system-menu-source.py",
+      "bytes": 13247,
+      "sha256": "b24e30c860a345825b281daa4a23faac2698a3ed05993f87e4d740e3bc1fd9a9"
+    }
+  ]
+}
