@@ -8,7 +8,7 @@ Mac65 Source16 a72dcbd3/[48023281778/1](https://github.com/jeep-jim/OSMINOG/acti
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows65: header100/20 UI исправлены; перенос температур и native proof в работе. [Подготовка и проверки](docs/desktop/2026-12-07-windows64-parity.md). Win56; NOT_READY.
+Windows65: темы и блокнот перенесены; проверка56→65/native. [Статус](docs/desktop/2026-12-07-windows64-parity.md). Win56; NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
