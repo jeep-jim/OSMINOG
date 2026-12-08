@@ -1,0 +1,493 @@
+{
+  "kind": "derived diagnostic excerpt; original file is bound by the full artifact/member manifest",
+  "original": {
+    "path": "mouse65-notebook/tools64-controls.json",
+    "bytes": 6331009,
+    "sha256": "5ead596146fb928d1ae0e14134a29709a255e3b593316626656ab0eebfd30d46"
+  },
+  "source": {
+    "sha": "45eeabecee8d53d99688a0e5d354c6c6285691e4",
+    "runId": "47982313431",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "45eeabecee8d53d99688a0e5d354c6c6285691e4",
+    "runId": "47982313431",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134618205,
+    "sha256": "d8847b92698383e9b5e3790a991d6b7059b1c8255329bc57e52b4cef336e927c"
+  },
+  "pid": 27987,
+  "selection": {
+    "postedAt": 1796702840573,
+    "posted": true,
+    "passed": false,
+    "lastObserved": {
+      "settings": {
+        "open": true,
+        "theme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 55,
+          "surfaces": {
+            "dark": {
+              "top": {
+                "mode": "gradient",
+                "color": "#397AC5",
+                "endColor": "#10151E",
+                "angle": 180,
+                "opacity": 100
+              },
+              "bottom": {
+                "mode": "gradient",
+                "color": "#30455E",
+                "endColor": "#10151E",
+                "angle": 0,
+                "opacity": 100
+              },
+              "workspace": {
+                "mode": "gradient",
+                "color": "#182635",
+                "endColor": "#10151E",
+                "angle": 135,
+                "opacity": 100
+              }
+            }
+          }
+        },
+        "scrollTop": 222,
+        "scrollHeight": 1905,
+        "clientHeight": 511,
+        "picking": false,
+        "visibility": "visible",
+        "dimDisplay": "block",
+        "rect": {
+          "x": 471,
+          "y": 132,
+          "width": 553,
+          "height": 511
+        },
+        "selected": "surfaces",
+        "fields": [
+          {
+            "id": "surface-top-color-value",
+            "value": "#397AC5",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-top-end-color-value",
+            "value": "#10151E",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-bottom-color-value",
+            "value": "#30455E",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-bottom-end-color-value",
+            "value": "#10151E",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-workspace-color-value",
+            "value": "#182635",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-workspace-end-color-value",
+            "value": "#10151E",
+            "invalid": "false",
+            "focused": false
+          }
+        ],
+        "sections": [
+          {
+            "id": "surface-theme",
+            "y": 3.484375,
+            "height": 307.09375,
+            "display": "block",
+            "contentVisibility": "visible"
+          },
+          {
+            "id": "surface-top",
+            "y": 330.578125,
+            "height": 529.140625,
+            "display": "block",
+            "contentVisibility": "visible"
+          },
+          {
+            "id": "surface-bottom",
+            "y": 879.71875,
+            "height": 529.140625,
+            "display": "block",
+            "contentVisibility": "visible"
+          },
+          {
+            "id": "surface-workspace",
+            "y": 1428.859375,
+            "height": 360.59375,
+            "display": "block",
+            "contentVisibility": "visible"
+          }
+        ]
+      },
+      "native": {
+        "colorSamplerActive": false,
+        "attached": true,
+        "fullscreen": false,
+        "appActive": true,
+        "keyWindow": true,
+        "held": false,
+        "titled": false,
+        "styleMask": 14,
+        "menuVisible": true,
+        "menuHidden": false,
+        "appleMenuDisabled": false,
+        "systemDark": false,
+        "presentation": 0,
+        "systemPresentation": 0,
+        "activationPolicy": 0,
+        "suppressedTitleViews": 0,
+        "suppressedTitleWindows": 0,
+        "mainMenuItems": 6,
+        "windowLevel": 0,
+        "menuHeight": 22,
+        "contentTopGap": 31,
+        "inset": 0
+      },
+      "presentation": {
+        "pid": 27987,
+        "windowNumber": 123,
+        "at": 1796702855563.842,
+        "active": false,
+        "captureAlreadyAllowed": true,
+        "completion": {
+          "requestSerial": 1,
+          "completedSerial": 1,
+          "disposition": "selected",
+          "at": 1796702840595.166
+        },
+        "point": {
+          "x": 88,
+          "y": 193
+        },
+        "ownBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "pointer": {
+          "x": 88,
+          "y": 193
+        },
+        "target": {
+          "requestedWindowNumber": 166,
+          "found": false,
+          "unrelatedOwner": true,
+          "ownerExecutablePath": "",
+          "ownerExecutableQuerySucceeded": false
+        },
+        "expectedBundlePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc",
+        "expectedExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+        "appKitBundleIdentifier": "com.apple.AppKit",
+        "appKitExecutablePath": "/System/Library/Frameworks/AppKit.framework/AppKit",
+        "expectedBundleIdentifier": "com.apple.appkit.xpc.ColorSampler",
+        "appKitBundlePath": "/System/Library/Frameworks/AppKit.framework",
+        "expectedExecutableExists": true,
+        "expectedResourceWithinAppKit": true,
+        "helpersQuerySucceeded": true,
+        "helpersTruncated": false,
+        "helpers": [
+          {
+            "windowNumber": 166,
+            "ownerPID": 29433,
+            "alpha": 1,
+            "layer": 2147483631,
+            "onScreen": true,
+            "ownerExecutableQuerySucceeded": true,
+            "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+            "bounds": {
+              "x": 27,
+              "y": 132,
+              "width": 122,
+              "height": 122
+            }
+          }
+        ]
+      },
+      "at": 1796702855567
+    },
+    "failure": {
+      "name": "Error",
+      "message": "Tools64 timeout: native sampled color restored settings"
+    },
+    "failureBeforeCleanup": {
+      "settings": {
+        "open": true,
+        "theme": "dark",
+        "appearance": {
+          "paneMode": "rounded",
+          "whiteTone": 55,
+          "surfaces": {
+            "dark": {
+              "top": {
+                "mode": "gradient",
+                "color": "#397AC5",
+                "endColor": "#10151E",
+                "angle": 180,
+                "opacity": 100
+              },
+              "bottom": {
+                "mode": "gradient",
+                "color": "#30455E",
+                "endColor": "#10151E",
+                "angle": 0,
+                "opacity": 100
+              },
+              "workspace": {
+                "mode": "gradient",
+                "color": "#182635",
+                "endColor": "#10151E",
+                "angle": 135,
+                "opacity": 100
+              }
+            }
+          }
+        },
+        "scrollTop": 222,
+        "scrollHeight": 1905,
+        "clientHeight": 511,
+        "picking": false,
+        "visibility": "visible",
+        "dimDisplay": "block",
+        "rect": {
+          "x": 471,
+          "y": 132,
+          "width": 553,
+          "height": 511
+        },
+        "selected": "surfaces",
+        "fields": [
+          {
+            "id": "surface-top-color-value",
+            "value": "#397AC5",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-top-end-color-value",
+            "value": "#10151E",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-bottom-color-value",
+            "value": "#30455E",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-bottom-end-color-value",
+            "value": "#10151E",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-workspace-color-value",
+            "value": "#182635",
+            "invalid": "false",
+            "focused": false
+          },
+          {
+            "id": "surface-workspace-end-color-value",
+            "value": "#10151E",
+            "invalid": "false",
+            "focused": false
+          }
+        ],
+        "sections": [
+          {
+            "id": "surface-theme",
+            "y": 3.484375,
+            "height": 307.09375,
+            "display": "block",
+            "contentVisibility": "visible"
+          },
+          {
+            "id": "surface-top",
+            "y": 330.578125,
+            "height": 529.140625,
+            "display": "block",
+            "contentVisibility": "visible"
+          },
+          {
+            "id": "surface-bottom",
+            "y": 879.71875,
+            "height": 529.140625,
+            "display": "block",
+            "contentVisibility": "visible"
+          },
+          {
+            "id": "surface-workspace",
+            "y": 1428.859375,
+            "height": 360.59375,
+            "display": "block",
+            "contentVisibility": "visible"
+          }
+        ]
+      },
+      "page": {
+        "id": "9f9f3534-0d70-494c-b488-c5d4dc7e407f",
+        "webContentsId": 3,
+        "url": "http://127.0.0.1:49235/owned-profile",
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 509,
+          "height": 569
+        },
+        "parent": {
+          "x": 0,
+          "y": 74,
+          "width": 509,
+          "height": 569
+        },
+        "zoom": 1,
+        "state": {
+          "timeOrigin": 1796702777344.8,
+          "width": 509,
+          "height": 569,
+          "x": 0,
+          "y": 0
+        }
+      },
+      "color": "#397AC5",
+      "native": {
+        "colorSamplerActive": false,
+        "attached": true,
+        "fullscreen": false,
+        "appActive": true,
+        "keyWindow": true,
+        "held": false,
+        "titled": false,
+        "styleMask": 14,
+        "menuVisible": true,
+        "menuHidden": false,
+        "appleMenuDisabled": false,
+        "systemDark": false,
+        "presentation": 0,
+        "systemPresentation": 0,
+        "activationPolicy": 0,
+        "suppressedTitleViews": 0,
+        "suppressedTitleWindows": 0,
+        "mainMenuItems": 6,
+        "windowLevel": 0,
+        "menuHeight": 22,
+        "contentTopGap": 31,
+        "inset": 0
+      },
+      "presentation": {
+        "pid": 27987,
+        "windowNumber": 123,
+        "at": 1796702855609.9382,
+        "active": false,
+        "captureAlreadyAllowed": true,
+        "completion": {
+          "requestSerial": 1,
+          "completedSerial": 1,
+          "disposition": "selected",
+          "at": 1796702840595.166
+        },
+        "point": {
+          "x": 88,
+          "y": 193
+        },
+        "ownBounds": {
+          "x": 0,
+          "y": 31,
+          "width": 1024,
+          "height": 677
+        },
+        "pointer": {
+          "x": 88,
+          "y": 193
+        },
+        "target": {
+          "requestedWindowNumber": 166,
+          "found": false,
+          "unrelatedOwner": true,
+          "ownerExecutablePath": "",
+          "ownerExecutableQuerySucceeded": false
+        },
+        "expectedBundlePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc",
+        "expectedExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+        "appKitBundleIdentifier": "com.apple.AppKit",
+        "appKitExecutablePath": "/System/Library/Frameworks/AppKit.framework/AppKit",
+        "expectedBundleIdentifier": "com.apple.appkit.xpc.ColorSampler",
+        "appKitBundlePath": "/System/Library/Frameworks/AppKit.framework",
+        "expectedExecutableExists": true,
+        "expectedResourceWithinAppKit": true,
+        "helpersQuerySucceeded": true,
+        "helpersTruncated": false,
+        "helpers": [
+          {
+            "windowNumber": 166,
+            "ownerPID": 29433,
+            "alpha": 1,
+            "layer": 2147483631,
+            "onScreen": true,
+            "ownerExecutableQuerySucceeded": true,
+            "ownerExecutablePath": "/System/Library/Frameworks/AppKit.framework/Versions/C/XPCServices/ColorSampler.xpc/Contents/MacOS/ColorSampler",
+            "bounds": {
+              "x": 27,
+              "y": 132,
+              "width": 122,
+              "height": 122
+            }
+          }
+        ]
+      },
+      "at": 1796702855614
+    },
+    "failureImage": {
+      "name": "appearance-dark-select-failed-display.png",
+      "size": 13937,
+      "sha256": "7edce0ff2c83b9774df30d31d38209c00a40a49a9872b0fcf973ac16c94920ab",
+      "width": 216,
+      "height": 256,
+      "source": "macOS screencapture of display region inside owned NSWindow",
+      "pid": 27987,
+      "windowNumber": 123,
+      "permissionRequested": false,
+      "bounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "contentBounds": {
+        "x": 0,
+        "y": 31,
+        "width": 1024,
+        "height": 677
+      },
+      "shellZoom": 1,
+      "region": {
+        "x": 0,
+        "y": 65,
+        "width": 216,
+        "height": 256
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "source": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+  "runId": 47980820302,
+  "runAttempt": 1,
+  "wholeConclusion": "failure",
+  "acceptedPackage": false,
+  "files": {
+    "owner-write-failure.json": {
+      "bytes": 2000,
+      "sha256": "f636d37b69779f7128c2d3a27bb45530449337b9936ec7e5721631a6418493d2"
+    },
+    "root-readback.json": {
+      "bytes": 45150,
+      "sha256": "5db5ec539b823b33a07563e8910086048b45455a9bf3113f0a45fd98023b6175"
+    },
+    "run-status.json": {
+      "bytes": 9537,
+      "sha256": "f1c9f1141f4f67b16bf9d6b3f70cd3d1c7a9008cedb8fe70887d9e66636aef75"
+    },
+    "signed64-failure.json": {
+      "bytes": 1323,
+      "sha256": "a77d051202f1b828a073e8739bb361c0c7d7ffc26e12dca180a17e28f8ef78f2"
+    },
+    "signed64-failure.log": {
+      "bytes": 58,
+      "sha256": "d9be98b3e9e93170ec936ec03da1aca97b075183c50b75bb70e2f77b72112d81"
+    },
+    "ui-failure.log": {
+      "bytes": 4662,
+      "sha256": "a9c5280b318964cb9b7b16f2ec46d44be19792cd763179d4fdd573f84df84140"
+    }
+  }
+}

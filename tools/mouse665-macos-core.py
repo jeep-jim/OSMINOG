@@ -815,6 +815,106 @@ def verify_home_overview(value, output, mode, pid, url_sha256):
                          for event in row.get('events', [])) for kind in ('pointerdown', 'pointermove', 'pointerup')),
              'Home chip drag lacks native posting or trusted pointer ownership')
 
+def verify_glass_tab_paint(case, top, pid):
+    tabs = case.get('tabs', [])
+    need(type(tabs) is list and len(tabs) >= 2 and all(type(tab.get('active')) is bool for tab in tabs), 'actual selected and neighboring tab paint required')
+    active, inactive = [tab for tab in tabs if tab['active']], [tab for tab in tabs if not tab['active']]
+    need(len(active) == 1 and inactive and all(tab.get('hovered') is False and numeric(tab.get('opacity')) and tab['opacity'] == 1 for tab in tabs),
+         'measured tabs must retain opaque text and have the native pointer outside their hover paint')
+    base = inactive[0].get('background')
+    need(isinstance(base, str) and len(base) <= 200, 'actual neighbor computed color required')
+    if base.startswith('color(srgb ') and base.endswith(')'):
+        parts = base[11:-1].split('/')
+        need(len(parts) in (1, 2), 'computed sRGB tab color differs')
+        try: channels, alpha = [float(x) for x in parts[0].split()], float(parts[1]) if len(parts) == 2 else 1
+        except ValueError: raise ValueError('Invalid computed sRGB tab color')
+        need(len(channels) == 3 and all(numeric(x) and 0 <= x <= 1 for x in channels), 'computed sRGB tab channels differ')
+    else:
+        match = re.fullmatch(r'rgba?\(([^()]+)\)', base)
+        need(match is not None, 'bounded actual RGB tab color required')
+        try: values = [float(x.strip()) for x in match[1].split(',')]
+        except ValueError: raise ValueError('Invalid computed RGB tab color')
+        need(len(values) in (3, 4) and all(numeric(x) and 0 <= x <= 255 for x in values[:3]), 'computed RGB tab channels differ')
+        alpha = values[3] if len(values) == 4 else 1
+    need(numeric(alpha) and 0 < alpha <= 1 and (not top or alpha < 1), 'neighbor paint does not expose the requested Glass surface')
+    need(all(tab.get('background') == base and tab.get('image') == 'none' and numeric(tab.get('alpha'))
+             and 0 < tab['alpha'] <= 1 and abs(tab['alpha'] - alpha) <= 1 / 255 + 1e-9 for tab in inactive),
+         'inactive tab tint differs from its actual computed neighbor color')
+    prefixes = ('', 'in srgb, ', '180deg, ', '180deg in srgb, ', 'to bottom, ', 'to bottom in srgb, ')
+    need(numeric(active[0].get('alpha')) and active[0]['alpha'] == 0 and active[0].get('image') in
+         ['linear-gradient(' + prefix + base + ' 50%, rgba(0, 0, 0, 0) calc(100% - 1px))' for prefix in prefixes],
+         'selected tab must use the exact neighbor base and midpoint-to-bottom fade')
+    pointer = case.get('tabPointer', {}); bounds = pointer.get('contentBounds', {})
+    need(pointer.get('source') == 'CGEvent' and pointer.get('pid') == pid and rectangle(bounds)
+         and pointer.get('move', {}).get('postAccess') is True and type(pointer['move'].get('warpResult')) is int and pointer['move']['warpResult'] == 0,
+         'tab hover baseline requires an actual owned native pointer move')
+    expected = {'x': math.floor(bounds['x'] + bounds['width'] - 8 + .5), 'y': math.floor(bounds['y'] + bounds['height'] - 8 + .5)}
+    need(pointer.get('point') == pointer.get('actual') == expected, 'actual native cursor is not parked outside the tab strip')
+
+
+def verify_glass_live_children(before, during, after=None):
+    def inspect(rows):
+        need(type(rows) is list and 2 <= len(rows) <= 512 and all(isinstance(row, dict) for row in rows)
+             and sum(row.get('shell') is True for row in rows) == 1, 'actual native page/shell tree required')
+        visible_pages, ids = [], set()
+        def walk(row, visible=True, depth=0):
+            need(isinstance(row, dict) and depth <= 16 and type(row.get('shell')) is bool and type(row.get('visible')) is bool
+                 and isinstance(row.get('bounds'), dict) and all(numeric(row['bounds'].get(key)) for key in ('x', 'y', 'width', 'height'))
+                 and row['bounds']['width'] >= 0 and row['bounds']['height'] >= 0 and type(row.get('children')) is list,
+                 'bounded actual native child geometry and visibility required')
+            identity = row.get('id')
+            need(identity is None or type(identity) is int and identity > 0 and identity not in ids, 'native WebContents identity was repeated or omitted')
+            if identity is not None:
+                ids.add(identity)
+                if not row['shell'] and visible and row['visible']: visible_pages.append(identity)
+            for child in row['children']:
+                need(child.get('shell') is False, 'the shell must remain a direct native child')
+                walk(child, visible and row['visible'], depth + 1)
+        for row in rows: walk(row)
+        need(visible_pages, 'live Nora hid every real native WebContents')
+        return next(row for row in rows if row['shell'])
+    previous, current = inspect(before), inspect(during)
+    need(previous == current and current.get('id') is not None and current.get('visible') is True and during[-1] == current
+         and [row for row in before if not row['shell']] == [row for row in during if not row['shell']],
+         'live Nora changed native page identity/bounds/visibility or failed to keep the shell above it')
+    if after is not None:
+        inspect(after); need(after == before, 'closing live Nora did not restore the original complete native child tree/order')
+
+
+def verify_glass_footer(output, image):
+    spec = importlib.util.spec_from_file_location('mouse665_glass_png', Path(__file__).with_name('mouse-631-acceptance.py'))
+    pixels = importlib.util.module_from_spec(spec); spec.loader.exec_module(pixels)
+    native, reference = [pixels.decode_png((Path(output) / value['name']).read_bytes(), value['name']) for value in (image, image['reference'])]
+    ui = image['presentation']['before']['ui']; viewport, drawer, footer = (ui[key] for key in ('viewport', 'drawer', 'footer'))
+    need(rectangle(drawer) and rectangle(footer) and abs(drawer['y'] + drawer['height'] - footer['y']) < .01,
+         'actual Nora lower edge does not meet the actual footer top')
+    def difference(a, b): return max(abs(x - y) for x, y in zip(a[:3], b[:3]))
+    def scan(bitmap):
+        sx, sy = bitmap['width'] / viewport['width'], bitmap['height'] / viewport['height']
+        need(abs(sx - sy) < .00001, 'footer join PNG was resized on one axis')
+        left, right = math.ceil((drawer['x'] + drawer['width'] * .1) * sx), math.floor((drawer['x'] + drawer['width'] * .9) * sx)
+        lower = math.ceil(footer['y'] * sy - 1e-7); upper = lower - 1
+        need(right - left >= 100, 'full opaque footer join has too few actual pixels')
+        maximum, nonopaque = 0, 0
+        for x in range(left, right):
+            a, b = pixels.pixel(bitmap, x, upper), pixels.pixel(bitmap, x, lower)
+            maximum = max(maximum, difference(a, b)); nonopaque += int(a[3] != 255 or b[3] != 255)
+        return {'scaleX': sx, 'scaleY': sy, 'left': left, 'right': right, 'upperY': upper, 'lowerY': lower,
+                'compared': right - left, 'maximumDelta': maximum, 'nonOpaque': nonopaque}
+    observed, shell = scan(native), scan(reference); maximum = 0
+    for x in range(shell['left'], shell['right']):
+        nx = math.floor((x + .5) / shell['scaleX'] * observed['scaleX'])
+        for key in ('upperY', 'lowerY'):
+            maximum = max(maximum, difference(pixels.pixel(reference, x, shell[key]), pixels.pixel(native, nx, observed[key])))
+    expected = {'schema': 1, 'source': 'original first NSWindow frame and later shell opaque footer join', 'material': 'opaque-fallback',
+                'tolerance': 2, 'drawer': drawer, 'footer': footer, 'viewport': viewport, 'native': observed, 'reference': shell,
+                'referenceMaximumDelta': maximum, 'matched': observed['nonOpaque'] == shell['nonOpaque'] == 0
+                and observed['maximumDelta'] <= 2 and shell['maximumDelta'] <= 2 and maximum <= 2}
+    need(expected['matched'] is True and image.get('footerJoin') == expected,
+         'original native/shell pixels do not show a continuous opaque Nora/footer join')
+    return expected
+
+
 def verify_glass_presentation(image):
     proof = image.get('presentation', {})
     need(proof.get('clock') == 'node performance.now milliseconds' and proof.get('budgetMs') == 5000,
@@ -842,7 +942,11 @@ def verify_glass_presentation(image):
     need(proof.get('reference') == reference and reference.get('source') == 'owned shell capturePage after first native frame'
          and reference.get('webContentsId') == scene.get('webContentsId'), 'Glass shell reference ownership differs')
     ui = scene.get('ui', {})
-    need(all(ui.get(key) is True for key in ('open', 'held', 'settled')), 'Glass drawer was not settled during its captures')
+    need(ui.get('open') is True and ui.get('settled') is True and ui.get('held') is False
+         and ui.get('presentation') == 'live-overlay' and ui.get('usesLivePages') is True,
+         'current live Nora was not settled without holding its native pages')
+    verify_glass_live_children(scene.get('baselineChildren'), scene.get('children'))
+    need(scene['children'][-1].get('id') == scene.get('webContentsId'), 'native capture shell identity differs from its child tree')
     comparison = proof.get('comparison', {})
     need(comparison.get('schema') == 1 and comparison.get('matched') is True and comparison.get('tolerance') == 2
          and comparison.get('source') == 'first native frame compared with later opaque shell foreground'
@@ -1195,8 +1299,7 @@ def verify(output, package=None, source_tree=None, expected=None):
                      'Actual NSVisualEffectView material/blending/visibility differs')
             if top and bottom:
                 need(case.get('choice') == 'glass', 'Third theme choice is not reflected in the UI')
-            tabs = case.get('tabs', [])
-            need(type(tabs) is list and len(tabs) >= 1, 'visible top-tab Glass receipt absent')
+            verify_glass_tab_paint(case, top, process['pid'])
             if top:
                 glass_tabs.verify(case, output, mode, process['pid'], glass_tab_captures)
             return native['windowNumber']
@@ -1225,11 +1328,13 @@ def verify(output, package=None, source_tree=None, expected=None):
         need(len(set(window_numbers)) == 1, 'Glass replaced the native window')
         drawer = glass.get('roomDrawer', {})
         masks = drawer.get('masks', [])
-        need(drawer.get('heldNative') is True and drawer.get('material') == 'glass'
-             and {'workspace', 'mouse-dock-scrim'} <= {mask.get('id') for mask in masks}
-             and all(mask.get('mask') and mask['mask'] != 'none' for mask in masks)
+        need(drawer.get('heldNative') is False and drawer.get('presentation') == 'live-overlay' and drawer.get('usesLivePages') is True
+             and drawer.get('material') == drawer.get('footerMaterial') == 'opaque-fallback' and masks == []
              and drawer.get('drawer', {}).get('width', 0) > 0 and drawer.get('footer', {}).get('width', 0) > 0,
-             'Room drawer did not expose the actual shared native Glass backdrop')
+             'live Nora must report the matching opaque footer fallback without claiming native Glass cutouts')
+        verify_glass_live_children(drawer.get('beforeChildren'), drawer.get('duringChildren'), drawer.get('afterChildren'))
+        need(drawer.get('beforePage') == drawer.get('duringPage') == drawer.get('afterPage') == glass.get('before'),
+             'live Nora changed the original page WebContents/viewport/scroll/token')
         material_images = report.get('materialScreenshots', [])
         need(len(material_images) == 1 and glass.get('screenshot') == material_images[0], 'Actual own-window Glass capture missing')
         image = material_images[0]
@@ -1241,10 +1346,13 @@ def verify(output, package=None, source_tree=None, expected=None):
              and 800 <= image['width'] <= 8192 and 600 <= image['height'] <= 8192, 'Native Glass capture bytes/dimensions differ')
         validate_png((output / image['name']).read_bytes(), image['width'], image['height'])
         reference = verify_glass_presentation(image)
+        need(image['presentation']['before']['baselineChildren'] == drawer['beforeChildren']
+             and image['presentation']['before']['children'] == drawer['duringChildren'], 'native first-frame capture differs from the measured live Nora page tree')
         need(reference.get('name') == mode + '-glass-shell-reference.png'
              and identity(output / reference['name']) == {key: reference[key] for key in ('name', 'size', 'sha256')},
              'Owned Glass shell reference bytes differ')
         validate_png((output / reference['name']).read_bytes(), reference['width'], reference['height'])
+        verify_glass_footer(output, image)
         need(report.get('nativeInputs'), 'native UI input evidence absent')
         required_selectors = Counter({'[data-tone-theme="light"]': 1, '[data-tone-theme="dark"]': 1, '.pane.active [data-pane-action="reload"]': 1,
                                       '#temperature-button': 4, '#global-zoom-button': 2, '#input-language-more': 2,

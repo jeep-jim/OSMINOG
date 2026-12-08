@@ -1,10 +1,12 @@
 """Controlled native-scope sequencing; these tests do not claim macOS execution."""
+import ast
 import copy
 import importlib.util
 import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
+import types
 import unittest
 from unittest.mock import patch
 
@@ -147,6 +149,37 @@ class SignedScopeTests(unittest.TestCase):
                         driver.replace_closed_predecessor(self.processes, old, facts, install, helpers=helpers)
                     self.assertEqual(calls, ['inspect-old-bundle'])
                     self.assertEqual(facts, {})
+
+
+class OwnerCleanupDependencyTests(unittest.TestCase):
+    def test_actual_owner_finally_can_resolve_the_retained_cleanup_export(self):
+        # Evaluate the exact dependency lookup from the real owner's finally,
+        # without invoking its cleanup function or any OS signal operation.
+        owner = load('mouse665-owner-native.py')
+        source = Path(owner.__file__).read_text()
+        calls = []
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Try):
+                for statement in node.finalbody:
+                    calls.extend(candidate for candidate in ast.walk(statement)
+                                 if isinstance(candidate, ast.Call) and isinstance(candidate.func, ast.Attribute)
+                                 and candidate.func.attr == 'stop_owned_native')
+        self.assertEqual(len(calls), 1, 'one actual owner-finally cleanup dependency must be retained')
+        lookup = compile(ast.fix_missing_locations(ast.Expression(calls[0].func)), owner.__file__, 'eval')
+        with patch.object(driver.os, 'kill', side_effect=AssertionError('This dependency check must not signal a process')):
+            resolved = eval(lookup, {'load': owner.load})
+            self.assertTrue(callable(resolved))
+            self.assertEqual(resolved.__name__, 'stop_owned_native')
+            # Negative control reproduces Source8's missing public export while
+            # preserving the caller's real lookup and the remaining scope code.
+            missing = types.ModuleType('missing_owner_cleanup_export')
+            missing.__file__ = driver.__file__
+            module = ast.parse(Path(driver.__file__).read_text())
+            module.body = [node for node in module.body if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                           or node.name != 'stop_owned_native']
+            exec(compile(module, driver.__file__, 'exec'), missing.__dict__)
+            with self.assertRaisesRegex(AttributeError, 'stop_owned_native'):
+                eval(lookup, {'load': lambda name: missing if name == 'mouse665-account-upgrade.py' else self.fail('unexpected dependency')})
 
 
 if __name__ == '__main__':

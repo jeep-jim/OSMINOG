@@ -12,7 +12,9 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -24,6 +26,34 @@ def load(name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def stop_owned_native(executable):
+    """A timed-out driver cannot leave its own detached relaunch child running."""
+    executable = str(executable)
+
+    def current():
+        text = subprocess.check_output(['/bin/ps', '-axo', 'pid=,uid=,comm=', '-ww'], text=True, timeout=5)
+        found = []
+        for line in text.splitlines():
+            match = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+)', line)
+            if match and int(match[2]) == os.getuid() and match[3] == executable:
+                found.append(int(match[1]))
+        return found
+
+    initial = current()
+    for termination in (signal.SIGTERM, signal.SIGKILL):
+        for pid in current():
+            try:
+                os.kill(pid, termination)
+            except ProcessLookupError:
+                pass
+        deadline = time.monotonic() + 5
+        while current() and time.monotonic() < deadline:
+            time.sleep(.1)
+        if not current():
+            return initial
+    raise RuntimeError('Owned signed-upgrade native process did not exit; private directory retained')
 
 
 KEYCHAIN_BOUNDARY = 'before actual64 registration through actual65 signed read and native exit'

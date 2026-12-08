@@ -81,7 +81,7 @@ jobs:
         python3 -B -m unittest discover -s tools -p 'test_mouse660_avatar_pixels.py' -v > "$RUNNER_TEMP/mouse65-tv-contracts/avatar-pixel-contracts.log" 2>&1
     - name: Verify Mac65 account, keyless saving, fullscreen, gestures and release readers
       run: |
-        node --test desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-account-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log" 2>&1
+        node --test desktop/mouse665-build.test.cjs desktop/mouse-html-fullscreen.test.cjs desktop/mouse-password-device-save.test.cjs desktop/mouse-665-native-input.test.cjs desktop/mouse-665-account-smoke.test.cjs desktop/mouse-665-glass-smoke.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/owner65-contracts.log" 2>&1
         (cd desktop && node --test mouse-gesture.test.cjs mouse-burrow.test.cjs mouse-desktop-previews.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-overlay-metadata.test.cjs mouse-desktop-slide.test.cjs) > "$RUNNER_TEMP/mouse65-tv-contracts/gesture65-contracts.log" 2>&1
         node --test tools/mouse665-update-button.test.cjs tools/mouse665-account-upgrade.test.cjs desktop/mouse-665-glass-tabs.test.cjs desktop/mouse-665-sampler-selection.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/update65-driver.log" 2>&1
         node --test desktop/mouse-account-client.test.cjs desktop/mouse-profile-context.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-onboarding.test.cjs desktop/mouse-startup-gate.test.cjs desktop/mouse-welcome-preload.test.cjs desktop/mouse-account-ui.test.cjs desktop/mouse-config-sync.test.cjs > "$RUNNER_TEMP/mouse65-tv-contracts/account65-contracts.log" 2>&1
