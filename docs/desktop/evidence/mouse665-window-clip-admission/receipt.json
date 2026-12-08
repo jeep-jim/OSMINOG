@@ -1,0 +1,72 @@
+{
+  "scope": "portable admission and original pixel regression only; no installed acceptance",
+  "base": "24fee2e52715c632e483602a735e6c1ac7602bbd",
+  "results": [
+    {
+      "file": "focused-node.log",
+      "command": [
+        "node",
+        "--test",
+        "desktop/mouse-665-window-clip.test.cjs",
+        "desktop/mouse-665-native-input.test.cjs"
+      ],
+      "exitCode": 0,
+      "bytes": 1668,
+      "sha256": "8d811cca75cbfe083eee329d422b25c27addcc996c0673d8619fdc192d9cfeca"
+    },
+    {
+      "file": "focused-python.log",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tools/test_mouse665_window_clip.py"
+      ],
+      "exitCode": 0,
+      "bytes": 110,
+      "sha256": "b88007b66cdac19469019756affda7008d60d61815f8563e7d26351a05974fbe"
+    },
+    {
+      "file": "old-literal-negative.log",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=clip admission accepts",
+        "desktop/mouse-665-window-clip.test.cjs"
+      ],
+      "headerCommit": "24fee2e52715c632e483602a735e6c1ac7602bbd",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "bytes": 1210,
+      "sha256": "16f040340be297d336771118a2754bf9bd986e90fedcecc1e727e163ba75503a"
+    },
+    {
+      "file": "admission-positive.log",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=clip admission accepts",
+        "desktop/mouse-665-window-clip.test.cjs"
+      ],
+      "exitCode": 0,
+      "bytes": 239,
+      "sha256": "bf44c7c53ad4464475d7ec48cf59ba860a1dc9750886f1add44d3ce7f2657d0b"
+    }
+  ],
+  "files": [
+    {
+      "path": "desktop/mouse-native/test-window-clip.h",
+      "bytes": 5400,
+      "sha256": "82780fbbeb86b40b7b2aec48c30d0b68ae0d6108df66770d08def66bf2b1b122"
+    },
+    {
+      "path": "desktop/mouse-665-window-clip.test.cjs",
+      "bytes": 11178,
+      "sha256": "8d26d6911c3e3fd4234346b866a62c3aaff679f31806974d1e04e81832e967b7"
+    }
+  ],
+  "commit": "b2123c0f323a13e32b76a63cd8538c7c8785700f",
+  "parent": "24fee2e52715c632e483602a735e6c1ac7602bbd",
+  "nativeAcceptance": false,
+  "workingTreeClean": true
+}

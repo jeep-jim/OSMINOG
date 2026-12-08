@@ -1,0 +1,33 @@
+✖ clip admission accepts the actual owner WRITE runner and main dispatch, not the old nonexistent smoke flag (4.691592ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.270425
+
+✖ failing tests:
+
+test at desktop/mouse-665-window-clip.test.cjs:96:1
+✖ clip admission accepts the actual owner WRITE runner and main dispatch, not the old nonexistent smoke flag (4.691592ms)
+  AssertionError [ERR_ASSERTION]: Installed WRITE flag must match native clip admission
+  + actual - expected
+  
+  + '--mouse-665-owner-smoke'
+  - '--mouse-665-owner-write'
+                       ^
+  
+      at TestContext.<anonymous> (/workspace/scratch/14a9143b77c0/mouse65-account/desktop/mouse-665-window-clip.test.cjs:104:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '--mouse-665-owner-smoke',
+    expected: '--mouse-665-owner-write',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

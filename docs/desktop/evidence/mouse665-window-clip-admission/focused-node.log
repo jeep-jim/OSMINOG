@@ -1,0 +1,22 @@
+✔ actual Windows Ctrl+A and Mac Cmd+A retain their own native modifier contract (1.150327ms)
+✔ successful Select All requires keyDown KeyA and the actual complete focused selection (0.267805ms)
+✔ Windows Electron logical a with an empty physical code is accepted only with the exact native chord and selection (0.258241ms)
+✔ each installed Mac typing driver enables only its matching native version opt-in (5.7212ms)
+✔ original Source14 failure and PNG bytes remain exact, without a manufactured native mask (120.00291ms)
+✔ circular radius12 unit replay excludes exactly the original46 partial corner footprints and compares all38486 visible pixels (101.906605ms)
+✔ a changed fully visible corner-adjacent, toolbar text or theme pixel is never excused (412.631239ms)
+✔ geometry cannot widen the excluded corners or substitute a foreign, transformed, translucent or animated root (12.695949ms)
+✔ only a stable bracket around the original acquisition is accepted (2.478226ms)
+✔ fullscreen radius0 compares the original rectangular domain and cannot hide the Source14 discrepancy (56.845367ms)
+✔ native and reference footprints both constrain subpixel mapping;2x scale remains explicit (34.770072ms)
+✔ the existing opaque theme witness cannot be moved under a clipped corner (43.300877ms)
+✔ clip admission accepts the actual owner WRITE runner and main dispatch, not the old nonexistent smoke flag (9.499678ms)
+✔ clip admission retains common CI/version/profile, main-thread, no-arguments and owned-window guards (3.997597ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 921.101888
