@@ -166,17 +166,116 @@ test('current643 home mark refuses mismatched owners, themes, private state and 
   const legacy=polishHomeHost();assert.deepEqual(JSON.parse(JSON.stringify(home(other,'light',legacy.scope))),{src:'mouse-head.svg',filter:'none'});
  }
 });
-test('current643 owns only its WRITE callback while shared631 keeps its original default and pixel checks',async()=>{
- const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWrite=[^\n]+;\n const readThemeProbe=[^\n]+;/);
- assert.ok(route);const owner={platform:'win32',version:'6.0.64'};
- for(const [platform,version,read,expected] of [['win32','6.0.64',false,true],['win32','6.0.64',true,false],['darwin','6.0.64',false,false],['win32','6.0.63',false,false]]){
-  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},staticThemeProbe:function original(){}},run=vm.runInNewContext('(()=>{'+route[0]+'return{currentWrite,readThemeProbe};})()',ctx);
-  assert.equal(run.currentWrite,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
+function polishThemeRoute(source){
+ const route=source.match(/const ownerScope=\{platform:process\.platform,version:app\.getVersion\(\)\},currentWindows=[^\n]+;\n const readRenderer=[^\n]+;\n const readThemeProbe=[^\n]+;/);
+ assert.ok(route,'The installed current-owner paint and diagnostic route is present');return route[0];
+}
+test('current643 owns its WRITE and READ callbacks while shared631 keeps its original default and pixel checks',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),{source}=polishSourceFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=polishThemeRoute(source),option=source.match(/\.\.\.\((currentWindows\?\{shellThemeProbe:readThemeProbe\}:\{\})\)/);
+ assert.ok(option);const owner={platform:'win32',version:'6.0.64'};
+ for(const [platform,version,read,expected] of [['win32','6.0.64',false,true],['win32','6.0.64',true,true],['darwin','6.0.64',false,false],['darwin','6.0.64',true,false],['win32','6.0.63',false,false],['win32','6.0.63',true,false]]){
+  const calls=[],ctx={process:{platform},app:{getVersion:()=>version},read,fixture:{js:async expression=>{calls.push(expression);return expression;}},polishThemeProbe:function owned(){},staticThemeProbe:function original(){},polishRendererFailure:polishDiagnosticFunctions().failure},run=vm.runInNewContext('(()=>{'+route+'return{currentWindows,readThemeProbe};})()',ctx);
+  assert.equal(run.currentWindows,expected);await run.readThemeProbe();assert.equal(calls.length,1);assert.equal(calls[0].includes('function owned'),expected);if(expected)assert.ok(calls[0].includes(JSON.stringify(owner)));
+  const options=vm.runInNewContext('('+option[1]+')',run);assert.equal(options.shellThemeProbe,expected?run.readThemeProbe:undefined);assert.equal(calls[0].includes('function polishRendererFailure'),expected);
  }
  const signature=shared.match(/async function captureContent\([^\n]+\)\{\n\s+if\(shellThemeProbe!==undefined\)[^\n]+;/);assert.ok(signature);
  const validate=vm.runInNewContext('('+signature[0]+'return true;})',{assert});for(const value of [null,{},false,1])await assert.rejects(validate('x',[],{shellThemeProbe:value}),/must be a function/);assert.equal(await validate('x',[],{}),true);
  const select=shared.match(/const themeProbe=shellRegions\.length\?[^\n]+;/);assert.ok(select);
  for(const callback of [undefined,async()=>({source:'actual-custom'})]){let calls=0;const pick=vm.runInNewContext('(async()=>{'+select[0]+'return themeProbe;})',{shellRegions:[{}],shellThemeProbe:callback,staticThemeProbe:function original(){},js:async()=>{calls++;return{source:'original'};}});const value=await pick();assert.equal(value.source,callback?'actual-custom':'original');assert.equal(calls,callback?0:1);}
- assert.match(source,/\.\.\.\(currentWrite\?\{shellThemeProbe:readThemeProbe\}:\{\}\)/);assert.match(source,/probe=await readThemeProbe\(\),background=\{\.\.\.probe,\.\.\.cornerBackground\(probe\.css\)\}/);assert.match(shared,/background=themeProbe\?\{\.\.\.themeProbe,\.\.\.cornerBackground\(themeProbe\.css\)\}:null/);
+ assert.match(source,/\.\.\.\(currentWindows\?\{shellThemeProbe:readThemeProbe\}:\{\}\)/);assert.match(source,/probe=await readThemeProbe\(\),background=\{\.\.\.probe,\.\.\.cornerBackground\(probe\.css\)\}/);assert.match(shared,/background=themeProbe\?\{\.\.\.themeProbe,\.\.\.cornerBackground\(themeProbe\.css\)\}:null/);
  assert.match(shared,/nativeStaticFrameMatch\(/);assert.match(source,/nativeStaticFrameMatch\(/);
+});
+
+const SOURCE29_THEME_ROUTE="const ownerScope={platform:process.platform,version:app.getVersion()},currentWrite=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64'&&!read;\n const readThemeProbe=()=>fixture.js(currentWrite?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);";
+test('current643 READ uses the actual restored custom paint and rejects the original Source29 default probe route',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),A=require('./mouse/appearance.js'),{source,theme,oldTheme}=polishSourceFunctions(),{failure}=polishDiagnosticFunctions(),shared=fs.readFileSync(require.resolve('./mouse-631-smoke-helpers.cjs'),'utf8'),route=polishThemeRoute(source),select=shared.match(/const themeProbe=shellRegions\.length\?[^\n]+;/);
+ assert.ok(select);const owner={platform:'win32',version:'6.0.64'};
+ function routed(text,host){const renderer=vm.createContext(host.scope),context={process:{platform:'win32'},app:{getVersion:()=>owner.version},read:true,fixture:{js:async expression=>vm.runInContext(expression,renderer)},polishThemeProbe:theme,staticThemeProbe:oldTheme,polishRendererFailure:failure};return vm.runInNewContext('(()=>{'+text+'return{readThemeProbe};})()',context);}
+ for(const color of ['light','dark']){
+  const f=polishPaintHost(color),baseline=A.normalize(),values=new Map(),storage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
+  const write=A.update(baseline,{surfaces:f.appearance.surfaces},{storage,target:null});assert.equal(write.persisted,true);
+  // Actual Appearance operations reproduce renderer-local persistence across
+  // cleanup/restart. DOM/CSS geometry remains the explicit existing host.
+  A.apply(baseline,null);const loaded=A.read(storage),restarted=A.update(loaded,A.normalize(baseline),{storage,target:null}).settings;
+  assert.deepEqual(restarted.surfaces,write.settings.surfaces);assert.equal(restarted.paneMode,'rounded');assert.equal(restarted.whiteTone,55);
+  f.appearance=restarted;f.scope.MouseTest.model.appearance=restarted;f.toolbar.style.backgroundColor=A.surfaceCSS(restarted.surfaces[color].top);
+  const before=JSON.stringify({appearance:restarted,rectangles:f.nodes.map(e=>e.bounds),stored:[...values]});
+  const old=routed(SOURCE29_THEME_ROUTE,f);await assert.rejects(old.readThemeProbe(),/Static theme button must be visible opaque chrome/);
+  const current=routed(route,f),capture=vm.runInNewContext('(async()=>{'+select[0]+'return themeProbe;})',{shellRegions:[{}],shellThemeProbe:current.readThemeProbe,staticThemeProbe:oldTheme,js:async()=>{throw Error('Current READ fell back to the old shared probe');}});
+  const observed=await capture();assert.equal(observed.selector,'.toolbar');assert.equal(observed.css,A.surfaceCSS(restarted.surfaces[color].top));assert.equal(observed.theme,color);assert.deepEqual(JSON.parse(JSON.stringify(observed.renderer)),owner);
+  assert.equal(observed.hitCount,5);assert.equal(observed.bounds.width,16);assert.equal(observed.bounds.height,8);assert.ok(observed.bounds.x>f.strip.bounds.x+f.strip.bounds.width);
+  assert.equal(before,JSON.stringify({appearance:restarted,rectangles:f.nodes.map(e=>e.bounds),stored:[...values]}));assert.equal(Object.hasOwn(f.scope,'__mouse643RendererFailure'),false);
+ }
+ for(const change of [f=>f.scope.MouseNative.version='6.0.63',f=>delete f.scope.MouseNative,f=>f.root.dataset.surfaceTop='default',f=>f.toolbar.style.backgroundColor='rgb(1, 2, 3)',f=>f.scope.document.elementFromPoint=()=>f.tabs[0]]){
+  const f=polishPaintHost();change(f);await assert.rejects(routed(route,f).readThemeProbe(),/643 toolbar/);assert.equal(f.scope.__mouse643RendererFailure.diagnosticOnly,true);
+ }
+});
+
+
+// Diagnostic-only renderer snapshots must preserve the original failure. The
+// same installed functions run here with the existing controlled DOM host.
+function polishDiagnosticFunctions(){
+ const {source}=polishSourceFunctions(),vm=require('node:vm'),start=source.indexOf('function polishRendererFailure('),end=source.indexOf('\nfunction polishThemeProbe(',start);
+ assert.ok(start>=0&&end>start);
+ return{source,failure:vm.runInNewContext('('+source.slice(start,end)+')')};
+}
+test('current643 renderer failure diagnostics preserve success and the exact thrown capture error',()=>{
+ const {failure}=polishDiagnosticFunctions(),{region}=polishSourceFunctions(),value={owned:'unchanged'},untouched=new Proxy({},{get(){throw Error('Success must not read diagnostic state');},set(){throw Error('Success must not write diagnostic state');}});
+ let reads=0;assert.equal(failure('success',()=>{reads++;return value;},untouched),value);assert.equal(reads,1);
+ const previous={diagnosticOnly:true,label:'previous'},scope={__mouse643RendererFailure:previous};assert.equal(failure('success',()=>17,scope),17);assert.equal(scope.__mouse643RendererFailure,previous);
+ const f=polishPaintHost('light','square'),owner={platform:'win32',version:'6.0.64'};f.controls[0].bounds.y=-.5;
+ for(const node of f.nodes){node.matches=()=>f.controls.includes(node);node.getAttribute=name=>name==='class'&&f.tabs.includes(node)?'tab-item':null;}
+ let original;assert.throws(()=>failure('capture-region:.toolbar',()=>{try{return region('.toolbar',f.scope,owner);}catch(error){original=error;throw error;}},f.scope),error=>{assert.equal(error,original);assert.match(error.message,/clip a visible control/);return true;});
+ const record=f.scope.__mouse643RendererFailure;assert.equal(record.schema,1);assert.equal(record.diagnosticOnly,true);assert.equal(record.label,'capture-region:.toolbar');
+ assert.equal(record.error.name,original.name);assert.equal(record.error.message,original.message);assert.equal(record.error.stack,original.stack);assert.equal(record.error.truncated,false);
+ assert.deepEqual(JSON.parse(JSON.stringify(record.renderer)),owner);assert.deepEqual(JSON.parse(JSON.stringify(record.viewport)),{width:1200,height:820});
+ assert.deepEqual(JSON.parse(JSON.stringify(record.elements.toolbar.bounds)),f.toolbar.bounds);assert.deepEqual(JSON.parse(JSON.stringify(record.elements.strip.bounds)),f.strip.bounds);
+ assert.equal(record.toolbarNodeCount,f.nodes.length);assert.equal(record.toolbarNodes.length,f.nodes.length);assert.equal(record.nodesTruncated,false);
+ assert.ok(record.toolbarNodes.some(node=>node.control&&node.bounds.y===-.5));assert.equal(record.model.top.color,f.appearance.surfaces.light.top.color);
+ for(const key of ['ok','pass','accepted','sourceAccepted','nativeVerified'])assert.equal(Object.hasOwn(record,key),false);
+});
+test('current643 renderer failure diagnostics keep bounded fields, nodes and escaped total bytes',()=>{
+ const {failure}=polishDiagnosticFunctions(),f=polishPaintHost(),original=new Error('M'.repeat(5000));original.name='N'.repeat(160);original.stack='S'.repeat(14000);
+ f.nodes.splice(0,f.nodes.length,...Array.from({length:100},(_,i)=>{const node=f.node('DIV','id'+i+'I'.repeat(200),{x:i,y:0,width:1,height:1},f.toolbar);node.getAttribute=()=> 'C'.repeat(300);for(const key of Object.keys(node.style))node.style[key]='V'.repeat(2048);return node;}));
+ assert.throws(()=>failure('L'.repeat(140),()=>{throw original;},f.scope),error=>error===original);
+ const record=f.scope.__mouse643RendererFailure;assert.equal(record.label.length,96);assert.equal(record.error.name.length,128);assert.equal(record.error.message.length,4096);assert.equal(record.error.stack.length,12288);assert.equal(record.error.truncated,true);
+ assert.equal(record.toolbarNodeCount,100);assert.ok(record.toolbarNodes.length>0&&record.toolbarNodes.length<=64);assert.equal(record.nodesTruncated,true);
+ for(const node of record.toolbarNodes){assert.ok(node.id.length<=96);assert.ok(node.className.length<=128);for(const text of Object.values(node.style))assert.ok(text.length<=256);}
+ assert.ok(JSON.stringify(record).length<=98304);assert.equal(original.message.length,5000);assert.equal(original.stack.length,14000);
+ const escaped=polishPaintHost(),huge=new Error('\u0000'.repeat(5000));huge.name='\u0000'.repeat(160);huge.stack='\u0000'.repeat(14000);
+ assert.throws(()=>failure('\u0000'.repeat(140),()=>{throw huge;},escaped.scope),error=>error===huge);
+ const compact=escaped.scope.__mouse643RendererFailure;assert.equal(compact.diagnosticOnly,true);assert.equal(compact.snapshotTruncated,true);assert.equal(compact.error.truncated,true);assert.ok(compact.serializedLength>98304);
+ assert.ok(compact.error.name.length<=64&&compact.error.message.length<=1024&&compact.error.stack.length<=4096);assert.ok(JSON.stringify(compact).length<=98304);
+ assert.deepEqual(JSON.parse(JSON.stringify(compact.renderer)),{platform:'win32',version:'6.0.64'});
+});
+test('current643 renderer failure diagnostics never mask an error when snapshot reads or storage fail',()=>{
+ const {failure}=polishDiagnosticFunctions(),original=new Error('owned original failure'),unreadable={get document(){throw Error('DOM snapshot unavailable');}};
+ assert.throws(()=>failure('theme-probe',()=>{throw original;},unreadable),error=>error===original);
+ assert.equal(unreadable.__mouse643RendererFailure.error.message,original.message);assert.equal(unreadable.__mouse643RendererFailure.snapshotError,'DOM snapshot unavailable');
+ const blocked=polishPaintHost().scope;Object.defineProperty(blocked,'__mouse643RendererFailure',{set(){throw Error('Diagnostic storage denied');}});
+ assert.throws(()=>failure('theme-probe',()=>{throw original;},blocked),error=>error===original);
+ const unreadableError={get name(){throw Error('Error properties unavailable');}},other=polishPaintHost().scope;
+ assert.throws(()=>failure('theme-probe',()=>{throw unreadableError;},other),error=>error===unreadableError);assert.equal(Object.hasOwn(other,'__mouse643RendererFailure'),false);
+ const child=polishPaintHost();child.tabs[0].getBoundingClientRect=()=>{throw Error('Individual rectangle unavailable');};
+ assert.throws(()=>failure('capture-region:.toolbar',()=>{throw original;},child.scope),error=>error===original);
+ assert.equal(child.scope.__mouse643RendererFailure.elements.active.snapshotError,'Individual rectangle unavailable');assert.equal(child.scope.__mouse643RendererFailure.error.message,original.message);
+});
+test('current643 renderer failure report readback keeps the original error, capture and phase deadline',async()=>{
+ const {source}=polishDiagnosticFunctions(),vm=require('node:vm'),start=source.indexOf('}catch(cause){error=cause;facts.error='),end=source.indexOf('\n finally{',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);
+ async function run({elapsed=100,budget=270000,marker=null,closed=false,rendererClosed=false,readError=null,ownerScope={platform:'win32',version:'6.0.64'}}={}){
+  const original=Object.assign(new Error('Original executeJavaScript rejection'),{capture:{filename:'owned-original-capture.png'}}),calls=[],started=1000,context={original,ownerScope,budget,started,Date:{now:()=>started+elapsed},
+   win:{isDestroyed:()=>closed,webContents:{isDestroyed:()=>rendererClosed,executeJavaScript:async expression=>{calls.push({kind:'read',expression});if(readError)throw readError;return marker;}}},
+   bounded:async(promise,timeout,label)=>{calls.push({kind:'bounded',timeout,label});return promise;}};
+  const result=await vm.runInNewContext('(async()=>{let error;const facts={stage:"native-theme-and-custom-header",captures:[]};try{throw original;'+body+'return{error,facts};})()',context);
+  assert.equal(result.error,original);assert.equal(result.facts.error.message,original.message);assert.equal(result.facts.error.stack,original.stack);assert.equal(result.facts.error.stage,'native-theme-and-custom-header');assert.equal(result.facts.captures[0],original.capture);
+  assert.equal(Object.hasOwn(result.facts,'ok'),false);return{...result,calls};
+ }
+ const marker={schema:1,diagnosticOnly:true,label:'capture-region:.toolbar'};
+ for(const budget of [90000,270000])for(const remaining of [250,5000]){
+  const result=await run({budget,elapsed:budget-remaining,marker});assert.equal(result.facts.rendererFailure,marker);assert.equal(result.calls[0].expression,'globalThis.__mouse643RendererFailure||null');assert.equal(result.calls[1].timeout,Math.min(1000,remaining));assert.equal(result.calls[1].label,'643 renderer failure diagnostic');
+ }
+ for(const input of [{elapsed:270000},{elapsed:270001},{closed:true},{rendererClosed:true}]){const result=await run(input);assert.equal(result.calls.length,0);assert.equal(result.facts.rendererFailure,null);assert.equal(result.facts.rendererFailureUnavailable,'original deadline elapsed or renderer closed');}
+ const absent=await run();assert.equal(absent.facts.rendererFailure,null);
+ const failed=await run({readError:new Error('R'.repeat(2000))});assert.equal(failed.facts.rendererFailure,null);assert.equal(failed.facts.rendererFailureReadError.message.length,1024);
+ const legacy=await run({ownerScope:{platform:'darwin',version:'6.0.64'}});assert.equal(legacy.calls.length,0);assert.equal(Object.hasOwn(legacy.facts,'rendererFailure'),false);
 });

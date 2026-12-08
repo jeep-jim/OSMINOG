@@ -36,6 +36,34 @@ async function releaseNativeDrag({release,readEvents,until,dispose}){
   return await readEvents();
  }finally{await dispose();}
 }
+function polishRendererFailure(label,read,scope=globalThis){
+ try{return read();}
+ catch(original){
+  // This record diagnoses a failed renderer expression only. The exact thrown
+  // value and every acceptance predicate stay unchanged.
+  try{
+   const clip=(value,limit)=>{let text;try{text=String(value??'');}catch{text='<unreadable>';}return{value:text.slice(0,limit),truncated:text.length>limit};};
+   const name=clip(original?.name,128),message=clip(original?.message??original,4096),stack=clip(original?.stack,12288),record={schema:1,diagnosticOnly:true,label:clip(label,96).value,error:{name:name.value,message:message.value,stack:stack.value,truncated:name.truncated||message.truncated||stack.truncated}};
+   try{
+    const doc=scope.document,root=doc.documentElement,toolbar=doc.querySelector('.toolbar'),strip=doc.querySelector('.toolbar #tabstrip'),number=n=>Number.isFinite(n)?n:null,rect=e=>{const r=e.getBoundingClientRect();return{x:number(r.x),y:number(r.y),width:number(r.width),height:number(r.height)};};
+    const styles=(e,pseudo)=>{const s=scope.getComputedStyle(e,pseudo);return Object.fromEntries(['display','visibility','opacity','filter','backgroundColor','backgroundImage','boxShadow','pointerEvents','content'].map(key=>[key,clip(s[key],256).value]));};
+    const node=e=>{if(!e)return null;try{return{tag:clip(e.tagName,24).value,id:clip(e.id,96).value,className:clip(e.getAttribute?.('class'),128).value,connected:e.isConnected===true,parent:{tag:clip(e.parentElement?.tagName,24).value,id:clip(e.parentElement?.id,96).value},bounds:rect(e),style:styles(e),control:!!e.matches?.('button,input,select,.tab-item,.mouse-window-drag-handle')};}catch(error){return{snapshotError:clip(error?.message??error,512).value};}};
+    record.renderer={platform:clip(scope.MouseNative?.platform,32).value,version:clip(scope.MouseNative?.version,32).value};
+    record.viewport={width:number(scope.innerWidth),height:number(scope.innerHeight)};
+    record.dataset=Object.fromEntries(['platform','theme','paneMode','viewMode','surfaceTop','glassTop'].map(key=>[key,clip(root.dataset[key],32).value]));
+    const model=scope.MouseTest?.model,top=model?.appearance?.surfaces?.[model?.theme]?.top;record.model={theme:clip(model?.theme,32).value,paneMode:clip(model?.appearance?.paneMode,32).value,top:top?{mode:clip(top.mode,32).value,color:clip(top.color,32).value,endColor:clip(top.endColor,32).value,opacity:number(top.opacity),angle:number(top.angle)}:null};
+    record.elements={root:node(root),body:node(doc.body),toolbar:node(toolbar),strip:node(strip),active:node(doc.querySelector('.toolbar #tabstrip .tab-item.active'))};
+    record.pseudo={toolbar:toolbar?{before:styles(toolbar,'::before'),after:styles(toolbar,'::after')}:null,strip:strip?{before:styles(strip,'::before'),after:styles(strip,'::after')}:null};
+    const descendants=toolbar?[...toolbar.querySelectorAll('*')]:[];record.toolbarNodeCount=descendants.length;record.toolbarNodes=descendants.slice(0,64).map(node);record.nodesTruncated=descendants.length>64;
+   }catch(error){record.snapshotError=clip(error?.message??error,1024).value;}
+   // A pathological computed style cannot make the diagnostic unbounded.
+   while(JSON.stringify(record).length>98304&&record.toolbarNodes?.length){record.toolbarNodes.pop();record.nodesTruncated=true;}
+   const serializedLength=JSON.stringify(record).length,output=serializedLength<=98304?record:{schema:1,diagnosticOnly:true,label:record.label,error:{name:record.error.name.slice(0,64),message:record.error.message.slice(0,1024),stack:record.error.stack.slice(0,4096),truncated:true},renderer:record.renderer,viewport:record.viewport,snapshotTruncated:true,serializedLength};
+   scope.__mouse643RendererFailure=output;
+  }catch{/* Diagnostic collection must never replace the original renderer throw. */}
+  throw original;
+ }
+}
 function polishThemeProbe(ownerScope,scope=globalThis){
  if(!ownerScope||ownerScope.platform!=='win32'||ownerScope.version!=='6.0.64'||scope.MouseNative?.platform!==ownerScope.platform||scope.MouseNative?.version!==ownerScope.version)throw Error('643 toolbar paint requires the actual installed Windows64 owner and renderer');
  const doc=scope.document,root=doc.documentElement,theme=root.dataset.theme,top=scope.MouseTest?.model?.appearance?.surfaces?.[theme]?.top,expected=theme==='light'?'#EACB92':theme==='dark'?'#1D4B5C':null;
@@ -108,8 +136,9 @@ function schemeReadback(){return{dark:matchMedia('(prefers-color-scheme: dark)')
 module.exports=async ctx=>{
  const {app,win,browser,store,privateMode,startService,globalCapture}=ctx,read=process.argv.includes('--mouse-643-polish-read'),started=Date.now(),budget=read?90000:270000,exit=require('./mouse-smoke-exit.cjs')({app,win});
  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],drags:[],captures:[]},fixture,native,server,base,error,wrappedWC,originalLoad,originalMake;
- const ownerScope={platform:process.platform,version:app.getVersion()},currentWrite=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64'&&!read;
- const readThemeProbe=()=>fixture.js(currentWrite?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
+ const ownerScope={platform:process.platform,version:app.getVersion()},currentWindows=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64';
+ const readRenderer=(label,expression)=>fixture.js(currentWindows?`(${polishRendererFailure.toString()})(${JSON.stringify(label)},()=>(${expression}))`:expression);
+ const readThemeProbe=()=>readRenderer('theme-probe',currentWindows?`(${polishThemeProbe.toString()})(${JSON.stringify(ownerScope)})`:`(${staticThemeProbe.toString()})()`);
  const httpHits=[],save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),2500,'643 receipt');
  const watchdog=setTimeout(()=>{facts.error={stage:facts.stage,message:'643 fixed native budget exceeded'};void save().finally(()=>exit(1));},budget);
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_643_POLISH_STAGE '+name);return work();};
@@ -123,8 +152,8 @@ module.exports=async ctx=>{
  }
  async function theme(value){await click('#temperature-button');await click('#temperature-panel [data-tone-theme='+value+']');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'643 actual selected theme');await click('#temperature-panel .mouse-quick-close');assert.equal(nativeTheme.themeSource,value);assert.equal(nativeTheme.shouldUseDarkColors,value==='dark');}
  async function capture(name,selector,records,{keepPointer=false}={}){
-  const filename='mouse-643-'+name+'.png';await fixture.frame();const regions=await fixture.js(`[(${polishCaptureRegion.toString()})(${JSON.stringify(selector)},globalThis,${JSON.stringify(ownerScope)})]`);let shot;
-  if(records)shot=await fixture.captureContent(filename,records,{shellRegions:regions,shellWindowCapture:process.platform==='win32',...(currentWrite?{shellThemeProbe:readThemeProbe}:{})});
+  const filename='mouse-643-'+name+'.png';await fixture.frame();const regions=await readRenderer('capture-region:'+selector,`[(${polishCaptureRegion.toString()})(${JSON.stringify(selector)},globalThis,${JSON.stringify(ownerScope)})]`);let shot;
+  if(records)shot=await fixture.captureContent(filename,records,{shellRegions:regions,shellWindowCapture:process.platform==='win32',...(currentWindows?{shellThemeProbe:readThemeProbe}:{})});
   else{
    const display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds(),probe=await readThemeProbe(),background={...probe,...cornerBackground(probe.css)},attempts=[];let png,full,reference;
    if(!keepPointer)await native.testPointer(contentBounds.x+contentBounds.width-3,contentBounds.y+contentBounds.height-3);await fixture.frame();
@@ -197,7 +226,13 @@ module.exports=async ctx=>{
     const before=await fixture.identity(first);await privateMode.enter();assert.ok(privateMode.current);await fixture.js('MouseTest.setTheme("dark")');const privateBrowser=privateMode.current.browser,result=await privateBrowser.command('open',{url:base+'/page/6/',lane:'main'}),privatePage=privateBrowser.get(result.id);await fixture.until(()=>!privatePage.loading&&!privatePage.error,'643 private owned page');const privateMedia=await privatePage.view.webContents.executeJavaScript('('+schemeReadback.toString()+')()');assert.equal(privateMedia.initial,true);assert.equal(privateMedia.dark,true);assert.equal(nativeTheme.shouldUseDarkColors,true);await privateMode.leave();await fixture.until(async()=>!(await media(first)).dark,'643 normal native theme restored');facts.write.privateScheme={private:privateMedia,normalBefore:before,normalAfter:await fixture.identity(first),normalMedia:await media(first),native:{source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors}};fixture.assertIdentity(before,facts.write.privateScheme.normalAfter);assert.equal(facts.write.privateScheme.native.source,'light');
    });
   }
- }catch(cause){error=cause;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};if(cause.capture)facts.captures.push(cause.capture);}
+ }catch(cause){error=cause;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};if(cause.capture)facts.captures.push(cause.capture);
+  if(ownerScope.platform==='win32'&&ownerScope.version==='6.0.64'){
+   facts.rendererFailure=null;
+   try{const remaining=budget-(Date.now()-started);if(remaining>0&&!win.isDestroyed()&&!win.webContents.isDestroyed())facts.rendererFailure=await bounded(win.webContents.executeJavaScript('globalThis.__mouse643RendererFailure||null'),Math.min(1000,remaining),'643 renderer failure diagnostic');else facts.rendererFailureUnavailable='original deadline elapsed or renderer closed';}
+   catch(diagnosticError){facts.rendererFailureReadError={message:String(diagnosticError?.message??diagnosticError).slice(0,1024)};}
+  }
+ }
  finally{
   if(wrappedWC&&!wrappedWC.isDestroyed())wrappedWC.loadURL=originalLoad;if(originalMake)browser.make=originalMake;
   try{if(privateMode.current)await privateMode.leave();if(fixture)facts.cleanup=await fixture.cleanup();}catch(cause){facts.cleanupError={message:cause.message};error||=cause;}
@@ -206,4 +241,4 @@ module.exports=async ctx=>{
  if(!error){if(!read){await win.webContents.executeJavaScript('MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)');await store.queue;facts.write.persistedTheme='light';facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_643_POLISH_NATIVE_PASS':'MOUSE_643_POLISH_WRITE_PASS');return exit(0);}
  facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.error(error);return exit(1);
 };
-module.exports.chromeReadback=chromeReadback;module.exports.schemeReadback=schemeReadback;module.exports.polishThemeProbe=polishThemeProbe;module.exports.polishCaptureRegion=polishCaptureRegion;
+module.exports.chromeReadback=chromeReadback;module.exports.schemeReadback=schemeReadback;module.exports.polishRendererFailure=polishRendererFailure;module.exports.polishThemeProbe=polishThemeProbe;module.exports.polishCaptureRegion=polishCaptureRegion;
