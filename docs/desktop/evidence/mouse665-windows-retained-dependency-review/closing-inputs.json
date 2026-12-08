@@ -1,0 +1,1776 @@
+{
+  "schema": 1,
+  "kind": "closing-read-only-input-verification",
+  "observedAtUTC": "2026-12-08T04:29:51.304204+00:00",
+  "liveRoot": "/tmp/mouse65-windows-release",
+  "headBefore": "c559c8a12870801652be307e06ae60392c96e02f",
+  "headAfter": "c559c8a12870801652be307e06ae60392c96e02f",
+  "filesBefore": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 15691,
+      "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12"
+    },
+    {
+      "path": "desktop/context-menu.cjs",
+      "size": 2296,
+      "sha256": "cdafce42bd95be571e9d6b0bb894efb6f5ec86591b380f7b8e479bd997ba5d50"
+    },
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "size": 29185,
+      "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337"
+    },
+    {
+      "path": "desktop/mouse-628-ui-smoke.cjs",
+      "size": 119056,
+      "sha256": "9da64f1671169eb6589e6e8ad7f352f13c5a52eaea9045fa27ab616e38cd6b57"
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "size": 8080,
+      "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "size": 20040,
+      "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4"
+    },
+    {
+      "path": "desktop/mouse-634-capture-corners.cjs",
+      "size": 19980,
+      "sha256": "6b1aaa1cc29bb1187abca4672d1d801fac3ccbcca5768b94b176580a9af13b26"
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "size": 8081,
+      "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096"
+    },
+    {
+      "path": "desktop/mouse-634-download-widget-smoke.cjs",
+      "size": 15073,
+      "sha256": "6e89bd525c481473a3e005c620af11afb38579e01b28f60ba7b021bf8107f4ad"
+    },
+    {
+      "path": "desktop/mouse-634-focused-chrome-smoke.cjs",
+      "size": 20581,
+      "sha256": "2b83375949e80ec3c8682f1292bf93d50f1e238b1219a59b3a6c08bfb671e8aa"
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "size": 16241,
+      "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973"
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "size": 26063,
+      "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "size": 34141,
+      "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+    },
+    {
+      "path": "desktop/mouse-637-library-actions.cjs",
+      "size": 5164,
+      "sha256": "ab5dcd61529618746a28a11566404b549c078d05207c0a5116a948aa83db746a"
+    },
+    {
+      "path": "desktop/mouse-637-native-drag.cjs",
+      "size": 13991,
+      "sha256": "b642e94def6d32c21a302ab649e62a8dd25abbbe40e407351d13d9d03bbb62a0"
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "size": 18349,
+      "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380"
+    },
+    {
+      "path": "desktop/mouse-659-glass-ui.test.cjs",
+      "size": 65372,
+      "sha256": "3c398cff8d37bf1fc56384b65741deb6bb22fe0ea4f374e3703c614f326512d5"
+    },
+    {
+      "path": "desktop/mouse-659-home-rooms.test.cjs",
+      "size": 23725,
+      "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+    },
+    {
+      "path": "desktop/mouse-662-archive-edit.test.cjs",
+      "size": 10558,
+      "sha256": "9ee5e01f0990875ca97c60175b09b539ae906690d7e4fc010ca9330ca27540a1"
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-context-contract.cjs",
+      "missing": true
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-footer.cjs",
+      "size": 3606,
+      "sha256": "17c3129a5153fd68e172f06137544f29eeceaeca14b3e2b309c4b6cc583c7a31"
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-menu-contract.cjs",
+      "size": 5807,
+      "sha256": "4932343bd88ab0e8f66b282d22a123e197e97d65f86c019c88947b4ccb651a86"
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-room-route.cjs",
+      "size": 7230,
+      "sha256": "f00239734c6d2eecadb8f04cc4782f01141ac3ee4631664d71619ea4daccfe34"
+    },
+    {
+      "path": "desktop/mouse-665-windows-account-smoke.cjs",
+      "size": 25790,
+      "sha256": "357237d42555598696507524d76958cd66a150adb04e35d04cff7a2d196b5eec"
+    },
+    {
+      "path": "desktop/mouse-665-windows-appearance-smoke.cjs",
+      "size": 10050,
+      "sha256": "b2f191be9ee873a381e3ba570ad0afdab2e94fc955cf5fa32cc3f53babc01c01"
+    },
+    {
+      "path": "desktop/mouse-665-windows-avatar-overlay-smoke.cjs",
+      "size": 17114,
+      "sha256": "909cdbbe5a6297f6135d81935dfcb330a408510f38dffab7b29399dc4d8e97b1"
+    },
+    {
+      "path": "desktop/mouse-665-windows-avatar-smoke.cjs",
+      "size": 16000,
+      "sha256": "41dfdcbbb69edc478c139dc5325aa0286f24a0622d50ed607728cd4a049c8e21"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-smoke.cjs",
+      "size": 13673,
+      "sha256": "d028c9abacfa0afad1a075e6e42a133bb3a46e91e78289111711fdc23d6ce9cb"
+    },
+    {
+      "path": "desktop/mouse-665-windows-color-smoke.cjs",
+      "size": 23091,
+      "sha256": "f187fa0afab6bc1dfbebb46dad0f4b3401204710a8f9bb0a2a74c645cfacfdbf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-connections-smoke.cjs",
+      "size": 17691,
+      "sha256": "07633f3b78e16fc814605d0700f3732bd6dc618b4e0fd9d0eb4e1553b7f9a09a"
+    },
+    {
+      "path": "desktop/mouse-665-windows-documents-smoke.cjs",
+      "size": 21630,
+      "sha256": "1cee8edf4a45ddfdb8b664b2d6946ddf3f48e9f430fe8b5abe18228794259eeb"
+    },
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "size": 14374,
+      "sha256": "e1176d329d5004b21c586c18cecabe0d9ed948f281ce5db85014f54e1f67f133"
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "size": 39203,
+      "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49"
+    },
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-smoke.cjs",
+      "size": 26024,
+      "sha256": "09427aa8e23b59095508144fcb10ba45a2a925536e27dd2f2c5c7a79fdf4ec23"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "size": 14290,
+      "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "size": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476"
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-theme.cjs",
+      "size": 4152,
+      "sha256": "57e94df600b14ae0031ea4fe7f1cd67dac8f97b2c35ec45951f191d6b5307f04"
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33307,
+      "sha256": "b0fb7c18dabb523e98ec2ddb1eef39bf899eff91a60dfb3b197a3e21c86e1231"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner-avatar.cjs",
+      "size": 6323,
+      "sha256": "3495c4a557996c8642a78edc8b0078fad569a0b108a8e1914881f0c0d28b0dcf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "size": 6706,
+      "sha256": "5ee84bab23c522eebf419ed9f819c0af14e527debf9c08c3dfe13df4931b4ea7"
+    },
+    {
+      "path": "desktop/mouse-665-windows-passwords-smoke.cjs",
+      "size": 13402,
+      "sha256": "6430d304a10e521aa1c532daaaaaec0d5e52af094164e3e5c8cd7f21339b3a1e"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-611-smoke.cjs",
+      "size": 3271,
+      "sha256": "40faf0e51b17992ad0eb1a9e62a94a88f0fbc3964cec8d2512ec10196af0c1be"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-615-smoke.cjs",
+      "size": 19495,
+      "sha256": "259971124787666dd1ed79a905c823e429d3e5876bf8cfdf61e912982e50ed97"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-628-ui-smoke.cjs",
+      "size": 117845,
+      "sha256": "28188ef1d8d5c4439c17cf6568024cda52ddfc365b97e953232f1ec0e8067edc"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-629-ui-smoke.cjs",
+      "size": 30549,
+      "sha256": "049d511e169f684221d06f4a60db68bd7ccd44cafee776b5e3bb4982865397fe"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-630-nora-smoke.cjs",
+      "size": 28999,
+      "sha256": "67f622402d680c931e4238515c8b121e0ac156877f3243a279086fe1ab42ad84"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-631-smoke.cjs",
+      "size": 2899,
+      "sha256": "380086af9f9fc8db31158a93eb052125f98392b06b6d06f2b4148dbe05400d3c"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-631-stress-smoke.cjs",
+      "size": 34152,
+      "sha256": "b44c119969ad9b29460241defd805f3db67047dc914a310fe72e2630e0ab76e2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-632-documents-smoke.cjs",
+      "size": 41138,
+      "sha256": "8d42f90fa4d8ed67de612db6e242f80c2fe2752336a3fc76b56c2d3734a6f614"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-632-native-sidebar.cjs",
+      "size": 10253,
+      "sha256": "3f21a6738542e6f7b0f18f64d0f8c1bdff32436e30ba7ac0a6446b791264e954"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-633-smoke.cjs",
+      "size": 49081,
+      "sha256": "0957887b25d80689a9f767a58e83068148b3700dbe727b4ac282089b46689b85"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-download-widget-smoke.cjs",
+      "size": 15094,
+      "sha256": "6bfe9b021f9c9999284a576465bd4b92d2b4733c968c43a15a25503909b15912"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "size": 20602,
+      "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-636-retained-smoke.cjs",
+      "size": 19624,
+      "sha256": "67689bba13cf2829eb7dbffe1390406e490b7bd78b4065af0d71463458b97dbd"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-636-search-removal-smoke.cjs",
+      "size": 19093,
+      "sha256": "273558713b77151d0eeee38e522b347ec54c9aec72a847e0ee6259dd512072ea"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-agent-removal-smoke.cjs",
+      "size": 5694,
+      "sha256": "dac928bb298a9fceed83b03947137c76124425b96ac6d3c6b3529458261c2291"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+      "size": 47754,
+      "sha256": "9484a626338efdc91e0019ba6dab4756a9d4f4dbf8fc903693e80efa937fc6df"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+      "size": 11043,
+      "sha256": "85eecdecd8a38c2a523768da79edc00565befb5aed7d9dc9a1dbd6d99cf226dd"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-performance-smoke.cjs",
+      "size": 10110,
+      "sha256": "0c1b14ddbdaf892323c4ec83f7f9bd8f9cbd3a543462ae721a5693ebe87b2bdc"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-profile-compat.cjs",
+      "size": 1773,
+      "sha256": "a8f6942e68cc8836bdc01c3f5fb87acf4a522af53002041d794fd388ab58f096"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-sidebar-focus-smoke.cjs",
+      "size": 17242,
+      "sha256": "666fbac2ddbc915e52b423b4abf1fa8a6d9ea0bc64e2b0cbe645d3a331ab9df9"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-zoom-smoke.cjs",
+      "size": 1012,
+      "sha256": "a2d1092d8ec216d23e88ced650e4d1bdfa92464c7463c25e074181eea6050be0"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "size": 30138,
+      "sha256": "058240839175d7cf412e98607f2c48266760c2a15060f13c5fddb23a73ca9d26"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-639-adblock-smoke.cjs",
+      "size": 30760,
+      "sha256": "b2412f69657d8eb49559473e0c1c2b39c32628ef6c51758243058776f295d7e9"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-640-settings-smoke.cjs",
+      "size": 10680,
+      "sha256": "bbf257cd6717059e16ee88b6d89ffe2c9f9a88ac22660fac60c23e5e47a42bee"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 35414,
+      "sha256": "fe130ffb993160932664fd821f95a11465fa9c292246e4bef5bc91cf0ad42173"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+      "size": 28496,
+      "sha256": "743b9169ae930b9dc9569173dfd2c98f928e61b91a45ba9ae9ebe8f9f0bb18cc"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "size": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-644-sync-smoke.cjs",
+      "size": 29376,
+      "sha256": "37b761548a39c14abd57add797ee7989ba36c685416f17b770919acc1c5f2961"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-645-account-smoke.cjs",
+      "size": 103845,
+      "sha256": "7c9ce67462c3bd9c30f235d2955e23899fcb69ddf06b8cca2b4f876eec4438e2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-645-smoke.cjs",
+      "size": 26448,
+      "sha256": "91afa93f9888837cbc3aedb1084f5a5576cdb50b1178af9e558ef5005eba1b44"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-647-settings-overlay-readback.cjs",
+      "size": 2861,
+      "sha256": "26cf6b4e70f8663ad52fd2c9f663cc1b91e02bfee1e1e95c83ae4de71c696af2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-656-vault-smoke.cjs",
+      "size": 47870,
+      "sha256": "d15288134042c0e5963546754a2e324837e96f758b5fb41ac9c64d84183658e4"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+      "size": 2943,
+      "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-footer.cjs",
+      "size": 3606,
+      "sha256": "86c5ceb7b1efde4248f442492f21dcbcee86ab15d5df470280242a0316ea15bf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-menu-contract.cjs",
+      "size": 5807,
+      "sha256": "d6e3991a57b4863e4eadf027ab25229f2c21a8d9899ae3c6f7546dcce0659d87"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-room-route.cjs",
+      "size": 7230,
+      "sha256": "2b8413191b332606a90652ba84c7f25e9492b222815c04b93a96479e19633eef"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-smoke-seam-palette.cjs",
+      "size": 902,
+      "sha256": "4eaafa262301300b61c8fe2781fc53eeca30b8421ad6289a08bc9803e3a3e3ca"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-windows-smoke.cjs",
+      "size": 40955,
+      "sha256": "ef879aef5e47417a1980272c58546826f8f0d61646279273079bfbdf1a20dc63"
+    },
+    {
+      "path": "desktop/mouse-665-windows-security-smoke.cjs",
+      "size": 8763,
+      "sha256": "450ce83d463960548915fca698ba58f579375febd261cbf80fb63533a541fef8"
+    },
+    {
+      "path": "desktop/mouse-665-windows-tools-smoke.cjs",
+      "size": 13019,
+      "sha256": "b01de4bbb8517f5171d89a8052d97209a9fee8874357f15e5339a80d2b5d9aa9"
+    },
+    {
+      "path": "desktop/mouse-665-windows-welcome-smoke.cjs",
+      "size": 6015,
+      "sha256": "da110aba43455bd072cfebc0066674bbffea0ca472713de0779f5cb9e35a0376"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "size": 9062,
+      "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7"
+    },
+    {
+      "path": "desktop/mouse-adblock-exceptions.cjs",
+      "size": 9413,
+      "sha256": "5b2af8ba5e57af9be9b23a7642215f0dc4505d4f0de66b499b53e45f1bec1ecf"
+    },
+    {
+      "path": "desktop/mouse-capture-archive.cjs",
+      "size": 14503,
+      "sha256": "fa975fe793d0870bb47ac683b7c3a7c4d7df3b322bac701f278662d97b2942ae"
+    },
+    {
+      "path": "desktop/mouse-context-menu.cjs",
+      "size": 15398,
+      "sha256": "3f24957bdccad144dcdd889b71b56b0a944852d2bfd0b7c65881982a726bd0dd"
+    },
+    {
+      "path": "desktop/mouse-context-menu.test.cjs",
+      "size": 29756,
+      "sha256": "8bfe8d37dd2ab56ec0aeda8bd40364aa2b081d0513c1f55dc0bd32e896fc4a88"
+    },
+    {
+      "path": "desktop/mouse-library-ui.test.cjs",
+      "size": 58101,
+      "sha256": "a03f9073bd828cf281aa4929cec63ad3fe39aefc72666e8bc7079878a58294f9"
+    },
+    {
+      "path": "desktop/mouse-local-captures.cjs",
+      "size": 9823,
+      "sha256": "32fa3bcbf28558ee8527a150d2244bb3c02571a6368e2c8444ca1beb7887a3a0"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 73039,
+      "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f"
+    },
+    {
+      "path": "desktop/mouse-notebook.cjs",
+      "size": 10927,
+      "sha256": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce"
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "size": 30478,
+      "sha256": "ee7bc05f5951c99590b69df19c123bc74e65875d0a440a6ae7bbcc9d2885c088"
+    },
+    {
+      "path": "desktop/mouse-search.cjs",
+      "size": 6258,
+      "sha256": "03c51138ccc502edb401416a01520be410364e0abd70a4e310d3065947cbf514"
+    },
+    {
+      "path": "desktop/mouse-smoke-hit-target.cjs",
+      "size": 4136,
+      "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794"
+    },
+    {
+      "path": "desktop/mouse-smoke-seam-palette.cjs",
+      "size": 902,
+      "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019"
+    },
+    {
+      "path": "desktop/mouse-tray-notifications.cjs",
+      "size": 3195,
+      "sha256": "38aabcbcd3741036a880b91e568e7a61646625ee6e17d5f86d604d06c4805a45"
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "size": 20732,
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 82497,
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409"
+    },
+    {
+      "path": "desktop/mouse/browsing.js",
+      "size": 30663,
+      "sha256": "41ab47e2689a81d05836abeb91996d459775b23cb71e211689930dd5d8ad3e92"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "size": 28523,
+      "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3"
+    },
+    {
+      "path": "desktop/mouse/layout.js",
+      "size": 7085,
+      "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+    },
+    {
+      "path": "desktop/mouse/library-view.css",
+      "size": 22245,
+      "sha256": "4160b6b7c00f9acf258d5356edc1035507c21ca2eabe85232d6754eae174d4a3"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "size": 24627,
+      "sha256": "6432c580751ae29a5d8a87d2719e7b95b346a4decfbaa5e015fdd4de775ae8a8"
+    },
+    {
+      "path": "desktop/mouse/mouse-620-ui.js",
+      "size": 1835,
+      "sha256": "c64e6deeb7873a87c0f6f498324c7aad1dcea94bb54026040b87fe4ffa10821d"
+    },
+    {
+      "path": "desktop/mouse/notebook-core.js",
+      "size": 4887,
+      "sha256": "673b3927381d651108595569eed6a707469d03d4df2fa3ad3324a27c0408ced4"
+    },
+    {
+      "path": "desktop/mouse/notebook.js",
+      "size": 20868,
+      "sha256": "0f961cadfeb60f991c6fcdfd7932fb26bc713a1e4b711c0d40aede4839a764c0"
+    },
+    {
+      "path": "desktop/mouse/room-surface.js",
+      "size": 15957,
+      "sha256": "9c2cc4b88a5f28691b738cee9b26e0fd8f4483730ced2ee5c4f6549b2e3651a9"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "size": 16293,
+      "sha256": "6aa4d0c1170c6e09f5a0e419d8ee463f405eccde2b0398ea27faa7d1b4b230fa"
+    },
+    {
+      "path": "desktop/mouse/search-suggestions.js",
+      "size": 8572,
+      "sha256": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0"
+    },
+    {
+      "path": "desktop/mouse/start.js",
+      "size": 19564,
+      "sha256": "28583900c532e0e685569277eab714912d6f08ff46c57550d9907ee514acf463"
+    },
+    {
+      "path": "desktop/mouse/update-burrow.css",
+      "size": 8883,
+      "sha256": "42a6fbdf6965219c6d1bb12ae070a768e6a0527d7454f1afa330ca8e8fee5008"
+    },
+    {
+      "path": "desktop/mouse/update-burrow.js",
+      "size": 6422,
+      "sha256": "283cc584e1897982831f33d1e558ab103ee184c7111e857488e6dc4db83c8579"
+    },
+    {
+      "path": "desktop/mouse665-windows-build.cjs",
+      "size": 500,
+      "sha256": "6b3407d79559aa825940403a5ca228ac30a4aa39a33066bc34f46da3853bd9a0"
+    },
+    {
+      "path": "desktop/testfixtures/mouse-account-dom.cjs",
+      "size": 5223,
+      "sha256": "699954f491e7b4201744539b4c7ac26e77f7a49eae96dc21d883693f9d4d202f"
+    },
+    {
+      "path": "tools/mouse665-windows-account-manifest.cjs",
+      "size": 2638,
+      "sha256": "10d5fc669619f9d5dc24d0579cbf76626c294a8125629bd9d02dd2e13e90d65e"
+    },
+    {
+      "path": "tools/mouse665-windows-account-verify.cjs",
+      "size": 65078,
+      "sha256": "b73b44d645b20e2e9fe432379643eb63105be26b3143c8cba975b42e37b842f8"
+    },
+    {
+      "path": "tools/mouse665-windows-avatar-evidence.py",
+      "size": 16721,
+      "sha256": "061723f69390eb4ea6d6401f58a28bd7efa066853e06649d39a59ab9ea41512b"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "size": 21428,
+      "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467"
+    },
+    {
+      "path": "tools/mouse665-windows-colors-evidence.py",
+      "size": 22835,
+      "sha256": "55a7f46e1e687b923afb4ec8de7a1cf4c91d1c2c3c8903e92d664cb2e3497e28"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20029,
+      "sha256": "96f23c4bcc600f29bba78ad883786d4f3ab34fbf44682ce458095d65efbbbb31"
+    },
+    {
+      "path": "tools/mouse665-windows-connections-evidence.py",
+      "size": 20596,
+      "sha256": "112171a7c8333d4c945bc52e26a982307e82a350c68a80346c2020b6a2e44804"
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "size": 38252,
+      "sha256": "7015b11a663ae1d8a33b75f4044cc3f250754c52bc7dab234f5a7e73d3ac3853"
+    },
+    {
+      "path": "tools/mouse665-windows-display-evidence.py",
+      "size": 5464,
+      "sha256": "fb221d8f3781721b411f19742109efab7d52f38472c4c5d2bd991843e6c4f51e"
+    },
+    {
+      "path": "tools/mouse665-windows-documents-evidence.py",
+      "size": 27946,
+      "sha256": "dad0923108980d53b0e38190aecf43809da724c28cb7ad7bd7394ed6b13c268f"
+    },
+    {
+      "path": "tools/mouse665-windows-features.py",
+      "size": 5647,
+      "sha256": "0c56ad1aa1278cb71d95804b7e7c823453f160573ef3b320b0f161519478fb15"
+    },
+    {
+      "path": "tools/mouse665-windows-fixture.py",
+      "size": 1386,
+      "sha256": "c92d6f3d8d9647323553fc1c6122eff9d640062a735f5e90922b9c85daffcec4"
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "size": 33944,
+      "sha256": "f6866d872bfb44c03ee176f5983c4fcff0e513894b6edbfd4765e04b5dd6e041"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 41892,
+      "sha256": "141d27c7951cbec6fc68b0cf671a85c51ce683f0841f59c16b9b879f96b09595"
+    },
+    {
+      "path": "tools/mouse665-windows-input.py",
+      "size": 6841,
+      "sha256": "b9bb667c2af2f605e07e894636e74957a7f23dd2aac0b45e0494c1d95ed3b6cd"
+    },
+    {
+      "path": "tools/mouse665-windows-legacy-observer.py",
+      "size": 14613,
+      "sha256": "772e4fdf37a6a30ed561386bb6510e9a749b1d61144e9912818833d2496dec84"
+    },
+    {
+      "path": "tools/mouse665-windows-native.py",
+      "size": 27163,
+      "sha256": "3a5a7d89c0abbc04fc3772565d082115fb2f574a9d373c59b56d8ebe3bc38ac3"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "size": 61035,
+      "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "size": 46766,
+      "sha256": "7cde900c97893870e1380b3a03cd5acd97f3cb5b9f42d6b36ad7fbde52f279c7"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-fixture.cjs",
+      "size": 6819,
+      "sha256": "855119d03e6ad4160b17ca0e7ad2f7880844f77d4bd721d8f4a9be9c8721ee5d"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-native.py",
+      "size": 22782,
+      "sha256": "0c33e73f3795fa8a0243da7723f3eb132572431024a2d73f7ae23b8d05adc8c9"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "size": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d"
+    },
+    {
+      "path": "tools/mouse665-windows-profile-upgrade.cjs",
+      "size": 29138,
+      "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "size": 27233,
+      "sha256": "2c8dfe701064ed1e2e2fa542957e9861734b62274f0b3c2375b2c2eb3a775126"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-shared.py",
+      "size": 14578,
+      "sha256": "c3c5623fac95f847435b862c1f3f15dcc3ba0312972aa96cb19845898253adbd"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "size": 5833,
+      "sha256": "cd7724363b24c1712fd67a200a1ad7d85e45b3ccf0fb4549eb40b7d149537c56"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "size": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-637-baseline-performance.py",
+      "size": 11346,
+      "sha256": "862b10d372bba5b4540be8360f7ac765044dd37ad342415587e9a11b55196419"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-acceptance.py",
+      "size": 41321,
+      "sha256": "542cc8aaeb6426f5c01cd0881fd273fe8cced7edc68ed06b3dd31306e819bfcf"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-crx-proof.cjs",
+      "size": 3478,
+      "sha256": "5b0ac13325b55faa647f9d02c5c862db5e6e6e276fdef00b3c6788fff54dd829"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-feedback-run.py",
+      "size": 6848,
+      "sha256": "47516761ef95490bcf5d04d54ac7f0d82cf8e42cef2915280e31d62060423c6c"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-manifest.cjs",
+      "size": 2175,
+      "sha256": "1104791f3fbfcef18902ce1158bddb57ea979250dafb238087dcc11b6027282e"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-acceptance.py",
+      "size": 33938,
+      "sha256": "0f34f9b9c91e0d21be7e8f233fa468aaec5981c71764f0cefd71b4ca2617020e"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-adblock-run.py",
+      "size": 10536,
+      "sha256": "caa3dc836f7d96c47aab6bb7b330f89b10fe57dd2a7814af0a5a8d27504854ce"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-manifest.cjs",
+      "size": 3268,
+      "sha256": "997ee210d86d3cd31658bea3bbe616705159fabf4af668c68fcd70ff6662211b"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-640-manifest.cjs",
+      "size": 1465,
+      "sha256": "8f191bee715c4d1d435c9d456865209f4eeb7ec8594b4abc9a3220bb7472b0fc"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-640-settings-acceptance.py",
+      "size": 16526,
+      "sha256": "de54e335bb16074931df7f4a193fdad5a5e80793ac0cae77326a5515f1235e9b"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-manifest.cjs",
+      "size": 1491,
+      "sha256": "8f5d007a7beb6a80fe9f14e50e94a8794dc5bbabfce0e0f1d43882a834612092"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 68660,
+      "sha256": "6e974187a55106205d40261282c9113306c30338487896ae9845a65acf8c3b5f"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-run.py",
+      "size": 11517,
+      "sha256": "3fc99b10ce04c4940c536df16658ac84190321829b79a553cd9e1686677a6e14"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-controls-acceptance.py",
+      "size": 33241,
+      "sha256": "3ced39292ce8a790e2cd46e6acbaa5fac676b3106000db94dff45c6872cd2119"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-controls-run.py",
+      "size": 7655,
+      "sha256": "089dd4bf40c60e3045fedc7b3e72e0968980d9e9adda6307272cf92a8f525a8e"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-manifest.cjs",
+      "size": 1425,
+      "sha256": "fbe0ed236c4e92e5ff6194b77706738f33302490978806682520b6ab9c4f72c6"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-manifest.cjs",
+      "size": 2055,
+      "sha256": "ceac99e38e7ce76d6da161f7c97e17c894d78f9f4e37cb098fa37f5d14c15977"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "size": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-run.py",
+      "size": 7584,
+      "sha256": "1b48568da8d2d2b828bff4db3d3329a1835796544bea1cb5cb0062c7303c73b4"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-644-manifest.cjs",
+      "size": 2008,
+      "sha256": "720d4357d5db39d99c57da908f63b1ada41b0feb317cb127b4d9c143223837ca"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-644-sync-acceptance.py",
+      "size": 35803,
+      "sha256": "25dda97a54060f9c16d9b08303887033e19f2ed5c5f48476ac5af099d0f584c0"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-644-sync-run.py",
+      "size": 7540,
+      "sha256": "f0b70f3a715b0a1ccb1f50a4090d2efd5435e9c0e3b71b327ba0447d270ef329"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-verify.cjs",
+      "size": 1884,
+      "sha256": "3726d1f588aecd921951efa387c204c331bb0b2e5e78780b4ab55979f4efcfdb"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+    },
+    {
+      "path": "tools/mouse665-windows-theme-evidence.py",
+      "size": 20977,
+      "sha256": "e6814c0bdfdfc5e3e5f111d7e29dcc58ed785838151eae09fb27ffc6979b2d72"
+    },
+    {
+      "path": "tools/mouse665-windows-tools-evidence.py",
+      "size": 18385,
+      "sha256": "35245c442b1e27dbb5ca25b34b5f19c1d5a027c38305818db503e93c6cf68b8c"
+    },
+    {
+      "path": "tools/mouse665-windows-ui-manifest.cjs",
+      "size": 2822,
+      "sha256": "e038b8aa21f4e9e36771a63f688c43422607dddb45db6587647b38f9adc2751d"
+    },
+    {
+      "path": "tools/mouse665-windows-ui-verify.py",
+      "size": 19496,
+      "sha256": "a8d93399f29d2fc1ef677e3e7328ebc6d4c076ac518f75a7ea5f21dee9697224"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.cjs",
+      "size": 35737,
+      "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.py",
+      "size": 7353,
+      "sha256": "6c9687a21eb916ddb2d77773d178c46bb1dbbd9234bbb385e08007876b763a4c"
+    },
+    {
+      "path": "tools/mouse665-windows-update-window.py",
+      "size": 50899,
+      "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "size": 11689,
+      "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade.py",
+      "size": 13808,
+      "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e"
+    },
+    {
+      "path": "tools/mouse665-windows-verify.py",
+      "size": 6614,
+      "sha256": "a8a9da0faca5b875891a278cdd005d59ce9093db40ce35562cb0831b65ada7b8"
+    }
+  ],
+  "filesAfter": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 15691,
+      "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12"
+    },
+    {
+      "path": "desktop/context-menu.cjs",
+      "size": 2296,
+      "sha256": "cdafce42bd95be571e9d6b0bb894efb6f5ec86591b380f7b8e479bd997ba5d50"
+    },
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "size": 29185,
+      "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337"
+    },
+    {
+      "path": "desktop/mouse-628-ui-smoke.cjs",
+      "size": 119056,
+      "sha256": "9da64f1671169eb6589e6e8ad7f352f13c5a52eaea9045fa27ab616e38cd6b57"
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "size": 8080,
+      "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "size": 20040,
+      "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4"
+    },
+    {
+      "path": "desktop/mouse-634-capture-corners.cjs",
+      "size": 19980,
+      "sha256": "6b1aaa1cc29bb1187abca4672d1d801fac3ccbcca5768b94b176580a9af13b26"
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "size": 8081,
+      "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096"
+    },
+    {
+      "path": "desktop/mouse-634-download-widget-smoke.cjs",
+      "size": 15073,
+      "sha256": "6e89bd525c481473a3e005c620af11afb38579e01b28f60ba7b021bf8107f4ad"
+    },
+    {
+      "path": "desktop/mouse-634-focused-chrome-smoke.cjs",
+      "size": 20581,
+      "sha256": "2b83375949e80ec3c8682f1292bf93d50f1e238b1219a59b3a6c08bfb671e8aa"
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "size": 16241,
+      "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973"
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "size": 26063,
+      "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "size": 34141,
+      "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+    },
+    {
+      "path": "desktop/mouse-637-library-actions.cjs",
+      "size": 5164,
+      "sha256": "ab5dcd61529618746a28a11566404b549c078d05207c0a5116a948aa83db746a"
+    },
+    {
+      "path": "desktop/mouse-637-native-drag.cjs",
+      "size": 13991,
+      "sha256": "b642e94def6d32c21a302ab649e62a8dd25abbbe40e407351d13d9d03bbb62a0"
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "size": 18349,
+      "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380"
+    },
+    {
+      "path": "desktop/mouse-659-glass-ui.test.cjs",
+      "size": 65372,
+      "sha256": "3c398cff8d37bf1fc56384b65741deb6bb22fe0ea4f374e3703c614f326512d5"
+    },
+    {
+      "path": "desktop/mouse-659-home-rooms.test.cjs",
+      "size": 23725,
+      "sha256": "2c524d7d2369033ca78c6dc4003d30f7bc2cb1648e4c4ac6a95435aa9099ffc8"
+    },
+    {
+      "path": "desktop/mouse-662-archive-edit.test.cjs",
+      "size": 10558,
+      "sha256": "9ee5e01f0990875ca97c60175b09b539ae906690d7e4fc010ca9330ca27540a1"
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-context-contract.cjs",
+      "missing": true
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-footer.cjs",
+      "size": 3606,
+      "sha256": "17c3129a5153fd68e172f06137544f29eeceaeca14b3e2b309c4b6cc583c7a31"
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-menu-contract.cjs",
+      "size": 5807,
+      "sha256": "4932343bd88ab0e8f66b282d22a123e197e97d65f86c019c88947b4ccb651a86"
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-room-route.cjs",
+      "size": 7230,
+      "sha256": "f00239734c6d2eecadb8f04cc4782f01141ac3ee4631664d71619ea4daccfe34"
+    },
+    {
+      "path": "desktop/mouse-665-windows-account-smoke.cjs",
+      "size": 25790,
+      "sha256": "357237d42555598696507524d76958cd66a150adb04e35d04cff7a2d196b5eec"
+    },
+    {
+      "path": "desktop/mouse-665-windows-appearance-smoke.cjs",
+      "size": 10050,
+      "sha256": "b2f191be9ee873a381e3ba570ad0afdab2e94fc955cf5fa32cc3f53babc01c01"
+    },
+    {
+      "path": "desktop/mouse-665-windows-avatar-overlay-smoke.cjs",
+      "size": 17114,
+      "sha256": "909cdbbe5a6297f6135d81935dfcb330a408510f38dffab7b29399dc4d8e97b1"
+    },
+    {
+      "path": "desktop/mouse-665-windows-avatar-smoke.cjs",
+      "size": 16000,
+      "sha256": "41dfdcbbb69edc478c139dc5325aa0286f24a0622d50ed607728cd4a049c8e21"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-smoke.cjs",
+      "size": 13673,
+      "sha256": "d028c9abacfa0afad1a075e6e42a133bb3a46e91e78289111711fdc23d6ce9cb"
+    },
+    {
+      "path": "desktop/mouse-665-windows-color-smoke.cjs",
+      "size": 23091,
+      "sha256": "f187fa0afab6bc1dfbebb46dad0f4b3401204710a8f9bb0a2a74c645cfacfdbf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-connections-smoke.cjs",
+      "size": 17691,
+      "sha256": "07633f3b78e16fc814605d0700f3732bd6dc618b4e0fd9d0eb4e1553b7f9a09a"
+    },
+    {
+      "path": "desktop/mouse-665-windows-documents-smoke.cjs",
+      "size": 21630,
+      "sha256": "1cee8edf4a45ddfdb8b664b2d6946ddf3f48e9f430fe8b5abe18228794259eeb"
+    },
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "size": 14374,
+      "sha256": "e1176d329d5004b21c586c18cecabe0d9ed948f281ce5db85014f54e1f67f133"
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "size": 39203,
+      "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49"
+    },
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-smoke.cjs",
+      "size": 26024,
+      "sha256": "09427aa8e23b59095508144fcb10ba45a2a925536e27dd2f2c5c7a79fdf4ec23"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "size": 14290,
+      "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "size": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476"
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-theme.cjs",
+      "size": 4152,
+      "sha256": "57e94df600b14ae0031ea4fe7f1cd67dac8f97b2c35ec45951f191d6b5307f04"
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33307,
+      "sha256": "b0fb7c18dabb523e98ec2ddb1eef39bf899eff91a60dfb3b197a3e21c86e1231"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner-avatar.cjs",
+      "size": 6323,
+      "sha256": "3495c4a557996c8642a78edc8b0078fad569a0b108a8e1914881f0c0d28b0dcf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "size": 6706,
+      "sha256": "5ee84bab23c522eebf419ed9f819c0af14e527debf9c08c3dfe13df4931b4ea7"
+    },
+    {
+      "path": "desktop/mouse-665-windows-passwords-smoke.cjs",
+      "size": 13402,
+      "sha256": "6430d304a10e521aa1c532daaaaaec0d5e52af094164e3e5c8cd7f21339b3a1e"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-611-smoke.cjs",
+      "size": 3271,
+      "sha256": "40faf0e51b17992ad0eb1a9e62a94a88f0fbc3964cec8d2512ec10196af0c1be"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-615-smoke.cjs",
+      "size": 19495,
+      "sha256": "259971124787666dd1ed79a905c823e429d3e5876bf8cfdf61e912982e50ed97"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-628-ui-smoke.cjs",
+      "size": 117845,
+      "sha256": "28188ef1d8d5c4439c17cf6568024cda52ddfc365b97e953232f1ec0e8067edc"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-629-ui-smoke.cjs",
+      "size": 30549,
+      "sha256": "049d511e169f684221d06f4a60db68bd7ccd44cafee776b5e3bb4982865397fe"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-630-nora-smoke.cjs",
+      "size": 28999,
+      "sha256": "67f622402d680c931e4238515c8b121e0ac156877f3243a279086fe1ab42ad84"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-631-smoke.cjs",
+      "size": 2899,
+      "sha256": "380086af9f9fc8db31158a93eb052125f98392b06b6d06f2b4148dbe05400d3c"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-631-stress-smoke.cjs",
+      "size": 34152,
+      "sha256": "b44c119969ad9b29460241defd805f3db67047dc914a310fe72e2630e0ab76e2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-632-documents-smoke.cjs",
+      "size": 41138,
+      "sha256": "8d42f90fa4d8ed67de612db6e242f80c2fe2752336a3fc76b56c2d3734a6f614"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-632-native-sidebar.cjs",
+      "size": 10253,
+      "sha256": "3f21a6738542e6f7b0f18f64d0f8c1bdff32436e30ba7ac0a6446b791264e954"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-633-smoke.cjs",
+      "size": 49081,
+      "sha256": "0957887b25d80689a9f767a58e83068148b3700dbe727b4ac282089b46689b85"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-download-widget-smoke.cjs",
+      "size": 15094,
+      "sha256": "6bfe9b021f9c9999284a576465bd4b92d2b4733c968c43a15a25503909b15912"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "size": 20602,
+      "sha256": "6c7c0bbbd3797a6020ff34535ffa88198d8aa7ceb81b04e4743d53d1f56b19b8"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-636-retained-smoke.cjs",
+      "size": 19624,
+      "sha256": "67689bba13cf2829eb7dbffe1390406e490b7bd78b4065af0d71463458b97dbd"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-636-search-removal-smoke.cjs",
+      "size": 19093,
+      "sha256": "273558713b77151d0eeee38e522b347ec54c9aec72a847e0ee6259dd512072ea"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-agent-removal-smoke.cjs",
+      "size": 5694,
+      "sha256": "dac928bb298a9fceed83b03947137c76124425b96ac6d3c6b3529458261c2291"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+      "size": 47754,
+      "sha256": "9484a626338efdc91e0019ba6dab4756a9d4f4dbf8fc903693e80efa937fc6df"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs",
+      "size": 11043,
+      "sha256": "85eecdecd8a38c2a523768da79edc00565befb5aed7d9dc9a1dbd6d99cf226dd"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-performance-smoke.cjs",
+      "size": 10110,
+      "sha256": "0c1b14ddbdaf892323c4ec83f7f9bd8f9cbd3a543462ae721a5693ebe87b2bdc"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-profile-compat.cjs",
+      "size": 1773,
+      "sha256": "a8f6942e68cc8836bdc01c3f5fb87acf4a522af53002041d794fd388ab58f096"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-sidebar-focus-smoke.cjs",
+      "size": 17242,
+      "sha256": "666fbac2ddbc915e52b423b4abf1fa8a6d9ea0bc64e2b0cbe645d3a331ab9df9"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-637-zoom-smoke.cjs",
+      "size": 1012,
+      "sha256": "a2d1092d8ec216d23e88ced650e4d1bdfa92464c7463c25e074181eea6050be0"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "size": 30138,
+      "sha256": "058240839175d7cf412e98607f2c48266760c2a15060f13c5fddb23a73ca9d26"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-639-adblock-smoke.cjs",
+      "size": 30760,
+      "sha256": "b2412f69657d8eb49559473e0c1c2b39c32628ef6c51758243058776f295d7e9"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-640-settings-smoke.cjs",
+      "size": 10680,
+      "sha256": "bbf257cd6717059e16ee88b6d89ffe2c9f9a88ac22660fac60c23e5e47a42bee"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 35414,
+      "sha256": "fe130ffb993160932664fd821f95a11465fa9c292246e4bef5bc91cf0ad42173"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+      "size": 28496,
+      "sha256": "743b9169ae930b9dc9569173dfd2c98f928e61b91a45ba9ae9ebe8f9f0bb18cc"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "size": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-644-sync-smoke.cjs",
+      "size": 29376,
+      "sha256": "37b761548a39c14abd57add797ee7989ba36c685416f17b770919acc1c5f2961"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-645-account-smoke.cjs",
+      "size": 103845,
+      "sha256": "7c9ce67462c3bd9c30f235d2955e23899fcb69ddf06b8cca2b4f876eec4438e2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-645-smoke.cjs",
+      "size": 26448,
+      "sha256": "91afa93f9888837cbc3aedb1084f5a5576cdb50b1178af9e558ef5005eba1b44"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-647-settings-overlay-readback.cjs",
+      "size": 2861,
+      "sha256": "26cf6b4e70f8663ad52fd2c9f663cc1b91e02bfee1e1e95c83ae4de71c696af2"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-656-vault-smoke.cjs",
+      "size": 47870,
+      "sha256": "d15288134042c0e5963546754a2e324837e96f758b5fb41ac9c64d84183658e4"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-dispatch.cjs",
+      "size": 2943,
+      "sha256": "fd0189dde3a560842d60f021b7f3cdb34dda1984a80e16146dca9f25835ddd33"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-footer.cjs",
+      "size": 3606,
+      "sha256": "86c5ceb7b1efde4248f442492f21dcbcee86ab15d5df470280242a0316ea15bf"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-menu-contract.cjs",
+      "size": 5807,
+      "sha256": "d6e3991a57b4863e4eadf027ab25229f2c21a8d9899ae3c6f7546dcce0659d87"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-room-route.cjs",
+      "size": 7230,
+      "sha256": "2b8413191b332606a90652ba84c7f25e9492b222815c04b93a96479e19633eef"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-smoke-seam-palette.cjs",
+      "size": 902,
+      "sha256": "4eaafa262301300b61c8fe2781fc53eeca30b8421ad6289a08bc9803e3a3e3ca"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-windows-smoke.cjs",
+      "size": 40955,
+      "sha256": "ef879aef5e47417a1980272c58546826f8f0d61646279273079bfbdf1a20dc63"
+    },
+    {
+      "path": "desktop/mouse-665-windows-security-smoke.cjs",
+      "size": 8763,
+      "sha256": "450ce83d463960548915fca698ba58f579375febd261cbf80fb63533a541fef8"
+    },
+    {
+      "path": "desktop/mouse-665-windows-tools-smoke.cjs",
+      "size": 13019,
+      "sha256": "b01de4bbb8517f5171d89a8052d97209a9fee8874357f15e5339a80d2b5d9aa9"
+    },
+    {
+      "path": "desktop/mouse-665-windows-welcome-smoke.cjs",
+      "size": 6015,
+      "sha256": "da110aba43455bd072cfebc0066674bbffea0ca472713de0779f5cb9e35a0376"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "size": 9062,
+      "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7"
+    },
+    {
+      "path": "desktop/mouse-adblock-exceptions.cjs",
+      "size": 9413,
+      "sha256": "5b2af8ba5e57af9be9b23a7642215f0dc4505d4f0de66b499b53e45f1bec1ecf"
+    },
+    {
+      "path": "desktop/mouse-capture-archive.cjs",
+      "size": 14503,
+      "sha256": "fa975fe793d0870bb47ac683b7c3a7c4d7df3b322bac701f278662d97b2942ae"
+    },
+    {
+      "path": "desktop/mouse-context-menu.cjs",
+      "size": 15398,
+      "sha256": "3f24957bdccad144dcdd889b71b56b0a944852d2bfd0b7c65881982a726bd0dd"
+    },
+    {
+      "path": "desktop/mouse-context-menu.test.cjs",
+      "size": 29756,
+      "sha256": "8bfe8d37dd2ab56ec0aeda8bd40364aa2b081d0513c1f55dc0bd32e896fc4a88"
+    },
+    {
+      "path": "desktop/mouse-library-ui.test.cjs",
+      "size": 58101,
+      "sha256": "a03f9073bd828cf281aa4929cec63ad3fe39aefc72666e8bc7079878a58294f9"
+    },
+    {
+      "path": "desktop/mouse-local-captures.cjs",
+      "size": 9823,
+      "sha256": "32fa3bcbf28558ee8527a150d2244bb3c02571a6368e2c8444ca1beb7887a3a0"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 73039,
+      "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f"
+    },
+    {
+      "path": "desktop/mouse-notebook.cjs",
+      "size": 10927,
+      "sha256": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce"
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "size": 30478,
+      "sha256": "ee7bc05f5951c99590b69df19c123bc74e65875d0a440a6ae7bbcc9d2885c088"
+    },
+    {
+      "path": "desktop/mouse-search.cjs",
+      "size": 6258,
+      "sha256": "03c51138ccc502edb401416a01520be410364e0abd70a4e310d3065947cbf514"
+    },
+    {
+      "path": "desktop/mouse-smoke-hit-target.cjs",
+      "size": 4136,
+      "sha256": "8c7d9890d3795427edf83cce35830bb5d9412b01ede77654c9bd5e87037da794"
+    },
+    {
+      "path": "desktop/mouse-smoke-seam-palette.cjs",
+      "size": 902,
+      "sha256": "f660b8d585a7bbd214c5ea0025db9bb4e09d5ebe7fa08175a0714f2dbb080019"
+    },
+    {
+      "path": "desktop/mouse-tray-notifications.cjs",
+      "size": 3195,
+      "sha256": "38aabcbcd3741036a880b91e568e7a61646625ee6e17d5f86d604d06c4805a45"
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "size": 20732,
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 82497,
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409"
+    },
+    {
+      "path": "desktop/mouse/browsing.js",
+      "size": 30663,
+      "sha256": "41ab47e2689a81d05836abeb91996d459775b23cb71e211689930dd5d8ad3e92"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "size": 28523,
+      "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3"
+    },
+    {
+      "path": "desktop/mouse/layout.js",
+      "size": 7085,
+      "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5"
+    },
+    {
+      "path": "desktop/mouse/library-view.css",
+      "size": 22245,
+      "sha256": "4160b6b7c00f9acf258d5356edc1035507c21ca2eabe85232d6754eae174d4a3"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "size": 24627,
+      "sha256": "6432c580751ae29a5d8a87d2719e7b95b346a4decfbaa5e015fdd4de775ae8a8"
+    },
+    {
+      "path": "desktop/mouse/mouse-620-ui.js",
+      "size": 1835,
+      "sha256": "c64e6deeb7873a87c0f6f498324c7aad1dcea94bb54026040b87fe4ffa10821d"
+    },
+    {
+      "path": "desktop/mouse/notebook-core.js",
+      "size": 4887,
+      "sha256": "673b3927381d651108595569eed6a707469d03d4df2fa3ad3324a27c0408ced4"
+    },
+    {
+      "path": "desktop/mouse/notebook.js",
+      "size": 20868,
+      "sha256": "0f961cadfeb60f991c6fcdfd7932fb26bc713a1e4b711c0d40aede4839a764c0"
+    },
+    {
+      "path": "desktop/mouse/room-surface.js",
+      "size": 15957,
+      "sha256": "9c2cc4b88a5f28691b738cee9b26e0fd8f4483730ced2ee5c4f6549b2e3651a9"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "size": 16293,
+      "sha256": "6aa4d0c1170c6e09f5a0e419d8ee463f405eccde2b0398ea27faa7d1b4b230fa"
+    },
+    {
+      "path": "desktop/mouse/search-suggestions.js",
+      "size": 8572,
+      "sha256": "914d9533f7cc14cc8f3e6e08fffebaf711cd242030ccfafe4d43b56134ab1cf0"
+    },
+    {
+      "path": "desktop/mouse/start.js",
+      "size": 19564,
+      "sha256": "28583900c532e0e685569277eab714912d6f08ff46c57550d9907ee514acf463"
+    },
+    {
+      "path": "desktop/mouse/update-burrow.css",
+      "size": 8883,
+      "sha256": "42a6fbdf6965219c6d1bb12ae070a768e6a0527d7454f1afa330ca8e8fee5008"
+    },
+    {
+      "path": "desktop/mouse/update-burrow.js",
+      "size": 6422,
+      "sha256": "283cc584e1897982831f33d1e558ab103ee184c7111e857488e6dc4db83c8579"
+    },
+    {
+      "path": "desktop/mouse665-windows-build.cjs",
+      "size": 500,
+      "sha256": "6b3407d79559aa825940403a5ca228ac30a4aa39a33066bc34f46da3853bd9a0"
+    },
+    {
+      "path": "desktop/testfixtures/mouse-account-dom.cjs",
+      "size": 5223,
+      "sha256": "699954f491e7b4201744539b4c7ac26e77f7a49eae96dc21d883693f9d4d202f"
+    },
+    {
+      "path": "tools/mouse665-windows-account-manifest.cjs",
+      "size": 2638,
+      "sha256": "10d5fc669619f9d5dc24d0579cbf76626c294a8125629bd9d02dd2e13e90d65e"
+    },
+    {
+      "path": "tools/mouse665-windows-account-verify.cjs",
+      "size": 65078,
+      "sha256": "b73b44d645b20e2e9fe432379643eb63105be26b3143c8cba975b42e37b842f8"
+    },
+    {
+      "path": "tools/mouse665-windows-avatar-evidence.py",
+      "size": 16721,
+      "sha256": "061723f69390eb4ea6d6401f58a28bd7efa066853e06649d39a59ab9ea41512b"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "size": 21428,
+      "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467"
+    },
+    {
+      "path": "tools/mouse665-windows-colors-evidence.py",
+      "size": 22835,
+      "sha256": "55a7f46e1e687b923afb4ec8de7a1cf4c91d1c2c3c8903e92d664cb2e3497e28"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20029,
+      "sha256": "96f23c4bcc600f29bba78ad883786d4f3ab34fbf44682ce458095d65efbbbb31"
+    },
+    {
+      "path": "tools/mouse665-windows-connections-evidence.py",
+      "size": 20596,
+      "sha256": "112171a7c8333d4c945bc52e26a982307e82a350c68a80346c2020b6a2e44804"
+    },
+    {
+      "path": "tools/mouse665-windows-controls-evidence.py",
+      "size": 38252,
+      "sha256": "7015b11a663ae1d8a33b75f4044cc3f250754c52bc7dab234f5a7e73d3ac3853"
+    },
+    {
+      "path": "tools/mouse665-windows-display-evidence.py",
+      "size": 5464,
+      "sha256": "fb221d8f3781721b411f19742109efab7d52f38472c4c5d2bd991843e6c4f51e"
+    },
+    {
+      "path": "tools/mouse665-windows-documents-evidence.py",
+      "size": 27946,
+      "sha256": "dad0923108980d53b0e38190aecf43809da724c28cb7ad7bd7394ed6b13c268f"
+    },
+    {
+      "path": "tools/mouse665-windows-features.py",
+      "size": 5647,
+      "sha256": "0c56ad1aa1278cb71d95804b7e7c823453f160573ef3b320b0f161519478fb15"
+    },
+    {
+      "path": "tools/mouse665-windows-fixture.py",
+      "size": 1386,
+      "sha256": "c92d6f3d8d9647323553fc1c6122eff9d640062a735f5e90922b9c85daffcec4"
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "size": 33944,
+      "sha256": "f6866d872bfb44c03ee176f5983c4fcff0e513894b6edbfd4765e04b5dd6e041"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 41892,
+      "sha256": "141d27c7951cbec6fc68b0cf671a85c51ce683f0841f59c16b9b879f96b09595"
+    },
+    {
+      "path": "tools/mouse665-windows-input.py",
+      "size": 6841,
+      "sha256": "b9bb667c2af2f605e07e894636e74957a7f23dd2aac0b45e0494c1d95ed3b6cd"
+    },
+    {
+      "path": "tools/mouse665-windows-legacy-observer.py",
+      "size": 14613,
+      "sha256": "772e4fdf37a6a30ed561386bb6510e9a749b1d61144e9912818833d2496dec84"
+    },
+    {
+      "path": "tools/mouse665-windows-native.py",
+      "size": 27163,
+      "sha256": "3a5a7d89c0abbc04fc3772565d082115fb2f574a9d373c59b56d8ebe3bc38ac3"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "size": 61035,
+      "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "size": 46766,
+      "sha256": "7cde900c97893870e1380b3a03cd5acd97f3cb5b9f42d6b36ad7fbde52f279c7"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-fixture.cjs",
+      "size": 6819,
+      "sha256": "855119d03e6ad4160b17ca0e7ad2f7880844f77d4bd721d8f4a9be9c8721ee5d"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-native.py",
+      "size": 22782,
+      "sha256": "0c33e73f3795fa8a0243da7723f3eb132572431024a2d73f7ae23b8d05adc8c9"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "size": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d"
+    },
+    {
+      "path": "tools/mouse665-windows-profile-upgrade.cjs",
+      "size": 29138,
+      "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "size": 27233,
+      "sha256": "2c8dfe701064ed1e2e2fa542957e9861734b62274f0b3c2375b2c2eb3a775126"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-shared.py",
+      "size": 14578,
+      "sha256": "c3c5623fac95f847435b862c1f3f15dcc3ba0312972aa96cb19845898253adbd"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "size": 5833,
+      "sha256": "cd7724363b24c1712fd67a200a1ad7d85e45b3ccf0fb4549eb40b7d149537c56"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "size": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-637-baseline-performance.py",
+      "size": 11346,
+      "sha256": "862b10d372bba5b4540be8360f7ac765044dd37ad342415587e9a11b55196419"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-acceptance.py",
+      "size": 41321,
+      "sha256": "542cc8aaeb6426f5c01cd0881fd273fe8cced7edc68ed06b3dd31306e819bfcf"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-crx-proof.cjs",
+      "size": 3478,
+      "sha256": "5b0ac13325b55faa647f9d02c5c862db5e6e6e276fdef00b3c6788fff54dd829"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-feedback-run.py",
+      "size": 6848,
+      "sha256": "47516761ef95490bcf5d04d54ac7f0d82cf8e42cef2915280e31d62060423c6c"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-638-manifest.cjs",
+      "size": 2175,
+      "sha256": "1104791f3fbfcef18902ce1158bddb57ea979250dafb238087dcc11b6027282e"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-acceptance.py",
+      "size": 33938,
+      "sha256": "0f34f9b9c91e0d21be7e8f233fa468aaec5981c71764f0cefd71b4ca2617020e"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-adblock-run.py",
+      "size": 10536,
+      "sha256": "caa3dc836f7d96c47aab6bb7b330f89b10fe57dd2a7814af0a5a8d27504854ce"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-639-manifest.cjs",
+      "size": 3268,
+      "sha256": "997ee210d86d3cd31658bea3bbe616705159fabf4af668c68fcd70ff6662211b"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-640-manifest.cjs",
+      "size": 1465,
+      "sha256": "8f191bee715c4d1d435c9d456865209f4eeb7ec8594b4abc9a3220bb7472b0fc"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-640-settings-acceptance.py",
+      "size": 16526,
+      "sha256": "de54e335bb16074931df7f4a193fdad5a5e80793ac0cae77326a5515f1235e9b"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-manifest.cjs",
+      "size": 1491,
+      "sha256": "8f5d007a7beb6a80fe9f14e50e94a8794dc5bbabfce0e0f1d43882a834612092"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 68660,
+      "sha256": "6e974187a55106205d40261282c9113306c30338487896ae9845a65acf8c3b5f"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-run.py",
+      "size": 11517,
+      "sha256": "3fc99b10ce04c4940c536df16658ac84190321829b79a553cd9e1686677a6e14"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-controls-acceptance.py",
+      "size": 33241,
+      "sha256": "3ced39292ce8a790e2cd46e6acbaa5fac676b3106000db94dff45c6872cd2119"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-controls-run.py",
+      "size": 7655,
+      "sha256": "089dd4bf40c60e3045fedc7b3e72e0968980d9e9adda6307272cf92a8f525a8e"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-642-manifest.cjs",
+      "size": 1425,
+      "sha256": "fbe0ed236c4e92e5ff6194b77706738f33302490978806682520b6ab9c4f72c6"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-manifest.cjs",
+      "size": 2055,
+      "sha256": "ceac99e38e7ce76d6da161f7c97e17c894d78f9f4e37cb098fa37f5d14c15977"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "size": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-run.py",
+      "size": 7584,
+      "sha256": "1b48568da8d2d2b828bff4db3d3329a1835796544bea1cb5cb0062c7303c73b4"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-644-manifest.cjs",
+      "size": 2008,
+      "sha256": "720d4357d5db39d99c57da908f63b1ada41b0feb317cb127b4d9c143223837ca"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-644-sync-acceptance.py",
+      "size": 35803,
+      "sha256": "25dda97a54060f9c16d9b08303887033e19f2ed5c5f48476ac5af099d0f584c0"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-644-sync-run.py",
+      "size": 7540,
+      "sha256": "f0b70f3a715b0a1ccb1f50a4090d2efd5435e9c0e3b71b327ba0447d270ef329"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-verify.cjs",
+      "size": 1884,
+      "sha256": "3726d1f588aecd921951efa387c204c331bb0b2e5e78780b4ab55979f4efcfdb"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7"
+    },
+    {
+      "path": "tools/mouse665-windows-theme-evidence.py",
+      "size": 20977,
+      "sha256": "e6814c0bdfdfc5e3e5f111d7e29dcc58ed785838151eae09fb27ffc6979b2d72"
+    },
+    {
+      "path": "tools/mouse665-windows-tools-evidence.py",
+      "size": 18385,
+      "sha256": "35245c442b1e27dbb5ca25b34b5f19c1d5a027c38305818db503e93c6cf68b8c"
+    },
+    {
+      "path": "tools/mouse665-windows-ui-manifest.cjs",
+      "size": 2822,
+      "sha256": "e038b8aa21f4e9e36771a63f688c43422607dddb45db6587647b38f9adc2751d"
+    },
+    {
+      "path": "tools/mouse665-windows-ui-verify.py",
+      "size": 19496,
+      "sha256": "a8d93399f29d2fc1ef677e3e7328ebc6d4c076ac518f75a7ea5f21dee9697224"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.cjs",
+      "size": 35737,
+      "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862"
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.py",
+      "size": 7353,
+      "sha256": "6c9687a21eb916ddb2d77773d178c46bb1dbbd9234bbb385e08007876b763a4c"
+    },
+    {
+      "path": "tools/mouse665-windows-update-window.py",
+      "size": 50899,
+      "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "size": 11689,
+      "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade.py",
+      "size": 13808,
+      "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e"
+    },
+    {
+      "path": "tools/mouse665-windows-verify.py",
+      "size": 6614,
+      "sha256": "a8a9da0faca5b875891a278cdd005d59ce9093db40ce35562cb0831b65ada7b8"
+    }
+  ],
+  "allReadBytesStable": true,
+  "implementationTargetsStillExactOriginal": true,
+  "newTestAbsent": true,
+  "differencesFromDependencySnapshot": [],
+  "activeWorktreeWritten": false,
+  "runtimeExecuted": false
+}

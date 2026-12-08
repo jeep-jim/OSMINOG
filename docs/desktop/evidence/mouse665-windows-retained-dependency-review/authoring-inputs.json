@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "observedAtUTC": "2026-12-08T04:11:10.333617+00:00",
+  "head": "495546cd5134c765f4b45b9bef3268355c084222",
+  "files": [
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "size": 29185,
+      "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337"
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "size": 8080,
+      "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "size": 20040,
+      "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4"
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "size": 8081,
+      "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096"
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "size": 16241,
+      "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973"
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "size": 26063,
+      "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "size": 34141,
+      "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "size": 18349,
+      "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380"
+    }
+  ],
+  "liveWritten": false,
+  "testAbsent": true
+}

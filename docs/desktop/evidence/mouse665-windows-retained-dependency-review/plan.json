@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "kind": "proposed-isolated-windows65-retained-optins",
+  "status": "PLAN_ONLY_AWAITING_ROOT_REVIEW_NO_AUTHORING",
+  "createdAtUTC": "2026-12-08T04:08:47.400605+00:00",
+  "sourceRoot": "/tmp/mouse65-windows-release",
+  "observedHead": "495546cd5134c765f4b45b9bef3268355c084222",
+  "closedImplementationFiles": [
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "size": 29185,
+      "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337"
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "size": 8080,
+      "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "size": 20040,
+      "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4"
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "size": 8081,
+      "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096"
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "size": 16241,
+      "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973"
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "size": 26063,
+      "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "size": 34141,
+      "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "size": 18349,
+      "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380"
+    }
+  ],
+  "newMandatoryTest": {
+    "path": "tools/test_mouse665_windows_retained_dispatch.py",
+    "absentAtPlan": true,
+    "wiring": ".github/workflows/mouse-windows-ui65.yml:61 existing test_mouse665_windows*.py discover",
+    "separateFrom": [
+      "tools/test_mouse665_windows_native_contracts.py",
+      "tools/test_mouse665_windows_input_observations.py"
+    ]
+  },
+  "findings": [
+    {
+      "id": "search-catalog",
+      "target": "desktop/mouse-625-search-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-windows-smoke.cjs:329",
+      "predicate": "shared625:18,27,34-42,131-134 exact64 guard routes65 to four-engine assertion",
+      "product": "desktop/mouse-search.cjs:6-19 ordered12; desktop/mouse/start.js:41 builds all actual engines",
+      "contradiction": "Current65 picker contains12 actual ordered providers; selected legacy predicate demands exactly4.",
+      "change": "Include exact current65 in the existing independently bound current search owner/renderer/catalog route. Keep actual65 scope/evidence truthful, preserve64 and other routes; retain six search flags/version25/native8 workload.",
+      "regression": "Execute actual Search service and createMouseStart picker with current65, actual exported readback/assertion; exact old-four rejection, catalog/renderer refusal and64/default matrix."
+    },
+    {
+      "id": "footer-return-room",
+      "target": "desktop/mouse-632-controls-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-615-smoke.cjs:106-109 passes actual footerScope65",
+      "predicate": "shared632:5,7,29-34 selects old64 room helper; isCurrentRoomOwner false for65 then clicks top-strip outside start tab",
+      "product": "browser.js:349→286 opens website in classic view; receiveState409→reconcile63 clears closed website classic id; prefs30 omits classicTabId; mouse-613-ui.js:6-11 grid header contains placed only; room-tabs.js:5-9 identifies outside start",
+      "contradiction": "After website close and saved-grid restoration, startId remains outside while classicId is cleared. The selected legacy top-strip target is absent in grid; existing dedicated65 native room route is not selected.",
+      "change": "Select the existing dedicated665 room-route helper only after deriving actual native app/platform/version65 and validating supplied owner. Keep old64/default route intact; no direct model selection substitute or new room implementation.",
+      "regression": "Exercise actual source-selected route with existing dedicated Room controller/headerTabs and real read-only route helpers under controlled DOM/native adapter. Exact old branch targets absent outside tab; check owner, full grid/IDs and original passed deadline."
+    },
+    {
+      "id": "guest-context-menu",
+      "target": "desktop/mouse-633-context-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-633-smoke.cjs:132",
+      "predicate": "shared633:11-19 exact64 branch else old8 prefix/GRID9/icons",
+      "product": "desktop/mouse-context-menu.cjs:68 adds disabled/iconless custom10;77 inserts tray-notifications in owned guest prefix",
+      "contradiction": "Current65 native menu includes tray notifications and custom10; selected legacy predicate demands old prefix and nine presets.",
+      "change": "Allow exact65 to existing version-neutral strict menu contract with actual native facts/independent controls; preserve64/default.",
+      "regression": "Actual production menu builder and exported selected caller assertions; ordered13 top/10grid, independent checked/available state, custom/preset semantics; exact old prefix/GRID9 refusal."
+    },
+    {
+      "id": "default-chrome-edges",
+      "target": "desktop/mouse-634-chrome-reference.cjs",
+      "selectedCaller": "current665 windows smoke:188,202,333→dedicated665628:12,184,374,378-379",
+      "predicate": "shared634 reference:7,43,47,50 exact64 edge branch;65 demands equal header/footer gradients and same fraction",
+      "product": "appearance.js:101-117 defaultChromePaint top180/bottom0;room-surface.js current toolbar/footer apply those opposite edges",
+      "contradiction": "Valid65 default toolbar/footer have intentionally opposite ramp direction; legacy equality/same-fraction reference is wrong.",
+      "change": "Enable exact65 current edge reference with actual version/scope and truthful65 contract discriminator; preserve strict complete paints, inverse1px ramp, occluders, premode sample identity, per-channel2 and all64/default semantics.",
+      "regression": "Actual Appearance/RoomSurface-derived default paints and exported reference/sample/reuse helpers with controlled geometry; exact old gradient equality failure; malformed paint, scope, occluder and same-frame refusals."
+    },
+    {
+      "id": "layout-menu",
+      "target": "desktop/mouse-635-layout-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs:70",
+      "predicate": "shared635layout:9-15,33,47,51 legacy length9/all-icons/custom unchecked",
+      "product": "desktop/mouse-context-menu.cjs:60-68 standard9 plus disabled/iconless custom checked iff no preset",
+      "contradiction": "Current65 has10 items and custom checked after actual .53 resize; selected legacy route forbids both.",
+      "change": "Include exact65 in existing strict menu readback/independent controls/contract path without changing native selection/resize/pins/geometry.",
+      "regression": "Same actual production grid builder, actual exported layout readback/assertFooterMenu and current custom state branch; exact old9/all-icons/custom-zero refusal; malformed ordered/checked/icon/ownership controls."
+    },
+    {
+      "id": "natural-preview",
+      "target": "desktop/mouse-635-library-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-637-owner-feedback-smoke.cjs:66",
+      "predicate": "shared635library:34,40,47 exact64 natural-slot route else fixed image rectangle",
+      "product": "desktop/mouse/library-view.css:174-177 width/height auto, centered contain, max108list/112grid; actual capture bytes decode natural160x96",
+      "contradiction": "Decoded natural image moves/shrinks inside unchanged reserved slot. Selected65 fallback wrongly requires placeholder and decoded image rectangles identical.",
+      "change": "Include exact65 in existing measured renderer/native preview-slot contract with truthful versioned contract; keep <=1 geometry, native decode, unchanged already-decoded boxes, row/checkbox/scroll guards.",
+      "regression": "Actual browsing row construction/serialized placeholderGeometry and stablePlaceholderGeometry with source-bound actual CSS/controlled layout; four theme/view cases, exact old fixed-image refusal and moved-slot/natural-size/decoded-state/renderer negatives."
+    },
+    {
+      "id": "library-menu-and-notebook",
+      "target": "desktop/mouse-637-library-actions-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-637-features-smoke.cjs:318",
+      "predicate": "shared637library:11,13-16,126,190-194 exact64 route;65 old menu omits edit and old textPreview dialog",
+      "product": "mouse-local-captures.cjs:48 includes edit on Win/Mac; browsing.js:51 text+Notebook uses notebook.openArchive",
+      "contradiction": "Actual65 capture menu has edit; text row opens Notebook rather than local-preview-dialog. Both are selected by the same old exact64 guard.",
+      "change": "Enable exact65 existing strict capture menu + owned Notebook lifecycle route; preserve text/sourceId/cleanup/dialog restoration/native pointer/drag and all64/legacy behavior.",
+      "regression": "Actual local-capture menu/browsing+Notebook constructors and selected helper/waiter/cleanup under owned service test host; exact old menu and old preview route refusals, incorrect sourceId/text/foreign cleanup negatives."
+    },
+    {
+      "id": "update-dialog-controls",
+      "target": "desktop/mouse-637-update-ui-smoke.cjs",
+      "selectedCaller": "desktop/mouse-665-windows-retained-637-features-smoke.cjs:350",
+      "predicate": "shared637update:13,15-20,51-52 exact64 annular guard;65 serializes no currentversion and expects six controls",
+      "product": "desktop/mouse/update-burrow.js:29,35,41 bothWin/Mac textControls/info; update-burrow.css:67 annular text controls",
+      "contradiction": "Actual65 Windows dialog has7 annular controls including info; selected legacy6 presentation/readback contract differs.",
+      "change": "Add exact65 current owner/actual renderer version binding across existing annular/readback/presentation/description flow; leave Darwin and legacy routes unchanged.",
+      "regression": "Actual createMouseUpdateBurrow and exported readback/presentation/description on explicit65; exact old six-control refusal, renderer/version/control count/hit/1.1px geometry/description refusals."
+    }
+  ],
+  "readOnlyAudit": {
+    "path": "/tmp/mouse65-peer-retained-optins/audit-closing.json",
+    "size": 30539,
+    "sha256": "7031732f6520daf562d17ed372c3a5eaa5d9d7fe22be941dd87c305079a03314"
+  },
+  "scopeRules": [
+    "No product, dedicated65 caller/reader/workflow, old room-route/menu-contract, native input, budget, tolerance or publisher changes.",
+    "Changes limited to explicit trusted win32/6.0.65 selection of already existing strict contracts; existing64/Mac/default behavior remains unchanged.",
+    "Never disguise65 as64 to pass a guard; actual renderer/version binding and65 evidence fields remain truthful.",
+    "No global replacement of64 strings; only the eight demonstrated selected dependency paths.",
+    "No live worktree mutations; if approved snapshot exact targets/dependencies into new isolated candidate and compare before/after live hashes.",
+    "One new mandatory-discovered Python suite may launch bounded Node bridge groups against actual helper exports/caller fragments and production constructors. All DOM/OS/computed geometry modeling is explicit.",
+    "Preserve exact pre-fix counterexamples as literals/source snapshots; execute affected portable tests only after final implementation review. No native/source acceptance claims."
+  ],
+  "alreadyCorrectOrOutOfScope": [
+    "Dedicated665 dispatch, feature runners/finalizers,643/644/645 readers use65 identities.",
+    "Dedicated665629/630 use dedicated665628 owned room-paint semantics.",
+    "Dedicated665636 uses dedicated665634 focused/download; their historical shared names are not proof of a selected wrong branch.",
+    "Dedicated665632documents already uses dedicated665 room-route.",
+    "Shared pure assertWindows64DefaultChrome name is historical; it has no version64 refusal.",
+    "Current native65 reader has closed six search flags/version25 expectations; retain them and original native8 capture workload.",
+    "No direct paired665 Python parser for the seven new optional current-helper evidence discriminators was found in the bounded scan; whole inventory/native identity acceptance remains unchanged."
+  ],
+  "runtimeClaims": {
+    "testsExecuted": false,
+    "nativeExecuted": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false
+  },
+  "requestedDecision": "Authorize isolated nine-file implementation (eight shared helpers plus one mandatory discovered regression), or specify a smaller split; no authoring has started."
+}

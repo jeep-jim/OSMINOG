@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "kind": "portable-regression-execution",
+  "startedAt": "2026-12-08T04:27:19.979930+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_retained_dispatch"
+  ],
+  "cwd": "/tmp/mouse65-peer-retained-optins/candidate/tools",
+  "runtime": {
+    "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "pythonVersion": "3.12.16",
+    "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "nodeVersion": "v24.22.3"
+  },
+  "inputsBefore": {
+    "desktop/mouse-625-search-smoke.cjs": {
+      "bytes": 29304,
+      "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+    },
+    "desktop/mouse-632-controls-smoke.cjs": {
+      "bytes": 8224,
+      "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+    },
+    "desktop/mouse-633-context-smoke.cjs": {
+      "bytes": 20059,
+      "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+    },
+    "desktop/mouse-634-chrome-reference.cjs": {
+      "bytes": 8747,
+      "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+    },
+    "desktop/mouse-635-layout-smoke.cjs": {
+      "bytes": 16260,
+      "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+    },
+    "desktop/mouse-635-library-smoke.cjs": {
+      "bytes": 26233,
+      "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+    },
+    "desktop/mouse-637-library-actions-smoke.cjs": {
+      "bytes": 34272,
+      "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+    },
+    "desktop/mouse-637-update-ui-smoke.cjs": {
+      "bytes": 18387,
+      "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+    },
+    "tools/test_mouse665_windows_retained_dispatch.py": {
+      "bytes": 95697,
+      "sha256": "761152fcd828d559369cf56e670b4b7c44743c6799681886d1df01f899d04f7f"
+    }
+  },
+  "limitations": {
+    "nativeExecuted": false,
+    "physicalUserDeviceVerified": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false
+  },
+  "endedAt": "2026-12-08T04:27:20.811186+00:00",
+  "elapsedSeconds": 0.8220877100029611,
+  "exitCode": 1,
+  "stdoutAndStderr": {
+    "path": "/tmp/mouse65-peer-retained-optins/validation-attempt1.log",
+    "bytes": 7099,
+    "sha256": "732852101355bb5d4e0bbfc079d2da41f340956d7298845b956125ca6ff9ca12"
+  },
+  "inputsAfter": {
+    "desktop/mouse-625-search-smoke.cjs": {
+      "bytes": 29304,
+      "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+    },
+    "desktop/mouse-632-controls-smoke.cjs": {
+      "bytes": 8224,
+      "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+    },
+    "desktop/mouse-633-context-smoke.cjs": {
+      "bytes": 20059,
+      "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+    },
+    "desktop/mouse-634-chrome-reference.cjs": {
+      "bytes": 8747,
+      "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+    },
+    "desktop/mouse-635-layout-smoke.cjs": {
+      "bytes": 16260,
+      "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+    },
+    "desktop/mouse-635-library-smoke.cjs": {
+      "bytes": 26233,
+      "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+    },
+    "desktop/mouse-637-library-actions-smoke.cjs": {
+      "bytes": 34272,
+      "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+    },
+    "desktop/mouse-637-update-ui-smoke.cjs": {
+      "bytes": 18387,
+      "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+    },
+    "tools/test_mouse665_windows_retained_dispatch.py": {
+      "bytes": 95697,
+      "sha256": "761152fcd828d559369cf56e670b4b7c44743c6799681886d1df01f899d04f7f"
+    }
+  },
+  "inputBytesUnchanged": true
+}

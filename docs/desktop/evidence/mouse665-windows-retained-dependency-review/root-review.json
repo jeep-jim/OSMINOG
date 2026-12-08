@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "kind": "root-review-for-windows65-retained-dependencies",
+  "createdAtUTC": "2026-12-08T04:36:55.852647+00:00",
+  "verdict": "PASS_FOR_ISOLATED_INTEGRATION_ONLY",
+  "sourceBase": "c559c8a12870801652be307e06ae60392c96e02f",
+  "manifest": {
+    "bytes": 16442,
+    "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+  },
+  "handoff": {
+    "bytes": 2109,
+    "sha256": "6aed343732b3511cbc92d08a6fb59d0285aaa4ad3134e7dfdb5b008c46f79b34"
+  },
+  "scope": [
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "original": {
+        "bytes": 29185,
+        "sha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337"
+      },
+      "candidate": {
+        "bytes": 29304,
+        "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "original": {
+        "bytes": 8080,
+        "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+      },
+      "candidate": {
+        "bytes": 8224,
+        "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "original": {
+        "bytes": 20040,
+        "sha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4"
+      },
+      "candidate": {
+        "bytes": 20059,
+        "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "original": {
+        "bytes": 8081,
+        "sha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096"
+      },
+      "candidate": {
+        "bytes": 8747,
+        "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "original": {
+        "bytes": 16241,
+        "sha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973"
+      },
+      "candidate": {
+        "bytes": 16260,
+        "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "original": {
+        "bytes": 26063,
+        "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+      },
+      "candidate": {
+        "bytes": 26233,
+        "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "original": {
+        "bytes": 34141,
+        "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+      },
+      "candidate": {
+        "bytes": 34272,
+        "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "original": {
+        "bytes": 18349,
+        "sha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380"
+      },
+      "candidate": {
+        "bytes": 18387,
+        "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce"
+      },
+      "baseMatches": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_dispatch.py",
+      "original": null,
+      "candidate": {
+        "bytes": 95728,
+        "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37"
+      },
+      "baseMatches": true
+    }
+  ],
+  "reviewPerformed": [
+    "Read full eight implementation diff and portable bridge in prior work; final full bridge constant verified exact to readable file",
+    "Verified all eight embedded immutable old source counterexamples byte-exact to integration base",
+    "Read final original execution log, exact three attempt records and final semantic peer findings",
+    "Verified all nine candidate files, all eight source preimages and every manifest-listed original artifact",
+    "Reviewed explicit current65 guards, truthful renderer/owner markers and preserved old64/default branches",
+    "Confirmed native pixels, User32 delivery, physical-device and publication remain unproved by portable results"
+  ],
+  "peerReports": [
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/peer-review-macos.json",
+      "bytes": 25181,
+      "sha256": "7ccea08e9088dd8f0c0eefbd5e4dc7ba126795d4e443ed1a3ca5dc5b0ab35fb1",
+      "reportedVerdict": "SCOPED_PASS"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/windows-peer-review.json",
+      "bytes": 10012,
+      "sha256": "57c8fd3e545bcebe97bd927c282b4d60246589b88ceae9a4ff8c86283fef6b04",
+      "reportedVerdict": "SCOPED_PASS"
+    }
+  ],
+  "authorValidation": {
+    "actualFinalExitCode": 0,
+    "unittestMethods": 1,
+    "bridgeGroups": 8,
+    "exactOldCounterexamples": 17,
+    "countedMutationRefusals": 105,
+    "python": "3.12.16",
+    "node": "v24.22.3",
+    "unittestReportedSeconds": 0.652,
+    "threeActualAttemptsPreserved": true,
+    "finalRecord": {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.json",
+      "bytes": 4252,
+      "sha256": "07e76f65b55df50e037630fc23b7ae0a50ea3e1fb4d844980c20d1481d7fe3a9"
+    },
+    "finalLog": {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.log",
+      "bytes": 7635,
+      "sha256": "88173014a57756f0d42dad8a9645d9b18ac4bd308880ff5a561bea488b4b0c86"
+    }
+  },
+  "history": [
+    "Attempt1 failed due to update negative fixture remaining inside the dialog; helper code unchanged",
+    "Attempt2 failed due to undefined report return alias after assertions; helper code unchanged",
+    "Attempt3 passed one unittest/eight groups/17 exact old counterexamples/105 counted negative cases; runtime Python3.12.16/Node24.22.3"
+  ],
+  "noRootTestRerun": true,
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "liveOwnerWorktreeWritten": false
+}

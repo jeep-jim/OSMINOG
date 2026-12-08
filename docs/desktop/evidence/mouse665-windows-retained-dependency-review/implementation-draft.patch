@@ -1,0 +1,185 @@
+--- a/desktop/mouse-625-search-smoke.cjs
++++ b/desktop/mouse-625-search-smoke.cjs
+@@ -15,7 +15,7 @@
+  ['baidu','Baidu · 百度'],['naver','Naver · 네이버'],['seznam','Seznam'],['coccoc','Cốc Cốc'],
+  ['ecosia','Ecosia'],['brave','Brave Search'],['yahoo','Yahoo'],['yahoo-jp','Yahoo! JAPAN']
+ ].map(([id,name])=>Object.freeze({id,name})));
+-const isCurrentSearchOwner=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';
++const isCurrentSearchOwner=scope=>scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
+ function searchOwnerScope(app,platform){
+  assert.equal(typeof app?.getVersion,'function','Search proof needs its installed app owner');
+  const version=app.getVersion();assert.ok(typeof platform==='string'&&platform&&typeof version==='string'&&version,'Search native owner identity is required');return{platform,version};
+@@ -24,7 +24,7 @@
+ // contract; the renderer must match it before any current picker DOM is read.
+ function searchPickerReadback(ownerScope){
+  if(!ownerScope||typeof ownerScope.platform!=='string'||!ownerScope.platform||typeof ownerScope.version!=='string'||!ownerScope.version)throw Error('Search native owner identity is required');
+- const current=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64',renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
++ const current=ownerScope.platform==='win32'&&['6.0.64','6.0.65'].includes(ownerScope.version),renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
+  if(current&&(renderer.platform!==ownerScope.platform||renderer.version!==ownerScope.version))throw Error('Current search renderer does not match its installed owner');
+  const dialog=document.querySelector('#start-search-engine-dialog'),options=[...document.querySelectorAll('#start-search-engine-dialog [data-search-engine]')];
+  const value={values:options.map(e=>e.dataset.searchEngine),focused:document.activeElement?.dataset.searchEngine};
+@@ -34,7 +34,7 @@
+ function assertSearchPicker(value,ownerScope,service){
+  assert.ok(ownerScope&&typeof ownerScope.platform==='string'&&ownerScope.platform&&typeof ownerScope.version==='string'&&ownerScope.version,'Search native owner identity is required');
+  if(isCurrentSearchOwner(ownerScope)){
+-  assert.deepEqual(value.renderer,{platform:'win32',version:'6.0.64'});
++  assert.deepEqual(value.renderer,{platform:ownerScope.platform,version:ownerScope.version});
+   assert.deepEqual(value.values,CURRENT_SEARCH_CATALOG.map(row=>row.id),'The current installed picker has the exact ordered twelve providers');
+   assert.deepEqual(service.engines,CURRENT_SEARCH_CATALOG.map(row=>({...row})),'The real search service exposes the same independently specified catalog');
+   assert.equal(value.dialogCount,1);assert.equal(value.open,true);assert.equal(value.listRole,'listbox');assert.ok(CURRENT_SEARCH_CATALOG.some(row=>row.id===service.engine));assert.equal(typeof service.private,'boolean');
+@@ -132,7 +132,7 @@
+   await click('.pane .home-search-engine');await until(()=>js('document.querySelector("#start-search-engine-dialog").open'),'engine dropdown opens from native click');
+   const state=await js('('+searchPickerReadback.toString()+')('+JSON.stringify(ownerScope)+')'),service=await searchState();
+   assertSearchPicker(state,ownerScope,service);
+-  if(isCurrentSearchOwner(ownerScope))(facts.currentWindows64Pickers??=[]).push({owner:ownerScope,...state,service});
++  if(isCurrentSearchOwner(ownerScope))(facts[ownerScope.version==='6.0.65'?'currentWindows65Pickers':'currentWindows64Pickers']??=[]).push({owner:ownerScope,...state,service});
+   const moves=(state.values.indexOf(engine)-state.values.indexOf(state.focused)+state.values.length)%state.values.length;
+   for(let i=0;i<moves;i++)await key('ArrowDown');
+   await until(()=>js(`document.activeElement.dataset.searchEngine===${JSON.stringify(engine)}`),'native ArrowDown focus reaches the selected engine');
+--- a/desktop/mouse-632-controls-smoke.cjs
++++ b/desktop/mouse-632-controls-smoke.cjs
+@@ -2,9 +2,9 @@
+ // Cross-platform footer actions through real renderer pointer input. The only
+ // public destination is redirected to an owned HTTP fixture for this test.
+ const assert=require('node:assert/strict'),http=require('node:http');
+-const roomRoute=require('./mouse-664-windows-retained-room-route.cjs');
++const roomRoute64=require('./mouse-664-windows-retained-room-route.cjs');
+ module.exports=async({win,browser,js,click,until,ownerScope})=>{
+- const nativeScope=roomRoute.nativeOwnerScope(require('electron').app,process.platform,ownerScope);
++ const nativeScope=roomRoute64.nativeOwnerScope(require('electron').app,process.platform,ownerScope),roomRoute=nativeScope.platform==='win32'&&nativeScope.version==='6.0.65'?require('./mouse-665-windows-retained-room-route.cjs'):roomRoute64;
+  const original=await js('JSON.parse(JSON.stringify({preferences:MouseTest.prefs(),classicTabId:MouseTest.model.classicTabId,focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,libraryOpen:MouseTest.model.libraryOpen}))');
+  const pages=new Map(browser.state().tabs.map(t=>[t.id,{id:t.id,url:t.url,internal:!!t.internal,page:browser.tabs.get(t.id),wc:browser.tabs.get(t.id)?.view.webContents,epoch:browser.tabs.get(t.id)?.navigationEpoch||0}]));
+  const startId=original.classicTabId;assert.ok(typeof startId==='string'&&startId&&pages.get(startId)?.internal,'Footer632 starts from its existing classic start tab');
+--- a/desktop/mouse-633-context-smoke.cjs
++++ b/desktop/mouse-633-context-smoke.cjs
+@@ -8,7 +8,7 @@
+ const GRID=['1','2-x','2-y','3','4','6','8','9','12'].map(name=>'mouse-context-layout-'+name);
+ const clone=value=>structuredClone(value);
+ function menuItemReadback(item){return{id:item.id||'',label:item.label||'',type:item.type,enabled:item.enabled,visible:item.visible,role:item.role||'',...(item.type==='checkbox'?{checked:item.checked}:{})};}
+-function currentWindows64(scope){return scope?.platform==='win32'&&scope?.version==='6.0.64';}
++function currentWindows64(scope){return scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);}
+ function contextControls(browser,wc,scope){if(currentWindows64(scope))return require('./mouse-664-windows-retained-menu-contract.cjs').contextControls(browser,wc);return{muted:wc.isAudioMuted(),adBlock:browser.mouseAdBlockExceptions.effective(wc.getURL(),browser.mouseAdBlockEnabled())};}
+ function assertGuestMenu(items,controls,scope){
+  if(currentWindows64(scope))return require('./mouse-664-windows-retained-menu-contract.cjs').assertGuestMenu(items,controls);
+--- a/desktop/mouse-634-chrome-reference.cjs
++++ b/desktop/mouse-634-chrome-reference.cjs
+@@ -4,7 +4,8 @@
+ // Passive DOM measurements only. Historical bars share a relative-height
+ // gradient; current Windows64 default bars face opposite workspace edges.
+ function chromeGradientReference(offsets,scope=null){
+- const workspaceEdges=scope?.platform==='win32'&&scope?.version==='6.0.64';
++ const workspaceEdges=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
++ if(scope?.platform==='win32'&&scope.version==='6.0.65'&&(globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version))throw Error('Current Windows65 chrome renderer does not match its native owner');
+  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+  const header=document.querySelector('.toolbar'),footer=document.querySelector('#statusbar');
+  const surface=node=>{const style=getComputedStyle(node);return{bounds:rect(node),background:style.backgroundColor,backgroundImage:style.backgroundImage,backdropFilter:style.backdropFilter,opacity:style.opacity};};
+@@ -29,7 +30,7 @@
+   }
+   if(chosen)references.push(chosen);
+  }
+- return{contract:workspaceEdges?'windows64-default-workspace-edges':'toolbar-gradient',...(workspaceEdges?{scope:{platform:scope.platform,version:scope.version},theme:MouseTest.model.theme,domTheme:document.documentElement.dataset.theme}:{}),header:top,footer:bottom,references};
++ return{contract:workspaceEdges?(scope.version==='6.0.65'?'windows65-default-workspace-edges':'windows64-default-workspace-edges'):'toolbar-gradient',...(workspaceEdges?{scope:{platform:scope.platform,version:scope.version},...(scope.version==='6.0.65'?{renderer:{platform:MouseNative.platform,version:MouseNative.version}}:{}),theme:MouseTest.model.theme,domTheme:document.documentElement.dataset.theme}:{}),header:top,footer:bottom,references};
+ }
+ function assertWindows64DefaultChrome(header,footer,theme){
+  assert.ok(['light','dark'].includes(theme),'A measured light/dark chrome theme is required');
+@@ -40,11 +41,11 @@
+  for(const row of [header,footer]){assert.equal(row.background,'rgb('+base+')');assert.equal(row.backdropFilter,'none');assert.equal(row.opacity,'1');}
+ }
+ function assertChromeReference(reference,offsets,scope=null){
+- const workspaceEdges=scope?.platform==='win32'&&scope?.version==='6.0.64';
+- assert.equal(reference.contract,workspaceEdges?'windows64-default-workspace-edges':'toolbar-gradient');const a=reference.header,b=reference.footer;
++ const workspaceEdges=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
++ assert.equal(reference.contract,workspaceEdges?(scope.version==='6.0.65'?'windows65-default-workspace-edges':'windows64-default-workspace-edges'):'toolbar-gradient');const a=reference.header,b=reference.footer;
+  for(const row of [a,b]){assert.ok(row.bounds.width>200&&row.bounds.height>0);assert.equal(row.opacity,'1');}
+  if(workspaceEdges){
+-  assert.deepEqual(reference.scope,{platform:'win32',version:'6.0.64'});assert.equal(reference.domTheme,reference.theme);assertWindows64DefaultChrome(a,b,reference.theme);
++  assert.deepEqual(reference.scope,{platform:scope.platform,version:scope.version});if(scope.version==='6.0.65')assert.deepEqual(reference.renderer,reference.scope);assert.equal(reference.domTheme,reference.theme);assertWindows64DefaultChrome(a,b,reference.theme);
+   assert.ok(a.bounds.height>2&&b.bounds.height>2);assert.ok(Array.isArray(a.occluders));
+   for(const row of a.occluders){assert.equal(row.selector,'.mouse-tab-flow');const r=row.bounds;assert.ok(r&&['x','y','width','height','right','bottom'].every(key=>Number.isFinite(r[key]))&&r.width>0&&r.height>0);assert.equal(r.right,r.x+r.width);assert.equal(r.bottom,r.y+r.height);}
+  }else{assert.match(a.backgroundImage,/^linear-gradient\(/);assert.equal(a.backgroundImage,b.backgroundImage);assert.equal(a.background,b.background);assert.equal(a.backdropFilter,b.backdropFilter);}
+@@ -66,7 +67,7 @@
+  // while requiring the underlying chrome geometry and CSS to stay identical.
+  assert.deepEqual(modal,{open:true,hidden:false,phase:'open'},'A pre-modal footer reference is used only for the fully open Nora');
+  assertChromeReference(before,offsets,scope);
+- if(scope?.platform==='win32'&&scope?.version==='6.0.64')for(const key of ['contract','scope','theme','domTheme'])assert.deepEqual(current[key],before[key],'Nora retains the current chrome '+key);
++ if(scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version))for(const key of ['contract','scope','theme','domTheme',...(scope.version==='6.0.65'?['renderer']:[])])assert.deepEqual(current[key],before[key],'Nora retains the current chrome '+key);
+  for(const name of ['header','footer'])assert.deepEqual(current[name],before[name],'Nora retains the measured underlying '+name);
+  for(const row of before.references){
+   assert.ok(Number.isInteger(row.pixelX)&&row.pixelX>=0&&Number.isInteger(row.pixelY)&&row.pixelY>=0,'The pre-modal reference has actual PNG coordinates');
+--- a/desktop/mouse-635-layout-smoke.cjs
++++ b/desktop/mouse-635-layout-smoke.cjs
+@@ -6,7 +6,7 @@
+ const {pageHTML,bounded,sleep}=require('./mouse-631-smoke-helpers.cjs');
+ const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
+ 
+-function currentWindows64(scope){return scope?.platform==='win32'&&scope?.version==='6.0.64';}
++function currentWindows64(scope){return scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);}
+ function layoutMenuReadback(item,scope){const hasIcon=!!item.icon&&!item.icon.isEmpty();return{id:item.id,label:item.label,checked:item.checked,enabled:item.enabled,type:item.type,hasIcon,...(currentWindows64(scope)?{visible:item.visible,role:item.role||'',...(hasIcon?{icon:{logicalSize:item.icon.getSize()}}:{})}:{})};}
+ function assertFooterMenu(row,scope){assert.equal(row.target.kind,'layout');if(currentWindows64(scope))require('./mouse-664-windows-retained-menu-contract.cjs').assertLayoutMenu(row.items,row.controls);else assert.equal(row.items.length,9);}
+ 
+--- a/desktop/mouse-635-library-smoke.cjs
++++ b/desktop/mouse-635-library-smoke.cjs
+@@ -31,17 +31,17 @@
+ 
+ function placeholderGeometry(ids,scope){
+  const list=document.querySelector('#library-rows'),box=node=>{if(!node)throw Error('Missing owned preview geometry');const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
+- const current=scope?.platform==='win32'&&scope?.version==='6.0.64';
++ const current=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
+  if(current&&(globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version))throw Error('Preview renderer differs from the current Windows64 owner');
+  const insets=(style,prefix,suffix='')=>['Top','Right','Bottom','Left'].map(side=>parseFloat(style[prefix+side+suffix]));
+- return{kind:document.querySelector('#library-dialog').dataset.kind,view:list.dataset.view,scrollTop:list.scrollTop,...(current?{previewContract:{name:'windows64-natural-image-in-stable-slot',platform:MouseNative.platform,version:MouseNative.version}}:{}),rows:ids.map(id=>{const row=[...list.querySelectorAll('.library-row')].find(node=>node.dataset.id===id),img=row?.querySelector('.library-icon'),value={id,row:box(row),image:box(img),checkbox:box(row?.querySelector('.library-check')),thumbnail:img.classList.contains('library-thumbnail'),decoded:img.dataset.loaded==='true'&&img.naturalWidth>0};if(current){const visual=row.querySelector('.library-visual'),s=getComputedStyle(img),v=getComputedStyle(visual);Object.assign(value,{visual:box(visual),naturalSize:{width:img.naturalWidth,height:img.naturalHeight},previewStyle:{fit:s.objectFit,position:s.objectPosition,maxWidth:s.maxWidth,maxHeight:s.maxHeight,padding:insets(s,'padding')},visualStyle:{display:v.display,align:v.alignItems,justify:v.justifyContent,padding:insets(v,'padding'),border:insets(v,'border','Width')}});}return value;})};
++ return{kind:document.querySelector('#library-dialog').dataset.kind,view:list.dataset.view,scrollTop:list.scrollTop,...(current?{previewContract:{name:scope.version==='6.0.65'?'windows65-natural-image-in-stable-slot':'windows64-natural-image-in-stable-slot',platform:MouseNative.platform,version:MouseNative.version}}:{}),rows:ids.map(id=>{const row=[...list.querySelectorAll('.library-row')].find(node=>node.dataset.id===id),img=row?.querySelector('.library-icon'),value={id,row:box(row),image:box(img),checkbox:box(row?.querySelector('.library-check')),thumbnail:img.classList.contains('library-thumbnail'),decoded:img.dataset.loaded==='true'&&img.naturalWidth>0};if(current){const visual=row.querySelector('.library-visual'),s=getComputedStyle(img),v=getComputedStyle(visual);Object.assign(value,{visual:box(visual),naturalSize:{width:img.naturalWidth,height:img.naturalHeight},previewStyle:{fit:s.objectFit,position:s.objectPosition,maxWidth:s.maxWidth,maxHeight:s.maxHeight,padding:insets(s,'padding')},visualStyle:{display:v.display,align:v.alignItems,justify:v.justifyContent,padding:insets(v,'padding'),border:insets(v,'border','Width')}});}return value;})};
+ }
+ function stablePlaceholderGeometry(before,after,delayedIds,scope){
+- const current=scope?.platform==='win32'&&scope?.version==='6.0.64';
++ const current=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
+  for(const key of ['kind','view'])assert.equal(after[key],before[key],'Preview completion keeps '+key);
+  assert.equal(before.kind,'captures');assert.ok(['list','grid'].includes(before.view));assert.ok(delayedIds.length>0,'Actual archive reads were held');
+  assert.deepEqual(after.rows.map(row=>row.id),before.rows.map(row=>row.id));assert.ok(Math.abs(after.scrollTop-before.scrollTop)<=1,'Preview completion keeps scroll position');
+- if(current){const expected={name:'windows64-natural-image-in-stable-slot',platform:scope.platform,version:scope.version};assert.deepEqual(before.previewContract,expected);assert.deepEqual(after.previewContract,expected);assert.equal(new Set(before.rows.map(row=>row.id)).size,before.rows.length,'Each measured archive row is unique');assert.equal(new Set(delayedIds).size,delayedIds.length,'Each held archive read is unique');}
++ if(current){const expected={name:scope.version==='6.0.65'?'windows65-natural-image-in-stable-slot':'windows64-natural-image-in-stable-slot',platform:scope.platform,version:scope.version};assert.deepEqual(before.previewContract,expected);assert.deepEqual(after.previewContract,expected);assert.equal(new Set(before.rows.map(row=>row.id)).size,before.rows.length,'Each measured archive row is unique');assert.equal(new Set(delayedIds).size,delayedIds.length,'Each held archive read is unique');}
+  for(let i=0;i<before.rows.length;i++){
+   const left=before.rows[i],right=after.rows[i];
+   const stableBoxes=current?['row','visual','checkbox',...(!right.decoded||left.decoded?['image']:[])]:['row','image','checkbox'];
+--- a/desktop/mouse-637-library-actions-smoke.cjs
++++ b/desktop/mouse-637-library-actions-smoke.cjs
+@@ -8,7 +8,7 @@
+ const {metadata}=require('./mouse-637-library-actions.cjs');
+ const {createNativeDrag}=require('./mouse-637-native-drag.cjs');
+ const IMAGE_RGB=[218,55,96],DOWNLOAD_RGB=[37,143,191],TEXT='Mouse637 owned library text\nНастоящий текстовый файл — данные для переноса.';
+-const currentWindows64=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';
++const currentWindows64=scope=>scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
+ 
+ function assertFileMenu(entry,file,scope){
+  const current=currentWindows64(scope),captures=file.kind==='captures';
+@@ -26,13 +26,13 @@
+ }
+ 
+ function notebookTextReadback(hitTarget,scope){
+- if(scope?.platform!=='win32'||scope?.version!=='6.0.64'||globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version)throw Error('Current Windows64 notebook owner mismatch');
++ if(scope?.platform!=='win32'||!['6.0.64','6.0.65'].includes(scope?.version)||globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version)throw Error('Current Windows64 notebook owner mismatch');
+  const panel=document.querySelector('#mouse-notebook'),editor=panel.querySelector('.notebook-editor'),title=panel.querySelector('.notebook-title'),close=panel.querySelector('[data-note-command=close]'),r=panel.getBoundingClientRect(),s=getComputedStyle(panel);
+- return{route:'windows64-notebook',platform:MouseNative.platform,version:MouseNative.version,open:!panel.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0,role:panel.getAttribute('role'),modal:panel.getAttribute('aria-modal'),id:panel.dataset.noteId,view:panel.dataset.view,title:title.value,text:editor.value,nested:editor.children.length,editor:{tag:editor.tagName,hidden:editor.hidden,disabled:editor.disabled===true,readOnly:editor.readOnly===true},legacyPreviewOpen:document.querySelector('#local-preview-dialog').open,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},expanded:document.querySelector('#notebook-button').getAttribute('aria-expanded'),close:{selector:'#mouse-notebook [data-note-command="close"]',label:close.getAttribute('aria-label'),hit:hitTarget(close,{})}};
++ return{route:scope.version==='6.0.65'?'windows65-notebook':'windows64-notebook',platform:MouseNative.platform,version:MouseNative.version,open:!panel.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)>0,role:panel.getAttribute('role'),modal:panel.getAttribute('aria-modal'),id:panel.dataset.noteId,view:panel.dataset.view,title:title.value,text:editor.value,nested:editor.children.length,editor:{tag:editor.tagName,hidden:editor.hidden,disabled:editor.disabled===true,readOnly:editor.readOnly===true},legacyPreviewOpen:document.querySelector('#local-preview-dialog').open,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},expanded:document.querySelector('#notebook-button').getAttribute('aria-expanded'),close:{selector:'#mouse-notebook [data-note-command="close"]',label:close.getAttribute('aria-label'),hit:hitTarget(close,{})}};
+ }
+ 
+ function assertNotebookText(value,file,note,scope){
+- assert.equal(currentWindows64(scope),true);assert.equal(value.route,'windows64-notebook');assert.equal(value.platform,scope.platform);assert.equal(value.version,scope.version);assert.equal(value.open,true);assert.equal(value.role,'dialog');assert.equal(value.modal,'false');assert.equal(value.view,'edit');assert.equal(value.expanded,'true');assert.equal(value.legacyPreviewOpen,false);
++ assert.equal(currentWindows64(scope),true);assert.equal(value.route,scope.version==='6.0.65'?'windows65-notebook':'windows64-notebook');assert.equal(value.platform,scope.platform);assert.equal(value.version,scope.version);assert.equal(value.open,true);assert.equal(value.role,'dialog');assert.equal(value.modal,'false');assert.equal(value.view,'edit');assert.equal(value.expanded,'true');assert.equal(value.legacyPreviewOpen,false);
+  assert.match(value.id,/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/);assert.equal(value.id,note.id);assert.equal(note.sourceId,file.id);assert.equal(note.title,file.title);assert.equal(note.text,TEXT);assert.equal(value.title,note.title);assert.equal(value.text,note.text);assert.equal(value.nested,0);assert.deepEqual(value.editor,{tag:'TEXTAREA',hidden:false,disabled:false,readOnly:false});
+  assert.ok(value.bounds.width>0&&value.bounds.height>0);assert.ok(typeof value.close.label==='string'&&value.close.label.trim());assert.equal(value.close.selector,'#mouse-notebook [data-note-command="close"]');assert.equal(value.close.hit.ready,true,'The actual Notebook close control is exposed to native input');
+ }
+--- a/desktop/mouse-637-update-ui-smoke.cjs
++++ b/desktop/mouse-637-update-ui-smoke.cjs
+@@ -10,9 +10,9 @@
+  assert.ok(PHASES.includes(phase));
+  return{phase,currentVersion:version,latestVersion:version,availableVersion:phase==='current'?'':version,percent:phase==='downloading'?46:phase==='ready'||phase==='installing'?100:0,canInstall:phase==='ready'||phase==='installing',error:phase==='error'?'Owned visual fixture: update unavailable.':''};
+ }
+-function annularControls(value){return value.platform==='darwin'||value.platform==='win32'&&value.version==='6.0.64';}
++function annularControls(value){return value.platform==='darwin'||value.platform==='win32'&&['6.0.64','6.0.65'].includes(value.version);}
+ function readback(hitTarget,scope={}){
+- const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'',version=globalThis.MouseNative?.version||'',currentWindows64=scope.platform==='win32'&&scope.version==='6.0.64';
++ const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'',version=globalThis.MouseNative?.version||'',currentWindows64=scope.platform==='win32'&&['6.0.64','6.0.65'].includes(scope.version);
+  if(currentWindows64&&(platform!==scope.platform||version!==scope.version))throw Error('Windows64 update observer does not match its installed renderer');
+  const rect=e=>{const b=e.getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}},visible=e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return!e.hidden&&c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)>0&&b.width>0&&b.height>0;};
+  const selectors=['#update-download','#update-install','#update-open','#update-check','#update-minimize','#update-dialog [data-close-dialog]',...(platform==='darwin'||currentWindows64?['#update-details-toggle']:[])];

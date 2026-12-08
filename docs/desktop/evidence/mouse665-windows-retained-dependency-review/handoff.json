@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "kind": "frozen-isolated-integration-handoff",
+  "status": "AUTHOR_COMPLETE_SCOPED_PEERS_PASS_NOT_SOURCE_ACCEPTANCE",
+  "createdAtUTC": "2026-12-08T04:33:31.805852+00:00",
+  "manifest": {
+    "path": "/tmp/mouse65-peer-retained-optins/manifest.json",
+    "bytes": 16442,
+    "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+  },
+  "patch": {
+    "path": "/tmp/mouse65-peer-retained-optins/candidate.patch",
+    "bytes": 120551,
+    "sha256": "aa2c685eaef56409c9f16ac24d7a5445ffe65576fe5a0837723242349bd70200"
+  },
+  "peerReports": [
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/peer-review-macos.json",
+      "bytes": 25181,
+      "sha256": "7ccea08e9088dd8f0c0eefbd5e4dc7ba126795d4e443ed1a3ca5dc5b0ab35fb1",
+      "reportedVerdict": "SCOPED_PASS"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/windows-peer-review.json",
+      "bytes": 10012,
+      "sha256": "57c8fd3e545bcebe97bd927c282b4d60246589b88ceae9a4ff8c86283fef6b04",
+      "reportedVerdict": "SCOPED_PASS"
+    }
+  ],
+  "allNineCandidateHashesStillMatchManifest": true,
+  "validation": {
+    "actualFinalExitCode": 0,
+    "unittestMethods": 1,
+    "bridgeGroups": 8,
+    "exactOldCounterexamples": 17,
+    "countedMutationRefusals": 105,
+    "python": "3.12.16",
+    "node": "v24.22.3",
+    "unittestReportedSeconds": 0.652,
+    "threeActualAttemptsPreserved": true,
+    "finalRecord": {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.json",
+      "bytes": 4252,
+      "sha256": "07e76f65b55df50e037630fc23b7ae0a50ea3e1fb4d844980c20d1481d7fe3a9"
+    },
+    "finalLog": {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.log",
+      "bytes": 7635,
+      "sha256": "88173014a57756f0d42dad8a9645d9b18ac4bd308880ff5a561bea488b4b0c86"
+    }
+  },
+  "ownership": {
+    "liveWorktreeWritten": false,
+    "gitRefsChanged": false,
+    "ciActivated": false,
+    "rootOwnsIntegration": true
+  },
+  "limits": {
+    "nativeExecuted": false,
+    "physicalUserDeviceVerified": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false
+  }
+}

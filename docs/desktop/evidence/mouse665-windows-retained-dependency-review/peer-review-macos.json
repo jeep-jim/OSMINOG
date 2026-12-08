@@ -1,0 +1,652 @@
+{
+  "schema": 1,
+  "kind": "independent-windows65-retained-scoped-peer",
+  "reviewer": "/root/macos_audit",
+  "createdAtUTC": "2026-12-08T04:32:41.440929+00:00",
+  "verdict": "SCOPED_PASS",
+  "scope": {
+    "implementationPaths": [
+      "desktop/mouse-632-controls-smoke.cjs",
+      "desktop/mouse-635-library-smoke.cjs",
+      "desktop/mouse-637-library-actions-smoke.cjs"
+    ],
+    "bridgeGroups": [
+      "naturalPreview635",
+      "archiveMenu637",
+      "notebook637",
+      "room632"
+    ],
+    "testPath": "tools/test_mouse665_windows_retained_dispatch.py",
+    "otherFiveImplementationSemantics": "Assigned to /root/windows_review; no independent semantic signoff here."
+  },
+  "manifest": {
+    "path": "/tmp/mouse65-peer-retained-optins/manifest.json",
+    "bytes": 16442,
+    "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+  },
+  "patch": {
+    "path": "/tmp/mouse65-peer-retained-optins/candidate.patch",
+    "bytes": 120551,
+    "sha256": "aa2c685eaef56409c9f16ac24d7a5445ffe65576fe5a0837723242349bd70200"
+  },
+  "testedFiles": [
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "original": {
+        "bytes": 8080,
+        "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d"
+      },
+      "candidate": {
+        "bytes": 8224,
+        "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750"
+      },
+      "embeddedOldFullBytesExact": true
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "original": {
+        "bytes": 26063,
+        "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024"
+      },
+      "candidate": {
+        "bytes": 26233,
+        "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1"
+      },
+      "embeddedOldFullBytesExact": true
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "original": {
+        "bytes": 34141,
+        "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca"
+      },
+      "candidate": {
+        "bytes": 34272,
+        "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e"
+      },
+      "embeddedOldFullBytesExact": true
+    }
+  ],
+  "test": {
+    "path": "/tmp/mouse65-peer-retained-optins/candidate/tools/test_mouse665_windows_retained_dispatch.py",
+    "bytes": 95728,
+    "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37"
+  },
+  "embeddedBridge": {
+    "bytes": 23189,
+    "sha256": "0d771d126f31d8b116aff74b322388c8ba4e353b83638b1516c49dc3fab1dafa",
+    "equalsSavedBridge": true
+  },
+  "identityChecks": {
+    "recordedArtifactPinsVerified": 20,
+    "allNineCandidatePinsVerified": true,
+    "threeEmbeddedOriginalsEqualCompleteSourceSnapshots": true,
+    "finalTestOnlyTwoUpdateGroupCorrectionsFromFirstReviewed": true,
+    "threeImplementationBytesUnchangedAcrossRecordedAttempts": true
+  },
+  "semanticFindings": [
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "result": "PASS",
+      "sourceReferences": [
+        "candidate/desktop/mouse-632-controls-smoke.cjs:5-7,29-43",
+        "candidate/desktop/mouse-665-windows-retained-room-route.cjs:4-77",
+        "candidate/desktop/mouse-room-tabs.test.cjs:205-245"
+      ],
+      "finding": "Actual installed app/platform and supplied owner are validated before selecting existing dedicated665 room helper. The original return body, native click/until API, full saved-grid/IDs/order constraints and64/default route stay unchanged. Regression executes actual entry selector plus return fragment using actual Room, browser prefs/showClassic and header partition; old65 route fails at the absent outside top-tab target. Wrong supplied owner, stale renderer and displaced grid refuse."
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "result": "PASS",
+      "sourceReferences": [
+        "candidate/desktop/mouse-635-library-smoke.cjs:32-67,80,102-105",
+        "candidate/desktop/mouse/library-view.css:174-177",
+        "candidate/desktop/mouse-library-ui.test.cjs:140-163"
+      ],
+      "finding": "Exact65 joins existing natural-preview branch and records truthful65 discriminator; actual renderer must match owner. Original one-pixel bounds, stable row/checkbox/reserved slot/scroll, fixed160x96 owned image, containment/centering and already-decoded image invariance remain unchanged. Actual browsing creates nodes and deferred archive reads resolve them; list/grid controlled geometry derives from actual CSS. Old65 fixed-image predicate refuses changed decoded image; moved slot/row/check/image/scroll, wrong natural dimensions/decoded flag/identity refuse."
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "result": "PASS",
+      "sourceReferences": [
+        "candidate/desktop/mouse-637-library-actions-smoke.cjs:11-38,41-86,126,177-203",
+        "candidate/desktop/mouse-main.cjs:289,444",
+        "candidate/desktop/mouse-library-ui.test.cjs:200-230",
+        "candidate/desktop/mouse-662-archive-edit.test.cjs:6-48"
+      ],
+      "finding": "Exact65 joins existing strict capture menu and owned Notebook lifecycle. Main already passes real notebookService for65. Actual local-capture service/menu covers English/Russian text/image; exact old action list omits Edit. Actual browsing/Notebook/disk service, MouseFlush, delayed owned-file predicate and cleanup restore originally open/closed notes/UI. Old65 route predicate remains false after actual Notebook opening. Wrong source/text/renderer/route/nested content/covered close refuse. Full lifecycle and cleanup bodies remain unchanged; no fabricated renderer export or native proof."
+    }
+  ],
+  "authorExecutionRecordsReadWithoutRerun": [
+    {
+      "attempt": 1,
+      "record": {
+        "path": "/tmp/mouse65-peer-retained-optins/validation-attempt1.json",
+        "bytes": 4054,
+        "sha256": "ab787cab18f55a0edf59a5c18c1a15d9d3a770b0951bb2d78a19e036a003a6ee"
+      },
+      "originalLog": {
+        "path": "/tmp/mouse65-peer-retained-optins/validation-attempt1.log",
+        "bytes": 7099,
+        "sha256": "732852101355bb5d4e0bbfc079d2da41f340956d7298845b956125ca6ff9ca12"
+      },
+      "exitCode": 1,
+      "reportedSummary": [
+        "Ran 1 test in 0.731s",
+        "FAILED (failures=1)"
+      ],
+      "runtime": {
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "pythonVersion": "3.12.16",
+        "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "nodeVersion": "v24.22.3"
+      },
+      "scopedGroups": [
+        {
+          "name": "naturalPreview635",
+          "status": "PASS",
+          "elapsedMs": 61,
+          "views": 2,
+          "refusals": 16,
+          "actualBrowsingNodes": true,
+          "geometry": "source-bound controlled CSS layout"
+        },
+        {
+          "name": "archiveMenu637",
+          "status": "PASS",
+          "elapsedMs": 29,
+          "menus": 4,
+          "refusals": 16,
+          "actualArchiveServiceAndMenu": true
+        },
+        {
+          "name": "notebook637",
+          "status": "PASS",
+          "elapsedMs": 123,
+          "originalOpenStates": 2,
+          "refusals": 12,
+          "actualNotebookAndDiskLifecycle": true,
+          "delayedArchiveRead": true
+        },
+        {
+          "name": "room632",
+          "status": "PASS",
+          "elapsedMs": 50,
+          "entryLevelNativeOwnerSelection": true,
+          "actualRoomConstructorAndBrowserFunctions": true,
+          "refusals": 3
+        }
+      ],
+      "error": "Missing expected exception.",
+      "reason": "Initial affected portable regression execution",
+      "reviewerExecuted": false
+    },
+    {
+      "attempt": 2,
+      "record": {
+        "path": "/tmp/mouse65-peer-retained-optins/validation-attempt2.json",
+        "bytes": 4241,
+        "sha256": "9f7333f249dd423ded9deb71dfc17ef0df1dec71803c10f8cfc721bd0f64668a"
+      },
+      "originalLog": {
+        "path": "/tmp/mouse65-peer-retained-optins/validation-attempt2.log",
+        "bytes": 7074,
+        "sha256": "6347c0efa8f95110ebc3bfe6b08ebae57678ca392b782ed6e2ef6612cef938ee"
+      },
+      "exitCode": 1,
+      "reportedSummary": [
+        "Ran 1 test in 0.763s",
+        "FAILED (failures=1)"
+      ],
+      "runtime": {
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "pythonVersion": "3.12.16",
+        "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "nodeVersion": "v24.22.3"
+      },
+      "scopedGroups": [
+        {
+          "name": "naturalPreview635",
+          "status": "PASS",
+          "elapsedMs": 62,
+          "views": 2,
+          "refusals": 16,
+          "actualBrowsingNodes": true,
+          "geometry": "source-bound controlled CSS layout"
+        },
+        {
+          "name": "archiveMenu637",
+          "status": "PASS",
+          "elapsedMs": 24,
+          "menus": 4,
+          "refusals": 16,
+          "actualArchiveServiceAndMenu": true
+        },
+        {
+          "name": "notebook637",
+          "status": "PASS",
+          "elapsedMs": 102,
+          "originalOpenStates": 2,
+          "refusals": 12,
+          "actualNotebookAndDiskLifecycle": true,
+          "delayedArchiveRead": true
+        },
+        {
+          "name": "room632",
+          "status": "PASS",
+          "elapsedMs": 33,
+          "entryLevelNativeOwnerSelection": true,
+          "actualRoomConstructorAndBrowserFunctions": true,
+          "refusals": 3
+        }
+      ],
+      "error": "refusals is not defined",
+      "reason": "Resolve the observed update negative-host mutation that remained within its valid 600px dialog; implementation bytes unchanged. Repeat only the same failed mandatory test.",
+      "reviewerExecuted": false
+    },
+    {
+      "attempt": 3,
+      "record": {
+        "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.json",
+        "bytes": 4252,
+        "sha256": "07e76f65b55df50e037630fc23b7ae0a50ea3e1fb4d844980c20d1481d7fe3a9"
+      },
+      "originalLog": {
+        "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.log",
+        "bytes": 7635,
+        "sha256": "88173014a57756f0d42dad8a9645d9b18ac4bd308880ff5a561bea488b4b0c86"
+      },
+      "exitCode": 0,
+      "reportedSummary": [
+        "Ran 1 test in 0.652s",
+        "OK"
+      ],
+      "runtime": {
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "pythonVersion": "3.12.16",
+        "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "nodeVersion": "v24.22.3"
+      },
+      "scopedGroups": [
+        {
+          "name": "naturalPreview635",
+          "status": "PASS",
+          "elapsedMs": 65,
+          "views": 2,
+          "refusals": 16,
+          "actualBrowsingNodes": true,
+          "geometry": "source-bound controlled CSS layout"
+        },
+        {
+          "name": "archiveMenu637",
+          "status": "PASS",
+          "elapsedMs": 28,
+          "menus": 4,
+          "refusals": 16,
+          "actualArchiveServiceAndMenu": true
+        },
+        {
+          "name": "notebook637",
+          "status": "PASS",
+          "elapsedMs": 83,
+          "originalOpenStates": 2,
+          "refusals": 12,
+          "actualNotebookAndDiskLifecycle": true,
+          "delayedArchiveRead": true
+        },
+        {
+          "name": "room632",
+          "status": "PASS",
+          "elapsedMs": 29,
+          "entryLevelNativeOwnerSelection": true,
+          "actualRoomConstructorAndBrowserFunctions": true,
+          "refusals": 3
+        }
+      ],
+      "error": null,
+      "reason": "Correct the observed report-only ReferenceError in updateGroup return from refusals to refusals:refused; all production helper bytes unchanged. Repeat the same failed mandatory test.",
+      "reviewerExecuted": false
+    }
+  ],
+  "finalScopedCoverage": {
+    "previewViews": 2,
+    "archiveMenus": 4,
+    "notebookOriginalOpenStates": 2,
+    "countedMutationRefusals": 47,
+    "oldCounterexamples": [
+      {
+        "name": "635 list old65 preview requires unchanged decoded image",
+        "message": "Preview completion keeps copy image x"
+      },
+      {
+        "name": "635 grid old65 preview requires unchanged decoded image",
+        "message": "Preview completion keeps copy image y"
+      },
+      {
+        "name": "637 en/text old65 menu omits edit",
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'mouse-library-preview',\n+   'mouse-library-edit',\n    'mouse-library-copy',\n    'mouse-library-remove'\n  ]\n"
+      },
+      {
+        "name": "637 en/image old65 menu omits edit",
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'mouse-library-preview',\n+   'mouse-library-edit',\n    'mouse-library-copy',\n    'mouse-library-remove'\n  ]\n"
+      },
+      {
+        "name": "637 ru/text old65 menu omits edit",
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'mouse-library-preview',\n+   'mouse-library-edit',\n    'mouse-library-copy',\n    'mouse-library-remove'\n  ]\n"
+      },
+      {
+        "name": "637 ru/image old65 menu omits edit",
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'mouse-library-preview',\n+   'mouse-library-edit',\n    'mouse-library-copy',\n    'mouse-library-remove'\n  ]\n"
+      },
+      {
+        "name": "637 old65 native text route waits for obsolete preview dialog",
+        "message": "Exact old preview predicate stays false after actual Notebook opening\n\nfalse !== true\n"
+      },
+      {
+        "name": "637 old65 native text route waits for obsolete preview dialog",
+        "message": "Exact old preview predicate stays false after actual Notebook opening\n\nfalse !== true\n"
+      },
+      {
+        "name": "632 actual65 old selected route clicks absent outside top tab",
+        "message": "A current visible native target must exist: #tabstrip .tab-item[data-tab=\"outside\"] .tab-title"
+      }
+    ],
+    "fullCombinedResult": {
+      "unitTests": 1,
+      "bridgeGroups": 8,
+      "unittestSeconds": 0.652,
+      "status": "PASS"
+    },
+    "countNote": "Counts are author-observed portable results; no duplicated reviewer execution. Other five semantic scopes have their own reviewer."
+  },
+  "protectedDependencies": [
+    {
+      "path": "desktop/mouse-665-windows-retained-room-route.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 7230,
+      "sha256": "2b8413191b332606a90652ba84c7f25e9492b222815c04b93a96479e19633eef",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-664-windows-retained-room-route.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 7230,
+      "sha256": "f00239734c6d2eecadb8f04cc4782f01141ac3ee4631664d71619ea4daccfe34",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 30478,
+      "sha256": "ee7bc05f5951c99590b69df19c123bc74e65875d0a440a6ae7bbcc9d2885c088",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-library-ui.test.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 58101,
+      "sha256": "a03f9073bd828cf281aa4929cec63ad3fe39aefc72666e8bc7079878a58294f9",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-662-archive-edit.test.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 10558,
+      "sha256": "9ee5e01f0990875ca97c60175b09b539ae906690d7e4fc010ca9330ca27540a1",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "sourceCandidateSame": true,
+      "bytes": 16293,
+      "sha256": "6aa4d0c1170c6e09f5a0e419d8ee463f405eccde2b0398ea27faa7d1b4b230fa",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "sourceCandidateSame": true,
+      "bytes": 24627,
+      "sha256": "6432c580751ae29a5d8a87d2719e7b95b346a4decfbaa5e015fdd4de775ae8a8",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "sourceCandidateSame": true,
+      "bytes": 82497,
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse/browsing.js",
+      "sourceCandidateSame": true,
+      "bytes": 30663,
+      "sha256": "41ab47e2689a81d05836abeb91996d459775b23cb71e211689930dd5d8ad3e92",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse/library-view.css",
+      "sourceCandidateSame": true,
+      "bytes": 22245,
+      "sha256": "4160b6b7c00f9acf258d5356edc1035507c21ca2eabe85232d6754eae174d4a3",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse/notebook.js",
+      "sourceCandidateSame": true,
+      "bytes": 20868,
+      "sha256": "0f961cadfeb60f991c6fcdfd7932fb26bc713a1e4b711c0d40aede4839a764c0",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-notebook.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 10927,
+      "sha256": "4597286b702e0b11568dba965dd4454d221ec4bf83e1b2f7b83d4dc46d8ae9ce",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-local-captures.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 9823,
+      "sha256": "32fa3bcbf28558ee8527a150d2244bb3c02571a6368e2c8444ca1beb7887a3a0",
+      "liveExactSnapshot": true
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "sourceCandidateSame": true,
+      "bytes": 73039,
+      "sha256": "cb0cd849ffc150b703f1a1a3a52ea83ca72f58059397c24c738785c73497f03f",
+      "liveExactSnapshot": true
+    }
+  ],
+  "authorClosingEvidence": {
+    "path": "/tmp/mouse65-peer-retained-optins/closing-inputs.json",
+    "bytes": 62934,
+    "sha256": "aa1112c16fdd736cf803909119b8ca114494d3320e81602710303a0c1a441cfc"
+  },
+  "freshScopedLiveObservation": {
+    "headBefore": "c559c8a12870801652be307e06ae60392c96e02f",
+    "headAfter": "c559c8a12870801652be307e06ae60392c96e02f",
+    "headStableDuringRead": true,
+    "targets": [
+      {
+        "path": "desktop/mouse-632-controls-smoke.cjs",
+        "bytes": 8080,
+        "sha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d",
+        "equalsOriginal": true
+      },
+      {
+        "path": "desktop/mouse-635-library-smoke.cjs",
+        "bytes": 26063,
+        "sha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024",
+        "equalsOriginal": true
+      },
+      {
+        "path": "desktop/mouse-637-library-actions-smoke.cjs",
+        "bytes": 34141,
+        "sha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca",
+        "equalsOriginal": true
+      }
+    ],
+    "workflow": {
+      "path": "/tmp/mouse65-windows-release/.github/workflows/mouse-windows-ui65.yml",
+      "bytes": 15691,
+      "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12",
+      "mandatoryGlob": [
+        {
+          "line": 61,
+          "text": "        python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1"
+        }
+      ]
+    },
+    "activeWorktreeWritten": false
+  },
+  "blockingFindings": [],
+  "limits": {
+    "nativeExecutedByReviewer": false,
+    "testsExecutedByReviewer": false,
+    "renderedGeometryAndUser32Delivery": "Modeled by explicitly documented portable test hosts; not a native proof.",
+    "previewCaseLimit": "Two list/grid cases, no four-theme claim; actual geometry contract has no theme branch.",
+    "historicalRawReconstructed": false,
+    "source65Accepted": false,
+    "physicalUserDeviceVerified": false,
+    "publicationAllowed": false,
+    "codeOrRefChangesByReviewer": false,
+    "onlyNewOutput": "This fresh peer review JSON."
+  },
+  "verifiedArtifactIdentities": [
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/candidate.patch",
+      "bytes": 120551,
+      "sha256": "aa2c685eaef56409c9f16ac24d7a5445ffe65576fe5a0837723242349bd70200"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/plan.json",
+      "bytes": 13067,
+      "sha256": "766c296ae391ee4390db42f09527b804606e32799d37365d92161cc001b00375"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/audit-closing.json",
+      "bytes": 30539,
+      "sha256": "7031732f6520daf562d17ed372c3a5eaa5d9d7fe22be941dd87c305079a03314"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/authoring-inputs.json",
+      "bytes": 1560,
+      "sha256": "23491731ae614b12eab30bd580aa2a6edf6a8fcbd1a25ca54998bd390d55f8e5"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/dependency-snapshot.json",
+      "bytes": 360160,
+      "sha256": "f515a5da145cd148fc3817294d3fccbbe5a6e79f90373dc50271207f59449ad8"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/closing-inputs.json",
+      "bytes": 62934,
+      "sha256": "aa1112c16fdd736cf803909119b8ca114494d3320e81602710303a0c1a441cfc"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/implementation-draft.json",
+      "bytes": 1446,
+      "sha256": "1f2365115a8089f010235f6e12fa227bcfa80843a789dedce4608311595cf38b"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/implementation-draft.patch",
+      "bytes": 24685,
+      "sha256": "cd826bbd856b1b3b31c656e067eed3c1f81ba0ca53857ab65d448992d5ff94bc"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/test-bridge-draft.cjs",
+      "bytes": 23189,
+      "sha256": "0d771d126f31d8b116aff74b322388c8ba4e353b83638b1516c49dc3fab1dafa"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/test-attempt1.py",
+      "bytes": 95697,
+      "sha256": "761152fcd828d559369cf56e670b4b7c44743c6799681886d1df01f899d04f7f"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/test-attempt2.py",
+      "bytes": 95720,
+      "sha256": "3b472981a8686dd358e1925001a948db4d703d7e1ee785b1089bc4773215368e"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/test-bridge-attempt1.cjs",
+      "bytes": 23158,
+      "sha256": "72c6170b67dde54eff87ce5ca2ef881246972557ec9f795e64398ed8ef0439b0"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/test-bridge-attempt2.cjs",
+      "bytes": 23181,
+      "sha256": "25de3f921a5b2ab18d34bad1a00b3ef2596ca37470d0dbf38dc21cde55fedac0"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/observed-portable-result.json",
+      "bytes": 8672,
+      "sha256": "0d7ebbe5311ccff2f4207812d0f0a7462d1b6ce3ae2b07fb47765b72a8666535"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt1.json",
+      "bytes": 4054,
+      "sha256": "ab787cab18f55a0edf59a5c18c1a15d9d3a770b0951bb2d78a19e036a003a6ee"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt1.log",
+      "bytes": 7099,
+      "sha256": "732852101355bb5d4e0bbfc079d2da41f340956d7298845b956125ca6ff9ca12"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt2.json",
+      "bytes": 4241,
+      "sha256": "9f7333f249dd423ded9deb71dfc17ef0df1dec71803c10f8cfc721bd0f64668a"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt2.log",
+      "bytes": 7074,
+      "sha256": "6347c0efa8f95110ebc3bfe6b08ebae57678ca392b782ed6e2ef6612cef938ee"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.json",
+      "bytes": 4252,
+      "sha256": "07e76f65b55df50e037630fc23b7ae0a50ea3e1fb4d844980c20d1481d7fe3a9"
+    },
+    {
+      "path": "/tmp/mouse65-peer-retained-optins/validation-attempt3.log",
+      "bytes": 7635,
+      "sha256": "88173014a57756f0d42dad8a9645d9b18ac4bd308880ff5a561bea488b4b0c86"
+    }
+  ],
+  "metadataRevisionReview": {
+    "previousPeerReport": {
+      "path": "/tmp/mouse65-peer-retained-optins/peer-review-macos-revision1.json",
+      "bytes": 23930,
+      "sha256": "5ff64d020226b47fd8025885cb3b987b7396c9431762863735e7ab06c428c0d4"
+    },
+    "previousManifest": {
+      "path": "/tmp/mouse65-peer-retained-optins/manifest-revision1.json",
+      "bytes": 15904,
+      "sha256": "7ac1c312f305796865f17a9199494b852172664d1e80152cb894427f8e4a2d21"
+    },
+    "correctedManifest": {
+      "path": "/tmp/mouse65-peer-retained-optins/manifest.json",
+      "bytes": 16442,
+      "sha256": "bd2bf91d685fcb02233803bf37f56260007ad4bee98ca0736af0eab5c2a5a486"
+    },
+    "exactUnchangedSections": [
+      "closedFiles",
+      "patch",
+      "mandatoryWiring",
+      "validation",
+      "coverage",
+      "limitations",
+      "artifacts"
+    ],
+    "correction": "176 bound paths consist of175 existing files plus one already-recorded absent historical context-contract name. The actual menu-contract path is distinct. No implementation, tests, logs, proof gates or reviewer verdict changed.",
+    "observedAbsentRows": [
+      {
+        "path": "desktop/mouse-664-windows-retained-context-contract.cjs",
+        "missing": true
+      }
+    ]
+  }
+}
