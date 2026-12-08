@@ -1,0 +1,23 @@
+{
+  "schema": "mouse65-bootstrap-inspector-attempt-v1",
+  "command": [
+    "python3",
+    "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare_port.py"
+  ],
+  "exitCode": 1,
+  "projectTestsExecuted": false,
+  "nativeExecuted": false,
+  "classification": "Pre-execution workflow command-selector assertion; two node --test commands exist, only the one containing the UI test is the intended mandatory argument target.",
+  "combinedToolOutput": {
+    "path": "prepare-port-attempt1.log",
+    "size": 281,
+    "sha256": "ab90fb9403c18742cb57b38f73857572372d28bb9b924eea690d27eb94692425"
+  },
+  "script": {
+    "path": "prepare_port_attempt1.py",
+    "size": 5900,
+    "sha256": "adc10ab4b704e7015638a316acccc629c5731ab7cb6bcd22dec4e8141d8a02e2"
+  },
+  "preservedAt": "2026-12-08T12:43:38.761859+00:00",
+  "sourceChange": "All4 intended files were already written before the inspector assertion; no project execution."
+}

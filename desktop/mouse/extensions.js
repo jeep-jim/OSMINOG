@@ -7,10 +7,12 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
  const store=document.createElement('button');store.id='mouse-extensions-store';store.type='button';store.className='mouse-extensions-store';
  const storeInstall=document.createElement('button');storeInstall.id='mouse-extensions-install-page';storeInstall.type='button';storeInstall.className='mouse-extensions-store primary';storeInstall.hidden=true;
  $('mouse-extensions-note').after(store,storeInstall);
- let entries=[],busy=false,available=false,opener=null,storePage=null,storePageEpoch=0;
- const privateMode=()=>document.documentElement.dataset.private==='true';
+ let entries=[],busy=false,available=false,stateError=false,statePending=false,opener=null,storePage=null,storePageEpoch=0;
+ // Shell privacy is classified asynchronously after this controller is created.
+ // Admit only a known normal scope; loading extension state is independent.
+ const privateMode=()=>document.documentElement.dataset.private!=='false';
  let observedLanguage=document.documentElement.lang,observedPrivate=privateMode();
- const copy=()=>document.documentElement.lang==='en'?{title:'Extensions',pins:'Pinned extensions',note:'Open an extension page in Chrome Web Store, return to this menu and choose “Install in Mouse”. Mouse will show its requested access before installing. Compatibility depends on the extension APIs.',store:'Open Chrome Web Store',storeInstall:'Install in Mouse',installed:'Installed in Mouse',cancelled:'Installation cancelled.',install:'Developer: load unpacked folder',empty:'No extensions installed',on:'Enable',off:'Disable',pin:'Pin',unpin:'Unpin',remove:'Remove from Mouse',error:'Could not complete the extension action.',restoreError:'Could not restore this extension. Remove it from Mouse and reinstall it from the original unpacked folder.',storeError:'Could not restore this extension. Reinstall it from Chrome Web Store.',open:'Open extension',update:'Open store page',overflow:'More extensions'}:{title:'Расширения',pins:'Закреплённые расширения',note:'Откройте страницу расширения в Chrome Web Store, вернитесь в это меню и нажмите «Установить в Mouse». Mouse покажет запрашиваемый доступ перед установкой. Совместимость зависит от API расширения.',store:'Открыть Chrome Web Store',storeInstall:'Установить в Mouse',installed:'Установлено в Mouse',cancelled:'Установка отменена.',install:'Для разработчиков: из папки',empty:'Расширений пока нет',on:'Включить',off:'Выключить',pin:'Закрепить',unpin:'Открепить',remove:'Убрать из Mouse',error:'Не удалось выполнить действие с расширением.',restoreError:'Не удалось восстановить расширение. Уберите его из Mouse и установите заново из исходной распакованной папки.',storeError:'Не удалось восстановить расширение. Установите его заново из Chrome Web Store.',open:'Открыть расширение',update:'Страница в магазине',overflow:'Другие расширения'};
+ const copy=()=>document.documentElement.lang==='en'?{title:'Extensions',pins:'Pinned extensions',note:'Open an extension page in Chrome Web Store, return to this menu and choose “Install in Mouse”. Mouse will show its requested access before installing. Compatibility depends on the extension APIs.',store:'Open Chrome Web Store',storeInstall:'Install in Mouse',installed:'Installed in Mouse',cancelled:'Installation cancelled.',install:'Developer: load unpacked folder',empty:'No extensions installed',loading:'Loading extensions…',loadError:'Could not load extensions. Reopen this menu to try again.',on:'Enable',off:'Disable',pin:'Pin',unpin:'Unpin',remove:'Remove from Mouse',error:'Could not complete the extension action.',restoreError:'Could not restore this extension. Remove it from Mouse and reinstall it from the original unpacked folder.',storeError:'Could not restore this extension. Reinstall it from Chrome Web Store.',open:'Open extension',update:'Open store page',overflow:'More extensions'}:{title:'Расширения',pins:'Закреплённые расширения',note:'Откройте страницу расширения в Chrome Web Store, вернитесь в это меню и нажмите «Установить в Mouse». Mouse покажет запрашиваемый доступ перед установкой. Совместимость зависит от API расширения.',store:'Открыть Chrome Web Store',storeInstall:'Установить в Mouse',installed:'Установлено в Mouse',cancelled:'Установка отменена.',install:'Для разработчиков: из папки',empty:'Расширений пока нет',loading:'Загрузка расширений…',loadError:'Не удалось загрузить расширения. Откройте это меню ещё раз, чтобы повторить.',on:'Включить',off:'Выключить',pin:'Закрепить',unpin:'Открепить',remove:'Убрать из Mouse',error:'Не удалось выполнить действие с расширением.',restoreError:'Не удалось восстановить расширение. Уберите его из Mouse и установите заново из исходной распакованной папки.',storeError:'Не удалось восстановить расширение. Установите его заново из Chrome Web Store.',open:'Открыть расширение',update:'Страница в магазине',overflow:'Другие расширения'};
  const el=(tag,cls,label)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(label)x.textContent=label;return x};
  const button=(text,fn,action)=>{const b=el('button','',text);b.type='button';b.onclick=fn;if(action)b.dataset.action=action;return b};
  const extensionName=entry=>typeof entry.name==='string'&&entry.name.trim()?entry.name.trim():(document.documentElement.lang==='en'?'Extension':'Расширение');
@@ -36,20 +38,21 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   }catch{if(epoch===storePageEpoch){storePage=null;renderStorePage();}}
  }
  async function run(action,args,focusId){
-  if(busy||privateMode())return;busy=true;install.disabled=true;store.disabled=true;renderStorePage();status.textContent='';status.dataset.result=action==='install-store-page'?'pending':'';status.dataset.detail='';
+  if(privateMode())return;if(busy){if(action==='state')statePending=true;return;}
+  busy=true;if(action==='state'){stateError=false;if(!available)render();}install.disabled=true;store.disabled=true;renderStorePage();status.textContent='';status.dataset.result=action==='install-store-page'?'pending':'';status.dataset.detail='';
   try{const state=await N.extensions(action,args);if(privateMode())return;
    if(action==='open-page'||action==='open-store'){if(modal.open)modal.close();await placeTab?.(state);return;}
    entries=Array.isArray(state)?state:Array.isArray(state?.extensions)?state.extensions:[];
    if(action==='install-store-page'){status.dataset.result=state?.result||'install_error';status.textContent=state?.result==='success'?copy().installed:state?.result==='user_cancelled'?copy().cancelled:typeof state?.message==='string'&&state.message?state.message.slice(0,500):copy().error;}
-   available=true;render();if(focusId)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===focusId)row.focus()});
-  }catch(e){if(!privateMode()&&action!=='state'){status.textContent=copy().error;if(action==='install-store-page'){status.dataset.result='ipc_error';status.dataset.detail=String(e?.message||e).slice(0,1000);}}}
-  finally{busy=false;install.disabled=false;store.disabled=false;renderStorePage();}
+   available=true;stateError=false;render();if(focusId)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===focusId)row.focus()});
+  }catch(e){if(!privateMode()){if(action==='state'){stateError=true;if(!available)render();}else{status.textContent=copy().error;if(action==='install-store-page'){status.dataset.result='ipc_error';status.dataset.detail=String(e?.message||e).slice(0,1000);}}}}
+  finally{busy=false;install.disabled=false;store.disabled=false;renderStorePage();if(statePending){statePending=false;if(!privateMode())void run('state');}}
  }
  function render(){
   const c=copy();toggle.title=c.title;toggle.setAttribute('aria-label',c.title);pins.setAttribute('aria-label',c.pins);
   $('mouse-extensions-title').textContent=c.title;$('mouse-extensions-note').textContent=c.note;install.textContent=c.install;store.textContent=c.store;
   renderStorePage();
-  tray.hidden=!available||privateMode();if(tray.hidden)return;
+  tray.hidden=privateMode();if(tray.hidden)return;
   pins.replaceChildren();list.replaceChildren();
   const pinned=entries.filter(e=>e.enabled&&e.pinned);
   for(const entry of pinned.slice(0,3)){
@@ -61,7 +64,7 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
    pins.append(p);
   }
   if(pinned.length>3){const b=button('+'+(pinned.length-3),()=>void open(b));b.title=c.overflow;pins.append(b);}
-  if(!entries.length)list.append(el('p','',c.empty));
+  if(!entries.length)list.append(el('p','',available?c.empty:stateError?c.loadError:c.loading));
   for(const entry of entries){
    const row=el('div','mouse-extension-row');row.dataset.id=entry.id;row.dataset.state=entry.error==='load_failed'?'restore-error':entry.enabled?'enabled':'disabled';row.tabIndex=-1;
    if(mac){
@@ -83,8 +86,8 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
   }
  }
  async function open(from,id){
-  if(!available||privateMode()||modal.open)return;opener=from;clearStorePage();status.textContent='';status.dataset.result='';status.dataset.detail='';render();toggle.setAttribute('aria-expanded','true');
-  try{await showDialog(modal);await refreshStorePage();if(id)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===id)row.focus()});}
+  if(privateMode()||modal.open)return;opener=from;clearStorePage();status.textContent='';status.dataset.result='';status.dataset.detail='';render();toggle.setAttribute('aria-expanded','true');
+  try{await showDialog(modal);if(privateMode()||!modal.open)return;if(!available)await run('state');await refreshStorePage();if(id)list.querySelectorAll('.mouse-extension-row').forEach(row=>{if(row.dataset.id===id)row.focus()});}
   catch{toggle.setAttribute('aria-expanded','false');}
  }
  async function activate(entry,from){const rect=from.getBoundingClientRect();if(modal.open)modal.close();await run('activate',{id:entry.id,tabId:currentTab(),anchor:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}});if(mac&&status.textContent&&!privateMode()&&!modal.open){const message=status.textContent;await open(from,entry.id);status.textContent=message;}}
@@ -94,10 +97,10 @@ globalThis.createMouseExtensionsUI=({N,showDialog,placeTab,currentTab=()=>undefi
  N.onExtensionTab?.(state=>{if(!privateMode())void placeTab?.(state);});
  modal.addEventListener('close',()=>{clearStorePage();toggle.setAttribute('aria-expanded','false');(opener?.isConnected?opener:toggle).focus();opener=null;});
  new MutationObserver(()=>{
-  const language=document.documentElement.lang,privateState=privateMode();
+  const language=document.documentElement.lang,privateState=privateMode(),wasPrivate=observedPrivate;
   if(language===observedLanguage&&privateState===observedPrivate)return;
   observedLanguage=language;observedPrivate=privateState;
-  if(privateMode()){tray.hidden=true;clearStorePage();if(modal.open)modal.close();}else if(available)render();else void run('state');
+  if(privateMode()){tray.hidden=true;statePending=false;clearStorePage();if(modal.open)modal.close();}else{render();if(wasPrivate||!available)void run('state');}
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-private','lang']});
- void run('state');
+ render();void run('state');
 };

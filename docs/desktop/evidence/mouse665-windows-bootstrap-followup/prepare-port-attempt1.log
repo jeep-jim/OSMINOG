@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare_port.py", line 86, in <module>
+    assert len(commands_before) == len(commands_after) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

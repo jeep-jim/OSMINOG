@@ -1,0 +1,594 @@
+{
+  "schema": "mouse65-windows-bootstrap-pre-execution-peer-v1",
+  "reviewer": "/root/windows_review",
+  "completedAtUTC": "2026-12-08T12:50:08.603931+00:00",
+  "verdict": "SCOPED_PRE_EXECUTION_PASS_FOR_TWO_NEW_CONTROLS",
+  "blockers": [],
+  "code": {
+    "commit": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+    "tree": "c59544aaa3a34f6e5d24e63a413d9834fa0fa683",
+    "soleParent": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+    "closedModifiedPaths": [
+      "desktop/mouse/extensions.js",
+      "desktop/mouse/index.html",
+      "desktop/mouse-extensions-ui.test.cjs",
+      ".github/workflows/mouse-windows-ui65.yml"
+    ],
+    "totalChangedBytes": 91407,
+    "unchangedOtherLeaves": 3725,
+    "noAddedOrDeletedPaths": true
+  },
+  "freshMainRead": {
+    "commit": "20ec404eb0a049f5f2ff0c1c9306d78cd52e27cf",
+    "method": "GitHub read-only ref + full roadmap at the same SHA",
+    "localObjectInitiallyAbsent": true
+  },
+  "fourFullFiles": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "before": {
+        "bytes": 13072,
+        "sha256": "12b03022d52e711c95dbd59a7cbced9da30d8b7dac71e2adc884ca7fc8f0ebf6",
+        "gitBlob": "1e895dac6887e2a63a82aa7de14f92e1c550a9e7"
+      },
+      "candidate": {
+        "bytes": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "before": {
+        "bytes": 28599,
+        "sha256": "afa4bc9fe674beb6e54c8b12a5693de216ae9b90a6220bddca76239b3812c437",
+        "gitBlob": "1502b85e84b745f65bfa9be9061024a107d5ba81"
+      },
+      "candidate": {
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+        "gitBlob": "49a46e28c850e10fe2762c2fbef2e8a79d544494"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "before": {
+        "bytes": 30671,
+        "sha256": "efc3655231244f9c84913a1458fc00029b866793f8965cb1386e1bccf74f740c",
+        "gitBlob": "6c6cbcfddc7dec46eef96d1ef03deef8cbe0a521"
+      },
+      "candidate": {
+        "bytes": 32625,
+        "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+        "gitBlob": "58ba8552c11d0e9267462959e5f101abf718153b"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "before": {
+        "bytes": 16919,
+        "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+        "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+      },
+      "candidate": {
+        "bytes": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+        "gitBlob": "49243ab83a15b6e37beb5f3637695a024c62bd00"
+      },
+      "mode": "100644"
+    }
+  ],
+  "frozenMac": {
+    "commit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+    "parent": "36e07f90ca31e780edf2c772bcaf922f32efccd6",
+    "bindings": [
+      {
+        "path": "desktop/mouse/extensions.js",
+        "macBefore": {
+          "bytes": 13054,
+          "sha256": "7d9eaeba63fd209e7bed70d759023b27657913724b8c2ce85d9c3fe7eac054ec",
+          "gitBlob": "9e6050868af827bdda1ec87cc3d14cfc2cd3f0f9"
+        },
+        "macAfter": {
+          "bytes": 13213,
+          "sha256": "938254f3f6bc76942874573b60613aa7582f6192db88bc09b58c8c6a0e873123",
+          "gitBlob": "86bc269801775306a4daf4fca35506d011f9bb79"
+        },
+        "deltas": [
+          {
+            "kind": "replace",
+            "oldSpan": {
+              "bytes": 74,
+              "sha256": "fec52bb4fd35f0a441abf00a8656d4199c3059d77bc6923a3db131de9b06b215",
+              "gitBlob": "c6f8a1b1bf0198c348726da95bf7c5780240e949"
+            },
+            "newSpan": {
+              "bytes": 233,
+              "sha256": "0e0beeff95ff11607710414f5bd495fa9b9ca6f77e392b1add004b54b180c82a",
+              "gitBlob": "22027d2481fae65f493ec6abbf6e2695be4a515d"
+            },
+            "exactNewSpanOccursOnceInWindows": true
+          }
+        ],
+        "reverseOnlyMacSpansRestoresEntireWindowsParent": true
+      },
+      {
+        "path": "desktop/mouse/index.html",
+        "macBefore": {
+          "bytes": 28607,
+          "sha256": "58419177ae3fe2d30ab5b86dbe2e3e9eb925bc42ec4eef6fa605f0c083ed82cf",
+          "gitBlob": "738fdd768fd4ba8350d388e46930420439898867"
+        },
+        "macAfter": {
+          "bytes": 28614,
+          "sha256": "e4cc4409493fd7b59865f7f7a8430f65586c290e3d8d3bc3b54760bbed3c5c4c",
+          "gitBlob": "a3896753833706779529bcbe3ca1949578b0d038"
+        },
+        "deltas": [
+          {
+            "kind": "replace",
+            "oldSpan": {
+              "bytes": 696,
+              "sha256": "a7f612bdfbe8c2051afe2630697d5e2cde00386b8025562f276e9094795816a0",
+              "gitBlob": "e820389967108c6a88d5eb6210af8c69e9da495d"
+            },
+            "newSpan": {
+              "bytes": 703,
+              "sha256": "23f4ae808956959ff0bf59b52fd239af324ec769c22391761457dd41dbba3a50",
+              "gitBlob": "7cbff0576a1e4ebbcdccbccbc80c5bd4e1793f95"
+            },
+            "exactNewSpanOccursOnceInWindows": true
+          }
+        ],
+        "reverseOnlyMacSpansRestoresEntireWindowsParent": true
+      },
+      {
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "macBefore": {
+          "bytes": 22057,
+          "sha256": "0a5783f61532fe26ce66bd447e4182c18391d9f3ff58466392842380b9dcd311",
+          "gitBlob": "ff09eb89373a06df7bfe5708143f7f888d7f17ea"
+        },
+        "macAfter": {
+          "bytes": 24011,
+          "sha256": "898e4b7beb5ca14dda3a6fd4d6fe2bfdc3d9ee96a04c5f2f4f5ef8c1e68b8265",
+          "gitBlob": "3f5f80f4c0e340ba8fcf022f195fee06a8c40675"
+        },
+        "deltas": [
+          {
+            "kind": "replace",
+            "oldSpan": {
+              "bytes": 173,
+              "sha256": "68256d5303dc698b631e39221fb223991c595651266e2ea7de283119c3a25ab8",
+              "gitBlob": "3ac7f664d2a2eca9aeca6c1ef1cd95c723f0e0bf"
+            },
+            "newSpan": {
+              "bytes": 195,
+              "sha256": "617194d072191c2d45dc045cf971363297769d18f65bfe5ed71b115a92073ef7",
+              "gitBlob": "a16d1f29b2a242f4a64faecc02c2a4217a30638d"
+            },
+            "exactNewSpanOccursOnceInWindows": true
+          },
+          {
+            "kind": "insert",
+            "oldSpan": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+            },
+            "newSpan": {
+              "bytes": 1932,
+              "sha256": "3b8ad56006e0a5e1c6e9b15fe2ec4c4df2bb058980b191f50304ed7ef2b76fbc",
+              "gitBlob": "d79280cf1d175d7edd9f954f225effb3f45cec92"
+            },
+            "exactNewSpanOccursOnceInWindows": true
+          }
+        ],
+        "reverseOnlyMacSpansRestoresEntireWindowsParent": true
+      }
+    ]
+  },
+  "testDelta": {
+    "actualSameFactory": true,
+    "twoBlocksExactMac": {
+      "bytes": 1932,
+      "sha256": "3b8ad56006e0a5e1c6e9b15fe2ec4c4df2bb058980b191f50304ed7ef2b76fbc",
+      "gitBlob": "d79280cf1d175d7edd9f954f225effb3f45cec92"
+    },
+    "oldTestBodiesBytePreserved": true,
+    "fixtureChange": "Only explicit privateMode:null omits data-private; prior default false and true fixture modes retain their exact old meaning.",
+    "coverage": [
+      "unknown attribute: hidden, no extension IPC or actions",
+      "unknown to false: entry visible while real state promise remains pending, modal/loading state and completion",
+      "unknown to true: hidden, dialog closed, no state/action IPC"
+    ],
+    "platforms": [
+      "darwin",
+      "win32"
+    ]
+  },
+  "initializationBinding": {
+    "factoryBeforeNativeInit": true,
+    "dataPrivateWrittenAfterActualNativeInitAndSettings": true,
+    "onlyLiteralFalseAdmitted": true,
+    "privateAndUnknownBlockedByAllExistingActionGuards": true,
+    "normalModeObserverStartsStateWithoutWaitingForStateCompletion": true,
+    "htmlHiddenHonoredByExistingImportantCSS": true
+  },
+  "windowsPreservation": {
+    "allNonMacSpanBytesExact": true,
+    "platformDarwinAndWin32StillShared": true,
+    "allPriorWindowsMarkupAndNative75ControlsExact": true,
+    "backendCRXNativeHelpersAndReadersUnchanged": true,
+    "allOtherWorkflowBytesExact": true
+  },
+  "mandatorySelection": {
+    "onlyAddedArgument": "mouse-extensions.test.cjs",
+    "workingDirectory": "desktop",
+    "relativePosition": "immediately after mouse-extensions-ui.test.cjs",
+    "existingManagerSelectionRetained": true,
+    "existingWrapperFile": {
+      "bytes": 10625,
+      "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+      "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7"
+    },
+    "beforeArgv": [
+      "node",
+      "--test",
+      "mouse-613.test.cjs",
+      "mouse-665-hints-compositor.test.cjs",
+      "mouse-665-native-capture-priority.test.cjs",
+      "mouse-665-windows-capture-input.test.cjs",
+      "mouse-665-windows-native-menu-capture.test.cjs",
+      "mouse-665-windows-workspace-restore-smoke.test.cjs",
+      "mouse-windows-capture-priority.test.cjs",
+      "mouse-665-workspace-restore.test.cjs",
+      "mouse-665-capture-preservation.test.cjs",
+      "mouse-665-windows-capture-preservation.test.cjs",
+      "mouse-665-room-capacity.test.cjs",
+      "mouse-665-windows-room-capacity.test.cjs",
+      "mouse-global-capture.test.cjs",
+      "mouse-input-correction.test.cjs",
+      "mouse-638-start-paint.test.cjs",
+      "mouse-665-start-icons.test.cjs",
+      "mouse-641-appearance.test.cjs",
+      "mouse-665-theme-tones.test.cjs",
+      "mouse-659-glass-ui.test.cjs",
+      "mouse-659-home-rooms.test.cjs",
+      "mouse-662-archive-edit.test.cjs",
+      "mouse-664-appearance-ui.test.cjs",
+      "mouse-context-menu.test.cjs",
+      "mouse-document-drop.test.cjs",
+      "mouse-document-images.test.cjs",
+      "mouse-extensions-ui.test.cjs",
+      "mouse-input-language.test.cjs",
+      "mouse-notification-tray.test.cjs",
+      "mouse-overlay-metadata.test.cjs",
+      "mouse-page-theme.test.cjs",
+      "mouse-private.test.cjs",
+      "mouse-room-tabs.test.cjs",
+      "mouse-web-store-manager.test.cjs",
+      "mouse-room-surface.test.cjs",
+      "mouse-chrome-material.test.cjs",
+      "mouse-windows-chrome-material.test.cjs",
+      "mouse-color-picker.test.cjs",
+      "mouse-664-capture.test.cjs",
+      "mouse-645-windows-preload.test.cjs",
+      "mouse-library-icons.test.cjs",
+      "mouse-main-window.test.cjs",
+      "mouse-windows-runtime.test.cjs",
+      "mouse-settings-overlay.test.cjs",
+      "mouse-settings-ui.test.cjs",
+      "mouse-desktops.test.cjs",
+      "mouse-windows-color-picker.test.cjs",
+      "mouse-665-windows-connections.test.cjs",
+      "mouse-665-windows-documents.test.cjs",
+      "mouse-664-windows-input.test.cjs",
+      "mouse-665-windows-window-capture.test.cjs",
+      "mouse665-windows-build.test.cjs",
+      "mouse-665-windows-owner.test.cjs",
+      "mouse-665-windows-theme-temperatures-smoke.test.cjs",
+      "mouse-665-windows-account-acceptance.test.cjs",
+      "mouse-665-windows-account-smoke.test.cjs",
+      "mouse-html-fullscreen.test.cjs",
+      "mouse-gesture.test.cjs",
+      "mouse-workspace-gestures.test.cjs",
+      "mouse-burrow.test.cjs",
+      "mouse-desktop-slide.test.cjs",
+      "mouse-password-device-save.test.cjs"
+    ],
+    "afterArgv": [
+      "node",
+      "--test",
+      "mouse-613.test.cjs",
+      "mouse-665-hints-compositor.test.cjs",
+      "mouse-665-native-capture-priority.test.cjs",
+      "mouse-665-windows-capture-input.test.cjs",
+      "mouse-665-windows-native-menu-capture.test.cjs",
+      "mouse-665-windows-workspace-restore-smoke.test.cjs",
+      "mouse-windows-capture-priority.test.cjs",
+      "mouse-665-workspace-restore.test.cjs",
+      "mouse-665-capture-preservation.test.cjs",
+      "mouse-665-windows-capture-preservation.test.cjs",
+      "mouse-665-room-capacity.test.cjs",
+      "mouse-665-windows-room-capacity.test.cjs",
+      "mouse-global-capture.test.cjs",
+      "mouse-input-correction.test.cjs",
+      "mouse-638-start-paint.test.cjs",
+      "mouse-665-start-icons.test.cjs",
+      "mouse-641-appearance.test.cjs",
+      "mouse-665-theme-tones.test.cjs",
+      "mouse-659-glass-ui.test.cjs",
+      "mouse-659-home-rooms.test.cjs",
+      "mouse-662-archive-edit.test.cjs",
+      "mouse-664-appearance-ui.test.cjs",
+      "mouse-context-menu.test.cjs",
+      "mouse-document-drop.test.cjs",
+      "mouse-document-images.test.cjs",
+      "mouse-extensions-ui.test.cjs",
+      "mouse-extensions.test.cjs",
+      "mouse-input-language.test.cjs",
+      "mouse-notification-tray.test.cjs",
+      "mouse-overlay-metadata.test.cjs",
+      "mouse-page-theme.test.cjs",
+      "mouse-private.test.cjs",
+      "mouse-room-tabs.test.cjs",
+      "mouse-web-store-manager.test.cjs",
+      "mouse-room-surface.test.cjs",
+      "mouse-chrome-material.test.cjs",
+      "mouse-windows-chrome-material.test.cjs",
+      "mouse-color-picker.test.cjs",
+      "mouse-664-capture.test.cjs",
+      "mouse-645-windows-preload.test.cjs",
+      "mouse-library-icons.test.cjs",
+      "mouse-main-window.test.cjs",
+      "mouse-windows-runtime.test.cjs",
+      "mouse-settings-overlay.test.cjs",
+      "mouse-settings-ui.test.cjs",
+      "mouse-desktops.test.cjs",
+      "mouse-windows-color-picker.test.cjs",
+      "mouse-665-windows-connections.test.cjs",
+      "mouse-665-windows-documents.test.cjs",
+      "mouse-664-windows-input.test.cjs",
+      "mouse-665-windows-window-capture.test.cjs",
+      "mouse665-windows-build.test.cjs",
+      "mouse-665-windows-owner.test.cjs",
+      "mouse-665-windows-theme-temperatures-smoke.test.cjs",
+      "mouse-665-windows-account-acceptance.test.cjs",
+      "mouse-665-windows-account-smoke.test.cjs",
+      "mouse-html-fullscreen.test.cjs",
+      "mouse-gesture.test.cjs",
+      "mouse-workspace-gestures.test.cjs",
+      "mouse-burrow.test.cjs",
+      "mouse-desktop-slide.test.cjs",
+      "mouse-password-device-save.test.cjs"
+    ],
+    "hostedNode": "22.23.5",
+    "plannedLocalNode": "24.22.3"
+  },
+  "sourceAndPackageBinding": {
+    "trackedDesktopAndExactWorkflowIncludedByExistingSourcePaths": true,
+    "indexAndExtensionsJSIncludedByInheritedMouseGlob": true,
+    "unchangedInstalledAsarAllSourceHashEquality": true,
+    "newSelectionEntryNeededOnlyForExistingWrapperTest": true,
+    "buildSources": [
+      {
+        "path": "desktop/mouse665-windows-build.cjs",
+        "bytes": 537,
+        "sha256": "b104e98f266c0c2ba78be130768c07e83eba610a879476387e09ea825e70a761",
+        "gitBlob": "3f2334e63888a3b11ac9f9153c4965df8d48d40d",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse664-windows-build.cjs",
+        "bytes": 1304,
+        "sha256": "18856d8bdc99a2baccc6eed94c3ce9064fffcc004b814a4b9a24ea5bce0ca11f",
+        "gitBlob": "9a8302f4c850bce9d747e7e4b1cf00dfc1579c7e",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse-windows-build.cjs",
+        "bytes": 1681,
+        "sha256": "aadb988c08c90165751ba88db9d3adae8207e5e9f0d5e95fafc77893e018751b",
+        "gitBlob": "64c41c46f205628b0721f4398cb2a4bacf72b068",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse-build.cjs",
+        "bytes": 7614,
+        "sha256": "a1e9eafebe27a16a1f4ceedd10c7192b5321d5601ab93a3e9f278a0d4f856054",
+        "gitBlob": "41438dc13623ecf1ed8e82df6627986cb1128359",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse664-build.cjs",
+        "bytes": 302,
+        "sha256": "9c1f95a63c63e541464b96c6ea0c410291ad970b2308b8528756b259e236c502",
+        "gitBlob": "44ff27832c509eb72b7df148e55fe6fb5edee162",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse663-build.cjs",
+        "bytes": 362,
+        "sha256": "3e77c9764b22dac272f626a93edf455d4e60dde197ce0149cb3b18f8254e2b5e",
+        "gitBlob": "184e182bb5e9972725756c127ae7262a3609630e",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse662-build.cjs",
+        "bytes": 409,
+        "sha256": "86db42d366f6ee7d08e03635570663bed35dd77231fac227c21bb37120537a35",
+        "gitBlob": "0d11edd3cd8b110304f04784adcb73ca96a1e7ec",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse661-build.cjs",
+        "bytes": 230,
+        "sha256": "09dce600ad4cb6a5209aa8c973eca602ba666076bc9d796981ec5fabe7a2c529",
+        "gitBlob": "38e68421eb9c1156b38ce4ff59a75c8b231942d4",
+        "unchangedFromWindowsBase": true
+      },
+      {
+        "path": "desktop/mouse660-build.cjs",
+        "bytes": 1554,
+        "sha256": "841fed9b66f7a30a1efda5567eda2f0bd51da7bf88976d0e831e18d116bf114b",
+        "gitBlob": "8e0fc486d506d19fe6f77988a17e383e37891eb0",
+        "unchangedFromWindowsBase": true
+      }
+    ]
+  },
+  "unchangedDependencies": [
+    {
+      "path": "desktop/mouse/browser.js",
+      "present": true,
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse/browser.css",
+      "present": true,
+      "bytes": 9224,
+      "sha256": "74372021e62476d71c815cec52dda18556b1d50195abe78bdde72bfa190ff333",
+      "gitBlob": "77a1e58ac6eaf465290fd481eb67cf3ced6c2a7b",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse/extensions.css",
+      "present": true,
+      "bytes": 5258,
+      "sha256": "4289ce88f56609b349739bff500a8115cbcaf2a7417feb46c720ba9b82c1ee89",
+      "gitBlob": "f8c26e477a3d38e3fab636cc63d23c5866ddb90b",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse-preload.cjs",
+      "present": true,
+      "bytes": 6807,
+      "sha256": "7d293a018b19d1d7d158bd47f5d2ba684ee887ea4932e1ab351ed33be6c3fe79",
+      "gitBlob": "23730675cf0b902c8ad5423cb5738ea77d65d402",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "present": true,
+      "bytes": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "gitBlob": "1ac028001817d92e64de98d6076507fe2b8c4880",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse-extensions.cjs",
+      "present": true,
+      "bytes": 15692,
+      "sha256": "68e157f1021a35363bceac1a6109499ee4f98725852557ab300235738aa8d95e",
+      "gitBlob": "6bfd41d3336dffd68a3cc9c868b1227f0e2b420b",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse-extensions.test.cjs",
+      "present": true,
+      "bytes": 10625,
+      "sha256": "ca405b766958c4b16e6df9fcfd514e342f1242be825ed6f813f0fb1efe467e21",
+      "gitBlob": "e4448bcadc9cc12afc40f789ce21e40618da1af7",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse-664-extensions-smoke.cjs",
+      "present": true,
+      "bytes": 14450,
+      "sha256": "fe5f4697ba0b0a44a1ebb4d485500b5ae287027f0f02ac18ea6b2d4956103734",
+      "gitBlob": "dfced0bab499d9badaa7850a9c9f75b2086a0368",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-extensions-smoke.cjs",
+      "present": true,
+      "bytes": 21834,
+      "sha256": "034fce439adb2d60efe1157365178168c61f18eaf27ecf51e3098e2346bc4c4c",
+      "gitBlob": "d89ca613e89cb34f028e1dc68e7663b3d4eeab78",
+      "unchangedFromWindowsBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "present": true,
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c",
+      "unchangedFromWindowsBase": true
+    }
+  ],
+  "authorPreExecutionOriginalsRehashed": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/code-freeze.json",
+      "bytes": 2558,
+      "sha256": "05caf813a1f621dc894397568def4c302f95949ce41a121f60e0ceca6a3d3b40",
+      "gitBlob": "7e94388ff52158bdf5fef96bf19e87fd7827342a"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/pre-execution-manifest.json",
+      "bytes": 12808,
+      "sha256": "97743e45c25f2c9e78b5ad820923d9c765f03611fb2fbd1f473b5b4c0215bc82",
+      "gitBlob": "fc6b68d4b51bfdf7f461531531aa989f802a5caf"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/candidate.patch",
+      "bytes": 21001,
+      "sha256": "7a59bb809ac844e6fbcd00bbb1ce179865df2075ef2751cdddf23c88f8ad539d",
+      "gitBlob": "8238b6f14022469357bcff39038a5d4789e95d25"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/ported-bootstrap-controls.cjs.txt",
+      "bytes": 1932,
+      "sha256": "3b8ad56006e0a5e1c6e9b15fe2ec4c4df2bb058980b191f50304ed7ef2b76fbc",
+      "gitBlob": "d79280cf1d175d7edd9f954f225effb3f45cec92"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.json",
+      "bytes": 937,
+      "sha256": "d6ddfb3d8f717e363a18884daf2be5e529d6a8afe937f511b713567c23239945",
+      "gitBlob": "9970b1baff67b6a8fb9beeaebe42ca9dbf3ed12b"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.log",
+      "bytes": 281,
+      "sha256": "ab90fb9403c18742cb57b38f73857572372d28bb9b924eea690d27eb94692425",
+      "gitBlob": "504dae91f09720a3b52c86f35c62c3f912e0c28c"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt2.json",
+      "bytes": 407,
+      "sha256": "4decad0cfec88ad92c8a8f43212424b86b9ee8e1c793d28cd71657de1252a55a",
+      "gitBlob": "88d7741ca9548baa5ce12834b3a6933c04662614"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/patch-extraction-correction.json",
+      "bytes": 776,
+      "sha256": "ece51673db65f119e1d3f96cc3ca88144da6656c8d22484a5e92ddfa94f3b443",
+      "gitBlob": "a64d9d20d46f851386bc21f961742a5a52ab1dc5"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/runtime-before-tests.json",
+      "bytes": 253,
+      "sha256": "6ac483cfbb13d0822b815f0abfdd3e24453abc46f71fe4dd353fadaa56d47f9e",
+      "gitBlob": "e057f4adc16cda32dfd2c0b1dd27860f4e87adbc"
+    }
+  ],
+  "authorInspectorFailures": "Preserved original workflow-selector assertion and wrong-working-directory patch extraction; neither is a project test failure or code gate relaxation.",
+  "reviewerReadLimitations": "Initial local main lookup and independent-repo Mac lookup had missing Git objects. Main was read remotely and Mac was read from the retained common Git store; no objects/refs were imported or recreated.",
+  "headBefore": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+  "headAfter": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+  "cleanBeforeAndAfter": true,
+  "testsExecutedByReviewer": false,
+  "nativeExecuted": false,
+  "remoteMutations": false,
+  "ownerWorktreeOrIndexModified": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "scope": "Static approval only for the already-authorized one run of the two exact new bootstrap controls. Final execution/input preservation review remains pending."
+}

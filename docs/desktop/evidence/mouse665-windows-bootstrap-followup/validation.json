@@ -1,0 +1,23 @@
+{
+  "schema": "mouse65-windows-bootstrap-validation-v1",
+  "code": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+  "executionFile": "execution-attempt1.json",
+  "countsFromOriginalStdout": {
+    "tests": 2,
+    "suites": 0,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nodeDurationMs": 106.987088,
+  "outerDurationMs": 175.239101,
+  "runCount": 1,
+  "selectedControlsOnly": true,
+  "inputCount": 3729,
+  "inputsByteStable": true,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false
+}

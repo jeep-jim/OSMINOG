@@ -1,0 +1,17 @@
+{
+  "schema": "mouse65-bootstrap-patch-extraction-correction-v1",
+  "reason": "Initial --git-dir diff without --work-tree used the caller directory, describing absent local paths as deletions. Actual own code Git commit and all4 file bytes are unchanged. Re-extracted exact immutable base-to-code diff with git -C.",
+  "old": {
+    "path": "candidate-inspector-path-attempt1.patch",
+    "size": 90786,
+    "sha256": "c66b4eb0f30490e3211c2b65f7c89dd7a77585cfa1fd704ab6086a6aa244397c"
+  },
+  "correct": {
+    "path": "candidate.patch",
+    "size": 21001,
+    "sha256": "7a59bb809ac844e6fbcd00bbb1ce179865df2075ef2751cdddf23c88f8ad539d"
+  },
+  "base": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+  "commit": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+  "testsExecuted": false
+}

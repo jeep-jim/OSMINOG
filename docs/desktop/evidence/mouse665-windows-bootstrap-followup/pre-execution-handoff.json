@@ -1,0 +1,140 @@
+{
+  "schema": "mouse65-windows-bootstrap-pre-execution-handoff-v1",
+  "repo": "/tmp/mouse65-windows-bootstrap-followup",
+  "code": {
+    "schema": "mouse65-windows-bootstrap-code-freeze-v1",
+    "frozenAt": "2026-12-08T12:44:04.002737+00:00",
+    "repo": "/tmp/mouse65-windows-bootstrap-followup",
+    "commit": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+    "tree": "c59544aaa3a34f6e5d24e63a413d9834fa0fa683",
+    "parents": [
+      "d2e90a439194ac4b3c171733987dfa965e6c92e3"
+    ],
+    "paths": [
+      {
+        "path": "desktop/mouse/extensions.js",
+        "size": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+      },
+      {
+        "path": "desktop/mouse/index.html",
+        "size": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+        "gitBlob": "49a46e28c850e10fe2762c2fbef2e8a79d544494"
+      },
+      {
+        "path": "desktop/mouse-extensions-ui.test.cjs",
+        "size": 32625,
+        "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+        "gitBlob": "58ba8552c11d0e9267462959e5f101abf718153b"
+      },
+      {
+        "path": ".github/workflows/mouse-windows-ui65.yml",
+        "size": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+        "gitBlob": "49243ab83a15b6e37beb5f3637695a024c62bd00"
+      }
+    ],
+    "commands": [
+      {
+        "argv": [
+          "git",
+          "-C",
+          "/tmp/mouse65-windows-bootstrap-followup",
+          "add",
+          "--",
+          "desktop/mouse/extensions.js",
+          "desktop/mouse/index.html",
+          "desktop/mouse-extensions-ui.test.cjs",
+          ".github/workflows/mouse-windows-ui65.yml"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "git",
+          "-C",
+          "/tmp/mouse65-windows-bootstrap-followup",
+          "commit",
+          "-m",
+          "fix(windows65): classify plugin privacy before exposing the entry",
+          "-m",
+          "Port only the frozen 9d8 bootstrap guards and two actual-factory controls, preserving Windows and native Google additions. Add the existing wrapper regression to the same mandatory Node command. Native acceptance remains pending."
+        ],
+        "exitCode": 0,
+        "stdout": "[review/mouse65-windows-bootstrap-followup-20261208 7795941] fix(windows65): classify plugin privacy before exposing the entry\n 4 files changed, 28 insertions(+), 4 deletions(-)\n",
+        "stderr": ""
+      }
+    ],
+    "testsExecuted": false,
+    "fullReadbacksExact": true,
+    "cleanOwnWorktree": true,
+    "sourceAccepted": false,
+    "nativeAccepted": false,
+    "publicationAllowed": false
+  },
+  "frozenMac": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+  "evidence": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/code-freeze.json",
+      "size": 2558,
+      "sha256": "05caf813a1f621dc894397568def4c302f95949ce41a121f60e0ceca6a3d3b40"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/pre-execution-manifest.json",
+      "size": 12808,
+      "sha256": "97743e45c25f2c9e78b5ad820923d9c765f03611fb2fbd1f473b5b4c0215bc82"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/candidate.patch",
+      "size": 21001,
+      "sha256": "7a59bb809ac844e6fbcd00bbb1ce179865df2075ef2751cdddf23c88f8ad539d"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/ported-bootstrap-controls.cjs.txt",
+      "size": 1932,
+      "sha256": "3b8ad56006e0a5e1c6e9b15fe2ec4c4df2bb058980b191f50304ed7ef2b76fbc"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.json",
+      "size": 937,
+      "sha256": "d6ddfb3d8f717e363a18884daf2be5e529d6a8afe937f511b713567c23239945"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.log",
+      "size": 281,
+      "sha256": "ab90fb9403c18742cb57b38f73857572372d28bb9b924eea690d27eb94692425"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt2.json",
+      "size": 407,
+      "sha256": "4decad0cfec88ad92c8a8f43212424b86b9ee8e1c793d28cd71657de1252a55a"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/patch-extraction-correction.json",
+      "size": 776,
+      "sha256": "ece51673db65f119e1d3f96cc3ca88144da6656c8d22484a5e92ddfa94f3b443"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/runtime-before-tests.json",
+      "size": 253,
+      "sha256": "6ac483cfbb13d0822b815f0abfdd3e24453abc46f71fe4dd353fadaa56d47f9e"
+    }
+  ],
+  "plannedCommand": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--test",
+    "--test-name-pattern=^extensions entry (waits for bootstrap privacy classification before showing normal loading UI|remains closed when bootstrap classifies the shell as private)$",
+    "mouse-extensions-ui.test.cjs"
+  ],
+  "plannedCwd": "/tmp/mouse65-windows-bootstrap-followup/desktop",
+  "plannedSelectedTests": 2,
+  "testsExecuted": false,
+  "inspectorFailures": "One pre-execution workflow-selector assertion failed and was corrected; separately an initial incorrect working-directory patch extraction was corrected from immutable commits. Both originals retained; no source/test gate changed by these metadata corrections.",
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false
+}

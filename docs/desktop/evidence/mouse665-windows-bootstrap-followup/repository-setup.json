@@ -1,0 +1,89 @@
+{
+  "schema": "mouse65-bootstrap-own-repository-v1",
+  "createdAt": "2026-12-08T12:41:48.367091+00:00",
+  "sourceReadOnlyGit": "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+  "base": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+  "repo": "/tmp/mouse65-windows-bootstrap-followup",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "init",
+        "/tmp/mouse65-windows-bootstrap-followup"
+      ],
+      "exitCode": 0,
+      "stdout": "Initialized empty Git repository in /tmp/mouse65-windows-bootstrap-followup/.git/\n",
+      "stderr": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: will change to \"main\" in Git 3.0. To configure the initial branch name\nhint: to use in all of your new repositories, which will suppress this warning,\nhint: call:\nhint:\nhint: \tgit config --global init.defaultBranch <name>\nhint:\nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint:\nhint: \tgit branch -m <name>\nhint:\nhint: Disable this message with \"git config set advice.defaultBranchName false\"\n"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "config",
+        "user.name",
+        "Mouse release audit"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "config",
+        "user.email",
+        "mouse-release-audit@local.invalid"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "fetch",
+        "--no-tags",
+        "--depth=1",
+        "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+        "d2e90a439194ac4b3c171733987dfa965e6c92e3"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "From /workspace/scratch/14a9143b77c0/OSMINOG/\n * branch            d2e90a439194ac4b3c171733987dfa965e6c92e3 -> FETCH_HEAD\n"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "checkout",
+        "-b",
+        "review/mouse65-windows-bootstrap-followup-20261208",
+        "d2e90a439194ac4b3c171733987dfa965e6c92e3"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "Switched to a new branch 'review/mouse65-windows-bootstrap-followup-20261208'\n"
+    }
+  ],
+  "independentGitDirectory": true,
+  "foreignWorktreeRegistration": false
+}

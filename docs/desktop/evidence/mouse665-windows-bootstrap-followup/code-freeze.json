@@ -1,0 +1,75 @@
+{
+  "schema": "mouse65-windows-bootstrap-code-freeze-v1",
+  "frozenAt": "2026-12-08T12:44:04.002737+00:00",
+  "repo": "/tmp/mouse65-windows-bootstrap-followup",
+  "commit": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+  "tree": "c59544aaa3a34f6e5d24e63a413d9834fa0fa683",
+  "parents": [
+    "d2e90a439194ac4b3c171733987dfa965e6c92e3"
+  ],
+  "paths": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "size": 13231,
+      "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+      "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "size": 28606,
+      "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+      "gitBlob": "49a46e28c850e10fe2762c2fbef2e8a79d544494"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "size": 32625,
+      "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+      "gitBlob": "58ba8552c11d0e9267462959e5f101abf718153b"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16945,
+      "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+      "gitBlob": "49243ab83a15b6e37beb5f3637695a024c62bd00"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "add",
+        "--",
+        "desktop/mouse/extensions.js",
+        "desktop/mouse/index.html",
+        "desktop/mouse-extensions-ui.test.cjs",
+        ".github/workflows/mouse-windows-ui65.yml"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/tmp/mouse65-windows-bootstrap-followup",
+        "commit",
+        "-m",
+        "fix(windows65): classify plugin privacy before exposing the entry",
+        "-m",
+        "Port only the frozen 9d8 bootstrap guards and two actual-factory controls, preserving Windows and native Google additions. Add the existing wrapper regression to the same mandatory Node command. Native acceptance remains pending."
+      ],
+      "exitCode": 0,
+      "stdout": "[review/mouse65-windows-bootstrap-followup-20261208 7795941] fix(windows65): classify plugin privacy before exposing the entry\n 4 files changed, 28 insertions(+), 4 deletions(-)\n",
+      "stderr": ""
+    }
+  ],
+  "testsExecuted": false,
+  "fullReadbacksExact": true,
+  "cleanOwnWorktree": true,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false
+}

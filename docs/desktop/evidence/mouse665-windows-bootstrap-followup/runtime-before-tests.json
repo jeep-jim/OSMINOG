@@ -1,0 +1,7 @@
+{
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "realPath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "versionStdout": "v24.22.3\n",
+  "versionStderr": "",
+  "testsExecuted": false
+}

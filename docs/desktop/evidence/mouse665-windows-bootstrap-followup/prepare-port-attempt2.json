@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare_port.py"
+  ],
+  "exitCode": 0,
+  "projectTestsExecuted": false,
+  "stdout": {
+    "size": 2258,
+    "sha256": "5a7c1294245c2eaf3483077afec36a19dd316ac286820e8f9e64de2e14b9adde"
+  },
+  "stderr": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

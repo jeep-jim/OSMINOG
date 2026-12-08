@@ -1,0 +1,22 @@
+test('extensions entry waits for bootstrap privacy classification before showing normal loading UI',async()=>{
+ for(const platform of ['darwin','win32']){
+  let answer;const f=storeManagerFixture({platform,privateMode:null,loadState:()=>new Promise(resolve=>{answer=resolve;})});
+  assert.equal(Object.hasOwn(f.root.dataset,'private'),false);assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true,platform);
+  await f.open();f.nodes.get('mouse-extensions-install').onclick();await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);assert.equal(f.calls.length,0,'Unclassified bootstrap must not request extension state or actions');
+  f.root.dataset.private='false';f.observe();await f.open();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);assert.equal(f.nodes.get('mouse-extensions-dialog').open,true);
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Загрузка расширений…');
+  assert.equal(f.nodes.get('mouse-extensions-install').disabled,true,'The normal entry is available while its state IPC is still pending');
+  f.loadState=()=>f.entries;answer([]);await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-list').children[0].textContent,'Расширений пока нет');assert.equal(f.nodes.get('mouse-extensions-tray').hidden,false);
+ }
+});
+test('extensions entry remains closed when bootstrap classifies the shell as private',async()=>{
+ for(const platform of ['darwin','win32']){
+  const f=storeManagerFixture({platform,privateMode:null});
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true,platform);
+  f.root.dataset.private='true';f.observe();await f.open();f.nodes.get('mouse-extensions-install').onclick();await f.flush();
+  assert.equal(f.nodes.get('mouse-extensions-tray').hidden,true);assert.equal(f.nodes.get('mouse-extensions-dialog').open,false);assert.equal(f.calls.length,0);
+ }
+});

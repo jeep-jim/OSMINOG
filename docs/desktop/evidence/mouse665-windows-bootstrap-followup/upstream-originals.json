@@ -1,0 +1,56 @@
+{
+  "schema": "mouse65-bootstrap-upstream-originals-v1",
+  "files": [
+    {
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/README.md",
+      "preservedPath": "upstream-bootstrap/README.md",
+      "size": 1928,
+      "sha256": "3e645fd1ecba4aa98a56edfe0cdef29fc60ed288cd4c703abb9ffaa04ff90285",
+      "gitBlob": "f6c63fd148f979829cfc1658a1727f0d95229eb3"
+    },
+    {
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/after-bootstrap.log",
+      "preservedPath": "upstream-bootstrap/after-bootstrap.log",
+      "size": 321,
+      "sha256": "7d7c5ab87d2c21ab8247490b48277c58d62ed38151da49f4b1f8fd6bb850bd9e",
+      "gitBlob": "ea067fea715995467116e81c4d9fd155dbf05168"
+    },
+    {
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/before-bootstrap.log",
+      "preservedPath": "upstream-bootstrap/before-bootstrap.log",
+      "size": 1964,
+      "sha256": "7c1c89f7fc861ad45d301e1d6e141d847845c1c17e6f4c83780e8478d07edd49",
+      "gitBlob": "c72d445ca02f76aa7972456009ecdd34802cf30c"
+    },
+    {
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-observation.json",
+      "preservedPath": "upstream-bootstrap/bootstrap-observation.json",
+      "size": 2030,
+      "sha256": "d37b91e3d11f0d1740bef4ac452c4a7cd44bec2e0f97c66a805eb7facc9f9841",
+      "gitBlob": "0e0f1e01eee9e6d9038e67eed675f3e7ede87316"
+    },
+    {
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-replay.cjs",
+      "preservedPath": "upstream-bootstrap/bootstrap-replay.cjs",
+      "size": 3234,
+      "sha256": "bf0ed792b800c1dab2547f1d97b45a5bb4e485eb2b04e2f1dd2b5f7597246fde",
+      "gitBlob": "77e95d1421bc19a940b74b74818a7d2c27c485e7"
+    },
+    {
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/receipt.json",
+      "preservedPath": "upstream-bootstrap/receipt.json",
+      "size": 4607,
+      "sha256": "32aa770dbaaf91e881b24efd56ea55d6e1fbb42e185648f1bd6dce33d5d65a2c",
+      "gitBlob": "719560c596a24abc2c605c07da957b5d9718d423"
+    }
+  ],
+  "executionsRepeated": false,
+  "historicalSourceOnly": true,
+  "nativeAccepted": false
+}

@@ -1,0 +1,361 @@
+{
+  "schema": "mouse65-windows-bootstrap-final-peer-v1",
+  "reviewer": "/root/windows_review",
+  "completedAtUTC": "2026-12-08T12:53:23.251354+00:00",
+  "verdict": "SCOPED_FINAL_PASS_FOR_IMMUTABLE_FOUR_PATH_HANDOFF",
+  "blockers": [],
+  "code": {
+    "commit": "779594141096fdf1bb4bb0eb25a88c1df71c2fe1",
+    "tree": "c59544aaa3a34f6e5d24e63a413d9834fa0fa683",
+    "soleParent": "d2e90a439194ac4b3c171733987dfa965e6c92e3",
+    "closedModifiedPaths": [
+      "desktop/mouse/extensions.js",
+      "desktop/mouse/index.html",
+      "desktop/mouse-extensions-ui.test.cjs",
+      ".github/workflows/mouse-windows-ui65.yml"
+    ],
+    "totalChangedBytes": 91407,
+    "unchangedOtherLeaves": 3725,
+    "noAddedOrDeletedPaths": true
+  },
+  "fourFullFiles": [
+    {
+      "path": "desktop/mouse/extensions.js",
+      "before": {
+        "bytes": 13072,
+        "sha256": "12b03022d52e711c95dbd59a7cbced9da30d8b7dac71e2adc884ca7fc8f0ebf6",
+        "gitBlob": "1e895dac6887e2a63a82aa7de14f92e1c550a9e7"
+      },
+      "candidate": {
+        "bytes": 13231,
+        "sha256": "ba243f8c5c777b5a7a65ec737fcbd808612d434f98b586766d842ea30044e88c",
+        "gitBlob": "b8db04e71ef955157d1a122b08c6d90b3e9cb668"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "before": {
+        "bytes": 28599,
+        "sha256": "afa4bc9fe674beb6e54c8b12a5693de216ae9b90a6220bddca76239b3812c437",
+        "gitBlob": "1502b85e84b745f65bfa9be9061024a107d5ba81"
+      },
+      "candidate": {
+        "bytes": 28606,
+        "sha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+        "gitBlob": "49a46e28c850e10fe2762c2fbef2e8a79d544494"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": "desktop/mouse-extensions-ui.test.cjs",
+      "before": {
+        "bytes": 30671,
+        "sha256": "efc3655231244f9c84913a1458fc00029b866793f8965cb1386e1bccf74f740c",
+        "gitBlob": "6c6cbcfddc7dec46eef96d1ef03deef8cbe0a521"
+      },
+      "candidate": {
+        "bytes": 32625,
+        "sha256": "d32ba099945ac0afee92436826c048805194c26b6442e10d372485a18b02adfd",
+        "gitBlob": "58ba8552c11d0e9267462959e5f101abf718153b"
+      },
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "before": {
+        "bytes": 16919,
+        "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+        "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+      },
+      "candidate": {
+        "bytes": 16945,
+        "sha256": "2bcfbe0fc0fc1d925da6a3f8231ac07dc1ab50668e95de474508b505e9fe536b",
+        "gitBlob": "49243ab83a15b6e37beb5f3637695a024c62bd00"
+      },
+      "mode": "100644"
+    }
+  ],
+  "preExecutionPeer": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-peer-windows-bootstrap-followup/pre-execution-peer.json",
+    "bytes": 23580,
+    "sha256": "85233d6bb30c91581582383526265ce880cecb989c89eb50208e88212b73b739",
+    "gitBlob": "63a82b226d80cb579d64f9150519c1e7ba85cd7c"
+  },
+  "semanticReviewUnchanged": "The exact Mac9d spans, Windows preservation, async init/privacy/hidden CSS binding, actual-factory test bodies, mandatory wrapper selection and existing source/package closure remain exactly as the completed pre-execution peer.",
+  "actualAuthorExecution": {
+    "record": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1.json",
+      "bytes": 2500,
+      "sha256": "6a4b3d2a507c9cbe700039f13fc4bf725fb10bc845d3f76bb09b587bd0677718",
+      "gitBlob": "80cc5ec8463bf5ab4d678fed2e09179e64aadea8"
+    },
+    "attempt": 1,
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--test",
+      "--test-name-pattern=^extensions entry (waits for bootstrap privacy classification before showing normal loading UI|remains closed when bootstrap classifies the shell as private)$",
+      "mouse-extensions-ui.test.cjs"
+    ],
+    "cwd": "/tmp/mouse65-windows-bootstrap-followup/desktop",
+    "runtime": {
+      "node": {
+        "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "size": 126951512,
+        "sha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa"
+      },
+      "nodeVersionStdout": "v24.22.3\n",
+      "nodeVersionStderr": "",
+      "driverPython": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "platform": "linux"
+    },
+    "recordedNodeVersionAndBinaryIndependentlyBound": true,
+    "exitCode": 0,
+    "selectedTests": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "reportedNodeDurationMilliseconds": 106.987088,
+    "recordedProcessDurationMilliseconds": 175.239101,
+    "originalStdoutReadInFull": true,
+    "originalStderrEmpty": true,
+    "onlyAuthorizedAnchoredNamesRequested": true,
+    "healthyOldSuitesRepeated": false
+  },
+  "inputClosure": {
+    "before": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1-inputs-before.json",
+      "size": 933663,
+      "sha256": "744f430238f66c1323a52248b7be30d650eeabc3df93cbcb3b4625aae4459513"
+    },
+    "after": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1-inputs-after.json",
+      "size": 933663,
+      "sha256": "744f430238f66c1323a52248b7be30d650eeabc3df93cbcb3b4625aae4459513"
+    },
+    "beforeAfterBytesIdentical": true,
+    "trackedPaths": 3729,
+    "fullCurrentBytesIndependentlyRehashed": 104646377,
+    "allRowsMatchImmutableGitModesAndBlobs": true,
+    "allRowsMatchCurrentFullBytesSHA256AndGitBlob": true,
+    "allFourCodeFilesStillExactReviewedBytes": true,
+    "sameHeadAndCleanBeforeAfterPeer": true
+  },
+  "preservedHistoricalMacBootstrapOriginals": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-bootstrap/README.md",
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/README.md",
+      "bytes": 1928,
+      "sha256": "3e645fd1ecba4aa98a56edfe0cdef29fc60ed288cd4c703abb9ffaa04ff90285",
+      "gitBlob": "f6c63fd148f979829cfc1658a1727f0d95229eb3"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-bootstrap/after-bootstrap.log",
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/after-bootstrap.log",
+      "bytes": 321,
+      "sha256": "7d7c5ab87d2c21ab8247490b48277c58d62ed38151da49f4b1f8fd6bb850bd9e",
+      "gitBlob": "ea067fea715995467116e81c4d9fd155dbf05168"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-bootstrap/before-bootstrap.log",
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/before-bootstrap.log",
+      "bytes": 1964,
+      "sha256": "7c1c89f7fc861ad45d301e1d6e141d847845c1c17e6f4c83780e8478d07edd49",
+      "gitBlob": "c72d445ca02f76aa7972456009ecdd34802cf30c"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-bootstrap/bootstrap-observation.json",
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-observation.json",
+      "bytes": 2030,
+      "sha256": "d37b91e3d11f0d1740bef4ac452c4a7cd44bec2e0f97c66a805eb7facc9f9841",
+      "gitBlob": "0e0f1e01eee9e6d9038e67eed675f3e7ede87316"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-bootstrap/bootstrap-replay.cjs",
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/bootstrap-replay.cjs",
+      "bytes": 3234,
+      "sha256": "bf0ed792b800c1dab2547f1d97b45a5bb4e485eb2b04e2f1dd2b5f7597246fde",
+      "gitBlob": "77e95d1421bc19a940b74b74818a7d2c27c485e7"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-bootstrap/receipt.json",
+      "sourceCommit": "9d8fe7895ed98c2ee0d470c58e00d92c42f6f12e",
+      "sourcePath": "docs/desktop/evidence/mouse665-source19-plugin-bootstrap/receipt.json",
+      "bytes": 4607,
+      "sha256": "32aa770dbaaf91e881b24efd56ea55d6e1fbb42e185648f1bd6dce33d5d65a2c",
+      "gitBlob": "719560c596a24abc2c605c07da957b5d9718d423"
+    }
+  ],
+  "historicalMacBeforeAfter": {
+    "beforeFailedControls": 2,
+    "afterPassedControls": 2,
+    "notReexecutedByThisPeerOrPort": true,
+    "notWindowsNativeProof": true
+  },
+  "preservedAuthorMetadataFailures": {
+    "workflowSelectorAssertion": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.log",
+      "bytes": 281,
+      "sha256": "ab90fb9403c18742cb57b38f73857572372d28bb9b924eea690d27eb94692425",
+      "gitBlob": "504dae91f09720a3b52c86f35c62c3f912e0c28c"
+    },
+    "wrongCwdPatch": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/candidate-inspector-path-attempt1.patch",
+      "bytes": 90786,
+      "sha256": "c66b4eb0f30490e3211c2b65f7c89dd7a77585cfa1fd704ab6086a6aa244397c",
+      "gitBlob": "8eb396596267abfcefb3182fde0712ecaf0d7136"
+    },
+    "correction": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/patch-extraction-correction.json",
+      "bytes": 776,
+      "sha256": "ece51673db65f119e1d3f96cc3ca88144da6656c8d22484a5e92ddfa94f3b443",
+      "gitBlob": "a64d9d20d46f851386bc21f961742a5a52ab1dc5"
+    },
+    "projectTestFailuresClaimed": false
+  },
+  "originalArtifacts": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1.json",
+      "bytes": 2500,
+      "sha256": "6a4b3d2a507c9cbe700039f13fc4bf725fb10bc845d3f76bb09b587bd0677718",
+      "gitBlob": "80cc5ec8463bf5ab4d678fed2e09179e64aadea8"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1-start.json",
+      "bytes": 1474,
+      "sha256": "098296252d40f0e576172d87afce4977c4a57e055fe60a6296cb7483b9f4b4af",
+      "gitBlob": "ede5c33860741ccaa9fa685633b39970147c87fa"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1-inputs-before.json",
+      "bytes": 933663,
+      "sha256": "744f430238f66c1323a52248b7be30d650eeabc3df93cbcb3b4625aae4459513",
+      "gitBlob": "45db92f565570d49ac4e9a20ea7f85ed826020ca"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/execution-attempt1-inputs-after.json",
+      "bytes": 933663,
+      "sha256": "744f430238f66c1323a52248b7be30d650eeabc3df93cbcb3b4625aae4459513",
+      "gitBlob": "45db92f565570d49ac4e9a20ea7f85ed826020ca"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/bootstrap-selected.stdout.log",
+      "bytes": 321,
+      "sha256": "6d11ba8ec132880df6ff19ea6fcf377b30a601c694ad38570e1931d949357d76",
+      "gitBlob": "f1a589671cbd51170058f4403455ec0ff63361fd"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/bootstrap-selected.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/run_selected_once.py",
+      "bytes": 5392,
+      "sha256": "4e133195cde5d235b0a22a784cc0c7d18d5d7a952592d5c17e556f459e88540f",
+      "gitBlob": "27d2fce3ef8e6998b01bea2edcdc27663a853164"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/runtime-before-tests.json",
+      "bytes": 253,
+      "sha256": "6ac483cfbb13d0822b815f0abfdd3e24453abc46f71fe4dd353fadaa56d47f9e",
+      "gitBlob": "e057f4adc16cda32dfd2c0b1dd27860f4e87adbc"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/code-freeze.json",
+      "bytes": 2558,
+      "sha256": "05caf813a1f621dc894397568def4c302f95949ce41a121f60e0ceca6a3d3b40",
+      "gitBlob": "7e94388ff52158bdf5fef96bf19e87fd7827342a"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/pre-execution-handoff.json",
+      "bytes": 5754,
+      "sha256": "77cc1d04a17f3c4b5463f70ae595a8ade50523bee191e713c6ed8059d7e2da04",
+      "gitBlob": "9ef94b4bec917f67995c5df60b29339c02a01f8d"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/pre-execution-manifest.json",
+      "bytes": 12808,
+      "sha256": "97743e45c25f2c9e78b5ad820923d9c765f03611fb2fbd1f473b5b4c0215bc82",
+      "gitBlob": "fc6b68d4b51bfdf7f461531531aa989f802a5caf"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/pre-execution-peer.json",
+      "bytes": 23580,
+      "sha256": "85233d6bb30c91581582383526265ce880cecb989c89eb50208e88212b73b739",
+      "gitBlob": "63a82b226d80cb579d64f9150519c1e7ba85cd7c"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/candidate.patch",
+      "bytes": 21001,
+      "sha256": "7a59bb809ac844e6fbcd00bbb1ce179865df2075ef2751cdddf23c88f8ad539d",
+      "gitBlob": "8238b6f14022469357bcff39038a5d4789e95d25"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/ported-bootstrap-controls.cjs.txt",
+      "bytes": 1932,
+      "sha256": "3b8ad56006e0a5e1c6e9b15fe2ec4c4df2bb058980b191f50304ed7ef2b76fbc",
+      "gitBlob": "d79280cf1d175d7edd9f954f225effb3f45cec92"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/upstream-originals.json",
+      "bytes": 2596,
+      "sha256": "a91b6c161e4b3a2982190bf18798457b811f325f63b89cf04e2127633f17a432",
+      "gitBlob": "7cd4988b44571a3251c7802494666245b145ff38"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.json",
+      "bytes": 937,
+      "sha256": "d6ddfb3d8f717e363a18884daf2be5e529d6a8afe937f511b713567c23239945",
+      "gitBlob": "9970b1baff67b6a8fb9beeaebe42ca9dbf3ed12b"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt1.log",
+      "bytes": 281,
+      "sha256": "ab90fb9403c18742cb57b38f73857572372d28bb9b924eea690d27eb94692425",
+      "gitBlob": "504dae91f09720a3b52c86f35c62c3f912e0c28c"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/prepare-port-attempt2.json",
+      "bytes": 407,
+      "sha256": "4decad0cfec88ad92c8a8f43212424b86b9ee8e1c793d28cd71657de1252a55a",
+      "gitBlob": "88d7741ca9548baa5ce12834b3a6933c04662614"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/patch-extraction-correction.json",
+      "bytes": 776,
+      "sha256": "ece51673db65f119e1d3f96cc3ca88144da6656c8d22484a5e92ddfa94f3b443",
+      "gitBlob": "a64d9d20d46f851386bc21f961742a5a52ab1dc5"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/candidate-inspector-path-attempt1.patch",
+      "bytes": 90786,
+      "sha256": "c66b4eb0f30490e3211c2b65f7c89dd7a77585cfa1fd704ab6086a6aa244397c",
+      "gitBlob": "8eb396596267abfcefb3182fde0712ecaf0d7136"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-bootstrap-proof/validation.json",
+      "bytes": 559,
+      "sha256": "5b016b88a976d5883efe434ac9de437d73540a812ccde2cda0721a1543004b23",
+      "gitBlob": "d49ead6bc669b437e7814c511e95172c8af7ae13"
+    }
+  ],
+  "hostedRuntimeStillSeparate": "Mandatory workflow retains Node22.23.5; this exact focused local run was Node24.22.3 on Linux. No hosted whole-source, renderer or installed Windows result is inferred.",
+  "readerTestsRunByReviewer": false,
+  "projectTestsRunByReviewer": false,
+  "nativeExecutedByReviewer": false,
+  "remoteMutations": false,
+  "ownerWorktreeOrIndexModified": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY",
+  "scope": "Reviewed frozen code plus original focused output and full input identity closure. The author may preserve add-only evidence and hand off these exact four paths; no source or publisher activation is granted by this report."
+}
