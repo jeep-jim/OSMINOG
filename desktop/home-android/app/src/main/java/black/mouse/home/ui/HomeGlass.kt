@@ -49,6 +49,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -181,7 +182,7 @@ private object GlassSamplerTrace {
 private val pageCopyPending = AtomicBoolean(false)
 private const val MIN_SAMPLE_FRAME_NANOS = 16_666_666L
 private val glassMainHandler = Handler(Looper.getMainLooper())
-// One process-owned callback thread; no Activity, View or bitmap is retained by it.
+// One process-owned callback/processing thread; no page is retained after a request.
 // Keep it alive while a cancelled sampler's actual PixelCopy can still complete.
 private val glassCopyHandler by lazy {
     Handler(HandlerThread("MouseGlassCopy").apply { start() }.looper)
@@ -278,55 +279,27 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
                                     val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
                                     // Copy the real 2D document behind search. No edge-row extension.
-                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight)
+                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight,
+                                        target.sampleRegion(), regions.map { it.sampleRegion() })
                                     if (copied != null) {
                                         val bitmap = copied.bitmap
-                                        if (!valid() || !sameGeometry() || controller.visibleBrowserView() !== view) {
-                                            GlassSamplerTrace.postCopyRejects++
-                                            bitmap.recycle(); frames.address.value = null; continue
-                                        }
-                                        var before = 0.0; var after = 0.0
-                                        var foreground = Color(0xFF202126)
-                                        var regionalInk = emptyList<GlassInk>()
-                                        var signature = 1L
-                                        var processingStartedAt = 0L; var processingFinishedAt = 0L
-                                        var blurStartedAt = 0L; var blurFinishedAt = 0L
-                                        val rendered = try { withContext(Dispatchers.Default) {
-                                            processingStartedAt = SystemClock.elapsedRealtimeNanos()
-                                            val pixels = IntArray(sampleWidth * sampleHeight)
-                                            bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
-                                            before = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
-                                            blurStartedAt = SystemClock.elapsedRealtimeNanos()
-                                            GlassPixels.blur(pixels, sampleWidth, sampleHeight, 3)
-                                            blurFinishedAt = SystemClock.elapsedRealtimeNanos()
-                                            after = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
-                                            foreground = glassForeground(pixels)
-                                            for (index in pixels.indices step maxOf(1, pixels.size / 64))
-                                                signature = signature * 31 + pixels[index]
-                                            fun Rect.region() = GlassSampleRegion(left, top, right, bottom)
-                                            regionalInk = regions.mapNotNull { regionBounds ->
-                                                val region = PageControlsInk.sampleRegion(target.region(), regionBounds.region(), sampleWidth, sampleHeight)
-                                                    ?: return@mapNotNull null
-                                                GlassInk(Rect(regionBounds), Color(PageControlsInk.foreground(pixels, sampleWidth, sampleHeight,
-                                                    region.left, region.top, region.right, region.bottom)))
-                                            }
-                                            // Reuse the copy destination. Once published it is immutable;
-                                            // Compose/Android retain it until their old display list is done.
-                                            bitmap.setPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
-                                            processingFinishedAt = SystemClock.elapsedRealtimeNanos()
-                                            bitmap
-                                        } } catch (failure: Throwable) { bitmap.recycle(); throw failure }
+                                        // Only immutable geometry crosses the worker. Recheck every
+                                        // live owner/privacy/geometry guard on Main after copy and blur.
                                         if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
-                                            GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
+                                            val regionalInk = copied.regionalInk.map { ink ->
+                                                val bounds = ink.bounds
+                                                GlassInk(Rect(bounds.left, bounds.top, bounds.right, bounds.bottom), Color(ink.foreground))
+                                            }
+                                            GlassDiagnostics.copied(sampleWidth * sampleHeight, copied.sourceRoughness, copied.blurredRoughness)
                                             val readyAt = SystemClock.elapsedRealtimeNanos()
-                                            frames.address.value = GlassFrame(rendered.asImageBitmap(), target, foreground, regionalInk,
-                                                GlassDiagnostics.frames, sampledAt, readyAt, signature,
-                                                copied.requestedAtNanos, copied.completedAtNanos, processingStartedAt,
-                                                blurStartedAt, blurFinishedAt, processingFinishedAt)
+                                            frames.address.value = GlassFrame(bitmap.asImageBitmap(), target, Color(copied.foreground), regionalInk,
+                                                GlassDiagnostics.frames, sampledAt, readyAt, copied.signature,
+                                                copied.requestedAtNanos, copied.completedAtNanos, copied.processingStartedAtNanos,
+                                                copied.blurStartedAtNanos, copied.blurFinishedAtNanos, copied.processingFinishedAtNanos)
                                             GlassSamplerTrace.published++
                                             GlassSamplerTrace.lastPublishedSequence = GlassDiagnostics.frames
                                             GlassSamplerTrace.lastPublishedAtNanos = readyAt
-                                        } else { GlassSamplerTrace.postBlurRejects++; rendered.recycle(); frames.address.value = null }
+                                        } else { GlassSamplerTrace.postBlurRejects++; bitmap.recycle(); frames.address.value = null }
                                     }
                                 } else { GlassSamplerTrace.geometryRejects++; frames.address.value = null }
                             } else { GlassSamplerTrace.surfaceMissing++; frames.address.value = null; delay(100) }
@@ -368,18 +341,60 @@ private fun findSurface(view: View): SurfaceView? {
 }
 
 /** The callback time includes PixelCopy's worker-handler dispatch, not just GPU work. */
-private data class GlassSurfaceCopy(val bitmap: Bitmap, val requestedAtNanos: Long, val completedAtNanos: Long)
+private data class GlassSurfaceCopy(
+    val bitmap: Bitmap, val requestedAtNanos: Long, val completedAtNanos: Long,
+    val sourceRoughness: Double, val blurredRoughness: Double,
+    val foreground: Int, val regionalInk: List<GlassSampleInk>, val signature: Long,
+    val processingStartedAtNanos: Long, val blurStartedAtNanos: Long,
+    val blurFinishedAtNanos: Long, val processingFinishedAtNanos: Long
+)
+private data class GlassSampleInk(val bounds: GlassSampleRegion, val foreground: Int)
+private fun Rect.sampleRegion() = GlassSampleRegion(left, top, right, bottom)
 
-private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, height: Int): GlassSurfaceCopy? =
+/** Pure bounded pixel work on MouseGlassCopy. No live View, Compose or controller reads. */
+private fun processGlassCopy(
+    bitmap: Bitmap, width: Int, height: Int, target: GlassSampleRegion, regions: List<GlassSampleRegion>,
+    requestedAt: Long, completedAt: Long
+): GlassSurfaceCopy {
+    val processingStartedAt = SystemClock.elapsedRealtimeNanos()
+    val pixels = IntArray(width * height)
+    bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+    val before = GlassPixels.roughness(pixels, width, height)
+    val blurStartedAt = SystemClock.elapsedRealtimeNanos()
+    GlassPixels.blur(pixels, width, height, 3)
+    val blurFinishedAt = SystemClock.elapsedRealtimeNanos()
+    val after = GlassPixels.roughness(pixels, width, height)
+    val foreground = PageControlsInk.foreground(pixels, pixels.size, 1)
+    var signature = 1L
+    for (index in pixels.indices step maxOf(1, pixels.size / 64))
+        signature = signature * 31 + pixels[index]
+    val regionalInk = regions.mapNotNull { bounds ->
+        val region = PageControlsInk.sampleRegion(target, bounds, width, height) ?: return@mapNotNull null
+        GlassSampleInk(bounds, PageControlsInk.foreground(pixels, width, height,
+            region.left, region.top, region.right, region.bottom))
+    }
+    // Reuse the copy destination. Once published it is immutable; Android and
+    // Compose retain it until their old display list is done.
+    bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+    val processingFinishedAt = SystemClock.elapsedRealtimeNanos()
+    return GlassSurfaceCopy(bitmap, requestedAt, completedAt, before, after, foreground, regionalInk, signature,
+        processingStartedAt, blurStartedAt, blurFinishedAt, processingFinishedAt)
+}
+
+private suspend fun copySurface(
+    surface: SurfaceView, source: Rect, width: Int, height: Int,
+    target: GlassSampleRegion, regions: List<GlassSampleRegion>
+): GlassSurfaceCopy? =
     suspendCancellableCoroutine { continuation ->
+        check(Looper.myLooper() === Looper.getMainLooper())
         if (!continuation.isActive) return@suspendCancellableCoroutine
         if (!pageCopyPending.compareAndSet(false, true)) {
             GlassSamplerTrace.busySkips++
             continuation.resume(null); return@suspendCancellableCoroutine
         }
         // Cancelling our coroutine does not cancel PixelCopy. Keep the global
-        // flight and destination until the actual callback has reached Main.
-        // The worker timestamp separates copy completion from Main dispatch.
+        // flight and destination through the worker's copy/processing and Main
+        // transfer, even when an older sampler has already been cancelled.
         val requestedAt = SystemClock.elapsedRealtimeNanos()
         val requestId = GlassSamplerTrace.requested(requestedAt)
         var destination: Bitmap? = null
@@ -388,25 +403,44 @@ private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, 
             destination = bitmap
             PixelCopy.request(surface, source, bitmap, { result ->
                 val completedAt = SystemClock.elapsedRealtimeNanos()
+                var invalidBitmap = false
+                var processingFailure: Throwable? = null
+                val processed = try {
+                    invalidBitmap = bitmap.width != width || bitmap.height != height
+                    if (result == PixelCopy.SUCCESS && !invalidBitmap && continuation.isActive)
+                        processGlassCopy(bitmap, width, height, target, regions, requestedAt, completedAt)
+                    else null
+                } catch (failure: Throwable) {
+                    processingFailure = failure
+                    null
+                }
+                val copied = if (continuation.isActive) processed else null
                 // Diagnostics and continuation delivery share Main; no Compose
-                // state or plain diagnostic counter is touched by this worker.
-                val delivered = glassMainHandler.post {
+                // state or plain diagnostic counter is touched by the worker.
+                // Processing failures return to the original coroutine, never
+                // escape the process-owned HandlerThread or strand its bitmap.
+                var deliveryFailure: Throwable? = null
+                val delivered = try { glassMainHandler.post {
                     pageCopyPending.set(false)
                     GlassSamplerTrace.lastPixelCopyResult = result.toLong()
                     if (result == PixelCopy.SUCCESS) GlassSamplerTrace.valueCallbacks++
                     else GlassSamplerTrace.errorCallbacks++
                     GlassSamplerTrace.callback(requestId, completedAt, if (result == PixelCopy.SUCCESS) "value" else "error")
-                    if (bitmap.width != width || bitmap.height != height) GlassSamplerTrace.invalidBitmaps++
+                    if (invalidBitmap) GlassSamplerTrace.invalidBitmaps++
                     if (!continuation.isActive) GlassSamplerTrace.inactiveCallbacks++
-                    if (result == PixelCopy.SUCCESS && bitmap.width == width && bitmap.height == height && continuation.isActive)
-                        continuation.resume(GlassSurfaceCopy(bitmap, requestedAt, completedAt)) { _, resource, _ ->
+                    val failure = processingFailure
+                    if (failure != null) {
+                        bitmap.recycle()
+                        if (continuation.isActive) continuation.resumeWithException(failure)
+                    } else if (copied != null && continuation.isActive)
+                        continuation.resume(copied) { _, resource, _ ->
                             resource?.bitmap?.recycle(); GlassSamplerTrace.cancelledDelivery()
                         }
                     else { bitmap.recycle(); if (continuation.isActive) continuation.resume(null) }
-                }
+                } } catch (failure: Throwable) { deliveryFailure = failure; false }
                 if (!delivered) {
                     // The Main looper is shutting down; no consumer can own this result.
-                    pageCopyPending.set(false); bitmap.recycle(); continuation.cancel()
+                    pageCopyPending.set(false); bitmap.recycle(); continuation.cancel(deliveryFailure)
                 }
             }, glassCopyHandler)
         } catch (failure: Throwable) {
@@ -440,10 +474,5 @@ internal fun Modifier.glassBackdrop(frame: PageGlass?, tint: Color, radius: Dp =
             cornerRadius = CornerRadius(radiusPx), style = Stroke(width = .7.dp.toPx()))
         drawContent()
     }
-}
-
-/** Reuse the already blurred capsule pixels; no extra capture is performed. */
-private fun glassForeground(pixels: IntArray): Color {
-    return Color(PageControlsInk.foreground(pixels, pixels.size, 1))
 }
 

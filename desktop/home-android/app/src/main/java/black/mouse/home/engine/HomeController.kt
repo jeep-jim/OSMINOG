@@ -98,6 +98,13 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private enum class PagePreviewCause { EXPLICIT, PAGE_READY, SCROLL }
     private var pagePreviewPending: Runnable? = null
     private var pagePreviewPendingCause: PagePreviewCause? = null
+    private class ScrollPreviewRequest(val view: HomeGeckoView, val session: MediaGeckoSession,
+        val key: HomePreviewKey, val generation: Int, val document: Long, val binding: Long,
+        var lastScrollElapsedMs: Long)
+    private var scrollPreviewRequest: ScrollPreviewRequest? = null
+    // Automatic thumbnails can wait half a second after the viewport settles.
+    // Explicit Home/window captures and page-ready deadlines stay unchanged.
+    private val scrollPreviewQuietMs = 500L
     private var scrollPreviewDeferredForTouch = false
     private var previewRequestsStarted = 0L
     private var previewCompletions = 0L
@@ -123,6 +130,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         private set
     fun showOverview() {
         captureCurrentPreview()
+        clearScrollPreviewWork()
         attemptedPreviews.clear()
         overviewVisible = true
         // select() and Home can run in one UI update without a GeckoView ever
@@ -175,7 +183,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             currentView?.onPointerGestureChanged = null
             clearPagePreviewWork()
             currentView = view
-            view.onPointerGestureChanged = { active -> onPreviewPointerGestureChanged(view, active) }
+            view.onPointerGestureChanged = { onPreviewPointerGestureChanged(view) }
             schedulePagePreview(350)
         }
         view.onViewportChanged = { onVisibleViewportChanged?.invoke() }
@@ -189,8 +197,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun captureCurrentPreview() { currentView?.let(::capturePreview) }
     fun capturePreview(view: HomeGeckoView) = capturePreview(view, PagePreviewCause.EXPLICIT)
     private fun capturePreview(view: HomeGeckoView, cause: PagePreviewCause) {
-        if (cause == PagePreviewCause.SCROLL && view.pointerGestureActive) {
-            scrollPreviewDeferredForTouch = true; previewScrollDeferrals++; return
+        if (cause == PagePreviewCause.SCROLL) {
+            val request = scrollPreviewRequest ?: return
+            if (view !== request.view || !ownsScrollPreview(request)) { clearScrollPreviewWork(); return }
+            if (view.pointerGestureActive || SystemClock.elapsedRealtime() - request.lastScrollElapsedMs < scrollPreviewQuietMs) {
+                scheduleScrollPreview(); return
+            }
         }
         val window = state.current ?: return
         val session = activeSession ?: return
@@ -210,6 +222,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val generation = imageGeneration
         val epoch = mediaSession.previewDocumentEpoch
         val binding = view.sessionBindingEpoch
+        // This request includes the latest scroll already observed on this
+        // document. A subsequent callback creates one new final snapshot.
+        if (scrollPreviewRequest?.let { it.view === view && it.session === session && it.key == key } == true)
+            clearScrollPreviewWork()
         capturePending = true
         previewRequestsStarted++
         if (cause == PagePreviewCause.SCROLL) previewScrollRequestsStarted++
@@ -218,6 +234,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         fun completeRequest() {
             if (completed) return
             completed = true; capturePending = false; previewCompletions++
+            // A quiet scroll request may have met the existing in-flight copy.
+            // Keep it until completion instead of dropping its final viewport.
+            scheduleScrollPreview()
         }
         try {
             HomePagePreviewCapture.capture(view, sourceBounds, captureWidth, captureHeight) { bitmap ->
@@ -247,8 +266,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             "requestsStarted" to previewRequestsStarted, "completions" to previewCompletions,
             "scrollRequestsStarted" to previewScrollRequestsStarted, "scrollDeferrals" to previewScrollDeferrals,
             "explicitRequestsDuringTouch" to previewExplicitRequestsDuringTouch,
-            "inFlight" to capturePending, "pending" to (pagePreviewPending != null),
-            "pendingFromScroll" to (pagePreviewPendingCause == PagePreviewCause.SCROLL),
+            "inFlight" to capturePending, "pending" to (pagePreviewPending != null || scrollPreviewRequest != null),
+            "pendingFromScroll" to (scrollPreviewRequest != null),
             "touchActive" to (currentView?.pointerGestureActive == true),
             "scrollDeferredForTouch" to scrollPreviewDeferredForTouch)
     }
@@ -368,32 +387,65 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         pagePreviewPending = null; pagePreviewPendingCause = null
     }
     private fun clearPagePreviewWork() {
-        cancelPendingPagePreview(); scrollPreviewDeferredForTouch = false
+        cancelPendingPagePreview(); clearScrollPreviewWork()
         currentView?.clearPointerGestureObservation()
     }
-    private fun onPreviewPointerGestureChanged(view: HomeGeckoView, active: Boolean) {
-        if (currentView !== view) return
-        if (active && pagePreviewPendingCause == PagePreviewCause.SCROLL) {
-            cancelPendingPagePreview(); scrollPreviewDeferredForTouch = true; previewScrollDeferrals++
-        } else if (!active && scrollPreviewDeferredForTouch) {
-            scrollPreviewDeferredForTouch = false
-            if (!overviewVisible && previewOwnerReady() && view.session === activeSession)
-                schedulePagePreview(cause = PagePreviewCause.SCROLL)
-        }
+    private fun clearScrollPreviewWork() {
+        if (pagePreviewPendingCause == PagePreviewCause.SCROLL) cancelPendingPagePreview()
+        scrollPreviewRequest = null; scrollPreviewDeferredForTouch = false
     }
-    private fun schedulePagePreview(delayMs: Long = 180, cause: PagePreviewCause = PagePreviewCause.PAGE_READY) {
-        // Scroll callbacks can be farther apart than the debounce while the
-        // finger is still down. Keep one deferred request until real UP/CANCEL;
-        // initial paint and explicit Home/window captures remain independent.
-        if (cause == PagePreviewCause.SCROLL && currentView?.pointerGestureActive == true) {
+    private fun ownsScrollPreview(request: ScrollPreviewRequest): Boolean =
+        !overviewVisible && previewOwnerReady() && currentView === request.view && activeSession === request.session &&
+        request.view.session === request.session && sessions[request.key.window] === request.session &&
+        imageGeneration == request.generation && request.session.previewDocumentEpoch == request.document &&
+        request.view.sessionBindingEpoch == request.binding && state.current?.let(::previewKey) == request.key
+    private fun notePageScroll(session: GeckoSession) {
+        val view = currentView ?: return
+        val mediaSession = session as? MediaGeckoSession ?: return
+        val key = state.current?.let(::previewKey) ?: return
+        if (view.session !== session || activeSession !== session || overviewVisible || !previewOwnerReady()) {
+            clearScrollPreviewWork(); return
+        }
+        val now = SystemClock.elapsedRealtime()
+        val previous = scrollPreviewRequest
+        if (previous != null && ownsScrollPreview(previous)) previous.lastScrollElapsedMs = now
+        else scrollPreviewRequest = ScrollPreviewRequest(view, mediaSession, key, imageGeneration,
+            mediaSession.previewDocumentEpoch, view.sessionBindingEpoch, now)
+        scheduleScrollPreview()
+    }
+    private fun onPreviewPointerGestureChanged(view: HomeGeckoView) {
+        if (currentView !== view) return
+        if (scrollPreviewRequest != null) scheduleScrollPreview()
+    }
+    private fun scheduleScrollPreview() {
+        val request = scrollPreviewRequest ?: return
+        if (!ownsScrollPreview(request)) { clearScrollPreviewWork(); return }
+        // Gecko continues reporting actual viewport changes after UP during a
+        // fling. Only those callbacks move the quiet deadline, never UP itself.
+        if (request.view.pointerGestureActive) {
             if (pagePreviewPendingCause == PagePreviewCause.SCROLL) cancelPendingPagePreview()
             scrollPreviewDeferredForTouch = true; previewScrollDeferrals++; return
         }
-        cancelPendingPagePreview()
-        pagePreviewPendingCause = cause
+        scrollPreviewDeferredForTouch = false
+        // A first-paint deadline stays prompt. Its completion or runnable will
+        // resume any scroll request that arrives after that page-ready capture.
+        if (pagePreviewPendingCause == PagePreviewCause.PAGE_READY) return
+        if (pagePreviewPendingCause == PagePreviewCause.SCROLL) cancelPendingPagePreview()
+        if (capturePending) return // Completion-driven; never poll the readback.
+        val remaining = (scrollPreviewQuietMs - (SystemClock.elapsedRealtime() - request.lastScrollElapsedMs)).coerceAtLeast(0L)
+        pagePreviewPendingCause = PagePreviewCause.SCROLL
         pagePreviewPending = Runnable {
             pagePreviewPending = null; pagePreviewPendingCause = null
-            if (!overviewVisible) currentView?.let { capturePreview(it, cause) }
+            if (scrollPreviewRequest === request) capturePreview(request.view, PagePreviewCause.SCROLL)
+        }.also { previewHandler.postDelayed(it, remaining) }
+    }
+    private fun schedulePagePreview(delayMs: Long = 180) {
+        cancelPendingPagePreview()
+        pagePreviewPendingCause = PagePreviewCause.PAGE_READY
+        pagePreviewPending = Runnable {
+            pagePreviewPending = null; pagePreviewPendingCause = null
+            if (!overviewVisible) currentView?.let { capturePreview(it, PagePreviewCause.PAGE_READY) }
+            scheduleScrollPreview()
         }
             .also { previewHandler.postDelayed(it, delayMs) }
     }
@@ -590,6 +642,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (disposed) return
         val w = state.current
         if (!ready || w == null || w.url == HomeUrls.START) {
+            clearScrollPreviewWork()
             sessions.values.forEach { it.setActive(false) }
             activeSession = null; fullScreen = false; return
         }
@@ -598,7 +651,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         // Only hidden sessions become inactive. Do not suspend the selected
         // document immediately after loadUri, before its native host attaches.
         sessions.values.filter { it !== session }.forEach { it.setActive(false) }
-        if (activeSession !== session) fullScreen = false
+        if (activeSession !== session) { clearScrollPreviewWork(); fullScreen = false }
         session.setActive(!overviewVisible); activeSession = session
     }
     fun open(input: String, newWindow: Boolean = false, isPrivate: Boolean = state.privateMode) {
@@ -654,6 +707,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun switchProfile(key: String) {
         if (disposed) return
+        clearScrollPreviewWork()
         cancelPreviewWork(); previewCards.clear(); requestedCards = null; attemptedPreviews.clear()
         val closing = sessions.values.toList()
         sessions.clear(); activeSession = null; status.clear(); manifests.clear()
@@ -754,6 +808,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 // Gecko opens this new session after the delegate returns. The
                 // visibility request is queued; never open or load it ourselves.
                 openedByGecko.setActive(true)
+                clearScrollPreviewWork()
                 activeSession = openedByGecko; fullScreen = false
                 return GeckoResult.fromValue(openedByGecko)
             }
@@ -769,7 +824,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 (s as? MediaGeckoSession)?.notePreviewDocumentStart()
                 contentPainted.remove(s)
                 warmPreviews[s]?.let { it.successfulLoad = false; it.loadedUrl = null }
-                if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }
+                if (state.activeWindowId == w.id) { clearScrollPreviewWork(); documentEpoch++; onDocumentChanged?.invoke() }
                 update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) }
             }
             override fun onProgressChange(s: GeckoSession, progress: Int) { if (owns(s)) update(w.id) { it.copy(progress = progress) } }
@@ -830,7 +885,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         }
         session.scrollDelegate = object : GeckoSession.ScrollDelegate {
             override fun onScrollChanged(s: GeckoSession, scrollX: Int, scrollY: Int) {
-                if (owns(s) && s === activeSession && !overviewVisible) schedulePagePreview(cause = PagePreviewCause.SCROLL)
+                if (owns(s) && s === activeSession && !overviewVisible) notePageScroll(s)
             }
         }
         if (openNow) session.open(runtime)
@@ -840,9 +895,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (renderingPreview?.id == id) finishPreview(stopLoading = false)
         sessions.remove(id)?.let { contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it) }
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
-        if (state.activeWindowId == id) { activeSession = null; fullScreen = false }
+        if (state.activeWindowId == id) { clearScrollPreviewWork(); activeSession = null; fullScreen = false }
     }
     private fun closeSession(session: GeckoSession) {
+        if (scrollPreviewRequest?.session === session) clearScrollPreviewWork()
         if (renderingPreview?.session === session) finishPreview(stopLoading = true, advance = false)
         warmPreviews.remove(session)
         contentPainted.remove(session)
