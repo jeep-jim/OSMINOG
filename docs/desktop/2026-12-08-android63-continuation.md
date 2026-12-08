@@ -1,8 +1,16 @@
 # Android63: продолжение после восстановления рабочей среды
 
-Обновлено 08.12.2026, 18:59:54 KRAT (11:59:54 UTC). Поручение владельца прежнее: завершить Mouse Android6.0.63/code663, включая нижнее меню сайтов, viewport/retained previews/glass, полные24 native группы, подпись точного APK, настоящее signed662→663 с сохранением данных и публикацию mouse.black. Публикация уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи.
+Обновлено 08.12.2026, 19:34:28 KRAT (12:34:28 UTC). Поручение владельца прежнее: завершить Mouse Android6.0.63/code663, включая нижнее меню сайтов, viewport/retained previews/glass, полные24 native группы, подпись точного APK, настоящее signed662→663 с сохранением данных и публикацию mouse.black. Публикация уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи.
 
-## Текущее состояние после восстановления
+## Текущий полный повтор
+
+На 12:32:10 UTC 08.12.2026 новый producer [80b71815ac725dad5356484c340e1aa26f60ac2c](https://github.com/jeep-jim/OSMINOG/commit/80b71815ac725dad5356484c340e1aa26f60ac2c), [run48060513264/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48060513264), наблюдался в PENDING. Новый общий BuildID пока неизвестен. Это один полный повтор: после удаления нового комментария workflow побайтно равен e010; engine/source/patch/config/flags и все восемь recipe files прежние. Требуются все пять успешных jobs одной группы; входы разных runs/attempts не смешиваются. Полный source/native run 24 групп, подпись, signed662→663 и публикация остаются PENDING.
+
+В предыдущем e010/run48053554676/1 ARM64 [job147433800491](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676/job/147433800491) в 12:24:13 UTC сообщил runner shutdown signal и exit143. Original stdout: 1554999 B, SHA256 `47fb32481d3d1929816113fba47430f51c6b319b804ec51b7f8c5a95b9a179fc`, `/workspace/scratch/90d2cc84fff8/gecko-production-e010-arm64-shutdown.log`. Источник сигнала неизвестен; OOM, дефект исходников/компилятора и достижение заданного timeout не доказаны. Этот отказ сохраняется отдельно от последующей замены группы; повтор не объявляется устранением причины. Предшествующий снимок ниже оставлен как история.
+
+Позже получен original log x86_64 [job147433800567](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676/job/147433800567): shutdown signal и exit143 в 12:30:39 UTC, ещё до создания нового run80b в 12:31:27 UTC. Это второй отказ прежнего исполнения, а не отмена от нового запуска. Полный журнал: 1538977 B, SHA256 `5adf43fe2f76ce72b329f15c79a456fa936c5d09bda38b9f11af74fcfd4ccda4`, `/workspace/scratch/90d2cc84fff8/gecko-production-e010-x86_64-shutdown.log`. Источник сигнала также неизвестен.
+
+## История восстановления: снимок e010 на 11:59:54 UTC
 
 Рабочая среда восстановлена; прежний OFFLINE ниже сохранён только как датированная история. Активный producer — [e01005b146adba641b4b3e7215e5b7b132e9e7e5](https://github.com/jeep-jim/OSMINOG/commit/e01005b146adba641b4b3e7215e5b7b132e9e7e5), [run48053554676/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48053554676), общий фактический BuildID `20261208115105`. На 11:59:54 UTC все три swap steps, bootstrap/configure и dependency preflight SUCCESS; все три ABI компилируются: ARMv7 с 11:58:09, ARM64 с 11:58:32, x86_64 с 11:59:12 UTC. Завершённого общего движка ещё нет.
 
@@ -50,7 +58,7 @@ Wrapper `produce.py` SHA256 `f70cc8062474407590d93706240b2a691f8e83b1afd75c57caa
 
 Publisher source [7a3316640b56bbd37deef4a428446cfcdc110364](https://github.com/jeep-jim/OSMINOG-Releases/commit/7a3316640b56bbd37deef4a428446cfcdc110364), ветка `mouse/publish63-android`: viewport reader v2 и18 targeted checks, pins disabled. Подпись и публикация663 не выполнялись.
 
-1. Завершить наблюдение текущего e010/run48053554676/1. При отказе сохранить его original terminal log/phase evidence и действовать по подтверждённой причине; не объявлять OOM или compiler bug по одному прекращению связи. Не создавать догадочный source patch.
+1. Завершить наблюдение текущего 80b71815/run48060513264/1. При отказе сохранить его original terminal log/phase evidence и действовать по подтверждённой причине; не объявлять OOM или compiler bug по одному прекращению связи. Не создавать догадочный source patch.
 2. Получить один полный успешный producer cohort: все5 jobs, все3 ABI, общий реальный BuildID/source/run/attempt. Не смешивать успешные ABI разных attempts/runs.
 3. Проверить оба финальных ZIP и native manifests; заполнить фактический production pin в d74 и его literal SHA в source workflow. Null нельзя заменять выдуманными identities. Receiver `tools/receive-gecko-production.py` SHA256 `8fe6f0be5215f44999bf3fcb9c41fa128bcc02e1972e45d7feeb3482d89665a3` проверяет complete Maven/AAR и API.
 4. Fresh-lease обновить canonical `mouse/android63-viewport` (последний проверенный headdea736…) новым потомком d74. Выполнить штатный source/native run всех24 групп; motion40draws/12signatures/p90≤120ms, PNG/owner/privacy/scroll/tap gates остаются.
