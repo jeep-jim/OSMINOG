@@ -1,0 +1,451 @@
+{
+  "schema": 1,
+  "kind": "read-only-existing-macos65-publisher-transfer-manifest",
+  "observedAtUtc": "2026-12-08 16:04:46 UTC",
+  "repository": "jeep-jim/OSMINOG-Releases",
+  "localRepository": "/workspace/scratch/a374ff1d4465/mouse65-publisher",
+  "preparation": {
+    "head": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+    "tree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+    "branch": "recover/publisher65-final-20261208",
+    "trackedClean": true,
+    "untracked": [
+      "tools/__pycache__/"
+    ]
+  },
+  "remoteBase": {
+    "ref": "refs/heads/main",
+    "head": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "tree": "1aaa91dedbb36e576f3f4be587a5ca5c01f43531",
+    "commitAndTreeReadFromApi": true
+  },
+  "comparison": {
+    "baseLeaves": 5123,
+    "targetLeaves": 5132,
+    "unchangedLeaves": 5123,
+    "additions": 9,
+    "modifications": 0,
+    "deletions": 0,
+    "addedBytes": 200296,
+    "pathsModesTypesAndBlobsCompared": true
+  },
+  "files": [
+    {
+      "path": ".github/workflows/publish-mouse665-macos.yml",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d6352ef1983368d27504f0c1ee6b78dd07d3f057",
+        "bytes": 12128,
+        "sha256": "ec6b554bba4d0ac8bf50d4a46e00a54a7e8e101d43baccc0dca661c4fbe7519d"
+      }
+    },
+    {
+      "path": "tools/mouse665-macos-observe-native.py",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0b05de83b196d3d344485995ae5e047d6aa7835a",
+        "bytes": 9240,
+        "sha256": "4724cbbd0aa1f6cdffd23045676b02af94240b1e35aa6c272a3a88aa50f71603"
+      }
+    },
+    {
+      "path": "tools/mouse665-macos-observer.swift",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "98875aadd5138dfbc5e84b4d7849a5e7af8ccd63",
+        "bytes": 13353,
+        "sha256": "dede4fa5080c6b7f7094f2026f3d9e1fd75413d9762a9644fcdec7643bb72e48"
+      }
+    },
+    {
+      "path": "tools/mouse665-macos-pin.json",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "93d336bf8d85ed0b437624171d1b97afdf475261",
+        "bytes": 3752,
+        "sha256": "ffc1ee02a7a21e268452c3794cbcd3712119d53af03274697770f4e4c29c65c0"
+      }
+    },
+    {
+      "path": "tools/mouse665-macos-publication-contract.md",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "670e44f624e550b2e34183f65988b31e5fbbdef6",
+        "bytes": 9657,
+        "sha256": "a8248df98c834f9eaa396de3fda54ae1505e95740cc60a6ed0f6651885ea7e65"
+      }
+    },
+    {
+      "path": "tools/mouse665-macos-publish.py",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9d824c59cadc5c67d545aba97f878bf05d5e6963",
+        "bytes": 62392,
+        "sha256": "b0399891242b2ea3ba31e5d45abfc36b68fe70062405b68ded860c518864ac8b"
+      }
+    },
+    {
+      "path": "tools/mouse665-macos-site.py",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ebd8235cadeea1705328a23ba3017cf294e0104c",
+        "bytes": 19682,
+        "sha256": "532d07acccd73b9bc4655fe897b5fa96be1b51fb1942413a1b61157724adaf20"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_macos_publish.py",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "94535ffe5b824d5b95e40074ca6ac0e46459af2a",
+        "bytes": 59001,
+        "sha256": "b84fffeacca3f668057f0605c21946f44d40524acb233f435eb694827d6df467"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_macos_site.py",
+      "status": "added",
+      "old": null,
+      "new": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cddb785363b91eb5953c845a7bb70c1fb6c9791e",
+        "bytes": 11091,
+        "sha256": "d842b07d93be7c3bafa2abfee6cb8fb24f3fb0465d3eb81a8a09794952882591"
+      }
+    }
+  ],
+  "localParentChain": [
+    {
+      "sha": "4b868c50a771dc815f2e58640efb0ae7bdfa9a67",
+      "parents": [
+        "13ed6dddd0122a6454903eec72fc7d15dc5dc27a"
+      ],
+      "tree": "c93ce4880744508f6fd752549faabd30b13d0d44",
+      "subject": "build(mouse65): require fresh owner and signed64 proofs before Mac publication"
+    },
+    {
+      "sha": "42226fef53d3239ca8889bda6c3ea5c22b1f6a07",
+      "parents": [
+        "4b868c50a771dc815f2e58640efb0ae7bdfa9a67"
+      ],
+      "tree": "9dfd568334fc1f32cbbd058788d339e70d31147e",
+      "subject": "Require raw Mac65 gesture and immediate Nora evidence before publication"
+    },
+    {
+      "sha": "7a51c7c673840d271f244f2bb1fe8019e2367805",
+      "parents": [
+        "42226fef53d3239ca8889bda6c3ea5c22b1f6a07"
+      ],
+      "tree": "25905d4e04c2e7af8addf9115d7bc5b9807f1ead",
+      "subject": "Document integrated65 acceptance gates and complete reviewed change scope"
+    },
+    {
+      "sha": "c363ae0d224791e4e27efed87de7f7efdac1aa01",
+      "parents": [
+        "7a51c7c673840d271f244f2bb1fe8019e2367805"
+      ],
+      "tree": "002c5f835af1f48cf106712be8776ea715448983",
+      "subject": "Describe the truthful live Nora surface in Mac65 release notes"
+    },
+    {
+      "sha": "3da3b26feadb84f9d82519008e3992779b6efa1d",
+      "parents": [
+        "c363ae0d224791e4e27efed87de7f7efdac1aa01"
+      ],
+      "tree": "dffb16fc48d6c44d8e4d6988a44a0284610f8e52",
+      "subject": "fix(mouse65): require preserved capture and start-page publication evidence"
+    },
+    {
+      "sha": "6b0fb331d02a3060871db8ab309baff3c798bc7b",
+      "parents": [
+        "3da3b26feadb84f9d82519008e3992779b6efa1d"
+      ],
+      "tree": "08657abcd82a3329843d208b48ca2d78624189d1",
+      "subject": "Require original installed workspace restore proofs before Mac65 publication"
+    },
+    {
+      "sha": "f3eb1d8b0d827220dbd02c81e244ab2265c8a73e",
+      "parents": [
+        "6b0fb331d02a3060871db8ab309baff3c798bc7b"
+      ],
+      "tree": "ab6c6bd7d94431d789ff15c2b4cd8dcb8f363b57",
+      "subject": "Include new tab, preserved screenshot, room capacity and workspace-return release notes"
+    },
+    {
+      "sha": "be27288c8ec5c058820e00c89d3bd043a9cef64f",
+      "parents": [
+        "f3eb1d8b0d827220dbd02c81e244ab2265c8a73e"
+      ],
+      "tree": "ad10b3359bdd6d03abd9fc56c8200fb2515e0679",
+      "subject": "Use bounded fresh public observations before every Mac65 publication mutation"
+    },
+    {
+      "sha": "2d2587b85ab1ee7bcdb30902cb64e22bf987b136",
+      "parents": [
+        "be27288c8ec5c058820e00c89d3bd043a9cef64f"
+      ],
+      "tree": "1a6511a43f0486c4aae544666a58a1e36cd1c15e",
+      "subject": "Include independent theme temperatures in pending Mac65 release notes"
+    },
+    {
+      "sha": "b2fa9e51c3f6e23c74b22b56ed0bb9921ac9c5e3",
+      "parents": [
+        "2d2587b85ab1ee7bcdb30902cb64e22bf987b136"
+      ],
+      "tree": "09a8598388e90646143b55baf93ebd15b451390d",
+      "subject": "Include notebook badge removal in pending Mac65 release notes"
+    },
+    {
+      "sha": "d13705cd7ebf28d1b652995f50cce83bf0e92f58",
+      "parents": [
+        "b2fa9e51c3f6e23c74b22b56ed0bb9921ac9c5e3"
+      ],
+      "tree": "5b8e2785a8e91cda64c8f4fb327593b99a7abbba",
+      "subject": "Include requested plus boundary in pending windows release note"
+    },
+    {
+      "sha": "143a1c5d2cde87e2cf9a1c53378f1c9b44f4bb41",
+      "parents": [
+        "d13705cd7ebf28d1b652995f50cce83bf0e92f58"
+      ],
+      "tree": "0f381fdf54f721155332a21da98a7e45c9824f0b",
+      "subject": "docs(mouse65): include same-room swipe in pending gesture release note"
+    },
+    {
+      "sha": "ac612328fc0d35d1f9db13fc12831d19dbcd3f76",
+      "parents": [
+        "143a1c5d2cde87e2cf9a1c53378f1c9b44f4bb41"
+      ],
+      "tree": "5d269df36e683835363db6dbd9f02324c00716ad",
+      "subject": "docs(mouse65): include permanent extensions and default Translate in release notes"
+    },
+    {
+      "sha": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+      "parents": [
+        "ac612328fc0d35d1f9db13fc12831d19dbcd3f76"
+      ],
+      "tree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+      "subject": "docs(mouse65): describe supported room gesture and retained inertia behavior"
+    }
+  ],
+  "remoteAvailability": {
+    "method": "Read-only GET Git commit/tree/blob endpoints; NOT_FOUND is API non-retrievability at observation, not proof of global garbage collection.",
+    "existingBase": {
+      "commit": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+      "tree": "1aaa91dedbb36e576f3f4be587a5ca5c01f43531",
+      "all5123BaseLeavesReachableFromBase": true
+    },
+    "targetCommit": {
+      "sha": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+      "status": "NOT_FOUND",
+      "httpStatus": 404
+    },
+    "changedFinalTreeObjects": [
+      {
+        "path": "",
+        "sha": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+        "status": "NOT_FOUND"
+      },
+      {
+        "path": ".github",
+        "sha": "22cf3439fc7d28f06841abbb0c6d158d3dc2d82c",
+        "status": "NOT_FOUND"
+      },
+      {
+        "path": ".github/workflows",
+        "sha": "b14d747ede66e0ab7f6a3eace226f77afc963f04",
+        "status": "NOT_FOUND"
+      },
+      {
+        "path": "tools",
+        "sha": "a0b966f8d5e017331ae2998a554d748883405ca7",
+        "status": "NOT_FOUND"
+      }
+    ],
+    "newFinalBlobObjects": [
+      {
+        "path": ".github/workflows/publish-mouse665-macos.yml",
+        "blob": "d6352ef1983368d27504f0c1ee6b78dd07d3f057",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/mouse665-macos-observe-native.py",
+        "blob": "0b05de83b196d3d344485995ae5e047d6aa7835a",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/mouse665-macos-observer.swift",
+        "blob": "98875aadd5138dfbc5e84b4d7849a5e7af8ccd63",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/mouse665-macos-pin.json",
+        "blob": "93d336bf8d85ed0b437624171d1b97afdf475261",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/mouse665-macos-publication-contract.md",
+        "blob": "670e44f624e550b2e34183f65988b31e5fbbdef6",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/mouse665-macos-publish.py",
+        "blob": "9d824c59cadc5c67d545aba97f878bf05d5e6963",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/mouse665-macos-site.py",
+        "blob": "ebd8235cadeea1705328a23ba3017cf294e0104c",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/test_mouse665_macos_publish.py",
+        "blob": "94535ffe5b824d5b95e40074ca6ac0e46459af2a",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      },
+      {
+        "path": "tools/test_mouse665_macos_site.py",
+        "blob": "cddb785363b91eb5953c845a7bb70c1fb6c9791e",
+        "availability": "not_found",
+        "error": "NOT_FOUND"
+      }
+    ],
+    "intermediate14CommitObjectsQueriedIndividually": false
+  },
+  "branchObservation": {
+    "method": "Read-only matching-refs/heads response",
+    "headsReturned": 169,
+    "headsAtExactTarget": [],
+    "mac65PreparationBranchFound": false,
+    "named65Heads": [
+      {
+        "ref": "refs/heads/mouse/prepare65-windows-review",
+        "sha": "080938dd32ea0d3b3147b8bfbd2175e73b296844"
+      }
+    ],
+    "targetedPrefixesChecked": [
+      "heads/mouse/prepare65",
+      "heads/fix/mouse65",
+      "heads/recover/publisher65",
+      "heads/mouse/publish65"
+    ],
+    "activePublisher65HeadsFound": []
+  },
+  "validation": {
+    "noTestsOrCiExecuted": true,
+    "noCodeOrPinOrRefMutations": true,
+    "task65": {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "6ee23a6631d199b47fb5cb6e8a01a3bbe2b41c2c",
+      "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+      "blob": "664e20c1eea2bac03cc3fc71b8dd7054cb4d1fa4"
+    },
+    "recordedPublisherSourceCheckpoint": "be27288c8ec5c058820e00c89d3bd043a9cef64f",
+    "recordedTask65Result": "All53 publisher/site refusal tests pass; NOT_READY and unactivated.",
+    "original53TestLogReadOrReverified": false,
+    "independentSourceReviewRecordedInTask65": "Accepted-source and fresh-publisher verification unconditionally call the native reader from the exact pinned source after complete original member-map validation; no fixed100 inventory fallback.",
+    "deltaSinceRecordedCheckpoint": [
+      "tools/mouse665-macos-pin.json: changes/release-note array only"
+    ],
+    "nonNotesPinFieldsIdenticalSinceRecordedCheckpoint": true,
+    "executableWorkflowHelperAndTestBytesUnchangedSinceRecordedCheckpoint": true,
+    "committedValidationLogOrReceiptInNinePathDelta": false,
+    "localPreparationIsNotInstalledSourceOrPublicationAcceptance": true,
+    "source20PendingAsRecordedByTask65": {
+      "source": "5340e422cf21f1052cba6e13e88152d6ca29462e",
+      "run": 48098884010,
+      "attempt": 1,
+      "newCiStatusPolled": false
+    }
+  },
+  "pinState": {
+    "schema": 1,
+    "version": "6.0.65",
+    "scope": "macos",
+    "template": true,
+    "readiness": "NOT_READY",
+    "publicationMode": "desktop-channels-and-website",
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false,
+    "source": null,
+    "workflow": ".github/workflows/mouse-macos-ui65.yml",
+    "workflowSha256": null,
+    "branch": "mouse/macos65-session-continuity",
+    "run": null,
+    "attempt": null,
+    "jobs": {},
+    "artifacts": {},
+    "files": {},
+    "changes": [
+      "Вход и регистрация Mouse ID сохраняют открытые страницы и черновики; аккаунт остаётся выбранным до явного выхода.",
+      "Пароли сайтов сохраняются без ввода ключа; ключ нужен для явного просмотра сохранённых паролей.",
+      "Полноэкранный режим сайтов скрывает панели Mouse; вкладки одного окна помещаются в одной строке с уменьшением до значков. Активная вкладка сохраняет общий цвет карточек и плавно становится прозрачной от середины к нижнему краю.",
+      "Превью показывают изображение целиком без обрезки и искажения пропорций.",
+      "Жест переключения комнат из режима одной вкладки возвращает в сетку той же комнаты; продолжение и инерция жеста сохраняют текущую комнату. В сетке сохраняются переходы между комнатами с названиями и краем соседней комнаты; подпись исчезает после отпускания. Нора открывается без ожидания снимков страниц.",
+      "Новая вкладка получила большую округлую строку поиска, логотипы поисковиков и карточки сайтов с фавиконками.",
+      "Новые вкладки занимают свободные позиции в текущей комнате с лимитом 12 окон; закреплённые окна и открытые страницы сохраняются. «+» расположен между окнами комнаты и окнами за ней; новое окно появляется возле него.",
+      "Создание скриншота по кнопке и сочетанию клавиш сохраняет на снимке открытые панели и меню.",
+      "После явного выхода повторный вход сохраняет текущие окна и отдельно предлагает восстановление прежней рабочей области.",
+      "Светлая, тёмная и стеклянная темы сохраняют собственные значения температуры и оттенков; пресеты и сброс применяются к выбранной теме.",
+      "У кнопки блокнота убраны уведомительный счётчик и число заметок в подсказке.",
+      "Рядом с логотипом доступна кнопка расширений; официальный Google Переводчик добавлен по умолчанию. Отключение, закрепление и удаление расширения сохраняются после перезапуска."
+    ]
+  },
+  "proposedTransferBoundary": {
+    "executionPerformed": false,
+    "base": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "contentFiles": [
+      ".github/workflows/publish-mouse665-macos.yml",
+      "tools/mouse665-macos-observe-native.py",
+      "tools/mouse665-macos-observer.swift",
+      "tools/mouse665-macos-pin.json",
+      "tools/mouse665-macos-publication-contract.md",
+      "tools/mouse665-macos-publish.py",
+      "tools/mouse665-macos-site.py",
+      "tools/test_mouse665_macos_publish.py",
+      "tools/test_mouse665_macos_site.py"
+    ],
+    "requiredExactTree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+    "preserveAllBaseLeaves": true,
+    "notes": "Existing code can be preserved on an inactive preparation ref by the canonical owner. A new commit with sole parent current main and this exact tree would have a different commit identity from the14-commit local chain. No such commit/ref was created here; READY/publishing still requires actual accepted source/package/run/artifact evidence."
+  },
+  "sources": {
+    "releasesMain": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/heads/main",
+    "releasesBaseCommit": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "localGitObjects": "git cat-file / ls-tree / diff / log at the pinned local source",
+    "task65": "https://github.com/jeep-jim/OSMINOG/blob/6ee23a6631d199b47fb5cb6e8a01a3bbe2b41c2c/docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md"
+  }
+}

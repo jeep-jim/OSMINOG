@@ -1,0 +1,1179 @@
+{
+  "branch": "fix/mouse65-macos-publisher-handoff-20261208",
+  "workflowCount": 93,
+  "matches": [],
+  "records": [
+    {
+      "path": ".github/workflows/bootstrap-registry-v2.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "bootstrap/REGISTRY-V2"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/check-mouse620-publisher.yml",
+      "push": false,
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/cleanup-chrome-staging-after-publish.yml",
+      "push": false,
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/dispatch-chrome-publication-on-package-upload.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "platforms/chrome-extension/releases/**/*.zip"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/import-verified-chrome-ci.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/chrome-extension/*/IMPORT-CI-READY"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/prepare-verified-chrome-overlay.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/chrome-extension/*/REBUILD-READY"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-android-preview.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/android/**/ASSEMBLE"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-android-vision.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/android-vision/**/PUBLISH-READY"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-chrome-package-v2.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/chrome-extension/**/ACTIVATE-V2"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-light-desktop.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/desktop-light/*/PUBLISH-READY"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-macos-preview.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/macos/5.0.3-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse607.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/quadro/6.0.7-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse608.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.8-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse609.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.9-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse610.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.10-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse611.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.11-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse612-ai.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.12-arm64/PUBLISH_AI"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse613-tabs.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.13-arm64/PUBLISH_TABS"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse614-ai.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.14-arm64/PUBLISH_AI_FULLSCREEN"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse615-ui.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.15-arm64/PUBLISH_UI"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse616-controls.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.16-arm64/PUBLISH_CONTROLS"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse617-owner.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.17-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse618-burrow.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.18-arm64/PUBLISH_BURROW"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse619-emoji.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.19-arm64/PUBLISH_EMOJI"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse620.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.20-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse621.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.21-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse622.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.22-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse623.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.23-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse625.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.25-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse626.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.26-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse627.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.27-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse628.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.28-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse629-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.29-windows-x64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse629.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.29-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse630.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.30-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse631-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.31-windows-x64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse631.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.31-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse632-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.32-windows-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse632-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse632.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.32-arm64/PUBLISH_OWNER"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse633-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.33-linux-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse633-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse633-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.33-windows-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse633-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse633.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.33-arm64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse633.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse634-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.34-linux-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse634-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse634-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.34-windows-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse634-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse634.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.34-arm64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse634.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse635-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.35-linux-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse635-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse635-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.35-windows-x64/PUBLISH_OWNER",
+          ".github/workflows/publish-mouse635-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse635.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.35-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.35-arm64/pin.json",
+          ".github/workflows/publish-mouse635.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse636-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.36-*/PUBLISH_OWNER",
+          "staging/mouse/6.0.36-*/pin.json",
+          ".github/workflows/publish-mouse636-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse636-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.36-*/PUBLISH_OWNER",
+          "staging/mouse/6.0.36-*/pin.json",
+          ".github/workflows/publish-mouse636-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse636.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.36-*/PUBLISH_OWNER",
+          "staging/mouse/6.0.36-*/pin.json",
+          ".github/workflows/publish-mouse636.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse637-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.37-*/PUBLISH_OWNER",
+          "staging/mouse/6.0.37-*/pin.json",
+          ".github/workflows/publish-mouse637-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse637-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.37-*/PUBLISH_OWNER",
+          "staging/mouse/6.0.37-*/pin.json",
+          ".github/workflows/publish-mouse637-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse637.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.37-*/PUBLISH_OWNER",
+          "staging/mouse/6.0.37-*/pin.json",
+          ".github/workflows/publish-mouse637.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse638-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.38-linux-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.38-linux-x64/pin.json",
+          ".github/workflows/publish-mouse638-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse638-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.38-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.38-windows-x64/pin.json",
+          ".github/workflows/publish-mouse638-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse638.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.38-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.38-arm64/pin.json",
+          ".github/workflows/publish-mouse638.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse639-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.39-linux-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.39-linux-x64/pin.json",
+          ".github/workflows/publish-mouse639-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse639-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.39-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.39-windows-x64/pin.json",
+          ".github/workflows/publish-mouse639-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse639.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.39-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.39-arm64/pin.json",
+          ".github/workflows/publish-mouse639.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse640-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.40-linux-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.40-linux-x64/pin.json",
+          ".github/workflows/publish-mouse640-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse640-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.40-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.40-windows-x64/pin.json",
+          ".github/workflows/publish-mouse640-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse640.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.40-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.40-arm64/pin.json",
+          ".github/workflows/publish-mouse640.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse641-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.41-linux-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.41-linux-x64/pin.json",
+          ".github/workflows/publish-mouse641-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse641-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.41-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.41-windows-x64/pin.json",
+          ".github/workflows/publish-mouse641-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse641.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.41-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.41-arm64/pin.json",
+          ".github/workflows/publish-mouse641.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse642-linux.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.42-linux-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.42-linux-x64/pin.json",
+          ".github/workflows/publish-mouse642-linux.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse642-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.42-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.42-windows-x64/pin.json",
+          ".github/workflows/publish-mouse642-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse642.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.42-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.42-arm64/pin.json",
+          ".github/workflows/publish-mouse642.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse643.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.43-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.43-arm64/pin.json",
+          ".github/workflows/publish-mouse643.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse644.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.44-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.44-arm64/pin.json",
+          ".github/workflows/publish-mouse644.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse645-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.45-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.45-windows-x64/pin.json",
+          "staging/mouse/6.0.45-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.45-arm64/pin.json",
+          ".github/workflows/publish-mouse645-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse645.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.45-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.45-arm64/pin.json",
+          "staging/mouse/6.0.45-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.45-windows-x64/pin.json",
+          ".github/workflows/publish-mouse645.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse646-windows.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.46-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.46-windows-x64/pin.json",
+          "staging/mouse/6.0.46-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.46-arm64/pin.json",
+          ".github/workflows/publish-mouse646-windows.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse646.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.46-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.46-arm64/pin.json",
+          "staging/mouse/6.0.46-windows-x64/PUBLISH_OWNER",
+          "staging/mouse/6.0.46-windows-x64/pin.json",
+          ".github/workflows/publish-mouse646.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse647-owner-preview.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse647-owner-preview.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse647-owner-update.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse647-owner-update.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse647.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/mouse/6.0.47-arm64/PUBLISH_OWNER",
+          "staging/mouse/6.0.47-arm64/pin.json",
+          ".github/workflows/publish-mouse647.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse648-owner-update.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse648-owner-update.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse649-owner-update.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse649-owner-update.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse650-owner-update.yml",
+      "push": {
+        "branches": [
+          "main",
+          "mouse/publish50-easy-connect"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse650-owner-update.yml",
+          "tools/mouse650-*",
+          "tools/test_mouse650_*"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse651-owner-update.yml",
+      "push": {
+        "branches": [
+          "main",
+          "mouse/publish51-control-route"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse651-owner-update.yml",
+          "tools/mouse651-*",
+          "tools/test_mouse651_*"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse652-owner-update.yml",
+      "push": {
+        "branches": [
+          "main",
+          "mouse/publish52-stable-setup"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse652-owner-update.yml",
+          "tools/mouse652-*",
+          "tools/test_mouse652_*"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-mouse665-macos.yml",
+      "push": {
+        "branches": [
+          "mouse/publish65-macos-session"
+        ],
+        "paths": [
+          ".github/workflows/publish-mouse665-macos.yml",
+          "tools/mouse665-macos-pin.json"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-owner-auth-hotfix.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          ".github/workflows/publish-owner-auth-hotfix.yml",
+          "tools/verify_owner_auth_extension.cjs",
+          "tools/release_owner_auth_hotfix.py"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-quadro.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/quadro/6.0.6-arm64/PUBLISH"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-staged-release.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/**/PUBLISH-READY",
+          "!staging/android-vision/**",
+          "!staging/desktop-light/**"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/publish-windows-browser.yml",
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "staging/windows/**/ASSEMBLE"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/registry-integrity-v2.yml",
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/validate-registry.yml",
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/verify-mouse617-publisher.yml",
+      "push": {
+        "branches": [
+          "release/mouse-617-owner-chrome"
+        ],
+        "paths": [
+          "tools/mouse617-owner-release.py",
+          ".github/workflows/verify-mouse617-publisher.yml"
+        ]
+      },
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/verify-mouse618-publisher.yml",
+      "push": false,
+      "branchAllowed": false
+    },
+    {
+      "path": ".github/workflows/verify-mouse619-publisher.yml",
+      "push": false,
+      "branchAllowed": false
+    }
+  ]
+}

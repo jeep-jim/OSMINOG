@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "kind": "completed-inactive-macos65-publisher-handoff",
+  "completedAtUtc": "2026-12-08 16:12:13 UTC",
+  "authorization": {
+    "task65Commit": "4945f90f27afd49dcf8bc912d4fc2b784d876bce",
+    "task65Blob": "9a4af9aa0f7318aa526ceea9ffc4f7cd58ab0853",
+    "scope": "Preserve existing nine-file Mac publisher preparation on the assigned inactive branch; no activation, READY pin, CI, main or public-feed mutation."
+  },
+  "repository": "jeep-jim/OSMINOG-Releases",
+  "branch": "fix/mouse65-macos-publisher-handoff-20261208",
+  "remote": {
+    "commit": "e166a8f905e1dfc2797f5a6e58f3f9e76eb25873",
+    "tree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+    "parents": [
+      "13ed6dddd0122a6454903eec72fc7d15dc5dc27a"
+    ],
+    "refReadbackMatched": true
+  },
+  "localSource": {
+    "repository": "/workspace/scratch/a374ff1d4465/mouse65-publisher",
+    "commit": "366b99ebe8d1463cbac5f070b2baa5b3b315f4ae",
+    "tree": "45b058e8f3384b4f57523830c2b75fcc25b93107",
+    "originalPreparationChainCommits": 14,
+    "remoteIsNewSnapshotCommit": true
+  },
+  "main": {
+    "before": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "after": "13ed6dddd0122a6454903eec72fc7d15dc5dc27a",
+    "baseTree": "1aaa91dedbb36e576f3f4be587a5ca5c01f43531",
+    "unchanged": true
+  },
+  "transfer": {
+    "files": 9,
+    "bytes": 200296,
+    "mode": "100644",
+    "additionsOnly": true,
+    "preservedBaseLeaves": 5123,
+    "targetLeaves": 5132,
+    "reportsAddedToTargetTree": false,
+    "remoteTargetTreeExactlyEqualsReviewedLocalTree": true
+  },
+  "verification": {
+    "fullNineFileReadbacks": [
+      {
+        "path": ".github/workflows/publish-mouse665-macos.yml",
+        "mode": "100644",
+        "blob": "d6352ef1983368d27504f0c1ee6b78dd07d3f057",
+        "bytes": 12128,
+        "sha256": "ec6b554bba4d0ac8bf50d4a46e00a54a7e8e101d43baccc0dca661c4fbe7519d",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/mouse665-macos-observe-native.py",
+        "mode": "100644",
+        "blob": "0b05de83b196d3d344485995ae5e047d6aa7835a",
+        "bytes": 9240,
+        "sha256": "4724cbbd0aa1f6cdffd23045676b02af94240b1e35aa6c272a3a88aa50f71603",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/mouse665-macos-observer.swift",
+        "mode": "100644",
+        "blob": "98875aadd5138dfbc5e84b4d7849a5e7af8ccd63",
+        "bytes": 13353,
+        "sha256": "dede4fa5080c6b7f7094f2026f3d9e1fd75413d9762a9644fcdec7643bb72e48",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/mouse665-macos-pin.json",
+        "mode": "100644",
+        "blob": "93d336bf8d85ed0b437624171d1b97afdf475261",
+        "bytes": 3752,
+        "sha256": "ffc1ee02a7a21e268452c3794cbcd3712119d53af03274697770f4e4c29c65c0",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/mouse665-macos-publication-contract.md",
+        "mode": "100644",
+        "blob": "670e44f624e550b2e34183f65988b31e5fbbdef6",
+        "bytes": 9657,
+        "sha256": "a8248df98c834f9eaa396de3fda54ae1505e95740cc60a6ed0f6651885ea7e65",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/mouse665-macos-publish.py",
+        "mode": "100644",
+        "blob": "9d824c59cadc5c67d545aba97f878bf05d5e6963",
+        "bytes": 62392,
+        "sha256": "b0399891242b2ea3ba31e5d45abfc36b68fe70062405b68ded860c518864ac8b",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/mouse665-macos-site.py",
+        "mode": "100644",
+        "blob": "ebd8235cadeea1705328a23ba3017cf294e0104c",
+        "bytes": 19682,
+        "sha256": "532d07acccd73b9bc4655fe897b5fa96be1b51fb1942413a1b61157724adaf20",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/test_mouse665_macos_publish.py",
+        "mode": "100644",
+        "blob": "94535ffe5b824d5b95e40074ca6ac0e46459af2a",
+        "bytes": 59001,
+        "sha256": "b84fffeacca3f668057f0605c21946f44d40524acb233f435eb694827d6df467",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      },
+      {
+        "path": "tools/test_mouse665_macos_site.py",
+        "mode": "100644",
+        "blob": "cddb785363b91eb5953c845a7bb70c1fb6c9791e",
+        "bytes": 11091,
+        "sha256": "d842b07d93be7c3bafa2abfee6cb8fb24f3fb0465d3eb81a8a09794952882591",
+        "fullUtf8ContentEqual": true,
+        "gitBlobEqual": true
+      }
+    ],
+    "allFullUtf8StringsEqual": true,
+    "allReturnedGitBlobsEqual": true,
+    "contentBytesRationale": "Each full remote UTF-8 content string equals the strict-decoded immutable local Git blob. The local bytes/size/SHA256 were rechecked before upload, and each remote Contents API blob identity equals the manifest blob.",
+    "commitTreeAndSoleParentReadbackMatched": true
+  },
+  "branchSafety": {
+    "branchAbsentOnInitialAndFinalPrecreationReads": true,
+    "creationMethod": "create_branch at exact existing commit; no force or update_ref used",
+    "existingBranchOverwritten": false,
+    "workflowFiltersReadBeforeMutation": true,
+    "workflowsInspected": 93,
+    "matchingPushWorkflows": [],
+    "pushRunsBefore": 0,
+    "pushRunsAfter": 0,
+    "pushRunObservationUtc": "2026-12-08 16:12:13 UTC",
+    "pushRunApi": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs?branch=fix%2Fmouse65-macos-publisher-handoff-20261208&event=push&per_page=100"
+  },
+  "instructions": {
+    "ancestorAndRepositoryAGENTSFound": [],
+    "publicationContractRead": "tools/mouse665-macos-publication-contract.md",
+    "pinPolicyPreserved": true
+  },
+  "pinReadback": {
+    "template": true,
+    "readiness": "NOT_READY",
+    "source": null,
+    "workflowSha256": null,
+    "run": null,
+    "attempt": null,
+    "jobs": {},
+    "artifacts": {},
+    "files": {},
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false,
+    "fullPinBytesExactlyEqualReviewedOriginal": true
+  },
+  "mutationsPerformed": [
+    "Created nine UTF-8 contents and exact tree object based on existing main tree",
+    "Created one snapshot commit with sole parent unchanged main",
+    "Created only the assigned inactive branch",
+    "Wrote local handoff receipt and workflow-filter reports under the assigned preparation directory"
+  ],
+  "notPerformed": {
+    "productEdits": true,
+    "localSourceEdits": true,
+    "sourceRefChanges": true,
+    "publicationRefChanges": true,
+    "mainChanges": true,
+    "publicFeedChanges": true,
+    "READYpinChanges": true,
+    "releaseWrites": true,
+    "tests": true,
+    "ciDispatch": true,
+    "reportInjectionIntoExactTree": true
+  },
+  "inputManifest": {
+    "path": "/workspace/scratch/f4e2983b5201/macos65-publisher-preparation/manifest.json",
+    "bytes": 18658,
+    "sha256": "f726591a1685adabd719fd91b39da480aa77d1f2f445f960ce5b51c221f3e579"
+  },
+  "nextOwnerBoundary": "Canonical publisher owner can adopt this exact inactive snapshot. Actual Source20 source/native acceptance, final exact pin construction, fresh publisher install and publication remain separately required.",
+  "urls": {
+    "commit": "https://github.com/jeep-jim/OSMINOG-Releases/commit/e166a8f905e1dfc2797f5a6e58f3f9e76eb25873",
+    "branch": "https://github.com/jeep-jim/OSMINOG-Releases/tree/fix/mouse65-macos-publisher-handoff-20261208"
+  }
+}
