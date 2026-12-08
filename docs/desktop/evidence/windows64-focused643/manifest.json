@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "diagnosticOnly": true,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "source": "623d5e9781e5b574be8901ebdbcac73da2ce87f1",
+  "run": 47956207947,
+  "attempt": 1,
+  "job": 147106704981,
+  "originalTerminalFetchedOnce": true,
+  "files": {
+    "focused-job.log": {
+      "size": 85990,
+      "sha256": "ec0347bd224af538c3a4151a03f73139ff940169163d69b5cac3f745aecb8048"
+    },
+    "run.json": {
+      "size": 11844,
+      "sha256": "b18a6bfe80ea90604463fcf2db92a97887d07ad2b1ea453e8d3d7310adfc9a11"
+    },
+    "jobs.json": {
+      "size": 3664,
+      "sha256": "ec50764a0cacbd5491ba9577db0dd8736994562c6e6c7c6a8f37a17ee7dbb032"
+    },
+    "artifacts.json": {
+      "size": 741,
+      "sha256": "dbbe686ec6ff004b0dcd3b0da5b7e6915363ee89945b60a690f7e6dc01a79371"
+    }
+  }
+}
