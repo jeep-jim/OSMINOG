@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "kind": "original-terminal-failure-checkpoint",
+  "source": "20bce7ca723ad2915ab2bfbb29cd66f65e1080c7",
+  "run": 47968604310,
+  "attempt": 1,
+  "job": 147151878159,
+  "conclusion": "failure",
+  "terminalLogFetchedExactlyOnce": true,
+  "rootCauseNotYetAssessed": true,
+  "latestSourceSeparate": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "latestRunSeparate": 47970099028,
+  "wholeSourceAcceptance": false,
+  "publicationAllowed": false,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source32-failure/primary-job.log",
+      "size": 78279,
+      "sha256": "aa9660b41221a56b44c9cc3c9260631f3aeeeee49f2e877b946de82295e09287"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/run.json",
+      "size": 12263,
+      "sha256": "8fb860e77b180ff08a04f8e5809142b1d57f53b2ebb2719207d31bf48070c140"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/jobs.json",
+      "size": 10766,
+      "sha256": "28ce94c649bc867fba68e0f62980f002a342e0c68fadf6f5f2cfe6d9bcc3c0af"
+    },
+    {
+      "path": "docs/desktop/evidence/source32-failure/artifacts.json",
+      "size": 2165,
+      "sha256": "cf620cb427248271f1c57e70daf99cd6932bf48ef86526a122b5f6cbd61ef9ef"
+    }
+  ]
+}
