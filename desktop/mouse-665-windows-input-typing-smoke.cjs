@@ -81,7 +81,9 @@ function validateCharacter(step,kind='textarea',previous=''){
  assert.equal(step.before.value,previous);assert.equal(step.before.focused,true);
  assert.deepEqual(step.events.map(event=>event.type),['keydown','beforeinput','input','keyup']);
  for(const event of step.events){assert.equal(event.trusted,true);assert.equal(event.matches,true);assert.equal(event.focused,true);assert.equal(event.isComposing,false);for(const key of ['meta','control','alt','shift'])assert.equal(event[key],false);}
- for(const event of [step.events[0],step.events[3]]){assert.equal(event.key,step.character);assert.equal(event.code,step.character===' '?'Space':'Key'+step.character.toUpperCase());}
+ // The owned User32 virtual-key pair may omit a DOM physical code. A supplied
+ // code must still identify this exact character; all text/input guards remain.
+ for(const event of [step.events[0],step.events[3]]){assert.equal(event.key,step.character);assert.ok(event.code===''||event.code===(step.character===' '?'Space':'Key'+step.character.toUpperCase()),'Native character code differs');}
  for(const event of [step.events[1],step.events[2]]){assert.equal(event.data,step.character);assert.equal(event.inputType,'insertText');}
  assert.equal(step.events[2].value,step.after.value);
  assert.equal(step.events[0].value,previous);assert.equal(step.events[1].value,previous);assert.equal(step.events[3].value,step.after.value);

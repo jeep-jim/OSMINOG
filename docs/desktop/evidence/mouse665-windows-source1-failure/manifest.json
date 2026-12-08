@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "source": {
+    "sha": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+    "runId": "47987054655",
+    "attempt": "1"
+  },
+  "conclusion": "failure",
+  "nativePrimary": "skipped",
+  "nativeModern": "skipped",
+  "artifact": {
+    "id": 16135142272,
+    "size": 1087432,
+    "sha256": "0e1764deb5d40c6ad40586917a9b8984df6407e96127b6677f8faf53f53719be",
+    "all17MembersVerified": true
+  },
+  "files": {
+    "jobs.json": {
+      "size": 4488,
+      "sha256": "0e19a543b75cf11e25678cd281c96738f5289d93daf48890220b616aa6438dd9"
+    },
+    "public-readiness-job.log": {
+      "size": 12973,
+      "sha256": "3cb4ede581c8fb8afc020590cc5b46ee6ad557d93b63498f0195eb7484f99822"
+    },
+    "renderer-job.log": {
+      "size": 138746,
+      "sha256": "3c2b1acfa65e4af11d4df0d7e2b5e3b1dea8ac33b377e3e1915690944da99571"
+    },
+    "room-tabs-summary.json": {
+      "size": 118958,
+      "sha256": "9d67cda06a4d27326e9e02494849ce491a902d81ad220947492c4bf5f44edb1c"
+    },
+    "ui.log": {
+      "size": 830,
+      "sha256": "809d97d3e1fdaa0dc35e48d4b519f2a8f0bc17681fa34443530bfe44bd47c6de"
+    },
+    "whole-run.json": {
+      "size": 13449,
+      "sha256": "d5dec6e88d56ac9d6059ee252963ab60c174f0894af6aa016b9e68d84570afdc"
+    },
+    "windows-renderer.json": {
+      "size": 45985,
+      "sha256": "f8ccb97ec4f6111a3dc9f39ec7f55bcd50e0165abef0fb90ef13ac7645b5b9f1"
+    },
+    "zip-integrity.json": {
+      "size": 3462,
+      "sha256": "65aa550c5717d331b4a378283bf50d911165e3427a281336119e957d8f7c0ac7"
+    }
+  },
+  "installedWindowsVerified": false,
+  "publicHTTPProbesExecuted": false
+}

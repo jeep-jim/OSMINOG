@@ -1,0 +1,72 @@
+[
+  {
+    "source": "c354f1b1dd2660fe567b477be52e5374e2f8ede6",
+    "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+    "beforeSha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf",
+    "after": {
+      "size": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  },
+  {
+    "source": "c354f1b1dd2660fe567b477be52e5374e2f8ede6",
+    "path": "tools/mouse665-windows-notebook-evidence.py",
+    "beforeSha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132",
+    "after": {
+      "size": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  },
+  {
+    "source": "c354f1b1dd2660fe567b477be52e5374e2f8ede6",
+    "path": "tools/mouse665-windows-capture-evidence.py",
+    "beforeSha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467",
+    "after": {
+      "size": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  },
+  {
+    "source": "c354f1b1dd2660fe567b477be52e5374e2f8ede6",
+    "path": "tools/test_mouse665_windows_input_observations.py",
+    "beforeSha256": null,
+    "after": {
+      "size": 27905,
+      "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  },
+  {
+    "source": "9e706d033749f49cb372d9c0efe482ba05c05179",
+    "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+    "beforeSha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+    "after": {
+      "size": 40514,
+      "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  },
+  {
+    "source": "9e706d033749f49cb372d9c0efe482ba05c05179",
+    "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+    "beforeSha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+    "after": {
+      "size": 48446,
+      "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  },
+  {
+    "source": "9e706d033749f49cb372d9c0efe482ba05c05179",
+    "path": "tools/test_mouse665_windows_native_contracts.py",
+    "beforeSha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+    "after": {
+      "size": 71286,
+      "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d"
+    },
+    "beforeAndAfterMatchArchivedBytes": true
+  }
+]

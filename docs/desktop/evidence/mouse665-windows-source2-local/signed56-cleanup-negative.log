@@ -1,0 +1,32 @@
+test_real_coordinator_requires_no_owned_helpers_after_all_main_lifetime_receipts (signed56_negative.SignedMigrationCoordinatorTests.test_real_coordinator_requires_no_owned_helpers_after_all_main_lifetime_receipts) ... FAIL
+test_preexisting_owned_process_prevents_launch_and_is_never_cleaned_up (signed56_negative.SignedMigrationCoordinatorTests.test_preexisting_owned_process_prevents_launch_and_is_never_cleaned_up) ... FAIL
+
+======================================================================
+FAIL: test_real_coordinator_requires_no_owned_helpers_after_all_main_lifetime_receipts (signed56_negative.SignedMigrationCoordinatorTests.test_real_coordinator_requires_no_owned_helpers_after_all_main_lifetime_receipts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_account_upgrade.py", line 103, in test_real_coordinator_requires_no_owned_helpers_after_all_main_lifetime_receipts
+    self.assertEqual(events[-2:], [('cleanup', 116444737000000000), ('closed',)])
+AssertionError: Lists differ: [('spawn',), ('closed',)] != [('cleanup', 116444737000000000), ('closed',)]
+
+First differing element 0:
+('spawn',)
+('cleanup', 116444737000000000)
+
+- [('spawn',), ('closed',)]
++ [('cleanup', 116444737000000000), ('closed',)]
+
+======================================================================
+FAIL: test_preexisting_owned_process_prevents_launch_and_is_never_cleaned_up (signed56_negative.SignedMigrationCoordinatorTests.test_preexisting_owned_process_prevents_launch_and_is_never_cleaned_up)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-release/tools/test_mouse665_windows_account_upgrade.py", line 115, in test_preexisting_owned_process_prevents_launch_and_is_never_cleaned_up
+    self.assertIsNone(result)
+AssertionError: {'ok': True, 'nativeExit': {'code': 0, 'signal': None}} is not None
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+FAILED (failures=2)
+Negative control: exact foreign ca405 driver before the reviewed cleanup adapter; expected failures, not a native run.
+EXPECTED_OLD_DRIVER_REFUSAL_REPRODUCED 2/2

@@ -30,13 +30,14 @@ WINDOWS_CHECKS = {'versionUpgrade', 'displayPreparation', 'baselinePerformance',
                   'ownerFeedback636', 'features637', 'settings640', 'workspace641', 'feedback638', 'adblock639',
                   'write', 'reinstallation', 'read', 'actualUpdateButton', 'postUpdateProfile', 'ordinaryLaunch'}
 NATIVE_PHASES = ('production-update', 'production-replacement', 'retained-windows', 'retained-features',
-                 'avatar', 'notebook', 'documents', 'connections', 'tools', 'owner')
+                 'avatar', 'notebook', 'documents', 'connections', 'tools', 'owner', 'account-upgrade')
 PHASE_MARKERS = {
     'production-update': 'MOUSE_665_WINDOWS_REAL_656_TO_665_UPDATE_BUTTON_PASS',
     'production-replacement': 'MOUSE_665_WINDOWS_REAL_656_TO_665_PROFILE_PASS',
     'retained-windows': 'MOUSE_WINDOWS_INSTALLED_X64_VERIFICATION_PASS',
     'retained-features': 'MOUSE_645_WINDOWS_ACCOUNT_UI_PASS',
     'owner': 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS',
+    'account-upgrade': 'MOUSE_665_WINDOWS_ACCOUNT_UPGRADE_PASS',
     **{name: 'MOUSE_665_WINDOWS_' + name.upper() + '_PASS' for name in ('avatar', 'notebook', 'documents', 'connections', 'tools')},
 }
 
@@ -245,6 +246,12 @@ def verify(output, package, source_tree, source, run, attempt, execution=None):
     need(summary.get('owner') == owner and summary.get('ownerContinuityVerified') is True, 'independent owner continuity verdict differs')
     need(owner.get('installed') == {'executableSha256': installed['sha256'], 'asarSha256': installed['asar']['sha256'], 'nativeAddonSha256': installed['nativeAddon']['sha256']},
          'owner continuity came from another installed payload')
+    account_upgrade = load('mouse665-windows-account-upgrade.py', source_tree).verify(
+        output / 'upgrades/account56', package, source_tree, binding, expected_execution)
+    need(summary.get('accountUpgrade') == account_upgrade and summary.get('actualSignedIn56UpgradeVerified') is True,
+         'independent signed-in published56 account/v1-vault migration verdict differs')
+    need(account_upgrade.get('installed') == owner['installed'],
+         'signed-in published56 migration came from another installed payload')
     signatures = read(output / 'authenticode.json')
     for name, expected in (('installer', candidate), ('installedExecutable', installed)):
         value = signatures.get(name, {})
@@ -318,6 +325,13 @@ def run(options):
                          '--attempt', options.attempt, '--output', output / 'owner'], output, 1320, 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS')
         summary['owner'] = load('mouse665-windows-owner-native.py', source_tree).verify(output / 'owner', package, source_tree, binding, execution)
         summary['ownerContinuityVerified'] = True
+        command('account-upgrade', [sys.executable, tools / 'mouse665-windows-account-upgrade.py', '--executable', executable,
+                         '--package', package, '--source-tree', source_tree, '--source', options.source, '--run', options.run,
+                         '--attempt', options.attempt, '--output', output / 'upgrades/account56'], output, 1200,
+                         'MOUSE_665_WINDOWS_ACCOUNT_UPGRADE_PASS')
+        summary['accountUpgrade'] = load('mouse665-windows-account-upgrade.py', source_tree).verify(
+            output / 'upgrades/account56', package, source_tree, binding, execution)
+        summary['actualSignedIn56UpgradeVerified'] = True
         need(identity(executable) == installed, 'installed executable changed during native phases')
         windows = load('mouse665-windows-retained.py', source_tree)
         summary['authenticode'] = {'installer': windows.authenticode(package, env),

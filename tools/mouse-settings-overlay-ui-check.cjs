@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),assert=require('node:assert/strict');
 const rendererPlatform=process.env.MOUSE_UI_PLATFORM||'darwin';assert.ok(['darwin','win32'].includes(rendererPlatform),'unsupported renderer fixture platform');
 const root=path.resolve(__dirname,'../desktop/mouse'),output=path.resolve(process.env.MOUSE_SETTINGS_UI_OUTPUT||'mouse-settings-overlay-ui-evidence');
-const fixtureVersion=process.env.MOUSE_UI_VERSION||'6.0.61';assert.ok(['6.0.61','6.0.62','6.0.63','6.0.64'].includes(fixtureVersion),'unsupported settings fixture version');
+const fixtureVersion=process.env.MOUSE_UI_VERSION||'6.0.61';assert.ok(['6.0.61','6.0.62','6.0.63','6.0.64','6.0.65'].includes(fixtureVersion),'unsupported settings fixture version');
 const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
 const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8'),begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;assert.ok(begin>=0&&end>begin);const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript');
 const fixture='window.__mouseSettingsFixturePlatform='+JSON.stringify(rendererPlatform)+';\nwindow.__mouseSettingsFixtureVersion='+JSON.stringify(fixtureVersion)+';\n'+base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};").replace("if (typeof key === 'string' && /^on[A-Z]/.test(key))", "if (['port','onPort','onPortVideo','openPort','homeShare','onHomeShare'].includes(key)) return undefined; if (typeof key === 'string' && /^on[A-Z]/.test(key))")+String.raw`

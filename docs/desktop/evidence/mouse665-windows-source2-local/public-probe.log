@@ -1,0 +1,8 @@
+test_exact_capability_from_pinned_issuer_is_required (test_public_probe65.PersistentReadinessTests.test_exact_capability_from_pinned_issuer_is_required) ... ok
+test_old_invalid_or_forged_service_cannot_pass (test_public_probe65.PersistentReadinessTests.test_old_invalid_or_forged_service_cannot_pass) ... ok
+test_retained_non65_probe_does_not_require_new_capability (test_public_probe65.PersistentReadinessTests.test_retained_non65_probe_does_not_require_new_capability) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK

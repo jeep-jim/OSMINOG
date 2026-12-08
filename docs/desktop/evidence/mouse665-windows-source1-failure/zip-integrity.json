@@ -1,0 +1,112 @@
+{
+  "artifactId": 16135142272,
+  "zip": {
+    "size": 1087432,
+    "sha256": "0e1764deb5d40c6ad40586917a9b8984df6407e96127b6677f8faf53f53719be"
+  },
+  "allCRCVerified": true,
+  "members": [
+    {
+      "path": "room-tabs/room-tabs-dark-grid.png",
+      "size": 106097,
+      "sha256": "4501521e36144f9496790a4d4dd971907336e007bfe0fe8e32905a216b7a9e9e",
+      "crc32": "bf8f603c"
+    },
+    {
+      "path": "room-tabs/room-tabs-dark-list.png",
+      "size": 91951,
+      "sha256": "19d9f7010553eda161a68ab65a30600aa814332fb917660bef024f1b2aa135e4",
+      "crc32": "0809459a"
+    },
+    {
+      "path": "room-tabs/room-tabs-dark.png",
+      "size": 106097,
+      "sha256": "4501521e36144f9496790a4d4dd971907336e007bfe0fe8e32905a216b7a9e9e",
+      "crc32": "bf8f603c"
+    },
+    {
+      "path": "room-tabs/progress.json",
+      "size": 117563,
+      "sha256": "83cc5caa1b09d188068d20612f659bb54b1f1a776dc4aca3d590decf0dc2a352",
+      "crc32": "a55be154"
+    },
+    {
+      "path": "room-tabs/room-tabs-empty.png",
+      "size": 53576,
+      "sha256": "32ea26db26e555c6d11c53d1c9043021d5053f7f175064c531c2226c7a2b08ef",
+      "crc32": "2fb5206a"
+    },
+    {
+      "path": "room-tabs/room-tabs-hundred-classic.png",
+      "size": 30319,
+      "sha256": "095aab694afd87439415bc77db693c0aaa33e8ab3d985313430cfd7e04401686",
+      "crc32": "a321c775"
+    },
+    {
+      "path": "room-tabs/room-tabs-light-grid.png",
+      "size": 100948,
+      "sha256": "7b28a070898b719f9b5574fbcc8864924844c583e00027f7a7d9a80c70a21b67",
+      "crc32": "0fe7e9ae"
+    },
+    {
+      "path": "room-tabs/room-tabs-light-list.png",
+      "size": 86315,
+      "sha256": "fa3d67bcb26e41b6de9ea9303d3ae5dc7ed163c3caf0c110ecca4c2bcc164c1b",
+      "crc32": "0cd3f681"
+    },
+    {
+      "path": "room-tabs/room-tabs-light.png",
+      "size": 100948,
+      "sha256": "7b28a070898b719f9b5574fbcc8864924844c583e00027f7a7d9a80c70a21b67",
+      "crc32": "0fe7e9ae"
+    },
+    {
+      "path": "room-tabs/room-tabs-scroll-dark-bottom.png",
+      "size": 114473,
+      "sha256": "500b4c4e56d45936725539ad0f17b8f8bb272a61279500280554aa6202ae6fe0",
+      "crc32": "f37602c8"
+    },
+    {
+      "path": "room-tabs/room-tabs-scroll-dark-top.png",
+      "size": 112632,
+      "sha256": "12437d5e3f65cef54c55640bd7d9b920f7c024f4d34714e6f8f6d3b962406687",
+      "crc32": "a20bd70b"
+    },
+    {
+      "path": "room-tabs/room-tabs-scroll-light-bottom.png",
+      "size": 110729,
+      "sha256": "9df37bc056fc56b1d9d0c0bd2a9d30973f6c16253932ec9f77437d960d51894e",
+      "crc32": "bf28bbd0"
+    },
+    {
+      "path": "room-tabs/room-tabs-scroll-light-top.png",
+      "size": 108817,
+      "sha256": "a7782251910d7a1bc90907f3cef3b99d88da548c3828fd6b79feb530c4a3a0d5",
+      "crc32": "380ee9b3"
+    },
+    {
+      "path": "room-tabs/summary.json",
+      "size": 118958,
+      "sha256": "9d67cda06a4d27326e9e02494849ce491a902d81ad220947492c4bf5f44edb1c",
+      "crc32": "b1eba601"
+    },
+    {
+      "path": "room-tabs.log",
+      "size": 27,
+      "sha256": "c8e2844d36970efc04522218b73e9584ad6889933fed072216875df9fc769f78",
+      "crc32": "0e7690bf"
+    },
+    {
+      "path": "ui.log",
+      "size": 830,
+      "sha256": "809d97d3e1fdaa0dc35e48d4b519f2a8f0bc17681fa34443530bfe44bd47c6de",
+      "crc32": "9225963e"
+    },
+    {
+      "path": "windows-renderer.json",
+      "size": 45985,
+      "sha256": "f8ccb97ec4f6111a3dc9f39ec7f55bcd50e0165abef0fb90ef13ac7645b5b9f1",
+      "crc32": "f911bac9"
+    }
+  ]
+}

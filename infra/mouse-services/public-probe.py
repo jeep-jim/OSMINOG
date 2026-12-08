@@ -13,6 +13,20 @@ from pathlib import Path
 PIN = 'MCowBQYDK2VwAyEAO8rQW1FjIamh9U92KeX5nofRoxyyFtr8SgzUs9K4GxA='
 
 
+def error_details(error):
+    """Keep bounded causes for these fixed, anonymous public probe requests."""
+    cause = error.reason if isinstance(error, urllib.error.URLError) else error
+    details = {'type': type(cause).__name__, 'message': str(cause)[:320]}
+    for name in ('errno', 'verify_code'):
+        value = getattr(cause, name, None)
+        if isinstance(value, int):
+            details[name] = value
+    verify_message = getattr(cause, 'verify_message', None)
+    if isinstance(verify_message, str):
+        details['verify_message'] = verify_message[:320]
+    return {'error': type(error).__name__, 'cause': details}
+
+
 def stun():
     result = {'host': 'mouse.black', 'port': 3478, 'transport': 'udp', 'ok': False}
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
@@ -41,7 +55,7 @@ def stun():
                 result.update(ok=True, responseBytes=len(response), attempts=attempt + 1)
                 return result
             except (OSError, AssertionError, struct.error) as error:
-                result['error'] = type(error).__name__
+                result.update(error_details(error))
     return result
 
 
@@ -52,7 +66,7 @@ def get(endpoint):
     except urllib.error.HTTPError as error:
         response = error
     except (OSError, urllib.error.URLError) as error:
-        return {'ok': False, 'error': type(error).__name__}, None
+        return {'ok': False, **error_details(error)}, None
     with response:
         raw = response.read(8193)
         status = response.status
@@ -69,21 +83,42 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--require-ready', action='store_true')
+    parser.add_argument('--require-connections', action='store_true')
+    parser.add_argument('--require-avatars', action='store_true')
+    parser.add_argument('--require-persistent-device-sessions', action='store_true')
     args = parser.parse_args()
     website, _ = get('/')
     identity, info = get('/v1/accounts/info')
     identity['ok'] = identity.get('status') == 200 and isinstance(info, dict) and info.get('serverPublicKey') == PIN
     identity['pinnedIssuerMatches'] = identity['ok']
+    identity['connectionRequestsReady'] = (identity['ok'] and info.get('connectionRequests') ==
+                                          {'version': 1, 'purposes': ['files', 'screen']})
+    identity['avatarPresetsReady'] = identity['ok'] and info.get('avatarPresets') == 1
+    persistent_version = info.get('persistentDeviceSessions') if isinstance(info, dict) else None
+    identity['persistentDeviceSessionsVersion'] = persistent_version if type(persistent_version) is int else None
+    identity['persistentDeviceSessionsReady'] = identity['ok'] and type(persistent_version) is int and persistent_version == 1
     broker, error = get('/v1/rooms')
     broker['ok'] = broker.get('status') == 404 and isinstance(error, dict) and error.get('error', {}).get('code') == 'NOT_FOUND'
     result = {'schema': 1, 'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
               'website': website, 'identity': identity, 'broker': broker, 'stun': stun(),
+              'connectionRequestsRequired': args.require_connections,
+              'avatarPresetsRequired': args.require_avatars,
+              'persistentDeviceSessionsRequired': args.require_persistent_device_sessions,
               'accountsCreated': 0, 'transferRoomsCreated': 0, 'filesUploaded': 0}
-    result['ready'] = all(result[name].get('ok') for name in ['website', 'identity', 'broker', 'stun'])
+    result['ready'] = (all(result[name].get('ok') for name in ['website', 'identity', 'broker', 'stun'])
+                       and (not args.require_connections or identity['connectionRequestsReady'])
+                       and (not args.require_avatars or identity['avatarPresetsReady'])
+                       and (not args.require_persistent_device_sessions or identity['persistentDeviceSessionsReady']))
     args.output.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
     if args.require_ready and not result['ready']:
         raise SystemExit('Mouse HTTPS/STUN public readiness is incomplete.')
+    if args.require_connections and not identity['connectionRequestsReady']:
+        raise SystemExit('Mouse ID request protocol is not available from the pinned public issuer.')
+    if args.require_avatars and not identity['avatarPresetsReady']:
+        raise SystemExit('Mouse avatar presets are not available from the pinned public issuer.')
+    if args.require_persistent_device_sessions and not identity['persistentDeviceSessionsReady']:
+        raise SystemExit('Mouse persistent device sessions are not available from the pinned public issuer.')
 
 
 if __name__ == '__main__':

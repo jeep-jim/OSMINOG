@@ -15,7 +15,7 @@ const CURRENT_SEARCH_CATALOG=Object.freeze([
  ['baidu','Baidu · 百度'],['naver','Naver · 네이버'],['seznam','Seznam'],['coccoc','Cốc Cốc'],
  ['ecosia','Ecosia'],['brave','Brave Search'],['yahoo','Yahoo'],['yahoo-jp','Yahoo! JAPAN']
 ].map(([id,name])=>Object.freeze({id,name})));
-const isCurrentSearchOwner=scope=>scope?.platform==='win32'&&scope?.version==='6.0.64';
+const isCurrentSearchOwner=scope=>scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
 function searchOwnerScope(app,platform){
  assert.equal(typeof app?.getVersion,'function','Search proof needs its installed app owner');
  const version=app.getVersion();assert.ok(typeof platform==='string'&&platform&&typeof version==='string'&&version,'Search native owner identity is required');return{platform,version};
@@ -24,7 +24,7 @@ function searchOwnerScope(app,platform){
 // contract; the renderer must match it before any current picker DOM is read.
 function searchPickerReadback(ownerScope){
  if(!ownerScope||typeof ownerScope.platform!=='string'||!ownerScope.platform||typeof ownerScope.version!=='string'||!ownerScope.version)throw Error('Search native owner identity is required');
- const current=ownerScope.platform==='win32'&&ownerScope.version==='6.0.64',renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
+ const current=ownerScope.platform==='win32'&&['6.0.64','6.0.65'].includes(ownerScope.version),renderer={platform:globalThis.MouseNative?.platform,version:globalThis.MouseNative?.version};
  if(current&&(renderer.platform!==ownerScope.platform||renderer.version!==ownerScope.version))throw Error('Current search renderer does not match its installed owner');
  const dialog=document.querySelector('#start-search-engine-dialog'),options=[...document.querySelectorAll('#start-search-engine-dialog [data-search-engine]')];
  const value={values:options.map(e=>e.dataset.searchEngine),focused:document.activeElement?.dataset.searchEngine};
@@ -34,7 +34,7 @@ function searchPickerReadback(ownerScope){
 function assertSearchPicker(value,ownerScope,service){
  assert.ok(ownerScope&&typeof ownerScope.platform==='string'&&ownerScope.platform&&typeof ownerScope.version==='string'&&ownerScope.version,'Search native owner identity is required');
  if(isCurrentSearchOwner(ownerScope)){
-  assert.deepEqual(value.renderer,{platform:'win32',version:'6.0.64'});
+  assert.deepEqual(value.renderer,{platform:ownerScope.platform,version:ownerScope.version});
   assert.deepEqual(value.values,CURRENT_SEARCH_CATALOG.map(row=>row.id),'The current installed picker has the exact ordered twelve providers');
   assert.deepEqual(service.engines,CURRENT_SEARCH_CATALOG.map(row=>({...row})),'The real search service exposes the same independently specified catalog');
   assert.equal(value.dialogCount,1);assert.equal(value.open,true);assert.equal(value.listRole,'listbox');assert.ok(CURRENT_SEARCH_CATALOG.some(row=>row.id===service.engine));assert.equal(typeof service.private,'boolean');
@@ -132,7 +132,7 @@ module.exports=async({app,win,browser,store,privateMode,startService,libraryServ
   await click('.pane .home-search-engine');await until(()=>js('document.querySelector("#start-search-engine-dialog").open'),'engine dropdown opens from native click');
   const state=await js('('+searchPickerReadback.toString()+')('+JSON.stringify(ownerScope)+')'),service=await searchState();
   assertSearchPicker(state,ownerScope,service);
-  if(isCurrentSearchOwner(ownerScope))(facts.currentWindows64Pickers??=[]).push({owner:ownerScope,...state,service});
+  if(isCurrentSearchOwner(ownerScope))(facts[ownerScope.version==='6.0.65'?'currentWindows65Pickers':'currentWindows64Pickers']??=[]).push({owner:ownerScope,...state,service});
   const moves=(state.values.indexOf(engine)-state.values.indexOf(state.focused)+state.values.length)%state.values.length;
   for(let i=0;i<moves;i++)await key('ArrowDown');
   await until(()=>js(`document.activeElement.dataset.searchEngine===${JSON.stringify(engine)}`),'native ArrowDown focus reaches the selected engine');

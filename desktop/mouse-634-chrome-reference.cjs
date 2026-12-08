@@ -4,7 +4,8 @@ const assert=require('node:assert/strict');
 // Passive DOM measurements only. Historical bars share a relative-height
 // gradient; current Windows64 default bars face opposite workspace edges.
 function chromeGradientReference(offsets,scope=null){
- const workspaceEdges=scope?.platform==='win32'&&scope?.version==='6.0.64';
+ const workspaceEdges=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
+ if(scope?.platform==='win32'&&scope.version==='6.0.65'&&(globalThis.MouseNative?.platform!==scope.platform||globalThis.MouseNative?.version!==scope.version))throw Error('Current Windows65 chrome renderer does not match its native owner');
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
  const header=document.querySelector('.toolbar'),footer=document.querySelector('#statusbar');
  const surface=node=>{const style=getComputedStyle(node);return{bounds:rect(node),background:style.backgroundColor,backgroundImage:style.backgroundImage,backdropFilter:style.backdropFilter,opacity:style.opacity};};
@@ -29,7 +30,7 @@ function chromeGradientReference(offsets,scope=null){
   }
   if(chosen)references.push(chosen);
  }
- return{contract:workspaceEdges?'windows64-default-workspace-edges':'toolbar-gradient',...(workspaceEdges?{scope:{platform:scope.platform,version:scope.version},theme:MouseTest.model.theme,domTheme:document.documentElement.dataset.theme}:{}),header:top,footer:bottom,references};
+ return{contract:workspaceEdges?(scope.version==='6.0.65'?'windows65-default-workspace-edges':'windows64-default-workspace-edges'):'toolbar-gradient',...(workspaceEdges?{scope:{platform:scope.platform,version:scope.version},...(scope.version==='6.0.65'?{renderer:{platform:MouseNative.platform,version:MouseNative.version}}:{}),theme:MouseTest.model.theme,domTheme:document.documentElement.dataset.theme}:{}),header:top,footer:bottom,references};
 }
 function assertWindows64DefaultChrome(header,footer,theme){
  assert.ok(['light','dark'].includes(theme),'A measured light/dark chrome theme is required');
@@ -40,11 +41,11 @@ function assertWindows64DefaultChrome(header,footer,theme){
  for(const row of [header,footer]){assert.equal(row.background,'rgb('+base+')');assert.equal(row.backdropFilter,'none');assert.equal(row.opacity,'1');}
 }
 function assertChromeReference(reference,offsets,scope=null){
- const workspaceEdges=scope?.platform==='win32'&&scope?.version==='6.0.64';
- assert.equal(reference.contract,workspaceEdges?'windows64-default-workspace-edges':'toolbar-gradient');const a=reference.header,b=reference.footer;
+ const workspaceEdges=scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);
+ assert.equal(reference.contract,workspaceEdges?(scope.version==='6.0.65'?'windows65-default-workspace-edges':'windows64-default-workspace-edges'):'toolbar-gradient');const a=reference.header,b=reference.footer;
  for(const row of [a,b]){assert.ok(row.bounds.width>200&&row.bounds.height>0);assert.equal(row.opacity,'1');}
  if(workspaceEdges){
-  assert.deepEqual(reference.scope,{platform:'win32',version:'6.0.64'});assert.equal(reference.domTheme,reference.theme);assertWindows64DefaultChrome(a,b,reference.theme);
+  assert.deepEqual(reference.scope,{platform:scope.platform,version:scope.version});if(scope.version==='6.0.65')assert.deepEqual(reference.renderer,reference.scope);assert.equal(reference.domTheme,reference.theme);assertWindows64DefaultChrome(a,b,reference.theme);
   assert.ok(a.bounds.height>2&&b.bounds.height>2);assert.ok(Array.isArray(a.occluders));
   for(const row of a.occluders){assert.equal(row.selector,'.mouse-tab-flow');const r=row.bounds;assert.ok(r&&['x','y','width','height','right','bottom'].every(key=>Number.isFinite(r[key]))&&r.width>0&&r.height>0);assert.equal(r.right,r.x+r.width);assert.equal(r.bottom,r.y+r.height);}
  }else{assert.match(a.backgroundImage,/^linear-gradient\(/);assert.equal(a.backgroundImage,b.backgroundImage);assert.equal(a.background,b.background);assert.equal(a.backdropFilter,b.backdropFilter);}
@@ -66,7 +67,7 @@ function reusePreModalChromeReference(before,current,modal,offsets,scope=null){
  // while requiring the underlying chrome geometry and CSS to stay identical.
  assert.deepEqual(modal,{open:true,hidden:false,phase:'open'},'A pre-modal footer reference is used only for the fully open Nora');
  assertChromeReference(before,offsets,scope);
- if(scope?.platform==='win32'&&scope?.version==='6.0.64')for(const key of ['contract','scope','theme','domTheme'])assert.deepEqual(current[key],before[key],'Nora retains the current chrome '+key);
+ if(scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version))for(const key of ['contract','scope','theme','domTheme',...(scope.version==='6.0.65'?['renderer']:[])])assert.deepEqual(current[key],before[key],'Nora retains the current chrome '+key);
  for(const name of ['header','footer'])assert.deepEqual(current[name],before[name],'Nora retains the measured underlying '+name);
  for(const row of before.references){
   assert.ok(Number.isInteger(row.pixelX)&&row.pixelX>=0&&Number.isInteger(row.pixelY)&&row.pixelY>=0,'The pre-modal reference has actual PNG coordinates');

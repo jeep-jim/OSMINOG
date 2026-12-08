@@ -142,7 +142,7 @@ def validate_inputs(proof):
     select = proof.get('selectAll', {})
     need(select.get('source') == 'User32' and select.get('posted') is True and select.get('pid') == pid
          and select.get('selection') == {'focused': True, 'start': 0, 'end': 8, 'length': 8}
-         and any(e.get('type') == 'keyDown' and e.get('code') == 'KeyA' and e.get('control') is True
+         and any(e.get('type') == 'keyDown' and (e.get('code') == 'KeyA' or e.get('key') in ('a', 'A')) and e.get('control') is True
                  and all(e.get(k) is False for k in ('meta', 'alt', 'shift')) for e in select.get('nativeEvents', [])), 'native select-all missing')
     points = proof.get('points', [])
     need(len(points) == 5 and [r.get('posted') for r in points] == [True, True, None, True, None], 'native canvas point sequence differs')

@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "base": "c559c8a12870801652be307e06ae60392c96e02f",
+  "runtimeInputs": {
+    ".github/workflows/mouse-windows-ui65.yml": {
+      "size": 15890,
+      "sha256": "d051a3379f89f99a5cbbabd8fe4f977d9d6c777711bc929d541a183ba1c6cf30",
+      "gitBlob": "b258b56102f534ed95ace3dced7fd90226d1bdc8"
+    },
+    "desktop/mouse-625-search-smoke.cjs": {
+      "size": 29304,
+      "sha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2",
+      "gitBlob": "8b3d4f2ed8c0abf1ca2f10f178ad4e84ba40041c"
+    },
+    "desktop/mouse-632-controls-smoke.cjs": {
+      "size": 8224,
+      "sha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750",
+      "gitBlob": "9b414200ce9a6123deecea5677d167cc5214b71d"
+    },
+    "desktop/mouse-633-context-smoke.cjs": {
+      "size": 20059,
+      "sha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12",
+      "gitBlob": "ff3bd1b56072339caf8cca3add33002523f9ea1b"
+    },
+    "desktop/mouse-634-chrome-reference.cjs": {
+      "size": 8747,
+      "sha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1",
+      "gitBlob": "cfc48b46835f8005ee2320dda90bf03045eda640"
+    },
+    "desktop/mouse-635-layout-smoke.cjs": {
+      "size": 16260,
+      "sha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd",
+      "gitBlob": "eb6c154755824493b7a7764e0d2042523757352c"
+    },
+    "desktop/mouse-635-library-smoke.cjs": {
+      "size": 26233,
+      "sha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1",
+      "gitBlob": "384ce4fe55e73e822eadcfee664ce86997d0094a"
+    },
+    "desktop/mouse-637-library-actions-smoke.cjs": {
+      "size": 34272,
+      "sha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e",
+      "gitBlob": "a671a899c727e2255e3c7efd761335937a771514"
+    },
+    "desktop/mouse-637-update-ui-smoke.cjs": {
+      "size": 18387,
+      "sha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce",
+      "gitBlob": "73764c307f23cf5786e3102c46c25ed3fb687736"
+    },
+    "desktop/mouse-665-windows-input-typing-smoke.cjs": {
+      "size": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec",
+      "gitBlob": "286c0589be5524bfc110c4e49bed3dd247536ec2"
+    },
+    "desktop/mouse-665-windows-retained-643-polish-smoke.cjs": {
+      "size": 40514,
+      "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363",
+      "gitBlob": "42a23bfef81fbbe7eb3689e18bc934631306e889"
+    },
+    "infra/mouse-services/public-probe.py": {
+      "size": 6621,
+      "sha256": "20da3dd3d0dacf1c77d5cfb68c8baa7ebc1fa515868061492da47addd11ed989",
+      "gitBlob": "23158d37775afb40552ef758e83a1cd425731a12"
+    },
+    "infra/mouse-services/test_public_probe65.py": {
+      "size": 3616,
+      "sha256": "35e72a25826d2ec3ae6a3bed434414b7ebe90255862e88f9c37da80f534cbdf0",
+      "gitBlob": "1ea914ccefbd021d971b31be9143c7ca9c652d55"
+    },
+    "tools/mouse-settings-overlay-ui-check.cjs": {
+      "size": 55266,
+      "sha256": "2309c73f4f9657e5fd05a05bddee5765ea85a61d0701e638c04f538585eb112f",
+      "gitBlob": "54a24401ca146bba9e32e795d75e11f345193e4a"
+    },
+    "tools/mouse665-windows-account-upgrade-evidence.py": {
+      "size": 27007,
+      "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+      "gitBlob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8"
+    },
+    "tools/mouse665-windows-account-upgrade.cjs": {
+      "size": 27258,
+      "sha256": "8e46b9a8b6f88870ec51977748d8b64edba7b5926b9fa3074e21e35e0ce05814",
+      "gitBlob": "a0c8b7f465f7df233b9f04011cc605e52439d1ac"
+    },
+    "tools/mouse665-windows-account-upgrade.py": {
+      "size": 17626,
+      "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+      "gitBlob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22"
+    },
+    "tools/mouse665-windows-capture-evidence.py": {
+      "size": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+      "gitBlob": "67ef59ab8107fe5ca87cd03b6d3e0048ebd5c6ec"
+    },
+    "tools/mouse665-windows-common.py": {
+      "size": 20188,
+      "sha256": "c924a404ec97b17c9552f8239e4c9c0e25828f7c3428bc1936bbc902ba905744",
+      "gitBlob": "11d1bdef2873b6e0061c269203a6b362ce229c27"
+    },
+    "tools/mouse665-windows-native.py": {
+      "size": 28454,
+      "sha256": "42e78fc8a67bc53b9d4fce033e8a0b2d444ba37fef5cb31d0dbec181d1303d45",
+      "gitBlob": "348d54ace9a83607cd4c5b45b7c422b43074c468"
+    },
+    "tools/mouse665-windows-notebook-evidence.py": {
+      "size": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+      "gitBlob": "bdef39dd20d163cdd40da3a40f15a08aecf108f7"
+    },
+    "tools/mouse665-windows-retained-643-polish-acceptance.py": {
+      "size": 48446,
+      "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8",
+      "gitBlob": "2f69b2ee8b3f3528ef4e1ebc9cdc1ea41fa8a1f4"
+    },
+    "tools/mouse665-windows-verify.py": {
+      "size": 7233,
+      "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460",
+      "gitBlob": "a831384d24682b85c06f9c028d58442a0e912482"
+    },
+    "tools/test_mouse665_windows_account_upgrade.py": {
+      "size": 25664,
+      "sha256": "8ec5b75d6305575a223f8b38ec8eff526d3fc7d4a08773cb8ed48cb52b4a012f",
+      "gitBlob": "24a956c9f71015550bdee58b47c634850bbb0be9"
+    },
+    "tools/test_mouse665_windows_input_observations.py": {
+      "size": 27905,
+      "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a",
+      "gitBlob": "ad547f7c15a46d52c49f5a830a844dcf2e568b78"
+    },
+    "tools/test_mouse665_windows_native_contracts.py": {
+      "size": 71286,
+      "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d",
+      "gitBlob": "872fe8730598f35a26673f6836621fb5c03f6f61"
+    },
+    "tools/test_mouse665_windows_renderer_evidence.py": {
+      "size": 8875,
+      "sha256": "435248baa926a7d101e03db047efbe8e542d7813697713210382f4b889b6b0c8",
+      "gitBlob": "296e7558902f5a07874c288d0003ba46d00e61bb"
+    },
+    "tools/test_mouse665_windows_retained_dispatch.py": {
+      "size": 95728,
+      "sha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37",
+      "gitBlob": "755ad548c48c1b8f96c7f39503d511d4df37a793"
+    }
+  },
+  "rawProofs": {
+    "input-observations.log": {
+      "size": 1647,
+      "sha256": "67216668b2673e058501b0e89a603596588079d7e429dd43c6a09d1811fd2f18"
+    },
+    "native-contracts.log": {
+      "size": 4317,
+      "sha256": "d737712ffa1c911800f8e0b481d0939935d63e6a962c742dbe5fd66f63e472e8"
+    },
+    "node-final-command.json": {
+      "size": 1600,
+      "sha256": "57c0d898c1a8b5687c6e45db635f37cf020fd47767ae785f59c7f50bd0e1e6ee"
+    },
+    "node-final.log": {
+      "size": 78223,
+      "sha256": "914d57f7cd746d4b91d9c743565c6b95ec4a46eef75494036d7d35703b8bb455"
+    },
+    "public-probe.log": {
+      "size": 576,
+      "sha256": "4da77ac2e377504539c27933d750c2692bf5788d02ef392263e39c04bf3056d4"
+    },
+    "readers.log": {
+      "size": 37609,
+      "sha256": "daf328b5eb7aef7b71aa21b2e67f138dc1026c7d34eae6f4295a8f7ac4bf7013"
+    },
+    "renderer-refusals.log": {
+      "size": 1766,
+      "sha256": "56ac0e32f59795ca59421b9d19edd8599a80c098f90f2bc653e48716cb6c5df0"
+    },
+    "retained-deltas.json": {
+      "size": 2901,
+      "sha256": "0a99d5a469019f37dda5d85b175c4533213b5c3e56e2f43515f18d6cf02dae2f"
+    },
+    "retained-dispatch.log": {
+      "size": 7634,
+      "sha256": "43e1fb8e6651360854646faa17bc3fd9f7a96dc97c4356bf70140ebd6a1f057b"
+    },
+    "reviewed-deltas.json": {
+      "size": 2675,
+      "sha256": "8f2a214320cced0aabb5106ed93141d6ca9cd27f0ebbeaa5be56d85ce3abc8ff"
+    },
+    "signed56-cleanup-negative.log": {
+      "size": 2280,
+      "sha256": "f87b40b64d36a489edefd4299d86bbc67b5b8152c9709ab65f5de74a87aaefcb"
+    },
+    "signed56-focused.log": {
+      "size": 4191,
+      "sha256": "b51ab488f91bb9d9b6ebc2f734027238a2c51b00b12cda25833110c87f8399f1"
+    }
+  },
+  "results": [
+    {
+      "command": "python -B -m unittest discover -s tools -p 'test_mouse665_windows*.py' -v",
+      "tests": 182,
+      "passed": 182,
+      "stage": "after signed56/public/settings; before archived input and paint patches",
+      "log": "readers.log"
+    },
+    {
+      "command": "python -B -m unittest discover -s tools -p 'test_mouse665_windows_input_observations.py' -v",
+      "tests": 6,
+      "passed": 6,
+      "stage": "after exact archived input candidate",
+      "log": "input-observations.log"
+    },
+    {
+      "command": "python -B -m unittest discover -s tools -p 'test_mouse665_windows_native_contracts.py' -v",
+      "tests": 20,
+      "passed": 20,
+      "stage": "after exact archived paint candidate",
+      "log": "native-contracts.log"
+    },
+    {
+      "command": "python -B -m unittest discover -s infra/mouse-services -p 'test_public_probe65.py' -v",
+      "tests": 3,
+      "passed": 3,
+      "log": "public-probe.log"
+    },
+    {
+      "command": "python -B -m unittest discover -s tools -p 'test_mouse665_windows_retained_dispatch.py' -v",
+      "tests": 1,
+      "passed": 1,
+      "groups": 8,
+      "negativeCounterexamples": 17,
+      "negativeCases": 105,
+      "log": "retained-dispatch.log"
+    },
+    {
+      "command": "node --test mouse-641-appearance.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs",
+      "cwd": "desktop",
+      "exitCode": 0,
+      "elapsedMs": 28220,
+      "log": "node-final.log",
+      "priorExtractionError": "A first extraction matched multiple node --test workflow commands and asserted before any test child started.",
+      "tests": 688,
+      "passed": 686,
+      "skipped": 2,
+      "failed": 0
+    }
+  ],
+  "negativeControl": {
+    "base": "ca4053854d4083a3b7dfab40275f342a88cb995e",
+    "driver": "tools/mouse665-windows-account-upgrade.py",
+    "expectedFailures": 2,
+    "observedFailures": 2,
+    "log": "signed56-cleanup-negative.log"
+  },
+  "nativeWindowsExecuted": false,
+  "localChromiumExecuted": false,
+  "publications": [],
+  "additionalReviewedSource": "3a309c15bce642e8bb6ee45dd378a294cc421c99",
+  "commandFailures": [
+    {
+      "command": "git fetch origin <full preparation SHA> dba63695",
+      "result": "remote cannot resolve abbreviated main ref; no ref mutation; repeated with full dba63695cab906b55791d31710f3b3baa420d005 succeeded"
+    },
+    {
+      "command": "extract one node --test command from workflow",
+      "result": "A first extraction matched multiple node --test workflow commands and asserted before any test child started."
+    }
+  ]
+}

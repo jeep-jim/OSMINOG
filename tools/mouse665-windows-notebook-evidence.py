@@ -342,7 +342,7 @@ def validate_typing(value, pid, page_id, wc_id, shell_inputs, geometry):
             need(all(event.get('trusted') is True and event.get('matches') is True and event.get('focused') is True
                      and all(event.get(key) is False for key in ('isComposing', 'meta', 'control', 'alt', 'shift'))
                      for event in events), 'typing event is not trusted unmodified input in the exact field')
-            need(all(event.get('key') == character and event.get('code') == ('Space' if character == ' ' else 'Key' + character.upper())
+            need(all(event.get('key') == character and event.get('code') in ('', 'Space' if character == ' ' else 'Key' + character.upper())
                      for event in (events[0], events[3]))
                  and all(event.get('data') == character and event.get('inputType') == 'insertText' for event in (events[1], events[2]))
                  and events[0].get('value') == events[1].get('value') == previous_raw

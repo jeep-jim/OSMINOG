@@ -1,0 +1,69 @@
+{
+  "source": "3a309c15bce642e8bb6ee45dd378a294cc421c99",
+  "parent": "ff96e4b0c0acbdae0ef73ab4f27eb15785970731",
+  "files": [
+    {
+      "path": "desktop/mouse-625-search-smoke.cjs",
+      "beforeSha256": "a091c28ba765ed24c1277d6b62c6324f0dd1ac7b8bba60aefc3135078060d337",
+      "afterSha256": "feae168ccbb4ee36b73d2c98b7ceaddc5fcce43177d6b7ce0f2876fa2d935be2",
+      "afterBytes": 29304,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "beforeSha256": "b7ab31a5a79cb41631982ec15a2a36c4204bf50a6a262449ada1b8f202ce0d8d",
+      "afterSha256": "6370f72329bfc1b9449fe0b2c19e1da1a8c9a5a3296d4ecdafae530df2fad750",
+      "afterBytes": 8224,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-633-context-smoke.cjs",
+      "beforeSha256": "0764c2a2624b31077e741bf90c31063b8fc5a1e3ead23bb4baa6e64bc90922b4",
+      "afterSha256": "717fc26f356c1d7b972cf05a911420930b3bce5fcbe14ba0cd4fbf5b3911dd12",
+      "afterBytes": 20059,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-634-chrome-reference.cjs",
+      "beforeSha256": "ef59e06396b43873755739062cd79211ef132e4a0e4a36871631a9718e102096",
+      "afterSha256": "4fe2f5f1669eb71719c70cd23c9da8010e2be6be0a865b93d2eb23642e127ca1",
+      "afterBytes": 8747,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-635-layout-smoke.cjs",
+      "beforeSha256": "4a269a75e4783e8b40016e07c1bce97cf7c1ebbe86dfe5e6e62181e8fea8f973",
+      "afterSha256": "d95b76d26a4ca8cbc68c0ea0990b99a9226fa860c56653778759616ab9269bdd",
+      "afterBytes": 16260,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-635-library-smoke.cjs",
+      "beforeSha256": "285413f4df7be0378b413e4939ce0aa0e44e72dabf45ad6bc2f040a540834024",
+      "afterSha256": "2f53678a5024cbba9c65382db302cdea37cc8f2c89d2b58141c4c83ac749bfb1",
+      "afterBytes": 26233,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-637-library-actions-smoke.cjs",
+      "beforeSha256": "c15232948f85dd10962beacddc3dacf0954d2b6ca801b8fbf8e94cf98ae2faca",
+      "afterSha256": "3d2ffcce1230a9fdad551e1d9ac42bf3490fad911e89113409b5a37cf23d8d7e",
+      "afterBytes": 34272,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "desktop/mouse-637-update-ui-smoke.cjs",
+      "beforeSha256": "5519e79f5ec92c1139f57ce95d0e9d425958a478ce5e5687019eeea89895b380",
+      "afterSha256": "ba7919da582d997f9f0c2bfa9fcc63f0ba137bf9f7f857f547debe779eb398ce",
+      "afterBytes": 18387,
+      "exactParentAndSourceMatch": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_dispatch.py",
+      "beforeSha256": null,
+      "afterSha256": "db7ec0393903710cb3a5a160c551c627468adbb18f3e401b08e9d48f643add37",
+      "afterBytes": 95728,
+      "exactParentAndSourceMatch": true
+    }
+  ]
+}

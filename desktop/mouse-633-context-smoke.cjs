@@ -8,7 +8,7 @@ const FILE='mouse-633-context-menu.json',MARKER='MOUSE_633_NATIVE_CONTEXT_MENU_P
 const GRID=['1','2-x','2-y','3','4','6','8','9','12'].map(name=>'mouse-context-layout-'+name);
 const clone=value=>structuredClone(value);
 function menuItemReadback(item){return{id:item.id||'',label:item.label||'',type:item.type,enabled:item.enabled,visible:item.visible,role:item.role||'',...(item.type==='checkbox'?{checked:item.checked}:{})};}
-function currentWindows64(scope){return scope?.platform==='win32'&&scope?.version==='6.0.64';}
+function currentWindows64(scope){return scope?.platform==='win32'&&['6.0.64','6.0.65'].includes(scope?.version);}
 function contextControls(browser,wc,scope){if(currentWindows64(scope))return require('./mouse-664-windows-retained-menu-contract.cjs').contextControls(browser,wc);return{muted:wc.isAudioMuted(),adBlock:browser.mouseAdBlockExceptions.effective(wc.getURL(),browser.mouseAdBlockEnabled())};}
 function assertGuestMenu(items,controls,scope){
  if(currentWindows64(scope))return require('./mouse-664-windows-retained-menu-contract.cjs').assertGuestMenu(items,controls);

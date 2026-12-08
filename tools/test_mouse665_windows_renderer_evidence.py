@@ -21,6 +21,25 @@ BINDING = {'sha': 'a'*40, 'runId': '123', 'attempt': '1'}
 
 
 class WindowsRendererEvidenceTest(unittest.TestCase):
+    def test_actual_settings_entry_accepts_the65_runner_version_and_preserves_old_guards(self):
+        # Execute the exact shipped admission statement, before Chromium exists.
+        # Source1 reached this entry from the65 runner and rejected6.0.65.
+        program = r'''
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const file=fs.readFileSync('tools/mouse-settings-overlay-ui-check.cjs','utf8');
+const start=file.indexOf('const fixtureVersion='),end=file.indexOf('\n',start);
+assert.ok(start>=0&&end>start);
+const entry=file.slice(start,end)+'\nfixtureVersion';
+for(const version of ['6.0.61','6.0.62','6.0.63','6.0.64','6.0.65'])
+ assert.equal(vm.runInNewContext(entry,{assert,process:{env:{MOUSE_UI_VERSION:version}}}),version);
+assert.equal(vm.runInNewContext(entry,{assert,process:{env:{}}}),'6.0.61');
+for(const version of ['6.0.60','6.0.66','6.0.650','win32',''])
+ if(version)assert.throws(()=>vm.runInNewContext(entry,{assert,process:{env:{MOUSE_UI_VERSION:version}}}),/unsupported settings fixture version/);
+'''
+        result = subprocess.run(['node', '-'], input=program, text=True, capture_output=True,
+                                cwd=Path(__file__).resolve().parents[1], timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.directory = Path(self.temp.name)

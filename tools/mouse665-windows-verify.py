@@ -34,10 +34,13 @@ def verify_candidate(directory, tree, source, run, attempt):
          and value.get('platform') == 'win32' and value.get('arch') == 'x64' and value.get('package') == candidate
          and value.get('sourceFiles') == C.fingerprints(tree), 'exact Windows candidate source/run/package inventory differs')
     need((directory / SUMS).read_text(encoding='utf-8') == candidate['sha256'] + '  ' + candidate['name'] + '\n', 'exact installer checksum required')
-    need(value.get('actualInstalled') is True and value.get('actual56Upgrade') is True and value.get('ownerContinuityVerified') is True and value.get('publicChannelDownloadVerified') is False
+    need(value.get('actualInstalled') is True and value.get('actual56Upgrade') is True and value.get('ownerContinuityVerified') is True
+         and value.get('actualSignedIn56UpgradeVerified') is True and value.get('publicChannelDownloadVerified') is False
          and value.get('freshPublisherInstallVerified') is False and value.get('physicalUserDeviceVerified') is False,
          'source candidate acceptance scope differs')
-    for name, relative in [('nativeProof', 'mouse65-native/summary.json'), ('upgradeProof', 'mouse65-native/upgrades/windows56/upgrade-acceptance.json'), ('ownerProof', 'mouse65-native/owner/owner-summary.json')]:
+    for name, relative in [('nativeProof', 'mouse65-native/summary.json'), ('upgradeProof', 'mouse65-native/upgrades/windows56/upgrade-acceptance.json'),
+                           ('ownerProof', 'mouse65-native/owner/owner-summary.json'),
+                           ('accountUpgradeProof', 'mouse65-native/upgrades/account56/account-upgrade-acceptance.json')]:
         row = value.get(name, {})
         need(set(row) == {'path', 'sha256', 'size'} and row['path'] == relative and type(row['size']) is int and 0 < row['size'] <= 32*1024**2
              and re.fullmatch('[a-f0-9]{64}', row.get('sha256', '')), 'exact native/production upgrade receipt identity missing')
@@ -60,7 +63,8 @@ def seal(directory, native, tree, source, run, attempt):
              'nativeProof': proof(native / 'summary.json', 'mouse65-native/summary.json'),
              'upgradeProof': proof(native / 'upgrades/windows56/upgrade-acceptance.json', 'mouse65-native/upgrades/windows56/upgrade-acceptance.json'),
              'ownerProof': proof(native / 'owner/owner-summary.json', 'mouse65-native/owner/owner-summary.json'),
-             'ownerContinuityVerified': True,
+             'accountUpgradeProof': proof(native / 'upgrades/account56/account-upgrade-acceptance.json', 'mouse65-native/upgrades/account56/account-upgrade-acceptance.json'),
+             'ownerContinuityVerified': True, 'actualSignedIn56UpgradeVerified': True,
              'signing': 'authenticode' if signed else 'unsigned', 'authenticode': signed, 'actualInstalled': True, 'actual56Upgrade': True,
              'publicChannelDownloadVerified': False, 'freshPublisherInstallVerified': False, 'physicalUserDeviceVerified': False}
     C.write(directory / MANIFEST, value)
@@ -87,7 +91,8 @@ def main():
             C.load('mouse665-windows-native.py', args.source_tree).verify(root, Path(args.directory) / C.PACKAGE, Path(args.source_tree), args.source, args.run, args.attempt)
             need(value['nativeProof'] == proof(root / 'summary.json', 'mouse65-native/summary.json')
                  and value['upgradeProof'] == proof(root / 'upgrades/windows56/upgrade-acceptance.json', 'mouse65-native/upgrades/windows56/upgrade-acceptance.json')
-                 and value['ownerProof'] == proof(root / 'owner/owner-summary.json', 'mouse65-native/owner/owner-summary.json'),
+                 and value['ownerProof'] == proof(root / 'owner/owner-summary.json', 'mouse65-native/owner/owner-summary.json')
+                 and value['accountUpgradeProof'] == proof(root / 'upgrades/account56/account-upgrade-acceptance.json', 'mouse65-native/upgrades/account56/account-upgrade-acceptance.json'),
                  'candidate and original native proof hashes differ')
     print('MOUSE_665_WINDOWS_CANDIDATE_BYTES_BOUND' if args.command == 'seal' else 'MOUSE_665_WINDOWS_CANDIDATE_EVIDENCE_PASS', flush=True)
 
