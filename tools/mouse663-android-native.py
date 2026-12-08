@@ -1026,16 +1026,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apks', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--diagnostic-stop-after-glass-motion', action='store_true',
-                        help='Run the original setup and first four gates only; never produce native acceptance')
+    diagnostic = parser.add_mutually_exclusive_group()
+    diagnostic.add_argument('--diagnostic-stop-after-glass-motion', action='store_true',
+                            help='Run the original setup and first four gates only; never produce native acceptance')
+    diagnostic.add_argument('--diagnostic-stop-after-previews', action='store_true',
+                            help='Run setup, welcome, avatars, chrome, viewport and previews only; never produce native acceptance')
     parser.add_argument('--diagnostic-app-source',
                         help='Exact source commit of the unchanged APKs used by a diagnostic run')
     args = parser.parse_args()
-    if args.diagnostic_stop_after_glass_motion:
+    if args.diagnostic_stop_after_glass_motion or args.diagnostic_stop_after_previews:
         if not re.fullmatch(r'[a-f0-9]{40}', args.diagnostic_app_source or ''):
-            parser.error('--diagnostic-stop-after-glass-motion requires an exact --diagnostic-app-source')
+            option = '--diagnostic-stop-after-glass-motion' if args.diagnostic_stop_after_glass_motion else '--diagnostic-stop-after-previews'
+            parser.error(option + ' requires an exact --diagnostic-app-source')
     elif args.diagnostic_app_source is not None:
-        parser.error('--diagnostic-app-source requires --diagnostic-stop-after-glass-motion')
+        parser.error('--diagnostic-app-source requires one diagnostic mode')
     args.output.mkdir(parents=True, exist_ok=True)
     all_apks = list(args.apks.rglob('*.apk'))
     application = [p for p in all_apks if p.name == 'app-debug.apk']
@@ -1050,6 +1054,11 @@ def main():
         receipt.update(schema='mouse-home63-renderer-diagnostic/v1', diagnosticOnly=True,
                        nativeSuiteComplete=False, diagnosticPassed=False,
                        diagnosticStopAfter='glass-motion63', appSource=args.diagnostic_app_source,
+                       instrumentationApkSha256=hashlib.sha256(tests[0].read_bytes()).hexdigest())
+    elif args.diagnostic_stop_after_previews:
+        receipt.update(schema='mouse-home63-functional-diagnostic/v1', diagnosticOnly=True,
+                       nativeSuiteComplete=False, diagnosticPassed=False, fullAcceptance=False,
+                       diagnosticStopAfter='previews63', appSource=args.diagnostic_app_source,
                        instrumentationApkSha256=hashlib.sha256(tests[0].read_bytes()).hexdigest())
     failures = []
     environment = None
@@ -1532,6 +1541,16 @@ def main():
         if not gate('chrome', chrome_tests):
             receipt['failedStages'] = failures
             raise AssertionError('Native Chrome gate failed before remaining required groups')
+        if getattr(args, 'diagnostic_stop_after_previews', False):
+            # Independent functional fixtures use the unchanged installed APKs,
+            # their original tests and raw readers. Preserve both results even
+            # if viewport fails; this partial run never becomes source acceptance.
+            gate('viewport63', viewport63_tests)
+            gate('previews63', previews63_tests)
+            receipt['failedStages'] = failures
+            receipt['diagnosticPassed'] = not failures
+            assert not failures, 'Functional diagnostic gates failed: ' + ', '.join(failures)
+            raise RendererDiagnosticComplete()
         # The new release cannot inherit a pass without exercising every new
         # installed63 behavior. Fail early while preserving the original21
         # independent retained groups on a complete successful run.

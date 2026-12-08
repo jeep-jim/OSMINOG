@@ -22,7 +22,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        renderer: [swangle, lavapipe]
+        include:
+          - renderer: lavapipe-vulkan
+            emulator_gpu: lavapipe
+          - renderer: host-mesa
+            emulator_gpu: host
+          - renderer: functional-swangle
+            emulator_gpu: swangle
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -96,6 +102,44 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Start an owned X11 display for host Mesa
+        if: matrix.renderer == 'host-mesa'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import json, os, shutil, subprocess, time
+          from pathlib import Path
+          output = Path(os.environ['RUNNER_TEMP']) / 'renderer-probe'
+          assert shutil.which('Xvfb') and shutil.which('xdpyinfo'), 'Host Mesa requires the runner Xvfb tools'
+          assert not Path('/tmp/.X99-lock').exists() and not Path('/tmp/.X11-unix/X99').exists(), 'Diagnostic X11 display is already owned'
+          with (output / 'xvfb.log').open('w') as log:
+              process = subprocess.Popen(['Xvfb', ':99', '-screen', '0', '1280x1024x24', '-nolisten', 'tcp', '-noreset'],
+                                         stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+          try:
+              deadline = time.monotonic() + 10
+              while time.monotonic() < deadline:
+                  assert process.poll() is None, 'Owned Xvfb exited before readiness'
+                  probe = subprocess.run(['xdpyinfo', '-display', ':99'], capture_output=True, text=True, timeout=2)
+                  if probe.returncode == 0:
+                      (output / 'xvfb-display.txt').write_text(probe.stdout)
+                      break
+                  time.sleep(.25)
+              else:
+                  raise AssertionError('Owned Xvfb did not become ready within 10 seconds')
+              fields = Path('/proc/' + str(process.pid) + '/stat').read_text().rsplit(')', 1)[1].split()
+              (output / 'xvfb-owner.json').write_text(json.dumps({'pid': process.pid, 'startTicks': int(fields[19])}) + '\n')
+              with Path(os.environ['GITHUB_ENV']).open('a') as env:
+                  env.write('DISPLAY=:99\nLIBGL_ALWAYS_SOFTWARE=1\nGALLIUM_DRIVER=llvmpipe\n')
+          except BaseException:
+              process.terminate()
+              try:
+                  process.wait(timeout=5)
+              except subprocess.TimeoutExpired:
+                  process.kill()
+                  process.wait()
+              raise
+          PY
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 36
@@ -106,8 +150,24 @@ jobs:
           avd-name: mouse-home60-source
           force-avd-creation: true
           emulator-boot-timeout: 240
-          emulator-options: -no-window -no-snapshot -wipe-data -gpu ${{ matrix.renderer }} -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -no-snapshot -wipe-data -gpu ${{ matrix.emulator_gpu }} -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: python3 -B tools/home63-renderer-probe.py --apks "$RUNNER_TEMP/source24-test-apks" --output "$RUNNER_TEMP/renderer-probe" --renderer ${{ matrix.renderer }}
+      - name: Stop only the owned X11 display
+        if: always() && matrix.renderer == 'host-mesa'
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          import json, os, signal
+          from pathlib import Path
+          state = Path(os.environ['RUNNER_TEMP']) / 'renderer-probe/xvfb-owner.json'
+          if state.is_file():
+              owned = json.loads(state.read_text())
+              process = Path('/proc') / str(owned['pid'])
+              if process.is_dir():
+                  fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
+                  assert (process / 'comm').read_text().strip() == 'Xvfb' and int(fields[19]) == owned['startTicks'], 'Owned Xvfb identity changed'
+                  os.kill(owned['pid'], signal.SIGTERM)
+          PY
       - name: Preserve diagnostic-only raw evidence and CPU observations
         if: always()
         uses: actions/upload-artifact@v4
