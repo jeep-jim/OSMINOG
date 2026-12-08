@@ -1,5 +1,20 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## Текущая точка: новый полный producer запущен 08.12.2026,22:32 KRAT
+
+Дополнение по фактическому API: ARM64 job147577677677 завершился FAILURE на step9 «Resolve unchanged Gradle dependencies before compilation»; completed_at этого шага —08.12.2026,15:39:36UTC. Это отказ до C++ compile. Исходная причина пока не установлена; оригинальный stdout разбирается. Полного успешного producer нет.
+
+Exact source `3b395a2060c548f64067047fb5135da01d83e23f`, tree `aa4fbeb4a2d8309ab5a89844279987d86c343549`, parent8fc. [Run48094723294/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48094723294) создан15:32:03UTC, фактический status in_progress. Identity job147577608854 SUCCESS: фактический общий BuildID `20261208153208`. Original stdout3019B, SHA256 `6cb25003c7696ca5b5e0c06f7356ce24e89c09d72543d5c020037d1750e6333c`. Успешный полный результат producer ещё не получен. Branch `mouse/android63-gecko-production` прочитан обратно на3b395a20. Ровно5 changed paths подтверждены; все8 прежних recipe files, исходный Gecko/patch, -j1/deadline10800s,16GiB swap, package и release gates сохранены.
+
+Новый workflow94534B SHA256 `a20f7b828b5c0d02979c4a3caad7a14de889319d6c28d8e196e33b774852a0ae` запускает compile штатным background step и сохраняет максимум26 bounded diagnostic checkpoints на ABI. После точного wait требуется фактический success outcome и неизменённая проверка оригинального phase JSON/exit0/argv/deadline. Helper17211B SHA256 `1a3d915a0383f55661aff108dd7a6c2870d4332430f969eab87552f08833753e` читает phase bytes однократно через bounded NOFOLLOW, передаёт их неизменённому producer.phases в immutable PhaseSnapshot и проверяет стабильность повторным чтением. Checkpoints не доказывают native PASS или memory peak; максимум90 uploads не меняет receiver limit100.
+
+Actual canary `aedad6260c4983217d69bfcd7b78b5eb1eaeafbf`: [helper48093185009/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48093185009) SUCCESS,15 tests/0.311s/OK. [Parser48093184718/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48093184718): все5 jobs SKIPPED, steps[], runner null, artifacts0. CI receipt6760B SHA256 `50410e647b6072cefa3006ce5e6d4fadbea45c2a8cc23e81f95884592796bef5`. Отдельный ранее выполненный acbe overlap/exit23 canary описан ниже. Проверочный trigger не вошёл в production; дополнительные canary workflows не перенесены.
+
+Одноразовый переход к постоянной group `mouse-gecko-production-observed-${{ github.ref }}` оставляет cancel-in-progress:true для дальнейших запусков новой группы. Старые8fc ARM64/ARMv7 ещё Compile по API15:32:18UTC; их сохраняют отдельно для диагностики, а не как входы3b. Старый8fc x86 уже terminalFAIL/lost runner; underlying cause неизвестна. Source/run/attempt/BuildID и все5 jobs нового cohort должны совпадать, иначе engine pin не создаётся.
+
+Среда после недоступности15:08–15:19UTC восстановлена. Exact producer/app d74/publisher7a checkouts и frozen release helpers проверены; recovery receipt7978B SHA256 `4a1c92e42fb7bb87088c3f53f59bcec5348f4744a07d158b87c2c2db4c371702`. Авторизованный следующий путь прежний: успешный whole producer → actual engine pin вd74 → все24 native группы → подпись exact APK → реальный signed662→663 с сохранением данных → mouse.black. Полный native/sign/upgrade/publish пока PENDING. Подробный текущий recipe/task — [в exact3b](https://github.com/jeep-jim/OSMINOG/blob/3b395a2060c548f64067047fb5135da01d83e23f/desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md). История отказов ниже сохранена без изменения.
+
+
 ## Текущая точка: 08.12.2026, 22:09 KRAT / 15:09 UTC
 
 Поручение прежнее: завершить Android6.0.63/code663 и публикацию mouse.black. Она уже разрешена; повторное согласование не требуется. Mac/Windows/AvtoCena вне этой задачи. Ни готовый APK63, ни полный24 native PASS, ни подпись/signed662→663/публикация пока не получены.

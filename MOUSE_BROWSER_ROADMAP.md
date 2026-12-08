@@ -16,7 +16,7 @@ Windows65: объединение исправлений; native PENDING. [Сб�
 
 62/code662 опубликован; [audit/история](docs/desktop/evidence/mouse662-final-publication.json). Mac61/Win56/Linux42/TV1.0.1 сохранены.
 
-63: меню c10 — 4 viewport PASS; app d74 / publisher 7a331664, pin BLOCKED. Producer 8fc/[48068502867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48068502867): x86 FAIL/lost runner, ARM compile на15:08UTC; BuildID20261208132221. Canary acbe: overlap/exit23 подтверждены. Среда OFFLINE15:08UTC. Full24/signed662→663/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
+63: меню c10 — 4 viewport PASS. Producer 3b395a20/[48094723294/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48094723294): ARM64 dependencies FAIL, причина неизвестна. Helper 15/15 PASS; checkpoints. Среда восстановлена. App d74/publisher7a, pin BLOCKED; full24/signed662→663/publish PENDING. [Продолжение](docs/desktop/2026-12-08-android63-continuation.md).
 
 ## Предыдущий опубликованный релиз60
 
