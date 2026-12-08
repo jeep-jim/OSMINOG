@@ -1,0 +1,10 @@
+. "$MOUSE_GECKO_RECIPE/common.mozconfig"
+case "$MOUSE_GECKO_ABI" in
+    armeabi-v7a) mouse_target=arm-linux-androideabi ;;
+    arm64-v8a) mouse_target=aarch64-linux-android ;;
+    x86_64) mouse_target=x86_64-linux-android ;;
+    *) exit 1 ;;
+esac
+test -z "${MOZ_ARTIFACT_BUILDS-}${USE_ARTIFACT-}${MOZ_ANDROID_FAT_AAR_ARCHITECTURES-}${MOZ_ARTIFACT_FILE-}" || exit 1
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-mouse-production-$MOUSE_GECKO_ABI
+ac_add_options --target="$mouse_target"

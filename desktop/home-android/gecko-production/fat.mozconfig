@@ -1,0 +1,14 @@
+. "$MOUSE_GECKO_RECIPE/common.mozconfig"
+test "$MOUSE_GECKO_ABI" = fat || exit 1
+: "${MOZ_ARTIFACT_FILE:?Owned matching ARMv7 seed ZIP required}"
+: "${MOZ_ANDROID_FAT_AAR_ARMEABI_V7A:?Owned ARMv7 ZIP required}"
+: "${MOZ_ANDROID_FAT_AAR_ARM64_V8A:?Owned ARM64 ZIP required}"
+: "${MOZ_ANDROID_FAT_AAR_X86_64:?Owned x86_64 ZIP required}"
+test "$MOZ_ARTIFACT_FILE" = "$MOZ_ANDROID_FAT_AAR_ARMEABI_V7A" || exit 1
+test -f "$MOZ_ARTIFACT_FILE" && test -f "$MOZ_ANDROID_FAT_AAR_ARM64_V8A" && test -f "$MOZ_ANDROID_FAT_AAR_X86_64" || exit 1
+export MOZ_ANDROID_FAT_AAR_ARCHITECTURES=armeabi-v7a,arm64-v8a,x86_64
+export BUILD_BACKENDS=FasterMake,RecursiveMake
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-mouse-production-fat
+ac_add_options --target=arm-linux-androideabi
+ac_add_options --enable-artifact-builds
+ac_add_options --disable-compile-environment

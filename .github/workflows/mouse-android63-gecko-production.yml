@@ -1,0 +1,462 @@
+name: Mouse Android63 whole Gecko production candidate
+'on':
+  push:
+    branches:
+    - mouse/android63-gecko-production
+    paths:
+    - .github/workflows/mouse-android63-gecko-production.yml
+    - desktop/home-android/gecko-production/**
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: mouse-gecko-production-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  identity:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-gecko-production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      build_id: ${{ steps.value.outputs.build_id }}
+    steps:
+    - id: value
+      name: Choose one actual new UTC BuildID for every ABI
+      run: |-
+        python3 - <<'PY_ID'
+        import datetime,json,os
+        value=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
+        assert value != '20261118180411'
+        with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+            output.write('build_id='+value+'\n')
+        print(json.dumps({'buildId':value,'recipeCommit':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'clock':'UTC','referenceBuildIdReused':False}))
+        PY_ID
+  native_armv7:
+    needs:
+    - identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PYTHONUNBUFFERED: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      MOUSE_GECKO_ABI: armeabi-v7a
+      MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
+    outputs:
+      manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      target_sha: ${{ steps.verify.outputs.target_sha }}
+    steps:
+    - name: Check out the exact candidate recipe
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        sparse-checkout: desktop/home-android/gecko-production
+    - name: Initialize owned paths
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_PATHS'
+        import os
+        from pathlib import Path
+        temp=Path(os.environ['RUNNER_TEMP'])
+        paths={'MOZBUILD_STATE_PATH':temp/'mouse-gecko-production-state',
+               'MOUSE_GECKO_SOURCE':temp/'mouse-gecko-production-source',
+               'MOUSE_GECKO_EVIDENCE':temp/'mouse-gecko-production-evidence',
+               'MOUSE_GECKO_OUTPUT':temp/'mouse-gecko-production-output',
+               'MOUSE_GECKO_INPUTS':temp/'mouse-gecko-production-inputs'}
+        with open(os.environ['GITHUB_ENV'],'a') as output:
+            for key,path in paths.items():
+                value=str(path)
+                assert path.is_absolute() and '\n' not in value and '\r' not in value
+                output.write(f'{key}={value}\n')
+        PY_PATHS
+    - name: Verify identity, inputs and measured resources
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py preflight
+    - name: Fetch exact Gecko source and apply the three-line patch
+      timeout-minutes: 25
+      run: python3 desktop/home-android/gecko-production/produce.py checkout
+    - name: Bootstrap the pinned toolchain
+      timeout-minutes: 35
+      run: python3 desktop/home-android/gecko-production/produce.py bootstrap
+    - name: Configure the explicit candidate policy
+      timeout-minutes: 15
+      run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Resolve unchanged Gradle dependencies before compilation
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Preserve dependency and source observations before long work
+      if: always()
+      timeout-minutes: 5
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-prebuild-armeabi-v7a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Compile the whole native GeckoView with j2
+      timeout-minutes: 180
+      run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Complete upstream stage-package and stripping
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py stage
+    - name: Publish the whole upstream-shaped Maven component locally
+      timeout-minutes: 31
+      run: python3 desktop/home-android/gecko-production/produce.py publish
+    - name: Verify all original Maven and AAR bytes
+      timeout-minutes: 12
+      run: python3 desktop/home-android/gecko-production/produce.py verify
+      id: verify
+    - name: Collect available final observations
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py collect
+      if: always()
+    - name: Upload source and packaging evidence
+      if: always()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-abi-evidence-armeabi-v7a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Upload complete verified output
+      id: upload
+      if: success()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-abi-armeabi-v7a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-output
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14
+  native_arm64:
+    needs:
+    - identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PYTHONUNBUFFERED: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      MOUSE_GECKO_ABI: arm64-v8a
+      MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
+    outputs:
+      manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      target_sha: ${{ steps.verify.outputs.target_sha }}
+    steps:
+    - name: Check out the exact candidate recipe
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        sparse-checkout: desktop/home-android/gecko-production
+    - name: Initialize owned paths
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_PATHS'
+        import os
+        from pathlib import Path
+        temp=Path(os.environ['RUNNER_TEMP'])
+        paths={'MOZBUILD_STATE_PATH':temp/'mouse-gecko-production-state',
+               'MOUSE_GECKO_SOURCE':temp/'mouse-gecko-production-source',
+               'MOUSE_GECKO_EVIDENCE':temp/'mouse-gecko-production-evidence',
+               'MOUSE_GECKO_OUTPUT':temp/'mouse-gecko-production-output',
+               'MOUSE_GECKO_INPUTS':temp/'mouse-gecko-production-inputs'}
+        with open(os.environ['GITHUB_ENV'],'a') as output:
+            for key,path in paths.items():
+                value=str(path)
+                assert path.is_absolute() and '\n' not in value and '\r' not in value
+                output.write(f'{key}={value}\n')
+        PY_PATHS
+    - name: Verify identity, inputs and measured resources
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py preflight
+    - name: Fetch exact Gecko source and apply the three-line patch
+      timeout-minutes: 25
+      run: python3 desktop/home-android/gecko-production/produce.py checkout
+    - name: Bootstrap the pinned toolchain
+      timeout-minutes: 35
+      run: python3 desktop/home-android/gecko-production/produce.py bootstrap
+    - name: Configure the explicit candidate policy
+      timeout-minutes: 15
+      run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Resolve unchanged Gradle dependencies before compilation
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Preserve dependency and source observations before long work
+      if: always()
+      timeout-minutes: 5
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-prebuild-arm64-v8a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Compile the whole native GeckoView with j2
+      timeout-minutes: 180
+      run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Complete upstream stage-package and stripping
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py stage
+    - name: Publish the whole upstream-shaped Maven component locally
+      timeout-minutes: 31
+      run: python3 desktop/home-android/gecko-production/produce.py publish
+    - name: Verify all original Maven and AAR bytes
+      timeout-minutes: 12
+      run: python3 desktop/home-android/gecko-production/produce.py verify
+      id: verify
+    - name: Collect available final observations
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py collect
+      if: always()
+    - name: Upload source and packaging evidence
+      if: always()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-abi-evidence-arm64-v8a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Upload complete verified output
+      id: upload
+      if: success()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-abi-arm64-v8a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-output
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14
+  native_x86_64:
+    needs:
+    - identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PYTHONUNBUFFERED: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      MOUSE_GECKO_ABI: x86_64
+      MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
+    outputs:
+      manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      target_sha: ${{ steps.verify.outputs.target_sha }}
+    steps:
+    - name: Check out the exact candidate recipe
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        sparse-checkout: desktop/home-android/gecko-production
+    - name: Initialize owned paths
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_PATHS'
+        import os
+        from pathlib import Path
+        temp=Path(os.environ['RUNNER_TEMP'])
+        paths={'MOZBUILD_STATE_PATH':temp/'mouse-gecko-production-state',
+               'MOUSE_GECKO_SOURCE':temp/'mouse-gecko-production-source',
+               'MOUSE_GECKO_EVIDENCE':temp/'mouse-gecko-production-evidence',
+               'MOUSE_GECKO_OUTPUT':temp/'mouse-gecko-production-output',
+               'MOUSE_GECKO_INPUTS':temp/'mouse-gecko-production-inputs'}
+        with open(os.environ['GITHUB_ENV'],'a') as output:
+            for key,path in paths.items():
+                value=str(path)
+                assert path.is_absolute() and '\n' not in value and '\r' not in value
+                output.write(f'{key}={value}\n')
+        PY_PATHS
+    - name: Verify identity, inputs and measured resources
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py preflight
+    - name: Fetch exact Gecko source and apply the three-line patch
+      timeout-minutes: 25
+      run: python3 desktop/home-android/gecko-production/produce.py checkout
+    - name: Bootstrap the pinned toolchain
+      timeout-minutes: 35
+      run: python3 desktop/home-android/gecko-production/produce.py bootstrap
+    - name: Configure the explicit candidate policy
+      timeout-minutes: 15
+      run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Resolve unchanged Gradle dependencies before compilation
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Preserve dependency and source observations before long work
+      if: always()
+      timeout-minutes: 5
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-prebuild-x86_64-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Compile the whole native GeckoView with j2
+      timeout-minutes: 180
+      run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Complete upstream stage-package and stripping
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py stage
+    - name: Publish the whole upstream-shaped Maven component locally
+      timeout-minutes: 31
+      run: python3 desktop/home-android/gecko-production/produce.py publish
+    - name: Verify all original Maven and AAR bytes
+      timeout-minutes: 12
+      run: python3 desktop/home-android/gecko-production/produce.py verify
+      id: verify
+    - name: Collect available final observations
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py collect
+      if: always()
+    - name: Upload source and packaging evidence
+      if: always()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-abi-evidence-x86_64-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Upload complete verified output
+      id: upload
+      if: success()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-abi-x86_64-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-output
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14
+  package:
+    needs:
+    - identity
+    - native_armv7
+    - native_arm64
+    - native_x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PYTHONUNBUFFERED: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      MOUSE_GECKO_ABI: fat
+      MOUSE_GECKO_BUILD_ID: ${{ needs.identity.outputs.build_id }}
+      MOUSE_INPUT_ARMV7_MANIFEST_SHA: ${{ needs.native_armv7.outputs.manifest_sha }}
+      MOUSE_INPUT_ARMV7_TARGET_SHA: ${{ needs.native_armv7.outputs.target_sha }}
+      MOUSE_INPUT_ARMV7_ARTIFACT_ID: ${{ needs.native_armv7.outputs.artifact_id }}
+      MOUSE_INPUT_ARMV7_ARTIFACT_DIGEST: ${{ needs.native_armv7.outputs.artifact_digest }}
+      MOUSE_INPUT_ARM64_MANIFEST_SHA: ${{ needs.native_arm64.outputs.manifest_sha }}
+      MOUSE_INPUT_ARM64_TARGET_SHA: ${{ needs.native_arm64.outputs.target_sha }}
+      MOUSE_INPUT_ARM64_ARTIFACT_ID: ${{ needs.native_arm64.outputs.artifact_id }}
+      MOUSE_INPUT_ARM64_ARTIFACT_DIGEST: ${{ needs.native_arm64.outputs.artifact_digest }}
+      MOUSE_INPUT_X86_64_MANIFEST_SHA: ${{ needs.native_x86_64.outputs.manifest_sha }}
+      MOUSE_INPUT_X86_64_TARGET_SHA: ${{ needs.native_x86_64.outputs.target_sha }}
+      MOUSE_INPUT_X86_64_ARTIFACT_ID: ${{ needs.native_x86_64.outputs.artifact_id }}
+      MOUSE_INPUT_X86_64_ARTIFACT_DIGEST: ${{ needs.native_x86_64.outputs.artifact_digest }}
+    outputs:
+      manifest_sha: ${{ steps.verify.outputs.manifest_sha }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+    steps:
+    - name: Check out the exact candidate recipe
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        sparse-checkout: desktop/home-android/gecko-production
+    - name: Initialize owned paths
+      timeout-minutes: 1
+      run: |-
+        python3 - <<'PY_PATHS'
+        import os
+        from pathlib import Path
+        temp=Path(os.environ['RUNNER_TEMP'])
+        paths={'MOZBUILD_STATE_PATH':temp/'mouse-gecko-production-state',
+               'MOUSE_GECKO_SOURCE':temp/'mouse-gecko-production-source',
+               'MOUSE_GECKO_EVIDENCE':temp/'mouse-gecko-production-evidence',
+               'MOUSE_GECKO_OUTPUT':temp/'mouse-gecko-production-output',
+               'MOUSE_GECKO_INPUTS':temp/'mouse-gecko-production-inputs'}
+        with open(os.environ['GITHUB_ENV'],'a') as output:
+            for key,path in paths.items():
+                value=str(path)
+                assert path.is_absolute() and '\n' not in value and '\r' not in value
+                output.write(f'{key}={value}\n')
+        PY_PATHS
+    - name: Download verified armeabi-v7a source output
+      uses: actions/download-artifact@v4
+      with:
+        name: mouse-gecko161-rgba-abi-armeabi-v7a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-inputs/armeabi-v7a
+    - name: Download verified arm64-v8a source output
+      uses: actions/download-artifact@v4
+      with:
+        name: mouse-gecko161-rgba-abi-arm64-v8a-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-inputs/arm64-v8a
+    - name: Download verified x86_64 source output
+      uses: actions/download-artifact@v4
+      with:
+        name: mouse-gecko161-rgba-abi-x86_64-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-inputs/x86_64
+    - name: Verify identity, inputs and measured resources
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py preflight
+    - name: Fetch exact Gecko source and apply the three-line patch
+      timeout-minutes: 25
+      run: python3 desktop/home-android/gecko-production/produce.py checkout
+    - name: Bootstrap the pinned toolchain
+      timeout-minutes: 35
+      run: python3 desktop/home-android/gecko-production/produce.py bootstrap
+    - name: Configure the explicit candidate policy
+      timeout-minutes: 15
+      run: python3 desktop/home-android/gecko-production/produce.py configure
+    - name: Resolve unchanged Gradle dependencies before compilation
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py dependencies
+    - name: Preserve dependency and source observations before long work
+      if: always()
+      timeout-minutes: 5
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-prebuild-package-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Build source packaging with all three owned inputs
+      timeout-minutes: 35
+      run: python3 desktop/home-android/gecko-production/produce.py build
+    - name: Complete upstream stage-package and stripping
+      timeout-minutes: 16
+      run: python3 desktop/home-android/gecko-production/produce.py stage
+    - name: Publish the complete custom candidate locally
+      timeout-minutes: 31
+      run: python3 desktop/home-android/gecko-production/produce.py publish
+    - name: Verify all original Maven and AAR bytes
+      timeout-minutes: 12
+      run: python3 desktop/home-android/gecko-production/produce.py verify
+      id: verify
+    - name: Collect available final observations
+      timeout-minutes: 5
+      run: python3 desktop/home-android/gecko-production/produce.py collect
+      if: always()
+    - name: Upload source and packaging evidence
+      if: always()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-production-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-evidence
+        if-no-files-found: error
+        retention-days: 14
+    - name: Upload complete verified output
+      id: upload
+      if: success()
+      timeout-minutes: 10
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-gecko161-rgba-production-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-gecko-production-output
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14

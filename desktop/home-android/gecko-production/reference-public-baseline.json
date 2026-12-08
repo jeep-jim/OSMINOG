@@ -1,0 +1,220 @@
+{
+  "appConstants": {
+    "BUILT_BY_MOZILLA": {
+      "sourceLine": 29,
+      "status": "literal",
+      "value": false
+    },
+    "DEBUG": {
+      "sourceLine": 101,
+      "status": "literal",
+      "value": false
+    },
+    "IS_ESR": {
+      "sourceLine": 18,
+      "status": "literal",
+      "value": false
+    },
+    "MOZILLA_OFFICIAL": {
+      "sourceLine": 25,
+      "status": "literal",
+      "value": true
+    },
+    "MOZ_ALLOW_ADDON_SIDELOAD": {
+      "sourceLine": 119,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_APP_VERSION": {
+      "sourceLine": 134,
+      "status": "literal",
+      "value": "161.0"
+    },
+    "MOZ_BUILDID": {
+      "sourceLine": 138,
+      "status": "literal",
+      "value": "20261118180411"
+    },
+    "MOZ_BUILD_APP": {
+      "sourceLine": 139,
+      "status": "literal",
+      "value": "mobile/android"
+    },
+    "MOZ_CODE_COVERAGE": {
+      "sourceLine": 170,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_CRASHREPORTER": {
+      "sourceLine": 89,
+      "status": "literal",
+      "value": true
+    },
+    "MOZ_OFFICIAL_BRANDING": {
+      "sourceLine": 27,
+      "status": "literal",
+      "value": true
+    },
+    "MOZ_REQUIRE_SIGNING": {
+      "sourceLine": 113,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_SANDBOX": {
+      "sourceLine": 40,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_UNSIGNED_APP_SCOPE": {
+      "sourceLine": 115,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_UNSIGNED_SYSTEM_SCOPE": {
+      "sourceLine": 117,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_UPDATE_CHANNEL": {
+      "sourceLine": 142,
+      "status": "literal",
+      "value": "release"
+    },
+    "MOZ_WEBEXT_WEBIDL_ENABLED": {
+      "sourceLine": 121,
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_WEBRTC": {
+      "sourceLine": 49,
+      "status": "literal",
+      "value": true
+    },
+    "NIGHTLY_BUILD": {
+      "sourceLine": 12,
+      "status": "literal",
+      "value": false
+    },
+    "RELEASE_OR_BETA": {
+      "sourceLine": 14,
+      "status": "literal",
+      "value": true
+    }
+  },
+  "buildConfig": {
+    "DEBUG": {
+      "status": "nonliteral_or_unrecognized"
+    },
+    "DEBUG_BUILD": {
+      "status": "literal",
+      "value": false
+    },
+    "GRE_MILESTONE": {
+      "status": "literal",
+      "value": "161.0"
+    },
+    "MIN_SDK_VERSION": {
+      "status": "literal",
+      "value": 26
+    },
+    "MOZILLA_OFFICIAL": {
+      "status": "literal",
+      "value": true
+    },
+    "MOZILLA_VERSION": {
+      "status": "literal",
+      "value": "161.0"
+    },
+    "MOZ_ANDROID_CONTENT_SERVICE_COUNT": {
+      "status": "literal",
+      "value": 40
+    },
+    "MOZ_APP_BUILDID": {
+      "status": "literal",
+      "value": "20261118180411"
+    },
+    "MOZ_APP_ID": {
+      "status": "literal",
+      "value": "{aa3c5121-dab2-40e2-81ca-7ea25febc110}"
+    },
+    "MOZ_APP_VERSION": {
+      "status": "literal",
+      "value": "161.0"
+    },
+    "MOZ_CODE_COVERAGE": {
+      "status": "literal",
+      "value": false
+    },
+    "MOZ_CRASHREPORTER": {
+      "status": "literal",
+      "value": true
+    },
+    "MOZ_UPDATE_CHANNEL": {
+      "status": "literal",
+      "value": "release"
+    },
+    "NIGHTLY_BUILD": {
+      "status": "literal",
+      "value": false
+    },
+    "RELEASE_OR_BETA": {
+      "status": "literal",
+      "value": true
+    }
+  },
+  "nativeLibraryNames": {
+    "arm64-v8a": [
+      "libEGL_angle.so",
+      "libGLESv2_angle.so",
+      "libclearkey.so",
+      "libcrashhelper.so",
+      "libcrashtools.so",
+      "libfreebl3.so",
+      "libgkcodecs.so",
+      "liblgpllibs.so",
+      "libmozavcodec.so",
+      "libmozavutil.so",
+      "libmozglue.so",
+      "libnss3.so",
+      "libplugin-container.so",
+      "libsoftokn3.so",
+      "libxul.so"
+    ],
+    "armeabi-v7a": [
+      "libEGL_angle.so",
+      "libGLESv2_angle.so",
+      "libclearkey.so",
+      "libcrashhelper.so",
+      "libcrashtools.so",
+      "libfreebl3.so",
+      "libgkcodecs.so",
+      "liblgpllibs.so",
+      "libmozavcodec.so",
+      "libmozavutil.so",
+      "libmozglue.so",
+      "libnss3.so",
+      "libplugin-container.so",
+      "libsoftokn3.so",
+      "libxul.so"
+    ],
+    "x86_64": [
+      "libEGL_angle.so",
+      "libGLESv2_angle.so",
+      "libclearkey.so",
+      "libcrashhelper.so",
+      "libcrashtools.so",
+      "libfreebl3.so",
+      "libgkcodecs.so",
+      "liblgpllibs.so",
+      "libmozavcodec.so",
+      "libmozavutil.so",
+      "libmozglue.so",
+      "libnss3.so",
+      "libplugin-container.so",
+      "libsoftokn3.so",
+      "libxul.so"
+    ]
+  },
+  "referenceAarSha256": "56523d3b98cf09a127e7ea019c674cf951d85182fd534143d3079b5344be637b",
+  "referenceRunId": 48029769062
+}

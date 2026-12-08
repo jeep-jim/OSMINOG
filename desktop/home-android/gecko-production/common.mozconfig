@@ -1,0 +1,21 @@
+# Candidate policy matched to the verified original public GeckoView AAR.
+# No upstream automation/common mozconfig or service-key file is imported.
+: "${MOUSE_GECKO_BUILD_ID:?One coordinator-selected build date is required}"
+case "$MOUSE_GECKO_BUILD_ID" in ''|*[!0-9]*) exit 1 ;; esac
+test "${#MOUSE_GECKO_BUILD_ID}" -eq 14 || exit 1
+test "$MOUSE_GECKO_BUILD_ID" != 20261118180411 || exit 1
+export MOZ_BUILD_DATE="$MOUSE_GECKO_BUILD_ID"
+export MOZILLA_OFFICIAL=1
+# Exact Android release common.override policy; preserves the shipping AAR.
+export MOZ_REQUIRE_SIGNING=
+ac_add_options --enable-project=mobile/android
+ac_add_options --enable-update-channel=release
+ac_add_options --enable-official-branding
+ac_add_options --disable-debug
+ac_add_options --disable-android-debuggable
+ac_add_options --enable-crashreporter
+ac_add_options --num-content-services=40
+# This describes the upstream BASE only. The separate producer manifest binds
+# the local three-line patch; the custom GAV/new BuildID identify new bytes.
+export MOZ_SOURCE_REPO=https://github.com/mozilla-firefox/firefox
+export MOZ_SOURCE_CHANGESET=9c70d5d48c866afc2e581d6b7ff6de98a1371d99

@@ -1,0 +1,653 @@
+#!/usr/bin/env python3
+"""Owned three-ABI whole-source candidate producer; no app/release acceptance."""
+import argparse
+import datetime
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import selectors
+import shlex
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+import zipfile
+
+sys.dont_write_bytecode = True
+GECKO_COMMIT = "9c70d5d48c866afc2e581d6b7ff6de98a1371d99"
+GECKO_TREE = "2fb72f4dc9e429ee2d51f5879021cf6555a60291"
+PATCH_SHA = "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5"
+ORIGINAL_SHA = "00aca29746d96c2bd0d2fd34d32f14dd6c231b78773935f168481d2dd246f072"
+FIXED_SHA = "f8dbd4a2d212a67f6eea2aec52e5f499df2fcbbbec95f2ef9e3025a24e5cbcc2"
+REFERENCE_SHA = "56523d3b98cf09a127e7ea019c674cf951d85182fd534143d3079b5344be637b"
+HEADER = "gfx/2d/HelpersSkia.h"
+RECIPE = Path(__file__).resolve().parent
+MIB = 1024**2
+MIN_FREE, MIN_RAM = 30 * 1024**3, 12 * 1024**3
+TARGETS = {
+    "armeabi-v7a": ("arm-linux-androideabi", 1, 40, "native_armv7", "ARMV7"),
+    "arm64-v8a": ("aarch64-linux-android", 2, 183, "native_arm64", "ARM64"),
+    "x86_64": ("x86_64-linux-android", 2, 62, "native_x86_64", "X86_64"),
+}
+ABIS = sorted(TARGETS)
+
+
+def require(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def abi():
+    value = os.environ.get("MOUSE_GECKO_ABI")
+    require(value in (*TARGETS, "fat"), "Invalid production ABI")
+    return value
+
+
+def build_id():
+    value = os.environ.get("MOUSE_GECKO_BUILD_ID", "")
+    require(re.fullmatch(r"[0-9]{14}", value) and value != "20261118180411", "New common BuildID required")
+    datetime.datetime.strptime(value, "%Y%m%d%H%M%S")
+    return value
+
+
+def identity():
+    require(os.environ.get("CI") == "true" and os.environ.get("GITHUB_ACTIONS") == "true"
+            and os.environ.get("GITHUB_REPOSITORY") == "jeep-jim/OSMINOG"
+            and os.environ.get("GITHUB_REF") == "refs/heads/mouse/android63-gecko-production"
+            and os.environ.get("GITHUB_WORKFLOW_REF", "").startswith(
+                "jeep-jim/OSMINOG/.github/workflows/mouse-android63-gecko-production.yml@"), "Owned producer only")
+    sha, run, attempt = (os.environ.get(k, "") for k in ("GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"))
+    require(re.fullmatch(r"[0-9a-f]{40}", sha) and re.fullmatch(r"[1-9][0-9]*", run)
+            and re.fullmatch(r"[1-9][0-9]*", attempt), "Producer identity missing")
+    expected_job = "package" if abi() == "fat" else TARGETS[abi()][3]
+    require(os.environ.get("GITHUB_JOB") == expected_job, "Wrong job for ABI")
+    return {"recipeCommit": sha, "runId": int(run), "attempt": int(attempt), "job": expected_job,
+            "workflowPath": ".github/workflows/mouse-android63-gecko-production.yml",
+            "upstreamCommit": GECKO_COMMIT, "upstreamTree": GECKO_TREE,
+            "patchSha256": PATCH_SHA, "buildId": build_id(),
+            "sharedConfigSha256": digest(RECIPE / "common.mozconfig")}
+
+
+def owned(variable, name):
+    path = Path(os.environ[variable])
+    temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(path.is_absolute() and path.name == name and path.parent.resolve() == temp
+            and not path.is_symlink(), "Owned direct runner-temp path required: " + variable)
+    return path
+
+
+def paths():
+    return (owned("MOUSE_GECKO_SOURCE", "mouse-gecko-production-source"),
+            owned("MOZBUILD_STATE_PATH", "mouse-gecko-production-state"),
+            owned("MOUSE_GECKO_EVIDENCE", "mouse-gecko-production-evidence"))
+
+
+def object_dir(source):
+    return source / ("obj-mouse-production-" + abi())
+
+
+def output_dir():
+    return owned("MOUSE_GECKO_OUTPUT", "mouse-gecko-production-output")
+
+
+def input_dir():
+    return owned("MOUSE_GECKO_INPUTS", "mouse-gecko-production-inputs")
+
+
+def child_env(extra=None):
+    env = os.environ.copy()
+    for key in ("ANDROID_SDK_HOME", "ANDROID_NDK_HOME", "ANDROID_HOME", "ANDROID_SDK_ROOT",
+                "MOZ_AUTOMATION", "MOZ_FETCHES_DIR", "MOZ_ARTIFACT_BUILDS", "USE_ARTIFACT",
+                "MOZ_ARTIFACT_TASK", "MOZ_ARTIFACT_URL", "MOZ_ARTIFACT_REVISION", "MOZ_ARTIFACT_FILE",
+                "MOZ_ANDROID_FAT_AAR_ARCHITECTURES", "MOZ_ANDROID_FAT_AAR_DESKTOP_ARCHITECTURES",
+                "MOZ_ANDROID_FAT_AAR_ARMEABI_V7A", "MOZ_ANDROID_FAT_AAR_ARM64_V8A", "MOZ_ANDROID_FAT_AAR_X86_64",
+                "GRADLE_FLAGS", "GITHUB_TOKEN", "GH_TOKEN", "ACTIONS_RUNTIME_TOKEN"):
+        env.pop(key, None)
+    env.update(MOUSE_GECKO_RECIPE=str(RECIPE), MOZ_BUILD_DATE=build_id(), GIT_TERMINAL_PROMPT="0",
+               MOZCONFIG=str(RECIPE / ("fat.mozconfig" if abi() == "fat" else "native.mozconfig")))
+    if abi() == "fat":
+        root = input_dir()
+        mapping = {"MOZ_ANDROID_FAT_AAR_ARMEABI_V7A": "armeabi-v7a",
+                   "MOZ_ANDROID_FAT_AAR_ARM64_V8A": "arm64-v8a", "MOZ_ANDROID_FAT_AAR_X86_64": "x86_64"}
+        for variable, arch in mapping.items():
+            path = root / arch / "target.maven.zip"
+            require(path.is_file() and not path.is_symlink(), "Verified explicit local ABI archive missing")
+            env[variable] = str(path)
+        env["MOZ_ARTIFACT_FILE"] = env["MOZ_ANDROID_FAT_AAR_ARMEABI_V7A"]
+    env.update(extra or {})
+    return env
+
+
+def command(argv, cwd, evidence, label, timeout=None, extra=None):
+    timeout = timeout or {"build": 10800 if abi() != "fat" else 1800, "bootstrap": 2100,
+                          "git-fetch": 1500, "dependency-preflight": 900,
+                          "stage-package": 900, "publish": 1800}.get(label, 900)
+    started = time.monotonic()
+    record = {"argv": list(map(str, argv)), "startedAtUtc": utc(), "finished": False, "timeoutSeconds": timeout}
+    write_json(evidence / ("phase-" + label + ".json"), record)
+    print("Running " + shlex.join(list(map(str, argv))), flush=True)
+    process = subprocess.Popen(argv, cwd=cwd, env=child_env(extra), stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    size, error = 0, None
+    try:
+        with (evidence / (label + ".log")).open("xb") as log, selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            while selector.get_map():
+                require(time.monotonic() - started < timeout, "Phase deadline exceeded: " + label)
+                for key, _ in selector.select(1):
+                    chunk = os.read(key.fileobj.fileno(), 65536)
+                    if not chunk:
+                        selector.unregister(key.fileobj)
+                        continue
+                    size += len(chunk)
+                    require(size <= 128 * MIB, "Phase output bound exceeded: " + label)
+                    log.write(chunk)
+                    log.flush()
+                    sys.stdout.buffer.write(chunk)
+                    sys.stdout.buffer.flush()
+            result = process.wait(timeout=10)
+        require(result == 0, "Phase failed: " + label)
+    except Exception as failure:
+        error = failure
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=5)
+    finally:
+        process.stdout.close()
+        record.update(finished=True, exitCode=process.poll(), finishedAtUtc=utc(),
+                      elapsedSeconds=time.monotonic() - started, logBytes=size,
+                      wrapperFailure=None if error is None else type(error).__name__)
+        write_json(evidence / ("phase-" + label + ".json"), record)
+    if error is not None:
+        raise error
+
+
+def utc():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+def file_record(path):
+    return {"bytes": path.stat().st_size, "sha256": digest(path)}
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+
+def resources(evidence, name, minimum=False):
+    temp = Path(os.environ["RUNNER_TEMP"])
+    disk = shutil.disk_usage(temp)
+    memory = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        key, value = line.split(":", 1)
+        if key in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
+            memory[key + "Bytes"] = int(value.split()[0]) * 1024
+    value = {"observedAtUtc": utc(), "path": str(temp), "disk": disk._asdict(),
+             "memory": memory, "logicalCpus": os.cpu_count(),
+             "requiredFreeBytes": MIN_FREE if minimum else None,
+             "requiredMemoryBytes": MIN_RAM if minimum else None,
+             "minimumPassed": (disk.free >= MIN_FREE and memory["MemTotalBytes"] >= MIN_RAM) if minimum else None}
+    write_json(evidence / f"resources-{name}.json", value)
+    print(json.dumps(value), flush=True)
+    if minimum and disk.free < MIN_FREE:
+        raise RuntimeError("Insufficient measured disk: full-source trial requires 30 GiB free")
+    if minimum and memory["MemTotalBytes"] < MIN_RAM:
+        raise RuntimeError("Insufficient measured RAM: full-source trial requires 12 GiB")
+
+def git(source, *args):
+    return subprocess.check_output(["git", "-C", str(source), *args], env=child_env(),
+                                   stdin=subprocess.DEVNULL).decode().strip()
+
+def assert_source(source, patched):
+    if git(source, "rev-parse", "HEAD") != GECKO_COMMIT:
+        raise RuntimeError("Wrong Gecko commit")
+    if git(source, "rev-parse", "HEAD^{tree}") != GECKO_TREE:
+        raise RuntimeError("Wrong Gecko tree")
+    if digest(source / HEADER) != (FIXED_SHA if patched else ORIGINAL_SHA):
+        raise RuntimeError("Unexpected HelpersSkia.h bytes")
+    expected = f"3\t0\t{HEADER}" if patched else ""
+    if git(source, "diff", "--numstat", "HEAD") != expected:
+        raise RuntimeError("Unexpected tracked source diff")
+
+def checkout(source, state, evidence):
+    patch = RECIPE / "helpers-skia-rgba.patch"
+    if digest(patch) != PATCH_SHA:
+        raise RuntimeError("Patch hash mismatch")
+    source.mkdir()
+    command(["git", "init", "--initial-branch=mouse-gecko161-proof"], source, evidence, "git-init")
+    command(["git", "remote", "add", "origin", "https://github.com/mozilla-firefox/firefox.git"],
+            source, evidence, "git-remote")
+    command(["git", "-c", "protocol.version=2", "fetch", "--no-tags", "--depth=1",
+             "origin", GECKO_COMMIT], source, evidence, "git-fetch")
+    command(["git", "checkout", "--detach", "FETCH_HEAD"], source, evidence, "git-checkout")
+    assert_source(source, False)
+    command(["git", "apply", "--check", str(patch)], source, evidence, "patch-check")
+    command(["git", "apply", str(patch)], source, evidence, "patch-apply")
+    assert_source(source, True)
+    (evidence / "applied-source.diff").write_bytes(subprocess.check_output(
+        ["git", "-C", str(source), "diff", "--binary", "HEAD"], env=child_env()))
+    write_json(evidence / "source-verification.json", {
+        "verifiedAtUtc": utc(), "commit": GECKO_COMMIT, "tree": GECKO_TREE,
+        "patch": file_record(patch), "patchedHeader": file_record(source / HEADER),
+        "diffNumstat": git(source, "diff", "--numstat", "HEAD"), "compiled": False})
+
+def bootstrap(source, state, evidence):
+    assert_source(source, True)
+    resources(evidence, "before-bootstrap", minimum=True)
+    command(["./mach", "--no-interactive", "bootstrap", "--application-choice",
+             "mobile_android", "--no-agentic-tools"], source, evidence, "bootstrap")
+    assert_source(source, True)
+    resources(evidence, "after-bootstrap")
+
+def build(source, state, evidence):
+    assert_source(source, True)
+    command(["./mach", "--no-interactive", "build", "-j2"], source, evidence, "build")
+    assert_source(source, True)
+    resources(evidence, "after-build")
+
+
+def reader():
+    path = RECIPE / "reference-inspector.py"
+    require(digest(path) == "8943dfb7f35e2fc62803cfa75cd66bcabe9f933cdd50aad1e311decf28d9a564",
+            "Frozen static inspection utility changed")
+    spec = importlib.util.spec_from_file_location("mouse_reference_inspector", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.DEADLINE = time.monotonic() + 600
+    return module
+
+
+BOOLS = ("COMPILE_ENVIRONMENT", "MOZ_ARTIFACT_BUILDS", "PKG_STRIP", "MOZILLA_OFFICIAL",
+         "MOZ_OFFICIAL_BRANDING", "MOZ_REQUIRE_SIGNING", "MOZ_CRASHREPORTER", "MOZ_DEBUG",
+         "MOZ_ANDROID_DEBUGGABLE")
+
+
+def resolved(source, evidence):
+    path = object_dir(source) / "config/autoconf.mk"
+    require(path.is_file() and path.stat().st_size <= 16 * MIB, "Resolved autoconf file missing")
+    text = path.read_text()
+    keys = (*BOOLS, "MOZ_UPDATE_CHANNEL", "MOZ_ANDROID_MIN_SDK_VERSION", "MOZ_ANDROID_CONTENT_SERVICE_COUNT",
+            "MOZ_ANDROID_FAT_AAR_ARCHITECTURES", "STRIP", "STRIP_FLAGS", "JAVA")
+    raw = {key: re.findall(r"(?m)^" + key + r"[ \t]*(?::?=)[ \t]*(.*?)[ \t]*$", text) for key in keys}
+    values = {}
+    for key in BOOLS:
+        require(raw[key] in ([], [""], ["1"]), "Unexpected resolved boolean: " + key)
+        values[key] = raw[key] == ["1"]
+    for key in ("MOZ_ANDROID_MIN_SDK_VERSION", "MOZ_ANDROID_CONTENT_SERVICE_COUNT"):
+        require(len(raw[key]) == 1 and re.fullmatch(r"[0-9]+", raw[key][0]), "Missing numeric substitution: " + key)
+        values[key] = int(raw[key][0])
+    require(raw["MOZ_UPDATE_CHANNEL"] == ["release"], "Release channel missing")
+    values["MOZ_UPDATE_CHANNEL"] = "release"
+    arches = raw["MOZ_ANDROID_FAT_AAR_ARCHITECTURES"]
+    require(len(arches) <= 1, "Ambiguous fat architectures")
+    values["MOZ_ANDROID_FAT_AAR_ARCHITECTURES"] = sorted(re.split(r"[ ,]+", arches[0])) if arches and arches[0] else []
+    expected = {"COMPILE_ENVIRONMENT": abi() != "fat", "MOZ_ARTIFACT_BUILDS": abi() == "fat",
+                "PKG_STRIP": abi() != "fat", "MOZILLA_OFFICIAL": True, "MOZ_OFFICIAL_BRANDING": True,
+                "MOZ_REQUIRE_SIGNING": False, "MOZ_CRASHREPORTER": True, "MOZ_DEBUG": False,
+                "MOZ_ANDROID_DEBUGGABLE": False, "MOZ_ANDROID_MIN_SDK_VERSION": 26,
+                "MOZ_ANDROID_CONTENT_SERVICE_COUNT": 40,
+                "MOZ_ANDROID_FAT_AAR_ARCHITECTURES": ABIS if abi() == "fat" else []}
+    require(all(values[key] == value for key, value in expected.items()), "Resolved candidate policy differs")
+    header = object_dir(source) / "buildid.h"
+    if header.exists():
+        require(header.read_text().strip() == "#define MOZ_BUILDID " + build_id(), "Actual BuildID differs")
+    write_json(evidence / "resolved-config.json", {"values": values, "rawAssignments": raw,
+                                                  "autoconf": file_record(path), "buildId": build_id()})
+    return values
+
+
+def phases(evidence, names):
+    result = {}
+    for name in names:
+        row = json.loads((evidence / ("phase-" + name + ".json")).read_text())
+        require(row["finished"] and row["exitCode"] == 0 and not row.get("wrapperFailure"), "Incomplete phase: " + name)
+        result[name] = {key: row[key] for key in ("finished", "exitCode", "elapsedSeconds")}
+    return result
+
+
+def preflight(source, state, evidence):
+    current = identity()
+    require(not source.exists() and not state.exists() and not output_dir().exists(), "Fresh producer directories required")
+    state.mkdir()
+    output_dir().mkdir()
+    write_json(evidence / "identity.json", {**current, "abi": abi(), "compiled": False,
+              "releaseCandidate": True, "fullAcceptance": False,
+              "recipeFiles": {p.name: file_record(p) for p in sorted(RECIPE.iterdir()) if p.is_file()}})
+    resources(evidence, "initial", minimum=True)
+    if abi() == "fat":
+        verify_inputs(evidence)
+
+
+def configure(source, state, evidence):
+    assert_source(source, True)
+    if abi() == "fat":
+        verify_inputs(evidence)
+    command(["./mach", "--no-interactive", "configure"], source, evidence, "configure")
+    # The root Gradle build explicitly requires buildid.h even for dependency
+    # resolution. Run the pinned upstream generator, not a replacement header.
+    command([sys.executable, str(source / "build/variables.py"), "buildid_header"], source, evidence, "buildid-generator")
+    generated = (evidence / "buildid-generator.log").read_bytes()
+    require(generated == ("#define MOZ_BUILDID " + build_id() + "\n").encode(), "Upstream BuildID generator result")
+    header = object_dir(source) / "buildid.h"
+    if header.exists():
+        require(header.read_bytes() == generated, "Existing generated BuildID mismatch")
+    else:
+        header.write_bytes(generated)
+    write_json(evidence / "preflight-buildid.json", {"generatedByPinnedUpstreamFunction": True,
+              "generator": file_record(source / "build/variables.py"), "header": file_record(header),
+              "nativeCompilationPerformed": False})
+    resolved(source, evidence)
+
+
+def dependencies(source, state, evidence):
+    assert_source(source, True)
+    command(["./mach", "--no-interactive", "gradle", "--no-daemon", "--no-configuration-cache",
+             "--console=plain", "--stacktrace", "--init-script", str(RECIPE / "production.init.gradle"),
+             ":geckoview:mouseProductionDependencyPreflight"], source, evidence, "dependency-preflight")
+    proof = json.loads((evidence / "gradle-dependencies.json").read_text())
+    require(proof["dependenciesResolved"] and proof["buildId"] == build_id() and proof["artifacts"], "Gradle preflight evidence missing")
+
+
+def stage(source, state, evidence):
+    phases(evidence, ("build",))
+    command(["./mach", "--no-interactive", "build", "stage-package"], source, evidence, "stage-package")
+    resolved(source, evidence)
+    assert_source(source, True)
+
+
+def publish(source, state, evidence):
+    phases(evidence, ("stage-package",))
+    # This is the source-defined shipping Maven publication (debug component),
+    # with native debug/Android debuggable already explicitly disabled.
+    args = ["./mach", "--no-interactive", "gradle", "--no-daemon", "--no-configuration-cache",
+            "--console=plain", "--stacktrace", "--init-script", str(RECIPE / "production.init.gradle"),
+            ":geckoview:publishDebugPublicationToMavenRepository"]
+    command(args, source, evidence, "publish", extra={"MOUSE_GECKO_PUBLISH_FINAL": "1" if abi() == "fat" else "0"})
+    assert_source(source, True)
+
+
+def inventory(root):
+    rows, total = {}, 0
+    for path in sorted(root.rglob("*")):
+        require(not path.is_symlink(), "Maven symlink refused")
+        if path.is_dir():
+            continue
+        require(path.is_file() and len(rows) < 4096, "Maven file count/type")
+        name = str(path.relative_to(root))
+        require(all(part not in ("", ".", "..") for part in PurePosixPath(name).parts), "Maven path")
+        row = file_record(path)
+        total += row["bytes"]
+        require(0 < row["bytes"] <= 512 * MIB and total <= 512 * MIB, "Maven output bound")
+        rows[name] = row
+    return rows
+
+
+def maven_check(root, custom):
+    files = inventory(root)
+    aars = [name for name in files if name.endswith(".aar")]
+    require(len(aars) == 1, "Exactly one whole AAR required")
+    path = PurePosixPath(aars[0])
+    pom, module = path.with_suffix(".pom"), path.with_suffix(".module")
+    require(str(pom) in files and str(module) in files, "POM/module missing")
+    data = (root / pom).read_bytes()
+    require(len(data) < 2 * MIB and b"<!DOCTYPE" not in data.upper() and b"<!ENTITY" not in data.upper(), "POM bounds/entity")
+    tree = ET.fromstring(data)
+    for element in tree.iter():
+        element.tag = element.tag.rsplit("}", 1)[-1]
+    coordinate = {key: tree.findtext(key) for key in ("groupId", "artifactId", "version")}
+    version = "161.0." + build_id() + ("-mouse-rgba1" if custom else "")
+    require(coordinate["groupId"] == ("black.mouse.geckoview" if custom else "org.mozilla.geckoview")
+            and coordinate["version"] == version and tree.findtext("packaging") == "aar", "Generated Maven identity differs")
+    require(coordinate["artifactId"] == "geckoview-rgba" if custom else coordinate["artifactId"].startswith("geckoview-"), "Unexpected artifactId")
+    require(str(path.parent) == coordinate["groupId"].replace(".", "/") + "/" + coordinate["artifactId"] + "/" + version,
+            "Maven coordinate/path mismatch")
+    raw = (root / module).read_bytes()
+    require(len(raw) < 8 * MIB, "Module metadata bound")
+    meta = json.loads(raw)
+    require(meta["component"]["group"] == coordinate["groupId"] and meta["component"]["module"] == coordinate["artifactId"]
+            and meta["component"]["version"] == version, "Module/POM identity mismatch")
+    for variant in meta["variants"]:
+        require("available-at" not in variant, "External variant redirect refused")
+        for item in variant.get("files", []):
+            require(item["name"] == item["url"] and "/" not in item["url"], "Nonlocal module file")
+            leaf = root / path.parent / item["url"]
+            require(leaf.is_file() and leaf.stat().st_size == item["size"], "Module referenced file missing")
+            for algorithm in ("sha512", "sha256", "sha1", "md5"):
+                if algorithm in item:
+                    with leaf.open("rb") as stream:
+                        require(hashlib.file_digest(stream, algorithm).hexdigest() == item[algorithm], "Module file checksum")
+    return files, coordinate, str(path), str(pom), str(module)
+
+
+def inspect_aar(path, wanted_abis, source, evidence):
+    ref = reader()
+    baseline = json.loads((RECIPE / "reference-public-baseline.json").read_text())
+    with tempfile.TemporaryDirectory(prefix="mouse-production-inspect-", dir=evidence.parent) as directory:
+        work = Path(directory)
+        selected = {"classes.jar": (work / "classes.jar", 32 * MIB), "AndroidManifest.xml": (work / "manifest.xml", MIB),
+                    "assets/omni.ja": (work / "omni.ja", 256 * MIB)}
+        archive, present = ref.inspect_archive(path, work, selected)
+        require(present == set(selected), "Whole AAR members missing")
+        native = [row for row in archive["members"] if row["name"].startswith("jni/") and row["name"].endswith(".so")]
+        require(sorted(set(PurePosixPath(row["name"]).parts[1] for row in native)) == sorted(wanted_abis), "Wrong native ABI set")
+        with zipfile.ZipFile(path) as data:
+            for arch in wanted_abis:
+                actual = {PurePosixPath(row["name"]).name for row in native if PurePosixPath(row["name"]).parts[1] == arch}
+                require(actual == set(baseline["nativeLibraryNames"][arch]), "Native library inventory differs from shipping reference")
+            for row in native:
+                arch = PurePosixPath(row["name"]).parts[1]
+                with data.open(row["name"]) as stream:
+                    head = stream.read(64)
+                require(head[:6] == b"\x7fELF" + bytes((TARGETS[arch][1], 1))
+                        and struct.unpack_from("<H", head, 18)[0] == TARGETS[arch][2], "Wrong native ELF class/machine")
+        classes_inventory, _ = ref.inspect_archive(work / "classes.jar", work, {})
+        require(any(r["name"] == "org/mozilla/geckoview/BuildConfig.class" for r in classes_inventory["members"]), "BuildConfig absent")
+        java_rows = json.loads((evidence / "resolved-config.json").read_text())["rawAssignments"]["JAVA"]
+        require(len(java_rows) == 1, "Configured Java missing")
+        javap = str(Path(java_rows[0]).with_name("javap"))
+        require(Path(javap).is_file(), "Configured javap missing")
+        raw = ref.bounded_process([javap, "-J-Xmx64m", "-public", "-constants", "-classpath", str(work / "classes.jar"),
+                                   "org.mozilla.geckoview.BuildConfig"], work)
+        java = ref.java_constants(raw)
+        omni_inventory, app, prefs = ref.inspect_omni(work / "omni.ja", work)
+        for key, expected in baseline["buildConfig"].items():
+            if expected["status"] != "literal":
+                continue
+            value = build_id() if key == "MOZ_APP_BUILDID" else expected["value"]
+            require(java.get(key) == {"status": "literal", "value": value}, "Packaged Java constant differs: " + key)
+        for key, expected in baseline["appConstants"].items():
+            if expected["status"] != "literal":
+                continue
+            value = build_id() if key == "MOZ_BUILDID" else expected["value"]
+            require(app["fields"].get(key, {}).get("status") == "literal" and app["fields"][key]["value"] == value,
+                    "Packaged AppConstants differs: " + key)
+        public = {"buildConfig": java, "appConstants": app, "preferenceDeclarations": prefs,
+                  "referenceAarSha256": REFERENCE_SHA, "targetCodeExecuted": False,
+                  "effectiveRuntimePolicyEstablished": False, "productionParityEstablished": False}
+        write_json(evidence / "public-constants.json", public)
+        write_json(evidence / "classes-inventory.json", classes_inventory)
+        write_json(evidence / "omni-inventory.json", omni_inventory)
+        return [{"name": row["name"], "bytes": row["bytes"], "sha256": row["sha256"]}
+                for row in archive["members"] if not row["name"].endswith("/")], public
+
+
+def native_member_map(rows):
+    result = {}
+    for row in rows:
+        name = row["name"]
+        if not name.startswith("jni/") or not name.endswith(".so"):
+            continue
+        parts = PurePosixPath(name).parts
+        require(len(parts) == 3 and parts[1] in TARGETS and name not in result
+                and type(row["bytes"]) is int and row["bytes"] > 0
+                and re.fullmatch(r"[0-9a-f]{64}", row["sha256"]), "Invalid native member record")
+        result[name] = {"bytes": row["bytes"], "sha256": row["sha256"]}
+    require(result, "Native member records missing")
+    return result
+
+
+def verify_inputs(evidence):
+    require(abi() == "fat", "Input merge is package-only")
+    root, current, results, native_members = input_dir(), identity(), {}, {}
+    ref = reader()
+    for arch, target in TARGETS.items():
+        folder = root / arch
+        require(folder.is_dir() and not folder.is_symlink()
+                and sorted(p.name for p in folder.iterdir()) == ["abi-manifest.json", "target.maven.zip"], "Unexpected input artifact members")
+        manifest, archive = folder / "abi-manifest.json", folder / "target.maven.zip"
+        require(not manifest.is_symlink() and not archive.is_symlink() and manifest.stat().st_size <= 16 * MIB
+                and archive.stat().st_size <= 512 * MIB, "ABI input bounds")
+        prefix = "MOUSE_INPUT_" + target[4] + "_"
+        expected_manifest, expected_archive = os.environ[prefix + "MANIFEST_SHA"], os.environ[prefix + "TARGET_SHA"]
+        require(digest(manifest) == expected_manifest and digest(archive) == expected_archive, "Needs-output/input hash mismatch")
+        record = json.loads(manifest.read_text())
+        require(record["schema"] == "mouse-gecko161-production-abi/v1" and record["abi"] == arch
+                and record["job"] == target[3] and record["compiled"] is True and record["stagePackageCompleted"] is True,
+                "ABI compile/stage evidence missing")
+        for key in ("recipeCommit", "runId", "attempt", "buildId", "upstreamCommit", "upstreamTree", "patchSha256", "sharedConfigSha256"):
+            require(record[key] == current[key], "ABI identity differs: " + key)
+        require(record["resolvedConfig"]["COMPILE_ENVIRONMENT"] is True
+                and record["resolvedConfig"]["MOZ_ARTIFACT_BUILDS"] is False
+                and record["resolvedConfig"]["PKG_STRIP"] is True, "Full native/stripped ABI required")
+        require(record["targetMaven"] == file_record(archive), "ABI archive record differs")
+        native = native_member_map(record["aarMembers"])
+        require(all(PurePosixPath(name).parts[1] == arch for name in native)
+                and not (set(native) & set(native_members)), "ABI input native ownership differs")
+        native_members.update(native)
+        for phase in ("configure", "dependency-preflight", "build", "stage-package", "publish"):
+            require(record["phaseResults"][phase]["finished"] is True and record["phaseResults"][phase]["exitCode"] == 0,
+                    "ABI phase missing")
+        with ref.readable_zip(archive, folder) as (data, rows, _):
+            expected = {"geckoview/" + name: value for name, value in record["maven"]["files"].items()}
+            require({row["name"] for row in rows} == set(expected), "Whole Maven ZIP inventory differs")
+            for row in rows:
+                with data.open(row["name"]) as stream:
+                    actual = hashlib.file_digest(stream, "sha256").hexdigest()
+                require(row["bytes"] == expected[row["name"]]["bytes"] and actual == expected[row["name"]]["sha256"], "Maven input member differs")
+        artifact_id, artifact_digest = os.environ[prefix + "ARTIFACT_ID"], os.environ[prefix + "ARTIFACT_DIGEST"]
+        require(re.fullmatch(r"[1-9][0-9]*", artifact_id), "Native artifact ID missing")
+        artifact_digest = artifact_digest.removeprefix("sha256:")
+        require(re.fullmatch(r"[0-9a-f]{64}", artifact_digest), "Native artifact digest missing")
+        destination = evidence / "abi-inputs" / arch / "abi-manifest.json"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            require(destination.read_bytes() == manifest.read_bytes(), "ABI evidence replacement refused")
+        else:
+            shutil.copyfile(manifest, destination)
+        aar = record["maven"]["aar"]
+        results[arch] = {"artifactName": f"mouse-gecko161-rgba-abi-{arch}-{current['runId']}-{current['attempt']}",
+                        "artifactId": int(artifact_id), "artifactDigest": "sha256:" + artifact_digest,
+                        "manifest": file_record(manifest), "targetMaven": file_record(archive),
+                        "aar": {"path": aar, **record["maven"]["files"][aar]},
+                        **{key: record[key] for key in ("recipeCommit", "runId", "attempt", "buildId", "compiled", "stagePackageCompleted")}}
+    write_json(evidence / "verified-abi-inputs.json", results)
+    return results, native_members
+
+
+def verify(source, state, evidence):
+    current = identity()
+    assert_source(source, True)
+    result_phases = phases(evidence, ("configure", "dependency-preflight", "build", "stage-package", "publish"))
+    config = resolved(source, evidence)
+    maven = object_dir(source) / "gradle/maven"
+    if abi() == "fat":
+        inputs, input_native = verify_inputs(evidence)
+        component = maven / "black/mouse/geckoview/geckoview-rgba"
+        require(component.is_dir() and not component.is_symlink(), "Generated custom component missing")
+        inventory(component)
+        destination = output_dir() / "maven/black/mouse/geckoview/geckoview-rgba"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(component, destination, symlinks=True)
+        maven = output_dir() / "maven"
+    files, coordinate, aar, pom, module = maven_check(maven, abi() == "fat")
+    members, public = inspect_aar(maven / aar, ABIS if abi() == "fat" else [abi()], source, evidence)
+    if abi() == "fat":
+        final_native = native_member_map(members)
+        require(final_native == input_native, "Final native bytes differ from source-built inputs; transform unproved")
+        write_json(evidence / "native-input-linkage.json", {"allNativeBytesMatch": True,
+                  "nativeInputsPrestripped": True, "finalStageStripRequested": False,
+                  "nativeMembers": final_native, "customNativeRewrites": False})
+    write_json(evidence / "maven-verification.json", {"files": files, "coordinate": coordinate, "aar": aar, "aarMembers": members,
+              "compiled": abi() != "fat", "productionParityVerified": False, "runtimeVerified": False, "fullAcceptance": False})
+    if abi() != "fat":
+        archive = output_dir() / "target.maven.zip"
+        # Same full-Maven layout and non-SNAPSHOT selection as upstream
+        # create_maven_archive; no MOZ_AUTOMATION side effects are needed.
+        require(not any("-SNAPSHOT" in name for name in files), "Unexpected SNAPSHOT output")
+        with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_STORED, allowZip64=False) as data:
+            for name in files:
+                data.write(maven / name, "geckoview/" + name)
+        require(archive.stat().st_size <= 512 * MIB, "Native Maven archive bound")
+        manifest = {"schema": "mouse-gecko161-production-abi/v1", **current, "abi": abi(),
+                    "compiled": True, "stagePackageCompleted": True, "resolvedConfig": config,
+                    "maven": {"aar": aar, "files": files}, "aarMembers": members,
+                    "phaseResults": result_phases, "targetMaven": file_record(archive), "publicConstants": public,
+                    "fullAcceptance": False, "runtimeVerified": False}
+        leaf = output_dir() / "abi-manifest.json"
+        write_json(leaf, manifest)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            stream.write("manifest_sha=" + digest(leaf) + "\ntarget_sha=" + digest(archive) + "\n")
+    else:
+        manifest = {"schema": "mouse-gecko161-production-producer/v1", **current,
+                    "releaseCandidate": True, "diagnosticOnly": False, "fullAcceptance": False,
+                    "productionParityVerified": False, "runtimeVerified": False, "signingPerformed": False,
+                    "referenceAarSha256": REFERENCE_SHA, "nativeAbis": ABIS, "sourceBuildsComplete": True,
+                    "maven": {**coordinate, "aar": "maven/" + aar, "pom": "maven/" + pom, "module": "maven/" + module,
+                              "files": {"maven/" + name: row for name, row in files.items()}},
+                    "abiInputs": inputs,
+                    "resolvedConfig": config, "aarMembers": members, "phaseResults": result_phases,
+                    "publicConstants": {"path": "public-constants.json", **file_record(evidence / "public-constants.json")},
+                    "packaging": {"nativeCompilation": False, "compileEnvironment": False, "artifactMode": True,
+                                  "seedAbi": "armeabi-v7a", "explicitLocalArchives": True, "compatibilityCheck": True,
+                                  "stagePackageCompleted": True, "upstreamStripRequested": True,
+                                  "upstreamStripScope": "native-inputs", "nativeInputsPrestripped": True,
+                                  "finalStageStripRequested": False, "finalNativeBytesMatchInputs": True,
+                                  "customNativeRewrites": False}}
+        write_json(output_dir() / "producer-manifest.json", manifest)
+        shutil.copyfile(output_dir() / "producer-manifest.json", evidence / "producer-manifest.json")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            stream.write("manifest_sha=" + digest(output_dir() / "producer-manifest.json") + "\n")
+
+
+def collect(source, state, evidence):
+    resources(evidence, "final")
+    if source.exists():
+        assert_source(source, True)
+    obj = object_dir(source)
+    if (obj / "config/autoconf.mk").exists():
+        resolved(source, evidence)
+    write_json(evidence / "collection.json", {"collectedAtUtc": utc(), "buildId": build_id(),
+              "configurationFiles": {name: file_record(obj / name) for name in ("config/autoconf.mk", "config.status", "buildid.h") if (obj / name).is_file()},
+              "runtimeVerified": False, "fullAcceptance": False, "rawConfigurationWithUnknownFieldsRetained": False})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=("preflight", "checkout", "bootstrap", "configure", "dependencies", "build", "stage", "publish", "verify", "collect"))
+    args = parser.parse_args()
+    source, state, evidence = paths()
+    evidence.mkdir(exist_ok=True)
+    identity()
+    try:
+        globals()[args.phase](source, state, evidence)
+    except Exception as error:
+        write_json(evidence / ("failure-" + args.phase + ".json"), {"observedAtUtc": utc(), "phase": args.phase,
+                  "errorType": type(error).__name__, "message": str(error), "fullAcceptance": False})
+        raise
+
+
+if __name__ == "__main__":
+    main()
