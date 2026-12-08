@@ -303,13 +303,21 @@ def header(value, count, single=True):
             need(box['width'] >= 27.5 and tab.get('iconDisplay') != 'none', 'compressed tab lost its real favicon or minimum hit width')
         active = [tab for tab in tabs if tab.get('active') is True]
         need(len(active) == 1 and inside(active[0]['bounds'], bounds), 'new/selected tab was not automatically exposed within the header')
-        need([tab.get('group') for tab in tabs[:12]] == ['placed'] * 12 and all(tab.get('group') == 'outside' for tab in tabs[12:])
-             and [index for index, tab in enumerate(tabs) if tab.get('gap') is True] == [12]
-             and tabs[12]['bounds']['x'] - tabs[11]['bounds']['right'] >= 8, 'placed/outside groups lost their single clear gap')
+        need([tab.get('group') for tab in tabs[:12]] == ['placed'] * 12 and all(tab.get('group') == 'outside' for tab in tabs[12:]), 'room tabs must precede outside tabs')
         paint = value.get('paint', {})
         need(paint.get('activeBaseRGBA') == paint.get('inactiveRGBA') and isinstance(paint.get('inactiveRGBA'), list)
              and len(paint['inactiveRGBA']) == 4 and all(type(channel) is int and 0 <= channel <= 255 for channel in paint['inactiveRGBA'])
              and re.search(r'\b50%', paint.get('activeBackground', '')), 'active tab must reuse neighbor paint and begin its fade at the midpoint')
+    plus = value.get('newTab', {}); button = rectangle(plus.get('bounds'))
+    need(type(plus.get('count')) is int and plus['count'] == 1 and plus.get('action') == 'new-tab' and isinstance(plus.get('label'), str) and plus['label']
+         and plus.get('hit') is True and button['width'] >= 27.5 and inside(button, bounds)
+         and plus.get('order') == [tab['id'] for tab in tabs[:12]] + ['+'] + [tab['id'] for tab in tabs[12:]], 'the one existing + must remain a reachable boundary between room and outside tabs')
+    need(number(plus.get('gap')) and 0 <= plus['gap'] <= 4, 'ordinary header gap required')
+    if len(tabs) > 12:
+        need(abs(tabs[12]['bounds']['x'] - tabs[11]['bounds']['right'] - button['width'] - 2 * plus['gap']) < .6, 'only + and ordinary tab gaps may separate the groups')
+    for tab in tabs:
+        if tab.get('active'):
+            need(tab['bounds']['right'] <= button['x'] + .5 or tab['bounds']['x'] >= button['right'] - .5, 'the boundary + covers the selected tab')
     return tabs
 
 
@@ -441,7 +449,7 @@ def verify(directory, summary, owner, account):
     need(tabs['hundred'].get('density') == 'icons' and tabs['hundred']['scrollWidth'] > tabs['hundred']['clientWidth']
          and {tab['id'] for tab in hundred} < {tab['id'] for tab in newest}, '100-tab header did not retain every tab with usable favicon scrolling')
     added = {tab['id'] for tab in newest} - {tab['id'] for tab in hundred}
-    need(len(added) == 1 and next(tab['id'] for tab in newest if tab.get('active')) in added
+    need(len(added) == 1 and newest[12]['id'] in added and next(tab['id'] for tab in newest if tab.get('active')) in added
          and tabs.get('newTabInput') in ledger and tabs['newTabInput'].get('selector') == '#new-tab', 'native new-tab action did not expose its actual new tab')
     verify_capture(directory, shot_map[tabs['hundred']['capture']], row['pid'], 'hundred', shell_label='.toolbar')
     grid = header(tabs.get('grid', {}), 12, single=False); drag = tabs.get('drag', {}); room = tabs.get('room', {})

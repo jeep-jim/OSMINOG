@@ -409,11 +409,13 @@ class FullscreenPixelContracts(unittest.TestCase):
 
 def header_fixture(count):
     def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
-    width = count * 28 + 8; scroll = max(0, width - 500)
+    width = count * 32 + 29; scroll = max(0, width - 500)
     return {'theme': 'dark', 'single': 'true', 'density': 'icons', 'bounds': rect(0, 0, 500, 40), 'scrollWidth': max(500, width), 'clientWidth': 500, 'scrollLeft': scroll,
             'paint': {'activeBaseRGBA': [40, 50, 60, 255], 'inactiveRGBA': [40, 50, 60, 255], 'activeBackground': 'linear-gradient(rgb(40,50,60) 50%, transparent 100%)'},
-            'tabs': [{'id': 'tab-' + str(index), 'group': 'placed' if index < 12 else 'outside', 'gap': index == 12, 'active': index == count - 1,
-                      'bounds': rect(index * 28 + (8 if index >= 12 else 0) - scroll, 0, 28, 40), 'iconDisplay': 'block'} for index in range(count)]}
+            'newTab': {'count': 1, 'action': 'new-tab', 'label': 'New tab', 'bounds': rect(max(0, min(472, 12 * 32 - scroll)), 6, 28, 28), 'gap': 4, 'hit': True,
+                       'order': ['tab-' + str(index) for index in range(12)] + ['+'] + ['tab-' + str(index) for index in range(12, count)]},
+            'tabs': [{'id': 'tab-' + str(index), 'group': 'placed' if index < 12 else 'outside', 'active': index == count - 1,
+                      'bounds': rect(index * 32 + (32 if index >= 12 else 0) - scroll, 0, 28, 40), 'iconDisplay': 'block'} for index in range(count)]}
 
 
 class HeaderAndSidebarContracts(unittest.TestCase):
@@ -429,7 +431,9 @@ class HeaderAndSidebarContracts(unittest.TestCase):
         for count in (13, 100, 101): F.header(header_fixture(count), count)
         row = header_fixture(100)
         for change in (lambda value: value['tabs'].pop(), lambda value: value['tabs'][-1]['bounds'].update(x=501, right=529),
-                       lambda value: value['tabs'][20].update(iconDisplay='none'), lambda value: value['tabs'][12].update(gap=False),
+                       lambda value: value['tabs'][20].update(iconDisplay='none'), lambda value: value['newTab'].update(hit=False),
+                       lambda value: value['newTab']['order'].insert(12, 'separator'), lambda value: value['newTab'].update(count=2), lambda value: value['newTab'].update(count=True),
+                       lambda value: value['newTab']['bounds'].update(x=-30, right=-2),
                        lambda value: value['tabs'][0].update(group='outside'), lambda value: value['paint'].update(activeBaseRGBA=[128, 128, 128, 255]),
                        lambda value: value['paint'].update(activeBackground='linear-gradient(gray 10%, transparent)'),
                        lambda value: value['tabs'][30]['bounds'].update(width=20, right=value['tabs'][30]['bounds']['x'] + 20)):

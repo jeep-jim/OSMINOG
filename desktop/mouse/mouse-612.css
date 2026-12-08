@@ -1,7 +1,7 @@
-/* The new-tab button follows the last tab; overflow remains scrollable. */
+/* The new-tab button separates room tabs from outside tabs; overflow remains scrollable. */
 .toolbar #tabstrip{flex:0 1 auto;min-width:0}
 .toolbar #tabstrip .tab-item{flex:0 0 230px}
-.toolbar>#new-tab{margin-left:0;flex:0 0 28px}
+.toolbar #new-tab{margin-left:0;flex:0 0 28px}
 :root{--mouse-ai-active:#00738f;--mouse-ai-wash:#e5f6fb}
 :root[data-theme=dark]{--mouse-ai-active:#53d9ff;--mouse-ai-wash:#102c3b}
 #statusbar #ai-toggle[aria-pressed=true]{color:var(--mouse-ai-active)!important;border:1px solid var(--mouse-ai-active)!important;background:var(--mouse-ai-wash)!important;box-shadow:none}

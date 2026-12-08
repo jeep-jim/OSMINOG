@@ -109,6 +109,11 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'tools/mouse665-keychain-consent.cjs', 'tools/mouse665-keychain-consent-evidence.py',
     'tools/mouse665-keychain-consent.test.cjs', 'tools/test_mouse665_keychain_consent.py',
 ]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-613-smoke.cjs', 'desktop/mouse-621.test.cjs', 'desktop/mouse-smoke-frames.test.cjs',
+    'desktop/mouse/mouse-612.css', 'desktop/mouse/mouse-615.css', 'desktop/mouse/mouse-620.css',
+    'desktop/mouse/mouse-628.css', 'desktop/mouse/tab-flow.css',
+]))
 
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled

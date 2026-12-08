@@ -145,17 +145,21 @@ async function drawerScrollReadback(page){
 async function classicHeaderReadback(page,total){
  await settle(page);
  const value=await page.evaluate(()=>{
-  const strip=document.querySelector('#tabstrip'),rect=node=>node.getBoundingClientRect().toJSON();
+  const strip=document.querySelector('#tabstrip'),plus=document.querySelector('#new-tab'),rect=node=>node.getBoundingClientRect().toJSON(),button=rect(plus);
   return{single:strip.dataset.singleWindow,density:strip.dataset.density,scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,bounds:rect(strip),
-   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+   newTab:{count:document.querySelectorAll('#new-tab').length,action:plus.dataset.action,label:plus.getAttribute('aria-label'),bounds:button,order:[...strip.children].map(node=>node===plus?'+':node.dataset.tab||''),gap:parseFloat(getComputedStyle(strip).columnGap)||0,hit:plus.contains(document.elementFromPoint(button.x+button.width/2,button.y+button.height/2))},
+   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
  });
  assert.equal(value.single,'true');assert.equal(value.tabs.length,total);
  const placed=value.tabs.filter(tab=>tab.group==='placed'),outside=value.tabs.filter(tab=>tab.group==='outside');
  assert.deepEqual(value.tabs.map(tab=>tab.id),[...placed,...outside].map(tab=>tab.id),'Placed tabs lead, followed by all outside tabs');
- assert.equal(value.tabs.filter(tab=>tab.gap).length,placed.length&&outside.length?1:0);
- if(placed.length&&outside.length){assert.equal(outside[0].gap,true);assert.ok(outside[0].bounds.left-placed.at(-1).bounds.right>=8,'A small gap separates the two groups');}
  const selected=value.tabs.find(tab=>tab.active);assert.ok(selected&&selected.bounds.left>=value.bounds.left-.5&&selected.bounds.right<=value.bounds.right+.5,'Active/new tab is visible inside the scrollable header');
  assert.ok(value.tabs.every(tab=>tab.bounds.width>=28-.5&&tab.iconDisplay!=='none'),'Dense single-window tabs retain actual favicon targets');
+ const plus=value.newTab;assert.equal(plus.count,1);assert.equal(plus.action,'new-tab');assert.ok(plus.label);assert.equal(plus.hit,true);
+ assert.deepEqual(plus.order,[...placed.map(tab=>tab.id),'+',...outside.map(tab=>tab.id)],'Only the existing + separates room tabs from outside tabs');
+ assert.ok(plus.bounds.width>=27.5&&plus.bounds.left>=value.bounds.left-.5&&plus.bounds.right<=value.bounds.right+.5,'The boundary + remains visible after scrolling');
+ if(placed.length&&outside.length)assert.ok(Math.abs(outside[0].bounds.left-placed.at(-1).bounds.right-plus.bounds.width-2*plus.gap)<.6,'No additional separator or spacer divides the groups');
+ assert.ok(selected.bounds.right<=plus.bounds.left+.5||selected.bounds.left>=plus.bounds.right-.5,'The boundary + does not cover the active tab');
  return value;
 }
 
@@ -434,7 +438,7 @@ async function main(){
   await checkHeaderWidths(100);
   await page.screenshot({path:path.join(output,'room-tabs-hundred-classic.png'),scale:'css'});
   await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
-  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
+  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));assert.equal(newest.tabs[12].id,newest.tabs.find(tab=>tab.active).id,'A new outside tab sits immediately after +');
   await checkHeaderWidths(101);
   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
   const newTabId=await page.evaluate(()=>MouseTest.model.classicTabId);

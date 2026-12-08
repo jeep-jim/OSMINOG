@@ -64,7 +64,7 @@ def shell_pixels(directory, capture, native, labels):
                            (box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)]
         need(background.get('points') == [{'x': x, 'y': y, 'owned': True} for x, y in expected_points], 'actual heading range must be hit-test owned by the open Nora dialog')
     else:
-        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar>#new-tab'
+        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar #new-tab'
              and 'paint' not in background, 'current opaque light toolbar witness required')
     colors = background.get('rgb')
     need(isinstance(colors, list) and len(colors) == 3 and all(type(channel) is int and 0 <= channel <= 255 for channel in colors), 'actual opaque theme RGB required')

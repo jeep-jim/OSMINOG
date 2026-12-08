@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {ordered,swapOrder,swapSlots,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
+const {ordered,swapOrder,swapSlots,insertAtRoomBoundary,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
 test('actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request',async()=>{
  const vm=require('node:vm'),source=fs.readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),line=source.split('\n').find(line=>line.includes('async function showClassic('));
  for(const stale of ['', 'room', 'request', 'visible']){
@@ -11,7 +11,7 @@ test('actual classic-tab transition captures only the still-visible prior page a
   assert.equal(await pending,!stale);assert.equal(events.filter(row=>row.action==='render').length,stale?0:1);if(!stale)assert.equal(m.classicTabId,'next');
  }
 });
-test('single-window headers keep all 13 or 100 live tabs with placed windows first and one gap before outside windows',()=>{
+test('single-window headers keep all 13 or 100 live tabs with placed windows first around the existing new-tab boundary',()=>{
  const L=require('./mouse/layout.js');
  for(const count of [13,100]){
   const tabs=Array.from({length:count},(_,index)=>({id:'tab-'+index,lane:'main',document:'unchanged-'+index})),tree=L.preset(12),leaves=L.leaves(tree),slots=Object.fromEntries(leaves.map((pane,index)=>[pane,tabs[(index*7)%count].id]));
@@ -27,9 +27,36 @@ test('single-window headers keep all 13 or 100 live tabs with placed windows fir
  }
 });
 test('single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab',()=>{
- const thirteen=tabstripFit(1000,13,{single:true,groupGap:true}),hundred=tabstripFit(1000,100,{single:true,groupGap:true});
+ const thirteen=tabstripFit(1000,13,{single:true,newTabWidth:28}),hundred=tabstripFit(1000,100,{single:true,newTabWidth:28});
  assert.equal(thirteen.overflow,false);assert.ok(thirteen.tabWidth>55);assert.equal(hundred.width,1000);assert.equal(hundred.minWidth,28);assert.equal(hundred.tabWidth,28);assert.equal(hundred.density,'icons');assert.equal(hundred.overflow,true);
  assert.equal(tabstripFit(1000,12,{roomGrid:true}).minWidth,0);assert.equal(tabstripFit(1000,12,{roomGrid:true}).gap,1);
+ const grid=tabstripFit(1000,12,{roomGrid:true,newTabWidth:28});assert.equal(grid.tabWidth,(1000-28-12)/12);assert.equal(tabstripFit(1000,0,{newTabWidth:28}).width,28);
+ const pair=tabstripFit(1000,2,{newTabWidth:28});assert.equal(pair.width,2*230+28+2*pair.gap);assert.equal(pair.tabWidth,230);
+});
+test('actual header renderer retains the existing + and places it between room and outside tabs',()=>{
+ const source=fs.readFileSync('mouse/browser.js','utf8'),start=source.indexOf(' function renderTabs(){'),end=source.indexOf('\n const paneBindings',start),L=require('./mouse/layout.js');
+ function node(_tag,kind='',text=''){
+  const n={dataset:{},children:[],textContent:text,kind,parent:null,setAttribute(){},classList:{toggle(name,value){n[name]=value;}}};
+  n.remove=()=>{if(n.parent){n.parent.children.splice(n.parent.children.indexOf(n),1);n.parent=null;}};
+  n.insertBefore=(child,before)=>{if(child===before)return;child.remove();const index=before?n.children.indexOf(before):n.children.length;assert.ok(index>=0);n.children.splice(index,0,child);child.parent=n;};
+  n.append=(...children)=>children.forEach(child=>n.insertBefore(child,null));n.before=child=>n.parent.insertBefore(child,n);
+  n.querySelector=selector=>{for(const child of n.children){if(selector==='[data-tab-mute]'?Object.hasOwn(child.dataset,'tabMute'):child.kind===selector.slice(1))return child;const found=child.querySelector(selector);if(found)return found;}return null;};return n;
+ }
+ for(const count of [13,100]){
+  const tabs=Array.from({length:count},(_,i)=>({id:'t'+i,lane:'main',url:'https://owned.test/'+i})),tree=L.preset(12),slots=Object.fromEntries(L.leaves(tree).map((pane,i)=>[pane,tabs[i].id]));
+  const m={tree,slots,state:{tabs,desktopId:'room'},desktopId:'room',classicTabId:tabs.at(-1).id,active:'p1',pinnedPanes:{},tabOrder:tabs.map(tab=>tab.id)},strip=node('nav'),plus=node('button');plus.onclick=()=>42;strip.append(plus);const click=plus.onclick;
+  const render=new Function('m','L','MouseTabOrder','$','mainTabs','roomTabsUI','el','favicon','arrangement','safe','showClassic','N','tab',source.slice(start,end)+';return renderTabs;')(
+   m,L,require('./mouse/mouse-613-ui.js'),selector=>selector==='#tabstrip'?strip:selector==='#new-tab'?plus:null,()=>ordered(tabs,m.tabOrder),{sync(){}},node,()=>node('img','favicon'),null,fn=>fn(),()=>{}, {},id=>tabs.find(tab=>tab.id===id));
+  const expected=[...tabs.slice(0,12).map(tab=>tab.id),'+',...tabs.slice(12).map(tab=>tab.id)],read=()=>strip.children.map(child=>child===plus?'+':child.dataset.tab);
+  render();assert.deepEqual(read(),expected);const existing=[...strip.children];render();assert.deepEqual(strip.children,existing);assert.equal(plus.onclick,click);assert.equal(strip.children.filter(child=>child===plus).length,1);
+  m.classicTabId='';render();assert.deepEqual(read(),[...expected.slice(0,12),'+']);m.classicTabId=tabs.at(-1).id;render();assert.deepEqual(read(),expected);assert.equal(m.state.tabs,tabs);assert.equal(L.leaves(m.tree).length,12);
+ }
+});
+test('moving only a newly created tab to the boundary preserves existing order, side tabs and live objects',()=>{
+ const tabs=['a','outside','side','b','new'].map(id=>({id,lane:id==='side'?'side':'main'})),before=structuredClone(tabs),order=tabs.map(tab=>tab.id);
+ assert.deepEqual(insertAtRoomBoundary(tabs,order,'new',['a','b','new']),['a','outside','side','b','new']);
+ assert.deepEqual(insertAtRoomBoundary(tabs,order,'new',['a','b']),['a','new','outside','side','b']);
+ assert.deepEqual(insertAtRoomBoundary(tabs,order,'side',['a','b']),order);assert.deepEqual(insertAtRoomBoundary(tabs,order,'missing',['a','b']),order);assert.deepEqual(tabs,before);
 });
 test('Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it',()=>{
  const path=require('node:path'),fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/fixtures/mouse665-header-source15.json'),'utf8'));
@@ -40,7 +67,7 @@ test('Source15 fractional final edge receives real end space and an outward scro
  const source=fs.readFileSync(path.join(__dirname,'mouse-665-fullscreen-smoke.cjs'),'utf8'),guard=source.match(/function assertHeader\([\s\S]*?\n\}/)?.[0];assert.ok(guard);
  const assertHeader=new(require('node:vm').Script)('('+guard+')').runInNewContext({assert});
  assert.throws(()=>assertHeader(value,100),/already visible/);
- const fit=tabstripFit(value.bounds.width,100,{single:true,groupGap:true}),target=tabstripScrollPosition(value.scrollLeft,bounds,tab);
+ const fit=tabstripFit(value.bounds.width,100,{single:true,newTabWidth:28}),target=tabstripScrollPosition(value.scrollLeft,bounds,tab);
  assert.equal(fit.endSpace,1);assert.equal(fit.minWidth,28);assert.equal(fit.tabWidth,28);assert.equal(target,2227);
  const actualEnd=active.bounds.right+value.scrollLeft-value.bounds.x,newMaximum=Math.round(actualEnd+fit.endSpace)-value.clientWidth;
  assert.equal(newMaximum,2227);assert.ok(active.bounds.right-(Math.min(target,newMaximum)-value.scrollLeft)<=value.bounds.right);
@@ -56,6 +83,18 @@ test('automatic tab reveal rounds toward the hidden edge and leaves already visi
   assert.equal(tabstripScrollPosition(200,bounds,{left:875+delta,right:903+delta}),201);
   assert.equal(tabstripScrollPosition(200,bounds,{left:bounds.left-delta,right:bounds.left+28-delta}),199);
  }
+});
+test('actual fitter reveals each side of the sticky + and notices reordered active tabs without resetting manual scroll',()=>{
+ const source=fs.readFileSync('mouse/mouse-613-ui.js','utf8'),start=source.indexOf('  function fit(){'),end=source.indexOf('\n  function refresh()',start),props={},m={classicTabId:'t99'},strip={children:[],scrollLeft:0,dataset:{},style:{setProperty:(key,value)=>props[key]=value},getBoundingClientRect:()=>({left:0,right:1000})};let frame;
+ const gap=()=>parseFloat(props['--mouse-tab-gap'])||0,plus={getBoundingClientRect:()=>({width:28})},items=Array.from({length:100},(_,i)=>({dataset:{tab:'t'+i},classList:{contains:()=>m.classicTabId==='t'+i},getBoundingClientRect(){const left=strip.children.indexOf(this)*(28+gap())-strip.scrollLeft;return{left,right:left+28,width:28};}}));
+ strip.children=[...items.slice(0,12),plus,...items.slice(12)];strip.querySelectorAll=()=>items;
+ const fit=new Function('strip','m','N','$','getComputedStyle','requestAnimationFrame','tabstripAvailableWidth','tabstripFit','tabstripScrollPosition','let sizeFrame=0,fitSignature="";'+source.slice(start,end)+';return fit;')(
+  strip,m,{platform:'darwin'},selector=>selector==='#new-tab'?plus:{},()=>({display:'flex'}),fn=>{frame=fn;return 1;},()=>1000,tabstripFit,tabstripScrollPosition),run=()=>{fit();frame();};
+ run();assert.ok(strip.scrollLeft>1900);assert.ok(items[99].getBoundingClientRect().right<=1000);
+ m.classicTabId='t12';run();assert.ok(items[12].getBoundingClientRect().left>=28+gap()-.01,'The first outside tab must not hide under +');
+ m.classicTabId='t11';run();assert.ok(items[11].getBoundingClientRect().left>=0);assert.ok(items[11].getBoundingClientRect().right<=1000-28-gap());
+ m.classicTabId='t99';run();strip.scrollLeft-=40;const manual=strip.scrollLeft;run();assert.equal(strip.scrollLeft,manual);
+ strip.children.splice(strip.children.indexOf(items[99]),1);strip.children.splice(13,0,items[99]);run();assert.ok(items[99].getBoundingClientRect().left>=28+gap()-.01);assert.ok(items[99].getBoundingClientRect().right<=1000);
 });
 test('saved tab order uses live IDs and appends new tabs without duplication',()=>{const tabs=['a','b','c'].map(id=>({id}));assert.deepEqual(ordered(tabs,['b','missing','b']).map(t=>t.id),['b','a','c']);assert.deepEqual(ordered(tabs,null).map(t=>t.id),['a','b','c']);assert.deepEqual(swapOrder(tabs,[],'a','c'),['c','b','a']);assert.deepEqual(swapOrder(tabs,[],'a','unknown'),['a','b','c']);assert.deepEqual(tabs.map(t=>t.id),['a','b','c']);});
 test('pane drop exchanges occupied or empty slots without altering original layout',()=>{const slots={p1:'a',p2:'b',p3:''};assert.deepEqual(swapSlots(slots,'p1','p2'),{p1:'b',p2:'a',p3:''});assert.deepEqual(swapSlots(slots,'p1','p3'),{p1:'',p2:'b',p3:'a'});assert.deepEqual(slots,{p1:'a',p2:'b',p3:''});});

@@ -16,7 +16,7 @@ body>dialog footer{border:0!important}
 #library-dialog :is(button,select,input),
 #statusbar #footer-library>button,
 #statusbar #ai-toggle[aria-pressed=true],
-:root[data-theme] .toolbar>#new-tab{border:0!important;box-shadow:none!important}
+:root[data-theme] .toolbar #new-tab{border:0!important;box-shadow:none!important}
 :is(.toolbar,#statusbar,.pane-head,.ai-controls,#desktop-tray) button:focus-visible,
 :is(.toolbar,#statusbar,.pane-head,.ai-controls,#desktop-tray) select:focus-visible,
 :is(.toolbar,#statusbar,.pane-head,.ai-controls,#desktop-tray) input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

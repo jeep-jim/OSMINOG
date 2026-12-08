@@ -47,12 +47,13 @@ function chromeReadback(){
  return{htmlFullscreen:document.body.classList.contains('html-fullscreen'),viewport:{width:innerWidth,height:innerHeight},room:{desktopId:m.desktopId,tree:structuredClone(m.tree),slots:structuredClone(m.slots),active:m.active,classicTabId:m.classicTabId,focusPane:m.focusPane,focusAI:m.focusAI},chrome:[...document.querySelectorAll('.toolbar,#statusbar,#tabstrip,.pane-head,#ai-panel,#library-dialog,#settings-dialog')].map(e=>({selector:e.id?'#'+e.id:'.'+e.classList[0],visibility:getComputedStyle(e).visibility,display:getComputedStyle(e).display,bounds:rect(e)}))};
 }
 function headerReadback(){
- const strip=document.querySelector('#tabstrip'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+ const strip=document.querySelector('#tabstrip'),plus=document.querySelector('#new-tab'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};},button=rect(plus);
  const paint=value=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const c=canvas.getContext('2d');c.clearRect(0,0,1,1);c.fillStyle=value;c.fillRect(0,0,1,1);return Array.from(c.getImageData(0,0,1,1).data);};
  const active=strip.querySelector('.tab-item.active'),inactive=strip.querySelector('.tab-item:not(.active)'),a=active&&getComputedStyle(active),b=inactive&&getComputedStyle(inactive);
  return{theme:document.documentElement.dataset.theme,single:strip.dataset.singleWindow,density:strip.dataset.density,bounds:rect(strip),scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,
   paint:a&&b?{activeBaseRGBA:paint(a.getPropertyValue('--mouse-active-tab-surface')),inactiveRGBA:paint(b.backgroundColor),activeBackground:a.backgroundImage,inactiveBackground:b.backgroundColor}:null,
-  tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+  newTab:{count:document.querySelectorAll('#new-tab').length,action:plus.dataset.action,label:plus.getAttribute('aria-label'),bounds:button,order:[...strip.children].map(node=>node===plus?'+':node.dataset.tab||''),gap:parseFloat(getComputedStyle(strip).columnGap)||0,hit:plus.contains(document.elementFromPoint(button.x+button.width/2,button.y+button.height/2))},
+  tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
 }
 function assertHeader(value,count,{single=true,placed=12}={}){
  assert.equal(value.tabs.length,count);assert.equal(new Set(value.tabs.map(row=>row.id)).size,count);assert.equal(value.single,String(single));
@@ -60,9 +61,13 @@ function assertHeader(value,count,{single=true,placed=12}={}){
   assert.ok(value.tabs.every(row=>row.bounds.width>=28-.5&&row.iconDisplay!=='none'),'Every single-window tab retains an actual favicon');
   const active=value.tabs.find(row=>row.active);assert.ok(active&&active.bounds.x>=value.bounds.x-.5&&active.bounds.right<=value.bounds.right+.5,'The active or new tab is already visible without a fixture scroll');
   assert.deepEqual(value.tabs.slice(0,placed).map(row=>row.group),Array(placed).fill('placed'));assert.ok(value.tabs.slice(placed).every(row=>row.group==='outside'));
-  assert.equal(value.tabs.filter(row=>row.gap).length,count>placed?1:0);if(count>placed){assert.equal(value.tabs[placed].gap,true);assert.ok(value.tabs[placed].bounds.x-value.tabs[placed-1].bounds.right>=8);}
   assert.deepEqual(value.paint.activeBaseRGBA,value.paint.inactiveRGBA,'The selected tab uses its neighbours’ base paint');assert.match(value.paint.activeBackground,/50%/);
  }
+ const plus=value.newTab;assert.equal(plus.count,1);assert.equal(plus.action,'new-tab');assert.ok(plus.label);assert.equal(plus.hit,true);
+ assert.deepEqual(plus.order,[...value.tabs.slice(0,placed).map(tab=>tab.id),'+',...value.tabs.slice(placed).map(tab=>tab.id)],'The existing + is the only boundary between room and outside tabs');
+ assert.ok(plus.bounds.width>=27.5&&plus.bounds.x>=value.bounds.x-.5&&plus.bounds.right<=value.bounds.right+.5,'The boundary + remains visible after scrolling');
+ if(count>placed&&placed){assert.ok(Math.abs(value.tabs[placed].bounds.x-value.tabs[placed-1].bounds.right-plus.bounds.width-2*plus.gap)<.6,'Only + and the ordinary tab gaps separate the groups');}
+ const active=value.tabs.find(tab=>tab.active);if(active)assert.ok(active.bounds.right<=plus.bounds.x+.5||active.bounds.x>=plus.bounds.right-.5,'The boundary + does not cover the selected tab');
 }
 function drawerReadback(){
  const list=document.querySelector('.room-tabs-list'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
@@ -215,7 +220,7 @@ module.exports=async function fullscreenSmoke(ctx){
   facts.tabs.hundred=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.hundred,100);assert.equal(facts.tabs.hundred.density,'icons');assert.ok(facts.tabs.hundred.scrollWidth>facts.tabs.hundred.clientWidth);facts.tabs.hundred.capture=await capture('hundred',{regions:[await shellRegion('.toolbar')]});
   const hundredIds=[...browser.tabs.keys()],hundredPages=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0}]));
   const nativeIdentities=()=>[...browser.tabs].map(([id,page])=>({id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),navigationEpoch:page.navigationEpoch||0}));facts.tabs.identitiesBefore=nativeIdentities();
-  facts.tabs.newTabInput=await click('#new-tab');await until(async()=>{newInternal=await js('MouseTest.model.classicTabId');return newInternal&&!hundredIds.includes(newInternal);},'actual new tab selected');await fixture.frame();facts.tabs.newest=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.newest,101);assert.equal(facts.tabs.newest.tabs.find(tab=>tab.active).id,newInternal);
+  facts.tabs.newTabInput=await click('#new-tab');await until(async()=>{newInternal=await js('MouseTest.model.classicTabId');return newInternal&&!hundredIds.includes(newInternal);},'actual new tab selected');await fixture.frame();facts.tabs.newest=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.newest,101);assert.equal(facts.tabs.newest.tabs.find(tab=>tab.active).id,newInternal);assert.equal(facts.tabs.newest.tabs[12].id,newInternal,'A new outside tab sits immediately after +');
   await js(`MouseNative.desktops('close-tab',{id:${JSON.stringify(newInternal)}})`);newInternal='';await js(`MouseTest.showClassic(${JSON.stringify(records[99].id)})`);await fixture.frame();
   const dragId=records[99].id,selector='#tabstrip .tab-item[data-tab="'+dragId+'"] .tab-title';await focus();const hit=await js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);assert.equal(hit.ready,true);
   await js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)}),events=[],listener=e=>events.push({type:e.type,trusted:e.isTrusted,matches:target===e.target||target.contains(e.target),x:e.clientX,y:e.clientY});for(const type of ['pointerdown','pointermove','pointerup'])document.addEventListener(type,listener,true);globalThis.__mouse665Drag={events,dispose(){for(const type of ['pointerdown','pointermove','pointerup'])document.removeEventListener(type,listener,true)}}})()`);

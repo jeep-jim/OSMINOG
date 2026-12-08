@@ -141,10 +141,10 @@ function staticUIFixture(){
  const clone=()=>({...reference,data:Buffer.from(reference.data)}),check=candidate=>nativeStaticFrameMatch({reference,candidate,viewport,mapping,regions,background});return{reference,viewport,background,regions,mapping,fill,clone,check};
 }
 function themeProbeFixture(){
- const rect={x:988,y:6,width:28,height:28},style={display:'grid',visibility:'visible',opacity:'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)'},child={},hits=[],e={getBoundingClientRect:()=>rect,contains:node=>node===child},scope={innerWidth:1024,innerHeight:684,getComputedStyle:node=>{assert.strictEqual(node,e);return style;},document:{documentElement:{dataset:{theme:'light'}},querySelector:selector=>{assert.equal(selector,'.toolbar>#new-tab');return e;},elementFromPoint:(x,y)=>{hits.push({x,y});return child;}}};return{rect,style,e,scope,hits};
+ const rect={x:988,y:6,width:28,height:28},style={display:'grid',visibility:'visible',opacity:'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)'},child={},hits=[],e={getBoundingClientRect:()=>rect,contains:node=>node===child},scope={innerWidth:1024,innerHeight:684,getComputedStyle:node=>{assert.strictEqual(node,e);return style;},document:{documentElement:{dataset:{theme:'light'}},querySelector:selector=>{assert.equal(selector,'.toolbar #new-tab');return e;},elementFromPoint:(x,y)=>{hits.push({x,y});return child;}}};return{rect,style,e,scope,hits};
 }
 test('the theme probe measures the existing opaque toolbar button interior and verifies every hit point',()=>{
- const f=themeProbeFixture(),probe=staticThemeProbe(f.scope);assert.deepEqual(probe,{source:'computed opaque toolbar button',selector:'.toolbar>#new-tab',theme:'light',elementBounds:{x:988,y:6,width:28,height:28},inset:4,bounds:{x:992,y:10,width:20,height:20},css:'rgb(255, 255, 255)'});assert.equal(f.hits.length,5);assert.ok(f.hits.every(p=>p.x>992&&p.x<1012&&p.y>10&&p.y<30));
+ const f=themeProbeFixture(),probe=staticThemeProbe(f.scope);assert.deepEqual(probe,{source:'computed opaque toolbar button',selector:'.toolbar #new-tab',theme:'light',elementBounds:{x:988,y:6,width:28,height:28},inset:4,bounds:{x:992,y:10,width:20,height:20},css:'rgb(255, 255, 255)'});assert.equal(f.hits.length,5);assert.ok(f.hits.every(p=>p.x>992&&p.x<1012&&p.y>10&&p.y<30));
  const before=structuredClone(probe);f.rect.x-=16;assert.notDeepEqual(staticThemeProbe(f.scope),before,'a later button movement is observable by the capture stability check');f.scope.document.documentElement.dataset.theme='dark';f.style.backgroundColor='rgb(25, 33, 46)';assert.equal(staticThemeProbe(f.scope).theme,'dark');assert.equal(staticThemeProbe(f.scope).css,'rgb(25, 33, 46)');
 });
 test('the theme probe rejects clipped, translucent, gradient or covered shell chrome',()=>{
@@ -175,7 +175,7 @@ test('a settings foreground witness compares the whole heading and rejects missi
 function customThemeProbeFixture(platform='darwin'){
  const f=themeProbeFixture(),selector='.toolbar #tabstrip .tab-item.active',rect={x:100,y:6,width:230,height:28},style={...f.style},child={},active={getBoundingClientRect:()=>rect,contains:node=>node===child},queries=[];
  Object.assign(f.scope.document.documentElement.dataset,{platform,surfaceTop:'custom'});f.style.backgroundColor='rgba(248, 250, 255, 0.96)';
- f.scope.document.querySelector=value=>{queries.push(value);return value===selector?active:value==='.toolbar>#new-tab'?f.e:null;};
+ f.scope.document.querySelector=value=>{queries.push(value);return value===selector?active:value==='.toolbar #new-tab'?f.e:null;};
  f.scope.getComputedStyle=node=>node===active?style:f.style;
  f.scope.document.elementFromPoint=(x,y)=>{f.hits.push({x,y});return x>=rect.x&&x<rect.x+rect.width&&y>=rect.y&&y<rect.y+rect.height?child:f.e;};
  return{...f,active,activeRect:rect,activeStyle:style,queries,selector};
@@ -188,16 +188,16 @@ for(const platform of ['darwin','win32'])test('custom '+platform+' header alpha 
  assert.deepEqual(JSON.parse(JSON.stringify(probe)),{source:'computed opaque active toolbar tab',selector:f.selector,theme:'light',elementBounds:{x:100,y:6,width:230,height:28},inset:4,bounds:{x:104,y:10,width:222,height:20},css:'rgb(255, 255, 255)'});
  assert.deepEqual(JSON.parse(JSON.stringify(cornerBackground(probe.css))).rgb,[255,255,255]);assert.equal(f.style.backgroundColor,'rgba(248, 250, 255, 0.96)');assert.equal(f.hits.length,5);assert.ok(f.hits.every(p=>p.x>104&&p.x<326&&p.y>10&&p.y<30));
  f.activeStyle.backgroundColor='rgb(25, 33, 46)';f.scope.document.documentElement.dataset.theme='dark';assert.equal(staticThemeProbe(f.scope).css,'rgb(25, 33, 46)');
- f.style.backgroundColor='rgb(255, 255, 255)';f.queries.length=0;assert.equal(staticThemeProbe(f.scope).selector,'.toolbar>#new-tab');assert.deepEqual(f.queries,['.toolbar>#new-tab'],'an opaque default probe still wins even with custom surfaces');
+ f.style.backgroundColor='rgb(255, 255, 255)';f.queries.length=0;assert.equal(staticThemeProbe(f.scope).selector,'.toolbar #new-tab');assert.deepEqual(f.queries,['.toolbar #new-tab'],'an opaque default probe still wins even with custom surfaces');
 });
 test('custom-header fallback rejects default surfaces and the retained Linux path',()=>{
- for(const dataset of [{platform:'win32',surfaceTop:'default'},{platform:'darwin',surfaceTop:'default'},{platform:'linux',surfaceTop:'custom'}]){const f=customThemeProbeFixture();Object.assign(f.scope.document.documentElement.dataset,dataset);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);assert.deepEqual(f.queries,['.toolbar>#new-tab']);}
+ for(const dataset of [{platform:'win32',surfaceTop:'default'},{platform:'darwin',surfaceTop:'default'},{platform:'linux',surfaceTop:'custom'}]){const f=customThemeProbeFixture();Object.assign(f.scope.document.documentElement.dataset,dataset);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);assert.deepEqual(f.queries,['.toolbar #new-tab']);}
 });
 for(const platform of ['darwin','win32'])test('custom '+platform+' header fallback rejects a translucent, covered, clipped or missing active tab',()=>{
  for(const change of [f=>{f.activeStyle.backgroundColor='rgba(255, 255, 255, 0.96)';},f=>{f.activeStyle.opacity='.9';},f=>{f.activeStyle.backgroundImage='linear-gradient(white,black)';},f=>{f.activeStyle.visibility='hidden';},f=>{f.activeRect.x=-1;},f=>{f.activeRect.width=8;},f=>{f.activeRect.x=1000;}]){const f=customThemeProbeFixture(platform);change(f);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);}
  const covered=customThemeProbeFixture(platform);covered.scope.document.elementFromPoint=()=>covered.e;assert.throws(()=>staticThemeProbe(covered.scope),/covered or clipped/);
  const clipped=customThemeProbeFixture(platform);clipped.scope.document.elementFromPoint=(x,y)=>x===215&&y===20?clipped.active:null;assert.throws(()=>staticThemeProbe(clipped.scope),/covered or clipped/,'all five points remain mandatory for the fallback');
- const absent=customThemeProbeFixture(platform);absent.scope.document.querySelector=value=>value==='.toolbar>#new-tab'?absent.e:null;assert.throws(()=>staticThemeProbe(absent.scope),/active tab is missing/);
+ const absent=customThemeProbeFixture(platform);absent.scope.document.querySelector=value=>value==='.toolbar #new-tab'?absent.e:null;assert.throws(()=>staticThemeProbe(absent.scope),/active tab is missing/);
 });
 test('recorded run120 pixels distinguish a current opaque button from the Dock-composited footer',()=>{
  // Lossless BGRA crops from the verified run120 rejected shell/native PNGs.
