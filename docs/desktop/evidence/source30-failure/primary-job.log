@@ -1,0 +1,898 @@
+﻿2026-12-08T00:42:00.2872859Z Current runner version: '2.338.2'
+2026-12-08T00:42:00.2890758Z ##[group]Runner Image Provisioner
+2026-12-08T00:42:00.2891263Z Hosted Compute Agent
+2026-12-08T00:42:00.2891688Z Version: 20261111.635
+2026-12-08T00:42:00.2892242Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T00:42:00.2892760Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T00:42:00.2893130Z Worker ID: {77b732e0-cfda-445f-a6e9-2f5243ad4152}
+2026-12-08T00:42:00.2893534Z Region: westus3
+2026-12-08T00:42:00.2893832Z Cloud: Azure
+2026-12-08T00:42:00.2894125Z ##[endgroup]
+2026-12-08T00:42:00.2894896Z ##[group]Operating System
+2026-12-08T00:42:00.2895240Z Microsoft Windows Server 2022
+2026-12-08T00:42:00.2895564Z 10.0.20348
+2026-12-08T00:42:00.2895875Z Datacenter
+2026-12-08T00:42:00.2896154Z ##[endgroup]
+2026-12-08T00:42:00.2896450Z ##[group]Runner Image
+2026-12-08T00:42:00.2896775Z Image: windows-2022
+2026-12-08T00:42:00.2897098Z Version: 20261129.381.1
+2026-12-08T00:42:00.2897942Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-08T00:42:00.2898753Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-08T00:42:00.2899274Z ##[endgroup]
+2026-12-08T00:42:00.2899947Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T00:42:00.2901100Z Actions: read
+2026-12-08T00:42:00.2901396Z Contents: read
+2026-12-08T00:42:00.2901721Z Metadata: read
+2026-12-08T00:42:00.2902023Z ##[endgroup]
+2026-12-08T00:42:00.2903338Z Secret source: Actions
+2026-12-08T00:42:00.2903834Z Cache mode: write
+2026-12-08T00:42:00.2904219Z Prepare workflow directory
+2026-12-08T00:42:00.3153503Z Prepare all required actions
+2026-12-08T00:42:00.3198315Z Getting action download info
+2026-12-08T00:42:00.7225193Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T00:42:00.7977852Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T00:42:00.8932450Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-08T00:42:00.9853678Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T00:42:01.2055493Z Complete job name: Mouse64 installed Windows x64 editing tools
+2026-12-08T00:42:01.3143073Z ##[group]Run "MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+2026-12-08T00:42:01.3144101Z [36;1m"MOUSE_664_WINDOWS_PROOF=$env:RUNNER_TEMP/mouse64-windows-proof" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-08T00:42:01.3272080Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:42:01.3272572Z env:
+2026-12-08T00:42:01.3272767Z   CI: true
+2026-12-08T00:42:01.3272982Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:01.3273227Z   PYTHONUTF8: 1
+2026-12-08T00:42:01.3273447Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:01.3273722Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:01.3273988Z ##[endgroup]
+2026-12-08T00:42:01.6427138Z ##[group]Run git config --global core.autocrlf false
+2026-12-08T00:42:01.6427636Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-08T00:42:01.6427995Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-08T00:42:01.6452698Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:42:01.6453041Z env:
+2026-12-08T00:42:01.6453242Z   CI: true
+2026-12-08T00:42:01.6453463Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:01.6453713Z   PYTHONUTF8: 1
+2026-12-08T00:42:01.6453937Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:01.6454191Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:01.6454524Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:42:01.6454857Z ##[endgroup]
+2026-12-08T00:42:02.2054550Z ##[group]Run actions/checkout@v4
+2026-12-08T00:42:02.2055234Z with:
+2026-12-08T00:42:02.2055682Z   fetch-depth: 0
+2026-12-08T00:42:02.2057156Z   persist-credentials: false
+2026-12-08T00:42:02.2057746Z   repository: jeep-jim/OSMINOG
+2026-12-08T00:42:02.2062657Z   token: ***
+2026-12-08T00:42:02.2063130Z   ssh-strict: true
+2026-12-08T00:42:02.2063612Z   ssh-user: git
+2026-12-08T00:42:02.2064071Z   clean: true
+2026-12-08T00:42:02.2064564Z   sparse-checkout-cone-mode: true
+2026-12-08T00:42:02.2065163Z   fetch-tags: false
+2026-12-08T00:42:02.2065661Z   show-progress: true
+2026-12-08T00:42:02.2066164Z   lfs: false
+2026-12-08T00:42:02.2066616Z   submodules: false
+2026-12-08T00:42:02.2067121Z   set-safe-directory: true
+2026-12-08T00:42:02.2067708Z   allow-unsafe-pr-checkout: false
+2026-12-08T00:42:02.2068285Z env:
+2026-12-08T00:42:02.2068715Z   CI: true
+2026-12-08T00:42:02.2069177Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:02.2069727Z   PYTHONUTF8: 1
+2026-12-08T00:42:02.2070233Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:02.2070794Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:02.2071525Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:42:02.2072263Z ##[endgroup]
+2026-12-08T00:42:02.3005439Z Syncing repository: jeep-jim/OSMINOG
+2026-12-08T00:42:02.3007117Z ##[group]Getting Git version info
+2026-12-08T00:42:02.3007805Z Working directory is 'D:\a\OSMINOG\OSMINOG'
+2026-12-08T00:42:02.3423170Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-08T00:42:02.3637098Z git version 2.56.1.windows.1
+2026-12-08T00:42:02.3663559Z ##[endgroup]
+2026-12-08T00:42:02.3675115Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\398ccec4-99f9-4e58-9d96-5c27ebb3a336\.gitconfig'
+2026-12-08T00:42:02.3689569Z Temporarily overriding HOME='D:\a\_temp\398ccec4-99f9-4e58-9d96-5c27ebb3a336' before making global git config changes
+2026-12-08T00:42:02.3691169Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T00:42:02.3697553Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\OSMINOG\OSMINOG
+2026-12-08T00:42:02.3917767Z Deleting the contents of 'D:\a\OSMINOG\OSMINOG'
+2026-12-08T00:42:02.3921584Z ##[group]Initializing the repository
+2026-12-08T00:42:02.3928445Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\OSMINOG\OSMINOG
+2026-12-08T00:42:02.4544219Z Initialized empty Git repository in D:/a/OSMINOG/OSMINOG/.git/
+2026-12-08T00:42:02.4576096Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/jeep-jim/OSMINOG
+2026-12-08T00:42:02.5075489Z ##[endgroup]
+2026-12-08T00:42:02.5076489Z ##[group]Disabling automatic garbage collection
+2026-12-08T00:42:02.5082476Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-08T00:42:02.5304958Z ##[endgroup]
+2026-12-08T00:42:02.5305377Z ##[group]Setting up auth
+2026-12-08T00:42:02.5314431Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T00:42:02.5534328Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-08T00:42:03.6915917Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T00:42:03.7142573Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-08T00:42:04.0629299Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T00:42:04.0845630Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-08T00:42:04.4606540Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-08T00:42:04.4826780Z ##[endgroup]
+2026-12-08T00:42:04.4827197Z ##[group]Fetching the repository
+2026-12-08T00:42:04.4836646Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-08T00:42:08.0722763Z From https://github.com/jeep-jim/OSMINOG
+2026-12-08T00:42:08.0723390Z  * [new branch]        audit/mouse621-exact-source -> origin/audit/mouse621-exact-source
+2026-12-08T00:42:08.0723867Z  * [new branch]        chrome-4.0.28-trash     -> origin/chrome-4.0.28-trash
+2026-12-08T00:42:08.0724449Z  * [new branch]        ci/mouse641-website-public-readonly-20261127 -> origin/ci/mouse641-website-public-readonly-20261127
+2026-12-08T00:42:08.0725144Z  * [new branch]        codex/3.11.52-workspace-app-runtime -> origin/codex/3.11.52-workspace-app-runtime
+2026-12-08T00:42:08.0725973Z  * [new branch]        codex/agent-runtime-device-409 -> origin/codex/agent-runtime-device-409
+2026-12-08T00:42:08.0726527Z  * [new branch]        codex/animation-studio-3206 -> origin/codex/animation-studio-3206
+2026-12-08T00:42:08.0726885Z  * [new branch]        codex/browser-033       -> origin/codex/browser-033
+2026-12-08T00:42:08.0727143Z  * [new branch]        codex/browser-layout-036 -> origin/codex/browser-layout-036
+2026-12-08T00:42:08.0727446Z  * [new branch]        codex/browser-polish-20261014 -> origin/codex/browser-polish-20261014
+2026-12-08T00:42:08.0727965Z  * [new branch]        codex/browser-tiles-resize-close-collapse -> origin/codex/browser-tiles-resize-close-collapse
+2026-12-08T00:42:08.0728324Z  * [new branch]        codex/browser-workspace-030 -> origin/codex/browser-workspace-030
+2026-12-08T00:42:08.0728614Z  * [new branch]        codex/browser-workspace-035 -> origin/codex/browser-workspace-035
+2026-12-08T00:42:08.0728903Z  * [new branch]        codex/canvas-focus-text-408 -> origin/codex/canvas-focus-text-408
+2026-12-08T00:42:08.0729188Z  * [new branch]        codex/chat-polish-3208  -> origin/codex/chat-polish-3208
+2026-12-08T00:42:08.0729582Z  * [new branch]        codex/checkout-windows-head-sha -> origin/codex/checkout-windows-head-sha
+2026-12-08T00:42:08.0730083Z  * [new branch]        codex/chrome-4.0.10-canvas-chat -> origin/codex/chrome-4.0.10-canvas-chat
+2026-12-08T00:42:08.0730366Z  * [new branch]        codex/colored-editor-426 -> origin/codex/colored-editor-426
+2026-12-08T00:42:08.0730753Z  * [new branch]        codex/fix-trader-update-smoke-501 -> origin/codex/fix-trader-update-smoke-501
+2026-12-08T00:42:08.0731243Z  * [new branch]        codex/local-browser-20261013 -> origin/codex/local-browser-20261013
+2026-12-08T00:42:08.0731722Z  * [new branch]        codex/macos-arm64-20261113 -> origin/codex/macos-arm64-20261113
+2026-12-08T00:42:08.0732273Z  * [new branch]        codex/macos-fullwidth-20261113 -> origin/codex/macos-fullwidth-20261113
+2026-12-08T00:42:08.0732803Z  * [new branch]        codex/mouse-607-logo-direction -> origin/codex/mouse-607-logo-direction
+2026-12-08T00:42:08.0733257Z  * [new branch]        codex/mouse-608-owner-fixes -> origin/codex/mouse-608-owner-fixes
+2026-12-08T00:42:08.0733682Z  * [new branch]        codex/mouse-608-usability -> origin/codex/mouse-608-usability
+2026-12-08T00:42:08.0734165Z  * [new branch]        codex/mouse-609-capture-menu -> origin/codex/mouse-609-capture-menu
+2026-12-08T00:42:08.0734635Z  * [new branch]        codex/mouse-610-purple  -> origin/codex/mouse-610-purple
+2026-12-08T00:42:08.0735060Z  * [new branch]        codex/mouse-611-private-theme -> origin/codex/mouse-611-private-theme
+2026-12-08T00:42:08.0735494Z  * [new branch]        codex/mouse-612-ai-history -> origin/codex/mouse-612-ai-history
+2026-12-08T00:42:08.0735899Z  * [new branch]        codex/mouse-612-ai-safety -> origin/codex/mouse-612-ai-safety
+2026-12-08T00:42:08.0737162Z  * [new branch]        codex/mouse-613-tabs-address-v2 -> origin/codex/mouse-613-tabs-address-v2
+2026-12-08T00:42:08.0737739Z  * [new branch]        codex/mouse-613-workspace-capture -> origin/codex/mouse-613-workspace-capture
+2026-12-08T00:42:08.0738418Z  * [new branch]        codex/mouse-614-ai-fullscreen -> origin/codex/mouse-614-ai-fullscreen
+2026-12-08T00:42:08.0739258Z  * [new branch]        codex/mouse-browser-606-native-menu -> origin/codex/mouse-browser-606-native-menu
+2026-12-08T00:42:08.0739670Z  * [new branch]        codex/mouse609-drag-candidate -> origin/codex/mouse609-drag-candidate
+2026-12-08T00:42:08.0739989Z  * [new branch]        codex/mouse609-final-candidate -> origin/codex/mouse609-final-candidate
+2026-12-08T00:42:08.0740323Z  * [new branch]        codex/mouse609-generated-candidate -> origin/codex/mouse609-generated-candidate
+2026-12-08T00:42:08.0740666Z  * [new branch]        codex/mouse609-native-sync-final -> origin/codex/mouse609-native-sync-final
+2026-12-08T00:42:08.0741003Z  * [new branch]        codex/mouse609-source-transport -> origin/codex/mouse609-source-transport
+2026-12-08T00:42:08.0741353Z  * [new branch]        codex/mouse609-visual-final-candidate -> origin/codex/mouse609-visual-final-candidate
+2026-12-08T00:42:08.0741707Z  * [new branch]        codex/mouse610-color-candidate -> origin/codex/mouse610-color-candidate
+2026-12-08T00:42:08.0741995Z  * [new branch]        codex/mouse610-prepare  -> origin/codex/mouse610-prepare
+2026-12-08T00:42:08.0742271Z  * [new branch]        codex/mouse610-version-final -> origin/codex/mouse610-version-final
+2026-12-08T00:42:08.0742545Z  * [new branch]        codex/mouse611-prepare  -> origin/codex/mouse611-prepare
+2026-12-08T00:42:08.0742798Z  * [new branch]        codex/mouse612-prep     -> origin/codex/mouse612-prep
+2026-12-08T00:42:08.0743039Z  * [new branch]        codex/mouse612-prepare  -> origin/codex/mouse612-prepare
+2026-12-08T00:42:08.0743325Z  * [new branch]        codex/mouse613-capture-inspect -> origin/codex/mouse613-capture-inspect
+2026-12-08T00:42:08.0743601Z  * [new branch]        codex/mouse613-prep     -> origin/codex/mouse613-prep
+2026-12-08T00:42:08.0743886Z  * [new branch]        codex/mouse613-tabs-address-prep -> origin/codex/mouse613-tabs-address-prep
+2026-12-08T00:42:08.0744209Z  * [new branch]        codex/mouse614-ai-focus-brand -> origin/codex/mouse614-ai-focus-brand
+2026-12-08T00:42:08.0744506Z  * [new branch]        codex/mouse615-burrow-footer -> origin/codex/mouse615-burrow-footer
+2026-12-08T00:42:08.0744785Z  * [new branch]        codex/mouse615-source   -> origin/codex/mouse615-source
+2026-12-08T00:42:08.0745076Z  * [new branch]        codex/mouse616-controls-no-wallet -> origin/codex/mouse616-controls-no-wallet
+2026-12-08T00:42:08.0745368Z  * [new branch]        codex/mouse616-prepare  -> origin/codex/mouse616-prepare
+2026-12-08T00:42:08.0745675Z  * [new branch]        codex/mouse629-windows-modern-corners -> origin/codex/mouse629-windows-modern-corners
+2026-12-08T00:42:08.0746065Z  * [new branch]        codex/mouse629-windows-published-record -> origin/codex/mouse629-windows-published-record
+2026-12-08T00:42:08.0746414Z  * [new branch]        codex/mouse629-windows-x64 -> origin/codex/mouse629-windows-x64
+2026-12-08T00:42:08.0746740Z  * [new branch]        codex/osminog-4.0.23-resources-agent -> origin/codex/osminog-4.0.23-resources-agent
+2026-12-08T00:42:08.0747054Z  * [new branch]        codex/osminog-4.0.24-mcp -> origin/codex/osminog-4.0.24-mcp
+2026-12-08T00:42:08.0747365Z  * [new branch]        codex/osminog-external-mcp-20261006 -> origin/codex/osminog-external-mcp-20261006
+2026-12-08T00:42:08.0747723Z  * [new branch]        codex/prepare-mouse614-ai-fullscreen -> origin/codex/prepare-mouse614-ai-fullscreen
+2026-12-08T00:42:08.0748038Z  * [new branch]        codex/project-folder-425 -> origin/codex/project-folder-425
+2026-12-08T00:42:08.0748335Z  * [new branch]        codex/quadro-602-controls-capture -> origin/codex/quadro-602-controls-capture
+2026-12-08T00:42:08.0748796Z  * [new branch]        codex/quadro-603-browser-basics -> origin/codex/quadro-603-browser-basics
+2026-12-08T00:42:08.0749109Z  * [new branch]        codex/quadro-604-overlays-start -> origin/codex/quadro-604-overlays-start
+2026-12-08T00:42:08.0749555Z  * [new branch]        codex/quadro-605-mac-library-wallet -> origin/codex/quadro-605-mac-library-wallet
+2026-12-08T00:42:08.0749932Z  * [new branch]        codex/quadro-browser-20261113 -> origin/codex/quadro-browser-20261113
+2026-12-08T00:42:08.0750707Z  * [new branch]        codex/quadro-compact-20261113 -> origin/codex/quadro-compact-20261113
+2026-12-08T00:42:08.0751054Z  * [new branch]        codex/record-trader-502-release -> origin/codex/record-trader-502-release
+2026-12-08T00:42:08.0751397Z  * [new branch]        codex/repair-agent-source-media-3207 -> origin/codex/repair-agent-source-media-3207
+2026-12-08T00:42:08.0751736Z  * [new branch]        codex/scoped-canvas-media-3220 -> origin/codex/scoped-canvas-media-3220
+2026-12-08T00:42:08.0752020Z  * [new branch]        codex/trader-click-fix  -> origin/codex/trader-click-fix
+2026-12-08T00:42:08.0752292Z  * [new branch]        codex/trader-os-foundation -> origin/codex/trader-os-foundation
+2026-12-08T00:42:08.0752598Z  * [new branch]        codex/trader-os-upgrade-profile -> origin/codex/trader-os-upgrade-profile
+2026-12-08T00:42:08.0752954Z  * [new branch]        codex/unified-browser-context-20261014 -> origin/codex/unified-browser-context-20261014
+2026-12-08T00:42:08.0753307Z  * [new branch]        codex/verify-trader-502-ancestry -> origin/codex/verify-trader-502-ancestry
+2026-12-08T00:42:08.0753651Z  * [new branch]        codex/verify-trader-update-ancestry -> origin/codex/verify-trader-update-ancestry
+2026-12-08T00:42:08.0753972Z  * [new branch]        codex/vision-character-0213 -> origin/codex/vision-character-0213
+2026-12-08T00:42:08.0754238Z  * [new branch]        codex/workdesk-3230     -> origin/codex/workdesk-3230
+2026-12-08T00:42:08.0754597Z  * [new branch]        desktop/windows-foundation -> origin/desktop/windows-foundation
+2026-12-08T00:42:08.0755044Z  * [new branch]        diag/mouse-631-hidden-resize -> origin/diag/mouse-631-hidden-resize
+2026-12-08T00:42:08.0755335Z  * [new branch]        diag/mouse629-motion-c8848 -> origin/diag/mouse629-motion-c8848
+2026-12-08T00:42:08.0755650Z  * [new branch]        diagnostic/mouse-637-input-5a13d620 -> origin/diagnostic/mouse-637-input-5a13d620
+2026-12-08T00:42:08.0756060Z  * [new branch]        diagnostic/mouse-637-macos-performance-859052cd -> origin/diagnostic/mouse-637-macos-performance-859052cd
+2026-12-08T00:42:08.0756516Z  * [new branch]        diagnostic/mouse-637-preset-2b73ad7b -> origin/diagnostic/mouse-637-preset-2b73ad7b
+2026-12-08T00:42:08.0757066Z  * [new branch]        diagnostic/mouse621-cancel-superseded -> origin/diagnostic/mouse621-cancel-superseded
+2026-12-08T00:42:08.0757454Z  * [new branch]        diagnostic/mouse637-guest-input-20261122 -> origin/diagnostic/mouse637-guest-input-20261122
+2026-12-08T00:42:08.0757866Z  * [new branch]        diagnostics/workplace-provider-connection -> origin/diagnostics/workplace-provider-connection
+2026-12-08T00:42:08.0758298Z  * [new branch]        docs/browser-comparison-public-proof-20261125 -> origin/docs/browser-comparison-public-proof-20261125
+2026-12-08T00:42:08.0758677Z  * [new branch]        docs/mouse-629-release-result -> origin/docs/mouse-629-release-result
+2026-12-08T00:42:08.0759022Z  * [new branch]        docs/mouse-layout-publication-20261125 -> origin/docs/mouse-layout-publication-20261125
+2026-12-08T00:42:08.0759483Z  * [new branch]        docs/mouse-mode-publication-20261125 -> origin/docs/mouse-mode-publication-20261125
+2026-12-08T00:42:08.0759837Z  * [new branch]        docs/mouse621-publication-record -> origin/docs/mouse621-publication-record
+2026-12-08T00:42:08.0760139Z  * [new branch]        docs/mouse631-release   -> origin/docs/mouse631-release
+2026-12-08T00:42:08.0760408Z  * [new branch]        docs/mouse632-release-results -> origin/docs/mouse632-release-results
+2026-12-08T00:42:08.0760779Z  * [new branch]        docs/mouse633-publication -> origin/docs/mouse633-publication
+2026-12-08T00:42:08.0761228Z  * [new branch]        docs/mouse634-publication-20261121 -> origin/docs/mouse634-publication-20261121
+2026-12-08T00:42:08.0762630Z  * [new branch]        docs/mouse635-release-outcome -> origin/docs/mouse635-release-outcome
+2026-12-08T00:42:08.0763185Z  * [new branch]        docs/mouse637-publication-final -> origin/docs/mouse637-publication-final
+2026-12-08T00:42:08.0763672Z  * [new branch]        docs/mouse638-release-state -> origin/docs/mouse638-release-state
+2026-12-08T00:42:08.0764242Z  * [new branch]        docs/mouse640-native-release-receipts-20261126 -> origin/docs/mouse640-native-release-receipts-20261126
+2026-12-08T00:42:08.0764954Z  * [new branch]        docs/mouse641-final-acceptance-20261127 -> origin/docs/mouse641-final-acceptance-20261127
+2026-12-08T00:42:08.0765542Z  * [new branch]        docs/mouse642-public-20261127 -> origin/docs/mouse642-public-20261127
+2026-12-08T00:42:08.0766130Z  * [new branch]        docs/mouse643-public-verified-20261127 -> origin/docs/mouse643-public-verified-20261127
+2026-12-08T00:42:08.0766745Z  * [new branch]        docs/pixel-ui-publication-20261125 -> origin/docs/pixel-ui-publication-20261125
+2026-12-08T00:42:08.0767290Z  * [new branch]        feat/android-mobile-preview -> origin/feat/android-mobile-preview
+2026-12-08T00:42:08.0767767Z  * [new branch]        feat/android-ocean-0.2.0 -> origin/feat/android-ocean-0.2.0
+2026-12-08T00:42:08.0768365Z  * [new branch]        feat/android-ocean-intent-controls-20261108 -> origin/feat/android-ocean-intent-controls-20261108
+2026-12-08T00:42:08.0769025Z  * [new branch]        feat/android-ocean-menu-20261108 -> origin/feat/android-ocean-menu-20261108
+2026-12-08T00:42:08.0769549Z  * [new branch]        feat/android-ocean-welcome-20261108 -> origin/feat/android-ocean-welcome-20261108
+2026-12-08T00:42:08.0770064Z  * [new branch]        feat/android-vision-20261106 -> origin/feat/android-vision-20261106
+2026-12-08T00:42:08.0770558Z  * [new branch]        feat/autopilot-action-feedback -> origin/feat/autopilot-action-feedback
+2026-12-08T00:42:08.0771020Z  * [new branch]        feat/canvas-tools-417   -> origin/feat/canvas-tools-417
+2026-12-08T00:42:08.0771407Z  * [new branch]        feat/capture-search-420 -> origin/feat/capture-search-420
+2026-12-08T00:42:08.0771805Z  * [new branch]        feat/character-room-415 -> origin/feat/character-room-415
+2026-12-08T00:42:08.0772284Z  * [new branch]        feat/chat-session-orchestrator -> origin/feat/chat-session-orchestrator
+2026-12-08T00:42:08.0772654Z  * [new branch]        feat/intent-ocean-pilot-20261107 -> origin/feat/intent-ocean-pilot-20261107
+2026-12-08T00:42:08.0772964Z  * [new branch]        feat/light-storage-desktop -> origin/feat/light-storage-desktop
+2026-12-08T00:42:08.0773241Z  * [new branch]        feat/live-workspace-mcp -> origin/feat/live-workspace-mcp
+2026-12-08T00:42:08.0773551Z  * [new branch]        feat/local-memory-assets-20260906 -> origin/feat/local-memory-assets-20260906
+2026-12-08T00:42:08.0773860Z  * [new branch]        feat/mouse-adblock-20261125 -> origin/feat/mouse-adblock-20261125
+2026-12-08T00:42:08.0774206Z  * [new branch]        feat/mouse-black-domain-publish-20261122 -> origin/feat/mouse-black-domain-publish-20261122
+2026-12-08T00:42:08.0774574Z  * [new branch]        feat/mouse-black-landing-20261122 -> origin/feat/mouse-black-landing-20261122
+2026-12-08T00:42:08.0774901Z  * [new branch]        feat/mouse-black-pages-20261122 -> origin/feat/mouse-black-pages-20261122
+2026-12-08T00:42:08.0775262Z  * [new branch]        feat/mouse-black-rounded-burrow-20261122 -> origin/feat/mouse-black-rounded-burrow-20261122
+2026-12-08T00:42:08.0775613Z  * [new branch]        feat/mouse-black-seo-20261122 -> origin/feat/mouse-black-seo-20261122
+2026-12-08T00:42:08.0775993Z  * [new branch]        feat/mouse-website-current-downloads-20261122 -> origin/feat/mouse-website-current-downloads-20261122
+2026-12-08T00:42:08.0776943Z  * [new branch]        feat/mouse-website-own-demo-20261126 -> origin/feat/mouse-website-own-demo-20261126
+2026-12-08T00:42:08.0777358Z  * [new branch]        feat/mouse621-desktops-toasts-drag -> origin/feat/mouse621-desktops-toasts-drag
+2026-12-08T00:42:08.0777725Z  * [new branch]        feat/mouse622-five-modes-agent -> origin/feat/mouse622-five-modes-agent
+2026-12-08T00:42:08.0778064Z  * [new branch]        feat/mouse640-settings-glass-20261126 -> origin/feat/mouse640-settings-glass-20261126
+2026-12-08T00:42:08.0778457Z  * [new branch]        feat/mouse641-flexible-workspaces-20261126 -> origin/feat/mouse641-flexible-workspaces-20261126
+2026-12-08T00:42:08.0778809Z  * [new branch]        feat/native-mcp-workspace -> origin/feat/native-mcp-workspace
+2026-12-08T00:42:08.0779079Z  * [new branch]        feat/quick-photo-416    -> origin/feat/quick-photo-416
+2026-12-08T00:42:08.0779329Z  * [new branch]        feat/space-worlds-414   -> origin/feat/space-worlds-414
+2026-12-08T00:42:08.0779602Z  * [new branch]        feat/start-code-capture-421 -> origin/feat/start-code-capture-421
+2026-12-08T00:42:08.0779876Z  * [new branch]        feat/tool-inspector-419 -> origin/feat/tool-inspector-419
+2026-12-08T00:42:08.0780172Z  * [new branch]        feature/documents-context-3.20.4 -> origin/feature/documents-context-3.20.4
+2026-12-08T00:42:08.0780494Z  * [new branch]        feature/figma-canvas-ux-4.0.34 -> origin/feature/figma-canvas-ux-4.0.34
+2026-12-08T00:42:08.0780951Z  * [new branch]        feature/magnetized-live-browser-4.0.32 -> origin/feature/magnetized-live-browser-4.0.32
+2026-12-08T00:42:08.0781430Z  * [new branch]        feature/mouse-combined-interface-extensions-media -> origin/feature/mouse-combined-interface-extensions-media
+2026-12-08T00:42:08.0781889Z  * [new branch]        feature/mouse-free-cheese-pricing-20261125 -> origin/feature/mouse-free-cheese-pricing-20261125
+2026-12-08T00:42:08.0782257Z  * [new branch]        feature/mouse-local-extensions -> origin/feature/mouse-local-extensions
+2026-12-08T00:42:08.0782553Z  * [new branch]        feature/mouse-media-widget -> origin/feature/mouse-media-widget
+2026-12-08T00:42:08.0782913Z  * [new branch]        feature/mouse-site-layout-downloads-20261125 -> origin/feature/mouse-site-layout-downloads-20261125
+2026-12-08T00:42:08.0783279Z  * [new branch]        feature/mouse619-native-emoji -> origin/feature/mouse619-native-emoji
+2026-12-08T00:42:08.0783605Z  * [new branch]        feature/mouse625-documents-search -> origin/feature/mouse625-documents-search
+2026-12-08T00:42:08.0784050Z  * [new branch]        feature/vision-figma-mobile-ui -> origin/feature/vision-figma-mobile-ui
+2026-12-08T00:42:08.0784523Z  * [new branch]        fix/3.11.53-package-integrity -> origin/fix/3.11.53-package-integrity
+2026-12-08T00:42:08.0785052Z  * [new branch]        fix/android-vision-0.2.1-background-ui -> origin/fix/android-vision-0.2.1-background-ui
+2026-12-08T00:42:08.0785656Z  * [new branch]        fix/android-vision-0.2.1-consume-insets -> origin/fix/android-vision-0.2.1-consume-insets
+2026-12-08T00:42:08.0786227Z  * [new branch]        fix/android-vision-0.2.2-ocean-chat -> origin/fix/android-vision-0.2.2-ocean-chat
+2026-12-08T00:42:08.0786826Z  * [new branch]        fix/android-vision-0.2.3-native-launcher -> origin/fix/android-vision-0.2.3-native-launcher
+2026-12-08T00:42:08.0787523Z  * [new branch]        fix/android-vision-0.2.4-foreground-transport -> origin/fix/android-vision-0.2.4-foreground-transport
+2026-12-08T00:42:08.0788177Z  * [new branch]        fix/android-vision-0210-character -> origin/fix/android-vision-0210-character
+2026-12-08T00:42:08.0788725Z  * [new branch]        fix/android-vision-0211-design -> origin/fix/android-vision-0211-design
+2026-12-08T00:42:08.0789226Z  * [new branch]        fix/android-vision-0212-contrast -> origin/fix/android-vision-0212-contrast
+2026-12-08T00:42:08.0789758Z  * [new branch]        fix/android-vision-027-media-ocean -> origin/fix/android-vision-027-media-ocean
+2026-12-08T00:42:08.0790381Z  * [new branch]        fix/android-vision-028-voice -> origin/fix/android-vision-028-voice
+2026-12-08T00:42:08.0790906Z  * [new branch]        fix/android-vision-029-experience -> origin/fix/android-vision-029-experience
+2026-12-08T00:42:08.0791485Z  * [new branch]        fix/android-vision-ocean-0214 -> origin/fix/android-vision-ocean-0214
+2026-12-08T00:42:08.0791944Z  * [new branch]        fix/attachment-ready-416 -> origin/fix/attachment-ready-416
+2026-12-08T00:42:08.0792407Z  * [new branch]        fix/automation-feedback-419 -> origin/fix/automation-feedback-419
+2026-12-08T00:42:08.0792869Z  * [new branch]        fix/browser-only-shell  -> origin/fix/browser-only-shell
+2026-12-08T00:42:08.0793337Z  * [new branch]        fix/browser-stage-frame-4.0.33 -> origin/fix/browser-stage-frame-4.0.33
+2026-12-08T00:42:08.0793818Z  * [new branch]        fix/chat-clear-stream-3213 -> origin/fix/chat-clear-stream-3213
+2026-12-08T00:42:08.0794340Z  * [new branch]        fix/chat-execution-continuity-414 -> origin/fix/chat-execution-continuity-414
+2026-12-08T00:42:08.0794680Z  * [new branch]        fix/chrome-4.0.21-clipboard -> origin/fix/chrome-4.0.21-clipboard
+2026-12-08T00:42:08.0794973Z  * [new branch]        fix/chrome-437-safe-updater -> origin/fix/chrome-437-safe-updater
+2026-12-08T00:42:08.0795251Z  * [new branch]        fix/chrome-438-light-core -> origin/fix/chrome-438-light-core
+2026-12-08T00:42:08.0795554Z  * [new branch]        fix/chrome-439-restore-workspace -> origin/fix/chrome-439-restore-workspace
+2026-12-08T00:42:08.0795841Z  * [new branch]        fix/clean-chat-039      -> origin/fix/clean-chat-039
+2026-12-08T00:42:08.0796090Z  * [new branch]        fix/code-controls-422   -> origin/fix/code-controls-422
+2026-12-08T00:42:08.0796372Z  * [new branch]        fix/compact-context-and-dock -> origin/fix/compact-context-and-dock
+2026-12-08T00:42:08.0796673Z  * [new branch]        fix/dark-native-header-eye -> origin/fix/dark-native-header-eye
+2026-12-08T00:42:08.0796965Z  * [new branch]        fix/deferred-panel-resize -> origin/fix/deferred-panel-resize
+2026-12-08T00:42:08.0797261Z  * [new branch]        fix/desktop-poseidon-modules -> origin/fix/desktop-poseidon-modules
+2026-12-08T00:42:08.0797556Z  * [new branch]        fix/direct-chat-workspace -> origin/fix/direct-chat-workspace
+2026-12-08T00:42:08.0797823Z  * [new branch]        fix/executor-footer-420 -> origin/fix/executor-footer-420
+2026-12-08T00:42:08.0798099Z  * [new branch]        fix/executor-format-recovery -> origin/fix/executor-format-recovery
+2026-12-08T00:42:08.0798461Z  * [new branch]        fix/extension-workspace-unification-4.0.22 -> origin/fix/extension-workspace-unification-4.0.22
+2026-12-08T00:42:08.0798811Z  * [new branch]        fix/files-live-context-402 -> origin/fix/files-live-context-402
+2026-12-08T00:42:08.0799091Z  * [new branch]        fix/folder-generation-3212 -> origin/fix/folder-generation-3212
+2026-12-08T00:42:08.0799393Z  * [new branch]        fix/free-workspace-pointer-415 -> origin/fix/free-workspace-pointer-415
+2026-12-08T00:42:08.0799682Z  * [new branch]        fix/graphics-text-3205  -> origin/fix/graphics-text-3205
+2026-12-08T00:42:08.0799948Z  * [new branch]        fix/inspector-toggle-418 -> origin/fix/inspector-toggle-418
+2026-12-08T00:42:08.0800229Z  * [new branch]        fix/internal-chat-web-access -> origin/fix/internal-chat-web-access
+2026-12-08T00:42:08.0800505Z  * [new branch]        fix/io-recovery-4.0.25  -> origin/fix/io-recovery-4.0.25
+2026-12-08T00:42:08.0800766Z  * [new branch]        fix/live-element-refs-417 -> origin/fix/live-element-refs-417
+2026-12-08T00:42:08.0801132Z  * [new branch]        fix/media-reference-chat-performance-20260906 -> origin/fix/media-reference-chat-performance-20260906
+2026-12-08T00:42:08.0801535Z  * [new branch]        fix/mouse-617-owner-head-and-chrome -> origin/fix/mouse-617-owner-head-and-chrome
+2026-12-08T00:42:08.0801843Z  * [new branch]        fix/mouse-629-restore-ui -> origin/fix/mouse-629-restore-ui
+2026-12-08T00:42:08.0802174Z  * [new branch]        fix/mouse-631-task-desktops -> origin/fix/mouse-631-task-desktops
+2026-12-08T00:42:08.0802492Z  * [new branch]        fix/mouse-black-reg-return-20261122 -> origin/fix/mouse-black-reg-return-20261122
+2026-12-08T00:42:08.0802903Z  * [new branch]        fix/mouse-browser-mode-copy-20261125 -> origin/fix/mouse-browser-mode-copy-20261125
+2026-12-08T00:42:08.0803267Z  * [new branch]        fix/mouse-domain-activation-20261122 -> origin/fix/mouse-domain-activation-20261122
+2026-12-08T00:42:08.0803625Z  * [new branch]        fix/mouse-interface-language-menu -> origin/fix/mouse-interface-language-menu
+2026-12-08T00:42:08.0803972Z  * [new branch]        fix/mouse-search-transport-proof -> origin/fix/mouse-search-transport-proof
+2026-12-08T00:42:08.0804308Z  * [new branch]        fix/mouse-stacked-layout-20261125 -> origin/fix/mouse-stacked-layout-20261125
+2026-12-08T00:42:08.0804621Z  * [new branch]        fix/mouse618-burrow-geometry -> origin/fix/mouse618-burrow-geometry
+2026-12-08T00:42:08.0804896Z  * [new branch]        fix/mouse619-tab-flow   -> origin/fix/mouse619-tab-flow
+2026-12-08T00:42:08.0805308Z  * [new branch]        fix/mouse620-local-library -> origin/fix/mouse620-local-library
+2026-12-08T00:42:08.0805735Z  * [new branch]        fix/mouse623-burrow-tabs -> origin/fix/mouse623-burrow-tabs
+2026-12-08T00:42:08.0806203Z  * [new branch]        fix/mouse624-history-progress -> origin/fix/mouse624-history-progress
+2026-12-08T00:42:08.0806736Z  * [new branch]        fix/mouse626-liquid-burrow-palette -> origin/fix/mouse626-liquid-burrow-palette
+2026-12-08T00:42:08.0807313Z  * [new branch]        fix/mouse632-media-footer-windows -> origin/fix/mouse632-media-footer-windows
+2026-12-08T00:42:08.0807821Z  * [new branch]        fix/mouse633-settings-agent-linux -> origin/fix/mouse633-settings-agent-linux
+2026-12-08T00:42:08.0808135Z  * [new branch]        fix/mouse634-download-widget -> origin/fix/mouse634-download-widget
+2026-12-08T00:42:08.0808468Z  * [new branch]        fix/mouse635-native-paint-clearance -> origin/fix/mouse635-native-paint-clearance
+2026-12-08T00:42:08.0808832Z  * [new branch]        fix/mouse635-public-search-and-files -> origin/fix/mouse635-public-search-and-files
+2026-12-08T00:42:08.0809157Z  * [new branch]        fix/mouse636-performance -> origin/fix/mouse636-performance
+2026-12-08T00:42:08.0809437Z  * [new branch]        fix/mouse638-ordered-release -> origin/fix/mouse638-ordered-release
+2026-12-08T00:42:08.0809747Z  * [new branch]        fix/mouse638-rendering-webstore -> origin/fix/mouse638-rendering-webstore
+2026-12-08T00:42:08.0810097Z  * [new branch]        fix/mouse642-navigation-grid-20261127 -> origin/fix/mouse642-navigation-grid-20261127
+2026-12-08T00:42:08.0810440Z  * [new branch]        fix/mouse643-mac-polish-20261127 -> origin/fix/mouse643-mac-polish-20261127
+2026-12-08T00:42:08.0810730Z  * [new branch]        fix/native-runtime-400  -> origin/fix/native-runtime-400
+2026-12-08T00:42:08.0811013Z  * [new branch]        fix/ordinary-chat-executor-403 -> origin/fix/ordinary-chat-executor-403
+2026-12-08T00:42:08.0811331Z  * [new branch]        fix/original-chat-actions-401 -> origin/fix/original-chat-actions-401
+2026-12-08T00:42:08.0811646Z  * [new branch]        fix/original-chat-send-evidence -> origin/fix/original-chat-send-evidence
+2026-12-08T00:42:08.0811938Z  * [new branch]        fix/panel-width-storage -> origin/fix/panel-width-storage
+2026-12-08T00:42:08.0812216Z  * [new branch]        fix/performance-eye-4.0.24 -> origin/fix/performance-eye-4.0.24
+2026-12-08T00:42:08.0812536Z  * [new branch]        fix/privacy-chat-isolation-20260906 -> origin/fix/privacy-chat-isolation-20260906
+2026-12-08T00:42:08.0812866Z  * [new branch]        fix/provider-panel-execution -> origin/fix/provider-panel-execution
+2026-12-08T00:42:08.0813191Z  * [new branch]        fix/provider-readiness-send-order -> origin/fix/provider-readiness-send-order
+2026-12-08T00:42:08.0813638Z  * [new branch]        fix/restore-4.0.20-stability-remove-browser -> origin/fix/restore-4.0.20-stability-remove-browser
+2026-12-08T00:42:08.0814007Z  * [new branch]        fix/restore-browserapp-4.0.30 -> origin/fix/restore-browserapp-4.0.30
+2026-12-08T00:42:08.0814704Z  * [new branch]        fix/snap-layout-418     -> origin/fix/snap-layout-418
+2026-12-08T00:42:08.0814954Z  * [new branch]        fix/tab-hit-targets-409 -> origin/fix/tab-hit-targets-409
+2026-12-08T00:42:08.0815227Z  * [new branch]        fix/workspace-browser-4.0.29 -> origin/fix/workspace-browser-4.0.29
+2026-12-08T00:42:08.0815552Z  * [new branch]        fix/workspace-context-and-poseidon -> origin/fix/workspace-context-and-poseidon
+2026-12-08T00:42:08.0815959Z  * [new branch]        fix/workspace-layout-gallery-performance-4.0.35 -> origin/fix/workspace-layout-gallery-performance-4.0.35
+2026-12-08T00:42:08.0816335Z  * [new branch]        fix/workspace-polish-4.0.23 -> origin/fix/workspace-polish-4.0.23
+2026-12-08T00:42:08.0816585Z  * [new branch]        main                    -> origin/main
+2026-12-08T00:42:08.0816904Z  * [new branch]        maintenance/mouse622-merge-reconcile-20261118 -> origin/maintenance/mouse622-merge-reconcile-20261118
+2026-12-08T00:42:08.0817258Z  * [new branch]        mouse-626-liquid-nora   -> origin/mouse-626-liquid-nora
+2026-12-08T00:42:08.0817557Z  * [new branch]        mouse-626-painted-reversal-check -> origin/mouse-626-painted-reversal-check
+2026-12-08T00:42:08.0817915Z  * [new branch]        mouse/6.0.44-filter-updates-page-themes -> origin/mouse/6.0.44-filter-updates-page-themes
+2026-12-08T00:42:08.0818233Z  * [new branch]        mouse/645-flash-identity -> origin/mouse/645-flash-identity
+2026-12-08T00:42:08.0818483Z  * [new branch]        mouse/645-https-access  -> origin/mouse/645-https-access
+2026-12-08T00:42:08.0818795Z  * [new branch]        mouse/645-publication-record-a29da64c -> origin/mouse/645-publication-record-a29da64c
+2026-12-08T00:42:08.0819109Z  * [new branch]        mouse/645-release-record -> origin/mouse/645-release-record
+2026-12-08T00:42:08.0819370Z  * [new branch]        mouse/645-windows-parity -> origin/mouse/645-windows-parity
+2026-12-08T00:42:08.0819653Z  * [new branch]        mouse/646-account-flash-polish -> origin/mouse/646-account-flash-polish
+2026-12-08T00:42:08.0819958Z  * [new branch]        mouse/646-input-ack-followup -> origin/mouse/646-input-ack-followup
+2026-12-08T00:42:08.0820283Z  * [new branch]        mouse/646-keychain-final-diagnostic -> origin/mouse/646-keychain-final-diagnostic
+2026-12-08T00:42:08.0820624Z  * [new branch]        mouse/646-mac-settings-diagnostic -> origin/mouse/646-mac-settings-diagnostic
+2026-12-08T00:42:08.0820981Z  * [new branch]        mouse/646-native-input-observation-fix -> origin/mouse/646-native-input-observation-fix
+2026-12-08T00:42:08.0821306Z  * [new branch]        mouse/646-nora-diagnostic -> origin/mouse/646-nora-diagnostic
+2026-12-08T00:42:08.0821586Z  * [new branch]        mouse/646-release-completion -> origin/mouse/646-release-completion
+2026-12-08T00:42:08.0821871Z  * [new branch]        mouse/647-input-acceptance -> origin/mouse/647-input-acceptance
+2026-12-08T00:42:08.0822141Z  * [new branch]        mouse/659-avatar-services -> origin/mouse/659-avatar-services
+2026-12-08T00:42:08.0822396Z  * [new branch]        mouse/659-connections   -> origin/mouse/659-connections
+2026-12-08T00:42:08.0822647Z  * [new branch]        mouse/android-download54 -> origin/mouse/android-download54
+2026-12-08T00:42:08.0822902Z  * [new branch]        mouse/android-route54   -> origin/mouse/android-route54
+2026-12-08T00:42:08.0823149Z  * [new branch]        mouse/android57-layout  -> origin/mouse/android57-layout
+2026-12-08T00:42:08.0823413Z  * [new branch]        mouse/android61-figma-home -> origin/mouse/android61-figma-home
+2026-12-08T00:42:08.0823695Z  * [new branch]        mouse/android62-interface -> origin/mouse/android62-interface
+2026-12-08T00:42:08.0823993Z  * [new branch]        mouse/android63-artifact-review -> origin/mouse/android63-artifact-review
+2026-12-08T00:42:08.0824636Z  * [new branch]        mouse/android63-renderer-probe -> origin/mouse/android63-renderer-probe
+2026-12-08T00:42:08.0824925Z  * [new branch]        mouse/android63-viewport -> origin/mouse/android63-viewport
+2026-12-08T00:42:08.0825225Z  * [new branch]        mouse/audit60-source21  -> origin/mouse/audit60-source21
+2026-12-08T00:42:08.0825545Z  * [new branch]        mouse/control-search-password-20261204 -> origin/mouse/control-search-password-20261204
+2026-12-08T00:42:08.0825853Z  * [new branch]        mouse/desktop56         -> origin/mouse/desktop56
+2026-12-08T00:42:08.0826099Z  * [new branch]        mouse/diagnose56-website -> origin/mouse/diagnose56-website
+2026-12-08T00:42:08.0826373Z  * [new branch]        mouse/flash-direct-transfer -> origin/mouse/flash-direct-transfer
+2026-12-08T00:42:08.0826716Z  * [new branch]        mouse/free-site-country-control-20261204 -> origin/mouse/free-site-country-control-20261204
+2026-12-08T00:42:08.0827049Z  * [new branch]        mouse/home-android53    -> origin/mouse/home-android53
+2026-12-08T00:42:08.0827292Z  * [new branch]        mouse/home-android54    -> origin/mouse/home-android54
+2026-12-08T00:42:08.0827530Z  * [new branch]        mouse/home-android55    -> origin/mouse/home-android55
+2026-12-08T00:42:08.0827795Z  * [new branch]        mouse/home-avatar-collection -> origin/mouse/home-avatar-collection
+2026-12-08T00:42:08.0828132Z  * [new branch]        mouse/macos-47          -> origin/mouse/macos-47
+2026-12-08T00:42:08.0828428Z  * [new branch]        mouse/macos-input-stable63 -> origin/mouse/macos-input-stable63
+2026-12-08T00:42:08.0828692Z  * [new branch]        mouse/macos-port48      -> origin/mouse/macos-port48
+2026-12-08T00:42:08.0828962Z  * [new branch]        mouse/macos-port48-alternate -> origin/mouse/macos-port48-alternate
+2026-12-08T00:42:08.0829249Z  * [new branch]        mouse/macos-room-overflow -> origin/mouse/macos-room-overflow
+2026-12-08T00:42:08.0829522Z  * [new branch]        mouse/macos-room-views62 -> origin/mouse/macos-room-views62
+2026-12-08T00:42:08.0829776Z  * [new branch]        mouse/macos-tools64     -> origin/mouse/macos-tools64
+2026-12-08T00:42:08.0830019Z  * [new branch]        mouse/port-core-macos   -> origin/mouse/port-core-macos
+2026-12-08T00:42:08.0830263Z  * [new branch]        mouse/port49-macos15    -> origin/mouse/port49-macos15
+2026-12-08T00:42:08.0830524Z  * [new branch]        mouse/port49-scrcpy-control -> origin/mouse/port49-scrcpy-control
+2026-12-08T00:42:08.0830804Z  * [new branch]        mouse/port50-easy-connect -> origin/mouse/port50-easy-connect
+2026-12-08T00:42:08.0831063Z  * [new branch]        mouse/port50-ui-check   -> origin/mouse/port50-ui-check
+2026-12-08T00:42:08.0831325Z  * [new branch]        mouse/port51-control-route -> origin/mouse/port51-control-route
+2026-12-08T00:42:08.0831595Z  * [new branch]        mouse/port52-stable-setup -> origin/mouse/port52-stable-setup
+2026-12-08T00:42:08.0831861Z  * [new branch]        mouse/port58-android-mac -> origin/mouse/port58-android-mac
+2026-12-08T00:42:08.0832112Z  * [new branch]        mouse/port59-tv-only    -> origin/mouse/port59-tv-only
+2026-12-08T00:42:08.0832406Z  * [new branch]        mouse/prepare64-source21-recovery -> origin/mouse/prepare64-source21-recovery
+2026-12-08T00:42:08.0832743Z  * [new branch]        mouse/prepare64-source22-failure -> origin/mouse/prepare64-source22-failure
+2026-12-08T00:42:08.0833071Z  * [new branch]        mouse/prepare64-source23-failure -> origin/mouse/prepare64-source23-failure
+2026-12-08T00:42:08.0833521Z  * [new branch]        mouse/prepare64-source24-failure -> origin/mouse/prepare64-source24-failure
+2026-12-08T00:42:08.0833844Z  * [new branch]        mouse/prepare64-source25-failure -> origin/mouse/prepare64-source25-failure
+2026-12-08T00:42:08.0834162Z  * [new branch]        mouse/prepare64-source26-failure -> origin/mouse/prepare64-source26-failure
+2026-12-08T00:42:08.0834501Z  * [new branch]        mouse/prepare64-source27-diagnostic -> origin/mouse/prepare64-source27-diagnostic
+2026-12-08T00:42:08.0835022Z  * [new branch]        mouse/prepare64-source27-failure -> origin/mouse/prepare64-source27-failure
+2026-12-08T00:42:08.0835409Z  * [new branch]        mouse/prepare64-source28-diagnostic -> origin/mouse/prepare64-source28-diagnostic
+2026-12-08T00:42:08.0835745Z  * [new branch]        mouse/prepare64-source28-failure -> origin/mouse/prepare64-source28-failure
+2026-12-08T00:42:08.0836066Z  * [new branch]        mouse/prepare64-source29-failure -> origin/mouse/prepare64-source29-failure
+2026-12-08T00:42:08.0836356Z  * [new branch]        mouse/tv-android-initial -> origin/mouse/tv-android-initial
+2026-12-08T00:42:08.0836711Z  * [new branch]        mouse/tv-cross59-harness -> origin/mouse/tv-cross59-harness
+2026-12-08T00:42:08.0837159Z  * [new branch]        mouse/tv59-remote-desktop-off -> origin/mouse/tv59-remote-desktop-off
+2026-12-08T00:42:08.0837634Z  * [new branch]        mouse/ui60-port-retirement -> origin/mouse/ui60-port-retirement
+2026-12-08T00:42:08.0838067Z  * [new branch]        mouse/windows-parity64  -> origin/mouse/windows-parity64
+2026-12-08T00:42:08.0838511Z  * [new branch]        mouse/windows64-native-probe -> origin/mouse/windows64-native-probe
+2026-12-08T00:42:08.0838991Z  * [new branch]        mouse627-canvas-focus-fix -> origin/mouse627-canvas-focus-fix
+2026-12-08T00:42:08.0839460Z  * [new branch]        mouse627-capture-diagnostic -> origin/mouse627-capture-diagnostic
+2026-12-08T00:42:08.0840045Z  * [new branch]        mouse627-window-documents-performance -> origin/mouse627-window-documents-performance
+2026-12-08T00:42:08.0840579Z  * [new branch]        mouse628-owner-ui       -> origin/mouse628-owner-ui
+2026-12-08T00:42:08.0840953Z  * [new branch]        mouse629-feedback       -> origin/mouse629-feedback
+2026-12-08T00:42:08.0841338Z  * [new branch]        mouse630-wheel-readiness -> origin/mouse630-wheel-readiness
+2026-12-08T00:42:08.0841816Z  * [new branch]        ops/mouse617-cancel-duplicates -> origin/ops/mouse617-cancel-duplicates
+2026-12-08T00:42:08.0842285Z  * [new branch]        osminog-ai/access-check -> origin/osminog-ai/access-check
+2026-12-08T00:42:08.0842723Z  * [new branch]        osminog-ai/chat-formatting -> origin/osminog-ai/chat-formatting
+2026-12-08T00:42:08.0843233Z  * [new branch]        osminog-ai/chat-message-reactions -> origin/osminog-ai/chat-message-reactions
+2026-12-08T00:42:08.0843790Z  * [new branch]        osminog-ai/github-workspace-411 -> origin/osminog-ai/github-workspace-411
+2026-12-08T00:42:08.0844321Z  * [new branch]        osminog-ai/remove-save-button -> origin/osminog-ai/remove-save-button
+2026-12-08T00:42:08.0844804Z  * [new branch]        osminog-ai/source-routing-412 -> origin/osminog-ai/source-routing-412
+2026-12-08T00:42:08.0845249Z  * [new branch]        platform/android        -> origin/platform/android
+2026-12-08T00:42:08.0845548Z  * [new branch]        platform/chrome-extension -> origin/platform/chrome-extension
+2026-12-08T00:42:08.0845801Z  * [new branch]        platform/ios            -> origin/platform/ios
+2026-12-08T00:42:08.0846029Z  * [new branch]        platform/macos          -> origin/platform/macos
+2026-12-08T00:42:08.0846268Z  * [new branch]        platform/web-pwa        -> origin/platform/web-pwa
+2026-12-08T00:42:08.0846497Z  * [new branch]        platform/windows        -> origin/platform/windows
+2026-12-08T00:42:08.0846741Z  * [new branch]        rebrand/osminog-devhub  -> origin/rebrand/osminog-devhub
+2026-12-08T00:42:08.0847003Z  * [new branch]        rebuild/core-merge-3.20.0 -> origin/rebuild/core-merge-3.20.0
+2026-12-08T00:42:08.0847272Z  * [new branch]        rebuild/core-reset-3.19.0 -> origin/rebuild/core-reset-3.19.0
+2026-12-08T00:42:08.0847566Z  * [new branch]        rebuild/graphics-studio-3.19.2 -> origin/rebuild/graphics-studio-3.19.2
+2026-12-08T00:42:08.0847879Z  * [new branch]        rebuild/workspace-brain-3.20.2 -> origin/rebuild/workspace-brain-3.20.2
+2026-12-08T00:42:08.0872771Z  * [new branch]        recovery/briefcraft-3.8.43-stable -> origin/recovery/briefcraft-3.8.43-stable
+2026-12-08T00:42:08.0873415Z  * [new branch]        release/3.11.51-autonomous-self-build -> origin/release/3.11.51-autonomous-self-build
+2026-12-08T00:42:08.0874087Z  * [new branch]        release/3.11.53-native-workspace-apps -> origin/release/3.11.53-native-workspace-apps
+2026-12-08T00:42:08.0874657Z  * [new branch]        release/briefcraft-3.8.55-cws-beta -> origin/release/briefcraft-3.8.55-cws-beta
+2026-12-08T00:42:08.0875133Z  * [new branch]        release/mouse-6.0.29    -> origin/release/mouse-6.0.29
+2026-12-08T00:42:08.0875541Z  * [new branch]        release/windows-4.0.10  -> origin/release/windows-4.0.10
+2026-12-08T00:42:08.0876030Z  * [new branch]        repair/canvas-drop-presence-3.20.3 -> origin/repair/canvas-drop-presence-3.20.3
+2026-12-08T00:42:08.0876599Z  * [new branch]        repair/capability-runtime-3.15.0 -> origin/repair/capability-runtime-3.15.0
+2026-12-08T00:42:08.0877129Z  * [new branch]        repair/chat-experience-3.14.4 -> origin/repair/chat-experience-3.14.4
+2026-12-08T00:42:08.0877644Z  * [new branch]        repair/chat-owner-runtime-3.14.2 -> origin/repair/chat-owner-runtime-3.14.2
+2026-12-08T00:42:08.0878259Z  * [new branch]        repair/desktop-widgets-assets-source-3.14.3 -> origin/repair/desktop-widgets-assets-source-3.14.3
+2026-12-08T00:42:08.0878847Z  * [new branch]        repair/execution-core-3.18.2 -> origin/repair/execution-core-3.18.2
+2026-12-08T00:42:08.0879416Z  * [new branch]        repair/generative-app-runtime-3.17.0 -> origin/repair/generative-app-runtime-3.17.0
+2026-12-08T00:42:08.0879969Z  * [new branch]        repair/github-owner-sync-3.15.2 -> origin/repair/github-owner-sync-3.15.2
+2026-12-08T00:42:08.0880509Z  * [new branch]        repair/legacy-chat-polish-3.14.5 -> origin/repair/legacy-chat-polish-3.14.5
+2026-12-08T00:42:08.0881019Z  * [new branch]        repair/owner-access-3.15.1 -> origin/repair/owner-access-3.15.1
+2026-12-08T00:42:08.0881610Z  * [new branch]        repair/poseidon-source-executor-3.18.1 -> origin/repair/poseidon-source-executor-3.18.1
+2026-12-08T00:42:08.0882252Z  * [new branch]        repair/product-core-recovery-3.18.0 -> origin/repair/product-core-recovery-3.18.0
+2026-12-08T00:42:08.0882875Z  * [new branch]        repair/simple-access-runtime-3.16.0 -> origin/repair/simple-access-runtime-3.16.0
+2026-12-08T00:42:08.0883462Z  * [new branch]        site/browser-comparison-20261125 -> origin/site/browser-comparison-20261125
+2026-12-08T00:42:08.0884115Z  * [new branch]        site/pixel-features-browser-controls-20261125 -> origin/site/pixel-features-browser-controls-20261125
+2026-12-08T00:42:08.0884767Z  * [new branch]        stability-first-pro-plan-4.0.36 -> origin/stability-first-pro-plan-4.0.36
+2026-12-08T00:42:08.0885211Z  * [new tag]           chrome-v3.11.32         -> chrome-v3.11.32
+2026-12-08T00:42:08.0885522Z  * [new tag]           chrome-v3.11.34         -> chrome-v3.11.34
+2026-12-08T00:42:08.0885829Z  * [new tag]           chrome-v3.11.54         -> chrome-v3.11.54
+2026-12-08T00:42:08.0886134Z  * [new tag]           chrome-v3.11.55         -> chrome-v3.11.55
+2026-12-08T00:42:08.0886444Z  * [new tag]           chrome-v3.11.56         -> chrome-v3.11.56
+2026-12-08T00:42:08.0887530Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/mouse/windows-parity64
+2026-12-08T00:42:08.1151428Z   origin/mouse/windows-parity64
+2026-12-08T00:42:08.1178124Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/mouse/windows-parity64
+2026-12-08T00:42:08.1404888Z 8c4bc3a454ea7724ad0b0d31105483a8215456f2
+2026-12-08T00:42:08.1423154Z ##[endgroup]
+2026-12-08T00:42:08.1423518Z ##[group]Determining the checkout info
+2026-12-08T00:42:08.1424401Z ##[endgroup]
+2026-12-08T00:42:08.1429853Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-08T00:42:08.1732028Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-08T00:42:08.1926407Z ##[group]Checking out the ref
+2026-12-08T00:42:08.1932182Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B mouse/windows-parity64 refs/remotes/origin/mouse/windows-parity64
+2026-12-08T00:42:08.7592364Z Switched to a new branch 'mouse/windows-parity64'
+2026-12-08T00:42:08.7646696Z branch 'mouse/windows-parity64' set up to track 'origin/mouse/windows-parity64'.
+2026-12-08T00:42:08.7716366Z ##[endgroup]
+2026-12-08T00:42:08.8027767Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-08T00:42:08.8225914Z 8c4bc3a454ea7724ad0b0d31105483a8215456f2
+2026-12-08T00:42:08.8250021Z ##[group]Removing auth
+2026-12-08T00:42:08.8255954Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T00:42:08.8457813Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-08T00:42:09.2008554Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T00:42:09.2191834Z http.https://github.com/.extraheader
+2026-12-08T00:42:09.2213682Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T00:42:09.2422696Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-08T00:42:09.6103609Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T00:42:09.6309223Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-08T00:42:09.9859706Z ##[endgroup]
+2026-12-08T00:42:10.0105438Z ##[group]Run actions/setup-node@v4
+2026-12-08T00:42:10.0105631Z with:
+2026-12-08T00:42:10.0105749Z   node-version: 22.23.5
+2026-12-08T00:42:10.0105879Z   always-auth: false
+2026-12-08T00:42:10.0106006Z   check-latest: false
+2026-12-08T00:42:10.0107532Z   token: ***
+2026-12-08T00:42:10.0107637Z env:
+2026-12-08T00:42:10.0107733Z   CI: true
+2026-12-08T00:42:10.0107842Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:10.0107970Z   PYTHONUTF8: 1
+2026-12-08T00:42:10.0108083Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:10.0108212Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:10.0108387Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:42:10.0108564Z ##[endgroup]
+2026-12-08T00:42:10.1225325Z Found in cache @ C:\hostedtoolcache\windows\node\22.23.5\x64
+2026-12-08T00:42:10.1230803Z (node:5172) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T00:42:10.1231305Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T00:42:10.1232939Z ##[group]Environment details
+2026-12-08T00:42:14.3296645Z node: v22.23.5
+2026-12-08T00:42:14.3296917Z npm: 10.9.9
+2026-12-08T00:42:14.3297090Z yarn: 1.22.22
+2026-12-08T00:42:14.3301812Z ##[endgroup]
+2026-12-08T00:42:14.3731300Z ##[group]Run actions/setup-python@v5
+2026-12-08T00:42:14.3731726Z with:
+2026-12-08T00:42:14.3731869Z   python-version: 3.12
+2026-12-08T00:42:14.3732386Z   check-latest: false
+2026-12-08T00:42:14.3734629Z   token: ***
+2026-12-08T00:42:14.3734908Z   update-environment: true
+2026-12-08T00:42:14.3735083Z   allow-prereleases: false
+2026-12-08T00:42:14.3735249Z   freethreaded: false
+2026-12-08T00:42:14.3735376Z env:
+2026-12-08T00:42:14.3735468Z   CI: true
+2026-12-08T00:42:14.3736709Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:14.3736888Z   PYTHONUTF8: 1
+2026-12-08T00:42:14.3737033Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:14.3737197Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:14.3737381Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:42:14.3737556Z ##[endgroup]
+2026-12-08T00:42:14.4829459Z ##[group]Installed versions
+2026-12-08T00:42:14.4991810Z (node:3484) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T00:42:14.4992532Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T00:42:14.4992848Z Successfully set up CPython (3.12.10)
+2026-12-08T00:42:14.4993111Z ##[endgroup]
+2026-12-08T00:42:14.5164902Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-08T00:42:14.5165150Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-08T00:42:14.5165384Z [36;1mNew-Item -ItemType Directory -Path $env:MOUSE_664_WINDOWS_PROOF | Out-Null[0m
+2026-12-08T00:42:14.5165723Z [36;1mnpm ci --prefix desktop --no-audit --no-fund *> "$env:MOUSE_664_WINDOWS_PROOF/dependencies.log"[0m
+2026-12-08T00:42:14.5166110Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/dependencies.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:42:14.5166590Z [36;1mnpm ci --prefix tools/mouse-windows-native-toolchain --ignore-scripts --no-audit --no-fund *> "$env:MOUSE_664_WINDOWS_PROOF/native-toolchain.log"[0m
+2026-12-08T00:42:14.5167087Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-toolchain.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:42:14.5191550Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:42:14.5191742Z env:
+2026-12-08T00:42:14.5191877Z   CI: true
+2026-12-08T00:42:14.5191990Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:14.5192119Z   PYTHONUTF8: 1
+2026-12-08T00:42:14.5192229Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:14.5192360Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:14.5192535Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:42:14.5192749Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:14.5193002Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-08T00:42:14.5193251Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:14.5193469Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:14.5193699Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:14.5193878Z ##[endgroup]
+2026-12-08T00:42:25.6670662Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-08T00:42:25.6670990Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-08T00:42:25.6671295Z [36;1m$env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'[0m
+2026-12-08T00:42:25.6671775Z [36;1m$env:npm_config_node_gyp = Join-Path $env:GITHUB_WORKSPACE 'tools/mouse-windows-native-toolchain/node_modules/node-gyp/bin/node-gyp.js'[0m
+2026-12-08T00:42:25.6672177Z [36;1mnpm run prepare:runtime[0m
+2026-12-08T00:42:25.6672418Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-08T00:42:25.6672736Z [36;1mnode mouse-native-build.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/native-build.log"[0m
+2026-12-08T00:42:25.6673141Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-build.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:42:25.6673817Z [36;1mnode --test mouse-windows-image-decoder.test.cjs mouse-heif-codec.test.cjs mouse-windows-color-picker.test.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/native-components.log"[0m
+2026-12-08T00:42:25.6674397Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/native-components.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:42:25.6674771Z [36;1mnode mouse-windows-icon.cjs[0m
+2026-12-08T00:42:25.6675038Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-08T00:42:25.6715222Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:42:25.6715425Z env:
+2026-12-08T00:42:25.6715529Z   CI: true
+2026-12-08T00:42:25.6715642Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:42:25.6715774Z   PYTHONUTF8: 1
+2026-12-08T00:42:25.6715890Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:42:25.6716026Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:42:25.6716206Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:42:25.6716586Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:25.6716847Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-08T00:42:25.6717100Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:25.6717322Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:25.6717545Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:42:25.6717724Z ##[endgroup]
+2026-12-08T00:42:26.1021908Z 
+2026-12-08T00:42:26.1022831Z > trader-os-desktop@6.0.59 prepare:runtime
+2026-12-08T00:42:26.1023196Z > node prepare-protocol.cjs
+2026-12-08T00:42:26.1023327Z 
+2026-12-08T00:43:31.5679049Z D:\a\OSMINOG\OSMINOG\desktop\icons\mouse-browser.ico
+2026-12-08T00:43:31.6006754Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-08T00:43:31.6007028Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-08T00:43:31.6007258Z [36;1mnpm test *> "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"[0m
+2026-12-08T00:43:31.6007602Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/core-contracts.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:43:31.6009099Z [36;1mnode ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs *> "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"[0m
+2026-12-08T00:43:31.6010579Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/retained-contracts.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:43:31.6010968Z [36;1mnpm audit --omit=dev --audit-level=high --json > "$env:MOUSE_664_WINDOWS_PROOF/audit.json"[0m
+2026-12-08T00:43:31.6011316Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/audit.json"; exit $LASTEXITCODE }[0m
+2026-12-08T00:43:31.6034890Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:43:31.6035084Z env:
+2026-12-08T00:43:31.6035185Z   CI: true
+2026-12-08T00:43:31.6035299Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:43:31.6035426Z   PYTHONUTF8: 1
+2026-12-08T00:43:31.6035536Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:43:31.6035664Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:43:31.6035838Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:43:31.6036058Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:31.6036303Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-08T00:43:31.6036554Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:31.6036771Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:31.6036984Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:31.6037156Z ##[endgroup]
+2026-12-08T00:43:57.4828691Z ##[group]Run npx electron-builder --config mouse664-windows-build.cjs --win nsis --x64 --publish never *> "$env:MOUSE_664_WINDOWS_PROOF/build.log"
+2026-12-08T00:43:57.4829295Z [36;1mnpx electron-builder --config mouse664-windows-build.cjs --win nsis --x64 --publish never *> "$env:MOUSE_664_WINDOWS_PROOF/build.log"[0m
+2026-12-08T00:43:57.4829731Z [36;1mif ($LASTEXITCODE -ne 0) { Get-Content "$env:MOUSE_664_WINDOWS_PROOF/build.log"; exit $LASTEXITCODE }[0m
+2026-12-08T00:43:57.4830090Z [36;1mNew-Item -ItemType Directory -Path "$env:RUNNER_TEMP/mouse64-windows-candidate" | Out-Null[0m
+2026-12-08T00:43:57.4830609Z [36;1mCopy-Item -LiteralPath 'dist-mouse-windows/Mouse-Browser-6.0.64-Windows-x64.exe' -Destination "$env:RUNNER_TEMP/mouse64-windows-candidate/Mouse-Browser-6.0.64-Windows-x64.exe"[0m
+2026-12-08T00:43:57.4854674Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:43:57.4854957Z env:
+2026-12-08T00:43:57.4855097Z   CI: true
+2026-12-08T00:43:57.4855233Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:43:57.4855367Z   PYTHONUTF8: 1
+2026-12-08T00:43:57.4855478Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:43:57.4855607Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:43:57.4855778Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:43:57.4855998Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:57.4856242Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-08T00:43:57.4856481Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:57.4856695Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:57.4856922Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:43:57.4857100Z ##[endgroup]
+2026-12-08T00:44:38.4850176Z ##[group]Run python -B tools/mouse664-windows-native.py --package "$env:RUNNER_TEMP/mouse64-windows-candidate/Mouse-Browser-6.0.64-Windows-x64.exe" --output "$env:MOUSE_664_WINDOWS_PROOF/mouse64-native" --source-tree "$env:GITHUB_WORKSPACE" --source "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_ID" --attempt "$env:GITHUB_RUN_ATTEMPT"
+2026-12-08T00:44:38.4851439Z [36;1mpython -B tools/mouse664-windows-native.py --package "$env:RUNNER_TEMP/mouse64-windows-candidate/Mouse-Browser-6.0.64-Windows-x64.exe" --output "$env:MOUSE_664_WINDOWS_PROOF/mouse64-native" --source-tree "$env:GITHUB_WORKSPACE" --source "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_ID" --attempt "$env:GITHUB_RUN_ATTEMPT"[0m
+2026-12-08T00:44:38.4852136Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-08T00:44:38.4876911Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-08T00:44:38.4877174Z env:
+2026-12-08T00:44:38.4877319Z   CI: true
+2026-12-08T00:44:38.4877557Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:44:38.4877697Z   PYTHONUTF8: 1
+2026-12-08T00:44:38.4877810Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:44:38.4877940Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:44:38.4878115Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:44:38.4878332Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:44:38.4878574Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-08T00:44:38.4878815Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:44:38.4879034Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:44:38.4879258Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:44:38.4879434Z ##[endgroup]
+2026-12-08T00:45:12.7674479Z 
+2026-12-08T00:45:12.7675269Z MOUSE_637_UPGRADE_PROFILE_WRITE_PASS
+2026-12-08T00:45:12.7675574Z 
+2026-12-08T00:45:12.7676123Z MOUSE_637_UPDATE_BUTTON_NATIVE_PASS
+2026-12-08T00:45:12.7676312Z 
+2026-12-08T00:45:12.7676454Z MOUSE_637_UPGRADE_PROFILE_READ_PASS
+2026-12-08T00:45:12.7676607Z 
+2026-12-08T00:45:12.7677097Z MOUSE_638_UPGRADE_CLEANUP_PASS {"ok": true, "attempts": 1, "retryBudgetMs": 10000.0, "nativeExitsVerified": true, "errors": [], "elapsedMs": 46.0}
+2026-12-08T00:45:12.7677718Z MOUSE_664_WINDOWS_REAL_656_TO_664_UPDATE_BUTTON_PASS
+2026-12-08T00:45:12.7677927Z 
+2026-12-08T00:45:29.9400470Z 
+2026-12-08T00:45:29.9401289Z MOUSE_637_UPGRADE_PROFILE_WRITE_PASS
+2026-12-08T00:45:29.9401546Z 
+2026-12-08T00:45:29.9401552Z 
+2026-12-08T00:45:29.9401680Z MOUSE_637_UPGRADE_PROFILE_READ_PASS
+2026-12-08T00:45:29.9401797Z 
+2026-12-08T00:45:29.9402155Z MOUSE_638_UPGRADE_CLEANUP_PASS {"ok": true, "attempts": 1, "retryBudgetMs": 10000.0, "nativeExitsVerified": true, "errors": [], "elapsedMs": 47.0}
+2026-12-08T00:45:29.9402581Z MOUSE_664_WINDOWS_REAL_656_TO_664_PROFILE_PASS
+2026-12-08T00:45:29.9403954Z 
+2026-12-08T00:59:06.8656115Z a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+2026-12-08T00:59:06.8656759Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8657430Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8658039Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8658627Z Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+2026-12-08T00:59:06.8659500Z     at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+2026-12-08T00:59:06.8660328Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8660921Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8663759Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8664545Z Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+2026-12-08T00:59:06.8665410Z     at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+2026-12-08T00:59:06.8666277Z     at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+2026-12-08T00:59:06.8667140Z     at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+2026-12-08T00:59:06.8668478Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+2026-12-08T00:59:06.8670101Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8671441Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8672219Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8673378Z Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+2026-12-08T00:59:06.8674184Z     at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+2026-12-08T00:59:06.8675236Z     at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+2026-12-08T00:59:06.8676257Z     at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+2026-12-08T00:59:06.8677233Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+2026-12-08T00:59:06.8677919Z     at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+2026-12-08T00:59:06.8678698Z Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+2026-12-08T00:59:06.8679489Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+2026-12-08T00:59:06.8680116Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8680527Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8681180Z Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+2026-12-08T00:59:06.8682134Z     at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+2026-12-08T00:59:06.8683034Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+2026-12-08T00:59:06.8683693Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8684341Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8685014Z Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+2026-12-08T00:59:06.8685753Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+2026-12-08T00:59:06.8686355Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8686767Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8687351Z Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+2026-12-08T00:59:06.8688125Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+2026-12-08T00:59:06.8688928Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8689536Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8690718Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8691348Z Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+2026-12-08T00:59:06.8692254Z     at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+2026-12-08T00:59:06.8693121Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8693796Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8694204Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8694867Z Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+2026-12-08T00:59:06.8695708Z     at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+2026-12-08T00:59:06.8696590Z     at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+2026-12-08T00:59:06.8697465Z     at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+2026-12-08T00:59:06.8698300Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+2026-12-08T00:59:06.8699099Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8699718Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8700122Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8700710Z Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+2026-12-08T00:59:06.8701518Z     at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+2026-12-08T00:59:06.8702401Z     at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+2026-12-08T00:59:06.8703403Z     at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+2026-12-08T00:59:06.8704256Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+2026-12-08T00:59:06.8704886Z     at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+2026-12-08T00:59:06.8706053Z MOUSE_625_SEARCH_ENGINE_NORMAL_PRIVATE_PASS {"cleanGoogleDefault":true,"normalPersistsReload":true,"privateRAMOnly":true,"pickerKeyboardSelection":true,"addressAndHomeMatch":true,"noExternalSearchNavigation":true}
+2026-12-08T00:59:06.8707116Z MOUSE_WINDOWS_STEP metadataWorkload
+2026-12-08T00:59:06.8708255Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8709813Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8711359Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8712891Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8714395Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8715794Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8717225Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8718835Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8734552Z MOUSE_627_NATIVE_METADATA_WORKLOAD_PRESERVES_LIVE_PAGES_PASS {"version":"6.0.64","scope":"Eight live native WebContentsView panes, same installed app with only page-event batching toggled","platform":"win32","arch":"x64","electron":"44.5.0","panes":8,"measurements":{"controlled-immediate":{"label":"controlled-immediate","stateBuilds":64,"stateBuildMs":18.28829999998561,"layoutCalls":0,"mainMemoryBefore":{"rss":177684480,"heapTotal":22786048,"heapUsed":19408084,"external":5015158,"arrayBuffers":0},"events":64,"source":"Controlled Electron title events on the real native page objects","synchronousMs":24.288799999994808,"synchronousBuilds":64,"elapsedMs":283.3810000000085,"frames":{"count":8,"p95Ms":87.60399999999981,"maxMs":87.60399999999981},"mainMemoryAfter":{"rss":175341568,"heapTotal":23834624,"heapUsed":16778684,"external":4850833,"arrayBuffers":0}},"controlled-batched":{"label":"controlled-batched","stateBuilds":1,"stateBuildMs":0.49649999999383,"layoutCalls":0,"mainMemoryBefore":{"rss":175341568,"heapTotal":23834624,"heapUsed":16786668,"external":4850833,"arrayBuffers":0},"events":64,"source":"Controlled Electron title events on the real native page objects","synchronousMs":0.7824999999866122,"synchronousBuilds":0,"elapsedMs":126.39509999999427,"frames":{"count":7,"p95Ms":15.799999999999955,"maxMs":15.799999999999955},"mainMemoryAfter":{"rss":175345664,"heapTotal":23834624,"heapUsed":17012484,"external":4850833,"arrayBuffers":0}},"unchanged-metadata":{"label":"unchanged-metadata","stateBuilds":0,"stateBuildMs":0,"layoutCalls":0,"mainMemoryBefore":{"rss":175345664,"heapTotal":23834624,"heapUsed":17019424,"external":4850833,"arrayBuffers":0},"source":"Repeated exact title/favicon payloads from the current page state","events":320,"synchronousBuilds":0,"elapsedMs":110.69280000000435,"frames":{"count":6,"p95Ms":15.700000000000045,"maxMs":15.700000000000045},"mainMemoryAfter":{"rss":175423488,"heapTotal":23834624,"heapUsed":17748036,"external":4659667,"arrayBuffers":0}},"renderer-immediate":{"label":"renderer-immediate","stateBuilds":96,"stateBuildMs":34.890799999964656,"layoutCalls":0,"mainMemoryBefore":{"rss":175431680,"heapTotal":23834624,"heapUsed":17771688,"external":4659667,"arrayBuffers":0},"source":"document.title changes generated inside all eight actual page renderers","requestedTitleChanges":96,"titleEvents":96,"elapsedMs":408.5026999999973,"frames":{"count":11,"p95Ms":109.30000000000018,"maxMs":109.30000000000018},"mainMemoryAfter":{"rss":177852416,"heapTotal":25931776,"heapUsed":18711988,"external":4659659,"arrayBuffers":0}},"renderer-batched":{"label":"renderer-batched","stateBuilds":7,"stateBuildMs":2.933100000023842,"layoutCalls":0,"mainMemoryBefore":{"rss":177856512,"heapTotal":25931776,"heapUsed":18727816,"external":4659659,"arrayBuffers":0},"source":"document.title changes generated inside all eight actual page renderers","requestedTitleChanges":96,"titleEvents":96,"elapsedMs":283.07859999999346,"frames":{"count":17,"p95Ms":15.700000000000273,"maxMs":15.700000000000273},"mainMemoryAfter":{"rss":177856512,"heapTotal":25931776,"heapUsed":19560828,"external":4659659,"arrayBuffers":0}}},"stateRestored":true,"controlled":{"events":64,"immediateStateBuilds":64,"batchedStateBuilds":1,"synchronousBuildsBefore":64,"synchronousBuildsAfter":0},"livePagesPreserved":true,"notes":["Controlled event counts isolate notification work; real-renderer timings are recorded separately.","State-build times, frame intervals and main-process memory samples describe this CI machine only.","The comparison toggles only Mouse metadata batching; it does not change GPU, sessions, page throttling, media or tab lifetime."]}
+2026-12-08T00:59:06.8746225Z MOUSE_WINDOWS_STEP perPaneProgress
+2026-12-08T00:59:06.8747240Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8748759Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8750253Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8751754Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8753303Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8754787Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8756389Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8757868Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8759037Z Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+2026-12-08T00:59:06.8759810Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+2026-12-08T00:59:06.8760435Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8760829Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8761757Z Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+2026-12-08T00:59:06.8763463Z     at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+2026-12-08T00:59:06.8764415Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+2026-12-08T00:59:06.8765004Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8765398Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8766019Z Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+2026-12-08T00:59:06.8766820Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+2026-12-08T00:59:06.8767408Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8767805Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8768388Z Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+2026-12-08T00:59:06.8769227Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+2026-12-08T00:59:06.8770017Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8770597Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8770985Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8771619Z Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+2026-12-08T00:59:06.8772537Z     at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+2026-12-08T00:59:06.8773429Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8774037Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8774476Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8775119Z Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+2026-12-08T00:59:06.8775951Z     at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+2026-12-08T00:59:06.8776814Z     at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+2026-12-08T00:59:06.8777639Z     at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+2026-12-08T00:59:06.8778469Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+2026-12-08T00:59:06.8779282Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+2026-12-08T00:59:06.8780017Z     at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+2026-12-08T00:59:06.8780411Z     at Session.emit (node:events:514:28)
+2026-12-08T00:59:06.8781033Z Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+2026-12-08T00:59:06.8781828Z     at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+2026-12-08T00:59:06.8782727Z     at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+2026-12-08T00:59:06.8783692Z     at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+2026-12-08T00:59:06.8784559Z     at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+2026-12-08T00:59:06.8785245Z     at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+2026-12-08T00:59:06.8785676Z MOUSE_628_PER_PANE_PROGRESS_NATIVE_PASS
+2026-12-08T00:59:06.8786032Z MOUSE_WINDOWS_STEP downloadAndCaptureFeedback
+2026-12-08T00:59:06.8787087Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8788588Z (node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+2026-12-08T00:59:06.8789561Z AssertionError [ERR_ASSERTION]: The owning page retains width: 1320 vs 1314
+2026-12-08T00:59:06.8790346Z     at near (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:28:33)
+2026-12-08T00:59:06.8791407Z     at assertDownloadPaneGeometry (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:30:37)
+2026-12-08T00:59:06.8792437Z     at sample (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:103:42)
+2026-12-08T00:59:06.8793423Z     at async module.exports (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:125:127)
+2026-12-08T00:59:06.8794473Z     at async step (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-664-windows-retained-windows-smoke.cjs:99:126)
+2026-12-08T00:59:06.8795637Z     at async module.exports (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-664-windows-retained-windows-smoke.cjs:331:4)
+2026-12-08T00:59:06.8796631Z     at async D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:437:127 {
+2026-12-08T00:59:06.8797176Z   generatedMessage: false,
+2026-12-08T00:59:06.8797457Z   code: 'ERR_ASSERTION',
+2026-12-08T00:59:06.8797743Z   actual: false,
+2026-12-08T00:59:06.8797976Z   expected: true,
+2026-12-08T00:59:06.8798208Z   operator: '==',
+2026-12-08T00:59:06.8798425Z   diff: 'simple'
+2026-12-08T00:59:06.8798670Z }
+2026-12-08T00:59:06.8802777Z MOUSE_SMOKE_EXIT_REQUESTED {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.629Z","uptimeMs":92230,"windowDestroyed":false,"windowCount":1,"windows":[{"id":2,"destroyed":false}],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+2026-12-08T00:59:06.8806351Z MOUSE_WINDOW_CLOSED
+2026-12-08T00:59:06.8810353Z MOUSE_SMOKE_PROCESS_EXIT {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.644Z","uptimeMs":92244,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+2026-12-08T00:59:06.8817574Z MOUSE_SMOKE_APP_QUIT {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.644Z","uptimeMs":92244,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+2026-12-08T00:59:06.8824887Z MOUSE_SMOKE_EXIT_RETURNED {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.644Z","uptimeMs":92244,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+2026-12-08T00:59:06.8828188Z 
+2026-12-08T00:59:06.8828363Z Traceback (most recent call last):
+2026-12-08T00:59:06.8828942Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-retained.py", line 1430, in <module>
+2026-12-08T00:59:06.8829453Z     raise SystemExit(main())
+2026-12-08T00:59:06.8829724Z                      ^^^^^^
+2026-12-08T00:59:06.8830149Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-retained.py", line 1395, in main
+2026-12-08T00:59:06.8830726Z     result = run_logged([str(executable), "--mouse-windows-smoke-" + mode], env,
+2026-12-08T00:59:06.8831224Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T00:59:06.8831747Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-retained.py", line 968, in run_logged
+2026-12-08T00:59:06.8832440Z     raise RuntimeError(f"Native process failed with code {process.returncode}; see {output.name}")
+2026-12-08T00:59:06.8833143Z RuntimeError: Native process failed with code 1; see mouse-windows-smoke-write.log
+2026-12-08T00:59:06.8833505Z 
+2026-12-08T00:59:07.9374504Z Traceback (most recent call last):
+2026-12-08T00:59:07.9375409Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-native.py", line 356, in <module>
+2026-12-08T00:59:07.9375957Z     main()
+2026-12-08T00:59:07.9376953Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-native.py", line 352, in main
+2026-12-08T00:59:07.9378025Z     run(options)
+2026-12-08T00:59:07.9378344Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-native.py", line 292, in run
+2026-12-08T00:59:07.9379541Z     command('retained-windows', [sys.executable, tools / 'mouse664-windows-retained.py', package, '--output', retained],
+2026-12-08T00:59:07.9380245Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-native.py", line 275, in command
+2026-12-08T00:59:07.9380598Z     value = C.run_command(argv, cwd, env, output / (name + '.log'), budget, marker)
+2026-12-08T00:59:07.9381343Z             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T00:59:07.9381961Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-common.py", line 227, in run_command
+2026-12-08T00:59:07.9382675Z     need(code == 0 and (marker is None or marker in text.splitlines()), 'installed phase failed: ' + logfile.name)
+2026-12-08T00:59:07.9383358Z   File "D:\a\OSMINOG\OSMINOG\tools\mouse664-windows-common.py", line 28, in need
+2026-12-08T00:59:07.9383822Z     raise ValueError('Windows64 native: ' + message)
+2026-12-08T00:59:07.9384361Z ValueError: Windows64 native: installed phase failed: retained-windows.log
+2026-12-08T00:59:07.9782366Z ##[error]Process completed with exit code 1.
+2026-12-08T00:59:07.9936180Z ##[group]Run actions/upload-artifact@v4
+2026-12-08T00:59:07.9936443Z with:
+2026-12-08T00:59:07.9936619Z   name: mouse64-windows-x64-verification-1
+2026-12-08T00:59:07.9936857Z   path: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:59:07.9937061Z   if-no-files-found: error
+2026-12-08T00:59:07.9937237Z   retention-days: 14
+2026-12-08T00:59:07.9937404Z   compression-level: 6
+2026-12-08T00:59:07.9937573Z   overwrite: false
+2026-12-08T00:59:07.9937757Z   include-hidden-files: false
+2026-12-08T00:59:07.9937936Z env:
+2026-12-08T00:59:07.9938084Z   CI: true
+2026-12-08T00:59:07.9938244Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-08T00:59:07.9938423Z   PYTHONUTF8: 1
+2026-12-08T00:59:07.9938587Z   PYTHONIOENCODING: utf-8
+2026-12-08T00:59:07.9938781Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T00:59:07.9939004Z   MOUSE_664_WINDOWS_PROOF: D:\a\_temp/mouse64-windows-proof
+2026-12-08T00:59:07.9939270Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:59:07.9939642Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-12-08T00:59:07.9939947Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:59:07.9940218Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:59:07.9940484Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-12-08T00:59:07.9940707Z ##[endgroup]
+2026-12-08T00:59:08.1189954Z (node:8864) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T00:59:08.1190752Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T00:59:08.2352474Z With the provided path, there will be 844 files uploaded
+2026-12-08T00:59:08.2357192Z Artifact name is valid!
+2026-12-08T00:59:08.2358599Z Root directory input is valid!
+2026-12-08T00:59:08.5922133Z Beginning upload of artifact content to blob storage
+2026-12-08T00:59:08.8727047Z (node:8864) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T00:59:09.9714693Z Uploaded bytes 8388608
+2026-12-08T00:59:10.3846351Z Uploaded bytes 16777216
+2026-12-08T00:59:10.5499176Z Uploaded bytes 25165824
+2026-12-08T00:59:10.6110621Z Uploaded bytes 33554432
+2026-12-08T00:59:10.7941448Z Uploaded bytes 41943040
+2026-12-08T00:59:10.8331987Z Uploaded bytes 50331648
+2026-12-08T00:59:10.9574579Z Uploaded bytes 58720256
+2026-12-08T00:59:11.1603847Z Uploaded bytes 67108864
+2026-12-08T00:59:11.4020125Z Uploaded bytes 75497472
+2026-12-08T00:59:11.5505167Z Uploaded bytes 83886080
+2026-12-08T00:59:11.7648477Z Uploaded bytes 92274688
+2026-12-08T00:59:11.9576417Z Uploaded bytes 100663296
+2026-12-08T00:59:12.2195623Z Uploaded bytes 109051904
+2026-12-08T00:59:12.4385797Z Uploaded bytes 117440512
+2026-12-08T00:59:12.5313620Z Uploaded bytes 118764304
+2026-12-08T00:59:12.6057790Z Finished uploading artifact content to blob storage!
+2026-12-08T00:59:12.6061147Z SHA256 digest of uploaded artifact zip is d4aa074cc916646c0d63843e95161d2883969e6bc95c91b80540c145a6581173
+2026-12-08T00:59:12.6062882Z Finalizing artifact upload
+2026-12-08T00:59:13.0171365Z Artifact mouse64-windows-x64-verification-1.zip successfully finalized. Artifact ID 16122622493
+2026-12-08T00:59:13.0172006Z Artifact mouse64-windows-x64-verification-1 has been successfully uploaded! Final size is 118764304 bytes. Artifact ID is 16122622493
+2026-12-08T00:59:13.0180193Z Artifact download URL: https://github.com/jeep-jim/OSMINOG/actions/runs/47955021262/artifacts/16122622493
+2026-12-08T00:59:13.0476559Z Post job cleanup.
+2026-12-08T00:59:13.1618189Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-08T00:59:13.1849289Z git version 2.56.1.windows.1
+2026-12-08T00:59:13.1889342Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\8f8ec3da-0a52-4e11-bb39-2a7662c6eb4c\.gitconfig'
+2026-12-08T00:59:13.1904640Z Temporarily overriding HOME='D:\a\_temp\8f8ec3da-0a52-4e11-bb39-2a7662c6eb4c' before making global git config changes
+2026-12-08T00:59:13.1905325Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T00:59:13.1913315Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\OSMINOG\OSMINOG
+2026-12-08T00:59:13.2161010Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T00:59:13.2405996Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-08T00:59:13.6858132Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T00:59:13.7103255Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-08T00:59:14.1090369Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T00:59:14.1339477Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-08T00:59:14.5637165Z Cleaning up orphan processes
+2026-12-08T00:59:14.5763899Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
