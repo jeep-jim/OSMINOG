@@ -1,0 +1,488 @@
+{
+  "schema": 1,
+  "kind": "read-only migration adoption preflight",
+  "recordedAt": "2026-12-08T09:45:58.797079+00:00",
+  "reviewer": "/root/macos_audit",
+  "verdict": "NO_CONTENT_CONFLICT_IN_EXACT10_PATHS",
+  "blockers": [],
+  "candidate": {
+    "sha": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "tree": "c27d04840637abba3a12c0cd73c8f63835478eaa",
+    "reviewedBase": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "peer": {
+      "path": "/tmp/mouse65-peer-tone-upgrade/peer-report.json",
+      "size": 36128,
+      "sha256": "20d7aa1e0711c674ce7c32ca03be3e861b2ce8f021a9252d46aeafc21a4b9f65"
+    }
+  },
+  "target": {
+    "worktree": "/mouse65-artifacts/windows65-integration",
+    "openingHead": "f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca",
+    "closingHead": "f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca",
+    "tree": "2592c7e086012c2b81941472261def0523e6c5b1",
+    "parent": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "subject": "docs(mouse): preserve complete integrated Windows65 portable preflight",
+    "immutableHeadStable": true,
+    "trackedWorkingTreeChanges": false,
+    "porcelainOpening": "?? desktop/node_modules\n",
+    "porcelainClosing": "?? desktop/node_modules\n"
+  },
+  "paths": [
+    {
+      "path": "tools/fixtures/mouse665-windows-appearance56.json",
+      "classification": "NEW_PATH_ABSENT",
+      "targetPreimage": null,
+      "candidate": {
+        "size": 42797,
+        "sha256": "4c55744fca51640f0087b6ccd0dfa1cf2835ff0526061d72d28731870cc09389",
+        "blob": "c3cf995278b9953fdc3d7bc5a96a384acaea8a6c"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "classification": "EXACT_REVIEWED_BASE_PREIMAGE",
+      "targetPreimage": {
+        "size": 27007,
+        "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+        "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8"
+      },
+      "candidate": {
+        "size": 27716,
+        "sha256": "82e93b67e43e81e6cfd9d1e5c56f8270bcbe612c48a68959971a79edd77abb3e",
+        "blob": "56cba1c8443eaf0fe03ce00a5c1dda0d8caa322b"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.cjs",
+      "classification": "EXACT_REVIEWED_BASE_PREIMAGE",
+      "targetPreimage": {
+        "size": 28936,
+        "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+        "blob": "2fdc553f7ea1192e923dc6fdc419c286a1aba881"
+      },
+      "candidate": {
+        "size": 29965,
+        "sha256": "a95a214d8b491965e27f4b911d4009be0d2d43b3cd91e78d655d936f9a1c27f3",
+        "blob": "752ac0e184950bfeb37d4454ceecdc3955606eec"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-appearance-upgrade-evidence.py",
+      "classification": "NEW_PATH_ABSENT",
+      "targetPreimage": null,
+      "candidate": {
+        "size": 4423,
+        "sha256": "ef1695ab80341c2c056d1a2f7bf228363c5cb95167da395dc49bcd60d5658204",
+        "blob": "b600a079d957f875fcdc456c874d53040afe82d6"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-appearance-upgrade.cjs",
+      "classification": "NEW_PATH_ABSENT",
+      "targetPreimage": null,
+      "candidate": {
+        "size": 7257,
+        "sha256": "8cf083c4f6062f7283c5a2feabacf94523c6d01bb27b1e974a0f054356e4698f",
+        "blob": "06c1018ab1fdf917de7f2a251e0b107e3fa37984"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-profile-upgrade.cjs",
+      "classification": "EXACT_REVIEWED_BASE_PREIMAGE",
+      "targetPreimage": {
+        "size": 29138,
+        "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+        "blob": "da69529ad4e555ef291cd3a66cd0499a386be29f"
+      },
+      "candidate": {
+        "size": 29819,
+        "sha256": "383550b21ba3344eacf68c5da8705fe514aebbf2dbf05d5b596d3e919c6ee76d",
+        "blob": "98bc5c3bd1528327f328d132c759c298293a664c"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "classification": "EXACT_REVIEWED_BASE_PREIMAGE",
+      "targetPreimage": {
+        "size": 11689,
+        "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+        "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42"
+      },
+      "candidate": {
+        "size": 12639,
+        "sha256": "805c6c7d79c21f6ce2d77093cd98acca62a0c630fc3431ce24c4462e3fb1c3f0",
+        "blob": "53aa982599522e955c4920254e802afde0d2b122"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_account_upgrade.py",
+      "classification": "EXACT_REVIEWED_BASE_PREIMAGE",
+      "targetPreimage": {
+        "size": 26117,
+        "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+        "blob": "c06047260a442b64ad39192e90d81cc0318c288a"
+      },
+      "candidate": {
+        "size": 26446,
+        "sha256": "7f31b6af6f978367d6a4f00090a941b633565b234d33ebcd826167ee619b606e",
+        "blob": "f79e9358e9fdb885bc8a4abe9efc02e286140302"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_appearance_upgrade.py",
+      "classification": "NEW_PATH_ABSENT",
+      "targetPreimage": null,
+      "candidate": {
+        "size": 21759,
+        "sha256": "d9101ed74f23411bb73236f4f752264c9969ad7ec595d7e4efb63bcd6d0c6d83",
+        "blob": "9f7ce8c32d3fe2af6adbd43e2fb905c2b3435d3b"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_upgrade.py",
+      "classification": "EXACT_REVIEWED_BASE_PREIMAGE",
+      "targetPreimage": {
+        "size": 54491,
+        "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+        "blob": "a80620d4524d98b6b6646d927911de2711e5105d"
+      },
+      "candidate": {
+        "size": 55310,
+        "sha256": "fa4330f4e268837be9661342b14af81866a1a0932362768caf433b02809fffda",
+        "blob": "5df45fcee8caff344bf7300736df0a616562c7be"
+      }
+    }
+  ],
+  "classificationTotals": {
+    "exactReviewedBasePreimages": 6,
+    "newPathsAbsent": 4,
+    "alreadyCandidate": 0,
+    "foreignChangedWithin10": 0
+  },
+  "protectedDependencies": [
+    {
+      "path": "desktop/mouse/appearance.js",
+      "target": {
+        "size": 22671,
+        "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+        "blob": "bc2a72bfb18fa331331942d40222c555c923108e"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "target": {
+        "size": 83930,
+        "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+        "blob": "a8125adcdc23f616b7cf5235b5e58b0697de3664"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "target": {
+        "size": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+        "blob": "fe1d898227072568c46b4da79ccc58a2b38ccf71"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "target": {
+        "size": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+        "blob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "target": {
+        "size": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+        "blob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade.py",
+      "target": {
+        "size": 13808,
+        "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+        "blob": "03094f255bf3143a569f28952e231e1bbdacc4b9"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.py",
+      "target": {
+        "size": 7353,
+        "sha256": "6c9687a21eb916ddb2d77773d178c46bb1dbbd9234bbb385e08007876b763a4c",
+        "blob": "a3bf1e17aa24ef5cf382b91e38bc34301f965d39"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-update-button.cjs",
+      "target": {
+        "size": 35737,
+        "sha256": "cac83c87f6b6b8ec8a1df3bdd6000f8c923c4372eea2d13a92c784b838e17862",
+        "blob": "15c1e1592d336d9097af9e238c8aeb8fa3c05c3f"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.py",
+      "target": {
+        "size": 17626,
+        "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+        "blob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "target": {
+        "size": 20305,
+        "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+        "blob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse665-windows-update-window.py",
+      "target": {
+        "size": 50899,
+        "sha256": "56e16d024038a61715c05d2d6b2f22bfc9199a760df10c7cc3f9d3aadc069c5f",
+        "blob": "b52b6eaa0f946343a8122fee9523fa562ff93c1c"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse656-upgrade-evidence.py",
+      "target": {
+        "size": 10604,
+        "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e",
+        "blob": "456a571ee9525d85d657de95cc7345c2338abbe6"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": "tools/mouse656-upgrade.py",
+      "target": {
+        "size": 18913,
+        "sha256": "b99744e4ec67f14d4da7031e8de79aa4ce8e49ecbe735bc9143321716b689566",
+        "blob": "d0ed51aad0e183c92f08dfbf9088ea6ed92c6366"
+      },
+      "equalsReviewedBase": true
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "target": {
+        "size": 16919,
+        "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+        "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+      },
+      "equalsReviewedBase": false
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "size": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+    "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+    "onlyDeltaFromReviewedBase": "Adds mouse-665-windows-theme-temperatures-smoke.test.cjs to the existing mandatory Node command. Original Node entries retain their order. Python discovery unchanged.",
+    "existingPythonGlobIncludesNewMigrationTest": true,
+    "workflowChangeRequiredByMigration": false
+  },
+  "nativeOwnerTemperatureBoundary": {
+    "files": [
+      {
+        "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+        "size": 7304,
+        "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee",
+        "blob": "b6046e9e35fe1dfda9c704fd2902e0dd216d6fa4",
+        "selectedBoundaryLines": [
+          {
+            "line": 53,
+            "text": "let themeTemperatures=mode==='read'?await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt}):null;"
+          },
+          {
+            "line": 61,
+            "text": "if(mode==='write')themeTemperatures=await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt});"
+          },
+          {
+            "line": 64,
+            "text": "result={...base,startup,checks:{account:finalAccount.receipt,passwords,themeTemperatures,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {}),...(systemMenu?{systemMenu}: {})}};"
+          }
+        ]
+      },
+      {
+        "path": "tools/mouse665-windows-owner-native.py",
+        "size": 23648,
+        "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60",
+        "blob": "fc45a261eb52cd530607c92368a8c9b34d22ab8a",
+        "selectedBoundaryLines": [
+          {
+            "line": 45,
+            "text": "def source_hashes(tree):"
+          },
+          {
+            "line": 46,
+            "text": "return C.fingerprints(tree)"
+          }
+        ]
+      },
+      {
+        "path": "tools/mouse665-windows-owner-evidence.py",
+        "size": 47779,
+        "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083",
+        "blob": "13a98111d890f5e7c7a9068993301e298382b57c",
+        "selectedBoundaryLines": [
+          {
+            "line": 429,
+            "text": "and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures', 'systemMenu', 'themeTemperatures'} if mode == 'write' else {'account', 'passwords', 'themeTemperatures'} if mode == 'read' else {'account'}),"
+          },
+          {
+            "line": 579,
+            "text": "return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True, 'systemMenu': system_menu, 'themeTemperatures': True, 'workspaceRestore': workspace,"
+          }
+        ]
+      },
+      {
+        "path": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+        "size": 20116,
+        "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249",
+        "blob": "5d8f52637b618d202c85b37e4ee1288133029c34",
+        "selectedBoundaryLines": [
+          {
+            "line": 101,
+            "text": "const rawName='theme-temperatures65-'+mode+'.json',rawFile=path.join(config.output,rawName),hash=raw=>createHash('sha256').update(raw).digest('hex');"
+          },
+          {
+            "line": 102,
+            "text": "const previous=mode==='read'?JSON.parse(await fs.readFile(path.join(config.output,'theme-temperatures65-write.json'),'utf8')):null;"
+          },
+          {
+            "line": 152,
+            "text": "const startedAt=Date.now(),file='theme-temperatures65-'+mode+'-'+theme+'.png',owned=await require('./mouse-665-windows-window-capture.cjs').captureOwnClient(win,ctx.globalCapture,{timeoutMs:Math.min(3500,remaining())}),bytes=owned.png,capturedAt=Date.now();"
+          }
+        ]
+      },
+      {
+        "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+        "size": 26421,
+        "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2",
+        "blob": "9b0f3789c8356f02abb934e321bd862f4f6c350d",
+        "selectedBoundaryLines": [
+          {
+            "line": 270,
+            "text": "need(exact(owner.get('checks', {}).get('themeTemperatures'), proof), 'owner does not embed the exact original temperature ledger')"
+          },
+          {
+            "line": 297,
+            "text": "need(row.get('capture') == 'theme-temperatures65-'+mode+'-'+row['theme']+'.png', 'theme frame missing')"
+          },
+          {
+            "line": 325,
+            "text": "expected = {'theme-temperatures65-'+mode+'-'+theme+'.png' for theme in THEMES}"
+          },
+          {
+            "line": 363,
+            "text": "proof = E.read(directory, 'theme-temperatures65-'+mode+'.json');proofs[mode] = proof"
+          }
+        ]
+      },
+      {
+        "path": "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+        "size": 9262,
+        "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158",
+        "blob": "155618103b0b44142dcc3fc8e3cf4d99376a9a66",
+        "selectedBoundaryLines": []
+      },
+      {
+        "path": "tools/test_mouse665_windows_theme_temperatures.py",
+        "size": 22833,
+        "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c",
+        "blob": "040997a9f67d8f1d7a52ddf2319e95a24ac834aa",
+        "selectedBoundaryLines": [
+          {
+            "line": 113,
+            "text": "visit['capture'] = 'theme-temperatures65-'+mode+'-'+visit['theme']+'.png'"
+          },
+          {
+            "line": 125,
+            "text": "checks={'themeTemperatures': value})"
+          },
+          {
+            "line": 260,
+            "text": "bad = copy.deepcopy(value);change(bad);changed_owner = copy.deepcopy(owner);changed_owner['checks']['themeTemperatures'] = bad"
+          },
+          {
+            "line": 262,
+            "text": "bad_owner = copy.deepcopy(owner);bad_owner['checks']['themeTemperatures']['passed'] = False"
+          },
+          {
+            "line": 286,
+            "text": "(directory/('theme-temperatures65-'+mode+'.json')).write_text(json.dumps(value))"
+          },
+          {
+            "line": 294,
+            "text": "(directory/'theme-temperatures65-read.json').unlink()"
+          }
+        ]
+      }
+    ],
+    "overlapWithMigration10": [],
+    "observed": "Current owner smoke invokes the dedicated temperature helper in WRITE and READ and embeds checks.themeTemperatures. The owner reader requires the corresponding check keys, invokes the independent temperature verifier, and preserves its account/seal/restart ordering. The native launcher uses common source fingerprints. These are separate owner fixture/report paths from ordinary and signed-account upgrade reports.",
+    "limit": "This adoption review checks selection, names, file separation and preserved boundaries only; it does not repeat the full temperature/native semantic review or claim its runtime success."
+  },
+  "sourceInventory": {
+    "selectedRoots": [
+      "desktop",
+      "tools",
+      "shared",
+      "services/mouse-identity",
+      "infra/mouse-services/public-probe.py",
+      "infra/mouse-services/test_public_probe65.py",
+      ".github/workflows/mouse-windows-ui65.yml",
+      "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json"
+    ],
+    "currentImmutableSelectedPathCount": 2196,
+    "newMigrationPaths": [
+      "tools/fixtures/mouse665-windows-appearance56.json",
+      "tools/mouse665-windows-appearance-upgrade-evidence.py",
+      "tools/mouse665-windows-appearance-upgrade.cjs",
+      "tools/test_mouse665_windows_appearance_upgrade.py"
+    ],
+    "projectedCountForOnly10PathOverlay": 2200,
+    "commonSourcePathsImplementationMatchesReviewedBase": true,
+    "closure": "All4 new paths are under tracked tools and enter the existing common source inventory when committed. Signed reader SOURCES extension is included in the candidate. Existing native temperature source/pixel files remain preserved.",
+    "previous2192InputEvidenceIsNotRelabelledAsTargetValidation": true
+  },
+  "handoffGuidance": [
+    "Overlay exactly the10 final183f paths on a fresh verified target. The six existing preimages match the reviewed base in full bytes; the four additions are absent. No hunk-resolution choice is needed at f8c8327f.",
+    "Keep the target workflow and its added native temperature Node entry; the migration itself changes no workflow file and its Python test is already covered by mandatory discovery.",
+    "Keep all current owner-native temperature files, notebook no-badge changes, retained638 fixes and retained641 logical-tab fix outside the10-path overlay.",
+    "Recheck the six preimages and four absent paths immediately before an authorized application if target HEAD advances. This report authorizes no source activation or acceptance."
+  ],
+  "physicalUserInputVerified": false,
+  "nativeAcceptance": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "limits": [
+    "Compatibility is bounded to immutable target f8c8327f and reviewed candidate183f. Existing recorded integrated portable preflight predates these migration changes and is not treated as validation of the combined target.",
+    "The opening and closing target status contains only the untracked dependency path desktop/node_modules; it was not read or modified.",
+    "No shared ancestry or accepted Mac lineage is inferred from content equality."
+  ],
+  "actionsPerformed": {
+    "ownerWorktreeWrites": false,
+    "indexOrRefMutations": false,
+    "mergeOrPatchApplication": false,
+    "testRuns": false,
+    "nativeRuns": false,
+    "originalDownloads": false,
+    "remoteCalls": false
+  }
+}

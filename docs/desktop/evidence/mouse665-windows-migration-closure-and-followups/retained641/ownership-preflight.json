@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "kind": "readonly-641-followup-ownership-preflight",
+  "createdAtUTC": "2026-12-08T09:55:56.158626+00:00",
+  "decision": "NO_RECORDED_CONFLICT_FOUND_READY_FOR_ROOT_CLAIM",
+  "observedMain": "97c4c11dbcd078abfe24ce2c4a5db1107ebac2f6",
+  "fullTask65": {
+    "path": "/tmp/mouse65-peer-source6-logical641/ownership-preflight/task65-97c4c11dbcd078abfe24ce2c4a5db1107ebac2f6.md",
+    "bytes": 186685,
+    "sha256": "88cc71ecdcdd7021324b4997621a936d9081249fd5511792bb2f01004a9e0eb7"
+  },
+  "taskEvidence": [
+    {
+      "line": 687,
+      "text": "### Windows Source5 closed FAILURE; temperature integration and one logical-tab correction are owned"
+    },
+    {
+      "line": 689,
+      "text": "Exact source71abc086ce584a3b3da14e8fed21038137f3bc4e / run48024764129/1 completed FAILURE. Public147334553163 and renderer147334552609 succeeded; all11 renderer families and independent original-PNG acceptance passed. Primary installed147340476117 failed at step11; modern147345007559 was skipped. [Original closing run](evidence/mouse665-windows-source5-activation/failure-closing-run.json), [jobs](evidence/mouse665-windows-source5-activation/failure-closing-jobs.json) and [artifact list](evidence/mouse665-windows-source5-activation/failure-artifacts.json) preserve the result."
+    },
+    {
+      "line": 691,
+      "text": "The unique native artifact16152371907 is24734884 bytes/SHA25622178e3dc0fb62a40bba9bf0c315840e31e20aab23f863f72f582c8c1f784bda. restart_probe_fix verified all297 members/CRCs/hashes at /tmp/mouse65-windows-source5-failure, with native-artifact-proof.json86415 bytes/SHA2569e39ac1a21a1888a2eedde360ce0a28dd3e0e64aadbb65718e9c4503732146d2. Its actual first refusal is retained641 WRITE classic-navigation: “Only the ordinary new tab is created”. The producer compares browser.tabs, which omits an internal mouse://start tab. browser.state().tabs alone is also insufficient because mouse-desktops filters it to the active room. restart_probe_fix owns a narrow65-only successor that observes the complete logical membership across all rooms from one state snapshot and preserves exact old/new-ID and ownership invariants. No historical helper, product navigation or timing/pixel gate is being relaxed. Original logs and archive remain; no retry is activated."
+    },
+    {
+      "line": 748,
+      "text": "The Windows coordinator has frozen local integration b360f4ec74012c562073057ec0e8082f0173576d in /mouse65-artifacts/windows65-integration, based on actual failed Source5 71abc086ce584a3b3da14e8fed21038137f3bc4e. Shared runtime/643, new owner temperatures, retained637/642/638, notebook counter removal and the exact641 logical-tab correction are combined. Source5 VM/fractional-width repairs and the failure-only full portable log upload remain. Independent reviewed638 and notebook ports are retained in [638 peer](evidence/mouse665-windows-retained638-temperatures/root-peer.json) and [notebook peer](evidence/mouse665-windows-notebook-no-badge/root-peer.json). The full prepared delta is167 files/5788402 bytes, including original failed checks and their complete evidence; no untracked dependency directory is part of it."
+    },
+    {
+      "line": 750,
+      "text": "The actual six-command mandatory portable workflow block ran once on frozen code c63ac730638173fda88d4e296021261ecbef55eb in120.713 seconds, exit0: Node951 total/948 PASS/0 FAIL/3 platform skips, plus Python343+12+10+9+11=385 PASS, total1333 PASS. All2196 source fingerprints and the tested HEAD stayed unchanged. The three skips are actual Windows PowerShell/ABI and native-addon HWND hooks/sampler checks on local Linux; no installed Windows or renderer result is inferred. Local Node24.22.3/Python3.12.16 differs from the CI environment. [Complete preflight receipt](evidence/mouse665-windows-integrated-preflight/receipt.json),4045 bytes/SHA256698b09d1ff48b174dfab49080087664ea5063e4a287200a753394aef3eb108a9, binds full original logs and fingerprint maps preserved in local f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca. Subsequent b360 is evidence-only."
+    },
+    {
+      "line": 752,
+      "text": "The641 correction is exact original117802c2fb17e7245fce6c1989dbd3106bd16a2a, integrated as c63. It observes all logical tab IDs in one complete room-bank snapshot, including internal mouse://start, validates epoch/desktop/active membership/uniqueness and waits for actual logical cleanup. Product navigation, historical641 and its paired reader remain unchanged. Exact old code reproduces the original native assertion; candidate10 Node and unchanged13 reader tests pass, with independent scoped peer6074953199a89adc062451597a3b3ee063c4c1705e675a465ac6bd067eb57f7f. [641 receipt](evidence/mouse665-windows-source5-641/receipt.json),10871 bytes/SHA2567e811e7fde972a6bf8d443d53285dcc3c3a412e7d9e2718e55f5eca412ae288f, retains the unique297-member Source5 archive binding, original primary log/raw failure/API closure, old negative and the first local VM-fixture failure. Original evidence commit7eef1d31ffc1450f10a0a360885c54233e7fa50c is integrated as b360,29 docs-only files687349 bytes."
+    }
+  ],
+  "base": {
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "parent": "f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca",
+    "targetPins": [
+      {
+        "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+        "bytes": 39574,
+        "sha256": "829ca4d4f7f79b88b85e8f61ab42a9884ad532fd332eff24587d5588b36a2031",
+        "equalReviewedC63": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+        "bytes": 71293,
+        "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2",
+        "equalReviewedC63": true
+      },
+      {
+        "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+        "bytes": 17065,
+        "sha256": "3793526099316d7eaf160dbca77f4da06087d60b954797abed5e9df5bf807ed8",
+        "equalReviewedC63": true
+      },
+      {
+        "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+        "bytes": 15146,
+        "sha256": "774e484f10857c5795ce7762dcf962c3d17f9b3e17ab49ec41ead15564b14f42",
+        "equalReviewedC63": true
+      }
+    ]
+  },
+  "registry": {
+    "registeredMouseWorktrees": 43,
+    "allKnown641TargetsInspected": [
+      "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "tools/test_mouse665_windows_retained_641_workspace.py"
+    ],
+    "modifiedOrUntrackedTargets": 0,
+    "inspectionErrors": 0,
+    "headsChangedDuringCheck": 0,
+    "registryChanged": false,
+    "before": {
+      "path": "/tmp/mouse65-peer-source6-logical641/ownership-preflight/worktrees-before.txt",
+      "bytes": 6437,
+      "sha256": "35046164bd59200345a29bf74ed80cf14e8429d80d60bd03f27567930609df98"
+    },
+    "after": {
+      "path": "/tmp/mouse65-peer-source6-logical641/ownership-preflight/worktrees-after.txt",
+      "bytes": 6437,
+      "sha256": "35046164bd59200345a29bf74ed80cf14e8429d80d60bd03f27567930609df98"
+    },
+    "exactStatuses": {
+      "path": "/tmp/mouse65-peer-source6-logical641/ownership-preflight/target-status-all-worktrees.json",
+      "bytes": 12085,
+      "sha256": "0b6ee85f96c3c8852186b4394386556d89d5629332bbbf6f4c9f15201a5c8260"
+    },
+    "knownOwnerMetadata": {
+      "path": "/tmp/mouse65-peer-source6-logical641/ownership-preflight/local-before.json",
+      "bytes": 1738,
+      "sha256": "fec83ae0469b52f48d32a736e2dd8a50c6d5250e3ec60fecf480b60139c17421"
+    }
+  },
+  "conclusions": [
+    "Task65 explicitly completes original117802 logical fix and7eef evidence into frozenb360; it records no distinct owner for the preassert/raw-observation and all-native-identity followups.",
+    "Original owner checkout is clean at7eef; integration is frozenb360 with only known untracked desktop/node_modules.",
+    "No target file WIP appeared in any of the43 registered Mouse worktrees.",
+    "Root must record the new narrow ownership before implementation starts. No new checkout, branch or code has been created."
+  ],
+  "limits": {
+    "unrecordedOwnersOutsideObservedRegistryKnown": false,
+    "permissionOrOwnershipClaimMadeByReviewer": false,
+    "sourceOrForeignWorktreeModified": false,
+    "refsOrCiChanged": false,
+    "testsRun": 0,
+    "nativeOrArchiveDownloads": 0
+  },
+  "snapshotTransportNote": "An oversized single-command snapshot write was rejected before process creation; full fetched text was then saved in bounded chunks and hashed. No source command or runtime test was executed by that failed attempt."
+}

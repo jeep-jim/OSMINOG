@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T09:57:37.414036+00:00",
+  "reviewer": "/root/macos_audit",
+  "verdict": "BOUNDED_WINDOWS_PORTABILITY_PREFLIGHT_COMPLETE",
+  "conclusion": "На immutable Windows b360f4ec выбран непрозрачный owned-HWND/GDI reference и отдельный полный OS display capture. Mac partial-alpha capturePage failure не устанавливает Windows failure и не обосновывает обязательный перенос Mac underlay. Новая Windows реализация в этом read-only scope не требуется. Это вывод о выбранном кодовом контракте, не установленный native PASS.",
+  "windows": {
+    "repository": "/mouse65-artifacts/windows65-integration",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "parent": "f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca",
+    "openingAndClosingHeadSame": true,
+    "closingStatus": "?? desktop/node_modules",
+    "acceptanceClaim": false
+  },
+  "macSnapshot": {
+    "repository": "/mouse65-artifacts/source17-owner-underlay",
+    "head": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "tree": "0dad531a91774cb4f75921321e5f4fd6d1da692d",
+    "frozen": false,
+    "semanticReadScope": "Only opening bytecopies; closing drift recorded without claiming review of successor bytes. No complete Mac implementation approval.",
+    "openingAt": "2026-12-08T09:49:10.677857+00:00",
+    "closingAt": "2026-12-08T09:56:08.441236+00:00",
+    "drift": [
+      {
+        "scope": "mac-wip",
+        "path": "desktop/mouse-665-sidebar-underlay.cjs",
+        "size": 16080,
+        "sha256": "ed29dc79c545f42cc6faeac8df048a24c92acb0f3d30f26ad89c54990c0d06ed",
+        "matchesOpening": false
+      },
+      {
+        "scope": "mac-wip",
+        "path": "desktop/mouse-665-sidebar-underlay.test.cjs",
+        "size": 9606,
+        "sha256": "ab953fd5023343c9e4a21a6b492b97d5ae90a496821db6a2e3ef401e1f281ad4",
+        "matchesOpening": false
+      },
+      {
+        "scope": "mac-wip",
+        "path": "tools/mouse665-sidebar-underlay-evidence.py",
+        "size": 21789,
+        "sha256": "51bd80bb405187dc3e7d259f3eb97a9e74ed5537dc80805e7bc50819b7d457ca",
+        "matchesOpening": false
+      },
+      {
+        "scope": "mac-wip",
+        "path": "tools/fixtures/mouse665-sidebar-underlay-synthetic.json",
+        "size": 117194,
+        "sha256": "ace5e9cf556d4cb7258572048f3ef145ebd2c64165185efe92a4a3fefb0649d2",
+        "matchesOpening": false
+      }
+    ]
+  },
+  "authority": {
+    "task65": {
+      "path": "/tmp/mouse65-peer-sidebar-underlay-preflight/task65-550ec2fd.md",
+      "size": 179756,
+      "sha256": "8d437718d3a7b203431d38dc220cdfce9a4290c8a93e3c496c0a2d8b98e7eec2"
+    },
+    "main": "550ec2fd20837178ba35f8b46eba410bb6c2522e",
+    "blob": "279fed0182ac61c918b4b0acee7ee56f52218615",
+    "relevantLines": [
+      691,
+      693,
+      695,
+      713,
+      717,
+      719
+    ],
+    "ownershipFinding": "Exact Task65 line719 assigns observed-underlay preparation to the Mac source17-owner-underlay worktree. Lines693/695 describe separate Windows integration and temperature ownership; they do not assign a Windows underlay port. The registered worktree subset and /root/windows_review message identify no separately assigned Windows-underlay scope, but do not prove absence of another owner.",
+    "collaborationObservation": "/root/windows_review explicitly reported no own Windows-underlay assignment and no known other assignee; it owns remote migration preservation only.",
+    "freshMainRefChecked": false
+  },
+  "selectedRoute": [
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "lines": "101–116, 194–200",
+      "finding": "Sidebar/header shell reference calls staticShellReadback with actual win plus all compared regions and measured theme bounds. Candidate calls dedicated captureOwnClient. The entire sidebar region reaches nativeStaticFrameMatch; original attempts/deadline and pixel gates remain."
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "lines": "84–100, 122–156",
+      "finding": "win32 + windowCapture routes to captureWindowClient, not capturePage. Current matcher requires opaque RGBA reference/candidate, RGB tolerance2, every region pixel within existing inset1, minimum opaque theme witness and zero mismatches. No underlay/windowClip argument is supplied by current Windows producer."
+    },
+    {
+      "path": "desktop/mouse-windows-shell-capture.cjs",
+      "finding": "Reference validates actual PID/HWND, focused visible client, PER_MONITOR_AWARE_V2 physical geometry, before/after equality and root-window ownership for every compared region pixel. Allowed sources are User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY), or the existing explicitly evidenced all-zero-DC PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop. The latter is declared rendering, not a passive acquisition claim."
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "lines": "219–230, 314 onward",
+      "finding": "window_client_png converts actual DC BGRX bytes to lossless RGB PNG (PNG color type2), so the fourth BGRX byte is not interpreted as premultiplied alpha. native_window_capture requires actual PID/HWND, strict physical geometry and ownership, with unchanged full-display comparison downstream."
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "finding": "Candidate uses screen-only desktopCapturer full display bytes and an exact unscaled own-client crop. User32 owner/DPI/Z-order checks occur before and after; target must be foreground/visible/not minimized/not cloaked with no overlapping foreign window. Every candidate alpha byte must be255. It does not use the reference GDI/PrintWindow implementation."
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "lines": "shell_pixels, verify_capture",
+      "finding": "Independent reader accepts only the two declared HWND reference sources, verifies original PNG/source/window receipts, full screen-to-client crop equivalence, real physical bounds and every compared shell pixel with original tolerance2. It does not accept a capturePage shell reference or producer PASS as pixel evidence."
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "lines": "native_capture, window_reference",
+      "finding": "Reader binds actual full-screen/crop SHA and geometry, reference PID/HWND and per-region checked/foreign pixel counts; the blank-DC fallback requires original blank-DC PNG, actual full PrintWindow PNG and exact client crop."
+    }
+  ],
+  "observedDataContract": {
+    "alreadyRecordedOrRequiredByWindowsCode": [
+      "Actual root PID/HWND/foreground/visibility/DPI/physical client geometry and two ownership observations.",
+      "Full original OS display PNG, exact own-client crop, opaque HWND shell PNG, complete compared region geometry and pixel replay.",
+      "Computed opaque theme witness; no hardcoded root-background color is substituted for captured pixels.",
+      "Shared fixture.identity records document identity, timeOrigin, URL, navigationEpoch, field, scroll, cookie and ticks for its selected live pages; nativeState records view and parent bounds, visibility and attachment with exact summed geometry.",
+      "Fullscreen/restore records full first-four-page native state and document identity; sidebar records logical page/WebContents/URL/navigationEpoch identities and preview/row geometry."
+    ],
+    "notRecordedAsCurrentTwelveViewUnderlay": [
+      "A before-open underlay OS frame bound to all12 live native view/document owners at the sidebar instant.",
+      "Unique current guest ownership and actual computed opaque corner/effect contract for each partial-alpha shell reference pixel.",
+      "Before/after guest capturePage PNGs plus unchanged current document/viewport/native geometry around each composed frame.",
+      "An exact nonempty alpha sample set, premultiplied format and independent composition replay over original observed background bytes."
+    ],
+    "whyMissingIsNotCurrentWindowsBlocker": "These fields are necessary if a future Windows contract composes a transparent reference. The selected current Windows route uses opaque RGB HWND reference and never exercises this composition boundary.",
+    "backgroundLimit": "mouse-main.cjs:171 supplies an initial configured window background; it is not a measured current underlay. browser.cjs creates WebContentsView pages; root creation colors or fixture RGB literals must not be substituted for future observed guest background proof.",
+    "runtimeEvidenceReadForThisTask": false
+  },
+  "macBoundary": {
+    "openingHelper": "desktop/mouse-665-sidebar-underlay.cjs @ e6714f523b85e6da96de9b45a1bfde5da5cfb90ff7ed93faf38866d10de74502",
+    "finding": "Opening Mac producer creates sidebarUnderlay only under process.platform===darwin. Opening helper prepare asserts darwin and depends on native.testWindowClip/windowNumber, actual12-view/document snapshots, before-open OS frame, owned guest PNGs and premultiplied source-over. Its windowClipGeometry/fullyVisiblePixel dependencies are absent from the reviewed Windows tree. Mac helper requires a nonempty alpha sample set; copying that requirement to an opaque HWND reference would create an inappropriate refusal.",
+    "doNotPort": [
+      "CGEvent input or CGWindow/windowNumber/clip semantics",
+      "A claimed fixed RGB underlay inferred from fixture constants or root palette",
+      "Mandatory nonempty alphaSamples for the current opaque HWND reference",
+      "Any ignored alpha/corner pixels, widened tolerance/deadline or forced opacity conversion of capturePage pixels"
+    ],
+    "staticShellReadbackOpeningFunctionByteEqual": true,
+    "futureSharedMergeRequirement": "After canonical Mac freeze, any shared matcher merge must preserve the current Windows opaque default route and its independent reader/native ownership gates. Reassess only changed exact shared hunks; no blind whole-file Mac port."
+  },
+  "coordinationAndNextStep": {
+    "requiredCurrentSourceEdit": null,
+    "recommendation": "Keep Windows source unchanged for this Mac-only observed failure. After canonical freeze, perform a bounded shared-helper compatibility check if that helper is imported. A separate Windows composition adapter is warranted only by a concretely selected transparent-reference path or actual Windows evidence, with explicit ownership and original raw contracts.",
+    "conditionalFutureFiles": [
+      "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "tools/mouse665-windows-fullscreen-evidence.py",
+      "desktop/mouse-smoke-frames.cjs (only a deliberately scoped opt-in)",
+      "Windows-specific underlay observer/reader and mandatory source/artifact closure if a new contract is actually required"
+    ],
+    "registeredWorktreeSubset": [
+      "worktree /mouse65-artifacts/source17-owner-underlay\nHEAD a72dcbd306abd3969b5366917fdba0dd3cb436fd\nbranch refs/heads/recover/mouse65-sidebar-underlay-20261208",
+      "worktree /mouse65-artifacts/windows65-integration\nHEAD b360f4ec74012c562073057ec0e8082f0173576d\nbranch refs/heads/prepare/mouse65-windows-parity-source6"
+    ],
+    "priorConcernClarification": "Earlier report /tmp/mouse65-peer-source16-windows-implications/peer-report.json identified a possible shared matcher concern from Mac originals. This route-specific review narrows it: current Windows acquisition is different and no Windows alpha failure is inferred. Earlier originals/report are preserved."
+  },
+  "evidenceFiles": [
+    {
+      "path": "/tmp/mouse65-peer-sidebar-underlay-preflight/opening-snapshot.json",
+      "size": 4130,
+      "sha256": "b96b4ac2db821c3ee9faa82cb1069be789d91fb96da4be9a0fcb102a03c2aada"
+    },
+    {
+      "path": "/tmp/mouse65-peer-sidebar-underlay-preflight/closing-snapshot.json",
+      "size": 5172,
+      "sha256": "7560cbd9e4844efc69111a2cf9267c80d6cb8672e79e93a10070bd9557bffe67"
+    },
+    {
+      "path": "/tmp/mouse65-peer-sidebar-underlay-preflight/windows-dependency-pins.json",
+      "size": 1726,
+      "sha256": "6f34e5168569908027d94999918b1f77a585b85534d616f92a64a44ac3661e02"
+    }
+  ],
+  "sourcePins": [
+    {
+      "scope": "mac-wip",
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "size": 42909,
+      "sha256": "1ea0702d25efba136bbaf49d409e279a238909462733f28484b94edbe3b8603a"
+    },
+    {
+      "scope": "mac-wip",
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "size": 20239,
+      "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+    },
+    {
+      "scope": "mac-wip",
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "size": 40161,
+      "sha256": "359fa0f2a9d89e46523aecbe7171b9134fc62f2a979e950a88e9f4ef6acef8ac"
+    },
+    {
+      "scope": "mac-wip",
+      "path": "desktop/mouse-665-sidebar-underlay.cjs",
+      "size": 15851,
+      "sha256": "e6714f523b85e6da96de9b45a1bfde5da5cfb90ff7ed93faf38866d10de74502"
+    },
+    {
+      "scope": "mac-wip",
+      "path": "desktop/mouse-665-sidebar-underlay.test.cjs",
+      "size": 9519,
+      "sha256": "cb4a43145604a461ca8113a6f048234986d6559afaf55899d3e17299f82c43f4"
+    },
+    {
+      "scope": "mac-wip",
+      "path": "tools/mouse665-sidebar-underlay-evidence.py",
+      "size": 21439,
+      "sha256": "1c9a5a74bd77fc7b78fe6198674088737fe4cd0ddf54f0946346e31b8de5c21b"
+    },
+    {
+      "scope": "mac-wip",
+      "path": "tools/fixtures/mouse665-sidebar-underlay-synthetic.json",
+      "size": 114840,
+      "sha256": "e799ac7408fca2425c6442107899acab15c22da2a5d833e9c9d94e8cb501b82a"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "size": 39203,
+      "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "size": 18063,
+      "sha256": "f47f98790515c2b1bfb3074efbc4bb97d7d22c873029bea69c4e4dc2ee977ff2"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "size": 33944,
+      "sha256": "f6866d872bfb44c03ee176f5983c4fcff0e513894b6edbfd4765e04b5dd6e041"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "size": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "desktop/mouse-windows-input.cjs",
+      "size": 3149,
+      "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "desktop/mouse-665-window-clip.cjs",
+      "absent": true
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "tools/mouse665-window-clip-evidence.py",
+      "absent": true
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "size": 47779,
+      "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "tools/mouse665-windows-common.py",
+      "size": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    {
+      "scope": "windows-immutable",
+      "path": "desktop/mouse-browser.cjs",
+      "absent": true
+    },
+    {
+      "scope": "windows-immutable",
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+    },
+    {
+      "path": "desktop/mouse-windows-shell-capture.cjs",
+      "size": 9491,
+      "sha256": "604e787dbfe5c316034d92b17a78a51acef1a182154aa6520830527761399ebe",
+      "gitBlob": "e272e32369f32c1fe6f90556337865e7e10e5513",
+      "scope": "windows-immutable-dependency"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "size": 9062,
+      "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7",
+      "gitBlob": "2ff4f2e108cb23aaef04832c33c96a0e47ace743",
+      "scope": "windows-immutable-dependency"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "size": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+      "gitBlob": "7bae0d394c22b7ce90084b49b48bdadcb87fd828",
+      "scope": "windows-immutable-dependency"
+    },
+    {
+      "path": "tools/mouse665-windows-retained.py",
+      "size": 86232,
+      "sha256": "fe4cd77f01c913b8a86d1f4975806c3c33147ffeffae5c5925cc713414c391b7",
+      "gitBlob": "3996f5b1c39cef4fc6bac6b0afa132d9d2365246",
+      "scope": "windows-immutable-dependency"
+    },
+    {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "size": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+      "gitBlob": "29f128b61e93cb14da77b3bdd4e5f7ab9b01ba49",
+      "scope": "windows-immutable-dependency"
+    },
+    {
+      "path": "desktop/browser.cjs",
+      "size": 31687,
+      "sha256": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2",
+      "gitBlob": "a38818b632aa7a1e88dd5396a4a5916574d4dd02",
+      "scope": "windows-immutable-dependency"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "gitBlob": "1ac028001817d92e64de98d6076507fe2b8c4880",
+      "scope": "windows-immutable-dependency"
+    }
+  ],
+  "limits": {
+    "ownerCodeWrites": false,
+    "ownerIndexWrites": false,
+    "refWrites": false,
+    "testsRun": 0,
+    "nativeRuns": 0,
+    "originalCiLogOrArchiveDownloads": 0,
+    "authorizedSourceFetch": "One immutable Task65 Git blob, byte/SHA checked against root authority.",
+    "macWipAcceptance": false,
+    "windowsNativeAcceptance": false,
+    "sourceOrPublicationAcceptance": false,
+    "closingDriftNotReviewed": true
+  }
+}

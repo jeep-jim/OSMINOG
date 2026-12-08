@@ -1,0 +1,624 @@
+{
+  "schema": 1,
+  "reviewer": "release_audit",
+  "createdAtUTC": "2026-12-08T09:52:35.671434+00:00",
+  "verdict": "EXISTING_DYNAMIC_CLOSURE_COVERS_FROZEN_OWNER_TEMPERATURES",
+  "publisherSuccessorRequiredForThisProof": false,
+  "scope": "Only continuity from frozen Windows owner temperatures into source/fresh verification, dynamic raw export and final audit. Prior producer/guest/type/native semantics peer and portable suites are not repeated.",
+  "source": {
+    "integratedCommit": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "tree": "b23576870b4b9d824534128cb350a72f8a93759a",
+    "temperatureImplementation": "2bc89cd53079531614bd8b5751049fa47b1debfb",
+    "implementationParent": "ccef4645e8a21494ce8f5cb19ca79bd623bfa118",
+    "implementationTree": "1926d98fda661c9e151abe8a65019bcb49c22626",
+    "authorEvidenceCommit": "b1ecf80e5f30d444c6136b6e679f7a001a5a42a1",
+    "criticalFiveRuntimeFilesExact": true,
+    "all12OriginalPinsChecked": true,
+    "integrationComparison": [
+      {
+        "file": ".github/workflows/mouse-windows-ui65.yml",
+        "original": {
+          "size": 16559,
+          "sha256": "495d15cd74474a1ae7195391c2edc4c5c78d336cf75480e1743446a1b6a8df7e"
+        },
+        "integrated": {
+          "size": 16919,
+          "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+        },
+        "equal": false
+      },
+      {
+        "file": "desktop/mouse-665-windows-owner-smoke.cjs",
+        "original": {
+          "size": 7304,
+          "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+        },
+        "integrated": {
+          "size": 7304,
+          "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+        },
+        "equal": true
+      },
+      {
+        "file": "desktop/mouse-665-windows-owner.test.cjs",
+        "original": {
+          "size": 17311,
+          "sha256": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f"
+        },
+        "integrated": {
+          "size": 17311,
+          "sha256": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f"
+        },
+        "equal": true
+      },
+      {
+        "file": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+        "original": {
+          "size": 20116,
+          "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+        },
+        "integrated": {
+          "size": 20116,
+          "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+        },
+        "equal": true
+      },
+      {
+        "file": "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+        "original": {
+          "size": 9262,
+          "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158"
+        },
+        "integrated": {
+          "size": 9262,
+          "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158"
+        },
+        "equal": true
+      },
+      {
+        "file": "desktop/mouse665-windows-build.test.cjs",
+        "original": {
+          "size": 2392,
+          "sha256": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2"
+        },
+        "integrated": {
+          "size": 2392,
+          "sha256": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2"
+        },
+        "equal": true
+      },
+      {
+        "file": "tools/mouse665-windows-owner-evidence.py",
+        "original": {
+          "size": 47779,
+          "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+        },
+        "integrated": {
+          "size": 47779,
+          "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+        },
+        "equal": true
+      },
+      {
+        "file": "tools/mouse665-windows-owner-native.py",
+        "original": {
+          "size": 23648,
+          "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+        },
+        "integrated": {
+          "size": 23648,
+          "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+        },
+        "equal": true
+      },
+      {
+        "file": "tools/mouse665-windows-theme-temperatures-evidence.py",
+        "original": {
+          "size": 26421,
+          "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+        },
+        "integrated": {
+          "size": 26421,
+          "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+        },
+        "equal": true
+      },
+      {
+        "file": "tools/test_mouse665_windows_owner_evidence.py",
+        "original": {
+          "size": 25131,
+          "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+        },
+        "integrated": {
+          "size": 25131,
+          "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+        },
+        "equal": true
+      },
+      {
+        "file": "tools/test_mouse665_windows_owner_foundation.py",
+        "original": {
+          "size": 17796,
+          "sha256": "89f2472579f2edf2eedf215d6bfc4ee39d2352b346bed7c50c7469a4be67771d"
+        },
+        "integrated": {
+          "size": 18317,
+          "sha256": "1493ca88540d9fcb76e8e21b68e6d2be0929de0789670f4a39720a8e37f2a34d"
+        },
+        "equal": false
+      },
+      {
+        "file": "tools/test_mouse665_windows_theme_temperatures.py",
+        "original": {
+          "size": 22833,
+          "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+        },
+        "integrated": {
+          "size": 22833,
+          "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+        },
+        "equal": true
+      }
+    ],
+    "differentIntegrationInputs": [
+      ".github/workflows/mouse-windows-ui65.yml",
+      "tools/test_mouse665_windows_owner_foundation.py"
+    ],
+    "differenceBoundary": "These integration files are not falsely labelled identical to the isolated port. Current immutable workflow still includes mandatory tests and both native invocations; all five closure runtime files are byte-identical to the reviewed implementation."
+  },
+  "preparedPublisher": {
+    "commit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+    "tree": "dc88cdf184e53f4cc91d75a3c5ac947c66ac26e5",
+    "authorities": {
+      "P": {
+        "commit": "44010e1b141cb13995d8aab24eac197b552ba495",
+        "repositoryPath": "tools/mouse665-windows-publish.py",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/snapshot/candidate/tools/mouse665-windows-publish.py",
+        "size": 74190,
+        "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+        "stillExactPriorClosure": true
+      },
+      "R": {
+        "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+        "repositoryPath": "tools/mouse665-windows-source-review.py",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/candidate/tools/mouse665-windows-source-review.py",
+        "size": 32029,
+        "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343",
+        "stillExactPriorClosure": true
+      },
+      "W": {
+        "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+        "repositoryPath": "verify-mouse665-windows-publisher-proofs.py",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/candidate/verify-mouse665-windows-publisher-proofs.py",
+        "size": 12810,
+        "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a",
+        "stillExactPriorClosure": true
+      },
+      "Q": {
+        "commit": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+        "repositoryPath": "tools/mouse665-windows-publication-review.py",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/candidate/tools/mouse665-windows-publication-review.py",
+        "size": 37832,
+        "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544",
+        "stillExactPriorClosure": true
+      },
+      "T": {
+        "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+        "repositoryPath": "tools/mouse665-windows-final-audit.cjs",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+        "size": 63491,
+        "sha256": "67af7b0e12a0a55cd474dce409a7060bba97093a9b4ec36381d8026ee1c3b032",
+        "stillExactPriorClosure": true
+      },
+      "C": {
+        "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+        "repositoryPath": "tools/mouse665-windows-final-report-contract.json",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+        "size": 36409,
+        "sha256": "6b37b69a0203c8a790974918190e239e87c0a5b2fd7f97603b89f20d0f93e095",
+        "stillExactPriorClosure": true
+      },
+      "WF": {
+        "commit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+        "repositoryPath": ".github/workflows/publish-mouse665-windows.yml",
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/candidate/.github/workflows/publish-mouse665-windows.yml",
+        "size": 9294,
+        "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+        "stillExactPriorClosure": true
+      }
+    },
+    "historicalBaselineMembers": {
+      "workspace": 28,
+      "nativeMenu": 28,
+      "systemMenu": 21,
+      "sum": 77
+    },
+    "meaning": "77 is the mandatory baseline subset, not a closed owner/native artifact inventory or total output count. No renaming or count increase is required for these additional ordinary owner members."
+  },
+  "priorClosureReport": {
+    "path": "/tmp/mouse65-peer-tones-dynamic-closure/report.json",
+    "size": 76220,
+    "sha256": "b3b5c485271257b6ce11bc317158ff763cc663e309e9931aa7783e886c6a4258",
+    "durableCheckpointReportedByRoot": "9c2dc03b55c50effc79803e2c75a89962f3957c7",
+    "unchanged": true
+  },
+  "priorForeignPeer": {
+    "sourcePath": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/root-peer.json",
+    "verdict": "SCOPED_APPROVE",
+    "path": "/tmp/mouse65-peer-owner-temperatures-closure/originals/root-peer.json",
+    "size": 10001,
+    "sha256": "e6bc1046b1e24daaff183f18d2b7007e3cf296aa3c730b036027f50969f3f11d",
+    "reexecuted": false
+  },
+  "requiredOriginalMembers": {
+    "json": [
+      "mouse65-native/owner/theme-temperatures65-write.json",
+      "mouse65-native/owner/theme-temperatures65-read.json"
+    ],
+    "png": [
+      "mouse65-native/owner/theme-temperatures65-write-light.png",
+      "mouse65-native/owner/theme-temperatures65-write-dark.png",
+      "mouse65-native/owner/theme-temperatures65-write-glass.png",
+      "mouse65-native/owner/theme-temperatures65-read-light.png",
+      "mouse65-native/owner/theme-temperatures65-read-dark.png",
+      "mouse65-native/owner/theme-temperatures65-read-glass.png"
+    ],
+    "embeddedExistingReports": [
+      "mouse65-native/owner/owner-write.json:checks.themeTemperatures",
+      "mouse65-native/owner/owner-read.json:checks.themeTemperatures"
+    ],
+    "newTotalArchiveMemberCountAsserted": false
+  },
+  "findings": [
+    {
+      "id": "actual_dispatch",
+      "result": "PASS",
+      "fact": "Dedicated current Windows65 main dispatch reaches the owner producer under the ordinary owner write/read flags. Native driver executes owner and independently verifies it; both source workflow native jobs call that driver.",
+      "evidence": [
+        {
+          "path": "desktop/mouse-main.cjs",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            419,
+            428
+          ],
+          "text": " if(test&&isWindows&&app.getVersion()==='6.0.65'){\n  await require('./mouse-665-windows-owner-avatar.cjs').normal({expectedVersion:'6.0.65',app,win,profileService,profileContext});\n  log('MOUSE_665_WINDOWS_AVATAR_STARTUP_COMPLETE '+process.pid);\n  if(process.argv.some(flag=>['--mouse-660-avatar-smoke','--mouse-660-avatar-read'].includes(flag))){await require('./mouse-665-windows-avatar-smoke.cjs').run({expectedVersion:'6.0.65',app,win,profileService,profileContext});return;}\n  if(process.argv.some(flag=>['--mouse-662-notebook-smoke','--mouse-662-notebook-read'].includes(flag)))await require('./mouse-665-windows-notebook-smoke.cjs')({expectedVersion:'6.0.65',app,win,browser,store,desktopService,notebookService,localCaptures,extensions,globalCapture});\n  if(process.argv.includes('--mouse-665-windows-documents-smoke'))await require('./mouse-665-windows-documents-smoke.cjs').run({app,win,browser,desktopService,documentService,globalCapture,privateMode});\n  if(process.argv.some(flag=>['--mouse-660-connections-smoke','--mouse-660-connections-read'].includes(flag)))await require('./mouse-665-windows-connections-smoke.cjs')({expectedVersion:'6.0.65',app,win,browser,store,desktopService,flashService,libraryService});\n  if(process.argv.some(flag=>['--mouse-665-owner-write','--mouse-665-owner-read'].includes(flag))){\n   await require('./mouse-665-windows-owner-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,libraryService,profileService,profileContext,accountService:accountClient,accountSync,onboardingService,passwordVault,passwordManager,globalCapture,paneFocus,localCaptures,settingsService,documentService,notebookService,updates,extensions});return;\n  }"
+        },
+        {
+          "path": "tools/mouse665-windows-native.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            324,
+            328
+          ],
+          "text": "        command('owner', [sys.executable, tools / 'mouse665-windows-owner-native.py', '--executable', executable,\n                         '--package', package, '--source-tree', source_tree, '--source', options.source, '--run', options.run,\n                         '--attempt', options.attempt, '--output', output / 'owner'], output, 1680, 'MOUSE_665_WINDOWS_OWNER_NATIVE_PASS')\n        summary['owner'] = load('mouse665-windows-owner-native.py', source_tree).verify(output / 'owner', package, source_tree, binding, execution)\n        summary['ownerContinuityVerified'] = True"
+        }
+      ]
+    },
+    {
+      "id": "no_optional_temperature_gate",
+      "result": "PASS",
+      "fact": "Owner READ calls temperatures after the actual cold account start, before passwords; WRITE calls it after SystemMenu, before account finish/seal. Both return an embedded proof. Guest-read deliberately retains only account and is not used as a temperature pass.",
+      "evidence": [
+        {
+          "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            45,
+            67
+          ],
+          "text": "  const common={...ctx,config,ownerStartedAt:startedAt,mode:mode==='guest-read'?'read':mode,embedded:true,accountFixture};\n  const account=require('./mouse-665-windows-account-smoke.cjs');\n  let result;\n  if(mode==='guest-read'){\n   const value=await account({...common,phase:'guest-read'});result={...base,startup,checks:{account:value.receipt||value}};\n  }else{\n   const active=await account({...common,phase:'start'});\n   assert.ok(active&&typeof active==='object'&&active.receipt);\n   let themeTemperatures=mode==='read'?await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt}):null;\n   const passwordContext={...common,actualAccountKey:active.accountKey,accountKey:active.accountKey};\n   const passwords=await require('./mouse-665-windows-passwords-smoke.cjs')(passwordContext);\n   // The key exists only in this transient call; do not serialize helper context.\n   delete passwordContext.actualAccountKey;delete passwordContext.accountKey;delete active.accountKey;\n   const fullscreen=mode==='write'?await require('./mouse-665-windows-fullscreen-smoke.cjs')(common):null;\n   const gestures=mode==='write'?await require('./mouse-665-windows-gesture-smoke.cjs')(common):null;\n   const systemMenu=mode==='write'?await require('./mouse-665-windows-system-menu-capture-smoke.cjs')(common):null;\n   if(mode==='write')themeTemperatures=await require('./mouse-665-windows-theme-temperatures-smoke.cjs')({...common,accountReceipt:active.receipt});\n   const finalAccount=mode==='write'?await account({...common,phase:'finish'}):active;\n   assert.ok(finalAccount?.receipt);\n   result={...base,startup,checks:{account:finalAccount.receipt,passwords,themeTemperatures,...(fullscreen?{fullscreen}: {}),...(gestures?{gestures}: {}),...(systemMenu?{systemMenu}: {})}};\n  }\n  result.passed=true;result.completedAt=Date.now();\n  await write(path.join(config.output,'owner-'+mode+'.json'),result);"
+        }
+      ]
+    },
+    {
+      "id": "required_strict_reader",
+      "result": "PASS",
+      "fact": "Owner reader demands exact mandatory check sets for WRITE and READ, unconditionally invokes the dedicated temperature verifier, and enforces the account seal/cold ordering. The returned themeTemperatures flag is derived after that verifier, not trusted from an optional supplied field.",
+      "evidence": [
+        {
+          "path": "tools/mouse665-windows-owner-evidence.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            427,
+            438
+          ],
+          "text": "        owner = read(directory, prefix + '.json'); owners[mode] = owner; binding(owner, summary)\n        need(all(owner.get(key) == value for key, value in entry.items()) and owner.get('passed') is True\n             and isinstance(owner.get('checks'), dict) and set(owner['checks']) == ({'account', 'passwords', 'fullscreen', 'gestures', 'systemMenu', 'themeTemperatures'} if mode == 'write' else {'account', 'passwords', 'themeTemperatures'} if mode == 'read' else {'account'}),\n             'owner completion changed its process or skipped a required actual scenario')\n        ended = read(directory, prefix + '-exit.json'); exits[mode] = ended; binding(ended, summary)\n        need(all(ended.get(key) == value for key, value in entry.items()) and ended.get('entrySha256') == entry_hash\n             and ended.get('completed') is True and type(ended.get('code')) is int and ended['code'] == 0,\n             'actual helper exit was absent, failed or belongs to another launch')\n        need(all(number(value) for value in (owner.get('completedAt'), ended.get('endedAt')))\n             and entry['startedAt'] <= observed['observedAt'] <= owner['completedAt'] <= ended['endedAt']\n             and ended['endedAt'] - entry['startedAt'] <= (840000 if mode == 'write' else 240000),\n             'native owner sequence exceeded its launch budget or was reordered')"
+        },
+        {
+          "path": "tools/mouse665-windows-owner-evidence.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            559,
+            580
+          ],
+          "text": "def verify(directory, summary):\n    \"\"\"Require every raw installed feature, lifecycle and cross-restart witness.\"\"\"\n    owners, entries, exits = verify_processes(directory, summary)\n    verify_startup(directory, summary, owners)\n    accounts = verify_account(directory, summary, owners)\n    passwords = verify_passwords(directory, summary, owners)\n    for mode in ('write', 'read'):\n        need(passwords[mode]['accountId'] == accounts[mode]['accountId']\n             and passwords[mode]['userData'] == accounts[mode]['directory'], 'password fixture used another account or native profile partition')\n    fixture = verify_fixture(directory, owners, entries, exits, accounts, restore_continuation=True)\n    workspace = load('mouse665-windows-workspace-restore-evidence.py').verify(directory, summary, owners, exits, accounts, fixture)\n    fullscreen = load('mouse665-windows-fullscreen-evidence.py').verify(directory, summary, owners['write'], accounts['write'])\n    gestures = load('mouse665-windows-gestures-evidence.py').verify(directory, summary, owners['write'], accounts['write'])\n    system_menu = load('mouse665-windows-system-menu-capture-evidence.py').verify_system(directory, owners['write'])\n    temperatures = load('mouse665-windows-theme-temperatures-evidence.py').verify(directory, summary, owners, accounts)\n    need(summary.get('systemMenu') == system_menu, 'complete installed SystemMenu verdict differs from original owner evidence')\n    need(fullscreen['startedAt'] >= passwords['write']['completedAt']\n         and gestures['startedAt'] >= fullscreen['completedAt'] and system_menu['startedAt'] >= gestures['completedAt']\n         and system_menu['completedAt'] <= temperatures['write']['startedAt'] <= temperatures['write']['completedAt'] <= accounts['write']['sealedAt']\n         and accounts['read']['completedAt'] <= temperatures['read']['startedAt'] <= temperatures['read']['completedAt'] <= passwords['read']['startedAt'], 'owner helpers ran out of the approved account/save/fullscreen/gestures/SystemMenu/temperature/seal/restart order')\n    return {'processes': len(owners), 'account': True, 'passwords': True, 'fullscreen': True, 'gestures': True, 'systemMenu': system_menu, 'themeTemperatures': True, 'workspaceRestore': workspace,\n            'persistentDeviceSessions': fixture['persistentDeviceSessions']}"
+        }
+      ]
+    },
+    {
+      "id": "original_embedded_and_six_png",
+      "result": "PASS",
+      "fact": "Verifier reads both exact original JSON ledgers, requires typed exact embedded equality with owner checks, source/execution/package/installed and actual launcher deadline, validates both phases, verifies each of six exact PNG files and cold restart. PNG verification binds own PID/HWND/time/input order, original bytes, dimensions and selected pixels. Missing proof or any required PNG cannot satisfy this route.",
+      "evidence": [
+        {
+          "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            253,
+            270
+          ],
+          "text": "def validate(proof, owner, account):\n    mode, pid = owner.get('mode'), owner.get('pid')\n    need(mode in ('write', 'read') and type(pid) is int and pid > 0 and type(proof.get('schema')) is int and proof['schema'] == 1\n         and proof.get('version') == '6.0.65' and proof.get('platform') == 'win32' and proof.get('arch') == 'x64'\n         and proof.get('mode') == mode and type(proof.get('pid')) is int and proof['pid'] == pid\n         and proof.get('passed') is True and proof.get('actualInstalled') is True and proof.get('fixtureOnly') is True\n         and proof.get('physicalUserDeviceVerified') is False, 'installed Windows owner binding missing')\n    need(type(proof.get('accountId')) is int and proof['accountId'] == account.get('accountId')\n         and proof.get('userData') == account.get('directory') and type(proof.get('shellWebContentsId')) is int and proof['shellWebContentsId'] > 0\n         and type(proof.get('hwnd')) is str and re.fullmatch(r'[1-9][0-9]*', proof['hwnd']) and int(proof['hwnd']) < 2**64,\n         'native account/profile/shell/HWND identity differs')\n    snapshot = account['before' if mode == 'write' else 'cold']\n    need(proof.get('sessionStoragePath') == snapshot.get('sessionStoragePath'), 'account session partition differs')\n    need(all(type(proof.get(key)) is int for key in ('startedAt', 'completedAt', 'phaseDeadlineAt'))\n         and owner['startedAt'] <= proof['startedAt'] <= proof['completedAt'] <= owner['completedAt']\n         and proof['completedAt'] < proof['phaseDeadlineAt'] <= owner['startedAt'] + (840000 if mode == 'write' else 240000),\n         'temperature helper escaped the existing owned phase budget')\n    need(exact(owner.get('checks', {}).get('themeTemperatures'), proof), 'owner does not embed the exact original temperature ledger')"
+        },
+        {
+          "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            323,
+            357
+          ],
+          "text": "def verify_images(proof, output):\n    rows, visits, mode = proof.get('screenshots', []), proof['visits'], proof['mode']\n    expected = {'theme-temperatures65-'+mode+'-'+theme+'.png' for theme in THEMES}\n    need(len(rows) == 3 and {row.get('name') for row in rows} == expected, 'three exact native theme PNGs required')\n    for index, (row, visit) in enumerate(zip(rows, visits)):\n        need(row['name'] == visit['capture'] and type(row.get('pid')) is int and row['pid'] == proof['pid']\n             and row.get('window', {}).get('hwnd') == proof['hwnd'], 'theme capture used another process/window')\n        need(all(type(row.get(key)) is int for key in ('startedAt', 'capturedAt'))\n             and proof['startedAt'] <= row['startedAt'] <= row['capturedAt'] <= proof['completedAt'], 'native theme screenshot time differs')\n        sequence = proof['nativeInputs'][-7:]\n        need(sequence[index*2+1]['observedAt'] <= row['startedAt'] <= row['capturedAt'] <= sequence[index*2+2]['at'],\n             'native frame was not captured between its actual selected swatch and the next action')\n        E.png(output, row, proof['pid'])\n        raw = E.regular(output, row['name'], 16*1024**2).read_bytes()\n        need(type(row.get('size')) is int and 10000 < len(raw) == row['size'] and all(type(row.get(key)) is int for key in ('width', 'height')),\n             'bounded exact native PNG dimensions/bytes required')\n        image = P.decode_png(raw, row['name'])\n        sample, window = visit.get('sample', {}), row['window'];viewport, point = sample.get('viewport', {}), sample.get('point', {})\n        need(sample.get('visible') is True and all(E.number(viewport.get(key)) and viewport[key] > 0 for key in ('width', 'height'))\n             and all(E.number(point.get(axis)) and 0 < point[axis] < viewport[extent] for axis, extent in (('x', 'width'), ('y', 'height')))\n             and all(E.number(sample.get(key)) and 10 <= sample[key] <= 40 for key in ('width', 'height')),\n             'actual visible in-window temperature swatch required')\n        color = paint(TARGETS[visit['theme']], visit['state']['theme'])['white'];need(rgb(sample.get('css')) == color, 'actual swatch CSS differs')\n        sx, sy = image['width']/viewport['width'], image['height']/viewport['height']\n        need(abs(sx-sy) <= .001 and .5 <= sx <= 4\n             and abs(sx-window['scaleX']) <= .001 and abs(sy-window['scaleY']) <= .001,\n             'swatch viewport does not match the actual unscaled native client')\n        x, y = math.floor(point['x']*sx), math.floor(point['y']*sy)\n        need(1 <= x < image['width']-1 and 1 <= y < image['height']-1, 'color sample exceeds its original PNG')\n        for dx in (-1, 0, 1):\n            for dy in (-1, 0, 1):\n                pixel = P.pixel(image, x+dx, y+dy)\n                need(pixel[3] == 255 and max(abs(pixel[key]-color[key]) for key in range(3)) <= 2,\n                     'raw theme PNG does not show its selected temperature')\n    return True"
+        },
+        {
+          "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            360,
+            369
+          ],
+          "text": "def verify(directory, summary, owners, accounts):\n    proofs = {}\n    for mode in ('write', 'read'):\n        proof = E.read(directory, 'theme-temperatures65-'+mode+'.json');proofs[mode] = proof\n        E.binding(proof, summary)\n        need(type(summary.get('processes', {}).get(mode, {}).get('deadlineAt')) is int\n             and summary['processes'][mode]['deadlineAt'] == proof.get('phaseDeadlineAt'), 'temperature deadline differs from the actual independent launcher')\n        validate(proof, owners[mode], accounts[mode]);verify_images(proof, directory)\n    verify_restart(proofs['write'], proofs['read'])\n    return proofs"
+        }
+      ],
+      "semanticBoundary": "Only mandatory invocation and original-file closure reviewed here; existing full guest/type/native semantic peer remains separately attributed."
+    },
+    {
+      "id": "installed_and_inventory",
+      "result": "PASS",
+      "fact": "owner-native.verify requires exact final-source fingerprints and complete ordinary-file inventory, validates installed ASAR/source/preload/nativeAddon, calls owner-evidence unconditionally, then returns the whole original summary. Native verify requires its exact nested owner result and same installed executable/ASAR/addon.",
+      "evidence": [
+        {
+          "path": "tools/mouse665-windows-owner-native.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            45,
+            54
+          ],
+          "text": "def source_hashes(tree):\n    return C.fingerprints(tree)\n\n\ndef inventory(output):\n    paths = sorted(Path(output).iterdir())\n    need(len(paths) <= MAX_FILES and all(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1 for path in paths), 'bounded ordinary complete owner inventory required')\n    paths = [path for path in paths if path.name != 'owner-summary.json']\n    need(sum(path.stat().st_size for path in paths) <= MAX_BYTES, 'complete owner evidence exceeded its byte bound')\n    return [identity(path) for path in paths]"
+        },
+        {
+          "path": "tools/mouse665-windows-owner-native.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            276,
+            292
+          ],
+          "text": "def verify(output, package, tree, binding, execution):\n    output, package, tree = Path(output), Path(package), Path(tree)\n    summary = read(output / 'owner-summary.json')\n    need(summary.get('schema') == 1 and summary.get('version') == VERSION and summary.get('passed') is True\n         and summary.get('platform') == 'win32' and summary.get('arch') == 'x64' and summary.get('actualInstalled') is True\n         and summary.get('fixtureOnly') is True and summary.get('physicalUserDeviceVerified') is False\n         and summary.get('source') == binding and summary.get('execution') == execution and summary.get('package') == C.candidate_identity(package), 'exact installed65 owner summary binding required')\n    for value in (binding, execution): need(value == C.source_identity(value.get('sha'), value.get('runId'), value.get('attempt')), 'complete source/execution identity required')\n    need(summary.get('sourceFileHashes') == source_hashes(tree) and summary.get('artifacts') == inventory(output), 'owner source or complete archived bytes differ')\n    inspection = read(output / 'package-inspection.json')\n    need(inspection.get('pass') is True and inspection.get('version') == VERSION and inspection.get('platform') == 'win32'\n         and inspection.get('sourceFileHashes') == {name.removeprefix('desktop/'): digest(tree / name) for name in C.packaged_source_files(tree)}\n         and inspection.get('generatedPagePreload') == C.generated_preload_identity(tree), 'installed ASAR/source/preload differs')\n    need(inspection.get('installedAsar', {}).get('sha256') == summary['installed']['asarSha256']\n         and inspection.get('nativeAddon', {}).get('sha256') == summary['installed']['nativeAddonSha256'], 'owner installed native package identity differs')\n    load('mouse665-windows-owner-evidence.py').verify(output, summary)\n    return summary"
+        },
+        {
+          "path": "tools/mouse665-windows-native.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            246,
+            249
+          ],
+          "text": "    owner = load('mouse665-windows-owner-native.py', source_tree).verify(output / 'owner', package, source_tree, binding, expected_execution)\n    need(summary.get('owner') == owner and summary.get('ownerContinuityVerified') is True, 'independent owner continuity verdict differs')\n    need(owner.get('installed') == {'executableSha256': installed['sha256'], 'asarSha256': installed['asar']['sha256'], 'nativeAddonSha256': installed['nativeAddon']['sha256']},\n         'owner continuity came from another installed payload')"
+        },
+        {
+          "path": "tools/mouse665-windows-common.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            175,
+            188
+          ],
+          "text": "def source_paths(tree):\n    data = subprocess.check_output(['git', 'ls-files', '-z', '--', 'desktop', 'tools', 'shared', 'services/mouse-identity',\n                                    'infra/mouse-services/public-probe.py', 'infra/mouse-services/test_public_probe65.py',\n                                    '.github/workflows/mouse-windows-ui65.yml',\n                                    'docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json'], cwd=tree)\n    paths = [name.decode('utf-8') for name in data.split(b'\\0') if name]\n    # Runtime, native adapters and their full reader dependency graph are bound.\n    # Generated build output/dependency directories are never added to Git.\n    need(paths and len(paths) == len(set(paths)) and len(paths) < 20000, 'exact source inventory missing')\n    return sorted(paths)\n\n\ndef fingerprints(tree):\n    return {name: digest(Path(tree) / name) for name in source_paths(tree)}"
+        },
+        {
+          "path": "tools/mouse665-windows-common.py",
+          "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+          "lines": [
+            305,
+            321
+          ],
+          "text": "def packaged_source_files(tree):\n    tree = Path(tree)\n    config = strict_json(subprocess.check_output(['node', '-e', \"console.log(JSON.stringify(require('./mouse665-windows-build.cjs').files))\"], cwd=tree / 'desktop'))\n    need(type(config) is list and all(type(value) is str for value in config), 'reviewed Windows build file patterns required')\n    def matches(name, pattern):\n        return fnmatch.fnmatchcase(name, pattern) or '/**/' in pattern and fnmatch.fnmatchcase(name, pattern.replace('/**/', '/'))\n    names = []\n    for name in source_paths(tree):\n        if not name.startswith('desktop/'):\n            continue\n        relative = name.removeprefix('desktop/')\n        if relative in ('package.json', 'page-pointer-preload.cjs') or relative.endswith('.node'):\n            continue\n        if any(matches(relative, pattern) for pattern in config if not pattern.startswith('!')) and not any(matches(relative, pattern[1:]) for pattern in config if pattern.startswith('!')):\n            names.append(name)\n    need(len(names) >= 200, 'complete Windows runtime source inventory required')\n    return names"
+        }
+      ]
+    },
+    {
+      "id": "primary_modern_and_fresh",
+      "result": "PASS",
+      "fact": "Frozen publisher loads owner-native.verify from the exact clean pinned final source. verify_prepared invokes it for both source Windows archives; publish invokes it for fresh Windows; the independent wrapper repeats that fresh verification. This source change therefore becomes mandatory in all three accepted instances without a publisher feature-name switch.",
+      "priorEvidenceIds": [
+        "source_reader_is_current_source_authority",
+        "fresh_repeats_same_current_source_authority"
+      ],
+      "publisherLines": {
+        "P.source_reader": [
+          593,
+          612
+        ],
+        "P.owner_verify": [
+          659,
+          685
+        ],
+        "P.verify_prepared": [
+          890,
+          908
+        ],
+        "P.fresh": [
+          975,
+          987
+        ],
+        "W.fresh": [
+          150,
+          181
+        ]
+      }
+    },
+    {
+      "id": "dynamic_raw_export",
+      "result": "PASS",
+      "fact": "R and Q derive every owner .json path from the original complete archive maps. They retain both new raw ledgers plus unchanged owner-write/read reports with embedded data, with exact size/SHA/base64 original-byte binding. There is no closed77 total count that strips these originals.",
+      "priorEvidenceIds": [
+        "source_and_post_exports_are_dynamic_owner_json"
+      ],
+      "lines": {
+        "R": [
+          299,
+          345
+        ],
+        "Q.native_exports": [
+          236,
+          262
+        ],
+        "Q.raw_readback": [
+          274,
+          302
+        ],
+        "Q.fresh_export": [
+          513,
+          525
+        ]
+      }
+    },
+    {
+      "id": "complete_final_owner_inventory",
+      "result": "PASS",
+      "fact": "T demands exact equality of all owner archive members except owner-summary and the owner inventory, matches every member identity, retains all owner JSON reports and the entire owner summary, and binds it to source/fresh native results. Consequently the two ledgers, embedded fields and six PNG identities survive final assembly.",
+      "priorEvidenceIds": [
+        "final_assembler_preserves_complete_owner_payload"
+      ],
+      "lines": {
+        "T.nativePaths": [
+          157,
+          167
+        ],
+        "T.bindOwner": [
+          296,
+          332
+        ],
+        "T.three_instances": [
+          558,
+          585
+        ],
+        "T.output": [
+          675,
+          714
+        ]
+      },
+      "pngTransportBoundary": "PNG byte arrays are verified in the original hosted ZIP/readers, not re-exported as terminal base64 image payloads. Complete PNG member identities remain in archive maps and owner inventory. This review makes no new ZIP download/CRC/pixel observation claim."
+    }
+  ],
+  "conclusion": "The concrete frozen Windows implementation satisfies the source-owned-reader condition from the earlier dynamic closure report. Existing P4/R4/Q4/T4 is sufficient for these owner proofs. No P5 is justified by the field name, two ledgers or six PNGs alone.",
+  "stillRequired": [
+    "A final immutable source retaining this exact mandatory call chain and all source/installed byte bindings.",
+    "Whole successful primary and modern source native phases, then fresh publisher proof under the same source authority.",
+    "Actual original archive member maps, inventories and evidence must satisfy unchanged bounds; overflow refuses rather than silently dropping data.",
+    "Mac65 publication anchor, original policy/identity/full-run gates, and the separately owned actual56 migration proof remain unchanged."
+  ],
+  "snapshots": [
+    {
+      "repositoryPath": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "b6046e9e35fe1dfda9c704fd2902e0dd216d6fa4",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/desktop/mouse-665-windows-owner-smoke.cjs",
+      "size": 7304,
+      "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+    },
+    {
+      "repositoryPath": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "5d8f52637b618d202c85b37e4ee1288133029c34",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+      "size": 20116,
+      "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+    },
+    {
+      "repositoryPath": "tools/mouse665-windows-owner-native.py",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "fc45a261eb52cd530607c92368a8c9b34d22ab8a",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/tools/mouse665-windows-owner-native.py",
+      "size": 23648,
+      "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+    },
+    {
+      "repositoryPath": "tools/mouse665-windows-owner-evidence.py",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "13a98111d890f5e7c7a9068993301e298382b57c",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/tools/mouse665-windows-owner-evidence.py",
+      "size": 47779,
+      "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+    },
+    {
+      "repositoryPath": "tools/mouse665-windows-theme-temperatures-evidence.py",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "9b0f3789c8356f02abb934e321bd862f4f6c350d",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/tools/mouse665-windows-theme-temperatures-evidence.py",
+      "size": 26421,
+      "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+    },
+    {
+      "repositoryPath": "tools/mouse665-windows-native.py",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "3cc82ee7743e088b914471ccddc93fd4e8c84db7",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/tools/mouse665-windows-native.py",
+      "size": 28628,
+      "sha256": "650c1700eb3970243630aa7ad91624e45306682c48e36febc8e1a89e3a998131"
+    },
+    {
+      "repositoryPath": "tools/mouse665-windows-common.py",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/tools/mouse665-windows-common.py",
+      "size": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    {
+      "repositoryPath": "desktop/mouse-main.cjs",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "1ac028001817d92e64de98d6076507fe2b8c4880",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/desktop/mouse-main.cjs",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479"
+    },
+    {
+      "repositoryPath": "desktop/mouse665-windows-build.cjs",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "3f2334e63888a3b11ac9f9153c4965df8d48d40d",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/desktop/mouse665-windows-build.cjs",
+      "size": 537,
+      "sha256": "b104e98f266c0c2ba78be130768c07e83eba610a879476387e09ea825e70a761"
+    },
+    {
+      "repositoryPath": ".github/workflows/mouse-windows-ui65.yml",
+      "commit": "c63ac730638173fda88d4e296021261ecbef55eb",
+      "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+      "path": "/tmp/mouse65-peer-owner-temperatures-closure/source/.github/workflows/mouse-windows-ui65.yml",
+      "size": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+    }
+  ],
+  "closing": {
+    "headObserved": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "statusObserved": "?? desktop/node_modules\n",
+    "immutableReviewedSource": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "authoritiesRehashedWithoutApiCalls": true,
+    "priorReportUnchanged": true
+  },
+  "limits": {
+    "testsRun": 0,
+    "healthySuitesRepeated": 0,
+    "nativeRuns": 0,
+    "nativeLogOrZipDownloads": 0,
+    "remoteApiCalls": 0,
+    "ownerWorktreeMutations": 0,
+    "sourceEdits": 0,
+    "refOrCiChanges": 0,
+    "duplicateNativeImplementation": false,
+    "sourceAccepted": false,
+    "publicationAccepted": false,
+    "publicationAllowed": false,
+    "physicalUserDeviceVerified": false,
+    "fullSemanticNativeReviewRepeated": false,
+    "actual56MigrationReread": false
+  }
+}
