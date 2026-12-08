@@ -1,0 +1,48 @@
+{
+  "remote_commit": "695bd857f187876fd239717f082085ebe9b76d46",
+  "local_reviewed_commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+  "exact_tree": "20108b99cd38315aa2298dc62cad8f8a863a844f",
+  "parent": "d1f029f3269a3de663e1284574186222c71b3122",
+  "full_files_matched": 6,
+  "files": [
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "size": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "git_blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+    },
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "size": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "git_blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "size": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "git_blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "size": 37257,
+      "sha256": "d620ee19a96887c19b1df1adf2510ba6d4ce03baf3f0d3ff7e65d4db0355b417",
+      "git_blob": "54526bbf0530e52febfb48d79bc51492a2f1446e"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 84173,
+      "sha256": "5e93e0eb324affffba4430fa6d19cfcc239ddc099d82cda277f35666e23f51ae",
+      "git_blob": "9ef2bf2d3daa7c5f96e5301468f71e080f0bc2a7"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "size": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "git_blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+    }
+  ],
+  "total_bytes": 206615,
+  "git_push_result": 128,
+  "github_connector_preserved_exact_tree": true
+}
