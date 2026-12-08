@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "scope": "Bounded original-failure triage of Source18 native step20; no repair or native acceptance",
+  "observedUtc": "2026-12-08T12:45:15.441753+00:00",
+  "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "runId": 48056171123,
+  "runAttempt": 1,
+  "nativeJobId": 147447529992,
+  "freshMainOwnershipCheck": "4176a6353c36c6503673e49586394ca6516fff0a",
+  "explicitStep20OwnerInCheckedTask": false,
+  "originalArchive": {
+    "artifactId": 16167960992,
+    "archiveBytes": 20942510,
+    "archiveSHA256": "3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a",
+    "canonicalFullArchive": "/mouse65-artifacts/source18/full-native/artifact.zip",
+    "downloadedAgain": false
+  },
+  "selectedOriginalMembers": 16,
+  "selectedOriginalBytes": 53793,
+  "originalMembershipVerification": "All16 selected extracted files equal the original local ZIP members; ZIP size/SHA matches API; full267-member CRC verification is separately retained from the canonical collector. No artifact was downloaded by this triage.",
+  "jobLog": {
+    "path": "native-job.log",
+    "bytes": 313628,
+    "sha256": "78eaa1a0792007334697aab7efea9b5914b17198169dc07dfa6dbac7d2c7f316"
+  },
+  "jobLogMatchesCanonical": true,
+  "step20OriginalExcerpt": {
+    "path": "step20-original-excerpt.log",
+    "bytes": 9772,
+    "sha256": "a1da90824f28d216c4667bba625845ff562f0886982a82d9fbf2df8c1b17f687"
+  },
+  "step20Sequence": {
+    "profileCommand": "tools/mouse665-upgrade.py --from-version 6.0.64",
+    "profileRawOk": true,
+    "profilePassMarker": "MOUSE_665_REAL_664_TO_665_PROFILE_PASS",
+    "profilePassUTC": "2026-12-08T12:29:35.8586010Z",
+    "updateButtonCommand": "tools/mouse665-update-button.py --from-version 6.0.64",
+    "firstFailureUTC": "2026-12-08T12:30:43.2159770Z",
+    "firstFailure": {
+      "stage": "predecessor-avatar",
+      "message": "observed published64 first-run avatar offer: false",
+      "stack": "Error: observed published64 first-run avatar offer: false\n    at until (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:251:220)\n    at async preparePredecessorAvatar (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:204:17)\n    at async main (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:320:3)"
+    },
+    "phase": "predecessor-avatar",
+    "thirdIndependentUpgradeReaderReached": false
+  },
+  "predecessorObservation": {
+    "schema": 1,
+    "version": "6.0.64",
+    "performed": false,
+    "complete": false,
+    "nativeInputs": [],
+    "captures": [],
+    "before": {
+      "profile": {
+        "avatarChoicePending": true,
+        "avatarPresent": false,
+        "preservedSha256": "5fbf614aa1452b314cb831b958045807f66b405b0e2665ab01017533520acac8"
+      },
+      "picker": {
+        "present": true,
+        "open": false,
+        "modal": false
+      }
+    },
+    "lastObserved": {
+      "profile": {
+        "avatarChoicePending": true,
+        "avatarPresent": false,
+        "preservedSha256": "5fbf614aa1452b314cb831b958045807f66b405b0e2665ab01017533520acac8"
+      },
+      "picker": {
+        "present": true,
+        "open": false,
+        "modal": false
+      }
+    }
+  },
+  "oldProcess": {
+    "version": "6.0.64",
+    "platform": "darwin",
+    "arch": "arm64",
+    "pid": 49407,
+    "packaged": true,
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264",
+    "transportOnly": true,
+    "selectionUnchanged": true,
+    "verificationUnchanged": true,
+    "installerUnchanged": true
+  },
+  "notReached": {
+    "nativeInputs": [],
+    "normalCaptures": [],
+    "fixtureRequests": [],
+    "settingsDownloadInstallRelaunch": true
+  },
+  "failureScreenshot": {
+    "filename": "mouse-637-update-button-failure.png",
+    "bytes": 27970,
+    "sha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+    "source": "installed shell compositor",
+    "width": 1024,
+    "height": 674
+  },
+  "screenshotVisualReview": "Original1024x674 installed-shell compositor PNG shows the retained normal page and browser chrome; no avatar dialog is visible. It does not establish startup timing or the cause of the missing offer.",
+  "associatedRawChildLogFacts": {
+    "nativePredecessor": "mouse:settings-overlay rejected with Settings document is navigating before MOUSE_READY 6.0.64",
+    "previousWriter": "The preceding published64 writer app log contains the same exact rejection before MOUSE_READY 6.0.64, yet its raw profile WRITE result is ok=true and nativeExit={code:0,signal:null}.",
+    "predecessorExitMarkers": [
+      "MOUSE_EXIT_SAVED",
+      "MOUSE_WINDOW_CLOSED",
+      "MOUSE_APP_QUIT"
+    ],
+    "proofLimit": "Those log markers do not replace the coordinator owned-process lifecycle proof."
+  },
+  "secondaryWrapperAndCleanup": {
+    "wrapperError": {
+      "type": "RuntimeError",
+      "message": "Actual636 update-button process failed"
+    },
+    "keychainNativeExit": {
+      "rawLifecycleVerified": false,
+      "profileNativeExitsVerified": false,
+      "fourDistinctNativeProcessesVerified": false,
+      "ownedBundleEmpty": false,
+      "confirmedBeforeRestore": false
+    },
+    "jobLogCleanupError": "Owned test keychain cleanup failed: owned-process-exit-unverified"
+  },
+  "codeBoundary": {
+    "preparePredecessorAvatar": "tools/mouse665-update-button.cjs:192-218; until at251; call and stage assignment319-320; Settings actions323 onward",
+    "unchangedPredicate": "picker.present && picker.open && picker.modal; profile preservation is separately asserted",
+    "baselinePath": "Exact published64 source has a one-shot promptAvatar; the Mac avatar modal awaits native overlay layout before showModal. Overlay rejection can close the picker and promptAvatar catches failure without retrying.",
+    "classification": "Source-consistent explanation, not a proven observed causal chain",
+    "missingEvidence": [
+      "No timestamped navigation-event/overlay-request correlation for the automatic first-run offer.",
+      "No actual attribution of the logged settings-overlay rejection to a recorded avatar-open request."
+    ]
+  },
+  "causeEstablished": false,
+  "sourceFiles": [
+    {
+      "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "tools/mouse665-update-button.cjs",
+      "bytes": 39707,
+      "sha256": "ab318bc6ccb041eb16b46cc620705aac6ce0af4d13e8cbb534bd9e4b4394d047",
+      "gitBlob": "f4e2620e9db4e4b1f6a627a86320c67c91d14d2c"
+    },
+    {
+      "ref": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+      "path": "tools/mouse665-update-button.py",
+      "bytes": 27108,
+      "sha256": "332d393b8ecd66ecd2cfed93137e97d36ab3748be11c92fa5026b93ee5d42d92",
+      "gitBlob": "56086c56012ba66523d3bed7f696f1eb4da17d82"
+    },
+    {
+      "ref": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+      "path": "desktop/mouse-settings-overlay.cjs",
+      "bytes": 4954,
+      "sha256": "94963fcc4b9b925fcdddc20b4563463fbabde6f370f99dc5b8e33121aac7d707",
+      "gitBlob": "5cdd0089a5610d3e9716354d233881c868c14e43"
+    },
+    {
+      "ref": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+      "path": "desktop/mouse/settings-overlay.js",
+      "bytes": 4897,
+      "sha256": "7346c38cda408d66be001444d2ff9c0fd890c07c1fca739791a9e486df65f6a8",
+      "gitBlob": "378121ac64188fe05a2df3d7c6b20e28c84ac419"
+    },
+    {
+      "ref": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+      "path": "desktop/mouse/overlays.js",
+      "bytes": 11385,
+      "sha256": "a14fc6966dd975787bb1443e18e7c1262d44ca218e9ae86dccca20f6165c029d",
+      "gitBlob": "57a9719cfe670b6bdb0b953d23402d18abe40c8e"
+    },
+    {
+      "ref": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+      "path": "desktop/mouse/avatar-picker.js",
+      "bytes": 15227,
+      "sha256": "3bc306523769241d37f98bb449c537199ccad54c962175e4d13d623b93457ee9",
+      "gitBlob": "05d039b5bd1a28acefb020eb44fe7282928bf544"
+    },
+    {
+      "ref": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+      "path": "desktop/mouse/settings-panel.js",
+      "bytes": 49520,
+      "sha256": "a8322046dc471cce628adac573ead827196f8460d8d0a1bd6e03d11295beb52d",
+      "gitBlob": "12611c49a1e08f896be7b7b357a7c291bf40a042"
+    }
+  ],
+  "proposedPassiveDiagnostic": {
+    "status": "Proposed only; no helper edited",
+    "path": "tools/mouse665-update-button.cjs",
+    "placement": "Existing failure reporter, only for predecessor-avatar, before its existing failure screenshot/save",
+    "readOnlyFields": [
+      "Owned predecessor main WebContents identity and actual isLoading/isLoadingMainFrame flags",
+      "Shell document.readyState and dataset.mouseReady",
+      "Actual model ready/private flags and current modal IDs",
+      "Avatar picker DOM open/modal and renderer isOpen getter; existing native-page-overlay/body markers"
+    ],
+    "constraints": [
+      "Retain the exact original failure, strict present/open/modal predicate, original timing budgets and real input requirements.",
+      "No avatar command, modal opening, forced choice, retry, startup mutation, new suite or native run.",
+      "An observer failure must be reported separately and must not replace the original error."
+    ],
+    "limit": "Failure-time state can narrow subsequent diagnosis but cannot retroactively prove the missing early event/request correlation."
+  },
+  "actions": {
+    "productOrFixtureEdits": false,
+    "testsRun": false,
+    "ciStarted": false,
+    "publisherActivated": false,
+    "artifactDownloadedAgain": false
+  },
+  "limits": [
+    "No ordinary upgrade acceptance is independently recomputed here; its original ok=true receipt and job marker are reported.",
+    "No Source18 owner-continuity step18 or signed-vault step21 cause is investigated.",
+    "No race or repair is asserted from the closed picker and associated navigation refusal."
+  ]
+}

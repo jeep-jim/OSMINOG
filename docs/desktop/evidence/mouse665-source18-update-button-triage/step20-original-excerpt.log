@@ -1,0 +1,108 @@
+2026-12-08T12:29:11.8449890Z ##[group]Run mkdir -p mouse65-proof/upgrades/mac64
+2026-12-08T12:29:11.8450380Z [36;1mmkdir -p mouse65-proof/upgrades/mac64[0m
+2026-12-08T12:29:11.8450770Z [36;1mcd mouse65-proof/upgrades/mac64[0m
+2026-12-08T12:29:11.8451800Z [36;1mpython3 "$GITHUB_WORKSPACE/tools/mouse665-upgrade.py" "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --from-version 6.0.64[0m
+2026-12-08T12:29:11.8452970Z [36;1mpython3 "$GITHUB_WORKSPACE/tools/mouse665-update-button.py" "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --from-version 6.0.64[0m
+2026-12-08T12:29:11.8454480Z [36;1mpython3 "$GITHUB_WORKSPACE/tools/mouse665-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.64 --package "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/upgrade-acceptance.json"[0m
+2026-12-08T12:29:11.8870160Z shell: /bin/bash -e {0}
+2026-12-08T12:29:11.8870550Z env:
+2026-12-08T12:29:11.8870970Z   CSC_IDENTITY_AUTO_DISCOVERY: false
+2026-12-08T12:29:11.8871440Z   CSC_FOR_PULL_REQUEST: true
+2026-12-08T12:29:11.8871870Z ##[endgroup]
+2026-12-08T12:29:14.9921650Z Checksumming Protective Master Boot Record (MBR : 0)…
+2026-12-08T12:29:15.0497650Z Protective Master Boot Record (MBR :: verified   CRC32 $F977B79D
+2026-12-08T12:29:15.0500810Z Checksumming GPT Header (Primary GPT Header : 1)…
+2026-12-08T12:29:15.0501680Z  GPT Header (Primary GPT Header : 1): verified   CRC32 $DD9C39D3
+2026-12-08T12:29:15.0502470Z Checksumming GPT Partition Data (Primary GPT Table : 2)…
+2026-12-08T12:29:15.0515560Z GPT Partition Data (Primary GPT Tabl: verified   CRC32 $9BE74CAA
+2026-12-08T12:29:15.0516500Z Checksumming  (Apple_Free : 3)…
+2026-12-08T12:29:16.0125720Z                     (Apple_Free : 3): verified   CRC32 $00000000
+2026-12-08T12:29:16.0137520Z Checksumming disk image (Apple_HFS : 4)…
+2026-12-08T12:29:16.6579890Z           disk image (Apple_HFS : 4): verified   CRC32 $55C1A5D0
+2026-12-08T12:29:16.6582350Z Checksumming  (Apple_Free : 5)…
+2026-12-08T12:29:17.0727540Z                     (Apple_Free : 5): verified   CRC32 $00000000
+2026-12-08T12:29:17.0733700Z Checksumming GPT Partition Data (Backup GPT Table : 6)…
+2026-12-08T12:29:17.0734570Z GPT Partition Data (Backup GPT Table: verified   CRC32 $9BE74CAA
+2026-12-08T12:29:17.0737740Z Checksumming GPT Header (Backup GPT Header : 7)…
+2026-12-08T12:29:18.0636730Z   GPT Header (Backup GPT Header : 7): verified   CRC32 $FF4A33A9
+2026-12-08T12:29:18.0701860Z verified   CRC32 $DBF2665D
+2026-12-08T12:29:18.4312480Z /dev/disk31         	GUID_partition_scheme          	
+2026-12-08T12:29:18.4422870Z /dev/disk31s1       	Apple_HFS                      	/Users/runner/work/_temp/mouse657-upgrade-l4s6fknx/mount-old
+2026-12-08T12:29:22.8806230Z "disk31" ejected.
+2026-12-08T12:29:29.8334560Z MOUSE_637_UPGRADE_PROFILE_WRITE_PASS
+2026-12-08T12:29:29.8346720Z 
+2026-12-08T12:29:29.9544720Z expected   CRC32 $0F145466
+2026-12-08T12:29:30.1482190Z /dev/disk31         	GUID_partition_scheme          	
+2026-12-08T12:29:30.1586600Z /dev/disk31s1       	Apple_HFS                      	/Users/runner/work/_temp/mouse657-upgrade-l4s6fknx/mount-new
+2026-12-08T12:29:33.0606790Z "disk31" ejected.
+2026-12-08T12:29:35.5890750Z MOUSE_637_UPGRADE_PROFILE_READ_PASS
+2026-12-08T12:29:35.6001830Z 
+2026-12-08T12:29:35.8581080Z MOUSE_638_UPGRADE_CLEANUP_PASS {"ok": true, "attempts": 1, "retryBudgetMs": 10000.0, "nativeExitsVerified": true, "errors": [], "elapsedMs": 268.015}
+2026-12-08T12:29:35.8586010Z MOUSE_665_REAL_664_TO_665_PROFILE_PASS
+2026-12-08T12:29:38.7160710Z Checksumming Protective Master Boot Record (MBR : 0)…
+2026-12-08T12:29:38.7168030Z Protective Master Boot Record (MBR :: verified   CRC32 $F977B79D
+2026-12-08T12:29:38.7169000Z Checksumming GPT Header (Primary GPT Header : 1)…
+2026-12-08T12:29:38.7169730Z  GPT Header (Primary GPT Header : 1): verified   CRC32 $DD9C39D3
+2026-12-08T12:29:38.7171360Z Checksumming GPT Partition Data (Primary GPT Table : 2)…
+2026-12-08T12:29:38.7175340Z GPT Partition Data (Primary GPT Tabl: verified   CRC32 $9BE74CAA
+2026-12-08T12:29:38.7176260Z Checksumming  (Apple_Free : 3)…
+2026-12-08T12:29:38.7180580Z                     (Apple_Free : 3): verified   CRC32 $00000000
+2026-12-08T12:29:38.7181950Z Checksumming disk image (Apple_HFS : 4)…
+2026-12-08T12:29:39.3333030Z           disk image (Apple_HFS : 4): verified   CRC32 $55C1A5D0
+2026-12-08T12:29:39.3335440Z Checksumming  (Apple_Free : 5)…
+2026-12-08T12:29:39.3340790Z                     (Apple_Free : 5): verified   CRC32 $00000000
+2026-12-08T12:29:39.3342480Z Checksumming GPT Partition Data (Backup GPT Table : 6)…
+2026-12-08T12:29:39.3345610Z GPT Partition Data (Backup GPT Table: verified   CRC32 $9BE74CAA
+2026-12-08T12:29:39.3348330Z Checksumming GPT Header (Backup GPT Header : 7)…
+2026-12-08T12:29:39.3352840Z   GPT Header (Backup GPT Header : 7): verified   CRC32 $FF4A33A9
+2026-12-08T12:29:39.3369920Z verified   CRC32 $DBF2665D
+2026-12-08T12:29:39.4579030Z /dev/disk31         	GUID_partition_scheme          	
+2026-12-08T12:29:39.4708230Z /dev/disk31s1       	Apple_HFS                      	/Users/runner/work/_temp/mouse657-button-nkot0u0w/mount-button-old
+2026-12-08T12:29:52.0860440Z "disk31" ejected.
+2026-12-08T12:30:10.2872540Z MOUSE_637_UPGRADE_PROFILE_WRITE_PASS
+2026-12-08T12:30:10.3078690Z 
+2026-12-08T12:30:43.2159770Z Error: observed published64 first-run avatar offer: false
+2026-12-08T12:30:43.2161450Z     at until (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:251:220)
+2026-12-08T12:30:43.2162540Z     at async preparePredecessorAvatar (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:204:17)
+2026-12-08T12:30:43.2163420Z     at async main (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:320:3)
+2026-12-08T12:30:43.2163810Z 
+2026-12-08T12:30:43.7010900Z MOUSE_638_UPGRADE_CLEANUP_PASS {"ok": true, "attempts": 1, "retryBudgetMs": 10000.0, "nativeExitsVerified": false, "errors": [], "elapsedMs": 93.324}
+2026-12-08T12:30:43.7969460Z Traceback (most recent call last):
+2026-12-08T12:30:43.7972210Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 254, in isolated_mac_native
+2026-12-08T12:30:43.7972950Z     with K.OwnedTestKeychain(report) as scope:
+2026-12-08T12:30:43.7973360Z          ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+2026-12-08T12:30:43.7974120Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse-637-test-keychain.py", line 254, in __exit__
+2026-12-08T12:30:43.7974660Z     self._restore()
+2026-12-08T12:30:43.7974930Z     ~~~~~~~~~~~~~^^
+2026-12-08T12:30:43.7975440Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse-637-test-keychain.py", line 215, in _restore
+2026-12-08T12:30:43.7976100Z     raise RuntimeError('Owned test keychain cleanup failed: ' + ', '.join(errors)) from None
+2026-12-08T12:30:43.7976920Z RuntimeError: Owned test keychain cleanup failed: owned-process-exit-unverified
+2026-12-08T12:30:43.7977370Z 
+2026-12-08T12:30:43.7977770Z The above exception was the direct cause of the following exception:
+2026-12-08T12:30:43.7978430Z 
+2026-12-08T12:30:43.7978640Z Traceback (most recent call last):
+2026-12-08T12:30:43.7979620Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 460, in <module>
+2026-12-08T12:30:43.7980710Z     raise SystemExit(main())
+2026-12-08T12:30:43.7986620Z                      ~~~~^^
+2026-12-08T12:30:43.7989530Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 448, in main
+2026-12-08T12:30:43.7991230Z     transition(candidate, root, output, node, facts)
+2026-12-08T12:30:43.7994890Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T12:30:43.7999170Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 405, in transition
+2026-12-08T12:30:43.8001340Z     isolated_mac_native(config, env, output, root, facts, run_profile_update)
+2026-12-08T12:30:43.8003670Z     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T12:30:43.8038920Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 278, in isolated_mac_native
+2026-12-08T12:30:43.8043250Z     raise body_error from error
+2026-12-08T12:30:43.8044260Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 257, in isolated_mac_native
+2026-12-08T12:30:43.8053230Z     run_profile_update()
+2026-12-08T12:30:43.8053610Z     ~~~~~~~~~~~~~~~~~~^^
+2026-12-08T12:30:43.8054250Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 387, in run_profile_update
+2026-12-08T12:30:43.8057490Z     facts['native'] = native(node, config, env, output)
+2026-12-08T12:30:43.8060600Z                       ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T12:30:43.8061690Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.py", line 62, in native
+2026-12-08T12:30:43.8062460Z     U.require(process.returncode == 0 and NATIVE_MARKER in text.splitlines(), 'Actual636 update-button process failed')
+2026-12-08T12:30:43.8063300Z     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T12:30:43.8064010Z   File "/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-upgrade.py", line 54, in require
+2026-12-08T12:30:43.8065580Z     raise RuntimeError(message)
+2026-12-08T12:30:43.8067920Z RuntimeError: Actual636 update-button process failed
+2026-12-08T12:30:43.8069390Z Keychain cleanup also failed: Owned test keychain cleanup failed: owned-process-exit-unverified
+2026-12-08T12:30:43.8294700Z ##[error]Process completed with exit code 1.

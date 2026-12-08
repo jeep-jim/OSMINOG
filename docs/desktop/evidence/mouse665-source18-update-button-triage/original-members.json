@@ -1,0 +1,141 @@
+{
+  "source": "2d9230e32e9f6a58782b0db0c313d2c172363121",
+  "runId": 48056171123,
+  "attempt": 1,
+  "artifactId": 16167960992,
+  "archiveBytes": 20942510,
+  "archiveSHA256": "3ed4bc4108608af3b6fb349be7cad9d0e8f50b445fed211e5a5f56687ced5a9a",
+  "canonicalFullArchive": "/mouse65-artifacts/source18/full-native/artifact.zip",
+  "downloadedAgain": false,
+  "selectedMembers": [
+    {
+      "path": "originals/mouse-637-keychain.json",
+      "archiveMember": "upgrades/mac64/mouse-637-keychain.json",
+      "bytes": 556,
+      "sha256": "7b481b5eab7a13bf9755fcf49ea9eb85386d37220fad3318fb68dc88a13969b3",
+      "gitBlob": "fe7ade8f2e948abea0bbf0ca480d3767b252d5e7",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-failure.png",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-failure.png",
+      "bytes": 27970,
+      "sha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+      "gitBlob": "ead0cc7af2258ba2593e8e1e0c18271c50fb78db",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-native-app.log",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-native-app.log",
+      "bytes": 1938,
+      "sha256": "7de654ef39f2a97eeab8d559d6c646f925392316b2a69c42f532402e29cb6b89",
+      "gitBlob": "82b8bc7ad20fb92105713ca9dac419327b0a7a64",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-native.json",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-native.json",
+      "bytes": 3761,
+      "sha256": "a385f5081a426445a5b19cd4ae34e0d7e832c32c2f0998fd0b87a577c2eb44fa",
+      "gitBlob": "c8d867ba338832d2ce198591f71acb4b2940dbd2",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-native.log",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-native.log",
+      "bytes": 358,
+      "sha256": "3cc70700dd531b9ae0b6899305705bec6d476db372e64856c508aaa015d354f9",
+      "gitBlob": "12e305c824fddfb8a57011f2e0000ecdc7b70d94",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-profile-write-app.log",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-profile-write-app.log",
+      "bytes": 1929,
+      "sha256": "8a0b9280fd995c93b938006a62528ead1e2c2f37f84d400390acf499daba2cdd",
+      "gitBlob": "1e28ed15c15ea6f736e2842e7f26b57aafa613c9",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-profile-write.json",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-profile-write.json",
+      "bytes": 1526,
+      "sha256": "d81bde2e14b647b78516e6cca4639f2dd9193bf445aec0d5bb540b2cad3dbd08",
+      "gitBlob": "fc26ebc2bac0a5449ff8524cdbff3be2ccb770c2",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button-profile-write.log",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button-profile-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+      "gitBlob": "d1d52e606c1c136690723acd3fd48df888d5ae42",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-update-button.json",
+      "archiveMember": "upgrades/mac64/mouse-637-update-button.json",
+      "bytes": 4856,
+      "sha256": "c902afa1ebaec37460ce899397662981ab32903d5b249bcdb3383d12a6b37a8e",
+      "gitBlob": "6229c88121651884efe615d506c840603617c51f",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade-read-app.log",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-read-app.log",
+      "bytes": 1424,
+      "sha256": "3bda1d2d5251e18a991c4cd25aa3385d21f8fcb06e743fd809885aac9b0da771",
+      "gitBlob": "68c0cfd1356dd2ae85c9e8dab594da6d1ddca222",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade-read.json",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-read.json",
+      "bytes": 1511,
+      "sha256": "6b8e88f0f180f619676a721e2d697c7b5f3708bcbbc5172904521e29e9e4a292",
+      "gitBlob": "7b39ed5b1cf13a342a3cc8fcff6f8fae1aa0a2aa",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade-read.log",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19",
+      "gitBlob": "965729e88f84cc2539b1e1e18d39c5372a300713",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade-write-app.log",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-write-app.log",
+      "bytes": 1073,
+      "sha256": "38da6ba77281c3df3a48474f004d23b64752afea86b4e93faf3dbe5801fc97ad",
+      "gitBlob": "0e514c4f3b89af90e759da4a1101701a5a5a4859",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade-write.json",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-write.json",
+      "bytes": 1512,
+      "sha256": "44288010fa1661bdca1b1346acecd204f540ea5312906fb81252dee0352771cd",
+      "gitBlob": "0658dab2a823cb562f72472ad2460cefe852cacb",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade-write.log",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+      "gitBlob": "d1d52e606c1c136690723acd3fd48df888d5ae42",
+      "matchesOriginalZipMember": true
+    },
+    {
+      "path": "originals/mouse-637-upgrade.json",
+      "archiveMember": "upgrades/mac64/mouse-637-upgrade.json",
+      "bytes": 5269,
+      "sha256": "0488cf90fafea2d09c7d280468514339a90b8bac4e88b2d14454690ac8e73658",
+      "gitBlob": "38834d945b3b5a2892ae0ce6dbdcfd949ffa35ec",
+      "matchesOriginalZipMember": true
+    }
+  ],
+  "decodedJobLogMatchesCanonicalBytes": true
+}

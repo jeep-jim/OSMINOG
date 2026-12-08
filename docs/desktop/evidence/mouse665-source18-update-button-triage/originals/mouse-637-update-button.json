@@ -1,0 +1,151 @@
+{
+  "ok": false,
+  "schema": 1,
+  "version": "6.0.65",
+  "fromVersion": "6.0.64",
+  "toVersion": "6.0.65",
+  "platform": "darwin",
+  "arch": "arm64",
+  "method": "actual immutable published predecessor native update buttons and actual663 profile restart",
+  "physicalUserDeviceVerified": false,
+  "publicChannelDownloadVerified": false,
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.64-arm64/Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134701235,
+    "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7"
+  },
+  "oldInstallation": {
+    "version": "6.0.64",
+    "target": "/Users/runner/work/_temp/mouse657-button-nkot0u0w/Applications/Mouse Browser.app",
+    "codesignVerified": true
+  },
+  "ownerSentinel": {
+    "name": "mouse637-update-owner.txt",
+    "sha256": "2fa39b4dd371a4c739bb0f09aed67144e7e63f571b33fb59fa920975842ea860"
+  },
+  "keychainScope": {
+    "enabled": true,
+    "boundary": "oldWrite -> published predecessor -> native64 -> newRead",
+    "oldWriteInsideScope": true,
+    "newReadBeforeRestore": false
+  },
+  "keychainNativeExit": {
+    "rawLifecycleVerified": false,
+    "profileNativeExitsVerified": false,
+    "fourDistinctNativeProcessesVerified": false,
+    "ownedBundleEmpty": false,
+    "confirmedBeforeRestore": false
+  },
+  "oldWrite": {
+    "report": "mouse-637-update-button-profile-write.json",
+    "reportSha256": "d81bde2e14b647b78516e6cca4639f2dd9193bf445aec0d5bb540b2cad3dbd08",
+    "log": "mouse-637-update-button-profile-write.log",
+    "logSha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+    "result": {
+      "ok": true,
+      "mode": "write",
+      "version": "6.0.64",
+      "platform": "darwin",
+      "arch": "arm64",
+      "pid": 48770,
+      "launcherPid": 48770,
+      "reportPrefix": "mouse-637-update-button-profile",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "identity": {
+        "version": "6.0.64",
+        "platform": "darwin",
+        "arch": "arm64",
+        "test": true
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "10E331009BD07E9D9E5A1A2FE1869D5D",
+          "url": "http://127.0.0.1:49438/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:49438/persisted",
+        "expectedOrigin": "http://127.0.0.1:49438",
+        "attempts": 1,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:49438/persisted",
+          "origin": "http://127.0.0.1:49438",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "e73e077b-fe83-45bc-85b2-4ea8beaf5b53",
+        "url": "http://127.0.0.1:49438/persisted",
+        "tokenSha256": "094e3341d2d2d1c8a0a722bdf7557d193591e35b1b4e6ece888dee2fc2b6047b",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  },
+  "keychainNativeCleanup": {
+    "acceptance": false,
+    "noFutureRelaunchAssumed": false,
+    "signals": [],
+    "observedEmpty": true,
+    "before": [],
+    "after": []
+  },
+  "keychain": {
+    "schema": 1,
+    "testOnly": true,
+    "loginKeychainModified": false,
+    "originalSelectionStoredInMemoryOnly": true,
+    "ok": false,
+    "activated": true,
+    "restored": true,
+    "ownedKeychainRemoved": false,
+    "originalSelectionSHA256": "778ed9d11536e339aa6f724b097d5428d3bf87f7824b12b7306f3af0d94a59d0",
+    "originalSearchCount": 1,
+    "isolatedSearchCount": 1,
+    "scenarioSucceeded": false,
+    "ownedProcessesExitedBeforeRestore": false,
+    "cleanupErrors": [
+      "owned-process-exit-unverified"
+    ],
+    "cleanupDiagnostics": [],
+    "cleanupSucceeded": false
+  },
+  "cleanup": {
+    "ok": true,
+    "attempts": 1,
+    "retryBudgetMs": 10000.0,
+    "nativeExitsVerified": false,
+    "errors": [],
+    "elapsedMs": 93.324
+  },
+  "error": {
+    "type": "RuntimeError",
+    "message": "Actual636 update-button process failed"
+  }
+}

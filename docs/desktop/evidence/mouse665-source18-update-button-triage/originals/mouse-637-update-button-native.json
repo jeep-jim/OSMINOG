@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "ok": false,
+  "fromVersion": "6.0.64",
+  "toVersion": "6.0.65",
+  "platform": "darwin",
+  "arch": "arm64",
+  "budgetMs": 300000,
+  "physicalUserDeviceVerified": false,
+  "publicChannelDownloadVerified": false,
+  "method": "unchanged installed predecessor with CI-only fetch transport; native UI and stock installer",
+  "stage": "predecessor-avatar",
+  "baseline": {
+    "name": "Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.64-arm64",
+    "size": 134499671,
+    "sha256": "a6e4d55b554d78198421c3a6d5d17cd2c9574cdae2ee45bc927e10a6378dba3c",
+    "source": "e5c7d8a927fc320db8ff89d9599f438f136f3d23",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.64-arm64/Mouse-Browser-6.0.64-mac-arm64.dmg",
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134701235,
+    "sha256": "cb2934a5453f1c5bd91b5f1b36c3e8f94bbed6c33b3031b5dd159cb75b473bd7",
+    "version": "6.0.65",
+    "path": "/Users/runner/work/OSMINOG/OSMINOG/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.65-arm64/Mouse-Browser-6.0.65-mac-arm64.dmg"
+  },
+  "nativeInputs": [],
+  "captures": [],
+  "fixtureRequests": [],
+  "previousWriterPid": 48770,
+  "launcherPid": 49407,
+  "oldProcess": {
+    "version": "6.0.64",
+    "platform": "darwin",
+    "arch": "arm64",
+    "pid": 49407,
+    "packaged": true,
+    "executable": "/Users/runner/work/_temp/mouse657-button-nkot0u0w/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+    "profile": "/Users/runner/Library/Application Support/Trader OS",
+    "appPath": "/Users/runner/work/_temp/mouse657-button-nkot0u0w/Applications/Mouse Browser.app/Contents/Resources/app.asar",
+    "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264",
+    "installerSha256": "d1afe1107ae9de1e9ab104a6fb88011cae60b751ecdb9f136ebde2bf6b6100aa",
+    "transportOnly": true,
+    "selectionUnchanged": true,
+    "verificationUnchanged": true,
+    "installerUnchanged": true
+  },
+  "predecessorPreparation": {
+    "schema": 1,
+    "version": "6.0.64",
+    "performed": false,
+    "complete": false,
+    "nativeInputs": [],
+    "captures": [],
+    "before": {
+      "profile": {
+        "avatarChoicePending": true,
+        "avatarPresent": false,
+        "preservedSha256": "5fbf614aa1452b314cb831b958045807f66b405b0e2665ab01017533520acac8"
+      },
+      "picker": {
+        "present": true,
+        "open": false,
+        "modal": false
+      }
+    },
+    "lastObserved": {
+      "profile": {
+        "avatarChoicePending": true,
+        "avatarPresent": false,
+        "preservedSha256": "5fbf614aa1452b314cb831b958045807f66b405b0e2665ab01017533520acac8"
+      },
+      "picker": {
+        "present": true,
+        "open": false,
+        "modal": false
+      }
+    }
+  },
+  "error": {
+    "stage": "predecessor-avatar",
+    "message": "observed published64 first-run avatar offer: false",
+    "stack": "Error: observed published64 first-run avatar offer: false\n    at until (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:251:220)\n    at async preparePredecessorAvatar (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:204:17)\n    at async main (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:320:3)"
+  },
+  "failureCaptures": [
+    {
+      "filename": "mouse-637-update-button-failure.png",
+      "bytes": 27970,
+      "sha256": "bea2c48ab8066183500227dcc3fabd643fddb1fa934c8f6de9b233b2ebba8b3c",
+      "source": "installed shell compositor",
+      "width": 1024,
+      "height": 674
+    }
+  ],
+  "elapsedMs": 29630
+}

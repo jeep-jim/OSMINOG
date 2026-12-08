@@ -1,0 +1,4 @@
+Error: observed published64 first-run avatar offer: false
+    at until (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:251:220)
+    at async preparePredecessorAvatar (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:204:17)
+    at async main (/Users/runner/work/OSMINOG/OSMINOG/tools/mouse665-update-button.cjs:320:3)
