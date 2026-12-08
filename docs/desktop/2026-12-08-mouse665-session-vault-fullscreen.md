@@ -17,7 +17,9 @@
 - **Раздельные настройки температуры светлой, тёмной и стеклянной тем.** Изменения ползунков, пресетов и сброса одной темы не переносятся на другие. Правка включена в Source16 a72dcbd3 и имеет отдельный actual installed WRITE/READ acceptance PASS; общий Source16 остаётся FAILURE.
 - **Убрать уведомительный счётчик блокнота со скрина владельца.** Удалить синюю цифру с кнопки и число из title/aria-label; обычное название «Блокнот»/«Notebook». Готовый узкий commit **ecf6b712f3719e86092b29610e0617b0c4b6773c** от a72dcbd3:3 файла,29/29 existing tests PASS, independent scoped APPROVE. Remote mirror [91929167802298399a71892fa29b71fb13f3138e](https://github.com/jeep-jim/OSMINOG/commit/91929167802298399a71892fa29b71fb13f3138e). Его требуется включить в общую Source17 и затем окончательную Windows parity; mutable canonical preparation другая команда не редактирует. Подробный frozen handoff и границы проверки сохранены ниже.
 
-Оба пожелания обязательны для итогового выпуска; текущие диагностические сбои их не отменяют.
+- **Новое прямое уточнение владельца: существующая кнопка «+» — единственная граница окон комнаты и окон за комнатой.** Порядок в шапке: окна комнаты (до12), затем «+», затем окна за комнатой. По нажатию новое окно появляется непосредственно возле «+», с сохранением действующего ограничения12 в комнате. Никаких дополнительных стенок, разделителей или нового дизайна. Скрин и прямое поручение получены после активации Source17; owner узкой реализации — temperature/notebook continuation team, изолированный worktree от exact3be3fd91, frozen handoff будет добавлен сюда. Canonical Mac/Windows worktrees и активный CI эта команда не меняет.
+
+Все три пожелания обязательны для итогового выпуска; текущие диагностические сбои их не отменяют. Владелец повторно поручил закончить публикации обеих ОС; дополнительное разрешение на публикацию не требуется. Порядок macOS → Windows сохраняется.
 
 
 ## Уточнение владельца в ходе работы
@@ -26,7 +28,7 @@
 
 В режиме одного окна верхняя полоса ведёт себя как в обычном браузере: показывает все вкладки, включая вновь открытые, без ограничения в12; при большом числе вкладки сжимаются до иконок, активная/новая остаётся доступна. Проверить13+ и100 вкладок. Только сетка комнаты сохраняет максимум12 одновременно видимых окон и нынешнее хранение остальных за комнатой. Смена режима/новая вкладка не перезагружает другие страницы.
 
-В классическом режиме сначала идут размещённые в комнате вкладки, затем небольшой отступ и все вкладки за комнатой. Перетаскивание из верхней полосы в комнату сохраняется. В панели «За комнатой» при 10+ карточках нужен аккуратный вертикальный скролл: высота карточек и кнопки закрытия не должны сжиматься или обрезаться.
+В классическом режиме сначала идут размещённые в комнате вкладки, затем кнопка «+» как граница, затем все вкладки за комнатой; это последнее прямое уточнение владельца заменяет прежний небольшой отступ. Перетаскивание из верхней полосы в комнату сохраняется. В панели «За комнатой» при 10+ карточках нужен аккуратный вертикальный скролл: высота карточек и кнопки закрытия не должны сжиматься или обрезаться.
 
 Во всех превью — в Доме, карточках за комнатой и при перетаскивании — показывать весь кадр с сохранением пропорций, без растягивания и обрезки. Улучшить разрешение и читаемость. Превью внешних вкладок использует последний кадр видимой страницы; не будить, не менять размер и не перезагружать скрытые чаты ради картинки.
 
@@ -788,3 +790,8 @@ The complete exact portable preflight succeeded in213.637 seconds on code14ad3c0
 Frozen sidebar638 and generated-resource consent89d are integrated with source-only peer/root reviews and original counterexamples. Actual Swift compilation/one-time ordinaryAllow, full signed64 account/vault migration, sidebar OS pixels and native-menu shortcut still await this run. The menu change records stages; it is not a speculative shortcut fix. No production auth/crypto, default637 or read-only startup observer changes were made. Notebook badge removalecf is included alongside all Source16 new-tab/room/theme/runtime changes.
 
 **Windows handoff:** exact3be is now available as a genuine Git parent for the existing inactive af388061 preparation. Compare new proof-helper/source-reader changes explicitly, preserve all Windows adapters and existing owner/retained checks, then whole Windows source verification may proceed in parallel. Final Windows acceptance and publication still require the ultimately accepted and published canonical Mac source as an actual ancestor, including any later successor if this run fails. Mac publication remains first; both publisher pins remain NOT_READY and public Mac64/Windows56 bytes/feeds are unchanged.
+
+
+### Последнее уточнение шапки после активации Source17: «+» как граница
+
+Владелец прямо попросил поставить существующий «+» между окнами комнаты (лимит12) и окнами за комнатой, а новое окно создавать непосредственно возле него. Дополнительный разделитель не нужен. Эта узкая правка готовится continuation-командой в собственной ветке от exact3be3fd9179bef4f51c083b4a8d33d51bbf9208d8; будущий frozen commit будет передан canonical Mac/Windows owners. Активный run48039342857/1 не отменяется и продолжает проверять уже собранные исправления. Его source предшествует данному уточнению и не включает новую границу. Требование довести обе публикации остаётся действующим; не расширять scope и не повторять закрытые portable-наборы без конкретной причины.
