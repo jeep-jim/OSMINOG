@@ -1,0 +1,109 @@
+{
+  "version": "6.0.64",
+  "name": "polish643-write",
+  "requiredPageRegionBottom": 112,
+  "phase": "split-panes",
+  "display": {
+    "id": 1729974737,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    "workArea": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 860
+    },
+    "scaleFactor": 1
+  },
+  "minimumSize": [
+    800,
+    600
+  ],
+  "windowBounds": {
+    "x": 4,
+    "y": 4,
+    "width": 1200,
+    "height": 820
+  },
+  "contentBounds": {
+    "x": 4,
+    "y": 4,
+    "width": 1200,
+    "height": 820
+  },
+  "requestedBounds": {
+    "x": 4,
+    "y": 4,
+    "width": 1200,
+    "height": 820
+  },
+  "native": [
+    {
+      "tabId": "74d20578-4f87-4605-b54f-53f1b65b4fad",
+      "index": 0,
+      "desk": "desk-3",
+      "webContentsId": 3,
+      "bounds": {
+        "x": 0,
+        "y": 69,
+        "width": 600,
+        "height": 723
+      },
+      "viewBounds": {
+        "x": 0,
+        "y": 0,
+        "width": 600,
+        "height": 723
+      },
+      "parentBounds": {
+        "x": 0,
+        "y": 69,
+        "width": 600,
+        "height": 723
+      },
+      "actualBounds": {
+        "x": 0,
+        "y": 69,
+        "width": 600,
+        "height": 723
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    },
+    {
+      "tabId": "4f418ad3-470c-49c9-a839-d3145ee2ad1e",
+      "index": 1,
+      "desk": "desk-3",
+      "webContentsId": 4,
+      "bounds": {
+        "x": 601,
+        "y": 69,
+        "width": 599,
+        "height": 723
+      },
+      "viewBounds": {
+        "x": 601,
+        "y": 69,
+        "width": 599,
+        "height": 723
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 601,
+        "y": 69,
+        "width": 599,
+        "height": 723
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    }
+  ]
+}

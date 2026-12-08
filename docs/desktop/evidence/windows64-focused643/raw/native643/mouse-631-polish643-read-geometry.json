@@ -1,0 +1,104 @@
+{
+  "version": "6.0.64",
+  "name": "polish643-read",
+  "requiredPageRegionBottom": 112,
+  "phase": "capture mouse-643-restored.png",
+  "display": {
+    "id": 1729974737,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    "workArea": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 860
+    },
+    "scaleFactor": 1
+  },
+  "minimumSize": [
+    800,
+    600
+  ],
+  "windowBounds": {
+    "x": 4,
+    "y": 4,
+    "width": 1200,
+    "height": 820
+  },
+  "contentBounds": {
+    "x": 4,
+    "y": 4,
+    "width": 1200,
+    "height": 820
+  },
+  "requestedBounds": {
+    "x": 4,
+    "y": 4,
+    "width": 1200,
+    "height": 820
+  },
+  "native": [
+    {
+      "tabId": "e41c8520-584a-4dfd-ab7b-e1b63c0ff8af",
+      "index": 0,
+      "desk": "desk-3",
+      "webContentsId": 2,
+      "bounds": {
+        "x": 0,
+        "y": 74,
+        "width": 597,
+        "height": 712
+      },
+      "viewBounds": {
+        "x": 0,
+        "y": 74,
+        "width": 597,
+        "height": 712
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 0,
+        "y": 74,
+        "width": 597,
+        "height": 712
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    },
+    {
+      "tabId": "02a11441-d701-4842-9da9-e3484cdef869",
+      "index": 1,
+      "desk": "desk-3",
+      "webContentsId": 3,
+      "bounds": {
+        "x": 603,
+        "y": 74,
+        "width": 597,
+        "height": 712
+      },
+      "viewBounds": {
+        "x": 603,
+        "y": 74,
+        "width": 597,
+        "height": 712
+      },
+      "parentBounds": null,
+      "actualBounds": {
+        "x": 603,
+        "y": 74,
+        "width": 597,
+        "height": 712
+      },
+      "visible": true,
+      "parentVisible": true,
+      "cachedVisible": true,
+      "attached": true
+    }
+  ]
+}

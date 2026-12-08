@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "version": "6.0.64",
+  "platform": "win32",
+  "scope": "session",
+  "helper": {
+    "name": "mouse664-windows-display.ps1",
+    "sha256": "5d847ffc476694537f27072bf9dd5773f71febb5dd4ee66e3e2268968691abfb",
+    "size": 13616
+  },
+  "source": "User32 advertised display modes",
+  "minimum": {
+    "width": 1440,
+    "height": 900
+  },
+  "pid": 6992,
+  "startedAt": "2026-12-08T00:45:48.2093713Z",
+  "ok": true,
+  "device": "\\\\.\\DISPLAY1",
+  "before": {
+    "device": "\\\\.\\DISPLAY1",
+    "mode": {
+      "index": -1,
+      "width": 1024,
+      "height": 768,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1024.0,
+      "logicalHeight": 768.0
+    },
+    "bounds": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1024.0,
+      "height": 768.0
+    },
+    "workArea": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1024.0,
+      "height": 728.0
+    },
+    "logicalBounds": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1024.0,
+      "height": 768.0
+    },
+    "logicalWorkArea": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1024.0,
+      "height": 728.0
+    },
+    "dpi": 96,
+    "monitorScalePercent": 100,
+    "awareness": 2,
+    "scaleFactor": 1.0,
+    "dpiSource": "GetDpiForSystem and GetScaleFactorForMonitor agree for the primary display"
+  },
+  "advertisedModes": [
+    {
+      "index": 0,
+      "width": 640,
+      "height": 480,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 640.0,
+      "logicalHeight": 480.0
+    },
+    {
+      "index": 1,
+      "width": 800,
+      "height": 600,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 800.0,
+      "logicalHeight": 600.0
+    },
+    {
+      "index": 2,
+      "width": 1024,
+      "height": 768,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1024.0,
+      "logicalHeight": 768.0
+    },
+    {
+      "index": 3,
+      "width": 1152,
+      "height": 864,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1152.0,
+      "logicalHeight": 864.0
+    },
+    {
+      "index": 4,
+      "width": 1280,
+      "height": 720,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1280.0,
+      "logicalHeight": 720.0
+    },
+    {
+      "index": 5,
+      "width": 1280,
+      "height": 800,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1280.0,
+      "logicalHeight": 800.0
+    },
+    {
+      "index": 6,
+      "width": 1280,
+      "height": 1024,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1280.0,
+      "logicalHeight": 1024.0
+    },
+    {
+      "index": 7,
+      "width": 1366,
+      "height": 768,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1366.0,
+      "logicalHeight": 768.0
+    },
+    {
+      "index": 8,
+      "width": 1440,
+      "height": 900,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1440.0,
+      "logicalHeight": 900.0
+    },
+    {
+      "index": 9,
+      "width": 1600,
+      "height": 900,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1600.0,
+      "logicalHeight": 900.0
+    },
+    {
+      "index": 10,
+      "width": 1600,
+      "height": 1200,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1600.0,
+      "logicalHeight": 1200.0
+    },
+    {
+      "index": 11,
+      "width": 1680,
+      "height": 1050,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1680.0,
+      "logicalHeight": 1050.0
+    },
+    {
+      "index": 12,
+      "width": 1920,
+      "height": 1080,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1920.0,
+      "logicalHeight": 1080.0
+    }
+  ],
+  "selected": {
+    "index": 8,
+    "width": 1440,
+    "height": 900,
+    "bitDepth": 32,
+    "frequency": 64,
+    "flags": 0,
+    "orientation": 0,
+    "logicalWidth": 1440.0,
+    "logicalHeight": 900.0
+  },
+  "changed": true,
+  "configuration": {
+    "flags": 0,
+    "test": 0,
+    "applied": 0,
+    "registryUpdated": false
+  },
+  "after": {
+    "device": "\\\\.\\DISPLAY1",
+    "mode": {
+      "index": -1,
+      "width": 1440,
+      "height": 900,
+      "bitDepth": 32,
+      "frequency": 64,
+      "flags": 0,
+      "orientation": 0,
+      "logicalWidth": 1440.0,
+      "logicalHeight": 900.0
+    },
+    "bounds": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1440.0,
+      "height": 900.0
+    },
+    "workArea": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1440.0,
+      "height": 860.0
+    },
+    "logicalBounds": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1440.0,
+      "height": 900.0
+    },
+    "logicalWorkArea": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1440.0,
+      "height": 860.0
+    },
+    "dpi": 96,
+    "monitorScalePercent": 100,
+    "awareness": 2,
+    "scaleFactor": 1.0,
+    "dpiSource": "GetDpiForSystem and GetScaleFactorForMonitor agree for the primary display"
+  },
+  "persistence": {
+    "pid": 1428,
+    "actual": {
+      "device": "\\\\.\\DISPLAY1",
+      "mode": {
+        "index": -1,
+        "width": 1440,
+        "height": 900,
+        "bitDepth": 32,
+        "frequency": 64,
+        "flags": 0,
+        "orientation": 0,
+        "logicalWidth": 1440.0,
+        "logicalHeight": 900.0
+      },
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1440.0,
+        "height": 900.0
+      },
+      "workArea": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1440.0,
+        "height": 860.0
+      },
+      "logicalBounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1440.0,
+        "height": 900.0
+      },
+      "logicalWorkArea": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1440.0,
+        "height": 860.0
+      },
+      "dpi": 96,
+      "monitorScalePercent": 100,
+      "awareness": 2,
+      "scaleFactor": 1.0,
+      "dpiSource": "GetDpiForSystem and GetScaleFactorForMonitor agree for the primary display"
+    },
+    "checkedAt": "2026-12-08T00:45:52.3918637Z"
+  },
+  "processExitVerified": true
+}

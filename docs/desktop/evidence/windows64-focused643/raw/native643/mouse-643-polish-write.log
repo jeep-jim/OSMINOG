@@ -1,0 +1,49 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 4748
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE native-theme-and-custom-header
+MOUSE_643_POLISH_STAGE address-copy-and-other-desktop-favicon
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE native-new-tab-provider-suggestions
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_643_POLISH_STAGE existing-future-private-real-page-scheme
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:4748) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_643_POLISH_WRITE_PASS
+MOUSE_SMOKE_EXIT_REQUESTED {"mode":"--mouse-643-polish-smoke","pid":4748,"code":0,"time":"2026-12-08T00:46:36.422Z","uptimeMs":31597,"windowDestroyed":false,"windowCount":1,"windows":[{"id":2,"destroyed":false}],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":7780}],"resources":["CloseReq"],"handles":[]}
+MOUSE_WINDOW_CLOSED
+MOUSE_SMOKE_PROCESS_EXIT {"mode":"--mouse-643-polish-smoke","pid":4748,"code":0,"time":"2026-12-08T00:46:36.436Z","uptimeMs":31611,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":7780}],"resources":["CloseReq"],"handles":[]}
+MOUSE_SMOKE_APP_QUIT {"mode":"--mouse-643-polish-smoke","pid":4748,"code":0,"time":"2026-12-08T00:46:36.437Z","uptimeMs":31611,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":7780}],"resources":["CloseReq"],"handles":[]}
+MOUSE_SMOKE_EXIT_RETURNED {"mode":"--mouse-643-polish-smoke","pid":4748,"code":0,"time":"2026-12-08T00:46:36.438Z","uptimeMs":31613,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":1,"webContents":[{"id":2,"destroyed":false,"type":"window","pid":7780}],"resources":["CloseReq"],"handles":[]}
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:start': Error: Untrusted frame
+    at trusted (D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-main.cjs:79:80)
+    at D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-start.cjs:51:3
+    at D:\a\_temp\Mouse64 polish diagnostic m_2csjln\Установленная диагностическая копия\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_643_PROCESS_RETURN pid=4748 code=0 elapsedMs=31813
