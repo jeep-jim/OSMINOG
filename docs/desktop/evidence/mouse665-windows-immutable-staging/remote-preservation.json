@@ -1,0 +1,229 @@
+{
+  "schema": "mouse65-windows-immutable-preservation-remote/v1",
+  "scope": "Durable documentation of already verified immutable staging. These documentation commits do not activate Windows source/publisher branches or CI.",
+  "source": "f9448d9d741d7e432004980e0fc583facb0b08a6",
+  "tree": "1afb60f8f51b55ce1793bec5b09a8016cad09e6b",
+  "originals": 2529,
+  "archive": {
+    "file": "windows65-immutable-evidence.zip",
+    "bytes": 3601258,
+    "sha256": "5b0fc455399e96d5dbd278529429da8d81c20dca4077bc2a0a44c888abfbd9eb",
+    "members": 2530,
+    "uncompressedBytes": 10587970,
+    "reproducibleByteEqualityVerified": true
+  },
+  "parts": [
+    {
+      "index": 0,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0000.json",
+      "bytes": 240314,
+      "sha256": "1378518d7d94f1f7d3033195501f50dee789dd2c54409751933f5f7622a6de6b",
+      "commit": "1770ee1996312cdd2e836bfb1aa6eb1c5cb5e16a",
+      "blob": "8ccd3e39245cb18d29202f1417e38dec667c5d84",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 1,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0001.json",
+      "bytes": 240319,
+      "sha256": "372df16f0dcff22b5d0135591be4dd62ebc2b3b3d207e6a4535d72acf26f240c",
+      "commit": "7c470a57c621d45bff0c9cff47425984a939dc98",
+      "blob": "d4a44d197d32f8cdb25ae3a117df1cc2ffbc9ed8",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 2,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0002.json",
+      "bytes": 240319,
+      "sha256": "737db10e3c265722e9287f389a52f7ec4fb12532422c74aa3337a43057cd1631",
+      "commit": "dc1b722cb6402fe795bf2ffa59db49322c67bfc5",
+      "blob": "6f31e1542fa67a6e96774815f0a192033d42c963",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 3,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0003.json",
+      "bytes": 240319,
+      "sha256": "dd15902894cad053104f2bdd1eaaedb8daa926f48298d252769e2eeb10c89719",
+      "commit": "80a70c0f0258817469943d844cdefc7ad79e74b0",
+      "blob": "cc988af7a7e4dfbc1a61af03f36fa66add09ceec",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 4,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0004.json",
+      "bytes": 240319,
+      "sha256": "209c3d643deea83321100dfc04991fb1880f7649c68f6e2f892051f626547395",
+      "commit": "2bc059b3529916e536dfeede6ce8bbe8c38490c3",
+      "blob": "dc34629a91025d3805db6427de4b32f9b9885169",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 5,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0005.json",
+      "bytes": 240319,
+      "sha256": "ade275e7f6913df5b77777373ebdc2b4412ac531003aa148925580ff0aa7a693",
+      "commit": "f154fdefe119c59cbd88f1bf97889a0a7b80ee7e",
+      "blob": "d66f3d9e490730c27037040ad63cc449e467f0ca",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 6,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0006.json",
+      "bytes": 240320,
+      "sha256": "b7260f47504db7f2cb099dd47dd0055cb47a8e939676d6b85200a081569fbef0",
+      "commit": "81daf20f70416030c76085ffef9903dad5c95ddf",
+      "blob": "6b5087f4426178cfa69bee7ff9dcdc782c0cce4a",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 7,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0007.json",
+      "bytes": 240320,
+      "sha256": "f9e86ad22476a0fd61c25037189408f9ba087486366e59cb98529258f98fdaf8",
+      "commit": "e91042a030656d9aff8f005faa51daed5f5797e5",
+      "blob": "0a525e49e3f56086e3e7248ce3b3f0e3798bf175",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 8,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0008.json",
+      "bytes": 240320,
+      "sha256": "25fc29db0ba21fcb3594124654bf245883e2df839b15529c036ec12c0472dda4",
+      "commit": "2f471b713c137a0a478b8487db187b1cba5ab736",
+      "blob": "5ce7c27f7edd4638e296967653445e5dfb466f23",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 9,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0009.json",
+      "bytes": 240320,
+      "sha256": "957c706a7d760e8780a61906bd4f70d8911353f2ff5c4297a8eb984fd8292169",
+      "commit": "6da4ebc2870d27aa8faec4ecfa4ce824bd892983",
+      "blob": "0004903866d2b1149066ac714f15fc4822103773",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 10,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0010.json",
+      "bytes": 240321,
+      "sha256": "9dc9010a5280b80a0a374609e36027fdc5263b948800b95c05ee13a4510edaf2",
+      "commit": "60eac97822313b83054ea3b62f6047b837f803b3",
+      "blob": "524a1c8b6d98efe8aaa0e6b54783562e56d699be",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 11,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0011.json",
+      "bytes": 240321,
+      "sha256": "b40bcd27af82e6dca3c7ed330dcaa8e2de273014c639ea33309849a6a25ae589",
+      "commit": "3436f43743d750524deff585998ecbbbd0c8a78d",
+      "blob": "e3ede892d2391fc5f733b782842dd091ffebcd55",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 12,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0012.json",
+      "bytes": 240321,
+      "sha256": "fbdad11337f396410d9aa4a68eb6724ea2ffaff0e0ff5f998a920274191bc82f",
+      "commit": "cba18743f129cce40233688ffa753cc1df76f9cc",
+      "blob": "c11d8d6571a23e8da23387e7f83f4c80d06aa99d",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 13,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0013.json",
+      "bytes": 240321,
+      "sha256": "d4908f986c5d9911c865467404b06f05a56e87de023710fe87d5f144ccf39608",
+      "commit": "8c320c50c8305fead8951fb325e4fca1ff6701ea",
+      "blob": "cc67428d55ab9e5dce8f041f078c522617e9f819",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 14,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0014.json",
+      "bytes": 240321,
+      "sha256": "664350c60cfa098d132bbd12c9a42259c28f4f81f73f3bc22db46b2a653ee5e2",
+      "commit": "90ff69deab4b7407fd8228779664ee01bd54515b",
+      "blob": "8b41f57eea846debb3e2d320ec59c7478c53731b",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 15,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0015.json",
+      "bytes": 240321,
+      "sha256": "c99be3a82d8edc3a353be1a954b4f1afff9d01e20d062ef7399d3f3ea5bce397",
+      "commit": "5741246dcae936de43b8adb5940f1480e9cae8d9",
+      "blob": "6692df46f98609bac5143b7783191e79172192ee",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 16,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0016.json",
+      "bytes": 240321,
+      "sha256": "77e2c50dc360a95e7890091f88d66743486eac7bd86b4e95057b94175763e299",
+      "commit": "95d13b534a547aea4d8df50f4af6dbbc5f1a1ea8",
+      "blob": "36e44d4c2e0fbfb8382c2c0ca8f144fbbfb76cdf",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 17,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0017.json",
+      "bytes": 240321,
+      "sha256": "a1ec0127b84b1b5e180b0ce6ac52b0c857f36b17db044c0e2287bdfacf43a0fd",
+      "commit": "e44935827c24b1263ff5baec5b3b054e057cd0e6",
+      "blob": "d53cb47ce2346809bd1a3536651c33b0cff306aa",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 18,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0018.json",
+      "bytes": 240321,
+      "sha256": "023634191c0c2a0f98c7c1b311dad47d24191a64258bca1506a6f3668c00263b",
+      "commit": "be9fd72f4cc77f9c7c18bb1217a2a5f585dd265c",
+      "blob": "e11a98ec154952256970ced02d8df6dfb2169c10",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 19,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0019.json",
+      "bytes": 240321,
+      "sha256": "85c6c1a2b90fde5bac014a66fa9853762d18dd4a9271b4d909bf72675b286933",
+      "commit": "767d33959600cade23d271b41eee47416c3b369c",
+      "blob": "45492692f3f599635c03cf71aad9d17459dee1f9",
+      "fullReadbackExact": true
+    },
+    {
+      "index": 20,
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/parts/0020.json",
+      "bytes": 1999,
+      "sha256": "7bc1fe9edf9613bf58ea4a08b38d1f65ec8134fb5d06d7a5820cca53b160606a",
+      "commit": "b5e50af2bbea9c53b9c2e64d72cf9732398bf2a6",
+      "blob": "be26719708bf18aee2edd0ac61434e96a0535dbe",
+      "fullReadbackExact": true
+    }
+  ],
+  "metadata": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/index.json",
+      "bytes": 7920,
+      "sha256": "8578a6ed31ae0b5cec9d8f2c4dcfc296b2d9fffd4b5c5cc17e354fc79a43dbe9",
+      "commit": "cb8ea85df49eb50e0a7eb69d73ab2d70c4b4b972",
+      "blob": "908184329873c416287c2974061313f43177cae9",
+      "fullReadbackExact": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-immutable-staging/root-preservation-review.json",
+      "bytes": 1645,
+      "sha256": "75fd085fffd87f5693840e71946e4afcbc32fc13e46bede00f3af39c28755e26",
+      "commit": "6ae152269ff01779c2ba2da5cae0b86e51e19a63",
+      "blob": "7946f9cb6d884038f153cf3b66446e3accab994c",
+      "fullReadbackExact": true
+    }
+  ],
+  "all23FilesFullReadbackExact": true,
+  "sourceRefStillRequiresMacPublicationAndAncestry": true,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "published": false
+}
