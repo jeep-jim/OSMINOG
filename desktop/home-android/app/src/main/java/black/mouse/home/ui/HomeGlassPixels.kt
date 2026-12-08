@@ -1,5 +1,27 @@
 package black.mouse.home.ui
 
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+internal data class PageGlassSamplingPlan(val width: Int, val height: Int, val blurRadius: Int)
+
+/** Reduce copy pixels while keeping the blur close to its existing physical extent.
+ * Three box passes have per-axis variance r * (r + 1) before rescaling.
+ */
+internal fun pageGlassSamplingPlan(targetWidth: Int, targetHeight: Int): PageGlassSamplingPlan {
+    require(targetWidth > 0 && targetHeight > 0)
+    val referenceScale = minOf(1f, 384f / targetWidth, 192f / targetHeight)
+    val referenceWidth = ceil(targetWidth * referenceScale).toInt().coerceIn(1, 384)
+    val referenceHeight = ceil(targetHeight * referenceScale).toInt().coerceIn(1, 192)
+    val scale = minOf(1f, 256f / targetWidth, 128f / targetHeight)
+    val width = ceil(targetWidth * scale).toInt().coerceIn(1, 256)
+    val height = ceil(targetHeight * scale).toInt().coerceIn(1, 128)
+    val ratio = minOf(width.toDouble() / referenceWidth, height.toDouble() / referenceHeight)
+    val radius = ((sqrt(1.0 + 48.0 * ratio * ratio) - 1.0) / 2.0).roundToInt().coerceIn(2, 3)
+    return PageGlassSamplingPlan(width, height, radius)
+}
+
 /** Surface-local source and destination rows. The physical surface ends at the
  * clear document edge; only its last real row is extended into protected chrome.
  */

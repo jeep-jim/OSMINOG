@@ -52,7 +52,6 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** One bounded actual page sample, drawn only inside the three floating capsules. */
@@ -285,11 +284,11 @@ private suspend fun nextBrowserFrameNanos(): Long = suspendCancellableCoroutine 
                                     lastSampleFrame = frameTime
                                     val sampledAt = SystemClock.elapsedRealtimeNanos()
                                     val source = Rect(target).apply { offset(-location[0], -location[1]) }
-                                    val scale = minOf(1f, 384f / target.width(), 192f / target.height())
-                                    val sampleWidth = ceil(target.width() * scale).toInt().coerceIn(1, 384)
-                                    val sampleHeight = ceil(target.height() * scale).toInt().coerceIn(1, 192)
+                                    val sampling = pageGlassSamplingPlan(target.width(), target.height())
+                                    val sampleWidth = sampling.width
+                                    val sampleHeight = sampling.height
                                     // Copy the real 2D document behind search. No edge-row extension.
-                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight,
+                                    val copied = copySurface(surface, source, sampleWidth, sampleHeight, sampling.blurRadius,
                                         target.sampleRegion(), regions.map { it.sampleRegion() })
                                     if (copied != null) {
                                         val bitmap = copied.bitmap
@@ -369,7 +368,8 @@ private fun Rect.sampleRegion() = GlassSampleRegion(left, top, right, bottom)
 
 /** Pure bounded pixel work on MouseGlassCopy. No live View, Compose or controller reads. */
 private fun processGlassCopy(
-    bitmap: Bitmap, width: Int, height: Int, target: GlassSampleRegion, regions: List<GlassSampleRegion>,
+    bitmap: Bitmap, width: Int, height: Int, blurRadius: Int,
+    target: GlassSampleRegion, regions: List<GlassSampleRegion>,
     requestedAt: Long, completedAt: Long
 ): GlassSurfaceCopy {
     // This worker's CPU clock is separate from elapsedRealtime; -1 means unavailable.
@@ -382,7 +382,7 @@ private fun processGlassCopy(
     val before = GlassPixels.roughness(pixels, width, height)
     val blurStartedAt = SystemClock.elapsedRealtimeNanos()
     val blurStartedThreadCpu = if (BuildConfig.DEBUG) Debug.threadCpuTimeNanos() else -1L
-    GlassPixels.blur(pixels, width, height, 3)
+    GlassPixels.blur(pixels, width, height, blurRadius)
     val blurFinishedAt = SystemClock.elapsedRealtimeNanos()
     val blurFinishedThreadCpu = if (BuildConfig.DEBUG) Debug.threadCpuTimeNanos() else -1L
     val after = GlassPixels.roughness(pixels, width, height)
@@ -407,7 +407,7 @@ private fun processGlassCopy(
 }
 
 private suspend fun copySurface(
-    surface: SurfaceView, source: Rect, width: Int, height: Int,
+    surface: SurfaceView, source: Rect, width: Int, height: Int, blurRadius: Int,
     target: GlassSampleRegion, regions: List<GlassSampleRegion>
 ): GlassSurfaceCopy? =
     suspendCancellableCoroutine { continuation ->
@@ -433,7 +433,7 @@ private suspend fun copySurface(
                 val processed = try {
                     invalidBitmap = bitmap.width != width || bitmap.height != height
                     if (result == PixelCopy.SUCCESS && !invalidBitmap && continuation.isActive)
-                        processGlassCopy(bitmap, width, height, target, regions, requestedAt, completedAt)
+                        processGlassCopy(bitmap, width, height, blurRadius, target, regions, requestedAt, completedAt)
                     else null
                 } catch (failure: Throwable) {
                     processingFailure = failure
