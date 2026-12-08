@@ -1,5 +1,17 @@
 # Android63: продолжение после восстановления рабочей среды
 
+## Текущая точка: точное Gradle routing, новый producer a442 — 08.12.2026
+
+Новый source `a4423ce2e8df143b90e7101cea5339fb4dbe39ba`, parent `3b395a2060c548f64067047fb5135da01d83e23f`, tree `e337c9bf43631b22212f4c5c7c63e688f13ac3d8`: [run48099405591/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48099405591), workflow445330276. Push/readback подтверждён15:54:56UTC; run создан15:54:58UTC. При чтении API run имеет `in_progress`, conclusion=null, updated_at15:56:09UTC (22:56:09 KRAT). Identity job [147594743181](https://github.com/jeep-jim/OSMINOG/actions/runs/48099405591/job/147594743181) SUCCESS: actual BuildID `20261208155546`, original output15:55:46.392642UTC, referenceBuildIdReused=false. Полного успешного producer нет. [Точная задача, исходные отказы и проверки](https://github.com/jeep-jim/OSMINOG/blob/a4423ce2e8df143b90e7101cea5339fb4dbe39ba/desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md).
+
+Причина отказа ARM64 у предыдущего3b теперь установлена по original stdout: step9 dependency preflight завершён15:39:36UTC до C++ compile; Maven Central ответил HTTP429 для Kotlin DSL marker6.7.6 во всех3 попытках. Original271987B/SHA256 `af30296b386910830cc91c21aa1ea29ef9475ef80d37f217f5d4fb2327135f74`. Run3b завершён cancelled: ARMv7/x86 отменены15:55:11/12UTC после нового push15:54:56UTC. Это управляемая отмена при замене observed-группы, отдельно от более раннего ARM64 HTTP429; дефект компиляции ею не установлен. Старые8fc ARM находятся в другой concurrency group, их результаты не смешиваются с новым cohort.
+
+Изменены ровно7 файлов. Dedicated init `a89e0bed…` через configured GRADLE_FLAGS добавляет beforeSettings filters только для exact marker и implementation6.7.6 в прежних Google/Central plugin repositories; Portal, endpoints, порядок и остальные версии/модули сохраняются. Producer `bffae052…`, production.init `d0040a46…`, checkpoint helper `b8c2e472…`; workflow `a20f7b82…`, common/native/fat config, native compiler policy и трёхстрочный Gecko RGBA patch неизменны. Helper изменил только hash binding producer.
+
+Реальный Gradle9.8.1 fixture с неизменённым init и синтетическим plugin JAR: root+included exit0, Google/Central запросов0; версия6.7.7 и другой module отдельно exit1 с Central429×3, без обращения к Portal. Это3 проверки маршрута, не production plugin/native acceptance. Receipt5127B/SHA256 `8f9ec33fb359ca2233de1de5e58e73e627f8ec5af82a040b1309d648593a56eb`. Portable harness и15 helper regressions сохранены в точной задаче. Исходные3b checkpoints подтвердили сохранение resource/tail evidence до завершения build; они не означают native PASS.
+
+Меню c10:4 viewport PASS; app preparation `d74e7c8597c98351c09c85b561f1e721098e2a35`, publisher `7a3316640b56bbd37deef4a428446cfcdc110364`, engine pin BLOCKED. Необходимы все5 producer jobs одной source/run/attempt с общим новым BuildID и всеми3ABI; затем full24 native, подпись, реальный signed662→663 с сохранением данных и публикация. Эти этапы PENDING; опубликованный662 сохранён. Вся предыдущая история ниже оставлена дословно.
+
 ## Текущая точка: новый полный producer запущен 08.12.2026,22:32 KRAT
 
 Дополнение по фактическому API: ARM64 job147577677677 завершился FAILURE на step9 «Resolve unchanged Gradle dependencies before compilation»; completed_at этого шага —08.12.2026,15:39:36UTC. Это отказ до C++ compile. Исходная причина пока не установлена; оригинальный stdout разбирается. Полного успешного producer нет.
