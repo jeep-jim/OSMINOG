@@ -6,7 +6,7 @@
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source31 a99d5985/[47960471372/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47960471372): readiness и Node/Python PASS; полный CI идёт. Source30 FAIL сохранён; исправлено ожидание закрытия библиотеки, 2/2 regression PASS. Focused643 PASS; fresh/public pending, Win56, pin NOT_READY.
+Windows Source31 a99d5985/[47960471372/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47960471372): FAIL на Notebook Ctrl+A; 630/643 и avatar PASS, исходные log/ZIP сохранены. Исправляется распознавание native key. Whole/fresh/public pending; Win56, pin NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 
