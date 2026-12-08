@@ -2,13 +2,13 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source2 41ecd86d/[47975625105/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47975625105): FAIL на101-tab drag driver; public/contracts/settings renderer PASS, native SKIPPED. [Raw evidence](docs/desktop/evidence/mouse665-source2/evidence.json). Следующий driver проверяет реальный hit/primary DOWN; native/public65 pending.
+Mac65 Source5 8155100b/[47977634229/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47977634229): FAIL native avatar; public/renderer/build/signature/Flash PASS. Source6 исправляет startup overlay race, local51/51 PASS; полный native pending. Source1–5 FAIL сохранены, pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source33 4b602869/[47970099028/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47970099028): IN_PROGRESS; Ctrl+A согласован в Notebook и Tools. Local 8 Node + 2 Python и peer review PASS; Source31 FAIL сохранён. Whole/fresh/public pending; Win56, pin NOT_READY.
+Windows Source35 43de3ed4/[47977373021/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47977373021): IN_PROGRESS; исправлен native modal receipt. Local2/2 и peer PASS; Source33 FAIL сохранён. Whole/fresh/public pending; Win56, pin NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 

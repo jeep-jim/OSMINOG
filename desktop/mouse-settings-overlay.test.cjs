@@ -2,14 +2,55 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {install}=require('./mouse-settings-overlay.cjs');
 function fixture(material=()=>false){
- const win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),calls=[],colors=[],shellColors=[],cornerPaints=[],normalBrowser={id:'normal'},privateBrowser={id:'private'};let dark=false,fail=false,failAfterMove=false,destroyed=false,active=normalBrowser;
+ const win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),calls=[],colors=[],shellColors=[],cornerPaints=[],normalBrowser={id:'normal'},privateBrowser={id:'private'};let dark=false,fail=false,failAfterMove=false,destroyed=false,accepted=true,active=normalBrowser;
  const shell={id:'shell',setBackgroundColor:value=>shellColors.push(value)},first={id:'page-a',bounds:{x:0,y:68,width:600,height:700},webContents:{id:2}},second={id:'page-b',bounds:{x:600,y:68,width:680,height:700},webContents:{id:3}};
  const root={children:[shell,first,second],addChildView(view,index){if(fail)throw Error('Owned compositor unavailable');calls.push({view,index});const old=this.children.indexOf(view);if(old>=0)this.children.splice(old,1);this.children.splice(index===undefined?this.children.length:index,0,view);if(failAfterMove){failAfterMove=false;throw Error('Owned compositor failed after move');}},removeChildView(view){const at=this.children.indexOf(view);if(at>=0)this.children.splice(at,1);}};
  Object.assign(win,{webContents:wc,mouseShellView:shell,contentView:root,isDestroyed:()=>destroyed,getContentSize:()=>[1280,900],setBackgroundColor:value=>{colors.push(value);shell.setBackgroundColor(value);}});
- const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
- return{win,wc,api,root,shell,first,second,add,calls,colors,shellColors,cornerPaints,normalBrowser,privateBrowser,handlers,call:(value,event=wc)=>handlers.get('mouse:settings-overlay')(event,value),mask:(rects,owner=active)=>api.cornerMask(rects,owner),owner:value=>{active=value;},dark:()=>{dark=true;},destroy:()=>{destroyed=true;},fail:()=>{fail=true;},failAfterMoving:()=>{failAfterMove=true;}};
+ const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc||!accepted)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
+ return{win,wc,api,root,shell,first,second,add,calls,colors,shellColors,cornerPaints,normalBrowser,privateBrowser,handlers,call:(value,event=wc)=>handlers.get('mouse:settings-overlay')(event,value),mask:(rects,owner=active)=>api.cornerMask(rects,owner),owner:value=>{active=value;},dark:()=>{dark=true;},destroy:()=>{destroyed=true;},revoke:()=>{accepted=false;},fail:()=>{fail=true;},failAfterMoving:()=>{failAfterMove=true;}};
 }
 const open={open:true,anchor:{x:1240,y:880}};
+test('a committed shell request before DOM readiness waits without changing live pages or waiting for full load',async()=>{
+ const f=fixture(),before=[f.first,f.second].map(page=>({page,wc:page.webContents,bounds:{...page.bounds}}));
+ f.wc.emit('did-start-navigation',{},'file://shell',false,true);
+ f.wc.emit('dom-ready');
+ assert.throws(()=>f.call(open),/navigating/,'The outgoing document cannot queue an opening before the next commit');
+ f.wc.emit('did-navigate',{},'file://shell',-1,'');
+ let settled=false;const opening=f.call(open).then(value=>{settled=true;return value;}),repeated=f.call(open);
+ await Promise.resolve();assert.equal(settled,false);assert.equal(f.api.opened,false);assert.deepEqual(f.calls,[]);
+ assert.throws(()=>f.api.set(open),/navigating/,'Direct callers do not bypass the existing navigation guard');
+ f.wc.emit('did-fail-load',{},-2,'owned subframe failure','https://frame.invalid',false);await Promise.resolve();assert.equal(settled,false);
+ f.wc.emit('dom-ready');assert.equal(await opening,true);assert.equal(await repeated,true);assert.equal(f.api.opened,true);assert.deepEqual(f.root.children,[f.first,f.second,f.shell]);assert.equal(f.calls.length,1,'Repeated pending layouts elevate the existing shell only once');
+ for(const item of before){assert.equal(item.page.webContents,item.wc);assert.deepEqual(item.page.bounds,item.bounds);}
+ const writes=f.calls.length;f.wc.emit('did-finish-load');assert.equal(f.calls.length,writes,'Late image/resource completion does not repeat compositor work');
+});
+test('a committed DOM can open its first overlay before full load even when the request follows DOM readiness',()=>{
+ const f=fixture();f.wc.emit('did-start-navigation',{},'file://shell',false,true);f.wc.emit('did-navigate',{},'file://shell',-1,'');f.wc.emit('dom-ready');
+ assert.equal(f.call(open),true);assert.equal(f.api.opened,true);
+});
+test('pending document openings are cancelled by a new navigation, renderer loss, main load failure or window close',async()=>{
+ for(const change of ['navigation','crash','load-failure','close']){
+  const f=fixture();f.wc.emit('did-start-navigation',{},'file://shell',false,true);f.wc.emit('did-navigate',{},'file://shell',-1,'');
+  const opening=f.call(open),rejected=assert.rejects(opening,/changed|gone|failed|closed/);
+  if(change==='navigation')f.wc.emit('did-start-navigation',{},'file://shell',false,true);
+  else if(change==='crash')f.wc.emit('render-process-gone');
+  else if(change==='load-failure')f.wc.emit('did-fail-load',{},-2,'owned main failure','file://shell',true);
+  else f.win.emit('closed');
+  await rejected;assert.equal(f.api.opened,false);assert.deepEqual(f.calls,[]);
+  if(change!=='close'){f.wc.emit('did-navigate',{},'file://shell',-1,'');f.wc.emit('dom-ready');assert.equal(f.api.opened,false,'An obsolete request cannot open in a later document');assert.equal(f.call(open),true);}
+  else for(const event of ['did-start-navigation','did-navigate','dom-ready','did-finish-load','did-fail-load','render-process-gone'])assert.equal(f.wc.listenerCount(event),0,'Disposed readiness listeners are removed');
+ }
+});
+test('an explicit close cancels a pending first opening before DOM readiness',async()=>{
+ const f=fixture();f.wc.emit('did-start-navigation',{},'file://shell',false,true);f.wc.emit('did-navigate',{},'file://shell',-1,'');
+ const opening=f.call(open),rejected=assert.rejects(opening,/cancelled/);assert.equal(f.call({open:false}),true);await rejected;
+ f.wc.emit('dom-ready');assert.equal(f.api.opened,false);assert.deepEqual(f.calls,[]);
+});
+test('document readiness revalidates the original sender before applying a pending overlay',async()=>{
+ const f=fixture();f.wc.emit('did-start-navigation',{},'file://shell',false,true);f.wc.emit('did-navigate',{},'file://shell',-1,'');
+ const opening=f.call(open),rejected=assert.rejects(opening,/Untrusted frame/);f.revoke();f.wc.emit('dom-ready');await rejected;
+ assert.equal(f.api.opened,false);assert.deepEqual(f.calls,[]);assert.deepEqual(f.colors,[]);
+});
 test('opening and closing a quick overlay preserves active Glass and the live guest Views',()=>{
  let glass=true;const f=fixture(()=>glass),before=[f.first,f.second].map(view=>({view,bounds:{...view.bounds},wc:view.webContents}));
  f.api.backgroundChanged();assert.equal(f.colors.at(-1),'#00000000');assert.equal(f.shellColors.at(-1),'#00000000');

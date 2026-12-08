@@ -4,7 +4,9 @@
 function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,paintCorners=()=>{},activeBrowser=()=>null}){
  const root=win.contentView,shell=win.mouseShellView;
  if(!root||!shell||!root.children.includes(shell))throw Error('Settings shell is not attached');
- let opened=false,disposed=false,navigatingMain=false,originalIndex=0,cornerOwner=null,cornerRects=[];
+ let opened=false,disposed=false,navigatingMain=false,committedMain=false,documentGeneration=0,originalIndex=0,cornerOwner=null,cornerRects=[];
+ const pendingOpen=new Set();
+ function cancelPending(message){for(const request of pendingOpen)request.reject(Error(message));pendingOpen.clear();}
  const copyCorners=rects=>rects.map(rect=>({...rect,...(rect?.gradient?{gradient:{...rect.gradient}}:{})}));
  function paintCurrentCorners(){
   const owner=activeBrowser();
@@ -58,7 +60,15 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
   }
   return true;
  }
- ipcMain.handle('mouse:settings-overlay',(event,value)=>{trusted(event);return set(value);});
+ ipcMain.handle('mouse:settings-overlay',(event,value)=>{
+  trusted(event);
+  if(value?.open===false)cancelPending('Settings opening cancelled');
+  // The first-run renderer can request an overlay before dom-ready. Only its
+  // committed document may wait; the outgoing document is still rejected by
+  // set(). Revalidate the original sender before any compositor change.
+  if(value?.open===true&&navigatingMain&&committedMain&&!disposed&&!win.isDestroyed())return new Promise((resolve,reject)=>pendingOpen.add({event,value,generation:documentGeneration,resolve,reject}));
+  return set(value);
+ });
  const reset=()=>{
   // A new shell/private context must receive fresh geometry from its actual
   // next layout, never a restored cache from the previous document.
@@ -67,11 +77,25 @@ function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,pain
   try{if(opened)set({open:false});else paintCorners([]);}
   catch{opened=false;applyBackground(false);paintCorners([]);}
  };
- const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){navigatingMain=true;reset();}};
- const ready=()=>{navigatingMain=false;};
- const gone=()=>{navigatingMain=true;reset();};
- win.webContents.on('did-start-navigation',navigating);win.webContents.on('did-finish-load',ready);win.webContents.on('render-process-gone',gone);
- win.once('closed',()=>{reset();disposed=true;if(root.addChildView===addWithOverlay)root.addChildView=originalAdd;ipcMain.removeHandler('mouse:settings-overlay');win.webContents.removeListener('did-start-navigation',navigating);win.webContents.removeListener('did-finish-load',ready);win.webContents.removeListener('render-process-gone',gone);});
+ const invalidate=message=>{documentGeneration++;committedMain=false;navigatingMain=true;cancelPending(message);reset();};
+ const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace)invalidate('Settings document changed');};
+ const committed=()=>{committedMain=true;};
+ const ready=()=>{
+  navigatingMain=false;
+  for(const request of [...pendingOpen]){
+   pendingOpen.delete(request);
+   try{
+    if(disposed||win.isDestroyed()||request.generation!==documentGeneration)throw Error('Settings document changed');
+    trusted(request.event);request.resolve(set(request.value));
+   }catch(error){request.reject(error);}
+  }
+ };
+ const domReady=()=>{if(committedMain)ready();};
+ const failed=(_event,_code,_description,_url,mainFrame)=>{if(mainFrame)invalidate('Settings document load failed');};
+ const gone=()=>invalidate('Settings renderer is gone');
+ const listeners={'did-start-navigation':navigating,'did-navigate':committed,'dom-ready':domReady,'did-finish-load':ready,'did-fail-load':failed,'render-process-gone':gone};
+ for(const [event,listener] of Object.entries(listeners))win.webContents.on(event,listener);
+ win.once('closed',()=>{cancelPending('Settings window closed');reset();disposed=true;if(root.addChildView===addWithOverlay)root.addChildView=originalAdd;ipcMain.removeHandler('mouse:settings-overlay');for(const [event,listener] of Object.entries(listeners))win.webContents.removeListener(event,listener);});
  return{set,cornerMask,get opened(){return opened;},backgroundChanged(){if(!disposed&&!win.isDestroyed())applyBackground(opened);}};
 }
 module.exports={install};
