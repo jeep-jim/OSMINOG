@@ -1,0 +1,104 @@
+name: Mouse65 macOS arm64 capacity probe
+run-name: Mouse65 single macOS 26 arm64 runner observation
+
+# A successful observation does not reserve a VM or accept a Mouse build.
+on:
+  push:
+    branches: [mouse/probe65-macos-capacity]
+    paths: [.github/workflows/mouse65-macos-capacity-probe.yml]
+
+permissions: {}
+
+concurrency:
+  group: mouse65-macos-capacity-probe
+  cancel-in-progress: false
+
+jobs:
+  capacity:
+    name: Observe one actual macOS 26 arm64 runner
+    if: github.repository == 'jeep-jim/OSMINOG' && github.event_name == 'push' && github.ref == 'refs/heads/mouse/probe65-macos-capacity'
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - name: Record actual platform and fixed CI provenance once
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import json
+          import os
+          import re
+          import subprocess
+
+          if os.environ.get('GITHUB_RUN_ATTEMPT') != '1':
+              raise SystemExit('Refused: this capacity probe permits only its first attempt.')
+
+          provenance = {
+              'repository': os.environ.get('GITHUB_REPOSITORY', ''),
+              'repositoryID': os.environ.get('GITHUB_REPOSITORY_ID', ''),
+              'event': os.environ.get('GITHUB_EVENT_NAME', ''),
+              'ref': os.environ.get('GITHUB_REF', ''),
+              'source': os.environ.get('GITHUB_SHA', ''),
+              'run': os.environ.get('GITHUB_RUN_ID', ''),
+              'attempt': os.environ.get('GITHUB_RUN_ATTEMPT', ''),
+              'job': os.environ.get('GITHUB_JOB', ''),
+              'runnerOS': os.environ.get('RUNNER_OS', ''),
+              'runnerArchitecture': os.environ.get('RUNNER_ARCH', ''),
+          }
+          expected = {
+              'repository': 'jeep-jim/OSMINOG', 'repositoryID': '1345931696',
+              'event': 'push', 'ref': 'refs/heads/mouse/probe65-macos-capacity',
+              'attempt': '1', 'job': 'capacity',
+              'runnerOS': 'macOS', 'runnerArchitecture': 'ARM64',
+          }
+          if any(provenance[key] != value for key, value in expected.items()):
+              raise SystemExit('Refused: capacity probe context differs.')
+          if not re.fullmatch(r'[a-f0-9]{40}', provenance['source']) or not re.fullmatch(r'[1-9][0-9]{0,19}', provenance['run']):
+              raise SystemExit('Refused: invalid source or run identity.')
+
+          temporary = Path(os.environ['RUNNER_TEMP'])
+          if not temporary.is_absolute() or not temporary.is_dir():
+              raise SystemExit('Refused: runner temporary directory is unavailable.')
+          destination = temporary / 'mouse65-macos-capacity'
+          destination.mkdir(mode=0o700, exist_ok=False)
+          started = datetime.now(timezone.utc).isoformat()
+          child_environment = {'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'LC_ALL': 'C'}
+          architecture = subprocess.run(
+              ['/usr/bin/uname', '-m'], check=True, capture_output=True,
+              text=True, timeout=5, env=child_environment).stdout.strip()
+          version = subprocess.run(
+              ['/usr/bin/sw_vers', '-productVersion'], check=True, capture_output=True,
+              text=True, timeout=5, env=child_environment).stdout.strip()
+          if len(architecture) > 32 or len(version) > 64:
+              raise SystemExit('Refused: unexpected platform output size.')
+          matches = architecture == 'arm64' and re.fullmatch(r'26(?:\.[0-9]+)*', version) is not None
+          report = {
+              'schema': 1, 'capacityObservationOnly': True,
+              'vmReserved': False, 'productAcceptance': False, 'nativeAcceptance': False,
+              'provenance': provenance,
+              'startedAtUTC': started, 'finishedAtUTC': datetime.now(timezone.utc).isoformat(),
+              'unameMachine': architecture, 'macOSProductVersion': version,
+              'requestedPlatformObserved': matches,
+          }
+          encoded = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8')
+          if len(encoded) > 4096:
+              raise SystemExit('Refused: capacity observation exceeds its size limit.')
+          with (destination / 'capacity.json').open('xb') as output:
+              output.write(encoded)
+          if not matches:
+              raise SystemExit('Refused: the observed platform is not macOS 26 arm64.')
+          print('MACOS_CAPACITY_PLATFORM_OBSERVED')
+          PY
+
+      - name: Preserve this bounded platform observation
+        if: always() && github.run_attempt == 1
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse65-macos-capacity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse65-macos-capacity/capacity.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9
