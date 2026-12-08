@@ -600,5 +600,216 @@ class Windows64NativeContracts(unittest.TestCase):
                     reader.traffic_hover(invalid, 'light', 'win32', bounds, version='6.0.64')
 
 
+
+
+class NativeDialogUser32:
+    """Controlled User32 callbacks; this does not emulate Windows ABI or input."""
+    pid = 5336
+
+    def __init__(self):
+        from types import SimpleNamespace
+        self.nodes = {
+            100: {'pid': self.pid, 'visible': True, 'minimized': False, 'kind': '#32770',
+                  'title': 'Mouse Browser', 'bounds': (300, 200, 800, 500)},
+            101: {'pid': self.pid, 'visible': True, 'enabled': True, 'kind': 'Button',
+                  'title': 'Удалить &локальные копии', 'bounds': (500, 400, 700, 432)},
+        }
+        self.children = [101]
+        self.enumeration_ok = True
+        self.child_reads = []
+        self.api = SimpleNamespace(
+            EnumWindows=self.enum_windows, EnumChildWindows=self.enum_children,
+            GetWindowThreadProcessId=self.owner, GetWindowRect=self.rect,
+            GetClassNameW=self.class_name, GetWindowTextW=self.text,
+            GetWindowTextLengthW=lambda h: len(self.nodes[h]['title']),
+            IsWindowVisible=lambda h: self.nodes[h]['visible'],
+            IsWindowEnabled=lambda h: self.nodes[h]['enabled'],
+            IsIconic=lambda h: self.nodes[h]['minimized'],
+        )
+        # Native ctypes functions accept argtypes/restype attributes. These
+        # thin controlled callbacks retain the exact helper's call sequence.
+        for key, function in vars(self.api).copy().items():
+            setattr(self.api, key, lambda *args, function=function: function(*args))
+
+    def enum_windows(self, callback, parameter):
+        if not self.enumeration_ok:
+            return False
+        callback(100, parameter)
+        return True
+
+    def enum_children(self, parent, callback, parameter):
+        self.child_reads.append(parent)
+        for handle in self.children:
+            callback(handle, parameter)
+        return False  # The actual helper permits EnumChildWindows' zero result.
+
+    def owner(self, handle, pointer):
+        pointer._obj.value = self.nodes[handle]['pid']
+        return 1
+
+    def rect(self, handle, pointer):
+        bounds = self.nodes[handle]['bounds']
+        if bounds is None:
+            return False
+        value = pointer._obj
+        value.left, value.top, value.right, value.bottom = bounds
+        return True
+
+    def class_name(self, handle, buffer, _length):
+        buffer.value = self.nodes[handle]['kind']
+        return len(buffer.value)
+
+    def text(self, handle, buffer, _length):
+        buffer.value = self.nodes[handle]['title']
+        return len(buffer.value)
+
+
+class Windows64NativeDialogContracts(unittest.TestCase):
+    @staticmethod
+    def dialog_rows(host, *, original=False):
+        import ast
+        import ctypes
+        from ctypes import wintypes
+        import hashlib
+        source = Path(__file__).with_name('mouse664-windows-retained.py').read_text(encoding='utf-8')
+        tree = ast.parse(source)
+        functions = {node.name: ast.get_source_segment(source, node) for node in tree.body
+                     if isinstance(node, ast.FunctionDef) and node.name in ('native_windows', 'native_dialog_buttons')}
+        if original:
+            field = ", 'enabled': True"
+            if functions['native_dialog_buttons'].count(field) != 1:
+                raise AssertionError('One exact measured enabled field is required')
+            functions['native_dialog_buttons'] = functions['native_dialog_buttons'].replace(field, '', 1)
+            # Exact original Source34 (9697d832) helper, not a guessed counterexample.
+            old = functions['native_dialog_buttons'].encode()
+            if len(old) != 2209 or hashlib.sha256(old).hexdigest() != 'b6637101bbe35cbad86bae9a9a657ab3273345368183ead192e180481dc3e07c':
+                raise AssertionError('The original native dialog helper bytes differ')
+        namespace = {'ctypes': ctypes, 'wintypes': wintypes, 'Path': Path}
+        exec(compile('\n\n'.join(functions.values()), '<actual native dialog functions>', 'exec'), namespace)
+        # Callback transport is controlled. All PID/class/visibility/enabled/
+        # geometry branches below are the unmodified installed Python functions.
+        with patch.object(ctypes, 'WINFUNCTYPE', lambda *types: lambda function: function, create=True):
+            return namespace['native_dialog_buttons'](host.api, host.pid)
+
+    @staticmethod
+    def notebook_confirmations(cases):
+        import subprocess
+        root = Path(__file__).resolve().parents[1]
+        script = r"""
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=process.argv[1],cases=JSON.parse(fs.readFileSync(0,'utf8'));
+const source=fs.readFileSync(path.join(root,'desktop/mouse-664-windows-notebook-smoke.cjs'),'utf8');
+const prefix='  const confirmDelete=async()=>{',start=source.indexOf(prefix),end=source.indexOf('\n  };',start);
+assert.ok(start>=0&&end>start&&source.indexOf(prefix,start+1)===-1);
+const expression=source.slice(start+'  const confirmDelete='.length,end+'\n  };'.length-1);
+const {createWindowsInput}=require(path.join(root,'desktop/mouse-windows-input.cjs'));
+(async()=>{
+ const results=[];
+ for(const item of cases){
+  const calls=[],report={dialogs:[]};let received=null,reads=0;
+  const runtime={platform:'win32',pid:5336,env:{CI:'true',MOUSE_TEST_PROFILE:'C:\\owned\\profile',
+    MOUSE_WINDOWS_TEST_PYTHON:'C:\\owned\\python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:\\owned\\driver.py'}};
+  const base=createWindowsInput({runtime,screen:{screenToDipPoint:p=>p,dipToScreenPoint:p=>p},
+   spawnSync:(program,args)=>{
+    assert.equal(program,runtime.env.MOUSE_WINDOWS_TEST_PYTHON);
+    assert.equal(args[0],runtime.env.MOUSE_WINDOWS_TEST_DRIVER);assert.equal(args[1],'--input');
+    const action=args[2];calls.push(action);
+    if(action==='dialog-buttons'){assert.equal(args[3],String(runtime.pid));
+      return{status:0,stdout:'MOUSE_WINDOWS_DIALOG_BUTTONS '+JSON.stringify(item.rows)+'\nMOUSE_WINDOWS_INPUT_OK\n'};}
+    assert.ok(action==='mouse'||action==='click');
+    return{status:0,stdout:'MOUSE_WINDOWS_INPUT_OK\n'};
+   }});
+  const native={...base,testDialogButtons:()=>{received=base.testDialogButtons();return received;}};
+  const until=async fn=>{reads++;const result=fn();if(!result)throw Error('CONTROLLED_NO_MATCH');return result;};
+  const confirm=new Function('native','until','process','assert','report','return ('+expression+');')
+    (native,until,{pid:runtime.pid},assert,report);
+  let error=null;
+  try{await confirm();}catch(failure){error=failure.message;}
+  results.push({name:item.name,error,reads,calls,received,dialogs:report.dialogs});
+ }
+ process.stdout.write(JSON.stringify(results));
+})().catch(error=>{console.error(error.stack);process.exitCode=1;});
+"""
+        result = subprocess.run(['node', '-e', script, str(root)], input=json.dumps(cases),
+                                text=True, capture_output=True, check=True, timeout=15)
+        return json.loads(result.stdout)
+
+    def test_measured_enabled_row_reaches_actual_notebook_predicate_and_reader(self):
+        rows = self.dialog_rows(NativeDialogUser32())
+        original = self.dialog_rows(NativeDialogUser32(), original=True)
+        self.assertEqual(len(rows), 1)
+        self.assertIs(rows[0]['enabled'], True)
+        self.assertEqual(rows[0]['title'], 'Удалить локальные копии')
+        self.assertEqual([{key: value for key, value in row.items() if key != 'enabled'} for row in rows], original)
+        results = self.notebook_confirmations([
+            {'name': 'current', 'rows': rows}, {'name': 'original', 'rows': original},
+        ])
+        current, old = results
+        self.assertIsNone(current['error'])
+        self.assertEqual(current['reads'], 1)
+        self.assertEqual(current['calls'], ['dialog-buttons', 'mouse', 'click'])
+        self.assertEqual(len(current['dialogs']), 1)
+        self.assertEqual(old['error'], 'CONTROLLED_NO_MATCH')
+        self.assertEqual(old['calls'], ['dialog-buttons'])
+        self.assertEqual(old['dialogs'], [])
+        # The unchanged independent reader consumes the complete existing unit
+        # input ledger plus the actual adapter/confirmDelete result. No native
+        # dialog poll from the failed Source33 report was recorded or invented.
+        reader = load('mouse664-windows-notebook-evidence.py')
+        value = notebook_input_ledger(reader)
+        value['dialogs'] = current['dialogs']
+        reader.validate_inputs(value, 'write')
+        rejected = copy.deepcopy(value)
+        rejected['dialogs'][0]['buttons'] = old['received']
+        rejected['dialogs'][0]['chosen'] = old['received'][0]
+        with self.assertRaisesRegex(ValueError, 'actual own native deletion confirmation missing'):
+            reader.validate_inputs(rejected, 'write')
+
+    def test_dialog_discovery_preserves_owned_live_button_refusals(self):
+        cases = []
+        for name, change in (
+            ('foreign top process', lambda h: h.nodes[100].update(pid=9999)),
+            ('hidden dialog', lambda h: h.nodes[100].update(visible=False)),
+            ('minimized dialog', lambda h: h.nodes[100].update(minimized=True)),
+            ('not native dialog', lambda h: h.nodes[100].update(kind='Chrome_WidgetWin_1')),
+            ('foreign child process', lambda h: h.nodes[101].update(pid=9999)),
+            ('hidden button', lambda h: h.nodes[101].update(visible=False)),
+            ('disabled button', lambda h: h.nodes[101].update(enabled=False)),
+            ('not button', lambda h: h.nodes[101].update(kind='Static')),
+            ('stale button rectangle', lambda h: h.nodes[101].update(bounds=None)),
+            ('zero width', lambda h: h.nodes[101].update(bounds=(500, 400, 500, 432))),
+            ('negative height', lambda h: h.nodes[101].update(bounds=(500, 432, 700, 400))),
+            ('no children', lambda h: h.children.clear()),
+        ):
+            with self.subTest(name=name):
+                host = NativeDialogUser32()
+                change(host)
+                rows = self.dialog_rows(host)
+                self.assertEqual(rows, [])
+                if name in ('foreign top process', 'hidden dialog', 'minimized dialog', 'not native dialog'):
+                    self.assertEqual(host.child_reads, [])
+                cases.append({'name': name, 'rows': rows})
+        # This actual API has no executable-path/foreground gate: the modal
+        # route supplies its live application's PID. Do not invent either gate.
+        host = NativeDialogUser32()
+        host.enumeration_ok = False
+        with self.assertRaisesRegex(RuntimeError, 'Cannot enumerate real Windows application windows'):
+            self.dialog_rows(host)
+        rows = self.dialog_rows(NativeDialogUser32())
+        for name, changes in (
+            ('wrong action title', {'title': 'Отмена'}),
+            ('foreign receipt owner', {'pid': 9999}),
+            ('disabled receipt', {'enabled': False}),
+        ):
+            invalid = copy.deepcopy(rows)
+            invalid[0].update(changes)
+            cases.append({'name': name, 'rows': invalid})
+        for result in self.notebook_confirmations(cases):
+            with self.subTest(name=result['name']):
+                self.assertIsNotNone(result['error'])
+                self.assertEqual(result['calls'], ['dialog-buttons'])
+                self.assertEqual(result['dialogs'], [])
+
+
 if __name__ == '__main__':
     unittest.main()

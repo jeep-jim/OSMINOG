@@ -668,7 +668,7 @@ def native_dialog_buttons(api, pid: int) -> list[dict]:
             api.GetWindowTextW(handle, text, len(text))
             bounds = wintypes.RECT()
             if api.GetWindowRect(handle, ctypes.byref(bounds)) and bounds.right > bounds.left and bounds.bottom > bounds.top:
-                buttons.append({'title': text.value.replace('&', ''), 'pid': pid, 'windowTitle': window['title'],
+                buttons.append({'title': text.value.replace('&', ''), 'pid': pid, 'enabled': True, 'windowTitle': window['title'],
                                 'window': window['handle'], 'handle': int(handle),
                                 'bounds': {'x': bounds.left, 'y': bounds.top, 'width': bounds.right - bounds.left, 'height': bounds.bottom - bounds.top}})
             return True
