@@ -1,0 +1,19 @@
+{
+  "source": "421d27b5cca72a4349dce9e06cf38df26552ea6b",
+  "run": 48000441191,
+  "attempt": 1,
+  "job": 147253979292,
+  "artifact": 16140893316,
+  "archive": {
+    "size": 525,
+    "sha256": "72b217887d192c1ee3997020472ed0a109d36c74b453999253cecec26e364f18"
+  },
+  "members": {
+    "mouse65-public-readiness.json": {
+      "size": 1109,
+      "sha256": "cac952064b2f852fc3fde8533b0f3b83617d960f501cc467faa3ff111ca1e470"
+    }
+  },
+  "allCRCVerified": true,
+  "actualInstalledAcceptance": false
+}
