@@ -1,0 +1,264 @@
+{
+  "schema": 2,
+  "kind": "completed read-only frozen Windows65 adoption and original preflight review",
+  "completedAtUTC": "2026-12-08T11:15:38.162854+00:00",
+  "verdict": "SCOPED_ADOPTION_AND_ORIGINAL_EVIDENCE_VERIFIED",
+  "target": {
+    "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "tree": "e7b3d4c7e0f5812662dbf01cd1f0207fbfcc5eed",
+    "parents": [
+      "be635cb0b72256fbcf297798f06feb115f4deb5d"
+    ],
+    "subject": "Integrate plus as the room boundary and preserve the reviewed static-theme test loader"
+  },
+  "summary": {
+    "exactAdoptionPaths": 73,
+    "codePaths": 14,
+    "originalProofPaths": 59,
+    "bytes": 2771681,
+    "allTargetAndAdoptionContentsReReadAfterReconnect": true,
+    "allExpectedOriginalsPreserved": true,
+    "groups": [
+      {
+        "group": "native641-code",
+        "paths": 4,
+        "fullBytesMatch": 4,
+        "adoptionMatch": 4,
+        "bytes": 184851,
+        "source": "f12ee364a946b10fbd7590f2115b5fc08f2fad37",
+        "adoption": "dba4b0202019d9e22f4a4aede63037ecd0615e6f"
+      },
+      {
+        "group": "native641-proof",
+        "paths": 27,
+        "fullBytesMatch": 27,
+        "adoptionMatch": 27,
+        "bytes": 325881,
+        "source": "1eaefbb67ef2835969078dc3c5ae348429b1250e",
+        "adoption": "6edbf0608688e59168c2153cc1bd1811f29237e5"
+      },
+      {
+        "group": "migration-code",
+        "paths": 10,
+        "fullBytesMatch": 10,
+        "adoptionMatch": 10,
+        "bytes": 258131,
+        "source": "183f27340d763a5cf7f05f38fa2fee970609d036",
+        "adoption": "b244cb5a3c54832194d5fe43a136378043593c2b"
+      },
+      {
+        "group": "migration-proof",
+        "paths": 32,
+        "fullBytesMatch": 32,
+        "adoptionMatch": 32,
+        "bytes": 2002818,
+        "source": "df027efceb3d01416b276fd93871602d4be72153",
+        "adoption": "b742eddbef284b4f47a97c252cb76a3c5802b250"
+      }
+    ],
+    "extraFinalizationProofFiles": 27,
+    "sourcePreflightInputsRehashed": 2200,
+    "sourcePreflightInputBytes": 58826601
+  },
+  "history": [
+    {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "tree": "e7b3d4c7e0f5812662dbf01cd1f0207fbfcc5eed",
+      "parents": [
+        "be635cb0b72256fbcf297798f06feb115f4deb5d"
+      ],
+      "subject": "Integrate plus as the room boundary and preserve the reviewed static-theme test loader"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "tree": "8955f292eae903cc4a058969d5623016604b0b5c",
+      "parents": [
+        "d394d08cc28b57d78ee5c7929381d6fdc196a1c8"
+      ],
+      "subject": "Preserve Windows65 complete preflight failure and reviewed loader correction"
+    },
+    {
+      "commit": "d394d08cc28b57d78ee5c7929381d6fdc196a1c8",
+      "tree": "3c057ca4eab956ced28e9856322895995a5cd4b7",
+      "parents": [
+        "6edbf0608688e59168c2153cc1bd1811f29237e5"
+      ],
+      "subject": "test(mouse65): isolate actual static theme probe source"
+    },
+    {
+      "commit": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+      "tree": "a9e5a0c490352a04a97ac14a746a468f496a6467",
+      "parents": [
+        "dba4b0202019d9e22f4a4aede63037ecd0615e6f"
+      ],
+      "subject": "Preserve Windows65 native retention controls and independent review"
+    },
+    {
+      "commit": "be635cb0b72256fbcf297798f06feb115f4deb5d",
+      "tree": "8955f292eae903cc4a058969d5623016604b0b5c",
+      "parents": [
+        "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+        "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+      ],
+      "subject": "Integrate actual Mac17 ancestry with reviewed Windows platform resolutions"
+    },
+    {
+      "commit": "dba4b0202019d9e22f4a4aede63037ecd0615e6f",
+      "tree": "53ba5b83b6f8f6b7868063ff95dcb4abd9cf8016",
+      "parents": [
+        "d7f110569fbc626a22f32b487af6acc52e691dfd"
+      ],
+      "subject": "Verify every native page across Windows65 new-tab transitions"
+    },
+    {
+      "commit": "b244cb5a3c54832194d5fe43a136378043593c2b",
+      "tree": "b19d0b08ad165f59818cf68caaa29fb6e34d4ef1",
+      "parents": [
+        "4a6a1d2aee835b8c63a531425f233589258e6374"
+      ],
+      "subject": "Observe signed upgrade appearance before avatar input"
+    },
+    {
+      "commit": "b742eddbef284b4f47a97c252cb76a3c5802b250",
+      "tree": "7e7f630af24257941db9148f2acce8c08f61b329",
+      "parents": [
+        "b244cb5a3c54832194d5fe43a136378043593c2b"
+      ],
+      "subject": "Preserve Windows56 appearance migration proof and cold-input ordering review"
+    }
+  ],
+  "adoptionAncestorsIndependentlyChecked": true,
+  "originalWholePreflight": {
+    "source": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+    "result": "FAILURE",
+    "counts": {
+      "tests": 956,
+      "suites": 0,
+      "pass": 944,
+      "fail": 9,
+      "cancelled": 0,
+      "skipped": 3,
+      "todo": 0
+    },
+    "elapsedSeconds": 30.329,
+    "pythonCommandsExecuted": 0,
+    "allNineFailureCause": "SyntaxError: Unexpected token 'function' in oldTheme VM slice including adjacent premultipliedSourceOver declaration",
+    "originalRuntime": {
+      "host": "Linux",
+      "node": "v24.22.3",
+      "python": "3.12.16"
+    },
+    "fullRawCountersParsedIndependently": true,
+    "all2200BeforeAfterSourceHashesEqualImmutableGit": true
+  },
+  "loaderCorrection": {
+    "commit": "d394d08cc28b57d78ee5c7929381d6fdc196a1c8",
+    "changedFiles": 1,
+    "insertions": 5,
+    "deletions": 1,
+    "all15CaseBodiesUnchangedByFix": true,
+    "factoryBytes": 1787,
+    "factorySha256": "01869aee79e2f5baca762aad4196819baf24645b777ffff6bcc11960286b17b3",
+    "factoryExactAtTarget": true,
+    "actualFocusedCounts": {
+      "tests": 15,
+      "suites": 0,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "actualFocusedElapsedSeconds": 0.515,
+    "focusedInputMatchesD394": true,
+    "executionRecordedHead": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+    "fullTargetGreenClaimed": false
+  },
+  "artifacts": {
+    "originalMatrix": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/adoption-identities.json",
+      "bytes": 58126,
+      "sha256": "3fd4e9e0365e8e57985c4d818e775802493600a9f870d3d0c2432969a68a14e7"
+    },
+    "originalCloudReceipt": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/cloud-receipt-before-offline.json",
+      "bytes": 5336,
+      "sha256": "f405a1c464fcd2262ba7446645ca643f65aaea83e76be377caaa7133e0ce6c46"
+    },
+    "historicalLimitedReport": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/report-before-source-object-recovery.json",
+      "bytes": 12459,
+      "sha256": "9aad468d6f8b95892fb2cfff2d39d026ebd2a5c0f8d05ce293efb85a793f4c75"
+    },
+    "closingAdoption": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-adoption-identities.json",
+      "bytes": 65849,
+      "sha256": "16db221a8f63a8b01ed2aede3badbb000467dbba42454d659936758c90912cc0"
+    },
+    "closingPreflightInputs": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-preflight-source-inputs.json",
+      "bytes": 645704,
+      "sha256": "ce37f52168d04ef2478c7d78bb5070b8108bfeaded0f89f2dd291016fe93cedf"
+    },
+    "closingFinalizationProof": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-finalization-evidence.json",
+      "bytes": 9616,
+      "sha256": "11e489e49fdd878594aacc1ba3cb57e94fd4776d73f8f88128ed50113422451e"
+    },
+    "closingOriginalExecution": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-original-execution-review.json",
+      "bytes": 11333,
+      "sha256": "54af971f298114ff9436275ebe5cd4950df1788dfc9073bf32b4b925ccbb0d67"
+    },
+    "verificationScript": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/complete-object-review.py",
+      "bytes": 13573,
+      "sha256": "5f282bcd557d2ec9861f5de7d119fb911d5165158c1f727447aab78044b9b71d"
+    },
+    "firstVerificationScript": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/complete-object-review-attempt1.py",
+      "bytes": 13100,
+      "sha256": "5117c9c71adbc07aeb8d33545dcfb695eb75c321378406bd5bbeba1dc3ed7bec"
+    },
+    "firstVerificationRecord": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification-execution.json",
+      "bytes": 892,
+      "sha256": "fc488689102e2bc7740f21f649e9d8bd42f32fe9af909bc5eb28ee8a86643e81"
+    },
+    "firstVerificationStderr": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification.stderr",
+      "bytes": 347,
+      "sha256": "a96f2744d12d274a0b528fb60c5b7ded2ae00415bea89ade41cf99951a204c95"
+    }
+  },
+  "environmentRecovery": {
+    "oldSourceWorktree": "/tmp/mouse65-windows-release",
+    "oldSourceWorktreePresent": false,
+    "recoveredReadOnlyGitLocation": "/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary",
+    "commonGitDirectory": "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+    "immutableObjectsActuallyRead": true,
+    "earlierUnavailableClaimIsHistoricalAndSuperseded": true,
+    "currentMovingBranchHeadRead": false,
+    "foreignWorkingFilesIndexOrRefsWritten": false
+  },
+  "limits": [
+    "Frozen e0fbd757 and original records only, not a moving current source or new execution.",
+    "First complete preflight remains failed. Targeted15/15 cannot establish combined e0fbd757 success.",
+    "Original cloud receipt and first reconnect report remain unchanged historical records; later object recovery closes their source/numeric-parser limits.",
+    "No project tests, native runs, CI, downloads or remote writes were performed."
+  ],
+  "verificationWriteAttempt": {
+    "tool": "apply_patch",
+    "result": "Failed to write derived audit script; left zero-byte own scratch file.",
+    "scriptHadNotExecuted": true,
+    "sourceChanges": false,
+    "recovery": "Direct own-scratch script write; no foreign cleanup.",
+    "firstVerificationAttempt": "Python parse failure from reserved keyword pass in two dict() calls; no Git/project/native command started. Exact original script/record/stderr retained; corrected only to dictionary literal syntax plus this provenance binding."
+  },
+  "testRuns": 0,
+  "nativeRuns": 0,
+  "remoteWrites": 0,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "readiness": "NOT_READY"
+}

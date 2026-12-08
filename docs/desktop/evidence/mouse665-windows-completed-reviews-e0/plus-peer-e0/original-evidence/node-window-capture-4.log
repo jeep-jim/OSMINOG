@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: passive capture brackets one screen acquisition with actual own-window observations and preserves physical crop
+ok 1 - passive capture brackets one screen acquisition with actual own-window observations and preserves physical crop
+  ---
+  duration_ms: 12.720658
+  type: 'test'
+  ...
+# Subtest: foreign owner, overlap, cloaked or changed own client fail before any accepted screenshot
+ok 2 - foreign owner, overlap, cloaked or changed own client fail before any accepted screenshot
+  ---
+  duration_ms: 22.698765
+  type: 'test'
+  ...
+# Subtest: window thumbnails, scaled frames, switched display, lost focus and relaxed deadlines are refused without fallback
+ok 3 - window thumbnails, scaled frames, switched display, lost focus and relaxed deadlines are refused without fallback
+  ---
+  duration_ms: 9.134042
+  type: 'test'
+  ...
+# Subtest: ordinary runtime and missing fixture scope cannot invoke passive screen acquisition
+ok 4 - ordinary runtime and missing fixture scope cannot invoke passive screen acquisition
+  ---
+  duration_ms: 1.040556
+  type: 'test'
+  ...
+# Subtest: installed appearance observer accepts the actual Windows UI reparenting and rejects inherited Mac order
+ok 5 - installed appearance observer accepts the actual Windows UI reparenting and rejects inherited Mac order
+  ---
+  duration_ms: 4.879591
+  type: 'test'
+  ...
+# Subtest: current65 Windows literal fit keeps classic tabs readable with the existing plus as their room boundary
+ok 6 - current65 Windows literal fit keeps classic tabs readable with the existing plus as their room boundary
+  ---
+  duration_ms: 14.9089
+  type: 'test'
+  ...
+# Subtest: current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness
+ok 7 - current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness
+  ---
+  duration_ms: 28.708115
+  type: 'test'
+  ...
+# Subtest: current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample
+ok 8 - current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample
+  ---
+  duration_ms: 31.947404
+  type: 'test'
+  ...
+# Subtest: current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays
+ok 9 - current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays
+  ---
+  duration_ms: 71.427651
+  type: 'test'
+  ...
+# Subtest: current643 square/grid capture includes complete controls with the original rounding and legacy boundaries
+ok 10 - current643 square/grid capture includes complete controls with the original rounding and legacy boundaries
+  ---
+  duration_ms: 20.091016
+  type: 'test'
+  ...
+# Subtest: current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection
+ok 11 - current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection
+  ---
+  duration_ms: 12.851865
+  type: 'test'
+  ...
+# Subtest: current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope
+ok 12 - current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope
+  ---
+  duration_ms: 11.967475
+  type: 'test'
+  ...
+# Subtest: current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks
+ok 13 - current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks
+  ---
+  duration_ms: 7.020121
+  type: 'test'
+  ...
+# Subtest: current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition
+ok 14 - current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition
+  ---
+  duration_ms: 50.814935
+  type: 'test'
+  ...
+# Subtest: current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture
+ok 15 - current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture
+  ---
+  duration_ms: 114.297276
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 631.449846

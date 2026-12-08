@@ -1,0 +1,369 @@
+{
+  "schema": "mouse65-migration-publication-closure/v1",
+  "reviewer": "/root/windows_review",
+  "startedAtUTC": "2026-12-08T10:21:27.565817+00:00",
+  "completedAtUTC": "2026-12-08T10:21:27.795867+00:00",
+  "verdict": "SCOPED_STATIC_CLOSURE_NO_NEW_PUBLISHER_GATE_REQUIRED_AFTER_EXACT_SOURCE_ADOPTION",
+  "publisherSuccessorRequiredForThisExactMigration": false,
+  "concreteMissingGateOrRestrictionFound": false,
+  "migration": {
+    "remoteCommit": "6462f812c29a5ec2dcebe3a6ee95e5c4828ccf76",
+    "localCode": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "localBase": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "paths": 10,
+    "existingClosedRemoteReceipt": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-remote/closure.json",
+    "remoteAPIRefetched": false
+  },
+  "sourceContext": {
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "actualAdoptionAtThisCommit": false,
+    "preimages": 6,
+    "newPathsAbsent": 4,
+    "adoptionPrerequisite": "Integrate all10 exact183f/6462 code/test files into the actual accepted Windows source. Bare b360 and the inactive migration handoff are not final source acceptance anchors.",
+    "orchestrationReviewedAtImmutableB360": true,
+    "liveOwnerProbedOrChanged": false
+  },
+  "preparedAuthorities": {
+    "p4": {
+      "commit": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "tree": "49cf2d6806b7a6c0f3e2e09be9655ffca533a60e",
+      "parent": "e11f1cf797cc559009bb45eab5382a5640eba52b",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    },
+    "r4": {
+      "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "tree": "9ae055306ba97d3588de6d099547e0cc8b8adc9d",
+      "parent": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    },
+    "q4": {
+      "commit": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "tree": "03c037fb831623e547c681406b23ea46a582f3af",
+      "parent": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    },
+    "t4": {
+      "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+      "tree": "95d464a43ce9dbb77fefde837bb3545efeae88fc",
+      "parent": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    }
+  },
+  "preservation": {
+    "commit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+    "tree": "dc88cdf184e53f4cc91d75a3c5ac947c66ac26e5",
+    "parent": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+    "addOnly": true,
+    "verifiedLocalAuthorityFilesAgainstRecordedE77Tree": {
+      "tools/mouse665-windows-publish.py": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-publish.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "d176a32d3c853695a68b13200694f87d270b7e25"
+        },
+        "bytes": 74190,
+        "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+        "blob": "d176a32d3c853695a68b13200694f87d270b7e25"
+      },
+      "tools/mouse665-windows-source-review.py": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.py",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-source-review.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39"
+        },
+        "bytes": 32029,
+        "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343",
+        "blob": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39"
+      },
+      "tools/mouse665-windows-publication-review.py": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-publication-review.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "1de18dfdabfc0e19effa6977996e06de1ea66569"
+        },
+        "bytes": 37832,
+        "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544",
+        "blob": "1de18dfdabfc0e19effa6977996e06de1ea66569"
+      },
+      "verify-mouse665-windows-publisher-proofs.py": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/verify-mouse665-windows-publisher-proofs.py",
+        "E77Entry": {
+          "path": "verify-mouse665-windows-publisher-proofs.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "8119c27e20a9c2600506cd9c7e641373594b2615"
+        },
+        "bytes": 12810,
+        "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a",
+        "blob": "8119c27e20a9c2600506cd9c7e641373594b2615"
+      },
+      ".github/workflows/publish-mouse665-windows.yml": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/publish-mouse665-windows.yml",
+        "E77Entry": {
+          "path": ".github/workflows/publish-mouse665-windows.yml",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "a7cdadde90b1007f3113893735ed864dbb48df82"
+        },
+        "bytes": 9294,
+        "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+        "blob": "a7cdadde90b1007f3113893735ed864dbb48df82"
+      },
+      ".github/workflows/review-mouse665-windows-source.yml": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-source.yml",
+        "E77Entry": {
+          "path": ".github/workflows/review-mouse665-windows-source.yml",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "99f9b57ba8a29e119758d5308637181e457f36c3"
+        },
+        "bytes": 2760,
+        "sha256": "3e692b9f257f745b69c68691e5394ebd487326e1424dcddfcc8cc884ab75bd4e",
+        "blob": "99f9b57ba8a29e119758d5308637181e457f36c3"
+      },
+      ".github/workflows/review-mouse665-windows-publication.yml": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-publication.yml",
+        "E77Entry": {
+          "path": ".github/workflows/review-mouse665-windows-publication.yml",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "376a56179990a5974be1e4e2fc8222f5b47048af"
+        },
+        "bytes": 3529,
+        "sha256": "42278345da2112e8035460578cbca2b49f7f946c68f4e7d463ff14ae3432142b",
+        "blob": "376a56179990a5974be1e4e2fc8222f5b47048af"
+      },
+      "tools/mouse665-windows-pin.json": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-pin.json",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-pin.json",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "ed3aaf28855a9936edf1fd353ba99bfe9fcf1e89"
+        },
+        "bytes": 1931,
+        "sha256": "c253649c2513ac2eedd6d3ae85d077955e4bd87d0c20f9b1551e0552a7ba8789",
+        "blob": "ed3aaf28855a9936edf1fd353ba99bfe9fcf1e89"
+      },
+      "tools/mouse665-windows-source-review.json": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.json",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-source-review.json",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "ba5f4bbcf266ac2f8d6a6a16e9370b9336bb965a"
+        },
+        "bytes": 70,
+        "sha256": "b6e1c865243b57e8ff3a6ffde3b96ed43012a6edaa10c94cdd2a929382300112",
+        "blob": "ba5f4bbcf266ac2f8d6a6a16e9370b9336bb965a"
+      },
+      "tools/mouse665-windows-publication-review.json": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.json",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-publication-review.json",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "82982efbf84e40b69168159034bed669568e541a"
+        },
+        "bytes": 304,
+        "sha256": "a665cceff2a6d5b257d9ff126e387502821472cd00df1b5dcbee4eeffb99911c",
+        "blob": "82982efbf84e40b69168159034bed669568e541a"
+      },
+      "tools/mouse665-windows-macos-prerequisite.json": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-macos-prerequisite.json",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-macos-prerequisite.json",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "98f4ce64fcad9c2b5a9280cb4bef8c9b6b7780a8"
+        },
+        "bytes": 119,
+        "sha256": "e1c770707e3b49d55bfe2701d87355de7dee8b1b3c8ab0e26749b491f748dcd9",
+        "blob": "98f4ce64fcad9c2b5a9280cb4bef8c9b6b7780a8"
+      },
+      "tools/mouse665-windows-final-audit.cjs": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-final-audit.cjs",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "2d6060b55290d902732040564203fa21b7919c0a"
+        },
+        "bytes": 63491,
+        "sha256": "67af7b0e12a0a55cd474dce409a7060bba97093a9b4ec36381d8026ee1c3b032",
+        "blob": "2d6060b55290d902732040564203fa21b7919c0a"
+      },
+      "tools/mouse665-windows-final-report-contract.json": {
+        "localPath": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+        "E77Entry": {
+          "path": "tools/mouse665-windows-final-report-contract.json",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "596f085deaf257a0d3276b551c70617e5d3a1f8d"
+        },
+        "bytes": 36409,
+        "sha256": "6b37b69a0203c8a790974918190e239e87c0a5b2fd7f97603b89f20d0f93e095",
+        "blob": "596f085deaf257a0d3276b551c70617e5d3a1f8d"
+      }
+    },
+    "newRemoteReads": false
+  },
+  "rawRoutes": [
+    {
+      "route": "native Update button",
+      "envelope": "mouse65-native/upgrades/windows56/mouse-637-update-button.json",
+      "old": "mouse65-native/upgrades/windows56/mouse-637-update-button-profile-write.json",
+      "new": "mouse65-native/upgrades/windows56/mouse-637-update-button-profile-read.json",
+      "pairedReader": "mouse665-windows-upgrade-evidence.py:157-181",
+      "pairedRoute": "mouse-637-update-button-profile"
+    },
+    {
+      "route": "NSIS replacement",
+      "envelope": "mouse65-native/upgrades/windows56/mouse-637-upgrade.json",
+      "old": "mouse65-native/upgrades/windows56/mouse-637-upgrade-write.json",
+      "new": "mouse65-native/upgrades/windows56/mouse-637-upgrade-read.json",
+      "pairedReader": "mouse665-windows-upgrade-evidence.py:157-181",
+      "pairedRoute": "mouse-637-upgrade"
+    },
+    {
+      "route": "signed account/v1-vault replacement",
+      "envelope": "mouse65-native/upgrades/account56/account-upgrade-acceptance.json",
+      "old": "mouse65-native/upgrades/account56/account-upgrade56.json",
+      "new": "mouse65-native/upgrades/account56/account-upgrade65.json",
+      "pairedReader": "mouse665-windows-account-upgrade-evidence.py:239,243-280",
+      "pairedRoute": "signed-account"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "result": "REQUIRED_AFTER_SOURCE_INTEGRATION",
+      "fact": "The unchanged current native runner invokes both profile upgrade mechanisms and signed account migration unconditionally. Both profile mechanisms route through U.probe and the current source tools/mouse665-windows-profile-upgrade.cjs; the signed driver is launched from the exact source tree.",
+      "references": [
+        "source b360: tools/mouse665-windows-native.py:294-302,329-345",
+        "source b360: tools/mouse665-windows-update-button.py:25-28,127-128",
+        "source b360: tools/mouse656-update-button.py:385-401",
+        "source b360: tools/mouse665-windows-upgrade.py:161-188,204-209",
+        "source b360: tools/mouse665-windows-account-upgrade.py:97-110,223-262"
+      ]
+    },
+    {
+      "id": "F2",
+      "result": "FAIL_CLOSED",
+      "fact": "The migrated profile reader first verifies original nested process/report/log hashes and then unconditionally verifies appearanceMigration for both Update and replacement envelopes. The signed reader unconditionally verifies the same pair after its existing identity/vault/room/network gates. Missing, wrong-type, wrong-version or incomplete ledgers cannot pass these reader functions.",
+      "references": [
+        "candidate183f: tools/mouse665-windows-upgrade-evidence.py:157-198",
+        "candidate183f: tools/mouse665-windows-account-upgrade-evidence.py:239-258",
+        "candidate183f: tools/mouse665-windows-appearance-upgrade-evidence.py:58-81"
+      ]
+    },
+    {
+      "id": "F3",
+      "result": "COLD_RESTORE_AND_FIRST_EDIT_BOUND",
+      "fact": "Each existing old/new raw report gains appearanceMigration in place. The new helper binds installed56 seed/saved legacy values to cold65 renderer/model/native canonical/cache values before mutation, then binds the deliberate first dark edit and unchanged final saved values. The signed cold read precedes closeAvatar; its first edit follows prior account/vault/document/room checks. This is installed storage/API migration, not a User32 input claim.",
+      "references": [
+        "candidate183f: tools/mouse665-windows-appearance-upgrade.cjs:23-80",
+        "candidate183f: tools/mouse665-windows-profile-upgrade.cjs:230-259",
+        "candidate183f: tools/mouse665-windows-account-upgrade.cjs:137-175"
+      ]
+    },
+    {
+      "id": "F4",
+      "result": "NEW_HELPERS_SOURCE_BOUND",
+      "fact": "C.source_paths selects all tracked tools and desktop paths. Once the10 files are committed into the accepted source, both new helpers, fixture and regression are included automatically in the full native sourceFiles/candidate fingerprint. The signed-specific SOURCES list also explicitly includes the helpers/fixture/test and appearance runtime. The JS helper is source tooling run by Node outside app.asar; it does not need a new package-runtime allowlist entry.",
+      "references": [
+        "source b360: tools/mouse665-windows-common.py:175-188",
+        "source b360: tools/mouse665-windows-native.py:204-210,283-285",
+        "source b360: tools/mouse665-windows-verify.py:20-75",
+        "candidate183f: tools/mouse665-windows-account-upgrade-evidence.py:18-38,72-73,246"
+      ]
+    },
+    {
+      "id": "F5",
+      "result": "SOURCE_AND_FRESH_PUBLICATION_REPLAY",
+      "fact": "P4 imports native and upgrade readers from the exact accepted source checkout. It independently checks both original Windows runner proofs and invokes the same readers on a fresh publisher installation. The publisher workflow checks out the full pinned source and runs that source native.py; Q4 invokes the frozen wrapper, which again calls source-owned native/profile/signed readers.",
+      "references": [
+        "P4: publish.py:593-655,688-701,880-906,975-987",
+        "prepared publish workflow:60-74,97-138",
+        "Q4: publication-review.py:420-433",
+        "R4 wrapper:150-165,193-198"
+      ]
+    },
+    {
+      "id": "F6",
+      "result": "ORIGINAL_BYTES_EXPORTED_AND_BOUND",
+      "fact": "P4 restores all pinned ZIP members byte-for-byte and verifies the complete member map. R4 and Q4 export every JSON beneath upgrades/windows56 and upgrades/account56, including the six existing process reports containing the new ledgers. T4 likewise selects every JSON beneath both roots, compares full profile values to their hashed envelopes and retains full signed report objects; it does not strip or whitelist appearance fields.",
+      "references": [
+        "P4: publish.py:220-239,320-348,929-935",
+        "R4: source-review.py:297-319,329-345",
+        "Q4: publication-review.py:244-262,265-292,513-520",
+        "T4: final-audit.cjs:157-167,245-289,334-361"
+      ]
+    },
+    {
+      "id": "F7",
+      "result": "NO_MIGRATION_SPECIFIC_PUBLISHER_SUCCESSOR_REQUIRED",
+      "fact": "This10-path package adds source code/test dependencies and nested fields in already required original JSON reports. It adds no new raw artifact filename or publisher schema version. The existing dynamic reader, exact restoration, source inventory, export and final byte bindings cover it after actual source integration. No new P5 gate/restriction was established in this bounded trace. This conclusion is independent of the earlier owner-temperature proof closure."
+    }
+  ],
+  "sourceInventory": {
+    "fullTrackedToolsSelector": true,
+    "all10PathsCoveredAfterIntegration": true,
+    "signedExplicitNewDependencies": [
+      "tools/mouse665-windows-appearance-upgrade.cjs",
+      "tools/mouse665-windows-appearance-upgrade-evidence.py",
+      "tools/test_mouse665_windows_appearance_upgrade.py",
+      "tools/fixtures/mouse665-windows-appearance56.json",
+      "desktop/mouse/appearance.js"
+    ],
+    "existingMandatoryPythonGlobCoversAll3MigrationTestFiles": true
+  },
+  "limits": [
+    "This is code/identity tracing, not execution of actual56/65 migration or publisher/source acceptance.",
+    "No test suite, native process, archive download/extraction, original-log fetch, API mutation or owner worktree/ref write occurred.",
+    "The dynamic semantic authority is the exact accepted source reader. T4 binds its original values and hashes; it does not independently replay appearance migration semantics.",
+    "Any final source must include this package and pass whole source/native runs, current Mac prerequisite, fresh publisher repetition and independent public verification. No earlier output is retroactively accepted.",
+    "Existing per-file/archive/export limits remain unchanged; future real outputs must still satisfy them. No actual future output-size or native success claim is made.",
+    "Current prepared specifications remain NULL/NOT_READY. No P5, READY pins, release or activation was created."
+  ],
+  "allReadInputsStableBeforeAfter": true,
+  "testsExecuted": false,
+  "actualNativeAcceptance": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY",
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/source-excerpts.json",
+      "bytes": 142419,
+      "sha256": "8b1b984dc4912d53db127babf650d087471ce63b91ef8fd7e4e454cb67072540",
+      "blob": "0f8f0899716d5471b6999512e641a08a0ed64aea"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/input-inventory.json",
+      "bytes": 16983,
+      "sha256": "d3c8fe942ec7ee14d411220ee299905c5744539442845ed353dbafd2634b2b02",
+      "blob": "8792caf2d481e542e10411c2216530a1d97ec2e8"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/combined-adoption-snapshot.json",
+      "bytes": 4479,
+      "sha256": "1e6cd9f933bab42a86421d894fd5b78ff56cbf9564111ed85fa474b07d9ff906",
+      "blob": "06e9c2e67be2a76039e070d73461b6f01e797cac"
+    }
+  ]
+}

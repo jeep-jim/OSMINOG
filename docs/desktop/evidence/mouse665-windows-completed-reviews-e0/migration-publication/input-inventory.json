@@ -1,0 +1,410 @@
+[
+  {
+    "kind": "existing-local",
+    "role": "previously-closed-full-remote-migration-readbacks",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-remote/closure.json",
+    "bytes": 29191,
+    "sha256": "7b469d438fa32cf47d645c2db0776b031f7fe4215dc1a10c8f6d739e91a87ede",
+    "blob": "0a416335661d85cce66717c1638df873aa355f2b"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/fixtures/mouse665-windows-appearance56.json",
+    "bytes": 42797,
+    "sha256": "4c55744fca51640f0087b6ccd0dfa1cf2835ff0526061d72d28731870cc09389",
+    "blob": "c3cf995278b9953fdc3d7bc5a96a384acaea8a6c"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+    "bytes": 27716,
+    "sha256": "82e93b67e43e81e6cfd9d1e5c56f8270bcbe612c48a68959971a79edd77abb3e",
+    "blob": "56cba1c8443eaf0fe03ce00a5c1dda0d8caa322b"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+    "bytes": 27007,
+    "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+    "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+    "bytes": 27007,
+    "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+    "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/mouse665-windows-account-upgrade.cjs",
+    "bytes": 29965,
+    "sha256": "a95a214d8b491965e27f4b911d4009be0d2d43b3cd91e78d655d936f9a1c27f3",
+    "blob": "752ac0e184950bfeb37d4454ceecdc3955606eec"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "path": "tools/mouse665-windows-account-upgrade.cjs",
+    "bytes": 28936,
+    "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+    "blob": "2fdc553f7ea1192e923dc6fdc419c286a1aba881"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-account-upgrade.cjs",
+    "bytes": 28936,
+    "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+    "blob": "2fdc553f7ea1192e923dc6fdc419c286a1aba881"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/mouse665-windows-appearance-upgrade-evidence.py",
+    "bytes": 4423,
+    "sha256": "ef1695ab80341c2c056d1a2f7bf228363c5cb95167da395dc49bcd60d5658204",
+    "blob": "b600a079d957f875fcdc456c874d53040afe82d6"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/mouse665-windows-appearance-upgrade.cjs",
+    "bytes": 7257,
+    "sha256": "8cf083c4f6062f7283c5a2feabacf94523c6d01bb27b1e974a0f054356e4698f",
+    "blob": "06c1018ab1fdf917de7f2a251e0b107e3fa37984"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/mouse665-windows-profile-upgrade.cjs",
+    "bytes": 29819,
+    "sha256": "383550b21ba3344eacf68c5da8705fe514aebbf2dbf05d5b596d3e919c6ee76d",
+    "blob": "98bc5c3bd1528327f328d132c759c298293a664c"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "path": "tools/mouse665-windows-profile-upgrade.cjs",
+    "bytes": 29138,
+    "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+    "blob": "da69529ad4e555ef291cd3a66cd0499a386be29f"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-profile-upgrade.cjs",
+    "bytes": 29138,
+    "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+    "blob": "da69529ad4e555ef291cd3a66cd0499a386be29f"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/mouse665-windows-upgrade-evidence.py",
+    "bytes": 12639,
+    "sha256": "805c6c7d79c21f6ce2d77093cd98acca62a0c630fc3431ce24c4462e3fb1c3f0",
+    "blob": "53aa982599522e955c4920254e802afde0d2b122"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "path": "tools/mouse665-windows-upgrade-evidence.py",
+    "bytes": 11689,
+    "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+    "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-upgrade-evidence.py",
+    "bytes": 11689,
+    "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+    "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/test_mouse665_windows_account_upgrade.py",
+    "bytes": 26446,
+    "sha256": "7f31b6af6f978367d6a4f00090a941b633565b234d33ebcd826167ee619b606e",
+    "blob": "f79e9358e9fdb885bc8a4abe9efc02e286140302"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "path": "tools/test_mouse665_windows_account_upgrade.py",
+    "bytes": 26117,
+    "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+    "blob": "c06047260a442b64ad39192e90d81cc0318c288a"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/test_mouse665_windows_account_upgrade.py",
+    "bytes": 26117,
+    "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+    "blob": "c06047260a442b64ad39192e90d81cc0318c288a"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/test_mouse665_windows_appearance_upgrade.py",
+    "bytes": 21759,
+    "sha256": "d9101ed74f23411bb73236f4f752264c9969ad7ec595d7e4efb63bcd6d0c6d83",
+    "blob": "9f7ce8c32d3fe2af6adbd43e2fb905c2b3435d3b"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "183f27340d763a5cf7f05f38fa2fee970609d036",
+    "path": "tools/test_mouse665_windows_upgrade.py",
+    "bytes": 55310,
+    "sha256": "fa4330f4e268837be9661342b14af81866a1a0932362768caf433b02809fffda",
+    "blob": "5df45fcee8caff344bf7300736df0a616562c7be"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+    "path": "tools/test_mouse665_windows_upgrade.py",
+    "bytes": 54491,
+    "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+    "blob": "a80620d4524d98b6b6646d927911de2711e5105d"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/test_mouse665_windows_upgrade.py",
+    "bytes": 54491,
+    "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+    "blob": "a80620d4524d98b6b6646d927911de2711e5105d"
+  },
+  {
+    "kind": "existing-local",
+    "role": "previously-closed-p4-full-remote-readbacks",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/remote/closed-receipt.json",
+    "bytes": 5283,
+    "sha256": "f3101ca9ad75d42f9e871b8f9709633897ef6e09f6908810704e4bbb5b1ff6c4",
+    "blob": "d479c7bb83080e2c30a1362298679284d14a76bd"
+  },
+  {
+    "kind": "existing-local",
+    "role": "previously-closed-r4-full-remote-readbacks",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/remote/closed-receipt.json",
+    "bytes": 6729,
+    "sha256": "21cf50ff877fbf884c0a826c685b8e567952c941525a851ccd950ce16de88b47",
+    "blob": "59154a2c529442ead6e3dd0cc1127e11128be36d"
+  },
+  {
+    "kind": "existing-local",
+    "role": "previously-closed-q4-full-remote-readbacks",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/remote/closed-receipt.json",
+    "bytes": 6545,
+    "sha256": "ead72a13a8fa2ae99ec2606d85ec61e8a886506280e54a8a505089bee591a685",
+    "blob": "6de337a4e78b1dbf5a333d7c9b039b9d5b1b4549"
+  },
+  {
+    "kind": "existing-local",
+    "role": "previously-closed-t4-full-remote-readbacks",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/remote/closed-receipt.json",
+    "bytes": 7895,
+    "sha256": "f1d6894a1d70c0d0d2e5a66c88a9ef27cf59d67ceffbc5b2f87a5695bf346356",
+    "blob": "12b6571d8aa2c3f1f64cb26845b095a88cfb0c94"
+  },
+  {
+    "kind": "existing-local",
+    "role": "previously-closed-E77-full-remote-readbacks",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-preservation-77/remote/closed-receipt.json",
+    "bytes": 39474,
+    "sha256": "ab3457bc569a636d7f6e56d4b2e512c50f770b31e25778c5ead2499d304c2542",
+    "blob": "78a53eb9bb8930fa91122da9fc4dbda980331ff4"
+  },
+  {
+    "kind": "existing-local",
+    "role": "closed-E77-tree-inventory",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-preservation-77/snapshot/candidate-tree-inventory.json",
+    "bytes": 949037,
+    "sha256": "9351be1da3d2c7c8831bdbddc55257195950d918a2515509fcddef92dfadf5b8",
+    "blob": "d1df4e2519a92f2e96a38a77455f719adfd92401"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+    "bytes": 74190,
+    "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+    "blob": "d176a32d3c853695a68b13200694f87d270b7e25"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.py",
+    "bytes": 32029,
+    "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343",
+    "blob": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+    "bytes": 37832,
+    "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544",
+    "blob": "1de18dfdabfc0e19effa6977996e06de1ea66569"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/verify-mouse665-windows-publisher-proofs.py",
+    "bytes": 12810,
+    "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a",
+    "blob": "8119c27e20a9c2600506cd9c7e641373594b2615"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/publish-mouse665-windows.yml",
+    "bytes": 9294,
+    "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+    "blob": "a7cdadde90b1007f3113893735ed864dbb48df82"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-source.yml",
+    "bytes": 2760,
+    "sha256": "3e692b9f257f745b69c68691e5394ebd487326e1424dcddfcc8cc884ab75bd4e",
+    "blob": "99f9b57ba8a29e119758d5308637181e457f36c3"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-publication.yml",
+    "bytes": 3529,
+    "sha256": "42278345da2112e8035460578cbca2b49f7f946c68f4e7d463ff14ae3432142b",
+    "blob": "376a56179990a5974be1e4e2fc8222f5b47048af"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-pin.json",
+    "bytes": 1931,
+    "sha256": "c253649c2513ac2eedd6d3ae85d077955e4bd87d0c20f9b1551e0552a7ba8789",
+    "blob": "ed3aaf28855a9936edf1fd353ba99bfe9fcf1e89"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.json",
+    "bytes": 70,
+    "sha256": "b6e1c865243b57e8ff3a6ffde3b96ed43012a6edaa10c94cdd2a929382300112",
+    "blob": "ba5f4bbcf266ac2f8d6a6a16e9370b9336bb965a"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.json",
+    "bytes": 304,
+    "sha256": "a665cceff2a6d5b257d9ff126e387502821472cd00df1b5dcbee4eeffb99911c",
+    "blob": "82982efbf84e40b69168159034bed669568e541a"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-macos-prerequisite.json",
+    "bytes": 119,
+    "sha256": "e1c770707e3b49d55bfe2701d87355de7dee8b1b3c8ab0e26749b491f748dcd9",
+    "blob": "98f4ce64fcad9c2b5a9280cb4bef8c9b6b7780a8"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+    "bytes": 63491,
+    "sha256": "67af7b0e12a0a55cd474dce409a7060bba97093a9b4ec36381d8026ee1c3b032",
+    "blob": "2d6060b55290d902732040564203fa21b7919c0a"
+  },
+  {
+    "kind": "existing-local",
+    "role": "exact-prepared-authority-file",
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+    "bytes": 36409,
+    "sha256": "6b37b69a0203c8a790974918190e239e87c0a5b2fd7f97603b89f20d0f93e095",
+    "blob": "596f085deaf257a0d3276b551c70617e5d3a1f8d"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-common.py",
+    "bytes": 20305,
+    "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+    "blob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-native.py",
+    "bytes": 28628,
+    "sha256": "650c1700eb3970243630aa7ad91624e45306682c48e36febc8e1a89e3a998131",
+    "blob": "3cc82ee7743e088b914471ccddc93fd4e8c84db7"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-verify.py",
+    "bytes": 7233,
+    "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460",
+    "blob": "a831384d24682b85c06f9c028d58442a0e912482"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-upgrade.py",
+    "bytes": 13808,
+    "sha256": "aea8e697d0b3293524198544e2ee4fd76064698915ebb70475f49f68c4a79d7e",
+    "blob": "03094f255bf3143a569f28952e231e1bbdacc4b9"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-update-button.py",
+    "bytes": 7353,
+    "sha256": "6c9687a21eb916ddb2d77773d178c46bb1dbbd9234bbb385e08007876b763a4c",
+    "blob": "a3bf1e17aa24ef5cf382b91e38bc34301f965d39"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse656-update-button.py",
+    "bytes": 27346,
+    "sha256": "57bf465c0b3dd1a5d327927f7805d4b4621e6ad236e476da75fb564ceef7aac7",
+    "blob": "fcf7799f2e30832855b2e9bc187eb9e1af1373af"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse656-upgrade-evidence.py",
+    "bytes": 10604,
+    "sha256": "f6b45fe0f0967fcdf2da173f6afcd562c161e113c6a7042d6f84768d6b88571e",
+    "blob": "456a571ee9525d85d657de95cc7345c2338abbe6"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": "tools/mouse665-windows-account-upgrade.py",
+    "bytes": 17626,
+    "sha256": "278f1ea86c4ccf3949478b351c60dc834f365e99b87365e65f7370b767facf15",
+    "blob": "f46941ddb2170940a5e1bac62ef3e9b4dcfbca22"
+  },
+  {
+    "kind": "immutable-source",
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "bytes": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+    "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+  }
+]

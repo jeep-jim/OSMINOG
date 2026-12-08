@@ -1,0 +1,393 @@
+✔ native tab oracle independently reserves the grip before or after the strip (2.142877ms)
+✔ no trailing control means no extra leading gap and left controls remain reserved (0.284058ms)
+✔ an undersized strip moves its trailing controls too but cannot shrink its expected interval (1.111734ms)
+✔ hidden in-flow grip still consumes space while overlays and display-none controls do not (0.22603ms)
+✔ the oracle retains maximum tab width and rejects an incorrect density (0.7305ms)
+✔ the serialized installed measurement uses only renderer geometry and its report is uploaded (10.75104ms)
+✔ actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request (21.624245ms)
+✔ single-window headers keep all 13 or 100 live tabs with placed windows first around the existing new-tab boundary (178.550795ms)
+✔ single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab (0.368745ms)
+✔ actual header renderer retains the existing + and places it between room and outside tabs (19.398442ms)
+✔ moving only a newly created tab to the boundary preserves existing order, side tabs and live objects (0.466002ms)
+✔ Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it (174.123372ms)
+✔ automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged (0.352631ms)
+✔ actual fitter reveals each side of the sticky + and notices reordered active tabs without resetting manual scroll (4.008477ms)
+✔ saved tab order uses live IDs and appends new tabs without duplication (70.317424ms)
+✔ pane drop exchanges occupied or empty slots without altering original layout (0.457669ms)
+✔ tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls (1.260678ms)
+✔ chrome-only changes preserve capture, wallet, privacy and fixed Dock controls (4.683703ms)
+✔ history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload (0.481255ms)
+✔ normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers (0.459332ms)
+✔ native screenshot requests the complete display including system menu and desktop without changing permission policy (1.126307ms)
+✔ transition fixture waits for real native band pixels while visible and retains its original restore state (17.170728ms)
+✔ correct DOM marker cannot bless a stale native frame and bounded preparation restores the fixture (53.809288ms)
+✔ a painted fixed band cannot conceal stale scroll pixels in transition preparation (119.510144ms)
+✔ transition preparation rejects hidden pages and identity or viewport changes during readback (29.495478ms)
+✔ annotation selection is last-painted first, movement immutable and preserves all style points (2.748038ms)
+✔ editor defaults green and has reversible select/move, keyboard, and toggleable bounded palette (48.766609ms)
+✔ page zoom is persisted, isolated from origin defaults, and affects existing and future pages (0.806124ms)
+✔ native image transfer rejects local paths, credentials, malformed data and foreign/hidden frames (0.459932ms)
+✔ image drag keeps its gesture guards and the browser task API reports only scoped progress (7.609093ms)
+✔ status notification lives outside footer and expires without resetting on repeated same error (1.144944ms)
+✔ ordinary desktop selection uses live views without decoding or holding surfaces and always restores input (11.710705ms)
+✔ owner final top plus and centered bottom burrow keep distinct actions (27.474244ms)
+✔ ordinary switching waits for one native acknowledgement without a fixed animation or per-frame layout calls (110.520717ms)
+✔ ordinary desktop selection waits for two actual presentation frames before releasing input (4.50235ms)
+✔ a missing live presentation times out without creating surfaces and restores the input state (1.339938ms)
+✔ each desktop frame retains its own fullscreen body selectors when the target changes from AI to a pane (2.585102ms)
+✔ pending desktop players ignore stale document time and align only to the actual outgoing start (8.463515ms)
+✔ desktop players already sharing an actual browser start need no timestamp assignment (1.563735ms)
+✔ cancelling desktop players while browser play is pending settles ready and finished safely (18.484547ms)
+✔ Nora controls cancel global backdrop effects in the loaded CSS without restyling other controls (37.014521ms)
+✔ Nora captures the visible classic page without changing the saved grid or capturing hidden AI pages (12.808148ms)
+✔ fractional panes use the exact captured native endpoints when Nora opens (4.40267ms)
+✔ a capture rounded by width instead of native endpoints is rejected before Nora takes a hold (1.57403ms)
+✔ a subpixel layout change crossing a native endpoint rejects the captured Nora background (1.491706ms)
+✔ a fractional layout change within the same native endpoints preserves the valid capture (1.228931ms)
+✔ popover decodes exact-size surfaces before holding native input and retains them until native restoration (2.485313ms)
+✔ decoded snapshots leave native pages visible until actual readback acknowledges the same packet (1.795945ms)
+✔ unpainted or cancelled readback cannot hide native pages or revive a released hold (2.212171ms)
+✔ closing during capture rejects late pixels without hiding native pages afterwards (0.997152ms)
+✔ a Nora backdrop preserves rounded page corners and replaces the desk without releasing its native hold (1.421541ms)
+✔ a borrowed backdrop refuses another hold, desk or stale page geometry (1.340789ms)
+✔ a progress pill below the header preserves the page bottom corners in the Nora snapshot (1.698648ms)
+✔ AI chat and preview snapshots use native corner geometry even outside a main pane (2.859236ms)
+✔ closing Nora during an incoming image decode cannot resurrect a stale backdrop (1.685318ms)
+✔ closing while begin is in flight releases exactly the owned hold (4.981692ms)
+✔ incomplete or untrusted image data never hides native pages or reaches the DOM (2.146152ms)
+✔ a changed viewport rejects its old background before acquiring a hold (1.036091ms)
+✔ failed native restoration still releases the owned hold and pixel references (1.037202ms)
+✔ a stale begin is rejected and its prepared surfaces are removed (1.080677ms)
+✔ a new popup waits for the previous native restore before capturing again (1.188329ms)
+✔ CI backdrop diagnostics distinguish bounded capture and hold phases without retaining pixels or mutable state (1.919211ms)
+✔ CI backdrop records the original bounded error while ordinary mode performs no diagnostic clock reads (1.954964ms)
+✔ Nora keeps its modal gate while the zoom chooser preserves live native pages (1.253537ms)
+✖ platforms without transparent shell composition retain their existing viewport reservation (3.069973ms)
+✖ quick panels preserve actual Mac WebContentsView identity and viewport in single and split layouts (0.912374ms)
+✖ a late native layout ACK cannot raise a quick panel after outside dismissal (0.784812ms)
+✖ the address list reserves the actual native viewport below itself and restores the same live pages (0.868278ms)
+✔ native layout has a bounded fallback and coalesces a burst while RAF is stalled (117.759598ms)
+✔ new placement at zero in/eight outside fills only the new tab and is pure (4.367337ms)
+✔ automatic placement grows one through twelve and the thirteenth stays outside (57.461674ms)
+✔ split uses the largest actual unpinned leaf, not the current tiny classic selection (9.585926ms)
+✔ an empty twelfth pane fills without another split; an empty pin stays empty (31.259966ms)
+✔ automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions (72.977699ms)
+✔ ordinary + from classic or grid fills the room and shows only the new classic tab (96.68452ms)
+✔ retained641 follows actual new-tab placement and rejects its historical unchanged-grid assertion (152.606985ms)
+✔ new tabs sit beside the room boundary on either side, including late outside replies (5.183206ms)
+✔ rapid + requests all create/place their tab even when responses finish out of order (3.089402ms)
+✔ a later view change prevents stale focus but does not lose a newly created room placement (1.738988ms)
+✔ room and snapshot changes refuse stale placement without touching another room (1.297604ms)
+✔ explicit pane replacement and explicit classic p0 keep their previous semantics (4.339025ms)
+✔ delayed renderer host replies preserve creation-room ownership and real captured reply order (44.073101ms)
+✔ capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (16.492086ms)
+✔ capacity cleanup refuses original IDs and a changed room or profile before closing anything (10.977361ms)
+✔ capacity cleanup rejects an acknowledged close that leaves its logical start tab present (2.19843ms)
+✔ exit receipt flushes the actual file before rename without opening a Windows directory (27.919666ms)
+✔ owner startup distinguishes a new installation, signed restart and explicit logout guest (2.32479ms)
+✔ actual Windows owner checks cold temperatures before vault UI and seals only after live temperature verification (5.875458ms)
+✔ Windows65 native commands preserve User32 driver and translate SELECT_ALL to Control+A (1.653551ms)
+✔ Windows65 wheel passes one physical coordinate conversion and requires every actual owner observation (4.923995ms)
+✔ current65 owner/fullscreen entries reach passive HWND-bound capture without a renamed legacy flag (205.84251ms)
+✔ Windows65 capture still rejects foreign, hidden, overlapped and unowned input before any pixels (20.311468ms)
+✔ Windows65 Nora capture uses the actual modal heading and preserves its strict screen comparison (504.947096ms)
+✔ Windows shortcut posts literal Ctrl+T once and observes the ordinary menu even without renderer keydown (3.955096ms)
+✔ one posted shortcut waits for its asynchronous menu delivery without another input or command (0.927056ms)
+✔ native refusal, missing menu, a foreign action or duplicate menu cannot pass and always detach observers (4.002628ms)
+✔ actual production placement fills the new tab, grows to twelve, and retains the thirteenth outside (196.378263ms)
+✔ the producer rejects the legacy outside auto-fill and any changes to pinned content or its geometry (2.668228ms)
+✔ Windows capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (15.650078ms)
+✔ Windows capacity cleanup refuses original IDs and a changed room or profile before closing anything (7.622479ms)
+✔ Windows capacity cleanup rejects an acknowledged close that leaves its logical start tab present (1.758478ms)
+✔ retained641 literal collectors include the real internal start owner and preserve every other room (256.882097ms)
+✔ retained641 logical membership refuses mixed ownership, duplicate IDs and incomplete active-room snapshots (9.730413ms)
+✔ retained641 native observation spans every room and permits only completion of the same already-running page (5.972775ms)
+✔ retained641 all-map object, epoch, error, URL and ownership refusals include an inactive native page (198.993531ms)
+✔ retained641 exact old collector misses same-ID native replacement while the installed guard preserves failed observations (4.204372ms)
+✔ retained641 pending ledger is attached even when an actual native getter refuses the first snapshot (2.234756ms)
+✔ retained641 stores the actual returned scene before unchanged return assertions can refuse it (2.887217ms)
+✔ passive capture brackets one screen acquisition with actual own-window observations and preserves physical crop (6.44782ms)
+✔ foreign owner, overlap, cloaked or changed own client fail before any accepted screenshot (260.470731ms)
+✔ window thumbnails, scaled frames, switched display, lost focus and relaxed deadlines are refused without fallback (12.836771ms)
+✔ ordinary runtime and missing fixture scope cannot invoke passive screen acquisition (2.542629ms)
+✔ installed appearance observer accepts the actual Windows UI reparenting and rejects inherited Mac order (4.749317ms)
+✔ current65 Windows literal fit keeps classic tabs readable with the existing plus as their room boundary (135.385006ms)
+✖ current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness (3.105968ms)
+✖ current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample (1.292165ms)
+✖ current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays (1.464115ms)
+✖ current643 square/grid capture includes complete controls with the original rounding and legacy boundaries (1.349322ms)
+✖ current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection (2.252282ms)
+✖ current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope (1.333228ms)
+✖ current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks (1.497625ms)
+✖ current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition (2.951575ms)
+✖ current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture (1.931919ms)
+✔ arms before action; rejects endpoints and encodes only the selected actual frame at its native scale (15.925062ms)
+✔ pixel selector failure always unsubscribes and never encodes (10.205178ms)
+✔ cancel and destroyed window end the subscription exactly once (72.708554ms)
+✔ bounded callback budget rejects without keeping image buffers (0.376267ms)
+✔ timeout unsubscribes without requiring another presentation event (35.117905ms)
+✔ async selectors are rejected instead of accepting a pending Promise as a frame (5.153781ms)
+✔ invalid scales and bitmap sizes fail before selecting or encoding (43.876195ms)
+✔ ready waits for a valid framebuffer while selection continues on the same subscription (0.481745ms)
+✔ ready and result reject together when timeout, cancel or destruction precedes the first framebuffer (5.840646ms)
+✔ a malformed first framebuffer or throwing selector never signals readiness (0.533313ms)
+✔ restored page readiness requires actual current-size presentations from every selected view (0.912625ms)
+✔ restored page observation fails and releases every subscription when a page changes (0.342887ms)
+✔ restored page observation rechecks an earlier completed page after all frames arrive (0.619523ms)
+✔ missing restored presentations time out without substituting a timer or a fabricated frame (1.49395ms)
+✔ restored observation validates unique identities, positive dimensions and a live ownership check before subscribing (0.536688ms)
+✔ restored presentation cannot be accepted after a synchronous callback outlives the common deadline (10.673194ms)
+✔ reduced native close waits for the recorder RAF, not only the already-open state (0.430729ms)
+✔ an open frame already retained by the recorder is reused without another native action or sample (0.098929ms)
+✔ missing reduced-motion RAF evidence times out without allowing close or changing the recording (2.361877ms)
+✔ the exact open-frame gate serializes into the recorder renderer without module closures (31.759408ms)
+✔ native corner proof crops the real display origin from the first failed Mac geometry (106.726072ms)
+✔ fractional scale and a negative display origin retain exact source pixels without resizing (1.278205ms)
+✔ native corner proof rejects off-display windows and invalid capture dimensions (1.942816ms)
+✔ native corner proof derives expected RGB from the current computed theme variable (2.011039ms)
+✔ native corner readiness waits for both the painted marker and the current theme mask (1.212506ms)
+✔ the theme probe measures the existing opaque toolbar button interior and verifies every hit point (0.662698ms)
+✔ the theme probe rejects clipped, translucent, gradient or covered shell chrome (0.828107ms)
+✔ settings blur measures the existing unblurred heading foreground in its actual text bounds (1.379177ms)
+✔ a settings foreground witness compares the whole heading and rejects missing or stale glyphs (29.206799ms)
+✔ custom darwin header alpha selects the existing opaque active tab without changing paint (2.260403ms)
+✔ custom win32 header alpha selects the existing opaque active tab without changing paint (1.755454ms)
+✔ custom-header fallback rejects default surfaces and the retained Linux path (0.428605ms)
+✔ custom darwin header fallback rejects a translucent, covered, clipped or missing active tab (0.429727ms)
+✔ custom win32 header fallback rejects a translucent, covered, clipped or missing active tab (0.147031ms)
+✔ recorded run120 pixels distinguish a current opaque button from the Dock-composited footer (2.035295ms)
+✔ static native UI requires current-theme display pixels and both actual owning pills (3.056243ms)
+✔ recorded source8 Nora closing thumbnail is rejected before the actual settled foreground is accepted (2.664633ms)
+✔ an old shell readback cannot bless an equally old native theme or a missing pill (0.806024ms)
+✔ same-theme stale scroll or text position fails static shell/native pixel agreement (0.800135ms)
+✔ static pixel comparison preserves fractional source-plane mapping without resizing (2.798304ms)
+✔ darwin default static bitmap readback keeps capturePage and its physical BGRA scale (0.623169ms)
+✔ win32 default static bitmap readback keeps capturePage and its physical BGRA scale (0.221974ms)
+✔ Windows native shell readback rejects a different WebContents before native capture (0.156836ms)
+✔ fresh native selection accepts a matching first acquisition without a forced discard (0.899975ms)
+✔ fresh native selection rejects wrong theme and absent p2, then returns the exact qualifying frame (1.014648ms)
+✔ native acquisition budget fails with rejected-pixel evidence rather than accepting the last frame (0.692163ms)
+✔ a stalled native acquisition has a real deadline and never starts another capture (6.4741ms)
+✔ a stability barrier that resolves after the deadline cannot start readback, capture or selection (16.889103ms)
+✔ synchronous pixel selection cannot accept after the deadline while its timer is blocked (15.892242ms)
+✔ changed live UI and asynchronous selectors never certify a native frame (0.631941ms)
+ℹ tests 173
+ℹ suites 0
+ℹ pass 160
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1089.229009
+
+✖ failing tests:
+
+test at mouse-floating-overlay.test.cjs:193:1
+✖ platforms without transparent shell composition retain their existing viewport reservation (3.069973ms)
+  ReferenceError [Error]: htmlFullscreen is not defined
+      at Object.layoutNow (evalmachine.<anonymous>:5:3)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-floating-overlay.test.cjs:195:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at mouse-floating-overlay.test.cjs:208:1
+✖ quick panels preserve actual Mac WebContentsView identity and viewport in single and split layouts (0.912374ms)
+  ReferenceError [Error]: htmlFullscreen is not defined
+      at Object.layoutNow (evalmachine.<anonymous>:5:3)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-floating-overlay.test.cjs:211:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at mouse-floating-overlay.test.cjs:222:1
+✖ a late native layout ACK cannot raise a quick panel after outside dismissal (0.784812ms)
+  ReferenceError [Error]: htmlFullscreen is not defined
+      at Object.layoutNow (evalmachine.<anonymous>:5:3)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-floating-overlay.test.cjs:223:64)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at mouse-floating-overlay.test.cjs:231:1
+✖ the address list reserves the actual native viewport below itself and restores the same live pages (0.868278ms)
+  ReferenceError [Error]: htmlFullscreen is not defined
+      at Object.layoutNow (evalmachine.<anonymous>:5:3)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-floating-overlay.test.cjs:233:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at mouse-665-windows-window-capture.test.cjs:127:1
+✖ current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness (3.105968ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:128:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:137:1
+✖ current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample (1.292165ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:138:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:148:1
+✖ current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays (1.464115ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:149:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:163:1
+✖ current643 square/grid capture includes complete controls with the original rounding and legacy boundaries (1.349322ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:164:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:183:1
+✖ current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection (2.252282ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:184:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:193:1
+✖ current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope (1.333228ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:194:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:206:1
+✖ current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks (1.497625ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:207:61)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:220:1
+✖ current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition (2.951575ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:221:58)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+
+test at mouse-665-windows-window-capture.test.cjs:271:1
+✖ current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture (1.931919ms)
+  evalmachine.<anonymous>:27
+  function premultipliedSourceOver(a,b){
+  ^^^^^^^^
+  
+  SyntaxError: Unexpected token 'function'
+      at new Script (node:vm:117:7)
+      at createScript (node:vm:269:10)
+      at Object.runInNewContext (node:vm:310:10)
+      at polishSourceFunctions (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:56:154)
+      at TestContext.<anonymous> (/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/desktop/mouse-665-windows-window-capture.test.cjs:272:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)

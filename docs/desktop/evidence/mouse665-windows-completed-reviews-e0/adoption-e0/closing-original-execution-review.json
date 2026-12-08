@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "originalProof": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+  "beforeAfterMapsAndAll2200SourceHashesVerified": true,
+  "originalWholePreflight": {
+    "source": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+    "exitCode": 1,
+    "elapsedSeconds": 30.329,
+    "rawCounters": {
+      "tests": 956,
+      "suites": 0,
+      "pass": 944,
+      "fail": 9,
+      "cancelled": 0,
+      "skipped": 3,
+      "todo": 0
+    },
+    "allNineSameSyntaxError": true,
+    "failedRows": [
+      "✖ current643 custom toolbar probe reads real appearance paint and rejects the original fading-tab witness (2.467285ms)",
+      "✖ current643 finds actual toolbar space after the production tabstrip fit, preserving Source28 counterexample (2.026744ms)",
+      "✖ current643 opaque gap refuses foreign owners, stale/custom paint changes and even pointer-transparent overlays (2.366181ms)",
+      "✖ current643 square/grid capture includes complete controls with the original rounding and legacy boundaries (2.061416ms)",
+      "✖ current643 home mark observes the shipped dark cascade and reproduces Source28 black-only rejection (1.704522ms)",
+      "✖ current643 home mark refuses mismatched owners, themes, private state and artwork while retaining legacy scope (3.049164ms)",
+      "✖ current643 owns phase-specific callbacks while shared631 keeps its original default and pixel checks (1.61833ms)",
+      "✖ current643 capture preserves the old custom-paint counterexample and binds restored canonical appearance before native acquisition (1.478356ms)",
+      "✖ current643 canonical snapshots reject stale cache, profile changes and foreign renderer before restart capture (1.407198ms)"
+    ],
+    "skipRows": [
+      "﹣ the Windows PowerShell driver parses and its public native ABI compiles (0.178312ms) # SKIP",
+      "﹣ actual Windows addon refuses malformed and foreign HWNDs before installing any hook (0.090997ms) # SKIP",
+      "﹣ actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.15283ms) # SKIP"
+    ],
+    "skipReasonsReported": false,
+    "pythonCommandsExecuted": 0,
+    "commands": [
+      "node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-665-theme-tones.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-theme-temperatures-smoke.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > \"$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/retained-renderer.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/capture-reader.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse664_native_entrypoints.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/entrypoints.log\" 2>&1",
+      "python -B -m unittest discover -s ../infra/mouse-services -p 'test_public_probe65.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/public-probe.log\" 2>&1"
+    ],
+    "actualShellCall": {
+      "line": 154,
+      "source": "subprocess.Popen(['bash', '-e', str(OUT / 'step7.sh')], cwd=ROOT / 'desktop',\n                                       env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)"
+    },
+    "uiLog": {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/mouse65-windows-unit-logs/ui.log",
+      "bytes": 115506,
+      "sha256": "a30da3690c7267a18f2452ceec271b406829e42ca509823660f08c8539550110",
+      "blob": "236a734b4e2a76fde53553a83499e961c53e357d"
+    },
+    "runtime": {
+      "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "runnerPython": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "runnerPythonVersion": "3.12.16",
+      "commands": {
+        "node": {
+          "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+          "version": "v24.22.3"
+        },
+        "python": {
+          "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "version": "Python 3.12.16"
+        },
+        "bash": {
+          "path": "/usr/bin/bash",
+          "version": "GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law."
+        }
+      },
+      "CI": null,
+      "deps": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+      "localDependencyLink": "/mouse65-artifacts/windows65-integration/desktop/node_modules",
+      "effectiveOverrides": {
+        "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+        "RUNNER_TEMP": "/mouse65-artifacts/windows65-final-preflight",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      },
+      "actualWindows": false,
+      "nativeExecuted": false,
+      "ciExecuted": false
+    }
+  },
+  "loaderCorrection": {
+    "commit": "d394d08cc28b57d78ee5c7929381d6fdc196a1c8",
+    "soleParent": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+    "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+    "changedFiles": 1,
+    "insertions": 5,
+    "deletions": 1,
+    "oldFile": {
+      "commit": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714",
+      "blob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579"
+    },
+    "fixedFile": {
+      "commit": "d394d08cc28b57d78ee5c7929381d6fdc196a1c8",
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 50076,
+      "sha256": "3cbbb533ca0a685ca69030bd116073da8165ffbfd0fb16937af4cc9b2e094f2b",
+      "blob": "4da64007e16b45e42ef0d1fd5f91dcc702dd6cc9"
+    },
+    "currentTargetFile": {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 50285,
+      "sha256": "996bb735bbbd1146966180ad13775cfe5ee2e3f2ec2a44ba8a8e5d64d0fc9489",
+      "blob": "9a67015b4125da2a22b23b863aeaf0004ae3dd74"
+    },
+    "onlyFactoryChangedAtD394": true,
+    "all15TestBodiesAndOutsideFactoryBytesExact": true,
+    "factoryPreservedAtTarget": true,
+    "factoryBytes": 1787,
+    "factorySha256": "01869aee79e2f5baca762aad4196819baf24645b777ffff6bcc11960286b17b3",
+    "oldSliceBytes": 3812,
+    "oldSliceSha256": "4228077ecbe6218912a06c267de697a4f50020d59623056353a1a336cbdcde95",
+    "oldSliceIncludesNeighbor": true,
+    "sharedHelperUnchangedByFix": true,
+    "focusedExecution": {
+      "schema": 1,
+      "base": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+      "argv": [
+        "node",
+        "--test",
+        "mouse-665-windows-window-capture.test.cjs"
+      ],
+      "cwd": "/mouse65-artifacts/windows65-integration/desktop",
+      "startedAt": "2026-12-08T10:36:18.126693+00:00",
+      "node": "v24.22.3",
+      "environment": {
+        "NODE_PATH": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+        "RUNNER_TEMP": "/mouse65-artifacts/windows65-static-theme-extraction-fix",
+        "CI": null,
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      },
+      "input": {
+        "bytes": 50076,
+        "sha256": "3cbbb533ca0a685ca69030bd116073da8165ffbfd0fb16937af4cc9b2e094f2b"
+      },
+      "shared": {
+        "bytes": 20239,
+        "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+      },
+      "scope": "One affected portable Node file; no native execution and no broad suite rerun.",
+      "outsideFactoryBytesUnchanged": true,
+      "completedAt": "2026-12-08T10:36:18.653802+00:00",
+      "elapsedSeconds": 0.515,
+      "exitCode": 0,
+      "headAfter": "6edbf0608688e59168c2153cc1bd1811f29237e5",
+      "inputAfter": {
+        "bytes": 50076,
+        "sha256": "3cbbb533ca0a685ca69030bd116073da8165ffbfd0fb16937af4cc9b2e094f2b"
+      },
+      "sharedAfter": {
+        "bytes": 20239,
+        "sha256": "0336ed6d9815047659dcc3993e702954e414a58dc6e4a59ae698bf6c3e167cba"
+      },
+      "log": {
+        "bytes": 1973,
+        "sha256": "a8ffa7b29de693b55dbeea7dbb483fed5af60df43e15fcb01c16f0a095a0d88e"
+      },
+      "inputsUnchanged": true
+    },
+    "focusedOriginalCounters": {
+      "tests": 15,
+      "suites": 0,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focusedOriginalLog": {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/focused-after.log",
+      "bytes": 1973,
+      "sha256": "a8ffa7b29de693b55dbeea7dbb483fed5af60df43e15fcb01c16f0a095a0d88e",
+      "blob": "83e7b652fd6b960b6a04e3274914a6e17d19fc18"
+    },
+    "focusedCodeBinding": "Executed candidate bytes later committed as d394; actual execution still records HEAD6ed.",
+    "targetRuntimeAcceptanceClaimed": false
+  },
+  "newTestsExecuted": 0,
+  "newNativeExecuted": false
+}

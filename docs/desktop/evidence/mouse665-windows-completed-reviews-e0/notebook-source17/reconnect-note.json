@@ -1,0 +1,66 @@
+{
+  "schema": "mouse65-source17-notebook-reconnect/v1",
+  "observedAtUTC": "2026-12-08T11:10:22.338138+00:00",
+  "restoredReport": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-peer-source17-notebook-windows/report.json",
+    "size": 14955,
+    "sha256": "381b45d4cf69c71b50f91617d6b68acb64bc64ff419e320e096a56bec4c0555a"
+  },
+  "restoreMethod": "Exact original UTF-8 string from functions.store; base64 transport; actual Python byte-count/SHA256/readback. Report content unchanged, including its historical filesystemSaved:false boundary.",
+  "restoredCachedTask65": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-peer-source17-notebook-windows/task65-fc066030.md",
+    "size": 213601,
+    "sha256": "631359712823c89effd270485863fa7569e71a0bca0b085d42235b3fc5352de7"
+  },
+  "task65Commit": "fc06603079ccc82638a66e9242cd29af24f85f51",
+  "notAFreshRemoteTaskFetch": true,
+  "originalPathsAbsent": [
+    "/mouse65-artifacts/source17-notebook-review",
+    "/tmp/mouse65-peer-source17-notebook-windows"
+  ],
+  "rawRehashStatus": {
+    "sixOriginalFiles": "PENDING: originals absent after reconnect; no redownload or reconstruction",
+    "previousClosingHEADReread": "NOT COMPLETED for missing /mouse65-artifacts owner repositories",
+    "originalReportAcceptanceUnchanged": true,
+    "sourceAccepted": false,
+    "retroactiveAcceptance": false
+  },
+  "knownPersistentPathInspection": {
+    "priorRouteReport": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/report.json",
+      "size": 23583,
+      "sha256": "1db072f0857ee1557f582a3740b5309d5279c25dcb3bde4b7da8d8ac029d6a32"
+    },
+    "priorRaw": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/original-native-menu-capture65.json",
+      "size": 19894,
+      "sha256": "af3bb67f611efe7de7f7b2fe0d4fbbda7e558a2eaa6b90ccaca354ac478264e0",
+      "source": {
+        "sha": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "runId": "48023281778",
+        "attempt": "1"
+      },
+      "notSource17": true
+    },
+    "knownMacRepository": "/workspace/scratch/f4e2983b5201/mouse65",
+    "observedHead": "f938f2334ae965bf3552996b6b084e423d5774d0",
+    "inventoryPrefix": "docs/desktop/evidence",
+    "filteredPaths": [],
+    "searchLimit": "Only this explicitly known repository evidence prefix and prior route-peer directory; no broad /workspace scan or new original collection.",
+    "conclusion": "No Source17 Notebook diagnosis copy found in these explicitly known paths. The preserved prior native-menu raw is Source16 and must not stand in for Source17."
+  },
+  "operations": {
+    "originalDownloads": 0,
+    "newAPICalls": 0,
+    "archiveReads": 0,
+    "testsRun": 0,
+    "nativeRuns": 0,
+    "foreignRepositoryWrites": 0,
+    "gitRefWrites": 0
+  },
+  "limits": [
+    "The exact report and Task65 text were recoverable from cloud store. The lost original extraction and full copied source snapshots were not restored.",
+    "Raw hashes in the report remain explicitly attributed to the original owner records; pending independent rehashes stay pending.",
+    "Restoring the report does not accept Source17, Windows or any publication."
+  ]
+}

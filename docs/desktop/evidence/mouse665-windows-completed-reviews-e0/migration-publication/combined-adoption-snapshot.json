@@ -1,0 +1,122 @@
+[
+  {
+    "path": "tools/fixtures/mouse665-windows-appearance56.json",
+    "combinedState": "absent",
+    "candidate": {
+      "bytes": 42797,
+      "sha256": "4c55744fca51640f0087b6ccd0dfa1cf2835ff0526061d72d28731870cc09389",
+      "blob": "c3cf995278b9953fdc3d7bc5a96a384acaea8a6c"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+    "combinedState": "exact-preimage2006",
+    "candidate": {
+      "bytes": 27716,
+      "sha256": "82e93b67e43e81e6cfd9d1e5c56f8270bcbe612c48a68959971a79edd77abb3e",
+      "blob": "56cba1c8443eaf0fe03ce00a5c1dda0d8caa322b"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/mouse665-windows-account-upgrade.cjs",
+    "combinedState": "exact-preimage2006",
+    "candidate": {
+      "bytes": 29965,
+      "sha256": "a95a214d8b491965e27f4b911d4009be0d2d43b3cd91e78d655d936f9a1c27f3",
+      "blob": "752ac0e184950bfeb37d4454ceecdc3955606eec"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/mouse665-windows-appearance-upgrade-evidence.py",
+    "combinedState": "absent",
+    "candidate": {
+      "bytes": 4423,
+      "sha256": "ef1695ab80341c2c056d1a2f7bf228363c5cb95167da395dc49bcd60d5658204",
+      "blob": "b600a079d957f875fcdc456c874d53040afe82d6"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/mouse665-windows-appearance-upgrade.cjs",
+    "combinedState": "absent",
+    "candidate": {
+      "bytes": 7257,
+      "sha256": "8cf083c4f6062f7283c5a2feabacf94523c6d01bb27b1e974a0f054356e4698f",
+      "blob": "06c1018ab1fdf917de7f2a251e0b107e3fa37984"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/mouse665-windows-profile-upgrade.cjs",
+    "combinedState": "exact-preimage2006",
+    "candidate": {
+      "bytes": 29819,
+      "sha256": "383550b21ba3344eacf68c5da8705fe514aebbf2dbf05d5b596d3e919c6ee76d",
+      "blob": "98bc5c3bd1528327f328d132c759c298293a664c"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/mouse665-windows-upgrade-evidence.py",
+    "combinedState": "exact-preimage2006",
+    "candidate": {
+      "bytes": 12639,
+      "sha256": "805c6c7d79c21f6ce2d77093cd98acca62a0c630fc3431ce24c4462e3fb1c3f0",
+      "blob": "53aa982599522e955c4920254e802afde0d2b122"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": null
+  },
+  {
+    "path": "tools/test_mouse665_windows_account_upgrade.py",
+    "combinedState": "exact-preimage2006",
+    "candidate": {
+      "bytes": 26446,
+      "sha256": "7f31b6af6f978367d6a4f00090a941b633565b234d33ebcd826167ee619b606e",
+      "blob": "f79e9358e9fdb885bc8a4abe9efc02e286140302"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": true
+  },
+  {
+    "path": "tools/test_mouse665_windows_appearance_upgrade.py",
+    "combinedState": "absent",
+    "candidate": {
+      "bytes": 21759,
+      "sha256": "d9101ed74f23411bb73236f4f752264c9969ad7ec595d7e4efb63bcd6d0c6d83",
+      "blob": "9f7ce8c32d3fe2af6adbd43e2fb905c2b3435d3b"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": true
+  },
+  {
+    "path": "tools/test_mouse665_windows_upgrade.py",
+    "combinedState": "exact-preimage2006",
+    "candidate": {
+      "bytes": 55310,
+      "sha256": "fa4330f4e268837be9661342b14af81866a1a0932362768caf433b02809fffda",
+      "blob": "5df45fcee8caff344bf7300736df0a616562c7be"
+    },
+    "remote6462FullReadbackMatched": true,
+    "coveredByToolsSourcePathSelectorAfterTrackedIntegration": true,
+    "mandatoryPythonDiscovered": true
+  }
+]

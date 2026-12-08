@@ -1,0 +1,66 @@
+{
+  "metadata": [
+    {
+      "ref": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "metadata": "e0fbd757925a6efc433fb8212f8b53219c975efe\nbe635cb0b72256fbcf297798f06feb115f4deb5d\ne7b3d4c7e0f5812662dbf01cd1f0207fbfcc5eed\nIntegrate plus as the room boundary and preserve the reviewed static-theme test loader"
+    },
+    {
+      "ref": "006d4314fe2fe9c1a5d50941f81db194c7550ca7",
+      "metadata": "006d4314fe2fe9c1a5d50941f81db194c7550ca7\n2cb366176e839a522788eae35c693253d9ee3aaa\n0fca3bbf0dc75e3b24dff2d4d7b6541438827c8f\ntest(windows): preserve canonical static theme VM boundary"
+    },
+    {
+      "ref": "be635cb0b72256fbcf297798f06feb115f4deb5d",
+      "metadata": "be635cb0b72256fbcf297798f06feb115f4deb5d\n83ab96ff5770e1bb976314e34b3ad7611ac7be2e 3be3fd9179bef4f51c083b4a8d33d51bbf9208d8\n8955f292eae903cc4a058969d5623016604b0b5c\nIntegrate actual Mac17 ancestry with reviewed Windows platform resolutions"
+    },
+    {
+      "ref": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "metadata": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd\n006d4314fe2fe9c1a5d50941f81db194c7550ca7\nb0cd3d05dd9924a33e754ad13bba4d81c9033ffa\ndocs(mouse): retain Windows plus boundary checks and scoped review"
+    }
+  ],
+  "priorSevenPins": [
+    {
+      "path": "desktop/mouse/browser.js",
+      "sha256": "485117d53e995e17412721145b9b2f65467c9c58dcd00bbc2573b0f2d4e3ac39",
+      "recoveredBytes": 84365,
+      "currentEqualsPriorE0": true
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b",
+      "recoveredBytes": 26089,
+      "currentEqualsPriorE0": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8",
+      "recoveredBytes": 40375,
+      "currentEqualsPriorE0": true
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+      "recoveredBytes": 34795,
+      "currentEqualsPriorE0": true
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+      "recoveredBytes": 34864,
+      "currentEqualsPriorE0": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 50285,
+      "sha256": "996bb735bbbd1146966180ad13775cfe5ee2e3f2ec2a44ba8a8e5d64d0fc9489",
+      "recoveredBytes": 50285,
+      "currentEqualsPriorE0": true
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+      "recoveredBytes": 20239,
+      "currentEqualsPriorE0": true
+    }
+  ],
+  "priorFullPatchExact": true
+}

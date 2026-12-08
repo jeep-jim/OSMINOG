@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "source": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+  "target": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "paths": 27,
+  "allOriginalTargetBytesEqual": true,
+  "manifestRowsVerified": 25,
+  "files": [
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/641-native-retention-code-identity.json",
+      "bytes": 4156,
+      "sha256": "cfb6cf9a5da538756eadc8a87c2c469a7805dcd39fa9d05f7a6e0f4cc47ca0ef",
+      "blob": "e7d437681016aad2041a35245027fa0793f3a18d"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/641-native-retention-peer.json",
+      "bytes": 16080,
+      "sha256": "ed0185744c33de00e4a43612aac2f771d45d4b165714a702deccf0c17fd3b137",
+      "blob": "9e658eed31abd4b41d07f6ecc0e6c397a2453875"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/README.md",
+      "bytes": 3029,
+      "sha256": "e382790744f03324d66ac7fe861edba4a50ac99b0c14c334384abc9b662f290d",
+      "blob": "697b6d26638543966e7364f6d8f7adb734f5fa20"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/after.json",
+      "bytes": 519804,
+      "sha256": "28f48ce9f219f01bc13778da768f60e410b44b1ccb78a2d0f6a6e8d4b82bc194",
+      "blob": "b5bed232669bd43b3a34e5148d5026c9cc607c86"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/before.json",
+      "bytes": 260633,
+      "sha256": "c59ef854f0b629f351964ff97589b273cb14d89d077bd9052e2a391101f83b59",
+      "blob": "674b29443ca6b1b1b1eb382de0f35c0fbe29441e"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/driver.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/mouse65-windows-unit-logs/ui.log",
+      "bytes": 115506,
+      "sha256": "a30da3690c7267a18f2452ceec271b406829e42ca509823660f08c8539550110",
+      "blob": "236a734b4e2a76fde53553a83499e961c53e357d"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/preparation.json",
+      "bytes": 2590,
+      "sha256": "90d9ff3e0c2fe453b45203aa25ac29e91a86ca5759fb188f91c109942b4b306e",
+      "blob": "052dad6a030912733e075c271e03c927f3c82263"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/run.py",
+      "bytes": 11515,
+      "sha256": "2c6bc1165b5f59fa832ca9544ce491b793bb9011536fd9a77587384ff2d455cb",
+      "blob": "e57f9ca4db5ea198ffa4130b894ac6bf47e8d5fa"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/runner-diff.patch",
+      "bytes": 15375,
+      "sha256": "00f24a5b75ed95dbc47c16996d20d7b51b72f6b922a8f770d51db90bb058b5c7",
+      "blob": "127681162d6d3fa709b911e3592e34fcc86cefd8"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/first-complete-preflight/step7.sh",
+      "bytes": 2894,
+      "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548",
+      "blob": "67489c67eb11ea697b75b53123a45e0f3cb33f94"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/6ed-applicability-addendum.json",
+      "bytes": 2449,
+      "sha256": "c76527e87d04ce5a2804312b9fce3d3e052d86009beed200944817a8a35545a1",
+      "blob": "be975c83562854dfa40618ba974d5d58af83d306"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/incoming-paths.json",
+      "bytes": 89643,
+      "sha256": "a81bbf7c16471a34d34069496ecc04a638b4b8bf5f7eb6ca504b0f1dd3a176d6",
+      "blob": "631e3af5079b21ea7e70f29478f70d263ca3e638"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/mac17-applicability/receipt.json",
+      "bytes": 15229,
+      "sha256": "a19e0e6e63bc4c906e297eab03f381cdcfe6c88ced00d2dd76bde060b9fb0ce6",
+      "blob": "2aa1488da449e8773d10e0c10a180aae05204d44"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/manifest.json",
+      "bytes": 7044,
+      "sha256": "1b66cca97c2c2ee7a95b471b4ddb94b11aa36fdeb5a78c9ef1330a9a5c19716c",
+      "blob": "9254f0846dc02490370ad5c9b9dd3ad76cfc999a"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/preflight-runner-peer.json",
+      "bytes": 2662,
+      "sha256": "992461255869334341724e22a5672c349d4d4fb7644eb99059109bfc158bd148",
+      "blob": "c7ed917f5611900dcd43755ec60dbf805feeb956"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/before-full-after.json",
+      "bytes": 519804,
+      "sha256": "28f48ce9f219f01bc13778da768f60e410b44b1ccb78a2d0f6a6e8d4b82bc194",
+      "blob": "b5bed232669bd43b3a34e5148d5026c9cc607c86"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/before-full-ui.log",
+      "bytes": 115506,
+      "sha256": "a30da3690c7267a18f2452ceec271b406829e42ca509823660f08c8539550110",
+      "blob": "236a734b4e2a76fde53553a83499e961c53e357d"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/before-identities.json",
+      "bytes": 1030,
+      "sha256": "7f97a022f94d1266af48f3aa2862dbb9664ea9ab6c9b784ab0ac7aa34544ff01",
+      "blob": "83e93cb79deab3ad0fd55ced2544cd1ecd62b22d"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/before-test.cjs",
+      "bytes": 49787,
+      "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714",
+      "blob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/fix.patch",
+      "bytes": 2319,
+      "sha256": "0cadcea5c2d7f74f59ff4f56b584145f8791334c7d2967654e6a6f11da7e78a6",
+      "blob": "6c1ccea75b16d405e4449f83afab72d9cf252372"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/focused-after.log",
+      "bytes": 1973,
+      "sha256": "a8ffa7b29de693b55dbeea7dbb483fed5af60df43e15fcb01c16f0a095a0d88e",
+      "blob": "83e7b652fd6b960b6a04e3274914a6e17d19fc18"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/focused-execution.json",
+      "bytes": 1475,
+      "sha256": "1a2c2478957452b8a7b581ee33045cdcebcc89dc4d0dbd52dbe77a38a5048f50",
+      "blob": "3a2b36135da09b4200b31628605137c8885da66a"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/focused-start.json",
+      "bytes": 927,
+      "sha256": "19cc6565bf22d4cae086bbf5f7745187f5d7d985ad27c0ca9f0e6201911451e3",
+      "blob": "6adecca08cb075895929ec72abc012c71cb37b0e"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/old-boundary-included-neighbor.js.txt",
+      "bytes": 3812,
+      "sha256": "4228077ecbe6218912a06c267de697a4f50020d59623056353a1a336cbdcde95",
+      "blob": "3f08656fc7137cd0d670409e676dd02735a9f89e"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-fix/receipt.json",
+      "bytes": 5722,
+      "sha256": "8fca9e611ed3ed1571a7889bfba7e5f593e1000fbaab8db15df9113a7081ceb9",
+      "blob": "c5b4b91fd87b8aef76dfd82318e02d4ee7addb19"
+    },
+    {
+      "commit": "83ab96ff5770e1bb976314e34b3ad7611ac7be2e",
+      "path": "docs/desktop/evidence/mouse665-windows-source6-finalization/test-loader-peer.json",
+      "bytes": 9972,
+      "sha256": "6283c1df910ba856b629d1767c60e329d89c02d782059917e2a64bad04f7d6b0",
+      "blob": "62d95ba710b6c2afe824345292b8ec408874a77c"
+    }
+  ]
+}

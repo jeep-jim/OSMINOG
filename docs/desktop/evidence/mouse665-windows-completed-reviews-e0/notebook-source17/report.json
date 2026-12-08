@@ -1,0 +1,384 @@
+{
+  "schema": "mouse65-source17-notebook-windows-implications/v1",
+  "reviewer": "/root/macos_audit",
+  "completedAtUTC": "2026-12-08T11:02:47.199Z",
+  "verdict": "OBSERVED_FAILURE_BEFORE_REQUEST_BOUNDARY; NO_VERIFIED_SHARED_WINDOWS_BLOCKER",
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "storage": {
+    "filesystemFinalWriteCompleted": false,
+    "reason": "Exec server returned HTTP502 before process startup; environment then explicitly offline. No retry performed.",
+    "existingInputRoot": "/tmp/mouse65-peer-source17-notebook-windows",
+    "existingFilesWrittenBeforeOffline": [
+      "task65-fc066030.md",
+      "source-pins.json",
+      "sources/mac/desktop/*",
+      "sources/windows/desktop/*"
+    ],
+    "reportStorage": "functions.store source17_notebook_peer_offline_report_json",
+    "unfinishedChecks": [
+      "The final script to rehash six originals against owner member manifest did not start.",
+      "The final closing HEAD/status reread did not run.",
+      "No final filesystem report.json/input-manifest.json/original-observer-boundary.json was written."
+    ]
+  },
+  "task": {
+    "main": "fc06603079ccc82638a66e9242cd29af24f85f51",
+    "repositoryPath": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+    "localPath": "/tmp/mouse65-peer-source17-notebook-windows/task65-fc066030.md",
+    "utf8Bytes": 213601,
+    "fullTextRead": true,
+    "ownershipLines": [
+      826,
+      839
+    ],
+    "facts": [
+      "Native owner retains exact Electron44.5.0/Chromium152.0.7977.130 routing diagnosis; cause not proven and no speculative product patch accepted.",
+      "Source18 preparation is based on3be. Header plus-boundary continuation is a separate change, not a shortcut fix."
+    ],
+    "sha256": "631359712823c89effd270485863fa7569e71a0bca0b085d42235b3fc5352de7"
+  },
+  "priorReport": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/report.json",
+    "size": 23583,
+    "sha256": "1db072f0857ee1557f582a3740b5309d5279c25dcb3bde4b7da8d8ac029d6a32",
+    "reviewer": "/root/windows_review",
+    "reviewedSource": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "originalLimitation": "Source16 had no post-input shortcut observations. Its prior interpretation explicitly said absent request-entry plus unchanged native serial still cannot distinguish OS non-delivery from unobserved guard rejection."
+  },
+  "originalEvidence": {
+    "directory": "/mouse65-artifacts/source17-notebook-review",
+    "artifact": {
+      "id": 16159012276,
+      "size": 23399070,
+      "sha256": "75c7b12cfb333738b4474f8d2c6a9101ef0e53a4e2fe9934f0353db4705d126d",
+      "members": 137,
+      "expandedBytes": 89690008,
+      "integrityAuthority": "Existing owner verification.json; not rerun by reviewer"
+    },
+    "source": {
+      "sha": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "runId": "48039342857",
+      "attempt": "1"
+    },
+    "rawPinsOwnerReported": [
+      {
+        "path": "files/native-menu-capture65.json",
+        "size": 56924,
+        "sha256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+        "semanticallyRead": true
+      },
+      {
+        "path": "files/capture-preservation65.json",
+        "size": 410206,
+        "sha256": "01a3b481137059b2b678b07d0bca3c3fb73ec30a11bf142c8f12e237b4a88a59",
+        "semanticallyRead": false
+      },
+      {
+        "path": "files/notebook-write.json",
+        "size": 49828326,
+        "sha256": "f060e225422dd0b977b77634d8c1a6af86bbd2d69290f9cc76d41319be2e60ac",
+        "semanticallyRead": false
+      },
+      {
+        "path": "files/notebook-summary.json",
+        "size": 51344,
+        "sha256": "6acebc51f161c8b36a19b9cb28cfab0f32e17b01f8f2464125bc4794334f3462",
+        "semanticallyRead": false
+      },
+      {
+        "path": "files/package-inspection.json",
+        "size": 63603,
+        "sha256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+        "semanticallyRead": false
+      }
+    ],
+    "rawLog": {
+      "path": "files/notebook-write.log",
+      "size": 2137,
+      "semanticallyRead": true,
+      "sha256": null,
+      "reasonHashUnavailable": "Final hash script failed before startup; do not infer hash."
+    },
+    "reviewerHashedOwnerRecords": [
+      {
+        "path": "diagnosis.json",
+        "size": 8281,
+        "sha256": "b87209190c42458915967df5ce781a04eba5eb925fe3bb25fdb423703cb4724c"
+      },
+      {
+        "path": "api-artifact.json",
+        "size": 768,
+        "sha256": "ff8d2c4e9461bcd62e73483c0862e166f084751f287a5dc83b4c93327275dc77"
+      },
+      {
+        "path": "primary-source-manifest.json",
+        "size": 3374,
+        "sha256": "ea8f3e9ea392d23e16926c98af036ccb0b9add61f239d44eb88256ad39bc0419"
+      },
+      {
+        "path": "failed-input-references.json",
+        "size": 1055,
+        "sha256": "879c8ae65615cdbe6672237aefddaed4272ac3951fac1885975d360eaf0d3f51"
+      }
+    ],
+    "boundary": "Raw content read from already extracted files; raw SHA values above are owner diagnosis/member records. Independent final raw rehash was not completed."
+  },
+  "observed": {
+    "pid": 29508,
+    "platform": "darwin",
+    "arch": "arm64",
+    "version": "6.0.65",
+    "passed": false,
+    "scene": "layout-native",
+    "trigger": "shortcut",
+    "error": {
+      "name": "Error",
+      "message": "Notebook native fixture timeout: actual menu screenshot editor"
+    },
+    "input": {
+      "source": "CGEvent",
+      "trigger": "shortcut",
+      "pid": 29508,
+      "pointer": {
+        "warpResult": 0,
+        "postAccess": true
+      },
+      "posted": true
+    },
+    "observerSchema": "mouse65-native-menu-observation/v1",
+    "stages": [
+      "input-before",
+      "input-after",
+      "failure-before-cleanup"
+    ],
+    "nativeTimes": [
+      1796726657780.652,
+      1796726657781.6282,
+      1796726672795.372
+    ],
+    "elapsedNativeMilliseconds": 15014.719970703125,
+    "allThreeObservations": {
+      "requests": 8,
+      "captureCount": 14,
+      "nativeSerial": 1,
+      "nativeDelivered": 1,
+      "nativeCompleted": 1,
+      "pendingSerial": 0,
+      "nativePending": false,
+      "owned": true,
+      "menuCount": 1,
+      "shortcutEnabled": true,
+      "screenAlreadyAllowed": true,
+      "globalCaptureBusy": false,
+      "enabled": true,
+      "registered": true,
+      "lastError": "",
+      "editorPresent": false,
+      "pid": 29508,
+      "browserWindowId": 2,
+      "webContentsId": 2,
+      "windowNumber": 86
+    },
+    "omittedEvents": 0,
+    "errors": [],
+    "omittedErrors": 0,
+    "requestEntryObserved": false,
+    "acquireEntryObserved": false,
+    "returnedFrameObserved": false,
+    "menuClosedBeforeFailure": false,
+    "completedRows": [
+      "button"
+    ],
+    "limits": [
+      "These are three boundary snapshots, not observation of every dequeued native key.",
+      "posted:true is CGPreflightPostEventAccess, not delivery acknowledgment.",
+      "Internal native captureBusy/rejected dequeued events are not serialized.",
+      "Owner reports14 DOM rows plus BUTTON passed independent row/pixel checks; reviewer did not repeat them and aggregate remains failed."
+    ]
+  },
+  "route": {
+    "mac": [
+      "Source17 exact observer producer c8d3d3e5 matches frozen5f/037 reviewed previously.",
+      "mouse-665-native-menu-capture-smoke.cjs globalCapture.request wrapper records request-entry before calling the original; the globalCapture.acquire wrapper records acquire-entry before its preflight.",
+      "The capturing flag is true before input-before/testKey/input-after; error observation precedes cleanup.",
+      "mouse-native-menu.mm:554–576 CAPTURE posts keyCode0+Control through CGEvent; return is access preflight.",
+      "capture-priority-napi.h:29–62 runs main-thread AppKit dequeue/ownership/menu/ready policy before serial increment and JS callback."
+    ],
+    "windows": [
+      "mouse-main.cjs:299–300 installs native priority on Windows.",
+      "mouse-global-capture.cjs:6–16 chooses Control+Alt+S outside Mac, Control+A on Mac.",
+      "mouse-global-capture.cjs:51–60 selects own Windows adapter/mouse-platform.node; registered and native callbacks dynamically invoke request.",
+      "mouse-windows-capture-priority.cjs:15–36 binds actual HWND and owned Menu lifecycle.",
+      "capture-priority-windows-policy.h:10–29 accepts S+exact Control|Alt, not Mac keyCode0.",
+      "capture-priority-windows.cc:251–260 validates same-process/current top-level UI thread and installs WH_GETMESSAGE/WH_MSGFILTER.",
+      "Dedicated Windows Notebook→capture-preservation185→native-menu fixture uses four positive and three negative Windows-specific scenarios with acknowledged phases."
+    ]
+  },
+  "windows": {
+    "source": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "verifiedSharedBlocker": false,
+    "explanation": "The failed Mac input never reached the observed shared request/acquire boundary. Windows uses different chord, OS hook and phased input producer. No common JS acquisition/editor defect or Windows native failure is established.",
+    "action": "No Windows implementation proposed. Canonical owner retains diagnosis; review an eventual frozen shared delta while preserving Windows-specific guards and native evidence."
+  },
+  "checkedHeadsBeforeOffline": [
+    {
+      "repo": "/mouse65-artifacts/source17-native-menu",
+      "head": "5f5f3ae9b9e48108b32d4b14e1a0e2809690d3ee",
+      "trackedStatus": "clean"
+    },
+    {
+      "repo": "/mouse65-artifacts/source18-prep",
+      "head": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+      "trackedStatus": "clean"
+    },
+    {
+      "repo": "/mouse65-artifacts/windows65-integration",
+      "head": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "trackedStatus": "clean"
+    }
+  ],
+  "successor": {
+    "frozenShortcutFixFound": false,
+    "scope": "No shortcut fix in checked known immutable heads or full Task65@fc066030. Does not assert absence of later/unlisted owner work."
+  },
+  "operations": {
+    "tests": 0,
+    "nativeRuns": 0,
+    "originalLogDownloads": 0,
+    "artifactDownloads": 0,
+    "archiveReads": 0,
+    "ownerEdits": 0,
+    "gitRefWrites": 0,
+    "remoteReads": "Main ref metadata and immutable full Task65 source only."
+  },
+  "sourcePins": [
+    {
+      "side": "mac",
+      "path": "desktop/mouse-main.cjs",
+      "size": 69562,
+      "sha256": "60601c3f8974926715c6a78940cd137908c51f96c167d1892be26251de0bc047",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-global-capture.cjs",
+      "size": 17451,
+      "sha256": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+      "size": 17030,
+      "sha256": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-665-notebook-smoke.cjs",
+      "size": 34760,
+      "sha256": "24a026182c70dcce9af653c416f4dfcb6833d73c45d176015f31758e25da2e5e",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-665-capture-preservation-smoke.cjs",
+      "size": 23646,
+      "sha256": "c1ae18006f56369809622e2610f406beadf63a27717559259ac2760ce27e2337",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-native-menu.mm",
+      "size": 70669,
+      "sha256": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "size": 13309,
+      "sha256": "f9bb8ef5fa77b86589fd4ee1084de3baf3e3c177e2c4a399cea18f15bdf77b84",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "mac",
+      "path": "desktop/mouse-native/capture-priority-policy.h",
+      "size": 2184,
+      "sha256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+      "commit": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-main.cjs",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-global-capture.cjs",
+      "size": 17640,
+      "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-windows-capture-priority.cjs",
+      "size": 3368,
+      "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-native/capture-priority-windows-policy.h",
+      "size": 4499,
+      "sha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "size": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "size": 33927,
+      "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "size": 27897,
+      "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-windows-input.cjs",
+      "size": 3149,
+      "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    },
+    {
+      "side": "windows",
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "size": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476",
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe"
+    }
+  ]
+}

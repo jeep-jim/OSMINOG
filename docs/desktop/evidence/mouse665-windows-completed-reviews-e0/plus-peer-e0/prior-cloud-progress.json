@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "reviewer": "release_audit",
+  "status": "INCOMPLETE_OFFLINE_TEST_LINKAGE_PENDING",
+  "target": {
+    "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "soleParent": "be635cb0b72256fbcf297798f06feb115f4deb5d",
+    "tree": "e7b3d4c7e0f5812662dbf01cd1f0207fbfcc5eed"
+  },
+  "task": {
+    "main": "fc06603079ccc82638a66e9242cd29af24f85f51",
+    "blob": "52d106135bbc9b78244206c25d96a5f9e226841b",
+    "fullyFetched": true,
+    "fullTextStoreKey": "plusE0TaskText",
+    "newFileSaveCompleted": false
+  },
+  "author": {
+    "initial": "2cb366176e839a522788eae35c693253d9ee3aaa",
+    "corrected": "006d4314fe2fe9c1a5d50941f81db194c7550ca7",
+    "changedPaths": 28,
+    "all28EqualCorrected006": true,
+    "exactInitial2cbPaths": 27,
+    "exception": "desktop/mouse-665-windows-window-capture.test.cjs"
+  },
+  "completedSourceReview": {
+    "fullHeaderProducerAndReaderDiffRead": true,
+    "renderer100And101DiffRead": true,
+    "staticThemeAndCanonical643SelectorDiffRead": true,
+    "placementUnchangedTrace": true,
+    "windowsPlatformOptInsRetained": true,
+    "noConcreteRuntimeBlockerIdentified": true,
+    "remaining": "Read full new test blocks and final evidence-linkage closure; save final peer report. Do not call this final approval."
+  },
+  "sourcePins": [
+    {
+      "path": "desktop/mouse/browser.js",
+      "sha256": "485117d53e995e17412721145b9b2f65467c9c58dcd00bbc2573b0f2d4e3ac39"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b"
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8"
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+      "bytes": 50285,
+      "sha256": "996bb735bbbd1146966180ad13775cfe5ee2e3f2ec2a44ba8a8e5d64d0fc9489"
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178"
+    }
+  ],
+  "preservedBeforeDisconnect": [
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/e0-vs-parent.patch",
+      "bytes": 114931,
+      "sha256": "0a90fbb84bc0eab486603f47d79e87a061a69440c0bf285fc0c24900fbd8c8d2"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/initial-source-pins.json",
+      "records": 56
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/author-integration-byte-comparison.json",
+      "records": 28
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence-pins.json"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence/continuation-plus-windows/receipt.json",
+      "bytes": 8536,
+      "sha256": "c7f66fc9ee1e1a8924204e9de476c0cf3e3d4c39344e4db68e5f49bbc24e92b5"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence/continuation-plus-windows/node-focused-1.log",
+      "bytes": 31736,
+      "sha256": "6f3b3435f4b42d9cbff10e0dcaf2aaa6c73232f4937e96ea059845cfaaeacfd6"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence/continuation-plus-windows/node-window-capture-2.log",
+      "bytes": 5004,
+      "sha256": "a95a68649bd12354234b3b74e53b0289e0c19bbefa6d3ff501911f7d1aa5bfaf"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence/continuation-plus-windows/node-window-capture-3.log",
+      "bytes": 4357,
+      "sha256": "46cc73330cb8813646a20d7f5abfaf4abd0536cf5bb4ade1225a0585a3016336"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence/continuation-plus-windows/node-window-capture-4.log",
+      "bytes": 4357,
+      "sha256": "87472293bdd2a29639ef5010d86caf50dfdc20c9f6ff96dd2f4ce37448e9f6f4"
+    },
+    {
+      "path": "/tmp/mouse65-peer-windows-plus-e0/original-evidence/continuation-plus-windows/python-focused-1.log",
+      "bytes": 4630,
+      "sha256": "a52d4f231d063f17457e9601ca1718bc0278eff4306d5bfd06c0fd12435f6208"
+    }
+  ],
+  "evidence": {
+    "originalsReadHashedCopied": true,
+    "originalAuthorCounts": {
+      "initialNode": {
+        "tests": 173,
+        "pass": 160,
+        "fail": 13
+      },
+      "windowCapture2": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 1
+      },
+      "windowCapture3": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0
+      },
+      "windowCaptureFinal006": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0
+      },
+      "python": {
+        "tests": 20,
+        "pass": 20,
+        "fail": 0
+      }
+    },
+    "remaining4FixtureFailures": "Original receipt explicitly retains four unchanged mouse-floating-overlay.test.cjs htmlFullscreen undefined VM failures. No new baseline execution and no product-failure inference.",
+    "fullE0PortablePassClaimed": false
+  },
+  "interruptedOperation": {
+    "kind": "3 read-only diff/log commands",
+    "allRejectedBeforeStart": true,
+    "message": "exec-server transport disconnected; recovery timed out after45s",
+    "newReportWritten": false
+  },
+  "remoteTargetAvailability": {
+    "requestedCommit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "response": 404
+  },
+  "testsExecutedByReviewer": 0,
+  "ownerMutations": 0,
+  "remoteWrites": 0,
+  "sourceAccepted": false,
+  "publicationReady": false
+}

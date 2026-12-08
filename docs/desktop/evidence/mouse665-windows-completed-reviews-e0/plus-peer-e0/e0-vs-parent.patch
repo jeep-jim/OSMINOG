@@ -1,0 +1,843 @@
+diff --git a/desktop/mouse-613-smoke.cjs b/desktop/mouse-613-smoke.cjs
+index 19b8b2bd26f605ae514acd827c4d04f3890277f5..cde2464343b5ef8fcdd5f4835eab5e7360f129e2 100644
+--- a/desktop/mouse-613-smoke.cjs
++++ b/desktop/mouse-613-smoke.cjs
+@@ -12,8 +12,8 @@ function measureRegrownTabs(scope=globalThis){
+  // every trailing control left together; the strip's width is only diagnostic.
+  const trailing=siblings.filter(e=>e.display!=='none'&&!['absolute','fixed'].includes(e.position)&&e.left>=r.right-.01);
+  const left=trailing.length?Math.min(...trailing.map(e=>e.left-e.marginLeft)):null,right=trailing.length?Math.max(...trailing.map(e=>e.right+e.marginRight)):null,span=trailing.length?right-left:0,leadingGap=trailing.length?px(s.columnGap):0;
+- const contentRight=tr.right-px(s.borderRightWidth)-px(s.paddingRight),available=Math.max(0,contentRight-r.left-span-leadingGap-px(ss.marginRight)),gap=px(ss.columnGap),tabs=[...strip.querySelectorAll('.tab-item')].map(e=>e.getBoundingClientRect().width);
+- return{tabs,count:tabs.length,min:Math.min(...tabs),max:Math.max(...tabs),expected:Math.min(230,(available-gap*(tabs.length-1))/tabs.length),density:strip.dataset.density,available,toolbar:{left:tr.left,right:tr.right,contentRight,gap:px(s.columnGap)},strip:{left:r.left,right:r.right,width:r.width,declaredWidth:strip.style.width,gap,marginRight:px(ss.marginRight)},plus:{left:pr.left,right:pr.right,width:pr.width,marginLeft:px(ps.marginLeft),marginRight:px(ps.marginRight)},trailing:{left,right,span,leadingGap,controls:trailing},siblings};
++ const contentRight=tr.right-px(s.borderRightWidth)-px(s.paddingRight),available=Math.max(0,contentRight-r.left-span-leadingGap-px(ss.marginRight)),gap=px(ss.columnGap),tabs=[...strip.querySelectorAll('.tab-item')].map(e=>e.getBoundingClientRect().width),inside=plus.parentElement===strip,buttonSpace=inside?pr.width+px(ps.marginLeft)+px(ps.marginRight)+gap:0;
++ return{tabs,count:tabs.length,min:Math.min(...tabs),max:Math.max(...tabs),expected:Math.min(230,(available-gap*(tabs.length-1)-buttonSpace)/tabs.length),density:strip.dataset.density,available,toolbar:{left:tr.left,right:tr.right,contentRight,gap:px(s.columnGap)},strip:{left:r.left,right:r.right,width:r.width,declaredWidth:strip.style.width,gap,marginRight:px(ss.marginRight)},plus:{left:pr.left,right:pr.right,width:pr.width,marginLeft:px(ps.marginLeft),marginRight:px(ps.marginRight),inside},trailing:{left,right,span,leadingGap,controls:trailing},siblings};
+ }
+ function assertRegrownTabs(expanded){
+  assert.ok(expanded.tabs.every(w=>w>=expanded.expected-2),'tabs must regrow after closing the overflow test tabs: '+JSON.stringify(expanded));
+diff --git a/desktop/mouse-613.test.cjs b/desktop/mouse-613.test.cjs
+index b2e15c5b60292b3e22dbaeb48b52ad77460a64a8..609d62ab33a086005dc17b94aa3641872d4871e9 100644
+--- a/desktop/mouse-613.test.cjs
++++ b/desktop/mouse-613.test.cjs
+@@ -1,6 +1,6 @@
+ 'use strict';
+ const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+-const {ordered,swapOrder,swapSlots,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
++const {ordered,swapOrder,swapSlots,insertAtRoomBoundary,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
+ test('actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request',async()=>{
+  const vm=require('node:vm'),source=fs.readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),line=source.split('\n').find(line=>line.includes('async function showClassic('));
+  for(const stale of ['', 'room', 'request', 'visible']){
+@@ -11,7 +11,7 @@ test('actual classic-tab transition captures only the still-visible prior page a
+   assert.equal(await pending,!stale);assert.equal(events.filter(row=>row.action==='render').length,stale?0:1);if(!stale)assert.equal(m.classicTabId,'next');
+  }
+ });
+-test('single-window headers keep all 13 or 100 live tabs with placed windows first and one gap before outside windows',()=>{
++test('single-window headers keep all 13 or 100 live tabs with placed windows first around the existing new-tab boundary',()=>{
+  const L=require('./mouse/layout.js');
+  for(const count of [13,100]){
+   const tabs=Array.from({length:count},(_,index)=>({id:'tab-'+index,lane:'main',document:'unchanged-'+index})),tree=L.preset(12),leaves=L.leaves(tree),slots=Object.fromEntries(leaves.map((pane,index)=>[pane,tabs[(index*7)%count].id]));
+@@ -27,9 +27,36 @@ test('single-window headers keep all 13 or 100 live tabs with placed windows fir
+  }
+ });
+ test('single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab',()=>{
+- const thirteen=tabstripFit(1000,13,{single:true,groupGap:true}),hundred=tabstripFit(1000,100,{single:true,groupGap:true});
++ const thirteen=tabstripFit(1000,13,{single:true,newTabWidth:28}),hundred=tabstripFit(1000,100,{single:true,newTabWidth:28});
+  assert.equal(thirteen.overflow,false);assert.ok(thirteen.tabWidth>55);assert.equal(hundred.width,1000);assert.equal(hundred.minWidth,28);assert.equal(hundred.tabWidth,28);assert.equal(hundred.density,'icons');assert.equal(hundred.overflow,true);
+  assert.equal(tabstripFit(1000,12,{roomGrid:true}).minWidth,0);assert.equal(tabstripFit(1000,12,{roomGrid:true}).gap,1);
++ const grid=tabstripFit(1000,12,{roomGrid:true,newTabWidth:28});assert.equal(grid.tabWidth,(1000-28-12)/12);assert.equal(tabstripFit(1000,0,{newTabWidth:28}).width,28);
++ const pair=tabstripFit(1000,2,{newTabWidth:28});assert.equal(pair.width,2*230+28+2*pair.gap);assert.equal(pair.tabWidth,230);
++});
++test('actual header renderer retains the existing + and places it between room and outside tabs',()=>{
++ const source=fs.readFileSync('mouse/browser.js','utf8'),start=source.indexOf(' function renderTabs(){'),end=source.indexOf('\n const paneBindings',start),L=require('./mouse/layout.js');
++ function node(_tag,kind='',text=''){
++  const n={dataset:{},children:[],textContent:text,kind,parent:null,setAttribute(){},classList:{toggle(name,value){n[name]=value;}}};
++  n.remove=()=>{if(n.parent){n.parent.children.splice(n.parent.children.indexOf(n),1);n.parent=null;}};
++  n.insertBefore=(child,before)=>{if(child===before)return;child.remove();const index=before?n.children.indexOf(before):n.children.length;assert.ok(index>=0);n.children.splice(index,0,child);child.parent=n;};
++  n.append=(...children)=>children.forEach(child=>n.insertBefore(child,null));n.before=child=>n.parent.insertBefore(child,n);
++  n.querySelector=selector=>{for(const child of n.children){if(selector==='[data-tab-mute]'?Object.hasOwn(child.dataset,'tabMute'):child.kind===selector.slice(1))return child;const found=child.querySelector(selector);if(found)return found;}return null;};return n;
++ }
++ for(const count of [13,100]){
++  const tabs=Array.from({length:count},(_,i)=>({id:'t'+i,lane:'main',url:'https://owned.test/'+i})),tree=L.preset(12),slots=Object.fromEntries(L.leaves(tree).map((pane,i)=>[pane,tabs[i].id]));
++  const m={tree,slots,state:{tabs,desktopId:'room'},desktopId:'room',classicTabId:tabs.at(-1).id,active:'p1',pinnedPanes:{},tabOrder:tabs.map(tab=>tab.id)},strip=node('nav'),plus=node('button');plus.onclick=()=>42;strip.append(plus);const click=plus.onclick;
++  const render=new Function('m','L','MouseTabOrder','$','mainTabs','roomTabsUI','el','favicon','arrangement','safe','showClassic','N','tab',source.slice(start,end)+';return renderTabs;')(
++   m,L,require('./mouse/mouse-613-ui.js'),selector=>selector==='#tabstrip'?strip:selector==='#new-tab'?plus:null,()=>ordered(tabs,m.tabOrder),{sync(){}},node,()=>node('img','favicon'),null,fn=>fn(),()=>{}, {},id=>tabs.find(tab=>tab.id===id));
++  const expected=[...tabs.slice(0,12).map(tab=>tab.id),'+',...tabs.slice(12).map(tab=>tab.id)],read=()=>strip.children.map(child=>child===plus?'+':child.dataset.tab);
++  render();assert.deepEqual(read(),expected);const existing=[...strip.children];render();assert.deepEqual(strip.children,existing);assert.equal(plus.onclick,click);assert.equal(strip.children.filter(child=>child===plus).length,1);
++  m.classicTabId='';render();assert.deepEqual(read(),[...expected.slice(0,12),'+']);m.classicTabId=tabs.at(-1).id;render();assert.deepEqual(read(),expected);assert.equal(m.state.tabs,tabs);assert.equal(L.leaves(m.tree).length,12);
++ }
++});
++test('moving only a newly created tab to the boundary preserves existing order, side tabs and live objects',()=>{
++ const tabs=['a','outside','side','b','new'].map(id=>({id,lane:id==='side'?'side':'main'})),before=structuredClone(tabs),order=tabs.map(tab=>tab.id);
++ assert.deepEqual(insertAtRoomBoundary(tabs,order,'new',['a','b','new']),['a','outside','side','b','new']);
++ assert.deepEqual(insertAtRoomBoundary(tabs,order,'new',['a','b']),['a','new','outside','side','b']);
++ assert.deepEqual(insertAtRoomBoundary(tabs,order,'side',['a','b']),order);assert.deepEqual(insertAtRoomBoundary(tabs,order,'missing',['a','b']),order);assert.deepEqual(tabs,before);
+ });
+ test('Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it',()=>{
+  const path=require('node:path'),fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/fixtures/mouse665-header-source15.json'),'utf8'));
+@@ -40,7 +67,7 @@ test('Source15 fractional final edge receives real end space and an outward scro
+  const source=fs.readFileSync(path.join(__dirname,'mouse-665-windows-fullscreen-smoke.cjs'),'utf8'),guard=source.match(/function assertHeader\([\s\S]*?\n\}/)?.[0];assert.ok(guard);
+  const assertHeader=new(require('node:vm').Script)('('+guard+')').runInNewContext({assert});
+  assert.throws(()=>assertHeader(value,100),/already visible/);
+- const fit=tabstripFit(value.bounds.width,100,{single:true,groupGap:true}),target=tabstripScrollPosition(value.scrollLeft,bounds,tab);
++ const fit=tabstripFit(value.bounds.width,100,{single:true,newTabWidth:28}),target=tabstripScrollPosition(value.scrollLeft,bounds,tab);
+  assert.equal(fit.endSpace,1);assert.equal(fit.minWidth,28);assert.equal(fit.tabWidth,28);assert.equal(target,2227);
+  const actualEnd=active.bounds.right+value.scrollLeft-value.bounds.x,newMaximum=Math.round(actualEnd+fit.endSpace)-value.clientWidth;
+  assert.equal(newMaximum,2227);assert.ok(active.bounds.right-(Math.min(target,newMaximum)-value.scrollLeft)<=value.bounds.right);
+@@ -57,6 +84,18 @@ test('automatic tab reveal rounds toward the hidden edge and leaves already visi
+   assert.equal(tabstripScrollPosition(200,bounds,{left:bounds.left-delta,right:bounds.left+28-delta}),199);
+  }
+ });
++test('actual fitter reveals each side of the sticky + and notices reordered active tabs without resetting manual scroll',()=>{
++ const source=fs.readFileSync('mouse/mouse-613-ui.js','utf8'),start=source.indexOf('  function fit(){'),end=source.indexOf('\n  function refresh()',start),props={},m={classicTabId:'t99'},strip={children:[],scrollLeft:0,dataset:{},style:{setProperty:(key,value)=>props[key]=value},getBoundingClientRect:()=>({left:0,right:1000})};let frame;
++ const gap=()=>parseFloat(props['--mouse-tab-gap'])||0,plus={getBoundingClientRect:()=>({width:28})},items=Array.from({length:100},(_,i)=>({dataset:{tab:'t'+i},classList:{contains:()=>m.classicTabId==='t'+i},getBoundingClientRect(){const left=strip.children.indexOf(this)*(28+gap())-strip.scrollLeft;return{left,right:left+28,width:28};}}));
++ strip.children=[...items.slice(0,12),plus,...items.slice(12)];strip.querySelectorAll=()=>items;
++ const fit=new Function('strip','m','N','$','getComputedStyle','requestAnimationFrame','tabstripAvailableWidth','tabstripFit','tabstripScrollPosition','let sizeFrame=0,fitSignature="";'+source.slice(start,end)+';return fit;')(
++  strip,m,{platform:'darwin'},selector=>selector==='#new-tab'?plus:{},()=>({display:'flex'}),fn=>{frame=fn;return 1;},()=>1000,tabstripFit,tabstripScrollPosition),run=()=>{fit();frame();};
++ run();assert.ok(strip.scrollLeft>1900);assert.ok(items[99].getBoundingClientRect().right<=1000);
++ m.classicTabId='t12';run();assert.ok(items[12].getBoundingClientRect().left>=28+gap()-.01,'The first outside tab must not hide under +');
++ m.classicTabId='t11';run();assert.ok(items[11].getBoundingClientRect().left>=0);assert.ok(items[11].getBoundingClientRect().right<=1000-28-gap());
++ m.classicTabId='t99';run();strip.scrollLeft-=40;const manual=strip.scrollLeft;run();assert.equal(strip.scrollLeft,manual);
++ strip.children.splice(strip.children.indexOf(items[99]),1);strip.children.splice(13,0,items[99]);run();assert.ok(items[99].getBoundingClientRect().left>=28+gap()-.01);assert.ok(items[99].getBoundingClientRect().right<=1000);
++});
+ test('saved tab order uses live IDs and appends new tabs without duplication',()=>{const tabs=['a','b','c'].map(id=>({id}));assert.deepEqual(ordered(tabs,['b','missing','b']).map(t=>t.id),['b','a','c']);assert.deepEqual(ordered(tabs,null).map(t=>t.id),['a','b','c']);assert.deepEqual(swapOrder(tabs,[],'a','c'),['c','b','a']);assert.deepEqual(swapOrder(tabs,[],'a','unknown'),['a','b','c']);assert.deepEqual(tabs.map(t=>t.id),['a','b','c']);});
+ test('pane drop exchanges occupied or empty slots without altering original layout',()=>{const slots={p1:'a',p2:'b',p3:''};assert.deepEqual(swapSlots(slots,'p1','p2'),{p1:'b',p2:'a',p3:''});assert.deepEqual(swapSlots(slots,'p1','p3'),{p1:'',p2:'b',p3:'a'});assert.deepEqual(slots,{p1:'a',p2:'b',p3:''});});
+ test('tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls',()=>{
+diff --git a/desktop/mouse-621.test.cjs b/desktop/mouse-621.test.cjs
+index a1924346d27f894a768b2ad85626437d26e5f345..a26fd017ce3b9649a3d5b6a37057b97ccb9f36b8 100644
+--- a/desktop/mouse-621.test.cjs
++++ b/desktop/mouse-621.test.cjs
+@@ -62,7 +62,7 @@ test('ordinary desktop selection uses live views without decoding or holding sur
+  assert.equal(f.S.ease(0),0);assert.equal(f.S.ease(.5),.5);assert.equal(f.S.ease(1),1);
+ });
+ test('owner final top plus and centered bottom burrow keep distinct actions',()=>{
+- const css=fs.readFileSync('mouse/mouse-621.css','utf8'),ui=fs.readFileSync('mouse/desktops.js','utf8');assert.match(css,/#statusbar #desktops-button\{top:auto;bottom:0;width:36px;height:23px;min-width:36px;min-height:23px/);assert.match(css,/#statusbar\{position:relative;z-index:8;overflow:visible\}/);assert.match(css,/\.toolbar>#new-tab\{[^}]*width:28px;height:28px/);assert.match(css,/\.toolbar>#new-tab::before\{display:none!important\}/);assert.match(ui,/button.onclick=open/);assert.match(fs.readFileSync('mouse/browser.js','utf8'),/name==='new-tab'\)return openPage\('mouse:\/\/start'\)/);
++ const css=fs.readFileSync('mouse/mouse-621.css','utf8'),ui=fs.readFileSync('mouse/desktops.js','utf8');assert.match(css,/#statusbar #desktops-button\{top:auto;bottom:0;width:36px;height:23px;min-width:36px;min-height:23px/);assert.match(css,/#statusbar\{position:relative;z-index:8;overflow:visible\}/);assert.match(css,/\.toolbar #new-tab\{[^}]*width:28px;height:28px/);assert.match(css,/\.toolbar #new-tab::before\{display:none!important\}/);assert.match(ui,/button.onclick=open/);assert.match(fs.readFileSync('mouse/browser.js','utf8'),/name==='new-tab'\)return openPage\('mouse:\/\/start'\)/);
+ });
+ test('ordinary switching waits for one native acknowledgement without a fixed animation or per-frame layout calls',async()=>{
+  for(const direction of [-1,1])for(const delay of [0,250]){
+diff --git a/desktop/mouse-665-room-capacity.test.cjs b/desktop/mouse-665-room-capacity.test.cjs
+index 4b08360aa96f97dc89ba6723ed5b892ef81b4f62..04d039cf5e963a4f252858e9a437c38d9e6bf112 100644
+--- a/desktop/mouse-665-room-capacity.test.cjs
++++ b/desktop/mouse-665-room-capacity.test.cjs
+@@ -1,6 +1,6 @@
+ 'use strict';
+ const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+-const L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),Appearance=require('./mouse/appearance.js');
++const L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),Appearance=require('./mouse/appearance.js'),TabOrder=require('./mouse/mouse-613-ui.js');
+ const source=fs.readFileSync('mouse/browser.js','utf8'),clone=value=>structuredClone(value),turn=()=>new Promise(resolve=>setImmediate(resolve));
+ function model(placed=0,outside=0,panes=Math.max(1,placed)){
+  const tabs=Array.from({length:placed+outside},(_,i)=>({id:'old-'+i,lane:'main',url:'https://owned.test/'+i,draft:'retained draft '+i,webContentsId:i+100}));
+@@ -57,9 +57,9 @@ function renderer({placed=0,outside=8,panes=Math.max(1,placed),classic=false,pre
+   if(action==='state')return state();throw Error('Unexpected '+action);
+  },window:async()=>true};
+  const text=section(' function createStateReceiver(','\n const settingsOverlay')+'\n'+section(' function placementPane(','\n function setActive')+'\n'+section(' async function showClassic(','\n function returnToGrid')+'\n'+section(' async function openPage(','\n async function navigateStart')+'\nstateReceiver.init(m.state,m.desktopId);return{openPage,stateReceiver};';
+- api=new Function('m','N','L','MouseRoomTabs','MouseAppearance','$','tab','renderTree','renderTabs','applySide','save','setStatus','rememberClassicPreview','restorePane','deskSwitch',text)(
++ api=new Function('m','N','L','MouseRoomTabs','MouseAppearance','$','tab','renderTree','renderTabs','applySide','save','setStatus','rememberClassicPreview','restorePane','deskSwitch','MouseTabOrder','roomTabsUI',text)(
+   m,N,L,Room,Appearance,selector=>{assert.equal(selector,'#stage');return{getBoundingClientRect:()=>size};},id=>m.state.tabs.find(t=>t.id===id),
+-  ()=>renders.push({kind:'tree',classic:m.classicTabId}),()=>renders.push({kind:'tabs',classic:m.classicTabId}),()=>{},reason=>saves.push({reason,slots:clone(m.slots)}),()=>{},preview||(()=>Promise.resolve()),()=>{m.focusAI=false;m.focusPane='';},Promise.resolve());
++  ()=>renders.push({kind:'tree',classic:m.classicTabId,order:clone(m.tabOrder)}),()=>renders.push({kind:'tabs',classic:m.classicTabId,order:clone(m.tabOrder)}),()=>{},reason=>saves.push({reason,slots:clone(m.slots),order:clone(m.tabOrder)}),()=>{},preview||(()=>Promise.resolve()),()=>{m.focusAI=false;m.focusPane='';},Promise.resolve(),TabOrder,{});
+  return{...api,m,requests,opens,renders,saves,nativeTabs,resolve(index){const value=opens[index];value.resolve({id:value.id});}};
+ }
+ 
+@@ -69,6 +69,7 @@ test('ordinary + from classic or grid fills the room and shows only the new clas
+   assert.equal(f.m.classicTabId,'new-1');assert.deepEqual(f.m.slots,{p1:'new-1'});assert.equal(f.m.active,'p1');assert.equal(f.saves.length,1);
+   assert.deepEqual(f.m.state.tabs.slice(0,8),before);for(let i=0;i<8;i++)assert.equal(f.m.state.tabs[i],old[i]);
+   assert.deepEqual(Room.partition(f.m,L,f.m.state.tabs).outside.map(t=>t.id),before.map(t=>t.id));
++  assert.equal(f.m.tabOrder[0],'new-1');assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);
+  }
+ });
+ test('retained641 follows actual new-tab placement and rejects its historical unchanged-grid assertion',async()=>{
+@@ -88,6 +89,18 @@ test('retained641 follows actual new-tab placement and rejects its historical un
+   assert.throws(()=>retained.assertClassicNavigation('top-tab',grid(before),grid(after),placement));
+  }
+ });
++test('new tabs sit beside the room boundary on either side, including late outside replies',async()=>{
++ for(const placed of [11,12]){
++  const f=renderer({placed,outside:8,classic:true}),before=f.m.state.tabs.map(tab=>tab.id),pending=f.openPage('mouse://start');await turn();f.resolve(0);await pending;
++  const header=TabOrder.headerTabs(f.m,L,TabOrder.ordered(f.m.state.tabs,f.m.tabOrder),true),boundary=header.placedIds.length;
++  assert.equal(header.tabs[placed===11?boundary-1:boundary].id,'new-1');assert.deepEqual(f.m.tabOrder.filter(id=>id!=='new-1'),before);
++  assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);assert.equal(L.leaves(f.m.tree).length,12);
++ }
++ const f=renderer({placed:12,outside:8,classic:true}),before=f.m.state.tabs.map(tab=>tab.id),pending=[f.openPage('mouse://start'),f.openPage('mouse://start')];await turn();
++ f.resolve(1);await pending[1];f.resolve(0);await pending[0];
++ assert.equal(f.m.classicTabId,'new-2');assert.equal(f.m.tabOrder[12],'new-1');assert.deepEqual(f.m.tabOrder.filter(id=>!id.startsWith('new-')),before);
++ assert.equal(f.renders.at(-1).kind,'tabs');assert.deepEqual(f.renders.at(-1).order,f.m.tabOrder);assert.deepEqual(f.saves.at(-1).order,f.m.tabOrder);assert.equal(L.leaves(f.m.tree).length,12);
++});
+ test('rapid + requests all create/place their tab even when responses finish out of order',async()=>{
+  const f=renderer({placed:1,outside:8,classic:true});f.m.pinnedPanes={p1:'old-0'};f.m.tree=L.preset(2);f.m.slots.p2='';
+  const before=clone(f.m),pending=Array.from({length:5},()=>f.openPage('mouse://start'));await turn();assert.equal(f.opens.length,5);
+diff --git a/desktop/mouse-665-windows-fullscreen-smoke.cjs b/desktop/mouse-665-windows-fullscreen-smoke.cjs
+index d20f4bb27d3a91503603ec62181ad30b88965048..b854b9770c0dc5b04b2b69b8e6b799881ffccd57 100644
+--- a/desktop/mouse-665-windows-fullscreen-smoke.cjs
++++ b/desktop/mouse-665-windows-fullscreen-smoke.cjs
+@@ -45,12 +45,13 @@ function chromeReadback(){
+  return{htmlFullscreen:document.body.classList.contains('html-fullscreen'),viewport:{width:innerWidth,height:innerHeight},room:{desktopId:m.desktopId,tree:structuredClone(m.tree),slots:structuredClone(m.slots),active:m.active,classicTabId:m.classicTabId,focusPane:m.focusPane,focusAI:m.focusAI},chrome:[...document.querySelectorAll('.toolbar,#statusbar,#tabstrip,.pane-head,#ai-panel,#library-dialog,#settings-dialog')].map(e=>({selector:e.id?'#'+e.id:'.'+e.classList[0],visibility:getComputedStyle(e).visibility,display:getComputedStyle(e).display,bounds:rect(e)}))};
+ }
+ function headerReadback(){
+- const strip=document.querySelector('#tabstrip'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
++ const strip=document.querySelector('#tabstrip'),plus=document.querySelector('#new-tab'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};},button=rect(plus);
+  const paint=value=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const c=canvas.getContext('2d');c.clearRect(0,0,1,1);c.fillStyle=value;c.fillRect(0,0,1,1);return Array.from(c.getImageData(0,0,1,1).data);};
+  const active=strip.querySelector('.tab-item.active'),inactive=strip.querySelector('.tab-item:not(.active)'),a=active&&getComputedStyle(active),b=inactive&&getComputedStyle(inactive);
+  return{theme:document.documentElement.dataset.theme,single:strip.dataset.singleWindow,density:strip.dataset.density,bounds:rect(strip),scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,
+   paint:a&&b?{activeBaseRGBA:paint(a.getPropertyValue('--mouse-active-tab-surface')),inactiveRGBA:paint(b.backgroundColor),activeBackground:a.backgroundImage,inactiveBackground:b.backgroundColor}:null,
+-  tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
++  newTab:{count:document.querySelectorAll('#new-tab').length,action:plus.dataset.action,label:plus.getAttribute('aria-label'),bounds:button,order:[...strip.children].map(node=>node===plus?'+':node.dataset.tab||''),gap:parseFloat(getComputedStyle(strip).columnGap)||0,hit:plus.contains(document.elementFromPoint(button.x+button.width/2,button.y+button.height/2))},
++  tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+ }
+ function assertHeader(value,count,{single=true,placed=12}={}){
+  assert.equal(value.tabs.length,count);assert.equal(new Set(value.tabs.map(row=>row.id)).size,count);assert.equal(value.single,String(single));
+@@ -58,9 +59,13 @@ function assertHeader(value,count,{single=true,placed=12}={}){
+   assert.ok(value.tabs.every(row=>row.bounds.width>=28-.5&&row.iconDisplay!=='none'),'Every single-window tab retains an actual favicon');
+   const active=value.tabs.find(row=>row.active);assert.ok(active&&active.bounds.x>=value.bounds.x-.5&&active.bounds.right<=value.bounds.right+.5,'The active or new tab is already visible without a fixture scroll');
+   assert.deepEqual(value.tabs.slice(0,placed).map(row=>row.group),Array(placed).fill('placed'));assert.ok(value.tabs.slice(placed).every(row=>row.group==='outside'));
+-  assert.equal(value.tabs.filter(row=>row.gap).length,count>placed?1:0);if(count>placed){assert.equal(value.tabs[placed].gap,true);assert.ok(value.tabs[placed].bounds.x-value.tabs[placed-1].bounds.right>=8);}
+   assert.deepEqual(value.paint.activeBaseRGBA,value.paint.inactiveRGBA,'The selected tab uses its neighbours’ base paint');assert.match(value.paint.activeBackground,/50%/);
+  }
++ const plus=value.newTab;assert.equal(plus.count,1);assert.equal(plus.action,'new-tab');assert.ok(plus.label);assert.equal(plus.hit,true);
++ assert.deepEqual(plus.order,[...value.tabs.slice(0,placed).map(tab=>tab.id),'+',...value.tabs.slice(placed).map(tab=>tab.id)],'The existing + is the only boundary between room and outside tabs');
++ assert.ok(plus.bounds.width>=27.5&&plus.bounds.x>=value.bounds.x-.5&&plus.bounds.right<=value.bounds.right+.5,'The boundary + remains visible after scrolling');
++ if(count>placed&&placed){assert.ok(Math.abs(value.tabs[placed].bounds.x-value.tabs[placed-1].bounds.right-plus.bounds.width-2*plus.gap)<.6,'Only + and the ordinary tab gaps separate the groups');}
++ const active=value.tabs.find(tab=>tab.active);if(active)assert.ok(active.bounds.right<=plus.bounds.x+.5||active.bounds.x>=plus.bounds.right-.5,'The boundary + does not cover the selected tab');
+ }
+ function drawerReadback(){
+  const list=document.querySelector('.room-tabs-list'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+@@ -176,7 +181,7 @@ module.exports=async function fullscreenSmoke(ctx){
+   facts.tabs.hundred=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.hundred,100);assert.equal(facts.tabs.hundred.density,'icons');assert.ok(facts.tabs.hundred.scrollWidth>facts.tabs.hundred.clientWidth);facts.tabs.hundred.capture=await capture('hundred',{regions:[await shellRegion('.toolbar')]});
+   const hundredIds=[...browser.tabs.keys()],hundredPages=new Map([...browser.tabs].map(([id,page])=>[id,{page,wc:page.view.webContents,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0}]));
+   const nativeIdentities=()=>[...browser.tabs].map(([id,page])=>({id,webContentsId:page.view.webContents.id,url:page.view.webContents.getURL(),navigationEpoch:page.navigationEpoch||0}));facts.tabs.identitiesBefore=nativeIdentities();
+-  facts.tabs.newTabInput=await click('#new-tab');await until(async()=>{newInternal=await js('MouseTest.model.classicTabId');return newInternal&&!hundredIds.includes(newInternal);},'actual new tab selected');await fixture.frame();facts.tabs.newest=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.newest,101);assert.equal(facts.tabs.newest.tabs.find(tab=>tab.active).id,newInternal);
++  facts.tabs.newTabInput=await click('#new-tab');await until(async()=>{newInternal=await js('MouseTest.model.classicTabId');return newInternal&&!hundredIds.includes(newInternal);},'actual new tab selected');await fixture.frame();facts.tabs.newest=await js(`(${headerReadback.toString()})()`);assertHeader(facts.tabs.newest,101);assert.equal(facts.tabs.newest.tabs.find(tab=>tab.active).id,newInternal);assert.equal(facts.tabs.newest.tabs[12].id,newInternal,'A new outside tab sits immediately after +');
+   await js(`MouseNative.desktops('close-tab',{id:${JSON.stringify(newInternal)}})`);newInternal='';await js(`MouseTest.showClassic(${JSON.stringify(records[99].id)})`);await fixture.frame();
+   const dragId=records[99].id,selector='#tabstrip .tab-item[data-tab="'+dragId+'"] .tab-title';await focus();const hit=await js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);assert.equal(hit.ready,true);
+   await js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)}),events=[],listener=e=>events.push({type:e.type,trusted:e.isTrusted,matches:target===e.target||target.contains(e.target),x:e.clientX,y:e.clientY});for(const type of ['pointerdown','pointermove','pointerup'])document.addEventListener(type,listener,true);globalThis.__mouse665Drag={events,dispose(){for(const type of ['pointerdown','pointermove','pointerup'])document.removeEventListener(type,listener,true)}}})()`);
+diff --git a/desktop/mouse-665-windows-owner.test.cjs b/desktop/mouse-665-windows-owner.test.cjs
+index 3c678fa05ed2c2c9d67f18b1a5d5a2d2ee4ff371..ec66f3066050008335618bab21eedc05aacd313a 100644
+--- a/desktop/mouse-665-windows-owner.test.cjs
++++ b/desktop/mouse-665-windows-owner.test.cjs
+@@ -103,7 +103,7 @@ test('Windows65 Nora capture uses the actual modal heading and preserves its str
+  const html={parentElement:null},body={parentElement:html},tray={parentElement:body,open:true,hidden:false,matches:value=>value===':modal'},panel={parentElement:tray},heading={parentElement:panel,textContent:'Рабочие столы',contains:()=>false,getBoundingClientRect:()=>({x:160,y:322,width:180,height:20})};
+  const toolbar={parentElement:body,getBoundingClientRect:()=>({x:1140,y:8,width:28,height:32}),contains:()=>false},ink=[23,32,51];let opaque=true,covered=false;
+  const scope={innerWidth:1200,innerHeight:800,MouseTest:{desktopUI:{motion:{sample:()=>({state:'open'})}}},
+-  document:{body:{classList:{contains:()=>false}},documentElement:{dataset:{theme:'light',platform:'win32'}},querySelector:selector=>({'.toolbar>#new-tab':toolbar,'#desktop-tray':tray,'#desktop-tray .desk-title > strong':heading}[selector]||null),elementFromPoint:(_x,y)=>covered?body:y<100?tray:heading,createRange:()=>({selectNodeContents(value){assert.equal(value,heading);},getBoundingClientRect:()=>({x:160,y:323,width:126,height:18})})},
++  document:{body:{classList:{contains:()=>false}},documentElement:{dataset:{theme:'light',platform:'win32'}},querySelector:selector=>({'.toolbar #new-tab':toolbar,'#desktop-tray':tray,'#desktop-tray .desk-title > strong':heading}[selector]||null),elementFromPoint:(_x,y)=>covered?body:y<100?tray:heading,createRange:()=>({selectNodeContents(value){assert.equal(value,heading);},getBoundingClientRect:()=>({x:160,y:323,width:126,height:18})})},
+   getComputedStyle:element=>({display:'block',visibility:'visible',opacity:element===panel&&!opaque?'.5':'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)',color:'rgb('+ink.join(', ')+')',fill:'url("#mouse-room-surface-1-edge")'})};
+  assert.equal(probeFor('wheel-label'),frames.staticThemeProbe);assert.equal(matchFor('wheel-label'),frames.nativeStaticFrameMatch,'Closed-room HUD retains its original pixel algorithm');
+  assert.throws(()=>frames.staticThemeProbe(scope),/covered or clipped/,'The old modal capture route cannot use inert toolbar controls');
+diff --git a/desktop/mouse-665-windows-retained-643-polish-smoke.cjs b/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
+index 032b8aae2ca8eca4f9194c2a7a132cb65835d9f6..e229bb5f79b8b891296dfa3e9d1f9717005145e8 100644
+--- a/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
++++ b/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
+@@ -124,7 +124,7 @@ async function polishCanonicalSnapshot(js,store,ownerScope){
+ }
+ function polishRestoredThemeProbe(ownerScope,scope=globalThis,readCanonical=polishCanonicalReadback,readProbe=staticThemeProbe){
+  const canonical=readCanonical(ownerScope,scope),probe=readProbe(scope);
+- if(probe.source!=='computed opaque toolbar button'||probe.selector!=='.toolbar>#new-tab'||probe.theme!==canonical.theme)throw Error('643 restored capture must observe its canonical ordinary toolbar');
++ if(probe.source!=='computed opaque toolbar button'||probe.selector!=='.toolbar #new-tab'||probe.theme!==canonical.theme)throw Error('643 restored capture must observe its canonical ordinary toolbar');
+  return{...probe,renderer:canonical.renderer,canonicalAppearance:canonical.appearance};
+ }
+ module.exports=async ctx=>{
+diff --git a/desktop/mouse-665-windows-window-capture.test.cjs b/desktop/mouse-665-windows-window-capture.test.cjs
+index 4da64007e16b45e42ef0d1fd5f91dcc702dd6cc9..9a67015b4125da2a22b23b863aeaf0004ae3dd74 100644
+--- a/desktop/mouse-665-windows-window-capture.test.cjs
++++ b/desktop/mouse-665-windows-window-capture.test.cjs
+@@ -68,29 +68,29 @@ function polishPaintHost(theme='light',mode='rounded'){
+  // remains in the installed fixture. Appearance supplies the real solid CSS.
+  const base={display:'block',visibility:'visible',opacity:'1',filter:'none',backgroundColor:'rgba(0, 0, 0, 0)',backgroundImage:'none',boxShadow:'none',content:'none'};
+  function node(tag,id,bounds,parent=null,style={}){return{tagName:tag,id,parentElement:parent,isConnected:true,bounds:{...bounds},style:{...base,...style},dataset:{},classList:{contains:()=>false},getBoundingClientRect(){const b=this.bounds;return{...b,left:b.x,top:b.y,right:b.x+b.width,bottom:b.y+b.height};},contains(other){for(let e=other;e;e=e.parentElement)if(e===this)return true;return false;},querySelectorAll(){return[];}};}
+- const root=node('HTML','',{x:0,y:0,width:1200,height:820}),body=node('BODY','',{x:0,y:0,width:1200,height:820},root),toolbar=node('HEADER','',{x:0,y:0,width:1200,height:40},body,{backgroundColor:A.surfaceCSS(appearance.surfaces[theme].top)}),strip=node('DIV','tabstrip',{x:42,y,width:1028,height:h},toolbar);
++ const root=node('HTML','',{x:0,y:0,width:1200,height:820}),body=node('BODY','',{x:0,y:0,width:1200,height:820},root),toolbar=node('HEADER','',{x:0,y:0,width:1200,height:40},body,{backgroundColor:A.surfaceCSS(appearance.surfaces[theme].top)}),strip=node('DIV','tabstrip',{x:8,y,width:1066,height:h},toolbar);
+  root.dataset={platform:'win32',theme,paneMode:mode,viewMode:'grid',surfaceTop:'custom',glassTop:'false'};body.classList={contains:()=>false};
+- const tabs=[node('DIV','',{x:42,y,width:230,height:h},strip),node('DIV','',{x:273,y,width:230,height:h},strip)],title=node('BUTTON','',{x:86,y,width:186,height:h},tabs[0]),close=node('BUTTON','',{x:37,y,width:20,height:h},tabs[0]),traffic=node('DIV','traffic',{x:1074,y:4,width:126,height:32},toolbar),buttons=[0,1,2].map((v)=>node('BUTTON','window-'+v,{x:1077+v*40,y:4,width:40,height:32},traffic)),newTab=node('BUTTON','new-tab',{x:8,y:4,width:28,height:32},toolbar,{backgroundColor:'rgba(255, 255, 255, 0.16)'});
++ const tabs=[node('DIV','',{x:8,y,width:230,height:h},strip),node('DIV','',{x:239,y,width:230,height:h},strip)],title=node('BUTTON','',{x:52,y,width:186,height:h},tabs[0]),close=node('BUTTON','',{x:3,y,width:20,height:h},tabs[0]),traffic=node('DIV','traffic',{x:1074,y:4,width:126,height:32},toolbar),buttons=[0,1,2].map((v)=>node('BUTTON','window-'+v,{x:1077+v*40,y:4,width:40,height:32},traffic)),newTab=node('BUTTON','new-tab',{x:470,y:4,width:28,height:32},strip,{backgroundColor:'rgba(255, 255, 255, 0.16)'});
+  tabs[0].style.backgroundImage='linear-gradient(180deg in srgb, rgb(240, 242, 247) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))';tabs[0].classList.contains=name=>name==='active';
+- const nodes=[strip,...tabs,title,close,traffic,...buttons,newTab],controls=[...tabs,title,close,...buttons,newTab],document={documentElement:root,body,querySelector(selector){return selector==='.toolbar'?toolbar:selector==='.toolbar #tabstrip'?strip:selector==='.traffic-space'?traffic:selector==='.toolbar>#new-tab'?newTab:selector==='.toolbar #tabstrip .tab-item.active'?tabs[0]:null;},elementFromPoint(x,y){const hit=[...nodes].reverse().find(e=>e.style.display!=='none'&&e.style.visibility==='visible'&&e.style.pointerEvents!=='none'&&x>=e.bounds.x&&y>=e.bounds.y&&x<e.bounds.x+e.bounds.width&&y<e.bounds.y+e.bounds.height);return hit||toolbar;}};
++ const nodes=[strip,...tabs,title,close,traffic,...buttons,newTab],controls=[...tabs,title,close,...buttons,newTab],document={documentElement:root,body,querySelector(selector){return selector==='.toolbar'?toolbar:selector==='.toolbar #tabstrip'?strip:selector==='.traffic-space'?traffic:selector==='.toolbar #new-tab'?newTab:selector==='.toolbar #tabstrip .tab-item.active'?tabs[0]:null;},elementFromPoint(x,y){const hit=[...nodes].reverse().find(e=>e.style.display!=='none'&&e.style.visibility==='visible'&&e.style.pointerEvents!=='none'&&x>=e.bounds.x&&y>=e.bounds.y&&x<e.bounds.x+e.bounds.width&&y<e.bounds.y+e.bounds.height);return hit||toolbar;}};
+  toolbar.querySelectorAll=selector=>selector==='*'?nodes:controls;traffic.querySelectorAll=()=>buttons;
+  const scope={document,MouseNative:{platform:'win32',version:'6.0.65'},MouseTest:{model:{theme,appearance}},innerWidth:1200,innerHeight:820,getComputedStyle(e,pseudo){return pseudo?{...base,...(e.pseudo||{})}:e.style;}};
+- const host={scope,root,body,toolbar,strip,tabs,controls,nodes,node,appearance};fitPolishPaintHost(host);return host;
++ const host={scope,root,body,toolbar,strip,tabs,newTab,controls,nodes,node,appearance};fitPolishPaintHost(host);return host;
+ }
+ 
+ 
+ function fitPolishPaintHost(host){
+  const fs=require('node:fs'),vm=require('node:vm'),arrangement=fs.readFileSync(require.resolve('./mouse/mouse-613-ui.js'),'utf8'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8'),{tabstripAvailableWidth,tabstripFit,tabstripScrollPosition}=require('./mouse/mouse-613-ui.js'),start=arrangement.indexOf('  function fit(){'),end=arrangement.indexOf('\n  function refresh(){',start);
+  assert.ok(start>=0&&end>start);assert.match(css,/\.toolbar #tabstrip\{flex:0 1 auto;min-width:0;/);assert.match(css,/\.toolbar #tabstrip \.tab-item\{flex:0 1 230px;min-width:var\(--mouse-tab-min-width,0px\);max-width:230px;/);
+- const {toolbar,strip,tabs,scope}=host,frames=[];toolbar.clientWidth=toolbar.bounds.width;toolbar.style={...toolbar.style,paddingLeft:'8px',paddingRight:'126px',columnGap:'6px'};toolbar.children=host.nodes.filter(e=>e.parentElement===toolbar);host.nodes.find(e=>e.id==='traffic').style.position='absolute';
+- strip.scrollLeft=0;strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
+- const context={sizeFrame:0,fitSignature:'',strip,$:selector=>selector==='.toolbar'?toolbar:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripFit,tabstripScrollPosition,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
++ const {toolbar,strip,tabs,newTab,scope}=host,frames=[],boundary=host.boundary??tabs.length;toolbar.clientWidth=toolbar.bounds.width;toolbar.style={...toolbar.style,paddingLeft:'8px',paddingRight:'126px',columnGap:'6px'};toolbar.children=host.nodes.filter(e=>e.parentElement===toolbar);host.nodes.find(e=>e.id==='traffic').style.position='absolute';
++ strip.children=[...tabs.slice(0,boundary),newTab,...tabs.slice(boundary)];strip.scrollLeft=0;strip.querySelectorAll=selector=>selector==='.tab-item'?tabs:[];strip.style.setProperty=(name,value)=>strip.style[name]=value;Object.defineProperty(strip.style,'width',{configurable:true,get:()=>strip.bounds.width+'px',set:value=>strip.bounds.width=parseFloat(value)});
++ const context={sizeFrame:0,fitSignature:'',strip,$:selector=>selector==='.toolbar'?toolbar:selector==='#new-tab'?newTab:null,N:scope.MouseNative,m:scope.MouseTest.model,getComputedStyle:scope.getComputedStyle,tabstripFit,tabstripScrollPosition,tabstripAvailableWidth:(...args)=>tabstripAvailableWidth(...args,scope.getComputedStyle),requestAnimationFrame(fn){frames.push(fn);return frames.length;}};
+  vm.runInNewContext(arrangement.slice(start,end)+';fit();',context);assert.equal(frames.length,1);frames[0]();
+  // Only CSS flex geometry is modeled here. The sizing callback and available
+  // width calculation above are the literal shipped production functions.
+- const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),endSpace=parseFloat(strip.style['--mouse-tab-end-space']),group=tabs.some(tab=>tab.dataset.roomGap==='true')?8:0,width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*(tabs.length-1)-group-endSpace)/tabs.length));let x=strip.bounds.x;
+- tabs.forEach(tab=>{if(tab.dataset.roomGap==='true')x+=8;tab.bounds.x=x;tab.bounds.width=width;x+=width+gap;});
+- return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,gap,minWidth,endSpace,tabWidth:width,group,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
++ const gap=parseFloat(strip.style['--mouse-tab-gap']),minWidth=parseFloat(strip.style['--mouse-tab-min-width']),endSpace=parseFloat(strip.style['--mouse-tab-end-space']),width=Math.max(minWidth,Math.min(230,(strip.bounds.width-gap*tabs.length-newTab.bounds.width-endSpace)/tabs.length));let x=strip.bounds.x;
++ for(const child of strip.children){child.bounds.x=x;if(child!==newTab)child.bounds.width=width;x+=child.bounds.width+gap;}
++ return{stripWidth:strip.bounds.width,lastTabRight:tabs.at(-1).bounds.x+tabs.at(-1).bounds.width,contentRight:x-gap,gap,minWidth,endSpace,tabWidth:width,newTabWidth:newTab.bounds.width,singleWindow:strip.dataset.singleWindow,density:strip.dataset.density};
+ }
+ 
+ function restorePolishPaintHost(host,{oldStartup=false}={}){
+@@ -105,21 +105,21 @@ function restorePolishPaintHost(host,{oldStartup=false}={}){
+  if(oldStartup)assert.notEqual(code,actual);vm.runInNewContext(code,context);host.appearance=model.appearance;
+  const css=fs.readFileSync(require.resolve('./mouse/browser.css'),'utf8'),rootRule=css.slice(css.indexOf(':root{')+6,css.indexOf('}',css.indexOf(':root{'))),panel=/--panel:(#[0-9a-f]{6})(?:;|$)/i.exec(rootRule)[1];
+  const controls=fs.readFileSync(require.resolve('./mouse/mouse-621.css'),'utf8'),index=fs.readFileSync(require.resolve('./mouse/index.html'),'utf8');
+- assert.match(controls,/:root\[data-theme\] \.toolbar>#new-tab\{[^}]*background:var\(--panel\)!important/);assert.ok(index.includes('mouse-621.css'));
++ assert.match(controls,/:root\[data-theme\] \.toolbar #new-tab\{[^}]*background:var\(--panel\)!important/);assert.ok(index.includes('mouse-621.css'));
+  // Computed CSS and rectangles are modeled, never a browser/pixel claim.
+  // The new-tab control has the shipped root --panel only after default restore.
+  if(!model.appearance.surfaces){const rgb=panel.slice(1).match(/../g).map(n=>parseInt(n,16));host.nodes.find(e=>e.id==='new-tab').style.backgroundColor='rgb('+rgb.join(', ')+')';}
+  host.storage=storage;return host;
+ }
+ 
+-test('current65 Windows literal fit keeps classic tabs readable and scrollable with one small outside-room gap',()=>{
++test('current65 Windows literal fit keeps classic tabs readable with the existing plus as their room boundary',()=>{
+  const fs=require('node:fs'),css=fs.readFileSync(require.resolve('./mouse/mouse-613.css'),'utf8');
+- assert.match(css,/\.toolbar #tabstrip\[data-single-window=true\]\{overflow-x:auto;overflow-y:hidden;/);assert.match(css,/\.toolbar #tabstrip \.tab-item\[data-room-gap=true\]\{margin-left:8px\}/);
++ assert.match(css,/\.toolbar #tabstrip\[data-single-window=true\]\{overflow-x:auto;overflow-y:hidden;/);assert.doesNotMatch(css,/data-room-gap/);
+  for(const count of [13,100]){
+-  const f=polishPaintHost();f.scope.MouseTest.model.classicTabId='owned-selected';f.tabs[1].dataset.roomGap='true';
++  const f=polishPaintHost();f.scope.MouseTest.model.classicTabId='owned-selected';f.boundary=12;
+   while(f.tabs.length<count){const tab=f.node('DIV','',{x:0,y:4,width:230,height:32},f.strip);f.tabs.push(tab);f.nodes.push(tab);f.controls.push(tab);}
+-  const fit=fitPolishPaintHost(f);assert.equal(fit.singleWindow,'true');assert.equal(fit.minWidth,28);assert.equal(fit.group,8);assert.equal(fit.stripWidth,1032);assert.equal(fit.endSpace,1);assert.equal(f.strip.scrollLeft,0);assert.ok(fit.tabWidth>=28);assert.ok(fit.gap>0&&fit.gap<=4);
+-  assert.ok(Math.abs(f.tabs[1].bounds.x-(f.tabs[0].bounds.x+f.tabs[0].bounds.width)-fit.gap-8)<1e-9);
++  const fit=fitPolishPaintHost(f);assert.equal(fit.singleWindow,'true');assert.equal(fit.minWidth,28);assert.equal(fit.newTabWidth,28);assert.equal(fit.stripWidth,1066);assert.equal(fit.endSpace,1);assert.equal(f.strip.scrollLeft,0);assert.ok(fit.tabWidth>=28);assert.ok(fit.gap>0&&fit.gap<=4);
++  assert.equal(f.strip.children[12],f.newTab);assert.ok(Math.abs(f.tabs[12].bounds.x-(f.tabs[11].bounds.x+f.tabs[11].bounds.width)-2*fit.gap-fit.newTabWidth)<1e-9);
+   if(count===100){assert.equal(fit.tabWidth,28);assert.equal(fit.density,'icons');assert.ok(fit.lastTabRight>f.strip.bounds.x+fit.stripWidth,'Long classic lists retain icon widths and use the shipped horizontal scroll');}
+   else{assert.equal(fit.density,'compact');assert.ok(Math.abs(fit.lastTabRight+fit.endSpace-f.strip.bounds.x-fit.stripWidth)<1e-9);}
+  }
+@@ -142,9 +142,9 @@ test('current643 finds actual toolbar space after the production tabstrip fit, p
+  const {theme}=polishSourceFunctions(),vm=require('node:vm'),old=vm.runInNewContext('('+SOURCE28_THEME_PROBE+')'),owner={platform:'win32',version:'6.0.65'};
+  for(const color of ['light','dark'])for(const mode of ['rounded','square']){
+   const f=polishPaintHost(color,mode),fit=fitPolishPaintHost(f),before=JSON.stringify({appearance:f.appearance,rectangles:f.nodes.map(e=>e.bounds)});
+-  assert.equal(fit.stripWidth,461);assert.equal(fit.gap,1);assert.equal(fit.lastTabRight,f.strip.bounds.x+f.strip.bounds.width);
++  assert.equal(fit.stripWidth,490);assert.equal(fit.gap,1);assert.equal(fit.contentRight,f.strip.bounds.x+f.strip.bounds.width);
+   assert.throws(()=>old({platform:'win32',version:'6.0.64'},{...f.scope,MouseNative:{platform:'win32',version:'6.0.64'}}),/643 toolbar has no unpainted owned gap/);
+-  const actual=theme(owner,f.scope);assert.equal(actual.selector,'.toolbar');assert.equal(actual.bounds.x,fit.lastTabRight+8);assert.equal(actual.hitCount,5);assert.ok(actual.observed.some(e=>e.id==='tabstrip'));
++  const actual=theme(owner,f.scope);assert.equal(actual.selector,'.toolbar');assert.equal(actual.bounds.x,fit.contentRight+8);assert.equal(actual.hitCount,5);assert.ok(actual.observed.some(e=>e.id==='tabstrip'));
+   assert.equal(before,JSON.stringify({appearance:f.appearance,rectangles:f.nodes.map(e=>e.bounds)}));
+  }
+  const f=polishPaintHost(),first=theme(owner,f.scope),overlay=f.node('SVG','pointer-transparent',first.bounds,f.toolbar,{pointerEvents:'none'});f.nodes.push(overlay);const after=theme(owner,f.scope);assert.ok(after.bounds.x>=overlay.bounds.x+overlay.bounds.width+8);assert.equal(after.hitCount,5);
+@@ -159,7 +159,7 @@ test('current643 opaque gap refuses foreign owners, stale/custom paint changes a
+   f=>f.toolbar.style.backgroundColor='rgba(234, 203, 146, 0.5)',f=>f.toolbar.style.backgroundColor='rgb(29, 75, 92)',f=>f.toolbar.style.backgroundImage='linear-gradient(red, blue)',
+   f=>f.strip.style.backgroundColor='rgb(0, 0, 0)',f=>f.strip.style.boxShadow='inset 0 0 20px red',f=>f.strip.style.filter='blur(1px)',f=>f.body.style.opacity='.5',f=>f.body.style.filter='blur(1px)',
+   f=>f.toolbar.style.visibility='hidden',f=>f.strip.style.display='none',f=>f.toolbar.isConnected=false,f=>f.strip.parentElement=f.body,
+-  f=>f.toolbar.bounds.x=-1,f=>f.scope.innerWidth=100,f=>f.strip.bounds.width=1032,f=>f.strip.bounds.height=7,f=>f.strip.pseudo={content:'""',display:'block'},
++  f=>f.toolbar.bounds.x=-1,f=>f.scope.innerWidth=100,f=>f.strip.bounds.width=1066,f=>f.strip.bounds.height=7,f=>f.strip.pseudo={content:'""',display:'block'},
+   f=>f.nodes.push(f.node('SVG','painted-pointer-transparent',{x:503,y:16,width:571,height:8},f.toolbar,{pointerEvents:'none'})),f=>f.scope.document.elementFromPoint=()=>f.tabs[0]
+  ];
+  for(const change of cases){const f=polishPaintHost();change(f);assert.throws(()=>theme(owner,f.scope));}
+@@ -234,7 +234,7 @@ test('current643 capture preserves the old custom-paint counterexample and binds
+  function host({read=true,originalPhaseScope=false,canonical=false,oldStartup=false,change}={}){
+   const paint=polishPaintHost('light','rounded'),records=[0,1].map(index=>({id:'page-'+index,index,before:{identity:'owned-'+index}})),facts={captures:[],restart:{}},calls={parked:0,boundary:0,saved:0};
+   if(canonical)restorePolishPaintHost(paint,{oldStartup});
+-  change?.(paint);assert.equal(paint.strip.bounds.width,461);
++  change?.(paint);assert.equal(paint.strip.bounds.width,490);
+   const js=async expression=>vm.runInNewContext(expression,paint.scope),checkpoint=Error('Portable test stops before actual native acquisition');
+   const sharedContext={assert,process:{platform:'win32'},globalCapture:{permission:()=> 'not-required'},win:{getContentBounds:()=>({x:0,y:0,width:1200,height:820}),getBounds:()=>({})},screen:{getDisplayMatching:()=>({workArea:{x:0,y:0,width:1200,height:820}})},geometry:{},
+    nativeState:()=>({visible:true,parentVisible:true,cachedVisible:true,attached:true}),recordGeometry:async()=>({fixture:true}),containsRect,
+@@ -257,8 +257,8 @@ test('current643 capture preserves the old custom-paint counterexample and binds
+   await assert.rejects(f.run(),error=>{assert.equal(error,f.checkpoint);return true;});
+   const value=f.checkpoint.observed;assert.equal(value.filename,'mouse-643-restored.png');assert.equal(value.records,f.records);assert.equal(value.shellWindowCapture,true);assert.equal(value.shellRegions[0].label,'.toolbar');
+   assert.equal(value.background.source,options.canonical?'computed opaque toolbar button':'computed opaque custom toolbar between its fitted controls');assert.equal(value.background.theme,'light');
+-  if(options.canonical){assert.deepEqual(JSON.parse(JSON.stringify(value.background.canonicalAppearance)),{paneMode:'rounded',whiteTone:55});assert.equal(value.background.selector,'.toolbar>#new-tab');}
+-  else{assert.equal(value.background.bounds.x,511);assert.equal(value.background.hitCount,5);}
++  if(options.canonical){assert.deepEqual(JSON.parse(JSON.stringify(value.background.canonicalAppearance)),{paneMode:'rounded',whiteTone:55});assert.equal(value.background.selector,'.toolbar #new-tab');}
++  else{assert.equal(value.background.bounds.x,f.paint.strip.bounds.x+f.paint.strip.bounds.width+8);assert.equal(value.background.hitCount,5);}
+   assert.deepEqual(JSON.parse(JSON.stringify(value.background.rgb)),options.canonical?[255,255,255]:[234,203,146]);assert.deepEqual(JSON.parse(JSON.stringify(value.background.renderer)),{platform:'win32',version:'6.0.65'});
+   assert.equal(f.calls.boundary,1);assert.equal(f.calls.parked,1);assert.equal(f.calls.saved,0);assert.equal(f.facts.captures.length,0);assert.equal(f.facts.restart.capture,undefined);
+   assert.equal(before,JSON.stringify({appearance:f.paint.appearance,rectangles:f.paint.nodes.map(e=>e.bounds)}));
+diff --git a/desktop/mouse-smoke-frames.cjs b/desktop/mouse-smoke-frames.cjs
+index 61952f0f7623a40ff4999c5648980dfe9f633a6a..907ab739a9d281998b7f43e487800285f80832e7 100644
+--- a/desktop/mouse-smoke-frames.cjs
++++ b/desktop/mouse-smoke-frames.cjs
+@@ -100,7 +100,7 @@ function staticThemeProbe(scope=globalThis){
+  // opaque --panel surface inside the top chrome, without adding test paint.
+  const backgroundAlpha=css=>{const match=/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i.exec(String(css).trim());if(!match||!match.slice(1,4).map(Number).every(n=>Number.isInteger(n)&&n>=0&&n<=255))return NaN;const alpha=match[4]===undefined?1:Number(match[4]);return alpha>=0&&alpha<=1?alpha:NaN;};
+  const settingsDimmed=scope.document.body?.classList?.contains('sidebar-dimmed')===true;
+- let inset=settingsDimmed?0:4;const dataset=scope.document.documentElement.dataset;let selector=settingsDimmed?'#settings-dialog > header strong':'.toolbar>#new-tab',source=settingsDimmed?'computed opaque settings heading':'computed opaque toolbar button',e=scope.document.querySelector(selector);if(!e)throw Error('Static theme button is missing');
++ let inset=settingsDimmed?0:4;const dataset=scope.document.documentElement.dataset;let selector=settingsDimmed?'#settings-dialog > header strong':'.toolbar #new-tab',source=settingsDimmed?'computed opaque settings heading':'computed opaque toolbar button',e=scope.document.querySelector(selector);if(!e)throw Error('Static theme button is missing');
+  let style=scope.getComputedStyle(e);
+  // Custom Mac and Windows headers give their ordinary controls translucent
+  // paint. Its actual active tab keeps the opaque root theme surface instead.
+diff --git a/desktop/mouse-smoke-frames.test.cjs b/desktop/mouse-smoke-frames.test.cjs
+index 69fb444cfc8153e9cc75636eaec79465834babcf..f9a4b274a7dbb88c1ed3b4281fd0901894ac5178 100644
+--- a/desktop/mouse-smoke-frames.test.cjs
++++ b/desktop/mouse-smoke-frames.test.cjs
+@@ -141,10 +141,10 @@ function staticUIFixture(){
+  const clone=()=>({...reference,data:Buffer.from(reference.data)}),check=candidate=>nativeStaticFrameMatch({reference,candidate,viewport,mapping,regions,background});return{reference,viewport,background,regions,mapping,fill,clone,check};
+ }
+ function themeProbeFixture(){
+- const rect={x:988,y:6,width:28,height:28},style={display:'grid',visibility:'visible',opacity:'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)'},child={},hits=[],e={getBoundingClientRect:()=>rect,contains:node=>node===child},scope={innerWidth:1024,innerHeight:684,getComputedStyle:node=>{assert.strictEqual(node,e);return style;},document:{documentElement:{dataset:{theme:'light'}},querySelector:selector=>{assert.equal(selector,'.toolbar>#new-tab');return e;},elementFromPoint:(x,y)=>{hits.push({x,y});return child;}}};return{rect,style,e,scope,hits};
++ const rect={x:988,y:6,width:28,height:28},style={display:'grid',visibility:'visible',opacity:'1',backgroundImage:'none',backgroundColor:'rgb(255, 255, 255)'},child={},hits=[],e={getBoundingClientRect:()=>rect,contains:node=>node===child},scope={innerWidth:1024,innerHeight:684,getComputedStyle:node=>{assert.strictEqual(node,e);return style;},document:{documentElement:{dataset:{theme:'light'}},querySelector:selector=>{assert.equal(selector,'.toolbar #new-tab');return e;},elementFromPoint:(x,y)=>{hits.push({x,y});return child;}}};return{rect,style,e,scope,hits};
+ }
+ test('the theme probe measures the existing opaque toolbar button interior and verifies every hit point',()=>{
+- const f=themeProbeFixture(),probe=staticThemeProbe(f.scope);assert.deepEqual(probe,{source:'computed opaque toolbar button',selector:'.toolbar>#new-tab',theme:'light',elementBounds:{x:988,y:6,width:28,height:28},inset:4,bounds:{x:992,y:10,width:20,height:20},css:'rgb(255, 255, 255)'});assert.equal(f.hits.length,5);assert.ok(f.hits.every(p=>p.x>992&&p.x<1012&&p.y>10&&p.y<30));
++ const f=themeProbeFixture(),probe=staticThemeProbe(f.scope);assert.deepEqual(probe,{source:'computed opaque toolbar button',selector:'.toolbar #new-tab',theme:'light',elementBounds:{x:988,y:6,width:28,height:28},inset:4,bounds:{x:992,y:10,width:20,height:20},css:'rgb(255, 255, 255)'});assert.equal(f.hits.length,5);assert.ok(f.hits.every(p=>p.x>992&&p.x<1012&&p.y>10&&p.y<30));
+  const before=structuredClone(probe);f.rect.x-=16;assert.notDeepEqual(staticThemeProbe(f.scope),before,'a later button movement is observable by the capture stability check');f.scope.document.documentElement.dataset.theme='dark';f.style.backgroundColor='rgb(25, 33, 46)';assert.equal(staticThemeProbe(f.scope).theme,'dark');assert.equal(staticThemeProbe(f.scope).css,'rgb(25, 33, 46)');
+ });
+ test('the theme probe rejects clipped, translucent, gradient or covered shell chrome',()=>{
+@@ -175,7 +175,7 @@ test('a settings foreground witness compares the whole heading and rejects missi
+ function customThemeProbeFixture(platform='darwin'){
+  const f=themeProbeFixture(),selector='.toolbar #tabstrip .tab-item.active',rect={x:100,y:6,width:230,height:28},style={...f.style},child={},active={getBoundingClientRect:()=>rect,contains:node=>node===child},queries=[];
+  Object.assign(f.scope.document.documentElement.dataset,{platform,surfaceTop:'custom'});f.style.backgroundColor='rgba(248, 250, 255, 0.96)';
+- f.scope.document.querySelector=value=>{queries.push(value);return value===selector?active:value==='.toolbar>#new-tab'?f.e:null;};
++ f.scope.document.querySelector=value=>{queries.push(value);return value===selector?active:value==='.toolbar #new-tab'?f.e:null;};
+  f.scope.getComputedStyle=node=>node===active?style:f.style;
+  f.scope.document.elementFromPoint=(x,y)=>{f.hits.push({x,y});return x>=rect.x&&x<rect.x+rect.width&&y>=rect.y&&y<rect.y+rect.height?child:f.e;};
+  return{...f,active,activeRect:rect,activeStyle:style,queries,selector};
+@@ -188,16 +188,16 @@ for(const platform of ['darwin','win32'])test('custom '+platform+' header alpha
+  assert.deepEqual(JSON.parse(JSON.stringify(probe)),{source:'computed opaque active toolbar tab',selector:f.selector,theme:'light',elementBounds:{x:100,y:6,width:230,height:28},inset:4,bounds:{x:104,y:10,width:222,height:20},css:'rgb(255, 255, 255)'});
+  assert.deepEqual(JSON.parse(JSON.stringify(cornerBackground(probe.css))).rgb,[255,255,255]);assert.equal(f.style.backgroundColor,'rgba(248, 250, 255, 0.96)');assert.equal(f.hits.length,5);assert.ok(f.hits.every(p=>p.x>104&&p.x<326&&p.y>10&&p.y<30));
+  f.activeStyle.backgroundColor='rgb(25, 33, 46)';f.scope.document.documentElement.dataset.theme='dark';assert.equal(staticThemeProbe(f.scope).css,'rgb(25, 33, 46)');
+- f.style.backgroundColor='rgb(255, 255, 255)';f.queries.length=0;assert.equal(staticThemeProbe(f.scope).selector,'.toolbar>#new-tab');assert.deepEqual(f.queries,['.toolbar>#new-tab'],'an opaque default probe still wins even with custom surfaces');
++ f.style.backgroundColor='rgb(255, 255, 255)';f.queries.length=0;assert.equal(staticThemeProbe(f.scope).selector,'.toolbar #new-tab');assert.deepEqual(f.queries,['.toolbar #new-tab'],'an opaque default probe still wins even with custom surfaces');
+ });
+ test('custom-header fallback rejects default surfaces and the retained Linux path',()=>{
+- for(const dataset of [{platform:'win32',surfaceTop:'default'},{platform:'darwin',surfaceTop:'default'},{platform:'linux',surfaceTop:'custom'}]){const f=customThemeProbeFixture();Object.assign(f.scope.document.documentElement.dataset,dataset);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);assert.deepEqual(f.queries,['.toolbar>#new-tab']);}
++ for(const dataset of [{platform:'win32',surfaceTop:'default'},{platform:'darwin',surfaceTop:'default'},{platform:'linux',surfaceTop:'custom'}]){const f=customThemeProbeFixture();Object.assign(f.scope.document.documentElement.dataset,dataset);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);assert.deepEqual(f.queries,['.toolbar #new-tab']);}
+ });
+ for(const platform of ['darwin','win32'])test('custom '+platform+' header fallback rejects a translucent, covered, clipped or missing active tab',()=>{
+  for(const change of [f=>{f.activeStyle.backgroundColor='rgba(255, 255, 255, 0.96)';},f=>{f.activeStyle.opacity='.9';},f=>{f.activeStyle.backgroundImage='linear-gradient(white,black)';},f=>{f.activeStyle.visibility='hidden';},f=>{f.activeRect.x=-1;},f=>{f.activeRect.width=8;},f=>{f.activeRect.x=1000;}]){const f=customThemeProbeFixture(platform);change(f);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);}
+  const covered=customThemeProbeFixture(platform);covered.scope.document.elementFromPoint=()=>covered.e;assert.throws(()=>staticThemeProbe(covered.scope),/covered or clipped/);
+  const clipped=customThemeProbeFixture(platform);clipped.scope.document.elementFromPoint=(x,y)=>x===215&&y===20?clipped.active:null;assert.throws(()=>staticThemeProbe(clipped.scope),/covered or clipped/,'all five points remain mandatory for the fallback');
+- const absent=customThemeProbeFixture(platform);absent.scope.document.querySelector=value=>value==='.toolbar>#new-tab'?absent.e:null;assert.throws(()=>staticThemeProbe(absent.scope),/active tab is missing/);
++ const absent=customThemeProbeFixture(platform);absent.scope.document.querySelector=value=>value==='.toolbar #new-tab'?absent.e:null;assert.throws(()=>staticThemeProbe(absent.scope),/active tab is missing/);
+ });
+ test('recorded run120 pixels distinguish a current opaque button from the Dock-composited footer',()=>{
+  // Lossless BGRA crops from the verified run120 rejected shell/native PNGs.
+diff --git a/desktop/mouse/browser.css b/desktop/mouse/browser.css
+index f8902bc4aa60a13bd8918bdff8fe9445a9b35022..77a1e58ac6eaf465290fd481eb67cf3ced6c2a7b 100644
+--- a/desktop/mouse/browser.css
++++ b/desktop/mouse/browser.css
+@@ -1,7 +1,7 @@
+ :root{color-scheme:light;--bg:#f3f5f9;--panel:#ffffff;--button:#e9edf5;--hover:#dce4f2;--line:#c7cfdf;--text-primary:#D4D4D4;--text:#172033;--muted:#4d5d75;--accent:#2854ca;--accent-text:#ffffff;--selected:#e5edff;font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+ html[data-theme=dark]{color-scheme:dark;--bg:#10151e;--panel:#19212e;--button:#263348;--hover:#34455e;--line:#43536b;--text:var(--text-primary);--muted:#b2bfd3;--accent:#adc6ff;--accent-text:#12223f;--selected:#2b3b58}
+ *{box-sizing:border-box}[hidden]{display:none!important}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{display:grid;grid-template-rows:46px minmax(0,1fr) 28px}button,input,select{font:inherit;color:var(--text)}button,select{border:1px solid var(--line);border-radius:7px;background:var(--button);min-height:29px;padding:4px 9px;cursor:pointer}button:hover,select:hover{background:var(--hover)}button:focus-visible,select:focus-visible,input:focus-visible,.divider:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}button:disabled{cursor:default;opacity:.55}button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}input{min-width:0;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--panel);outline:none}input::placeholder{color:var(--muted)}.spacer{flex:1}
+-.toolbar{position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 84px;border-bottom:1px solid var(--line);background:var(--panel);-webkit-app-region:drag;min-width:0}.toolbar button,.toolbar input,.toolbar form,.toolbar nav{-webkit-app-region:no-drag}.traffic-space{position:absolute;left:0;top:0;width:80px;height:46px;-webkit-app-region:no-drag}.navigation{display:flex;gap:2px;flex:none}.navigation button{width:27px;padding:0;font-size:20px;border-color:transparent;background:var(--panel);border-radius:8px}.navigation button:hover{background:var(--hover)}#address-form{display:flex;flex:0 1 340px;min-width:160px;max-width:34vw}#address-input{width:100%;height:31px;background:var(--bg);text-align:center;border-color:transparent;border-radius:9px;padding:4px 12px;font-size:12px}#address-input:focus{text-align:left;border-color:var(--accent);background:var(--panel)}#tabstrip{display:flex;flex:1;gap:5px;align-items:stretch;min-width:80px;height:32px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#tabstrip::-webkit-scrollbar{display:none}.tab-item{display:flex;align-items:stretch;flex:1 0 90px;max-width:230px;min-width:90px;border:1px solid transparent;border-radius:9px;background:var(--bg);overflow:hidden}.tab-item.active{background:var(--selected);border-color:var(--line)}.tab-item button{border:0;min-height:28px;padding:2px 5px;border-radius:7px;background:transparent}.tab-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:12px}.tab-close{flex:none;width:24px;opacity:0;transform:translateX(-5px);transition:opacity .12s ease,transform .12s ease;pointer-events:none}.tab-item:hover .tab-close,.tab-item:focus-within .tab-close{opacity:1;transform:translateX(0);pointer-events:auto}.tab-close:hover{background:var(--hover)!important}.toolbar>#new-tab{border-color:transparent;background:var(--panel);font-size:20px;padding:0;width:28px;flex:none}.brand{display:flex;align-items:center;gap:5px;white-space:nowrap}.brand strong{font-weight:600;font-size:11px}.mark{font-size:15px;color:var(--accent)}.layout-label{display:flex;align-items:center;gap:5px;white-space:nowrap}.layout-label select{width:47px}#version-button{font-size:10px}
++.toolbar{position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 84px;border-bottom:1px solid var(--line);background:var(--panel);-webkit-app-region:drag;min-width:0}.toolbar button,.toolbar input,.toolbar form,.toolbar nav{-webkit-app-region:no-drag}.traffic-space{position:absolute;left:0;top:0;width:80px;height:46px;-webkit-app-region:no-drag}.navigation{display:flex;gap:2px;flex:none}.navigation button{width:27px;padding:0;font-size:20px;border-color:transparent;background:var(--panel);border-radius:8px}.navigation button:hover{background:var(--hover)}#address-form{display:flex;flex:0 1 340px;min-width:160px;max-width:34vw}#address-input{width:100%;height:31px;background:var(--bg);text-align:center;border-color:transparent;border-radius:9px;padding:4px 12px;font-size:12px}#address-input:focus{text-align:left;border-color:var(--accent);background:var(--panel)}#tabstrip{display:flex;flex:1;gap:5px;align-items:stretch;min-width:80px;height:32px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#tabstrip::-webkit-scrollbar{display:none}.tab-item{display:flex;align-items:stretch;flex:1 0 90px;max-width:230px;min-width:90px;border:1px solid transparent;border-radius:9px;background:var(--bg);overflow:hidden}.tab-item.active{background:var(--selected);border-color:var(--line)}.tab-item button{border:0;min-height:28px;padding:2px 5px;border-radius:7px;background:transparent}.tab-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:12px}.tab-close{flex:none;width:24px;opacity:0;transform:translateX(-5px);transition:opacity .12s ease,transform .12s ease;pointer-events:none}.tab-item:hover .tab-close,.tab-item:focus-within .tab-close{opacity:1;transform:translateX(0);pointer-events:auto}.tab-close:hover{background:var(--hover)!important}.toolbar #new-tab{border-color:transparent;background:var(--panel);font-size:20px;padding:0;width:28px;flex:none}.brand{display:flex;align-items:center;gap:5px;white-space:nowrap}.brand strong{font-weight:600;font-size:11px}.mark{font-size:15px;color:var(--accent)}.layout-label{display:flex;align-items:center;gap:5px;white-space:nowrap}.layout-label select{width:47px}#version-button{font-size:10px}
+ #workspace{display:flex;min-width:0;min-height:0;overflow:hidden}#stage{display:flex;flex:1;min-width:0;min-height:0;overflow:hidden}.split,.branch{display:flex;min-width:0;min-height:0;overflow:hidden;flex:1}.split[data-axis=y]{flex-direction:column}.pane{display:flex;width:100%;height:100%;min-width:0;min-height:0;padding:1px;background:var(--line)}.pane.active{background:var(--accent)}.pane>.page-slot{flex:1}
+ .page-slot,#ai-slot{position:relative;min-height:0;min-width:0;overflow:hidden;background:var(--bg)}.empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--muted)}.empty h2{margin:0;font-size:17px;color:var(--text)}.empty p{margin:0;line-height:1.55}.empty small{max-width:290px;line-height:1.5}.pane-name{overflow-wrap:anywhere}.divider{flex:none;background:var(--line);position:relative;touch-action:none;z-index:4}.divider:hover,.divider:focus-visible,.divider.dragging{background:var(--accent)}.divider[data-axis=x],.ai-divider{width:6px;cursor:col-resize}.divider[data-axis=y]{height:6px;cursor:row-resize}.divider::after{content:'';position:absolute;background:var(--muted);border-radius:3px}.divider[data-axis=x]::after,.ai-divider::after{height:32px;width:2px;left:2px;top:calc(50% - 16px)}.divider[data-axis=y]::after{width:32px;height:2px;top:2px;left:calc(50% - 16px)}body.resizing{user-select:none}body.resizing .page-slot{background:var(--selected)}#ai-panel{display:flex;flex-direction:column;flex:none;min-width:0;width:360px;background:var(--panel)}.ai-head{height:38px;display:flex;align-items:center;gap:5px;padding:4px 8px;border-bottom:1px solid var(--line)}.ai-head strong{flex:1}.ai-controls{display:flex;gap:5px;padding:5px;border-bottom:1px solid var(--line)}.ai-controls select{flex:1;width:0;min-width:0}.ai-controls button{flex:none}#ai-slot{flex:1}#statusbar{display:flex;gap:5px;align-items:center;padding:0 8px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line);font-size:10px;white-space:nowrap;min-width:0;overflow:hidden}#statusbar button,#statusbar select{min-height:22px;height:22px;padding:1px 6px;border-color:transparent;border-radius:5px;background:var(--panel);font-size:10px;flex:none}#statusbar button:hover,#statusbar select:hover{background:var(--hover)}#statusbar [aria-pressed=true]{background:var(--selected);border-color:var(--line)}#status{overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:30vw;margin-left:5px}#statusbar .spacer{min-width:0}
+ dialog{padding:0;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);width:min(520px,calc(100vw - 48px));max-height:85vh;box-shadow:0 20px 70px #0005}dialog::backdrop{background:#11182766}dialog header{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}dialog header strong{flex:1}dialog header button{font-size:18px;padding:0 7px}dialog form{display:flex;flex-direction:column;gap:12px}dialog label{display:flex;flex-direction:column;gap:7px;margin:4px 16px;color:var(--text)}dialog label input{width:100%}dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}.hint{color:var(--muted);font-size:12px;line-height:1.55;margin:0 16px 12px}.dialog-content{padding:16px;line-height:1.55}.dialog-content .hint{margin:0 0 12px}.dialog-content form label{margin:0}progress{width:100%;height:8px;accent-color:var(--accent)}
+diff --git a/desktop/mouse/browser.js b/desktop/mouse/browser.js
+index a8125adcdc23f616b7cf5235b5e58b0697de3664..b3f526afbab7eae67bf0a3e992966339b74a2a11 100644
+--- a/desktop/mouse/browser.js
++++ b/desktop/mouse/browser.js
+@@ -105,16 +105,19 @@
+  function controlSettings(value){m.controlSettings=value||{};for(const [key,attribute]of [['showBrandName','showBrandName'],['showFavicons','showFavicons'],['downloadBounce','downloadBounce'],['downloadBadge','downloadBadge']])document.documentElement.dataset[attribute]=String(value?.[key]!==false);settingsUI?.sync();requestLayout();}
+  N.onSettings(controlSettings);
+  function renderTabs(){
+-  if(m.swapDrag&&!m.renderingDragDesk)return;const strip=$('#tabstrip'),existing=new Map([...strip.children].map(node=>[node.dataset.tab,node])),wanted=new Set();let changed=false;
+-  const header=MouseTabOrder.headerTabs(m,L,mainTabs(),!!roomTabsUI),visible=header.tabs,placed=new Set(header.placedIds);
++  if(m.swapDrag&&!m.renderingDragDesk)return;const strip=$('#tabstrip'),plus=$('#new-tab'),existing=new Map([...strip.children].filter(node=>node.dataset.tab).map(node=>[node.dataset.tab,node])),wanted=new Set();let changed=false;
++  const header=MouseTabOrder.headerTabs(m,L,mainTabs(),!!roomTabsUI),visible=header.tabs,placed=new Set(header.placedIds),boundary=roomTabsUI?placed.size:visible.length;
++  const insert=(node,index)=>{if(strip.children[index]!==node){strip.insertBefore(node,strip.children[index]||null);changed=true;}};
+   for(const [index,t]of visible.entries()){
++   if(index===boundary)insert(plus,index);
+    wanted.add(t.id);let box=existing.get(t.id);
+    if(!box){box=el('div','tab-item');box.dataset.tab=t.id;const select=el('button','tab-title'),close=el('button','tab-close','×');close.title='Закрыть вкладку';select.onclick=()=>safe(()=>showClassic(box.dataset.tab));close.onclick=()=>safe(async()=>{return N.browser('close',{id:box.dataset.tab});});const mute=el('button','tab-mute');mute.type='button';mute.dataset.tabMute='';mute.onclick=()=>safe(()=>N.browser('mute',{id:box.dataset.tab,muted:!tab(box.dataset.tab)?.muted}));box.append(close,select,mute);changed=true;}
+    box.classList.toggle('active',(m.classicTabId||m.slots[m.active])===t.id);const mute=box.querySelector('[data-tab-mute]');mute.hidden=!t.audible&&!t.muted;mute.title=m.locale==='en'?(t.muted?'Unmute tab':'Mute tab'):(t.muted?'Включить звук вкладки':'Выключить звук вкладки');mute.setAttribute('aria-label',mute.title);mute.setAttribute('aria-pressed',String(!!t.muted));if(mute.dataset.muted!==String(!!t.muted)){mute.dataset.muted=String(!!t.muted);mute.innerHTML=t.muted?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 7H2v6h2l4 3V4ZM12 7l6 6m0-6-6 6"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 4 7H2v6h2l4 3V4Zm4 3a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>';}const pinned=Object.values(m.pinnedPanes).includes(t.id),close=box.querySelector('.tab-close');close.disabled=pinned;close.title=pinned?'Сначала открепите окно':'Закрыть вкладку';box.dataset.pinned=String(pinned);const select=box.querySelector('.tab-title'),label=(t.documentId&&t.dirty?'● ':'')+(t.title||t.url);if(box.dataset.documentId!==(t.documentId||''))box.dataset.documentId=t.documentId||'';if(select.textContent!==label)select.textContent=label;if(select.title!==label)select.title=label;if(box.title!==label)box.title=label;
+    const iconKey=t.id+'|'+t.favicon+'|'+t.url+'|'+!!t.internal;if(box.dataset.iconKey!==iconKey){box.dataset.iconKey=iconKey;box.querySelector('.favicon')?.remove();select.before(favicon(t));}
+-   box.dataset.roomGroup=placed.has(t.id)?'placed':'outside';box.dataset.roomGap=String(header.firstOutside===t.id);
+-   if(strip.children[index]!==box){strip.insertBefore(box,strip.children[index]||null);changed=true;}
++   box.dataset.roomGroup=placed.has(t.id)?'placed':'outside';
++   insert(box,index+(index>=boundary?1:0));
+   }
++  if(boundary===visible.length)insert(plus,boundary);
+   for(const [id,node]of existing)if(!wanted.has(id)){node.remove();changed=true;}if(changed)arrangement?.refresh();roomTabsUI?.sync();
+  }
+  const paneBindings=new WeakMap();let documentBindings=[];
+@@ -298,15 +301,17 @@
+    if(request!==m.viewRequest||!L.leaves(m.tree).includes(place)||Object.hasOwn(m.pinnedPanes,place)||(m.slots[place]||'')!==occupant)return result;
+    m.classicTabId='';m.slots[place]=result.id;m.active=place;renderTree();applySide();save('place-tab');setStatus('');return result;
+   }
+-  let placed=false;
++  let placed=false,reordered=false;
+   if(!pane){
+    const bounds=$('#stage').getBoundingClientRect(),placement=MouseRoomTabs.newPlacement(m,L,result.id,{width:bounds.width,height:bounds.height,gap:MouseAppearance.gap(m.appearance)});
+-   if(placement){m.tree=placement.tree;m.slots=placement.slots;if(request===m.viewRequest)m.active=placement.active;placed=true;save('new-tab');}
++   if(placement){m.tree=placement.tree;m.slots=placement.slots;if(request===m.viewRequest)m.active=placement.active;placed=true;}
++   if(roomTabsUI){m.tabOrder=MouseTabOrder.insertAtRoomBoundary(m.state.tabs,m.tabOrder,result.id,L.leaves(m.tree).map(pane=>m.slots[pane]));reordered=true;}
++   if(placed||reordered)save('new-tab');
+   }
+   // Room placement belongs to every completed open. Only the newest view
+   // request may select it; a late sibling result must not steal focus.
+   const shown=request===m.viewRequest&&await showClassic(result.id,{remember:false});
+-  if(!shown&&placed&&current()){if(m.classicTabId)renderTabs();else{renderTree();applySide();}}
++  if(!shown&&(placed||reordered)&&current()){if(m.classicTabId||!placed)renderTabs();else{renderTree();applySide();}}
+   if(shown)setStatus('');return result;
+  }
+  async function navigateStart(value,pane){setActive(pane);const t=tab(paneTabId(pane)),desk=m.desktopId;if(t?.internal){await N.browser('navigate',{id:t.id,url:value});const next=await N.browser('state');if(!stateReceiver.refresh(next,desk)||!tab(t.id))return;renderTree();save();}else await openPage(value,pane);}
+diff --git a/desktop/mouse/index.html b/desktop/mouse/index.html
+index 17b142cba5516b1a2cbaeee7d7f7df8fd25c7887..49a46e28c850e10fe2762c2fbef2e8a79d544494 100644
+--- a/desktop/mouse/index.html
++++ b/desktop/mouse/index.html
+@@ -7,8 +7,9 @@
+  <button id="private-button" data-action="privacy" title="Инкогнито · ⌘⇧N" aria-label="Инкогнито"><svg width="17" height="12" viewBox="0 0 24 14" fill="currentColor" aria-hidden="true"><path d="M1 2h22v3h-2v4h-2v2h-6V7h-2v4H5V9H3V5H1Z"/><path d="M5 4h2v2H5zm2 2h2v2H7zm8-2h2v2h-2zm2 2h2v2h-2z" fill="var(--panel)"/></svg></button>
+  <form id="address-form"><input id="address-input" aria-label="Адрес выбранного окна" autocomplete="off" spellcheck="false" placeholder="Адрес или поиск · ⌘L"></form>
+  <button id="return-to-grid" type="button" data-action="return-to-grid" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2.5"/><path d="M9 3v14M9 10h8.5"/></svg><span>К сетке</span></button>
+- <nav id="tabstrip" aria-label="Вкладки"></nav>
++ <nav id="tabstrip" aria-label="Вкладки">
+  <button id="new-tab" data-action="new-tab" title="Новая вкладка · ⌘T" aria-label="Новая вкладка"><svg class="burrow-plus" width="19" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button>
++ </nav>
+  <div class="mouse-window-drag-handle" aria-label="Переместить окно" title="Перетащите, чтобы переместить окно"></div>
+  <button id="room-tabs-button" type="button" hidden title="Окна за комнатой: 0" aria-label="Окна за комнатой: 0" aria-haspopup="dialog" aria-expanded="false" aria-controls="room-tabs-panel"><span class="room-tabs-count">0</span></button>
+ </header>
+diff --git a/desktop/mouse/mouse-612.css b/desktop/mouse/mouse-612.css
+index 9de083dd02966da2236d0637a0890137f67a7c97..6069516acf4be96b915fadd5e47ab9ae1f8e0732 100644
+--- a/desktop/mouse/mouse-612.css
++++ b/desktop/mouse/mouse-612.css
+@@ -1,7 +1,7 @@
+-/* The new-tab button follows the last tab; overflow remains scrollable. */
++/* The new-tab button separates room tabs from outside tabs; overflow remains scrollable. */
+ .toolbar #tabstrip{flex:0 1 auto;min-width:0}
+ .toolbar #tabstrip .tab-item{flex:0 0 230px}
+-.toolbar>#new-tab{margin-left:0;flex:0 0 28px}
++.toolbar #new-tab{margin-left:0;flex:0 0 28px}
+ :root{--mouse-ai-active:#00738f;--mouse-ai-wash:#e5f6fb}
+ :root[data-theme=dark]{--mouse-ai-active:#53d9ff;--mouse-ai-wash:#102c3b}
+ #statusbar #ai-toggle[aria-pressed=true]{color:var(--mouse-ai-active)!important;border:1px solid var(--mouse-ai-active)!important;background:var(--mouse-ai-wash)!important;box-shadow:none}
+diff --git a/desktop/mouse/mouse-613-ui.js b/desktop/mouse/mouse-613-ui.js
+index 4e4dc6666f61cc00577db450bd4cc2d415b25867..d6d94b4051d646a278e3760ff385f1ef38bdc4ba 100644
+--- a/desktop/mouse/mouse-613-ui.js
++++ b/desktop/mouse/mouse-613-ui.js
+@@ -3,6 +3,12 @@
+  function ordered(tabs,order=[]){const byId=new Map(tabs.map(t=>[t.id,t])),result=[];for(const id of Array.isArray(order)?order:[]){if(byId.has(id)){result.push(byId.get(id));byId.delete(id);}}return result.concat([...byId.values()]);}
+  function swapOrder(tabs,order,a,b){const ids=ordered(tabs,order).map(t=>t.id),i=ids.indexOf(a),j=ids.indexOf(b);if(i>=0&&j>=0)[ids[i],ids[j]]=[ids[j],ids[i]];return ids;}
+  function swapSlots(slots,a,b){if(a===b)return {...slots};return {...slots,[a]:slots[b]||'',[b]:slots[a]||''};}
++ function insertAtRoomBoundary(tabs,order,id,placedIds){
++  const all=ordered(tabs,order),created=all.find(tab=>tab.id===id),kept=all.filter(tab=>tab.id!==id),placed=new Set(placedIds);
++  if(!created||created.lane==='side')return all.map(tab=>tab.id);
++  let index=placed.has(id)?kept.reduce((at,tab,i)=>placed.has(tab.id)?i+1:at,0):kept.findIndex(tab=>tab.lane!=='side'&&!placed.has(tab.id));
++  if(index<0)index=kept.length;kept.splice(index,0,created);return kept.map(tab=>tab.id);
++ }
+  function headerTabs(model,layout,tabs,groupRooms=false){
+   const single=!!(model.classicTabId||model.focusPane||model.focusAI),main=tabs.filter(tab=>tab.lane!=='side');
+   if(!groupRooms)return{tabs:main,single,firstOutside:'',placedIds:[]};
+@@ -10,13 +16,13 @@
+   const ids=new Set(layout.leaves(model.tree).map(pane=>model.slots[pane]).filter(Boolean)),placed=main.filter(tab=>ids.has(tab.id)),outside=main.filter(tab=>!ids.has(tab.id));
+   return{tabs:single?[...placed,...outside]:placed,single,firstOutside:single&&placed.length?outside[0]?.id||'':'',placedIds:placed.map(tab=>tab.id)};
+  }
+- function tabstripFit(available,count,{single=false,groupGap=false,roomGrid=false}={}){
+-  available=Math.max(0,Number(available)||0);count=Math.max(0,Math.floor(Number(count)||0));
+-  const gap=roomGrid?1:Math.min(4,available/Math.max(1,count*6)),group=groupGap?8:0,minWidth=single?28:0,endSpace=single&&count?1:0;
++ function tabstripFit(available,count,{single=false,newTabWidth=0,roomGrid=false}={}){
++  available=Math.max(0,Number(available)||0);count=Math.max(0,Math.floor(Number(count)||0));newTabWidth=Math.max(0,Number(newTabWidth)||0);
++  const gap=roomGrid?1:Math.min(4,available/Math.max(1,count*6)),gaps=gap*Math.max(0,count-1+(newTabWidth>0?1:0)),minWidth=single?28:0,endSpace=single&&count?1:0;
+   // CSSOM scroll extents are integer CSS pixels; the last flex tab can have
+   // a fractional edge. Real end padding leaves that edge room to scroll in.
+-  const width=Math.min(available,count*230+gap*Math.max(0,count-1)+group+endSpace),tabWidth=count?Math.max(minWidth,(width-gap*(count-1)-group-endSpace)/count):230;
+-  return{width,gap,minWidth,tabWidth,endSpace,overflow:count*tabWidth+gap*Math.max(0,count-1)+group+endSpace>width+1/64,density:tabWidth<24?'micro':tabWidth<55?'icons':tabWidth<105?'compact':'normal'};
++  const width=Math.min(available,count*230+gaps+newTabWidth+endSpace),tabWidth=count?Math.max(minWidth,(width-gaps-newTabWidth-endSpace)/count):230;
++  return{width,gap,minWidth,tabWidth,endSpace,overflow:count*tabWidth+gaps+newTabWidth+endSpace>width+1/64,density:tabWidth<24?'micro':tabWidth<55?'icons':tabWidth<105?'compact':'normal'};
+  }
+  function tabstripScrollPosition(position,bounds,tab){
+   if(tab.left<bounds.left)return Math.floor(position+tab.left-bounds.left);
+@@ -33,7 +39,7 @@
+   for(const child of toolbar.children){if(child===strip)continue;const style=readStyle(child);if(style.display==='none'||style.position==='absolute'||style.position==='fixed')continue;reserved+=child.getBoundingClientRect().width+(child.id==='room-tabs-button'?0:px(style.marginLeft))+px(style.marginRight);siblings++;}
+   return Math.max(0,toolbar.clientWidth-px(s.paddingLeft)-px(s.paddingRight)-reserved-px(s.columnGap)*siblings-px(own.marginLeft)-px(own.marginRight));
+  }
+- const core={ordered,swapOrder,swapSlots,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;
++ const core={ordered,swapOrder,swapSlots,insertAtRoomBoundary,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;
+  moveLibraryControls(document);
+  root.createMouseArrangement=({N,model:m,tabs,renderTabs,renderTree,layout,save,hideHints,preview,sidePreview=()=>null,moveSidePreview,changeDesk,returnToGrid,transfer,error=()=>{}})=>{
+   const $=s=>document.querySelector(s),strip=$('#tabstrip'),L=root.MouseLayout;
+@@ -44,10 +50,12 @@
+   const node=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
+   function vector(viewBox,path,rect){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',viewBox);svg.setAttribute('aria-hidden','true');if(rect){const r=document.createElementNS(ns,'rect');for(const [k,v]of Object.entries(rect))r.setAttribute(k,v);svg.append(r);}const p=document.createElementNS(ns,'path');p.setAttribute('d',path);svg.append(p);return svg;}
+   function fit(){if(sizeFrame)return;sizeFrame=requestAnimationFrame(()=>{
+-   sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,groupGap:items.some(node=>node.dataset.roomGap==='true'),roomGrid:['darwin','win32'].includes(N.platform)&&!single});
++   sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),plus=$('#new-tab'),newTabWidth=plus.getBoundingClientRect().width,single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,newTabWidth,roomGrid:['darwin','win32'].includes(N.platform)&&!single});
+    strip.style.setProperty('--mouse-tab-gap',result.gap+'px');strip.style.setProperty('--mouse-tab-min-width',result.minWidth+'px');strip.style.setProperty('--mouse-tab-end-space',result.endSpace+'px');strip.style.width=result.width+'px';strip.dataset.density=result.density;strip.dataset.singleWindow=String(single);
+-   const selected=items.find(node=>node.classList.contains('active')),signature=JSON.stringify([selected?.dataset.tab,result.width,items.length,single,result.density]);
+-   if(single&&selected&&signature!==fitSignature)strip.scrollLeft=tabstripScrollPosition(strip.scrollLeft,strip.getBoundingClientRect(),selected.getBoundingClientRect());
++   const selected=items.find(node=>node.classList.contains('active')),children=[...strip.children],selectedIndex=children.indexOf(selected),beforePlus=selectedIndex<children.indexOf(plus),signature=JSON.stringify([selected?.dataset.tab,selectedIndex,result.width,items.length,single,result.density,beforePlus]);
++   // Keep the one boundary button reachable while scrolling either group,
++   // and reveal the selected tab beside it instead of underneath it.
++   if(single&&selected&&signature!==fitSignature){const bounds=strip.getBoundingClientRect(),space=newTabWidth+result.gap;strip.scrollLeft=tabstripScrollPosition(strip.scrollLeft,{left:bounds.left+(beforePlus?0:space),right:bounds.right-(beforePlus?space:0)},selected.getBoundingClientRect());}
+    fitSignature=signature;
+   });}
+   function refresh(){
+@@ -168,7 +176,7 @@
+    if(['darwin','win32'].includes(N.platform)&&e.isTrusted===true&&typeof N.dropDocuments==='function'&&Array.from(e.dataTransfer?.types||[]).includes('Files')){clearContent();return;}
+    e.preventDefault();clearContent();
+   });window.addEventListener('blur',clearContent);
+-  const ro=new ResizeObserver(fit);ro.observe($('.toolbar'));ro.observe(strip);const mo=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===strip||r.type==='attributes'&&r.target.classList.contains('tab-item')))fit();});mo.observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class','data-room-gap']});refresh();
++  const ro=new ResizeObserver(fit);ro.observe($('.toolbar'));ro.observe(strip);const mo=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===strip||r.type==='attributes'&&r.target.classList.contains('tab-item')))fit();});mo.observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden','class']});refresh();
+   return{refresh,cancel,swapTabs,swapPanes,placeTab,insertTab:(id,pane,edge)=>placeTab(id,pane,edge),get active(){return!!drag;},...(N?.test===true?{inputDiagnostics:()=>({now:performance.now(),clickUntil,dragActive:!!drag,pending:!!pending,finishing})}:{})};
+  };
+ })(globalThis);
+diff --git a/desktop/mouse/mouse-613.css b/desktop/mouse/mouse-613.css
+index 71a6f731fa042740627784621268ba6fb01690bd..067c193106289dae9b2fc00d06cde50406dcb9cb 100644
+--- a/desktop/mouse/mouse-613.css
++++ b/desktop/mouse/mouse-613.css
+@@ -2,7 +2,6 @@
+ .toolbar #tabstrip{flex:0 1 auto;min-width:0;gap:var(--mouse-tab-gap,4px);overflow:hidden}
+ .toolbar #tabstrip .tab-item{flex:0 1 230px;min-width:var(--mouse-tab-min-width,0px);max-width:230px;position:relative}
+ .toolbar #tabstrip[data-single-window=true]{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline-end:var(--mouse-tab-end-space,0px)}
+-.toolbar #tabstrip .tab-item[data-room-gap=true]{margin-left:8px}
+ .toolbar #new-tab{flex:0 0 28px;margin-left:0}
+ #tabstrip[data-density=compact] .tab-close,#tabstrip[data-density=icons] .tab-close,#tabstrip[data-density=micro] .tab-close{width:0;min-width:0;padding:0;overflow:hidden}
+ #tabstrip[data-density=compact] .tab-item:hover .tab-close{position:absolute;left:0;top:0;width:20px;z-index:2;background:var(--panel)!important;overflow:visible}
+diff --git a/desktop/mouse/mouse-615.css b/desktop/mouse/mouse-615.css
+index 0bc9cb8e9f807a441400a169dfb47d61070cabc4..0b324ca0167493af5b73639b3339e78063963367 100644
+--- a/desktop/mouse/mouse-615.css
++++ b/desktop/mouse/mouse-615.css
+@@ -1,6 +1,6 @@
+ /* Owner's grounded burrow. Curved feet are tangent to the toolbar line. */
+ :root{--burrow-plus:#8b9098}
+-:root[data-theme] .toolbar>#new-tab{
++:root[data-theme] .toolbar #new-tab{
+  width:36px;height:29px;min-height:29px;flex:0 0 36px;padding:5px 6px 2px;
+  align-self:flex-end;margin-bottom:-5px;display:grid;place-items:center;overflow:visible;
+  border:0;border-bottom:0;border-radius:0;background:transparent url("burrow.svg") center/100% 100% no-repeat!important;
+@@ -8,7 +8,7 @@
+  -webkit-app-region:no-drag;transition:none;
+ }
+ #new-tab .burrow-plus{display:block;width:12px;height:12px;color:var(--burrow-plus);pointer-events:none;opacity:0;transition:opacity .12s ease;shape-rendering:auto}
+-:root[data-theme] .toolbar>#new-tab:hover{background:transparent url("burrow.svg") center/100% 100% no-repeat!important;box-shadow:none!important}
++:root[data-theme] .toolbar #new-tab:hover{background:transparent url("burrow.svg") center/100% 100% no-repeat!important;box-shadow:none!important}
+ #new-tab:hover .burrow-plus{opacity:1}
+ #new-tab:focus-visible .burrow-plus{opacity:1}
+ #new-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+diff --git a/desktop/mouse/mouse-620.css b/desktop/mouse/mouse-620.css
+index 05fbf9454edba5cc1ef05277c3d4fb4d5d478156..d15fe70ae61b7e3ced64bee5485e0f560f14d533 100644
+--- a/desktop/mouse/mouse-620.css
++++ b/desktop/mouse/mouse-620.css
+@@ -13,8 +13,8 @@
+ :is(#ai-panel,#ai-chat-pane)>.ai-controls>button,:is(#ai-panel,#ai-chat-pane)>.ai-controls .ai-provider{border-radius:5px!important}
+ :is(#ai-panel,#ai-chat-pane)>.ai-controls>button{width:22px!important;min-width:22px;height:22px;min-height:22px;padding:0;display:grid;place-items:center}
+ :is(#ai-panel,#ai-chat-pane)>.ai-controls .ai-provider select,:is(#ai-panel,#ai-chat-pane)>.ai-controls .mouse-select-trigger{border-radius:5px!important}
+-:root[data-theme] body.ai-focused .toolbar>#new-tab{width:28px;min-width:28px;flex:0 0 28px;height:28px;min-height:28px;align-self:center;margin:0;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel)!important}
+-body.ai-focused .toolbar>#new-tab::before,body.ai-focused .toolbar>#new-tab::after{display:none!important}
++:root[data-theme] body.ai-focused .toolbar #new-tab{width:28px;min-width:28px;flex:0 0 28px;height:28px;min-height:28px;align-self:center;margin:0;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel)!important}
++body.ai-focused .toolbar #new-tab::before,body.ai-focused .toolbar #new-tab::after{display:none!important}
+ body.ai-focused #new-tab .burrow-plus{opacity:1!important;color:var(--muted)}
+ #library-dialog input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-content:center;box-sizing:border-box;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:16px;max-height:16px;padding:0!important;margin:0!important;border:1px solid var(--muted);border-radius:3px!important;background:var(--panel);box-shadow:none!important;vertical-align:middle;line-height:1;flex:0 0 16px;cursor:pointer}
+ #library-dialog input[type=checkbox]::after{content:"";display:block;width:8px;height:4px;border-left:2px solid var(--text);border-bottom:2px solid var(--text);transform:translateY(-1px) rotate(-45deg);opacity:0}
+diff --git a/desktop/mouse/mouse-621.css b/desktop/mouse/mouse-621.css
+index 53a34ae03599ce6bc1e0c834c821884d8772d7c4..0a70ca60ff692ab5c0223835388f671499c16705 100644
+--- a/desktop/mouse/mouse-621.css
++++ b/desktop/mouse/mouse-621.css
+@@ -21,10 +21,10 @@ body>#status{position:fixed;display:block;z-index:900;left:50%;bottom:42px;trans
+ @media(max-width:1000px){#desktop-tray>header>span{display:none}.desktop-card{flex-basis:116px}#statusbar #desktops-button{left:50%}}
+ 
+ /* Final owner correction: familiar plus above; compact burrow enters desktops below. */
+-:root[data-theme] .toolbar>#new-tab{position:relative;width:28px;height:28px;min-height:28px;flex:0 0 28px;padding:0;margin:0;align-self:center;border:1px solid var(--line);border-radius:10px;background:var(--panel)!important;box-shadow:none!important;display:grid;place-items:center}
+-:root[data-theme] .toolbar>#new-tab:hover{background:var(--hover)!important}
+-:root[data-theme] .toolbar>#new-tab::before{display:none!important}
+-:root[data-theme] .toolbar>#new-tab .burrow-plus{width:14px;height:14px;color:var(--text);opacity:1!important}
++:root[data-theme] .toolbar #new-tab{position:relative;width:28px;height:28px;min-height:28px;flex:0 0 28px;padding:0;margin:0;align-self:center;border:1px solid var(--line);border-radius:10px;background:var(--panel)!important;box-shadow:none!important;display:grid;place-items:center}
++:root[data-theme] .toolbar #new-tab:hover{background:var(--hover)!important}
++:root[data-theme] .toolbar #new-tab::before{display:none!important}
++:root[data-theme] .toolbar #new-tab .burrow-plus{width:14px;height:14px;color:var(--text);opacity:1!important}
+ #statusbar #desktops-button{top:auto;bottom:0;width:36px;height:23px;min-width:36px;min-height:23px;padding:0;border:0;border-radius:0;background:transparent url("burrow.svg") center/100% 100% no-repeat!important;box-shadow:none;overflow:visible;-webkit-app-region:no-drag}
+ #desktops-button::before{content:'';position:absolute;inset:0;background:var(--line);mask:url("burrow-rim.svg") center/100% 100% no-repeat;-webkit-mask:url("burrow-rim.svg") center/100% 100% no-repeat;pointer-events:none}
+ #desktops-button .burrow-entry{position:absolute;inset:12px 10px 1px;border-radius:50% 50% 0 0;opacity:0;background:linear-gradient(transparent,color-mix(in srgb,var(--accent) 35%,transparent));transition:opacity .15s ease;pointer-events:none}
+diff --git a/desktop/mouse/mouse-628.css b/desktop/mouse/mouse-628.css
+index 48cede98657111b8e76283baef5f5d2428da5478..1c919763e320125101c2eb28722158b833c010d2 100644
+--- a/desktop/mouse/mouse-628.css
++++ b/desktop/mouse/mouse-628.css
+@@ -16,7 +16,7 @@ body>dialog footer{border:0!important}
+ #library-dialog :is(button,select,input),
+ #statusbar #footer-library>button,
+ #statusbar #ai-toggle[aria-pressed=true],
+-:root[data-theme] .toolbar>#new-tab{border:0!important;box-shadow:none!important}
++:root[data-theme] .toolbar #new-tab{border:0!important;box-shadow:none!important}
+ :is(.toolbar,#statusbar,.pane-head,.ai-controls,#desktop-tray) button:focus-visible,
+ :is(.toolbar,#statusbar,.pane-head,.ai-controls,#desktop-tray) select:focus-visible,
+ :is(.toolbar,#statusbar,.pane-head,.ai-controls,#desktop-tray) input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+diff --git a/desktop/mouse/tab-flow.css b/desktop/mouse/tab-flow.css
+index 4f04ca21bf1a2bce771827812481a9687e225f88..ca6077a8651f0ef9ef644d2693a708b626d07bc5 100644
+--- a/desktop/mouse/tab-flow.css
++++ b/desktop/mouse/tab-flow.css
+@@ -4,5 +4,5 @@
+ .mouse-tab-flow{position:absolute;z-index:0;pointer-events:none;overflow:visible;-webkit-app-region:no-drag;fill:var(--line)}
+ .toolbar #tabstrip{position:relative;z-index:1}
+ .toolbar[data-tab-flow=true] #tabstrip .tab-item.active{background:transparent;border-color:transparent;box-shadow:none}
+-:root[data-theme] .toolbar>#new-tab{position:relative;z-index:1}
++:root[data-theme] .toolbar #tabstrip>#new-tab{position:sticky;left:0;right:0;z-index:4}
+ #new-tab::before{content:'';position:absolute;inset:0;background:var(--line);mask:url("burrow-rim.svg") center/100% 100% no-repeat;-webkit-mask:url("burrow-rim.svg") center/100% 100% no-repeat;pointer-events:none}
+diff --git a/tools/mouse-room-tabs-ui-check.cjs b/tools/mouse-room-tabs-ui-check.cjs
+index afdba8142398d91ad1ca47c1d64cc93bf1a82ac2..431f3a0aa40813b1f6fc899c3b04e705eb963631 100644
+--- a/tools/mouse-room-tabs-ui-check.cjs
++++ b/tools/mouse-room-tabs-ui-check.cjs
+@@ -147,17 +147,21 @@ async function drawerScrollReadback(page){
+ async function classicHeaderReadback(page,total){
+  await settle(page);
+  const value=await page.evaluate(()=>{
+-  const strip=document.querySelector('#tabstrip'),rect=node=>node.getBoundingClientRect().toJSON();
++  const strip=document.querySelector('#tabstrip'),plus=document.querySelector('#new-tab'),rect=node=>node.getBoundingClientRect().toJSON(),button=rect(plus);
+   return{single:strip.dataset.singleWindow,density:strip.dataset.density,scrollWidth:strip.scrollWidth,clientWidth:strip.clientWidth,scrollLeft:strip.scrollLeft,bounds:rect(strip),
+-   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,gap:tab.dataset.roomGap==='true',active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
++   newTab:{count:document.querySelectorAll('#new-tab').length,action:plus.dataset.action,label:plus.getAttribute('aria-label'),bounds:button,order:[...strip.children].map(node=>node===plus?'+':node.dataset.tab||''),gap:parseFloat(getComputedStyle(strip).columnGap)||0,hit:plus.contains(document.elementFromPoint(button.x+button.width/2,button.y+button.height/2))},
++   tabs:[...strip.querySelectorAll('.tab-item')].map(tab=>({id:tab.dataset.tab,group:tab.dataset.roomGroup,active:tab.classList.contains('active'),bounds:rect(tab),iconDisplay:getComputedStyle(tab.querySelector('.favicon')).display}))};
+  });
+  assert.equal(value.single,'true');assert.equal(value.tabs.length,total);
+  const placed=value.tabs.filter(tab=>tab.group==='placed'),outside=value.tabs.filter(tab=>tab.group==='outside');
+  assert.deepEqual(value.tabs.map(tab=>tab.id),[...placed,...outside].map(tab=>tab.id),'Placed tabs lead, followed by all outside tabs');
+- assert.equal(value.tabs.filter(tab=>tab.gap).length,placed.length&&outside.length?1:0);
+- if(placed.length&&outside.length){assert.equal(outside[0].gap,true);assert.ok(outside[0].bounds.left-placed.at(-1).bounds.right>=8,'A small gap separates the two groups');}
+  const selected=value.tabs.find(tab=>tab.active);assert.ok(selected&&selected.bounds.left>=value.bounds.left-.5&&selected.bounds.right<=value.bounds.right+.5,'Active/new tab is visible inside the scrollable header');
+  assert.ok(value.tabs.every(tab=>tab.bounds.width>=28-.5&&tab.iconDisplay!=='none'),'Dense single-window tabs retain actual favicon targets');
++ const plus=value.newTab;assert.equal(plus.count,1);assert.equal(plus.action,'new-tab');assert.ok(plus.label);assert.equal(plus.hit,true);
++ assert.deepEqual(plus.order,[...placed.map(tab=>tab.id),'+',...outside.map(tab=>tab.id)],'Only the existing + separates room tabs from outside tabs');
++ assert.ok(plus.bounds.width>=27.5&&plus.bounds.left>=value.bounds.left-.5&&plus.bounds.right<=value.bounds.right+.5,'The boundary + remains visible after scrolling');
++ if(placed.length&&outside.length)assert.ok(Math.abs(outside[0].bounds.left-placed.at(-1).bounds.right-plus.bounds.width-2*plus.gap)<.6,'No additional separator or spacer divides the groups');
++ assert.ok(selected.bounds.right<=plus.bounds.left+.5||selected.bounds.left>=plus.bounds.right-.5,'The boundary + does not cover the active tab');
+  return value;
+ }
+ 
+@@ -436,7 +440,7 @@ async function main(){
+   await checkHeaderWidths(100);
+   await page.screenshot({path:path.join(output,'room-tabs-hundred-classic.png'),scale:'css'});
+   await page.locator('#new-tab').click();await page.waitForFunction(()=>MouseTest.model.classicTabId.startsWith('fixture-new-'));
+-  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));
++  const newest=await classicHeaderReadback(page,101);assert.equal(newest.tabs.find(tab=>tab.active).id,await page.evaluate(()=>MouseTest.model.classicTabId));assert.equal(newest.tabs[12].id,newest.tabs.find(tab=>tab.active).id,'A new outside tab sits immediately after +');
+   await checkHeaderWidths(101);
+   assert.deepEqual(await grid(page),hundredGrid,'Opening the 101st tab preserves all twelve room placements');
+   const newTabId=await page.evaluate(()=>MouseTest.model.classicTabId);
+diff --git a/tools/mouse665-windows-fullscreen-evidence.py b/tools/mouse665-windows-fullscreen-evidence.py
+index 2371a9ce0ce426b1dc8dbf8c4d5498e902b2561c..a078640a38bd0a3d1542f755085d065412d7c42d 100644
+--- a/tools/mouse665-windows-fullscreen-evidence.py
++++ b/tools/mouse665-windows-fullscreen-evidence.py
+@@ -233,13 +233,21 @@ def header(value, count, single=True):
+             need(box['width'] >= 27.5 and tab.get('iconDisplay') != 'none', 'compressed tab lost its real favicon or minimum hit width')
+         active = [tab for tab in tabs if tab.get('active') is True]
+         need(len(active) == 1 and inside(active[0]['bounds'], bounds), 'new/selected tab was not automatically exposed within the header')
+-        need([tab.get('group') for tab in tabs[:12]] == ['placed'] * 12 and all(tab.get('group') == 'outside' for tab in tabs[12:])
+-             and [index for index, tab in enumerate(tabs) if tab.get('gap') is True] == [12]
+-             and tabs[12]['bounds']['x'] - tabs[11]['bounds']['right'] >= 8, 'placed/outside groups lost their single clear gap')
++        need([tab.get('group') for tab in tabs[:12]] == ['placed'] * 12 and all(tab.get('group') == 'outside' for tab in tabs[12:]), 'room tabs must precede outside tabs')
+         paint = value.get('paint', {})
+         need(paint.get('activeBaseRGBA') == paint.get('inactiveRGBA') and isinstance(paint.get('inactiveRGBA'), list)
+              and len(paint['inactiveRGBA']) == 4 and all(type(channel) is int and 0 <= channel <= 255 for channel in paint['inactiveRGBA'])
+              and re.search(r'\b50%', paint.get('activeBackground', '')), 'active tab must reuse neighbor paint and begin its fade at the midpoint')
++    plus = value.get('newTab', {}); button = rectangle(plus.get('bounds'))
++    need(type(plus.get('count')) is int and plus['count'] == 1 and plus.get('action') == 'new-tab' and isinstance(plus.get('label'), str) and plus['label']
++         and plus.get('hit') is True and button['width'] >= 27.5 and inside(button, bounds)
++         and plus.get('order') == [tab['id'] for tab in tabs[:12]] + ['+'] + [tab['id'] for tab in tabs[12:]], 'the one existing + must remain a reachable boundary between room and outside tabs')
++    need(number(plus.get('gap')) and 0 <= plus['gap'] <= 4, 'ordinary header gap required')
++    if len(tabs) > 12:
++        need(abs(tabs[12]['bounds']['x'] - tabs[11]['bounds']['right'] - button['width'] - 2 * plus['gap']) < .6, 'only + and ordinary tab gaps may separate the groups')
++    for tab in tabs:
++        if tab.get('active'):
++            need(tab['bounds']['right'] <= button['x'] + .5 or tab['bounds']['x'] >= button['right'] - .5, 'the boundary + covers the selected tab')
+     return tabs
+ 
+ 
+@@ -361,7 +369,7 @@ def verify(directory, summary, owner, account):
+     need(tabs['hundred'].get('density') == 'icons' and tabs['hundred']['scrollWidth'] > tabs['hundred']['clientWidth']
+          and {tab['id'] for tab in hundred} < {tab['id'] for tab in newest}, '100-tab header did not retain every tab with usable favicon scrolling')
+     added = {tab['id'] for tab in newest} - {tab['id'] for tab in hundred}
+-    need(len(added) == 1 and next(tab['id'] for tab in newest if tab.get('active')) in added
++    need(len(added) == 1 and newest[12]['id'] in added and next(tab['id'] for tab in newest if tab.get('active')) in added
+          and tabs.get('newTabInput') in ledger and tabs['newTabInput'].get('selector') == '#new-tab', 'native new-tab action did not expose its actual new tab')
+     verify_capture(directory, shot_map[tabs['hundred']['capture']], row['pid'], 'hundred', shell_label='.toolbar')
+     grid = header(tabs.get('grid', {}), 12, single=False); drag = tabs.get('drag', {}); room = tabs.get('room', {})
+diff --git a/tools/mouse665-windows-gestures-evidence.py b/tools/mouse665-windows-gestures-evidence.py
+index 52fe13aa3556fd8748d7c070cdbadb969cb43de6..1d7f1cbdafc6378115942d1847094a7f6f187c19 100644
+--- a/tools/mouse665-windows-gestures-evidence.py
++++ b/tools/mouse665-windows-gestures-evidence.py
+@@ -67,7 +67,7 @@ def shell_pixels(directory, capture, native, labels):
+                            (box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)]
+         need(background.get('points') == [{'x': x, 'y': y, 'owned': True} for x, y in expected_points], 'actual heading range must be hit-test owned by the open Nora dialog')
+     else:
+-        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar>#new-tab'
++        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar #new-tab'
+              and 'paint' not in background, 'current opaque light toolbar witness required')
+     colors = background.get('rgb')
+     need(isinstance(colors, list) and len(colors) == 3 and all(type(channel) is int and 0 <= channel <= 255 for channel in colors), 'actual opaque theme RGB required')
+diff --git a/tools/mouse665-windows-renderer-evidence.py b/tools/mouse665-windows-renderer-evidence.py
+index b302d28aba8b15bb5b0922658a1a0a13be68201a..79d7c3334cb1b3acc54d78d435c46455878fe808 100644
+--- a/tools/mouse665-windows-renderer-evidence.py
++++ b/tools/mouse665-windows-renderer-evidence.py
+@@ -185,17 +185,25 @@ def verify_classic_header(value, total, selected):
+     expected = [('room-a-tab-' + str(i), 'placed') for i in range(1, 13)] + [('room-a-extra-' + str(i), 'outside') for i in range(1, 89)]
+     if total == 101:
+         need(type(selected) is str and selected.startswith('fixture-new-'), 'newly created header tab identity required')
+-        expected.append((selected, 'outside'))
++        expected.insert(12, (selected, 'outside'))
+     need([(item.get('id'), item.get('group')) for item in rows] == expected, 'placed tabs must precede every outside tab')
+     need([item.get('id') for item in rows if item.get('active') is True] == [selected]
+-         and all(type(item.get('active')) is bool and type(item.get('gap')) is bool for item in rows)
+-         and [i for i, item in enumerate(rows) if item['gap']] == [12], 'active tab or single room-group gap differs')
++         and all(type(item.get('active')) is bool for item in rows), 'active tab differs')
++    plus = value.get('newTab', {}); button = room_rectangle(plus.get('bounds'))
++    need(type(plus.get('count')) is int and plus['count'] == 1 and plus.get('action') == 'new-tab'
++         and type(plus.get('label')) is str and plus['label'] and plus.get('hit') is True
++         and button['width'] >= 27.5 and inside(button, bounds)
++         and plus.get('order') == [item['id'] for item in rows[:12]] + ['+'] + [item['id'] for item in rows[12:]],
++         'the existing + must be the one reachable boundary between room and outside tabs')
++    need(shared.number(plus.get('gap')) and 0 <= plus['gap'] <= 4, 'ordinary header gap required')
+     for item in rows:
+         box = room_rectangle(item.get('bounds'))
+         need(box['width'] >= 27.5 and item.get('iconDisplay') not in (None, 'none'), 'favicon target disappeared or compressed below its real target width')
+         if item['active']:
+             need(box['x'] >= bounds['x'] - .5 and box['right'] <= bounds['right'] + .5, 'active/new tab is outside the visible strip')
+-    need(rows[12]['bounds']['x'] - rows[11]['bounds']['right'] >= 8, 'actual room-group gap is missing')
++            need(box['right'] <= button['x'] + .5 or box['x'] >= button['right'] - .5, 'the boundary + covers the active/new tab')
++    need(abs(rows[12]['bounds']['x'] - rows[11]['bounds']['right'] - button['width'] - 2 * plus['gap']) < .6,
++         'only + and the ordinary tab gaps may separate the groups')
+ 
+ 
+ def verify_room_header(row):
+diff --git a/tools/mouse665-windows-retained-643-polish-acceptance.py b/tools/mouse665-windows-retained-643-polish-acceptance.py
+index 60a082c02f380c500aee704547bd4c94a2e46a1c..363124d1022372708100923f3f4d1494d1eee855 100644
+--- a/tools/mouse665-windows-retained-643-polish-acceptance.py
++++ b/tools/mouse665-windows-retained-643-polish-acceptance.py
+@@ -68,7 +68,7 @@ def windows_canonical_restart(write, restart, background):
+          and background.get('canonicalAppearance') == appearance
+          and type(background['canonicalAppearance'].get('whiteTone')) is int
+          and background.get('source') == 'computed opaque toolbar button'
+-         and background.get('selector') == '.toolbar>#new-tab' and background.get('theme') == 'light',
++         and background.get('selector') == '.toolbar #new-tab' and background.get('theme') == 'light',
+          'restart capture is not bound to its canonical ordinary toolbar')
+ 
+ 
+diff --git a/tools/test_mouse665_windows_owner_foundation.py b/tools/test_mouse665_windows_owner_foundation.py
+index 0043e32851e836e67178df245f9c9235c9ef4ea5..2f951b488202f7607167dd1c730bfbb7625fd2ed 100644
+--- a/tools/test_mouse665_windows_owner_foundation.py
++++ b/tools/test_mouse665_windows_owner_foundation.py
+@@ -26,10 +26,13 @@ def box(x, y, width, height):
+ 
+ def header(total):
+     names = [('room-a-tab-'+str(i), 'placed') for i in range(1, 13)] + [('room-a-extra-'+str(i), 'outside') for i in range(1, 89)]
+-    if total == 101: names.append(('fixture-new-1', 'outside'))
+-    left = total * 28 + 8 - 400
+-    return dict(single='true', density='icons', scrollWidth=total*28+8, clientWidth=400, scrollLeft=left, bounds=box(0, 0, 400, 44),
+-                tabs=[dict(id=name, group=group, gap=i==12, active=i==total-1, iconDisplay='block', bounds=box(i*28+(8 if i>=12 else 0)-left, 0, 28, 44)) for i, (name, group) in enumerate(names)])
++    if total == 101: names.insert(12, ('fixture-new-1', 'outside'))
++    selected = 'fixture-new-1' if total == 101 else 'room-a-extra-88'
++    left = 12 * 29 if total == 101 else total * 29 + 29 - 400
++    return dict(single='true', density='icons', scrollWidth=total*29+29, clientWidth=400, scrollLeft=left, bounds=box(0, 0, 400, 44),
++                newTab=dict(count=1,action='new-tab',label='New tab',bounds=box(0,8,28,28),gap=1,hit=True,
++                            order=[name for name,_ in names[:12]]+['+']+[name for name,_ in names[12:]]),
++                tabs=[dict(id=name, group=group, active=name==selected, iconDisplay='block', bounds=box(i*29+(29 if i>=12 else 0)-left, 0, 28, 44)) for i, (name, group) in enumerate(names)])
+ 
+ 
+ class OwnerKernelBoundaryTests(unittest.TestCase):
+@@ -235,8 +238,8 @@ class CurrentRoomRawTests(unittest.TestCase):
+                       'point':{'x':386,'y':22},'closeBounds':box(386,0,14,14),
+                       'down':{'trusted':True,'button':0,'id':'room-a-extra-88','title':True,'control':False}}})
+         rooms.verify_room_header(row)
+-        mutations=[lambda v:v['hundred']['tabs'].__delitem__(slice(12,None)),lambda v:v['newest']['tabs'][-1].update(active=False),
+-                   lambda v:v['hundred']['tabs'][12].update(gap=False),lambda v:v['hundred']['tabs'][1].update(group='outside'),
++        mutations=[lambda v:v['hundred']['tabs'].__delitem__(slice(12,None)),lambda v:v['newest']['tabs'][12].update(active=False),
++                   lambda v:v['hundred']['newTab']['order'].remove('+'),lambda v:v['hundred']['tabs'][1].update(group='outside'),
+                    lambda v:v['hundred']['tabs'][-1].update(bounds=box(500,0,28,44)),
+                    lambda v:v['drag']['source']['down'].update(trusted=False),lambda v:v['drag']['source'].update(control=True),
+                    lambda v:v['drag']['source'].update(point={'x':393,'y':7}),lambda v:v['iconHit'].update(close=True),
+diff --git a/tools/test_mouse665_windows_polish_restart.py b/tools/test_mouse665_windows_polish_restart.py
+index 5f5280bca35df5934fdd20214a77c6a9248bec31..2281ae980897ccd75513ac6f0eb2dbf6a0df4ca3 100644
+--- a/tools/test_mouse665_windows_polish_restart.py
++++ b/tools/test_mouse665_windows_polish_restart.py
+@@ -27,7 +27,7 @@ def observations():
+                 'privateMode': False, 'appearance': appearance, 'nativeAppearance': appearance}
+     return json.loads(json.dumps(({'canonicalAppearance': {'before': observed, 'after': observed}},
+                                  {'canonicalAppearance': observed, 'appearance': appearance},
+-                                 {'source': 'computed opaque toolbar button', 'selector': '.toolbar>#new-tab',
++                                 {'source': 'computed opaque toolbar button', 'selector': '.toolbar #new-tab',
+                                   'theme': 'light', 'renderer': observed['renderer'], 'canonicalAppearance': appearance})))
+ 
+ 

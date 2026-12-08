@@ -1,0 +1,33 @@
+{
+  "observedAtUTC": "2026-12-08T11:08:57.941167+00:00",
+  "worktree": "/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary",
+  "exists": true,
+  "gitEntryExists": true,
+  "gitEntryIsSymlink": false,
+  "gitEntryIsFile": true,
+  "gitEntryIsDirectory": false,
+  "gitEntryText": "gitdir: /workspace/scratch/14a9143b77c0/OSMINOG/.git/worktrees/mouse65-windows-plus-boundary\n",
+  "target": "/workspace/scratch/14a9143b77c0/OSMINOG/.git/worktrees/mouse65-windows-plus-boundary",
+  "targetExists": true,
+  "metadata_commondir": "../..\n",
+  "metadata_gitdir": "/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary/.git\n",
+  "metadata_HEAD": "ref: refs/heads/fix/mouse65-windows-plus-boundary-20261208\n",
+  "git_rev-parse": {
+    "args": [
+      "rev-parse",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "stdout": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd\n",
+    "stderr": ""
+  },
+  "git_status": {
+    "args": [
+      "status",
+      "--porcelain=v1"
+    ],
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

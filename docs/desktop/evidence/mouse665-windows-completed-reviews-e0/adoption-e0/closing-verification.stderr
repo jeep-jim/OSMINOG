@@ -1,0 +1,4 @@
+  File "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/complete-object-review.py", line 78
+    assert nc==after['logs'][0]['reportedCounters']==dict(tests=956,suites=0,pass=944,fail=9,cancelled=0,skipped=3,todo=0)
+                                                                             ^^^^
+SyntaxError: invalid syntax

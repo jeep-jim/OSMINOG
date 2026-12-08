@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "scope": "Recovered original Git evidence and completed independent static plus peer; no new test execution",
+  "target": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "peer": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/peer-report.json",
+    "bytes": 31826,
+    "sha256": "0811043d818f9f6c7db47273b2e52953165f850b47bf5a2e08e50f101507afb4"
+  },
+  "available": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/e0-vs-parent.patch",
+      "bytes": 114931,
+      "sha256": "0a90fbb84bc0eab486603f47d79e87a061a69440c0bf285fc0c24900fbd8c8d2"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/metadata-inspection.json",
+      "bytes": 1032,
+      "sha256": "ad6ccd6496324aad54232e76012ca15b52ed2b673bfeb3d4fd658ba80805a430"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/peer-report.json",
+      "bytes": 31826,
+      "sha256": "0811043d818f9f6c7db47273b2e52953165f850b47bf5a2e08e50f101507afb4"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/prior-cloud-progress.json",
+      "bytes": 5638,
+      "sha256": "150ee9d1b83ad684098f9e62065e55d36b704ffcddc555744f14be4bf755c1eb"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/protected-boundaries.json",
+      "bytes": 2631,
+      "sha256": "bbe4d911d6ffd5e023bb3ea34414fdb720207164d139638f2cc91bec0b81c882"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/recovered-identity.json",
+      "bytes": 2828,
+      "sha256": "a351562cd7d7b1cce55e996cc12d88a77b32ef46cb7122a1d287782d565d2d2e"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/recovered-original-evidence.json",
+      "bytes": 3548,
+      "sha256": "e0dfa0508a98944a79084e5afa482d6d30f5f2f06cba67b62b6b250e1f041c9c"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/source-identities.json",
+      "bytes": 9819,
+      "sha256": "d3b7b935f767155ed76e4781a51ddecca63a0c27033e03b5d9f4f56f293d89a4"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/task65-fc066030.md",
+      "bytes": 213601,
+      "sha256": "631359712823c89effd270485863fa7569e71a0bca0b085d42235b3fc5352de7"
+    }
+  ],
+  "missingPriorOriginals": [
+    {
+      "originalPath": "/tmp/mouse65-peer-windows-plus-e0/initial-source-pins.json",
+      "priorSha256": null,
+      "existsAtRecovery": false,
+      "originalReconstructed": false
+    },
+    {
+      "originalPath": "/tmp/mouse65-peer-windows-plus-e0/author-integration-byte-comparison.json",
+      "priorSha256": null,
+      "existsAtRecovery": false,
+      "originalReconstructed": false
+    },
+    {
+      "originalPath": "/mouse65-artifacts/windows65-plus-integration-resolution/receipt.json",
+      "priorSha256": "0420f09d97954883e22f044de98ad50c785849d6771054507bdfea2b3dbf2b72",
+      "existsAtRecovery": false,
+      "originalReconstructed": false
+    },
+    {
+      "originalPath": "/mouse65-artifacts/windows65-plus-paired-reader-peer/receipt.json",
+      "priorSha256": "c30d7d47ecd9f25d4987cc7abc75105be7af88e842eba0ad29492c07363fbd78",
+      "existsAtRecovery": false,
+      "originalReconstructed": false
+    },
+    {
+      "originalPath": "/mouse65-artifacts/windows65-plus-shared-parity/receipt.json",
+      "priorSha256": "b8e37b4b0412918b2914e6e1cc22cb067bee16a8076c8b03c913079f46982855",
+      "existsAtRecovery": false,
+      "originalReconstructed": false
+    },
+    {
+      "originalPath": "/mouse65-artifacts/windows65-plus-publisher-compatibility-peer/receipt.json",
+      "priorSha256": "fab60e042acbc3958d697462470fa62c2679dcbb83c5d3c8c053065c07fe1f9d",
+      "existsAtRecovery": false,
+      "originalReconstructed": false
+    }
+  ],
+  "status": "SCOPED_APPROVE_NATIVE_PENDING",
+  "originalEvidence": [
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/README.md",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/README.md",
+      "bytes": 2737,
+      "sha256": "67860c3a852a8de1682014809502feef0a99f7cec3ef6ad3c960f4a1c18bca7d",
+      "priorHashAvailable": false,
+      "equalsPriorHash": null
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-focused-1.log",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-focused-1.log",
+      "bytes": 31736,
+      "sha256": "6f3b3435f4b42d9cbff10e0dcaf2aaa6c73232f4937e96ea059845cfaaeacfd6",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-2.log",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-window-capture-2.log",
+      "bytes": 5004,
+      "sha256": "a95a68649bd12354234b3b74e53b0289e0c19bbefa6d3ff501911f7d1aa5bfaf",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-3.log",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-window-capture-3.log",
+      "bytes": 4357,
+      "sha256": "46cc73330cb8813646a20d7f5abfaf4abd0536cf5bb4ade1225a0585a3016336",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/node-window-capture-4.log",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-window-capture-4.log",
+      "bytes": 4357,
+      "sha256": "87472293bdd2a29639ef5010d86caf50dfdc20c9f6ff96dd2f4ce37448e9f6f4",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/peer.json",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/peer.json",
+      "bytes": 11935,
+      "sha256": "eef49cd1174ac1373ed88e4020bff6b39fa76831a771f255214a687c93a727f0",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/python-focused-1.log",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/python-focused-1.log",
+      "bytes": 4630,
+      "sha256": "a52d4f231d063f17457e9601ca1718bc0278eff4306d5bfd06c0fd12435f6208",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    },
+    {
+      "gitCommit": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "gitPath": "docs/desktop/evidence/mouse665-plus-boundary-windows/receipt.json",
+      "copyPath": "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/receipt.json",
+      "bytes": 8536,
+      "sha256": "c7f66fc9ee1e1a8924204e9de476c0cf3e3d4c39344e4db68e5f49bbc24e92b5",
+      "priorHashAvailable": true,
+      "equalsPriorHash": true
+    }
+  ],
+  "sourceSnapshotCount": 56
+}

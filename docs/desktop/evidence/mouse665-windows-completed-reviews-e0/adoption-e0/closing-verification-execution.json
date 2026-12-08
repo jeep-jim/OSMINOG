@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "kind": "read-only Git object and original-record verification; not project test execution",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/complete-object-review.py"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3",
+  "startedAt": "2026-12-08T11:14:57.195861+00:00",
+  "completedAt": "2026-12-08T11:14:57.214852+00:00",
+  "elapsedSeconds": 0.018993,
+  "exitCode": 1,
+  "scriptBytes": 13100,
+  "scriptSha256": "5117c9c71adbc07aeb8d33545dcfb695eb75c321378406bd5bbeba1dc3ed7bec",
+  "stdoutBytes": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrBytes": 347,
+  "stderrSha256": "a96f2744d12d274a0b528fb60c5b7ded2ae00415bea89ade41cf99951a204c95",
+  "projectTestsExecuted": false,
+  "nativeExecuted": false
+}

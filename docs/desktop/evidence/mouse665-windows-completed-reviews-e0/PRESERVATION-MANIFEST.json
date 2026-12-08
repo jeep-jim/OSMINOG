@@ -1,0 +1,666 @@
+{
+  "schema": 1,
+  "kind": "add-only preservation of existing completed and scoped reviews",
+  "preparedAtUTC": "2026-12-08T11:24:48.946593+00:00",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/prepare65-windows-integration",
+  "expectedParent": "f17aa47827f777ddb08c9ba54a55b318666995e2",
+  "parentTree": "4480f375096f04f62c61701fa2d1f340178d97b6",
+  "preservedParentLeaves": 3519,
+  "existingFileCount": 47,
+  "existingBytes": 1689102,
+  "copiedOriginalBytesUnchanged": true,
+  "contextDeduplication": {
+    "originalLocations": 2,
+    "storedCopies": 1,
+    "path": "context/task65-fc066030.md",
+    "bytes": 213601,
+    "sha256": "631359712823c89effd270485863fa7569e71a0bca0b085d42235b3fc5352de7"
+  },
+  "filesExcludingThisManifest": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/adoption-identities.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/adoption-identities.json"
+      ],
+      "bytes": 58126,
+      "sha256": "3fd4e9e0365e8e57985c4d818e775802493600a9f870d3d0c2432969a68a14e7",
+      "blob": "feeb246d5f9a86937e719eb109da12f8de5152c0",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-adoption-identities.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-adoption-identities.json"
+      ],
+      "bytes": 65849,
+      "sha256": "16db221a8f63a8b01ed2aede3badbb000467dbba42454d659936758c90912cc0",
+      "blob": "cc3de70314965e925b762ef1ec4c8f74caff6d28",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-finalization-evidence.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-finalization-evidence.json"
+      ],
+      "bytes": 9616,
+      "sha256": "11e489e49fdd878594aacc1ba3cb57e94fd4776d73f8f88128ed50113422451e",
+      "blob": "df15679a6610e35f37e0156ba066afbd9dab79a9",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-original-execution-review.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-original-execution-review.json"
+      ],
+      "bytes": 11333,
+      "sha256": "54af971f298114ff9436275ebe5cd4950df1788dfc9073bf32b4b925ccbb0d67",
+      "blob": "d03f12429fef008d2cd838b0900475d8b2badd01",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-preflight-source-inputs.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-preflight-source-inputs.json"
+      ],
+      "bytes": 645704,
+      "sha256": "ce37f52168d04ef2478c7d78bb5070b8108bfeaded0f89f2dd291016fe93cedf",
+      "blob": "c52ac21e108d4fe9644e6a0f979b1b3e2893c2ad",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-verification-attempt2-execution.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification-attempt2-execution.json"
+      ],
+      "bytes": 892,
+      "sha256": "e9c66392a6b527e482d4b19810adcbd145d1013c04b47aae1bf3cf277ce508ce",
+      "blob": "47cffad00ab9beb30cedd9ade21bcc1623d216bb",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-verification-attempt2.stderr",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification-attempt2.stderr"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-verification-attempt2.stdout",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification-attempt2.stdout"
+      ],
+      "bytes": 910,
+      "sha256": "9a7d6150802703bf0ccef0f3c7639a2823016a1bd719b975613f8a670c84daac",
+      "blob": "4bb675013bf3be856370cd8c50887a915bc31d11",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-verification-execution.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification-execution.json"
+      ],
+      "bytes": 892,
+      "sha256": "fc488689102e2bc7740f21f649e9d8bd42f32fe9af909bc5eb28ee8a86643e81",
+      "blob": "5f8941baa28405fe7119b71772c908af99da2364",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-verification.stderr",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification.stderr"
+      ],
+      "bytes": 347,
+      "sha256": "a96f2744d12d274a0b528fb60c5b7ded2ae00415bea89ade41cf99951a204c95",
+      "blob": "8d467d85b2a37b9bb5c1c1613f084c879c483585",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/closing-verification.stdout",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/closing-verification.stdout"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/cloud-receipt-before-offline.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/cloud-receipt-before-offline.json"
+      ],
+      "bytes": 5336,
+      "sha256": "f405a1c464fcd2262ba7446645ca643f65aaea83e76be377caaa7133e0ce6c46",
+      "blob": "b1b801296fcf58a80dc78f5154cd9de720023145",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/complete-object-review-attempt1.py",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/complete-object-review-attempt1.py"
+      ],
+      "bytes": 13100,
+      "sha256": "5117c9c71adbc07aeb8d33545dcfb695eb75c321378406bd5bbeba1dc3ed7bec",
+      "blob": "fe3a33143012c8e2e6e3740ec4c0dd107698c472",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/complete-object-review.py",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/complete-object-review.py"
+      ],
+      "bytes": 13573,
+      "sha256": "5f282bcd557d2ec9861f5de7d119fb911d5165158c1f727447aab78044b9b71d",
+      "blob": "cb3d94eeca266701f041d04ac4718b1ad2360fce",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/report-before-source-object-recovery.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/report-before-source-object-recovery.json"
+      ],
+      "bytes": 12459,
+      "sha256": "9aad468d6f8b95892fb2cfff2d39d026ebd2a5c0f8d05ce293efb85a793f4c75",
+      "blob": "3bcc635c0713622ecd55602c4a8ba2a26c289060",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/adoption-e0/report.json",
+      "section": "adoption-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-integration-adoption-e0fbd757/report.json"
+      ],
+      "bytes": 10512,
+      "sha256": "c8f19a1f4028df1c53973b8af349ac37cb768ca0519a63fb18c520ea2bd96a3a",
+      "blob": "d11b74493f8d4fb86a62a5eb81fb1bc94a7b0972",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing review records and original reviewer-verification streams, not new project tests."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/peer-report.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/peer-report.json"
+      ],
+      "bytes": 31826,
+      "sha256": "0811043d818f9f6c7db47273b2e52953165f850b47bf5a2e08e50f101507afb4",
+      "blob": "b459bf610fbc8dce3698b23c5ecafb4f1032f1e2",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/checkpoint.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/checkpoint.json"
+      ],
+      "bytes": 7728,
+      "sha256": "31b467486143071b69085dc67ac35e05b1d7c2fd6fe6d2e688089b710965da68",
+      "blob": "89e12998bf26a4e3cbc73deeac0a130428618c72",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/metadata-inspection.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/metadata-inspection.json"
+      ],
+      "bytes": 1032,
+      "sha256": "ad6ccd6496324aad54232e76012ca15b52ed2b673bfeb3d4fd658ba80805a430",
+      "blob": "8c79f6728ad60a79cf5824021e297883bc40810e",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/prior-cloud-progress.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/prior-cloud-progress.json"
+      ],
+      "bytes": 5638,
+      "sha256": "150ee9d1b83ad684098f9e62065e55d36b704ffcddc555744f14be4bf755c1eb",
+      "blob": "212b85faefacf779b28c1cb178bc87d988b3f5fb",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/recovered-identity.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/recovered-identity.json"
+      ],
+      "bytes": 2828,
+      "sha256": "a351562cd7d7b1cce55e996cc12d88a77b32ef46cb7122a1d287782d565d2d2e",
+      "blob": "c4afbbb174b4bcd64d08735085a762f73b010ea2",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/source-identities.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/source-identities.json"
+      ],
+      "bytes": 9819,
+      "sha256": "d3b7b935f767155ed76e4781a51ddecca63a0c27033e03b5d9f4f56f293d89a4",
+      "blob": "82738f6fd76bad2ae3649ae9b14acea18243c885",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/protected-boundaries.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/protected-boundaries.json"
+      ],
+      "bytes": 2631,
+      "sha256": "bbe4d911d6ffd5e023bb3ea34414fdb720207164d139638f2cc91bec0b81c882",
+      "blob": "72b92e5cb56b78f507935c5cffabd4bdcc8713df",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/recovered-original-evidence.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/recovered-original-evidence.json"
+      ],
+      "bytes": 3548,
+      "sha256": "e0dfa0508a98944a79084e5afa482d6d30f5f2f06cba67b62b6b250e1f041c9c",
+      "blob": "891bda12f0979ed68b87a4cc3771a49867a324e0",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/e0-vs-parent.patch",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/e0-vs-parent.patch"
+      ],
+      "bytes": 114931,
+      "sha256": "0a90fbb84bc0eab486603f47d79e87a061a69440c0bf285fc0c24900fbd8c8d2",
+      "blob": "dcaaa410c667b40c4bef82874356c3101619b4dc",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/README.md",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/README.md"
+      ],
+      "bytes": 2737,
+      "sha256": "67860c3a852a8de1682014809502feef0a99f7cec3ef6ad3c960f4a1c18bca7d",
+      "blob": "96e5fef2bacf7ced3b4cda90a5356a389426d48e",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/receipt.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/receipt.json"
+      ],
+      "bytes": 8536,
+      "sha256": "c7f66fc9ee1e1a8924204e9de476c0cf3e3d4c39344e4db68e5f49bbc24e92b5",
+      "blob": "828c9972728226a5a484f143d00b22c5b1a95759",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/peer.json",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/peer.json"
+      ],
+      "bytes": 11935,
+      "sha256": "eef49cd1174ac1373ed88e4020bff6b39fa76831a771f255214a687c93a727f0",
+      "blob": "ea411aa5318aff84e642404a0da9c83ac2bcce61",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/node-focused-1.log",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-focused-1.log"
+      ],
+      "bytes": 31736,
+      "sha256": "6f3b3435f4b42d9cbff10e0dcaf2aaa6c73232f4937e96ea059845cfaaeacfd6",
+      "blob": "bdf7fc694a4bc6669474f2fd8a23a05343cca4f6",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/node-window-capture-2.log",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-window-capture-2.log"
+      ],
+      "bytes": 5004,
+      "sha256": "a95a68649bd12354234b3b74e53b0289e0c19bbefa6d3ff501911f7d1aa5bfaf",
+      "blob": "c21a22ae0c741384bea7a4f786843e64bb63640d",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/node-window-capture-3.log",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-window-capture-3.log"
+      ],
+      "bytes": 4357,
+      "sha256": "46cc73330cb8813646a20d7f5abfaf4abd0536cf5bb4ade1225a0585a3016336",
+      "blob": "b340b571359f09222a12fa8056b5ee79971538fb",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/node-window-capture-4.log",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/node-window-capture-4.log"
+      ],
+      "bytes": 4357,
+      "sha256": "87472293bdd2a29639ef5010d86caf50dfdc20c9f6ff96dd2f4ce37448e9f6f4",
+      "blob": "cd72a400a8a1a78ff672d4aafba8bc7620edaf3b",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/plus-peer-e0/original-evidence/python-focused-1.log",
+      "section": "plus-peer-e0",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/original-evidence/python-focused-1.log"
+      ],
+      "bytes": 4630,
+      "sha256": "a52d4f231d063f17457e9601ca1718bc0278eff4306d5bfd06c0fd12435f6208",
+      "blob": "b02549e7164785dabd6978d76bb5d46bb7996cd7",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing recovered completed peer, exact source diff and eight author evidence files."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source17/report.json",
+      "section": "notebook-source17",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-peer-source17-notebook-windows/report.json"
+      ],
+      "bytes": 14955,
+      "sha256": "381b45d4cf69c71b50f91617d6b68acb64bc64ff419e320e096a56bec4c0555a",
+      "blob": "5417f0a666a13b8e921b98e7793b38cb97c28199",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Scoped Source17 report and explicit pending independent raw rehash; no reconstructed raw."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source17/reconnect-note.json",
+      "section": "notebook-source17",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-peer-source17-notebook-windows/reconnect-note.json"
+      ],
+      "bytes": 3188,
+      "sha256": "627cadd84eefd25c7b8a72c16c7c1be452831663e593edee74e20aaf9fa24241",
+      "blob": "c4f26cb7676bb6d09f1333101869a979c0ac2745",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Scoped Source17 report and explicit pending independent raw rehash; no reconstructed raw."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/migration-publication/collect-static-closure.py",
+      "section": "migration-publication",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/collect-static-closure.py"
+      ],
+      "bytes": 18513,
+      "sha256": "6d3d7cdf332cc874090b8376f8a8197e0910e49d72b31fb78bb5f3326ab81e46",
+      "blob": "0a4acd2a57b7b82a6fe7a6f56491f2d355aea2ca",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing static source-reader/publication binding review, not native migration proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/migration-publication/combined-adoption-snapshot.json",
+      "section": "migration-publication",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/combined-adoption-snapshot.json"
+      ],
+      "bytes": 4479,
+      "sha256": "1e6cd9f933bab42a86421d894fd5b78ff56cbf9564111ed85fa474b07d9ff906",
+      "blob": "06e9c2e67be2a76039e070d73461b6f01e797cac",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing static source-reader/publication binding review, not native migration proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/migration-publication/input-inventory.json",
+      "section": "migration-publication",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/input-inventory.json"
+      ],
+      "bytes": 16983,
+      "sha256": "d3c8fe942ec7ee14d411220ee299905c5744539442845ed353dbafd2634b2b02",
+      "blob": "8792caf2d481e542e10411c2216530a1d97ec2e8",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing static source-reader/publication binding review, not native migration proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/migration-publication/report.json",
+      "section": "migration-publication",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/report.json"
+      ],
+      "bytes": 19464,
+      "sha256": "bed4c3f9cc550e85bf477907bc3e530ea29a3defb1683b5afb2e427b9464ef85",
+      "blob": "a97231bf402a3646e65d588854e4bb04586711dd",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing static source-reader/publication binding review, not native migration proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/migration-publication/source-excerpts.json",
+      "section": "migration-publication",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-migration-publication-closure/source-excerpts.json"
+      ],
+      "bytes": 142419,
+      "sha256": "8b1b984dc4912d53db127babf650d087471ce63b91ef8fd7e4e454cb67072540",
+      "blob": "0f8f0899716d5471b6999512e641a08a0ed64aea",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing static source-reader/publication binding review, not native migration proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source16/collect-static-report.py",
+      "section": "notebook-source16",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/collect-static-report.py"
+      ],
+      "bytes": 14332,
+      "sha256": "a4a5b7c544a3a5a4ed23b52246257d1744af84bc4a8bec1c77afbaf6374546ec",
+      "blob": "2ac6e7eba9754663115781a77a3c5cecbccaec95",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing historical Source16 route review and failed Source16 original; not Source17 proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source16/observer-producer.patch",
+      "section": "notebook-source16",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/observer-producer.patch"
+      ],
+      "bytes": 17702,
+      "sha256": "5cf6a5e388b629da23ca5ec4f5cd4a7c4e7eb12c209116163bd0ef833787d445",
+      "blob": "f8fefce9bd83fcf6b1c272d3686a59213a581c75",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing historical Source16 route review and failed Source16 original; not Source17 proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source16/observer-source.cjs",
+      "section": "notebook-source16",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/observer-source.cjs"
+      ],
+      "bytes": 17030,
+      "sha256": "c8d3d3e51e7ba02ca15731080e755f8e9c9b5bcfe514d6b3f36531702e400b8b",
+      "blob": "b0d042ca25fb0098ee728b33f52f518595c69b2d",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing historical Source16 route review and failed Source16 original; not Source17 proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source16/original-native-menu-capture65.json",
+      "section": "notebook-source16",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/original-native-menu-capture65.json"
+      ],
+      "bytes": 19894,
+      "sha256": "af3bb67f611efe7de7f7b2fe0d4fbbda7e558a2eaa6b90ccaca354ac478264e0",
+      "blob": "f4bcebd7d4dd712526c599f167e0c358b2b185e5",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing historical Source16 route review and failed Source16 original; not Source17 proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source16/report.json",
+      "section": "notebook-source16",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/report.json"
+      ],
+      "bytes": 23583,
+      "sha256": "1db072f0857ee1557f582a3740b5309d5279c25dcb3bde4b7da8d8ac029d6a32",
+      "blob": "6100d3f4bcf661832cb0cc1bc2a3f92c962d38ad",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing historical Source16 route review and failed Source16 original; not Source17 proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/notebook-source16/source-excerpts.json",
+      "section": "notebook-source16",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-notebook-shortcut-route-peer/source-excerpts.json"
+      ],
+      "bytes": 61037,
+      "sha256": "c0040e2ed3194cec60e595b8f54d3cabc620120cc3ee0109865c7bafa4f9ffd1",
+      "blob": "5c4dacafa8f085900b2bc3d19736421614db5679",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Existing historical Source16 route review and failed Source16 original; not Source17 proof."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/context/task65-fc066030.md",
+      "section": "context",
+      "sources": [
+        "/workspace/scratch/45f4a6378df3/mouse65-peer-source17-notebook-windows/task65-fc066030.md",
+        "/workspace/scratch/45f4a6378df3/mouse65-plus-e0-recovery-20261208/task65-fc066030.md"
+      ],
+      "bytes": 213601,
+      "sha256": "631359712823c89effd270485863fa7569e71a0bca0b085d42235b3fc5352de7",
+      "blob": "52d106135bbc9b78244206c25d96a5f9e226841b",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "Identical cached Task65 context stored once with both source locations; not a fresh remote task read."
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-completed-reviews-e0/README.md",
+      "section": "derived",
+      "sources": [],
+      "bytes": 5114,
+      "sha256": "1ed7aa618c6731104db899577d84476961d17b0d2a8fea5d6e726e1efc02620a",
+      "blob": "8bd6c91138003fba26c9226080651069ca689799",
+      "mode": "100644",
+      "type": "blob",
+      "provenance": "New preservation scope and handoff summary."
+    }
+  ],
+  "statuses": {
+    "adoptionE0": "73 exact files /2771681B:14 code+59 proof;27 finalization originals preserved;2200 preflight inputs rehashed. No new project/native tests.",
+    "originalPreflight": "Source6ed whole Node956=944PASS+9FAIL+3SKIP;exit1;five Python commands not run. Focused repaired-file15/15 is not wholee0 success.",
+    "plusPeer": "SCOPED_APPROVE; initial173=160PASS+13FAIL, window-capture14/15 then15/15 then15/15, Python20/20. Four optional unchanged floating-overlay failures retained; no wholee0 or inferred runtime-version claim.",
+    "notebookSource17": "Failure observed before request/acquire boundary; no verified shared Windows blocker. Six independent original raw rehashes PENDING after host loss; original owner hashes remain attributed.",
+    "migrationPublication": "Static source-bound reader/inventory/restore/export closure: no migration-specific P5 is required conditional on exact ten-file adoption into the final source; that source is not accepted yet. Actual native/source/public acceptance remains required.",
+    "notebookSource16": "Separate historical failed source a72 and observer5f/037 route; no new proven static mismatch or inferred timeout cause.",
+    "sourceAccepted": false,
+    "nativeAccepted": false,
+    "publicationAccepted": false,
+    "readiness": "NOT_READY"
+  },
+  "excluded": [
+    "Full plus source snapshots/ and task-parts/",
+    "Missing /tmp or /mouse65-artifacts originals; not reconstructed",
+    "New runtime/CI/publication evidence"
+  ],
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY"
+}
