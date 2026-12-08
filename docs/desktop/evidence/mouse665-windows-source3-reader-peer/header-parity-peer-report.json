@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "kind": "immutable-mac-header-fix-windows-port-map",
+  "observedAtUtc": "2026-12-08T08:12:29.934174+00:00",
+  "verdict": "IMMUTABLE_FIX_LOCATED_SCOPED_STATIC_REVIEW_COMPLETE_PORT_ADAPTATIONS_REQUIRED",
+  "checkpoint": {
+    "sha": "6fd468e2063a5c64c2c5f00a32e24af32dbf2470",
+    "tree": "b4a48cb1e759daf99fe8eb3206e85ebe346009c3",
+    "parents": [
+      "2c7708b3149533c07d11645795cb6e005ec77911"
+    ],
+    "committedAt": "2026-12-08T10:05:06+02:00",
+    "worktree": "/tmp/mouse65-workspace-restore",
+    "openingHead": "6fd468e2063a5c64c2c5f00a32e24af32dbf2470",
+    "openingStatus": []
+  },
+  "windowsComparison": {
+    "sha": "75846d754313a0b50df4e4f90f5137897901c2c5",
+    "worktree": "/tmp/mouse65-windows-source3-fix",
+    "purpose": "Preserve the independently authored Source3 room-order correction; no changes made."
+  },
+  "exactChangedPaths": [
+    {
+      "path": "desktop/mouse-613.test.cjs",
+      "bytes": 12807,
+      "sha256": "18c62f936d2c29693bd75db5d9eb29e7a94c8d5f44067db3eb9415fc48c6a394",
+      "blob": "fb5a2b89b7b7aa44fa4c3997821018ecd6dcf2f7"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 25029,
+      "sha256": "a7d97cb6b2dd23ba5adc36ebdbad58026e2854f706d8fdc24599fa8b1c50dae8",
+      "blob": "e64c0f5cff29ade9b02a51b4546cf1dc9bdb8fd3"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "bytes": 4404,
+      "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40",
+      "blob": "71a6f731fa042740627784621268ba6fb01690bd"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/README.md",
+      "bytes": 7481,
+      "sha256": "ea8a4eab9e1671c7cedb785e5494bbe530ba0b5766e056e8acf38f0e4bcdb891",
+      "blob": "bd23d5482081c8ab6c38ed6e1abf6d59a64c2593"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/independent-original-review.json",
+      "bytes": 4792,
+      "sha256": "d4f2a2ad5269ac870fc600cff58f211941dec79268b2eeb93182668c54fcf95f",
+      "blob": "ac46dd5358ea700fdabd4fcc73b3228484f7944c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+      "bytes": 391786,
+      "sha256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7",
+      "blob": "e466bbc6de1bc10f83cdff5c896b96800c56626e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/original-artifact-metadata.json",
+      "bytes": 763,
+      "sha256": "f6b248034210ea0f0bdf22547a106aadf9c552d16beb73a3a35c3c2e8b367a7d",
+      "blob": "42552bf16ad69110719f15d16115e493517e4360"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/original-manifest.json",
+      "bytes": 8198,
+      "sha256": "7422a6edeeae0c902ddf8411be71c6da6f59dade2a3ff2688e2f204538642d9c",
+      "blob": "53ed497503c485d1742dfa13cda80b0453f3d8fe"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/owner-write-failure.json",
+      "bytes": 1313,
+      "sha256": "cfd07408239d7f0d4e10a287934f512e74e4f4d4798c8568180c3902a4503501",
+      "blob": "7b497a8b785be208254fcaede65e2f82298a1218"
+    },
+    {
+      "path": "tools/fixtures/mouse665-header-source15.json",
+      "bytes": 37499,
+      "sha256": "3b0b56654aaa07c749f5c93aa7e7574dc45377a8d858d314f3ace33942800c02",
+      "blob": "e4efd3f15eed326c44092efaefe13efcc4cf8a51"
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 46687,
+      "sha256": "c1d198fdfbb949a2270f39036807b617800d2bbeabb0f389bc41b0a1f8a0c1fa",
+      "blob": "1b4bd3f0506d9a870ceba36b4c2721915377948f"
+    },
+    {
+      "path": "tools/mouse665-macos-native.py",
+      "bytes": 10636,
+      "sha256": "fd42f9744edd353f61068c93f313212f7b037ba53d0981a649515badb15d352a",
+      "blob": "f06c824e87ab081f03209c641228551d9a249de5"
+    },
+    {
+      "path": "tools/test_mouse665_owner_evidence.py",
+      "bytes": 38756,
+      "sha256": "f7dd17e6c7b76458cea958f157dc4d61e7ae2823856b3ed5af9c254bde154386",
+      "blob": "8ef56d4412e2ddd2c32e8f11cc5086eddb813a07"
+    }
+  ],
+  "portableProduction": [
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "mode": "Apply only the reviewed header-fit hunks to Windows source, not a full Mac-file replacement.",
+      "changes": [
+        "single-window/nonempty endSpace=1 included in tabstripFit",
+        "outward ceil/floor tabstripScrollPosition export",
+        "actual --mouse-tab-end-space style and automatic reveal call"
+      ],
+      "preserve": "roomGrid:['darwin','win32'].includes(N.platform)&&!single and all other existing Windows platform expansions",
+      "windowsPreimage": {
+        "path": "desktop/mouse/mouse-613-ui.js",
+        "bytes": 24673,
+        "sha256": "22cc5d61e32d67917aedaf1622c460e6210813c7d7a10c9ee50f7b6fefce1502",
+        "blob": "5235a6824464427e07f428857a504a8a209cc672"
+      }
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "mode": "Exact parent bytes equal the Windows preimage; the one scoped padding-inline-end rule is portable.",
+      "windowsPreimage": {
+        "path": "desktop/mouse/mouse-613.css",
+        "bytes": 4354,
+        "sha256": "c9da4df8f61b7458ccfc7479db5ae9ad8a824805242c76734e5cb3074c66d790",
+        "blob": "94fc159283647e341401e8c212823ed6ed062af5"
+      }
+    }
+  ],
+  "portableRegressionAndData": [
+    {
+      "path": "desktop/mouse-613.test.cjs",
+      "windowsPreimage": {
+        "path": "desktop/mouse-613.test.cjs",
+        "bytes": 10144,
+        "sha256": "2bbf0372ae0a71402e9a125b338d3dba53e51e90de20ddc3c706c47c2a4782dc",
+        "blob": "5fc8f35fbc2bd63d2c7d532b108f151ec2ad77c0"
+      },
+      "parentBytesEqualWindows": true,
+      "requiredAdaptation": "New regression currently reads the Mac-only desktop/mouse-665-fullscreen-smoke.cjs, absent on Windows75846d. Use the actual Windows dedicated producer guard path in the Windows port; its assertHeader body is byte-identical. Do not introduce missing Mac runtime merely to satisfy this test."
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "windowsPreimage": {
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 46647,
+        "sha256": "3793ba92c236eecfc4a19c6f6416796a5e3fa9e7b7d4552427a0f22f4ec48a5f",
+        "blob": "d99dcdfd69dc8a53b500d9057504b236591d6895"
+      },
+      "requiredAdaptation": "Port only new 100/101-tab fractionalWidths checks and record field. Preserve existing MOUSE_UI_PLATFORM, native-controls geometry, creationOrder/replyOrder, foreignAfter, Linux unsupported-platform case and Windows summary metadata."
+    },
+    {
+      "path": "tools/fixtures/mouse665-header-source15.json",
+      "trackedInFix": true,
+      "required": true,
+      "originalHundredValueExact": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+      "trackedInFix": true,
+      "required": true,
+      "originalSize": 391786,
+      "originalSha256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7"
+    }
+  ],
+  "evidenceAndPlatformSpecific": {
+    "supportingOriginalEvidencePaths": [
+      "docs/desktop/evidence/mouse665-source15-owner-header/README.md",
+      "docs/desktop/evidence/mouse665-source15-owner-header/independent-original-review.json",
+      "docs/desktop/evidence/mouse665-source15-owner-header/original-artifact-metadata.json",
+      "docs/desktop/evidence/mouse665-source15-owner-header/original-manifest.json",
+      "docs/desktop/evidence/mouse665-source15-owner-header/owner-write-failure.json"
+    ],
+    "macOnlyChanges": [
+      "tools/mouse665-macos-native.py",
+      "tools/test_mouse665_owner_evidence.py"
+    ],
+    "fingerprintBoundary": "Mac native.py explicitly adds desktop/mouse-613.test.cjs, the fixture JSON, and the original docs receipt to OWNED_FILES. Windows common.py:175-183 instead enumerates tracked desktop/tools/shared/service/workflow paths and does not enumerate docs. Carry and track the original receipt at the exact referenced path; review its explicit Windows fingerprint treatment rather than copying the Mac native reader wholesale. The fixture embeds and the new regression checks the original SHA.",
+    "windowsGuardAvailable": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "windowsGuardMatchesMacOriginalExactly": true,
+    "unchangedGuards": "The commit does not modify either fullscreen visibility/pixel reader or the installed producer assertions; original failure remains rejected."
+  },
+  "reviewCoverage": {
+    "independentlyRead": "Complete 13-path change inventory, full six code/test diffs, README, independent-original-review.json, raw receipt/fixture identity, Windows preimages and selected source inventory/caller paths.",
+    "nodeCases": "Two additive tests: original Source15 coordinates remain rejected by actual assertHeader; real endSpace/outward scroll target; left/right fractional offsets and unchanged visible/manual positions.",
+    "rendererCases": "Actual shipped-shell check adds six viewport widths for 100 and 101 tabs, actual computed padding=1, ordinary resize, no fixture scroll, tighter 0.01 visibility condition; prior room/drag/close sequence retained.",
+    "authorReportedExecution": "Committed README reports 18 Node tests and 3 Python contracts PASS. This review did not rerun them; raw execution logs are not among the 13 changed paths reviewed.",
+    "rendererNativeLimit": "README explicitly records Chromium launch blocked by absent /usr/lib/chromium/chromium. New renderer cases and native fixed display remain pending. No new Mac or Windows acceptance follows from this static review."
+  },
+  "closing": {
+    "macOwner": {
+      "worktree": "/tmp/mouse65-workspace-restore",
+      "head": "6fd468e2063a5c64c2c5f00a32e24af32dbf2470",
+      "status": []
+    },
+    "windowsOrderFix": {
+      "worktree": "/tmp/mouse65-windows-source3-fix",
+      "head": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "status": [],
+      "advanceFromComparedSource": {
+        "parent": "75846d754313a0b50df4e4f90f5137897901c2c5",
+        "changedPaths": 34,
+        "onlyPrefix": "docs/desktop/evidence/mouse665-windows-source3-failure/",
+        "desktopAndToolsUnchanged": {
+          "desktop": "9630a1c34afeb368223f26f664b03027722bd8c9",
+          "tools": "1053d864a5d9718cad0db730f9c5ba074d73e73c"
+        },
+        "limit": "Only commit metadata/path list and subtree IDs read; no new failure logs, artifacts or replay executed."
+      }
+    }
+  },
+  "actions": {
+    "sourceEdits": 0,
+    "worktreeOrIndexMutations": 0,
+    "refMutations": 0,
+    "testRuns": 0,
+    "nativeRuns": 0,
+    "downloads": 0
+  },
+  "nextStep": "Provide this exact checkpoint and portability notes to the Windows owner. Integrate narrow hunks before Source4 if chosen by that owner; do not overwrite or block the independent75846d room-order change. No further authoring by this reviewer."
+}

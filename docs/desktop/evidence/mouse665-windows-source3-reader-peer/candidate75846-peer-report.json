@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "kind": "mouse65-source3-room-order-candidate-independent-peer",
+  "reviewedAt": "2026-12-08T08:12:59.876681+00:00",
+  "verdict": "SCOPED_STATIC_AND_SAVED_RENDERER_REPLAY_PASS",
+  "reviewer": "/root/release_audit",
+  "candidate": {
+    "commit": "75846d754313a0b50df4e4f90f5137897901c2c5",
+    "soleParent": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "tree": "4da0b8c28e8644e82ebf01632986372dd3175ca3",
+    "changedPaths": 2
+  },
+  "candidateFiles": [
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "size": 32921,
+      "sha256": "3892ca283e5c6c2e60389e33483bcee07b187ab58e78c0bc6b2223e526894a05",
+      "gitBlob": "a1c9f74392328acdfd6a087a57eb7b76681e596b",
+      "sameInSuccessorAndLive": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "size": 17674,
+      "sha256": "96741d5f940ed813522ed8b31902aa41fd09a0f94f317509be15d415633b56ba",
+      "gitBlob": "a5f41ebc0727d9a8e6be9c796a229f1f4e1bbe61",
+      "sameInSuccessorAndLive": true
+    }
+  ],
+  "sourceBinding": {
+    "sha": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "runId": "48013476242",
+    "attempt": "1"
+  },
+  "source3WholeRunOutcome": "FAILURE_UNCHANGED",
+  "source4Outcome": "NOT_OBSERVED",
+  "findings": [
+    {
+      "id": "closed-three-line-reader-change",
+      "status": "PASS",
+      "evidence": "Reversing exactly ROOM_CASES order and two capacity/base slices restores the complete parent reader bytes. No other predicate, tolerance, source, pixel, scenario or state check changes."
+    },
+    {
+      "id": "actual-producer-and-original-order",
+      "status": "PASS",
+      "evidence": "The 20 unique names extracted from unchanged shipped producer record calls equal all 20 original Source3 report names, in order. Five capacity rows precede fifteen base rows. All ten runtime source hashes equal immutable Source3 Git bytes."
+    },
+    {
+      "id": "regression-binding",
+      "status": "PASS",
+      "evidence": "Three added test methods derive ordered names from the actual producer. They call actual verify_rooms with explicit dispatch-only mocked subordinate readers; they retain exact count, name, order, capacity delegation, preview/header/right-gap/counter/restart refusals. Removing the new block and import restores the complete parent test bytes; all nine existing test methods unchanged."
+    },
+    {
+      "id": "preserved-full-original-replay",
+      "status": "PASS",
+      "evidence": "Saved author full renderer execution exited 0 using candidate reader SHA and original Source3 source hashes/artifact. The original output and full acceptance were read and hashed; acceptance remains renderer-only with all native/installed flags false."
+    }
+  ],
+  "changes": [
+    {
+      "old": "ROOM_CASES = [ROOM_BASE_CASES[0], *ROOM_CAPACITY_CASES, *ROOM_BASE_CASES[1:]]",
+      "new": "ROOM_CASES = [*ROOM_CAPACITY_CASES, *ROOM_BASE_CASES]"
+    },
+    {
+      "old": "capacity = verify_room_capacity(rows[1:6])",
+      "new": "capacity = verify_room_capacity(rows[:5])"
+    },
+    {
+      "old": "rows = [rows[0], *rows[6:]]",
+      "new": "rows = rows[5:]"
+    }
+  ],
+  "producer": {
+    "path": "tools/mouse-room-tabs-ui-check.cjs",
+    "size": 46647,
+    "sha256": "3793ba92c236eecfc4a19c6f6416796a5e3fa9e7b7d4552427a0f22f4ec48a5f",
+    "gitBlob": "d99dcdfd69dc8a53b500d9057504b236591d6895",
+    "orderedReportNames": [
+      "ordinary-plus-zero-in-eight-outside-through-twelve-and-thirteenth-outside",
+      "ordinary-plus-reuses-empty-twelfth-pane",
+      "ordinary-plus-preserves-all-pins-and-splits-only-unpinned-sibling",
+      "five-real-plus-clicks-with-out-of-order-host-replies-retain-every-placement-and-latest-focus",
+      "pending-new-tab-cannot-cross-room-switch",
+      "cached-page-preview-list-grid-and-room-wording",
+      "twelve-visible-panes-outside-preview-close-and-native-viewport-preservation",
+      "ordinary-new-tab-and-outside-dismissal-preserve-table",
+      "light-dark-sidebar-screenshots-and-bounded-layout",
+      "right-edge-counter-with-one-tab-and-window-resize",
+      "zero-ninety-nine-one-hundred-counter-boundaries",
+      "outside-card-scroll-keeps-close-actions-light",
+      "outside-card-scroll-keeps-close-actions-dark",
+      "explicit-placement-fills-empty-pane-without-replacing-occupants",
+      "explicit-placement-adds-one-pane-under-twelve-and-preserves-pins",
+      "room-ownership-background-popup-and-stale-event-boundaries",
+      "serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch",
+      "english-controls-preserve-user-tab-title-and-custom-room-name",
+      "hundred-tab-header-placement-groups-favicon-compression-new-tab-reveal-and-real-drag",
+      "unsupported-platform-tab-strip-preserved"
+    ]
+  },
+  "runtimeSourcePins": [
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 83701,
+      "sha256": "4024d07baee53ed1c7c35c91e6907baf66bb3be73be9582fca7727a386bf421c",
+      "gitBlob": "b70281b2f5e76cb3d8f557d9c0c03e2399ef2404"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "size": 17786,
+      "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0",
+      "gitBlob": "3c928872dfa726e11e8ad00bb39a04ca3279ca19"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "size": 11346,
+      "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+      "gitBlob": "218ba392b563d9ee3344e703417b08d3842801d3"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "size": 28604,
+      "sha256": "929afc78d9d09ee9d38a7bd66cf642c0cf331399b1938bb00dce1639ea92d32d",
+      "gitBlob": "17b142cba5516b1a2cbaeee7d7f7df8fd25c7887"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "size": 24673,
+      "sha256": "22cc5d61e32d67917aedaf1622c460e6210813c7d7a10c9ee50f7b6fefce1502",
+      "gitBlob": "5235a6824464427e07f428857a504a8a209cc672"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "size": 4354,
+      "sha256": "c9da4df8f61b7458ccfc7479db5ae9ad8a824805242c76734e5cb3074c66d790",
+      "gitBlob": "94fc159283647e341401e8c212823ed6ed062af5"
+    },
+    {
+      "path": "desktop/mouse/mac-workspace-polish.css",
+      "size": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+      "gitBlob": "e486a4039b83e5b12589d2b197fbbb6a12f071b2"
+    },
+    {
+      "path": "desktop/mouse/browser.css",
+      "size": 9224,
+      "sha256": "27a8a2c13c3ba1454027576a552e9320ba6e3417f360fd46455ef084cc60c8b4",
+      "gitBlob": "f8902bc4aa60a13bd8918bdff8fe9445a9b35022"
+    },
+    {
+      "path": "desktop/mouse/chrome-glass.css",
+      "size": 3116,
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d",
+      "gitBlob": "fecb393dbc034a1d8c9477d6429f2c47053291f6"
+    },
+    {
+      "path": "desktop/mouse/layout.js",
+      "size": 7085,
+      "sha256": "bdee4530a440047c39d9d59ca2a0e59b85fab8e7c33017b64a32576400e9acf5",
+      "gitBlob": "1f797bc6132604ab877ffa82ceb48d273b46437d"
+    }
+  ],
+  "originalRoomFiles": [
+    {
+      "member": "room-tabs/room-tabs-dark-grid.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-dark-grid.png",
+      "size": 107890,
+      "sha256": "118ec5cc32dd7913409a36fb242f00f7a00cb299ce630533b70d62129612ee5a",
+      "archiveMemberCrc32": 1442331715
+    },
+    {
+      "member": "room-tabs/room-capacity-thirteen.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-capacity-thirteen.png",
+      "size": 78296,
+      "sha256": "1eb15b74a3ff85e49cad77dc28406ff9fc0c510896f7b7944852013f3b4a45d8",
+      "archiveMemberCrc32": 1170341745
+    },
+    {
+      "member": "room-tabs/room-tabs-dark-list.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-dark-list.png",
+      "size": 93718,
+      "sha256": "93a2236f379c606802bd3ce4e9bb24986f33751d53dd94567c6f1507a1439337",
+      "archiveMemberCrc32": 3178788998
+    },
+    {
+      "member": "room-tabs/room-tabs-dark.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-dark.png",
+      "size": 107890,
+      "sha256": "118ec5cc32dd7913409a36fb242f00f7a00cb299ce630533b70d62129612ee5a",
+      "archiveMemberCrc32": 1442331715
+    },
+    {
+      "member": "room-tabs/room-tabs-empty.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-empty.png",
+      "size": 55465,
+      "sha256": "110a87906df9fd8d790fa082b3eb2d22f4be5086a2e3f953ee85440fb749f305",
+      "archiveMemberCrc32": 3542581608
+    },
+    {
+      "member": "room-tabs/room-tabs-hundred-classic.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-hundred-classic.png",
+      "size": 30319,
+      "sha256": "095aab694afd87439415bc77db693c0aaa33e8ab3d985313430cfd7e04401686",
+      "archiveMemberCrc32": 2736899957
+    },
+    {
+      "member": "room-tabs/room-tabs-light-grid.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-light-grid.png",
+      "size": 103106,
+      "sha256": "de2710d0c7c53d2547e9a8447480d98b2a93940abc349f4642901281ea8ce37e",
+      "archiveMemberCrc32": 430764708
+    },
+    {
+      "member": "room-tabs/room-tabs-light-list.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-light-list.png",
+      "size": 88493,
+      "sha256": "e5c4e670ea081d8f74813b96af9abfb0c3e60426987b68b4f6f5b8acde1bba50",
+      "archiveMemberCrc32": 2311031957
+    },
+    {
+      "member": "room-tabs/room-tabs-light.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-light.png",
+      "size": 103106,
+      "sha256": "de2710d0c7c53d2547e9a8447480d98b2a93940abc349f4642901281ea8ce37e",
+      "archiveMemberCrc32": 430764708
+    },
+    {
+      "member": "room-tabs/room-tabs-scroll-dark-top.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-scroll-dark-top.png",
+      "size": 113054,
+      "sha256": "09166a92910af60d5f80bbeeac439f20f5ce35524ec071acccb83e93ea26e59c",
+      "archiveMemberCrc32": 2664552448
+    },
+    {
+      "member": "room-tabs/room-tabs-scroll-dark-bottom.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-scroll-dark-bottom.png",
+      "size": 115014,
+      "sha256": "0d99e64dafc2e0d9a4e7bf1c64c3802ed53d2e9a0cca7b78f084c78980aa267f",
+      "archiveMemberCrc32": 148753978
+    },
+    {
+      "member": "room-tabs/room-tabs-scroll-light-bottom.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-scroll-light-bottom.png",
+      "size": 111733,
+      "sha256": "9555f263db5d06ce30d4d583b972339eaf928b419e611037a36a155284dae8e5",
+      "archiveMemberCrc32": 954312911
+    },
+    {
+      "member": "room-tabs/room-tabs-scroll-light-top.png",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/room-tabs-scroll-light-top.png",
+      "size": 109687,
+      "sha256": "9aa49384e5809799066e32d3f3320529a33593998cf85f4cd838f09a9314bb35",
+      "archiveMemberCrc32": 2433295256
+    },
+    {
+      "member": "room-tabs/summary.json",
+      "path": "/tmp/mouse65-windows-source3-failure/selected/room-tabs/summary.json",
+      "size": 248795,
+      "sha256": "e7a83cf29d59a34ce1f0eeef9cbff1b279faefbe3b2ebb6249591a1dc3841f1c",
+      "archiveMemberCrc32": 1885389182
+    }
+  ],
+  "artifactProvenance": {
+    "manifest": {
+      "path": "/tmp/mouse65-windows-source3-failure/artifact-manifest.json",
+      "size": 62097,
+      "sha256": "618ca6fce7ec5214399e4e370b73740911bd3ed16883187a7597a17ca3dcdd8a"
+    },
+    "artifactId": 16146053692,
+    "archiveSha256": "a3ccff1429cc42d9e7c8f10c16281880628588201f69cf543c52955f8b88228d",
+    "memberCount": 295,
+    "wholeArchiveCrcVerification": "Reused existing owner manifest; this peer did not open/download/re-CRC the archive.",
+    "selectedRoomOriginalsIndependentlyHashed": 14
+  },
+  "authorResults": {
+    "oldReaderCounterexample": {
+      "record": {
+        "path": "/tmp/mouse65-windows-source3-failure/room-order-before.json",
+        "size": 4115,
+        "sha256": "083d704feeb9ceea59dc959c2f290c2659acd0b19d1c1f631e9d671c844a7b30"
+      },
+      "log": {
+        "path": "/tmp/mouse65-windows-source3-failure/room-order-old-test.log",
+        "size": 1680,
+        "sha256": "4ef0c95d8a2106ad992fa411fb6c8140ca6e530c3cd2df8eb0296bf6c383d349"
+      },
+      "exception": "Mac62 native: all current room/100-tab/sidebar scenarios required",
+      "earlierHarnessFailure": "An initial source-call extractor required a comma and omitted one-argument record calls. Corrected to admit comma or closing parenthesis; no producer/reader code changed for that harness correction.",
+      "interpretation": "Actual old reader rejected the correct producer order; initial author regex harness error is preserved separately."
+    },
+    "roomReplay": {
+      "record": {
+        "path": "/tmp/mouse65-windows-source3-failure/room-order-after.json",
+        "size": 844,
+        "sha256": "2d7eaf9fc59e5546034e0f3bf93055295ad184b5858d86b6b4d775a05072b774"
+      },
+      "result": {
+        "passed": true,
+        "scenarioCount": 20,
+        "capacity": {
+          "passed": true,
+          "growthActions": 13,
+          "rapidActions": 5,
+          "roomPaneLimit": 12
+        },
+        "classicHeaderTabs": 100,
+        "roomPaneLimit": 12,
+        "trustedHeaderDrag": true,
+        "outsideScrollThemes": [
+          "light",
+          "dark"
+        ]
+      },
+      "seconds": 18.52189664800244,
+      "mocked": false,
+      "allOriginalRoomAssertionsExecuted": true,
+      "executionAuthority": "Author saved result, not independently reexecuted by this peer."
+    },
+    "focusedTests": {
+      "firstAttempt": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_mouse665_windows_renderer_evidence.py",
+          "-v"
+        ],
+        "cwd": "/tmp/mouse65-windows-source3-fix",
+        "exitCode": 1,
+        "seconds": 0.6122757150005782,
+        "log": {
+          "path": "room-order-focused-tests.log",
+          "size": 3756,
+          "sha256": "17124eb25a62e6fef29917eefa875d79f257953c3be66b37de53adf558620682"
+        }
+      },
+      "secondAttempt": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_mouse665_windows_renderer_evidence.py",
+          "-v"
+        ],
+        "cwd": "/tmp/mouse65-windows-source3-fix",
+        "exitCode": 0,
+        "seconds": 0.6386233509983867,
+        "log": {
+          "path": "room-order-focused-tests-attempt2.log",
+          "size": 2665,
+          "sha256": "f6dd28e66c3f6bba56dec7516b64c9b82a56f04fb5236f456bf779d1122283b8"
+        },
+        "previousAttempt": {
+          "exitCode": 1,
+          "reason": "The new sparse worktree omitted existing website source assets; actual source closure raised ENOENT website/favicon-dark.svg. Added unchanged committed website paths to sparse checkout; no source guard changed."
+        }
+      },
+      "testCount": 12,
+      "newMethods": 3,
+      "originalMethods": 9,
+      "interpretation": "First run failed existing source-closure test because sparse website assets were absent; second run passed after unchanged committed dependencies were added. This is not a first-run PASS."
+    },
+    "fullRendererReplay": {
+      "record": {
+        "path": "/tmp/mouse65-windows-source3-failure/full-renderer-replay.json",
+        "size": 1356,
+        "sha256": "2fb5b31c465a2e39f9c0424483232f734afb2db56c38cb8b211e022a193bfa7c"
+      },
+      "execution": {
+        "schema": 1,
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "tools/mouse665-windows-renderer-evidence.py",
+          "--directory",
+          "/tmp/mouse65-windows-source3-failure/selected",
+          "--source-tree",
+          "/tmp/mouse65-windows-release",
+          "--source",
+          "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+          "--run",
+          "48013476242",
+          "--attempt",
+          "1",
+          "--output",
+          "/tmp/mouse65-windows-source3-failure/full-renderer-replay-acceptance.json"
+        ],
+        "cwd": "/tmp/mouse65-windows-source3-fix",
+        "startedAt": "2026-12-08T08:05:03.963699+00:00",
+        "readerCommit": "75846d754313a0b50df4e4f90f5137897901c2c5",
+        "readerSha256": "3892ca283e5c6c2e60389e33483bcee07b187ab58e78c0bc6b2223e526894a05",
+        "artifactId": 16146053692,
+        "archiveSha256": "a3ccff1429cc42d9e7c8f10c16281880628588201f69cf543c52955f8b88228d",
+        "sourceFilesVerifiedAgainstOriginalTree": 305,
+        "sourceTreePurpose": "Original Source3 fingerprints, not the changed verification code",
+        "browserRerun": false,
+        "nativeExecuted": false,
+        "newCiRun": false,
+        "exitCode": 0,
+        "seconds": 265.64938399400125,
+        "completedAt": "2026-12-08T08:09:29.615302+00:00",
+        "log": {
+          "path": "full-renderer-replay.log",
+          "size": 41,
+          "sha256": "d45b1c4c099059dd64c7c99a128689301d14fecd4750bd18b4d7934758a3e1f7"
+        }
+      },
+      "log": {
+        "path": "/tmp/mouse65-windows-source3-failure/full-renderer-replay.log",
+        "size": 41,
+        "sha256": "d45b1c4c099059dd64c7c99a128689301d14fecd4750bd18b4d7934758a3e1f7"
+      },
+      "acceptance": {
+        "path": "/tmp/mouse65-windows-source3-failure/full-renderer-replay-acceptance.json",
+        "size": 64229,
+        "sha256": "8653163ee5075697d5c2830307a7c7aa0e7ebf07f9b1a046e271195407f8fd3b"
+      },
+      "acceptedSource": {
+        "sha": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+        "runId": "48013476242",
+        "attempt": "1"
+      },
+      "passed": true,
+      "rooms": {
+        "passed": true,
+        "scenarioCount": 20,
+        "capacity": {
+          "passed": true,
+          "growthActions": 13,
+          "rapidActions": 5,
+          "roomPaneLimit": 12
+        },
+        "classicHeaderTabs": 100,
+        "roomPaneLimit": 12,
+        "trustedHeaderDrag": true,
+        "outsideScrollThemes": [
+          "light",
+          "dark"
+        ]
+      },
+      "actualNative": false,
+      "actualInstalledWindows": false,
+      "actualInstalledMac": false,
+      "executionAuthority": "Original saved author execution only; no reader/test/browser/native rerun by this peer."
+    }
+  },
+  "immutableEvidenceSuccessor": {
+    "commit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+    "soleParent": "75846d754313a0b50df4e4f90f5137897901c2c5",
+    "tree": "a2980fccdcb4fc6f871d368ba58cb7c24fefc25e",
+    "addOnlyEvidencePaths": 34,
+    "candidateCodeUnchanged": true,
+    "selectedOriginalsByteExactToCommittedEvidence": true
+  },
+  "originalEvidencePins": [
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/artifact-manifest.json",
+      "size": 62097,
+      "sha256": "618ca6fce7ec5214399e4e370b73740911bd3ed16883187a7597a17ca3dcdd8a",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/artifact-manifest.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/ui-job.log",
+      "size": 151781,
+      "sha256": "dc861c6825c8bee56c1465aba18201aa37dca916b180b0ef3969024aacd32c57",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/ui-job.log",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-before.json",
+      "size": 4115,
+      "sha256": "083d704feeb9ceea59dc959c2f290c2659acd0b19d1c1f631e9d671c844a7b30",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-before.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-old-test.log",
+      "size": 1680,
+      "sha256": "4ef0c95d8a2106ad992fa411fb6c8140ca6e530c3cd2df8eb0296bf6c383d349",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-old-test.log",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-after.json",
+      "size": 844,
+      "sha256": "2d7eaf9fc59e5546034e0f3bf93055295ad184b5858d86b6b4d775a05072b774",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-after.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-focused-tests.json",
+      "size": 502,
+      "sha256": "51cca95848ba9639775dd0466712e572dc1ef57241e2a9eb189bad57487a953a",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-focused-tests.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-focused-tests.log",
+      "size": 3756,
+      "sha256": "17124eb25a62e6fef29917eefa875d79f257953c3be66b37de53adf558620682",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-focused-tests.log",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-focused-tests-attempt2.json",
+      "size": 785,
+      "sha256": "bbef6f6f578bcc171acb2bca85e84702a1adef5b768f4e414d329b155d13a117",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-focused-tests-attempt2.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/room-order-focused-tests-attempt2.log",
+      "size": 2665,
+      "sha256": "f6dd28e66c3f6bba56dec7516b64c9b82a56f04fb5236f456bf779d1122283b8",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/room-order-focused-tests-attempt2.log",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/full-renderer-replay.json",
+      "size": 1356,
+      "sha256": "2fb5b31c465a2e39f9c0424483232f734afb2db56c38cb8b211e022a193bfa7c",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/full-renderer-replay.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/full-renderer-replay.log",
+      "size": 41,
+      "sha256": "d45b1c4c099059dd64c7c99a128689301d14fecd4750bd18b4d7934758a3e1f7",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/full-renderer-replay.log",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    },
+    {
+      "path": "/tmp/mouse65-windows-source3-failure/full-renderer-replay-acceptance.json",
+      "size": 64229,
+      "sha256": "8653163ee5075697d5c2830307a7c7aa0e7ebf07f9b1a046e271195407f8fd3b",
+      "committedPath": "docs/desktop/evidence/mouse665-windows-source3-failure/full-renderer-replay-acceptance.json",
+      "committedAt": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0"
+    }
+  ],
+  "closingOwnerObservation": {
+    "head": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+    "statusPorcelain": "",
+    "candidateCodeSame": true
+  },
+  "limitations": [
+    "No native Windows execution, new CI run, browser run, full archive download or test/reader replay performed by this peer.",
+    "Full renderer replay is author execution on original Source3 artifact; it does not change Source3 GitHub run outcome and does not accept Source4 or publication.",
+    "Focused new unit tests model subordinate room facts/PNG consumers only for dispatch; the separate saved full room and renderer replays provide the original-facts/PNG checks.",
+    "Runtime versions are not independently recorded by this peer; saved execution commands retain the exact Python executable path.",
+    "No owner/source/ref/workflow/site/publisher mutation."
+  ],
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAllowed": false,
+  "blockers": []
+}

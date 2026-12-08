@@ -1,0 +1,10 @@
+# Windows65 Source3 reader correction and shared header handoff
+
+This checkpoint preserves independent read-only reviews of existing owner work. It does not activate a source run, READY, or publication.
+
+- `candidate75846-peer-report.json`: 24541 bytes, SHA256 `e6938137609605edba878a245e660920c3288233fc7625f4e299b548c0c998a6`. Exact owner reader correction `75846d754313a0b50df4e4f90f5137897901c2c5`, parent diagnostic Source3 `7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c`. Only the three case-order/slice lines change the reader; all prior assertion bodies remain. The owner's original full-renderer artifact replay passed in 265.649 seconds. The original CI remains FAILURE; native/installed flags remain false. Original focused attempt failure and recovery are both retained by owner evidence commit `ca64cc999d4687a85dbd90a61cb3153a93ddb3f0`.
+- `header-parity-peer-report.json`: 10923 bytes, SHA256 `b52b5f7963775a44713fff7975e01bedb1fcf1560fc94b0639bd8ac1a9524d52`. Shared header fix is immutable local Mac checkpoint `6fd468e2063a5c64c2c5f00a32e24af32dbf2470`. The reviewer identifies exact portable hunks, Windows-specific preimages, missing Mac-only smoke filename, and required tracked original. It is not a completed Windows integration or native result.
+
+The isolated Windows header adaptation is owned by this root's windows_review at `/workspace/scratch/45f4a6378df3/mouse65-windows-header-integration`, based on `ca64cc99`. It must preserve Windows roomGrid/renderer predicates, adapt the Node test to the existing Windows smoke and bind the exact original in source fingerprints. Do not copy the whole Mac files over Windows. The actual source owner retains `/tmp/mouse65-windows-source3-fix` and source activation ownership.
+
+No original CI ZIP or job log was downloaded by these reviewers. Existing owner-preserved originals were rehashed and examined. Final Windows acceptance still requires accepted/published Mac65 as a real source ancestor, a fresh complete successful Windows source/native run and independent source/publication reviews. All current publisher specifications remain NOT_READY.
