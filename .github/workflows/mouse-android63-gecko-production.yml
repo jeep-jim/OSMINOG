@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: mouse-gecko-production-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   identity:
     if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-gecko-production'
