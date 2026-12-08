@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "kind": "windows65-paint-review-durable-checkpoint",
+  "baseDocumentationCommit": "ccc5e4d0d6c5284d9ac1efabf0b3a55c7372e524",
+  "scope": "Exactly3file isolated proposal, full before/candidate code and original author/peer/root evidence. This is not an executable source65 branch.",
+  "sourceAccepted": false,
+  "publicationActivated": false,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/manifest.json",
+      "size": 9655,
+      "sha256": "ede1e523825f5852044e115b168e127d1d4c05addec411d8c9986c77aea8308b"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/peer-review.json",
+      "size": 8993,
+      "sha256": "cb14efe78997856aa1c7004806939ed738f291a76b49a17e7510b4de44329f85"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/plan.json",
+      "size": 8828,
+      "sha256": "6a2ab069bccbce4f79f07b96f6d623ea019ba646ae12da2b33d97bfee7c1143a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/planning-inputs.json",
+      "size": 3257,
+      "sha256": "e23cd27ad300ce7ac3f14b8b1ca27111cc2d3d40c007b55c6f9eae1452f2c909"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/authoring-inputs.json",
+      "size": 3431,
+      "sha256": "fd959e367fc2f293422f0b29d362333459c55aba8b84f9d5596a2649cd003bb0"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/pre-test-readback.json",
+      "size": 2876,
+      "sha256": "9062d4d942f205a327704af290e5a15128b8a53fee1ce1480617716045bddbb3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/closing-live-readback.json",
+      "size": 2642,
+      "sha256": "50d38b49b04ab9cb9e863c48eafc9bd48de6741700b71429d084a1b2bfa3093a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/validation-attempt1.log",
+      "size": 1163,
+      "sha256": "24285b9e6e6b55596ec08f1f14baed2bed92807509055a8bedf626f708a2af35"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/validation-attempt1.json",
+      "size": 2245,
+      "sha256": "b42741cf322adbfaa3deeaa7ccde55270f59616e753e6aef4f40da835fd1e175"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/candidate.patch",
+      "size": 41235,
+      "sha256": "3ccf1e0863326cf5c202a9abc9e2509b9b6314801b259ae015ae3a076926dbad"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/candidate/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "size": 40514,
+      "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/candidate/tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "size": 48446,
+      "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/candidate/tools/test_mouse665_windows_native_contracts.py",
+      "size": 71286,
+      "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/before/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "size": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/before/tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "size": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/before/tools/test_mouse665_windows_native_contracts.py",
+      "size": 54766,
+      "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-paint-review/root-review.json",
+      "size": 5076,
+      "sha256": "608bebdda8bc91689451182e29c92b27eaf4ecf7107de0c8a84e72397c1e5dc1"
+    }
+  ]
+}

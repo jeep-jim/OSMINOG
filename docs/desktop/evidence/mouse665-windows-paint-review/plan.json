@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "kind": "isolated-windows65-active-tab-paint-fix-plan",
+  "createdAtUTC": "2026-12-08T03:49:39.187571+00:00",
+  "status": "PLAN_ONLY_AWAITING_ROOT_AUTHORING_APPROVAL",
+  "isolationRoot": "/tmp/mouse65-peer-paint",
+  "activeWorktree": "/tmp/mouse65-windows-release",
+  "liveHeadWhenInputsRead": "d33a3dd095f0b01bd3c6ad61b106001af694a585",
+  "implementationWritten": false,
+  "testsRun": false,
+  "activeWorktreeChanged": false,
+  "refsChanged": false,
+  "targetFiles": [
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "gitBlob": "ff0638dcce9ea857a49ff7a617016e4e372f6a44",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse-665-windows-retained-643-polish-smoke.cjs"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+      "gitBlob": "fd19dddd65194184e3784ca6ee83a4bc91b33801",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/mouse665-windows-retained-643-polish-acceptance.py"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "bytes": 54766,
+      "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+      "gitBlob": "0cd742a23ab3e3b58b21714588f4c644d84f627a",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/test_mouse665_windows_native_contracts.py"
+    }
+  ],
+  "preserve": [
+    "All64 producer/reader files remain byte-identical",
+    "No product CSS or Appearance changes",
+    "All native pointer/key receipts, process/owner/source bindings, nativePNG sampling, pixel tolerances and deadlines remain unchanged",
+    "Source27 raw literal remains immutable and is not relabeled65 evidence",
+    "All unrelated existing tests including32-35 logical-key/process/modal coverage remain intact"
+  ],
+  "observationChange": {
+    "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+    "scope": "One block in exported chromeReadback; current Win32 renderer65 fields only; trusted reader scope still comes from app/process facts",
+    "existing": "Every tab already carries actual background/image/color/opacity/titleWeight and identity; toolbar actual style is present",
+    "add": [
+      "Actual toolbar computed custom properties --panel and --text (resolved local palette tokens), from getComputedStyle(toolbar)",
+      "Actual DOM data-theme, data-view-mode, data-glass-top and data-surface-top, not copied expected literals"
+    ],
+    "nonMutating": true,
+    "noSyntheticElementsOrStyleWrites": true,
+    "reason": "Custom surface appearance.css67-69 replaces toolbar-local panel/bg/text. Reading global root vars is insufficient. --mouse-active-tab-surface itself may remain an unevaluated color-mix custom-property token, so use actual neighbour paint plus local base token, not a fabricated computed color."
+  },
+  "newReaderAlgorithm": [
+    "Choose current65 contract from trusted platform/version passed into chrome, then require exact actual renderer win32/6.0.65; never choose a weaker fallback from missing observation.",
+    "Bind observed DOM theme to requested/model theme, surfaceTop=custom, non-glass top, pane mode and the actual grid scene. Existing createFixture.setLayout clears classicTabId/focusPane/focusAI and renders two owned panes before each recorded row.",
+    "Parse only bounded finite supported RGB/RGBA/hex and computed color(srgb ... / alpha) serializations into normalized RGBA; reject unsupported color spaces, relative colors, expressions, nonfinite/out-of-range channels. Local custom-property colors must resolve to the supported concrete color grammar.",
+    "Require a real inactive neighbour with distinct tab identity, no background image and opacity1. Rounded CUSTOM expected neighbour RGBA equals toolbar-local panel. Square/grid expected neighbour unpremultiplied RGB equals local panel RGB and alpha equals panel alpha *0.5, as the unchanged CSS specifies.",
+    "Require active ink and neighbour ink to equal actual toolbar-local text, also consistent with measured toolbar color. Do not substitute global root ink/panel.",
+    "Require active background transparent, opacity1, titleWeight600. Parse exactly one two-stop downward linear gradient, default180deg or explicit180deg, in sRGB only; first stop50%, second transparent final calc(100% - 1px). First stop RGBA must equal the verified inactive-neighbour RGBA; reject old8px/80-20, additional layers/stops/directions and nontransparent tail.",
+    "Use only existing serialization-error bounds for channel comparisons; do not widen any OS/native pixel tolerance. Continue existing chrome, hover, geometry, capture and source verification unchanged.",
+    "Preserve non-current/legacy branch behavior within this versioned file. No64 file is modified and65 does not accept both old and new paint contracts."
+  ],
+  "mandatoryTests": {
+    "path": "tools/test_mouse665_windows_native_contracts.py",
+    "wiring": {
+      "workflow": ".github/workflows/mouse-windows-ui65.yml",
+      "sha256": "770a3ee5a62f2b9597679d2558ad3034087ee43c0f3f5bf7a61aecc91524135e",
+      "line": 61,
+      "command": "python -B -m unittest discover -s ../tools -p test_mouse665_windows*.py -v",
+      "workingDirectory": "desktop"
+    },
+    "changeScope": "Only643 paint model/helper and affected643 methods; retain existing raw counterexamples and all other tests. Current file already checks newCSS50% while its positive polish_state builds old8px; both sides must agree with actual new contract.",
+    "actualProducerBridge": "Within the same Python test file, Node loads the actual exported chromeReadback with controlled DOM/style boundary and actual Appearance.surfaceInk/apply plus source-bound CSS declarations. No new test file or workflow dependency. Its returned value is passed to actual Python chrome/traffic_hover. DOM/layout serialization is explicitly modeled; no Chromium/native claim.",
+    "positives": [
+      "2 themes *2 modes =4 current CUSTOM cases",
+      "Local toolbar palette intentionally differs from global root; normal surface alpha and square/grid half-alpha preserved",
+      "Default omitted180deg and explicit180deg supported canonical gradient serializations",
+      "Actual hover route continues through same paint contract and unchanged pointer/geometry checks"
+    ],
+    "counterexamples": [
+      "Exact frozen pre-fix65 reader function, tied to a5a4c197 full source identity, refuses the newCSS-derived actual-producer fixture at its own paint predicate",
+      "Old8px/80-20 synthetic65 state is refused by the new reader, even with correct renderer65",
+      "Original immutable Source27 raw remains rejected for missing current fields; no backfill"
+    ],
+    "negatives": [
+      "Missing/foreign renderer, wrong version/platform/theme, missing context or neighbour, duplicate/active neighbour",
+      "Wrong local panel/text, neighbour RGB/alpha/ink, active first-stop RGB/alpha/ink, altered toolbar-color binding",
+      "Old8px plateau,49% or51% start, changed final1px, wrong direction/color space, extra stop/layer, opaque/partially opaque tail",
+      "NaN/infinite/out-of-range color channels or unsupported serialized colors",
+      "Opaque base, opacity !=1, missing/numeric/wrong titleWeight",
+      "Wrong grid/glass/surface context",
+      "Existing changed native control width, divider thickness/radii, native hover trust/point refusals remain"
+    ],
+    "executionAfterApproval": "One targeted affected unittest class/run in isolated tree using available actual Python/Node; preserve exact stdout/runtime. No whole suite/CI/native retry. If a specific serialization gap remains, report it rather than invent browser-observed bytes."
+  },
+  "concurrency": {
+    "beforeFreeze": "Read only these three target paths plus bound product CSS again in active worktree. Compare complete bytes, not HEAD alone.",
+    "ifEquivalentExternalFix": "Stop duplicate implementation and peer-review the active author change instead.",
+    "ifDifferentConcurrentChange": "Report exact delta and coordinate; never overwrite or edit active worktree/index/HEAD."
+  },
+  "sourceEvidence": {
+    "previousAudit": "/tmp/mouse64-to65-migration/active65-paint-audit/peer-report.json",
+    "previousAuditSha256": "f96b5d0b75e657a7a7b96fb74a1f464d0bc4a3754f6ad22b4bfa4d2d3302a949",
+    "inputSnapshot": "planning-inputs.json",
+    "setLayout": {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+      "lines": [
+        139,
+        145
+      ]
+    }
+  }
+}

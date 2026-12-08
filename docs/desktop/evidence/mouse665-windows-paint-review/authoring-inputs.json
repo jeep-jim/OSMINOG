@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "observedAtUTC": "2026-12-08T03:55:00.512385+00:00",
+  "liveHead": "8d3708817b44d90cccda7a8bcc30eff89561ab6a",
+  "activeWorktreeChanged": false,
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse-665-windows-retained-643-polish-smoke.cjs"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/mouse665-windows-retained-643-polish-acceptance.py"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "bytes": 54766,
+      "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/test_mouse665_windows_native_contracts.py"
+    },
+    {
+      "path": "desktop/mouse/mac-workspace-polish.css",
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/mac-workspace-polish.css"
+    },
+    {
+      "path": "desktop/mouse/chrome-glass.css",
+      "bytes": 3116,
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/chrome-glass.css"
+    },
+    {
+      "path": "desktop/mouse/appearance.css",
+      "bytes": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/appearance.css"
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "bytes": 20732,
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/appearance.js"
+    },
+    {
+      "path": "desktop/mouse/browser.css",
+      "bytes": 9224,
+      "sha256": "27a8a2c13c3ba1454027576a552e9320ba6e3417f360fd46455ef084cc60c8b4",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/browser.css"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 82497,
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/browser.js"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "bytes": 28523,
+      "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/index.html"
+    },
+    {
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse-631-smoke-helpers.cjs"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-631-acceptance.py",
+      "bytes": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/mouse665-windows-retained-631-acceptance.py"
+    }
+  ]
+}

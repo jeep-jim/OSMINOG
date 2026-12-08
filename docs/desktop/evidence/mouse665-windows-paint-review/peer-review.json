@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "kind": "independent-scoped-windows65-paint-peer",
+  "status": "PASS_SCOPED_REVIEW_NATIVE_PENDING",
+  "createdAtUTC": "2026-12-08T04:05:09.656918+00:00",
+  "reviewer": "release_audit",
+  "manifest": {
+    "path": "/tmp/mouse65-peer-paint/manifest.json",
+    "bytes": 9655,
+    "sha256": "ede1e523825f5852044e115b168e127d1d4c05addec411d8c9986c77aea8308b"
+  },
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "before": {
+        "path": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+        "bytes": 40051,
+        "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-paint/candidate/desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+        "bytes": 40514,
+        "sha256": "9e35d87e540e2d2cf6353559fb415366f9aa6078d84daa4ba7b4a776fb72b363"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-paint/planning-source/tools/mouse665-windows-retained-643-polish-acceptance.py",
+        "bytes": 45681,
+        "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-paint/candidate/tools/mouse665-windows-retained-643-polish-acceptance.py",
+        "bytes": 48446,
+        "sha256": "c64bb35259b9fb40f726c5fc0f5cbb075c38f163699b325ad6c66699e7dc9ed8"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "before": {
+        "path": "/tmp/mouse65-peer-paint/planning-source/tools/test_mouse665_windows_native_contracts.py",
+        "bytes": 54766,
+        "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e"
+      },
+      "after": {
+        "path": "/tmp/mouse65-peer-paint/candidate/tools/test_mouse665_windows_native_contracts.py",
+        "bytes": 71286,
+        "sha256": "a6cdbc9d9e51ca83686d8d75a7e0660522df66fca2a6c4cb3dc31b590ed0ec3d"
+      }
+    }
+  ],
+  "protectedInputsRehashed": [
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/mac-workspace-polish.css",
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/chrome-glass.css",
+      "bytes": 3116,
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/appearance.css",
+      "bytes": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/appearance.js",
+      "bytes": 20732,
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/browser.css",
+      "bytes": 9224,
+      "sha256": "27a8a2c13c3ba1454027576a552e9320ba6e3417f360fd46455ef084cc60c8b4"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/browser.js",
+      "bytes": 82497,
+      "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse/index.html",
+      "bytes": 28523,
+      "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+    },
+    {
+      "path": "/tmp/mouse65-windows-release/tools/mouse665-windows-retained-631-acceptance.py",
+      "bytes": 44788,
+      "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691"
+    }
+  ],
+  "evidenceRehashed": [
+    {
+      "path": "/tmp/mouse65-peer-paint/plan.json",
+      "bytes": 8828,
+      "sha256": "6a2ab069bccbce4f79f07b96f6d623ea019ba646ae12da2b33d97bfee7c1143a"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/planning-inputs.json",
+      "bytes": 3257,
+      "sha256": "e23cd27ad300ce7ac3f14b8b1ca27111cc2d3d40c007b55c6f9eae1452f2c909"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/authoring-inputs.json",
+      "bytes": 3431,
+      "sha256": "fd959e367fc2f293422f0b29d362333459c55aba8b84f9d5596a2649cd003bb0"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/pre-test-readback.json",
+      "bytes": 2876,
+      "sha256": "9062d4d942f205a327704af290e5a15128b8a53fee1ce1480617716045bddbb3"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/closing-live-readback.json",
+      "bytes": 2642,
+      "sha256": "50d38b49b04ab9cb9e863c48eafc9bd48de6741700b71429d084a1b2bfa3093a"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/validation-attempt1.log",
+      "bytes": 1163,
+      "sha256": "24285b9e6e6b55596ec08f1f14baed2bed92807509055a8bedf626f708a2af35"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/validation-attempt1.json",
+      "bytes": 2245,
+      "sha256": "b42741cf322adbfaa3deeaa7ccde55270f59616e753e6aef4f40da835fd1e175"
+    },
+    {
+      "path": "/tmp/mouse65-peer-paint/candidate.patch",
+      "bytes": 41235,
+      "sha256": "3ccf1e0863326cf5c202a9abc9e2509b9b6314801b259ae015ae3a076926dbad"
+    }
+  ],
+  "mechanicalChecks": {
+    "existingMethodsUnchanged": 27,
+    "changedMethods": [
+      [
+        "Windows65NativeContracts",
+        "test_windows_643_retained_fade_preserves_original_raw_counterexample"
+      ],
+      [
+        "Windows65NativeContracts",
+        "test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops"
+      ]
+    ],
+    "exactOldReaderCounterexampleBytes": 1558,
+    "exactOldReaderCounterexampleSha256": "dbc22d443c9b8a16e9f0bf329182603845581502821dc25e5dcc70311c593c22",
+    "originalSource27LiteralByteIdentical": true,
+    "readerOutsidePaintHelpersByteIdentical": true,
+    "producerReversedReadbackAdditionRecoversOriginalBytes": true
+  },
+  "semanticReview": [
+    "Trusted outer win32/version65 selects current branch; actual renderer/context remains strict.",
+    "Actual toolbar-local panel/text and inactive neighbour bind alpha, RGB and ink; square/grid multiplies local alpha by 0.5.",
+    "Exact two-stop downward sRGB gradient starts at 50 percent and ends in transparent black at final one-pixel inset; malformed direction, stops, colors and extra layers remain rejected.",
+    "Regression executes shipped Appearance.apply/surfaceInk, actual browser syncView and exported chromeReadback; entire returned object passes to actual Python chrome/traffic_hover.",
+    "CSS custom property resolution, DOM, geometry and computed-style serialization are source-bound models, not a Chromium execution.",
+    "Original measured native pixel, geometry, ownership, captures, budgets and noncurrent behavior remain unchanged."
+  ],
+  "authorValidation": {
+    "record": {
+      "path": "/tmp/mouse65-peer-paint/validation-attempt1.json",
+      "bytes": 2245,
+      "sha256": "b42741cf322adbfaa3deeaa7ccde55270f59616e753e6aef4f40da835fd1e175"
+    },
+    "stdout": {
+      "path": "/tmp/mouse65-peer-paint/validation-attempt1.log",
+      "bytes": 1163,
+      "sha256": "24285b9e6e6b55596ec08f1f14baed2bed92807509055a8bedf626f708a2af35"
+    },
+    "result": "5/5 PASS; unittest duration 0.263s",
+    "python": "3.12.16",
+    "node": "24.22.3",
+    "executionByPeer": false
+  },
+  "mandatoryWiring": {
+    "current": {
+      "path": "/tmp/mouse65-windows-release/.github/workflows/mouse-windows-ui65.yml",
+      "bytes": 15691,
+      "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12"
+    },
+    "recordedManifestSha256": "770a3ee5a62f2b9597679d2558ad3034087ee43c0f3f5bf7a61aecc91524135e",
+    "recordedPinMatchesCurrent": false,
+    "actualCommand": "python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1",
+    "actualWorkingDirectory": "desktop",
+    "mandatoryInclusionPreserved": true,
+    "note": "Concurrent live workflow differs from author manifest pin; frozen manifest remains historical, three candidate and nine protected inputs match. No workflow edits by this reviewer."
+  },
+  "liveHeadAtClose": "495546cd5134c765f4b45b9bef3268355c084222",
+  "peerCheckNotes": [
+    "First mechanical check incorrectly demanded an insert-only diff; exact reverse declaration/object-spread comparison passes.",
+    "Second metadata check detected concurrent workflow drift, recorded explicitly above."
+  ],
+  "limits": [
+    "No tests rerun by peer.",
+    "No Chromium or Windows native execution by this review.",
+    "Computed serialization compatibility is source-bound and modeled; actual Windows65 full proof remains required.",
+    "No refs, CI, product files or active-worktree files modified."
+  ],
+  "sourceAccepted": false,
+  "publicationAllowed": false
+}

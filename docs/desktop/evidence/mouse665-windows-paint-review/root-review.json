@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "kind": "root-scoped-paint-review",
+  "createdAtUTC": "2026-12-08 04:11:58 UTC",
+  "status": "PASS_SCOPED_SOURCE_REVIEW_NATIVE_PENDING",
+  "reviewed": [
+    "Complete three-file changed source and existing surrounding chrome/traffic_hover guards",
+    "Full source-bound actual Appearance.apply/browser.syncView/exported chromeReadback bridge and direct result-to-Python reader path",
+    "Exact pre-fix function and immutable original raw counterexample, all four current theme/mode scenes and strict refusal matrix",
+    "Full original author stdout/runtime and separately frozen independent peer report",
+    "All12 current live target/protected input full bytes; target Git status clean"
+  ],
+  "conclusions": [
+    "Actual trusted win32/version65 selects new oracle, actual renderer/context and original owner/native/capture gates remain required.",
+    "The new oracle verifies concrete local RGBA, original opaque-element alpha, half-alpha in square/grid, exact50% plateau and transparent final1px; wrong old8px/root80-20 route remains refused.",
+    "Original64 files, product CSS and other reader/producer behavior stay unchanged.",
+    "Actual test models DOM/layout/computed serialization. This review does not establish installed Chromium/Windows compatibility; whole source/native65 remains required."
+  ],
+  "validation": {
+    "authorExecutions": 1,
+    "result": "5/5 PASS, unittest0.263s",
+    "processElapsedSeconds": 0.38166924900360755,
+    "python": "3.12.16",
+    "node": "24.22.3",
+    "rootReruns": 0,
+    "peerReruns": 0
+  },
+  "liveReadback": {
+    "headBefore": "495546cd5134c765f4b45b9bef3268355c084222",
+    "headAfter": "495546cd5134c765f4b45b9bef3268355c084222",
+    "targetStatus": "",
+    "inputs": [
+      {
+        "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+        "bytes": 40051,
+        "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+        "matchesBefore": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+        "bytes": 45681,
+        "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+        "matchesBefore": true
+      },
+      {
+        "path": "tools/test_mouse665_windows_native_contracts.py",
+        "bytes": 54766,
+        "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+        "matchesBefore": true
+      },
+      {
+        "path": "desktop/mouse/mac-workspace-polish.css",
+        "bytes": 16634,
+        "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse/chrome-glass.css",
+        "bytes": 3116,
+        "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse/appearance.css",
+        "bytes": 8339,
+        "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse/appearance.js",
+        "bytes": 20732,
+        "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse/browser.css",
+        "bytes": 9224,
+        "sha256": "27a8a2c13c3ba1454027576a552e9320ba6e3417f360fd46455ef084cc60c8b4",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 82497,
+        "sha256": "fb2afb09e047bde02ab34dca24cfe9c225755743ed47280c09db4b3228ace409",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse/index.html",
+        "bytes": 28523,
+        "sha256": "68f871616b4d7f78795427d61b11c8ac3cdf09695ce4ff8bf8295a8fd652dce3",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "desktop/mouse-631-smoke-helpers.cjs",
+        "bytes": 24671,
+        "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d",
+        "matchesProtectedInput": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-631-acceptance.py",
+        "bytes": 44788,
+        "sha256": "45733318fff7795d0cd7c199b40111462fe9e0fbbfac86a118b2398f1514c691",
+        "matchesProtectedInput": true
+      }
+    ],
+    "worktreeMutated": false
+  },
+  "concurrentWorkflow": {
+    "historicalAuthorSha256": "770a3ee5a62f2b9597679d2558ad3034087ee43c0f3f5bf7a61aecc91524135e",
+    "peerCurrentSha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12",
+    "mandatoryDiscoveryStillPresent": true,
+    "note": "Historical manifest is not rewritten; workflow is not changed by this proposal."
+  },
+  "integration": {
+    "appliedToActiveWorktree": false,
+    "sourceRefActivated": false,
+    "publicationAllowed": false,
+    "note": "Exact before/candidate copies and applicable patch are retained. Recheck all bound files before integrating with current65 owner's advancing branch."
+  }
+}

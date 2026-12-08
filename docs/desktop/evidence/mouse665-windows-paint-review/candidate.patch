@@ -1,0 +1,379 @@
+--- a/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
++++ b/desktop/mouse-665-windows-retained-643-polish-smoke.cjs
+@@ -85,7 +85,8 @@
+ function chromeReadback(){
+  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
+  const style=e=>{const s=getComputedStyle(e);return{bounds:rect(e),background:s.backgroundColor,image:s.backgroundImage,color:s.color,radii:[s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius],appRegion:s.webkitAppRegion,outline:s.outlineWidth,opacity:s.opacity};};
+- return{renderer:{platform:MouseNative.platform,version:MouseNative.version},theme:MouseTest.model.theme,appearance:structuredClone(MouseTest.model.appearance),platform:document.documentElement.dataset.platform,mode:document.documentElement.dataset.paneMode,rootPanel:getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(),rootText:getComputedStyle(document.documentElement).getPropertyValue('--text').trim(),
++ const currentPaint=MouseNative.platform==='win32'&&MouseNative.version==='6.0.65'?(()=>{const root=document.documentElement,s=getComputedStyle(document.querySelector('.toolbar'));return{paintContext:{theme:root.dataset.theme,viewMode:root.dataset.viewMode,glassTop:root.dataset.glassTop??null,surfaceTop:root.dataset.surfaceTop??null},toolbarPalette:{panel:s.getPropertyValue('--panel').trim(),text:s.getPropertyValue('--text').trim()}};})():{};
++ return{renderer:{platform:MouseNative.platform,version:MouseNative.version},...currentPaint,theme:MouseTest.model.theme,appearance:structuredClone(MouseTest.model.appearance),platform:document.documentElement.dataset.platform,mode:document.documentElement.dataset.paneMode,rootPanel:getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(),rootText:getComputedStyle(document.documentElement).getPropertyValue('--text').trim(),
+   toolbar:style(document.querySelector('.toolbar')),workspace:style(document.querySelector('#workspace')),traffic:[...document.querySelectorAll('.traffic-space button')].map(e=>({action:e.dataset.window,...style(e)})),
+   tabs:[...document.querySelectorAll('#tabstrip .tab-item')].map(e=>({id:e.dataset.tab,active:e.classList.contains('active'),title:e.title,text:e.querySelector('.tab-title').textContent,tooltip:e.querySelector('.tab-title').title,titleWeight:getComputedStyle(e.querySelector('.tab-title')).fontWeight,buttons:[...e.children].map(b=>style(b)),...style(e)})),
+   flowCount:document.querySelectorAll('.mouse-tab-flow').length,panes:[...document.querySelectorAll('#stage .pane')].map(e=>({id:e.dataset.pane,tab:MouseTest.model.slots[e.dataset.pane],...style(e)})),
+--- a/tools/mouse665-windows-retained-643-polish-acceptance.py
++++ b/tools/mouse665-windows-retained-643-polish-acceptance.py
+@@ -81,26 +81,68 @@
+     return tuple(map(int, match.groups()))
+ 
+ 
++def computed_rgba(value):
++    # Concrete computed sRGB colors only. Custom properties can contain
++    # unresolved expressions; those are not evidence of a measured color.
++    need(isinstance(value, str) and len(value) <= 256, 'missing concrete computed color')
++    if re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
++        return (*[int(value[n:n+2], 16) / 255 for n in (1, 3, 5)], 1.0)
++    number = r'(\d+(?:\.\d+)?|\.\d+)'
++    match = re.fullmatch(r'rgb\(' + number + r',\s*' + number + r',\s*' + number + r'\)', value)
++    if match:
++        channels, alpha = tuple(float(v) / 255 for v in match.groups()), 1.0
++    else:
++        match = re.fullmatch(r'rgba\(' + number + r',\s*' + number + r',\s*' + number + r',\s*' + number + r'\)', value)
++        if match:
++            channels, alpha = tuple(float(v) / 255 for v in match.groups()[:3]), float(match[4])
++        else:
++            match = re.fullmatch(r'color\(srgb ' + number + r' ' + number + r' ' + number + r'(?: / ' + number + r')?\)', value)
++            need(match is not None, 'unsupported concrete computed sRGB color')
++            channels, alpha = tuple(float(v) for v in match.groups()[:3]), float(match[4]) if match[4] is not None else 1.0
++    need(all(math.isfinite(channel) and 0 <= channel <= 1 for channel in (*channels, alpha)),
++         'computed color channel is not finite or outside sRGB')
++    return (*channels, alpha)
++
++
++def same_rgba(actual, expected):
++    # Chromium color-mix serializes normalized channels to six decimals.
++    # This is the existing 0.5e-6 serialization bound, not a native pixel limit.
++    return all(abs(a - b) <= .000000500001 for a, b in zip(actual, expected))
++
++
+ def windows_active_tab_paint(value, active):
+-    # mac-workspace-polish.css owns this exact non-glass Win64 paint. Chromium
+-    # serializes color-mix in sRGB; the six-decimal serialization error is at
+-    # most 0.5e-6 per normalized channel, independently of native pixel limits.
++    #65 shares the actual neighbouring card's local toolbar paint and fades
++    # only below its midpoint. The old64 root80/20/eight-pixel recipe is invalid.
+     need(value.get('renderer') == {'platform': 'win32', 'version': '6.0.65'},
+          'current active tab has no matching actual renderer identity')
++    context = value.get('paintContext')
++    need(isinstance(context, dict) and set(context) == {'theme', 'viewMode', 'glassTop', 'surfaceTop'}
++         and context['theme'] == value.get('theme') and context['viewMode'] == 'grid'
++         and context['glassTop'] in (None, 'false') and context['surfaceTop'] == 'custom',
++         'current active tab has no matching actual custom non-glass grid context')
+     need(active.get('background') == 'rgba(0, 0, 0, 0)' and active.get('opacity') == '1'
+          and active.get('titleWeight') == '600', 'current active tab base, opacity or title weight differs')
+-    panel, ink = rgb(value.get('rootPanel')), rgb(value.get('rootText'))
+-    need(all(0 <= channel <= 255 for color in (panel, ink) for channel in color)
+-         and rgb(active.get('color')) == ink, 'current active tab no longer uses the root theme ink')
+-    channel = r'(0(?:\.\d+)?|1(?:\.0+)?)'
++    palette = value.get('toolbarPalette')
++    need(isinstance(palette, dict) and set(palette) == {'panel', 'text'}, 'actual toolbar-local palette is missing')
++    panel, ink = computed_rgba(palette['panel']), computed_rgba(palette['text'])
++    need(panel[3] > 0 and ink[3] == 1 and same_rgba(computed_rgba(value.get('toolbar', {}).get('color')), ink)
++         and same_rgba(computed_rgba(active.get('color')), ink), 'current active tab no longer uses the actual toolbar-local ink')
++    neighbours = [tab for tab in value.get('tabs', []) if tab is not active]
++    need(neighbours and all(tab.get('active') is False and tab.get('id') != active.get('id')
++                           and tab.get('image') == 'none' and tab.get('opacity') == '1' for tab in neighbours),
++         'current active tab has no distinct opaque-element inactive neighbour')
++    expected = (*panel[:3], panel[3] * (.5 if value.get('mode') == 'square' else 1))
++    for neighbour in neighbours:
++        need(same_rgba(computed_rgba(neighbour.get('background')), expected)
++             and same_rgba(computed_rgba(neighbour.get('color')), ink),
++             'inactive neighbour differs from the actual toolbar-local surface or ink')
+     match = re.fullmatch(
+-        r'linear-gradient\((?:180deg )?in srgb, color\(srgb ' + channel + r' ' + channel + r' ' + channel
+-        + r'\) calc\(100% - 8px\), rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)', active.get('image') or '')
++        r'linear-gradient\((?:180deg )?in srgb, (.+) 50%, rgba\(0, 0, 0, 0\) calc\(100% - 1px\)\)',
++        active.get('image') or '')
+     need(match is not None, 'current active tab does not have its exact two-stop downward sRGB fade')
+-    observed = tuple(float(value) for value in match.groups())
+-    expected = tuple((4 * a + b) / (5 * 255) for a, b in zip(panel, ink))
+-    need(all(abs(a - b) <= .000000500001 for a, b in zip(observed, expected)),
+-         'current active tab surface is not the root panel/text 80/20 mix')
++    observed = computed_rgba(match[1])
++    need(same_rgba(observed, expected) and all(same_rgba(observed, computed_rgba(tab['background'])) for tab in neighbours),
++         'current active tab surface differs from its actual inactive neighbour')
+ 
+ 
+ def chrome(value, theme, mode, platform='darwin', *, version=None):
+--- a/tools/test_mouse665_windows_native_contracts.py
++++ b/tools/test_mouse665_windows_native_contracts.py
+@@ -1,4 +1,9 @@
+ import copy
++import functools
++import hashlib
++import os
++import shutil
++import subprocess
+ import importlib.util
+ import inspect
+ import json
+@@ -23,29 +28,112 @@
+ SOURCE27_POLISH_CHROME = json.loads(r'''{"theme":"light","appearance":{"paneMode":"rounded","whiteTone":55,"surfaces":{"light":{"top":{"mode":"solid","color":"#EACB92","endColor":"#EACB92","angle":0,"opacity":100}},"dark":{"top":{"mode":"solid","color":"#1D4B5C","endColor":"#1D4B5C","angle":0,"opacity":100}}}},"platform":"win32","mode":"rounded","rootPanel":"#ffffff","rootText":"#172033","toolbar":{"bounds":{"x":0,"y":0,"width":1200,"height":40},"background":"rgb(234, 203, 146)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"drag","outline":"3px"},"workspace":{"bounds":{"x":0,"y":40,"width":1200,"height":752},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"none","outline":"3px"},"traffic":[{"action":"minimize","bounds":{"x":1077,"y":4,"width":40,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"action":"zoom","bounds":{"x":1117,"y":4,"width":40,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"action":"quit","bounds":{"x":1157,"y":4,"width":40,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"}],"tabs":[{"id":"8259650f-61b7-43ef-ba3b-a3762f8fafbb","active":true,"title":"Mouse631 page 0","text":"Mouse631 page 0","tooltip":"Mouse631 page 0","buttons":[{"bounds":{"x":37,"y":4,"width":20,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":66,"y":12,"width":16,"height":16},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":86,"y":4,"width":186,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":0,"y":0,"width":0,"height":0},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["6px","6px","6px","6px"],"appRegion":"no-drag","outline":"3px"}],"bounds":{"x":42,"y":4,"width":230,"height":32},"background":"rgba(0, 0, 0, 0)","image":"linear-gradient(in srgb, color(srgb 0.818039 0.825098 0.84) calc(100% - 8px), rgba(0, 0, 0, 0) calc(100% - 1px))","color":"rgb(23, 32, 51)","radii":["9px","9px","9px","9px"],"appRegion":"no-drag","outline":"3px"},{"id":"49ca194a-8af6-4b76-9e07-ed10def6e2f2","active":false,"title":"Mouse631 page 1","text":"Mouse631 page 1","tooltip":"Mouse631 page 1","buttons":[{"bounds":{"x":268,"y":4,"width":20,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":297,"y":12,"width":16,"height":16},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":317,"y":4,"width":186,"height":32},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["7px","7px","7px","7px"],"appRegion":"no-drag","outline":"3px"},{"bounds":{"x":0,"y":0,"width":0,"height":0},"background":"rgba(0, 0, 0, 0)","image":"none","color":"rgb(23, 32, 51)","radii":["6px","6px","6px","6px"],"appRegion":"no-drag","outline":"3px"}],"bounds":{"x":273,"y":4,"width":230,"height":32},"background":"rgba(248, 250, 255, 0.96)","image":"none","color":"rgb(23, 32, 51)","radii":["9px","9px","9px","9px"],"appRegion":"no-drag","outline":"3px"}],"flowCount":0,"panes":[{"id":"p1","tab":"8259650f-61b7-43ef-ba3b-a3762f8fafbb","bounds":{"x":0,"y":46,"width":597,"height":740},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["12px","12px","12px","12px"],"appRegion":"none","outline":"3px"},{"id":"p2","tab":"49ca194a-8af6-4b76-9e07-ed10def6e2f2","bounds":{"x":603,"y":46,"width":597,"height":740},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["12px","12px","12px","12px"],"appRegion":"none","outline":"3px"}],"dividers":[{"path":"","axis":"x","guide":{"width":"2px","height":"auto","left":"50%","top":"min(12px, 20%)","transform":"none","borderRadius":"0px"},"bounds":{"x":597,"y":46,"width":6,"height":740},"background":"rgb(216, 216, 216)","image":"none","color":"rgb(23, 32, 51)","radii":["0px","0px","0px","0px"],"appRegion":"none","outline":"3px"}],"slots":{"p1":"8259650f-61b7-43ef-ba3b-a3762f8fafbb","p2":"49ca194a-8af6-4b76-9e07-ed10def6e2f2"},"tree":{"axis":"x","ratio":0.5,"a":{"id":"p1"},"b":{"id":"p2"}}}''')
+ 
+ 
++# Exact pre-fix65 function from reader SHA256 a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3.
++# This frozen counterexample is executed only to demonstrate its refusal.
++OLD_WINDOWS65_ACTIVE_TAB_PAINT = "def windows_active_tab_paint(value, active):\n    # mac-workspace-polish.css owns this exact non-glass Win64 paint. Chromium\n    # serializes color-mix in sRGB; the six-decimal serialization error is at\n    # most 0.5e-6 per normalized channel, independently of native pixel limits.\n    need(value.get('renderer') == {'platform': 'win32', 'version': '6.0.65'},\n         'current active tab has no matching actual renderer identity')\n    need(active.get('background') == 'rgba(0, 0, 0, 0)' and active.get('opacity') == '1'\n         and active.get('titleWeight') == '600', 'current active tab base, opacity or title weight differs')\n    panel, ink = rgb(value.get('rootPanel')), rgb(value.get('rootText'))\n    need(all(0 <= channel <= 255 for color in (panel, ink) for channel in color)\n         and rgb(active.get('color')) == ink, 'current active tab no longer uses the root theme ink')\n    channel = r'(0(?:\\.\\d+)?|1(?:\\.0+)?)'\n    match = re.fullmatch(\n        r'linear-gradient\\((?:180deg )?in srgb, color\\(srgb ' + channel + r' ' + channel + r' ' + channel\n        + r'\\) calc\\(100% - 8px\\), rgba\\(0, 0, 0, 0\\) calc\\(100% - 1px\\)\\)', active.get('image') or '')\n    need(match is not None, 'current active tab does not have its exact two-stop downward sRGB fade')\n    observed = tuple(float(value) for value in match.groups())\n    expected = tuple((4 * a + b) / (5 * 255) for a, b in zip(panel, ink))\n    need(all(abs(a - b) <= .000000500001 for a, b in zip(observed, expected)),\n         'current active tab surface is not the root panel/text 80/20 mix')\n"
++OLD_WINDOWS65_ACTIVE_TAB_PAINT_SHA256 = 'dbc22d443c9b8a16e9f0bf329182603845581502821dc25e5dcc70311c593c22'
++
++POLISH65_PRODUCER_BRIDGE = r''''use strict';
++// Controlled DOM/computed-style serialization, not a browser or native proof.
++// Paint inputs come from shipped CSS declarations and actual Appearance.apply;
++// the complete state comes from the installed producer's exported observer.
++const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
++const rootPath=process.argv[1],read=name=>fs.readFileSync(path.join(rootPath,name),'utf8');
++const names={producer:'desktop/mouse-665-windows-retained-643-polish-smoke.cjs',appearance:'desktop/mouse/appearance.js',polish:'desktop/mouse/mac-workspace-polish.css',local:'desktop/mouse/appearance.css',browser:'desktop/mouse/browser.css',glass:'desktop/mouse/chrome-glass.css',view:'desktop/mouse/browser.js',fixture:'desktop/mouse-631-smoke-helpers.cjs'};
++const sources=Object.fromEntries(Object.entries(names).map(([key,name])=>[key,read(name)]));
++function block(source,opening){assert.equal(source.split(opening).length,2,'unique shipped CSS rule '+opening);return source.split(opening)[1].split('}')[0];}
++function declarations(source){return Object.fromEntries(source.split(';').map(value=>value.trim()).filter(Boolean).map(value=>{const at=value.indexOf(':');assert.ok(at>0);return[value.slice(0,at).trim(),value.slice(at+1).replace(/!important$/,'').trim()];}));}
++const scope=':root:is([data-platform=darwin],[data-platform=win32])',activeSelector=scope+'[data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active';
++const rules={
++ root:declarations(block(sources.browser,':root{')),
++ dark:declarations(block(sources.browser,'html[data-theme=dark]{')),
++ toolbar:declarations(block(sources.polish,scope+' .toolbar{').replace(/\/\*[\s\S]*?\*\//g,'')),
++ custom:declarations(block(sources.local,':root[data-surface-top=custom] .toolbar {')),
++ customActive:declarations(block(sources.polish,scope+'[data-surface-top=custom] .toolbar{')),
++ inactive:declarations(block(sources.polish,scope+'[data-surface-top=custom] .toolbar #tabstrip .tab-item:not(.active){')),
++ active:declarations(block(sources.polish,activeSelector+'{')),
++ title:declarations(block(sources.polish,activeSelector+' .tab-title{')),
++ square:declarations(block(sources.polish,scope+'[data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){')),
++ squareActive:declarations(block(sources.polish,scope+'[data-pane-mode=square][data-view-mode=grid] .toolbar{--mouse-active-tab-surface:').replace(/^/,'--mouse-active-tab-surface:')),
++};
++// Source binding is independent of the Python acceptance implementation.
++assert.equal(rules.toolbar['--mouse-active-tab-surface'],'var(--bg)');
++assert.equal(rules.toolbar['--mouse-active-tab-ink'],'var(--text)');
++assert.equal(rules.custom['--panel'],'var(--mouse-top-control)');
++assert.equal(rules.custom['--text'],'var(--mouse-top-ink)');
++assert.equal(rules.custom.color,'var(--mouse-top-ink)');
++assert.equal(rules.customActive['--mouse-active-tab-surface'],'var(--panel)');
++assert.equal(rules.inactive.background,'var(--panel)');
++assert.equal(rules.inactive.color,'var(--text)');
++assert.equal(rules.active.background,'linear-gradient(180deg in srgb,var(--mouse-active-tab-surface) 50%,transparent calc(100% - 1px))');
++assert.equal(rules.active.opacity,'1');assert.equal(rules.title['font-weight'],'600');
++assert.equal(rules.square.background,'color-mix(in srgb,var(--panel) 50%,transparent)');
++assert.equal(rules.square['background-image'],'none');
++assert.equal(rules.squareActive['--mouse-active-tab-surface'],rules.square.background);
++assert.ok(sources.glass.includes('[data-glass-top=true]'));
++assert.ok(sources.fixture.includes("classicTabId:'',aiOpen:false,libraryOpen:false,focusPane:'',focusAI:false"));
++const syncView=sources.view.match(/^ function syncView\(\)\{[^\n]+\}$/m);assert.ok(syncView);
++const A=require(path.join(rootPath,names.appearance));
++const customLiteral=sources.producer.match(/^const CUSTOM=(\{[^\n]+\});$/m);assert.ok(customLiteral);
++const CUSTOM=JSON.parse(JSON.stringify(vm.runInNewContext('('+customLiteral[1]+')')));
++function rgba(text){if(/^#[\da-f]{6}$/i.test(text))return[...text.slice(1).match(/../g).map(x=>parseInt(x,16)),1];const match=/^rgba?\(([^)]+)\)$/.exec(text);assert.ok(match,'concrete Appearance color '+text);const value=match[1].split(',').map(Number);assert.ok(value.every(Number.isFinite));return value.length===3?[...value,1]:value;}
++function cssColor(text){const value=rgba(text);return value[3]===1?'rgb('+value.slice(0,3).join(', ')+')':'rgba('+value.join(', ')+')';}
++const six=n=>Number(n.toFixed(6)).toString();
++function serializePaint(expression){const mix=/^color-mix\(in srgb,(.+) (\d+)%,transparent\)$/.exec(expression);if(!mix)return cssColor(expression);const value=rgba(mix[1]),weight=Number(mix[2])/100;return'color(srgb '+value.slice(0,3).map(n=>six(n/255)).join(' ')+' / '+six(value[3]*weight)+')';}
++function scene(theme,mode,native={platform:'win32',version:'6.0.65'}){
++ const vars=new Map(),html={dataset:{platform:'win32',theme},style:{getPropertyValue:key=>vars.get(key)||'',setProperty:(key,value)=>vars.set(key,String(value)),removeProperty:key=>vars.delete(key)}};
++ const appearance=A.apply({paneMode:mode,whiteTone:55,surfaces:CUSTOM},html),surface=A.surfaceInk(appearance,theme,'top');
++ assert.equal(vars.get('--mouse-top-control'),surface.control);assert.equal(vars.get('--mouse-top-ink'),surface.ink);
++ const globalVars={...rules.root,...(theme==='dark'?rules.dark:{}),...Object.fromEntries(vars)},localVars={...rules.custom,...rules.toolbar,...rules.customActive,...(mode==='square'?rules.squareActive:{})};
++ const resolve=(text,local=false,depth=0)=>{assert.ok(depth<10,'acyclic actual custom properties');return text.replace(/var\((--[\w-]+)\)/g,(_,key)=>{const token=(local?localVars[key]:undefined)??globalVars[key];assert.equal(typeof token,'string','actual variable '+key);return resolve(token,local,depth+1);});};
++ const panel=resolve('var(--panel)',true),ink=resolve('var(--text)',true),inactive=serializePaint(resolve((mode==='square'?rules.square:rules.inactive).background,true)),surfacePaint=serializePaint(resolve(localVars['--mouse-active-tab-surface'],true));
++ const image=rules.active.background.replace('var(--mouse-active-tab-surface)',surfacePaint).replace(',transparent ', ',rgba(0, 0, 0, 0) ').replace('in srgb,','in srgb, ').replace(',rgba',', rgba');
++ const body={dataset:{}},model={theme,appearance,classicTabId:'',locale:'en',slots:{p1:'owned-tab-0',p2:'owned-tab-1'},tree:{axis:'x',ratio:.5,a:{id:'p1'},b:{id:'p2'}}};
++ const returnButton={hidden:false,title:'',setAttribute(){},querySelector(){return{textContent:''};}};
++ const document={documentElement:html,body};
++ vm.runInNewContext('('+syncView[0]+')()',{m:model,document,$:selector=>{assert.equal(selector,'#return-to-grid');return returnButton;}});
++ assert.equal(html.dataset.viewMode,'grid');assert.equal(returnButton.hidden,true);
++ const base={backgroundColor:'rgba(0, 0, 0, 0)',backgroundImage:'none',color:cssColor(ink),borderTopLeftRadius:'0px',borderTopRightRadius:'0px',borderBottomRightRadius:'0px',borderBottomLeftRadius:'0px',webkitAppRegion:'no-drag',outlineWidth:'0px',opacity:'1',fontWeight:'400'};
++ const node=(bounds,style={})=>({bounds:{...bounds},computed:{...base,...style},dataset:{},children:[],getBoundingClientRect(){return{...this.bounds};}});
++ const toolbar=node({x:0,y:0,width:1200,height:40},{backgroundColor:cssColor(resolve(rules.custom.background,true)),color:cssColor(resolve(rules.custom.color,true))});
++ toolbar.computed.getPropertyValue=key=>resolve('var('+key+')',true);
++ const workspace=node({x:0,y:40,width:1200,height:752});
++ const tabs=[0,1].map(i=>{const active=i===0,radius=mode==='square'?'0px':'9px',tab=node({x:42+i*231,y:mode==='square'?0:4,width:230,height:32},{backgroundColor:active?'rgba(0, 0, 0, 0)':inactive,backgroundImage:active?image:'none',color:cssColor(resolve(active?'var(--mouse-active-tab-ink)':rules.inactive.color,true)),opacity:active?rules.active.opacity:'1',borderTopLeftRadius:radius,borderTopRightRadius:radius,borderBottomRightRadius:radius,borderBottomLeftRadius:radius});tab.dataset.tab='owned-tab-'+i;tab.classList={contains:name=>name==='active'&&active};tab.title='Owned title '+i;const title=node(tab.bounds,{fontWeight:active?rules.title['font-weight']:'400'});title.textContent=title.title=tab.title;tab.children=[title,node(tab.bounds)];tab.querySelector=selector=>{assert.equal(selector,'.tab-title');return title;};return tab;});
++ const traffic=['minimize','zoom','quit'].map((action,i)=>{const control=node({x:1077+i*40,y:4,width:40,height:32});control.dataset.window=action;return control;});
++ const panes=[0,1].map(i=>{const pane=node({x:i*600,y:40,width:599,height:752});pane.dataset.pane='p'+(i+1);return pane;});
++ const divider=node({x:599,y:40,width:mode==='square'?1:6,height:752});divider.dataset={path:'',axis:'x'};divider.guide={width:mode==='square'?'1px':'6px',height:'100%',left:'0px',top:'0px',transform:'none',borderRadius:'0px'};
++ document.querySelector=selector=>{const value={'.toolbar':toolbar,'#workspace':workspace}[selector];assert.ok(value,'known actual readback selector '+selector);return value;};
++ document.querySelectorAll=selector=>{const value={'#tabstrip .tab-item':tabs,'.traffic-space button':traffic,'#stage .pane':panes,'#stage .divider':[divider],'.mouse-tab-flow':[]}[selector];assert.ok(value,'known actual readback list '+selector);return value;};
++ const getComputedStyle=(element,pseudo)=>element===html?{getPropertyValue:key=>resolve('var('+key+')')}:pseudo==='::before'?element.guide:element.computed;
++ const unused=new Set(['./mouse-631-smoke-helpers.cjs','electron','./mouse-628-ui-smoke.cjs','./mouse-smoke-frames.cjs','./mouse-smoke-hit-target.cjs','./mouse-633-smoke-helpers.cjs']);
++ const module={exports:{}},context={module,exports:module.exports,process,structuredClone,document,getComputedStyle,MouseNative:native,MouseTest:{model},require:name=>{if(unused.has(name))return{};assert.ok(name.startsWith('node:'),'known unused installed module dependency');return require(name);}};
++ vm.runInNewContext(sources.producer,context,{filename:names.producer});assert.equal(typeof module.exports.chromeReadback,'function');
++ const before=JSON.stringify({html:html.dataset,vars:[...vars],model});const state=module.exports.chromeReadback();assert.equal(JSON.stringify({html:html.dataset,vars:[...vars],model}),before,'actual readback does not mutate its source');
++ return{state,palette:surface,localPanel:panel,localText:ink};
++}
++const states={},palettes={};for(const theme of ['light','dark'])for(const mode of ['rounded','square']){const result=scene(theme,mode);states[theme+'-'+mode]=result.state;palettes[theme+'-'+mode]={...result.palette,panel:result.localPanel,text:result.localText};}
++const legacy=scene('light','rounded',{platform:'win32',version:'6.0.64'}).state;assert.equal(Object.hasOwn(legacy,'paintContext'),false);assert.equal(Object.hasOwn(legacy,'toolbarPalette'),false);
++process.stdout.write(JSON.stringify({states,palettes,legacy,sourceHashes:Object.fromEntries(Object.entries(sources).map(([key,value])=>[names[key],crypto.createHash('sha256').update(value).digest('hex')])),boundary:'actual Appearance.apply and exported chromeReadback; controlled DOM, geometry and computed-style serialization; no browser/native acceptance'})+'\n');
++'''
++
++
++@functools.lru_cache(maxsize=1)
++def polish_observations():
++    node = os.environ.get('CODEX_PRIMARY_RUNTIME_NODE') or shutil.which('node')
++    if not node:
++        raise RuntimeError('The mandatory actual643 observer regression requires Node')
++    result = subprocess.run([node, '-e', POLISH65_PRODUCER_BRIDGE, str(Path(__file__).resolve().parents[1])],
++                            capture_output=True, text=True, check=False, timeout=30)
++    if result.returncode:
++        raise AssertionError('Actual Appearance/CSS/643 observer bridge failed: ' + result.stderr)
++    return json.loads(result.stdout)
++
++
+ def polish_state(theme='light', mode='rounded'):
+-    state = copy.deepcopy(SOURCE27_POLISH_CHROME)
+-    state.update(theme=theme, mode=mode, renderer={'platform': 'win32', 'version': '6.0.65'})
+-    state['appearance']['paneMode'] = mode
+-    # These are the shipped browser.css root palettes at the fixture's tone55.
+-    panel, ink = ((255, 255, 255), (23, 32, 51)) if theme == 'light' else ((25, 33, 46), (212, 212, 212))
+-    state['rootPanel'] = '#' + ''.join(format(channel, '02x') for channel in panel)
+-    state['rootText'] = '#' + ''.join(format(channel, '02x') for channel in ink)
+-    active = next(tab for tab in state['tabs'] if tab['active'])
+-    active.update(opacity='1', titleWeight='600', color='rgb(' + ', '.join(map(str, ink)) + ')')
+-    mix = ['{:.6f}'.format((4 * a + b) / (5 * 255)).rstrip('0').rstrip('.') for a, b in zip(panel, ink)]
+-    active['image'] = ('linear-gradient(in srgb, color(srgb ' + ' '.join(mix)
+-                       + ') calc(100% - 8px), rgba(0, 0, 0, 0) calc(100% - 1px))')
+-    if mode == 'square':
+-        for tab in state['tabs']:
+-            for element in (tab, *tab['buttons']):
+-                element['radii'] = ['0px'] * 4
+-        for divider in state['dividers']:
+-            axis = 'width' if divider['axis'] == 'x' else 'height'
+-            offset = 'left' if axis == 'width' else 'top'
+-            divider['bounds'][axis] = 1
+-            divider['guide'].update({axis: '1px', offset: '0px', 'transform': 'none'})
+-    return state
++    # This complete object comes from the shipped chromeReadback, never from
++    # a Python row builder. DOM/layout/computed-style serialization is modeled
++    # in the source-bound bridge; no native receipt is synthesized or updated.
++    return copy.deepcopy(polish_observations()['states'][theme + '-' + mode])
+ 
+ 
+ 
+@@ -431,66 +519,108 @@
+         active = [tab for tab in raw['tabs'] if tab['active']]
+         self.assertNotIn('opacity', active[0])
+         self.assertNotIn('titleWeight', active[0])
+-        # Exact Source27 predicate fails on its original transparent active tab.
+         original_predicate = """need(len(active) == 1 and rgb(active[0].get('background')) == rgb(value.get('rootPanel')),
+      'active tab does not use the root page paint')"""
+         with self.assertRaisesRegex(ValueError, 'expected an opaque computed color'):
+             exec(original_predicate, {'need': reader.need, 'rgb': reader.rgb, 'active': active, 'value': raw})
+-        # The new identity fields cannot be silently backfilled into old raw proof.
+         with self.assertRaisesRegex(ValueError, 'actual renderer identity'):
+             reader.chrome(raw, 'light', 'rounded', 'win32', version='6.0.65')
+-        self.assertEqual(next(tab for tab in polish_state()['tabs'] if tab['active'])['image'], active[0]['image'])
++        self.assertEqual(hashlib.sha256(OLD_WINDOWS65_ACTIVE_TAB_PAINT.encode()).hexdigest(),
++                         OLD_WINDOWS65_ACTIVE_TAB_PAINT_SHA256)
++        namespace = dict(vars(reader))
++        exec(compile(OLD_WINDOWS65_ACTIVE_TAB_PAINT, '<exact pre-fix65 active paint>', 'exec'), namespace)
++        observed = polish_observations()
++        self.assertIn('controlled DOM', observed['boundary'])
++        self.assertNotIn('paintContext', observed['legacy'])
++        self.assertNotIn('toolbarPalette', observed['legacy'])
+         for theme in ('light', 'dark'):
+             for mode in ('rounded', 'square'):
+                 with self.subTest(theme=theme, mode=mode):
+                     state = polish_state(theme, mode)
++                    self.assertEqual(state, observed['states'][theme + '-' + mode])
++                    self.assertEqual(state['toolbarPalette']['panel'], observed['palettes'][theme + '-' + mode]['control'])
++                    self.assertEqual(state['toolbarPalette']['text'], observed['palettes'][theme + '-' + mode]['ink'])
++                    self.assertNotEqual(reader.computed_rgba(state['rootPanel']), reader.computed_rgba(state['toolbarPalette']['panel']))
++                    chosen = next(tab for tab in state['tabs'] if tab['active'])
++                    neighbour = next(tab for tab in state['tabs'] if not tab['active'])
++                    self.assertAlmostEqual(reader.computed_rgba(neighbour['background'])[3], .48 if mode == 'square' else .96)
++                    with self.assertRaisesRegex(ValueError, 'current active tab (no longer uses the root theme ink|does not have its exact two-stop downward sRGB fade|surface is not the root panel/text 80/20 mix)'):
++                        namespace['windows_active_tab_paint'](state, chosen)
+                     reader.chrome(state, theme, mode, 'win32', version='6.0.65')
+-                    next(tab for tab in state['tabs'] if tab['active'])['image'] = next(tab for tab in state['tabs'] if tab['active'])['image'].replace('linear-gradient(in srgb', 'linear-gradient(180deg in srgb')
++                    chosen['image'] = chosen['image'].replace('linear-gradient(180deg in srgb', 'linear-gradient(in srgb')
+                     reader.chrome(state, theme, mode, 'win32', version='6.0.65')
+ 
+     def test_windows_643_current_fade_rejects_changed_identity_paint_weight_and_stops(self):
+         reader = load('mouse665-windows-retained-643-polish-acceptance.py')
+         def active(state):
+             return next(tab for tab in state['tabs'] if tab['active'])
++        def neighbour(state):
++            return next(tab for tab in state['tabs'] if not tab['active'])
++        def first_color(state, color):
++            active(state)['image'] = 'linear-gradient(180deg in srgb, ' + color + ' 50%, rgba(0, 0, 0, 0) calc(100% - 1px))'
+         changes = (
+             ('missing renderer', lambda s: s.pop('renderer')),
+             ('renderer platform', lambda s: s['renderer'].update(platform='darwin')),
+-            ('renderer version', lambda s: s['renderer'].update(version='6.0.63')),
++            ('renderer version', lambda s: s['renderer'].update(version='6.0.64')),
+             ('unbound renderer data', lambda s: s['renderer'].update(source='claimed')),
+             ('wrong DOM platform', lambda s: s.update(platform='darwin')),
+-            ('wrong theme', lambda s: s.update(theme='dark')),
++            ('wrong theme', lambda s: s.update(theme='dark' if s['theme'] == 'light' else 'light')),
++            ('missing context', lambda s: s.pop('paintContext')),
++            ('unbound context data', lambda s: s['paintContext'].update(source='claimed')),
++            ('wrong actual theme', lambda s: s['paintContext'].update(theme='stale')),
++            ('classic view', lambda s: s['paintContext'].update(viewMode='classic')),
++            ('glass paint', lambda s: s['paintContext'].update(glassTop='true')),
++            ('noncustom surface', lambda s: s['paintContext'].update(surfaceTop=None)),
++            ('missing local palette', lambda s: s.pop('toolbarPalette')),
++            ('unbound local palette', lambda s: s['toolbarPalette'].update(source='claimed')),
++            ('wrong local panel', lambda s: s['toolbarPalette'].update(panel='rgba(1, 2, 3, 0.96)')),
++            ('wrong local ink', lambda s: s['toolbarPalette'].update(text='#123456')),
++            ('wrong local alpha', lambda s: s['toolbarPalette'].update(panel=s['toolbarPalette']['panel'].replace('0.96', '0.95'))),
++            ('wrong toolbar ink', lambda s: s['toolbar'].update(color='rgb(1, 2, 3)')),
++            ('missing neighbour', lambda s: s['tabs'].remove(neighbour(s))),
++            ('unselected state missing', lambda s: neighbour(s).pop('active')),
++            ('neighbour image', lambda s: neighbour(s).update(image='linear-gradient(red, blue)')),
++            ('neighbour opacity', lambda s: neighbour(s).update(opacity='0.5')),
++            ('neighbour RGB', lambda s: neighbour(s).update(background='rgba(1, 2, 3, 0.96)')),
++            ('neighbour ink', lambda s: neighbour(s).update(color='rgb(1, 2, 3)')),
++            ('neighbour alpha', lambda s: neighbour(s).update(background=neighbour(s)['background'].replace('0.96', '0.95').replace('0.48', '0.49'))),
+             ('opaque base', lambda s: active(s).update(background='rgb(255, 255, 255)')),
+             ('partial base', lambda s: active(s).update(background='rgba(0, 0, 0, 0.1)')),
+             ('missing opacity', lambda s: active(s).pop('opacity')),
+             ('partial opacity', lambda s: active(s).update(opacity='0.9')),
+             ('missing weight', lambda s: active(s).pop('titleWeight')),
+             ('normal weight', lambda s: active(s).update(titleWeight='400')),
+-            ('numeric weight is not a computed style', lambda s: active(s).update(titleWeight=600)),
+-            ('wrong ink', lambda s: active(s).update(color='rgb(234, 203, 146)')),
+-            ('wrong root panel', lambda s: s.update(rootPanel='#fefefe')),
+-            ('wrong root ink', lambda s: s.update(rootText='#172034')),
+-            ('invalid root channel', lambda s: s.update(rootPanel='rgb(999, 255, 255)')),
++            ('numeric weight', lambda s: active(s).update(titleWeight=600)),
++            ('wrong active ink', lambda s: active(s).update(color='rgb(234, 203, 146)')),
+             ('absent fade', lambda s: active(s).update(image='none')),
+-            ('wrong mix', lambda s: active(s).update(image=active(s)['image'].replace('0.818039', '0.818041'))),
+-            ('wrong lower color', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgba(1, 0, 0, 0)'))),
+-            ('opaque end', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'))),
+-            ('partial end', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.1)'))),
+-            ('upward fade', lambda s: active(s).update(image=active(s)['image'].replace('linear-gradient(in srgb', 'linear-gradient(0deg in srgb'))),
+-            ('sideways fade', lambda s: active(s).update(image=active(s)['image'].replace('linear-gradient(in srgb', 'linear-gradient(90deg in srgb'))),
++            ('wrong first color', lambda s: first_color(s, 'rgba(1, 2, 3, 0.96)')),
++            ('wrong alpha', lambda s: first_color(s, 'color(srgb 0.972549 0.980392 1 / 0.5)')),
++            ('nonblack transparent tail', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgba(1, 0, 0, 0)'))),
++            ('opaque tail', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'))),
++            ('partial tail', lambda s: active(s).update(image=active(s)['image'].replace('rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.1)'))),
++            ('upward fade', lambda s: active(s).update(image=active(s)['image'].replace('180deg', '0deg'))),
++            ('sideways fade', lambda s: active(s).update(image=active(s)['image'].replace('180deg', '90deg'))),
+             ('other color space', lambda s: active(s).update(image=active(s)['image'].replace('in srgb', 'in oklab'))),
+-            ('wrong plateau', lambda s: active(s).update(image=active(s)['image'].replace('100% - 8px', '100% - 7px'))),
++            ('old eight-pixel plateau', lambda s: active(s).update(image=active(s)['image'].replace(' 50%,', ' calc(100% - 8px),'))),
++            ('early midpoint', lambda s: active(s).update(image=active(s)['image'].replace(' 50%,', ' 49%,'))),
++            ('late midpoint', lambda s: active(s).update(image=active(s)['image'].replace(' 50%,', ' 51%,'))),
+             ('wrong bottom inset', lambda s: active(s).update(image=active(s)['image'].replace('100% - 1px', '100% - 0px'))),
+-            ('extra stop', lambda s: active(s).update(image=active(s)['image'].replace(', rgba', ', rgb(0, 0, 0) 80%, rgba'))),
++            ('extra stop', lambda s: active(s).update(image=active(s)['image'].replace(' 50%,', ' 50%, rgb(0, 0, 0) 80%,'))),
+             ('extra layer', lambda s: active(s).update(image=active(s)['image'] + ', linear-gradient(red, blue)')),
+-            ('alpha mix', lambda s: active(s).update(image=active(s)['image'].replace('0.84)', '0.84 / 0.5)'))),
+-            ('nonfinite color', lambda s: active(s).update(image=active(s)['image'].replace('0.818039', 'NaN'))),
++            ('nonfinite color', lambda s: first_color(s, 'color(srgb NaN 0 0)')),
++            ('infinite color', lambda s: first_color(s, 'color(srgb Infinity 0 0)')),
++            ('outside srgb', lambda s: first_color(s, 'color(srgb 1.01 0 0)')),
++            ('negative alpha', lambda s: first_color(s, 'rgba(248, 250, 255, -0.1)')),
++            ('unresolved custom color', lambda s: s['toolbarPalette'].update(panel='var(--panel)')),
+         )
+-        for name, change in changes:
+-            with self.subTest(name=name):
+-                state = polish_state()
+-                change(state)
+-                with self.assertRaises(ValueError):
+-                    reader.chrome(state, 'light', 'rounded', 'win32', version='6.0.65')
++        for theme in ('light', 'dark'):
++            for mode in ('rounded', 'square'):
++                for name, change in changes:
++                    with self.subTest(theme=theme, mode=mode, name=name):
++                        state = polish_state(theme, mode)
++                        change(state)
++                        with self.assertRaises(ValueError):
++                            reader.chrome(state, theme, mode, 'win32', version='6.0.65')
+ 
+     def test_windows_643_fade_scope_preserves_legacy_predicate_and_native_geometry(self):
+         reader = load('mouse665-windows-retained-643-polish-acceptance.py')

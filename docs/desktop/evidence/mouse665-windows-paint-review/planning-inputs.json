@@ -1,0 +1,70 @@
+{
+  "observedAtUTC": "2026-12-08T03:46:04.643027+00:00",
+  "head": "d33a3dd095f0b01bd3c6ad61b106001af694a585",
+  "scope": "read-only planning inputs; no implementation authored",
+  "files": [
+    {
+      "path": "tools/test_mouse665_windows_window_capture.py",
+      "bytes": 7529,
+      "sha256": "18a952dc43d86e52ed5841db6834ecb6cc0d4e03a4b5e47d0a2526d62bcb719c",
+      "gitBlob": "e591de56fcb12dc3c53c9140e8d8e5aca5583ad8",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/test_mouse665_windows_window_capture.py"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_contracts.py",
+      "bytes": 54766,
+      "sha256": "baae319b60a471f0a2e4331aa489832955b2f0e7b782e921b19740a51a81ec9e",
+      "gitBlob": "0cd742a23ab3e3b58b21714588f4c644d84f627a",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/test_mouse665_windows_native_contracts.py"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 15650,
+      "sha256": "770a3ee5a62f2b9597679d2558ad3034087ee43c0f3f5bf7a61aecc91524135e",
+      "gitBlob": "f315bece7b39e32ce76cd238b499cbd1dec58a20",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/.github/workflows/mouse-windows-ui65.yml"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "bytes": 40051,
+      "sha256": "c7130ca89536dc7e233731343a824095d5689b1796ed1bd27fe33485dfd67191",
+      "gitBlob": "ff0638dcce9ea857a49ff7a617016e4e372f6a44",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse-665-windows-retained-643-polish-smoke.cjs"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "bytes": 45681,
+      "sha256": "a5a4c197e35789e9ef6bfc1e227b2b8e7f6cf345461b31c91bc14a063407afe3",
+      "gitBlob": "fd19dddd65194184e3784ca6ee83a4bc91b33801",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/tools/mouse665-windows-retained-643-polish-acceptance.py"
+    },
+    {
+      "path": "desktop/mouse/mac-workspace-polish.css",
+      "bytes": 16634,
+      "sha256": "08db3610b12b37398e24b3622a5a0ea009ea27ed55256f50199bff6ec833c6f5",
+      "gitBlob": "e486a4039b83e5b12589d2b197fbbb6a12f071b2",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/mac-workspace-polish.css"
+    },
+    {
+      "path": "desktop/mouse/chrome-glass.css",
+      "bytes": 3116,
+      "sha256": "921eded4f6d6fb54c9e8be407596c2bea4f6c25f044adb0ee1136abd8d29af8d",
+      "gitBlob": "fecb393dbc034a1d8c9477d6429f2c47053291f6",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/chrome-glass.css"
+    },
+    {
+      "path": "desktop/mouse/appearance.css",
+      "bytes": 8339,
+      "sha256": "51b3c95aac93b29b4ca74b141a94bc02fa736c3ed8e69f05cc63cade5cd7ca47",
+      "gitBlob": "3944951247ff6cce166655e6ad6d30b60bc404d6",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/appearance.css"
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "bytes": 20732,
+      "sha256": "c88da93cb4f86dc03075d427b6a33e3bdc2a26d5401f183725790e21080cf886",
+      "gitBlob": "af017de2544e8ca8c0675d20503eec48d1b9d822",
+      "snapshot": "/tmp/mouse65-peer-paint/planning-source/desktop/mouse/appearance.js"
+    }
+  ]
+}
