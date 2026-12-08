@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "source": "4b602869bb34055fd8b9c2bd27215440cc937b31",
+  "run": 47970099028,
+  "attempt": 1,
+  "job": 147157420431,
+  "originalTerminalFetches": 1,
+  "stage": "Original terminal and API checkpoint before diagnosis or archive download",
+  "files": [
+    {
+      "path": "docs/desktop/evidence/source33-failure/primary-original.log",
+      "size": 146877,
+      "sha256": "3565120485df2569742443182cd89367cd948ad3e644976d3487ad3a5cd26351"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/run-original.json",
+      "size": 12294,
+      "sha256": "9e58a6379b50bc801112fdf91024b0d5306ba6c0d39a087fb3f79e49c6a75e8b"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/jobs-original.json",
+      "size": 10766,
+      "sha256": "608a1327b2df3e2499a06e985401369a8ddb66928dbe484532ef40fc24024f3f"
+    },
+    {
+      "path": "docs/desktop/evidence/source33-failure/artifacts-original.json",
+      "size": 2168,
+      "sha256": "e209c75b3ab0b39c20be9c6494353c4f9aa912c9c34c2f8c9c7e6b08d176d362"
+    }
+  ],
+  "acceptance": false
+}
