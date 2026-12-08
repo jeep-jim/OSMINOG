@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic refusal regressions, not installed native acceptance."""
 import binascii
+import base64
 import copy
 import hashlib
 import importlib.util
@@ -33,13 +34,15 @@ def fixture(root, scale=1, scrim=None, foreground=None):
                 'image':'none','alpha':41/255,'opacity':1,'backgroundRGBA':[25,37,50,41]}
     viewport, width, height = {'width':300,'height':60},300*scale,60*scale
     proof = {'schema':1,'source':'installed shell capturePage','pid':72,'webContentsId':9,'viewport':viewport,'activeIndex':0,'scrim':scrim,'samples':{}}
-    color = R.paint_color(active,scrim)
+    color = [value*.5 if scrim else value for value in (25,37,50)]
     data = {phase:bytearray(bytes([50,60,70,180])*(width*height)) for phase in ('paint','under')}
     for key, point in R.sample_points(active,viewport,width,height).items():
         y = (point['y']+.5)/scale-active['bounds']['y']-1
-        factor = max(0,min(1,(29-y)/14));alpha=41/255*factor;under=[50,60,70,180]
+        factor = max(0,min(1,(29-y)/14));alpha=.16*factor;under=[50,60,70,180]
         out_alpha=math.floor((alpha+180/255*(1-alpha))*255+.5)
-        actual=[math.floor((color[i]*alpha+under[i]*180/255*(1-alpha))*255/out_alpha+.5) for i in range(3)]+[out_alpha]
+        # Independently form integer compositor channels before straight PNG.
+        actual=[math.floor(math.floor(color[i]*alpha+math.floor(under[i]*180/255+.5)*(1-alpha)+.5)*255/out_alpha+.5) for i in range(3)]+[out_alpha]
+        if factor == 0: actual = list(under)
         offset=(point['y']*width+point['x'])*4;data['paint'][offset:offset+4]=bytes(actual)
         proof['samples'][key]={'point':point,'actual':actual,'under':under}
     def save(phase):
@@ -50,6 +53,33 @@ def fixture(root, scale=1, scrim=None, foreground=None):
 
 
 class GlassEvidence(unittest.TestCase):
+    def test_original_failed_native_pngs_replay_without_retargeting_or_larger_tolerance(self):
+        recorded = json.loads((Path(__file__).parent / 'fixtures/mouse665-glass-quantization.json').read_text())
+        self.assertFalse(recorded['nativeAcceptance'])
+        self.assertEqual(recorded['source'], '50c75ef2f89255d0b113bad7c91be3b14a817415')
+        self.assertEqual(recorded['archiveSha256'], 'c3d3bcb6bb741937d58e7f7332de6da4617f064c362f3473881ec60c6d627a14')
+        case = recorded['case']; proof = case['tabPaint']; tab = next(row for row in case['tabs'] if row['active'])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for phase in ('paint', 'under'):
+                raw = base64.b64decode(recorded['pngs'][phase], validate=True); fact = proof[phase]
+                self.assertEqual(len(raw), fact['size']); self.assertEqual(hashlib.sha256(raw).hexdigest(), fact['sha256'])
+                (root / fact['name']).write_bytes(raw)
+            self.assertEqual(R.sample_points(tab, proof['viewport'], 1024, 678),
+                             {'upper': {'x':160,'y':12}, 'fade': {'x':160,'y':28}, 'lower': {'x':160,'y':32}, 'bottom': {'x':160,'y':35}})
+            sample = proof['samples']['fade']; alpha = 41/255*((31-24.5)/15)
+            old_error = abs(sample['actual'][0]*sample['actual'][3]/255-(25*alpha+sample['under'][0]*sample['under'][3]/255*(1-alpha)))
+            self.assertGreater(old_error, 1, 'Previous math reproduces the actual failed fixed witness')
+            R.verify(case, root, 'write', recorded['pid'])
+            forged = copy.deepcopy(case); forged['tabPaint']['samples']['fade']['actual'][0] += 5
+            with self.assertRaisesRegex(ValueError, 'raw PNG bytes'): R.verify(forged, root, 'write', recorded['pid'])
+
+    def test_transparent_final_row_cannot_hide_a_byte_change_in_premultiplication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);case,data,save=fixture(root);row=case['tabPaint']['samples']['bottom'];point=row['point'];offset=(point['y']*300+point['x'])*4
+            row['actual'][0]+=1;data['paint'][offset:offset+4]=bytes(row['actual']);save('paint')
+            with self.assertRaisesRegex(ValueError, 'final row'): R.verify(case,root,'write',72)
+
     def test_upper_scrim_and_visible_foreground_are_independently_replayed(self):
         scrim={'background':'rgba(0, 0, 0, 0.5)','rgba':[0,0,0,128],'image':'none','opacity':1,'position':'fixed','top':'0px','right':'0px','bottom':'0px','left':'0px','backdrop':'none'}
         foreground=[{'kind':'element','bounds':{'x':193,'y':7,'width':14,'height':14}},{'kind':'text','bounds':{'x':40,'y':12,'width':120,'height':14}}]

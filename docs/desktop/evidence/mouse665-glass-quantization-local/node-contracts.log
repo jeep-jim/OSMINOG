@@ -1,0 +1,20 @@
+✔ 65 accepts the exact translucent neighbor paint with selected midpoint fade; the old installed guard rejects it (4.159599ms)
+✔ 65 refuses gray/different/early-fading/arbitrary selected images, opaque Glass or faded text (3.048595ms)
+✔ live Nora keeps the actual nested WebContents, clipping parents and exact close order (7.978394ms)
+✔ first actual native footer join and later shell must remain opaque and continuous across every compared column (48.801258ms)
+✔ the retained660 installed helper reproduces the exact65 alpha failure before any native-material inspection (6.415879ms)
+✔ foreground observations avoid visible close/title controls and refuse an obstructed tab (1.538218ms)
+✔ paint composition includes the actual Settings scrim above the tab without widening tolerance (11.730499ms)
+✔ 65 distinguishes an active midpoint fade from inactive translucent cards without dimming foreground (3.587757ms)
+✔ actual paint samples obey the same midpoint and transparent last row at DPR1 and DPR2 (4.287461ms)
+✔ original failed native PNGs retain their fixed witnesses and one-byte compositor limit (134.299593ms)
+✔ 65 native entry uses its successor while the65 package excludes its test modules (2.382531ms)
+✔ Mac65 retains the exact Mac64 build chain and bundles the new owner runtime (11.945773ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.116237

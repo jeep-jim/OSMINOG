@@ -8,11 +8,13 @@ function tabs(){return[
  {index:1,active:false,hovered:false,background:'rgba(25, 37, 50, 0.16)',image:'none',alpha:41/255,opacity:1,backgroundRGBA:[25,37,50,41]}
  ];}
 function proof(tab,scale=1,scrim=null){
- const value={viewport:{width:300,height:60},paint:{width:300*scale,height:60*scale},scrim,samples:{}},height=tab.bounds.height-tab.borderTop-tab.borderBottom,color=paintColor(tab,scrim);
+ const value={viewport:{width:300,height:60},paint:{width:300*scale,height:60*scale},scrim,samples:{}},height=tab.bounds.height-tab.borderTop-tab.borderBottom,color=[25,37,50].map(n=>scrim?n*.5:n);
  for(const [key,point]of Object.entries(points(tab,value.viewport,value.paint.width,value.paint.height))){
-  const y=(point.y+.5)/scale-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(height-1-y)/(height-1-height*.5))),alpha=tab.paintRGBA[3]/255*factor,under=[50,60,70,180];
+  const y=(point.y+.5)/scale-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(height-1-y)/(height-1-height*.5))),alpha=.16*factor,under=[50,60,70,180];
   const outAlpha=Math.round((alpha+under[3]/255*(1-alpha))*255);
-  const actual=[...color.map((n,i)=>Math.round((n*alpha+under[i]*under[3]/255*(1-alpha))*255/outAlpha)),outAlpha];
+  // The fixture represents an 8-bit compositor surface encoded as straight PNG.
+  const actual=[...color.map((n,i)=>Math.round(Math.round(n*alpha+Math.round(under[i]*under[3]/255)*(1-alpha))*255/outAlpha)),outAlpha];
+  if(factor===0)actual.splice(0,4,...under);
   value.samples[key]={point,actual,under};
  }
  return value;
@@ -48,6 +50,25 @@ test('actual paint samples obey the same midpoint and transparent last row at DP
   const misplaced=clone(value);misplaced.samples.fade.point.y++;assert.throws(()=>assertPixels(tab,misplaced));
   const flat=clone(value);flat.samples.bottom.actual=clone(value.samples.upper.actual);assert.throws(()=>assertPixels(tab,flat));
  }
+});
+test('original failed native PNGs retain their fixed witnesses and one-byte compositor limit',()=>{
+ const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+ const {decodePNG,pixel}=require('./mouse-660-avatar-pixels.cjs');
+ const recorded=JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/fixtures/mouse665-glass-quantization.json'),'utf8'));
+ assert.equal(recorded.source,'50c75ef2f89255d0b113bad7c91be3b14a817415');assert.equal(recorded.nativeAcceptance,false);
+ assert.equal(recorded.archiveSha256,'c3d3bcb6bb741937d58e7f7332de6da4617f064c362f3473881ec60c6d627a14');
+ const tab=recorded.case.tabs.find(row=>row.active),value=recorded.case.tabPaint;
+ for(const phase of ['paint','under']){
+  const bytes=Buffer.from(recorded.pngs[phase],'base64');assert.equal(bytes.length,value[phase].size);assert.equal(createHash('sha256').update(bytes).digest('hex'),value[phase].sha256);
+  const bitmap=decodePNG(bytes);assert.equal(bitmap.width,1024);assert.equal(bitmap.height,678);
+  for(const sample of Object.values(value.samples))assert.deepEqual(pixel(bitmap,sample.point.x,sample.point.y),sample[phase==='paint'?'actual':'under']);
+ }
+ assert.deepEqual(points(tab,value.viewport,1024,678),{upper:{x:160,y:12},fade:{x:160,y:28},lower:{x:160,y:32},bottom:{x:160,y:35}});
+ const row=value.samples.fade,a=41/255*((31-24.5)/15),oldError=Math.abs(row.actual[0]*row.actual[3]/255-(25*a+row.under[0]*row.under[3]/255*(1-a)));
+ assert.ok(oldError>1,'The previous fractional reverse multiplication reproduces the actual native refusal');
+ assertPixels(tab,value);
+ const outlier=clone(value);outlier.samples.fade.actual[0]+=5;assert.throws(()=>assertPixels(tab,outlier),/actual fade color/);
+ const bottom=clone(value);bottom.samples.bottom.actual[0]++;assert.throws(()=>assertPixels(tab,bottom),/exactly the unchanged transparent/);
 });
 test('65 native entry uses its successor while the65 package excludes its test modules',()=>{
  const fs=require('node:fs'),path=require('node:path'),build=require('./mouse665-build.cjs');

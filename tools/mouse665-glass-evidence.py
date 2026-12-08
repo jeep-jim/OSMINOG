@@ -101,14 +101,20 @@ def sample_points(tab, viewport, width, height):
 
 
 def paint_color(tab, scrim):
+    color = css_color(GRADIENT.fullmatch(tab['image'])[1])[:3]
     if scrim is None:
-        return tab['paintRGBA'][:3]
+        return color
     need(type(scrim) is dict and scrim.get('position') == 'fixed' and scrim.get('opacity') == 1
          and scrim.get('image') == 'none' and scrim.get('backdrop') == 'none'
          and all(scrim.get(edge) == '0px' for edge in ('top','right','bottom','left'))
          and scrim.get('background') == 'rgba(0, 0, 0, 0.5)' and scrim.get('rgba') == [0,0,0,128],
          'actual dark Settings scrim geometry/color differs')
-    return [color*(1-128/255) for color in tab['paintRGBA'][:3]]
+    shade = css_color(scrim['background'])
+    return [value*(1-shade[3]/255)+shade[i]*shade[3]/255 for i, value in enumerate(color)]
+
+
+def premultiplied_byte(channel, alpha):
+    return math.floor(channel*alpha/255+.5)
 
 
 def verify(case, directory, mode, pid, used=None):
@@ -138,6 +144,7 @@ def verify(case, directory, mode, pid, used=None):
     viewport = proof.get('viewport', {})
     need('scrim' in proof, 'actual upper compositor observation missing')
     color = paint_color(tab, proof['scrim'])
+    source = css_color(GRADIENT.fullmatch(tab['image'])[1])
     points = sample_points(tab, viewport, width, height)
     need(set(proof.get('samples', {})) == set(points), 'complete fade pixel samples required')
     paint_height = tab['bounds']['height']-tab['borderTop']-tab['borderBottom']
@@ -150,8 +157,13 @@ def verify(case, directory, mode, pid, used=None):
         need(sample.get('actual') == actual and sample.get('under') == under, 'declared samples differ from raw PNG bytes')
         y = (point['y']+.5)/(height/viewport['height'])-tab['bounds']['y']-tab['borderTop']
         factor = max(0, min(1, (end-y)/(end-start)))
-        alpha, below = tab['paintRGBA'][3]/255*factor, under[3]/255
+        alpha, below = source[3]/255*factor, under[3]/255
         out_alpha = alpha+below*(1-alpha)
-        need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(actual[i]*actual[3]/255 - (color[i]*alpha+under[i]*below*(1-alpha))) <= 1 for i in range(3)),
+        # Recover the 8-bit compositor channels from PNG's straight samples.
+        # Keep the existing one-byte limit; do not count reverse PNG rounding
+        # as extra error or replace the observed fixed pixel coordinates.
+        need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(premultiplied_byte(actual[i], actual[3]) - (color[i]*alpha+premultiplied_byte(under[i], under[3])*(1-alpha))) <= 1 for i in range(3)),
              'actual midpoint fade pixels differ: ' + key)
+        if key == 'bottom':
+            need(factor == 0 and actual == under, 'final row must exactly equal the unchanged transparent backing')
     return proof

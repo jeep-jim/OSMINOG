@@ -6,6 +6,16 @@ const {createHash}=require('node:crypto');
 const {decodePNG,pixel}=require('./mouse-660-avatar-pixels.cjs');
 const gradient=/^linear-gradient\((?:(?:180deg(?: in srgb)?|in srgb),\s*)?(.+) 50%, (.+) calc\(100% - 1px\)\)$/;
 
+function cssColor(text){
+ assert.equal(typeof text,'string');assert.ok(text.length<=256);
+ const rgb=/^rgba?\(([^()]+)\)$/.exec(text),srgb=/^color\(srgb ([^()]+)\)$/.exec(text);let values;
+ const numbers=parts=>{assert.ok(parts.every(part=>part.trim().length>0));return parts.map(Number);};
+ if(rgb){values=numbers(rgb[1].split(','));assert.ok(values.length===3||values.length===4);values=[...values.slice(0,3),(values[3]??1)*255];}
+ else{assert.ok(srgb,'Actual computed sRGB color required');const parts=srgb[1].split('/');assert.ok(parts.length===1||parts.length===2);const channels=numbers(parts[0].trim().split(/\s+/));assert.equal(channels.length,3);values=[...channels.map(n=>n*255),(parts.length===2?numbers([parts[1]])[0]:1)*255];}
+ assert.ok(values.every(n=>Number.isFinite(n)&&n>=0&&n<=255),'Bounded computed color channels required');return values;
+}
+const premultipliedByte=(channel,alpha)=>Math.round(channel*alpha/255);
+
 function observe(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');
  const rgba=color=>{if(!CSS.supports('color',color))throw Error('Invalid observed tab color');context.clearRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);return[...context.getImageData(0,0,1,1).data];};
@@ -59,30 +69,34 @@ function points(tab,viewport,width,height){
 }
 
 function paintColor(tab,scrim){
- if(scrim===null)return tab.paintRGBA.slice(0,3);
+ const match=gradient.exec(tab.image);assert.ok(match);const color=cssColor(match[1]).slice(0,3);
+ if(scrim===null)return color;
  assert.ok(scrim&&scrim.position==='fixed'&&scrim.opacity===1&&scrim.image==='none'&&scrim.backdrop==='none');
  for(const edge of ['top','right','bottom','left'])assert.equal(scrim[edge],'0px');
  assert.equal(scrim.background,'rgba(0, 0, 0, 0.5)','Only the actual dark Settings scrim is composed above these dark Glass states');
  assert.deepEqual(scrim.rgba,[0,0,0,128]);
  // The under PNG already includes the upper scrim. Tint the new tab
  // contribution by that same scrim before composing it over this baseline.
- return tab.paintRGBA.slice(0,3).map((n,i)=>n*(1-scrim.rgba[3]/255)+scrim.rgba[i]*scrim.rgba[3]/255);
+ const shade=cssColor(scrim.background);return color.map((n,i)=>n*(1-shade[3]/255)+shade[i]*shade[3]/255);
 }
 
 function assertPixels(tab,proof){
  const expectedPoints=points(tab,proof.viewport,proof.paint.width,proof.paint.height),sy=proof.paint.height/proof.viewport.height;
- const color=paintColor(tab,proof.scrim);
+ const color=paintColor(tab,proof.scrim),source=cssColor(gradient.exec(tab.image)[1]);
  assert.deepEqual(Object.keys(proof.samples).sort(),Object.keys(expectedPoints).sort());
  const height=tab.bounds.height-tab.borderTop-tab.borderBottom,start=height*.5,end=height-1;
  for(const [key,point]of Object.entries(expectedPoints)){
   const sample=proof.samples[key];assert.deepEqual(sample.point,point);
   for(const color of [sample.actual,sample.under])assert.ok(Array.isArray(color)&&color.length===4&&color.every(n=>Number.isInteger(n)&&n>=0&&n<=255));
-  const y=(point.y+.5)/sy-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=tab.paintRGBA[3]/255*factor;
+  const y=(point.y+.5)/sy-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=source[3]/255*factor;
   const underAlpha=sample.under[3]/255,outAlpha=alpha+underAlpha*(1-alpha);
   assert.ok(Math.abs(sample.actual[3]-outAlpha*255)<=1,key+' actual fade alpha differs');
-  // Compare premultiplied channels, preserving a one-byte tolerance when the
-  // shell PNG itself is translucent; unpremultiplication magnifies rounding.
-  for(let channel=0;channel<3;channel++)assert.ok(Math.abs(sample.actual[channel]*sample.actual[3]/255-(color[channel]*alpha+sample.under[channel]*underAlpha*(1-alpha)))<=1,key+' actual fade color differs');
+  // PNG stores straight channels; recover the compositor's 8-bit premultiplied
+  // samples before comparing source-over. Fractional reverse multiplication
+  // counts PNG unpremultiplication rounding a second time. Keep the same one
+  // byte limit, original coordinates and source CSS precision (not canvas RGBA).
+  for(let channel=0;channel<3;channel++)assert.ok(Math.abs(premultipliedByte(sample.actual[channel],sample.actual[3])-(color[channel]*alpha+premultipliedByte(sample.under[channel],sample.under[3])*(1-alpha)))<=1,key+' actual fade color differs');
+  if(key==='bottom'){assert.equal(factor,0);assert.deepEqual(sample.actual,sample.under,'The final row is exactly the unchanged transparent backing');}
  }
 }
 
@@ -108,4 +122,4 @@ async function capture({win,js,output,name,observation,record={}}){
  for(const [key,point]of Object.entries(samplePoints))proof.samples[key]={point,actual:actual[key],under:below[key]};
  assertPixels(tab,proof);return proof;
 }
-module.exports={observe,assertTabs,points,paintColor,assertPixels,capture};
+module.exports={observe,assertTabs,points,paintColor,assertPixels,capture,cssColor,premultipliedByte};

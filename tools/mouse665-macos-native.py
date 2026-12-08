@@ -26,6 +26,7 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['infra/mouse-services/
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + ['tools/test_mouse665_home_presentation.py',
     'desktop/mouse-665-glass-smoke.cjs', 'desktop/mouse-665-glass-tabs.cjs', 'desktop/mouse-665-glass-tabs.test.cjs',
     'desktop/mouse-665-glass-smoke.test.cjs', 'tools/test_mouse665_live_nora_evidence.py', 'tools/mouse-631-acceptance.py',
+    'tools/fixtures/mouse665-glass-quantization.json',
     'tools/mouse665-glass-evidence.py', 'tools/test_mouse665_glass_evidence.py', 'tools/mouse660-avatar-pixels.py',
     'desktop/mouse-660-avatar-pixels.cjs']))
 base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [

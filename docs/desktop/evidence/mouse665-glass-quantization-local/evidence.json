@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "baseSource": "af03b3c6a3bebbf2ea6cbc5b7a009697bea37355",
+  "localCodeCommit": "75d36ca2d9ed47c412b2dd4d5bc343a64f20d01f",
+  "nativeAcceptance": false,
+  "publicationActivated": false,
+  "historicalFailureRetained": {
+    "source": "50c75ef2f89255d0b113bad7c91be3b14a817415",
+    "run": "47986331926",
+    "attempt": "1",
+    "artifactId": 16135413586,
+    "size": 4448487,
+    "sha256": "c3d3bcb6bb741937d58e7f7332de6da4617f064c362f3473881ec60c6d627a14",
+    "failure": {
+      "name": "AssertionError",
+      "message": "fade actual fade color differs"
+    }
+  },
+  "checks": {
+    "node": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0
+    },
+    "python65Readers": {
+      "tests": 139,
+      "pass": 139,
+      "fail": 0
+    }
+  },
+  "scope": {
+    "sampling": "Original bounds, four coordinates, DPR mapping and foreground exclusions unchanged",
+    "math": "Full precision computed CSS start and scrim; round reconstructed PNG premultiplied channels once; one-byte source-over bound unchanged",
+    "transparentFinalRow": "Gradient factor zero and exact actual RGBA equals original under RGBA",
+    "productCssChanged": false,
+    "nativeMaterialGatesChanged": false,
+    "syntheticFixtures": "Independent integer 8-bit compositor encoded to straight PNG; never native acceptance"
+  },
+  "originalPixelReplay": [
+    {
+      "sample": "upper",
+      "point": {
+        "x": 160,
+        "y": 12
+      },
+      "actual": [
+        22,
+        29,
+        41,
+        186
+      ],
+      "under": [
+        22,
+        28,
+        40,
+        173
+      ],
+      "gradientFactor": 1,
+      "oldFractionalError": [
+        0.49825451749327243,
+        0.2268204536716638,
+        0.0573625528642836
+      ],
+      "integerCompositorError": [
+        0.5999993600000018,
+        0.2400096000000005,
+        0.03999359999999896
+      ],
+      "sameLimit": 1
+    },
+    {
+      "sample": "fade",
+      "point": {
+        "x": 160,
+        "y": 28
+      },
+      "actual": [
+        17,
+        24,
+        34,
+        179
+      ],
+      "under": [
+        18,
+        24,
+        34,
+        173
+      ],
+      "gradientFactor": 0.43333333333333335,
+      "oldFractionalError": [
+        1.1694286812764307,
+        0.46071972318338794,
+        0.6584923747276648
+      ],
+      "integerCompositorError": [
+        0.9013330560000004,
+        0.1786708266666679,
+        0.5946638933333332
+      ],
+      "sameLimit": 1
+    },
+    {
+      "sample": "lower",
+      "point": {
+        "x": 160,
+        "y": 32
+      },
+      "actual": [
+        17,
+        22,
+        32,
+        175
+      ],
+      "under": [
+        18,
+        22,
+        32,
+        173
+      ],
+      "gradientFactor": 0.16666666666666666,
+      "oldFractionalError": [
+        0.8877893118031519,
+        0.2582058182750231,
+        0.3463385877226699
+      ],
+      "integerCompositorError": [
+        0.3466665599999992,
+        0.48000160000000136,
+        0.6399989333333345
+      ],
+      "sameLimit": 1
+    },
+    {
+      "sample": "bottom",
+      "point": {
+        "x": 160,
+        "y": 35
+      },
+      "actual": [
+        18,
+        22,
+        32,
+        173
+      ],
+      "under": [
+        18,
+        22,
+        32,
+        173
+      ],
+      "gradientFactor": 0,
+      "oldFractionalError": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "integerCompositorError": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sameLimit": 1
+    }
+  ],
+  "sourceFileHashes": {
+    "desktop/mouse-665-glass-tabs.cjs": "bd2138a93773bdad21b35e010d5af4972f0d4ee1764144a169b74592e169693d",
+    "desktop/mouse-665-glass-tabs.test.cjs": "62fdda02747496e14e83d39085349f477c77e61c7266e315d0aaf8064ee8a872",
+    "tools/mouse665-glass-evidence.py": "8da1c69612a9431865412af8ce1726ed653f9a6ee25cceba3b1f6c14ccc22c4a",
+    "tools/test_mouse665_glass_evidence.py": "234680b41c94f75113a2af244bdf2b9ad51d8cf719a09a5cf8e4660e7918a240",
+    "tools/mouse665-macos-native.py": "7537e2a6d341992fd195ebe4749e55678b6eb8db0ef3a11cf6eb56398df21baf",
+    "tools/fixtures/mouse665-glass-quantization.json": "e86dfad230c37c69f1a31492f99f1c9e31d6c87b24fdcc07729b619d3668b74e"
+  },
+  "evidenceFileHashes": {
+    "node-contracts.log": "66d5c8ee1706b46723dff0b2113c1a2a45f2a848ba5ebe7623ad2bbc731a9085",
+    "reader-contracts.log": "8aa2e862e37d09cde5f1821f7594418deee1741a5d72328ee53028e23076e70c",
+    "source8-ui-failure.log": "afd36f4b0851e7a5fda6b2bf470d742e8260a9a8fc4518f0983efce5478dac05",
+    "source8-ui-root-readback.json": "e753dd83a9a9006500fe195b8fdb9bd415c2debe17d1be0bc4f92ab6d6b4e86e"
+  }
+}
