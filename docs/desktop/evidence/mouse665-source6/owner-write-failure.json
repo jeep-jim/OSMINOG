@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "6.0.65",
+  "mode": "write",
+  "pid": 33569,
+  "platform": "darwin",
+  "arch": "arm64",
+  "fixtureOnly": true,
+  "actualInstalled": true,
+  "physicalUserDeviceVerified": false,
+  "source": {
+    "sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+    "runId": "47980820302",
+    "attempt": "1"
+  },
+  "execution": {
+    "sha": "6de90d5c5363219bbc47a3ae526e0defa1a04847",
+    "runId": "47980820302",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134615666,
+    "sha256": "9db980866689fbe8c6b55c8f409af3ae76b4bf62c3742fdf42ec070d45b07173"
+  },
+  "installed": {
+    "executableSha256": "7fb46090d69a9fbd79c4394587d0cc0dd3b9b6f3c48724d4ad196d619623dfb3",
+    "asarSha256": "7a2941b226720ad2dbd1a3234e0efd7315993d2bf27bd71393f102b57b97ee5c",
+    "nativeAddonSha256": "7334b235a6ad692acbfe2c47721819b687316ac83458b9c5fc6e5284ec23a3a3"
+  },
+  "executable": "/Users/runner/work/_temp/mouse65-owner-1_q92sqn/Installed/Mouse Browser.app/Contents/MacOS/Mouse Browser",
+  "executableSha256": "7fb46090d69a9fbd79c4394587d0cc0dd3b9b6f3c48724d4ad196d619623dfb3",
+  "startedAt": 1796702135996,
+  "passed": false,
+  "error": {
+    "name": "AssertionError",
+    "message": "Authentication does not replace live rooms or their layout\n+ actual - expected\n... Skipped lines\n\n  {\n    active: 'desk-3',\n    items: [\n      {\n        id: 'desk-1',\n...\n        layout: {\n+         active: 'p4',\n-         active: 'p2',\n          aiId: '',\n          aiOpen: false,\n          aiPreviewRatio: 0.5,\n          aiSessions: {},\n          aiWidth: 360,\n...\n            p2: '502ef2d4-fced-4377-b55d-67ad55f5f69e',\n+           p3: '9aaaf3a6-842e-419d-8fe1-d673f2d45940',\n+           p4: '22f142db-9e0a-44b5-b6ce-852874e3dea0'\n          },\n          tabOrder: [\n            '2d1179cc-8ec6-4c71-821a-28a4ec2ce965',\n            '502ef2d4-fced-4377-b55d-67ad55f5f69e',\n            '9aaaf3a6-842e-419d-8fe1-d673f2d45940',\n"
+  }
+}

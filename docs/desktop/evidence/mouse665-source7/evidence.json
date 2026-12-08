@@ -1,0 +1,45 @@
+{
+  "source": "45eeabecee8d53d99688a0e5d354c6c6285691e4",
+  "runId": 47982313431,
+  "runAttempt": 1,
+  "wholeConclusion": "failure",
+  "acceptedPackage": false,
+  "files": {
+    "notebook-failure.log": {
+      "bytes": 2350,
+      "sha256": "02d57de60ec9242f93c2c9e1b40f79307595b3e9c46710ae4476ae19a30b3e54"
+    },
+    "notebook-summary.json": {
+      "bytes": 39677,
+      "sha256": "40e35b70af525ff8f4405640d4017235c2ff7e8cef748170ebf1ecd59c2c299c"
+    },
+    "owner-write-failure.json": {
+      "bytes": 2000,
+      "sha256": "b90564f9554fc6df203da1ba59f8572a3bb83e0db26c12b1b81b03403f9d02a3"
+    },
+    "root-readback.json": {
+      "bytes": 39611,
+      "sha256": "ec88da1cb6df57f50988df9dafd42f396445a9b31479535129a703119a505e15"
+    },
+    "run-status.json": {
+      "bytes": 9537,
+      "sha256": "65fe28284218dc265779c5647c6ff0269814c3e30019107bb7bb2dada5edb8a6"
+    },
+    "sampler-selection-failure-excerpt.json": {
+      "bytes": 14015,
+      "sha256": "2f6f3436f0e5508a595800260c731555103119d271f7639e0ccdf7dbfdedb9e7"
+    },
+    "signed64-failure.json": {
+      "bytes": 1323,
+      "sha256": "ba24e38bac4d28c98c1bc35820fd1c7fe99ed259385beca1e77395b21215b447"
+    },
+    "signed64-failure.log": {
+      "bytes": 58,
+      "sha256": "d9be98b3e9e93170ec936ec03da1aca97b075183c50b75bb70e2f77b72112d81"
+    },
+    "ui-failure.log": {
+      "bytes": 4662,
+      "sha256": "2319b8a07529aa11493d839bcb2ed6b6d4ed04b8963e7d8ac8f9f47fc3f9107f"
+    }
+  }
+}
