@@ -1,0 +1,89 @@
+{
+  "schema": "mouse65-windows-source3-diagnostic-activation/v1",
+  "observedAt": "2026-12-08T07:56:30Z",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/windows65-session-continuity",
+  "source": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+  "soleParent": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+  "tree": "98466a0104d74144a553cc9d100959863960068e",
+  "localSource": "cf600e31089c30b4764c9b9587522799068bec47",
+  "workflow": {
+    "id": 445037273,
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "gitBlob": "471432571b552d0680ae80cb0115fb7fec396d65",
+    "size": 16452,
+    "sha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254"
+  },
+  "activation": {
+    "expectedHead": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+    "force": false,
+    "returnedSuccess": true,
+    "exactRefReadback": true,
+    "actualPushRun": 48013476242,
+    "attempt": 1
+  },
+  "scope": {
+    "paths": 199,
+    "runtime": 115,
+    "evidence": 84,
+    "additions": 138,
+    "modifications": 61,
+    "deletions": 0,
+    "bytes": 3965344,
+    "fingerprintedLeavesExact": 2183,
+    "foreignLeavesUnchanged": 3187
+  },
+  "run": {
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/48013476242",
+    "jobs": [
+      {
+        "id": 147296760308,
+        "name": "Mouse65 Windows renderer and retained profile contracts",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 147296760755,
+        "name": "Mouse65 public identity and file rendezvous readiness",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147301016242,
+        "name": "Mouse65 installed Windows x64 editing tools",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 147301016311,
+        "name": "Mouse65 installed Windows x64 modern runner",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "limits": {
+    "diagnosticOnly": true,
+    "acceptedFinalSource": false,
+    "nativeBuildExecuted": false,
+    "publicationAttempted": false,
+    "acceptedMacSourceAsRealAncestorStillRequired": true,
+    "wholeFreshFinalWindowsRunRequired": true,
+    "publicationOrder": [
+      "macOS",
+      "Windows"
+    ],
+    "doNotMixRunArtifacts": true
+  },
+  "preparedReceipt": {
+    "path": "prepared-receipt.json",
+    "size": 84840,
+    "sha256": "0edc06d94834db543bbbf1d352534f1a85474811b388912eea942639e178fc99"
+  },
+  "finalScopePlan": {
+    "path": "scoped-plan.json",
+    "size": 81510,
+    "sha256": "7177c0681bca52bffa2d96aa3f935fb066082ce714e4a1df5902b90c8787bacb"
+  },
+  "note": "Prepared receipt and scope plan are unchanged pre-activation records. This separate record documents the later authorized CAS and actual full-workflow failure; their earlier false status fields are historical."
+}

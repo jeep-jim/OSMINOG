@@ -1,0 +1,17 @@
+{
+  "source": {
+    "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "runId": "48010608593",
+    "attempt": "1"
+  },
+  "reader": {
+    "path": "tools/mouse665-glass-evidence.py",
+    "bytes": 10176,
+    "sha256": "3a1e298d6d9261205a3485fd40922ba52dfde5a7c3d2029de52565bb5311285e"
+  },
+  "originalReaderRejected": true,
+  "name": "ValueError",
+  "message": "Mac65 Glass tabs: actual midpoint fade pixels differ: fade",
+  "sourceFilesUnmodified": true,
+  "nativeExecuted": false
+}

@@ -1,0 +1,617 @@
+{
+  "source": {
+    "sha": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "runId": "48010608593",
+    "attempt": "1"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.65-mac-arm64.dmg",
+    "size": 134702357,
+    "sha256": "d628bd7374fa81f36fb304d469bb1f1b7ce8b60b6f77e8dcc757b5a926334faf"
+  },
+  "failure": {
+    "name": "AssertionError",
+    "message": "fade actual fade color differs"
+  },
+  "pid": 25956,
+  "lastRecordedChecks": [
+    "legacyPaneReconciled",
+    "glassStartup",
+    "portRetirement",
+    "chromeBars",
+    "quickPanels",
+    "updaterUI",
+    "roomTabs",
+    "roomCapacity",
+    "switchesAndArchive",
+    "homeOverview",
+    "windowControls",
+    "retainedNavigation",
+    "accountAndSearch"
+  ],
+  "pending": {
+    "top": true,
+    "bottom": false,
+    "observation": {
+      "viewport": {
+        "width": 1024,
+        "height": 678
+      },
+      "tabs": [
+        {
+          "index": 0,
+          "active": true,
+          "hovered": false,
+          "background": "rgba(0, 0, 0, 0)",
+          "image": "linear-gradient(in srgb, color(srgb 0.0980392 0.129412 0.180392 / 0.16) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))",
+          "alpha": 0,
+          "opacity": 1,
+          "backgroundRGBA": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "paintRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "fadeEndRGBA": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "origin": "padding-box",
+          "borderTop": 0,
+          "borderBottom": 0,
+          "bounds": {
+            "x": 114,
+            "y": 4,
+            "width": 230,
+            "height": 32
+          },
+          "foreground": [
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 163,
+                "y": 12.5,
+                "width": 180.796875,
+                "height": 15
+              }
+            },
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 163,
+                "y": 12.5,
+                "width": 161.5,
+                "height": 15
+              }
+            },
+            {
+              "kind": "element",
+              "bounds": {
+                "x": 138,
+                "y": 12,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "active": false,
+          "hovered": false,
+          "background": "color(srgb 0.0980392 0.129412 0.180392 / 0.16)",
+          "image": "none",
+          "alpha": 0.1607843137254902,
+          "opacity": 1,
+          "backgroundRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "paintRGBA": [
+            25,
+            31,
+            44,
+            41
+          ],
+          "fadeEndRGBA": null,
+          "origin": "padding-box",
+          "borderTop": 0,
+          "borderBottom": 0,
+          "bounds": {
+            "x": 345,
+            "y": 4,
+            "width": 230,
+            "height": 32
+          },
+          "foreground": [
+            {
+              "kind": "text",
+              "bounds": {
+                "x": 394,
+                "y": 12.5,
+                "width": 172.640625,
+                "height": 15
+              }
+            },
+            {
+              "kind": "element",
+              "bounds": {
+                "x": 369,
+                "y": 12,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ]
+        }
+      ],
+      "scrim": {
+        "background": "rgba(0, 0, 0, 0.5)",
+        "rgba": [
+          0,
+          0,
+          0,
+          128
+        ],
+        "image": "none",
+        "opacity": 1,
+        "position": "fixed",
+        "top": "0px",
+        "right": "0px",
+        "bottom": "0px",
+        "left": "0px",
+        "backdrop": "none"
+      }
+    },
+    "proof": {
+      "schema": 1,
+      "source": "installed shell capturePage",
+      "pid": 25956,
+      "webContentsId": 2,
+      "viewport": {
+        "width": 1024,
+        "height": 678
+      },
+      "activeIndex": 0,
+      "scrim": {
+        "background": "rgba(0, 0, 0, 0.5)",
+        "rgba": [
+          0,
+          0,
+          0,
+          128
+        ],
+        "image": "none",
+        "opacity": 1,
+        "position": "fixed",
+        "top": "0px",
+        "right": "0px",
+        "bottom": "0px",
+        "left": "0px",
+        "backdrop": "none"
+      },
+      "samples": {
+        "upper": {
+          "point": {
+            "x": 160,
+            "y": 12
+          },
+          "actual": [
+            9,
+            12,
+            17,
+            221
+          ],
+          "under": [
+            8,
+            11,
+            15,
+            214
+          ]
+        },
+        "fade": {
+          "point": {
+            "x": 160,
+            "y": 28
+          },
+          "actual": [
+            7,
+            9,
+            14,
+            217
+          ],
+          "under": [
+            7,
+            10,
+            13,
+            214
+          ]
+        },
+        "lower": {
+          "point": {
+            "x": 160,
+            "y": 32
+          },
+          "actual": [
+            7,
+            8,
+            13,
+            215
+          ],
+          "under": [
+            7,
+            8,
+            13,
+            214
+          ]
+        },
+        "bottom": {
+          "point": {
+            "x": 160,
+            "y": 35
+          },
+          "actual": [
+            7,
+            8,
+            13,
+            214
+          ],
+          "under": [
+            7,
+            8,
+            13,
+            214
+          ]
+        }
+      },
+      "paint": {
+        "name": "write-glass-tabs-2-paint.png",
+        "size": 164564,
+        "sha256": "98d2c0bf86993c21594f9050b2b39922b4c5a8723aaa051a284c1fb024e0eb66",
+        "width": 1024,
+        "height": 678
+      },
+      "under": {
+        "name": "write-glass-tabs-2-under.png",
+        "size": 164364,
+        "sha256": "3c6179aa9fb70c19d0bcf72990ab1708ae1352e93d0cacd8addfa8db0a9ac258",
+        "width": 1024,
+        "height": 678
+      }
+    }
+  },
+  "pixelMath": [
+    {
+      "name": "upper",
+      "point": {
+        "x": 160,
+        "y": 12
+      },
+      "actual": [
+        9,
+        12,
+        17,
+        221
+      ],
+      "under": [
+        8,
+        11,
+        15,
+        214
+      ],
+      "factor": 1,
+      "alpha": 0.16,
+      "ditherByte": -0.4607843137254902,
+      "source": [
+        1.7696075231372552,
+        2.4096126431372547,
+        3.449604643137255
+      ],
+      "fractionalActual": [
+        7.8,
+        10.4,
+        14.733333333333333
+      ],
+      "fractionalUnder": [
+        6.713725490196079,
+        9.231372549019607,
+        12.588235294117647
+      ],
+      "expected": [
+        7.4091369349019605,
+        10.163965584313726,
+        14.023722290196078
+      ],
+      "currentErrors": [
+        0.39086306509803936,
+        0.2360344156862748,
+        0.7096110431372544
+      ],
+      "integerReconstructionErrors": [
+        0.3503924768627451,
+        0.03038735686274663,
+        0.6303953568627456
+      ],
+      "feasibleIntegerActual": [
+        [
+          8
+        ],
+        [
+          10
+        ],
+        [
+          15
+        ]
+      ],
+      "feasibleIntegerUnder": [
+        [
+          7
+        ],
+        [
+          9
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "fade",
+      "point": {
+        "x": 160,
+        "y": 28
+      },
+      "actual": [
+        7,
+        9,
+        14,
+        217
+      ],
+      "under": [
+        7,
+        10,
+        13,
+        214
+      ],
+      "factor": 0.43333333333333335,
+      "alpha": 0.06933333333333334,
+      "ditherByte": -0.4607843137254902,
+      "source": [
+        0.6362743711372552,
+        0.913609923137255,
+        1.3642731231372551
+      ],
+      "fractionalActual": [
+        5.956862745098039,
+        7.658823529411765,
+        11.913725490196079
+      ],
+      "fractionalUnder": [
+        5.874509803921568,
+        8.392156862745098,
+        10.909803921568628
+      ],
+      "expected": [
+        6.1034848286535945,
+        8.723910576732026,
+        11.517663972810459
+      ],
+      "currentErrors": [
+        0.14662208355555517,
+        1.0650870473202607,
+        0.3960615173856201
+      ],
+      "integerReconstructionErrors": [
+        0.220274371137255,
+        0.3589432564705888,
+        0.39839354352941037
+      ],
+      "feasibleIntegerActual": [
+        [
+          6
+        ],
+        [
+          8
+        ],
+        [
+          12
+        ]
+      ],
+      "feasibleIntegerUnder": [
+        [
+          6
+        ],
+        [
+          8
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "lower",
+      "point": {
+        "x": 160,
+        "y": 32
+      },
+      "actual": [
+        7,
+        8,
+        13,
+        215
+      ],
+      "under": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "factor": 0.16666666666666666,
+      "alpha": 0.026666666666666665,
+      "ditherByte": -0.49215686274509807,
+      "source": [
+        0.08725484862745098,
+        0.19392236862745088,
+        0.367254368627451
+      ],
+      "fractionalActual": [
+        5.901960784313726,
+        6.745098039215686,
+        10.96078431372549
+      ],
+      "fractionalUnder": [
+        5.874509803921568,
+        6.713725490196079,
+        10.909803921568628
+      ],
+      "expected": [
+        5.805111057777777,
+        6.728615179084968,
+        10.986130185620915
+      ],
+      "currentErrors": [
+        0.09684972653594848,
+        0.016482860130718535,
+        0.02534587189542492
+      ],
+      "integerReconstructionErrors": [
+        0.07274515137254944,
+        0.0072557019607844,
+        0.0739210352941182
+      ],
+      "feasibleIntegerActual": [
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          11
+        ]
+      ],
+      "feasibleIntegerUnder": [
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "bottom",
+      "point": {
+        "x": 160,
+        "y": 35
+      },
+      "actual": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "under": [
+        7,
+        8,
+        13,
+        214
+      ],
+      "factor": 0,
+      "alpha": 0.0,
+      "ditherByte": 0.13137254901960782,
+      "source": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fractionalActual": [
+        5.874509803921568,
+        6.713725490196079,
+        10.909803921568628
+      ],
+      "fractionalUnder": [
+        5.874509803921568,
+        6.713725490196079,
+        10.909803921568628
+      ],
+      "expected": [
+        5.874509803921568,
+        6.713725490196079,
+        10.909803921568628
+      ],
+      "currentErrors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "integerReconstructionErrors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "feasibleIntegerActual": [
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          11
+        ]
+      ],
+      "feasibleIntegerUnder": [
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          11
+        ]
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "desktop/mouse-665-glass-tabs.cjs",
+      "bytes": 11682,
+      "sha256": "dbc9f3d63987f3c048fb4454152df310d12b8b1a3a5376b7ef4c710c61a3362f",
+      "sourceSummarySha256": "dbc9f3d63987f3c048fb4454152df310d12b8b1a3a5376b7ef4c710c61a3362f"
+    },
+    {
+      "path": "desktop/mouse-665-glass-smoke.cjs",
+      "bytes": 19498,
+      "sha256": "6611210f92aff8abba79197acb5c9d12896bfe62850bc192d092fba8c01ff0df",
+      "sourceSummarySha256": "6611210f92aff8abba79197acb5c9d12896bfe62850bc192d092fba8c01ff0df"
+    },
+    {
+      "path": "tools/mouse665-macos-core.py",
+      "bytes": 127210,
+      "sha256": "4919d14ee04ec48af8596a1a157a0c0b423a252b141a140e8edc7e20b1008c35",
+      "sourceSummarySha256": "4919d14ee04ec48af8596a1a157a0c0b423a252b141a140e8edc7e20b1008c35"
+    }
+  ],
+  "capacity": {
+    "passed": true,
+    "originalEqualsAfter": true,
+    "allBeforeEqualsAfter": true,
+    "retainedBeforeEqualsAfter": true
+  }
+}

@@ -1,0 +1,1863 @@
+{
+  "schema": 1,
+  "purpose": "Prepared diagnostic Windows65 full source; root must perform any final CAS separately",
+  "preparedAt": "2026-12-08T07:44:34.830Z",
+  "repository": "jeep-jim/OSMINOG",
+  "commit": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+  "tree": "98466a0104d74144a553cc9d100959863960068e",
+  "parents": [
+    "efd8b966311c6f6f94964dfefa5452a12dc5f017"
+  ],
+  "localCommit": "cf600e31089c30b4764c9b9587522799068bec47",
+  "localTree": "9ca60b989f22122684598056354706fd1f022204",
+  "scopePlan": {
+    "path": "/tmp/mouse65-windows-diagnostic-final-plan-cf600e31.json",
+    "size": 81510,
+    "sha256": "7177c0681bca52bffa2d96aa3f935fb066082ce714e4a1df5902b90c8787bacb"
+  },
+  "scope": {
+    "files": 199,
+    "runtime": 115,
+    "evidence": 84,
+    "added": 138,
+    "modified": 61,
+    "deleted": 0,
+    "bytes": 3965344,
+    "fingerprintedLeavesExact": 2183,
+    "foreignLeavesUnchanged": 3187
+  },
+  "workflow": {
+    "id": 445037273,
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "sha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254",
+    "state": "active",
+    "gateChangesAfter4d54": false
+  },
+  "freshInstructions": {
+    "main": "1ea33e977c2a914053044d51f94586b30e43a6aa",
+    "exactLocalPaths": [
+      "AGENTS.md",
+      "desktop/AGENTS.md"
+    ]
+  },
+  "closingRef": {
+    "name": "refs/heads/mouse/windows65-session-continuity",
+    "sha": "efd8b966311c6f6f94964dfefa5452a12dc5f017",
+    "changedByThisPreparation": false
+  },
+  "reviews": {
+    "scope": "/root/publisher_review independently recomputed identical root tree and full 199-path overlay",
+    "layoutClock": "/root/recover_local SCOPED APPROVE; root accepted",
+    "systemMenuClock": "/root/publisher_review APPROVE; root accepted"
+  },
+  "blobs": [
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "sha": "471432571b552d0680ae80cb0115fb7fec396d65",
+      "size": 16452,
+      "sha256": "91d640654b9e9296a2ddb6f5fe9ab9a931f202ffe187019635d21f5f56be9254",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:34:31.225Z"
+    },
+    {
+      "path": "desktop/mouse-614.test.cjs",
+      "sha": "50a991ed138abe1625c8017561b390707b157059",
+      "size": 14971,
+      "sha256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:34:32.407Z"
+    },
+    {
+      "path": "desktop/mouse-632-controls-smoke.cjs",
+      "sha": "ab70b28416205593d47741cccb611556779af1cc",
+      "size": 8397,
+      "sha256": "10d3d3c266b6a836790411460fc5cda606164bd79938e0160eb5bc90a051f6c1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:34:33.684Z"
+    },
+    {
+      "path": "desktop/mouse-638-start-paint.test.cjs",
+      "sha": "6bd8738e0ea382f4aaf146dde1b0597e9dc45b71",
+      "size": 4813,
+      "sha256": "d21a77a5d7d3f57281e31cffd3cd797c360d82ef74382b4d086cca24b52607f2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:43.874Z"
+    },
+    {
+      "path": "desktop/mouse-641-layout-flow.cjs",
+      "sha": "110a874b1d2f15c736935a077c46907bcaa64138",
+      "size": 22160,
+      "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:45.394Z"
+    },
+    {
+      "path": "desktop/mouse-659-home-rooms.test.cjs",
+      "sha": "ea04ab724254d5a2d9d961d3d0de6b4c61456370",
+      "size": 24069,
+      "sha256": "8b0559ac36a3aa5cd2b7d29f1ce06a8bdbdc14fcaee6fe6563b1ee07a6db3617",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:46.644Z"
+    },
+    {
+      "path": "desktop/mouse-665-capture-preservation.test.cjs",
+      "sha": "7d9a5278ff6d82b0a284f57e9d8b191eefad2963",
+      "size": 30653,
+      "sha256": "cfd7e6072785635d8b41af192e808a42535be43596f68c59780e5526115fc425",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:47.819Z"
+    },
+    {
+      "path": "desktop/mouse-665-native-capture-priority.test.cjs",
+      "sha": "08f52817f7d16da691afc7c74f7735ce5a23572c",
+      "size": 19272,
+      "sha256": "e40be4513c017e3d92ffe3f0fd7c619a80c1e2a20e1f4c8220b0f8391787cea5",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:49.108Z"
+    },
+    {
+      "path": "desktop/mouse-665-room-capacity-smoke.cjs",
+      "sha": "e8bb7118296997d7399b01acc303676a46c8d921",
+      "size": 10389,
+      "sha256": "a8eb5708a328be4b74ba188f6b763a81ba937229aeb92944135b0574d1852bba",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:50.163Z"
+    },
+    {
+      "path": "desktop/mouse-665-room-capacity.test.cjs",
+      "sha": "4b08360aa96f97dc89ba6723ed5b892ef81b4f62",
+      "size": 17797,
+      "sha256": "65f23ff85d0facc59f15fd4790ab179f60aab6bed6892f563e5ce647f4ee7e75",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:51.439Z"
+    },
+    {
+      "path": "desktop/mouse-665-start-icons.test.cjs",
+      "sha": "13941b1417ab806458a2151bbbe90804d84ca059",
+      "size": 10722,
+      "sha256": "4e3ac4f54527fcab762e6ffe6742dbb72a0d12e4a9cab13456e09d4e306b7041",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:52.586Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-input.cjs",
+      "sha": "51dd808502212ef32fbd87b2e9c493a367480fd2",
+      "size": 5520,
+      "sha256": "15d4a9522dc626683d000faed047474b262f85c449b7a35f1569c6700c16787c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:54.212Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-input.test.cjs",
+      "sha": "558d38aaeae6421e42b50151d9dc7f0b1eb16681",
+      "size": 5793,
+      "sha256": "c2c948cd2ab393e3789f9d438180c0974ea2c13301407abfd379c07786bda542",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:55.421Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation-smoke.cjs",
+      "sha": "6fd391e8557b043e560da237a7bc326bc34ce043",
+      "size": 27897,
+      "sha256": "0bbad11c02b5b48236803b6c18b6fedd4125441aadf5797547514d0bc719353e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:56.846Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-capture-preservation.test.cjs",
+      "sha": "098e2779b71367264968c263a88fc96e24b6e12d",
+      "size": 4970,
+      "sha256": "a308888e3cb843b7c9feb455b76836b07e7e23ce9dfddf002dcfae254b6d3659",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:35:58.097Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-menu-capture-smoke.cjs",
+      "sha": "d108140237e24437eec7e8cfc3fbcf0be196856b",
+      "size": 19336,
+      "sha256": "8dee75ffd3c9a9fcaeb6a43db0e821c82468b0348a2b31fa7b05cf835e8c4de3",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:31.112Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-native-menu-capture.test.cjs",
+      "sha": "c2174e49a6fedc8d8771bbf596d1fe24c0a44f54",
+      "size": 8617,
+      "sha256": "81cca42a526fe555ee24dee30b5ebe9e73dba47b83bb6a38b950532a837ab242",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:32.413Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-notebook-smoke.cjs",
+      "sha": "ce4391c05c9b81dd6348e2f05d1b0b9d97d0b561",
+      "size": 33927,
+      "sha256": "f1d60050e7c95dda1fe573d57db912e86e88c60e62955017a06c2e5e20e3f83d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:33.713Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "sha": "d54e578d737ab02069aff2dc6e7fb7318329a8fc",
+      "size": 6958,
+      "sha256": "3d965e96c1ed5201fd2e241b44ed358ded9aac4c5f4c5192e3f62462171a35ce",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:36.591Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "sha": "5ef95efb2337ec97ec49a8bfec6ae9448a434f05",
+      "size": 16965,
+      "sha256": "89b3fe9e8c89a23d9271205bfd16d59d38bbd7bf112273efe82fee03aaf9268a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:37.881Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-634-focused-chrome-smoke.cjs",
+      "sha": "42954ac8d0e1b48191fb39cbcf490aaa6b8f1aa7",
+      "size": 20623,
+      "sha256": "26419b8dd907a0ca844080167d00a69e0da11d61fbfa189be8c5fb1957b0c653",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:39.178Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "sha": "24f978edc9c96d6fee3632a2add67ca72b5a49a5",
+      "size": 37600,
+      "sha256": "f2d4a8449e0acfd55b07ad207751fff17aab21d635f80413e7d84471d357484e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:40.375Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-palette.test.cjs",
+      "sha": "dc10f93f3cd29f341d1c0e25c1a671f02531458b",
+      "size": 16186,
+      "sha256": "09a7326fbb810f0ddb6e0538ca25d3dbcf4a0249d050c000471d371932b0e026",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:41.752Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-room-route.cjs",
+      "sha": "f91adcc2491b49770864218aab24dd8520c7e8da",
+      "size": 8465,
+      "sha256": "fad61e6471c0d974f915429d4c4713d19ee2f9f3649da860a904cc20595c7052",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:42.902Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity-smoke.cjs",
+      "sha": "85c172d5470bad0a1c4e63da8c2f1028aff1161d",
+      "size": 18785,
+      "sha256": "dcf26c740146b6a660e5c328715354884e1b2da981cb6c2f7179ca377b1537e2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:44.090Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "sha": "33f9669820cbeb6affdcbacf31ee6f4857e7fe77",
+      "size": 9900,
+      "sha256": "1e46f1490f31c3bfdf2a780b4a731f67ebcb3585347b64084e6e1fe216bcbc7b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:46.527Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "sha": "d4c2360f3899547b9afdaf3790282796e5465c50",
+      "size": 16892,
+      "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:47.793Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-workspace-restore-smoke.cjs",
+      "sha": "11ba8e2e93346a50fcc180d2e39eb9f92cef0948",
+      "size": 42501,
+      "sha256": "9156f9f5f99c0fc42f5154904023af3023d15be88b3e41a43199aa097e2e264f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:49.139Z"
+    },
+    {
+      "path": "desktop/mouse-665-windows-workspace-restore-smoke.test.cjs",
+      "sha": "8006dc89578d51b71a87f41d1947e7fd09b64d1a",
+      "size": 16389,
+      "sha256": "bcc1dda6fffdaf9dfcd115a696d01138398a09827a4dd98bbeed185393b85f28",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:50.388Z"
+    },
+    {
+      "path": "desktop/mouse-665-workspace-restore.cjs",
+      "sha": "389cd7eb03dd92c2e2bc093dfee4e22af76e1cae",
+      "size": 5988,
+      "sha256": "641faacf05902902df564a1d09b063bb850842e542fe7020514401f29bd2b030",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:51.656Z"
+    },
+    {
+      "path": "desktop/mouse-665-workspace-restore.test.cjs",
+      "sha": "5a858e5dda75ea8c95fd792c55ed77152353729c",
+      "size": 24831,
+      "sha256": "0dd3115e79871074b2b50ab67f6ab43ad86a14d900993a673916f3043e0f4542",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:52.927Z"
+    },
+    {
+      "path": "desktop/mouse-account-ui.test.cjs",
+      "sha": "ee0152f712c4b3d1c7089d783a66a96308a869ab",
+      "size": 20864,
+      "sha256": "3adbb962692b446100cfdda03a3d6b0f276ef7ae8c9fdefdb6ec00c1a6f36f3f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:54.098Z"
+    },
+    {
+      "path": "desktop/mouse-browsing.cjs",
+      "sha": "5d98e2d51b1cc4165f80dad18b2dc5018495d538",
+      "size": 10781,
+      "sha256": "140731f293e53d637b1588ec46c1282231ba44b8e0d0f1b5a6c43dc279aa09e9",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:36:55.312Z"
+    },
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "sha": "6eb0444218ec0fa56b5d29d15672d0a11610db7a",
+      "size": 17640,
+      "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:14.913Z"
+    },
+    {
+      "path": "desktop/mouse-global-capture.test.cjs",
+      "sha": "c91bec21ce23fee1b34689486038f554c54af844",
+      "size": 4545,
+      "sha256": "6b5ce3278cc3fc6e89492cd9bdbc0a193282a96f69b5a0867668b064c5f14eae",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:16.334Z"
+    },
+    {
+      "path": "desktop/mouse-input-correction.test.cjs",
+      "sha": "73eee662cf61faf38047d5f1b13489386a639743",
+      "size": 50858,
+      "sha256": "ceebe93df1ddec5a0c003b33d80cd3126d8e00651a8c8b7ca138ac69f7ff8965",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:17.900Z"
+    },
+    {
+      "path": "desktop/mouse-library-icons.cjs",
+      "sha": "c12114a68fdf2af5127c78341128f0e111847477",
+      "size": 5917,
+      "sha256": "b3b295a7858ed9d8e9ac81e6b39231928d6c42386cd476eeb0084de4b180ff17",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:19.155Z"
+    },
+    {
+      "path": "desktop/mouse-lifecycle.cjs",
+      "sha": "884eb6db889a4807bb6a64f1ee1d703172d3cc0b",
+      "size": 2213,
+      "sha256": "fb9a204e12caba07bcbb3a4fc381225dc90f9e5a97167ba718c6cff679466c74",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:20.447Z"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "sha": "1ac028001817d92e64de98d6076507fe2b8c4880",
+      "size": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:21.982Z"
+    },
+    {
+      "path": "desktop/mouse-native-build.cjs",
+      "sha": "bd3160f64898007e3767e6c50b2e9dc7b3899922",
+      "size": 5471,
+      "sha256": "df20a51a92d70b1d085a137d43ef0017ce48515adc9c5035e9238799b1621954",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:23.488Z"
+    },
+    {
+      "path": "desktop/mouse-native-menu.mm",
+      "sha": "0373aca50424d641f9278d1ff52292a7aeae424b",
+      "size": 70485,
+      "sha256": "82183debfcdd22899d1ae6888fac24ac4dfcd25c03a890feae5715c0a6a6f3e7",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:25.000Z"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "sha": "262a58d5e50a1cdeb7241a1f062b434615b64767",
+      "size": 12850,
+      "sha256": "0a048866e3598382ed3ed9b902c986caf0ad927f86ae7ccc3800d5f77a1b0ff7",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:26.354Z"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-policy.h",
+      "sha": "01a37cdac0b3e97d6e782e506185e6bed0806ac2",
+      "size": 2184,
+      "sha256": "0cfb07127452d2899ca215d4d6f1fd2539710a70c86635e164ca72a4cd446196",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:27.477Z"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows-policy.h",
+      "sha": "e5389842f72c11f4074e7f35fa04ba63eb736aaa",
+      "size": 4499,
+      "sha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:28.714Z"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "sha": "56ccd007546674829e941f7e87f6f1a4f953ee62",
+      "size": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:29.941Z"
+    },
+    {
+      "path": "desktop/mouse-native/desktop-wheel-napi.h",
+      "sha": "a83c30bf71278124217cdc850435057b9069e551",
+      "size": 5976,
+      "sha256": "89acfc38d9432b0d7c4f9e84971ea9c079ddb7513dfe534a411d462b93f88cd6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:31.191Z"
+    },
+    {
+      "path": "desktop/mouse-native/native-win/binding.gyp",
+      "sha": "74c7ec90d4b39f332a1c679f25b1582ea2a92904",
+      "size": 719,
+      "sha256": "af0ef4d3e100093ce9f45ae17df3f8377b6521e81f291c3d4d96d579c76d108c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:32.689Z"
+    },
+    {
+      "path": "desktop/mouse-native/platform-windows.cc",
+      "sha": "804249210416fe776b0b89867eca03bde9a03d67",
+      "size": 13649,
+      "sha256": "330987713fae0c0dee1dbff8c59dda2aa38c77ac7802570bd562938b880107ce",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:33.978Z"
+    },
+    {
+      "path": "desktop/mouse-native/test-escape-observer.h",
+      "sha": "a0c677644b626d24afefc935317172999b5e9c9f",
+      "size": 5764,
+      "sha256": "f16a314f7a162b3d8406cbfef26972db9edc9745089b02af52da94444dc868b1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:35.177Z"
+    },
+    {
+      "path": "desktop/mouse-preload.cjs",
+      "sha": "23730675cf0b902c8ad5423cb5738ea77d65d402",
+      "size": 6807,
+      "sha256": "7d293a018b19d1d7d158bd47f5d2ba684ee887ea4932e1ab351ed33be6c3fe79",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:36.320Z"
+    },
+    {
+      "path": "desktop/mouse-profile-context.cjs",
+      "sha": "27b57ac36482d396f2e0fffb3b3b8622870715c4",
+      "size": 30210,
+      "sha256": "8b153401692d64e6825c3e004f10af0afc2a64d675b7e1cda701383c0524638b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:37.830Z"
+    },
+    {
+      "path": "desktop/mouse-profile-context.test.cjs",
+      "sha": "d3ff2633b6d8fe3e70b69b507fe2e0e49da1a188",
+      "size": 31754,
+      "sha256": "c766e8681edba335fe146d1a3c1b7f1b0a906755ca981af188a84fad4eb6529d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:41.735Z"
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "sha": "53210fdef0d46de76e3fb3dff0fc6f4e3bb8b893",
+      "size": 35933,
+      "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:43.021Z"
+    },
+    {
+      "path": "desktop/mouse-shell.cjs",
+      "sha": "1d2224781aedb7ee5b852a7b7a41f74e2d189e6f",
+      "size": 11551,
+      "sha256": "e8a4bd1be51673be5834dad1d55ddde6a17934f4f6444f8417d238080ea6d500",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:44.115Z"
+    },
+    {
+      "path": "desktop/mouse-start.cjs",
+      "sha": "45282c2d9ca738594f48bb06f044c1831d319d8f",
+      "size": 8758,
+      "sha256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:45.281Z"
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.cjs",
+      "sha": "a3c325a5d624b57cf1d5414be81e25a6a84565d2",
+      "size": 3368,
+      "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:46.423Z"
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.test.cjs",
+      "sha": "b89b607cc9e51db8ef2717547aaaa9db27413414",
+      "size": 13890,
+      "sha256": "bc07ca742a28e42a7f5a3832e58ce604731212ba2167e05fa2e4e8dbf00ab1a6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:47.727Z"
+    },
+    {
+      "path": "desktop/mouse/account-ui.js",
+      "sha": "06d97ab1374c70eb0fab86892cc1a5812fc31b7b",
+      "size": 31393,
+      "sha256": "1d010f81691755468d95dba62a8da5b4e35a2581292cad07db69652f9575cccc",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:49.058Z"
+    },
+    {
+      "path": "desktop/mouse/address-tools.js",
+      "sha": "498afaf499acd45deff496d283224730d182621e",
+      "size": 11432,
+      "sha256": "9c367711a5fb737e56a60f32c4cd89935cd67153b89aa6b6f4f77de670d28c79",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:50.197Z"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "sha": "b70281b2f5e76cb3d8f557d9c0c03e2399ef2404",
+      "size": 83701,
+      "sha256": "4024d07baee53ed1c7c35c91e6907baf66bb3be73be9582fca7727a386bf421c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:51.869Z"
+    },
+    {
+      "path": "desktop/mouse/browsing.js",
+      "sha": "606883f2d8ccd1b01f22b2a66b8c5fd4022e4799",
+      "size": 31114,
+      "sha256": "82fd71b7b184264f0d64b87018816cfc74fee480006aecd2009c2367dca0b012",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:53.139Z"
+    },
+    {
+      "path": "desktop/mouse/capture-priority.js",
+      "sha": "e5290edc83570e7f9840d7c4a8ed196c9b74a5db",
+      "size": 7248,
+      "sha256": "c3f76fb845fa8bb3f17f39a7a9b99c2dbcdbdddb75712d28d9a2562f170544b7",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:54.339Z"
+    },
+    {
+      "path": "desktop/mouse/capture.js",
+      "sha": "a8594dac259b885ae62cd50d45b8adb7a6ba80a6",
+      "size": 33184,
+      "sha256": "a1d4bf5a99e9be03abea65448675a1e429981c64caa666d877ae2b270003e044",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:55.555Z"
+    },
+    {
+      "path": "desktop/mouse/index.html",
+      "sha": "17b142cba5516b1a2cbaeee7d7f7df8fd25c7887",
+      "size": 28604,
+      "sha256": "929afc78d9d09ee9d38a7bd66cf642c0cf331399b1938bb00dce1639ea92d32d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:56.830Z"
+    },
+    {
+      "path": "desktop/mouse/input-correction.js",
+      "sha": "d6edec88224bc857648b6ab5b2c3ea11d84c3ab2",
+      "size": 30808,
+      "sha256": "c4da039a5ecef63294c185898f45ae10a483dd8db5d6a7037635f392daadf581",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:58.779Z"
+    },
+    {
+      "path": "desktop/mouse/input-language-ui.js",
+      "sha": "b69932d1af3dd655c0fbaf96c8160902b72bb31d",
+      "size": 13379,
+      "sha256": "9929b412674e0002e4926689ff379071a46064853afd2d629bd6c3058a7013ed",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:37:59.895Z"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "sha": "5235a6824464427e07f428857a504a8a209cc672",
+      "size": 24673,
+      "sha256": "22cc5d61e32d67917aedaf1622c460e6210813c7d7a10c9ee50f7b6fefce1502",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:01.123Z"
+    },
+    {
+      "path": "desktop/mouse/room-tabs.js",
+      "sha": "3c928872dfa726e11e8ad00bb39a04ca3279ca19",
+      "size": 17786,
+      "sha256": "a022213909c59f6d730ce22b0e4d18467c9084461b48d99aff04209bd72a9bd0",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:02.527Z"
+    },
+    {
+      "path": "desktop/mouse/search-providers/NOTICE.txt",
+      "sha": "9c73f387c392273ccfad3b6ca618201aef814e12",
+      "size": 934,
+      "sha256": "b5166af5dd8fdbd2a636edeab208a47cea86647987754234d34289e01241123d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:03.930Z"
+    },
+    {
+      "path": "desktop/mouse/search-providers/google.svg",
+      "sha": "5afab8ab148187c3e029be00ad189e2ad7d7602d",
+      "size": 719,
+      "sha256": "464a5288d142c9057137bd889d36406b2f6f572d1d22ca52b0519652dc09db0a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:29.936Z"
+    },
+    {
+      "path": "desktop/mouse/settings-panel.js",
+      "sha": "17367c05271bb7a0f0a5d94de37620ff10003fbf",
+      "size": 49684,
+      "sha256": "c8cf335608cb78d94c64f8ab5fdee90327fe09e9f3357a4be3be57763677323e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:31.224Z"
+    },
+    {
+      "path": "desktop/mouse/start-icons.js",
+      "sha": "8e30b6dfc1258741531d7efeb5be2d1f753a1e7c",
+      "size": 4012,
+      "sha256": "d003df71519904a05903ed91ccc0cc855eaa310d365f8b97aeaa259fb5be27d1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:32.373Z"
+    },
+    {
+      "path": "desktop/mouse/start.css",
+      "sha": "bfdfe68bf19e15d1ffa0deb090fe89bf7f9f0cdd",
+      "size": 14578,
+      "sha256": "0112468a118a4fac407348fcafe5aa8518fc9871576d5cb33dda458e19b43d63",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:33.398Z"
+    },
+    {
+      "path": "desktop/mouse/start.js",
+      "sha": "1bc99d16e258ee7662edcd396199a6ac3e02d629",
+      "size": 19402,
+      "sha256": "f2ef27ad994d1f51ca0a13d83614d9c7a6f47e6007492a9e9847e594dacad618",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:34.500Z"
+    },
+    {
+      "path": "desktop/mouse665-windows-build.cjs",
+      "sha": "3f2334e63888a3b11ac9f9153c4965df8d48d40d",
+      "size": 537,
+      "sha256": "b104e98f266c0c2ba78be130768c07e83eba610a879476387e09ea825e70a761",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:35.677Z"
+    },
+    {
+      "path": "desktop/mouse665-windows-build.test.cjs",
+      "sha": "6053f3591fd062102f9cd20b3ec905eefd4c5270",
+      "size": 2257,
+      "sha256": "92c9c141e1ce18c05a2257bf283e858bf65e4f3c9647042f15c66b615d417d56",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:36.757Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/README.md",
+      "sha": "a10ab9a9628f6c3e2c3096f0965ca88b762e9c98",
+      "size": 3054,
+      "sha256": "944bc807b8260a40b67887ab7de6da07daaba8410046f8f8531538f8b978e1c1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:37.931Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/artifacts.json",
+      "sha": "e1e2546d3bb7c40d381ab1e6a2e4b49deff74f39",
+      "size": 2526,
+      "sha256": "6368222b1107ae14cd358f5749d624ae221d7d983c94c3b4321c6ca09c40bea2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:39.233Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/dispatch-node.log",
+      "sha": "eb19f7b0769c3771c078ec67a0cc255ee0855a93",
+      "size": 6006,
+      "sha256": "d6b926de642d5333359d695167829a24ce5f4fc3e72ff8b0b37f345eef12d38b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:40.614Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/dispatch-reader.log",
+      "sha": "0b24df9d8b44df5e6aa8661b5976c6a63429735d",
+      "size": 2282,
+      "sha256": "92cc25fea55459f57c0bebe59dd0ea4ba20515c8617c44a13b4f81eef74ca196",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:41.908Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/jobs.json",
+      "sha": "32be2b9cbf0d95405209def5d0087c9e784172e5",
+      "size": 7666,
+      "sha256": "d4c0f960c05c444d75930ed5f8a4d707927697a5b45f2117c22793c7eb096f88",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:43.218Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/layout-flow-original.cjs",
+      "sha": "66328f47bbb9306fedcffd8eea7c2263d6288445",
+      "size": 21637,
+      "sha256": "89b3ec1a6c681c78b936fe0b1f971dda67208260f1b3e4194e4df41360bf9ac2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:44.400Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/mouse-641-workspace-write.log",
+      "sha": "7d9ab5c9f05ef7f2db1cbf2092efb2a5d26f7ee8",
+      "size": 4840,
+      "sha256": "0dc57a59367c86e5dedc9e22348d549ccec732dc05fdf07946009f8c7bbd9d2c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:45.762Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/mouse-641-workspace.json",
+      "sha": "9c61bfb3815acd3cb90bde56b19a6053a6a2fa9a",
+      "size": 88655,
+      "sha256": "c2c359fe7bf464206e7c9e94b3b83f3a0c92a741d8e76ae7ddac9d1483aaff49",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:47.372Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/native-summary.json",
+      "sha": "9f606ea661f88bba8fc484f74783baa8564ec73f",
+      "size": 313468,
+      "sha256": "73af636629bb52a62291e5703f8b1d6780eabd8ad1dafffed0f1f163220e47c8",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:50.270Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/primary-job.log",
+      "sha": "3a690d789dc0315d09b8df8b7e8a8403752504ca",
+      "size": 110243,
+      "sha256": "019db2ba81ab46daa3ec926b4f725ad052d2ff481564aa0bdf78623f1cf5241a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:52.262Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/root-readback.json",
+      "sha": "71c03fe78d115c8a572f96071b06a65c2842d477",
+      "size": 66670,
+      "sha256": "82ec9bd06db904f6b32f37815c381ea9d0000ac707d787ffbc88473ee1a79eb2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:38:53.832Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/validation.json",
+      "sha": "32d8a0f70cf8da1df5e7f688e0f1ec31f17bc7d5",
+      "size": 3151,
+      "sha256": "be8e72d671819e4a759c5a02195436c5cf15a189e690e819de1e886f2278253a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:01.323Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/whole-run.json",
+      "sha": "50a853aa65401e27d4bff05cf8bb975efc20a23a",
+      "size": 12148,
+      "sha256": "1ffa649404971b4906948b675b2807f1ec02c7dc6eb4a4560b7e49aa295e69c3",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:02.424Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source2-failure/zip-integrity.json",
+      "sha": "1ebe79881d43f7aa5b8be8e65cbfa1336e1b4fa2",
+      "size": 71238,
+      "sha256": "6b73ffbe8e79f3860a164122a06422fe0cd672e5cbc79599cd40affa4160a786",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:04.128Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/README.md",
+      "sha": "f3d8ba57d0c01b09720b4f40a983e2cb9aac0634",
+      "size": 11236,
+      "sha256": "41549310fb526047d33372b450278f5ed044f9609b5d04081ea2283fe5eac994",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:05.356Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/capture-alias-old-reader-negative.json",
+      "sha": "9f85c6367e0c30cb71c0a220d5d02bc5a80888a7",
+      "size": 373,
+      "sha256": "84c737713cbe4e511c77497335f35d5f2f9626e183f946c3a20e099c95e3cc70",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:06.627Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/capture-alias-old-reader-negative.log",
+      "sha": "26baf899efceef51920f7ac033138a941ad77792",
+      "size": 24214,
+      "sha256": "abd12d969e758d2cd9eee850cb763b1ec8152e3b579db90b3d699c4e4b084362",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:07.745Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/capture-alias-readback.json",
+      "sha": "1979a7ed9ed7675e5b46e11c9744a156c44d2af7",
+      "size": 771,
+      "sha256": "23dcdacd9c5d75ac6da886c899e7726d2a788e7a2e05fa2558e9cd835ae9172b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:08.959Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/clock-followup.json",
+      "sha": "2f9b2983d4dd64932d9cb81cc240188794fc37b4",
+      "size": 20749,
+      "sha256": "cc7e5637ce6d186bab9cc317e7f3fc90b60ff2fc7f5c9bcec291fe7e5de30935",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:10.089Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/clock-followup.log",
+      "sha": "5a7bed248cb4c78cf17ccef6ca15b6f2538bff43",
+      "size": 5065,
+      "sha256": "335fa62d37e662638a3bd44c3cb4858bd5a2b0cc260cb20dd2364a6c4cc42154",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:11.715Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/final-manifest.json",
+      "sha": "adf26a662056bddf8572257fe6d5891b2f0db594",
+      "size": 30233,
+      "sha256": "2b7706b8ae9e055ad24d26d318b2118bf29e69cd0d3d0b603b6da0fa21aa5377",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:12.800Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-adaptations.json",
+      "sha": "b47068877f9c0cd1184c0b0caefdd435ff4cdc1c",
+      "size": 3205,
+      "sha256": "e0cf751ea40ea6178416ae78b8bcb1f79475ce8f12d7a10b7dd37e2e4e4ff7e5",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:14.187Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-async-capture-rejection.patch",
+      "sha": "18949b771a78d577751b05dbc0f10cfb7bc540bc",
+      "size": 3155,
+      "sha256": "f79c14a1bd1f2a4e5e5baf129809aa6284b7617cd5fbe896cf39c638d6317e7b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:15.891Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-consent-menu-boundary.patch",
+      "sha": "1a991ded09a2262f822d380f1a38edd13cd4192b",
+      "size": 6118,
+      "sha256": "6b194bd13f56d6a592d0cbddab6e067029f940eadc00f4ffde4bd6e129b8850d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:16.951Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-last-followups.json",
+      "sha": "8c9a83c00e6fbbb26eddabb34db1bd5aa15aafd7",
+      "size": 764,
+      "sha256": "a8ada5cf2118f7f982ab35694de70f43581b42576e63b3e550b01d74084ce8b6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:18.150Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mac14-shared-hints.patch",
+      "sha": "7a7dcd8ab14f38f811e8a38af812a5d14ae748cf",
+      "size": 12371,
+      "sha256": "3febaddc95088e0b414f555073587c02d3f744f99d0dc185ff0eadbf89774fd6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:19.409Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-fix.patch",
+      "sha": "4901c4bdbf6fdc7be3a5830f704ed19abc9fb24e",
+      "size": 10313,
+      "sha256": "0939b388df7b911b1ef33ce9abd3ae38427d3cb6249625865bb11e6cba963435",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:20.585Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-guard-with-old-modal-catch-negative.log",
+      "sha": "537e6c3d9c8ffcd5e465bb4838de47fb793655b4",
+      "size": 2733,
+      "sha256": "8dff5827fc1973910b8b4c504d749c16fe24d3f5eb6488ad46bba537c3b015d3",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:21.703Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-negative-controls.json",
+      "sha": "ecc12659e000242ceafda648544d2209f01153e9",
+      "size": 928,
+      "sha256": "70127ba9d35cf57b83b8ceb7b400635e9230b27712283027341a5ce3161e590d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:24.209Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-original-negative.log",
+      "sha": "a343b59f6a2ec4d57b121cdb4dd834f24ed86cc1",
+      "size": 2838,
+      "sha256": "1f7b2a617e1cf60984f5c84312174a80665b8e872f430aca664695a5855b38eb",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:37.867Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-positive.log",
+      "sha": "6c3cdd74e8d7b164b9f485210003b1e6a3417959",
+      "size": 2502,
+      "sha256": "a5cd1e52aa3991aa7fd57adc2fbd22a99b2bc3f716fddacc4ccdd234ecf7bb8b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:39.024Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/menu-lifetime-receipt.json",
+      "sha": "707eabbf5f25935923daae26f32d5db196c5360a",
+      "size": 2279,
+      "sha256": "bbb3d5c0a04a8d82f065dee8c24d57c9725d1a4e1bb42646774f4f31187f8738",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:40.229Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-canonical-desktop-token-delta.json",
+      "sha": "98cf53b31238d4b87d7731abb5469df987bba0c6",
+      "size": 9955,
+      "sha256": "9091a56170afba9b0110ede26bafe7a413f654a4b6eee041019847e30f53c99a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:41.361Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-systemmenu-input-review.log",
+      "sha": "d1810e8cc752b2d3bf1be0748a5d84228442e2d6",
+      "size": 1990,
+      "sha256": "f72863f6e2920a4d31c02de66e9a3c140e31987d8a55723199880bb372fd4c97",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:42.563Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-systemmenu-input-review.py",
+      "sha": "adcfefa64824f17e3c525c9b56d8d7de9a60c6d1",
+      "size": 4269,
+      "sha256": "2960c949483902fa52af3c151423ae386134ec57fe83bcb9eb00bf56c5eb6047",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:43.770Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-c378-integration.json",
+      "sha": "264114a639bba886d5a6616bb69e6c10e5a703e0",
+      "size": 1614,
+      "sha256": "b3fb16e74d3b13f4fba59c6adb27def2d3c37a3c4140b72981afc346e1097370",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:45.035Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-mac-main-closure.json",
+      "sha": "8c0b28d47b5fc605e6241b2210bdd17b1c30715a",
+      "size": 414,
+      "sha256": "89fc924f4a530c7f9f48e7f725881c8389a4f7780457502bed0586fbdbfa0e04",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:46.234Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-capture-consent-node.log",
+      "sha": "9dfc2f61778cb0552921a790b00edcb73c3b6123",
+      "size": 3604,
+      "sha256": "af2f7ff45d7be6dbf2e460ef6ee16b8639709d05c47be0e628d7435407281157",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:47.629Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-capture-reader-expanded.log",
+      "sha": "6399c70cd6dc49df1a4a97199405fa9f9e561a6a",
+      "size": 2236,
+      "sha256": "8d74303723297c2534ea4885a5a2e6c473378cc4fa016e38f84baee5eff54b60",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:49.197Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-capture-reader-integration.log",
+      "sha": "c29ff05ac90a5fcaf3e65965948dd8916264b89c",
+      "size": 1849,
+      "sha256": "ed05fb21767b3874c33f22be990fedc6e3e1f481ccd198b5a511d8e4ffa68f8c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:50.548Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-node-command.json",
+      "sha": "7185ac83434225f6d06b856ed20d26d2c14ffcdb",
+      "size": 2795,
+      "sha256": "c448ed2d69691f6b174e3c3939457bdefa57c49c0a111cf51a7c588938a149b4",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:51.691Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-node.log",
+      "sha": "838ea1764f86903f03a42749a18e17ee4eb3bbae",
+      "size": 102057,
+      "sha256": "edc03fcd61e1e806c1ef5b4f59ce86189b1f494ab36051d2eef44a010cdaaeaf",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:53.795Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-python-commands.json",
+      "sha": "de33e750ba2d617b304d552ef47ea742d9929970",
+      "size": 589,
+      "sha256": "ddbe703983d1cd115b7354ddc21c01fe9fb2ab0c84ead3ba9b835263b877d76d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:54.937Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final-readers.log",
+      "sha": "4fa6cba6676e74b8cce532702ae75c4da3b9e2d4",
+      "size": 136314,
+      "sha256": "eafbbd8ee0040f968969363d56d6e081372691619184c8fd051875bb094e3348",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:56.909Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-capture-reader.log",
+      "sha": "6a5c87a102b8009a60ba26ba590a3e87f1c1f9d3",
+      "size": 1873,
+      "sha256": "079a6350e3e89825b07998f364c0a9f8d11ad532f0f2e37468b860439904352b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:58.163Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-entrypoints.log",
+      "sha": "2d6089b8ffcd1414ccf1bbd3a46ff8eb27d8543c",
+      "size": 1983,
+      "sha256": "d6aff61cd4445839b4998d69e952db5afd3876e8c7341a93eb6f360a22977d52",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:39:59.656Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-node-command.json",
+      "sha": "876e929587939328a134b8878a5de07b1e9202cf",
+      "size": 2935,
+      "sha256": "fd91ee2a7c1b8056016efc8b2e817cda6e433997166dd1ec10035b00e509e343",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:00.989Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-node.log",
+      "sha": "3b2565ec01f1027a0948c784ebf2db3b0537d910",
+      "size": 99599,
+      "sha256": "5ae747aa73a1483472f8fd0585d02352fce4364aa5adbd855863a3e3b94526a3",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:10.045Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-public-probe.log",
+      "sha": "51a5a1792b77ed559247aa06d30fe90e890503e1",
+      "size": 576,
+      "sha256": "4da77ac2e377504539c27933d750c2692bf5788d02ef392263e39c04bf3056d4",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:11.309Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-python-commands.json",
+      "sha": "291725f5653be3610861e48c40b3e3467e5d1e5e",
+      "size": 3849,
+      "sha256": "c70f705e8b08dcf705d3e65a75d1c7b6d08478bb7b918da5053a3da315c33172",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:12.506Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-readers.log",
+      "sha": "c75a5c43ac55cfddbb61f1adc69de161b11a6967",
+      "size": 68775,
+      "sha256": "55f6e9850a7b3167de03428390cd9bacb0bf2b308446bb3e243644d624c7868b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:14.267Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final2-retained-renderer.log",
+      "sha": "b330f554f6b5cc9aa5428686775179b115e8c329",
+      "size": 2619,
+      "sha256": "82703ed6f0cb469af1aa5160d3e6746b078d25ad6b13e571af4b164863ffc951",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:15.423Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-capture-reader.log",
+      "sha": "a569268564e769dd332989266dea87cf29e85902",
+      "size": 1873,
+      "sha256": "f489ae182e02463b66cbe1c1fde675e18c1510573a12fcb226472ade0495367e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:16.614Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-entrypoints.log",
+      "sha": "3350142ece3d6c84491699901486e5dd9a017d73",
+      "size": 1983,
+      "sha256": "db3f4b65c6b9a8e1d9e03e8066d9ff911ee031ce5cb79009b1d8bfff3111b0b1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:17.937Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-node-command.json",
+      "sha": "2bafa3b7b73da9d9f9a1b467a6f891f2f32a3e98",
+      "size": 3065,
+      "sha256": "19bf5e620e0f919e8dc27304479556ce23e71ff0d4606018d1df62fe6c96ace0",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:19.244Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-node.log",
+      "sha": "941843662bd70ee208b80869dbf0a6266d10503a",
+      "size": 100912,
+      "sha256": "132d79ff222e1cbd346b00f906342ff41d10a048a1b597970aa0f10c1441b413",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:21.188Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-public-probe.log",
+      "sha": "5669db944cf579eeed5a85ad0cd46b4d5a5a886c",
+      "size": 1943,
+      "sha256": "7c3215cacd1f88a508c522ac9fcc2082170a0f9a7092b7346e6a4703584459a8",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:22.334Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-python-commands.json",
+      "sha": "9d3a26eaf5572c5ae6ce44fcea6ca6edab1ef3c8",
+      "size": 3850,
+      "sha256": "c8a4efcfa71e65c740da64e06c31edfe24e51659eb06217c28ac8b937d6fd82a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:23.524Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-readers.log",
+      "sha": "3bb7b16a36103b1ea8b4bffa440b17fb1b6e804e",
+      "size": 68989,
+      "sha256": "5faa2f69d4e224026a46b011f9bba5587efe764720a75015bf48690400e4427c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:25.777Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-final3-retained-renderer.log",
+      "sha": "b0c7ef62c58bf5e75fe8373b29a77e4cb7a2ce4e",
+      "size": 2619,
+      "sha256": "d142f85719452724ee18f6107a10703d8f644c40e58e215fa566f891a9a2b52f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:27.055Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-input-driver.log",
+      "sha": "5a4a345de7b95f29f8f2ceec11e025a94f029d13",
+      "size": 947,
+      "sha256": "71791074f7594ded6f9efd9d52fdf78e4cd3555dcdfca695d65deba7c3065473",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:28.170Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-last-followup-commands.json",
+      "sha": "94d572a9fdbd3d6093d20b47765ad534d98c1157",
+      "size": 1165,
+      "sha256": "24d651a37539c42a19ca5e552669c64244aabc398fe53e2260804242e08b324a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:29.440Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-native-closure.log",
+      "sha": "5008a945393e18ada22456134a8c6c43d1206ba9",
+      "size": 1333,
+      "sha256": "fb8d40d24039b08ec795c358f55c7d0c779f485c5ed05f5d5716a1cc0f42709c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:30.447Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-node-command.json",
+      "sha": "535061b160ff985001f38b9b6bbf511dd45f507d",
+      "size": 2462,
+      "sha256": "05e5465f7da57f9ff168770eb889d3bb8f73f08558e8a914014f0e5a26698563",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:31.702Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-node.log",
+      "sha": "ea0e7d323aca57bc1ee9d49eaa1c0920c184599f",
+      "size": 96580,
+      "sha256": "bb9194d454426a8ddf538533c5373ffe7fcf53a077dbcc5d9488bf100a085f90",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:33.176Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-owner-system-node.log",
+      "sha": "92e0c61a016b307197153de666e6e53de66620ff",
+      "size": 3377,
+      "sha256": "a0aa1455de79929e21191664a1f5ddd4b0453344634d830aab99e0c807162a6d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:52.501Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-owner-system-python.log",
+      "sha": "5746dba2eb4cf9476c0ec4789482ec9fb92a93b5",
+      "size": 1205,
+      "sha256": "9760a169d3b7641e2e76e49a3686458c2a6842e18d7dc0a0cc7a66d6b266b788",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:53.955Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-phase-followup.log",
+      "sha": "6692a76ade1f69fa207cd792e15951cf86e33321",
+      "size": 5327,
+      "sha256": "5445ab5593ea101a7f22925dc995ce48e288be6abd3ed62ae101d5c58df9ef8f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:56.189Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-public-probe-port.json",
+      "sha": "8acd1fd485fc31a69a17f08c9900df1f42815346",
+      "size": 1097,
+      "sha256": "671ac18377dc43ec63c5d167da174de98035bdb44b3b90cab15ce704c88555c9",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:57.599Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-start-fixture-port.json",
+      "sha": "3605fc429321d0342143dd929abe3db010e56966",
+      "size": 541,
+      "sha256": "9c46117116c8ec321e21c76b0fbf2cdc403689c7af7dfed61203facbe9f737b8",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:40:58.979Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-start-followup.log",
+      "sha": "00d0a1c2a5b0f678eeaae984949f529df5a40fed",
+      "size": 5850,
+      "sha256": "5520bc83485ba03827772592da6980583aa0ad3c5928ca884b7826e2e5a9d758",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:00.274Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-system-menu-bgra-negative.json",
+      "sha": "30ec8ff101ddc27e3628aae5e70c88a11e24d6a7",
+      "size": 893,
+      "sha256": "345d8e83d105a79fc4a5c5240af28903118418fed4e58ffc8d46a3ff05dc3650",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:01.373Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-system-menu-reader.log",
+      "sha": "4f2b2b7dd8496be18990977b75cc628914d82049",
+      "size": 1771,
+      "sha256": "bef239cb452c28f409ce7d8a46122c6c9e7c4c6ef4413808fbbe7632b37afb99",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:02.920Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-system-menu-whole.log",
+      "sha": "10dfca1795b8e1ab5878ad33eb13b358efa5f7d5",
+      "size": 2170,
+      "sha256": "f96d374b6f2c9848bd45b466d552c2b463f6b2e6ee829d5e1e4675cbd28c72b2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:04.174Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-source3-twelfth-reader.log",
+      "sha": "548139578b80ae63413fbcaf3a40d6e4cf882051",
+      "size": 3145,
+      "sha256": "823cb930690b0e534f59f40050017ed118fea0a37a664430d6b9c910ebb38d67",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:05.477Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/mouse65-windows-system-menu-import.json",
+      "sha": "3e97dad41d4d8a7929813b1b930daf87b446f421",
+      "size": 3936,
+      "sha256": "e7b8634ee949b83cfe43ccfacc78e39e0e2515310f0304f5acb57611c7da2aac",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:06.678Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/preliminary-manifest.json",
+      "sha": "1e34a5fde14c6365575abfa118715249a41e189c",
+      "size": 3770,
+      "sha256": "972856aac86a16c93f11bac899ed7e3c07f67e5b5bed3eca121167580e6d885b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:08.177Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/adoption.json",
+      "sha": "cecb637d5ca916ec1c293c54f9cf3cc710f31739",
+      "size": 3585,
+      "sha256": "e76350c738290b09de83837797d09654a7dbe65c9eeac587763194a10212876f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:09.242Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/fix.patch",
+      "sha": "5ef1a471b1e52755c2b0fe662dae6ab588f2d9d9",
+      "size": 10757,
+      "sha256": "6ea7542c13969f3520b48f4be157bf90c8195822ec59d7b5d5ba78d5cea9476c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:10.333Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/focused-tests.json",
+      "sha": "22e2582f8e95b9926eed92ddc6e55cd481bac5ea",
+      "size": 523,
+      "sha256": "4e48547779fe90480a147be39442023101e889d64d2cad16983fe3c03d3217e1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:11.820Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/focused-tests.log",
+      "sha": "7e04fb4f3cbf8ed6d3ece0ff8907afaa251b558a",
+      "size": 2427,
+      "sha256": "d99a10869f023e7c4db125e897ca0640b70c34cd179da6a56feea7562290a219",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:12.914Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.json",
+      "sha": "5dff9e07bcc6f97c32351069fad6b8a9a97de61e",
+      "size": 961,
+      "sha256": "6dd4ff282a72b2186df3064d7e5ad260a7c7df30caef159f0199f726a100ba3f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:14.035Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/original-reader-negative.log",
+      "sha": "918919680be81c9173301047081fbc9117e7a185",
+      "size": 5163,
+      "sha256": "b699eab1d516b7660521f79e64a9ee8b59a60c801b53e8855d833a398f09ce0e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:15.343Z"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-source3-preflight/system-menu-clock/receipt.json",
+      "sha": "26b0040b36d858dfefb67a8bb0c810b3ad5e0e60",
+      "size": 3529,
+      "sha256": "649dc134aeb6d1a57ac05d06331786c7346ef4e5d61d9f514b3b28cf621b0b26",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:20.981Z"
+    },
+    {
+      "path": "infra/mouse-services/public-probe.py",
+      "sha": "1d466b5df05b220d5c1ef928849293fd389613b2",
+      "size": 9121,
+      "sha256": "49317560a1fafaff77003c85405012721d572cdf746b9a1c6a4dce3ae4d9f024",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:22.288Z"
+    },
+    {
+      "path": "infra/mouse-services/test_public_probe65.py",
+      "sha": "a3c02ef401cf375dd67aa4a66bee2cf458e60d42",
+      "size": 11430,
+      "sha256": "2bca95f319d24b02fcdcd83535ce0126273b92e31a3618a210a022fb792c3d88",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:23.439Z"
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "sha": "d99dcdfd69dc8a53b500d9057504b236591d6895",
+      "size": 46647,
+      "sha256": "3793ba92c236eecfc4a19c6f6416796a5e3fa9e7b7d4552427a0f22f4ec48a5f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:24.712Z"
+    },
+    {
+      "path": "tools/mouse-start-ui-check.cjs",
+      "sha": "5c12e7d8620b8368f6e6effd4236188223844d07",
+      "size": 12353,
+      "sha256": "0c800a58fbb11f2f485c0259f6ab677c8fadb8b2dbc292a608943934bb1ab62b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:26.386Z"
+    },
+    {
+      "path": "tools/mouse665-capture-preservation-ui-check.cjs",
+      "sha": "92ba0ef56a4f538745d861ba616bde94b7ed2d4c",
+      "size": 14885,
+      "sha256": "3a5920435e21f7734b8f622cf6efecccdc07ef935424b12dd5cd2d4c5f197264",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:27.827Z"
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.cjs",
+      "sha": "2fdc553f7ea1192e923dc6fdc419c286a1aba881",
+      "size": 28936,
+      "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:29.177Z"
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.test.cjs",
+      "sha": "f497f1f22da31cf6d315509989c417efe4f71cc3",
+      "size": 8995,
+      "sha256": "199fe5c0d0e1293b8ce333d82f580c543d0f2d2567cd91ff885f9c3a78079635",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:30.401Z"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "sha": "d6616de02a819329a0acda558ea8a160860705f7",
+      "size": 8995,
+      "sha256": "6ccd025f10e2c51552985bde70524e9e7b2bce7f50b83c87eda45c1e6e03141e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:31.580Z"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input.py",
+      "sha": "856f762cc64cacc40c7051e8e1038edd6e9fdf24",
+      "size": 10417,
+      "sha256": "c0c4f833060a133cfa0d4a80cbf401b0af6a7937f3a1c496304c9067a59519c3",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:32.806Z"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-preservation-evidence.py",
+      "sha": "6a5252bcebacbd0493ee747d33475e4758a00391",
+      "size": 27324,
+      "sha256": "819678c72f77cbd0748e1910b10c54e878cdb2e58c4f54e158f9b128b6b343a4",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:34.053Z"
+    },
+    {
+      "path": "tools/mouse665-windows-menu-capture.py",
+      "sha": "879d343fb5d2f1f70bbadc031758f163fa391637",
+      "size": 14599,
+      "sha256": "06672c5fc193487a074f9c489be35f21e600a5941ec8f8b382c8ed3f68332be5",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:35.315Z"
+    },
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "sha": "8746f65cb6ec353a36366c9621371762687d8fc4",
+      "size": 44698,
+      "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:36.500Z"
+    },
+    {
+      "path": "tools/mouse665-windows-native.py",
+      "sha": "0dc128baab08aae4ff39ade6bf5c70ede392dc2e",
+      "size": 28454,
+      "sha256": "d4544d1c3bc363c8896f2f4a02a232f96cbda6fb51fd973e814c024e7e87f753",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:37.759Z"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "sha": "ab7ee96990269e6a4ebc7465715d08a21bb753fd",
+      "size": 63745,
+      "sha256": "a44d6d6966758efb1876269007b578190c469fbd4022a95546eb487da1278d8f",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:39.264Z"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "sha": "cb4bd35fae0210321e9955ff13eddd5e636c6f95",
+      "size": 47424,
+      "sha256": "23d5afc95537f5715c9eb2644d75c928b032ee7d175ff68b84a7fdf90ce63dd9",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:40.541Z"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-native.py",
+      "sha": "a3c05e76d7e41c67c1f68571c18e29b89d563154",
+      "size": 23437,
+      "sha256": "f17d16a2a8021bc3704455cba1007accf1f34fa27bfac9d5224f6027f5324e3b",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:41.750Z"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "sha": "413678cf21daa7a2d7036495f97828406338d9be",
+      "size": 32958,
+      "sha256": "2589c05486dcefcce72e83fdfa75917e96c721dd191b07859974f45c8dbcf11c",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:42.947Z"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "sha": "e6b50444f9140db0b691e65a5b11e460d53b365b",
+      "size": 6413,
+      "sha256": "599037e9bfbb300925b2aa634c2cf2b5d2107e769fe3f4b0a0ea280e2fd26b86",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:50.522Z"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "sha": "8192018a85293fec83e985485b565014e04f5844",
+      "size": 71293,
+      "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:51.933Z"
+    },
+    {
+      "path": "tools/mouse665-windows-room-capacity-evidence.py",
+      "sha": "39fe60245bc97d82670bad5b9bf150447ada53be",
+      "size": 22816,
+      "sha256": "d6d119fb48b4b8c83d1b1c2d327c93d0f39e0d22031a7f697f46c24a27ee57ff",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:53.468Z"
+    },
+    {
+      "path": "tools/mouse665-windows-start-evidence.py",
+      "sha": "15820cf1b9f7b071efb88a7e0eee5fc2c3d5ca3a",
+      "size": 6905,
+      "sha256": "4cb0d6638eadb40fa0b31b45e9a2aae7e68be2e5c5ea4bbeaf004e0cb996e4b5",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:54.781Z"
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "sha": "b5aea2481a0f6778241777532f4f4020927e86ad",
+      "size": 22852,
+      "sha256": "ed7e7d5caa86bbd95b3d2e5c31630fc43ff92b7785db0eec5f06c498216b2633",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:56.036Z"
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-source.py",
+      "sha": "3672621b6e6a2b3e8df91cc919e5d0bafcd834e5",
+      "size": 13247,
+      "sha256": "b24e30c860a345825b281daa4a23faac2698a3ed05993f87e4d740e3bc1fd9a9",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:57.342Z"
+    },
+    {
+      "path": "tools/mouse665-windows-workspace-dialog.py",
+      "sha": "29a0f2ad8b7ef4b33e1a5959c8a8c410a43479b6",
+      "size": 20059,
+      "sha256": "346cdd26d56ded8739eed79e6de5088f732251fbc24a6971b2fae5002ea506c6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:41:58.734Z"
+    },
+    {
+      "path": "tools/mouse665-windows-workspace-restore-evidence.py",
+      "sha": "d3d8d9af55d55421d8a0080227953752ed4b2145",
+      "size": 37302,
+      "sha256": "7d6c68dbb00d83f1b7aba7d0c521a31f5dee9dcfb9dd70596faae4bcdd909047",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:00.044Z"
+    },
+    {
+      "path": "tools/mouse665-windows-workspace-restore-native.py",
+      "sha": "fcd50f5193ad2d0059773af6eea3c5c4aa97799d",
+      "size": 11509,
+      "sha256": "dc3dc1bd7ad920c2857ef1f13d54611c5f59b0feaffeef481f5d6175c391a3b1",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:01.220Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_account_upgrade.py",
+      "sha": "c06047260a442b64ad39192e90d81cc0318c288a",
+      "size": 26117,
+      "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:02.368Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_capture_input.py",
+      "sha": "dd2ed4347405a5f89edb3fccdbfb52eda0e0ded8",
+      "size": 3818,
+      "sha256": "fac2ef14b79093320055d89b2986e6c8578fc53d7d3affb631dbf9cfa3d7558a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:03.749Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_capture_preservation.py",
+      "sha": "fb31f8c6a01c7d39a66fcd3b468b428f4fff07ee",
+      "size": 22497,
+      "sha256": "29e9a0392794da4e40d49263ef3acd5c343f9e297a1962b15a931324cacfea2a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:04.954Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_menu_capture.py",
+      "sha": "cffa279b6844f89442006f8687a32849eb1500b3",
+      "size": 9736,
+      "sha256": "139be70f9add5ce1ebe8d5b86e68d7c2a2dc5eb9d4ea65e34f79f6b2fb7ffe5d",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:06.248Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_native_menu_capture_evidence.py",
+      "sha": "7e5910a2650edf607a607e93ae07fb2ef67a4368",
+      "size": 42343,
+      "sha256": "7bf072213b78918bdee8bd8303e2ca65c6a7a5f374a9f02c174ac2ba9b53e701",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:07.607Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "sha": "b0f6c03983520cf014c6698747bcf8816e2f77bd",
+      "size": 23868,
+      "sha256": "2baa435f4401ad32191916c19466e73eaa666c29d9d7b04f082dde4bbb1a4a32",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:09.018Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "sha": "accaacf63c40bb2c26fd1f462341d827c5957e6d",
+      "size": 12229,
+      "sha256": "5c6933ba22fdd2f316f9f114ea40bfd9a87a6e12c663b56c9abae2fbc956f08e",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:10.263Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "sha": "2e37c7ffb66f239f67176446870003bf727baf4c",
+      "size": 15146,
+      "sha256": "774e484f10857c5795ce7762dcf962c3d17f9b3e17ab49ec41ead15564b14f42",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:11.446Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_room_capacity_evidence.py",
+      "sha": "2620aef8215df80875f0c390d506ba75857aae22",
+      "size": 19448,
+      "sha256": "8615a3d71d2663d5ea7e75056818fe3235f5bd9084ffb4662a19cafb30330759",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:12.634Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_start_evidence.py",
+      "sha": "a7df48df2f0960e4742a0407722f4c9adabf7455",
+      "size": 3330,
+      "sha256": "8599bf32599a8c3236fc7580722094013f42ac012d3b07b7f8faae1b33d759e6",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:18.734Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_system_menu_capture.py",
+      "sha": "fd48afd7d4e839cdf2cc3659e801ae99f9fe4b8e",
+      "size": 29493,
+      "sha256": "492dfafa42c5df3daf30c1dba6d994797a39dfda3a61ed1c166f1beb7d565da3",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:19.936Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_workspace_native.py",
+      "sha": "d2595d6403fc7d74a9b5b427ad9233c4233875bb",
+      "size": 12584,
+      "sha256": "47ffe68f060bda284a2afcd7468668d4fa5e16a6716f74dadbf685c3c0c4a943",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:21.072Z"
+    },
+    {
+      "path": "tools/test_mouse665_windows_workspace_restore_evidence.py",
+      "sha": "fef1c56aa0b79b592b19d2650d4e42a2a8bff435",
+      "size": 37287,
+      "sha256": "013a9f2df507c6b88f74a710cf40f832b0f889b59952a2975e5a16f627067d2a",
+      "verified": true,
+      "method": "Remote complete UTF-8 bytes equal local size/SHA256 verified Git blob",
+      "readbackAt": "2026-12-08T07:42:22.370Z"
+    }
+  ],
+  "uploadFailures": [],
+  "limits": {
+    "sourceActivated": false,
+    "workflowDispatched": false,
+    "nativeExecutedLocally": false,
+    "acceptedPublicationSource": false,
+    "publicationAttempted": false,
+    "finalPublishedMacAncestorStillRequired": true,
+    "wholeFreshFinalWindowsRunRequired": true
+  },
+  "files": [
+    "prepared-commit.json",
+    "prepared-tree.json",
+    "closing-source-ref.json",
+    "source-workflow-state.json",
+    "receipt.json"
+  ]
+}
