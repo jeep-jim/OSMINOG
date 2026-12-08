@@ -1,0 +1,149 @@
+'use strict';
+
+// Nora receives ordinary wheel input: two-finger trackpad scrolling and a mouse
+// wheel share that route. Do not register AppKit's system-level swipe gesture.
+// A fresh hint key avoids treating the retired three-finger tutorial as learned.
+const KEY='mouseDesktopWheelHintV2';
+const CHANNEL='mouse:desktop-gesture';
+const EVENT='mouse:desktop-swipe';
+const PAGE_CHANNEL='mouse:desktop-wheel',PAGE_RECOGNIZER='horizontal-wheel-and-desktop-controls';
+const {accumulator}=require('./mouse/desktop-wheel.js');
+const Feedback=require('./mouse-gesture-feedback.cjs');
+
+async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,readNativePhase=()=>null,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+ // The native BrowserWindow getter is unavailable once 'closed' is emitted.
+ // Keep the live emitter so teardown can always remove both shell listeners.
+ const shellContents=win.webContents,intent=accumulator({now});
+ const saved=await store.get(KEY);
+ let learned=saved[KEY]?.completed===true,armed=null,classicView=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
+ const privateLearned=new WeakSet();
+ const supported=true;
+ const feedback=Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,now,setTimer,clearTimer});
+ function context(){
+  if(disposed||win.isDestroyed())return null;
+  const value=getContext();
+  if(!value)return null;
+  const bank=value.desktopService?.bank;
+  // Polling physical release must not clone/reconcile a hundred live tabs.
+  const state=bank?{desktopId:bank.active,desktops:{active:bank.active,items:bank.items}}:value.desktopService?.state();
+  if(!state)return null;
+  const identity=value.privateMode||store,active=state.desktopId||state.desktops?.active,members=bank?.members||value.browser?.mouseDesktops?.bank.members||{};
+  const classicTabId=classicView?.identity===identity&&classicView.desktopId===active&&members[classicView.tabId]===active?classicView.tabId:'';
+  return{identity,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active,members,items:state.desktops?.items||[],classicTabId};
+ }
+ function state(current=context()){
+  return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
+ }
+ function clearPending(){if(pending?.timer)clearTimer(pending.timer);pending=null;}
+ function reset(keepClassic=false){armed=null;if(keepClassic!==true)classicView=null;clearPending();intent.reset();feedback.reset();}
+ function destination(current,direction){
+  const index=current.items.findIndex(item=>item.id===current.active);
+  return index<0?null:current.items[current.classicTabId?index:index+(direction==='left'?1:-1)];
+ }
+ function wheel(direction){
+  const current=context(),time=now();
+  if(disposed||!enabled()||!current||current.busy||armed!==current.identity||pending||feedback.locked()||time-lastWheel<180)return false;
+  if(win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
+  const next=destination(current,direction);
+  if(!next||!current.classicTabId&&next.id===current.active)return false;
+  lastWheel=time;
+  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',classicTabId:current.classicTabId,expires:time+5000,timer:null};
+  pending=request;
+  feedback.commit(request);
+  request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
+  shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel',...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});
+  return true;
+ }
+ // The accepted Nora route above keeps its threshold, tutorial and burst
+ // lifetime. Closed-shell/page input has its own scroll ownership recognizer.
+ function closedWheel(value,surface,tabId=''){
+  const current=context();
+  if(disposed||!enabled()||!current||current.busy||armed===current.identity||win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
+  if(!value||typeof value!=='object'||![value.deltaX,value.deltaY].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1024))return false;
+  if(feedback.input(value,surface))return false;
+  const gesture=intent.push({...value,scope:surface});if(!gesture||pending)return false;
+  const next=destination(current,gesture.direction);
+  if(!next||!current.classicTabId&&next.id===current.active)return false;
+  const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,classicTabId:current.classicTabId,expires:now()+5000,timer:null};pending=request;
+  feedback.commit(request);
+  request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
+  shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture,...(request.classicTabId?{returnToGrid:true,classicTabId:request.classicTabId}:{})});return true;
+ }
+ function pageWheel(event,value){
+  try{
+   const current=context(),wc=event.sender;if(!current||current.busy||!wc||wc.isDestroyed()||event.senderFrame!==wc.mainFrame)return;
+   const page=[...(current.browser?.tabs.values()||[])].find(page=>page.view.webContents===wc);
+   if(!page||!page.visible||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||current.browser.mouseDesktops?.bank.members[page.id]!==current.active||!/^https?:/i.test(wc.getURL()))return;
+   if(value?.scope!=='page')return;closedWheel(value,'page',page.id);
+  }catch{/* A closing guest cannot escape its current browsing session. */}
+ }
+ async function command(event,action,args={}){
+  trusted(event);
+  if(disposed)throw Error('Жесты рабочего стола недоступны');
+  if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Некорректный запрос жеста');
+  const current=context();
+  if(action==='state')return state(current);
+  if(action==='feedback'){
+   if(typeof args.enabled!=='boolean')throw Error('Некорректное состояние индикатора');
+   feedback.enable(args.enabled);return state(current);
+  }
+  if(action==='cancel-feedback'){feedback.reset();return state(current);}
+  if(action==='progress'){
+   if(armed!==current?.identity||current.busy||!enabled()||!['deltaX','deltaY'].every(key=>typeof args[key]==='number'&&Number.isFinite(args[key])&&Math.abs(args[key])<=1024))return{accepted:false};
+   feedback.input(args,'nora');return{accepted:true};
+  }
+  if(action==='wheel'){
+   if(args.scope!==undefined){
+    if(!['control','panel'].includes(args.scope))throw Error('Некорректная область жеста');
+    return{...state(current),accepted:closedWheel(args,args.scope)};
+   }
+   if(!['left','right'].includes(args.direction))throw Error('Некорректное направление жеста');
+   return{...state(current),accepted:wheel(args.direction)};
+  }
+  if(action==='context'){
+   if(typeof args.open!=='boolean')throw Error('Некорректное состояние Норы');
+   if(args.classicTabId!==undefined&&(typeof args.classicTabId!=='string'||typeof args.desktopId!=='string'))throw Error('Некорректное состояние одной вкладки');
+   // Internal pages can be logical tabs without a native WebContents. Resolve
+   // them only on a view transition, never in the physical-release poll.
+   let classic=null;
+   if(args.classicTabId&&args.desktopId===current?.active&&current.members[args.classicTabId]===current.active){
+    const tab=current.browser?.tabs.get(args.classicTabId)||current.browser?.state?.().tabs?.find(tab=>tab.id===args.classicTabId);
+    if(tab&&tab.lane!=='side')classic={identity:current.identity,desktopId:current.active,tabId:args.classicTabId};
+   }
+   classicView=classic;
+   const next=args.open&&supported&&enabled()&&current&&!current.busy?current.identity:null;
+   // Leaving classic view is the result of this gesture, not a new gesture.
+   // Preserve its accumulator and physical/momentum latch until the old end.
+   if(armed!==next){clearPending();intent.reset();feedback.reset();armed=next;}
+   return state(current);
+  }
+  if(action==='finish'){
+   const request=pending;
+   if(!request||args.id!==request.id)return{...state(current),accepted:false,completed:false};
+   clearPending();
+   // A renderer promise or a demo animation is not evidence of a switch. The
+   // current bank must now select this wheel request's exact adjacent target.
+   const owned=current&&!current.busy&&(request.surface!=='nora'||armed===current.identity)&&request.identity===current.identity&&now()<=request.expires;
+   const returnedToGrid=!!(args.returnedToGrid===true&&request.classicTabId&&owned&&!current.classicTabId&&current.active===request.from&&request.to===request.from);
+   const completed=!request.classicTabId&&args.changed===true&&owned&&current.active===request.to&&current.active!==request.from;
+   if(completed){
+    if(current.privateMode)privateLearned.add(current.privateMode);
+    else if(!learned){await store.set({[KEY]:{completed:true}});learned=true;}
+   }
+   feedback.complete();
+   return{...state(current),accepted:true,completed:!!completed,...(request.classicTabId?{returnedToGrid}:{})};
+  }
+  throw Error('Неизвестная команда жеста');
+ }
+ const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{clearPending();intent.reset();feedback.reset();};
+ // Locking ends the input stream, but does not replace the renderer's view.
+ const lock=()=>reset(true);
+ const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',lock);};
+ ipcMain.handle(CHANNEL,command);
+ ipcMain.on(PAGE_CHANNEL,pageWheel);win.once('closed',dispose);win.on('blur',blur);
+ shellContents.on('did-start-navigation',navigation);shellContents.on('render-process-gone',reset);
+ powerMonitor?.on('lock-screen',lock);powerMonitor?.on('unlock-screen',lock);
+ return{dispose,reset};
+}
+
+module.exports={install,KEY,CHANNEL,EVENT,PAGE_CHANNEL,PAGE_RECOGNIZER};

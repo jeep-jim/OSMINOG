@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "kind": "Windows65 opaque room drawer scoped port before tests",
+  "state": "ROOT_STATIC_PEER_PENDING",
+  "base": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "currentCompared": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+  "canonicalMac": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+  "ownershipClaim": "49e8688a4c6f36ac70b7280c27184ddb2bb31e55",
+  "repo": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+  "foreignWorktreeRegistration": false,
+  "files": [
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "preimage": {
+        "path": "desktop/mouse/room-tabs.css",
+        "bytes": 11346,
+        "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+        "blob": "218ba392b563d9ee3344e703417b08d3842801d3"
+      },
+      "candidate": {
+        "path": "desktop/mouse/room-tabs.css",
+        "bytes": 11462,
+        "sha256": "efa9c82bdb5c3feb9738c1cc9dafc12db4c6223d44f1397016be87d6c0723765",
+        "blob": "48574ad327d50fc61279fed32dbc62478938dfc7"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "preimage": {
+        "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+        "bytes": 40375,
+        "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8",
+        "blob": "b854b9770c0dc5b04b2b69b8e6b799881ffccd57"
+      },
+      "candidate": {
+        "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+        "bytes": 41611,
+        "sha256": "965c3231d0f9ae4d42a16e5ee9f7acb9d0b7835df412f2dd63876658c7a91106",
+        "blob": "cbb8bcac78eeaf65835eb2f164243997e25dc3c6"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "preimage": {
+        "path": "tools/mouse665-windows-fullscreen-evidence.py",
+        "bytes": 34795,
+        "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+        "blob": "a078640a38bd0a3d1542f755085d065412d7c42d"
+      },
+      "candidate": {
+        "path": "tools/mouse665-windows-fullscreen-evidence.py",
+        "bytes": 35820,
+        "sha256": "b4dca7da21980805dc64a72cf67b00bc7babf70a7359f071d43cff4154629409",
+        "blob": "267a48ca07cceeef6f2a30aa7310e3051bcbdca0"
+      }
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "preimage": {
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "bytes": 35933,
+        "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+        "blob": "53210fdef0d46de76e3fb3dff0fc6f4e3bb8b893"
+      },
+      "candidate": {
+        "path": "desktop/mouse-room-tabs.test.cjs",
+        "bytes": 40888,
+        "sha256": "0d97040a9d2e8dacc50cf96943543b6a50ec25c597b47991251711332c007d90",
+        "blob": "10c1947f6e827fb98a803c074740b2cc65ae8676"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "preimage": {
+        "path": "tools/test_mouse665_windows_owner_foundation.py",
+        "bytes": 18630,
+        "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+        "blob": "2f951b488202f7607167dd1c730bfbb7625fd2ed"
+      },
+      "candidate": {
+        "path": "tools/test_mouse665_windows_owner_foundation.py",
+        "bytes": 23629,
+        "sha256": "4db75e7a6d973dd81299c6e826cf625b10032a7d438b0964c8406eaa5376e292",
+        "blob": "d952bca1ba813332af5d76c4650efb5d022b2d77"
+      }
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "preimage": {
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 48734,
+        "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7",
+        "blob": "431f3a0aa40813b1f6fc899c3b04e705eb963631"
+      },
+      "candidate": {
+        "path": "tools/mouse-room-tabs-ui-check.cjs",
+        "bytes": 50357,
+        "sha256": "073931a1e45f8cea5c46c1016357bde6f8f182fbb4d5d3eb86495e3f839e6663",
+        "blob": "0145cf96c0295d0570f6d5d544800cea4e5c88e1"
+      }
+    }
+  ],
+  "protectedFiles": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+      "blob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 41892,
+      "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+      "blob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 17311,
+      "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+      "blob": "ec66f3066050008335618bab21eedc05aacd313a"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+      "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "bytes": 9062,
+      "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7",
+      "blob": "2ff4f2e108cb23aaef04832c33c96a0e47ace743"
+    },
+    {
+      "path": "tools/mouse665-windows-owner-pixels.py",
+      "bytes": 10762,
+      "sha256": "e434c12482cd403069840b8362a155d922a0439b4511bf1cdeec23ca530cd10d",
+      "blob": "7bae0d394c22b7ce90084b49b48bdadcb87fd828"
+    },
+    {
+      "path": "desktop/mouse-smoke-frames.cjs",
+      "bytes": 20239,
+      "sha256": "e5d401ab831ef9b1e279ae118d1dac1a1c92c102e844921d1f13a870ea4aa178",
+      "blob": "907ab739a9d281998b7f43e487800285f80832e7"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 26089,
+      "sha256": "80c4af187345dc5624d924cc60e29a0d260d33d6dfd1723fd6dc8ac6b1e8128b",
+      "blob": "d6d94b4051d646a278e3760ff385f1ef38bdc4ba"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "bytes": 4338,
+      "sha256": "c957c9fd46ef19072524b0a71db79e10f0a9d58d49af0e0723dc4f6d7de34ec2",
+      "blob": "067c193106289dae9b2fc00d06cde50406dcb9cb"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "bytes": 34864,
+      "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+      "blob": "79d7c3334cb1b3acc54d78d435c46455878fe808"
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "bytes": 20982,
+      "sha256": "29dc1d5d54ccc2c541e1fabd0bf21747452ce7dac86cab355104151c669d3dcf",
+      "blob": "485991fd87787a31cfc31f4f7cd4b3dea660f61d"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "blob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+      "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84365,
+      "sha256": "485117d53e995e17412721145b9b2f65467c9c58dcd00bbc2573b0f2d4e3ac39",
+      "blob": "b3f526afbab7eae67bf0a3e992966339b74a2a11"
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "bytes": 22671,
+      "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+      "blob": "bc2a72bfb18fa331331942d40222c555c923108e"
+    },
+    {
+      "path": "tools/mouse-631-acceptance.py",
+      "bytes": 43714,
+      "sha256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3",
+      "blob": "3b139635dd7927f4c21d6f9d24641595374164b9"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "desktop/mouse/room-tabs.css",
+      "bytes": 9761,
+      "sha256": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b",
+      "blob": "7d80ebf792c190b67d6e0ac1af4d5c1c41d25528"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "bytes": 45317,
+      "sha256": "68e4327e3416bf77684053f7291ea900bf20fece101bc78fe36ab60a8b5bf016",
+      "blob": "8194dc05fdcbb555439ac30fcd8efe5e306814ac"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c^",
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "bytes": 44081,
+      "sha256": "94ef3296b7ee16773647d345c179852c3e905e7f62b6a76b7ddf805c62ad61b7",
+      "blob": "e478d3e64a7d1e29a9a9f060cfc22efc78441de8"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "bytes": 42037,
+      "sha256": "087bc068cd8fa3ff0dba8bdfece3bd5bb29457e55267eae4f8069d5463da2751",
+      "blob": "5db26fadeb4775a95c9dc60361f897ab36b5b838"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c^",
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "bytes": 41012,
+      "sha256": "ad5446b55881ce95f9f9c04ab0307ac9869be407c2bba68b991d4e5ebbfcba5b",
+      "blob": "3643634bdbdcd56794f038ce75745fac2c987d6c"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "bytes": 16638,
+      "sha256": "a37a62beb019bf39951cd460ab591b00d644d537943a55e6d12a2a419d013cd3",
+      "blob": "affc69d783ac9c53bb98a4a6b1dd05eb1111712e"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "tools/test_mouse665_owner_evidence.py",
+      "bytes": 41265,
+      "sha256": "c29129e17a7dea5b06da07a534b24c7a21ba3eff4de50bd55c46216d4fbc201a",
+      "blob": "4d19d3a32021949411c61b970ca8543db9fb67ba"
+    },
+    {
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 49351,
+      "sha256": "e8e1a1b99098e9c790e5f815244e4e040e2ee19bc7568fdc319374e9924953d2",
+      "blob": "edb9869defcb84b60c707de32879a746b2884502"
+    }
+  ],
+  "closedReverseToExactWindowsBase": true,
+  "patch": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/candidate.patch",
+    "bytes": 21669,
+    "sha256": "14f40793c0c7f640f44e6110fc0da7d63bed344c54d3a438e2637b77a48502bd",
+    "blob": "95557694c483064f1e09aa3631c40a5c09760867"
+  },
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "windowsFailureObserved": false,
+  "testsExecuted": false,
+  "portableTestsPlanned": [
+    {
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer/desktop",
+      "argv": [
+        "node",
+        "--test",
+        "--test-name-pattern=Windows65 installed drawer|room drawer keeps an opaque root panel palette",
+        "mouse-room-tabs.test.cjs"
+      ]
+    },
+    {
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer/tools",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "test_mouse665_windows_owner_foundation.DrawerSurfaceContracts",
+        "-v"
+      ]
+    }
+  ],
+  "rendererComponentPendingRootReview": {
+    "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+    "env": {
+      "MOUSE_UI_PLATFORM": "win32"
+    },
+    "argv": [
+      "node",
+      "tools/mouse-room-tabs-ui-check.cjs"
+    ],
+    "limits": "Existing focused room renderer only; no Electron/native/physical Windows claim. No sandbox bypass or dependency downloads."
+  },
+  "limitations": [
+    "This ports a shared source/cascade fix; no Windows native failure is asserted.",
+    "Opacity remains the actual animation string and unsupported prefixed properties remain empty.",
+    "Original HWND-bound GDI/PrintWindow reference, pixel tolerance2, capture loops, timing budgets, identity and complete-card gates are byte-preserved outside the two drawer functions.",
+    "No Mac observed-alpha-underlay code, new screenshot names or new native raw-member requirements.",
+    "Reserved swipeproof producer/reader/two tests untouched."
+  ]
+}

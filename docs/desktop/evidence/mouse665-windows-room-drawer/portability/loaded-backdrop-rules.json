@@ -1,0 +1,142 @@
+{
+  "source": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "indexSha256": "6c130432357dbdb987b3a63b707ab2dcea2b69042b446431dc79ad628dad2da8",
+  "styleOrder": [
+    "browser.css",
+    "refinements.css",
+    "browsing.css",
+    "start.css",
+    "mac-polish.css",
+    "mouse.css",
+    "mouse-final.css",
+    "mouse-609.css",
+    "mouse-612.css",
+    "mouse-613.css",
+    "mouse-614.css",
+    "mouse-615.css",
+    "mouse-616.css",
+    "tab-flow.css",
+    "library-view.css",
+    "mouse-620.css",
+    "mouse-621.css",
+    "capture-editor.css",
+    "mouse-622.css",
+    "mouse-624.css",
+    "documents.css",
+    "document-pdf-text.css",
+    "document-word.css",
+    "document-sheet.css",
+    "mouse-626.css",
+    "window-drag.css",
+    "desktop-gesture.css",
+    "mouse-628.css",
+    "activity-feedback.css",
+    "windows.css",
+    "mouse-633.css",
+    "mouse-634.css",
+    "mouse-634-ai.css",
+    "pane-pins.css",
+    "mouse-635-controls.css",
+    "extensions.css",
+    "appearance.css",
+    "sidebar-dim.css",
+    "update-burrow.css",
+    "settings-glass.css",
+    "chrome-surface-settings.css",
+    "adblock-exceptions.css",
+    "adblock-subscriptions.css",
+    "workspace-view.css",
+    "tone-input.css",
+    "address-tools.css",
+    "mac-workspace-polish.css",
+    "notification-tray.css",
+    "mouse-645.css",
+    "passwords.css",
+    "settings-overlay.css",
+    "avatar-picker.css",
+    "chrome-glass.css",
+    "room-surface.css",
+    "room-tabs.css",
+    "connections-inbox.css",
+    "notebook.css"
+  ],
+  "relevantBackdropRules": [
+    {
+      "path": "desktop/mouse/start.css",
+      "selector": ".choice-dialog",
+      "declarations": [
+        "backdrop-filter:blur(18px)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/mac-polish.css",
+      "selector": "dialog",
+      "declarations": [
+        "backdrop-filter:blur(22px) saturate(1.15)",
+        "-webkit-backdrop-filter:blur(22px) saturate(1.15)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/library-view.css",
+      "selector": "html[data-theme] body #workspace #library-dialog[data-glass=true],\nhtml[data-theme] #local-preview-dialog[data-library-glass=true]",
+      "declarations": [
+        "backdrop-filter:blur(28px) saturate(135%)",
+        "-webkit-backdrop-filter:blur(28px) saturate(135%)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/mouse-633.css",
+      "selector": "#settings-dialog",
+      "declarations": [
+        "backdrop-filter:blur(18px)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/sidebar-dim.css",
+      "selector": "html[data-theme=dark] #workspace :is(#settings-dialog,#library-dialog)",
+      "declarations": [
+        "backdrop-filter:none",
+        "-webkit-backdrop-filter:none"
+      ]
+    },
+    {
+      "path": "desktop/mouse/update-burrow.css",
+      "selector": "#update-dialog::backdrop",
+      "declarations": [
+        "backdrop-filter:blur(6px)",
+        "-webkit-backdrop-filter:blur(6px)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/settings-glass.css",
+      "selector": "#workspace #settings-dialog,\nhtml[data-theme=dark] #workspace #settings-dialog",
+      "declarations": [
+        "backdrop-filter: blur(28px) saturate(135%)",
+        "-webkit-backdrop-filter: blur(28px) saturate(135%)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/settings-glass.css",
+      "selector": ":root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-main :is(button,select)",
+      "declarations": [
+        "backdrop-filter:none",
+        "-webkit-backdrop-filter:none"
+      ]
+    },
+    {
+      "path": "desktop/mouse/passwords.css",
+      "selector": ".mouse-password-dialog::backdrop",
+      "declarations": [
+        "backdrop-filter:blur(10px)"
+      ]
+    },
+    {
+      "path": "desktop/mouse/settings-overlay.css",
+      "selector": "body.settings-overlay-open #settings-dialog",
+      "declarations": [
+        "backdrop-filter:none!important",
+        "-webkit-backdrop-filter:none!important"
+      ]
+    }
+  ]
+}

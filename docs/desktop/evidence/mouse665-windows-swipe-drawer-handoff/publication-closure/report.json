@@ -1,0 +1,449 @@
+{
+  "schema": "mouse65-swipe-drawer-publication-closure/v1",
+  "reviewer": "/root/macos_audit",
+  "completedAtUTC": "2026-12-08T12:16:08.865092+00:00",
+  "verdict": "CONDITIONAL_STATIC_CLOSURE_AFTER_EXACT_TEN_FILE_ADOPTION",
+  "publisherSuccessorRequiredForThisExactDelta": false,
+  "concreteMissingNativeGateOrRawExportGapFound": false,
+  "canonical": {
+    "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+    "tree": "0eebb7643d414f6cb2f207bf3ae108110382881b",
+    "parents": [
+      "67c1d7229fc3e9bc124e56b3e51646ae898d38c0"
+    ]
+  },
+  "adoption": {
+    "packages": [
+      {
+        "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+        "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+        "count": 4
+      },
+      {
+        "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+        "tree": "cbfba2982657456eb2d663bd1d21ea827c3d37c4",
+        "count": 6
+      }
+    ],
+    "totalDistinctPaths": 10,
+    "currentCanonicalHasAllTenOriginalPreimages": true,
+    "currentCanonicalAlreadyAdoptsAnyOfTen": false,
+    "sixFrozenRuntimeFilesAlreadyPresent": true,
+    "runtimeCommit": "04250a0bad604209093cf79b36da5da895583319",
+    "requiredCondition": "Adopt all four 80c234 proof/test files and all six c25 drawer files into the actually pinned Windows source, preserving the exact compatible six-file 04250 continuation runtime. Do not treat either e0 proposal alone, inactive handoff or current eb561 original preimages as acceptance."
+  },
+  "preparedAuthorities": {
+    "p4": {
+      "commit": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "tree": "49cf2d6806b7a6c0f3e2e09be9655ffca533a60e",
+      "parent": "e11f1cf797cc559009bb45eab5382a5640eba52b",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    },
+    "r4": {
+      "commit": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "tree": "9ae055306ba97d3588de6d099547e0cc8b8adc9d",
+      "parent": "44010e1b141cb13995d8aab24eac197b552ba495",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    },
+    "q4": {
+      "commit": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "tree": "03c037fb831623e547c681406b23ea46a582f3af",
+      "parent": "633f0aa3b973f93dfaab18b3c4bd08647eab8622",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    },
+    "t4": {
+      "commit": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+      "tree": "95d464a43ce9dbb77fefde837bb3545efeae88fc",
+      "parent": "e4bac27dbfb68765d3cef1c4112edb1b75dafe03",
+      "readiness": "NOT_READY",
+      "sourceAccepted": false,
+      "publicationAccepted": false
+    }
+  },
+  "preservation": {
+    "commit": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+    "tree": "dc88cdf184e53f4cc91d75a3c5ac947c66ac26e5",
+    "parent": "5e9422b5b881df305fc18bddb6b82eb6a3d9d862",
+    "actualLocalAuthorityFilesRehashed": 13,
+    "allMatchRecordedPreservedGitBlobAndSHA": true,
+    "freshRemoteVerificationPerformed": false
+  },
+  "rawRoutes": [
+    {
+      "requirement": "Single-view to same-room saved grid, both directions and continuing wheel quiet",
+      "original": "mouse65-native/owner/mouse665-gestures.json",
+      "fields": [
+        "singleViewReturns",
+        "swipeRequests",
+        "nativeInputs"
+      ],
+      "producer": "desktop/mouse-665-windows-gesture-smoke.cjs@80c234a6",
+      "reader": "tools/mouse665-windows-gestures-evidence.py@80c234a6",
+      "requiredCall": "verify -> single_view_returns(facts, native_inputs)",
+      "embeddedOriginal": "owner-write.json.checks.gestures",
+      "newRawFilenameRequired": false
+    },
+    {
+      "requirement": "Actual computed room drawer surface",
+      "original": "mouse65-native/owner/mouse665-fullscreen.json",
+      "fields": [
+        "sidebar.before.surface",
+        "sidebar.end.surface"
+      ],
+      "producer": "desktop/mouse-665-windows-fullscreen-smoke.cjs@c25d2da7",
+      "reader": "tools/mouse665-windows-fullscreen-evidence.py@c25d2da7",
+      "requiredCall": "verify -> drawer(sidebar.before) and drawer(sidebar.end)",
+      "embeddedOriginal": "owner-write.json.checks.fullscreen",
+      "newRawFilenameRequired": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "result": "MANDATORY_SOURCE_ENTRY_AND_READERS",
+      "fact": "The installed owner WRITE calls both dedicated fullscreen and gesture producers without an optional scenario flag. Its source-owned verifier then unconditionally loads both dedicated readers. Source native.py runs owner-native and independently verifies it again; incomplete ledgers cannot be replaced by a summary boolean after exact reader adoption.",
+      "references": [
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-main.cjs",
+          "lines": [
+            426,
+            427
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-owner-smoke.cjs",
+          "lines": [
+            45,
+            67
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-owner-evidence.py",
+          "lines": [
+            561,
+            579
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-owner-native.py",
+          "lines": [
+            276,
+            292
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-native.py",
+          "lines": [
+            246,
+            249
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-native.py",
+          "lines": [
+            324,
+            328
+          ]
+        },
+        {
+          "input": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:tools/mouse665-windows-gestures-evidence.py",
+          "lines": [
+            356,
+            360
+          ]
+        },
+        {
+          "input": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/mouse665-windows-fullscreen-evidence.py",
+          "lines": [
+            254,
+            266
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "result": "SOURCE_AND_INSTALLED_BYTES_BOUND",
+      "fact": "C.source_paths includes all tracked desktop and tools files, so all ten committed changes automatically enter native and owner source fingerprints. The two installed producers are selected by the existing mouse-665-*.cjs package pattern; room-tabs.css is selected through inherited mouse/**/* without a matching retired-path exclusion. ASAR inspection compares every selected runtime file hash to the pinned source. Tool readers/tests remain source-bound rather than being mistaken for packaged runtime.",
+      "references": [
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-common.py",
+          "lines": [
+            175,
+            188
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-common.py",
+          "lines": [
+            305,
+            350
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse665-windows-build.cjs",
+          "lines": [
+            5,
+            10
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-native.py",
+          "lines": [
+            202,
+            229
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-owner-native.py",
+          "lines": [
+            284,
+            291
+          ]
+        }
+      ],
+      "buildInheritancePaths": [
+        "desktop/mouse665-windows-build.cjs",
+        "desktop/mouse664-windows-build.cjs",
+        "desktop/mouse664-build.cjs",
+        "desktop/mouse-windows-build.cjs",
+        "desktop/mouse663-build.cjs",
+        "desktop/mouse-build.cjs",
+        "desktop/mouse662-build.cjs",
+        "desktop/mouse661-build.cjs",
+        "desktop/mouse660-build.cjs"
+      ]
+    },
+    {
+      "id": "F3",
+      "result": "EXISTING_MANDATORY_PORTABLE_WIRING",
+      "fact": "The current workflow explicitly runs mouse-665-windows-owner.test.cjs and mouse-room-tabs.test.cjs and discovers both affected Python files through test_mouse665_windows*.py. The renderer runner executes the changed room-tabs UI component with MOUSE_UI_PLATFORM=win32, hashes its helper and all desktop/mouse product bytes and rejects a failed component. No new workflow entry or source list is needed for these ten existing paths.",
+      "references": [
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:.github/workflows/mouse-windows-ui65.yml",
+          "lines": [
+            60,
+            65
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:.github/workflows/mouse-windows-ui65.yml",
+          "lines": [
+            84,
+            87
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-renderer.cjs",
+          "lines": [
+            6,
+            18
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-renderer.cjs",
+          "lines": [
+            46,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "result": "PRIMARY_MODERN_AND_FRESH_REPLAY",
+      "fact": "Both source Windows jobs run the same pinned source native.py against the same candidate. P4.verify_prepared invokes the source-owned native and owner readers for windows and windows-modern. The publication workflow installs the same EXE and runs source native.py again; P4.publish and the independent wrapper re-read fresh owner/native originals with the same source-owned readers. Q4 invokes that fixed wrapper.",
+      "references": [
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:.github/workflows/mouse-windows-ui65.yml",
+          "lines": [
+            174,
+            180
+          ]
+        },
+        {
+          "input": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:.github/workflows/mouse-windows-ui65.yml",
+          "lines": [
+            225,
+            238
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+          "lines": [
+            593,
+            612
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+          "lines": [
+            634,
+            685
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+          "lines": [
+            880,
+            907
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+          "lines": [
+            975,
+            985
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/publish-mouse665-windows.yml",
+          "lines": [
+            126,
+            139
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/verify-mouse665-windows-publisher-proofs.py",
+          "lines": [
+            150,
+            165
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+          "lines": [
+            420,
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "result": "COMPLETE_NATIVE_JSON_NOT_FILTERED",
+      "fact": "Both raw filenames already belong to the required native proof set and T4 contract. R4 exports every owner/*.json for both source runs by read_bytes and base64, comparing the original member hash. Q4 verifies that whole source bundle and exports every fresh owner JSON from the pinned fresh archive. T4 rehashes decoded raw bytes and binds complete owner inventory membership, then preserves each full original JSON value as owner.files[name].report. No nested singleViewReturns, swipeRequests or drawer surface whitelist can silently remove these new fields.",
+      "references": [
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+          "lines": [
+            53,
+            56
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.py",
+          "lines": [
+            288,
+            319
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.py",
+          "lines": [
+            329,
+            345
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+          "lines": [
+            244,
+            292
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+          "lines": [
+            513,
+            520
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+          "lines": [
+            144,
+            167
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+          "lines": [
+            296,
+            332
+          ]
+        },
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+          "lines": [
+            576,
+            585
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "result": "EXACT_OWNERSHIP_AND_PREREQUISITES_PRESERVED",
+      "fact": "P4 requires the exact clean pinned Windows checkout and actual Git ancestry from the final published Mac65 source. Prepared pin/source-review/publication-review/Mac-prerequisite files are still NULL/NOT_READY; neither this review nor adoption changes those gates, independent public verification, execution identities or existing size bounds.",
+      "references": [
+        {
+          "input": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+          "lines": [
+            593,
+            603
+          ]
+        }
+      ],
+      "templateInputs": [
+        "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-pin.json",
+        "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.json",
+        "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.json",
+        "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-macos-prerequisite.json"
+      ]
+    }
+  ],
+  "portableDrawerArchiveBoundary": {
+    "componentOriginal": "ui-contracts/room-tabs/summary.json",
+    "newNestedField": "reports[light-dark-sidebar-screenshots-and-bounded-layout].drawerSurfaces",
+    "wholeSourceArchiveRetainedAndMemberHashed": true,
+    "inlineRQTExportsComponentSummarySeparately": false,
+    "inlineAuxiliaryExport": "proofs/ui-contracts/windows-renderer.json with its complete member identity map",
+    "interpretation": "This is the unchanged supplemental renderer archive boundary. The mandatory installed drawer.surface evidence is separately retained in full mouse665-fullscreen.json for both source runs and the fresh publication run. This report does not claim that every portable component report is individually embedded in final-audit output."
+  },
+  "remainingConditions": [
+    "All ten exact candidate paths must be adopted and committed in the actually reviewed source. Current eb561 still contains all ten original preimages.",
+    "The six compatible continuation runtime files must remain present. They are byte-identical to 04250 in the reviewed canonical eb561; later independent plugin/runtime changes are outside this snapshot.",
+    "New actual whole source/native runs and the fresh publisher installation must pass their unmodified source-owned readers and produce all required originals. No historical receipt is retroactively accepted.",
+    "Future actual JSON/archive/export sizes must fit the unchanged bounds, including source export maxAllCanonicalOutputBytes=16777216; no output truncation or bound increase is authorized.",
+    "Final published Mac ancestry, current publication prerequisites and independent public streams remain separately required."
+  ],
+  "newPublisherPinOrP5Created": false,
+  "T4TestsRerun": false,
+  "testsExecuted": false,
+  "nativeExecuted": false,
+  "originalJobLogsOrArchivesDownloaded": false,
+  "ownerWorktreeIndexRefWrites": false,
+  "remoteMutations": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "readiness": "NOT_READY",
+  "allReadLocalInputsStableAtClosing": true,
+  "sourcePins": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-publication-closure/source-pins.json",
+    "bytes": 38014,
+    "sha256": "c89a0253fa22f410691338969421049d5b89cad77df8ae5f2af51cc19534834b",
+    "gitBlob": "3723e6d79e3e544523cf50495ee7cbf35e3de10a"
+  },
+  "notes": [
+    "Prepared authority files were read and rehashed locally against their previously closed E77 tree identities; no fresh remote fetch is claimed.",
+    "This is routing, fingerprint and raw-byte closure, not a second semantic review or execution of either candidate package.",
+    "Independent plugin/default additions retain their existing ownership and are not included in this conditional closure."
+  ]
+}

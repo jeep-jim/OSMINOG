@@ -18,6 +18,7 @@ def load(name):
 native = load('mouse665-windows-owner-native.py')
 reader = load('mouse665-windows-owner-evidence.py')
 rooms = load('mouse665-windows-renderer-evidence.py')
+fullscreen = load('mouse665-windows-fullscreen-evidence.py')
 
 
 def box(x, y, width, height):
@@ -26,10 +27,13 @@ def box(x, y, width, height):
 
 def header(total):
     names = [('room-a-tab-'+str(i), 'placed') for i in range(1, 13)] + [('room-a-extra-'+str(i), 'outside') for i in range(1, 89)]
-    if total == 101: names.append(('fixture-new-1', 'outside'))
-    left = total * 28 + 8 - 400
-    return dict(single='true', density='icons', scrollWidth=total*28+8, clientWidth=400, scrollLeft=left, bounds=box(0, 0, 400, 44),
-                tabs=[dict(id=name, group=group, gap=i==12, active=i==total-1, iconDisplay='block', bounds=box(i*28+(8 if i>=12 else 0)-left, 0, 28, 44)) for i, (name, group) in enumerate(names)])
+    if total == 101: names.insert(12, ('fixture-new-1', 'outside'))
+    selected = 'fixture-new-1' if total == 101 else 'room-a-extra-88'
+    left = 12 * 29 if total == 101 else total * 29 + 29 - 400
+    return dict(single='true', density='icons', scrollWidth=total*29+29, clientWidth=400, scrollLeft=left, bounds=box(0, 0, 400, 44),
+                newTab=dict(count=1,action='new-tab',label='New tab',bounds=box(0,8,28,28),gap=1,hit=True,
+                            order=[name for name,_ in names[:12]]+['+']+[name for name,_ in names[12:]]),
+                tabs=[dict(id=name, group=group, active=name==selected, iconDisplay='block', bounds=box(i*29+(29 if i>=12 else 0)-left, 0, 28, 44)) for i, (name, group) in enumerate(names)])
 
 
 class OwnerKernelBoundaryTests(unittest.TestCase):
@@ -114,12 +118,14 @@ class OwnerKernelBoundaryTests(unittest.TestCase):
             def observe(_output,phase,*args):
                 return ({'pid':phases[phase][0]},Process(phase)) if clock['ms']>=phases[phase][1] else None
             def pause(seconds):clock['ms']+=round(seconds*1000)
-            with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()), \
+            with patch.object(native,'observe_entry',side_effect=observe),patch.object(native.subprocess,'Popen',return_value=Child()) as launch, \
                  patch.object(native.time,'monotonic',side_effect=lambda:clock['ms']/1000),patch.object(native.time,'sleep',side_effect=pause), \
                  patch.object(native,'OwnedProcessGuard') as Guard:
                 Guard.return_value.empty.return_value=True
                 Guard.return_value.cleanup.return_value=0
                 report=native.drive(self.exe,'read',output,{}, {})
+            self.assertEqual(launch.call_args.kwargs['env']['MOUSE_665_OWNER_PHASE_DEADLINE'], str(report['deadlineAt']))
+            self.assertIs(type(report['deadlineAt']), int)
             parent=json.loads((output/'owner-read-termination.json').read_text())
             child=json.loads((output/'owner-guest-read-termination.json').read_text())
             self.assertEqual(parent['observedAt'],101000)
@@ -225,15 +231,21 @@ class CurrentRoomRawTests(unittest.TestCase):
     def test_complete_header_and_trusted_title_drag_then_refuse_old_12_cap_or_close_target(self):
         row=dict(hundred=header(100),newest=header(101),iconHit={'id':'room-a-extra-88','close':False,'title':True},
                  explicitlyClosedNewTab='fixture-new-1',roomPaneLimit=12,
+                 fractionalWidths=[dict(total=total,width=width,endPadding=1,
+                     strip=box(0,0,width-200,44),active=box(width-229,0,28,44),
+                     scrollWidth=total*28+9,clientWidth=width-200,scrollLeft=total*28+9-(width-200))
+                     for total in (100,101) for width in (1000,1015,1016,1017,1024,1440)],
                  drag={'id':'room-a-extra-88','pane':'p1','source':{'id':'room-a-extra-88','title':True,'control':False,
                       'point':{'x':386,'y':22},'closeBounds':box(386,0,14,14),
                       'down':{'trusted':True,'button':0,'id':'room-a-extra-88','title':True,'control':False}}})
         rooms.verify_room_header(row)
-        mutations=[lambda v:v['hundred']['tabs'].__delitem__(slice(12,None)),lambda v:v['newest']['tabs'][-1].update(active=False),
-                   lambda v:v['hundred']['tabs'][12].update(gap=False),lambda v:v['hundred']['tabs'][1].update(group='outside'),
+        mutations=[lambda v:v['hundred']['tabs'].__delitem__(slice(12,None)),lambda v:v['newest']['tabs'][12].update(active=False),
+                   lambda v:v['hundred']['newTab']['order'].remove('+'),lambda v:v['hundred']['tabs'][1].update(group='outside'),
                    lambda v:v['hundred']['tabs'][-1].update(bounds=box(500,0,28,44)),
                    lambda v:v['drag']['source']['down'].update(trusted=False),lambda v:v['drag']['source'].update(control=True),
-                   lambda v:v['drag']['source'].update(point={'x':393,'y':7}),lambda v:v['iconHit'].update(close=True)]
+                   lambda v:v['drag']['source'].update(point={'x':393,'y':7}),lambda v:v['iconHit'].update(close=True),
+                   lambda v:v.pop('fractionalWidths'),lambda v:v['fractionalWidths'].reverse(),
+                   lambda v:v['fractionalWidths'][0].update(endPadding=0)]
         for mutate in mutations:
             value=copy.deepcopy(row);mutate(value)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):rooms.verify_room_header(value)
@@ -247,6 +259,59 @@ class CurrentRoomRawTests(unittest.TestCase):
                        lambda v:v['geometry']['rows'][0].update(actions=box(0,90,300,40)),lambda v:v.update(afterClose=14)):
             value=copy.deepcopy(row);mutate(value)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):rooms.verify_room_scroll(value)
+
+
+def drawer_fixture():
+    def rect(x, y, width, height): return {'x': x, 'y': y, 'width': width, 'height': height, 'right': x + width, 'bottom': y + height}
+    return {'open': True, 'bounds': rect(0, 0, 300, 400), 'scrollHeight': 1080, 'clientHeight': 400,
+            'scrollWidth': 300, 'clientWidth': 300, 'scrollTop': 0, 'overflowY': 'auto',
+            'surface': {'source': 'getComputedStyle', 'selector': '#room-tabs-panel', 'tagName': 'DIALOG',
+                        'backgroundColor': 'rgb(25, 33, 46)', 'backgroundImage': 'none', 'opacity': '1',
+                        'backdropFilter': 'none', 'webkitBackdropFilter': '', 'webkitBackdropFilterSupported': False},
+            'rows': [{'id': str(index), 'card': rect(0, index * 90, 300, 88), 'actions': rect(230, index * 90 + 20, 68, 40),
+                      'close': rect(266, index * 90 + 20, 32, 40)} for index in range(12)]}
+
+
+class DrawerSurfaceContracts(unittest.TestCase):
+    def test_sidebar_close_and_actions_must_fit_each_complete_card(self):
+        row = drawer_fixture()
+        fullscreen.drawer(row)
+        for change in (lambda value: value.update(scrollWidth=400), lambda value: value.update(overflowY='hidden'),
+                       lambda value: value['rows'][3]['close'].update(x=290, right=322), lambda value: value['rows'][3]['actions'].update(height=90, bottom=380),
+                       lambda value: value['rows'][3]['close'].update(width=20, right=286)):
+            bad = copy.deepcopy(row); change(bad)
+            with self.assertRaises(ValueError): fullscreen.drawer(bad)
+
+    def test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter(self):
+        for color in ('rgb(255, 255, 255)', 'rgb(25, 33, 46)', 'rgb(34, 42, 61)'):
+            for supported in (False, True):
+                row = drawer_fixture()
+                row['surface'].update(backgroundColor=color, webkitBackdropFilterSupported=supported,
+                                      webkitBackdropFilter='none' if supported else '', opacity='0.25')
+                fullscreen.drawer(row)
+        for change in ({'backdropFilter': 'blur(22px) saturate(1.15)'}, {'webkitBackdropFilterSupported': True, 'webkitBackdropFilter': 'blur(22px)'},
+                       {'webkitBackdropFilterSupported': False, 'webkitBackdropFilter': 'none'}, {'webkitBackdropFilterSupported': 0},
+                       {'webkitBackdropFilterSupported': 1, 'webkitBackdropFilter': 'none'}, {'backgroundColor': 'rgba(25, 33, 46, 0.9)'},
+                       {'backgroundColor': 'rgb(256, 33, 46)'}, {'backgroundColor': True}, {'backgroundImage': 'linear-gradient(red, blue)'},
+                       {'opacity': 1}, {'opacity': True}, {'opacity': ''}, {'opacity': '1.1'}, {'selector': '#settings-dialog'}):
+            with self.subTest(change=change):
+                row = drawer_fixture(); row['surface'].update(change)
+                with self.assertRaisesRegex(ValueError, 'drawer|backdrop'): fullscreen.drawer(row)
+        row = drawer_fixture(); row.pop('surface')
+        with self.assertRaisesRegex(ValueError, 'computed room drawer'): fullscreen.drawer(row)
+
+    def test_original_geometry_only_reader_did_not_require_the_observed_surface(self):
+        # Exact e0fbd757 drawer block; controlled rows stop before any PNG/native boundary.
+        old_source = "def drawer(value):\n    box = rectangle(value.get('bounds')); rows = value.get('rows')\n    need(value.get('open') is True and isinstance(rows, list) and len(rows) > 10\n         and len({row.get('id') for row in rows}) == len(rows) and value.get('overflowY') in ('auto', 'scroll')\n         and all(number(value.get(key)) and value[key] >= 0 for key in ('scrollHeight', 'clientHeight', 'scrollWidth', 'clientWidth', 'scrollTop'))\n         and value['scrollHeight'] > value['clientHeight'] and value['scrollWidth'] <= value['clientWidth'] + 1, 'outside sidebar needs a vertical scrollport without horizontal clipping')\n    for row in rows:\n        for name in ('actions', 'close'):\n            need(inside(row.get(name), row.get('card')), 'sidebar actions or close control are clipped by their card')\n        need(row['close']['width'] >= 28 and row['close']['height'] >= 28, 'sidebar close target is too small')\n    return box, rows\n"
+        self.assertEqual(__import__('hashlib').sha256(old_source.encode()).hexdigest(), '8bd6baae3916b17d271603d21d20c44eaabd0db1e475730ed48a666f70f59576')
+        namespace = dict(vars(fullscreen))
+        exec(compile(old_source, 'e0fbd757:tools/mouse665-windows-fullscreen-evidence.py:drawer', 'exec'), namespace)
+        for missing in (False, True):
+            row = drawer_fixture()
+            if missing: row.pop('surface')
+            else: row['surface']['backdropFilter'] = 'blur(22px) saturate(1.15)'
+            namespace['drawer'](row)
+            with self.assertRaisesRegex(ValueError, 'drawer|backdrop'): fullscreen.drawer(row)
 
 
 if __name__ == '__main__': unittest.main()

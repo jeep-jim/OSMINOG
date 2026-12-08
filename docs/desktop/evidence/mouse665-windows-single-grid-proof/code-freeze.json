@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-08T11:59:23.297251+00:00",
+  "codeCommit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+  "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "branch": "review/mouse65-windows-single-grid-proof-20261208",
+  "mainClaim": "400d194897a6b517d6afbad404a8ebc68fe23121",
+  "runtimeDependency": "04250a0bad604209093cf79b36da5da895583319",
+  "paths": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "size": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "size": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+    }
+  ],
+  "originalPaths": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 41892,
+      "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "size": 17311,
+      "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "size": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+    }
+  ],
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "publicationAllowed": false,
+  "tests": {
+    "node": {
+      "passed": 5,
+      "failed": 0
+    },
+    "python": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "validation": {
+    "path": "validation-attempt1.json",
+    "size": 2261,
+    "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a"
+  },
+  "limits": [
+    "Exact six frozen runtime bytes are loaded only in the own validation copy; the four-file code proposal remains based on e0.",
+    "Node tests model host/native boundaries and run actual controller/helper functions; Python positives are explicitly synthetic and not a full installed acceptance record."
+  ]
+}

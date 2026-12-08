@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "original focused drawer-port execution",
+  "name": "02-python-drawer",
+  "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_mouse665_windows_owner_foundation.DrawerSurfaceContracts",
+    "-v"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer/tools",
+  "environmentDelta": {},
+  "runtime": {
+    "nodePath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "nodeVersion": "v24.22.3",
+    "pythonPath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "pythonVersion": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux"
+  },
+  "startedAt": "2026-12-08T11:57:55.465487+00:00",
+  "endedAt": "2026-12-08T11:57:55.837600+00:00",
+  "elapsedSeconds": 0.37209764100407483,
+  "exitCode": 0,
+  "stdout": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/stdout.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/stderr.log",
+    "bytes": 743,
+    "sha256": "3e3b68f8192282e7b8fb9ca1246d9eefd0f8600ea9db65701c21ece1735edea7"
+  },
+  "inputBefore": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/input-before.json",
+    "bytes": 551,
+    "sha256": "9c1c2ec32e603090a56d41a3b0e36c2bb0351a7c724bc1bb6ec0fdba759c8fcd"
+  },
+  "inputAfter": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/input-after.json",
+    "bytes": 551,
+    "sha256": "65f7b50cb556297447a8b02208d5e5f704a177a3c2ad342580eb6ad8a5af3c96"
+  },
+  "inputCount": 3699,
+  "inputBytes": 103157887,
+  "allTrackedInputsBeforeAndAfterExact": true,
+  "nativeExecution": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false
+}

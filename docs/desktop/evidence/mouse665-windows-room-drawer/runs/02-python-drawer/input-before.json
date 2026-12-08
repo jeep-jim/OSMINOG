@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-12-08T11:57:55.455079+00:00",
+  "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+  "count": 3699,
+  "totalBytes": 103157887,
+  "canonicalRowsSHA256": "95bbea6d10546e8e50e00f8a8d4b936ed592ab63e8fee3e34479df2acaa2cb57",
+  "exactlyMatches": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/source-inputs-before-tests.json",
+    "bytes": 881102,
+    "sha256": "302de9326a138def06b49c285c128f3dab7956188474ea23a704403c911156d7"
+  },
+  "gitStatusPorcelain": "",
+  "allTrackedInputsExact": true
+}

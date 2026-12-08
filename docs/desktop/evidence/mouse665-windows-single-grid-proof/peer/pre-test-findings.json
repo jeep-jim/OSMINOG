@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "Pre-test independent draft findings",
+  "draftReadAtUTC": "2026-12-08T11:39:40.592865+00:00",
+  "base": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "runtime": "04250a0bad604209093cf79b36da5da895583319 8e85591f260807d72903e4e53f508ecf6e2e006c 0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+  "paths": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 46353,
+      "sha256": "3cc5c801da8e512ec5879fe8bd139a2e5396be807fab013909e82c57f633c486"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 63371,
+      "sha256": "f949b4246abda5dfb782980b18f1243ee4418931416326aa564e768adef39f14"
+    }
+  ],
+  "verdict": "NOT FINAL; implementation and tests mutable",
+  "findings": [
+    {
+      "id": "NATIVE_TARGET_PREIMAGE",
+      "status": "Author correction read; final bytes pending",
+      "lines": "Producer130–134; reader445–447 at first draft",
+      "description": "Duplicated input target fields alone did not bind the physical point to selected Page native geometry. Author added actual preInput native state and full target offset/content equality."
+    },
+    {
+      "id": "SAVED_PRESET_SHAPE",
+      "status": "Author correction read and source shape checked; final bytes pending",
+      "lines": "Reader404–408 at first draft",
+      "description": "A dict-only baseline tree allowed a consistently replaced empty tree. The narrowed correction now requires exact layout.js preset(4), ratios0.5 and p1..p4 slot order; the actual source algorithm was read without execution."
+    },
+    {
+      "id": "DIRECTED_NATIVE_TRANSITION",
+      "status": "Pending author correction/final review",
+      "lines": "Reader new preInput OR branch after prior correction",
+      "description": "Classic OR saved native layout at each post does not enforce one-way restoration. Require first post classic and forbid classic after actual restored native layout has already been observed, without using coarse equal-millisecond clocks as the only phase relation."
+    }
+  ],
+  "scopePositiveObservations": [
+    "New runtime protocol binds actual main request and awaited renderer lastResult/context ACK; no suppressed same-room HUD release is invented.",
+    "Actual Page/WebContents reference checks cover the whole native map, including all eight created documents; original raw anchors remain bound.",
+    "Old grid snapshot/pages functions and native adapter remain unchanged in the first draft.",
+    "Same-room cases use both directions with an actual neighboring counterfactual; no physical touchpad/release claim.",
+    "Original three captures, pixel tolerances and fixture deadline remain present."
+  ],
+  "limitations": [
+    "No tests were run by this reviewer.",
+    "No native or CI execution by this reviewer.",
+    "No code or foreign worktree mutation.",
+    "Final validation awaits exact frozen four files, actual original execution evidence and target input inventory."
+  ]
+}

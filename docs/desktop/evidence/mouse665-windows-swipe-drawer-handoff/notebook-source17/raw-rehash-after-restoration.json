@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "observedAtUTC": "2026-12-08T11:48:11.696725+00:00",
+  "kind": "Independent full-byte rehash of six restored originals; historical report left unchanged",
+  "report": {
+    "bytes": 14955,
+    "sha256": "381b45d4cf69c71b50f91617d6b68acb64bc64ff419e320e096a56bec4c0555a"
+  },
+  "source": "3be3fd9179bef4f51c083b4a8d33d51bbf9208d8",
+  "runId": 48039342857,
+  "attempt": 1,
+  "restoredArtifactId": 16158294754,
+  "restoredArtifactOwnerVerifiedZipSHA256": "9cde9e81989b5009a0c00d3ed9f95bdcd655e9ea0c95fc56f53bdad680ddf7ff",
+  "earlyArtifactIdFromPriorReport": 16159012276,
+  "preservedMetadataCommit": "6c58310880597b8cf2a35981a66b22ff498231f8",
+  "metadata": {
+    "artifact.json": {
+      "bytes": 807,
+      "sha256": "ffb1c1d2edd73557b62a02976e126f39d06a9498ce7f76f35098a90326628d07",
+      "gitPath": "docs/desktop/evidence/mouse665-source17-originals/full-native/artifact.json"
+    },
+    "verification.json": {
+      "bytes": 347,
+      "sha256": "5d8ed6eaff5ee3067d106e9f8c1e4ad26afe9a42bcb362f60fcbaaa7c1609c38",
+      "gitPath": "docs/desktop/evidence/mouse665-source17-originals/full-native/verification.json"
+    },
+    "members.json": {
+      "bytes": 67704,
+      "sha256": "c41aa9e0f5715cb08759ac3f9dd3468b04f1356ada6d058678f5856913758358",
+      "gitPath": "docs/desktop/evidence/mouse665-source17-originals/full-native/members.json"
+    }
+  },
+  "files": [
+    {
+      "priorPath": "files/native-menu-capture65.json",
+      "restoredPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/native-menu-capture65.json",
+      "member": "mouse65-notebook/native-menu-capture65.json",
+      "bytes": 56924,
+      "sha256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+      "matchesPreservedFinalArtifactMember": true,
+      "priorExpectedBytes": 56924,
+      "priorExpectedSHA256": "1efaa5872a9a170e6c5fe144d509133cfab249fb73eeb3bef07947bf98d1b848",
+      "matchesPriorSize": true,
+      "matchesPriorDigest": true,
+      "priorDigestUnavailable": false,
+      "semanticReadByThisOperation": false
+    },
+    {
+      "priorPath": "files/capture-preservation65.json",
+      "restoredPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/capture-preservation65.json",
+      "member": "mouse65-notebook/capture-preservation65.json",
+      "bytes": 410206,
+      "sha256": "01a3b481137059b2b678b07d0bca3c3fb73ec30a11bf142c8f12e237b4a88a59",
+      "matchesPreservedFinalArtifactMember": true,
+      "priorExpectedBytes": 410206,
+      "priorExpectedSHA256": "01a3b481137059b2b678b07d0bca3c3fb73ec30a11bf142c8f12e237b4a88a59",
+      "matchesPriorSize": true,
+      "matchesPriorDigest": true,
+      "priorDigestUnavailable": false,
+      "semanticReadByThisOperation": false
+    },
+    {
+      "priorPath": "files/notebook-write.json",
+      "restoredPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/notebook-write.json",
+      "member": "mouse65-notebook/notebook-write.json",
+      "bytes": 49828326,
+      "sha256": "f060e225422dd0b977b77634d8c1a6af86bbd2d69290f9cc76d41319be2e60ac",
+      "matchesPreservedFinalArtifactMember": true,
+      "priorExpectedBytes": 49828326,
+      "priorExpectedSHA256": "f060e225422dd0b977b77634d8c1a6af86bbd2d69290f9cc76d41319be2e60ac",
+      "matchesPriorSize": true,
+      "matchesPriorDigest": true,
+      "priorDigestUnavailable": false,
+      "semanticReadByThisOperation": false
+    },
+    {
+      "priorPath": "files/notebook-summary.json",
+      "restoredPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/notebook-summary.json",
+      "member": "mouse65-notebook/notebook-summary.json",
+      "bytes": 51344,
+      "sha256": "6acebc51f161c8b36a19b9cb28cfab0f32e17b01f8f2464125bc4794334f3462",
+      "matchesPreservedFinalArtifactMember": true,
+      "priorExpectedBytes": 51344,
+      "priorExpectedSHA256": "6acebc51f161c8b36a19b9cb28cfab0f32e17b01f8f2464125bc4794334f3462",
+      "matchesPriorSize": true,
+      "matchesPriorDigest": true,
+      "priorDigestUnavailable": false,
+      "semanticReadByThisOperation": false
+    },
+    {
+      "priorPath": "files/package-inspection.json",
+      "restoredPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/package-inspection.json",
+      "member": "mouse65-notebook/package-inspection.json",
+      "bytes": 63603,
+      "sha256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+      "matchesPreservedFinalArtifactMember": true,
+      "priorExpectedBytes": 63603,
+      "priorExpectedSHA256": "a7399b24e23bb59b93fe168ab2479b7b6968fbc26fed7e428dcb0d9a980d8eab",
+      "matchesPriorSize": true,
+      "matchesPriorDigest": true,
+      "priorDigestUnavailable": false,
+      "semanticReadByThisOperation": false
+    },
+    {
+      "priorPath": "files/notebook-write.log",
+      "restoredPath": "/mouse65-artifacts/source17/full-native/files/mouse65-notebook/notebook-write.log",
+      "member": "mouse65-notebook/notebook-write.log",
+      "bytes": 2137,
+      "sha256": "ad6942900ba407a3e4b29f5380ead7672a8981fb5f55c8e3aa613829a14e9f76",
+      "matchesPreservedFinalArtifactMember": true,
+      "priorExpectedBytes": 2137,
+      "priorExpectedSHA256": null,
+      "matchesPriorSize": true,
+      "matchesPriorDigest": null,
+      "priorDigestUnavailable": true,
+      "semanticReadByThisOperation": false
+    }
+  ],
+  "allSixMatchPreservedFinalArtifactMembers": true,
+  "allFivePreviouslyReportedDigestsMatch": true,
+  "allSixPriorSizesMatch": true,
+  "scope": "Only pending raw-file size/SHA verification is addressed. The two artifact ZIPs are distinct; neither ZIP was read or downloaded by this operation. The five existing digests and sixth previously unhashed log are distinguished. No original content, failed result, attribution or historical report is rewritten. No additional semantic whole-Notebook/native acceptance is inferred.",
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "testsRun": false,
+  "downloads": 0,
+  "archiveReads": 0,
+  "foreignWrites": 0
+}

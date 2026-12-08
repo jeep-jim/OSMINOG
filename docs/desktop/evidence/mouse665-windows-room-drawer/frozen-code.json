@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "kind": "six-path immutable Windows drawer port pending independent peer and focused tests",
+  "repo": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+  "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+  "tree": "cbfba2982657456eb2d663bd1d21ea827c3d37c4",
+  "parent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "paths": [
+    "desktop/mouse/room-tabs.css",
+    "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+    "tools/mouse665-windows-fullscreen-evidence.py",
+    "desktop/mouse-room-tabs.test.cjs",
+    "tools/test_mouse665_windows_owner_foundation.py",
+    "tools/mouse-room-tabs-ui-check.cjs"
+  ],
+  "draftManifest": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/draft-manifest.json",
+    "bytes": 12062,
+    "sha256": "060f9cd09ef9e468aea321339e576674f0c90fa7ca1f9f77a52ca1f46fb86ec5"
+  },
+  "patch": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/candidate.patch",
+    "bytes": 21669,
+    "sha256": "14f40793c0c7f640f44e6110fc0da7d63bed344c54d3a438e2637b77a48502bd"
+  },
+  "inputInventory": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/source-inputs-before-tests.json",
+    "bytes": 881102,
+    "sha256": "302de9326a138def06b49c285c128f3dab7956188474ea23a704403c911156d7"
+  },
+  "trackedFiles": 3699,
+  "trackedBytes": 103157887,
+  "clean": true,
+  "testsExecuted": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "fourReservedSwipeProofFilesUntouched": true
+}

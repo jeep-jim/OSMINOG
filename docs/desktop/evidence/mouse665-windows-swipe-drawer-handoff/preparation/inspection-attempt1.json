@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "kind": "original read-only metadata inspector failure, copied from tool return",
+  "provenance": "The command source and combined output are copied verbatim from the original exec_command call/result. No separate shell log file existed and no replay was used to manufacture this record.",
+  "command": "python - <<'PY'\nfrom pathlib import Path\nimport json\nr=Path('/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote')\nfor name in ['payload-manifest.json','candidate/docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/PRESERVATION-MANIFEST.json']:\n x=json.loads((r/name).read_text()); print('FILE',name)\n for k,v in x.items():\n  if k in ['files','filesExcludingThisManifest','modified','added']: print(k,'ROWS',len(v),'FIRST',v[:1])\n  else: print(k,json.dumps(v,ensure_ascii=False))\nprint('README')\nprint((r/'candidate/docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/README.md').read_text())\nPY",
+  "cwd": "/workspace/scratch/45f4a6378df3",
+  "login": false,
+  "toolResult": {
+    "chunk_id": "beb7fa",
+    "wall_time_seconds": 2.649e-05,
+    "exit_code": 1,
+    "original_token_count": 145,
+    "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 7, in <module>\nTypeError: object of type 'int' has no len()\nFILE payload-manifest.json\nschema 1\nkind \"reviewable combined inactive handoff payload; no remote mutation authorized yet\"\nrepository \"jeep-jim/OSMINOG\"\nbranch \"mouse/prepare65-windows-integration\"\nparent \"f30165c14d5214f8bb0bbff73789aa12505beb1e\"\nparentTree \"965c94ab7e4ef89f49ee717544e60046c9a2f402\"\nexpectedTree \"87e2b0075ba0918bbf30f40c9d6bcd5f912cab93\"\nfileCount 96\ntotalContentBytes 3973801\ncopiedExistingFiles 94\nderivedFiles 2\ncodeAndTestTargetCount 10\n"
+  },
+  "cause": "The presentation-only inspector applied len() to integer modified/added count fields. No candidate, original or source bytes were written by that failed command.",
+  "correctedRead": {
+    "originalToolChunk": "93f4b3",
+    "exitCode": 0,
+    "change": "Only list-valued files/filesExcludingThisManifest/modifiedPaths/addedPaths are counted; scalar metadata is printed directly."
+  },
+  "projectTestsExecuted": false,
+  "productDefectClaimed": false,
+  "remoteMutations": false
+}

@@ -1,0 +1,70 @@
+{
+  "windows": {
+    "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+    "tree": "a865379b5ec015722e10f5f70bfb6efdf8cf1a51",
+    "parents": "3fcc9f9cfc8b74e2cb453ffadfa62084f08010a9"
+  },
+  "mac": {
+    "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+    "tree": "5cbc8a80edda2973d40917f9766271fdb9c23a9a",
+    "parents": "56e8523b7e855415862b30ee321ba342ec90c913"
+  },
+  "paths": [
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "size": 11346,
+      "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+      "blob": "218ba392b563d9ee3344e703417b08d3842801d3",
+      "sameAsE0": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "size": 40375,
+      "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8",
+      "blob": "b854b9770c0dc5b04b2b69b8e6b799881ffccd57",
+      "sameAsE0": true
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "size": 34795,
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+      "blob": "a078640a38bd0a3d1542f755085d065412d7c42d",
+      "sameAsE0": true
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "size": 35933,
+      "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+      "blob": "53210fdef0d46de76e3fb3dff0fc6f4e3bb8b893",
+      "sameAsE0": true
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "size": 48734,
+      "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7",
+      "blob": "431f3a0aa40813b1f6fc899c3b04e705eb963631",
+      "sameAsE0": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "size": 18630,
+      "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+      "blob": "2f951b488202f7607167dd1c730bfbb7625fd2ed",
+      "sameAsE0": true
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "size": 34864,
+      "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+      "blob": "79d7c3334cb1b3acc54d78d435c46455878fe808",
+      "sameAsE0": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "size": 20982,
+      "sha256": "29dc1d5d54ccc2c541e1fabd0bf21747452ce7dac86cab355104151c669d3dcf",
+      "blob": "485991fd87787a31cfc31f4f7cd4b3dea660f61d",
+      "sameAsE0": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "kind": "author preservation tool parser error before execution",
+  "error": "SyntaxError: Unexpected identifier 'dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c'",
+  "provenance": "Exact error copied from the original functions.exec tool result. Unescaped Markdown backticks in a JavaScript template literal prevented the cell from starting.",
+  "projectTest": false,
+  "sourceMutation": false,
+  "gitMutation": false,
+  "scriptFileCreated": false,
+  "correction": "Use plain-text identifiers in the derived README string; no candidate code or completed tests change."
+}

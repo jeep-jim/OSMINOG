@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "kind": "Independent pre-authoring guard expectations for Windows65 same-room native proof",
+  "scope": "Only the additional four producer/reader/test paths authorized by root; runtime continuation files remain read-only.",
+  "status": "SOURCE REVIEW COMPLETE; waiting for frozen candidate; no implementation verdict",
+  "testExecuted": false,
+  "nativeExecuted": false,
+  "foreignMutation": false,
+  "inputs": [
+    {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24671,
+      "sha256": "e4125d27d4908c4d7685eb0736daaf7078564c2bed21ef34c4dd89a697fd082d"
+    },
+    {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "tools/mouse-631-acceptance.py",
+      "bytes": 43714,
+      "sha256": "4d96cd6cbfb2695933299ce15b3237c052575d8c71f07553c614b3f97bb2dce3"
+    },
+    {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "desktop/mouse-665-windows-input.cjs",
+      "bytes": 3432,
+      "sha256": "cdad51fa4029fe3b717c88da1997fe9fa6086b6e21b3e79460e28913d0857476"
+    },
+    {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "desktop/mouse-windows-input.cjs",
+      "bytes": 3149,
+      "sha256": "dfcc59fbeccae1a25a464b0a169c1882b603b8ab3d6a2f79ec8ae365b34cbd11"
+    },
+    {
+      "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "bytes": 34795,
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2"
+    },
+    {
+      "commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+      "path": "desktop/mouse-gesture.cjs",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+    },
+    {
+      "commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+    },
+    {
+      "commit": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+      "path": "desktop/mouse/desktop-gesture.js",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+    }
+  ],
+  "findings": [
+    {
+      "id": "page-reference",
+      "source": "desktop/mouse-631-smoke-helpers.cjs",
+      "lines": [
+        94,
+        150,
+        161
+      ],
+      "fact": "identity(record) reads the current browser.get(id) but its pageJS uses retained record.page; nativeState also reads retained record.page. The old originals Map contains pre-fixture pages, not the eight newly opened fixture pages.",
+      "expectation": "Capture actual Page/WebContents references for all eight fixture pages; before each new observation require current browser mapping, retained record.page and live WebContents to equal their original references and be alive. Serialize identities and reference-check results only after the actual checks; record pending raw facts before refusal."
+    },
+    {
+      "id": "intentional-resize",
+      "source": "tools/mouse665-windows-gestures-evidence.py",
+      "lines": [
+        215,
+        244
+      ],
+      "fact": "The old pages() predicate requires exact viewport equality, and snapshot() requires four visible native pages. Classic correctly has a different viewport and only its selected native page visible.",
+      "expectation": "Keep both old predicates byte-preserved. During classic use the same page identity checks with explicitly separate actual viewport/geometry, all eight native rows and only the expected selected page visible. Compare grid-before with grid-restored through the original exact viewport and native geometry checks."
+    },
+    {
+      "id": "owned-target-after-return",
+      "source": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "lines": [
+        61,
+        77,
+        80
+      ],
+      "fact": "#gesture-pad is fixed at right14px inside its guest viewport. Its physical coordinate changes when the guest is resized from classic to a grid pane; BrowserWindow ownership alone does not identify the guest receiving the wheel.",
+      "expectation": "Use actual current Page/native bounds and actual hit target for each continued post or prove an invariant owned intersection. Trusted guest wheel observations must identify the same intended page and match the posted calibrated direction, rather than reuse a stale classic point or old calibration event."
+    },
+    {
+      "id": "quiet-lifetime",
+      "source": "desktop/mouse-gesture-feedback.cjs",
+      "lines": [
+        12,
+        15,
+        33,
+        45
+      ],
+      "fact": "Continuation feedback intentionally suppresses held/released packets for returnToGrid sessions. The production quiet threshold is280ms and a committed session consumes continued same-session input.",
+      "expectation": "Do not wait for nonexistent same-room released feedback or invent native physical phase. Observe actual request/lastResult and consecutive native/DOM times within the unchanged quiet lifetime, then the same-origin restored grid through quiet. Keep physicalUserDeviceVerified=false, physicalReleaseObserved=false and User32 ordinary-wheel provenance."
+    },
+    {
+      "id": "actual-return-ack",
+      "source": "desktop/mouse/desktop-gesture.js",
+      "lines": [
+        68,
+        104
+      ],
+      "fact": "sync returns the asynchronous context acknowledgement; receive waits returnToGrid and sync before finish. diagnostics.lastResult records id/from/to/completed:false/returnedToGrid:true.",
+      "expectation": "Await actual classic context before first native post; bind original mouse:desktop-swipe request and actual successful lastResult to the same origin/classic tab/request. Ensure the return acknowledgement is not supplied directly by fixture code."
+    },
+    {
+      "id": "nonvacuous-directions",
+      "source": "desktop/mouse-gesture.cjs",
+      "lines": [
+        39,
+        41,
+        100,
+        100
+      ],
+      "fact": "Supported runtime directions are left and right; the ordinary grid destination is next/previous room, while classic chooses the current room.",
+      "expectation": "Exercise left with a real next neighbor and right with a real previous neighbor. With the existing two fixture rooms, use room0 for left and room1 for right so tail suppression cannot pass merely because there is no neighbor. Same-origin means unchanged origin within each case."
+    },
+    {
+      "id": "input-ledger",
+      "source": "desktop/mouse-665-windows-input.cjs",
+      "lines": [
+        10,
+        26
+      ],
+      "fact": "Actual wheel posts have the original request plus before/beforePost/after HWND ownership, physical client coordinate, PID, sent and timestamp observations; no contact phases are present.",
+      "expectation": "Retain the original native adapter/reader and all owner bounds. New case input references must be exact original nativeInputs positions without cross-case reuse; strict scalar types must apply to both embedded and raw forms before Python equality can alias bool/int/float values."
+    },
+    {
+      "id": "driver-vs-dom-time",
+      "source": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "lines": [
+        78,
+        80
+      ],
+      "fact": "scroll.observedAt is assigned immediately after native.testWheel returns; it does not by itself prove that the renderer has already delivered the trusted WheelEvent.",
+      "expectation": "Bind actual trusted DOM event time to the recorded post and actual later observation read/snapshot. Do not give the existing driver-return timestamp a stronger DOM-ack meaning or relax old clocks."
+    },
+    {
+      "id": "setup-api",
+      "source": "desktop/mouse/browser.js",
+      "lines": [
+        466,
+        466
+      ],
+      "fact": "The exact e0 test export includes showClassic, returnToGrid and prefs.",
+      "expectation": "A fixture may enter classic through the real production showClassic/room action and acknowledge it. Do not inject classicTabId or forge the production return callback. Preserve saved tree/slots/pins and room membership, including the neighboring room."
+    },
+    {
+      "id": "failure-and-cleanup",
+      "source": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "lines": [
+        54,
+        56,
+        130,
+        134
+      ],
+      "fact": "The existing helper saves raw facts on failure and restores wrappers/fixture in finally; its full limit is240000ms.",
+      "expectation": "Attach new case/pending records before collector assertions so an actual failing native state remains evidence. Keep all original three captures, exact tolerance2, inputs300 cap, cached-frame rules, lock/private checks, original cleanup and deadlines."
+    }
+  ],
+  "adversarialControls": [
+    "Old grid-only receipts refuse as missing mandatory classic proof.",
+    "Both real continuation directions return to their own saved grid while an actual neighboring room exists.",
+    "No changed room/tree/slots/pins/page map or missing native view can pass.",
+    "A replacement Page object with the same id/WC and a replacement WC with the same serialized identity must be caught by runtime reference checks.",
+    "A valid intentional classic viewport resize is accepted only when the exact saved grid geometry returns; permanent or stale dimensions fail.",
+    "Native input from another PID/HWND, stale guest point, wrong direction, missing trusted delivery, reused raw input index or modified embedded row fails.",
+    "Missing/incorrect actual return ACK or a second request changing rooms during the same continued stream fails.",
+    "The original ordinary grid-neighbor and native pixel/private/lock paths continue to validate under their unchanged contracts.",
+    "Portable modeled observations remain explicitly nonnative; only a future installed run can establish new native acceptance."
+  ],
+  "limitations": [
+    "This is a source-based expectation list, not a review of the candidate author is still writing.",
+    "a9c continuation code is inspected for protocol compatibility only; independent runtime acceptance remains its owner's responsibility.",
+    "No suites, native input, CI or remote mutations executed."
+  ]
+}

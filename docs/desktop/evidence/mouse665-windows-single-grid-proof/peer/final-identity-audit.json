@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "checkedAtUTC": "2026-12-08T12:04:21.286691+00:00",
+  "repository": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+  "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+  "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+  "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "closedChangedPaths": [
+    "desktop/mouse-665-windows-gesture-smoke.cjs",
+    "tools/mouse665-windows-gestures-evidence.py",
+    "desktop/mouse-665-windows-owner.test.cjs",
+    "tools/test_mouse665_windows_owner_evidence.py"
+  ],
+  "workingTreeClean": true,
+  "code": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18",
+      "parent": {
+        "bytes": 29737,
+        "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+        "gitBlob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+      },
+      "gitEqualsWorktreeEqualsValidation": true,
+      "recordedInputMatches": true
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+      "gitBlob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b",
+      "parent": {
+        "bytes": 41892,
+        "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+        "gitBlob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+      },
+      "gitEqualsWorktreeEqualsValidation": true,
+      "recordedInputMatches": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81",
+      "parent": {
+        "bytes": 17311,
+        "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+        "gitBlob": "ec66f3066050008335618bab21eedc05aacd313a"
+      },
+      "gitEqualsWorktreeEqualsValidation": true,
+      "recordedInputMatches": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "gitBlob": "1abc4951bc82a3bd6342e981839396791a46afdc",
+      "parent": {
+        "bytes": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+        "gitBlob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+      },
+      "gitEqualsWorktreeEqualsValidation": true,
+      "recordedInputMatches": true
+    }
+  ],
+  "runtimeDependency": {
+    "commit": "04250a0bad604209093cf79b36da5da895583319",
+    "scope": "Exact six files in the isolated validation directory; candidate commit itself overlays only four proof files on e0",
+    "files": [
+      {
+        "path": "desktop/mouse-gesture-feedback.cjs",
+        "bytes": 5859,
+        "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+        "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b",
+        "validationEqualsFrozenRuntime": true,
+        "recordedInputMatches": true
+      },
+      {
+        "path": "desktop/mouse-gesture.cjs",
+        "bytes": 10797,
+        "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+        "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a",
+        "validationEqualsFrozenRuntime": true,
+        "recordedInputMatches": true
+      },
+      {
+        "path": "desktop/mouse-gesture.test.cjs",
+        "bytes": 58513,
+        "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+        "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84",
+        "validationEqualsFrozenRuntime": true,
+        "recordedInputMatches": true
+      },
+      {
+        "path": "desktop/mouse/browser.js",
+        "bytes": 84410,
+        "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+        "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+        "validationEqualsFrozenRuntime": true,
+        "recordedInputMatches": true
+      },
+      {
+        "path": "desktop/mouse/desktop-gesture.js",
+        "bytes": 10016,
+        "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+        "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02",
+        "validationEqualsFrozenRuntime": true,
+        "recordedInputMatches": true
+      },
+      {
+        "path": "desktop/mouse/desktops.js",
+        "bytes": 37457,
+        "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+        "gitBlob": "c9037766681b11e99a998d9aad5fddbecb09bcfc",
+        "validationEqualsFrozenRuntime": true,
+        "recordedInputMatches": true
+      }
+    ]
+  },
+  "recordedInputs": {
+    "count": 2149,
+    "uniquePaths": 2149,
+    "before": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/attempt1-all-inputs-before.json",
+      "bytes": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+    },
+    "after": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/attempt1-all-inputs-after.json",
+      "bytes": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8"
+    },
+    "beforeAfterBytesEqual": true,
+    "candidateAndRuntimeEntriesVerified": true,
+    "all2149RehashedByPeer": false
+  },
+  "preservation": {
+    "readerWholeParentRecoveredByRemovingOnlyNewBlockAndOneVerifyCall": true,
+    "readerUnchangedOriginalFunctions": [
+      "load",
+      "interval",
+      "image",
+      "shell_pixels",
+      "verify_capture",
+      "inputs",
+      "pages",
+      "ui_clock",
+      "snapshot",
+      "held",
+      "hidden",
+      "release_timing",
+      "opening",
+      "scan"
+    ],
+    "pythonWholeParentRecoveredByRemovingOnlyNewLedgerAndClass": true,
+    "nodeOriginalFileExactPrefix": true,
+    "candidatePatchExactCommitDiff": true
+  },
+  "evidencePins": [
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/code-freeze.json",
+      "bytes": 2606,
+      "sha256": "97b016992351d0363879c5fcf879e1314527a7cd3ce8188b5ac57b892c091522"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/pre-test-manifest.json",
+      "bytes": 3234,
+      "sha256": "5ce2f2a5973e53e89ce7f2665ae9411c90057a6db7176b3d68f2b4212b34a6b6"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/validation-attempt1.json",
+      "bytes": 2261,
+      "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/candidate.patch",
+      "bytes": 85419,
+      "sha256": "85bac94a6d524a7b8e367851394ebd1a78c98c6e1f3fe65bec51794cfc6a39a0"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/node-attempt1.stdout",
+      "bytes": 677,
+      "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/node-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/node-attempt1.log",
+      "bytes": 677,
+      "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/python-attempt1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/python-attempt1.stderr",
+      "bytes": 978,
+      "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+    },
+    {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof-evidence/python-attempt1.log",
+      "bytes": 978,
+      "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+    }
+  ],
+  "mandatoryWorkflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "bytes": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+    "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+    "unchangedByCandidate": true,
+    "selectedEntries": [
+      {
+        "line": 60,
+        "text": "        node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-665-theme-tones.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-theme-temperatures-smoke.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > \"$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log\" 2>&1"
+      },
+      {
+        "line": 61,
+        "text": "        python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1"
+      }
+    ]
+  },
+  "peerExecutedTests": false,
+  "peerExecutedNative": false,
+  "peerRemoteMutations": false
+}

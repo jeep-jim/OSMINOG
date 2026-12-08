@@ -67,7 +67,7 @@ def shell_pixels(directory, capture, native, labels):
                            (box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)]
         need(background.get('points') == [{'x': x, 'y': y, 'owned': True} for x, y in expected_points], 'actual heading range must be hit-test owned by the open Nora dialog')
     else:
-        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar>#new-tab'
+        need(background.get('source') == 'computed opaque toolbar button' and background.get('selector') == '.toolbar #new-tab'
              and 'paint' not in background, 'current opaque light toolbar witness required')
     colors = background.get('rgb')
     need(isinstance(colors, list) and len(colors) == 3 and all(type(channel) is int and 0 <= channel <= 255 for channel in colors), 'actual opaque theme RGB required')
@@ -291,6 +291,234 @@ def release_timing(gesture):
     hidden(after)
 
 
+def exact_value(left, right):
+    """JSON equality without Python's bool/int or int/float aliases."""
+    if type(left) is not type(right): return False
+    if isinstance(left, dict): return left.keys() == right.keys() and all(exact_value(left[key], right[key]) for key in left)
+    if isinstance(left, list): return len(left) == len(right) and all(exact_value(a, b) for a, b in zip(left, right))
+    return left == right
+
+
+def single_native(value, facts, scope):
+    need(isinstance(value, dict) and type(value.get('sequence')) is int and value['sequence'] >= 0, 'single-grid native observation/order missing')
+    interval(value.get('at'), facts['startedAt'], facts['completedAt'], 'single-grid native observation')
+    rows = value.get('pages')
+    need(type(value.get('count')) is int and isinstance(rows, list) and value['count'] == len(rows) >= 8
+         and isinstance(value.get('project'), str) and value.get('activeRoom') in facts['rooms'], 'single-grid whole native map missing')
+    ids, contents = [], set()
+    for row in rows:
+        need(isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'] and row.get('key') == row['id'], 'single-grid actual native map key differs')
+        need(type(row.get('webContentsId')) is int and row['webContentsId'] > 0 and row['webContentsId'] != scope['shellWebContentsId']
+             and row['webContentsId'] not in contents and type(row.get('navigationEpoch')) is int and row['navigationEpoch'] >= 0,
+             'single-grid native identity must be a distinct actual integer')
+        ids.append(row['id']); contents.add(row['webContentsId'])
+        need(row.get('desk') is None or isinstance(row.get('desk'), str) and row['desk'], 'single-grid room membership malformed')
+        need(all(isinstance(row.get(key), str) for key in ('project', 'requestedURL', 'url', 'error')) and row['requestedURL'], 'single-grid native URL/project/error observation missing')
+        need(all(row.get(key) is True for key in ('samePage', 'sameWebContents', 'recordSamePage')) and row.get('destroyed') is False
+             and all(type(row.get(key)) is bool for key in ('loading', 'mainFrameLoading')), 'single-grid live Page/WebContents object was replaced or lost')
+    need(ids == sorted(set(ids)), 'single-grid complete native map is duplicated or reordered')
+    return {row['id']: row for row in rows}
+
+
+def single_room(value, saved, facts, classic):
+    ui_clock(value, facts)
+    room, before = value.get('room', {}), saved.get('room', {})
+    need(value.get('desktop') == saved.get('desktop') == room.get('desktopId') and value.get('private') is False
+         and room.get('switching') is False and value.get('nora', {}).get('open') is False and value.get('overlay') is False,
+         'single-grid observation left the settled normal origin room')
+    for key in ('desktopId', 'tree', 'slots', 'pinnedPanes', 'tabOrder', 'active', 'focusPane', 'focusAI'):
+        need(key in room and key in before and exact_value(room[key], before[key]), 'single-grid saved room changed: ' + key)
+    need(room.get('classicTabId') == classic and room.get('mode') == ('classic' if classic else 'grid'), 'single-grid classic/view-mode precondition differs')
+
+
+def single_pages(before, after):
+    need(isinstance(before, list) and isinstance(after, list) and len(before) == len(after) == 8, 'single-grid requires every one of the eight real documents')
+    for old, new in zip(before, after):
+        for row in (old, new):
+            need(type(row.get('index')) is int and type(row.get('webContentsId')) is int and row['webContentsId'] > 0
+                 and type(row.get('navigationEpoch')) is int and row['navigationEpoch'] >= 0, 'single-grid document integer identity changed type')
+        P.verify_identity(old, new)
+        need(isinstance(new.get('viewport'), dict) and all(number(new['viewport'].get(key)) and new['viewport'][key] > 0 for key in ('width', 'height')), 'single-grid actual viewport missing')
+
+
+def single_views(value, page_rows, visible):
+    need(isinstance(value, dict) and value.get('shellVisible') is True, 'single-grid native shell lost its owner')
+    rectangle(value.get('content')); rows = value.get('pages')
+    need(isinstance(rows, list) and len(rows) == 8 and [row.get('tabId') for row in rows] == [page['id'] for page in page_rows], 'single-grid native views omitted a document')
+    for row, page in zip(rows, page_rows):
+        need(type(row.get('webContentsId')) is int and type(row.get('index')) is int and row['webContentsId'] == page['webContentsId'] and row['index'] == page['index'], 'single-grid native view integer owner differs')
+    for start in (0, 4): F.native_views(rows[start:start + 4], page_rows[start:start + 4])
+    need([row['tabId'] for row in rows if row['visible'] and row['parentVisible'] and row['cachedVisible'] and row['attached']] == visible, 'single-grid actual visible native children differ')
+    need(isinstance(value.get('order'), list) and value['order'].count('shell') == 1 and type(value.get('shellLast')) is bool
+         and value['shellLast'] == (value['order'][-1] == 'shell'), 'single-grid shell child ordering missing')
+
+
+def single_view_returns(facts, native_inputs):
+    proof = facts.get('singleViewReturns', {}); scope = proof.get('scope', {})
+    need(type(proof.get('schema')) is int and proof['schema'] == 1 and proof.get('complete') is True and proof.get('phaseSource') == 'wheel-quiet'
+         and proof.get('physicalReleaseObserved') is False and type(proof.get('quietMs')) is int and proof['quietMs'] == 280,
+         'mandatory actual single-view-to-same-room-grid wheel proof missing')
+    need(scope.get('platform') == 'win32' and scope.get('version') == '6.0.65' and type(scope.get('pid')) is int and scope['pid'] == facts['pid']
+         and type(scope.get('shellWebContentsId')) is int and scope['shellWebContentsId'] > 0, 'single-grid actual process/shell scope differs')
+    rows, requests = proof.get('cases'), facts.get('swipeRequests')
+    need(isinstance(rows, list) and len(rows) == 2 and [row.get('direction') for row in rows] == ['left', 'right'], 'both accepted horizontal directions are mandatory')
+    need(isinstance(requests, list) and 2 <= len(requests) <= 512, 'actual main-process swipe request ledger missing')
+    observations, consumed, previous_end, previous_request_end = [proof.get('before')], set(), facts['startedAt'], 0
+    original = single_native(proof['before'], facts, scope)
+    anchors = facts['initialPages'] + facts['originalPages']
+    need(len(anchors) == len(original) and {row['id'] for row in anchors} == set(original), 'single-grid native map omits original or fixture pages')
+    for page in anchors:
+        need(type(page.get('webContentsId')) is int and page['webContentsId'] > 0 and type(page.get('navigationEpoch')) is int and page['navigationEpoch'] >= 0, 'single-grid original identity anchor is not an integer')
+        old = original[page['id']]
+        need(all(exact_value(old[key], page[key]) for key in ('webContentsId', 'url', 'navigationEpoch')), 'single-grid original native map differs from its actual page anchor')
+
+    def acknowledge(ack, action, page, count, calibration=False):
+        need(isinstance(ack, dict) and ack.get('tabId') == page['id'] and type(ack.get('webContentsId')) is int and ack['webContentsId'] == page['webContentsId']
+             and ack.get('identity') == page['identity'] and exact_value(ack.get('timeOrigin'), page['timeOrigin'])
+             and type(ack.get('start')) is int and ack['start'] == count and type(ack.get('count')) is int and ack['count'] == count + 1,
+             'single-grid trusted event belongs to another live document or counter')
+        interval(ack.get('at'), action['at'], facts['completedAt'], 'actual page wheel acknowledgement')
+        events = ack.get('events'); need(isinstance(events, list) and len(events) == 1, 'single-grid native post did not reach exactly one original page event')
+        event = events[0]
+        need(event.get('trusted') is True and event.get('target') == 'gesture-pad' and number(event.get('deltaX')) and event['deltaX'] != 0
+             and type(event.get('deltaMode')) is int and event['deltaMode'] in (0, 1, 2) and number(event.get('deltaY')) and event['deltaY'] == 0,
+             'single-grid wheel was untrusted, vertical or missed the actual page target')
+        interval(event.get('at'), action['at'], ack['at'], 'trusted page wheel event')
+        return event
+
+    def observed(value, saved, classic, visible):
+        need(isinstance(value, dict), 'single-grid original observation missing')
+        interval(value.get('startedAt'), facts['startedAt'], facts['completedAt'], 'single-grid snapshot start')
+        interval(value.get('completedAt'), value['startedAt'], facts['completedAt'], 'single-grid snapshot completion')
+        observations.extend([value.get('retention'), value.get('retentionAfter')])
+        single_pages(facts['initialPages'], value.get('pages')); single_room(value.get('ui', {}), saved, facts, classic)
+        single_views(value.get('native'), value['pages'], visible)
+        need(value['startedAt'] <= value['ui']['at'] <= value['completedAt'] and value['retentionAfter']['activeRoom'] == value['ui']['desktop'], 'single-grid asynchronous readback crossed its owner or interval')
+
+    for index, row in enumerate(rows):
+        origin, neighbor = facts['rooms'][index], facts['rooms'][1-index]; page = facts['initialPages'][index*4]; visible = [value['id'] for value in facts['initialPages'][index*4:index*4+4]]
+        need(row.get('originRoom') == origin and row.get('adjacentRoom') == neighbor and row.get('classicTabId') == page['id']
+             and row.get('complete') is True and row.get('stage') == 'complete', 'single-grid direction lacks an actual available counterfactual neighbor or completed own case')
+        interval(row.get('startedAt'), previous_end, facts['completedAt'], 'single-grid case start'); interval(row.get('completedAt'), row['startedAt'], facts['completedAt'], 'single-grid case completion'); previous_end = row['completedAt']
+        baseline, before, returned, after = (row.get(key, {}) for key in ('baseline', 'before', 'returned', 'after')); saved = baseline.get('ui', {})
+        room = saved.get('room', {}); slots = room.get('slots'); order = room.get('tabOrder')
+        preset_four = {'axis': 'x', 'ratio': .5, 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
+                       'b': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p4'}}}
+        need(exact_value(room.get('tree'), preset_four) and isinstance(slots, dict) and list(slots) == ['p1', 'p2', 'p3', 'p4'] and list(slots.values()) == visible
+             and room.get('pinnedPanes') == {} and room.get('active') in slots and isinstance(order, list) and len(set(order)) == len(order)
+             and set(order) == set(visible) and room.get('focusPane') == '' and room.get('focusAI') is False and saved.get('desktop') == origin,
+             'single-grid baseline is not the saved four-page room arrangement')
+        observed(baseline, saved, '', visible); snapshot({'native': baseline['native'], 'pages': baseline['pages'], 'ui': saved}, facts, origin)
+        observed(before, saved, page['id'], [page['id']]); observed(returned, saved, '', visible); observed(after, saved, '', visible)
+        for value in (returned, after):
+            need(exact_value(value['native']['pages'], baseline['native']['pages']), 'single-grid did not restore the actual saved native view geometry')
+            pages(baseline['pages'], value['pages'])
+        entry, context = row.get('entry', {}), row.get('entry', {}).get('context', {})
+        need(entry.get('shown') is True and context.get('accepted') is True, 'single-grid production classic entry or awaited context ACK missing')
+        interval(entry.get('requestedAt'), baseline['completedAt'], before['startedAt'], 'actual classic entry')
+        interval(context.get('startedAt'), entry['requestedAt'], context.get('completedAt', -1), 'actual classic context submission')
+        interval(context.get('completedAt'), context['startedAt'], before['startedAt'], 'actual classic context acknowledgement')
+        single_views(entry.get('native'), before['pages'], [page['id']])
+        calibration = row.get('calibration', {}); calibration_index = calibration.get('inputIndex')
+        need(type(calibration_index) is int and 0 <= calibration_index < len(native_inputs) and calibration_index not in consumed, 'single-grid calibration does not bind an original input position'); consumed.add(calibration_index)
+        action = native_inputs[calibration_index]
+        need(action.get('action') == 'wheel' and action.get('tabId') == page['id'] and action['deltaX'] == 2 and action['deltaY'] == 0, 'single-grid calibration is not the original owned horizontal User32 post')
+        count = calibration.get('beforeCount'); need(type(count) is int and count >= 0, 'single-grid original diagnostic counter missing')
+        sample = acknowledge(calibration.get('ack'), action, page, count, True); count += 1
+        ui_clock(calibration.get('quiet', {}), facts)
+        need(calibration['quiet']['at'] - sample['at'] > 280 and calibration['quiet'].get('hud', {}).get('hidden') is True
+             and calibration['quiet']['at'] <= baseline['startedAt'], 'single-grid calibration did not finish before the measured precondition')
+        posts = row.get('posts'); need(isinstance(posts, list) and 10 <= len(posts) <= 48, 'single-grid actual continuous native input ledger missing')
+        need([post.get('index') for post in posts] == list(range(calibration_index+1, calibration_index+1+len(posts))), 'single-grid input positions were skipped or reordered')
+        last_at, tail, delta, native_grid_seen, request_end = None, [], None, False, row.get('requestsEnd')
+        request_start = row.get('requestsStart')
+        need(type(request_start) is int and type(request_end) is int and previous_request_end <= request_start < request_end <= len(requests)
+             and request_end == request_start + 1, 'single-grid must own exactly one original main-process request'); previous_request_end = request_end
+        request = requests[request_start]; packet = request.get('packet', {})
+        need(exact_value(row.get('request'), packet) and isinstance(packet.get('id'), str) and packet['id'] and packet.get('source') == 'trusted-wheel'
+             and packet.get('surface') == 'page' and packet.get('direction') == row['direction'] and packet.get('from') == packet.get('to') == origin
+             and packet.get('returnToGrid') is True and packet.get('classicTabId') == packet.get('tabId') == page['id'], 'single-grid main request selected a neighbor or another page')
+        gesture = packet.get('gesture', {})
+        need(gesture.get('direction') == row['direction'] and gesture.get('axis') == 'x' and type(gesture.get('count')) is int and gesture['count'] >= 2
+             and number(gesture.get('distance')) and gesture['distance'] >= 112, 'single-grid request lacks the actual horizontal recognizer threshold')
+        for post_number, post in enumerate(posts):
+            position = post.get('index'); need(type(position) is int and position not in consumed, 'single-grid native input reused or changed integer type'); consumed.add(position); action = native_inputs[position]
+            need(action.get('tabId') == page['id'] and action.get('action') == 'wheel' and action['deltaY'] == 0 and action['phaseSource'] == 'none' and action['physical'] is False, 'single-grid tail left its actual User32 page target')
+            target = post.get('target', {})
+            need(set(target) == {'selector', 'tabId', 'webContentsId', 'contentBounds', 'viewOffset', 'zoom', 'clientPoint', 'point'}
+                 and exact_value(target, {key: action[key] for key in target}), 'single-grid remeasured target differs from the original native input')
+            pre = post.get('preInput', {}); native_before = pre.get('native', {}); before_rows = native_before.get('pages', [])
+            is_classic, is_grid = exact_value(before_rows, before['native']['pages']), exact_value(before_rows, baseline['native']['pages'])
+            need(is_classic or is_grid, 'single-grid input is not bound to an actual classic or restored native layout')
+            need((post_number != 0 or is_classic) and (not native_grid_seen or is_grid), 'single-grid input skipped classic or reverted after a native grid return')
+            native_grid_seen = native_grid_seen or is_grid
+            visible_before = [item['tabId'] for item in before_rows if item['visible'] and item['parentVisible'] and item['cachedVisible'] and item['attached']]
+            single_views(native_before, before['pages'], visible_before)
+            selected = next((item for item in before_rows if item['tabId'] == page['id']), {})
+            need(page['id'] in visible_before and exact_value(target['viewOffset'], selected.get('actualBounds'))
+                 and exact_value(target['contentBounds'], native_before.get('content')), 'single-grid actual pre-post native Page bounds differ from the User32 point')
+            interval(pre.get('at'), row['startedAt'], action['at'], 'single-grid pre-post native target observation')
+            observations.append(pre.get('retention')); need(pre['retention']['activeRoom'] == origin, 'single-grid pre-post actual bank owner changed')
+            event = acknowledge(post.get('ack'), action, page, count); count += 1
+            need((1 if row['direction'] == 'left' else -1) * event['deltaX'] > 0, 'single-grid native wheel did not exercise its stated horizontal direction')
+            if last_at is None:
+                need(action['at'] >= before['completedAt'], 'single-grid native input preceded the one-view/context precondition'); delta = action['deltaX']
+            else:
+                need(0 <= event['at'] - last_at <= 280 and action['deltaX'] == delta, 'single-grid tail is a fresh, reversed or interrupted gesture')
+            last_at = event['at']; observations.append(post.get('retention'))
+            need(post.get('bankActive') == origin and post['retention']['activeRoom'] == origin, 'single-grid actual room bank moved during the continuing input')
+            state = post.get('state', {}); classic = state.get('room', {}).get('classicTabId'); need(classic in ('', page['id']), 'single-grid tail selected another classic page')
+            single_room(state, saved, facts, classic); need(state['at'] >= post['ack']['at'], 'single-grid state predates its actual event ACK')
+            if exact_value(post.get('native', {}).get('pages'), baseline['native']['pages']): native_grid_seen = True
+            need(type(post.get('requestsEnd')) is int and request_start <= post['requestsEnd'] <= request_end, 'single-grid tail dispatched another room request')
+            need('afterReturn' not in post or post['afterReturn'] is True, 'single-grid returned-tail marker changed its actual boolean type')
+            if post.get('afterReturn') is True:
+                need(classic == '' and event['at'] >= returned['ui']['at'], 'single-grid tail was counted before the actual restored-grid acknowledgement')
+                single_views(post.get('native'), before['pages'], visible)
+                need(exact_value(post['native']['pages'], baseline['native']['pages']), 'single-grid continuing input changed the restored native grid')
+                tail.append(event['at'])
+            else:
+                need(not tail, 'single-grid returned tail reverted to its pre-return state')
+        need(len(tail) >= 8 and tail[-1] - tail[0] >= 560, 'single-grid lacks continuing trusted wheel input beyond the return')
+        interval(request.get('at'), native_inputs[posts[0]['index']]['at'], returned['ui']['at'], 'actual main single-grid request')
+        interval(row.get('streamStoppedAt'), posts[-1]['ack']['at'], facts['completedAt'], 'single-grid input stream stops')
+        for value in (returned, after):
+            result = value['ui'].get('gesture', {}).get('lastResult', {})
+            need(result.get('id') == packet['id'] and result.get('from') == result.get('to') == origin
+                 and result.get('completed') is False and result.get('returnedToGrid') is True, 'single-grid renderer/main completion ACK missing or changed')
+        need(returned.get('complete') is True, 'single-grid return observation did not complete')
+        quiet, ack = row.get('quiet', {}), row.get('quiet', {}).get('ack', {})
+        need(ack.get('tabId') == page['id'] and type(ack.get('webContentsId')) is int and ack['webContentsId'] == page['webContentsId']
+             and ack.get('identity') == page['identity'] and exact_value(ack.get('timeOrigin'), page['timeOrigin'])
+             and type(ack.get('start')) is int and type(ack.get('count')) is int and ack['start'] == ack['count'] == count and ack.get('events') == [],
+             'single-grid quiet window lost its original document or hid later wheel events')
+        interval(ack.get('at'), row['streamStoppedAt'], quiet.get('observedAt', -1), 'actual final wheel observation')
+        need(ack['at'] - last_at >= 280 and quiet['observedAt'] <= after['startedAt'] <= after['completedAt'] <= row['completedAt'], 'single-grid final snapshot preceded observed wheel quiet')
+
+    observations.append(proof.get('after'))
+    need(all(isinstance(value, dict) for value in observations), 'single-grid original native observation omitted')
+    observations.sort(key=lambda value: value.get('sequence', -1))
+    need([value.get('sequence') for value in observations] == list(range(len(observations))), 'single-grid native retention ledger is incomplete or duplicated')
+    previous = None
+    for value in observations:
+        current = single_native(value, facts, scope)
+        if previous is not None:
+            need(list(current) == list(previous[1]) and value['project'] == previous[0]['project'] and value['at'] >= previous[0]['at'], 'single-grid native map membership or chronological identity changed')
+            for key, old in previous[1].items():
+                now = current[key]
+                need(all(exact_value(now[name], old[name]) for name in ('key', 'id', 'project', 'desk', 'requestedURL', 'webContentsId', 'navigationEpoch', 'error')),
+                     'single-grid original native Page/WebContents/navigation/data identity changed')
+                need(not now['mainFrameLoading'] or old['mainFrameLoading'], 'single-grid started a new navigation in an old page')
+                need(now['url'] == old['url'] or old['mainFrameLoading'] and now['url'] == old['requestedURL'], 'single-grid old page navigated to another target')
+        previous = (value, current)
+    reset = proof.get('observerReset', {})
+    need(reset.get('tabId') == facts['initialPages'][0]['id'] and type(reset.get('before')) is int and reset['before'] == rows[0]['quiet']['ack']['count']
+         and type(reset.get('after')) is int and reset['after'] == 0, 'single-grid old diagnostic events were not preserved before the following calibration')
+    interval(reset.get('at'), rows[-1]['completedAt'], proof.get('completedAt', -1), 'fixture-only event observer reset')
+    need(proof['completedAt'] <= facts.get('pageGesture', {}).get('before', {}).get('ui', {}).get('at', -1), 'the unchanged grid-to-neighbor proof must follow both single-grid cases')
+    return proof
+
+
 def opening(nora, facts):
     trace = nora.get('trace', {}); click = trace.get('click', {}); rows = trace.get('frames')
     need(trace.get('done') is True and click.get('trusted') is True and number(click.get('at')) and number(click.get('timeOrigin'))
@@ -362,6 +590,7 @@ def verify(directory, summary, owner, account):
          and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}', facts.get('fixtureOrigin', ''))
          and all(page['url'] == facts['fixtureOrigin'] + '/page/' + str(page['index']) + '/' for page in facts['initialPages']), 'eight live documents belong to another HTTP fixture or room')
     native_inputs = inputs(facts)
+    single_view_returns(facts, native_inputs)
     captures = facts.get('captures'); need(isinstance(captures, list) and len(captures) == 3, 'three actual HUD/Nora OS captures required')
     by_capture = {name: verify_capture(directory, capture, facts, name) for name, capture in zip(CAPTURES, captures)}
     page_captures = facts.get('pageCaptures'); need(isinstance(page_captures, list) and len(page_captures) <= 256, 'bounded full guest-capture ledger required')

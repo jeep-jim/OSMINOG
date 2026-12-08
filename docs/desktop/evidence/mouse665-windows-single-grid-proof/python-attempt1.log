@@ -1,0 +1,9 @@
+test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample (test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample) ... ok
+test_single_grid_native_target_directed_geometry_and_continuing_event_refusals (test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_native_target_directed_geometry_and_continuing_event_refusals) ... ok
+test_single_grid_scope_requests_ack_preconditions_and_originals_refuse (test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_scope_requests_ack_preconditions_and_originals_refuse) ... ok
+test_single_grid_whole_map_retention_and_strict_type_refusals (test_mouse665_windows_owner_evidence.SingleGridGestureContracts.test_single_grid_whole_map_retention_and_strict_type_refusals) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.171s
+
+OK

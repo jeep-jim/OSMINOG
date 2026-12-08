@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "preparedAt": "2026-12-08T11:55:37.317980+00:00",
+  "sourceParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "runtimeDependency": "04250a0bad604209093cf79b36da5da895583319",
+  "mainClaim": "400d194897a6b517d6afbad404a8ebc68fe23121",
+  "candidatePaths": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "size": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "size": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e"
+    }
+  ],
+  "originalPaths": [
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "size": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a"
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "size": 41892,
+      "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368"
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "size": 17311,
+      "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "size": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+    }
+  ],
+  "runtimePaths": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "size": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "size": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "size": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "size": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "size": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6"
+    }
+  ],
+  "validationPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-validation",
+  "testsExecuted": false,
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "limits": [
+    "Exact six frozen runtime bytes are loaded only in the own validation copy; the four-file code proposal remains based on e0.",
+    "Node tests model host/native boundaries and run actual controller/helper functions; Python positives are explicitly synthetic and not a full installed acceptance record."
+  ]
+}

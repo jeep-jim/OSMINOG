@@ -1,0 +1,100 @@
+{
+  "files": [
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "desktop/mouse/room-tabs.css",
+      "snapshot": "sources/windows/desktop/mouse/room-tabs.css",
+      "size": 11346,
+      "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "desktop/mouse/mac-polish.css",
+      "snapshot": "sources/windows/desktop/mouse/mac-polish.css",
+      "size": 3514,
+      "sha256": "e7d7519ef540773ec74519be970a6634ad5c217199a0c12022f2012855d867e9"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "snapshot": "sources/windows/desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "size": 40375,
+      "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "snapshot": "sources/windows/tools/mouse665-windows-fullscreen-evidence.py",
+      "size": 34795,
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "snapshot": "sources/windows/desktop/mouse-room-tabs.test.cjs",
+      "size": 35933,
+      "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "snapshot": "sources/windows/tools/mouse-room-tabs-ui-check.cjs",
+      "size": 48734,
+      "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "snapshot": "sources/windows/tools/test_mouse665_windows_owner_foundation.py",
+      "size": 18630,
+      "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2"
+    },
+    {
+      "scope": "windows",
+      "commit": "cb9a2d964be0a9cf63a55f0ae5115b2bc2a8a753",
+      "path": "tools/mouse665-windows-common.py",
+      "snapshot": "sources/windows/tools/mouse665-windows-common.py",
+      "size": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    {
+      "scope": "mac",
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "desktop/mouse/room-tabs.css",
+      "snapshot": "sources/mac/desktop/mouse/room-tabs.css",
+      "size": 9761,
+      "sha256": "bcedf74f70ff23092d7ba77e3d422b67f3345c1f09259eaf9a23ce3e0841cb2b"
+    },
+    {
+      "scope": "mac",
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "desktop/mouse-665-fullscreen-smoke.cjs",
+      "snapshot": "sources/mac/desktop/mouse-665-fullscreen-smoke.cjs",
+      "size": 45317,
+      "sha256": "68e4327e3416bf77684053f7291ea900bf20fece101bc78fe36ab60a8b5bf016"
+    },
+    {
+      "scope": "mac",
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "tools/mouse665-fullscreen-evidence.py",
+      "snapshot": "sources/mac/tools/mouse665-fullscreen-evidence.py",
+      "size": 42037,
+      "sha256": "087bc068cd8fa3ff0dba8bdfece3bd5bb29457e55267eae4f8069d5463da2751"
+    },
+    {
+      "scope": "mac",
+      "commit": "dfd8e58e6cab3a5a2dbafeae54e5e3201daf792c",
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "snapshot": "sources/mac/tools/mouse-room-tabs-ui-check.cjs",
+      "size": 49351,
+      "sha256": "e8e1a1b99098e9c790e5f815244e4e040e2ee19bc7568fdc319374e9924953d2"
+    }
+  ]
+}

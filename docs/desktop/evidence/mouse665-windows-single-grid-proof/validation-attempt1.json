@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "attempt": 1,
+  "startedAt": "2026-12-08T11:56:21.205966+00:00",
+  "versions": {
+    "node": "v24.22.3",
+    "python": "Python 3.12.16"
+  },
+  "runs": [
+    {
+      "label": "node",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-name-pattern=single-grid|Windows65 wheel passes",
+        "desktop/mouse-665-windows-owner.test.cjs"
+      ],
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-validation",
+      "exitCode": 0,
+      "elapsedMs": 254.60001100145746,
+      "files": [
+        {
+          "path": "node-attempt1.stdout",
+          "size": 677,
+          "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+        },
+        {
+          "path": "node-attempt1.stderr",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "node-attempt1.log",
+          "size": 677,
+          "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00"
+        }
+      ]
+    },
+    {
+      "label": "python",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_mouse665_windows_owner_evidence.SingleGridGestureContracts"
+      ],
+      "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-validation/tools",
+      "exitCode": 0,
+      "elapsedMs": 1287.9619840023224,
+      "files": [
+        {
+          "path": "python-attempt1.stdout",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "python-attempt1.stderr",
+          "size": 978,
+          "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+        },
+        {
+          "path": "python-attempt1.log",
+          "size": 978,
+          "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75"
+        }
+      ]
+    }
+  ],
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "status": "PASS",
+  "inputsStable": true,
+  "completedAt": "2026-12-08T11:56:22.582638+00:00"
+}

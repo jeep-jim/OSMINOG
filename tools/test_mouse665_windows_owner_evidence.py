@@ -145,8 +145,8 @@ def process_fixture(directory):
         save(directory, prefix + '-termination.json', {**observed, 'observedAt': start + 9001,
              'exitTime100ns': str(116444736000000000 + (start + 9000) * 10000), 'waitResult': 0, 'exitCode': 0, 'terminated': True})
         checks = {'account': {}}
-        if mode != 'guest-read': checks['passwords'] = {}
-        if mode == 'write': checks.update(fullscreen={}, gestures={})
+        if mode != 'guest-read': checks.update(passwords={}, themeTemperatures={})
+        if mode == 'write': checks.update(fullscreen={}, gestures={}, systemMenu={})
         save(directory, prefix + '.json', {**entry, 'passed': True, 'checks': checks, 'completedAt': start + 8000})
         save(directory, prefix + '-exit.json', {**entry, 'entrySha256': entry_hash, 'completed': True, 'code': 0, 'endedAt': start + 9000})
         if mode != 'guest-read':
@@ -182,6 +182,15 @@ def native_png(directory, filename, pid, account=False):
 
 
 class OwnerFeatureContracts(unittest.TestCase):
+    def test_source15_original_fractional_header_remains_refused_by_windows_reader(self):
+        fixture = json.loads(Path(__file__).with_name('fixtures').joinpath('mouse665-header-source15.json').read_text())
+        original = (Path(__file__).resolve().parents[1] / 'docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json').read_bytes()
+        self.assertEqual(E.sha(original), fixture['originalReceiptSha256'])
+        self.assertEqual(fixture['hundred'], json.loads(original)['tabs']['hundred'])
+        self.assertIs(fixture['originalOwnerAccepted'], False)
+        with self.assertRaisesRegex(ValueError, 'not automatically exposed'):
+            load('mouse665-windows-fullscreen-evidence.py').header(fixture['hundred'], 100)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.directory = Path(self.temp.name); self.summary = process_fixture(self.directory)
         self.owners, self.entries, self.exits = E.verify_processes(self.directory, self.summary)
@@ -193,6 +202,13 @@ class OwnerFeatureContracts(unittest.TestCase):
     def mutate(self, rows, mode, filename, change):
         row = copy.deepcopy(rows[mode]); change(row); save(self.directory, filename, row)
         kind = 'account' if filename.startswith('account') else 'passwords'; self.owners[mode]['checks'][kind] = row
+
+    def test_legacy_owner_receipts_without_actual_temperatures_are_not_accepted(self):
+        for mode in ('write', 'read'):
+            name = 'owner-'+mode+'.json';original = E.read(self.directory, name)
+            changed = copy.deepcopy(original);changed['checks'].pop('themeTemperatures');save(self.directory, name, changed)
+            with self.assertRaises(ValueError): E.verify_processes(self.directory, self.summary)
+            save(self.directory, name, original)
 
     def test_account_adopts_live_profile_retains_cold_storage_and_logout_uses_empty_guest(self):
         E.verify_account(self.directory, self.summary, self.owners)
@@ -268,5 +284,215 @@ class OwnerFeatureContracts(unittest.TestCase):
                        lambda row: row['requests'][6].update(pathname='/v1/accounts/me')):
             bad = copy.deepcopy(fixture); change(bad); save(self.directory, 'owner-fixture.json', bad)
             with self.assertRaises(ValueError): E.verify_fixture(self.directory, self.owners, self.entries, self.exits, self.accounts)
+
+def single_grid_ledger():
+    """Explicitly modeled User32/DOM/View boundary; never an installed receipt.
+
+    This exercises the complete new independent predicate plus the unchanged
+    input, page identity and native geometry readers, without invented PNGs.
+    Actual main/renderer constructors are exercised by the paired Node controls.
+    """
+    facts = {'synthetic': True, 'actualInstalled': False, 'schema': 1, 'version': '6.0.65', 'platform': 'win32', 'pid': 55,
+             'startedAt': 10000, 'completedAt': 50000, 'rooms': ['desk-1', 'desk-2'], 'initialPages': [], 'originalPages': [], 'nativeInputs': [], 'swipeRequests': []}
+    tree = {'axis': 'x', 'ratio': .5, 'a': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
+            'b': {'axis': 'y', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p4'}}}
+    for index in range(1, 9):
+        facts['initialPages'].append({'id': 'page-'+str(index), 'index': index, 'desk': facts['rooms'][(index-1)//4], 'webContentsId': 100+index,
+             'url': 'http://127.0.0.1:2345/page/'+str(index)+'/', 'navigationEpoch': 3, 'identity': 'identity-'+str(index), 'timeOrigin': 1000+index,
+             'field': 'preserved-'+str(index)+'-данные', 'scrollX': 0, 'scrollY': 130+index,
+             'cookie': 'mouse631_'+str(index)+'=identity-'+str(index), 'ticks': 1, 'viewport': {'width': 594, 'height': 364}})
+    for index in range(4): facts['originalPages'].append({'id': 'original-'+str(index), 'webContentsId': 200+index, 'url': 'http://127.0.0.1:2345/chat/'+str(index), 'navigationEpoch': 2})
+    content = {'x': 10, 'y': 20, 'width': 1200, 'height': 800}; observations = []
+
+    def native_map(at, room):
+        result = {'at': at, 'activeRoom': room, 'project': 'normal', 'count': 12, 'pages': []}; observations.append(result)
+        for page in facts['initialPages'] + facts['originalPages']:
+            result['pages'].append({'id': page['id'], 'key': page['id'], 'project': 'normal', 'desk': page.get('desk', 'desk-3'), 'requestedURL': page['url'],
+                 'url': page['url'], 'webContentsId': page['webContentsId'], 'navigationEpoch': page['navigationEpoch'], 'loading': False, 'mainFrameLoading': False,
+                 'error': '', 'samePage': True, 'sameWebContents': True, 'recordSamePage': True, 'destroyed': False})
+        result['pages'].sort(key=lambda row: row['id']); return result
+
+    def native(room, classic=''):
+        rows = []
+        for page in facts['initialPages']:
+            i = page['index']-1; bounds = {'x': i % 2*600, 'y': i % 4//2*370+60, 'width': 594, 'height': 364}
+            if page['id'] == classic: bounds = {'x': 0, 'y': 60, 'width': 1200, 'height': 740}
+            visible = page['id'] == classic if classic else page['desk'] == room
+            rows.append({'tabId': page['id'], 'index': page['index'], 'desk': page['desk'], 'webContentsId': page['webContentsId'], 'bounds': copy.deepcopy(bounds),
+                         'actualBounds': copy.deepcopy(bounds), 'viewBounds': copy.deepcopy(bounds), 'parentBounds': None,
+                         'visible': visible, 'parentVisible': True, 'cachedVisible': visible, 'attached': True})
+        return {'content': copy.deepcopy(content), 'shellLast': True, 'shellVisible': True, 'pages': rows, 'order': [page['id'] for page in facts['initialPages']] + ['shell']}
+
+    def ui(at, room, classic='', result=None):
+        ids = [page['id'] for page in facts['initialPages'] if page['desk'] == room]
+        return {'at': at, 'performanceNow': at-1000, 'timeOrigin': 1000, 'desktop': room, 'private': False, 'overlay': False, 'nora': {'open': False}, 'hud': {'hidden': True},
+                'gesture': {'running': False, 'currentId': '', 'lastResult': copy.deepcopy(result)},
+                'room': {'desktopId': room, 'tree': copy.deepcopy(tree), 'slots': dict(zip(['p1', 'p2', 'p3', 'p4'], ids)), 'pinnedPanes': {}, 'tabOrder': ids,
+                         'active': 'p1', 'classicTabId': classic, 'focusPane': '', 'focusAI': False, 'mode': 'classic' if classic else 'grid', 'switching': False}}
+
+    def snapshot(at, room, classic='', result=None):
+        pages = copy.deepcopy(facts['initialPages'])
+        for page in pages:
+            page['ticks'] = 5
+            if page['id'] == classic: page['viewport'] = {'width': 1200, 'height': 740}
+        return {'startedAt': at, 'completedAt': at+10, 'retention': native_map(at, room), 'retentionAfter': native_map(at+10, room),
+                'native': native(room, classic), 'pages': pages, 'ui': ui(at+5, room, classic, result)}
+
+    def post_input(at, page, layout, dx):
+        selected = next(row for row in layout['pages'] if row['tabId'] == page['id']); local = {'x': selected['bounds']['width']-94, 'y': 200}
+        target = {'selector': '#gesture-pad', 'tabId': page['id'], 'webContentsId': page['webContentsId'], 'contentBounds': copy.deepcopy(content),
+                  'viewOffset': copy.deepcopy(selected['actualBounds']), 'zoom': 1, 'clientPoint': local,
+                  'point': {'x': content['x']+selected['bounds']['x']+local['x'], 'y': content['y']+selected['bounds']['y']+local['y']}}
+        owner = {'schema': 1, 'pid': 55, 'hwnd': '12', 'clientBounds': copy.deepcopy(content)}
+        observation = {'schema': 1, 'source': 'User32 client geometry and bounded Z-order', 'state': {'hwnd': '12', 'pid': 55, 'foreground': '12', 'visible': True,
+                         'minimized': False, 'cloaked': False, 'cloakedHresult': 0, 'clientBounds': copy.deepcopy(content)}, 'dpiAwareness': 'PER_MONITOR_AWARE_V2',
+                       'ownershipChecks': 2, 'elapsedMs': 1, 'zOrder': {'limit': 512, 'above': 0, 'visibleAbove': 0, 'cloakedAbove': 0, 'overlapping': 0, 'reachedOwner': True}}
+        action = {'action': 'wheel', 'source': 'User32', 'pid': 55, **copy.deepcopy(target), 'deltaX': dx, 'deltaY': 0, 'phaseSource': 'none', 'physical': False,
+                  'at': at, 'posted': True, 'observedAt': at+2, 'nativeReceipt': {'schema': 1, 'source': 'User32 SendInput mouse wheel', 'physical': False,
+                  'phaseSource': 'none', 'request': {'schema': 1, 'owner': owner, 'point': copy.deepcopy(target['point']), 'deltaX': dx, 'deltaY': 0},
+                  'sent': 1, 'cursor': copy.deepcopy(target['point']), 'postedAt': at, 'completedAt': at+1,
+                  'observations': {key: copy.deepcopy(observation) for key in ('before', 'beforePost', 'after')}}}
+        position = len(facts['nativeInputs']); facts['nativeInputs'].append(action); return position, target
+
+    def ack(at, page, count, dx=None):
+        return {'at': at+2, 'tabId': page['id'], 'webContentsId': page['webContentsId'], 'identity': page['identity'], 'timeOrigin': page['timeOrigin'],
+                'start': count, 'count': count+(dx is not None), 'events': [] if dx is None else [{'at': at+1, 'trusted': True, 'target': 'gesture-pad', 'deltaX': dx, 'deltaY': 0, 'deltaMode': 0}]}
+
+    proof = facts['singleViewReturns'] = {'schema': 1, 'scope': {'platform': 'win32', 'version': '6.0.65', 'pid': 55, 'shellWebContentsId': 5},
+                'phaseSource': 'wheel-quiet', 'physicalReleaseObserved': False, 'quietMs': 280, 'complete': True, 'before': native_map(10005, facts['rooms'][0]), 'cases': []}
+    for case_index, direction in enumerate(('left', 'right')):
+        start = 11000+4000*case_index; room = facts['rooms'][case_index]; page = facts['initialPages'][4*case_index]; dx = 12 if direction == 'left' else -12
+        result = {'id': 'single-'+str(case_index), 'from': room, 'to': room, 'completed': False, 'returnedToGrid': True}
+        packet = {'id': result['id'], 'source': 'trusted-wheel', 'surface': 'page', 'direction': direction, 'from': room, 'to': room, 'tabId': page['id'],
+                  'classicTabId': page['id'], 'returnToGrid': True, 'gesture': {'direction': direction, 'axis': 'x', 'count': 10, 'distance': 120, 'startedAt': start+501}}
+        calibration_index, _ = post_input(start+20, page, native(room), 2)
+        row = {'direction': direction, 'originRoom': room, 'adjacentRoom': facts['rooms'][1-case_index], 'classicTabId': page['id'], 'startedAt': start,
+               'completedAt': start+2380, 'stage': 'complete', 'complete': True,
+               'calibration': {'inputIndex': calibration_index, 'beforeCount': 0, 'ack': ack(start+20, page, 0, 2), 'quiet': ui(start+400, room)},
+               'baseline': snapshot(start+420, room), 'before': snapshot(start+450, room, page['id']),
+               'entry': {'requestedAt': start+431, 'shown': True, 'context': {'startedAt': start+432, 'accepted': True, 'completedAt': start+433}, 'native': native(room, page['id'])},
+               'requestsStart': case_index, 'requestsEnd': case_index+1, 'request': copy.deepcopy(packet), 'posts': []}
+        facts['swipeRequests'].append({'at': start+1222, 'packet': packet})
+        row['returned'] = snapshot(start+1224, room, result=result); row['returned']['complete'] = True
+        for n in range(20):
+            at = start+500+80*n; prior_classic = page['id'] if n <= 9 else ''; current_classic = page['id'] if n < 9 else ''
+            layout = native(room, prior_classic); position, target = post_input(at, page, layout, dx)
+            post = {'index': position, 'target': target, 'ack': ack(at, page, n+1, dx), 'retention': native_map(at-4, room),
+                    'preInput': {'at': at-2, 'native': layout, 'retention': native_map(at-1, room)},
+                    'state': ui(at+3, room, current_classic, result if n >= 9 else None), 'native': native(room, current_classic),
+                    'bankActive': room, 'requestsEnd': case_index+(n >= 9)}
+            if n >= 10: post['afterReturn'] = True
+            row['posts'].append(post)
+        row['streamStoppedAt'] = start+2024; row['quiet'] = {'ack': ack(start+2350, page, 21), 'observedAt': start+2353}
+        row['after'] = snapshot(start+2360, room, result=result); proof['cases'].append(row)
+    proof['after'] = native_map(17400, facts['rooms'][1]); proof['observerReset'] = {'at': 17420, 'tabId': facts['initialPages'][0]['id'], 'before': 21, 'after': 0}; proof['completedAt'] = 17430
+    facts['pageGesture'] = {'before': {'ui': {'at': 18000}}}
+    for sequence, value in enumerate(sorted(observations, key=lambda value: value['at'])): value['sequence'] = sequence
+    return facts
+
+
+class SingleGridGestureContracts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls): cls.reader = load('mouse665-windows-gestures-evidence.py')
+
+    def checked(self, facts): return self.reader.single_view_returns(facts, self.reader.inputs(facts))
+
+    def test_single_grid_complete_two_direction_native_ledger_and_old_grid_counterexample(self):
+        facts = single_grid_ledger(); self.assertFalse(facts['actualInstalled']); self.assertTrue(facts['synthetic']); self.assertIs(self.checked(facts), facts['singleViewReturns'])
+        # The exact unchanged old snapshot validates four visible grid pages,
+        # so that evidence cannot establish the new one-visible-view premise.
+        old = facts['singleViewReturns']['cases'][0]['baseline']
+        self.reader.snapshot({'native': old['native'], 'pages': old['pages'], 'ui': old['ui']}, facts, facts['rooms'][0])
+        missing = copy.deepcopy(facts); del missing['singleViewReturns']
+        with self.assertRaisesRegex(ValueError, 'mandatory actual single-view'): self.checked(missing)
+        wrong = copy.deepcopy(facts); wrong['singleViewReturns']['cases'][0]['before'] = copy.deepcopy(old)
+        with self.assertRaises(ValueError): self.checked(wrong)
+
+    def test_single_grid_scope_requests_ack_preconditions_and_originals_refuse(self):
+        changes = [
+            lambda f: f['singleViewReturns']['cases'].reverse(),
+            lambda f: f['singleViewReturns']['scope'].update(pid=55.0),
+            lambda f: f['singleViewReturns']['scope'].update(shellWebContentsId=101),
+            lambda f: f['singleViewReturns'].update(physicalReleaseObserved=True),
+            lambda f: f['singleViewReturns'].update(quietMs=280.0),
+            lambda f: f['singleViewReturns']['cases'][0].update(adjacentRoom='desk-1'),
+            lambda f: f['singleViewReturns']['cases'][0]['entry'].update(shown=False),
+            lambda f: f['singleViewReturns']['cases'][0]['entry']['context'].update(accepted=False),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['native']['pages'].pop(),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['ui']['room'].update(classicTabId='', mode='grid'),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['ui'].update(desktop='desk-2'),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['gesture']['lastResult'].update(returnedToGrid=False),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['ui']['gesture']['lastResult'].update(completed=True),
+            lambda f: f['singleViewReturns']['cases'][0].update(requestsEnd=0),
+            lambda f: f['swipeRequests'].clear(),
+            lambda f: f['originalPages'][0].update(webContentsId=200.0),
+            lambda f: f['initialPages'][0].update(navigationEpoch=3.0),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['pages'][0].update(field='lost draft'),
+            lambda f: f['singleViewReturns']['cases'][0]['before']['pages'][0].update(timeOrigin=999),
+            lambda f: f['singleViewReturns']['cases'][0]['returned']['native']['pages'][0]['bounds'].update(width=592),
+            lambda f: f['singleViewReturns']['cases'][0]['after']['pages'][0]['viewport'].update(width=1200),
+            lambda f: f['pageGesture']['before']['ui'].update(at=12000),
+            lambda f: f['singleViewReturns']['observerReset'].update(before=0),
+        ]
+        for index, change in enumerate(changes):
+            facts = single_grid_ledger(); change(facts)
+            with self.subTest(index=index), self.assertRaises((ValueError, KeyError, IndexError)): self.checked(facts)
+        for field, value in (('to', 'desk-2'), ('from', 'desk-2'), ('returnToGrid', False), ('direction', 'right'), ('tabId', 'page-2')):
+            facts = single_grid_ledger(); facts['swipeRequests'][0]['packet'][field] = value; facts['singleViewReturns']['cases'][0]['request'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError): self.checked(facts)
+
+    def test_single_grid_whole_map_retention_and_strict_type_refusals(self):
+        for field, value in (('samePage', False), ('sameWebContents', False), ('recordSamePage', False), ('destroyed', True), ('navigationEpoch', 4),
+                             ('navigationEpoch', 3.0), ('webContentsId', 208), ('webContentsId', 101.0), ('mainFrameLoading', True), ('error', 'render-process-gone'),
+                             ('url', 'https://unrelated.invalid/'), ('requestedURL', 'https://unrelated.invalid/'), ('desk', 'desk-3')):
+            facts = single_grid_ledger(); row = next(row for row in facts['singleViewReturns']['cases'][0]['posts'][5]['retention']['pages'] if row['id'] == 'page-1'); row[field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError): self.checked(facts)
+        facts = single_grid_ledger(); sample = facts['singleViewReturns']['cases'][1]['after']['retention']; sample['pages'].pop(0); sample['count'] -= 1
+        with self.assertRaises(ValueError): self.checked(facts)
+        facts = single_grid_ledger(); facts['singleViewReturns']['cases'][0]['posts'][3]['preInput']['retention']['sequence'] = 0
+        with self.assertRaises(ValueError): self.checked(facts)
+        # An already-running original target may finish without replacement,
+        # another navigation epoch, a new target, or a renderer error.
+        facts = single_grid_ledger(); facts['originalPages'][0]['url'] = ''
+        old = next(row for row in facts['singleViewReturns']['before']['pages'] if row['id'] == 'original-0'); old.update(url='', loading=True, mainFrameLoading=True)
+        self.checked(facts)
+
+    def test_single_grid_native_target_directed_geometry_and_continuing_event_refusals(self):
+        changes = [
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'][0].update(trusted=False),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'][0].update(target='other-page'),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack']['events'].clear(),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(webContentsId=105),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(timeOrigin=1001.0),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3]['ack'].update(count=5.0),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][3].update(index=True),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][12]['ack']['events'][0].update(deltaX=-12),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][12].update(bankActive='desk-2'),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][12]['state'].update(desktop='desk-2'),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][12].update(afterReturn=False),
+            lambda f: f['singleViewReturns']['cases'][0]['posts'][12].update(requestsEnd=2),
+            lambda f: f['singleViewReturns']['cases'][0]['quiet']['ack'].update(count=22),
+            lambda f: f['singleViewReturns']['cases'][0]['quiet']['ack'].update(at=13025),
+            lambda f: f['nativeInputs'][4]['nativeReceipt']['observations']['after']['state'].update(foreground='99'),
+        ]
+        for index, change in enumerate(changes):
+            facts = single_grid_ledger(); change(facts)
+            with self.subTest(index=index), self.assertRaises(ValueError): self.checked(facts)
+        facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; post = case['posts'][3]; action = facts['nativeInputs'][post['index']]
+        # A self-consistent declared point/driver receipt still cannot substitute
+        # for the independently observed pre-post Page view offset.
+        action['viewOffset']['x'] += 1; action['point']['x'] += 1; action['nativeReceipt']['cursor']['x'] += 1; action['nativeReceipt']['request']['point']['x'] += 1
+        post['target'] = {key: copy.deepcopy(action[key]) for key in post['target']}
+        self.reader.inputs(facts)
+        with self.assertRaisesRegex(ValueError, 'pre-post native Page bounds'): self.checked(facts)
+        for position, layout in ((0, 'baseline'), (12, 'before')):
+            facts = single_grid_ledger(); case = facts['singleViewReturns']['cases'][0]; case['posts'][position]['preInput']['native'] = copy.deepcopy(case[layout]['native'])
+            with self.assertRaisesRegex(ValueError, 'skipped classic or reverted'): self.checked(facts)
+        facts = single_grid_ledger()
+        for case in facts['singleViewReturns']['cases']:
+            for key in ('baseline', 'before', 'returned', 'after'): case[key]['ui']['room']['tree'] = {}
+            for post in case['posts']: post['state']['room']['tree'] = {}
+        with self.assertRaisesRegex(ValueError, 'saved four-page room arrangement'): self.checked(facts)
+
 
 if __name__ == '__main__': unittest.main()

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "kind": "original focused drawer-port execution",
+  "name": "03-room-renderer",
+  "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "tools/mouse-room-tabs-ui-check.cjs"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+  "environmentDelta": {
+    "MOUSE_UI_PLATFORM": "win32",
+    "MOUSE_ROOM_TABS_UI_OUTPUT": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/renderer-output"
+  },
+  "runtime": {
+    "nodePath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "nodeVersion": "v24.22.3",
+    "pythonPath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "pythonVersion": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux"
+  },
+  "startedAt": "2026-12-08T11:57:56.275572+00:00",
+  "endedAt": "2026-12-08T11:57:56.713678+00:00",
+  "elapsedSeconds": 0.43809251399943605,
+  "exitCode": 1,
+  "stdout": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/stdout.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/stderr.log",
+    "bytes": 1085,
+    "sha256": "3f35415a20ef32edcda06b5bb3c32ab59a91127e575b0b8dea368d88af0d9317"
+  },
+  "inputBefore": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/input-before.json",
+    "bytes": 551,
+    "sha256": "98599b665f31c7476efd3702ec969965c95142c8b455539bb3176be38c32ff2b"
+  },
+  "inputAfter": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/input-after.json",
+    "bytes": 551,
+    "sha256": "933fdef241539a331336e93266900658c58cc651fd4ec982006daa228b06a7f2"
+  },
+  "inputCount": 3699,
+  "inputBytes": 103157887,
+  "allTrackedInputsBeforeAndAfterExact": true,
+  "nativeExecution": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false
+}

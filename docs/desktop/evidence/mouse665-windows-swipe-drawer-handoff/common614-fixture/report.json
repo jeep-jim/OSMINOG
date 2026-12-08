@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "Read-only Windows applicability of existing Mac614 fixture repair",
+  "atUTC": "2026-12-08T11:57:54.047257+00:00",
+  "files": [
+    {
+      "ref": "b0a4f945480dbcd811c5ab3c9c717cc9f41aca48^",
+      "path": "desktop/mouse-614.test.cjs",
+      "bytes": 14971,
+      "sha256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b"
+    },
+    {
+      "ref": "b0a4f945480dbcd811c5ab3c9c717cc9f41aca48",
+      "path": "desktop/mouse-614.test.cjs",
+      "bytes": 15942,
+      "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec"
+    },
+    {
+      "ref": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "path": "desktop/mouse-614.test.cjs",
+      "bytes": 14971,
+      "sha256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b"
+    },
+    {
+      "ref": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-614.test.cjs",
+      "bytes": 14971,
+      "sha256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b"
+    }
+  ],
+  "patch": {
+    "bytes": 6985,
+    "sha256": "11061ad2a63d719e9495b57aedd2027fe5d44d6b28d91e5b5568a8a908b79c40"
+  },
+  "finding": "Current recovered Windows test is byte-identical to the old Mac preimage and lacks roomTabsUI/MouseTabOrder in the extracted openPage VM. Exact frozen Mac correction is directly transferable to this one common test.",
+  "scope": "Existing test fixture only; no product/native/workflow change or ownership takeover.",
+  "review": [
+    "Actual production MouseTabOrder binding and room UI presence are supplied to the extracted VM.",
+    "An existing outside tab remains; new home selection, both IPC waits, active DOM mount, room placement and state checks are preserved.",
+    "New boundary placement and persisted tab/header order are asserted.",
+    "The existing source owner reports the actual mandatory two-file run27/27 in Task65; this reviewer did not repeat it or claim an executed Windows whole run."
+  ],
+  "recommendation": "Canonical Windows owner should adopt exact b0 fixture correction before the next whole portable run, preserving all newer platform changes.",
+  "runtimeTestsExecutedByReviewer": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false
+}

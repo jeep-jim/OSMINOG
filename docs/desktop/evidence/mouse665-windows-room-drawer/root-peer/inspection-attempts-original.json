@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "kind": "Original reviewer inspector attempts, not project tests",
+  "attempts": [
+    {
+      "exitCode": 1,
+      "stage": "Exact Python old guard source hash",
+      "observedError": "AssertionError at verify.py line40",
+      "expression": "hashlib.sha256((pyblock(oldreader)+'\\n').encode()).hexdigest()",
+      "expected": "8bd6baae3916b17d271603d21d20c44eaabd0db1e475730ed48a666f70f59576"
+    },
+    {
+      "exitCode": 1,
+      "stage": "Saving reviewer failure record before any execution",
+      "observedError": "SyntaxError: unterminated string literal (detected at line 5)",
+      "note": "No statement executed; original verify.py still present."
+    }
+  ],
+  "projectTestsExecuted": false
+}

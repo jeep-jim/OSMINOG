@@ -1,0 +1,8 @@
+test_original_geometry_only_reader_did_not_require_the_observed_surface (test_mouse665_windows_owner_foundation.DrawerSurfaceContracts.test_original_geometry_only_reader_did_not_require_the_observed_surface) ... ok
+test_sidebar_close_and_actions_must_fit_each_complete_card (test_mouse665_windows_owner_foundation.DrawerSurfaceContracts.test_sidebar_close_and_actions_must_fit_each_complete_card) ... ok
+test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter (test_mouse665_windows_owner_foundation.DrawerSurfaceContracts.test_sidebar_computed_surface_requires_opaque_paint_and_no_supported_backdrop_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK

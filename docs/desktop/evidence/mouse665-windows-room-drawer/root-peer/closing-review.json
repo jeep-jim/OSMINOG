@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "kind": "Independent root closing review of frozen room drawer code and original focused outputs",
+  "atUTC": "2026-12-08T12:01:37.196107+00:00",
+  "verdict": "SCOPED_APPROVE_FOR_INTEGRATION_WITH_RENDERER_PENDING",
+  "code": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+  "tree": "cbfba2982657456eb2d663bd1d21ea827c3d37c4",
+  "staticReview": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-room-drawer-root-peer/report.json",
+    "bytes": 9170,
+    "sha256": "7f063489af1ab0b7cbcdde4ebc3751f87cf888fbd45016e4bf1dff7d8aa76c9b"
+  },
+  "originalReviewerInspectionFailures": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-room-drawer-root-peer/inspection-attempts-original.json",
+    "bytes": 725,
+    "sha256": "59dca233b0b5f7209827a0626d2f6363c011a50d21e9f4798d89192cb8dde729"
+  },
+  "sourceInputsBefore": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/source-inputs-before-tests.json",
+    "bytes": 881102,
+    "sha256": "302de9326a138def06b49c285c128f3dab7956188474ea23a704403c911156d7"
+  },
+  "sourceInputsAfter": {
+    "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/source-inputs-after-tests.json",
+    "bytes": 881695,
+    "sha256": "57a5b126042b424822835d81404dc938f28e76572658bea573b80a4a3b24f42d"
+  },
+  "independentlyRehashedTrackedInputs": 3699,
+  "independentlyRehashedBytes": 103157887,
+  "runs": [
+    {
+      "name": "01-node-selected",
+      "execution": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/01-node-selected/execution.json",
+        "bytes": 2126,
+        "sha256": "7d62c21b3a6282f80cac95d031c076473c954da960d7a25824020bf9d19e3bba"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/01-node-selected/stdout.log",
+        "bytes": 498,
+        "sha256": "f8ce91cd5aa357150444682ca12410b18733f6e4920becfab3e75a31888476cc"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/01-node-selected/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "02-python-drawer",
+      "execution": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/execution.json",
+        "bytes": 2097,
+        "sha256": "5047a85ba96da156702fd0f77b80583632cc65870a6a7f3860926ca6c90d50c2"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/02-python-drawer/stderr.log",
+        "bytes": 743,
+        "sha256": "3e3b68f8192282e7b8fb9ca1246d9eefd0f8600ea9db65701c21ece1735edea7"
+      },
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "03-room-renderer",
+      "execution": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/execution.json",
+        "bytes": 2190,
+        "sha256": "de11aa79cdbbc9eb0a3a6ad87541d35010b67cb2008a0a7e4f5aba5ab48550e4"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer-proof/runs/03-room-renderer/stderr.log",
+        "bytes": 1085,
+        "sha256": "3f35415a20ef32edcda06b5bb3c32ab59a91127e575b0b8dea368d88af0d9317"
+      },
+      "counts": {
+        "executedAssertions": 0,
+        "state": "NOT_EXECUTED_MISSING_BROWSER",
+        "originalExitCode": 1
+      }
+    }
+  ],
+  "environmentLookup": {
+    "uid": 1000,
+    "user": "agent",
+    "launcher": "/usr/bin/chromium",
+    "launcherBytes": 5064,
+    "launcherSHA256": "2c8d32d29dc6781c35ae196ea83299d507ac88fc339301abe74672feda299779",
+    "versionExitCode": 127,
+    "actualBinary": "/usr/lib/chromium/chromium",
+    "actualBinaryExists": false,
+    "componentRetry": false,
+    "download": false,
+    "sandboxChanges": false
+  },
+  "testsExecutedByReviewer": false,
+  "rendererAccepted": false,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "limitations": [
+    "Three Node and three Python portable controls passed once; no complete source suite or installed Windows execution has run on this candidate.",
+    "The renderer command failed before browser launch and before its assertions; no computed Chromium/Windows/native rendering PASS is claimed.",
+    "Final combined source must pass its original renderer/native/pixel/identity gates."
+  ]
+}

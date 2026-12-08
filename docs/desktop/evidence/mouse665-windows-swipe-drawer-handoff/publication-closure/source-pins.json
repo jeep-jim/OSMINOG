@@ -1,0 +1,768 @@
+{
+  "schema": "mouse65-swipe-drawer-publication-source-pins/v1",
+  "createdAtUTC": "2026-12-08T12:16:08.864197+00:00",
+  "canonical": {
+    "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+    "tree": "0eebb7643d414f6cb2f207bf3ae108110382881b",
+    "parents": [
+      "67c1d7229fc3e9bc124e56b3e51646ae898d38c0"
+    ]
+  },
+  "adoption": [
+    {
+      "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+      "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "count": 4,
+      "paths": [
+        {
+          "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-gesture-smoke.cjs",
+          "candidatePin": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:desktop/mouse-665-windows-gesture-smoke.cjs",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "desktop/mouse-665-windows-owner.test.cjs",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-owner.test.cjs",
+          "candidatePin": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:desktop/mouse-665-windows-owner.test.cjs",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "tools/mouse665-windows-gestures-evidence.py",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-gestures-evidence.py",
+          "candidatePin": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:tools/mouse665-windows-gestures-evidence.py",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "tools/test_mouse665_windows_owner_evidence.py",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/test_mouse665_windows_owner_evidence.py",
+          "candidatePin": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:tools/test_mouse665_windows_owner_evidence.py",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        }
+      ]
+    },
+    {
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "tree": "cbfba2982657456eb2d663bd1d21ea827c3d37c4",
+      "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "count": 6,
+      "paths": [
+        {
+          "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-fullscreen-smoke.cjs",
+          "candidatePin": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:desktop/mouse-665-windows-fullscreen-smoke.cjs",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "desktop/mouse-room-tabs.test.cjs",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-room-tabs.test.cjs",
+          "candidatePin": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:desktop/mouse-room-tabs.test.cjs",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "desktop/mouse/room-tabs.css",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/room-tabs.css",
+          "candidatePin": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:desktop/mouse/room-tabs.css",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "tools/mouse-room-tabs-ui-check.cjs",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse-room-tabs-ui-check.cjs",
+          "candidatePin": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/mouse-room-tabs-ui-check.cjs",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "tools/mouse665-windows-fullscreen-evidence.py",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-fullscreen-evidence.py",
+          "candidatePin": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/mouse665-windows-fullscreen-evidence.py",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        },
+        {
+          "path": "tools/test_mouse665_windows_owner_foundation.py",
+          "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/test_mouse665_windows_owner_foundation.py",
+          "candidatePin": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/test_mouse665_windows_owner_foundation.py",
+          "canonicalEqualsOriginalPreimage": true,
+          "alreadyAdoptedAtCanonical": false
+        }
+      ]
+    }
+  ],
+  "runtimeAlreadyPresent": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-gesture-feedback.cjs",
+      "equalsRuntimeCommit": "04250a0bad604209093cf79b36da5da895583319"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-gesture.cjs",
+      "equalsRuntimeCommit": "04250a0bad604209093cf79b36da5da895583319"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-gesture.test.cjs",
+      "equalsRuntimeCommit": "04250a0bad604209093cf79b36da5da895583319"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/browser.js",
+      "equalsRuntimeCommit": "04250a0bad604209093cf79b36da5da895583319"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/desktop-gesture.js",
+      "equalsRuntimeCommit": "04250a0bad604209093cf79b36da5da895583319"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "canonicalPin": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/desktops.js",
+      "equalsRuntimeCommit": "04250a0bad604209093cf79b36da5da895583319"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-gesture-smoke.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+      "gitBlob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+    },
+    {
+      "id": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:desktop/mouse-665-windows-gesture-smoke.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "gitBlob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-owner.test.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 17311,
+      "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+      "gitBlob": "ec66f3066050008335618bab21eedc05aacd313a"
+    },
+    {
+      "id": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:desktop/mouse-665-windows-owner.test.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "gitBlob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-gestures-evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 41892,
+      "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+      "gitBlob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+    },
+    {
+      "id": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:tools/mouse665-windows-gestures-evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+      "gitBlob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/test_mouse665_windows_owner_evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+      "gitBlob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+    },
+    {
+      "id": "proposal:80c234a6dbcadcae319e8167ab5ee4f2de2bef8f:tools/test_mouse665_windows_owner_evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "gitBlob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "bytes": 40375,
+      "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8",
+      "gitBlob": "b854b9770c0dc5b04b2b69b8e6b799881ffccd57"
+    },
+    {
+      "id": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "bytes": 41611,
+      "sha256": "965c3231d0f9ae4d42a16e5ee9f7acb9d0b7835df412f2dd63876658c7a91106",
+      "gitBlob": "cbb8bcac78eeaf65835eb2f164243997e25dc3c6"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-room-tabs.test.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "bytes": 35933,
+      "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+      "gitBlob": "53210fdef0d46de76e3fb3dff0fc6f4e3bb8b893"
+    },
+    {
+      "id": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:desktop/mouse-room-tabs.test.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "bytes": 40888,
+      "sha256": "0d97040a9d2e8dacc50cf96943543b6a50ec25c597b47991251711332c007d90",
+      "gitBlob": "10c1947f6e827fb98a803c074740b2cc65ae8676"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/room-tabs.css",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse/room-tabs.css",
+      "bytes": 11346,
+      "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+      "gitBlob": "218ba392b563d9ee3344e703417b08d3842801d3"
+    },
+    {
+      "id": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:desktop/mouse/room-tabs.css",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "path": "desktop/mouse/room-tabs.css",
+      "bytes": 11462,
+      "sha256": "efa9c82bdb5c3feb9738c1cc9dafc12db4c6223d44f1397016be87d6c0723765",
+      "gitBlob": "48574ad327d50fc61279fed32dbc62478938dfc7"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse-room-tabs-ui-check.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 48734,
+      "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7",
+      "gitBlob": "431f3a0aa40813b1f6fc899c3b04e705eb963631"
+    },
+    {
+      "id": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/mouse-room-tabs-ui-check.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 50357,
+      "sha256": "073931a1e45f8cea5c46c1016357bde6f8f182fbb4d5d3eb86495e3f839e6663",
+      "gitBlob": "0145cf96c0295d0570f6d5d544800cea4e5c88e1"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-fullscreen-evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "bytes": 34795,
+      "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+      "gitBlob": "a078640a38bd0a3d1542f755085d065412d7c42d"
+    },
+    {
+      "id": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/mouse665-windows-fullscreen-evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "bytes": 35820,
+      "sha256": "b4dca7da21980805dc64a72cf67b00bc7babf70a7359f071d43cff4154629409",
+      "gitBlob": "267a48ca07cceeef6f2a30aa7310e3051bcbdca0"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/test_mouse665_windows_owner_foundation.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "bytes": 18630,
+      "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+      "gitBlob": "2f951b488202f7607167dd1c730bfbb7625fd2ed"
+    },
+    {
+      "id": "proposal:c25d2da707660ce11dfe7de821b0533e5ff71a87:tools/test_mouse665_windows_owner_foundation.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "bytes": 23629,
+      "sha256": "4db75e7a6d973dd81299c6e826cf625b10032a7d438b0964c8406eaa5376e292",
+      "gitBlob": "d952bca1ba813332af5d76c4650efb5d022b2d77"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-gesture-feedback.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "gitBlob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-gesture.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-gesture.cjs",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "gitBlob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-gesture.test.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-gesture.test.cjs",
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "gitBlob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/browser.js",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse/browser.js",
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "gitBlob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/desktop-gesture.js",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse/desktop-gesture.js",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "gitBlob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse/desktops.js",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse/desktops.js",
+      "bytes": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+      "gitBlob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:.github/workflows/mouse-windows-ui65.yml",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+      "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-main.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-main.cjs",
+      "bytes": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "gitBlob": "1ac028001817d92e64de98d6076507fe2b8c4880"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-665-windows-owner-smoke.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+      "bytes": 7304,
+      "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee",
+      "gitBlob": "b6046e9e35fe1dfda9c704fd2902e0dd216d6fa4"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-native.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-native.py",
+      "bytes": 28628,
+      "sha256": "650c1700eb3970243630aa7ad91624e45306682c48e36febc8e1a89e3a998131",
+      "gitBlob": "3cc82ee7743e088b914471ccddc93fd4e8c84db7"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-owner-native.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-owner-native.py",
+      "bytes": 23648,
+      "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60",
+      "gitBlob": "fc45a261eb52cd530607c92368a8c9b34d22ab8a"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-owner-evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-owner-evidence.py",
+      "bytes": 47779,
+      "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083",
+      "gitBlob": "13a98111d890f5e7c7a9068993301e298382b57c"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-common.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c",
+      "gitBlob": "b5c0a792023c902570c4268a4e2a0c8e84ad0e3c"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-verify.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-verify.py",
+      "bytes": 7233,
+      "sha256": "f140a6556296fb0b6f128ae7e91031de8a8e0b1217f62de66042cceb2e7b8460",
+      "gitBlob": "a831384d24682b85c06f9c028d58442a0e912482"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-renderer.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-renderer.cjs",
+      "bytes": 6413,
+      "sha256": "599037e9bfbb300925b2aa634c2cf2b5d2107e769fe3f4b0a0ea280e2fd26b86",
+      "gitBlob": "e6b50444f9140db0b691e65a5b11e460d53b365b"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:tools/mouse665-windows-renderer-evidence.py",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "bytes": 34864,
+      "sha256": "f47ba22680ef3545d59ee0eeb69f2f8a3a4876f506de8fcb451a0daaa52bf364",
+      "gitBlob": "79d7c3334cb1b3acc54d78d435c46455878fe808"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse665-windows-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse665-windows-build.cjs",
+      "bytes": 537,
+      "sha256": "b104e98f266c0c2ba78be130768c07e83eba610a879476387e09ea825e70a761",
+      "gitBlob": "3f2334e63888a3b11ac9f9153c4965df8d48d40d"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse664-windows-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse664-windows-build.cjs",
+      "bytes": 1304,
+      "sha256": "18856d8bdc99a2baccc6eed94c3ce9064fffcc004b814a4b9a24ea5bce0ca11f",
+      "gitBlob": "9a8302f4c850bce9d747e7e4b1cf00dfc1579c7e"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse664-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse664-build.cjs",
+      "bytes": 302,
+      "sha256": "9c1f95a63c63e541464b96c6ea0c410291ad970b2308b8528756b259e236c502",
+      "gitBlob": "44ff27832c509eb72b7df148e55fe6fb5edee162"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-windows-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-windows-build.cjs",
+      "bytes": 1681,
+      "sha256": "aadb988c08c90165751ba88db9d3adae8207e5e9f0d5e95fafc77893e018751b",
+      "gitBlob": "64c41c46f205628b0721f4398cb2a4bacf72b068"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse663-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse663-build.cjs",
+      "bytes": 362,
+      "sha256": "3e77c9764b22dac272f626a93edf455d4e60dde197ce0149cb3b18f8254e2b5e",
+      "gitBlob": "184e182bb5e9972725756c127ae7262a3609630e"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse-build.cjs",
+      "bytes": 7614,
+      "sha256": "a1e9eafebe27a16a1f4ceedd10c7192b5321d5601ab93a3e9f278a0d4f856054",
+      "gitBlob": "41438dc13623ecf1ed8e82df6627986cb1128359"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse662-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse662-build.cjs",
+      "bytes": 409,
+      "sha256": "86db42d366f6ee7d08e03635570663bed35dd77231fac227c21bb37120537a35",
+      "gitBlob": "0d11edd3cd8b110304f04784adcb73ca96a1e7ec"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse661-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse661-build.cjs",
+      "bytes": 230,
+      "sha256": "09dce600ad4cb6a5209aa8c973eca602ba666076bc9d796981ec5fabe7a2c529",
+      "gitBlob": "38e68421eb9c1156b38ce4ff59a75c8b231942d4"
+    },
+    {
+      "id": "source:eb56117c4747d7542f48ad55d8a93692a66540bc:desktop/mouse660-build.cjs",
+      "kind": "immutable-git",
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+      "path": "desktop/mouse660-build.cjs",
+      "bytes": 1554,
+      "sha256": "841fed9b66f7a30a1efda5567eda2f0bd51da7bf88976d0e831e18d116bf114b",
+      "gitBlob": "8e0fc486d506d19fe6f77988a17e383e37891eb0"
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publish.py",
+      "bytes": 74190,
+      "sha256": "14f6e10b8d7dcf5e9b59511db6f29ab31e764b028857553f8a3e2025fd5a1dc5",
+      "gitBlob": "d176a32d3c853695a68b13200694f87d270b7e25",
+      "recordedE77TreeBlob": "d176a32d3c853695a68b13200694f87d270b7e25",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.py",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.py",
+      "bytes": 32029,
+      "sha256": "578ad2454210727e38c179c8216aed1d98a61d6942d7155569f011313cd4f343",
+      "gitBlob": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39",
+      "recordedE77TreeBlob": "7fa95b623dd0c93c15a50dfa8ed2086f8b28ee39",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.py",
+      "bytes": 37832,
+      "sha256": "9c05d3179282be4fee353196eb83accfd307f71f7d59d990fdd42a0653813544",
+      "gitBlob": "1de18dfdabfc0e19effa6977996e06de1ea66569",
+      "recordedE77TreeBlob": "1de18dfdabfc0e19effa6977996e06de1ea66569",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/verify-mouse665-windows-publisher-proofs.py",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/verify-mouse665-windows-publisher-proofs.py",
+      "bytes": 12810,
+      "sha256": "2bac84fc54c482dec7a67a34d4e449b03307a57378862dbe0738408f1a3dd59a",
+      "gitBlob": "8119c27e20a9c2600506cd9c7e641373594b2615",
+      "recordedE77TreeBlob": "8119c27e20a9c2600506cd9c7e641373594b2615",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/publish-mouse665-windows.yml",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/publish-mouse665-windows.yml",
+      "bytes": 9294,
+      "sha256": "0a33aafceb3c1cb57dc42841f6aa68044b407d8e736e238ea5557accfe747d0d",
+      "gitBlob": "a7cdadde90b1007f3113893735ed864dbb48df82",
+      "recordedE77TreeBlob": "a7cdadde90b1007f3113893735ed864dbb48df82",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-source.yml",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-source.yml",
+      "bytes": 2760,
+      "sha256": "3e692b9f257f745b69c68691e5394ebd487326e1424dcddfcc8cc884ab75bd4e",
+      "gitBlob": "99f9b57ba8a29e119758d5308637181e457f36c3",
+      "recordedE77TreeBlob": "99f9b57ba8a29e119758d5308637181e457f36c3",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-publication.yml",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/.github/workflows/review-mouse665-windows-publication.yml",
+      "bytes": 3529,
+      "sha256": "42278345da2112e8035460578cbca2b49f7f946c68f4e7d463ff14ae3432142b",
+      "gitBlob": "376a56179990a5974be1e4e2fc8222f5b47048af",
+      "recordedE77TreeBlob": "376a56179990a5974be1e4e2fc8222f5b47048af",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-pin.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-pin.json",
+      "bytes": 1931,
+      "sha256": "c253649c2513ac2eedd6d3ae85d077955e4bd87d0c20f9b1551e0552a7ba8789",
+      "gitBlob": "ed3aaf28855a9936edf1fd353ba99bfe9fcf1e89",
+      "recordedE77TreeBlob": "ed3aaf28855a9936edf1fd353ba99bfe9fcf1e89",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-source-review.json",
+      "bytes": 70,
+      "sha256": "b6e1c865243b57e8ff3a6ffde3b96ed43012a6edaa10c94cdd2a929382300112",
+      "gitBlob": "ba5f4bbcf266ac2f8d6a6a16e9370b9336bb965a",
+      "recordedE77TreeBlob": "ba5f4bbcf266ac2f8d6a6a16e9370b9336bb965a",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-publication-review.json",
+      "bytes": 304,
+      "sha256": "a665cceff2a6d5b257d9ff126e387502821472cd00df1b5dcbee4eeffb99911c",
+      "gitBlob": "82982efbf84e40b69168159034bed669568e541a",
+      "recordedE77TreeBlob": "82982efbf84e40b69168159034bed669568e541a",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-macos-prerequisite.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/dependencies/tools/mouse665-windows-macos-prerequisite.json",
+      "bytes": 119,
+      "sha256": "e1c770707e3b49d55bfe2701d87355de7dee8b1b3c8ab0e26749b491f748dcd9",
+      "gitBlob": "98f4ce64fcad9c2b5a9280cb4bef8c9b6b7780a8",
+      "recordedE77TreeBlob": "98f4ce64fcad9c2b5a9280cb4bef8c9b6b7780a8",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-audit.cjs",
+      "bytes": 63491,
+      "sha256": "67af7b0e12a0a55cd474dce409a7060bba97093a9b4ec36381d8026ee1c3b032",
+      "gitBlob": "2d6060b55290d902732040564203fa21b7919c0a",
+      "recordedE77TreeBlob": "2d6060b55290d902732040564203fa21b7919c0a",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "prepared77:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/candidate/tools/mouse665-windows-final-report-contract.json",
+      "bytes": 36409,
+      "sha256": "6b37b69a0203c8a790974918190e239e87c0a5b2fd7f97603b89f20d0f93e095",
+      "gitBlob": "596f085deaf257a0d3276b551c70617e5d3a1f8d",
+      "recordedE77TreeBlob": "596f085deaf257a0d3276b551c70617e5d3a1f8d",
+      "matchesRecordedPreservedAuthority": true
+    },
+    {
+      "id": "recorded-preparation:/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/snapshot/manifest.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-p4/snapshot/manifest.json",
+      "bytes": 7283,
+      "sha256": "565a3c2cd89e8877b10eef27e6df7b31e2c12013f76053b0cf231376bd7c742a",
+      "gitBlob": "52fbb945460186de272dca1dd02a82b3813f0599"
+    },
+    {
+      "id": "recorded-preparation:/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/manifest.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-r4/snapshot/manifest.json",
+      "bytes": 10614,
+      "sha256": "aed4a65f5b095984b3776c5df82065e4d2ae4a1de74d9b86c899a951ad3761ad",
+      "gitBlob": "cbf4c565e2e54cc8db17f9921f7f8e9e63b5dcc8"
+    },
+    {
+      "id": "recorded-preparation:/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/manifest.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-q4/snapshot/manifest.json",
+      "bytes": 13179,
+      "sha256": "4e621a8ab3e399dcd5c2b3c7dc0e755942043f642b142996a1acf7404ec6b0b1",
+      "gitBlob": "8ea2c185a229ce325c471b99f7a36171c1d23e7e"
+    },
+    {
+      "id": "recorded-preparation:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/final-manifest.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/final-manifest.json",
+      "bytes": 19125,
+      "sha256": "858cabd27db5a6692c44701b2c3209fa26dec73f1fc11c93f89440b0a76949b0",
+      "gitBlob": "70181b53dfad603f49c74e5fee9f091c1051e6ad"
+    },
+    {
+      "id": "recorded-preparation:/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/remote/closed-receipt.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-stage-t4/remote/closed-receipt.json",
+      "bytes": 7895,
+      "sha256": "f1d6894a1d70c0d0d2e5a66c88a9ef27cf59d67ceffbc5b2f87a5695bf346356",
+      "gitBlob": "12b6571d8aa2c3f1f64cb26845b095a88cfb0c94"
+    },
+    {
+      "id": "recorded-preparation:/workspace/scratch/45f4a6378df3/mouse65-review-preservation-77/remote/closed-receipt.json",
+      "kind": "existing-local-artifact",
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-review-preservation-77/remote/closed-receipt.json",
+      "bytes": 39474,
+      "sha256": "ab3457bc569a636d7f6e56d4b2e512c50f770b31e25778c5ead2499d304c2542",
+      "gitBlob": "78a53eb9bb8930fa91122da9fc4dbda980331ff4"
+    }
+  ],
+  "inputCount": 64,
+  "localReadInputsStableAtClosing": true,
+  "localFilesRehashedAtClosing": 19,
+  "gitObjectsReadImmutably": true,
+  "preparedAuthorityCount": 13,
+  "newRemoteReads": false,
+  "testsExecuted": false
+}

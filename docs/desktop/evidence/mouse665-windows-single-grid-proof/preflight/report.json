@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "kind": "read-only Windows65 same-room single-to-grid native-proof ownership preflight",
+  "verdict": "BOUNDED PREFLIGHT COMPLETE; separate additional Windows proof scope identified; implementation unclaimed",
+  "codeChanged": false,
+  "testsExecuted": false,
+  "nativeExecuted": false,
+  "sourceAccepted": false,
+  "refMutation": false,
+  "source": {
+    "commit": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+    "commonGit": "/workspace/scratch/14a9143b77c0/OSMINOG/.git"
+  },
+  "taskAuthority": {
+    "main": "3e8ed4df2ded20915db5000f61c2ba27c8fe5c20",
+    "task65": {
+      "path": "docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+      "bytes": 232957,
+      "sha256": "2c2df31fcb2b3e253974c873f5fceb6af7c6f7933b0298c5223ca62decb87d67",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/3e8ed4df2ded20915db5000f61c2ba27c8fe5c20/docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md",
+      "fullFileRead": true
+    },
+    "task64": {
+      "path": "docs/desktop/2026-12-07-windows64-parity.md",
+      "bytes": 400363,
+      "sha256": "0d7c36f12827f44c0f4515461b5aa521aa20e844160472f9ceb4c3e2f52e20a1",
+      "url": "https://github.com/jeep-jim/OSMINOG/blob/3e8ed4df2ded20915db5000f61c2ba27c8fe5c20/docs/desktop/2026-12-07-windows64-parity.md",
+      "fullFileRead": true
+    },
+    "relevantTask65Lines": [
+      22,
+      821,
+      823,
+      834,
+      847,
+      858,
+      871,
+      886,
+      903,
+      910
+    ],
+    "conclusion": "Task65 explicitly assigns the shared runtime implementation to continuation, and its newest recovery paragraph assigns an independent peer and a Windows porter. No separately explicit ownership of the additional installed Windows single-to-grid producer/reader proof was found in either complete task. This does not rescind the existing runtime/port/canonical source ownership."
+  },
+  "ownership": {
+    "continuation": {
+      "head": "a9c9c54ba93b277d8de85a7df0abcbddd8921834",
+      "worktree": "/tmp/continuation-swipe-same-room-recovered",
+      "previousDurable": "d1f029f3269a3de663e1284574186222c71b3122",
+      "changedPathsSinceReviewedHeader": [
+        "desktop/mouse-gesture-feedback.cjs",
+        "desktop/mouse-gesture.cjs",
+        "desktop/mouse-gesture.test.cjs",
+        "desktop/mouse/browser.js",
+        "desktop/mouse/desktop-gesture.js",
+        "desktop/mouse/desktops.js"
+      ],
+      "proofTargetPathsPresent": false,
+      "reviewAcceptance": "Not assessed; this preflight does not substitute for the assigned runtime peer."
+    },
+    "registry": {
+      "file": "worktree-registry-final.txt",
+      "path": "worktree-registry-final.txt",
+      "size": 7382,
+      "sha256": "6f98c66776db69e6c88f6f09f614bdfa1077e1d208947a4bef0ae2d64d7fd664",
+      "presentScopedStatuses": 17,
+      "allScopedStatusExitZero": true,
+      "allScopedClean": true,
+      "statusProtocol": "GIT_OPTIONAL_LOCKS=0 git status --porcelain=v1 --untracked-files=all -- <explicit target and runtime paths>",
+      "initialFailedStatuses": "An earlier pass without GIT_OPTIONAL_LOCKS=0 returned128 for some paths; those were not considered clean. The later complete17-worktree pass succeeded."
+    },
+    "currentWindowsPlus": {
+      "head": "0ea3f2ca1b1381627c8c2e832a26ac4da3ed6abd",
+      "worktree": "/workspace/scratch/f4e2983b5201/mouse65-windows-plus-boundary",
+      "allFourTargetsByteEqualE0": true
+    },
+    "otherWindows": {
+      "head": "c4db30a3654b7b25b2991c2843bbe40dedb0957d",
+      "worktree": "/workspace/scratch/a374ff1d4465/mouse65-windows",
+      "scopeClean": true,
+      "producerByteEqualE0": true,
+      "readerAndTestsDifferent": true,
+      "qualification": "Older independent tree was not used as proposal preimage. Clean status alone does not mean byte equivalence."
+    },
+    "absentWindowsWorktree": "/mouse65-artifacts/windows65-integration was absent/prunable; e0 objects remain readable in the common Git directory.",
+    "limits": "Registry covers registered worktrees and explicitly checked paths, not unknown/unregistered working copies or private external task assignments. Windows porter ownership is explicit for the shared runtime port; the root must record the separated additional native-proof scope before authoring.",
+    "recommendation": "Root may record the additional producer/reader/regression scope only, expressly preserving continuation runtime and its six-file Windows port. Refresh affected path hashes before any isolated authoring or handoff."
+  },
+  "coverage": {
+    "reachedBy": [
+      {
+        "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+        "line": 59,
+        "relation": "WRITE invokes the dedicated Windows gesture producer."
+      },
+      {
+        "path": "desktop/mouse-main.cjs",
+        "line": 430,
+        "relation": "Dedicated --mouse-665-gesture-smoke dispatch."
+      },
+      {
+        "path": "tools/mouse665-windows-owner-evidence.py",
+        "line": 571,
+        "relation": "Independent installed owner verifier invokes the paired gesture reader with the original writer/account records."
+      }
+    ],
+    "currentProducer": [
+      {
+        "lines": [
+          63,
+          74
+        ],
+        "fact": "Creates two distinct adjacent rooms with four actual HTTP documents each; sets four-view layouts and saves their identities."
+      },
+      {
+        "lines": [
+          94,
+          119
+        ],
+        "fact": "Initial four-view state proceeds through real User32 wheel feedback to the adjacent room, then quiet/fade. No classic entry or saved-grid return observation occurs in this scenario."
+      },
+      {
+        "lines": [
+          30,
+          36
+        ],
+        "fact": "readUI observes desktop, privacy, Nora, HUD and feedback; it does not observe classicTabId, saved tree, slots or pin state."
+      }
+    ],
+    "currentReader": [
+      {
+        "function": "snapshot",
+        "lines": [
+          231,
+          243
+        ],
+        "fact": "Requires all eight owned native rows and exactly the four visible pages of the selected room. It is intentionally a grid snapshot contract."
+      },
+      {
+        "function": "pages",
+        "lines": [
+          215,
+          222
+        ],
+        "fact": "Requires eight distinct page/WebContents identities and unchanged viewports."
+      },
+      {
+        "function": "verify",
+        "lines": [
+          374,
+          377
+        ],
+        "fact": "before/first bind room0; selected/released/after bind room1. This proves neighbor navigation, not same-room return."
+      }
+    ],
+    "noExistingClassicProof": true,
+    "distinction": "Entering classic changes visible-view count and viewport geometry legitimately. Preserve the existing grid snapshot/pages predicates and use an explicit new classic-aware observation with before-grid and after-grid equality; do not broaden old four-view validation to accept arbitrary counts."
+  },
+  "minimalProposedScope": {
+    "files": [
+      {
+        "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+        "size": 29737,
+        "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+        "blob": "b89aa412edc826297162dbf721d9d5705776cf8f",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/e0fbd757925a6efc433fb8212f8b53219c975efe/desktop/mouse-665-windows-gesture-smoke.cjs"
+      },
+      {
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "size": 41892,
+        "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+        "blob": "1d7f1cbdafc6378115942d1847094a7f6f187c19",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/e0fbd757925a6efc433fb8212f8b53219c975efe/tools/mouse665-windows-gestures-evidence.py"
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "size": 17311,
+        "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+        "blob": "ec66f3066050008335618bab21eedc05aacd313a",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/e0fbd757925a6efc433fb8212f8b53219c975efe/desktop/mouse-665-windows-owner.test.cjs"
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "size": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+        "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b",
+        "url": "https://github.com/jeep-jim/OSMINOG/blob/e0fbd757925a6efc433fb8212f8b53219c975efe/tools/test_mouse665_windows_owner_evidence.py"
+      }
+    ],
+    "roles": [
+      {
+        "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+        "change": "Additional current Win32/x64/6.0.65 installed observations and native input sequence for classic-to-saved-grid, including same-stream tail; existing grid/Nora/lock/private paths retained."
+      },
+      {
+        "path": "tools/mouse665-windows-gestures-evidence.py",
+        "change": "Require new complete raw sequence, owned input and same-room/grid/native identity bindings; preserve all existing snapshot, timing, capture, privacy and aggregate checks."
+      },
+      {
+        "path": "desktop/mouse-665-windows-owner.test.cjs",
+        "change": "Add actual installed helper/entry regression using the frozen continuation controller and real production constructor/API seams; retain all existing User32 and Nora pixel assertions."
+      },
+      {
+        "path": "tools/test_mouse665_windows_owner_evidence.py",
+        "change": "Add strict paired reader positive/counterexample/refusal controls in this existing mandatory suite. Its current helper load mechanism can load the actual gesture reader; modeled ledger remains explicitly nonnative."
+      }
+    ],
+    "notInScope": [
+      "The six continuation runtime/renderer/test files",
+      "Windows port of the shared runtime",
+      "workflow changes or source activation",
+      "native input backend",
+      "publisher/raw archive allowlist changes without a concrete new-member need"
+    ],
+    "mandatoryIntegration": {
+      "workflow": ".github/workflows/mouse-windows-ui65.yml",
+      "nodeOwnerTestExplicit": true,
+      "nodeLine": 60,
+      "pythonPattern": "test_mouse665_windows*.py",
+      "pythonLine": 61,
+      "claim": "Both proposed regression locations already belong to the unchanged mandatory block."
+    }
+  },
+  "guardPlan": [
+    "Keep the actual installed win32/x64/6.0.65 CI/profile/package/source/execution binding and original240000ms fixture deadline.",
+    "After the continuation handoff is frozen/accepted, select a known owned classic page through the existing production showClassic/room UI path, not by assigning classicTabId. Require actual same-room classic identity and one visible owned native view before posting the test gesture.",
+    "Record the actual saved room/tree/slots/pins and live page/WebContents/map identities before entering classic. The actual renderer sync must be acknowledged before the first native input; the continuation code now synchronizes classic context asynchronously.",
+    "Exercise supported left and right directions as distinct current owned User32 wheel sequences. Use actual observed trusted Chromium wheel deltas for calibration. User32 ordinary wheel has no physical contact/momentum phase; keep physicalUserDeviceVerified=false, physicalReleaseObserved=false and phaseSource=wheel-quiet. Do not claim hardware touchpad proof.",
+    "Bind the new input rows to the existing original ledger, PID/HWND/client coordinate mapping, driver before/beforePost/after ownership observations, and actual DOM/native timing. Avoid widening the existing300-row input cap or any deadline.",
+    "After the first return, require classicTabId cleared, original room unchanged, saved grid/tree/slots/pins exactly restored, original native Page/WebContents references and document identity/navigation unchanged, and expected four-view geometry restored.",
+    "Continue the same actual input stream through return and quiet; require no second room selection from its tail. Bind actual feedback/request completion when available, and preserve the ordinary grid-neighbor scenario as the separate proof that a subsequent new gesture can still navigate rooms.",
+    "Attach pending/raw observations before assertions, so a native refusal leaves original observed state instead of reconstructing it.",
+    "Require complete new reader records; reject missing classic entry, wrong room, changed saved slots/pins, dropped/recreated Page or WebContents, stale/mismatched geometry, missing or foreign native receipt, unsupported direction, tail neighbor switch and bool/float aliases where strict integers are required.",
+    "Use a source-bound old-producer/old-reader counterexample to show the prior grid-only evidence is insufficient. Portable controls exercise actual functions with explicit modeled DOM/native receipts and do not claim native execution.",
+    "Preserve all existing three OS capture checks, tolerance2, cached guest image rules, timing, private and lock proofs. If new OS capture members become necessary, report the exact downstream raw-member/publisher scope before expanding the four-file proposal."
+  ],
+  "evidence": {
+    "sourcePins": {
+      "path": "source-pins.json",
+      "bytes": 6078,
+      "sha256": "76778e852eb6dab2dd8ac23e6b740983f15981b272ce8a08fb668271450a444d"
+    },
+    "closingStatuses": "worktree-status-final.json",
+    "taskExcerpts": "task-ownership-excerpts.json",
+    "sourceCopies": "base/",
+    "fullTaskAvailability": "Both complete latest task responses were read and retained in functions.store; this local packet saves their exact UTF-8 size/SHA256 and ownership excerpts, not a misleading partial copy named as the full task.",
+    "sourceAcceptance": false,
+    "nativeAcceptance": false
+  },
+  "limitations": [
+    "No implementation or tests have been run for this proposed Windows proof.",
+    "Continuation a9c is only source-inspected here; its author tests and independent acceptance are not asserted by this preflight.",
+    "The current native fixture uses ordinary injected wheel input, not a physical two-finger touchpad.",
+    "No original job log or archive was fetched.",
+    "The initial own snapshot attempt failed ENOSPC; after the root recovered workspace capacity, the bounded source snapshots were saved without modifying foreign paths."
+  ]
+}

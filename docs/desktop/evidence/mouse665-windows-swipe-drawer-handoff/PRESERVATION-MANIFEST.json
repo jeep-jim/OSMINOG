@@ -1,0 +1,2159 @@
+{
+  "schema": 1,
+  "kind": "selective combined Windows65 swipe and drawer preservation map",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/prepare65-windows-integration",
+  "parent": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+  "parentTree": "965c94ab7e4ef89f49ee717544e60046c9a2f402",
+  "canonicalAdoptionTarget": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+  "canonicalTree": "0eebb7643d414f6cb2f207bf3ae108110382881b",
+  "canonicalPreimageBase": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+  "runtimeDependency": "04250a0bad604209093cf79b36da5da895583319",
+  "plusProductDependency": "006d4314fe2fe9c1a5d50941f81db194c7550ca7",
+  "sourceCommits": [
+    {
+      "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+      "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "tree": "cbfba2982657456eb2d663bd1d21ea827c3d37c4",
+      "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "changedFiles": 6,
+      "selectedBytes": 203767,
+      "group": "drawer-code"
+    },
+    {
+      "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+      "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+      "tree": "dafb9f83ae60f6cea8607773302a686b93123b14",
+      "soleParent": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+      "changedFiles": 39,
+      "selectedBytes": 1929826,
+      "group": "drawer-proof"
+    },
+    {
+      "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+      "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "tree": "e190cc59f6393855391451291a73124cd4ba87e4",
+      "soleParent": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+      "changedFiles": 4,
+      "selectedBytes": 186753,
+      "group": "swipe-code"
+    },
+    {
+      "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+      "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+      "tree": "4332d99589dec32bbf720287b469d89d38aa41e6",
+      "soleParent": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+      "changedFiles": 40,
+      "selectedBytes": 1516910,
+      "group": "swipe-proof"
+    }
+  ],
+  "codeAndTestTargetCount": 10,
+  "copiedExistingFiles": 97,
+  "originalDrawerProofFiles": 39,
+  "originalSwipeProofFiles": 40,
+  "additionalExistingEvidenceFiles": 8,
+  "derivedFiles": [
+    "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/README.md",
+    "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/PRESERVATION-MANIFEST.json"
+  ],
+  "logicalPathDeduplication": "No logical path removed. Equal bytes retain every original name and naturally share Git blobs.",
+  "continuationReceipt": {
+    "commit": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+    "path": "docs/desktop/evidence/mouse665-windows-continuation-recovery/receipt.json",
+    "bytes": 16650,
+    "sha256": "997040a8fcf9224ad668b285b46277ce6c49174334e5960248731c6760344fe3",
+    "blob": "e61283dea1c0946833dd9009b76eefc553d564a3"
+  },
+  "canonicalSixRuntimeBindings": [
+    {
+      "path": "desktop/mouse-gesture-feedback.cjs",
+      "exact042EvidenceMatchesCanonical": true,
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+    },
+    {
+      "path": "desktop/mouse-gesture.cjs",
+      "exact042EvidenceMatchesCanonical": true,
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+    },
+    {
+      "path": "desktop/mouse-gesture.test.cjs",
+      "exact042EvidenceMatchesCanonical": true,
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "exact042EvidenceMatchesCanonical": true,
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "blob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+    },
+    {
+      "path": "desktop/mouse/desktop-gesture.js",
+      "exact042EvidenceMatchesCanonical": true,
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+    },
+    {
+      "path": "desktop/mouse/desktops.js",
+      "exact042EvidenceMatchesCanonical": true,
+      "bytes": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+      "blob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+    }
+  ],
+  "parentTargetPreimagesEqualCanonical": 2,
+  "parentTargetPreimagesOlderOrDifferent": 8,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false,
+  "runnableIntegratedSource": false,
+  "readiness": "NOT_READY",
+  "testsExecutedByPreparation": false,
+  "newNativeOrJobArtifactDownloads": false,
+  "remoteWrites": false,
+  "filesExcludingThisManifest": [
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 41611,
+      "sha256": "965c3231d0f9ae4d42a16e5ee9f7acb9d0b7835df412f2dd63876658c7a91106",
+      "blob": "cbb8bcac78eeaf65835eb2f164243997e25dc3c6",
+      "group": "drawer-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+          "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+          "blob": "cbb8bcac78eeaf65835eb2f164243997e25dc3c6"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 39203,
+        "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49",
+        "blob": "d20f4bb27d3a91503603ec62181ad30b88965048",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 40375,
+        "sha256": "b6f06a486b016e4e8b7089b2d961703bbf8588b6cc8c2acb70c9c917ba553cb8",
+        "blob": "b854b9770c0dc5b04b2b69b8e6b799881ffccd57"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "blob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18",
+      "group": "swipe-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+          "path": "desktop/mouse-665-windows-gesture-smoke.cjs",
+          "blob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 29737,
+        "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+        "blob": "b89aa412edc826297162dbf721d9d5705776cf8f",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 29737,
+        "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+        "blob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+      }
+    },
+    {
+      "path": "desktop/mouse-665-windows-owner.test.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "blob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81",
+      "group": "swipe-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+          "path": "desktop/mouse-665-windows-owner.test.cjs",
+          "blob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 16806,
+        "sha256": "21f0ec6213d76f54ba082e65e564fbd6dd7e756f934ff301451b2862f683e9a8",
+        "blob": "066174f9b03444b97859d40b53ea574b23a93a33",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 17311,
+        "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+        "blob": "ec66f3066050008335618bab21eedc05aacd313a"
+      }
+    },
+    {
+      "path": "desktop/mouse-room-tabs.test.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 40888,
+      "sha256": "0d97040a9d2e8dacc50cf96943543b6a50ec25c597b47991251711332c007d90",
+      "blob": "10c1947f6e827fb98a803c074740b2cc65ae8676",
+      "group": "drawer-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+          "path": "desktop/mouse-room-tabs.test.cjs",
+          "blob": "10c1947f6e827fb98a803c074740b2cc65ae8676"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 30478,
+        "sha256": "ee7bc05f5951c99590b69df19c123bc74e65875d0a440a6ae7bbcc9d2885c088",
+        "blob": "0b7cd518f0bc540e34fe410153eb0af3fc1eafca",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 35933,
+        "sha256": "fb34ee947fc79fc8caad83e631f3ef8eec2e4c1db0a4411b4142403b5e0aca29",
+        "blob": "53210fdef0d46de76e3fb3dff0fc6f4e3bb8b893"
+      }
+    },
+    {
+      "path": "desktop/mouse/room-tabs.css",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 11462,
+      "sha256": "efa9c82bdb5c3feb9738c1cc9dafc12db4c6223d44f1397016be87d6c0723765",
+      "blob": "48574ad327d50fc61279fed32dbc62478938dfc7",
+      "group": "drawer-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+          "path": "desktop/mouse/room-tabs.css",
+          "blob": "48574ad327d50fc61279fed32dbc62478938dfc7"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 11346,
+        "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+        "blob": "218ba392b563d9ee3344e703417b08d3842801d3",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 11346,
+        "sha256": "3f70f3b0ebb522322ef98a80e7d3da5116ff983b2706a63b4b2e540d2351db75",
+        "blob": "218ba392b563d9ee3344e703417b08d3842801d3"
+      }
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 4432,
+      "sha256": "151256c38ac1c8a061e5f2997053479210b6cadf45542d57809e8a572d35d7c5",
+      "blob": "72bf1a9d546076e5cb4386fa1c66185f25c483c3",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/README.md",
+          "blob": "72bf1a9d546076e5cb4386fa1c66185f25c483c3"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/assemble-port.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 11108,
+      "sha256": "35ba29a39afc1788aa2d8d7250ccfc62efae99cfea6cb756e1efd704777063ab",
+      "blob": "da9a35bb1d3621240750558c36fdf28970df7fee",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/assemble-port.py",
+          "blob": "da9a35bb1d3621240750558c36fdf28970df7fee"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/candidate.patch",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 21669,
+      "sha256": "14f40793c0c7f640f44e6110fc0da7d63bed344c54d3a438e2637b77a48502bd",
+      "blob": "95557694c483064f1e09aa3631c40a5c09760867",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/candidate.patch",
+          "blob": "95557694c483064f1e09aa3631c40a5c09760867"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/draft-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 12062,
+      "sha256": "060f9cd09ef9e468aea321339e576674f0c90fa7ca1f9f77a52ca1f46fb86ec5",
+      "blob": "02dce88f5900e2072bd96590ee735d82d12dceb1",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/draft-manifest.json",
+          "blob": "02dce88f5900e2072bd96590ee735d82d12dceb1"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/final-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 27953,
+      "sha256": "c21757a9dbb37692da9d27b733ae747562f9dbf306730b09798cc967fc05f5b1",
+      "blob": "0b4baf54b5f4e27f0ac02d569eba782ba2616967",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/final-manifest.json",
+          "blob": "0b4baf54b5f4e27f0ac02d569eba782ba2616967"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/frozen-code.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 1564,
+      "sha256": "b34d5490e35dcc91c6e4a4e54253f659efed87fb8dbec3c15c964cf1690839ba",
+      "blob": "ff1dd3e096b10c4818133637209778b85d757da7",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/frozen-code.json",
+          "blob": "ff1dd3e096b10c4818133637209778b85d757da7"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/current-source-comparison.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2458,
+      "sha256": "c427dacc747933dffbffa841f1fdcf77be688dba75bcca128f63340ab6a6ee55",
+      "blob": "b5961c1a3ca6b46e29e4e77f3c6c9b055696cf67",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/current-source-comparison.json",
+          "blob": "b5961c1a3ca6b46e29e4e77f3c6c9b055696cf67"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/loaded-backdrop-rules.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 3970,
+      "sha256": "3211051f016aaf1437a55d7e3fb239b60bdb04b2e3bccc0a0ed60daff91fbc9c",
+      "blob": "4c86a233b6f7ac8e8012628fa67206c83825b286",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/loaded-backdrop-rules.json",
+          "blob": "4c86a233b6f7ac8e8012628fa67206c83825b286"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/report.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 11460,
+      "sha256": "cceef9d5b5da824f2e5eb354f6b556cb82b09ddb02c561d8fbbf1efae60c3993",
+      "blob": "6c15ac9490c4b0e91d21fd5b22f05b276e99d25a",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/report.json",
+          "blob": "6c15ac9490c4b0e91d21fd5b22f05b276e99d25a"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/source-pins.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 3948,
+      "sha256": "35bb60fd95bca50ab2f739d73e371fff46f7b4883cf2c25f304f43a37de2af69",
+      "blob": "b6fe599ae0ee6f67fe471d42c71ed37deea3d03f",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/portability/source-pins.json",
+          "blob": "b6fe599ae0ee6f67fe471d42c71ed37deea3d03f"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/preservation-tool-error.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 584,
+      "sha256": "f547155793891532e0e4f48bd59ee0e13b5f28d90e56d7b3ecd5f8f2a0ff2551",
+      "blob": "cf1012158cd11a44b371098e6f51b735aa6cad25",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/preservation-tool-error.json",
+          "blob": "cf1012158cd11a44b371098e6f51b735aa6cad25"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/preserve-evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 12803,
+      "sha256": "5adb7e369794d0b40ffff5ceade88606e9be16e394f6f7b595c6e217cb253113",
+      "blob": "5712414f4fc2dd1cf3e719b316ba6cf8d828d516",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/preserve-evidence.py",
+          "blob": "5712414f4fc2dd1cf3e719b316ba6cf8d828d516"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/close-review.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 4475,
+      "sha256": "84d60bd942f8c4442362e606d77b9184267459cb2812ec2f462ae1b15ac27bc4",
+      "blob": "a816c18c27655b9bba6139c7062c491fe819e462",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/close-review.py",
+          "blob": "a816c18c27655b9bba6139c7062c491fe819e462"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/closing-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5201,
+      "sha256": "e30f1a68aef0f22ab67ace17ce62f3a4ecd9af862ef5b51994dbd17b929d01e3",
+      "blob": "2cb13a4aab9b299527dbf18e6c8799b14484fc59",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/closing-review.json",
+          "blob": "2cb13a4aab9b299527dbf18e6c8799b14484fc59"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/inspection-attempts-original.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 725,
+      "sha256": "59dca233b0b5f7209827a0626d2f6363c011a50d21e9f4798d89192cb8dde729",
+      "blob": "351fdb0b62c85bd0df8f967fc4d35299dd2e7d96",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/inspection-attempts-original.json",
+          "blob": "351fdb0b62c85bd0df8f967fc4d35299dd2e7d96"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/report.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 9170,
+      "sha256": "7f063489af1ab0b7cbcdde4ebc3751f87cf888fbd45016e4bf1dff7d8aa76c9b",
+      "blob": "33c2286b376d3bf7a1d1aeb7e9742dc16e14a94d",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/report.json",
+          "blob": "33c2286b376d3bf7a1d1aeb7e9742dc16e14a94d"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/verify-attempt1.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5834,
+      "sha256": "9276e6bebd2b74760d1cdad44b844250ca73e2cec10b3728f5905c9df6fe87ae",
+      "blob": "c0027e77fc6f95a36ecf7c0dff8cddc4214e12d6",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/verify-attempt1.py",
+          "blob": "c0027e77fc6f95a36ecf7c0dff8cddc4214e12d6"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/verify.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5827,
+      "sha256": "6fc83b612ac1e85214939c51828af0c7703e3909453a85556593da07c6640d17",
+      "blob": "03b489edf00129dc7e033e0a2eb8203636c945bc",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/root-peer/verify.py",
+          "blob": "03b489edf00129dc7e033e0a2eb8203636c945bc"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/run-focused.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5202,
+      "sha256": "c46f170d8b0b46bc96eb9e973919a545595b1a6d0af935becd01e9b92f3bc8c4",
+      "blob": "6738e2f6f5cc01879d551def0fc9e6bcd326dce2",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/run-focused.py",
+          "blob": "6738e2f6f5cc01879d551def0fc9e6bcd326dce2"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/execution.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2126,
+      "sha256": "7d62c21b3a6282f80cac95d031c076473c954da960d7a25824020bf9d19e3bba",
+      "blob": "f7c4bf109eab858b266b2fc00fc09d60eb31e604",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/execution.json",
+          "blob": "f7c4bf109eab858b266b2fc00fc09d60eb31e604"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/input-after.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 551,
+      "sha256": "7e2b858108c1397e0139a0af5bb47d56061cd324f1f5682b3154d3af04180d68",
+      "blob": "397071f0996129af24c6482ca951bba969a843b8",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/input-after.json",
+          "blob": "397071f0996129af24c6482ca951bba969a843b8"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/input-before.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 551,
+      "sha256": "74069608b1a0f05dc5b141382bacbaf1550aa20cccd5edabc20c64974f7bd740",
+      "blob": "57187f74ae6c33256b526ad23f7dc2363407e57e",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/input-before.json",
+          "blob": "57187f74ae6c33256b526ad23f7dc2363407e57e"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/stderr.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/stderr.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/stdout.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 498,
+      "sha256": "f8ce91cd5aa357150444682ca12410b18733f6e4920becfab3e75a31888476cc",
+      "blob": "3bad2ad33e09fa23dee8d36b37c3f8aa788f4dc1",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/01-node-selected/stdout.log",
+          "blob": "3bad2ad33e09fa23dee8d36b37c3f8aa788f4dc1"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/execution.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2097,
+      "sha256": "5047a85ba96da156702fd0f77b80583632cc65870a6a7f3860926ca6c90d50c2",
+      "blob": "8dd4a15568d30432dd14daec79624ec9a15d15e5",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/execution.json",
+          "blob": "8dd4a15568d30432dd14daec79624ec9a15d15e5"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/input-after.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 551,
+      "sha256": "65f7b50cb556297447a8b02208d5e5f704a177a3c2ad342580eb6ad8a5af3c96",
+      "blob": "1d370241a15517cd4e98e451faad32008c22a581",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/input-after.json",
+          "blob": "1d370241a15517cd4e98e451faad32008c22a581"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/input-before.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 551,
+      "sha256": "9c1c2ec32e603090a56d41a3b0e36c2bb0351a7c724bc1bb6ec0fdba759c8fcd",
+      "blob": "ca68d8c3c68f844fb077e87febdb411dca2e9963",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/input-before.json",
+          "blob": "ca68d8c3c68f844fb077e87febdb411dca2e9963"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/stderr.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 743,
+      "sha256": "3e3b68f8192282e7b8fb9ca1246d9eefd0f8600ea9db65701c21ece1735edea7",
+      "blob": "957b97bc84ba4c14e6bae3f46e535485d335b39b",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/stderr.log",
+          "blob": "957b97bc84ba4c14e6bae3f46e535485d335b39b"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/stdout.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/02-python-drawer/stdout.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/execution.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2190,
+      "sha256": "de11aa79cdbbc9eb0a3a6ad87541d35010b67cb2008a0a7e4f5aba5ab48550e4",
+      "blob": "716bfd20928b1d0f0e9a50d2d677f062504aa7b5",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/execution.json",
+          "blob": "716bfd20928b1d0f0e9a50d2d677f062504aa7b5"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/input-after.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 551,
+      "sha256": "933fdef241539a331336e93266900658c58cc651fd4ec982006daa228b06a7f2",
+      "blob": "280e8b0a55d138fb6dc0b718f7fdd0d360f9a3d7",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/input-after.json",
+          "blob": "280e8b0a55d138fb6dc0b718f7fdd0d360f9a3d7"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/input-before.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 551,
+      "sha256": "98599b665f31c7476efd3702ec969965c95142c8b455539bb3176be38c32ff2b",
+      "blob": "86352f6e8a59ed19380703b913769e09f6fa43eb",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/input-before.json",
+          "blob": "86352f6e8a59ed19380703b913769e09f6fa43eb"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/renderer-output/failure.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2092,
+      "sha256": "001af285b205ba5750755044de905c5cf33714c22286ed57ced7e5c5a97add59",
+      "blob": "e32cbf57794c0c7311951a366d1a4d2b7d82c1a0",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/renderer-output/failure.json",
+          "blob": "e32cbf57794c0c7311951a366d1a4d2b7d82c1a0"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/stderr.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 1085,
+      "sha256": "3f35415a20ef32edcda06b5bb3c32ab59a91127e575b0b8dea368d88af0d9317",
+      "blob": "7308bafeaa5a38d002b41947290316ac28c68fd5",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/stderr.log",
+          "blob": "7308bafeaa5a38d002b41947290316ac28c68fd5"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/stdout.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runs/03-room-renderer/stdout.log",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runtime.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 310,
+      "sha256": "78917faa78cc614dfc2517b66f122d4d098ad04a60d67dff27d54ccb61ca7396",
+      "blob": "97e3e7aee523c54645acec1f400dd37bdcb2b6ee",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/runtime.json",
+          "blob": "97e3e7aee523c54645acec1f400dd37bdcb2b6ee"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/source-inputs-after-tests.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 881695,
+      "sha256": "57a5b126042b424822835d81404dc938f28e76572658bea573b80a4a3b24f42d",
+      "blob": "73e1739d1060378f6894f3bd87e35d4539d5d108",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/source-inputs-after-tests.json",
+          "blob": "73e1739d1060378f6894f3bd87e35d4539d5d108"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/source-inputs-before-tests.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 881102,
+      "sha256": "302de9326a138def06b49c285c128f3dab7956188474ea23a704403c911156d7",
+      "blob": "c67436486283be1afbf6db17e4f066030a4b848b",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/source-inputs-before-tests.json",
+          "blob": "c67436486283be1afbf6db17e4f066030a4b848b"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-room-drawer/validation-summary.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2137,
+      "sha256": "bc23219dee76e98997609adb534ce87b414643a1801545d9e8a28529f8fafa44",
+      "blob": "836612bce3190ea8a81235be775eb6e6e5862c3e",
+      "group": "drawer-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "f8b52f7891bb07e7a8e11b17795d6cbd86066f30",
+          "path": "docs/desktop/evidence/mouse665-windows-room-drawer/validation-summary.json",
+          "blob": "836612bce3190ea8a81235be775eb6e6e5862c3e"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 4481,
+      "sha256": "0b8cb5fb35ca201f549f939854b39abad6e9a3e5cbc494a16721cdc384674dee",
+      "blob": "e4fcfaa87816132feacf9e8104d51953f8d370a0",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/README.md",
+          "blob": "e4fcfaa87816132feacf9e8104d51953f8d370a0"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-all-inputs-after.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8",
+      "blob": "34461fd4d847a00f61127c9759f7aed5cbda5855",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-all-inputs-after.json",
+          "blob": "34461fd4d847a00f61127c9759f7aed5cbda5855"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-all-inputs-before.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 353406,
+      "sha256": "b4109ab516b552fa71ac915975b0c8e567368ec0d0bbcef5be139280a4b0b4c8",
+      "blob": "34461fd4d847a00f61127c9759f7aed5cbda5855",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-all-inputs-before.json",
+          "blob": "34461fd4d847a00f61127c9759f7aed5cbda5855"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/desktop/mouse-665-windows-gesture-smoke.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 47695,
+      "sha256": "40285f563a33e5aa446a8e638307c8f09a6d7a4f8f7b0a26aeadb3ada521943c",
+      "blob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/desktop/mouse-665-windows-gesture-smoke.cjs",
+          "blob": "dd6f7ad27572599c0b54eba391d9ab12c28e0e18"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/desktop/mouse-665-windows-owner.test.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 29162,
+      "sha256": "ad691c8f2f960ae3c8aabcc8cc40ea2a7a3371a324675b8d565261448de53978",
+      "blob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/desktop/mouse-665-windows-owner.test.cjs",
+          "blob": "9f42cc1f42cf569693b69fa68b1fdc0d56238b81"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/tools/mouse665-windows-gestures-evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+      "blob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/tools/mouse665-windows-gestures-evidence.py",
+          "blob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/tools/test_mouse665_windows_owner_evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "blob": "1abc4951bc82a3bd6342e981839396791a46afdc",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/attempt1-inputs/tools/test_mouse665_windows_owner_evidence.py",
+          "blob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/author-report-assembly-attempt1.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 589,
+      "sha256": "026af9baa314616deda2325e71c84725f22e4bcd4d83a56a02db5d13b767bd85",
+      "blob": "4ab8ec16d09dd446ea900c94e925a2e3e1edc38e",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/author-report-assembly-attempt1.json",
+          "blob": "4ab8ec16d09dd446ea900c94e925a2e3e1edc38e"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/author-report.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 9280,
+      "sha256": "cd6be5de74ae87cd8f1b49ebb803a12a27b0e9b8f06abad94c0ec7e558bf383b",
+      "blob": "5ba66ebb56c9f3def2a33c493439b8112bd4f030",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/author-report.json",
+          "blob": "5ba66ebb56c9f3def2a33c493439b8112bd4f030"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/candidate.patch",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 85419,
+      "sha256": "85bac94a6d524a7b8e367851394ebd1a78c98c6e1f3fe65bec51794cfc6a39a0",
+      "blob": "c5cdc42cea24f9d9f0680a7abb87478362748cc0",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/candidate.patch",
+          "blob": "c5cdc42cea24f9d9f0680a7abb87478362748cc0"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/code-freeze.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2606,
+      "sha256": "97b016992351d0363879c5fcf879e1314527a7cd3ce8188b5ac57b892c091522",
+      "blob": "cdd27ab0742d0c4b4ab47ad8f027490ba41ea20b",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/code-freeze.json",
+          "blob": "cdd27ab0742d0c4b4ab47ad8f027490ba41ea20b"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/final-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 9684,
+      "sha256": "09a20aca465bb829d32994ab50c695a151462590d345fe627f0a0594a3ec7e3d",
+      "blob": "a0ba498f1bff64e2bcda97651234a68a991e14fd",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/final-manifest.json",
+          "blob": "a0ba498f1bff64e2bcda97651234a68a991e14fd"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 677,
+      "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00",
+      "blob": "3dee1ce2ce0df06a4fd678e27467ebc5767de215",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.log",
+          "blob": "3dee1ce2ce0df06a4fd678e27467ebc5767de215"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.stderr",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.stderr",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.stdout",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 677,
+      "sha256": "4da22bcef7b938b1c06ef83f253a4bb355018ee03ffe3c69e96505ca2c8c2e00",
+      "blob": "3dee1ce2ce0df06a4fd678e27467ebc5767de215",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/node-attempt1.stdout",
+          "blob": "3dee1ce2ce0df06a4fd678e27467ebc5767de215"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/desktop/mouse-665-windows-gesture-smoke.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 29737,
+      "sha256": "3e3c5c079d1080573db7a4d6f111193de751dd39b6b739bb5fb25649fcd15e7a",
+      "blob": "b89aa412edc826297162dbf721d9d5705776cf8f",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/desktop/mouse-665-windows-gesture-smoke.cjs",
+          "blob": "b89aa412edc826297162dbf721d9d5705776cf8f"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/desktop/mouse-665-windows-owner.test.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 17311,
+      "sha256": "bed0a2ee50f2ce3382cb0fca677f67d0e5c4d0a726502cf9244aec6afb500478",
+      "blob": "ec66f3066050008335618bab21eedc05aacd313a",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/desktop/mouse-665-windows-owner.test.cjs",
+          "blob": "ec66f3066050008335618bab21eedc05aacd313a"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/tools/mouse665-windows-gestures-evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 41892,
+      "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+      "blob": "1d7f1cbdafc6378115942d1847094a7f6f187c19",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/tools/mouse665-windows-gestures-evidence.py",
+          "blob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/tools/test_mouse665_windows_owner_evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 25131,
+      "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+      "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/original-e0/tools/test_mouse665_windows_owner_evidence.py",
+          "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/draft-review-2/review.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 3181,
+      "sha256": "0cae010410a613c7aa25d7ec455cbbed4630cbb05488556d6e8b7322d690a5f9",
+      "blob": "cc32d11ada233f01b9f26d76e44129ba49808ec5",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/draft-review-2/review.json",
+          "blob": "cc32d11ada233f01b9f26d76e44129ba49808ec5"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-identity-audit.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 11249,
+      "sha256": "16a020716a9ad2eff1892965bb9d9fd28ec013229a27c55b5b8c8471b5dc3f47",
+      "blob": "36f9ad551b25e59d5e08e1410796976bd5f43f87",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-identity-audit.json",
+          "blob": "36f9ad551b25e59d5e08e1410796976bd5f43f87"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-peer-review-revision1.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 19156,
+      "sha256": "ed0b5336ec5c54841c7912f1f01243bfe17a87cf2ea73554ba7287bed1656800",
+      "blob": "fe1f47083724a82b447006b4c08082b2e4ec6e6d",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-peer-review-revision1.json",
+          "blob": "fe1f47083724a82b447006b4c08082b2e4ec6e6d"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-peer-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 19156,
+      "sha256": "8022e48396e849f512a6162f9407a27e27d85956eeffdc6b8525eebddd2d483c",
+      "blob": "acf77158e438f9ed69062718cdfbeca490f2f879",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/final-peer-review.json",
+          "blob": "acf77158e438f9ed69062718cdfbeca490f2f879"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/pre-test-findings.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2985,
+      "sha256": "397776129b5d8a56bdd52be86f55ee76f71ca31957d7f1e9d3bcc9c265d5e5e6",
+      "blob": "da69d39ae644f86f4895fd6de67db75ac847fdf8",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/peer/pre-test-findings.json",
+          "blob": "da69d39ae644f86f4895fd6de67db75ac847fdf8"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/pre-test-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 3234,
+      "sha256": "5ce2f2a5973e53e89ce7f2665ae9411c90057a6db7176b3d68f2b4212b34a6b6",
+      "blob": "78019d77f744ae311015752ffd15222aff09ce62",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/pre-test-manifest.json",
+          "blob": "78019d77f744ae311015752ffd15222aff09ce62"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/guard-expectations.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 10308,
+      "sha256": "cfee12fd9b620375c42ce3d206ac31134fa5359a676ab0009504ddb1170654fe",
+      "blob": "ceacca063d24c11c3aeb336ef533feed9af69c9c",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/guard-expectations.json",
+          "blob": "ceacca063d24c11c3aeb336ef533feed9af69c9c"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/report.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 14393,
+      "sha256": "57cdab5b5895df8d5a68cd1c8719a76dfd7a3c4663ed01ba8c099a21f645f73a",
+      "blob": "4e243c82bc44f26596cd979a6491c0bfb5f3b35a",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/report.json",
+          "blob": "4e243c82bc44f26596cd979a6491c0bfb5f3b35a"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/source-pins.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 6078,
+      "sha256": "76778e852eb6dab2dd8ac23e6b740983f15981b272ce8a08fb668271450a444d",
+      "blob": "cf78ac4648c85640e5925508613f128584e1e7eb",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preflight/source-pins.json",
+          "blob": "cf78ac4648c85640e5925508613f128584e1e7eb"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preservation-map.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 12670,
+      "sha256": "70b32f8ed856da0283b0e270a0912a1adc44450b717e86cd3b602e01262b6695",
+      "blob": "1f4cdd02c1b5266a09c6938a056edef2cd8cdd61",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/preservation-map.json",
+          "blob": "1f4cdd02c1b5266a09c6938a056edef2cd8cdd61"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.log",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 978,
+      "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75",
+      "blob": "6ce228de161bb171227d538d553c33c50159ac8d",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.log",
+          "blob": "6ce228de161bb171227d538d553c33c50159ac8d"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.stderr",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 978,
+      "sha256": "c8db74bc99d8da0e5b5039401ef74050de0c62ce587bf42c290ef304cb55bb75",
+      "blob": "6ce228de161bb171227d538d553c33c50159ac8d",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.stderr",
+          "blob": "6ce228de161bb171227d538d553c33c50159ac8d"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.stdout",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/python-attempt1.stdout",
+          "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture-feedback.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5859,
+      "sha256": "704d63eb3a3880e72aeee1c0d8c7db6c7b91489dca04673da5dbf3e9f03001b6",
+      "blob": "edb4eb552759de88f26022b12d5dcab94da6c84b",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture-feedback.cjs",
+          "blob": "edb4eb552759de88f26022b12d5dcab94da6c84b"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 10797,
+      "sha256": "02677d60499fa6b75fcde4dcfc8678cbb16ca7ca51c131b66288fd4b2a79396d",
+      "blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture.cjs",
+          "blob": "69e2a76b3b374d3f429293357bd600dc29f20c8a"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture.test.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 58513,
+      "sha256": "befa8d7745316d968067cab75cef46961f1447b65acce4f2e0a3d90cde2e5081",
+      "blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse-gesture.test.cjs",
+          "blob": "cff712d35da74f5d6b8805b3a4463dca20d24b84"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/browser.js",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 84410,
+      "sha256": "c949f851d645e245fdddc3117428f9f71a16eb1e3acbbdf85520583f0bd6b58e",
+      "blob": "47a86e4aca42f516ef6ab402a64cf884a217f921",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/browser.js",
+          "blob": "47a86e4aca42f516ef6ab402a64cf884a217f921"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/desktop-gesture.js",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 10016,
+      "sha256": "30fa4e09fce88172e5125316525b5ba93374ebdb99cbaacb4902844ace47d94d",
+      "blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/desktop-gesture.js",
+          "blob": "a66ce7ce3257553aeb380cbfba2330576c6d5f02"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/desktops.js",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 37457,
+      "sha256": "d13ec21a09f8cbb43b49ee185ca7787f8073bfefe7cd7f17bbd3d86c95df30f6",
+      "blob": "c9037766681b11e99a998d9aad5fddbecb09bcfc",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/runtime-04250a0/desktop/mouse/desktops.js",
+          "blob": "c9037766681b11e99a998d9aad5fddbecb09bcfc"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/scope-diff.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 82182,
+      "sha256": "2f48c8bffcacaf50975f92639d2a89b24e48a2cc9e1898e63819b8abef5595f9",
+      "blob": "522852901ba197c9a17588d330a3c5a315ae4328",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/scope-diff.json",
+          "blob": "522852901ba197c9a17588d330a3c5a315ae4328"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/validation-attempt1.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2261,
+      "sha256": "47fb0cace3de157288d81081d382a32cec8326b48cae86b5cbde4887523b025a",
+      "blob": "35ffac62ed41050642086305d4c546b975648f04",
+      "group": "swipe-proof",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "d7f009d0d56248060166698b7795d2bd4d7ea5e7",
+          "path": "docs/desktop/evidence/mouse665-windows-single-grid-proof/validation-attempt1.json",
+          "blob": "35ffac62ed41050642086305d4c546b975648f04"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 5961,
+      "sha256": "8b0c35e8c7c8d2fabbae4e9cd4d31375e77c332bcae561f6385702f91768e5fb",
+      "blob": "2ca34736fde461e16c03746686b1891137e8ac54",
+      "group": "derived",
+      "origins": [
+        {
+          "kind": "derived-combined-handoff",
+          "basis": "Exact selected immutable files and existing original reports."
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/common614-fixture/frozen-common-fixed.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 15942,
+      "sha256": "cdf7cdecaf9c70949f02b05da98472ca393817f7011f0889264a146ff098ccec",
+      "blob": "e9fee1439003cd4e7bf568554716e0f39661f3f7",
+      "group": "common614-proof-only",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-windows614-fixture-applicability/frozen-common-fixed.cjs"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/common614-fixture/original-common-fix.patch",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 6985,
+      "sha256": "11061ad2a63d719e9495b57aedd2027fe5d44d6b28d91e5b5568a8a908b79c40",
+      "blob": "78b5f8b004354cec87cfcb7d9b8676d9f0c384f6",
+      "group": "common614-proof-only",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-windows614-fixture-applicability/original-common-fix.patch"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/common614-fixture/report.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2278,
+      "sha256": "4efb0e3f1fa7914ee330dbb28794cc0c84183f986d9b66181a4f90cfe736fea4",
+      "blob": "2bf62cd0b361195773e993ea98506910d064964e",
+      "group": "common614-proof-only",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-windows614-fixture-applicability/report.json"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/common614-fixture/windows-preimage.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 14971,
+      "sha256": "fa47062bfd80e1694a20ce2cc240549cf0813b04b5a6c91760a4eb699490890b",
+      "blob": "50a991ed138abe1625c8017561b390707b157059",
+      "group": "common614-proof-only",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-windows614-fixture-applicability/windows-preimage.cjs"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/notebook-source17/raw-rehash-after-restoration.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 6064,
+      "sha256": "ad85a132c5d18460770842d1e395c87fbafcddfcee7ff789226c6e056044df8a",
+      "blob": "25c5c8921442dc994eeef6b026d720afc91f62ab",
+      "group": "notebook-addendum",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-peer-source17-notebook-windows/raw-rehash-after-restoration.json"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/preparation/inspection-attempt1.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 2274,
+      "sha256": "20c3a22822974e30d1d848c2005e4c1f48af55d242c3afe5aa0b3a9e01852d75",
+      "blob": "69c723927757292a8506862537b95ecb598e3f3b",
+      "group": "preparation-inspection",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote/revision2-inspection-attempt1.json"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/publication-closure/report.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 18713,
+      "sha256": "138d463f7e4bfff72254c34e9fe9f3e421b987cff5d83c46009d8eaae952460e",
+      "blob": "3b45e1b5820d89d0ce58bd66e613a9f724624d12",
+      "group": "publication-closure",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-publication-closure/report.json"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/publication-closure/source-pins.json",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 38014,
+      "sha256": "c89a0253fa22f410691338969421049d5b89cad77df8ae5f2af51cc19534834b",
+      "blob": "3723e6d79e3e544523cf50495ee7cbf35e3de10a",
+      "group": "publication-closure",
+      "origins": [
+        {
+          "kind": "existing-local-original",
+          "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-publication-closure/source-pins.json"
+        }
+      ],
+      "inactiveParent": null
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 50357,
+      "sha256": "073931a1e45f8cea5c46c1016357bde6f8f182fbb4d5d3eb86495e3f839e6663",
+      "blob": "0145cf96c0295d0570f6d5d544800cea4e5c88e1",
+      "group": "drawer-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+          "path": "tools/mouse-room-tabs-ui-check.cjs",
+          "blob": "0145cf96c0295d0570f6d5d544800cea4e5c88e1"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 41350,
+        "sha256": "a527993792f1c8b55d93aecbc67f8aa92e8bd832083a76112aca158e694836ca",
+        "blob": "5c35ec725b1ca96d2e2f277954010720ba4ccde2",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 48734,
+        "sha256": "903179e7b359abbef8fe1af3bb872fa317cb82f8fd6808b24f27399948f416a7",
+        "blob": "431f3a0aa40813b1f6fc899c3b04e705eb963631"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 35820,
+      "sha256": "b4dca7da21980805dc64a72cf67b00bc7babf70a7359f071d43cff4154629409",
+      "blob": "267a48ca07cceeef6f2a30aa7310e3051bcbdca0",
+      "group": "drawer-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+          "path": "tools/mouse665-windows-fullscreen-evidence.py",
+          "blob": "267a48ca07cceeef6f2a30aa7310e3051bcbdca0"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 33944,
+        "sha256": "f6866d872bfb44c03ee176f5983c4fcff0e513894b6edbfd4765e04b5dd6e041",
+        "blob": "2371a9ce0ce426b1dc8dbf8c4d5498e902b2561c",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 34795,
+        "sha256": "e33299156895bdbaad02fbb8e118eae9a2bc884db55014f845ebf359f31ee0d2",
+        "blob": "a078640a38bd0a3d1542f755085d065412d7c42d"
+      }
+    },
+    {
+      "path": "tools/mouse665-windows-gestures-evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 65437,
+      "sha256": "396e7b2fac6bee94089c5c1ab22eb4109363f76694e3bee31338e9a8662f7628",
+      "blob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b",
+      "group": "swipe-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+          "path": "tools/mouse665-windows-gestures-evidence.py",
+          "blob": "3f1f8ed507a2483b56c96068eb1dfe5095085e9b"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 41892,
+        "sha256": "141d27c7951cbec6fc68b0cf671a85c51ce683f0841f59c16b9b879f96b09595",
+        "blob": "52fe13aa3556fd8748d7c070cdbadb969cb43de6",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 41892,
+        "sha256": "a20d7cc10d844d6d328cfd23f96fc184cfa7fb4cc46be6dd4353f886cded8368",
+        "blob": "1d7f1cbdafc6378115942d1847094a7f6f187c19"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 44459,
+      "sha256": "9d46a4c7eb22083f29f247181de365020e1aa9113ac80823907d06d85a39483e",
+      "blob": "1abc4951bc82a3bd6342e981839396791a46afdc",
+      "group": "swipe-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-single-grid-proof",
+          "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+          "path": "tools/test_mouse665_windows_owner_evidence.py",
+          "blob": "1abc4951bc82a3bd6342e981839396791a46afdc"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 23853,
+        "sha256": "c75ea8c1c0f18c094c5fa385c16420e26a4d87e52abb03e7c5953a49141c95ce",
+        "blob": "fd4cbe280939ea6888918fc3fc3a73a446fd165c",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 25131,
+        "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d",
+        "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b"
+      }
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_foundation.py",
+      "mode": "100644",
+      "type": "blob",
+      "bytes": 23629,
+      "sha256": "4db75e7a6d973dd81299c6e826cf625b10032a7d438b0964c8406eaa5376e292",
+      "blob": "d952bca1ba813332af5d76c4650efb5d022b2d77",
+      "group": "drawer-code",
+      "origins": [
+        {
+          "kind": "immutable-git-file",
+          "repositoryPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-room-drawer",
+          "commit": "c25d2da707660ce11dfe7de821b0533e5ff71a87",
+          "path": "tools/test_mouse665_windows_owner_foundation.py",
+          "blob": "d952bca1ba813332af5d76c4650efb5d022b2d77"
+        }
+      ],
+      "inactiveParent": {
+        "commit": "f30165c14d5214f8bb0bbff73789aa12505beb1e",
+        "bytes": 17605,
+        "sha256": "be93a7c4cd0dcc1ac8a328efc49e9568b0fbb005c7c01ae4d2af38587a3bcaab",
+        "blob": "166c4c11ad0bb734cedb7159032118d48be2ca5f",
+        "mode": "100644"
+      },
+      "canonicalAdoptionPreimage": {
+        "baseline": "e0fbd757925a6efc433fb8212f8b53219c975efe",
+        "canonical": "eb56117c4747d7542f48ad55d8a93692a66540bc",
+        "exactAcrossBoth": true,
+        "bytes": 18630,
+        "sha256": "44571d9f39a8d85037918ddf97c03bf7379a9dd92465aff8ab1c0d7a2e8555b2",
+        "blob": "2f951b488202f7607167dd1c730bfbb7625fd2ed"
+      }
+    }
+  ],
+  "manifestSelfBinding": "The final commit/tree and external payload manifest bind this non-self-hashing file.",
+  "revision": 2,
+  "supersededLocalRevision": {
+    "status": "unchanged unsubmitted local revision 1, superseded only by this payload preparation",
+    "expectedTree": "87e2b0075ba0918bbf30f40c9d6bcd5f912cab93",
+    "directory": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote/revision1",
+    "manifest": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote/revision1/payload-manifest.json",
+      "bytes": 93524,
+      "sha256": "0bde79d88021625aefd6c9681d0a5b1dab930dfd9bbe5dbc5a025aaf95018d02",
+      "blob": "06ec1f36133f36dfeabc56e23b49904f10ab148e"
+    },
+    "request": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote/revision1/create-tree-request.json",
+      "bytes": 4239361,
+      "sha256": "fc0952c53b71df3f34694c8749f5147e6b67d1f43ebfb4c61f8a6e321fd3d761",
+      "blob": "9f31a842fe5209f33e9b4004f6e51afd48f0a4ad"
+    },
+    "candidateTree": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote/revision1/candidate-tree.json",
+      "bytes": 656647,
+      "sha256": "70406d2209c8f79398618524fedff092ba7ba52e72c8f6f610a3e7d027024f98",
+      "blob": "ad744c1f8abb8618349f7d8674f9fe8abf246124"
+    },
+    "preservationRecord": {
+      "path": "/workspace/scratch/45f4a6378df3/mouse65-swipe-drawer-remote/revision1/revision1-preservation.json",
+      "bytes": 1597,
+      "sha256": "740bfbe21cc70b23a4ec5aac6100685ac7663f584b91e35002e30db15574c634",
+      "blob": "8d3d083e37076f4cd794d011f5d8050690f2f9ee"
+    },
+    "remoteMutationOccurred": false
+  },
+  "publicationClosure": {
+    "verdict": "CONDITIONAL_STATIC_CLOSURE_AFTER_EXACT_TEN_FILE_ADOPTION",
+    "originalReport": {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/publication-closure/report.json",
+      "bytes": 18713,
+      "sha256": "138d463f7e4bfff72254c34e9fe9f3e421b987cff5d83c46009d8eaae952460e",
+      "blob": "3b45e1b5820d89d0ce58bd66e613a9f724624d12"
+    },
+    "originalSourcePins": {
+      "path": "docs/desktop/evidence/mouse665-windows-swipe-drawer-handoff/publication-closure/source-pins.json",
+      "bytes": 38014,
+      "sha256": "c89a0253fa22f410691338969421049d5b89cad77df8ae5f2af51cc19534834b",
+      "blob": "3723e6d79e3e544523cf50495ee7cbf35e3de10a"
+    },
+    "closedOriginalCount": 2,
+    "closedOriginalBytes": 56727,
+    "collectorOrExcerptFilesCreated": false,
+    "exactTenFileAdoptionIsStillRequired": true,
+    "publisherSuccessorRequiredForThisExactDelta": false,
+    "twoNativeJSONsMandatoryAndWholeFieldsPreserved": true,
+    "portableComponentSeparatelyInlineExported": false,
+    "newP5Created": false,
+    "T4TestsRerun": false,
+    "sourceAccepted": false,
+    "nativeAccepted": false,
+    "publicationAccepted": false
+  },
+  "preparationInspectorReceiptCount": 1
+}
