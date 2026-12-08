@@ -1,0 +1,3477 @@
+{
+  "schema": 1,
+  "diagnosticOnly": true,
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "source": "8c4bc3a454ea7724ad0b0d31105483a8215456f2",
+  "run": 47955021262,
+  "attempt": 1,
+  "job": 147106231467,
+  "artifact": {
+    "id": 16122622493,
+    "size": 118764304,
+    "sha256": "d4aa074cc916646c0d63843e95161d2883969e6bc95c91b80540c145a6581173"
+  },
+  "wholeZipVerified": true,
+  "allMemberHashesAndCRCVerified": true,
+  "memberCount": 844,
+  "totalMemberBytes": 169453838,
+  "members": {
+    "audit.json": {
+      "size": 387,
+      "sha256": "167d609456ecb3ec1efdb84d77c98d5def9db298c29a5f0589b96e60c898580e"
+    },
+    "core-contracts.log": {
+      "size": 40816,
+      "sha256": "8b5732818b048dc9711cc0f2cd28f554bfb9b9813939d34690ac6ac9ee81f81e"
+    },
+    "build.log": {
+      "size": 1763,
+      "sha256": "4f4e9675a312f4b3c2f78e1697d732d95083a0ec8bffbca824ecaa47ac941b07"
+    },
+    "dependencies.log": {
+      "size": 973,
+      "sha256": "58e216a530e6558d21e9d044f4d5c2f46a9d0904c8c4e982c7b161d43e89bbf1"
+    },
+    "mouse64-native/production-replacement.log": {
+      "size": 279,
+      "sha256": "3b0d1d5300b19ad6d27d12e7f0f0069f9fc0cb2b3325ed0991f74a2656ad5bc2"
+    },
+    "mouse64-native/production-update.log": {
+      "size": 322,
+      "sha256": "6e00994196dbaa40b5a5f79da4d9f3fdc6eed9129ac8856c81afd464f29446d4"
+    },
+    "mouse64-native/retained/mouse-621-bottom-burrow-dark.png": {
+      "size": 29243,
+      "sha256": "0460acaf8d3ce60e2bded9d02335685fba4e66ccdba426d125f75fe3398e68ff"
+    },
+    "mouse64-native/retained/mouse-621-bottom-burrow-light.png": {
+      "size": 26728,
+      "sha256": "5d9e8bfbd8d1b95442e7b057f2e7cfcb0aa0f98551988d317dabf16482e7abc7"
+    },
+    "mouse64-native/retained/mouse-625-search-normal.png": {
+      "size": 541428,
+      "sha256": "7d11b1cc9adb160cf3a48b37bd75301f046bbd037dff78a88fc533495214542b"
+    },
+    "mouse64-native/retained/mouse-625-search-private.png": {
+      "size": 60086,
+      "sha256": "8d710842700d714fbdce714206fbae55b389429bea614d2551e23ae514c889e8"
+    },
+    "mouse64-native/retained/mouse-625-search-verification.json": {
+      "size": 20963,
+      "sha256": "f836e1011f98befa12e4e75a471ba591559b3040cce3055342b1f61de30a36df"
+    },
+    "mouse64-native/retained/mouse-627-performance.json": {
+      "size": 4982,
+      "sha256": "b1bc7e2818d788de646e69f9b29ff0a2793e3139b4910654abd3afe87b01ddbc"
+    },
+    "mouse64-native/retained/mouse-627-performance.png": {
+      "size": 59442,
+      "sha256": "e5b26d9d21b12644a1a865b44324a5072ff987ab3eb50bcb6d0d9e09fad7cbaa"
+    },
+    "mouse64-native/retained/mouse-628-progress-large-dark-shell-reference.png": {
+      "size": 36172,
+      "sha256": "182e46688682b25a57b72fd0495bffdeaf3116836636622663a4973d64df7dbd"
+    },
+    "mouse64-native/retained/mouse-628-progress-large-dark-display.png": {
+      "size": 228096,
+      "sha256": "0857608f83e913a1df357cdb9347292e66ecb54a665c9eb42383bbba31f2cd52"
+    },
+    "mouse64-native/retained/mouse-628-progress-large-dark.png": {
+      "size": 35995,
+      "sha256": "e96c8f1da817cd10fb6730012276dd8ed7260017d2a77bb66eedfd65c0a838f4"
+    },
+    "mouse64-native/retained/mouse-628-progress-large-light-display.png": {
+      "size": 225606,
+      "sha256": "860f5e5d6acdcc444ebdec1492c36ce47c02ac1532b78c3b6bbf31e84165b765"
+    },
+    "mouse64-native/retained/mouse-628-progress-large-light-shell-reference.png": {
+      "size": 32408,
+      "sha256": "756b37e6aed80cc8d1f73cc1a16d26e05c86762a9902b7d21dfc40f14785fada"
+    },
+    "mouse64-native/retained/mouse-628-progress-large-light.png": {
+      "size": 33629,
+      "sha256": "f4326f623b6e9ac7e99d6f26aaa8d4db3398ac5763b4c56c38affc47fc9da41c"
+    },
+    "mouse64-native/retained/mouse-628-progress-owner-swap-display.png": {
+      "size": 401388,
+      "sha256": "617b1cd41cba89ea694abddabbe4f62cac6ba54ab5d7fb29471f5032d807c4b1"
+    },
+    "mouse64-native/retained/mouse-628-progress-owner-swap-shell-reference.png": {
+      "size": 32835,
+      "sha256": "2c5024005a8dfc569f055447e40ef2ffe00201643ee6059a2a7f4182d3ad6122"
+    },
+    "mouse64-native/retained/mouse-628-progress-owner-swap.png": {
+      "size": 32863,
+      "sha256": "3213c39deae3bf432e87395f3b25d2f3de816f6a8717355f0e6b281603f93970"
+    },
+    "mouse64-native/retained/mouse-628-progress-small-dark-display.png": {
+      "size": 400733,
+      "sha256": "f6409f5d506c39f4f4e24b42df9fee8b3e206659da9b0100facb711f76887fcb"
+    },
+    "mouse64-native/retained/mouse-628-progress-small-dark-shell-reference.png": {
+      "size": 32545,
+      "sha256": "07fc17258d4b41c6cbf0e182f849908b06dcd5abc7593fabef4af1b0376edd2a"
+    },
+    "mouse64-native/retained/mouse-628-progress-small-dark.png": {
+      "size": 32413,
+      "sha256": "500d121ba6ea03d4414b2b870de6e25eaf2cf287b61d60b4be376a681920bb63"
+    },
+    "mouse64-native/retained/mouse-628-progress-small-light-display.png": {
+      "size": 397215,
+      "sha256": "7efc95de54fdc91e21f6365190a1ded79a53815bf36a547b92cb5a99ffb0e86e"
+    },
+    "mouse64-native/retained/mouse-628-progress-small-light-shell-reference.png": {
+      "size": 29015,
+      "sha256": "c9f6237cfbad0c4fe1612cf2854ae47acb3cb331c1ff8f91db72a1d5edcda004"
+    },
+    "mouse64-native/retained/mouse-628-progress-small-light.png": {
+      "size": 28896,
+      "sha256": "c229f7b2bfbe4481574156d92b7321300e382512bf268ee794c586e80c3d84ee"
+    },
+    "mouse64-native/retained/mouse-628-progress.json": {
+      "size": 201351,
+      "sha256": "657a388074743d56681396fb7b288c1d45b839e932b507c07c6fc978abc0753a"
+    },
+    "mouse64-native/retained/mouse-630-download-dark.png": {
+      "size": 29317,
+      "sha256": "dc944cba527de66bf25d18fbe3911ad9c7406c128dbc76a60a9af2cd7b255e77"
+    },
+    "mouse64-native/retained/mouse-630-download-light.png": {
+      "size": 26109,
+      "sha256": "7f89197587904194cd7c86df04975db8c56d5214babf2f0637301bc40e938fbb"
+    },
+    "mouse64-native/retained/mouse-630-feedback-evidence.json": {
+      "size": 38229,
+      "sha256": "a6671257d78acfe393ec78cadedfc5a5388d7e5e5d6bb8844a7ee38ed2cfdddd"
+    },
+    "mouse64-native/retained/mouse-631-acceptance.json": {
+      "size": 1025,
+      "sha256": "849a4aafbf6830e4ff271e3b720158853ffb418677930e9dcd8b14c20634f2ed"
+    },
+    "mouse64-native/retained/mouse-630-feedback-failure.png": {
+      "size": 29218,
+      "sha256": "ff74c1283d6bb2087e113516f20dbbbdc05cab4155ae4effbaf50e1071368b8f"
+    },
+    "mouse64-native/retained/mouse-631-adblock639-read-geometry.json": {
+      "size": 663,
+      "sha256": "502fc857e027310bf07fba672ccd31feddf78597550db089435eb99e54ffc523"
+    },
+    "mouse64-native/retained/mouse-631-adblock639-write-geometry.json": {
+      "size": 664,
+      "sha256": "9456820e1953d3df5a65ac319c5a35cc26cb248ff3af5801b2e44a2258032162"
+    },
+    "mouse64-native/retained/mouse-631-controls642-read-geometry.json": {
+      "size": 1305,
+      "sha256": "23d723cfc16e96c31e45a4eb6d998fa6a4049b8067400e356a18411866c9b49b"
+    },
+    "mouse64-native/retained/mouse-631-controls642-write-geometry.json": {
+      "size": 1308,
+      "sha256": "539cc62fa354f44991d9b007aac19b2c325aa8bdda30531953bc29fde431d68e"
+    },
+    "mouse64-native/retained/mouse-631-documents632-geometry.json": {
+      "size": 1871,
+      "sha256": "a777ce14e0facf011a132963f9809544f7f1f3739653fd77235e57d2040b138c"
+    },
+    "mouse64-native/retained/mouse-631-features637-read-geometry.json": {
+      "size": 664,
+      "sha256": "0339af4c5bea76113c66f7e6e9fb2e27cb1a945490674cb49f74451bda3e1ef6"
+    },
+    "mouse64-native/retained/mouse-631-feedback638-read-geometry.json": {
+      "size": 664,
+      "sha256": "269574ce2451b1cc3c99476be145ed2992518e1ea3979220bf811e3835dd7f41"
+    },
+    "mouse64-native/retained/mouse-631-feedback638-write-geometry.json": {
+      "size": 665,
+      "sha256": "f3a6912a8afa51da3a10c164a2aca5afb34c7a35a48a5cd9a900a3aaa25eadf3"
+    },
+    "mouse64-native/retained/mouse-631-features637-write-geometry.json": {
+      "size": 1874,
+      "sha256": "af4bd682be1c50250bd88066f65c60e8bb07a6f0cbb6f6d1a7524adf4efb8594"
+    },
+    "mouse64-native/retained/mouse-631-media632-geometry.json": {
+      "size": 3082,
+      "sha256": "7aa6027a1bf5fcd7662e7788cd509c485de6574f0683500a1d93d2a7e64280fc"
+    },
+    "mouse64-native/retained/mouse-631-native.json": {
+      "size": 553,
+      "sha256": "1d49fe76c4c2c1bbbcb459026a015282561bfae1c390bb01757561750c117d4b"
+    },
+    "mouse64-native/retained/mouse-631-owner633-geometry.json": {
+      "size": 1865,
+      "sha256": "c7d0e1444c777d48bac24ca34f9ba6ff808b59fe898c34840be1a2ce43818453"
+    },
+    "mouse64-native/retained/mouse-631-native.log": {
+      "size": 15722,
+      "sha256": "934375a43d1c18f5816b34eb213635ff50ce0ca317c2c62edb14158ee2557fe0"
+    },
+    "mouse64-native/retained/mouse-631-owner636-geometry.json": {
+      "size": 1892,
+      "sha256": "5ec898e9ad8d9d6c76e27e1aff6646b562ce8e7fab954a13ad7376aa5ee095ef"
+    },
+    "mouse64-native/retained/mouse-631-owner636-retained-geometry.json": {
+      "size": 1874,
+      "sha256": "9b4fb90fe6b7ed86e239b7659d1fd26a2b9be8a97f2c55f4a18048a29358be3c"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-after-nora-display.png": {
+      "size": 250665,
+      "sha256": "4ff726fceb7253731eb184335027f83fc7ddce55e667a5a9cf830cd6eea9575d"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-after-nora.png": {
+      "size": 53488,
+      "sha256": "2b578aad99ce0740a880329b356160f02e311b4a5997869d553a9f04992e0ab8"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-1-display.png": {
+      "size": 248408,
+      "sha256": "f75a889ef9e2a3f3c66ddaa5852c2bfc02af7444ab294214832763cdb36feaa5"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-1.png": {
+      "size": 51502,
+      "sha256": "38ae5a0c6d6ff961335bb9b0f411da97eb16725e20cb878ec93a739eddf5b061"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-2-display.png": {
+      "size": 249505,
+      "sha256": "b3d4227707496d46151c33f64c243f2827d0ee4ef5759c019c723dd5c102601c"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-1-shell-reference.png": {
+      "size": 43031,
+      "sha256": "e3b3aed46e4f05a6bf1ba10dacca75ae6454e321c2998659c064a40a16737ce7"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-2-shell-reference.png": {
+      "size": 44193,
+      "sha256": "40ca5a3e4d7dde519c0e2bc7b6f8885702e56bf0fdd65a7d4ad691c1c4500e08"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-2.png": {
+      "size": 52442,
+      "sha256": "6d0d169bedd42184a90da723750f72f66b988a543c1c2c913f52ed88561e49a9"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-3-shell-reference.png": {
+      "size": 43587,
+      "sha256": "20c9d7f0251dc19570533e7bf062110b655815871ae940be3f9e2afe9180b4e0"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-3-display.png": {
+      "size": 250172,
+      "sha256": "5b0e78db4b0c018487e2fb366368209ddbf71a189675cdecc70733c68300a23b"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-3.png": {
+      "size": 53371,
+      "sha256": "cba52ca8bc439531f98cc6375f56bdf7d4dbae443b5f90ec1edba95c3e382ebb"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-4-display.png": {
+      "size": 253165,
+      "sha256": "68276f1c979eb995923e73712cf383d9f8205fb08b5f77571b9d68dc33aecc01"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-4-shell-reference.png": {
+      "size": 43905,
+      "sha256": "765c94819d7e9da7f7008fef1cbb5569b381415c35bc9da37e46e1c5314bf427"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-4.png": {
+      "size": 55969,
+      "sha256": "39c9abc3738a27321dab7157b7a3ac1069a061d3bbc1a478f3e725a5994478db"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-5-display.png": {
+      "size": 249293,
+      "sha256": "637f503c703aedb0d95b9dd6af31a2316c836da190d5c61e7e056f7883d14753"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-5.png": {
+      "size": 52234,
+      "sha256": "ed9077486bf00f32763676905858b8f7c1155272d070dc8ab48e43b546e8d167"
+    },
+    "mouse64-native/retained/mouse-631-stress-20-switch-5-shell-reference.png": {
+      "size": 43305,
+      "sha256": "46790f5df44cafc2866a51d066e28620031d96855724abce92915621ae6742ee"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-after-nora-display.png": {
+      "size": 243298,
+      "sha256": "90c2536083d900071a2fffa53e1059b09f221f0bac48486777686c642739771e"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-after-nora.png": {
+      "size": 46422,
+      "sha256": "4e52cadecd6d79deca88f37d348dfe7010e8206b863b7de98e3c8608f4310684"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-1.png": {
+      "size": 44852,
+      "sha256": "bfa73968ccd5a7b59583726e5fab6896378d916a22331c0e390cfd21c405e9ad"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-1-display.png": {
+      "size": 241697,
+      "sha256": "f3bc3372d690caf7f8e6f392025c2a29abd3fe9b02dee26d8d9981a40e54012c"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-10-display.png": {
+      "size": 241997,
+      "sha256": "a6c664f356eff5a9d9e3c7708aa24f5d699d306fe9b8e0d64f33056b8fc95cc0"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-10.png": {
+      "size": 45200,
+      "sha256": "5d106aba27bf240cdb862f4d24333ea2f6e4714aace1331d630fc5c111ecc094"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-2-display.png": {
+      "size": 242533,
+      "sha256": "cd0ffe3719937f0ad1ae050dc5408310ad2d041e8297dcb3ecb869c6da01afe0"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-2.png": {
+      "size": 45649,
+      "sha256": "dedec50951990fae25d06883c015e73b96f858651d52579c99bec4c590a765d1"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-3-display.png": {
+      "size": 243176,
+      "sha256": "4e22d5475bdd884bbc1f9a27dd2f42d9ec10951a8c0d1a9718b7ae063e843001"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-3.png": {
+      "size": 46287,
+      "sha256": "7076a3df7522ae95c6e08525997f3713ee35eea935e016b20c49e7913dc8eb74"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-4.png": {
+      "size": 47960,
+      "sha256": "1b834b9a661f09cf26fae46d7563a5e00a54b7e397b073b8581037a103174614"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-4-display.png": {
+      "size": 244886,
+      "sha256": "5f25d1eb9d2a7f19d506b7432552493ba9b5efa4fa709d1e1f835ce68f96adbd"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-5-display.png": {
+      "size": 242100,
+      "sha256": "fb1f84fcbd5af325bdc754327d47defe1a8988b9dc7e4d5596075df2d0331243"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-5.png": {
+      "size": 45310,
+      "sha256": "e706a5f26b10f753041ef1daa27b7cd9c1f8abf99b0b309373c232501bfb6782"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-6-display.png": {
+      "size": 241742,
+      "sha256": "afb4567221ebeb17a100f3f69bb7a947f4ffa9952de102ff50a78eff26a9d2ec"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-6.png": {
+      "size": 44905,
+      "sha256": "a8954062ca9d5eae375047d9ddfbd5a3dff7525230e12d263d649f18bbc307d5"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-7.png": {
+      "size": 45900,
+      "sha256": "2732da7d30154e8ee6b1e9eb45ae45dc940a732a45b1bef8b421e7741ccc09bb"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-7-display.png": {
+      "size": 242791,
+      "sha256": "35a747e59c5c2f5a118641413c37b92fe186a264f22095cb6d38cf147de95eb2"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-8-display.png": {
+      "size": 243335,
+      "sha256": "25d0e75eb5def04a203f8b1d38abc0ed2ced9670192de266e059417cdebda28f"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-9-display.png": {
+      "size": 244947,
+      "sha256": "eab368a441f643bb30394a02a38e7935f30273c166829ca1aac8ffc51452f563"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-8.png": {
+      "size": 46439,
+      "sha256": "59385efbcfa8aa4bea3881c346e7f614e82034009ae418723bd69d58720c9133"
+    },
+    "mouse64-native/retained/mouse-631-stress-50-switch-9.png": {
+      "size": 48017,
+      "sha256": "e81cc6e3aa3fb8ce3ef5abebfcea241a9b3e27a45b9f6a945b235df996389ece"
+    },
+    "mouse64-native/retained/mouse-631-stress-geometry.json": {
+      "size": 3086,
+      "sha256": "9ac7d2da787a84fd646bbc557f632600c25a6b969176d2c8c7114e1f56dec449"
+    },
+    "mouse64-native/retained/mouse-631-stress.json": {
+      "size": 1717512,
+      "sha256": "3c8ffc33a0c71a0f336dddd47f1cfddddb6a9be2b130cb2417ffd6af6d9f605f"
+    },
+    "mouse64-native/retained/mouse-631-task-dark-display.png": {
+      "size": 233230,
+      "sha256": "faf6e2b0f578c5efc419db928f3828551cce45704332f92413caaf31693a5e21"
+    },
+    "mouse64-native/retained/mouse-631-task-dark-shell-reference.png": {
+      "size": 35765,
+      "sha256": "820f93c12799c3d16994e7398004523a3cbfe03c95a3e03cbef6c992c0ce071c"
+    },
+    "mouse64-native/retained/mouse-631-task-dark.png": {
+      "size": 39109,
+      "sha256": "82050205f4586dbb749ef0fe5e0dd9d3a6891f1bd8257d99e738068dc8c25edb"
+    },
+    "mouse64-native/retained/mouse-631-task-geometry.json": {
+      "size": 1887,
+      "sha256": "b6ddce9ee62a95fcfcbf52b7a13b0b10fb4f3e018b9e2e39bf72beac979611cb"
+    },
+    "mouse64-native/retained/mouse-631-task-light-display.png": {
+      "size": 229805,
+      "sha256": "eafd4a40e8769d27c20e1b9cc6d60866d5bf5c7e1d55c14d23f716b8787d991f"
+    },
+    "mouse64-native/retained/mouse-631-task-light-shell-reference.png": {
+      "size": 32050,
+      "sha256": "f7faaa5350e7713cc8e1eea890b26434fa19993ce5facc5af990168317d5dd1a"
+    },
+    "mouse64-native/retained/mouse-631-task-ordinary-display.png": {
+      "size": 225712,
+      "sha256": "06e14ca6d6933ad422ca01cb8b070cd4138b6c1063b8787c98743c7fcd52f0bb"
+    },
+    "mouse64-native/retained/mouse-631-task-light.png": {
+      "size": 35714,
+      "sha256": "52b2258b812b3ddf3610ee8bc37736a7e185624de922ff998750b4d95dfd9640"
+    },
+    "mouse64-native/retained/mouse-631-task-ordinary.png": {
+      "size": 31929,
+      "sha256": "c18407d7d7a00e333331ff96b9372287fe8d229d7dbb3d90da9efe03349f4099"
+    },
+    "mouse64-native/retained/mouse-631-task.json": {
+      "size": 166392,
+      "sha256": "9fc870ac91ec71e3087cb288dc3c09810a7505891c3d705bfee20754557282fa"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-611-private-dark.png": {
+      "size": 287484,
+      "sha256": "8a54f849f0fb2a81017d2f8360e92f694d17ceac532ec69d31b0f3239644a8b3"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-documents.json": {
+      "size": 8248,
+      "sha256": "d9a0cad25cb46c4f5b5748ea1b6e2b57665f87849c477443542aacffeece5537"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-docx.png": {
+      "size": 64721,
+      "sha256": "62eb10a4bf94a51346b28c73405ca24b2badd991925d739674c0ab5de8c09676"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-611-private-light.png": {
+      "size": 43980,
+      "sha256": "11457926c04bbc69f9b6c86f646dd3aca9eba50bb811f97bdb3ecb2688bcaa64"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-pdf-dark.png": {
+      "size": 70157,
+      "sha256": "c94437a98701d72ffe79510e41ce368c1001ab877b111c5b03b5e1cddf6dac5e"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-pdf.png": {
+      "size": 58475,
+      "sha256": "6d45181fe19f29c1e6de043c5895f53a6bcc4942c4fa146e1c6343ffa13698c4"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-search-normal.png": {
+      "size": 417783,
+      "sha256": "518b57cf1db791292d574c398cb4676fdecd9925205031df199c7c4386e0792a"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-search-private.png": {
+      "size": 55312,
+      "sha256": "7a098b177adbc2eb5fd74b5456e07ff6b273cfc85f01ee96314a696607c544cc"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-search-verification.json": {
+      "size": 6441,
+      "sha256": "e907f3fba57002a1c996e45758b231b703561964333065394e5891c37d1ec3fd"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-625-xlsx.png": {
+      "size": 113029,
+      "sha256": "d274b0bf95ef3b4e3a1d524361166df6925a3cfb1e338c8c26ea996b91c6e38d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-626-palette.png": {
+      "size": 157679,
+      "sha256": "75f7b93c8c4409c0c8dc7da1498eaf48930c366555de831fa100df6313301e65"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-626-verification.json": {
+      "size": 20708,
+      "sha256": "f98534b57f719c3db617ecc152531cbbf437bc08c526afec7f415e903ac3455b"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-627-document-tabs.json": {
+      "size": 327,
+      "sha256": "7e1fdad5d725f711bac865c749dc1175728f3327cc560f30f4f73aaed8b1cde6"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-627-document-tabs.png": {
+      "size": 119545,
+      "sha256": "cd95f484324a9cc74b7477e887a9d171143528f309c9c64fcc92faf448ae24f0"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-627-pdf-existing-text.png": {
+      "size": 89338,
+      "sha256": "d245fad82aaddf3f2b0a870776da52db7052016328d7c49a60c3062879712f1f"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-627-pdf-text.json": {
+      "size": 5121,
+      "sha256": "885352c26212eb6b83609c0c651706831f4d3b48312d2d00c044b1d1be695d8e"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-627-performance.png": {
+      "size": 58924,
+      "sha256": "3478f3aee965fac6e34a3781791bc93fc1d35d6b920f4336676849799dd0fc86"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-627-performance.json": {
+      "size": 4955,
+      "sha256": "2a2e8e5962883b35e86eb2e9dcec6a356a8a8dc2f4aebb6876db0b950c2ff9ca"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-borderless.json": {
+      "size": 1619147,
+      "sha256": "6b56087ecdf91ad179e1aeb83d2ea96d9323f29c22cece141f6c4a50e7a18311"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corner-diagnostics.json": {
+      "size": 14587,
+      "sha256": "1cf11c3807aa5d06b7abc54b1a7f1ad8eb546ab8a05589e8e9abefb190e56f04"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-dark-before-display.png": {
+      "size": 73796,
+      "sha256": "6acd7f0923105fc7b197391e5aedba0d9229090ed726b7e4ba8bbb3205637db2"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-dark-before.png": {
+      "size": 52310,
+      "sha256": "41af3ffd4fbc8e93bfec90b40433f6da5da9b5c8df01f7b5e17ff17777cc971d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-dark-open-display.png": {
+      "size": 97084,
+      "sha256": "d8600f93a259e3bb3f15e4aeaf9e6b2169913b45947b8bab532f7e8800cf2103"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-dark-open.png": {
+      "size": 75910,
+      "sha256": "f104311b51ed9a94badff389ece11597b8c129a35a5830e9627d66c005543e85"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-light-before-display.png": {
+      "size": 70768,
+      "sha256": "76b16d2193747f136f1cef52e0a4b15e19f58d2cfa5c14c260b10652feceabb6"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-light-open-display.png": {
+      "size": 91670,
+      "sha256": "7b96bcdf8a2c4e44434def1278892ddb1d85388a423a4a8c953770c7bd24d66b"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-light-open.png": {
+      "size": 70068,
+      "sha256": "e45e0ba166471c3d5da500cd2ec60e972827df32dab22643035b7d9312666a71"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-corners-light-before.png": {
+      "size": 49093,
+      "sha256": "6340e6c73a5db29150da78dba1f7a15641626f5137457635498e99ff7eede7b0"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-desktop-transition-dark-back.png": {
+      "size": 48829,
+      "sha256": "5e8d0187396da12fc4259cad15c3b986f57925e7d01e12cf7979598e1bb474e6"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-desktop-transition-light-back.png": {
+      "size": 42376,
+      "sha256": "e7c3ab709adf8f197593ad4b14a7245cb5dff2f34334a50ade4d209facad976d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-desktop-transition-light-forward.png": {
+      "size": 60670,
+      "sha256": "9be458de90205fe3a4cd3d2874e95189a83233e1be472945f671a5bbaa638fc9"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-desktop-transition-dark-forward.png": {
+      "size": 50403,
+      "sha256": "72fc2a8af20401dec5d94c82288f50a31205ee9a0a55c2cf20924a3fb9d98a1f"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-desktop-transition.json": {
+      "size": 137236,
+      "sha256": "eebded73f1544581f1aa11d8037183f5c98c299d70259027a05147c6ef388726"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-footer-burrow-dark.png": {
+      "size": 626,
+      "sha256": "992dc3474124398d0808e7d6e569dcc4c36a4f56994b69064984dca11a1da624"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-dark-collapsed.png": {
+      "size": 75870,
+      "sha256": "f7d5181e1accb688722e1d7c69440af0990736b22c2c73911d79625ecb2e2ae2"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-footer-burrow-light.png": {
+      "size": 665,
+      "sha256": "9d6e3c276a95fe87a0a5adfd198081e9fa781e37142af1eee701bc8236a04b43"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-dark-compact.png": {
+      "size": 75757,
+      "sha256": "7be0b68e3651cc6cc15090603e41204d2bb1334d2c13c5d8ee00f831d0045113"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-dark-history.png": {
+      "size": 86317,
+      "sha256": "cf81fb13797855b66593cfcb871146498950ad05da043b0921774137e7fbba4d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-dark-modes.png": {
+      "size": 109004,
+      "sha256": "7af5cf98926df38a3e2b882314f72f008d410ee939f30e46345baa3dc86c9e63"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-dark-preview-help.png": {
+      "size": 141613,
+      "sha256": "1132b57312e83d3005ae742ed4589bcdfa59a71787415ca7f18179f36b31e2cd"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-dark-preview.png": {
+      "size": 137263,
+      "sha256": "187222e051633e2c7f127236aa47e21c322139c6320f59d7d06759a6e5fed134"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-light-compact.png": {
+      "size": 70092,
+      "sha256": "6c66e7ef6c5eab1cc21e62cd837c6ba70b260d3227289b844af3fb0c1b810e17"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-light-history.png": {
+      "size": 75172,
+      "sha256": "9dca2c6912b71e6ae347db7a2a20bb717f783e5d961aac2d8ea1b85c9c7db0bd"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-light-collapsed.png": {
+      "size": 70091,
+      "sha256": "778d6f36a9888b6239d7feca6c4a36021ae0d15afab44afc387cfc27d7622a98"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-light-modes.png": {
+      "size": 78378,
+      "sha256": "5248e8994177812ba84e124b1fa37c82810ec67f7d345959bc59a5a79a50bdba"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-light-preview-help.png": {
+      "size": 135015,
+      "sha256": "f4f02d9f554b8be27d557a8acdac886618964bb341dcb0f2187c7bb2ee0018ab"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-large-light-preview.png": {
+      "size": 130421,
+      "sha256": "ae19e5b4cbd70021625d927743b7cfb5c316cf2045b8b28e1c08f887f96ed397"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-motion-diagnostics.json": {
+      "size": 310907,
+      "sha256": "7ee37d89b448c8543b01a23bb246934e563348d748a1faeaf798ada8828b9beb"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-motion-trace.json": {
+      "size": 26868874,
+      "sha256": "ab83bc1a77658eb43f333b33d93757a635b8fdafaf57e3a9e074a08467ac4a6a"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-motion.json": {
+      "size": 2254011,
+      "sha256": "2af2b6e34d7c5857eb8fdbcd2152883df228b78ad585649fd04cc4d37e51e0f5"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-panel-dark-closing.png": {
+      "size": 82705,
+      "sha256": "7528ef5681e096c14f86fd724a180cd860a4212335dbf974b683895cd3dfa660"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-panel-dark-open.png": {
+      "size": 75915,
+      "sha256": "fbb7192ec1670015380c81653ea1be810ae8eae499f553e2b226728dc25b0c85"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-panel-dark-opening.png": {
+      "size": 64612,
+      "sha256": "8c35079a59039644a213eaee3f1e77b6b7049f2e4eb2ba88eaa389958c7d6070"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-panel-light-closing.png": {
+      "size": 77373,
+      "sha256": "8443c1b941a9c8254bc156ea90b412af7778adb09d12dafac3c01fd62199281f"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-panel-light-open.png": {
+      "size": 70090,
+      "sha256": "5e272ef9da801b5634d648fba843ec9173862a965bd58ae4bed99e756e53e910"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-panel-light-opening.png": {
+      "size": 59134,
+      "sha256": "62ca46024692707b1fe0fccf4afd974a990b8121c9801483fd9075b8b145efa1"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-large-dark-display.png": {
+      "size": 54106,
+      "sha256": "913d91cf2f170a9c49a6d573d9926904e3bada4ade4821435cdeee1f6c5fc37c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-large-dark-shell-reference.png": {
+      "size": 33138,
+      "sha256": "9a93be3c8fda03aa2c25cdcd19ea11fba9895a0d722f97b2ed2ae9478c966436"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-large-dark.png": {
+      "size": 33225,
+      "sha256": "402a0f2ebdd73735a07fef10955da3141be586fbeaadd61a4ab542e9a82b08d8"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-large-light-display.png": {
+      "size": 52174,
+      "sha256": "5b5a3a2e7dc97ca112b5594482604d6428125d4ec02e0adcdf5275784bdc9d04"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-large-light-shell-reference.png": {
+      "size": 29953,
+      "sha256": "93100d04f5dbb7ed20c0d7debb45ec1003be382b7bda0cf468f02f9df240939c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-large-light.png": {
+      "size": 30103,
+      "sha256": "6197f78e32b64a5a483374deadb5fa6f004b1c148b63184f35b160e8b1b915ea"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-owner-swap-display.png": {
+      "size": 112803,
+      "sha256": "5966cb931c424da0f5c8a31ba569a855052ce061bf02c148380f78c985265992"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-owner-swap-shell-reference.png": {
+      "size": 30370,
+      "sha256": "db13ad36bc6181ba68192f8e294119fbc0aedb91cd03a5bae3e69447ac7573da"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-owner-swap.png": {
+      "size": 30458,
+      "sha256": "e151512ab01a1c5e0a1ad1ac1fa7fee14a658644f396f5964fa35beee0befae2"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-small-dark-display.png": {
+      "size": 112534,
+      "sha256": "3cb148dae9254765196d6a9bd1ba981909d1197973df21040cb8155e33f13554"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-small-dark-shell-reference.png": {
+      "size": 30140,
+      "sha256": "6ae55077dfa47b223066995abfcb22393d5a2feb6145861e33a27e71bdcde10c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-small-dark.png": {
+      "size": 30227,
+      "sha256": "560a6f317e8e318454256ca9e2a3b4596b1f043a2ab05add81dac1c8119079db"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-small-light-display.png": {
+      "size": 109419,
+      "sha256": "9a24d63c13361bb2d87b9e5aad16e62ab9fa2ed6ce9254629818327a4dc65a99"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-small-light-shell-reference.png": {
+      "size": 26806,
+      "sha256": "81aa8c7706b96db449130277d4af3bf0c1e29171dc0ab4e38f30de4637ce1d3a"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress-small-light.png": {
+      "size": 26950,
+      "sha256": "431bf0ca068e4d5228286f0828bb031645b8f427628793dd904dfade63bf2951"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-progress.json": {
+      "size": 177059,
+      "sha256": "3425270f02fe0025eab9d9e47552773f83f994445622b46cab26fdce596932f9"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-dark-collapsed.png": {
+      "size": 69850,
+      "sha256": "432699a13c8e3542e03e2a9ba16f445812fc9a959e8d057e94b082a1d05f336c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-dark-compact.png": {
+      "size": 69850,
+      "sha256": "4ac93377e0ecdd5d33c3259f89366bfc81fbf45df6380ae5995eeab1b62d4d73"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-dark-history.png": {
+      "size": 78053,
+      "sha256": "175ff6217de86806c4ca9297df01487b624e7c4d3175db55718b46b91e622215"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-dark-modes.png": {
+      "size": 92463,
+      "sha256": "068179cdf3232e94b02c3e8d24630c9ecc5f8039027cc371f461c04c62fc76e6"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-dark-preview-help.png": {
+      "size": 81977,
+      "sha256": "681b985cb44ce1bc8a721dfcf133257079b8b10cefb6185ad3e63d16e84bc0f6"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-dark-preview.png": {
+      "size": 86577,
+      "sha256": "117f1615126f11af8e83ccc7b710b78932a7298730b2ae7790dce322a42d8c0d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-light-collapsed.png": {
+      "size": 63266,
+      "sha256": "e2ad77b1e5e322b5e4a091c4c68504a5f416f65378b11d057038543438b422de"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-light-compact.png": {
+      "size": 63237,
+      "sha256": "8e982b94a0a5891717ebefba758ec37d3171ac100aefaf5126c6c32149fbd8dc"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-light-modes.png": {
+      "size": 67186,
+      "sha256": "6f1037c7dcf5982341245728d2b48c7ecc580c60f1e5bba4406bbb4359efba7c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-light-preview-help.png": {
+      "size": 74130,
+      "sha256": "c59e94dc020e90178f7b7f9c0f469f87b526420db9588d56bbd03cf992fdb150"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-light-history.png": {
+      "size": 67451,
+      "sha256": "600b50e6610565ff3eed10efbe1ee3e64cf3c0e64361bd74171892812b01831d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-628-small-light-preview.png": {
+      "size": 78943,
+      "sha256": "11ad47a48267e27a8b6830656bee940704ffeb9eed583785c5a37d26df6ec615"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-install.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-nora-dark-display.png": {
+      "size": 118459,
+      "sha256": "ed05153f93e471c85921c659e2ef9a91ed9da1df47479f4d9c53f50b56777d3a"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-nora-light-display.png": {
+      "size": 109456,
+      "sha256": "41374ad80962ee69b5a2d3703cfe7406ffdc5207580fa7a46102960d71142077"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-nora-dark.png": {
+      "size": 80090,
+      "sha256": "f9e866dd8efab660cd3832d33e7f6207007e0d2f7d8c7beb42097f338c3c7c90"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-nora-light.png": {
+      "size": 70684,
+      "sha256": "9762134e678a347c58b2686ba33dbd9b0ad75fe00008a3440d83323fdf68e63a"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-00.png": {
+      "size": 40744,
+      "sha256": "081d9555d27e50c8226d14ad900db6d7a4561832c74fd5b871eab93ffdcc2741"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-01.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-02.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-03.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-04.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-06.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-05.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-07.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-08.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-09.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-10.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-11.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-12.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-13.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-14.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-15.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-16.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-17.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-18.png": {
+      "size": 93312,
+      "sha256": "191063abf3d86224dc819344ac61ccb87eb6436a16b10efa060414989383f88c"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-20.png": {
+      "size": 95469,
+      "sha256": "ca0ed46fc1e6003f82a7c2f2b1b4c06a21cce27c39770ecf06316012c0f86f76"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-19.png": {
+      "size": 93928,
+      "sha256": "f0eb6a1c3f6d69e34fde1cb53e2a08e1962d012db2014d425273befec9c986d2"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-21.png": {
+      "size": 110902,
+      "sha256": "3c3218ec2adf35ec67565bdaf7207e6e805ce3fd83236a9a3b2027474f661135"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-22.png": {
+      "size": 110902,
+      "sha256": "3c3218ec2adf35ec67565bdaf7207e6e805ce3fd83236a9a3b2027474f661135"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-23.png": {
+      "size": 109961,
+      "sha256": "d894bfbcf4e62001494d87b3dbdaee82f48adbf28215e6d03b566440d87c7b9b"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-24.png": {
+      "size": 109961,
+      "sha256": "d894bfbcf4e62001494d87b3dbdaee82f48adbf28215e6d03b566440d87c7b9b"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-25.png": {
+      "size": 110372,
+      "sha256": "279685d072abd2892f9bea91919a5d5dd67bdbcacfe187f94f82585e19e30b2e"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-26.png": {
+      "size": 110410,
+      "sha256": "b9fa816c9db38764149db5d2f47c5471e99b64e1c7a56b804f72ace007854c74"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-27.png": {
+      "size": 110227,
+      "sha256": "263ad09f527dd281a38d163f827e3ba5315b7b75d2b4ca6b59e48de4f5c6a04d"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-28.png": {
+      "size": 18176,
+      "sha256": "551fb5765e4c7e97d14da3812019a97bb39701da99b9fc33b7eaebac0d58a433"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-30.png": {
+      "size": 18176,
+      "sha256": "551fb5765e4c7e97d14da3812019a97bb39701da99b9fc33b7eaebac0d58a433"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-29.png": {
+      "size": 328087,
+      "sha256": "2dd76a64864283f54a3cc2e7cad9bffc01247cb8e9444c5da70afd99927ccfeb"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/observation.json": {
+      "size": 37217,
+      "sha256": "9dd3bf9575f61165e8b47da32ab301616ad46d2e421e4eb17ad1e28273179b1e"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/frame-31.png": {
+      "size": 106833,
+      "sha256": "a45aec74a9d91722c8f46f6725993b15093e90ac3e4a96cb3d5641c1516616df"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/request.json": {
+      "size": 344,
+      "sha256": "db7d11698e71c560a3687ba0d1473dc8e5d82659a4685eb3a48bdf115893ce71"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/stop": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-passive-observation/worker.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-scrollbars-dark.png": {
+      "size": 24312,
+      "sha256": "cb5d30a387a04b2a77d58f8105be7ab1b7dfde4b7bb72be508b544787a6c72a0"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-scrollbars-light.png": {
+      "size": 24269,
+      "sha256": "955ab92675a122e9da172952273a509727bb39c8a629f13e2cb2938520033037"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-dark-initial-display.png": {
+      "size": 82984,
+      "sha256": "689ede372e265417bcb0c4964e7d2f07d3aec04f731931e10e974e50c955b944"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-dark-initial.png": {
+      "size": 61764,
+      "sha256": "c37f2e5bba44ba73cabc4d05b19b55b00920861df5eac62699017bee1b6b43b4"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-dark-resized-display.png": {
+      "size": 98880,
+      "sha256": "9bacf0c7ee49804dbb8a463fd32e3982099c458029356dbbe3da5071370971f7"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-dark-resized.png": {
+      "size": 60319,
+      "sha256": "79795caa230ee63ce058ddfba6f0ba9c99a56c2eee235a19b52e708ad8b535ae"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-light-initial-display.png": {
+      "size": 74940,
+      "sha256": "d7d6014fc3aa204775163a52833a8a331d5a0a04ee082cd82b9084c08ef03862"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-light-initial.png": {
+      "size": 53514,
+      "sha256": "4a4b7fa9613491928e085a8e035ef6c946a32378845eeeb85891dc435f24e8cc"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-light-resized-display.png": {
+      "size": 90790,
+      "sha256": "f4d06adb181b6d6f7058127b186e489431d5469d3f954342e1850a194cc89295"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-swipe-first-use.png": {
+      "size": 48254,
+      "sha256": "2e5ee19c81e4b05708f99e1efa2e08c269930704031408024af14df6aaca6a35"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-separators-light-resized.png": {
+      "size": 52228,
+      "sha256": "5db85e0e03f82102785e090ec2001b866b9f8b87ac9f204fc4cb2614e09db6d9"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-swipe-restart.png": {
+      "size": 61404,
+      "sha256": "3238ef9fbbecef041ba18a64eb6e9512b715c27880c13d63c9cd9774294f0593"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-swipe-tutorial.json": {
+      "size": 18615,
+      "sha256": "3cea1ec72d4d8aafa5fc93ae668a2c2b03e5e9d6001c9ea779d83b27ef364bc6"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-ui-regressions.json": {
+      "size": 588109,
+      "sha256": "a8fd86b67e41e65d7e66a229267c6d5e8e29c55c625ac50094b2f746e5189d4e"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-629-write.log": {
+      "size": 17514,
+      "sha256": "22328900efb60ea71fc1c10d8d09b589306ced5565754ec666572a35bc61e641"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-630-nora-restart-diagnostics.json": {
+      "size": 29063,
+      "sha256": "90c97d12d26febd7259079b182ab5e500372415247d4370d11555ede180eb7f5"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-630-nora-restart-page-0.png": {
+      "size": 14244,
+      "sha256": "103e2d878499090b6afc5903eef771ff4d178abb2601225df5673895d23b9510"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-631-read.log": {
+      "size": 7081,
+      "sha256": "00e62e4599023f885b888a6d4960294557ff3075b4e90006300c66bb89a30dd4"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-631-replace.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-agent-dark.png": {
+      "size": 89374,
+      "sha256": "b5331590d3e395ae123b234041249b689585ba456b815f07c6b8b93ff8933704"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-agent-light.png": {
+      "size": 75944,
+      "sha256": "592aeb9034409c9f6e8870369bc02195771d40df9a2238cb3ec671accbf44c25"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-agent.json": {
+      "size": 820,
+      "sha256": "677b20eff1fcbcb8130dac8c7436df8794119ebbb52abc185c864a9be19e21cc"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-global-capture.png": {
+      "size": 78995,
+      "sha256": "5cd6308d28d13990a2f7957a1d5de638676d2ea55624ab8e490e3f42b24f0d94"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-private-dark.png": {
+      "size": 24272,
+      "sha256": "a9c4b18ec3b895e0b943b4c38719c565fab44dc62ac3517f26a2835cbbabc427"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-private-light.png": {
+      "size": 22687,
+      "sha256": "1b255c43235ee693ce44ebada31199f3a81dfc414a23c0504af1c15d6e1187a9"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-smoke-write.json": {
+      "size": 6081,
+      "sha256": "4a2c1d1904e594c564b1eb4921d5a5c289de51c2b8a68716dfa689d680150718"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-windows-smoke-read.json": {
+      "size": 794,
+      "sha256": "59a324bf44af73fa91df5d1295d9c159764242be8999fdf174f0e9f4b584b807"
+    },
+    "mouse64-native/retained/mouse-631-workspace641-read-geometry.json": {
+      "size": 1874,
+      "sha256": "9e9f8ad8cb7d8f04a15708814a09a29c8910b4c4a1ee79ac570e901ef72d287b"
+    },
+    "mouse64-native/retained/mouse-631-workspace641-write-geometry.json": {
+      "size": 1876,
+      "sha256": "a7f8ffc74098807ab9bf64626b77ae46f98fdae53286d0b1760e1c9c81ce0bb1"
+    },
+    "mouse64-native/retained/mouse-632-documents-docx-light.png": {
+      "size": 36270,
+      "sha256": "ed3b574f87df7f67f31d5c29ed2886d3add5a6d19b372d3fe681779c30f87a9c"
+    },
+    "mouse64-native/retained/mouse-632-documents-docx-dark.png": {
+      "size": 39732,
+      "sha256": "b9dddfb97b1a15ee1300fe1b2821cac498b5a798690af5cdfe21d8f54202fe38"
+    },
+    "mouse64-native/retained/mouse-632-documents-pdf-dark.png": {
+      "size": 42292,
+      "sha256": "2c68cf3b5fbffc93a17da296fe077931bb29ecc6949e472913afa0d41cd9a5be"
+    },
+    "mouse64-native/retained/mouse-632-documents-pdf-light.png": {
+      "size": 38485,
+      "sha256": "c0f375b946cf709ffc229af68f4fe27a2f1836d3825bee7222c2c31008d53380"
+    },
+    "mouse64-native/retained/mouse-632-documents-text-dark.png": {
+      "size": 35418,
+      "sha256": "c87057918377573557c7a679033e8d44dcfe0e40e671ea8f098d3973b7c77d83"
+    },
+    "mouse64-native/retained/mouse-632-documents-text-light.png": {
+      "size": 31172,
+      "sha256": "e464200283f768b196d5eee77834c7bcff51c46d59029edd8110e56ac8470a05"
+    },
+    "mouse64-native/retained/mouse-632-documents-two-panes-dark.png": {
+      "size": 143169,
+      "sha256": "e825c2a9f69d03dc6c3f2c47d2b99bad22f11e5aeefab7e3c86967e2a9822bab"
+    },
+    "mouse64-native/retained/mouse-632-documents-xlsx-dark.png": {
+      "size": 133846,
+      "sha256": "8dc8fd0fa9e5302c89cd6479ebc7ea06800609545a3e2d4385b812e03d5aaf78"
+    },
+    "mouse64-native/retained/mouse-632-documents-xlsx-light.png": {
+      "size": 46730,
+      "sha256": "18e32e275cb0d8878262f325f0a5b84ebe412ba56bce1ffa401ec010525e6314"
+    },
+    "mouse64-native/retained/mouse-632-documents.json": {
+      "size": 2784710,
+      "sha256": "477ff351526e64b015609ae076ebcdfcad842c1bc05afdf77c7211162f616657"
+    },
+    "mouse64-native/retained/mouse-632-footer-dark-1100.png": {
+      "size": 27960,
+      "sha256": "b9e63c4bf113522557cf5159b08433aa3062c495fc72e1304bcfb89d497e49ff"
+    },
+    "mouse64-native/retained/mouse-632-footer-dark-1440.png": {
+      "size": 29126,
+      "sha256": "0637811f23045fa74bd69e5e0b6598a4ec076ccc9eafb12adb83d1e8b6d980e0"
+    },
+    "mouse64-native/retained/mouse-632-footer-dark-800.png": {
+      "size": 26436,
+      "sha256": "70b99df7719f5ecd0792f0af84480ba213e121b08f2d5f94a87f33d5c2666a9b"
+    },
+    "mouse64-native/retained/mouse-632-footer-light-1100.png": {
+      "size": 25202,
+      "sha256": "354097caab4b2d9af806715e105ac3aa18ab5a58fdc593d24767d2e9d410ed14"
+    },
+    "mouse64-native/retained/mouse-632-footer-light-1440.png": {
+      "size": 26405,
+      "sha256": "5632fa0b3f69ec1302ccc38a9972b17d5628737e470beef3efae5bc8b69454c8"
+    },
+    "mouse64-native/retained/mouse-632-footer-light-800.png": {
+      "size": 24092,
+      "sha256": "491cbc0db1f8af48d831c44ae68265cb946296139d167c07ee66643b61e6c9dc"
+    },
+    "mouse64-native/retained/mouse-632-footer.json": {
+      "size": 93083,
+      "sha256": "d017bf85396f7791cb1b354e826a4989f928d3d7e4561adf9faf7de48fdc189d"
+    },
+    "mouse64-native/retained/mouse-632-media-dark-display.png": {
+      "size": 247341,
+      "sha256": "e8f8b19bf76f2c2c6ce11ff26ae9e9d7bd623cd8fb5976fa57d26e3a0c53ddc3"
+    },
+    "mouse64-native/retained/mouse-632-media-dark.png": {
+      "size": 50974,
+      "sha256": "569bf0a44a7ec217a61ea9f062c677a9dc98bad11d20e67c53d0d7091712c53f"
+    },
+    "mouse64-native/retained/mouse-632-media-light-display.png": {
+      "size": 243230,
+      "sha256": "793f176b09e1608ac9892cec193b3c5c3673264745d59b910e3e0bafc9f928ea"
+    },
+    "mouse64-native/retained/mouse-632-media-light.png": {
+      "size": 46332,
+      "sha256": "7e14e1f49c05c5ae81a2e32d42a694e4ad95e3ba1becc231c56b32cb2c3fbc9b"
+    },
+    "mouse64-native/retained/mouse-632-media.json": {
+      "size": 139236,
+      "sha256": "8c60c96478a752f3b810ab46c8abeee84c978b14bc88daa95b498102816603c3"
+    },
+    "mouse64-native/retained/mouse-633-context-favorite-light-before.png": {
+      "size": 235174,
+      "sha256": "da60fc61bb039575e09e187e5dac88ba93b18a8eda1d485561a704ffca8f83f1"
+    },
+    "mouse64-native/retained/mouse-633-context-favorite-light-open.png": {
+      "size": 251967,
+      "sha256": "4d166b4ca5d2d1d0dedd7157cfa462c4d4670ce9c4b45c6a0ee2473d0e49dff1"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-11ab18d8504eec8cdbfd.png": {
+      "size": 290,
+      "sha256": "11ab18d8504eec8cdbfd5b1429b46f6c8c880c7608ed28d010bb554bcfba1143"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-203f418d168cc5adc191.png": {
+      "size": 206,
+      "sha256": "203f418d168cc5adc191485ea63c564a5719910e32a66040aa0d02061f647a09"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-2fb4537b1a3cc430938c.png": {
+      "size": 595,
+      "sha256": "2fb4537b1a3cc430938c1fa036937ab46efe3a8f08be34db2669fe133140799d"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-3f2a1da4c400c62817ad.png": {
+      "size": 216,
+      "sha256": "3f2a1da4c400c62817adc06fcefe75106f9d3608640c5e112ea99dcce0d841ff"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-536e844657391c651612.png": {
+      "size": 599,
+      "sha256": "536e844657391c651612cba922017b56e485098556f200fc9f5a2286f60ab261"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-56fbaa1936309941bcd0.png": {
+      "size": 195,
+      "sha256": "56fbaa1936309941bcd03391b3d40a0708871f909edc5e4e98f696a34ef78a4f"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-60fa050036aa782fd028.png": {
+      "size": 470,
+      "sha256": "60fa050036aa782fd0280d39dd2d7a804f7ad1bb5aacc9309f018d06eddfb934"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-65546a6a4e5cb3a56040.png": {
+      "size": 219,
+      "sha256": "65546a6a4e5cb3a560408e2081c3d75b970bb7feb43138547af0fbf771db8d7e"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-768ecb84ce2e28114cd7.png": {
+      "size": 255,
+      "sha256": "768ecb84ce2e28114cd76343cc120d20b9b7ee28485326c53c47522e93600296"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-6598da79b5beffa679f5.png": {
+      "size": 363,
+      "sha256": "6598da79b5beffa679f545b5b2f4a7706985965e60d4efb16a443b6477fac3e7"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-c7134df4dcd3e86f8eee.png": {
+      "size": 208,
+      "sha256": "c7134df4dcd3e86f8eeefeb2533e8d575fd86974b3be2909d7b2df6876403dfd"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-e2b6b9eb022469cb7a6b.png": {
+      "size": 340,
+      "sha256": "e2b6b9eb022469cb7a6bed5a562cde4361d9901f0eb6adc93610cd8c4f2e10ca"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-ef5ef9317c81b1d633d5.png": {
+      "size": 192,
+      "sha256": "ef5ef9317c81b1d633d5f50795c1e8be6b03641545e1efa1d0badc7528fddde1"
+    },
+    "mouse64-native/retained/mouse-633-context-icon-fb7e251fca30da736666.png": {
+      "size": 356,
+      "sha256": "fb7e251fca30da7366660cfafaa52272a89498fb9df8c09c72a8e29be4ce0398"
+    },
+    "mouse64-native/retained/mouse-633-context-menu.json": {
+      "size": 168559,
+      "sha256": "45bb8c0b60237807584a10b1d6941873f5cd6936e28911ef40ff5660f518f4b7"
+    },
+    "mouse64-native/retained/mouse-633-context-private-favorite-dark-before.png": {
+      "size": 238189,
+      "sha256": "a8408d02ffe5f367585062310a51bd4fcb04dad896dbcee5f4cd32ae9c092db8"
+    },
+    "mouse64-native/retained/mouse-633-context-private-favorite-dark-open.png": {
+      "size": 253519,
+      "sha256": "8d60e47c9f0e02d39808f60864178e2cd027d4b8803f2028b197c9f23ae70afe"
+    },
+    "mouse64-native/retained/mouse-633-context-split-x-before.png": {
+      "size": 238482,
+      "sha256": "9aa65fe530dc6c421f9bbccc0aa6532dfcd22161699b23b9cfc02753babb1e01"
+    },
+    "mouse64-native/retained/mouse-633-context-split-x-open.png": {
+      "size": 255340,
+      "sha256": "ff756ab1a424e9068fa217f3357cb52e2b3259a58be7caf6f2c06bee207b47c0"
+    },
+    "mouse64-native/retained/mouse-633-download-active-display.png": {
+      "size": 235197,
+      "sha256": "cc54816b08c20649e451c2cda896a25e9f470e2ea0e6342a0eecc4cdafd33f46"
+    },
+    "mouse64-native/retained/mouse-633-download-active.png": {
+      "size": 40431,
+      "sha256": "ad4e73e2673d964c983013265160e5fc73b1be8900aafa96485f8ca8ea57d061"
+    },
+    "mouse64-native/retained/mouse-633-owner-feedback.json": {
+      "size": 176054,
+      "sha256": "4f6f00de4dfda30a4148a84aa0590f18ab9c48b9b283ff16992e29271202adbb"
+    },
+    "mouse64-native/retained/mouse-633-owner-feedback.log": {
+      "size": 13715,
+      "sha256": "a8e172556329ef8980504364cae0385533fe7ca6b5274bfb43374aa6f039d0be"
+    },
+    "mouse64-native/retained/mouse-633-download-completed.png": {
+      "size": 40946,
+      "sha256": "ea0eb12879de9a0a96eaaaead6db55422e0f8f513738d62a0eee45e39166325c"
+    },
+    "mouse64-native/retained/mouse-633-settings-dark-display.png": {
+      "size": 411643,
+      "sha256": "ed879391a37cf887a17d6fe9d293c6e652b05f889d2b7c509af5a06ca0434780"
+    },
+    "mouse64-native/retained/mouse-633-settings-dark.png": {
+      "size": 199814,
+      "sha256": "93d772a308ed8bc0c7d686994123b9550c785f5491699980bb247469f7b842cc"
+    },
+    "mouse64-native/retained/mouse-633-settings-light-display.png": {
+      "size": 404552,
+      "sha256": "927abb53d2dd48865059813a351a5b75cb7de5e709591d0c0534974f6f830e91"
+    },
+    "mouse64-native/retained/mouse-633-settings-light.png": {
+      "size": 194315,
+      "sha256": "79f311fd3cc7fa0492f6fc372e34b49a2fce25a296d8ab3eacc46c8de20db324"
+    },
+    "mouse64-native/retained/mouse-633-download-completed-display.png": {
+      "size": 235674,
+      "sha256": "0cb0f05bb94e8e546d9f1efab3212a9546ebd217ca25f8e3141bf1bcc360e1bd"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-after-display.png": {
+      "size": 240651,
+      "sha256": "80ec020cd2615ede9ee994489e9b2887d0ea190c2561f3043140f555d0416d65"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-after-guest-0.png": {
+      "size": 10693,
+      "sha256": "f21e57765c41f00ecf22901005f6b48865b19f6863b637965ec0bece03e528eb"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-after-guest-1.png": {
+      "size": 10220,
+      "sha256": "197a49e2ed289fe46c1c47db54357c7f0a5101f0a42514e6c53b4f9e8dd4f619"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-after.png": {
+      "size": 45586,
+      "sha256": "c7d07514dfd7145e5f44226eeeb96da49374a6332e47f5b77f552ab78876d97e"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-before-guest-0.png": {
+      "size": 9527,
+      "sha256": "a9ed8968e57b4592606080019b5cd02889bf284f493da06926e94eccdb009521"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-before-guest-1.png": {
+      "size": 9152,
+      "sha256": "433097cf0c8df6093afb0bb007e8f40b9ad7ec4442c6e20989398170ee173c69"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-before.png": {
+      "size": 43644,
+      "sha256": "1ec6138c3a651f271b550eb0bc1c78f94001ed422c1b427d882c9a6d5322d5ed"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-after-display.png": {
+      "size": 400073,
+      "sha256": "b3979f8b08117c933b11ff7f3cdb9c6525bfbbd9f67b2464a4b1bbbf0c1b9e4f"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-after-guest-0.png": {
+      "size": 14436,
+      "sha256": "b60ef4970ac97042fa6273513d3af951971b00ceffba06c9b8385208fd039f1e"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-after-guest-1.png": {
+      "size": 14275,
+      "sha256": "f5b053477d9b49d402ed29e7e1c397ffdc77acfd7b84042381df3f107120df49"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-after.png": {
+      "size": 191914,
+      "sha256": "3aafece522e7f5aebc905a8d6d60195031ee71234e1ce7cee5eb64f829c11301"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-before-display.png": {
+      "size": 405618,
+      "sha256": "0fb4aa5594289f8ec9c472f2870143f074407731091b4b12b65ae6e7261cd04b"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-before-guest-0.png": {
+      "size": 9527,
+      "sha256": "a9ed8968e57b4592606080019b5cd02889bf284f493da06926e94eccdb009521"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-before-guest-1.png": {
+      "size": 9152,
+      "sha256": "433097cf0c8df6093afb0bb007e8f40b9ad7ec4442c6e20989398170ee173c69"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-both-dark-1-display.png": {
+      "size": 265264,
+      "sha256": "98d2b212abeed63dea5381f5706681c388e8ce07bb6057eb0eb146ef23bb1a2a"
+    },
+    "mouse64-native/retained/mouse-633-zoom-settings-before.png": {
+      "size": 194322,
+      "sha256": "9c0ce7b6947c0e075e0a40c54217222d722b33374fefcbf653babf78c6a78a02"
+    },
+    "mouse64-native/retained/mouse-633-zoom-popover-before-display.png": {
+      "size": 238669,
+      "sha256": "d0769a1ea83127709818f266beebbe047de7b3522828a72e49d2f5c724662e8b"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-both-dark-1.png": {
+      "size": 69381,
+      "sha256": "36ca48364b05335602b24fbc791d08bce33d6c25db96e63b934b645e45431efc"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-both-light-1-display.png": {
+      "size": 258025,
+      "sha256": "e2d54dd2384f817589921fa2e8d6814079f93632c55f654b7e94751e6db6b0b6"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-both-light-1.png": {
+      "size": 61797,
+      "sha256": "ce58c508bb464d6e2783079ce3e0ca3bb5d73b7c47104d13b63e1a4a06837862"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-completed-light-1-display.png": {
+      "size": 256926,
+      "sha256": "ab36f62ec78e1734ca022ed696974b539f3cfdf2517da4adea5b8e336450d9ca"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-completed-light-1.png": {
+      "size": 60621,
+      "sha256": "749c9cb9ade4fe74c16c2f6029522d518e6e9c8de8d52550c768eb43211f3a61"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-first-completed-light-1-display.png": {
+      "size": 257720,
+      "sha256": "0ce914738f2ec2b39bad6dd5c2d6d723bc0ed87b02c912078c87f6921b4c79a1"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-first-light-1-display.png": {
+      "size": 257433,
+      "sha256": "e37ffbd7df938c22d9709ab823e3add08bbbce32840280bc75323cb8dfdb93c8"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-first-light-1.png": {
+      "size": 61156,
+      "sha256": "67ceb1ca6306b410fe3f8e2821e08e4fa807c95f2a7a72bbbd25922602d46c0c"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget.json": {
+      "size": 139658,
+      "sha256": "698d0d38c91445480539d1c71d07e2d61150c7b61c38e4db802ef7d29a2b2e82"
+    },
+    "mouse64-native/retained/mouse-634-ai-preview-new-window-display.png": {
+      "size": 256909,
+      "sha256": "02bd4cfb4a2c4cce678d8422510f17c925b9e052f7bd71c2616fe648c83b4b01"
+    },
+    "mouse64-native/retained/mouse-634-ai-preview-new-window.png": {
+      "size": 60654,
+      "sha256": "aec633b90cb638636642ea02f297c42f1d9b7f362c4dff7f5b5b971c2901ac25"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-dark-after-display.png": {
+      "size": 263484,
+      "sha256": "b5821ad82c33b41749cbb00c240b6543a018c6979b4288e7a3f02bf274b58ef8"
+    },
+    "mouse64-native/retained/mouse-634-ai-download-widget-first-completed-light-1.png": {
+      "size": 61476,
+      "sha256": "214f7722206c24c07a421106cdf93c99fd7d4f8a5d4da01e286d6281fdefbad4"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-dark-after.png": {
+      "size": 67595,
+      "sha256": "cf68ded0e9bdce22fbe44de443975871a2bbfa564b668abf723f98d0a6fc29aa"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-dark-before-display.png": {
+      "size": 263768,
+      "sha256": "67f207fa345edbe99a8df8d32607e4749627a8dcfc328f9f1c0399af543967d6"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-dark-before.png": {
+      "size": 67889,
+      "sha256": "99f400308415584d04b3a13114a4c3af73ead7a95340b7713e835fe85cd78c7c"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-dark-composed.png": {
+      "size": 118666,
+      "sha256": "0661b1ed081fc2a729d837699ea52a1d5cca4bdcf46f3493eb64fe3ff1448c7b"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-light-after-display.png": {
+      "size": 256680,
+      "sha256": "346b4133f05b72307d9bf44587ff40ec42322b040fd793a54ac5369eef2e0026"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-light-after.png": {
+      "size": 60380,
+      "sha256": "e42eba2127265f921550a195fac4f29feaf2d96f7d833db4f552f66e6c290b27"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-light-before-display.png": {
+      "size": 256680,
+      "sha256": "346b4133f05b72307d9bf44587ff40ec42322b040fd793a54ac5369eef2e0026"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-light-before.png": {
+      "size": 60380,
+      "sha256": "e42eba2127265f921550a195fac4f29feaf2d96f7d833db4f552f66e6c290b27"
+    },
+    "mouse64-native/retained/mouse-634-capture-corners-light-composed.png": {
+      "size": 103907,
+      "sha256": "8314ebc80b05738beedaf9bbb88c8f0c5fd21c1244c3fe28ff52a6223b9a82ad"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-both-dark-1-display.png": {
+      "size": 232895,
+      "sha256": "397733fc81584ac53fb258cbf1a128e2aa3e494d019a0d36a7db68a3d6a40c72"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-both-dark-1.png": {
+      "size": 38825,
+      "sha256": "73d6c0060c538e15449cfa11a87b5f2daeb046b902ec9e25808a60d9337d9de0"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-both-light-1-display.png": {
+      "size": 229825,
+      "sha256": "b6ffe97860a1b98b4c23fb972c3bc7526a240f6ce7bfff94b03d3fb773331dc7"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-both-light-1.png": {
+      "size": 35865,
+      "sha256": "468ed73ed14ee2f8035fb0430410c054cd3e129e4bef54cb25f44fa6a7424e6d"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-completed-light-1-display.png": {
+      "size": 232327,
+      "sha256": "a50c1c6cb8cdc98cbf32def5dee35fd727bb9121686b5865ede51a6080bda2e7"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-completed-light-1.png": {
+      "size": 38212,
+      "sha256": "d0408d16993849d4664957c11fa959d017ab7eb47d6d8e0b4b0eb89c0262f1d5"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-first-completed-light-1-display.png": {
+      "size": 231279,
+      "sha256": "c5b5cc8b6670d7d181f43760580a8572afdc0dd1127d97714301a5ca68a2d457"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-first-completed-light-1.png": {
+      "size": 37329,
+      "sha256": "649e35b5c31263a5ff4c9a9450f4cffb4b4bc18c1d75ee859e376b9559e75a62"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-first-light-1-display.png": {
+      "size": 231654,
+      "sha256": "2300b1a2ae5bb84bc00967ff31cb62d41d1ce2ed760da04971e5c3279c2046de"
+    },
+    "mouse64-native/retained/mouse-634-download-widget-first-light-1.png": {
+      "size": 37621,
+      "sha256": "14ef5623d4f45296a8c54fcb015619d39fe854346198b41d6971934e6587576e"
+    },
+    "mouse64-native/retained/mouse-634-download-widget.json": {
+      "size": 135036,
+      "sha256": "48f1857b0bd2b4aaec01e6dacc285498d549aa29845a766c50f5d0afaed80326"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-ai-expanded-dark-1.png": {
+      "size": 60977,
+      "sha256": "f316b7df6d002d3922363da1af02fef635d74c85fc85731471ef9f2cbb6df038"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-ai-expanded-light-1-display.png": {
+      "size": 48719,
+      "sha256": "e83587e4de413361eed014a24300c285daa9f6ab881cab987a9907263d5d76b7"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-ai-expanded-dark-1-display.png": {
+      "size": 60977,
+      "sha256": "f316b7df6d002d3922363da1af02fef635d74c85fc85731471ef9f2cbb6df038"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-ai-expanded-light-1.png": {
+      "size": 48719,
+      "sha256": "e83587e4de413361eed014a24300c285daa9f6ab881cab987a9907263d5d76b7"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-grid-dark-1-display.png": {
+      "size": 263571,
+      "sha256": "73929efc41c8158a496fbeb7ee8b8d21234424918752e1ce27dc73d5010f5a16"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-grid-dark-1.png": {
+      "size": 67671,
+      "sha256": "207df838b38ef4848d0b8a1884bb5f6570d5d23023ce9325e687728947a42fa5"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-grid-light-1-display.png": {
+      "size": 256680,
+      "sha256": "346b4133f05b72307d9bf44587ff40ec42322b040fd793a54ac5369eef2e0026"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-grid-light-1.png": {
+      "size": 60380,
+      "sha256": "e42eba2127265f921550a195fac4f29feaf2d96f7d833db4f552f66e6c290b27"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-nora-open-dark-1-display.png": {
+      "size": 288135,
+      "sha256": "6d3e9c32f135d06c832982907ac5deb4a949ef3fe84f40131800d87631483deb"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-nora-open-dark-1.png": {
+      "size": 90796,
+      "sha256": "607963a3ff8383c3f8fd3e6a387474b8dd7a78e58822631817906fdac9f8a329"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-nora-open-light-1-display.png": {
+      "size": 278714,
+      "sha256": "5c2aa0f6bbc59dbcd23dcbee32d4693ea8257b31ac7a7b0cf800f7fc51fde166"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-nora-open-light-1.png": {
+      "size": 80871,
+      "sha256": "40933f35f414724af941e5a21e276bcf311bd0222b8648aa246baeee5697ed90"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-pane-expanded-dark-1-display.png": {
+      "size": 38407,
+      "sha256": "4cc5fe2d3ad9fc1e395ab3a058290f009edbeca467dfb54efc413c004cb38797"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-pane-expanded-dark-1.png": {
+      "size": 38407,
+      "sha256": "4cc5fe2d3ad9fc1e395ab3a058290f009edbeca467dfb54efc413c004cb38797"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-pane-expanded-light-1-display.png": {
+      "size": 35250,
+      "sha256": "45da9c58a948d59e689a4dc20fa43e2cb8d396cacfdb05d5ddf5a3d2a5d139e6"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome-pane-expanded-light-1.png": {
+      "size": 35250,
+      "sha256": "45da9c58a948d59e689a4dc20fa43e2cb8d396cacfdb05d5ddf5a3d2a5d139e6"
+    },
+    "mouse64-native/retained/mouse-634-focused-chrome.json": {
+      "size": 253746,
+      "sha256": "a11a99d3f1002d8bfa67bb337187ee20ac9411534eb88f370f40ea7b86d321e0"
+    },
+    "mouse64-native/retained/mouse-635-layout-native-menu-display.png": {
+      "size": 240749,
+      "sha256": "54a40c319f9427320a224d053a459d386b2f883b1863c9ebb40d29a6201d9731"
+    },
+    "mouse64-native/retained/mouse-635-layout-native-menu.png": {
+      "size": 45590,
+      "sha256": "3aed1a6537e72f911e91d53c6993123b0e4a292dbfb2fd27b1877747865114b1"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-grid-dark-display.png": {
+      "size": 726212,
+      "sha256": "625c207e4dfc050658b04772c6ed4dc556e48e47d497cf0c04750ae174f14080"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-grid-dark.png": {
+      "size": 511331,
+      "sha256": "fe3dfb42037440e6c8bdfcca14299062f9be294948340512fe43f04a062593ab"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-grid-light-display.png": {
+      "size": 699095,
+      "sha256": "822a4d15d7305d042ab4681fa44340b7e3bc8059e52781529731617e44f08170"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-list-dark-display.png": {
+      "size": 725343,
+      "sha256": "6d17dd81a7557b60a78d93af5bd7d72b4e055cda60cdaa977c9bb2d7fde623d4"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-grid-light.png": {
+      "size": 485063,
+      "sha256": "72d1586ac87efd087fe5a8c51190fecba51834b2a342d9fcda2c43d63f521b5d"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-list-dark.png": {
+      "size": 506981,
+      "sha256": "7d03e3f9160e6e56d33f0d10ee5ae4e094f6651c6ead84f0138680c76ece821d"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-list-light-display.png": {
+      "size": 697898,
+      "sha256": "d147c26d725fecb05fb339a949235c236ec7da8daf4f404d4561a18ee2149f36"
+    },
+    "mouse64-native/retained/mouse-635-library-captures-list-light.png": {
+      "size": 484135,
+      "sha256": "c1409e009d67abe015469f0a7a8858744e074a126ad1f9532409b77e7836c0df"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-grid-dark-display.png": {
+      "size": 705156,
+      "sha256": "30e25c51b3dac673c4be50bc368784bef35fffce7b9f612e91078d11c07ae18c"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-grid-dark.png": {
+      "size": 492196,
+      "sha256": "21e887b1427e891875cf1e93201f10e01933a29299ad8032b8fe4aa9e5d95bc6"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-grid-light-display.png": {
+      "size": 688085,
+      "sha256": "f6b644f5fc8eb9a86d7ddedf5b1c05b61d90c26c3fe17e48d6c8bda4b6a250bf"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-grid-light.png": {
+      "size": 475366,
+      "sha256": "cda19bf74dfe34b5516fd41a00269a810668668db4964bc83c49ce24c6dbefef"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-list-dark-display.png": {
+      "size": 702712,
+      "sha256": "cae974487579ed034ecc6c1781373a2475dc969c962201022d8ab96f00b87b69"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-list-dark.png": {
+      "size": 486073,
+      "sha256": "ecafd126749b71f8c32de90c697b97763fc07cd5ac53a9d5bc899f2d82d9fcbc"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-list-light-display.png": {
+      "size": 682412,
+      "sha256": "af3869b208ecbc4bd64590a9d4cc3ca9f8eebcbc4313ae461d7ebeac1f8c8443"
+    },
+    "mouse64-native/retained/mouse-635-library-downloads-list-light.png": {
+      "size": 467786,
+      "sha256": "1df3a932bf95722011ee3357328272014514ce797ba59cda4a3838fc484fd441"
+    },
+    "mouse64-native/retained/mouse-635-library-file-after.png": {
+      "size": 310,
+      "sha256": "97e11b6c50a57ce281d88d93d0f46139dff7553d58a5ca3e376e33059a5ab97e"
+    },
+    "mouse64-native/retained/mouse-635-library-file-before.png": {
+      "size": 309,
+      "sha256": "35889fd0c0be252a36c1bbff539c2d40c62ed3ac48cc9ea76deb73b5155db101"
+    },
+    "mouse64-native/retained/mouse-635-library.json": {
+      "size": 481245,
+      "sha256": "bd25df28ecc18c8c2677a6e2ee9cfa9fbca6170b116d6fde8174c1a4c59a8231"
+    },
+    "mouse64-native/retained/mouse-635-pane-pinned-display.png": {
+      "size": 229961,
+      "sha256": "ae3151cde5dd3bc0a8aa131914eea914857c94c46a2e794159e0b3896c64fc67"
+    },
+    "mouse64-native/retained/mouse-635-pane-pinned.png": {
+      "size": 36381,
+      "sha256": "1f897d5435070a42e23ceaf713e8a66b37db6428c2b9d6301a873fdff1ae5eb9"
+    },
+    "mouse64-native/retained/mouse-635-panes.json": {
+      "size": 46278,
+      "sha256": "d8a0f2dc24669058f7348e42ee0ff6973e58ac61096012f3fbc0950add95d44f"
+    },
+    "mouse64-native/retained/mouse-636-owner-feedback.json": {
+      "size": 1483083,
+      "sha256": "0b18d6fbc62207ed614a5ab5c1d58a742c9e3871e1f210d397ee8d979ec9c7f7"
+    },
+    "mouse64-native/retained/mouse-636-owner-feedback.log": {
+      "size": 7100,
+      "sha256": "400ecabc41f0e9873b998ae30c8f7b52d78d07d71c2481dd2cd46c029a480eb6"
+    },
+    "mouse64-native/retained/mouse-636-retained-owner-feedback.json": {
+      "size": 1304024,
+      "sha256": "68927414a620e8b668426b0661783ff0f3217e67fe384ce985ccfe6181c96d21"
+    },
+    "mouse64-native/retained/mouse-636-retained-owner-feedback.log": {
+      "size": 3862,
+      "sha256": "7ed43b7beed9f2fd5b317c66faddac496edf240686c3dcce631cdbe0d221ec2d"
+    },
+    "mouse64-native/retained/mouse-636-search-removal-display.png": {
+      "size": 228072,
+      "sha256": "7b3ce22f5710b38da41d95d000893cf372576daca6faf9d26b6dd7c5ddeea25e"
+    },
+    "mouse64-native/retained/mouse-636-search-removal.json": {
+      "size": 311520,
+      "sha256": "79181dd3174e15c3e0084d9ca50e40fbd0a142f2f90c07845987115a27db88a7"
+    },
+    "mouse64-native/retained/mouse-636-search-removal.png": {
+      "size": 34704,
+      "sha256": "a34ddc1523e92b04fd883de45b5269d88ab1bb71e8c8db633b9d7994ebb8be6d"
+    },
+    "mouse64-native/retained/mouse-637-agent-code-main.cjs": {
+      "size": 69209,
+      "sha256": "2811bddc0db0c73e7c2ff6ccb79ab3267df7f87c68a569ceae951e80d8c6892a"
+    },
+    "mouse64-native/retained/mouse-637-agent-code-page-pointer-preload.cjs": {
+      "size": 78997,
+      "sha256": "153791576c048b87959ab8ad8dc1c9a6b033fd80b378f0ff80a20f91c9fbd0df"
+    },
+    "mouse64-native/retained/mouse-637-agent-code-preload.cjs": {
+      "size": 6686,
+      "sha256": "f05dc9ee7fad1b900619954ca18a2d9e24d4cad340efb87f99c37f6bfd497298"
+    },
+    "mouse64-native/retained/mouse-637-agent-removal.json": {
+      "size": 56034,
+      "sha256": "17cc762d22160a01ad6b3581614b1708831cb9b6f781e05fe4050c1a17313ec4"
+    },
+    "mouse64-native/retained/mouse-637-agent-removed-dark-display.png": {
+      "size": 410207,
+      "sha256": "c2ae94976eacf17a9be3059ed636b4981bccb9ac7d7f37755b7cb90f532b2c54"
+    },
+    "mouse64-native/retained/mouse-637-agent-removed-light-display.png": {
+      "size": 409991,
+      "sha256": "07e9e5dd0c17d2b1f83b7016b7c9784d4ca98e5cf146e79ee58977bcac44ff81"
+    },
+    "mouse64-native/retained/mouse-637-agent-removed-dark.png": {
+      "size": 197420,
+      "sha256": "6d143384d7ff163db66717ff4950f8ec586e51d679de167d5a19fed6b937d736"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-dragged-display.png": {
+      "size": 237050,
+      "sha256": "e1ee8f20a25d75ce23ce0c8e2b0e4ddd79bd14514f8b912d113b70287f83c38f"
+    },
+    "mouse64-native/retained/mouse-637-agent-removed-light.png": {
+      "size": 198545,
+      "sha256": "7fbc286ce4c7a7371ec2eff6bf8cb69ef12520868a0b234ee9c781912beeb25a"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-dragged.png": {
+      "size": 42630,
+      "sha256": "a42bbbb4e419c1f07ac9eeaf8e564dd2b5fc943cb5cdaee3ae6f76711491e498"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-moved-display.png": {
+      "size": 241949,
+      "sha256": "182c4d42ad4aa0c545b17de18683d959055f693d205d11a34fd718b9b222f5e6"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-moved.png": {
+      "size": 47966,
+      "sha256": "85ffa39db967279b2a7a48adf0b7400654e4db7fc197de73653f83a9f18e8263"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-rounded-dark-display.png": {
+      "size": 256096,
+      "sha256": "48605b074155ff2d046c5e99c32f0d764c70afa83d4a7bd6bdbe94b670dd1b60"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-rounded-light-display.png": {
+      "size": 249006,
+      "sha256": "730b4487949efa04130d855ccaccac3cd9204da092cc9e227920b52dd8682347"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-rounded-dark.png": {
+      "size": 60414,
+      "sha256": "b8da410fdd1743671c639eb106edd569e33fe19c6454c2bc03c5acbbed5a0da9"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-rounded-light.png": {
+      "size": 52788,
+      "sha256": "024c829b816a8d356d50abee05df9d84147c98464cb6f4d27b26e3d12753b932"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-square-dark-display.png": {
+      "size": 254287,
+      "sha256": "a09201f83de5f11932d23e311031a4a39297b28e32c9bf44d087e23b51a41d71"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-square-dark.png": {
+      "size": 58337,
+      "sha256": "34fbe661ffb272d9e5ba18067ec9aa367ee35a6e88c85663264c32d0e275c176"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-square-light-display.png": {
+      "size": 246857,
+      "sha256": "4dc020b02b38c0d1204f0021e4ab3ca763968a4caf9b665dfb402e1b9ffb2f8c"
+    },
+    "mouse64-native/retained/mouse-637-ai-preview-square-light.png": {
+      "size": 50701,
+      "sha256": "2a52842080ca504af9bd65d43a5205aa60edf241e8c6e76eddbbcbc9ec820ac2"
+    },
+    "mouse64-native/retained/mouse-637-appearance-controls-dark-display.png": {
+      "size": 409774,
+      "sha256": "aefc004dea36e8d085ada0d11141f3c40d8794bea97b9d69f25752c31f891d7a"
+    },
+    "mouse64-native/retained/mouse-637-appearance-controls-light-display.png": {
+      "size": 402619,
+      "sha256": "e43a86f0ec9d69c388b184d291e4ef8b1dada53f863fbe815812c8c3009c4c85"
+    },
+    "mouse64-native/retained/mouse-637-appearance-controls-dark.png": {
+      "size": 198068,
+      "sha256": "3a65380377851106749432c0b6a3bc925be2e09f0b4903404c075263ed9f782f"
+    },
+    "mouse64-native/retained/mouse-637-appearance-restored-display.png": {
+      "size": 539287,
+      "sha256": "f930655a927d9e62003756025cbcd0d602ef7a52d220a68b2326dfdb8b4ebd7f"
+    },
+    "mouse64-native/retained/mouse-637-appearance-controls-light.png": {
+      "size": 192609,
+      "sha256": "e747bdf7c98b99fa421af75348b0847a46e2c1b0f493c01b9783cc7fb37ae729"
+    },
+    "mouse64-native/retained/mouse-637-appearance-restored.png": {
+      "size": 328791,
+      "sha256": "cfef5dc34f8b804980f9b9fc344e9c587353f819eccd6a97ef009e4a29698dc4"
+    },
+    "mouse64-native/retained/mouse-637-appearance-square-dark-display.png": {
+      "size": 231225,
+      "sha256": "65b9d34721cc9b0ce8e856990b0f53ded4354a78a9d16d5d2dcae08c0696ce99"
+    },
+    "mouse64-native/retained/mouse-637-appearance-square-dark.png": {
+      "size": 37522,
+      "sha256": "1fb3b6d3cf8c557da85f2cb8dd7f94f0a3b439e7d5d0ff5181e8c8224dbeeffa"
+    },
+    "mouse64-native/retained/mouse-637-appearance-square-light-display.png": {
+      "size": 226430,
+      "sha256": "269c915093070f034d44c1eab9bdb10ac698f4d609a26b5ac974b83640921b84"
+    },
+    "mouse64-native/retained/mouse-637-appearance-square-light.png": {
+      "size": 32785,
+      "sha256": "dc2ef406117a3736edfc4f81b6c122fb0a01b27a235de0eaa49d76b12822a2f1"
+    },
+    "mouse64-native/retained/mouse-637-baseline-install.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-media632-geometry.json": {
+      "size": 3082,
+      "sha256": "1619b0485e6cacb6751f4b4e5fa9fdf4f4f2b4fc08cfb13102afc37637684450"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-native.json": {
+      "size": 562,
+      "sha256": "af37bf6b09c0ef8285de39b76a9c4cc301a3c2e13cc4e6163c49cb6604f059f7"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-native.log": {
+      "size": 15537,
+      "sha256": "77a7b5f13e26d4ecf9d4ea4e4a4383b6000ce8c31efe41a7692884899feac383"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-after-nora-display.png": {
+      "size": 248080,
+      "sha256": "35bb81dfbfabba59cc7e28300af37a33d1a98a2f4412375cbf5afeea326c331f"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-after-nora.png": {
+      "size": 51844,
+      "sha256": "fc484c2a7f74e201b657922b652f02be4b9b4a5e73e09a0a1934cdc718c36a7b"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-1-display.png": {
+      "size": 246000,
+      "sha256": "a27a4ff87748ce5aefd30aa0a6b85ac7e2da0a0ed0f0526a20d3891f0e2eeff9"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-1-shell-reference.png": {
+      "size": 41396,
+      "sha256": "3488815f9aef39db0e1697b402e718b9baeb173d5a1ed634aae2433d0df8aeb3"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-1.png": {
+      "size": 50077,
+      "sha256": "786d47f1f3746591876af9f199f07eaa0cdd43791ecdd76aea5822b717bcf3c5"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-2-display.png": {
+      "size": 247139,
+      "sha256": "3e4fd67db0a9650b00a09b87f761d69f02fd8e3a22b3d839513282adb62dee6a"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-2-shell-reference.png": {
+      "size": 42319,
+      "sha256": "f7d5cbd49a062972786656f669b4cd0b45d853061738961ca32c3ef98f552827"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-2.png": {
+      "size": 50986,
+      "sha256": "ec0a2dd5a2dfa82ef0beb0cfea0103504d3a6d2e410697cf50cf8b9278345e7c"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-3-display.png": {
+      "size": 247822,
+      "sha256": "945b7cc5e96118e6651941840cd08a47135aca148b98cf6c300e6da6882d6dd4"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-3-shell-reference.png": {
+      "size": 42010,
+      "sha256": "aba586e3ac7ac294e92257182f406e17d151d0231baf9a5f17d9a8dcc7367a90"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-3.png": {
+      "size": 51983,
+      "sha256": "0b7154c4fe0fb3ea2550abcc85a9ac6987fc0e665d40f5c291ffbd0166f48690"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-4-display.png": {
+      "size": 250666,
+      "sha256": "bd63a1c15cb898887ef7c620c52aa2de68a7bf841875b5d13b41fdf4dc1d0192"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-4.png": {
+      "size": 54385,
+      "sha256": "720a8173b830a20a430ce92a2c65a147e88242a01ddd2b6c52e2fec5877d5452"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-5-display.png": {
+      "size": 246876,
+      "sha256": "c41ac8b0c6480f32dceb9203b5040fcd29fd2bdde848304dfb5e2c8dc394ef4d"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-4-shell-reference.png": {
+      "size": 42086,
+      "sha256": "40111ebb8d4a09cf00e45bfeee6894149baf6528219d8404d7f9a69f4243b7da"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-5-shell-reference.png": {
+      "size": 41612,
+      "sha256": "1da1f2098552c1c3af56b4cf672acb05e0a15bcaa696bad223a1e50d7e4971e5"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-20-switch-5.png": {
+      "size": 50759,
+      "sha256": "d113625edfee4796d9377b09a34ecd24cf33ffec9cc0c75173de193c178e998e"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-after-nora-display.png": {
+      "size": 239933,
+      "sha256": "846f3bc3b79f91b33c27c7aaef7f8e0b5a7ddafece7e519bb954d41e29cee8a6"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-after-nora.png": {
+      "size": 43496,
+      "sha256": "b89e2559915a91cc013c84d24231cec672b6edf14cfa768cb947670402c864a7"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-1-display.png": {
+      "size": 238127,
+      "sha256": "4761c7265ada57e2efa8b826e419f47eed8f1765db361ca0cbc690df5d286230"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-1.png": {
+      "size": 42066,
+      "sha256": "65b6b76eded30530d1acd1a41bae998dc9acd70df368119a3d31592fd3be2b4d"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-10.png": {
+      "size": 42510,
+      "sha256": "25ca1c9c7050a4231eae2b91706856e1d6c7db2a4cc01fc6640fbaa080fb225e"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-10-display.png": {
+      "size": 238675,
+      "sha256": "0ce301ec5c544234bd233843f80ce7132ee6931b1d40dbda825966c6a149146a"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-2-display.png": {
+      "size": 238937,
+      "sha256": "72b9dbb2624ecfac111e8980478916d3ff264d761373b45f8b513741c4a11b16"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-2.png": {
+      "size": 42855,
+      "sha256": "6f6534c81cc558f00f90bb93af9cf7a439175c29d879e1f341bfba0a681b7012"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-3.png": {
+      "size": 43523,
+      "sha256": "8813272e7f5ac6850cbe879ac8b0fab2679374e0fe55ddcb98e8ada23816db83"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-3-display.png": {
+      "size": 239549,
+      "sha256": "3112236630255b7f7b9004bc410532bdead61125aeb2eb87d4da9ccd02ef499c"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-4.png": {
+      "size": 45335,
+      "sha256": "a291048219c2b3145692ce0ef5954a22ddd19815cac13ee79936a006e801f1f8"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-4-display.png": {
+      "size": 241120,
+      "sha256": "ed8595d4e59489fa4619377ed130639b72902bb78e5f8458f727353840a2e2d6"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-5-display.png": {
+      "size": 238675,
+      "sha256": "0ce301ec5c544234bd233843f80ce7132ee6931b1d40dbda825966c6a149146a"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-5.png": {
+      "size": 42510,
+      "sha256": "25ca1c9c7050a4231eae2b91706856e1d6c7db2a4cc01fc6640fbaa080fb225e"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-6-display.png": {
+      "size": 238117,
+      "sha256": "a1cf7076798c18b430f1104bf5b82c144cc6b030ed67ae6e4eb0fcf1333d2879"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-6.png": {
+      "size": 42055,
+      "sha256": "c6765f120bd45c408b99c2a9d4f49d236eb72b1ce0140dcb9be7718488fd1650"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-7-display.png": {
+      "size": 238927,
+      "sha256": "e4670ebccf6394ba048fb1d158cb2e09075c05661aabbdb79c8d144beac4229c"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-7.png": {
+      "size": 42841,
+      "sha256": "af7d5cc9f41b59b63c5a38a618b265e60849f0f6be6ab27b90047c5befe118f9"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-8-display.png": {
+      "size": 239558,
+      "sha256": "f219f0c7bc898069874242955431a3c651a5fe5f226b93895ab284dc71c9bf66"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-8.png": {
+      "size": 43535,
+      "sha256": "0ad79cd13e7df0589d863ec91dde2db1aef1f1aaad80b490c83a4a303931ce8e"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-9-display.png": {
+      "size": 241110,
+      "sha256": "3c9e41625be035ef71918e516727fcc0539a147215d7cd182c47909632b9fba0"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-50-switch-9.png": {
+      "size": 45325,
+      "sha256": "9e5a296c9be1135f2a85be16a6de7655a617603ff25c9d5a3efce0be9f5e7d4d"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress.json": {
+      "size": 1711897,
+      "sha256": "44962bb7a6250516503a1d066fad4909dce07b981a91181d05da4c0da644ab00"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-stress-geometry.json": {
+      "size": 3086,
+      "sha256": "b1dbc2b2ccdf8d0a0c5797011531f721c41b2a872d7dd8c8820355e8f172511c"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-dark-display.png": {
+      "size": 231066,
+      "sha256": "0713b4c85e83904baa310ed66d9eec9362b997694b5725d1fb248380c149ca50"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-dark-shell-reference.png": {
+      "size": 33918,
+      "sha256": "28982a0946c6c3709738eeeb63a00267b6c8ca2c555b7e79060a05661076455c"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-dark.png": {
+      "size": 37324,
+      "sha256": "8198ae9ebec153e0ec7c3e9055483f05a1ce77e1ba518db773702b8b78797ce0"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-geometry.json": {
+      "size": 1887,
+      "sha256": "845ac4fd71888d93f913e103994a27efdffe37b7d59683cc6a153dd50e921e63"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-light-display.png": {
+      "size": 229057,
+      "sha256": "ff7588a1ab018469cdba6edfaaa00c3a686cab67186f14a9e7f18a5a70a5fafe"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-light-shell-reference.png": {
+      "size": 32126,
+      "sha256": "95fb511de68f8ba617dc33fb81752f529e8eb5fe9fea4c512dd971b4be4a3688"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-light.png": {
+      "size": 35712,
+      "sha256": "6fd9f7f86cfa1c6acf513ef4f53e1530a690f63d6e637646cf1bbf0e50c2d9fd"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-ordinary-display.png": {
+      "size": 224276,
+      "sha256": "5294ef278aeac3dc0fca8a3ef6120675bc34d257fd336d9d992bc898a44ab0c9"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task-ordinary.png": {
+      "size": 31165,
+      "sha256": "88bf30012ab9bd278da464381a8ef779d86c934d5a378193e104ecf4b65bc67a"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-631-task.json": {
+      "size": 163886,
+      "sha256": "e04622026c980af91756c4e99842378224062a440a1fb0a5a12247784ebee955"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-632-media-dark-display.png": {
+      "size": 242803,
+      "sha256": "f6f9435214d993d588c2630be5eb3607135a5ea908d1b12f26581f15df6346ab"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-632-media-dark.png": {
+      "size": 47116,
+      "sha256": "6fc9017f741324516394219464bc99fa3d066da1f78ad4a5e77c5a33013c9dfa"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-632-media-light.png": {
+      "size": 44059,
+      "sha256": "63416229ab6f9bdeff32529c067583ed8d7a89e2f3fc01a63a3825013ec29e52"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-632-media-light-display.png": {
+      "size": 240166,
+      "sha256": "11184c579c0a11966ea7be99fb45745687da09a3c357465fbeaa2470fdd9e604"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance.json": {
+      "size": 14400,
+      "sha256": "f46ed276f016b062c322d173e427ecd57c5e68b625f620464815fd392baf8f97"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance/mouse-632-media.json": {
+      "size": 136956,
+      "sha256": "e31030f93484c7351a8c32c0a36cb95719e3f594135df9d0706cedb2417d40b1"
+    },
+    "mouse64-native/retained/mouse-637-baseline-performance.log": {
+      "size": 15809,
+      "sha256": "9393b057b231471ff934d85f34ea8bcd3212acdbabeef1c9ad42c4c605ccc34e"
+    },
+    "mouse64-native/retained/mouse-637-baseline-process.json": {
+      "size": 911,
+      "sha256": "3cb2f42cec7befe728ac2078766e4136c3665b369f5109631b637ac4dbe87e39"
+    },
+    "mouse64-native/retained/mouse-637-extensions-installed-display.png": {
+      "size": 276942,
+      "sha256": "20eee06d4ba47efe294cd63e8045923e465f1d8f1d3cc47add619e798dd84594"
+    },
+    "mouse64-native/retained/mouse-637-extensions-installed.png": {
+      "size": 81417,
+      "sha256": "c7516a11030f0ad04cc0c92969a96d021b02909662774e45736310f9b6e134d2"
+    },
+    "mouse64-native/retained/mouse-637-extensions-pane-display.png": {
+      "size": 239314,
+      "sha256": "9013a399c1eadde65576dda1287e79bb6e99c2af21ced3a03646a1e8c4cefe62"
+    },
+    "mouse64-native/retained/mouse-637-extensions-pane.png": {
+      "size": 44760,
+      "sha256": "909a0ad3d077935fad1728fa6dbe7f26c4af811937078b5acd09b83dbfb1c2c2"
+    },
+    "mouse64-native/retained/mouse-637-extensions-restore-error-display.png": {
+      "size": 614252,
+      "sha256": "5e1d782b00c1372a9d384d28543f836a48bb0f66891bd653df5bab8db5876def"
+    },
+    "mouse64-native/retained/mouse-637-extensions-restore-error.png": {
+      "size": 390864,
+      "sha256": "578403b52e8c78dda45987dd1ada45a4014f05ef6c7d1d9736ec6f59b90a2068"
+    },
+    "mouse64-native/retained/mouse-637-features-read.log": {
+      "size": 2146,
+      "sha256": "bfbb34e216d506aa252f371008d467c58e9b0018a07c0a50c161e63011a4c217"
+    },
+    "mouse64-native/retained/mouse-637-features-write.json": {
+      "size": 1712163,
+      "sha256": "355f9250aba5dff373d444635336d1f9b1cadf8bedd9c7232978986ede32d33d"
+    },
+    "mouse64-native/retained/mouse-637-features-write.log": {
+      "size": 14477,
+      "sha256": "330084e05357cd1eb75cc0ea50fe06444ddcfc5a097dc9f198a4c4731437b429"
+    },
+    "mouse64-native/retained/mouse-637-features.json": {
+      "size": 1742936,
+      "sha256": "5fb78481f01b3b67b00bad8c5705b64e722399710d0b490e9a0600bbc29046f0"
+    },
+    "mouse64-native/retained/mouse-637-interface-dark-display.png": {
+      "size": 234429,
+      "sha256": "af5cb935ce33a1801730b437487e284e9619e94c1a9c19376549f3e087c2740f"
+    },
+    "mouse64-native/retained/mouse-637-interface-dark.png": {
+      "size": 39199,
+      "sha256": "f6db016c65992b05c6249b10a296d9c4fd8dcc507b05fe284dce308b258d99a4"
+    },
+    "mouse64-native/retained/mouse-637-interface-light-display.png": {
+      "size": 230899,
+      "sha256": "29fcf7056f8140c436166dffd13c1567596798ebe7d2c0e6dcf0599143b46194"
+    },
+    "mouse64-native/retained/mouse-637-interface-light.png": {
+      "size": 36061,
+      "sha256": "d9305b2f69081e5cdb1585abc36cf86104a97c5ee06cd0f0f99d3181f7e6d04f"
+    },
+    "mouse64-native/retained/mouse-637-language-en-display.png": {
+      "size": 384734,
+      "sha256": "feb19d618d5260f4ce67af8dfcf8e498a09d3cab629cedc1f9be93490498e074"
+    },
+    "mouse64-native/retained/mouse-637-language-en.png": {
+      "size": 175256,
+      "sha256": "302e1bf103fcbc43aa1df570e97d217e713c3d4ea83afe2c896abb276fe74d48"
+    },
+    "mouse64-native/retained/mouse-637-language-ru-display.png": {
+      "size": 386674,
+      "sha256": "8c8dbb0fa0e2fcc026ee4fbacaea3f19beb80aa108508a4bad33cad39121f484"
+    },
+    "mouse64-native/retained/mouse-637-language-ru.png": {
+      "size": 176225,
+      "sha256": "c4a02c2e99691432f75e8533aae235c4c300b0d3e338faeae31babbdb0d64c8c"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-grid-dark-display.png": {
+      "size": 327622,
+      "sha256": "1596f9eb3b7f44add1c54f710b9b912591a9d666b902f342ca7ce28ae96ad7ca"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-grid-dark.png": {
+      "size": 128746,
+      "sha256": "1b56aac43344c26df95ec12d0e71f361c70893bf3f8ceea80107b3376653165e"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-grid-light-display.png": {
+      "size": 299213,
+      "sha256": "7809d323315dbd3e6c26713cdebf285959666d528f3765e3766dc79e20f1585a"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-grid-light.png": {
+      "size": 100733,
+      "sha256": "500c6efabe04d350604f4ef1d98c3a8867109d299b6b1c321a79b061a6ec6c37"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-list-dark-display.png": {
+      "size": 326429,
+      "sha256": "470bbd4e8c40b87f104b6498a17660ebdf8e7d0549d925cd759f01f309d06c8a"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-list-dark.png": {
+      "size": 127773,
+      "sha256": "a1dd12828f2adf5d562eab42e244d17b94ab3bfa87e00f9734dd3b7424932ec2"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-list-light-display.png": {
+      "size": 297817,
+      "sha256": "6bfb8aba185a69e84965f723779358fbf92e2c8d6219fa8f0e3775a2228b2872"
+    },
+    "mouse64-native/retained/mouse-637-library-captures-list-light.png": {
+      "size": 99741,
+      "sha256": "376428899c9e0e43a99e86cfec4ce5f2d555403fdda6242036e66f517c57383c"
+    },
+    "mouse64-native/retained/mouse-637-library-context.png": {
+      "size": 105527,
+      "sha256": "b3353dd96b604194785ba7670412e3aab44a2fcc0418cf145b040d804bcc21f3"
+    },
+    "mouse64-native/retained/mouse-637-library-download.png": {
+      "size": 309,
+      "sha256": "c4edca2793f5ca5fa9ade4e0ceea6c471f1a7d2bbde218428cf57996e640b5c3"
+    },
+    "mouse64-native/retained/mouse-637-library-context-display.png": {
+      "size": 291587,
+      "sha256": "ba5d82bfa87a93340fcdd9fdf7e5a01dc1d0e9b9b3135486e9f519423e392be0"
+    },
+    "mouse64-native/retained/mouse-637-library-source.png": {
+      "size": 309,
+      "sha256": "35f01eeef81ff0fa4bb920315f0103e3c44cfec57cf8e5dc155592643b7a68bb"
+    },
+    "mouse64-native/retained/mouse-637-media-compact-display.png": {
+      "size": 775671,
+      "sha256": "1bb2faa97618b0e043b194e4605853b9f26eebe9615b10981883778edb70a91e"
+    },
+    "mouse64-native/retained/mouse-637-media-compact.png": {
+      "size": 560490,
+      "sha256": "044cae6b796158f633e6732d8f73852d07a695ceb1448ff3da3cca0f6429f591"
+    },
+    "mouse64-native/retained/mouse-637-media-full-display.png": {
+      "size": 231794,
+      "sha256": "5dd68ffffe4f15d914f6ded405efe38df0b6d4d83781d75b3d8656794270d1a4"
+    },
+    "mouse64-native/retained/mouse-637-library-source.txt": {
+      "size": 116,
+      "sha256": "1b0f9a3167477e43e5e1eb72d7fc36c9ba7fd04d0da484623db807da442e33cf"
+    },
+    "mouse64-native/retained/mouse-637-media-full.png": {
+      "size": 37747,
+      "sha256": "8ffdbb32adbea70c158ca178a12ecdcd90ef67036c0cd6f8294b658a9f8c91f1"
+    },
+    "mouse64-native/retained/mouse-637-media-replacement.png": {
+      "size": 38211,
+      "sha256": "7ee7519d1c698fb152826f46a1c2591297875fe0c22cda5690dba9fe532087d8"
+    },
+    "mouse64-native/retained/mouse-637-performance.json": {
+      "size": 42243,
+      "sha256": "f634326a8f3d482164041c4b93c54dfc4c90400e4fbea5f8e3f34285e7f75795"
+    },
+    "mouse64-native/retained/mouse-637-media-replacement-display.png": {
+      "size": 232310,
+      "sha256": "a9a493f1e9dcd4bcdd2452eff70635f93b55ec7d896bf642f816821a9db2d408"
+    },
+    "mouse64-native/retained/mouse-637-settings-appearance-dark-display.png": {
+      "size": 409296,
+      "sha256": "f8fb2211b1f299b70b5cb12e2f6dc4bb4739709161ed5ec28d770a11438a8eda"
+    },
+    "mouse64-native/retained/mouse-637-settings-appearance-dark-shell-reference.png": {
+      "size": 214999,
+      "sha256": "44d912abff13f4835d49bd2e35d0a524c9f1c0d39308e218a16f3eedd236da1d"
+    },
+    "mouse64-native/retained/mouse-637-settings-appearance-dark.png": {
+      "size": 197593,
+      "sha256": "965bc44b79ae9ee41584f22706679119b996cf0671720c437aa2121586d5d882"
+    },
+    "mouse64-native/retained/mouse-637-settings-appearance-light-display.png": {
+      "size": 402745,
+      "sha256": "e7891ba239ad5543786dd244681b240c6927fcd53318793e95326498bc18d4dd"
+    },
+    "mouse64-native/retained/mouse-637-settings-appearance-light-shell-reference.png": {
+      "size": 213505,
+      "sha256": "2a250d9180f778e24b0b7a0caf082272da68602a64222c876950460b3056cfbc"
+    },
+    "mouse64-native/retained/mouse-637-settings-appearance-light.png": {
+      "size": 191579,
+      "sha256": "836ad050bcd56e5e2ca887bc4a40f4de0b0e8dd8e2e37c9ded760c48f9fb5aae"
+    },
+    "mouse64-native/retained/mouse-637-settings-narrow-dark-display.png": {
+      "size": 317742,
+      "sha256": "e1dd1fbc47db7fd8abec5754c64c0297129b41827b2d9a2a3fc9c8d8c72b81fd"
+    },
+    "mouse64-native/retained/mouse-637-settings-narrow-dark-shell-reference.png": {
+      "size": 122522,
+      "sha256": "ba58bac229c05306d6ddf9f3841cf03c3815d368e8d0088a5fc1421690d19132"
+    },
+    "mouse64-native/retained/mouse-637-settings-narrow-dark.png": {
+      "size": 116599,
+      "sha256": "ebd09d1f82c9f5c69636a4c25df2a8a0978587fa341c44f97dd6d9e4ca15e728"
+    },
+    "mouse64-native/retained/mouse-637-settings-narrow-light-display.png": {
+      "size": 305820,
+      "sha256": "8bb75dc4c563a4382e78289745157708400548688aab8807881a424d59532e8b"
+    },
+    "mouse64-native/retained/mouse-637-settings-narrow-light-shell-reference.png": {
+      "size": 110336,
+      "sha256": "6392a0d421383508b4c20feb06b9e766b4916e920287e9a208b929d3ddb3e8f3"
+    },
+    "mouse64-native/retained/mouse-637-settings-narrow-light.png": {
+      "size": 106989,
+      "sha256": "9d628a96383020e2120985a827c6ae15860e38bbd3a7b1ea86b314d72e0e81a0"
+    },
+    "mouse64-native/retained/mouse-637-settings-overview-dark-shell-reference.png": {
+      "size": 219249,
+      "sha256": "b8f1e12dc3a4917068ed0c6d7c0e988882313024eb976208382d13fa6a287557"
+    },
+    "mouse64-native/retained/mouse-637-settings-overview-dark.png": {
+      "size": 199703,
+      "sha256": "55c54841ad767cc7e4986e1477979677f07c10b74be4e67c14cee3f31afb49bd"
+    },
+    "mouse64-native/retained/mouse-637-settings-overview-dark-display.png": {
+      "size": 412474,
+      "sha256": "13a1e6cfe5da58a56c12f9fe81deb96c0a27de0f3250cf391ec105778a563f12"
+    },
+    "mouse64-native/retained/mouse-637-settings-overview-light-display.png": {
+      "size": 412534,
+      "sha256": "82fdef5753abc8dae979a4c454332df28b7cb598cab917ae3711bb46823f7dbc"
+    },
+    "mouse64-native/retained/mouse-637-settings-overview-light-shell-reference.png": {
+      "size": 226551,
+      "sha256": "8e132bdb9f72cf5bf6ea428d052493f4e2b2131cfaa61deeba848f5a4779a9d7"
+    },
+    "mouse64-native/retained/mouse-637-settings-overview-light.png": {
+      "size": 201738,
+      "sha256": "2b340b51c0ad3fc10f27b9778c4df9822ee3363e9a118af139c83617238132ca"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-before-dark-display.png": {
+      "size": 354006,
+      "sha256": "dc2ef9da8cedc8b96292048bfa6e7b28d3759e029b39561c9db4956e3908d121"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-before-dark.png": {
+      "size": 156498,
+      "sha256": "807967cc077844dad2e55f2faa56af880469cd6d1e2a5b4842201d62b47ce4d9"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-before-light-display.png": {
+      "size": 347634,
+      "sha256": "c543416c919042f6aeb8199f3f3b91e26d52bc64ffdc746b3a042a28f6fdd280"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-before-light.png": {
+      "size": 150260,
+      "sha256": "1f39123f71d2b2aaa4dec5a1e636adf3696941ab156bbe43adab6058a3e4c49c"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-library-dark-display.png": {
+      "size": 442506,
+      "sha256": "2510a5b9e0fcac3e11f7fe3504f25072ca800befe2384e6c62cc8a00df52de95"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-library-dark.png": {
+      "size": 242369,
+      "sha256": "33ce786a9851e55c61c52b5a77ab1b87d0453ac8357495eb65ef1fe50579ad87"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-library-light-display.png": {
+      "size": 415896,
+      "sha256": "3670900510b85b4ed6ef5ff8a36020051a485f6200798cae5f28f2c1c09b1097"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-library-light.png": {
+      "size": 215917,
+      "sha256": "e0a47d0847f7c268800352ece4ec736c04d4eff5ca5ab8cc1eadb830de33f30f"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-restored-dark-display.png": {
+      "size": 353713,
+      "sha256": "382204eb97a54ea7d7ccf795045d225f582c44f50c00d8b43f6c4609e9ea3a11"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-restored-dark.png": {
+      "size": 156233,
+      "sha256": "199cd43751c0b6287a30331a1b9c9a37dd5d7354fa7cec0d74da98d57051a99d"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-restored-light-display.png": {
+      "size": 347244,
+      "sha256": "33a2f3bd977f290f8ffc28936a562cc68c0ce2317e48ae75a066b8d9b3325796"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-restored-light.png": {
+      "size": 149855,
+      "sha256": "bbc2f7aee34d1eca498a0cd56a45a8b43ab1c5bb7fc566587f3e9f165e2a2359"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-settings-dark-display.png": {
+      "size": 508264,
+      "sha256": "e5a1f9bf36b197db25d35c0d01590b8d182970a7775d424e03f91ad022c438a8"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-settings-dark.png": {
+      "size": 296396,
+      "sha256": "9638c97f754ae79a577da012a693a98f0ac0f5a1b4ccc803641837472bdd7f0d"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-settings-light-display.png": {
+      "size": 506058,
+      "sha256": "3e831bded40bd1f09caf7575bd653aa690fdd24b3a37f7defca157fc90da97e8"
+    },
+    "mouse64-native/retained/mouse-637-sidebar-settings-light.png": {
+      "size": 296133,
+      "sha256": "955d4110a83653d1106d5ce1fdee4e4dcad9b8bb5d0abc8b9a6666c62d17d36e"
+    },
+    "mouse64-native/retained/mouse-637-update-burrow-dark-display.png": {
+      "size": 331286,
+      "sha256": "d5ea9fdb58fe519e086087b30e8a5edc9d2d74164ef4877f567a72de6eb276f9"
+    },
+    "mouse64-native/retained/mouse-637-update-burrow-dark.png": {
+      "size": 130672,
+      "sha256": "6dc1adb921897c35a00bc9edfdcfcb5770abbf0887db25f6aa5da60b5edd3f4a"
+    },
+    "mouse64-native/retained/mouse-637-update-burrow-light-display.png": {
+      "size": 349629,
+      "sha256": "6d8b51aee8d8b24cfe12330d94259f7c1f4c1b1146c71a05db0dcaef8ef0fba3"
+    },
+    "mouse64-native/retained/mouse-637-update-burrow-light.png": {
+      "size": 147282,
+      "sha256": "b6d9337b87c44dec5db93d5baaeb66eeb09a9b7a90a4793437233035e3fdee17"
+    },
+    "mouse64-native/retained/mouse-637-update-description-dark-display.png": {
+      "size": 324325,
+      "sha256": "3566e7f960a001f39425151a3ed1c2cfa26a3c6d3110219a4ffad2b4fb1ca1c0"
+    },
+    "mouse64-native/retained/mouse-637-update-description-dark.png": {
+      "size": 123924,
+      "sha256": "2ec5fd5f96f8a43348b6b321812af33f867f0d6ad36e91a588a67f91f9a309cb"
+    },
+    "mouse64-native/retained/mouse-637-update-description-light-display.png": {
+      "size": 355238,
+      "sha256": "d14483e0db87fcff5582bba90292dcee38727672c062693ddfcfc4f54892950b"
+    },
+    "mouse64-native/retained/mouse-637-update-description-light.png": {
+      "size": 152782,
+      "sha256": "1e87e214d972841bc64ca361d058a0093b09c49b5fbacf2c766d711402379127"
+    },
+    "mouse64-native/retained/mouse-638-acceptance.json": {
+      "size": 31136,
+      "sha256": "fee3c970367d8892dbf5814bf5d49270c0a13c2794136baf52682aebe9e10118"
+    },
+    "mouse64-native/retained/mouse-638-feedback-processes.json": {
+      "size": 1376,
+      "sha256": "b317751f563cf80e2cacf8e5a6dbc8d480672e9c907add3c710e39085096f9a9"
+    },
+    "mouse64-native/retained/mouse-638-feedback-read.log": {
+      "size": 3546,
+      "sha256": "a88e733ecd08b95dc1b07c35a2ccbc433c5ed20467c21b7f8b82f0ecd409c700"
+    },
+    "mouse64-native/retained/mouse-638-feedback-write.json": {
+      "size": 771020,
+      "sha256": "39eb641a91fa22ebcb102861f81ac9d8e0f94080e03e2af6a5ff8419fd700b98"
+    },
+    "mouse64-native/retained/mouse-638-feedback-write.log": {
+      "size": 5987,
+      "sha256": "52303657ee0a38aeff73aa8d06dc5ddf60a81acaaa2d722f41d0188dfb184409"
+    },
+    "mouse64-native/retained/mouse-638-feedback.json": {
+      "size": 816702,
+      "sha256": "807b0e89c07aedb6e2ab18082c3b8bf159ffaca77d902e60cf9a45cf096d24ca"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-after-resize-display.png": {
+      "size": 284641,
+      "sha256": "e99c3d61e3694ce76ebf02679aed38e1d792bdf595d4c8e9438cd87f4dff8eb4"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-after-resize.png": {
+      "size": 87680,
+      "sha256": "6b40a2446bafea22cd875355bc94b56e1322a9653111a4ee82b932db074035bb"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-after-swap-display.png": {
+      "size": 284768,
+      "sha256": "bfad71ac4abcb9141cf6231f605baa58e1d3ceb5e3730a992dbecde1a2ffdb8a"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-after-swap.png": {
+      "size": 87569,
+      "sha256": "a6bb1fffb95bb731a7127d59e96890c7fcc5fb61e9d40565a405854c89b58147"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-dark-display.png": {
+      "size": 287481,
+      "sha256": "b8b2f635b5dd01fb36800f6c8e3d114c64c98f7dcf28ede1ea42ff0cc88408b6"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-dark.png": {
+      "size": 90328,
+      "sha256": "3ad44a22710fac82f1c9c64264f62597a8b073137e96da450a6cdb331e7292b3"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-light-display.png": {
+      "size": 281513,
+      "sha256": "8294e605f11a408e91e6e272c55a710854b829cbe52548403411cec5ae191d24"
+    },
+    "mouse64-native/retained/mouse-638-grid-rounded-light.png": {
+      "size": 83928,
+      "sha256": "d3cac4558d485311894aba63367adcf06547e6d96c000c37b5b1f0b1ec9e28ce"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-after-resize-display.png": {
+      "size": 285495,
+      "sha256": "a59290dcfa115a4db64993c794f6aaa79265a5f42f3988a58b4d9540d5778e21"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-after-resize.png": {
+      "size": 88351,
+      "sha256": "f4e51e9f0b0df00f5484033a0194faf832fc5f077f8442c5d74f635b9fa10df7"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-after-swap-display.png": {
+      "size": 285400,
+      "sha256": "c603f3a30118a6ce9a9759e2b530b8e8a1d95d9812e7f8c54bc4151bf32e6228"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-dark-display.png": {
+      "size": 280980,
+      "sha256": "dee8d41e2d0475570bd8ffca4f68c711ea78e4d8b9557790df717243c7337177"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-after-swap.png": {
+      "size": 88547,
+      "sha256": "dd55148c73f08d5b0fbaa4a80f06b5d341ef30a686826cce36be7c6c6696a32e"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-dark.png": {
+      "size": 83663,
+      "sha256": "3c00c755753d985c702b4c258125e12697ed94254334239860dfbbb12a4abb74"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-light-display.png": {
+      "size": 274827,
+      "sha256": "b3f8c5f88177d70784880959e3a102553451f6c4b55c5484f3c82dda65189920"
+    },
+    "mouse64-native/retained/mouse-638-grid-square-light.png": {
+      "size": 77162,
+      "sha256": "148cf8e58223ef066f0d5a22d011ea7b105f5b81a6c7bc6955950b7a7184b431"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-dark-first-display.png": {
+      "size": 815090,
+      "sha256": "58d4f5aea95b2d41ee028467f31d70e119de1893a69fe934aed4908749397b31"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-dark-first-reference.png": {
+      "size": 601433,
+      "sha256": "5d3ad0bbd9e8616f23d96c47dd9b9a76a116dd64498ecb9de9b07b1d491177f1"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-dark-first.png": {
+      "size": 601441,
+      "sha256": "14ac344f23cb270939f930c3d8aebbb8a08147af376babfcc3d74c35d3aa1fc9"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-dark-repeat-display.png": {
+      "size": 815071,
+      "sha256": "22bef23da829b0ee736fedbb8bf1f09fd6f26b705e92b2c8d42772d36e64eb33"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-dark-repeat-reference.png": {
+      "size": 601447,
+      "sha256": "f0ab3a0e878d0110b933722828ebc7269cd7cd8b51d755756a43afa5f4d09dee"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-dark-repeat.png": {
+      "size": 601447,
+      "sha256": "f0ab3a0e878d0110b933722828ebc7269cd7cd8b51d755756a43afa5f4d09dee"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-light-125-display.png": {
+      "size": 783440,
+      "sha256": "782f1b9addd967a9f4229be165fc58bbf5adf2e8c66434e0db5abe799559cd15"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-light-125-reference.png": {
+      "size": 571622,
+      "sha256": "811613eb20d20275a3fb65a93a7f1f6313a387b99e8fc80f0a44676b47af1961"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-light-125.png": {
+      "size": 571622,
+      "sha256": "811613eb20d20275a3fb65a93a7f1f6313a387b99e8fc80f0a44676b47af1961"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-light-display.png": {
+      "size": 799009,
+      "sha256": "43bd07fbbffa7956f59259c236aca94415654879c44e7362e6cca15578c47c17"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-light-reference.png": {
+      "size": 588198,
+      "sha256": "c5acc75b3fd799c0e1406d4acc36a8bfbcc4cc0114b07792bd419d03e62f9d2f"
+    },
+    "mouse64-native/retained/mouse-638-newtab-full-light.png": {
+      "size": 588198,
+      "sha256": "c5acc75b3fd799c0e1406d4acc36a8bfbcc4cc0114b07792bd419d03e62f9d2f"
+    },
+    "mouse64-native/retained/mouse-638-newtab-grid-dark-display.png": {
+      "size": 415530,
+      "sha256": "38ae3688760e33b2c5778e35d823aa633c3bb714fc155ed7b0f14379fce22b39"
+    },
+    "mouse64-native/retained/mouse-638-newtab-grid-dark-reference.png": {
+      "size": 211398,
+      "sha256": "c8cddd4e3c54df804b6117bff8ea880f5983a0015d7ad62009172133240f652c"
+    },
+    "mouse64-native/retained/mouse-638-newtab-grid-dark.png": {
+      "size": 215987,
+      "sha256": "2aa5f5520c80eb7623d32f788c14ab177875071cbd92b81a566334724f526996"
+    },
+    "mouse64-native/retained/mouse-638-newtab-grid-light-display.png": {
+      "size": 402317,
+      "sha256": "068dfdccd013ea90578e3e3c304cf387595f6b2152620d4852417a9db2a70f16"
+    },
+    "mouse64-native/retained/mouse-638-newtab-grid-light-reference.png": {
+      "size": 197436,
+      "sha256": "0837c92d64bf741e5f013aa118fd496b1316c6048c855c27e207088cc228119e"
+    },
+    "mouse64-native/retained/mouse-638-newtab-grid-light.png": {
+      "size": 202649,
+      "sha256": "4c65e10ba16bc17b7a5dc7162226449091beea4b728beb0a70da56f8f3e88480"
+    },
+    "mouse64-native/retained/mouse-638-tone-dynamic-display.png": {
+      "size": 239674,
+      "sha256": "2bc9d3a3fc1109c9f117e3832bf81029d1d0ffb42a1f40b0431d56b50f7d84d3"
+    },
+    "mouse64-native/retained/mouse-638-tone-dynamic.png": {
+      "size": 43862,
+      "sha256": "d9e92459599bbefbd71ba327e6221e93cbd085290f97d06dbe41e23d48dfa91c"
+    },
+    "mouse64-native/retained/mouse-638-tone-history-back-display.png": {
+      "size": 233598,
+      "sha256": "5fca31f54cb1351f19d72bd7b97849e20cbf6d9d83ec7ad7690d9f84e188f3d2"
+    },
+    "mouse64-native/retained/mouse-638-tone-history-back.png": {
+      "size": 38884,
+      "sha256": "b288d0b83bb271805b463bbd893f7ed0b86329bf1166cdc347b34e86a883f84d"
+    },
+    "mouse64-native/retained/mouse-638-tone-light-theme-unchanged.png": {
+      "size": 40922,
+      "sha256": "c40b150584511f1d4498527ec8e66845d7ed49f48fdc0060bbc1681b07399dae"
+    },
+    "mouse64-native/retained/mouse-638-tone-maximum-display.png": {
+      "size": 239536,
+      "sha256": "33d1c29c0b165a989959646724c8fe76697dc336c960ec75f2fb09a9e47785fd"
+    },
+    "mouse64-native/retained/mouse-638-tone-light-theme-unchanged-display.png": {
+      "size": 236686,
+      "sha256": "698390d4328364b5dd45120e88f04bd595c2db11ffe2ae38893b9e0a0cf2218d"
+    },
+    "mouse64-native/retained/mouse-638-tone-maximum.png": {
+      "size": 43586,
+      "sha256": "b54d69fac75800c60d60e0f18476ca5d509d4653cd491bafe78141922072b217"
+    },
+    "mouse64-native/retained/mouse-638-tone-minimum-display.png": {
+      "size": 233602,
+      "sha256": "3cf90a783023d3958930c9319c35c094fb14e961a89cc7cbba03d6748b31cd70"
+    },
+    "mouse64-native/retained/mouse-638-tone-minimum.png": {
+      "size": 38895,
+      "sha256": "1dcfd3a15b5bea1d96923e937d24ea9f03c60de9de3526ec8b0be870047ba08f"
+    },
+    "mouse64-native/retained/mouse-638-tone-navigation-display.png": {
+      "size": 233602,
+      "sha256": "25fc9c6fc7f41564573b0472ca4071da1aabcd52ed4d455194e77b71473686f3"
+    },
+    "mouse64-native/retained/mouse-638-tone-restored-display.png": {
+      "size": 233563,
+      "sha256": "c67c07e5f4f935da521c65f6be4244b768c2ce038e5dbb20ca6c90ae21207ef8"
+    },
+    "mouse64-native/retained/mouse-638-tone-navigation.png": {
+      "size": 38893,
+      "sha256": "0474cae82d4fb8cccd46845814fce4d8f24e9dd6ce5e4b807ddaa1d7c09f6936"
+    },
+    "mouse64-native/retained/mouse-638-tone-restored.png": {
+      "size": 38823,
+      "sha256": "6c9ad09451d8aa23f15779668ff3e0e1ef05181ef49998fb4587893b09339413"
+    },
+    "mouse64-native/retained/mouse-638-webstore-action-restart-display.png": {
+      "size": 264406,
+      "sha256": "4d37b6cee9acc293145649b60a54ceb413a21cdb339f06bf9e6d5adcec4c9343"
+    },
+    "mouse64-native/retained/mouse-638-webstore-action-restart.png": {
+      "size": 67175,
+      "sha256": "fa8e36adb940d6d3602f5c34097aa4cddf7f38b75f3d5f9c8b8df7113ab1e783"
+    },
+    "mouse64-native/retained/mouse-638-webstore-action-write-display.png": {
+      "size": 264462,
+      "sha256": "13c40708b68a699a6ac789eb84077c5fdb86f2a2f34e75a89580f09a821218cc"
+    },
+    "mouse64-native/retained/mouse-638-webstore-action-write.png": {
+      "size": 67240,
+      "sha256": "2e8b91ab4166dbbe549e48b5be3157930559ed6c0acfc1acc14eb7527878be24"
+    },
+    "mouse64-native/retained/mouse-638-webstore-consent-display.png": {
+      "size": 242025,
+      "sha256": "b6b5ee9811949918403d74a4f57ea94c321c7fc02eae18d1523b52fc31500f89"
+    },
+    "mouse64-native/retained/mouse-638-webstore-consent.png": {
+      "size": 47799,
+      "sha256": "d624eecbaed59595b9489fc215354f84707e8a65793a48e6bd1ca19ae1beed4c"
+    },
+    "mouse64-native/retained/mouse-638-webstore-detail.png": {
+      "size": 340709,
+      "sha256": "29d94cb626f3a38e2be61e4307ed029c000e5d199f285f3e9ef087f314871d26"
+    },
+    "mouse64-native/retained/mouse-638-webstore-detail-display.png": {
+      "size": 543005,
+      "sha256": "7edbfa17771d5bfdbbdbe81a0ef8eb1ee361f6f74f117e90c2c70625cd02dcd9"
+    },
+    "mouse64-native/retained/mouse-638-webstore-install-control.png": {
+      "size": 59968,
+      "sha256": "0688f245865d71fcb165e15bb2344b9dac17019706916dadbf699834577bde1a"
+    },
+    "mouse64-native/retained/mouse-638-webstore-install-control-display.png": {
+      "size": 254976,
+      "sha256": "06e91f5644405cfbadc5ce79581e6ea1bf22fa3aec1b6530c7433b5c6e210c55"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-disabled-display.png": {
+      "size": 225153,
+      "sha256": "2e11a9946deb73172e2054e3dae18322d755c7e1a14910288496b6f5373d60c7"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-disabled.png": {
+      "size": 32359,
+      "sha256": "52233ce7ea4c70c49f79c814de9d9cec8a8d93eda0d74bada14d14e93faa0d0d"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-enabled-display.png": {
+      "size": 227298,
+      "sha256": "9d9726e6e38e563c502fd30b3397f1533e4437f216627baf30bb9ce40d6f8c45"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-enabled.png": {
+      "size": 34294,
+      "sha256": "6e65719225832687bfed659b0a371cb1ad319996b93a15f7a7980616c3b611d9"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-reenabled.png": {
+      "size": 35172,
+      "sha256": "a7aef479ca2d842444fe6b801d5b927dd7d44845013a62cec475124b4c269721"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-reenabled-display.png": {
+      "size": 228165,
+      "sha256": "21eee039b9941338fe4d598fb617607cbae984d376345cd1454eaa95b5052638"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-restart-disabled-display.png": {
+      "size": 225057,
+      "sha256": "ce8ab83b9dc3b7a1da7e82dd1846e5a323b2c05af120af6872a60c2d4e5def8a"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-restart-disabled.png": {
+      "size": 32265,
+      "sha256": "0f10da6d0220d901b4e88cf481a5a87bf910f9e47f2cdc0533b16893e120b9b3"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-restart-display.png": {
+      "size": 228074,
+      "sha256": "6a877b59bd892320ebb4a7fcdc09571413c423b0a5f6355fa31c7eb91c9806e7"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-restart-reenabled-display.png": {
+      "size": 228075,
+      "sha256": "fcb1143c5d39ee50ad7632fe4facf6ac9d44151c1102eadcf95e48f1f8e0df89"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-restart-reenabled.png": {
+      "size": 35069,
+      "sha256": "992719f53a1b2295d53144b53c5488e2f2a429bf4e8f8319b1bd614c90a572ba"
+    },
+    "mouse64-native/retained/mouse-638-webstore-runtime-restart.png": {
+      "size": 35068,
+      "sha256": "904e48af3289cf2e9a78b437c8dd88dcfdd7bc955105b31d34e8ac65797a73d6"
+    },
+    "mouse64-native/retained/mouse-638-webstore.crx": {
+      "size": 858730,
+      "sha256": "0b7857ae92fd3aeab4292bb755aa0f108de6b68bc12f18d0c87fe757cdd40a9d"
+    },
+    "mouse64-native/retained/mouse-639-adblock-cache-easylist.json": {
+      "size": 2270,
+      "sha256": "f354e944d1db799f0431338254ba3129f8274e605e188476259a7cf051fd2bbc"
+    },
+    "mouse64-native/retained/mouse-639-adblock-cache-ruadlist.json": {
+      "size": 2270,
+      "sha256": "b51860f7cde2f2b10f19134d7166d372f4bed6301ee6cf0f1d843c243b079aa3"
+    },
+    "mouse64-native/retained/mouse-639-acceptance.json": {
+      "size": 9884,
+      "sha256": "2f40774d534769edb5c775946daffcceebcf9a5bafb7c4f7717de7e6c4cd7978"
+    },
+    "mouse64-native/retained/mouse-639-adblock-cache.json": {
+      "size": 1235,
+      "sha256": "2e082633ecd041c896757d98927d61aa5ac9b358537fcfc1a165bfd9353c3480"
+    },
+    "mouse64-native/retained/mouse-639-adblock-http-read.json": {
+      "size": 926,
+      "sha256": "09937c93248ce5d1f25658ea6ba017b3f63b775abeede303ea2766ce0372302c"
+    },
+    "mouse64-native/retained/mouse-639-adblock-fixture.html": {
+      "size": 1514,
+      "sha256": "df933a58934bc557a679868408b7cb642bffaa72f84f7362cb9154c21b8055e7"
+    },
+    "mouse64-native/retained/mouse-639-adblock-http-write.json": {
+      "size": 6164,
+      "sha256": "0e395ceb3ae4dfe16fb5e90bf795707efb4a29ede629cb35e3270127dd290553"
+    },
+    "mouse64-native/retained/mouse-639-adblock-processes.json": {
+      "size": 1550,
+      "sha256": "f0eef82575f24fea3d6f2c8aa5463820d1b847965bf1379c219aa3d264ac8243"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read-restart-enabled.png": {
+      "size": 29370,
+      "sha256": "0854a309a18b410bdbb03e93101ac7879621e9ff1cebd24770c8bb93f45c37ba"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read-restart-enabled-display.png": {
+      "size": 222974,
+      "sha256": "0fabf476461766e32b1d0e610680d5b15fadee68e7b35708029c60dba464b0cf"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read-restore-initial-off-display.png": {
+      "size": 411735,
+      "sha256": "325b5af5e0206b7953df642d3877b596fb3ae8b6e98fb090c784fb14f4c697e2"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read-restore-initial-off.png": {
+      "size": 200550,
+      "sha256": "6717f0557e69b9c3c2964fabdeda937cfddfd87b2595f5bc9e31d436291b7212"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read-restored-enabled-display.png": {
+      "size": 411847,
+      "sha256": "9532a83673ab2a6679cbfc3926c4dba3d128fecc97519a0ef17c6d221c6a69b8"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read-restored-enabled.png": {
+      "size": 201266,
+      "sha256": "07a6213426b84f5d0b0aef0d42a4c4584cf5a90324fe78c25c9be1f2a1fb1628"
+    },
+    "mouse64-native/retained/mouse-639-adblock-read.log": {
+      "size": 2333,
+      "sha256": "f55a2e0a6ec6117b5cf58a195bbd7b81d1450a16ebdbf55a55e1d904cb8798b9"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-default-off-display.png": {
+      "size": 222988,
+      "sha256": "bbf73a8e16bd62c6997f3188d5e983996dfa228e7082b79eaed9d0748371d30c"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-default-off.png": {
+      "size": 29416,
+      "sha256": "d21b870f9ac8a3a50adffedb26431beac0ea8eaf72a281f99d4e0196aad86ad3"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-disable-again-display.png": {
+      "size": 410881,
+      "sha256": "88ac72e76f56dbe840e4d1727a5c9a2e8030e7ebdd2948738c0d738a52467243"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-disable-again.png": {
+      "size": 199856,
+      "sha256": "580be865c9d7d0e9238185059f14b25792ed72e28b6bb18e4c3c05d87be98328"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-disabled-again-display.png": {
+      "size": 222702,
+      "sha256": "7d9df31ce759e7dac860ded8e298e7851eee1dabe104478d9ae2fd06a1b5e56e"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-disabled-again.png": {
+      "size": 28994,
+      "sha256": "9d90c47882f61d23806e13efef3d08947d9576f11272bd716b6da030c913cb32"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enable-dark-display.png": {
+      "size": 410792,
+      "sha256": "cddcf532c02cf30f328fed1b205c5c2c222522571c71a205cdd0139e3ac818ba"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enable-dark.png": {
+      "size": 196770,
+      "sha256": "c23d4440978165503ab8bf57f54dc5c2a8f61b9a18e2a2bc0c177a5d792c4b0b"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-first-display.png": {
+      "size": 226076,
+      "sha256": "69d6784b98cd227c5e5c202f4a7821eecb095374e7f151f98df5c944aa0e73f0"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-first.png": {
+      "size": 32517,
+      "sha256": "a728fb2b2ef0c5f9dbc667d6eeedfd75b25be76a6bf09d76bea53caa24032613"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-light-display.png": {
+      "size": 411657,
+      "sha256": "521a39db5930c5c153304958683fb06fc5054b1cd505902feadba66fcce50082"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-light.png": {
+      "size": 201249,
+      "sha256": "96b26bea36d51f437f7adb87679a0dc9f4ef8e835430d976f29c5a74a5ec7bb4"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-other-desktop-display.png": {
+      "size": 223065,
+      "sha256": "dedb8afce2c99319ab5d1687b8a35392404a3cfb6ebdce80893c7215f1df9fa0"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-other-desktop.png": {
+      "size": 29460,
+      "sha256": "d9519b2d5169d0ad46c63fc7deabe63f408e5552883ad7fec0c4972d31c7c249"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-private-display.png": {
+      "size": 227094,
+      "sha256": "5ad68d0407b25266d4e87c7c6b115b25c044df19a737322c954961b7627a13da"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-private.png": {
+      "size": 33140,
+      "sha256": "4d90b8ac274130dd01dd19fe0ea93de2ac30972fb436481c2c981be0b679d206"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-second-tab-display.png": {
+      "size": 222929,
+      "sha256": "53c31e80b7a5660583420dd833ff21ac0b1e10a41e0629da21130a7cedca2b29"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-enabled-second-tab.png": {
+      "size": 29335,
+      "sha256": "2baaabdc4b4f297b5bad9f0e6f6e68e821468c7e0212b77ab6fa590e9b1bdb8d"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-initial-off-display.png": {
+      "size": 411923,
+      "sha256": "4000af1110079ed5b2dc83d7022132ae58795acfd74cad9dc904dacf676680e3"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-initial-off.png": {
+      "size": 201395,
+      "sha256": "04de31190a3a8a4f98f53e8a6f5aa067a44bec6677ce08c01ec9b9a7bef1e26a"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-persist-enabled-display.png": {
+      "size": 410938,
+      "sha256": "216d3500b6dcbbd3f00d2d881c552339a32c1e3abae14d81ae88d65c3b51a435"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-persist-enabled.png": {
+      "size": 200145,
+      "sha256": "20f83c808085f4454fe69a0ba8772d300d72da1f56c9bf6e146ca6e88896054f"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-private-enabled-display.png": {
+      "size": 417912,
+      "sha256": "28c1245a613d1c0c76a2163e6db9d582372c9b7fa25fa61c3d7c85208b4e82da"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write-private-enabled.png": {
+      "size": 207177,
+      "sha256": "b0a4aa0dc86d838a95dee4154b51df9ff7a8437ab965dcc7f70a074c0743f034"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write.json": {
+      "size": 175440,
+      "sha256": "6cf87dd695a0c5b48b00ae67a29665fd99e1b25cf58345995dbece9a6e069a90"
+    },
+    "mouse64-native/retained/mouse-639-adblock-write.log": {
+      "size": 9033,
+      "sha256": "0a8b5ae4f528b1e529c0048a1852fde0650e59bb5eeb1a71443d73f706c6ff7a"
+    },
+    "mouse64-native/retained/mouse-639-adblock.json": {
+      "size": 225153,
+      "sha256": "91169d74e6740243c5c5cbc634d64be94bcf3b25dc859c9f4240a7f9b316d98d"
+    },
+    "mouse64-native/retained/mouse-640-settings-acceptance.json": {
+      "size": 3262,
+      "sha256": "139fc52308b23a4f8cd10eceeaafa051709a49ee1ad3881c1a9ffc6c18d7cf87"
+    },
+    "mouse64-native/retained/mouse-641-adblock-cache-easylist.json": {
+      "size": 2270,
+      "sha256": "11bc2f1645756e94eaaca264be431ca0139eb675b0eef1b38f4f0eb2b946da8b"
+    },
+    "mouse64-native/retained/mouse-641-adblock-cache.json": {
+      "size": 1239,
+      "sha256": "e956fcdbfe4be2cb216fa9146d929f355b17f467a526991614062034cc1c5f0b"
+    },
+    "mouse64-native/retained/mouse-641-adblock-cache-ruadlist.json": {
+      "size": 2270,
+      "sha256": "9e3ddd62b27a417ac9d0ce23a3c1dd0b662a3b0e7946c67c0b3d72dd14bfa840"
+    },
+    "mouse64-native/retained/mouse-641-http-read.json": {
+      "size": 6678,
+      "sha256": "3652918d9313ae14267daa6eb76c5022ad43f8518b6374e1eabbe06eaa91f9ef"
+    },
+    "mouse64-native/retained/mouse-641-http-write.json": {
+      "size": 30486,
+      "sha256": "b33ba1f878460354a7656ff2e9e2895669de57fbf1e695f1608f488ed93f933e"
+    },
+    "mouse64-native/retained/mouse-641-read-restored-display.png": {
+      "size": 245213,
+      "sha256": "d64cff5d2fb7d08b4d97f1330b5270d105037b959c79363db38c8f5a8ee7595f"
+    },
+    "mouse64-native/retained/mouse-641-read-restored.png": {
+      "size": 50072,
+      "sha256": "1b81fb2b39fecccb98d1051e684281291e1778ff628e6b5f967ee0111fd3df72"
+    },
+    "mouse64-native/retained/mouse-641-workspace-acceptance.json": {
+      "size": 17083,
+      "sha256": "ad27efe66bca17f0e91df3739d52409bd0ff8ffbfe0778b1e68468b508ec5813"
+    },
+    "mouse64-native/retained/mouse-641-workspace-processes.json": {
+      "size": 1564,
+      "sha256": "20e8035addb6116773094fba2ba91f60d86d2c0c5347705aa48f768be8b72dea"
+    },
+    "mouse64-native/retained/mouse-641-workspace-read.log": {
+      "size": 1917,
+      "sha256": "d69075463a4121ef349de078cb8b1419c8d57859c2ec1e99306e0fd13418ccfc"
+    },
+    "mouse64-native/retained/mouse-641-workspace-write.json": {
+      "size": 759704,
+      "sha256": "51fc498618e2c4b1992017c4ce62c4957e07bd21f1d28dd14ae87a98d477bde4"
+    },
+    "mouse64-native/retained/mouse-641-workspace-write.log": {
+      "size": 28338,
+      "sha256": "edcb8c69d4bc1e8a4a2a82f7f174e00a1a2545675d5debb208511db5f1f4d274"
+    },
+    "mouse64-native/retained/mouse-641-workspace.json": {
+      "size": 767039,
+      "sha256": "8648cfe23928dde8d3f475b643f9fddbae5d5fb1b544b17e43579570eba78380"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-blocked-display.png": {
+      "size": 239896,
+      "sha256": "68f700ea02c088a61418926e218c444ce617306a16a98b70d3bfd66f78675f55"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-blocked.png": {
+      "size": 45679,
+      "sha256": "e34eae314b509096b1044ed0666da35ef9be022929879c01e05b3f59632e6f7e"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-context-enabled-display.png": {
+      "size": 239876,
+      "sha256": "481c9ec91f32febd489a980cb541a0eb94231276b2c36aca966ccd26aab4223c"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-context-enabled.png": {
+      "size": 45662,
+      "sha256": "3e66e48573de9fcfa1422cff5b8f354362ac31205f4ff285210e113163aaf748"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-context-excluded-display.png": {
+      "size": 240083,
+      "sha256": "03ee5a782cc10ab6a463b958817a6132e3d285fff83f27459d402f4ad5df4eb3"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-context-excluded.png": {
+      "size": 45870,
+      "sha256": "abf048544b505064ef29a6c46a97168a6af1bc1d56f1840be6000d9f4adcf1b2"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-host-isolation-display.png": {
+      "size": 239983,
+      "sha256": "6ab140827aeb5342b6b4924727e416920659496015e3b5eb25cca9572ab20467"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-host-isolation.png": {
+      "size": 45776,
+      "sha256": "7a4b3c58bf37e8abe7b20e5a303ff87b04c38a9ff048e5abcf718de352afccba"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-settings-display.png": {
+      "size": 425607,
+      "sha256": "d725811a0d10774d337175ac825d452229d89cfb503745350724828de76d6cff"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-settings-excluded-display.png": {
+      "size": 239901,
+      "sha256": "85d5bc167a1aa871b36d28805b3aa61047e5a46a12c1cd69a9a1fb3bad616779"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-settings-excluded.png": {
+      "size": 45690,
+      "sha256": "1539265f88af07ef971dbbc492cd436654eabc2db717166cbc78ff1e0c24e20b"
+    },
+    "mouse64-native/retained/mouse-641-write-adblock-settings.png": {
+      "size": 213389,
+      "sha256": "d7dd3a6f20d99193d1ad07899809ca1d1b94f3868c5ec312f97a4b3d0802f888"
+    },
+    "mouse64-native/retained/mouse-641-write-blank-drag-moved-display.png": {
+      "size": 229964,
+      "sha256": "2767dee0d7ac639555bd08ebd6e99a2a57819a24872110f6893ed13bc4361be4"
+    },
+    "mouse64-native/retained/mouse-641-write-blank-drag-moved.png": {
+      "size": 35995,
+      "sha256": "f430d8cb7a649ddf973790746ab72e5c2f8f1774e62f0b5f4c4bff6294ce6100"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-blank-link-display.png": {
+      "size": 229552,
+      "sha256": "96c2355db9239c3e004f24d968bce9bcd2806b213f58705333f7ebee2944230b"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-blank-link.png": {
+      "size": 35756,
+      "sha256": "068a11fe08cccd48b0a67e99f54618e1ca428427ffbaa96c8531626fda0d6fab"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-link-display.png": {
+      "size": 229515,
+      "sha256": "7225c076fd1aa77639f572355883d371cc8e41304dbd246819bd71cc452fda3b"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-link.png": {
+      "size": 35732,
+      "sha256": "19585820e2df719f1405eed717a576eb71e9c7b87c9a8efab6ac5ed691ecae0b"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-new-tab.png": {
+      "size": 567827,
+      "sha256": "3b9e038aff294ad23e8b1f56c03d9114f45775b33a8bab50bdd5b4ce9ba8892b"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-new-tab-display.png": {
+      "size": 782542,
+      "sha256": "5c0fe7424c837958023c521b992502b147ec82b0a03807143923f564a069e302"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-top-tab-display.png": {
+      "size": 227319,
+      "sha256": "8f8b4f3bf73108f44d3f81a43448f21ae82ca708376dcc16a54af796390dce88"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-window-open-display.png": {
+      "size": 229542,
+      "sha256": "4a3b9b473628f17e6f2013ef3f3731255557173d4d490acb1c907fc6c37c7f2e"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-top-tab.png": {
+      "size": 33426,
+      "sha256": "6848dbf64eac94e5876961a9fcb7584907b32704866aa98df4f52bdcc43bdb14"
+    },
+    "mouse64-native/retained/mouse-641-write-classic-window-open.png": {
+      "size": 35745,
+      "sha256": "3d0c5a3555f5fbdc0482d7dfa9d141e14ef144147949eed6dfa011b27287c506"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-dark-before-display.png": {
+      "size": 249019,
+      "sha256": "bdf614991ad70f1b63bdba9cf420a4accb6997285691b962bdcda131f15f0e8b"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-dark-before.png": {
+      "size": 54548,
+      "sha256": "cee55cdc31b1ec766f5124ca7e54e65beb1feff4ee08af841f14264b4a170760"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-dark-resized.png": {
+      "size": 54686,
+      "sha256": "4d712d8654a4a0ab50f2d65bc47486d6bff132e86d8d9b91e63b78549fd382a2"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-dark-resized-display.png": {
+      "size": 275926,
+      "sha256": "71efdd7093a1c123f6b51b5b1e42b8e5c27b88a9935fd26e54c9f37c943f847e"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-light-before-display.png": {
+      "size": 245173,
+      "sha256": "2583d93d920a643ef0f365331b622e41c4db478a174f8df37d543c01dfa86108"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-light-before.png": {
+      "size": 50056,
+      "sha256": "61cbc0413c19417e478960a60d23446c5470e4b2c58e95d776c6b40dcfa2810a"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-light-resized-display.png": {
+      "size": 272610,
+      "sha256": "b8e6743508e25c7e3e62346d0cc0d25980428ccec09b52af6ff60c6ae8b9f02d"
+    },
+    "mouse64-native/retained/mouse-641-write-corners-light-resized.png": {
+      "size": 50241,
+      "sha256": "d782452ebd5326ebb614d1d496e8a6931d9f5c16662f5573d0ee99a100b48c07"
+    },
+    "mouse64-native/retained/mouse-641-write-desk-edge-dropped-display.png": {
+      "size": 224350,
+      "sha256": "44ec75dd3c0fb4c957ff4649f860945a8f1980618ce5ce86ea0528b11109c31a"
+    },
+    "mouse64-native/retained/mouse-641-write-desk-edge-dropped.png": {
+      "size": 30600,
+      "sha256": "d6a563c283d3e295cc2c168282025e5395fad61e4b4656c9613192f337027df1"
+    },
+    "mouse64-native/retained/mouse-641-write-desk-edge-held-display.png": {
+      "size": 802619,
+      "sha256": "0763795c496e86fc89fb2215216d7fbfa116e9b5fc7ca674917c059131b9d6d8"
+    },
+    "mouse64-native/retained/mouse-641-write-desk-edge-held.png": {
+      "size": 585028,
+      "sha256": "14877e15d65ae64b43cedd8472b606fdda9e9b158551044aebede99d10611552"
+    },
+    "mouse64-native/retained/mouse-641-write-empty-pane-display.png": {
+      "size": 415742,
+      "sha256": "7848c83d9313a04e557c3d32ca0b7a55348c90e93877eedc89def07d89982be8"
+    },
+    "mouse64-native/retained/mouse-641-write-empty-pane.png": {
+      "size": 219746,
+      "sha256": "4c52e2b29db82060f2571087199cdcdde5bfbb07bd6eda007b6134d91bf8bf24"
+    },
+    "mouse64-native/retained/mouse-641-write-header-resized-dark-display.png": {
+      "size": 250174,
+      "sha256": "e7cab4f40cd3824f5a081edece5c546596e0d7af14b42d6bdcb1d41ca68449f1"
+    },
+    "mouse64-native/retained/mouse-641-write-header-resized-dark.png": {
+      "size": 54184,
+      "sha256": "4db3a4236d51c082a798c26673eeba450eb178b72b038ddf859fbbff05a3899f"
+    },
+    "mouse64-native/retained/mouse-641-write-header-resized-light-display.png": {
+      "size": 246762,
+      "sha256": "7ec9ff74641ddf062fecae31cfddbd50e7592a40809a846e5abfa9a1f1a402e3"
+    },
+    "mouse64-native/retained/mouse-641-write-header-tiny-dark-display.png": {
+      "size": 249920,
+      "sha256": "06d622db3dcef3ed5dfc53a8cca0b1b03d430d5462c185859b9eaf4b69267641"
+    },
+    "mouse64-native/retained/mouse-641-write-header-resized-light.png": {
+      "size": 50423,
+      "sha256": "590ca695308e7d94d9c55564df3caa4301c039174d0f403ad86e9983be6c2d78"
+    },
+    "mouse64-native/retained/mouse-641-write-header-tiny-dark.png": {
+      "size": 53697,
+      "sha256": "2ebd0ac53e17d75fefc8697de61d287567596742bf0d419dab4d9af7df8a4ac6"
+    },
+    "mouse64-native/retained/mouse-641-write-header-tiny-light-display.png": {
+      "size": 246396,
+      "sha256": "9c4ecf90bfb63b44d3ad35294144149ea38e26905c6930a8574e8f1663ee10a5"
+    },
+    "mouse64-native/retained/mouse-641-write-header-tiny-light.png": {
+      "size": 49959,
+      "sha256": "ca11b3a541aceb735fba8c5e29cc6ec1e67607b39d1d0179c6cec81d59cb5228"
+    },
+    "mouse64-native/retained/mouse-641-write-insert-gap-held-display.png": {
+      "size": 472354,
+      "sha256": "b55ea35cb3bcbf869a62b44b7e0f1d338907005edeb00db0dce232f3ec5f977f"
+    },
+    "mouse64-native/retained/mouse-641-write-insert-gap-held.png": {
+      "size": 264713,
+      "sha256": "a6da231a7073ae43e7cbebc8692f9077523f9eeb3d7b6cd635e84271c9f48348"
+    },
+    "mouse64-native/retained/mouse-641-write-inserted-pane-display.png": {
+      "size": 239655,
+      "sha256": "38619d9cbe4bc5a3666ef9856ac5c53735d31168447d223dcf51aca554bd0a25"
+    },
+    "mouse64-native/retained/mouse-641-write-library-bookmarks-dark-display.png": {
+      "size": 316975,
+      "sha256": "41572a5fc9f1f16ed9193cc30ffaa90a2ba00e012206ad7296d7e94a3335639d"
+    },
+    "mouse64-native/retained/mouse-641-write-inserted-pane.png": {
+      "size": 45276,
+      "sha256": "4b604f4ec6e17484f9e09a5468f2d97616a675e6b7e8dc618e0bff7185efe3b3"
+    },
+    "mouse64-native/retained/mouse-641-write-library-bookmarks-dark.png": {
+      "size": 119842,
+      "sha256": "99868e5ae4246024fb26b292f123a5357574063dbb9a0869cefcd7363861cc19"
+    },
+    "mouse64-native/retained/mouse-641-write-library-bookmarks-light-display.png": {
+      "size": 292334,
+      "sha256": "d2fde5a99576a8340cd1c17fa233711d93302bafe837bd99d1b8517ee5e3a743"
+    },
+    "mouse64-native/retained/mouse-641-write-library-bookmarks-light.png": {
+      "size": 95416,
+      "sha256": "83a25c247050f73c1fa66cf8b04376598c4719bc88b227c08c3981f42a7868b5"
+    },
+    "mouse64-native/retained/mouse-641-write-library-downloads-dark.png": {
+      "size": 120401,
+      "sha256": "b786e4eb61d3ff030e5972cefa882e860ee0419e03d199949bae5142c7f95378"
+    },
+    "mouse64-native/retained/mouse-641-write-library-downloads-dark-display.png": {
+      "size": 317384,
+      "sha256": "745ea2c5f14af00ea01cbd37de55c0562fac2e2d41e5554abedfe60e963596fb"
+    },
+    "mouse64-native/retained/mouse-641-write-library-downloads-light-display.png": {
+      "size": 292596,
+      "sha256": "9572ff7692c66859274dda8f505eebdabec01fe839736a45b474ee77590d8334"
+    },
+    "mouse64-native/retained/mouse-641-write-library-downloads-light.png": {
+      "size": 95801,
+      "sha256": "f2f30cb45047d7f24ad565b54c73850cf324fcb0b3a6694bd57c3469210b3663"
+    },
+    "mouse64-native/retained/mouse-641-write-library-history-dark-display.png": {
+      "size": 369710,
+      "sha256": "8230283bae68c1ce528156ee55254adb60acff09dce8ff398490fe9880e2c998"
+    },
+    "mouse64-native/retained/mouse-641-write-library-history-dark.png": {
+      "size": 169447,
+      "sha256": "b5c3721847a3d049f745ee91da297a18325e881df6ae2b740d1976f26296ce14"
+    },
+    "mouse64-native/retained/mouse-641-write-library-history-light.png": {
+      "size": 143418,
+      "sha256": "34b1f014ab5ab0eedb3391a883dff40fac87880503de5cd3e63e499d3737f563"
+    },
+    "mouse64-native/retained/mouse-641-write-library-history-light-display.png": {
+      "size": 343428,
+      "sha256": "fbc9a7edd0daefa996f5f4216ac2bb2cbac4d7e29ed35675b9bcaad17a91234d"
+    },
+    "mouse64-native/retained/mouse-641-write-same-site-section-display.png": {
+      "size": 248747,
+      "sha256": "16676b4bfc8718cd574c0353bf1a2d99e344aa677c9aecda32053952386bfe1b"
+    },
+    "mouse64-native/retained/mouse-641-write-same-site-section.png": {
+      "size": 54375,
+      "sha256": "ee2a6e70b82ac8e8ca624e79f5077661a99dfdd5cb1fbdcfa2adca64d4e83cb6"
+    },
+    "mouse64-native/retained/mouse-641-write-surfaces-dark-display.png": {
+      "size": 409695,
+      "sha256": "29993a279bd92364e5b1130782f9e7b15f5c26e23675b1309b06c14809672c26"
+    },
+    "mouse64-native/retained/mouse-641-write-surfaces-dark.png": {
+      "size": 198669,
+      "sha256": "71b901730e588af9902e095b302572c6ef8b4fea77023ca81b109896de3649a9"
+    },
+    "mouse64-native/retained/mouse-641-write-surfaces-light-display.png": {
+      "size": 406165,
+      "sha256": "cbd363d81e1912bac9131162276b64ed87ebfa115becb8e692f14cf9a7574306"
+    },
+    "mouse64-native/retained/mouse-641-write-surfaces-light.png": {
+      "size": 195724,
+      "sha256": "ee5b739107a54e2f19e0674b0815cc3aff07f7c072977cd42d886e422a489208"
+    },
+    "mouse64-native/retained/mouse-642-controls-processes.json": {
+      "size": 1465,
+      "sha256": "4402ce918ed89a695ac07a1a54471f9801b13f78b51816177cc72d4cf72de75f"
+    },
+    "mouse64-native/retained/mouse-642-controls-acceptance.json": {
+      "size": 4276,
+      "sha256": "6cf609d107dc2acdc5c3c7e535885421877537871cc8a8d30a3748bc981695e0"
+    },
+    "mouse64-native/retained/mouse-642-controls-read.log": {
+      "size": 3022,
+      "sha256": "e07cb54f68496b56185ae571ed8621a7ecb67121537f653b38c757609667e4e0"
+    },
+    "mouse64-native/retained/mouse-642-controls-write.json": {
+      "size": 95660,
+      "sha256": "bccb545aa3691f746aea474dfd3342fd047722fd278cd4c8f0b4d96c6ce172ee"
+    },
+    "mouse64-native/retained/mouse-642-controls-write.log": {
+      "size": 2831,
+      "sha256": "68fbdfa7c7952adce25d582e317f6ef95bfbebcc08360053106609d80e4f805f"
+    },
+    "mouse64-native/retained/mouse-642-controls.json": {
+      "size": 112566,
+      "sha256": "bbfcc27b3a59b790f6d6676782cab086fe317ae116f52f3905ffb3db901c731a"
+    },
+    "mouse64-native/retained/mouse-642-correction-offer-display.png": {
+      "size": 239616,
+      "sha256": "f0a4662a65f1e6d9aeca3d4dacaa6c635cb2f450b727518a69a8eaccbf0065e9"
+    },
+    "mouse64-native/retained/mouse-642-correction-offer-shell-reference.png": {
+      "size": 38009,
+      "sha256": "fcfa47d79c7438ec1b08e13a38e058300e4430dde1e2b27eb2a863dbe7d417bb"
+    },
+    "mouse64-native/retained/mouse-642-correction-offer.png": {
+      "size": 42799,
+      "sha256": "c45f28151f8308b647019fc28de02deda9505e93bf111f3163f2692baf776fa4"
+    },
+    "mouse64-native/retained/mouse-642-restored-tones-display.png": {
+      "size": 257221,
+      "sha256": "fdc3b27ce443dbbb03f7428b599864f6d0e21eace703f0eae854ec9026c69e5f"
+    },
+    "mouse64-native/retained/mouse-642-restored-tones-shell-reference.png": {
+      "size": 61183,
+      "sha256": "7c84afa1446b3efa11c6e239f21913af4b4f1a09c42a391306351596b6ea07ef"
+    },
+    "mouse64-native/retained/mouse-642-restored-tones.png": {
+      "size": 61164,
+      "sha256": "96620dbbbb86f114ffaa20b13e6899787314615a96c92b35f2ebe6f2e8fa4bd5"
+    },
+    "mouse64-native/retained/mouse-642-settings-locale-inset-display.png": {
+      "size": 372339,
+      "sha256": "4e11809d475d19dbe773545c5f7fedda36200dbc40fe26379aa81237e776bc0b"
+    },
+    "mouse64-native/retained/mouse-642-settings-locale-inset-shell-reference.png": {
+      "size": 176980,
+      "sha256": "b623318ac8ef7435134bda723f5b599e0efa4e0ceb13acccb8ca849abb6adf0f"
+    },
+    "mouse64-native/retained/mouse-642-settings-locale-inset.png": {
+      "size": 161914,
+      "sha256": "216bff02b835df2f8e5c27abece52a06f5ac51930f62ddaf03d51fa0863b4a8c"
+    },
+    "mouse64-native/retained/mouse-642-tones-dark-display.png": {
+      "size": 257681,
+      "sha256": "666f1f4f10baee08b76d7dff6cf92972c8b5622049318c2a767204bb07d10d56"
+    },
+    "mouse64-native/retained/mouse-642-tones-dark-shell-reference.png": {
+      "size": 62161,
+      "sha256": "28e66b5aaa133b75e9bb188fe4a4bb94422af5372b55a39daca1e5d7c3323f7c"
+    },
+    "mouse64-native/retained/mouse-642-tones-dark.png": {
+      "size": 61289,
+      "sha256": "147978c7741b977b35c2fd072ddb7774f762f1ec529e2cfb5a423d3005692e86"
+    },
+    "mouse64-native/retained/mouse-642-tones-light-display.png": {
+      "size": 250953,
+      "sha256": "237a73c27ac43088b84da880415b5789483dcc45980cb5105b71566b35c13bf5"
+    },
+    "mouse64-native/retained/mouse-642-tones-light-shell-reference.png": {
+      "size": 53986,
+      "sha256": "9642b710677f93cb11dd806359839d2afcdb02f0fc7c9286dc7f2eb19cf9476f"
+    },
+    "mouse64-native/retained/mouse-642-tones-light.png": {
+      "size": 54010,
+      "sha256": "5c4052d92655938b6dcae8c6c072f2b0f590a4d99a75580457e529939d4496e5"
+    },
+    "mouse64-native/retained/mouse-656-display-prepare.log": {
+      "size": 36,
+      "sha256": "2994caba9c7cfaf04bb8a509fad752397a4d8c0b5ef0d13c63e0428ad5c3c6fc"
+    },
+    "mouse64-native/retained/mouse-656-display-verify.log": {
+      "size": 44,
+      "sha256": "99181eb588660d32f4f31cf4ea0d5cc3901e94a378cd3bdadb508b1fd40cd185"
+    },
+    "mouse64-native/retained/mouse-656-display.json": {
+      "size": 6843,
+      "sha256": "2e0c9f6c6376f49650e22eef8d7ec79dbda66c5a9895a7083285dea7ce609a9a"
+    },
+    "mouse64-native/retained/mouse-windows-645-flash.png": {
+      "size": 507855,
+      "sha256": "7234c81500df1b5cd1da110cf60b2c632ab9eba6f2dac1552f365d97a4931c95"
+    },
+    "mouse64-native/retained/mouse-windows-failure-display.png": {
+      "size": 141983,
+      "sha256": "f703cd7033041ff29c761e44729cf1dd6bea0264f68d563a645fd099606907e5"
+    },
+    "mouse64-native/retained/mouse-windows-failure.png": {
+      "size": 25217,
+      "sha256": "dc0e8ae65e36122a38acf2fbe776c1f02a21283b447534d8e2afa9ec68c9eec6"
+    },
+    "mouse64-native/retained/mouse-windows-install.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/retained/mouse-windows-global-capture.png": {
+      "size": 180045,
+      "sha256": "98069f9cb5603d89eb19bcab336a4e8a3c790f5f2276dcb9b77762bb9d2b067f"
+    },
+    "mouse64-native/retained/mouse-windows-smoke-write.json": {
+      "size": 39925,
+      "sha256": "e2a5626455c0d2239a3d18e4e7ad342940310b4685165d577ac63ebff90b4ccc"
+    },
+    "mouse64-native/retained/mouse-windows-smoke-write.log": {
+      "size": 63782,
+      "sha256": "cab11ab96d9ac097079c37d7fb6d1014236cd0338c9c6a37123fd9703510138e"
+    },
+    "mouse64-native/retained/mouse-windows-verification.json": {
+      "size": 19113,
+      "sha256": "1495fdec63c09ba4c18ca7b5c8c96265091b63ce4bc53511de260580fa81dd92"
+    },
+    "mouse64-native/retained-windows.log": {
+      "size": 221358,
+      "sha256": "bb674b343ddb17710984c06131a10559d6cb8696243fc287adf54c239dc8ff66"
+    },
+    "mouse64-native/summary.json": {
+      "size": 393477,
+      "sha256": "452d6639d6fd18f5dd625b5b5f124f61947134406151e48336f3d720156831ce"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-available.png": {
+      "size": 112277,
+      "sha256": "957314422b32c2de6018ace4d02660f6960ed872c5b17086db32941d84edcce9"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-native-app.log": {
+      "size": 1818,
+      "sha256": "0719e6b653cf4716f9dc22706f0fbca1b6e391deb7275a9e38c240b9b2b3982c"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-native-ready.log": {
+      "size": 6,
+      "sha256": "d4ad6e1ee005507fd2ec0dd11a5ff0864efe6a69daae68dea9a3caf3dc61c64f"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-native-startup-quit.log": {
+      "size": 585,
+      "sha256": "f81c25321653c1d5726d767dc31b00fe7f8b624fe8f87f281d709fc6e0f04079"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-native-startup-ready.log": {
+      "size": 458,
+      "sha256": "4f73cc1a2b8c8d4d3f3607c7ac9b4fb481acc59bf6d9d6700dedb13f8aa299b0"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-native.json": {
+      "size": 15232,
+      "sha256": "acebe66da20d9a4dcb42d1a945f4669ac49ebf100bf099c8026a207f86c10fa5"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-native.log": {
+      "size": 36,
+      "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-old-install.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read-app.log": {
+      "size": 1320,
+      "sha256": "7f85bad9ce254dd45893eac34501500ebf0cc1733c774594b813464c85cfe8d5"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read.json": {
+      "size": 1676,
+      "sha256": "d124a539825fe3ae2692e24b7ad7240af2f1f8c86a5bf6fc781090372ba00f11"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-read.log": {
+      "size": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write-app.log": {
+      "size": 1303,
+      "sha256": "24ac1378ab4a604763941d7ae937bc1b638fa4338e2feca2027658dc4e7df8da"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write.json": {
+      "size": 1518,
+      "sha256": "f8245380418042caefe6d4440e043827acfd44e3c45de75efce4641d5e0508d7"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-profile-write.log": {
+      "size": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button-ready.png": {
+      "size": 127817,
+      "sha256": "3baad2b428c95b5c00555cfc80f1cb62d476e15d841276a215afc4e5ca46f8ae"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-update-button.json": {
+      "size": 24382,
+      "sha256": "a961f5f229202446ed3809d0cb997b3203912fd570a16351fc7c74572afdc484"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-avatar-startup-2428.json": {
+      "size": 5635,
+      "sha256": "e421fe62cdbd2a86de334dc0399a0dca8d0252c6d51a47876215f17a8500f381"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-new-install.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-old-install.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-read-app.log": {
+      "size": 1356,
+      "sha256": "249d074a861378f91d90e43a9ce4c11600fa8d4f3342cba38b9ad1383d970e1f"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-read.json": {
+      "size": 1848,
+      "sha256": "d972b814549206c824db61c7c3ac4bb730d7134efded0d3bd9a618fd895321b1"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-read.log": {
+      "size": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-write-app.log": {
+      "size": 1303,
+      "sha256": "fcfff329d1d383ad033f4f19ddea8fdd4b3907c01131585e569581099d3a530d"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-write.json": {
+      "size": 1504,
+      "sha256": "e7df9de9d463ea7932f0823c36bb114a6375be793ac31bdb820fd8eeba46c723"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade-write.log": {
+      "size": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    "mouse64-native/upgrades/windows56/mouse-637-upgrade.json": {
+      "size": 6757,
+      "sha256": "ebfb63107444baffda92a06d76ab70bd70638f41759686e41d1cf9a33f9843e7"
+    },
+    "mouse64-native/upgrades/windows56/upgrade-acceptance.json": {
+      "size": 4127,
+      "sha256": "5b0e83a8f22343a196cdab243da8094224de937c6e8269d7ced782daba43c605"
+    },
+    "native-build.log": {
+      "size": 5456,
+      "sha256": "9173cf4ee7c1addca5b99dd517ba4f889b422d66713a53f3c9828beffcf1bed3"
+    },
+    "native-components.log": {
+      "size": 5363,
+      "sha256": "2d94ba654bb18749e3b1bdccd2afc5ee1353a03bed96a5b9f8b7a8f058959d88"
+    },
+    "native-toolchain.log": {
+      "size": 27,
+      "sha256": "c9b226057eb044a216cbf2f4367914fb1b61f0c7fb3cd0f6755fee17c2aef4db"
+    },
+    "retained-contracts.log": {
+      "size": 83538,
+      "sha256": "7d1cdbacaef9634ad8c0581ecf79bc8b9218fbe9716184e7b862b977fb4bc096"
+    }
+  },
+  "selected": {
+    "mouse64-native/retained/mouse-630-feedback-evidence.json": {
+      "size": 38229,
+      "sha256": "a6671257d78acfe393ec78cadedfc5a5388d7e5e5d6bb8844a7ee38ed2cfdddd"
+    },
+    "mouse64-native/retained/mouse-631-feedback638-read-geometry.json": {
+      "size": 664,
+      "sha256": "269574ce2451b1cc3c99476be145ed2992518e1ea3979220bf811e3835dd7f41"
+    },
+    "mouse64-native/retained/mouse-631-feedback638-write-geometry.json": {
+      "size": 665,
+      "sha256": "f3a6912a8afa51da3a10c164a2aca5afb34c7a35a48a5cd9a900a3aaa25eadf3"
+    },
+    "mouse64-native/retained/mouse-631-upgrade/mouse-630-nora-restart-diagnostics.json": {
+      "size": 29063,
+      "sha256": "90c97d12d26febd7259079b182ab5e500372415247d4370d11555ede180eb7f5"
+    },
+    "mouse64-native/retained/mouse-633-owner-feedback.json": {
+      "size": 176054,
+      "sha256": "4f6f00de4dfda30a4148a84aa0590f18ab9c48b9b283ff16992e29271202adbb"
+    },
+    "mouse64-native/retained/mouse-633-owner-feedback.log": {
+      "size": 13715,
+      "sha256": "a8e172556329ef8980504364cae0385533fe7ca6b5274bfb43374aa6f039d0be"
+    },
+    "mouse64-native/retained/mouse-636-owner-feedback.json": {
+      "size": 1483083,
+      "sha256": "0b18d6fbc62207ed614a5ab5c1d58a742c9e3871e1f210d397ee8d979ec9c7f7"
+    },
+    "mouse64-native/retained/mouse-636-owner-feedback.log": {
+      "size": 7100,
+      "sha256": "400ecabc41f0e9873b998ae30c8f7b52d78d07d71c2481dd2cd46c029a480eb6"
+    },
+    "mouse64-native/retained/mouse-636-retained-owner-feedback.json": {
+      "size": 1304024,
+      "sha256": "68927414a620e8b668426b0661783ff0f3217e67fe384ce985ccfe6181c96d21"
+    },
+    "mouse64-native/retained/mouse-636-retained-owner-feedback.log": {
+      "size": 3862,
+      "sha256": "7ed43b7beed9f2fd5b317c66faddac496edf240686c3dcce631cdbe0d221ec2d"
+    },
+    "mouse64-native/retained/mouse-638-feedback-processes.json": {
+      "size": 1376,
+      "sha256": "b317751f563cf80e2cacf8e5a6dbc8d480672e9c907add3c710e39085096f9a9"
+    },
+    "mouse64-native/retained/mouse-638-feedback-read.log": {
+      "size": 3546,
+      "sha256": "a88e733ecd08b95dc1b07c35a2ccbc433c5ed20467c21b7f8b82f0ecd409c700"
+    },
+    "mouse64-native/retained/mouse-638-feedback-write.json": {
+      "size": 771020,
+      "sha256": "39eb641a91fa22ebcb102861f81ac9d8e0f94080e03e2af6a5ff8419fd700b98"
+    },
+    "mouse64-native/retained/mouse-638-feedback-write.log": {
+      "size": 5987,
+      "sha256": "52303657ee0a38aeff73aa8d06dc5ddf60a81acaaa2d722f41d0188dfb184409"
+    },
+    "mouse64-native/retained/mouse-638-feedback.json": {
+      "size": 816702,
+      "sha256": "807b0e89c07aedb6e2ab18082c3b8bf159ffaca77d902e60cf9a45cf096d24ca"
+    },
+    "mouse64-native/retained/mouse-639-adblock-processes.json": {
+      "size": 1550,
+      "sha256": "f0eef82575f24fea3d6f2c8aa5463820d1b847965bf1379c219aa3d264ac8243"
+    },
+    "mouse64-native/retained/mouse-641-workspace-processes.json": {
+      "size": 1564,
+      "sha256": "20e8035addb6116773094fba2ba91f60d86d2c0c5347705aa48f768be8b72dea"
+    },
+    "mouse64-native/retained/mouse-642-controls-processes.json": {
+      "size": 1465,
+      "sha256": "4402ce918ed89a695ac07a1a54471f9801b13f78b51816177cc72d4cf72de75f"
+    },
+    "mouse64-native/retained/mouse-windows-smoke-write.log": {
+      "size": 63782,
+      "sha256": "cab11ab96d9ac097079c37d7fb6d1014236cd0338c9c6a37123fd9703510138e"
+    }
+  },
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+}

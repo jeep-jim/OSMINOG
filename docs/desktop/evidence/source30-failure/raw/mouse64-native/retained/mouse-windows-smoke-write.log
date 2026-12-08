@@ -1,0 +1,467 @@
+
+MOUSE_660_WELCOME_NATIVE_PASS
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Mouse Browser --trace-warnings ...` to show where the warning was created)
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 closed listeners added to [BaseWindow]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_READY 6.0.64
+MOUSE_660_AVATAR_PROMPT_NATIVE_PASS
+MOUSE_664_WINDOWS_AVATAR_STARTUP_COMPLETE 6112
+MOUSE_WINDOWS_STEP identityFlash645
+MOUSE_WINDOWS_645_IDENTITY_FLASH_NATIVE_PASS
+MOUSE_WINDOWS_STEP nativePages
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_WINDOWS_NATIVE_PAGES_NAVIGATION_PASS
+MOUSE_WINDOWS_STEP fiveDesktops
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_WINDOWS_FIVE_DESKTOPS_IDENTITY_PASS
+MOUSE_WINDOWS_STEP windowControls
+MOUSE_WINDOWS_NATIVE_WINDOW_CONTROLS_PASS
+MOUSE_WINDOWS_STEP shortcuts
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_WINDOWS_CTRL_A_CAPTURE_SHORTCUT_PASS
+MOUSE_WINDOWS_STEP footer632
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_632_WEBSITE_OFFER_NEW_TAB_PASS
+MOUSE_616_ARCH_PLUS_AND_SEPARATE_FOOTER_BOTH_THEMES_PASS
+MOUSE_621_TOP_PLUS_BOTTOM_BURROW_BOTH_THEMES_PASS
+MOUSE_632_FOOTER_LAYOUT_BOTH_THEMES_PASS
+MOUSE_WINDOWS_STEP documents
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:documents': Error: Документ недоступен в этом сеансе
+    at DocumentService.own (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:45:153)
+    at DocumentService.read (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:76:24)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:74)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:update': Error: Обновление доступно в обычном режиме
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private.cjs:85:43
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.draft (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:77:96)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:120)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:documents': Error: Документы открываются только для просмотра
+    at error (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:7:43)
+    at DocumentService.save (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:79:69)
+    at run (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:121:66) {
+  code: 'MOUSE_DOCUMENT_READ_ONLY'
+}
+Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+    at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+    at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+    at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+    at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+    at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+    at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+    at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+Error occurred in handler for 'mouse:documents': Error: Документ недоступен в этом сеансе
+    at DocumentService.own (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:45:153)
+    at DocumentService.read (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:76:24)
+    at DocumentService.handle (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:117:74)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-documents.cjs:39:454
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+MOUSE_632_DOCUMENTS_VIEW_ONLY_PASS
+MOUSE_WINDOWS_STEP search
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+    at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+    at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+    at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+    at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+    at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+    at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+    at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+    at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+    at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+    at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+    at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+    at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+    at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+    at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+    at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+    at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+    at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+    at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+    at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+    at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+    at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+MOUSE_625_SEARCH_ENGINE_NORMAL_PRIVATE_PASS {"cleanGoogleDefault":true,"normalPersistsReload":true,"privateRAMOnly":true,"pickerKeyboardSelection":true,"addressAndHomeMatch":true,"noExternalSearchNavigation":true}
+MOUSE_WINDOWS_STEP metadataWorkload
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+MOUSE_627_NATIVE_METADATA_WORKLOAD_PRESERVES_LIVE_PAGES_PASS {"version":"6.0.64","scope":"Eight live native WebContentsView panes, same installed app with only page-event batching toggled","platform":"win32","arch":"x64","electron":"44.5.0","panes":8,"measurements":{"controlled-immediate":{"label":"controlled-immediate","stateBuilds":64,"stateBuildMs":18.28829999998561,"layoutCalls":0,"mainMemoryBefore":{"rss":177684480,"heapTotal":22786048,"heapUsed":19408084,"external":5015158,"arrayBuffers":0},"events":64,"source":"Controlled Electron title events on the real native page objects","synchronousMs":24.288799999994808,"synchronousBuilds":64,"elapsedMs":283.3810000000085,"frames":{"count":8,"p95Ms":87.60399999999981,"maxMs":87.60399999999981},"mainMemoryAfter":{"rss":175341568,"heapTotal":23834624,"heapUsed":16778684,"external":4850833,"arrayBuffers":0}},"controlled-batched":{"label":"controlled-batched","stateBuilds":1,"stateBuildMs":0.49649999999383,"layoutCalls":0,"mainMemoryBefore":{"rss":175341568,"heapTotal":23834624,"heapUsed":16786668,"external":4850833,"arrayBuffers":0},"events":64,"source":"Controlled Electron title events on the real native page objects","synchronousMs":0.7824999999866122,"synchronousBuilds":0,"elapsedMs":126.39509999999427,"frames":{"count":7,"p95Ms":15.799999999999955,"maxMs":15.799999999999955},"mainMemoryAfter":{"rss":175345664,"heapTotal":23834624,"heapUsed":17012484,"external":4850833,"arrayBuffers":0}},"unchanged-metadata":{"label":"unchanged-metadata","stateBuilds":0,"stateBuildMs":0,"layoutCalls":0,"mainMemoryBefore":{"rss":175345664,"heapTotal":23834624,"heapUsed":17019424,"external":4850833,"arrayBuffers":0},"source":"Repeated exact title/favicon payloads from the current page state","events":320,"synchronousBuilds":0,"elapsedMs":110.69280000000435,"frames":{"count":6,"p95Ms":15.700000000000045,"maxMs":15.700000000000045},"mainMemoryAfter":{"rss":175423488,"heapTotal":23834624,"heapUsed":17748036,"external":4659667,"arrayBuffers":0}},"renderer-immediate":{"label":"renderer-immediate","stateBuilds":96,"stateBuildMs":34.890799999964656,"layoutCalls":0,"mainMemoryBefore":{"rss":175431680,"heapTotal":23834624,"heapUsed":17771688,"external":4659667,"arrayBuffers":0},"source":"document.title changes generated inside all eight actual page renderers","requestedTitleChanges":96,"titleEvents":96,"elapsedMs":408.5026999999973,"frames":{"count":11,"p95Ms":109.30000000000018,"maxMs":109.30000000000018},"mainMemoryAfter":{"rss":177852416,"heapTotal":25931776,"heapUsed":18711988,"external":4659659,"arrayBuffers":0}},"renderer-batched":{"label":"renderer-batched","stateBuilds":7,"stateBuildMs":2.933100000023842,"layoutCalls":0,"mainMemoryBefore":{"rss":177856512,"heapTotal":25931776,"heapUsed":18727816,"external":4659659,"arrayBuffers":0},"source":"document.title changes generated inside all eight actual page renderers","requestedTitleChanges":96,"titleEvents":96,"elapsedMs":283.07859999999346,"frames":{"count":17,"p95Ms":15.700000000000273,"maxMs":15.700000000000273},"mainMemoryAfter":{"rss":177856512,"heapTotal":25931776,"heapUsed":19560828,"external":4659659,"arrayBuffers":0}}},"stateRestored":true,"controlled":{"events":64,"immediateStateBuilds":64,"batchedStateBuilds":1,"synchronousBuildsBefore":64,"synchronousBuildsAfter":0},"livePagesPreserved":true,"notes":["Controlled event counts isolate notification work; real-renderer timings are recorded separately.","State-build times, frame intervals and main-process memory samples describe this CI machine only.","The comparison toggles only Mouse metadata batching; it does not change GPU, sessions, page throttling, media or tab lifetime."]}
+MOUSE_WINDOWS_STEP perPaneProgress
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+Error occurred in handler for 'mouse:extensions': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:109
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:connection-inbox': Error: Эта функция недоступна в инкогнито
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:15:58
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:extensions': Error: Расширения недоступны в приватном режиме
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:352:35
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:input-language': Error: Input language is unavailable during a browser transition
+    at command (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-input-language.cjs:157:35)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:notebook': Error: Блокнот доступен в обычном режиме после разблокировки устройства
+    at deny (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:46:85)
+    at guard (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:48:38)
+    at action (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:50:15)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-notebook.cjs:69:205
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-private-core.cjs:17:10
+    at Session.<anonymous> (node:electron/js2c/browser_init:1:118964)
+    at Session.emit (node:events:514:28)
+Error occurred in handler for 'mouse:profile': Error: Профиль недоступен в этом режиме браузера.
+    at need (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:13:51)
+    at MouseProfile.check (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:62:31)
+    at MouseProfile.call (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-profile.cjs:100:36)
+    at D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:225:27
+    at async Session.<anonymous> (node:electron/js2c/browser_init:1:118948)
+MOUSE_628_PER_PANE_PROGRESS_NATIVE_PASS
+MOUSE_WINDOWS_STEP downloadAndCaptureFeedback
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 did-start-navigation listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:6112) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 destroyed listeners added to [WebContents]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+AssertionError [ERR_ASSERTION]: The owning page retains width: 1320 vs 1314
+    at near (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:28:33)
+    at assertDownloadPaneGeometry (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:30:37)
+    at sample (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:103:42)
+    at async module.exports (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-630-feedback-smoke.cjs:125:127)
+    at async step (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-664-windows-retained-windows-smoke.cjs:99:126)
+    at async module.exports (D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-664-windows-retained-windows-smoke.cjs:331:4)
+    at async D:\a\_temp\Проверка Mouse Browser cead9117cc31\Установленная копия x64\resources\app.asar\mouse-main.cjs:437:127 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+MOUSE_SMOKE_EXIT_REQUESTED {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.629Z","uptimeMs":92230,"windowDestroyed":false,"windowCount":1,"windows":[{"id":2,"destroyed":false}],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+MOUSE_WINDOW_CLOSED
+MOUSE_SMOKE_PROCESS_EXIT {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.644Z","uptimeMs":92244,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+MOUSE_SMOKE_APP_QUIT {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.644Z","uptimeMs":92244,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}
+MOUSE_SMOKE_EXIT_RETURNED {"mode":"--mouse-windows-smoke-write","pid":6112,"code":1,"time":"2026-12-08T00:59:06.644Z","uptimeMs":92244,"windowDestroyed":true,"windowCount":0,"windows":[],"webContentsCount":15,"webContents":[{"id":17,"destroyed":false,"type":"window","pid":4780},{"id":16,"destroyed":false,"type":"window","pid":6480},{"id":15,"destroyed":false,"type":"window","pid":7776},{"id":14,"destroyed":false,"type":"window","pid":7236},{"id":12,"destroyed":false,"type":"window","pid":6308},{"id":11,"destroyed":false,"type":"window","pid":5500},{"id":10,"destroyed":false,"type":"window","pid":2628},{"id":9,"destroyed":false,"type":"window","pid":3040},{"id":8,"destroyed":false,"type":"window","pid":9088},{"id":6,"destroyed":false,"type":"window","pid":8772},{"id":5,"destroyed":false,"type":"window","pid":6396},{"id":4,"destroyed":false,"type":"window","pid":5952},{"id":7,"destroyed":false,"type":"window","pid":2496},{"id":13,"destroyed":false,"type":"window","pid":8912},{"id":2,"destroyed":false,"type":"window","pid":4872}],"resources":["CloseReq","TCPServerWrap"],"handles":["Server"]}

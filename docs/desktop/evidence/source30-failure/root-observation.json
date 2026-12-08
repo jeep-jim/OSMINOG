@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "source": "8c4bc3a454ea7724ad0b0d31105483a8215456f2",
+  "run": 47955021262,
+  "attempt": 1,
+  "job": 147106231467,
+  "diagnosticOnly": true,
+  "sourceAccepted": false,
+  "readiness": "NOT_READY",
+  "publicationTriggered": false,
+  "archive": {
+    "id": 16122622493,
+    "size": 118764304,
+    "sha256": "d4aa074cc916646c0d63843e95161d2883969e6bc95c91b80540c145a6581173"
+  },
+  "wholeZipVerified": true,
+  "allMemberHashesAndCRCVerified": true,
+  "memberCount": 844,
+  "totalMemberBytes": 169453838,
+  "artifactApiRecheckedUnchanged": true,
+  "terminalFetchedOnce": true,
+  "terminal": {
+    "size": 107816,
+    "sha256": "7391bc98f6494ccc4d8415562d5e739e7fa4afc8ed4c7c918f0b758c37315816"
+  },
+  "failure": {
+    "phase": "retained-windows/downloadAndCaptureFeedback",
+    "message": "The owning page retains width: 1320 vs 1314",
+    "producer": "mouse-630-feedback-smoke.cjs",
+    "line": 30,
+    "firstFailureInsideSample": true,
+    "current643NotReached": true
+  },
+  "notes": [
+    "The complete ZIP was read locally; each ordinary member was streamed to EOF for CRC and SHA256.",
+    "Inventory and both original failure JSON/log are preserved verbatim; execution output was truncated by the display budget, not the inventory or member files.",
+    "Focused643 is a separate diagnostic package and does not replace this failed source attempt."
+  ]
+}

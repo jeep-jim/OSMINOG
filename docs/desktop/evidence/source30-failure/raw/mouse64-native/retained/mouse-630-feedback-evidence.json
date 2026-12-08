@@ -1,0 +1,1328 @@
+{
+  "version": "6.0.64",
+  "platform": "win32",
+  "arch": "x64",
+  "source": "actual Electron DownloadItem events and capture/export IPC",
+  "downloads": {
+    "nativeEvents": [
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "will-download",
+        "nativeState": "progressing",
+        "at": 1796691541575,
+        "received": 0,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "started",
+          "received": 0,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691541575,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691541575,
+        "received": 0,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 0,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691541575,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691541615,
+        "received": 0,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 0,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691541615,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691542080,
+        "received": 139264,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 139264,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542080,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691542096,
+        "received": 139264,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "paused",
+          "received": 139264,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542096,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691542102,
+        "received": 139264,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 139264,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542102,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691542623,
+        "received": 262144,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 262144,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542623,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691543124,
+        "received": 335872,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 335872,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691543124,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691543629,
+        "received": 466944,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 466944,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691543629,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691544138,
+        "received": 606208,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 606208,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691544138,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691544652,
+        "received": 737280,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 737280,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691544652,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545153,
+        "received": 876544,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 876544,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545153,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545668,
+        "received": 1015808,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 1015808,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545668,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545778,
+        "received": 1048576,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 1048576,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545778,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545778,
+        "received": 1048576,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 1048576,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545778,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545779,
+        "received": 1048576,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 1048576,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545779,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "known",
+        "scope": "normal",
+        "event": "done",
+        "nativeState": "completed",
+        "at": 1796691545779,
+        "received": 1048576,
+        "total": 1048576,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "completed",
+          "received": 1048576,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545779,
+          "expiresAt": 1796691551779
+        }
+      },
+      {
+        "case": "unknown",
+        "scope": "normal",
+        "event": "will-download",
+        "nativeState": "progressing",
+        "at": 1796691545869,
+        "received": 0,
+        "total": 0,
+        "activity": {
+          "id": "673bf072-a5d6-4cdd-8257-4d8d79f3b83e",
+          "filename": "mouse630-unknown.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "started",
+          "received": 0,
+          "total": 0,
+          "createdAt": 1796691545869,
+          "updatedAt": 1796691545869,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "unknown",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545870,
+        "received": 0,
+        "total": 0,
+        "activity": {
+          "id": "673bf072-a5d6-4cdd-8257-4d8d79f3b83e",
+          "filename": "mouse630-unknown.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 0,
+          "total": 0,
+          "createdAt": 1796691545869,
+          "updatedAt": 1796691545870,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "unknown",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691545888,
+        "received": 0,
+        "total": 0,
+        "activity": {
+          "id": "673bf072-a5d6-4cdd-8257-4d8d79f3b83e",
+          "filename": "mouse630-unknown.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 0,
+          "total": 0,
+          "createdAt": 1796691545869,
+          "updatedAt": 1796691545888,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "unknown",
+        "scope": "normal",
+        "event": "updated",
+        "nativeState": "progressing",
+        "at": 1796691546371,
+        "received": 131072,
+        "total": 0,
+        "activity": {
+          "id": "673bf072-a5d6-4cdd-8257-4d8d79f3b83e",
+          "filename": "mouse630-unknown.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 131072,
+          "total": 0,
+          "createdAt": 1796691545869,
+          "updatedAt": 1796691546371,
+          "expiresAt": 0
+        }
+      },
+      {
+        "case": "unknown",
+        "scope": "normal",
+        "event": "done",
+        "nativeState": "cancelled",
+        "at": 1796691546428,
+        "received": 0,
+        "total": 0,
+        "activity": {
+          "id": "673bf072-a5d6-4cdd-8257-4d8d79f3b83e",
+          "filename": "mouse630-unknown.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "cancelled",
+          "received": 0,
+          "total": 0,
+          "createdAt": 1796691545869,
+          "updatedAt": 1796691546428,
+          "expiresAt": 1796691551428
+        }
+      }
+    ],
+    "events": [
+      {
+        "case": "known",
+        "state": "paused",
+        "at": 1796691542101,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "paused",
+          "received": 139264,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542096,
+          "expiresAt": 0
+        },
+        "task": {
+          "id": "download:af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "taskId": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "source": "download",
+          "kind": "download",
+          "privateMode": false,
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "label": "mouse630-known.bin",
+          "phase": "running",
+          "downloadState": "paused",
+          "received": 139264,
+          "total": 1048576,
+          "percent": 13.28125,
+          "estimated": false,
+          "statusText": "Пауза · 136.0 KB / 1.0 MB",
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542096
+        },
+        "ui": {
+          "placement": "bottom",
+          "viewport": {
+            "width": 1320,
+            "height": 860
+          },
+          "footer": {
+            "state": "paused",
+            "count": 1,
+            "bounds": {
+              "x": 1037.015625,
+              "y": 835,
+              "width": 28,
+              "height": 22
+            },
+            "unreadCount": 0,
+            "badgeColor": "rgb(7, 130, 60)",
+            "badgeHidden": true
+          },
+          "pill": {
+            "bounds": {
+              "x": 0,
+              "y": 810,
+              "width": 1320,
+              "height": 16
+            },
+            "hidden": false,
+            "ariaNow": "13.28125",
+            "value": "13%",
+            "state": "running",
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "downloadIds": [
+              "af1e3220-478b-48ef-8782-a5614cff2ab2"
+            ],
+            "count": 1,
+            "downloadState": "paused",
+            "indeterminate": false,
+            "text": "",
+            "trackColor": "rgb(83, 207, 139)",
+            "fillColor": "rgb(7, 130, 60)",
+            "radius": "999px"
+          },
+          "pane": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 780
+          },
+          "head": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 28
+          },
+          "slot": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          },
+          "dock": {
+            "x": 0,
+            "y": 810,
+            "width": 1320,
+            "height": 16
+          },
+          "activeWidgetCount": 1,
+          "topDownloadCount": 0
+        },
+        "native": {
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          }
+        },
+        "before": {
+          "ui": {
+            "placement": "bottom",
+            "viewport": {
+              "width": 1320,
+              "height": 860
+            },
+            "footer": {
+              "state": "idle",
+              "count": 0,
+              "bounds": {
+                "x": 1037.015625,
+                "y": 835,
+                "width": 28,
+                "height": 22
+              },
+              "unreadCount": 0,
+              "badgeColor": "rgb(7, 130, 60)",
+              "badgeHidden": true
+            },
+            "pill": null,
+            "pane": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 780
+            },
+            "head": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 28
+            },
+            "slot": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            },
+            "dock": null,
+            "activeWidgetCount": 0,
+            "topDownloadCount": 0
+          },
+          "native": {
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "bounds": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            }
+          }
+        }
+      },
+      {
+        "case": "known",
+        "state": "downloading",
+        "at": 1796691542701,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 262144,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542623,
+          "expiresAt": 0
+        },
+        "task": {
+          "id": "download:af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "taskId": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "source": "download",
+          "kind": "download",
+          "privateMode": false,
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "label": "mouse630-known.bin",
+          "phase": "running",
+          "downloadState": "downloading",
+          "received": 262144,
+          "total": 1048576,
+          "percent": 25,
+          "estimated": false,
+          "statusText": "Скачивается · 256.0 KB / 1.0 MB",
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542623
+        },
+        "ui": {
+          "placement": "bottom",
+          "viewport": {
+            "width": 1320,
+            "height": 860
+          },
+          "footer": {
+            "state": "downloading",
+            "count": 1,
+            "bounds": {
+              "x": 1037.015625,
+              "y": 835,
+              "width": 28,
+              "height": 22
+            },
+            "unreadCount": 0,
+            "badgeColor": "rgb(7, 130, 60)",
+            "badgeHidden": true
+          },
+          "pill": {
+            "bounds": {
+              "x": 0,
+              "y": 810,
+              "width": 1320,
+              "height": 16
+            },
+            "hidden": false,
+            "ariaNow": "25",
+            "value": "25%",
+            "state": "running",
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "downloadIds": [
+              "af1e3220-478b-48ef-8782-a5614cff2ab2"
+            ],
+            "count": 1,
+            "downloadState": "downloading",
+            "indeterminate": false,
+            "text": "",
+            "trackColor": "rgb(83, 207, 139)",
+            "fillColor": "rgb(7, 130, 60)",
+            "radius": "999px"
+          },
+          "pane": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 780
+          },
+          "head": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 28
+          },
+          "slot": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          },
+          "dock": {
+            "x": 0,
+            "y": 810,
+            "width": 1320,
+            "height": 16
+          },
+          "activeWidgetCount": 1,
+          "topDownloadCount": 0
+        },
+        "native": {
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          }
+        },
+        "before": {
+          "ui": {
+            "placement": "bottom",
+            "viewport": {
+              "width": 1320,
+              "height": 860
+            },
+            "footer": {
+              "state": "idle",
+              "count": 0,
+              "bounds": {
+                "x": 1037.015625,
+                "y": 835,
+                "width": 28,
+                "height": 22
+              },
+              "unreadCount": 0,
+              "badgeColor": "rgb(7, 130, 60)",
+              "badgeHidden": true
+            },
+            "pill": null,
+            "pane": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 780
+            },
+            "head": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 28
+            },
+            "slot": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            },
+            "dock": null,
+            "activeWidgetCount": 0,
+            "topDownloadCount": 0
+          },
+          "native": {
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "bounds": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            }
+          }
+        }
+      },
+      {
+        "case": "known",
+        "state": "downloading",
+        "at": 1796691542793,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "downloading",
+          "received": 262144,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542623,
+          "expiresAt": 0
+        },
+        "task": {
+          "id": "download:af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "taskId": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "source": "download",
+          "kind": "download",
+          "privateMode": false,
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "label": "mouse630-known.bin",
+          "phase": "running",
+          "downloadState": "downloading",
+          "received": 262144,
+          "total": 1048576,
+          "percent": 25,
+          "estimated": false,
+          "statusText": "Скачивается · 256.0 KB / 1.0 MB",
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691542623
+        },
+        "ui": {
+          "placement": "bottom",
+          "viewport": {
+            "width": 1320,
+            "height": 860
+          },
+          "footer": {
+            "state": "downloading",
+            "count": 1,
+            "bounds": {
+              "x": 1037.015625,
+              "y": 835,
+              "width": 28,
+              "height": 22
+            },
+            "unreadCount": 0,
+            "badgeColor": "rgb(7, 130, 60)",
+            "badgeHidden": true
+          },
+          "pill": {
+            "bounds": {
+              "x": 0,
+              "y": 810,
+              "width": 1320,
+              "height": 16
+            },
+            "hidden": false,
+            "ariaNow": "25",
+            "value": "25%",
+            "state": "running",
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "downloadIds": [
+              "af1e3220-478b-48ef-8782-a5614cff2ab2"
+            ],
+            "count": 1,
+            "downloadState": "downloading",
+            "indeterminate": false,
+            "text": "",
+            "trackColor": "rgb(83, 207, 139)",
+            "fillColor": "rgb(7, 130, 60)",
+            "radius": "999px"
+          },
+          "pane": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 780
+          },
+          "head": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 28
+          },
+          "slot": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          },
+          "dock": {
+            "x": 0,
+            "y": 810,
+            "width": 1320,
+            "height": 16
+          },
+          "activeWidgetCount": 1,
+          "topDownloadCount": 0
+        },
+        "native": {
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          }
+        },
+        "before": {
+          "ui": {
+            "placement": "bottom",
+            "viewport": {
+              "width": 1320,
+              "height": 860
+            },
+            "footer": {
+              "state": "idle",
+              "count": 0,
+              "bounds": {
+                "x": 1037.015625,
+                "y": 835,
+                "width": 28,
+                "height": 22
+              },
+              "unreadCount": 0,
+              "badgeColor": "rgb(7, 130, 60)",
+              "badgeHidden": true
+            },
+            "pill": null,
+            "pane": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 780
+            },
+            "head": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 28
+            },
+            "slot": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            },
+            "dock": null,
+            "activeWidgetCount": 0,
+            "topDownloadCount": 0
+          },
+          "native": {
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "bounds": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            }
+          }
+        }
+      },
+      {
+        "case": "known",
+        "state": "completed",
+        "at": 1796691545806,
+        "activity": {
+          "id": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "filename": "mouse630-known.bin",
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "state": "completed",
+          "received": 1048576,
+          "total": 1048576,
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545779,
+          "expiresAt": 1796691551779
+        },
+        "task": {
+          "id": "download:af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "taskId": "af1e3220-478b-48ef-8782-a5614cff2ab2",
+          "source": "download",
+          "kind": "download",
+          "privateMode": false,
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "desk": "desk-1",
+          "label": "mouse630-known.bin",
+          "phase": "completed",
+          "downloadState": "completed",
+          "received": 1048576,
+          "total": 1048576,
+          "percent": 100,
+          "estimated": false,
+          "statusText": "Скачано · 1.0 MB / 1.0 MB",
+          "createdAt": 1796691541575,
+          "updatedAt": 1796691545779
+        },
+        "ui": {
+          "placement": "bottom",
+          "viewport": {
+            "width": 1320,
+            "height": 860
+          },
+          "footer": {
+            "state": "completed",
+            "count": 0,
+            "bounds": {
+              "x": 1037.015625,
+              "y": 835,
+              "width": 28,
+              "height": 22
+            },
+            "unreadCount": 1,
+            "badgeColor": "rgb(7, 130, 60)",
+            "badgeHidden": false
+          },
+          "pill": null,
+          "pane": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 780
+          },
+          "head": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 28
+          },
+          "slot": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 752
+          },
+          "dock": null,
+          "activeWidgetCount": 0,
+          "topDownloadCount": 0
+        },
+        "native": {
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 752
+          }
+        },
+        "before": {
+          "ui": {
+            "placement": "bottom",
+            "viewport": {
+              "width": 1320,
+              "height": 860
+            },
+            "footer": {
+              "state": "idle",
+              "count": 0,
+              "bounds": {
+                "x": 1037.015625,
+                "y": 835,
+                "width": 28,
+                "height": 22
+              },
+              "unreadCount": 0,
+              "badgeColor": "rgb(7, 130, 60)",
+              "badgeHidden": true
+            },
+            "pill": null,
+            "pane": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 780
+            },
+            "head": {
+              "x": 0,
+              "y": 46,
+              "width": 1320,
+              "height": 28
+            },
+            "slot": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            },
+            "dock": null,
+            "activeWidgetCount": 0,
+            "topDownloadCount": 0
+          },
+          "native": {
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "bounds": {
+              "x": 0,
+              "y": 74,
+              "width": 1320,
+              "height": 752
+            }
+          }
+        }
+      }
+    ],
+    "files": [
+      {
+        "case": "known",
+        "bytes": 1048576,
+        "sha256": "9110073e562ad3c7bba0f03d7ec3881bd05cb4e13bb7fab6a63e704f3c80e08c",
+        "expectedBytes": 1048576,
+        "expectedSha256": "9110073e562ad3c7bba0f03d7ec3881bd05cb4e13bb7fab6a63e704f3c80e08c"
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "mouse-630-download-light.png",
+        "source": "BrowserWindow.capturePage",
+        "pixelSize": {
+          "width": 1320,
+          "height": 860
+        },
+        "sha256": "7f89197587904194cd7c86df04975db8c56d5214babf2f0637301bc40e938fbb",
+        "theme": "light",
+        "case": "known",
+        "ui": {
+          "placement": "bottom",
+          "viewport": {
+            "width": 1320,
+            "height": 860
+          },
+          "footer": {
+            "state": "downloading",
+            "count": 1,
+            "bounds": {
+              "x": 1037.015625,
+              "y": 835,
+              "width": 28,
+              "height": 22
+            },
+            "unreadCount": 0,
+            "badgeColor": "rgb(7, 130, 60)",
+            "badgeHidden": true
+          },
+          "pill": {
+            "bounds": {
+              "x": 0,
+              "y": 810,
+              "width": 1320,
+              "height": 16
+            },
+            "hidden": false,
+            "ariaNow": "25",
+            "value": "25%",
+            "state": "running",
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "downloadIds": [
+              "af1e3220-478b-48ef-8782-a5614cff2ab2"
+            ],
+            "count": 1,
+            "downloadState": "downloading",
+            "indeterminate": false,
+            "text": "",
+            "trackColor": "rgb(83, 207, 139)",
+            "fillColor": "rgb(7, 130, 60)",
+            "radius": "999px"
+          },
+          "pane": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 780
+          },
+          "head": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 28
+          },
+          "slot": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          },
+          "dock": {
+            "x": 0,
+            "y": 810,
+            "width": 1320,
+            "height": 16
+          },
+          "activeWidgetCount": 1,
+          "topDownloadCount": 0
+        },
+        "native": {
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          }
+        }
+      },
+      {
+        "file": "mouse-630-download-dark.png",
+        "source": "BrowserWindow.capturePage",
+        "pixelSize": {
+          "width": 1320,
+          "height": 860
+        },
+        "sha256": "dc944cba527de66bf25d18fbe3911ad9c7406c128dbc76a60a9af2cd7b255e77",
+        "theme": "dark",
+        "case": "known",
+        "ui": {
+          "placement": "bottom",
+          "viewport": {
+            "width": 1320,
+            "height": 860
+          },
+          "footer": {
+            "state": "downloading",
+            "count": 1,
+            "bounds": {
+              "x": 1037.015625,
+              "y": 835,
+              "width": 28,
+              "height": 22
+            },
+            "unreadCount": 0,
+            "badgeColor": "rgb(7, 130, 60)",
+            "badgeHidden": true
+          },
+          "pill": {
+            "bounds": {
+              "x": 0,
+              "y": 810,
+              "width": 1320,
+              "height": 16
+            },
+            "hidden": false,
+            "ariaNow": "25",
+            "value": "25%",
+            "state": "running",
+            "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+            "downloadIds": [
+              "af1e3220-478b-48ef-8782-a5614cff2ab2"
+            ],
+            "count": 1,
+            "downloadState": "downloading",
+            "indeterminate": false,
+            "text": "",
+            "trackColor": "rgb(83, 207, 139)",
+            "fillColor": "rgb(7, 130, 60)",
+            "radius": "999px"
+          },
+          "pane": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 780
+          },
+          "head": {
+            "x": 0,
+            "y": 46,
+            "width": 1320,
+            "height": 28
+          },
+          "slot": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          },
+          "dock": {
+            "x": 0,
+            "y": 810,
+            "width": 1320,
+            "height": 16
+          },
+          "activeWidgetCount": 1,
+          "topDownloadCount": 0
+        },
+        "native": {
+          "tabId": "5d4940c2-a081-43bd-9412-46141fe36c61",
+          "bounds": {
+            "x": 0,
+            "y": 74,
+            "width": 1320,
+            "height": 730
+          }
+        }
+      }
+    ],
+    "httpRequests": [
+      {
+        "case": "known",
+        "at": 1796691541548,
+        "range": null,
+        "status": 200,
+        "sentBytes": 1048576,
+        "aborted": false
+      },
+      {
+        "case": "unknown",
+        "at": 1796691545843,
+        "range": null,
+        "status": 200,
+        "sentBytes": 155648,
+        "aborted": false
+      }
+    ]
+  },
+  "capture": {},
+  "restored": true,
+  "error": {
+    "message": "The owning page retains width: 1320 vs 1314",
+    "stack": "AssertionError [ERR_ASSERTION]: The owning page retains width: 1320 vs 1314\n    at near (D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-630-feedback-smoke.cjs:28:33)\n    at assertDownloadPaneGeometry (D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-630-feedback-smoke.cjs:30:37)\n    at sample (D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-630-feedback-smoke.cjs:103:42)\n    at async module.exports (D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-630-feedback-smoke.cjs:125:127)\n    at async step (D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-retained-windows-smoke.cjs:99:126)\n    at async module.exports (D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-664-windows-retained-windows-smoke.cjs:331:4)\n    at async D:\\a\\_temp\\Проверка Mouse Browser cead9117cc31\\Установленная копия x64\\resources\\app.asar\\mouse-main.cjs:437:127"
+  }
+}
