@@ -130,6 +130,20 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private val previewIo = Dispatchers.IO.limitedParallelism(1)
     private var imageGeneration = 0
     private var currentView: HomeGeckoView? = null
+    internal val pageBottomMenu = HomePageBottomMenu(::pageBottomMenuOwner)
+    private fun pageBottomMenuOwner(): HomePageBottomMenu.Owner? {
+        if (disposed || overviewVisible || fullScreen || activity.isFinishing ||
+            (activity as? LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) != true) return null
+        val window = state.current ?: return null
+        val session = activeSession as? MediaGeckoSession ?: return null
+        val view = currentView ?: return null
+        if (sessions[window.id] !== session || window.id != state.activeWindowId || window.privateMode != state.privateMode ||
+            view.session !== session || !session.isOpen || !view.isAttachedToWindow || !view.isShown ||
+            !view.hasWindowFocus() || view.width <= 0 || view.height <= 0 ||
+            (currentStatus.loading && session !in contentPainted)) return null
+        return HomePageBottomMenu.Owner(session, view, window.id, state.profileKey, window.privateMode,
+            documentEpoch, session.previewDocumentEpoch, view.sessionBindingEpoch)
+    }
     private var capturePending = false
     var onVisibleViewportChanged: (() -> Unit)? = null
     var activeSession by mutableStateOf<GeckoSession?>(null)
@@ -147,6 +161,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         clearScrollPreviewWork()
         attemptedPreviews.clear()
         overviewVisible = true
+        pageBottomMenu.invalidate()
         // select() and Home can run in one UI update without a GeckoView ever
         // attaching. Record the real presentation here, not only on view detach.
         // A genuinely playing/interrupted session retains its own media intent.
@@ -161,7 +176,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         overviewVisible = state.current == null || state.current?.url == HomeUrls.START
     }
     var documentEpoch: Long = 0
-        private set
+        private set(value) { field = value; pageBottomMenu.invalidate() }
     private var disposed = false
     private var starting = false
     private var privateContext = "private-${UUID.randomUUID()}"
@@ -177,14 +192,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     val currentStatus get() = status[state.activeWindowId] ?: PageStatus()
     private val previewLifecycle = LifecycleEventObserver { _, event ->
         if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+            pageBottomMenu.invalidate()
             clearPagePreviewWork()
             cancelPreviewWork()
         }
-        if (event == Lifecycle.Event.ON_RESUME) { attemptedPreviews.clear(); refreshPreviewCards(force = true) }
+        if (event == Lifecycle.Event.ON_RESUME) { pageBottomMenu.refresh(); attemptedPreviews.clear(); refreshPreviewCards(force = true) }
     }
     private val previewFocus = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
-        if (focused) { attemptedPreviews.clear(); refreshPreviewCards(force = true) }
-        else { clearPagePreviewWork(); cancelPreviewWork() }
+        if (focused) { pageBottomMenu.refresh(); attemptedPreviews.clear(); refreshPreviewCards(force = true) }
+        else { pageBottomMenu.invalidate(); clearPagePreviewWork(); cancelPreviewWork() }
     }
     init {
         filter.setProfile(state.profileKey)
@@ -196,15 +212,16 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (currentView !== view) {
             currentView?.onPointerGestureChanged = null
             clearPagePreviewWork()
+            pageBottomMenu.invalidate()
             currentView = view
             view.onPointerGestureChanged = { onPreviewPointerGestureChanged(view) }
             schedulePagePreview(350)
         }
-        view.onViewportChanged = { onVisibleViewportChanged?.invoke() }
+        view.onViewportChanged = { pageBottomMenu.refresh(); onVisibleViewportChanged?.invoke() }
     }
     fun detachView(view: HomeGeckoView) {
         view.onViewportChanged = null; view.onPointerGestureChanged = null
-        if (currentView === view) { clearPagePreviewWork(); currentView = null; onVisibleViewportChanged?.invoke() }
+        if (currentView === view) { pageBottomMenu.invalidate(); clearPagePreviewWork(); currentView = null; onVisibleViewportChanged?.invoke() }
     }
     fun visibleBrowserView(): HomeGeckoView? = currentView?.takeIf { it.isShown && it.session === activeSession }
     fun browserBounds(): Rect? = visibleBrowserView()?.let { view -> Rect().takeIf { view.getGlobalVisibleRect(it) && !it.isEmpty } }
@@ -741,6 +758,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         sessions.values.filter { it !== session }.forEach { it.setActive(false) }
         if (activeSession !== session) { clearScrollPreviewWork(); fullScreen = false }
         session.setActive(!overviewVisible); activeSession = session
+        pageBottomMenu.refresh()
     }
     fun open(input: String, newWindow: Boolean = false, isPrivate: Boolean = state.privateMode) {
         val url = HomeUrls.address(input, state.searchEngine)
@@ -819,6 +837,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         reload()
     }
     fun dispose() {
+        pageBottomMenu.close()
         cancelPreviewWork(); clearPagePreviewWork(); currentView?.onPointerGestureChanged = null
         (activity as? LifecycleOwner)?.lifecycle?.removeObserver(previewLifecycle)
         activity.window.decorView.viewTreeObserver.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(previewFocus)
@@ -841,6 +860,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             .build()
         val session = MediaGeckoSession(settings)
         sessions[w.id] = session
+        filter.geometryExtension()?.let { pageBottomMenu.bind(session, it) }
         if (forPreview) {
             // Include the native accessibility provider when Gecko opens this
             // background session. Its real view is bound only on selection.
@@ -910,6 +930,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onPageStart(s: GeckoSession, url: String) {
                 if (!owns(s)) return
                 (s as? MediaGeckoSession)?.notePreviewDocumentStart()
+                pageBottomMenu.documentStarted(s)
                 contentPainted.remove(s)
                 warmPreviews[s]?.let { it.successfulLoad = false; it.loadedUrl = null }
                 if (state.activeWindowId == w.id) { clearScrollPreviewWork(); documentEpoch++; onDocumentChanged?.invoke() }
@@ -919,6 +940,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onPageStop(s: GeckoSession, success: Boolean) {
                 if (!owns(s)) return
                 update(w.id) { it.copy(loading = false, progress = 100) }
+                pageBottomMenu.refresh()
                 warmPreviews[s]?.let { warm ->
                     warm.successfulLoad = success
                     warm.loadedUrl = if (success) state.windows.firstOrNull { it.id == w.id }?.url else null
@@ -939,7 +961,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 if (owns(s) && renderingPreview?.session === s) scheduleRenderedPreview(s, 350)
             }
             override fun onFirstContentfulPaint(s: GeckoSession) {
-                if (owns(s)) contentPainted.add(s)
+                if (owns(s)) { contentPainted.add(s); pageBottomMenu.refresh() }
                 if (owns(s) && s === activeSession) { currentView?.notifyAccessibilitySubtreeChanged(s); schedulePagePreview(350) }
                 if (owns(s) && renderingPreview?.session === s) scheduleRenderedPreview(s, 350)
             }
@@ -950,7 +972,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 }
             }
             override fun onCloseRequest(s: GeckoSession) { if (owns(s) && !warmPreviews.containsKey(s)) close(w.id) }
-            override fun onFullScreen(s: GeckoSession, enabled: Boolean) { if (owns(s) && s === activeSession) fullScreen = enabled }
+            override fun onFullScreen(s: GeckoSession, enabled: Boolean) {
+                if (owns(s) && s === activeSession) { fullScreen = enabled; pageBottomMenu.invalidate(); if (!enabled) pageBottomMenu.refresh() }
+            }
             override fun onExternalResponse(s: GeckoSession, response: WebResponse) {
                 val callback = onDownload
                 if (owns(s) && !warmPreviews.containsKey(s) && callback != null) callback(s, response) else response.body?.close()
@@ -981,11 +1005,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     private fun broken(id: String) {
         if (renderingPreview?.id == id) finishPreview(stopLoading = false)
-        sessions.remove(id)?.let { contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it) }
+        sessions.remove(id)?.let { pageBottomMenu.forget(it); contentPainted.remove(it); warmPreviews.remove(it); media.detach(it); uploads.release(it) }
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
         if (state.activeWindowId == id) { clearScrollPreviewWork(); activeSession = null; fullScreen = false }
     }
     private fun closeSession(session: GeckoSession) {
+        pageBottomMenu.forget(session)
         if (scrollPreviewRequest?.session === session) clearScrollPreviewWork()
         if (renderingPreview?.session === session) finishPreview(stopLoading = true, advance = false)
         warmPreviews.remove(session)

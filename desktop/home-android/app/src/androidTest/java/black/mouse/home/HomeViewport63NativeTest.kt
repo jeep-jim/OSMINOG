@@ -99,7 +99,7 @@ class HomeViewport63NativeTest {
         val originalWindows = onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } }
         val fixture = ViewportPages()
         val cases = JSONArray()
-        val proof = JSONObject().put("schema", "mouse-home63-viewport-v1").put("fixture", true)
+        val proof = JSONObject().put("schema", "mouse-home63-viewport-v2").put("fixture", true)
             .put("physicalPhoneVerified", false).put("cases", cases)
         var profile: String? = null
         var url: String? = null
@@ -139,7 +139,7 @@ class HomeViewport63NativeTest {
                                 activity.home.current?.url == pageUrl && activity.controller.activeSession === session
                         }.also { paintObservers.add(it) }
                     }
-                    await("Top controls must meet the fade and the footer must meet visible native chrome") {
+                    await("Site navigation must meet the bottom fade with all native controls ten dp above it") {
                         val dom = fixture.report(id)
                         val native = geometry()
                         dom != null && native != null && matches(native, dom) &&
@@ -150,12 +150,18 @@ class HomeViewport63NativeTest {
                     cases.put(row)
                     phase = "$id-initial"
                     row.put("initial", capture(id, "initial", pageProfile, pageUrl, fixture, paint))
-                    val document = rect(requireNotNull(geometry()).getJSONArray("documentBounds"))
-                    assertTrue("Native swipe needs a clear page region", document.height() > 120)
+                    val swipeGeometry = requireNotNull(geometry())
+                    val document = rect(swipeGeometry.getJSONArray("documentBounds"))
+                    val swipeDom = requireNotNull(fixture.report(id))
+                    val clearScroll = Rect(document).apply {
+                        top = maxOf(top, physicalBounds(swipeGeometry, swipeDom, "header").bottom)
+                        bottom = minOf(bottom, rect(swipeGeometry.getJSONArray("addressControlBounds")).top)
+                    }
+                    assertTrue("Native swipe needs a clear page region above the actual chrome", clearScroll.height() > 120)
                     val sequenceBeforeSwipe = requireNotNull(fixture.report(id)).getInt("sequence")
                     phase = "$id-swipe"
-                    val start = Point(document.centerX(), document.top + document.height() * 3 / 4)
-                    val end = Point(document.centerX(), document.top + document.height() / 3)
+                    val start = Point(clearScroll.centerX(), clearScroll.top + clearScroll.height() * 3 / 4)
+                    val end = Point(clearScroll.centerX(), clearScroll.top + clearScroll.height() / 3)
                     val points = arrayOf(start, end, Point(end))
                     val stepsPerSegment = 101
                     // UiAutomator 2.3 emits 100 MOVE events with 5ms sleeps per
@@ -165,7 +171,8 @@ class HomeViewport63NativeTest {
                     val gestureStarted = SystemClock.elapsedRealtime()
                     val gesture = JSONObject().put("id", id).put("api", "UiDevice.swipe(Point[], int)")
                         .put("points", JSONArray(points.map { JSONArray(listOf(it.x, it.y)) }))
-                        .put("documentBounds", array(document)).put("sequenceBeforeSwipe", sequenceBeforeSwipe)
+                        .put("documentBounds", array(document)).put("clearScrollBounds", array(clearScroll))
+                        .put("sequenceBeforeSwipe", sequenceBeforeSwipe)
                         .put("stepsPerSegment", stepsPerSegment).put("movesPerSegment", stepsPerSegment-1)
                         .put("nominalStepSleepMs", 5).put("stationarySegmentSleepMs", (stepsPerSegment-1)*5)
                         .put("startedAtElapsedRealtime", gestureStarted)
@@ -342,12 +349,12 @@ class HomeViewport63NativeTest {
         // assertion below fails; a failed native run is never acceptance.
         val imageHash = sha256(image)
         val raw = File(evidence, "home63-viewport-$id-$phase.json")
-        raw.writeText(JSONObject().put("schema", "mouse-home63-viewport-capture-v1").put("id", id).put("phase", phase)
+        raw.writeText(JSONObject().put("schema", "mouse-home63-viewport-capture-v2").put("id", id).put("phase", phase)
             .put("native", native).put("domBefore", before).put("domAfter", after)
             .put("screenshot", image.name).put("screenshotSha256", imageHash).toString(2))
         assertTrue(matches(native, before)); assertTrue(matches(native, after))
         assertTrue("Capture observations must stay fresh", after.getDouble("observedAtMs") - before.getDouble("observedAtMs") in 0.0..3000.0)
-        for (key in listOf("header", "footer")) {
+        for (key in listOf("header", "footer", "bottomNav")) {
             val a = physicalBounds(native, before, key); val b = physicalBounds(native, after, key)
             assertTrue("The actual anchored bounds must be stable across capture", listOf(abs(a.left-b.left), abs(a.top-b.top),
                 abs(a.right-b.right), abs(a.bottom-b.bottom)).all { it <= 2 })
@@ -533,7 +540,9 @@ class HomeViewport63NativeTest {
         if (Build.VERSION.SDK_INT >= 34) assertTrue(instrumentation.uiAutomation.clearCache())
         val address = device.findObject(By.pkg(context.packageName).res("home_address_bar"))?.visibleBounds ?: return null
         val control = device.findObject(By.pkg(context.packageName).res("home_address"))?.visibleBounds ?: return null
-        if (address.isEmpty || control.isEmpty) return null
+        val site = device.findObject(By.pkg(context.packageName).res("home_site"))?.visibleBounds ?: return null
+        val windows = device.findObject(By.pkg(context.packageName).res("home_windows"))?.visibleBounds ?: return null
+        if (listOf(address, control, site, windows).any { it.isEmpty }) return null
         return onMain {
             val view = activity.controller.visibleBrowserView() ?: return@onMain null
             fun surfaceIn(parent: View): SurfaceView? {
@@ -556,7 +565,8 @@ class HomeViewport63NativeTest {
                 .put("surfaceBounds", array(frame)).put("holderFrame", array(surface.holder.surfaceFrame))
                 .put("documentBounds", array(Rect(frame.left, frame.top+protection.top, frame.right, frame.bottom-protection.bottom)))
                 .put("addressBounds", array(address)).put("addressControlBounds", array(control))
-                .put("systemTop", safe.top).put("safeLeft", safe.left).put("safeRight", safe.right)
+                .put("siteControlBounds", array(site)).put("windowsControlBounds", array(windows))
+                .put("systemTop", safe.top).put("systemBottom", safe.bottom).put("safeLeft", safe.left).put("safeRight", safe.right)
                 .put("topProtection", protection.top).put("bottomProtection", protection.bottom)
                 .put("endScrollGapPx", protection.endScrollGap).put("fadeExtentPx", fade)
                 .put("density", context.resources.displayMetrics.density.toDouble())
@@ -578,6 +588,10 @@ class HomeViewport63NativeTest {
         val document = rect(native.getJSONArray("documentBounds")); val address = rect(native.getJSONArray("addressBounds"))
         val control = rect(native.getJSONArray("addressControlBounds")); val scale = dom.getDouble("devicePixelRatio")
         val header = physicalBounds(native, dom, "header"); val footer = physicalBounds(native, dom, "footer")
+        val menu = physicalBounds(native, dom, "bottomNav")
+        val controls = listOf(control, rect(native.getJSONArray("siteControlBounds")), rect(native.getJSONArray("windowsControlBounds")))
+        val density = native.getDouble("density")
+        val bottomFade = minOf(host.height() / 3.0, maxOf(host.height() * 70.0 / 1280.0, native.getInt("systemBottom") * 1.4))
         val layer = dom.getJSONObject("elements").getJSONArray("viewportLayer")
         val styles = dom.getJSONObject("styles")
         return native.getBoolean("surfaceValid") && native.getBoolean("sessionBound") &&
@@ -585,13 +599,21 @@ class HomeViewport63NativeTest {
             surface == Rect(host.left+native.getInt("safeLeft"), host.top, host.right-native.getInt("safeRight"), host.bottom) &&
             rect(native.getJSONArray("holderFrame")) == Rect(0, 0, surface.width(), surface.height()) &&
             native.getInt("topProtection") == ceil(native.getDouble("fadeExtentPx")).toInt() &&
-            document.top == surface.top+native.getInt("topProtection") && document.bottom == control.top &&
-            abs(control.top-address.top-(8*native.getDouble("density")).roundToInt()) <= 1 &&
+            document.top == surface.top+native.getInt("topProtection") &&
+            native.getInt("bottomProtection") == ceil(bottomFade).toInt() &&
+            document.bottom == surface.bottom-native.getInt("bottomProtection") &&
+            controls.all { actual -> address.contains(actual) && header.bottom <= actual.top &&
+                abs(actual.top-address.top-(8*density).roundToInt()) <= 1 &&
+                abs(address.bottom-actual.bottom-(8*density).roundToInt()) <= 1 &&
+                abs(footer.top-actual.bottom-(10*density).roundToInt()) <= 2 } &&
             native.getInt("endScrollGapPx") == (32*native.getDouble("density")).roundToInt() &&
             abs(header.top-document.top) <= 2 && abs(footer.bottom-document.bottom) <= 2 &&
-            document.contains(header) && document.contains(footer) &&
+            document.contains(header) && document.contains(footer) && document.contains(menu) &&
+            listOf(abs(menu.left-footer.left), abs(menu.top-footer.top), abs(menu.right-footer.right), abs(menu.bottom-footer.bottom)).all { it <= 2 } &&
+            styles.getJSONObject("bottomNav").getString("position") == dom.getString("id").substringAfter('-') &&
+            abs(styles.getJSONObject("bottomNav").getDouble("bottom")) < .1 &&
             abs(dom.getDouble("rootPaddingTop")*scale-native.getInt("topProtection")) <= maxOf(4.0,scale) &&
-            abs(dom.getDouble("rootPaddingBottom")*scale-native.getInt("bottomProtection")-native.getInt("endScrollGapPx")) <= maxOf(4.0,scale) &&
+            abs(dom.getDouble("rootPaddingBottom")*scale-(surface.bottom-control.top)-native.getInt("endScrollGapPx")) <= maxOf(4.0,scale) &&
             abs(dom.getDouble("visualWidth")*scale-surface.width()) <= maxOf(4.0,scale) &&
             listOf("visualHeight","innerHeight","clientHeight").all {
                 abs(dom.getDouble(it)*scale-(surface.height()-native.getInt("bottomProtection"))) <= maxOf(4.0,scale)
@@ -809,7 +831,8 @@ class HomeViewport63NativeTest {
                 #viewportLayer{position:fixed;top:0;left:0;width:100%;height:100dvh;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,#386cbc 0 32px,#39ac58 32px 64px)}
                 button{display:block;box-sizing:border-box;border:0;border-radius:0;margin:0;color:#102436;font:bold 16px sans-serif}
                 #header{position:$kind;top:0;left:0;width:100%;height:48px;background:$color;z-index:10}
-                #footer{position:fixed;bottom:0;left:0;width:100%;height:48px;background:#ae39dd;z-index:10}
+                #bottomNav{position:$kind;bottom:0;left:0;width:100%;height:48px;z-index:10}
+                #footer{width:100%;height:48px;background:#ae39dd}
                 #nested{margin:40px 20px 0;height:80px;overflow:auto;background:#ddd}
                 #nestedSticky{position:sticky;top:0;height:20px;background:#c45d45}
                 #local{position:relative;transform:translateZ(0);margin:40px 20px;height:60px;background:#ddd}
@@ -818,12 +841,13 @@ class HomeViewport63NativeTest {
                 </style><div id='viewportLayer'></div><button id='header'>Native top $kind</button>
                 <div id='nested'><div id='nestedSticky'>Nested local sticky</div><div style='height:160px'></div></div>
                 <div id='local'><div id='localFixed'>Local fixed</div></div><div id='long'></div>
-                <button id='footer'>Native footer</button><script>
+                <nav id='bottomNav' aria-label='Owned bottom navigation'><button id='footer'>Native footer</button></nav><script>
                 const clicks={header:0,footer:0},events=[];let sequence=0,eventSequence=0;
                 function report(){const root=document.documentElement,elements={},styles={};
-                  for(const key of ['header','footer','viewportLayer','nestedSticky','localFixed']){
+                  for(const key of ['header','footer','bottomNav','viewportLayer','nestedSticky','localFixed']){
                     const element=document.getElementById(key),r=element.getBoundingClientRect();elements[key]=[r.left,r.top,r.right,r.bottom];
-                    if(key!=='footer'){const s=getComputedStyle(element);styles[key]={position:s.position,top:parseFloat(s.top)};}}
+                    if(key!=='footer'){const s=getComputedStyle(element);styles[key]=key==='bottomNav'?
+                      {position:s.position,bottom:parseFloat(s.bottom)}:{position:s.position,top:parseFloat(s.top)};}}
                   const value={id:'$id',sequence:++sequence,observedAtMs:performance.now(),devicePixelRatio:devicePixelRatio,
                     innerHeight:innerHeight,clientHeight:root.clientHeight,visualHeight:visualViewport?visualViewport.height:innerHeight,
                     visualWidth:visualViewport?visualViewport.width:innerWidth,scrollY:scrollY,

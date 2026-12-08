@@ -1,0 +1,37 @@
+# Android63: проверенное нижнее меню и общая сборка Gecko
+
+## Последнее решение владельца
+
+08.12.2026, KRAT: меню сайта закрепляется у нижнего защищённого края над существующей прозрачностью; вся строка поиска Mouse с обеими боковыми кнопками находится выше меню с отступом10dp. Обычный сайт без такого меню сохраняет прежнюю геометрию. Завершить исходный Android6.0.63/code663; публикация разрешена, повторное подтверждение не требуется. Другие платформы и АвтоЦена вне scope.
+
+## Проверенное исправление меню
+
+Accepted source `c10ddfe94c5088098b8f9e14b7a354677e7c8278`; [run48028528473/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48028528473), build147347248638 и native147349919641 SUCCESS. Реальная установленная viewport-only проверка: fixed/sticky × portrait/landscape, initial/scrolled,16 исходных PNG/JSON; все4 случая, прокрутка и trusted taps PASS. При density2.625 измеренный зазор26.7826–26.7827px, требование round(10×2.625)=26±2px. Артефакт16153983233:5428676B, SHA256 `6c818652577549ddc60144fe566efb95128c215e219b148c85080c63445723fe`.
+
+Наблюдение за геометрией ограничено текущим top-frame/owner/revision и приостанавливается при IME/fullscreen/обзоре. DOM/CSS сайта не переписываются. При закрытии порта геометрии сначала отзывается нативный владелец, затем закрытие выполняет extension; повторный Java/JS shutdown не вызывается. Пятнадцать JS-проверок прошли. Исходный failure run48025990279/1 с Gecko EventDispatcher NullHandle сохранён; первым геометрическим случаем он не вызван.
+
+Viewport-only receipt остаётся diagnosticOnly=true/fullAcceptance=false/passed=false. Он не заменяет остальные23 группы. Readerv2 сохраняет PNG hashes, реальные scroll/taps и владельцев. Совпадающий publisher reader+tests: `7a3316640b56bbd37deef4a428446cfcdc110364`,18 targeted tests PASS, публикационные pins по-прежнему отключены.
+
+## Производственный исходник приложения
+
+Родитель production branch — `dea7361b41a01dc95de1e0d89a9481f0b0f4f31c`. Тринадцать файлов интерфейса/его тестов перенесены побайтно изc10. Сохранены прежние Source35 startup config и оригинальный motion test: только ranchu/goldfish запрашивают software WebRender через штатный config; остальные устройства сохраняют default. Это подготовленный input, не доказательство выбранного runtime backend. Диагностические native-blur probes из параллельной ветки не включены. Motion40draws/12signatures/p90≤120ms и все24 штатные группы остаются.
+
+## Исходный Gecko и новая сборка
+
+Публичный original AAR `org.mozilla.geckoview:geckoview:161.0.20261118180411`:249647562B, SHA256 `56523d3b98cf09a127e7ea019c674cf951d85182fd534143d3079b5344be637b`.
+
+Original reference [run48029769062/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48029769062), source `cc1db1656294848fd0bc03167a9e54fe82f97133`: статически прочитаны исходные Java/constants и полный3ABI inventory; все3 опубликованных checksum совпали. Reference artifact16153882784:1819034B, SHA256 `08c0d8cfc236df9f8dbfe7e5ee6b81a2452d7a91e9425e4ce4bd90e4ff7d32a3`. Это не runtime-проверка. Оригинал official/release/official-branding; MOZ_REQUIRE_SIGNING=false соответствует exact Android common.override, эффективная политика проверяется приложением.
+
+Gecko Git `9c70d5d48c866afc2e581d6b7ff6de98a1371d99`, tree `2fb72f4dc9e429ee2d51f5879021cf6555a60291`; единственный source patch исправляет RGBA8888→R8G8B8A8/R8G8B8X8 в HelpersSkia. Patch595B, SHA256 `104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5`. Нужны3 полные source ABI builds, один новый общий BuildID, upstream compatible fat-AAR merge из собственных полных входов и штатное stage-package/strip. Подмешивание native bytes старого движка не допускается.
+
+Предыдущие неуспешные builds сохранены: e09/run48012911542/1 — runner communication loss;44fd/run48023262899/1 — runner shutdown/exit143, причина не доказана; тот же source/attempt2 — Gradle не разрешил kotlin-dsl6.7.6. Версия существует; original attempt1 прошёл те же Gradle tasks, текущие официальные marker/implementation URLs отвечают200. Историческая HTTP-причина attempt2 неизвестна. Ни один из этих runs не дал пригодного engine artifact.
+
+## Текущий producer и подключение
+
+Production producer `3c857a6d7858067aaccac401ef3893101d846bd5`, [run48035963867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48035963867): identity SUCCESS, три native jobs начали исполнение. Результат сборки пока неизвестен. Native стадия требует upstream PKG_STRIP=true; финальная упаковка без компилятора штатно имеет PKG_STRIP=false и обязана сохранить точные JNI bytes всех трёх входов. Общий новый BuildID выбирает coordinator.
+
+В исходники приложения включён receiver полного production Maven bundle и проверка actual AAR→debug663/release663/debug664 native bytes, точных resolved classpaths и transferred APK bundle перед AVD. Source35 runner/all24, unsigned5files, package/signing rules сохранены. В CI выполняются принятые15 menu checks и8 targeted integrity checks. Последние8 прошли локально; Git apply, syntax и blocked-pin refusal также проверены. Реальный engine input пока не получен: production pin содержит null и обязан отказаться до сети. Подготовленный исходник не является успешным full source run.
+
+## Оставшаяся приёмка
+
+Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.

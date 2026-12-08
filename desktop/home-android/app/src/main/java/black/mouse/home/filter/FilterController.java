@@ -25,6 +25,9 @@ public final class FilterController {
     private volatile SharedPreferences prefs;
     private final Handler main=new Handler(Looper.getMainLooper());
     private WebExtension.Port port;
+    private WebExtension installedExtension;
+    /** Only the isolated geometry channel uses a session-specific delegate. */
+    public WebExtension geometryExtension(){return installedExtension;}
     private GeckoResult<Void> installing;
     private final Map<Long,GeckoResult<Void>> policies=new HashMap<>();
     private long revision=0;
@@ -59,6 +62,7 @@ public final class FilterController {
         main.postDelayed(()->{if(!ready&&installing==result){state="Защита не запустилась";installing=null;result.completeExceptionally(new IllegalStateException("Не удалось запустить защиту сайтов"));}},30000);
         runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/filter/",ID)
         .then(extension->runtime.getWebExtensionController().setAllowedInPrivateBrowsing(extension,true)).accept(extension->{
+            installedExtension=extension;
             extension.setMessageDelegate(new WebExtension.MessageDelegate(){
                 @Override public void onConnect(WebExtension.Port candidate){
                     if(candidate.sender.session!=null||!ID.equals(candidate.sender.webExtension.id)){candidate.disconnect();return;}

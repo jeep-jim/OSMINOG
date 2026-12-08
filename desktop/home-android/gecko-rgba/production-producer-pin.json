@@ -1,0 +1,37 @@
+{
+  "schema": "mouse-gecko161-production-pin/v1",
+  "releaseCandidate": true,
+  "fullAcceptance": false,
+  "producer": {
+    "repository": "jeep-jim/OSMINOG",
+    "source": null,
+    "runId": null,
+    "attempt": null,
+    "jobId": null,
+    "workflowPath": ".github/workflows/mouse-android63-gecko-production.yml",
+    "branch": "mouse/android63-gecko-production",
+    "jobName": "package"
+  },
+  "buildId": null,
+  "upstreamCommit": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+  "upstreamTree": "2fb72f4dc9e429ee2d51f5879021cf6555a60291",
+  "patchSha256": "104474c318a89fcab57f6bdb0eb5e23b96dfac8b168b2b33f9eb3cede318acc5",
+  "manifest": {
+    "bytes": null,
+    "sha256": null
+  },
+  "artifacts": {
+    "package": {
+      "id": null,
+      "name": null,
+      "sizeInBytes": null,
+      "digest": null
+    },
+    "evidence": {
+      "id": null,
+      "name": null,
+      "sizeInBytes": null,
+      "digest": null
+    }
+  }
+}

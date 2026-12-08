@@ -1,12 +1,12 @@
 {
   "manifest_version": 2,
   "name": "Mouse — защита сайтов",
-  "version": "6.0.62",
+  "version": "6.0.63",
   "description": "The same bounded network-request policy as Mouse on the desktop.",
   "browser_specific_settings": {"gecko": {"id": "mouse-filter@mouse.black"}},
-  "permissions": ["webRequest", "webRequestBlocking", "webNavigation", "tabs", "storage", "alarms", "nativeMessaging", "geckoViewAddons", "<all_urls>"],
+  "permissions": ["webRequest", "webRequestBlocking", "webNavigation", "tabs", "storage", "alarms", "nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "<all_urls>"],
   "background": {"scripts": ["matcher.js", "adapter.js", "background.js"], "persistent": true},
-  "content_scripts": [{"matches": ["http://*/*", "https://*/*"], "js": ["page-insets.js"], "run_at": "document_start", "all_frames": false}],
+  "content_scripts": [{"matches": ["http://*/*", "https://*/*"], "js": ["page-insets.js", "page-bottom-menu.js"], "run_at": "document_start", "all_frames": false}],
   "incognito": "spanning",
   "content_security_policy": "script-src 'self'; object-src 'none'"
 }

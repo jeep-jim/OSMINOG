@@ -7,11 +7,14 @@ internal data class BrowserViewportInsets(
     val top: Int = 0, val left: Int = 0, val right: Int = 0, val bottom: Int = 0,
     // Extra room for the last normal-flow element is scroll range, not a
     // second toolbar. Bottom-fixed controls meet the visible native controls.
-    val endScrollGap: Int = 0
+    val endScrollGap: Int = 0,
+    // Normal-flow clearance follows native chrome even when a site menu owns
+    // the bottom of the document viewport.
+    val scrollOverlay: Int = bottom
 ) {
-    init { require(top >= 0 && left >= 0 && right >= 0 && bottom >= 0 && endScrollGap >= 0) }
+    init { require(top >= 0 && left >= 0 && right >= 0 && bottom >= 0 && endScrollGap >= 0 && scrollOverlay >= 0) }
 
-    val scrollBottom: Int get() = bottom + endScrollGap
+    val scrollBottom: Int get() = maxOf(bottom, scrollOverlay) + endScrollGap
 
     /** A transient rotation/chrome measurement must leave a real nonempty
      * surface and document viewport until the new layout measurement arrives.
@@ -22,7 +25,8 @@ internal data class BrowserViewportInsets(
         val safeRight = right.coerceAtMost(width - safeLeft - 1)
         val safeTop = top.coerceAtMost(height - 1)
         return BrowserViewportInsets(safeTop, safeLeft, safeRight,
-            bottom.coerceAtMost(height - safeTop - 1), endScrollGap.coerceAtMost(height))
+            bottom.coerceAtMost(height - safeTop - 1), endScrollGap.coerceAtMost(height),
+            scrollOverlay.coerceAtMost(height - safeTop - 1))
     }
 }
 

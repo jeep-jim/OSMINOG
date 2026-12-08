@@ -1,0 +1,268 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.security.MessageDigest
+import org.gradle.api.GradleException
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ModuleComponentSelector
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
+// Production candidate consumer. Whole verified Maven intake is mandatory; no runtime acceptance claim.
+def fail = { String message -> throw new GradleException('Mouse Gecko production: ' + message) }
+if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true' ||
+        System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG' ||
+        System.getenv('GITHUB_REF_NAME') != 'mouse/android63-viewport') {
+    fail('restricted to the owned canonical source workflow branch')
+}
+def baselineTasks = [':app:assembleDebug', ':app:assembleDebugAndroidTest',
+                     ':app:testDebugUnitTest', ':app:lintDebug', ':app:assembleRelease'] as Set
+def requestedTasks = gradle.startParameter.taskNames
+def updater = requestedTasks == [':app:assembleDebug'] &&
+        gradle.startParameter.projectProperties.get('mouseHomeUpdateFixtureCode') == '664'
+if (!updater && (requestedTasks.size() != baselineTasks.size() || requestedTasks.toSet() != baselineTasks ||
+        gradle.startParameter.projectProperties.containsKey('mouseHomeUpdateFixtureCode'))) {
+    fail('exact complete663 tasks or isolated664 debug assembly are required')
+}
+if (!gradle.startParameter.excludedTaskNames.isEmpty() || gradle.startParameter.dryRun ||
+        gradle.startParameter.configurationCacheRequested) {
+    fail('task exclusions, dry-run and configuration cache are refused for the verified production consumer')
+}
+
+def sha256 = { Path path ->
+    def digest = MessageDigest.getInstance('SHA-256')
+    Files.newInputStream(path).withCloseable { stream ->
+        byte[] buffer = new byte[1024 * 1024]
+        int count
+        while ((count = stream.read(buffer)) != -1) {
+            if (count == 0) fail('file read made no progress')
+            digest.update(buffer, 0, count)
+        }
+    }
+    digest.digest().collect { String.format('%02x', it & 0xff) }.join()
+}
+def shaString = { value -> value instanceof String && value ==~ /[0-9a-f]{64}/ }
+def nonnegativeBytes = { value ->
+    value instanceof Number && value.toString() ==~ /[0-9]+/ &&
+            value >= 0 && value <= Long.MAX_VALUE
+}
+def safeRelative = { value ->
+    value instanceof String && value ==~ /[A-Za-z0-9._\/-]+/ &&
+            !value.startsWith('/') && value.split('/', -1).every { !(it in ['', '.', '..']) }
+}
+
+def intakeName = System.getenv('MOUSE_GECKO_PRODUCTION_INTAKE')
+def intakeSha = System.getenv('MOUSE_GECKO_PRODUCTION_INTAKE_SHA256')
+if (!intakeName || !shaString(intakeSha)) fail('immutable intake path and SHA256 are required')
+Path intakePath = new File(intakeName).toPath()
+if (!intakePath.isAbsolute() || Files.isSymbolicLink(intakePath) ||
+        !Files.isRegularFile(intakePath, LinkOption.NOFOLLOW_LINKS) ||
+        Files.size(intakePath) == 0 || Files.size(intakePath) > 1024 * 1024 ||
+        sha256(intakePath) != intakeSha) {
+    fail('intake file is missing, unsafe, oversized or differs from its SHA256')
+}
+def intake
+try {
+    intake = new JsonSlurper().parseText(Files.readString(intakePath))
+} catch (Exception ignored) {
+    // Do not echo untrusted JSON or any producer download URL in parser errors.
+    fail('intake JSON could not be parsed')
+}
+if (!(intake instanceof Map) || intake.schema != 'mouse-gecko161-production-intake/v1' ||
+        intake.diagnosticOnly != false || intake.releaseCandidate != true || intake.fullAcceptance != false ||
+        intake.runtimeVerified != false || intake.signingPerformed != false ||
+        intake.nativePackagingPolicy != 'normal-agp-require-original-byte-equality' ||
+        !(intake.abis instanceof List) || intake.abis.toSet() != ['arm64-v8a', 'armeabi-v7a', 'x86_64'].toSet() ||
+        intake.abis.size() != 3 || !shaString(intake.manifestSha256) ||
+        !(intake.coordinate instanceof Map) || !(intake.aar instanceof Map) ||
+        !(intake.files instanceof Map) || intake.files.isEmpty() || intake.files.size() > 4096 ||
+        !(intake.producer instanceof Map) || !(intake.buildId instanceof String) ||
+        !(intake.buildId ==~ /[0-9]{14}/)) {
+    fail('complete production candidate intake schema is required')
+}
+def producer = intake.producer
+if (producer.repository != 'jeep-jim/OSMINOG' ||
+        !(producer.source instanceof String && producer.source ==~ /[0-9a-f]{40}/) ||
+        !['runId', 'attempt', 'jobId'].every { key -> producer[key] != null &&
+                producer[key].toString() ==~ /[1-9][0-9]*/ } ||
+        !(producer.workflowPath instanceof String && producer.workflowPath.startsWith('.github/workflows/') &&
+                producer.workflowPath.endsWith('.yml'))) {
+    fail('producer identity is incomplete')
+}
+def coordinate = intake.coordinate
+if (!['group', 'artifact', 'version'].every { key -> coordinate[key] instanceof String &&
+        coordinate[key] ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]*/ &&
+        !coordinate[key].contains('..') && !coordinate[key].startsWith('latest.') }) {
+    fail('literal Maven group, artifact and version are required; dynamic versions are refused')
+}
+String targetGroup = coordinate.group
+String targetArtifact = coordinate.artifact
+String targetVersion = coordinate.version
+String targetNotation = targetGroup + ':' + targetArtifact + ':' + targetVersion
+String originalGroup = 'org.mozilla.geckoview'
+String originalArtifact = 'geckoview'
+String originalVersion = '161.0.20261118180411'
+if (targetGroup != 'black.mouse.geckoview' || targetArtifact != 'geckoview-rgba' ||
+        targetVersion != '161.0.' + intake.buildId + '-mouse-rgba1' || intake.buildId == '20261118180411') {
+    fail('new literal custom production coordinate and BuildID are required')
+}
+
+if (!(intake.mavenRoot instanceof String)) fail('verified local Maven root is required')
+Path mavenRoot = new File(intake.mavenRoot).toPath()
+if (!mavenRoot.isAbsolute() || !Files.isDirectory(mavenRoot, LinkOption.NOFOLLOW_LINKS) ||
+        mavenRoot.normalize() != mavenRoot.toRealPath()) {
+    fail('Maven root must be a canonical, existing directory without symlink aliases')
+}
+def expectedFiles = intake.files
+expectedFiles.each { name, record ->
+    if (!safeRelative(name) || !(record instanceof Map) ||
+            !nonnegativeBytes(record.bytes) || !shaString(record.sha256)) {
+        fail('invalid Maven inventory entry')
+    }
+}
+def aar = intake.aar
+String coordinatePrefix = targetGroup.replace('.', '/') + '/' + targetArtifact + '/' + targetVersion + '/'
+if (!safeRelative(aar.path) || !aar.path.startsWith(coordinatePrefix) ||
+        !aar.path.endsWith('.aar') || !nonnegativeBytes(aar.bytes) || aar.bytes == 0 ||
+        !shaString(aar.sha256) || expectedFiles[aar.path]?.bytes != aar.bytes ||
+        expectedFiles[aar.path]?.sha256 != aar.sha256 ||
+        expectedFiles.keySet().count { it.endsWith('.aar') } != 1 ||
+        !expectedFiles.keySet().any { it.startsWith(coordinatePrefix) && it.endsWith('.pom') } ||
+        !expectedFiles.keySet().any { it.startsWith(coordinatePrefix) && it.endsWith('.module') }) {
+    fail('the exact whole AAR and its Maven dependency metadata must be bound in the inventory')
+}
+def actualFiles = [] as Set
+Files.walk(mavenRoot).withCloseable { paths ->
+    paths.forEach { Path path ->
+        if (Files.isSymbolicLink(path)) fail('symlinks are forbidden in the Maven tree')
+        if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) return
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) fail('non-regular Maven entry')
+        String name = mavenRoot.relativize(path).toString().replace(File.separatorChar, '/' as char)
+        def record = expectedFiles[name]
+        if (record == null || Files.size(path) != record.bytes || sha256(path) != record.sha256) {
+            fail('Maven bytes do not match the immutable intake inventory')
+        }
+        actualFiles.add(name)
+    }
+}
+if (actualFiles != expectedFiles.keySet()) fail('Maven inventory has missing or extra files')
+
+gradle.settingsEvaluated { settings ->
+    if (settings.rootProject.name != 'MouseHome' ||
+            settings.dependencyResolutionManagement.repositoriesMode.get() != RepositoriesMode.FAIL_ON_PROJECT_REPOS) {
+        fail('expected Mouse settings and FAIL_ON_PROJECT_REPOS')
+    }
+    def repositories = settings.dependencyResolutionManagement.repositories
+    repositories.withType(MavenArtifactRepository).each { repository ->
+        repository.content { excludeModule(originalGroup, originalArtifact) }
+    }
+    repositories.exclusiveContent {
+        forRepository {
+            repositories.maven {
+                name = 'MouseGeckoVerifiedProduction'
+                url = mavenRoot.toUri()
+                metadataSources { gradleMetadata(); mavenPom() }
+            }
+        }
+        filter { includeModule(targetGroup, targetArtifact) }
+    }
+}
+
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    def matchesTarget = { id -> id instanceof ModuleComponentIdentifier &&
+            id.group == targetGroup && id.module == targetArtifact }
+    def inspectComponents = { configuration, boolean required ->
+        def ids = configuration.incoming.resolutionResult.allComponents.collect { it.id }
+        def targets = ids.findAll { matchesTarget(it) }
+        if (targets.size() > 1 || (required && targets.size() != 1) ||
+                targets.any { it.version != targetVersion } ||
+                ids.any { id -> id instanceof ModuleComponentIdentifier &&
+                    id.group == originalGroup && id.module == originalArtifact &&
+                    !(matchesTarget(id) && id.version == targetVersion) }) {
+            fail('resolved engine differs from the selected candidate; fallback is refused')
+        }
+        targets
+    }
+    project.configurations.configureEach { configuration ->
+        configuration.resolutionStrategy.dependencySubstitution.all { substitution ->
+            def requested = substitution.requested
+            if (requested instanceof ModuleComponentSelector &&
+                    requested.group == originalGroup && requested.module == originalArtifact) {
+                if (requested.version != originalVersion) fail('unexpected original Gecko dependency version')
+                substitution.useTarget(targetNotation, 'Verified whole-AAR three-ABI production candidate intake')
+            }
+        }
+        configuration.incoming.afterResolve { ignored ->
+            inspectComponents(configuration, false)
+        }
+    }
+    project.plugins.withId('com.android.application') {
+        def components = project.extensions.getByName('androidComponents')
+        components.finalizeDsl { android ->
+            if (android.namespace != 'black.mouse.home' ||
+                    android.defaultConfig.applicationId != 'black.mouse.home' ||
+                    android.defaultConfig.ndk.abiFilters.toSet() != ['arm64-v8a', 'armeabi-v7a', 'x86_64'].toSet() ||
+                    android.defaultConfig.versionCode != (updater ? 664 : 663) ||
+                    android.packaging.jniLibs.useLegacyPackaging != true ||
+                    !android.packaging.jniLibs.keepDebugSymbols.isEmpty() ||
+                    android.buildTypes.getByName('release').debuggable != false ||
+                    android.buildTypes.getByName('release').signingConfig != null) {
+                fail('original three-ABI unsigned release packaging must remain unchanged')
+            }
+        }
+        def verifyCandidate = project.tasks.register('verifyMouseGeckoProductionCandidate') {
+            group = 'verification'
+            description = 'Bind debug and release classpaths to the verified whole production Gecko AAR'
+            doLast {
+                if (sha256(intakePath) != intakeSha) fail('intake changed during configuration')
+                def checked = [:]
+                def names = updater ? ['debugRuntimeClasspath'] : ['debugRuntimeClasspath', 'releaseRuntimeClasspath']
+                names.each { name ->
+                    def configuration = project.configurations.getByName(name)
+                    def ids = inspectComponents(configuration, true)
+                    def artifacts = configuration.incoming.artifactView { view ->
+                        view.attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, 'aar')
+                        view.componentFilter { id -> matchesTarget(id) }
+                    }.artifacts.artifacts
+                    if (artifacts.size() != 1) fail('expected one resolved whole candidate AAR per classpath')
+                    def resolved = artifacts.iterator().next()
+                    Path resolvedFile = resolved.file.toPath()
+                    if (!matchesTarget(resolved.id.componentIdentifier) ||
+                            resolved.id.componentIdentifier.version != targetVersion ||
+                            !Files.isRegularFile(resolvedFile) || Files.size(resolvedFile) != aar.bytes ||
+                            sha256(resolvedFile) != aar.sha256) {
+                        fail('resolved AAR bytes differ from the verified producer artifact')
+                    }
+                    checked[name] = [resolvedComponent: ids[0].displayName,
+                                     resolvedAar: resolvedFile.toString(), bytes: aar.bytes, sha256: aar.sha256]
+                }
+                def android = project.extensions.getByName('android')
+                def output = project.layout.buildDirectory.file(
+                        'reports/mouse-gecko-production/resolution-' + android.defaultConfig.versionCode + '.json').get().asFile
+                output.parentFile.mkdirs()
+                output.text = JsonOutput.prettyPrint(JsonOutput.toJson([
+                    schema: 'mouse-gecko161-production-resolution/v1',
+                    releaseCandidate: true, fullAcceptance: false, productionParityVerified: false,
+                    runtimeVerified: false, signingPerformed: false,
+                    consumer: [source: System.getenv('GITHUB_SHA'), runId: System.getenv('GITHUB_RUN_ID'),
+                               attempt: System.getenv('GITHUB_RUN_ATTEMPT')],
+                    intakeSha256: intakeSha, manifestSha256: intake.manifestSha256,
+                    producer: producer.subMap(['repository', 'source', 'runId', 'attempt', 'jobId', 'workflowPath']),
+                    coordinate: [group: targetGroup, artifact: targetArtifact, version: targetVersion],
+                    expectedBuildId: intake.buildId, mavenFilesVerified: actualFiles.size(),
+                    configurations: checked, aar: [path: aar.path, bytes: aar.bytes, sha256: aar.sha256],
+                    abiFilters: android.defaultConfig.ndk.abiFilters.toList().sort(),
+                    keepDebugSymbols: android.packaging.jniLibs.keepDebugSymbols.toList().sort(),
+                    nativePackagingPolicy: intake.nativePackagingPolicy,
+                    appVersionCode: android.defaultConfig.versionCode
+                ])) + '\n'
+                logger.lifecycle('Mouse Gecko production candidate resolves exact whole AAR: ' + aar.sha256)
+            }
+        }
+        project.tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(verifyCandidate) }
+    }
+}

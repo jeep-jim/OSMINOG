@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-Source35 `1f5aa84b`/[47999102356](https://github.com/jeep-jim/OSMINOG/actions/runs/47999102356): build144 PASS; native boot/XCB FAIL до APK. [Audit/retry](desktop/home-android/verification/2026-12-08-source35-boot.md): app/24 gates прежние; signed662→663/publish pending.
+Меню: `c10ddfe9`,4 viewport cases PASS. Gecko3ABI `3c857a6d`/[48035963867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48035963867) запущен. [Статус/FAIL](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md). Full24/signed662→663/publish pending.
 
 ## Android62 — опубликован
 
