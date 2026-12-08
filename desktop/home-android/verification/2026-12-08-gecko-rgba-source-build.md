@@ -28,6 +28,8 @@ The script checks the complete AAR: classes, manifest, omni.ja and x86_64 ELF na
 
 ## Remaining boundaries
 
+Initial recipe `ac6afd4339f41e97e827215a705bf95c2b375552`, [run48012620449/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48012620449), failed before any job was created. The recipe incorrectly used `runner.temp` at job-level `env`, where that context is unavailable. Paths are now initialized on the assigned runner through `GITHUB_ENV`; the build script, source pin, patch and resource gates are unchanged. This initial failure provides no engine or resource measurement.
+
 Local `MOZILLA_OFFICIAL`, channel and related generated flags can change Java behavior and resources. Whole AAR consumption and an exact API/runtime comparison are required before app integration; matching a version label is insufficient. The application currently includes arm64-v8a, armeabi-v7a and x86_64. This first build covers only x86_64. Any universal candidate must use matching per-ABI inputs and the unchanged [upstream fat-AAR compatibility checks](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/python/mozbuild/mozbuild/action/fat_aar.py), without bypass. No native-only binary splicing is proposed.
 
 At preparation time there is no compiled corrected engine, successful motion test or new signed APK. All24 original native gates, exact tested APK sealing, actual signed662→663 data preservation and publication verification remain required. Android6.0.62 is the last verified published Android version.

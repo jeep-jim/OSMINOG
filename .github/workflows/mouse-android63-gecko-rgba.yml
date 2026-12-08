@@ -20,10 +20,6 @@ jobs:
     env:
       PYTHONUNBUFFERED: '1'
       GIT_TERMINAL_PROMPT: '0'
-      MOZBUILD_STATE_PATH: ${{ runner.temp }}/mouse-gecko161-state
-      MOZCONFIG: ${{ github.workspace }}/desktop/home-android/gecko-rgba/mozconfig
-      MOUSE_GECKO_SOURCE: ${{ runner.temp }}/mouse-gecko161-source
-      MOUSE_GECKO_EVIDENCE: ${{ runner.temp }}/mouse-gecko161-evidence
     steps:
       - name: Check out the exact build recipe
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -31,6 +27,26 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             desktop/home-android/gecko-rgba
+      - name: Initialize paths after runner assignment
+        timeout-minutes: 1
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          workspace = Path(os.environ["GITHUB_WORKSPACE"])
+          paths = {
+              "MOZBUILD_STATE_PATH": temp / "mouse-gecko161-state",
+              "MOZCONFIG": workspace / "desktop/home-android/gecko-rgba/mozconfig",
+              "MOUSE_GECKO_SOURCE": temp / "mouse-gecko161-source",
+              "MOUSE_GECKO_EVIDENCE": temp / "mouse-gecko161-evidence",
+          }
+          with open(os.environ["GITHUB_ENV"], "a") as stream:
+              for key, path in paths.items():
+                  value = str(path)
+                  assert path.is_absolute() and "\n" not in value and "\r" not in value
+                  stream.write(f"{key}={value}\n")
+          PY
       - name: Measure actual disk, RAM and CPU before source checkout
         timeout-minutes: 2
         run: python3 desktop/home-android/gecko-rgba/build-proof.py preflight
