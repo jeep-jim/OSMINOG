@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "kind": "mouse665-offline-recovery-checkpoint",
+  "observedAtUTC": "2026-12-08T15:14:26Z",
+  "environment": {
+    "status": "offline",
+    "cwd": "/workspace/scratch/a374ff1d4465",
+    "execProbe": "exec-server connection failed with HTTP502; no local commands can currently run",
+    "commonGit": "/workspace/scratch/14a9143b77c0/OSMINOG/.git",
+    "reconnectToolAvailable": false
+  },
+  "publication": {
+    "authorizedOrder": [
+      "macOS arm64",
+      "Windows x64"
+    ],
+    "publisherReadiness": "NOT_READY",
+    "newReleasePublished": false,
+    "source20Activated": false,
+    "windowsFinalActivated": false
+  },
+  "activeRemoteRefs": {
+    "mac": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "windows": "71abc086ce584a3b3da14e8fed21038137f3bc4e"
+  },
+  "lastMacRun": {
+    "source": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "run": 48077834775,
+    "attempt": 1,
+    "conclusion": "failure",
+    "public": "success",
+    "renderer": "success",
+    "native": "failure",
+    "failedNativeSteps": [
+      14,
+      18,
+      21
+    ],
+    "successfulImportantNativeSteps": [
+      12,
+      16,
+      20
+    ],
+    "fullNative": {
+      "artifactId": 16178606229,
+      "size": 35621326,
+      "sha256": "a47cfb2b3a87bd4b3b1ad0497d54e962519ec1e61c68ace8297e9c93cdbb6402",
+      "regularMembers": 361,
+      "expandedBytes": 138171083
+    },
+    "nativeLog": {
+      "bytes": 321886,
+      "sha256": "4be1022f7b4c83a0367d993af207456377d5d8982f4c6a50e7b5dc46a9c2b6a3"
+    }
+  },
+  "localMacPreparation": {
+    "path": "/mouse65-artifacts/source20-prep",
+    "branch": "recover/mouse65-source20-20261208",
+    "head": "c12eb5842d5c46566d621529e0fcb81dc09e0a37",
+    "tree": "86b3752a4e6d4eb2b1fbf4dcd87f0c24520e975a",
+    "lastObservedTrackedClean": true,
+    "scope": "two reviewed proof repairs and original evidence; popup repair not integrated, whole preflight not run",
+    "pipe": {
+      "code": "5faf559d8ef78209dfba2ef073a30d388126c9d9",
+      "docsFinal": "0b6348ee0a91de4ae506f12bac85b1c04a14aafd",
+      "peerReceipt": "/mouse65-artifacts/source20-pipe-inode-peer/receipt.json",
+      "peerSHA256": "3695d47c0c87f18793c6dbcc176a5aba42bb65761a3face3f232eff537f9f9b3",
+      "portableBefore": {
+        "passed": 11,
+        "failed": 2
+      },
+      "portableAfter": {
+        "passed": 13,
+        "failed": 0
+      },
+      "scope": "bounded signed/unsigned64 inode representation; original raw Node fstat absent, signed value derived from exact official Node22.23.5 source; actual migration pending"
+    },
+    "ownerClose": {
+      "origin": "0bbb1602733ae731701a6bdf855c0d8dece5fc68",
+      "integrated": "cd84578dad9d78c9ef289faf2a0aa30c9d2ee962",
+      "rootScopedReview": true,
+      "portableBeforeFailed": 1,
+      "portableAfterPassed": 1,
+      "lifetimeModes": 5,
+      "nativeSuccessorExecuted": false
+    },
+    "originalEvidence": {
+      "origin": "853b341ec533fa38c1fa3027869d51ccbb859e37",
+      "integrated": "f546fb4e3a49b9091341425eb62bc5c8af246db4",
+      "addedDocs": 199,
+      "selectedOriginals": 190,
+      "rawBytes": 46637894,
+      "storedBytes": 6717507,
+      "losslessGzip": 13,
+      "rootAllSelectedBytesVerified": true
+    }
+  },
+  "pendingMacPopup": {
+    "path": "/mouse65-artifacts/source20-extension-popup-return",
+    "branch": "fix/mouse65-native-popup-return-20261208",
+    "lastConfirmedHead": "4d664d3677bb49662e9d2eeecb906164f7aa5b69",
+    "newCommitCreated": false,
+    "paths": [
+      "desktop/mouse-645-account-smoke.cjs",
+      "desktop/mouse-665-extensions-smoke.cjs",
+      "desktop/mouse-extensions-ui.test.cjs",
+      "tools/mouse665-controls-evidence.py",
+      "tools/test_mouse665_controls_evidence.py"
+    ],
+    "author": "/root/native_capture_menu",
+    "reviewer": "/root/owner_fullscreen_restore",
+    "review": "read WIP without remaining identified blockers; final frozen binding NOT approved",
+    "lastNodeFocusedExit": 0,
+    "lastNodeFocusedTests": 6,
+    "previousPythonFocusedPassed": 3,
+    "finalPythonSession": 55201,
+    "finalPythonExitCollected": false,
+    "diagnostics": "/mouse65-artifacts/source19-notebook-review",
+    "diagnosisSHA256": "c2cd1151edcf8e79bbeda4f33685ebf9af5d5efbaaed7ee1e19adb325504221a",
+    "method": "one native click on existing inert owner drag handle; require actual owner focus/key and popup blur/closed/contents-destroyed, then original trusted manager click within original total12s; no programmatic focus or native-addon change"
+  },
+  "localWindowsPreparation": {
+    "path": "/mouse65-artifacts/windows65-final",
+    "branch": "recover/mouse65-windows-final-20261208",
+    "head": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+    "tree": "22532323c2633413976fcbf2f694600a51e4bf41",
+    "sourceCount": 2202,
+    "packagedCount": 622,
+    "rendererCount": 309,
+    "borrowedDependencySymlink": "desktop/node_modules -> /workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules; do not delete target or add link to Git",
+    "assembly": "49d34dc335bc04d874d3d031bee902fc16dd2f6d",
+    "closeFix": "407ff5abea85a1a9544a826eb5707040cee47a43",
+    "closePeerSHA256": "ce72cca8ceebbc64c71cfe8e20be2cf2bfa4e196c1546fbd30d0260f65ab0ad1",
+    "workflowChange": "50358 adds only existing mouse-extensions.test.cjs filename to original mandatory Node command",
+    "acceptedMacParentAdded": false,
+    "attempt1": {
+      "path": "/mouse65-artifacts/windows65-final-preflight-attempt1",
+      "status": "failed",
+      "seconds": 29.365,
+      "executions": 1001,
+      "passed": 992,
+      "failed": 6,
+      "skipped": 3,
+      "pythonCommandsReached": 0,
+      "sourceHeadTreeUnchanged": true,
+      "uiLogBytes": 114800,
+      "uiLogSHA256": "daa54e2b2f8c05840bf5902e18068fbdd9134777ef560cdd42d06646ec9b7f3a",
+      "summarySHA256": "77738c528beaa9eea747777d4b44731f5a37a24adb68289181ccf20e8bef4ea4"
+    },
+    "documentsFix": {
+      "path": "/mouse65-artifacts/windows65-document-fixture",
+      "commit": "f6b615d287b06fcd36ed2a5df36f4651a739d65b",
+      "tree": "4febc98de17d641a36d9fff798b737c360f8ee3c",
+      "parent": "50358d88cbac5623b4aadbfeaa352188af5a270c",
+      "integrated": false,
+      "codePath": "desktop/mouse-665-windows-documents.test.cjs",
+      "scope": "retain actual single #new-tab node and use actual headerTabs in stale fake DOM",
+      "focusedPassed": 3,
+      "focusedFailed": 0,
+      "focusedSkipped": 0,
+      "receiptSHA256": "8dface5d1126d4b914d0387b995353bf22c405277411cfbc663b86820077724f"
+    },
+    "fileLevelDiagnosis": {
+      "path": "/mouse65-artifacts/windows65-file-failures",
+      "threeFileTAP": {
+        "executions": 53,
+        "passed": 52,
+        "failed": 1,
+        "failingFile": "mouse-665-workspace-restore.test.cjs",
+        "signal": "SIGKILL",
+        "logSHA256": "6a8b0cb99efd1ce0e91cc39f41502937a913e5b55627b64013d04969409764f6"
+      },
+      "singleVault": {
+        "passed": 1,
+        "failed": 0,
+        "childMaxRSSKiB": 179184,
+        "oomKillCounterBefore": 25,
+        "oomKillCounterAfter": 25,
+        "logSHA256": "da3a3c3fec47d6b783a452afd741269b0702fa06ca0de5e4a8230266b2a18ad8"
+      },
+      "limits": "SIGKILL cause not established; no claim of OOM, source defect or complete preflight success. CPU9 observed; no resource-affinity change performed."
+    }
+  },
+  "nextActions": [
+    "Restore local execution access; confirm common Git objects and last observed worktrees before changing anything.",
+    "First preserve uncommitted five-path Mac popup repair and original logs; collect final Python55201 if available, build exact manifest/commit and finish independent immutable review.",
+    "Integrate approved popup repair into Mac c12, verify combined source and packaged closure, run all four original mandatory portable blocks once on frozen source.",
+    "Retain Windows failed attempt1 and diagnostic logs; independently bind/integrate f6 documents fixture; diagnose resource/termination conditions without weakening vault settings or test gates; rerun whole six-command step on a newly frozen candidate.",
+    "Only after complete source20 preparation activate the original Mac source workflow by fresh expected-SHA CAS; require all source/renderer/native gates and original artifact verification.",
+    "Publish accepted Mac through original publisher gates, then Windows with actual accepted Mac ancestry. Preserve external Main changes and Roadmap byte limit."
+  ],
+  "durability": "This remote checkpoint records verified state. Listed local commits and WIP have not been uploaded as an accepted Source20 tree; presence must be rechecked after reconnection."
+}
