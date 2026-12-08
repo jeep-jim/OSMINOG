@@ -1,0 +1,61 @@
+✔ actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request (9.432377ms)
+✔ single-window headers keep all 13 or 100 live tabs with placed windows first and one gap before outside windows (6.260015ms)
+✔ single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab (0.281923ms)
+✔ Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it (12.631448ms)
+✔ automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged (0.411217ms)
+✔ saved tab order uses live IDs and appends new tabs without duplication (0.341243ms)
+✔ pane drop exchanges occupied or empty slots without altering original layout (0.250706ms)
+✔ tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls (0.482234ms)
+✖ chrome-only changes preserve capture, wallet, privacy and fixed Dock controls (0.49934ms)
+✔ history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload (0.489976ms)
+✔ normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers (0.332329ms)
+✖ native screenshot requests the complete display including system menu and desktop without changing permission policy (0.186851ms)
+✔ Mac hints raise the existing shell over unchanged live native pages in single and split rooms (20.002291ms)
+✔ Windows, Linux and unavailable Mac compositor retain the original hint clip path (5.807466ms)
+✔ Windows address menus retain their existing compositor independently of the hint clip (3.007644ms)
+✔ an older native layout ACK cannot raise hints after the current owner closes them (5.362278ms)
+✔ the shell uses current hint bounds after the native ACK and preserves a different open owner (2.882176ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.32457
+
+✖ failing tests:
+
+test at desktop/mouse-613.test.cjs:77:1
+✖ chrome-only changes preserve capture, wallet, privacy and fixed Dock controls (0.49934ms)
+  Error: ENOENT: no such file or directory, open 'mouse/mouse-613-ui.js'
+      at Object.readFileSync (node:fs:483:20)
+      at TestContext.<anonymous> (/tmp/mouse65-windows-source3-fix/desktop/mouse-613.test.cjs:77:103)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'mouse/mouse-613-ui.js'
+  }
+
+test at desktop/mouse-613.test.cjs:88:1
+✖ native screenshot requests the complete display including system menu and desktop without changing permission policy (0.186851ms)
+  Error: ENOENT: no such file or directory, open 'mouse-screen-capture.mm'
+      at Object.readFileSync (node:fs:483:20)
+      at TestContext.<anonymous> (/tmp/mouse65-windows-source3-fix/desktop/mouse-613.test.cjs:88:146)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'mouse-screen-capture.mm'
+  }

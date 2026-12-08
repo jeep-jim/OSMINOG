@@ -1,0 +1,35 @@
+{
+  "source": {
+    "sha": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "runId": "48013476242",
+    "attempt": "1"
+  },
+  "artifactId": 16146053692,
+  "roomSummary": {
+    "size": 248795,
+    "sha256": "e7a83cf29d59a34ce1f0eeef9cbff1b279faefbe3b2ebb6249591a1dc3841f1c"
+  },
+  "readerSha256": "3892ca283e5c6c2e60389e33483bcee07b187ab58e78c0bc6b2223e526894a05",
+  "result": {
+    "passed": true,
+    "scenarioCount": 20,
+    "capacity": {
+      "passed": true,
+      "growthActions": 13,
+      "rapidActions": 5,
+      "roomPaneLimit": 12
+    },
+    "classicHeaderTabs": 100,
+    "roomPaneLimit": 12,
+    "trustedHeaderDrag": true,
+    "outsideScrollThemes": [
+      "light",
+      "dark"
+    ]
+  },
+  "seconds": 18.52189664800244,
+  "actualNative": false,
+  "newCiRun": false,
+  "allOriginalRoomAssertionsExecuted": true,
+  "mocked": false
+}

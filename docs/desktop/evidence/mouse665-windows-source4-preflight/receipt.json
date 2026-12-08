@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "purpose": "Windows65 diagnostic Source4 portable preflight; no installed/native claim",
+  "source3": {
+    "sha": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "runId": "48013476242",
+    "attempt": "1",
+    "wholeRun": "failure",
+    "nativeJobs": "skipped"
+  },
+  "codeCommit": "ea0092a08b3c1bc9dbb90908bcb4d6b3079bd95a",
+  "codeTree": "92f530da3a18526c4feedc1857fdf65be1bea08c",
+  "canonicalHeader": "6fd468e2063a5c64c2c5f00a32e24af32dbf2470",
+  "canonicalHints": "bf2058bf9e6d0bc61311ad338daa4fdf7ca63833",
+  "createdAt": "2026-12-08T08:24:15.101695+00:00",
+  "node": "v24.22.3",
+  "python": "Python 3.12.16",
+  "checks": [
+    {
+      "command": "node --test desktop/mouse-613.test.cjs desktop/mouse-665-hints-compositor.test.cjs",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "exitCode": 1,
+      "tests": 17,
+      "passed": 15,
+      "failed": 2,
+      "log": "node-tests.log",
+      "finding": "Existing cwd-relative test reads failed ENOENT; no production changes made for this invocation error"
+    },
+    {
+      "command": "node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs",
+      "cwd": "/tmp/mouse65-windows-source3-fix/desktop",
+      "exitCode": 0,
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "log": "node-tests-desktop-cwd.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tools -p test_mouse665_windows_renderer_evidence.py -v",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "exitCode": 0,
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "log": "renderer-tests.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tools -p test_mouse665_windows_owner_evidence.py -v",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "exitCode": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "log": "owner-tests.log"
+    },
+    {
+      "command": "node --test --test-name-pattern 'Source15 fractional|automatic tab reveal' /tmp/mouse65-windows-source4-proof/node-old-header.cjs",
+      "cwd": "/tmp/mouse65-windows-source3-fix/desktop",
+      "originalSourceCommit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "tests": 2,
+      "failed": 2,
+      "log": "node-old-header-negative.log",
+      "input": "node-old-header.cjs"
+    },
+    {
+      "command": "Load exact ca64cc99 tools/mouse665-windows-renderer-evidence.py into current test module; run test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "originalSourceCommit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "tests": 1,
+      "missedRefusals": 14,
+      "log": "reader-old-header-negative.log"
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "size": 16507,
+    "sha256": "79ec5243bf541f65b890a4158dd7bdf1cf4bbc5c0e667804a6ca21c0a70860b7",
+    "change": "Only two additional test filenames in the existing mandatory UI Node command; same working directory and budgets"
+  },
+  "files": {
+    "node-tests.log": {
+      "size": 3834,
+      "sha256": "55f225ee7ab4d1a491b9fa57da984b68ab01f439227db96bd750d0bd236f620c"
+    },
+    "node-tests-desktop-cwd.log": {
+      "size": 2075,
+      "sha256": "21987241dd626f8d6ce6f43e9060218229d2db3e045ec526b89fd05e310e7cf5"
+    },
+    "renderer-tests.log": {
+      "size": 3123,
+      "sha256": "79fbf6ee2c1d6ce01cf5507060b3c321546084893f20f1205d58f81dd722963a"
+    },
+    "owner-tests.log": {
+      "size": 1423,
+      "sha256": "0391355f803ac70aecf10646208abe37ea847eead3cd0035400e45206388d78e"
+    },
+    "node-old-header-negative.log": {
+      "size": 2077,
+      "sha256": "646f96dade5afb8f4bae0b74b7812eec711298a46428e14a818c300f9562869c"
+    },
+    "reader-old-header-negative.log": {
+      "size": 20046,
+      "sha256": "270b95c3b87224ea4a9a5159a2f637d03fd6a3668ff3b041ceba71b548d7bb95"
+    },
+    "node-old-header.cjs": {
+      "size": 25919,
+      "sha256": "65df694f27b102a1d9101283838445e19f46424a55e0e7653c0b26f919cccbd6"
+    }
+  },
+  "limitations": [
+    "No Windows SDK/native execution locally",
+    "Original Mac header receipt remains rejected, not a Windows native PASS",
+    "Source3 complete artifact replay is independently preserved at checker75846d75; Source3 stays FAILURE",
+    "Current source remains diagnostic NOT_READY; final Windows requires final accepted Mac ancestry and whole native gates",
+    "Per-theme temperature shared feature from eb1f0ff27a10e0f846df1447176079bb7f0e24ed remains pending final parity; no unready Mac-only helpers copied"
+  ]
+}

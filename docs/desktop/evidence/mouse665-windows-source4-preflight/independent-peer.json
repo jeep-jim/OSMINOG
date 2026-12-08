@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "decision": "APPROVE",
+  "scope": "Bounded independent Windows Source4 header/overlay integration peer; not native acceptance",
+  "source3": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+  "base": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+  "codeCommit": "980abca5dd8884284ddbd9cb5a1dab7dd34d790e",
+  "workflowCommit": "ea0092a08b3c1bc9dbb90908bcb4d6b3079bd95a",
+  "proofOnlyHead": "eab984585477b15ebc9e0a88b433081e16267aa7",
+  "headTree": "7b2863bf3f6a1da0f704f19a7dacb1d43a3ba733",
+  "changedSourceFilesVerified": [
+    {
+      "path": "desktop/mouse-613.test.cjs",
+      "bytes": 12815,
+      "sha256": "26b450a62496eda404ebd53a10a35666d24387142fa70189f4f77d4c370cc64f"
+    },
+    {
+      "path": "desktop/mouse-665-hints-compositor.test.cjs",
+      "bytes": 10796,
+      "sha256": "2e0ebeead7837166037c4ab7fae6605745c0f19f3dabdc69fecb6022a1d5b405"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "bytes": 83839,
+      "sha256": "265d2aa9752a62f8c61794841777808ac0880cb1c13ce4e205e512d463ef1fd6"
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "bytes": 25119,
+      "sha256": "3fea4509c38c94c1d9e4d24dbc2fee26b83aac16a63c12ff94fe3bc7d4ec6264"
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "bytes": 4404,
+      "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/README.md",
+      "bytes": 7481,
+      "sha256": "ea8a4eab9e1671c7cedb785e5494bbe530ba0b5766e056e8acf38f0e4bcdb891"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/independent-original-review.json",
+      "bytes": 4792,
+      "sha256": "d4f2a2ad5269ac870fc600cff58f211941dec79268b2eeb93182668c54fcf95f"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+      "bytes": 391786,
+      "sha256": "053e17969cf916ef7b62f00923afda266c3934d27ec328aea5cf9a8754703ba7"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/original-artifact-metadata.json",
+      "bytes": 763,
+      "sha256": "f6b248034210ea0f0bdf22547a106aadf9c552d16beb73a3a35c3c2e8b367a7d"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/original-manifest.json",
+      "bytes": 8198,
+      "sha256": "7422a6edeeae0c902ddf8411be71c6da6f59dade2a3ff2688e2f204538642d9c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-source15-owner-header/owner-write-failure.json",
+      "bytes": 1313,
+      "sha256": "cfd07408239d7f0d4e10a287934f512e74e4f4d4798c8568180c3902a4503501"
+    },
+    {
+      "path": "tools/fixtures/mouse665-header-source15.json",
+      "bytes": 37499,
+      "sha256": "3b0b56654aaa07c749f5c93aa7e7574dc45377a8d858d314f3ace33942800c02"
+    },
+    {
+      "path": "tools/mouse-room-tabs-ui-check.cjs",
+      "bytes": 47693,
+      "sha256": "cf6890f7cd3db7f67f4915a431f22b9ff2e4af2654e05ffb7d8b8b2d2b8ffbb0"
+    },
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20305,
+      "sha256": "420d695e895f6a6075a7895ed25c8bef72fb3663d0a269c6aa47e0d410bffc1c"
+    },
+    {
+      "path": "tools/mouse665-windows-renderer-evidence.py",
+      "bytes": 34146,
+      "sha256": "7fa21d85a6e8ddbc65065603c07d19fc75a0567a6227705d5dde556409edbabc"
+    },
+    {
+      "path": "tools/test_mouse665_windows_owner_evidence.py",
+      "bytes": 24627,
+      "sha256": "16a06d4e295b4c1452fd965fabdc2a0cdfd7e1e4ca7e30b52c933eeca43c11fe"
+    },
+    {
+      "path": "tools/test_mouse665_windows_renderer_evidence.py",
+      "bytes": 20982,
+      "sha256": "29dc1d5d54ccc2c541e1fabd0bf21747452ce7dac86cab355104151c669d3dcf"
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "bytes": 16507,
+      "sha256": "79ec5243bf541f65b890a4158dd7bdf1cf4bbc5c0e667804a6ca21c0a70860b7"
+    }
+  ],
+  "canonicalHeader": "6fd468e2063a5c64c2c5f00a32e24af32dbf2470",
+  "canonicalMacRawFilesByteIdentical": [
+    "docs/desktop/evidence/mouse665-source15-owner-header/README.md",
+    "docs/desktop/evidence/mouse665-source15-owner-header/independent-original-review.json",
+    "docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json",
+    "docs/desktop/evidence/mouse665-source15-owner-header/original-artifact-metadata.json",
+    "docs/desktop/evidence/mouse665-source15-owner-header/original-manifest.json",
+    "docs/desktop/evidence/mouse665-source15-owner-header/owner-write-failure.json",
+    "tools/fixtures/mouse665-header-source15.json"
+  ],
+  "unchangedNativeAndClockGuardsFromSource3": [
+    {
+      "path": "desktop/mouse-native/capture-priority-windows.cc",
+      "bytes": 24215,
+      "sha256": "e1bd699635eed3fb96d6e0681bd9a92e467b497a054a07bb7317045d7f09d0d8"
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-windows-policy.h",
+      "bytes": 4499,
+      "sha256": "3a8eb9ba4d201d6d00423a08868ef55d5c44b35d5deabf629277d162626b72ff"
+    },
+    {
+      "path": "desktop/mouse-windows-capture-priority.cjs",
+      "bytes": 3368,
+      "sha256": "69597bb68f88596d3d9f778d6b64c8b9e75b18399f4ce116339f47b19c3c0cc6"
+    },
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "bytes": 17640,
+      "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd"
+    },
+    {
+      "path": "desktop/mouse-665-windows-system-menu-capture-smoke.cjs",
+      "bytes": 16892,
+      "sha256": "91a89e6a565bf638eb3da26a210d9232a245e63a28b7157fd55ef961d7c61539"
+    },
+    {
+      "path": "desktop/mouse-665-windows-window-capture.cjs",
+      "bytes": 9062,
+      "sha256": "c25fa5bc5164fd3cf7249f725f573295a8476bec23d45f93ae5f2775ed9278f7"
+    },
+    {
+      "path": "desktop/mouse-665-windows-fullscreen-smoke.cjs",
+      "bytes": 39203,
+      "sha256": "8752ecec933f24270d97ee9f5cbb3330e8e29f34823ef1b5920e1f99c100ae49"
+    },
+    {
+      "path": "tools/mouse665-windows-fullscreen-evidence.py",
+      "bytes": 33944,
+      "sha256": "f6866d872bfb44c03ee176f5983c4fcff0e513894b6edbfd4765e04b5dd6e041"
+    },
+    {
+      "path": "tools/mouse665-windows-native-menu-capture-evidence.py",
+      "bytes": 44698,
+      "sha256": "41c6f2a80a3b1d06517c299cd48a0edc14963fb9c5b8007352fa78d60b385363"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-input-evidence.py",
+      "bytes": 8995,
+      "sha256": "6ccd025f10e2c51552985bde70524e9e7b2bce7f50b83c87eda45c1e6e03141e"
+    },
+    {
+      "path": "tools/mouse665-windows-system-menu-capture-evidence.py",
+      "bytes": 22852,
+      "sha256": "ed7e7d5caa86bbd95b3d2e5c31630fc43ff92b7785db0eec5f06c498216b2633"
+    }
+  ],
+  "existingPythonTestsByteIdentical": {
+    "tools/test_mouse665_windows_renderer_evidence.py": {
+      "oldMethodsByteIdentical": 12,
+      "newMethods": [
+        "test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges",
+        "test_fractional_header_width_matrix_is_read_by_actual_header_validator"
+      ]
+    },
+    "tools/test_mouse665_windows_owner_evidence.py": {
+      "oldMethodsByteIdentical": 5,
+      "newMethods": [
+        "test_source15_original_fractional_header_remains_refused_by_windows_reader"
+      ]
+    }
+  },
+  "authorReceipt": {
+    "path": "/tmp/mouse65-windows-source3-fix/docs/desktop/evidence/mouse665-windows-source4-preflight/receipt.json",
+    "bytes": 4685,
+    "sha256": "c698f0568d97b4535ddaaf8a27cffc602460ef0101c1d4080ee6b0cd4ccdb40f"
+  },
+  "authorSavedChecks": [
+    {
+      "command": "node --test desktop/mouse-613.test.cjs desktop/mouse-665-hints-compositor.test.cjs",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "exitCode": 1,
+      "tests": 17,
+      "passed": 15,
+      "failed": 2,
+      "log": "node-tests.log",
+      "finding": "Existing cwd-relative test reads failed ENOENT; no production changes made for this invocation error"
+    },
+    {
+      "command": "node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs",
+      "cwd": "/tmp/mouse65-windows-source3-fix/desktop",
+      "exitCode": 0,
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "log": "node-tests-desktop-cwd.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tools -p test_mouse665_windows_renderer_evidence.py -v",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "exitCode": 0,
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "log": "renderer-tests.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tools -p test_mouse665_windows_owner_evidence.py -v",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "exitCode": 0,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "log": "owner-tests.log"
+    },
+    {
+      "command": "node --test --test-name-pattern 'Source15 fractional|automatic tab reveal' /tmp/mouse65-windows-source4-proof/node-old-header.cjs",
+      "cwd": "/tmp/mouse65-windows-source3-fix/desktop",
+      "originalSourceCommit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "tests": 2,
+      "failed": 2,
+      "log": "node-old-header-negative.log",
+      "input": "node-old-header.cjs"
+    },
+    {
+      "command": "Load exact ca64cc99 tools/mouse665-windows-renderer-evidence.py into current test module; run test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges",
+      "cwd": "/tmp/mouse65-windows-source3-fix",
+      "originalSourceCommit": "ca64cc999d4687a85dbd90a61cb3153a93ddb3f0",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "tests": 1,
+      "missedRefusals": 14,
+      "log": "reader-old-header-negative.log"
+    }
+  ],
+  "allSevenAuthorLogAndNegativeInputHashesVerified": {
+    "node-tests.log": {
+      "size": 3834,
+      "sha256": "55f225ee7ab4d1a491b9fa57da984b68ab01f439227db96bd750d0bd236f620c"
+    },
+    "node-tests-desktop-cwd.log": {
+      "size": 2075,
+      "sha256": "21987241dd626f8d6ce6f43e9060218229d2db3e045ec526b89fd05e310e7cf5"
+    },
+    "renderer-tests.log": {
+      "size": 3123,
+      "sha256": "79fbf6ee2c1d6ce01cf5507060b3c321546084893f20f1205d58f81dd722963a"
+    },
+    "owner-tests.log": {
+      "size": 1423,
+      "sha256": "0391355f803ac70aecf10646208abe37ea847eead3cd0035400e45206388d78e"
+    },
+    "node-old-header-negative.log": {
+      "size": 2077,
+      "sha256": "646f96dade5afb8f4bae0b74b7812eec711298a46428e14a818c300f9562869c"
+    },
+    "reader-old-header-negative.log": {
+      "size": 20046,
+      "sha256": "270b95c3b87224ea4a9a5159a2f637d03fd6a3668ff3b041ceba71b548d7bb95"
+    },
+    "node-old-header.cjs": {
+      "size": 25919,
+      "sha256": "65df694f27b102a1d9101283838445e19f46424a55e0e7653c0b26f919cccbd6"
+    }
+  },
+  "reviewFindings": {
+    "closedFinding": "Both new/revised Node test files were absent from the explicit workflow; ea0092a adds exactly those two names to the existing desktop-cwd step. No other workflow bytes changed.",
+    "headerBinding": "Node regression reads actual mouse-665-windows-fullscreen-smoke.cjs assertHeader; Python regression calls actual Windows fullscreen reader. Both bind the original Mac failure by SHA and exact hundred-tab data; neither relabels it as Windows acceptance.",
+    "runtimeClosure": "Required original fullscreen JSON explicitly added to common.source_paths; fixture and tests covered by tracked tools/desktop inventory.",
+    "sharedHeader": "Canonical end padding and outward scroll calculation retained, with existing Windows roomGrid/room labels/document-drop scopes preserved.",
+    "renderer": "Independent reader requires all 12 ordered total/width observations, exact one-pixel padding and visible geometry. Fourteen saved old-reader refusals were absent as expected. Existing geometry/capacity/pointer and Windows controls-gap guards unchanged.",
+    "compositor": "Separate Darwin-only hintsOverlay preserves Windows addressOverlay and native hint clipping. Five tests execute actual renderer layout, native layout and compositor code with OS View boundary doubled. Current owner bounds re-read after native ACK.",
+    "proofOnlyCommit": "eab9845 changes only nine proof files; production and workflow remain at reviewed commits."
+  },
+  "limits": {
+    "downloads": 0,
+    "suitesRerunByPeer": false,
+    "nativeExecuted": false,
+    "windowsSdkCompiled": false,
+    "sourceActivatedByPeer": false,
+    "originalSource3ResultChanged": false,
+    "publicationAttempted": false
+  }
+}

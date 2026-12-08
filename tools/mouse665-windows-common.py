@@ -175,7 +175,8 @@ def execution_identity(binding, environment):
 def source_paths(tree):
     data = subprocess.check_output(['git', 'ls-files', '-z', '--', 'desktop', 'tools', 'shared', 'services/mouse-identity',
                                     'infra/mouse-services/public-probe.py', 'infra/mouse-services/test_public_probe65.py',
-                                    '.github/workflows/mouse-windows-ui65.yml'], cwd=tree)
+                                    '.github/workflows/mouse-windows-ui65.yml',
+                                    'docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json'], cwd=tree)
     paths = [name.decode('utf-8') for name in data.split(b'\0') if name]
     # Runtime, native adapters and their full reader dependency graph are bound.
     # Generated build output/dependency directories are never added to Git.

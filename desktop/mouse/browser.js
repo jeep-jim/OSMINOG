@@ -248,19 +248,19 @@
     if(!tab(id))continue;const r=$(selector).getBoundingClientRect();if(r.width>1&&r.height>1)panels.push({id,x:r.x,y:r.y,width:r.width,height:r.height,roundBottom:m.appearance?.paneMode==='square'||m.focusAI&&id===(m.aiPreviewId||m.aiId)?0:12,roundColor:MouseAppearance.workspaceColor?.(m.appearance,m.theme)||roundColor,roundGradient:MouseAppearance.workspaceGradient?.(m.appearance,m.theme,workspaceBounds)});
    }
   }
-  // The Mac shell is raised above native pages for this menu, preserving
-  // their exact viewport. Other platforms retain their existing reservation.
-  const addressBounds=addressTools?.bounds(),addressOverlay=['darwin','win32'].includes(N.platform)&&settingsOverlay.enabled;
+  // The Mac/Windows shell preserves live page viewports for address menus.
+  // Address hints use that compositor on Mac; Windows keeps its existing clip.
+  const addressBounds=addressTools?.bounds(),addressOverlay=['darwin','win32'].includes(N.platform)&&settingsOverlay.enabled,hintsOverlay=N.platform==='darwin'&&settingsOverlay.enabled;
   if(addressBounds&&!addressOverlay){for(const p of panels){if(p.x<addressBounds.right&&p.x+p.width>addressBounds.left&&p.y<addressBounds.bottom&&p.y+p.height>addressBounds.top){const bottom=p.y+p.height;p.y=Math.min(bottom,Math.ceil(addressBounds.bottom)+2);p.height=Math.max(0,bottom-p.y);p.roundBottom=0;}}}
   const hint=browsing.bounds();
-  if(hint){for(const p of panels){if(p.x<hint.right&&p.x+p.width>hint.left&&p.y<hint.bottom&&p.y+p.height>hint.top){const top=Math.min(p.y+p.height,hint.bottom);p.clip={x:p.x,y:top,width:p.width,height:Math.max(0,p.y+p.height-top)};}}}
+  if(hint&&!hintsOverlay){for(const p of panels){if(p.x<hint.right&&p.x+p.width>hint.left&&p.y<hint.bottom&&p.y+p.height>hint.top){const top=Math.min(p.y+p.height,hint.bottom);p.clip={x:p.x,y:top,width:p.width,height:Math.max(0,p.y+p.height-top)};}}}
   for(const r of [feedback.bounds(),noraHeld||desktopUI?.usesLivePages?null:desktopUI?.bounds()].filter(Boolean)){
    for(const p of panels){const clip=p.clip||p;if(p.x<r.right&&p.x+p.width>r.left&&clip.y+clip.height>r.top&&clip.y<r.bottom){p.clip={x:clip.x,y:clip.y,width:clip.width,height:Math.max(0,Math.min(clip.y+clip.height,r.top-2)-clip.y)};}}
   }
   // macOS uses the existing transparent shell above the live native pages.
   // Keep their original viewport and let shell input dismiss a quick panel.
   // Platforms without this compositor retain their existing viewport reservation.
-  const quickPanels=[roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null].filter(Boolean);
+  const quickPanels=[roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressBounds:null,hintsOverlay?hint:null].filter(Boolean);
   for(const zoom of settingsOverlay.enabled?[]:quickPanels){for(const p of panels){if(p.x<zoom.right&&p.x+p.width>zoom.left&&p.y+p.height>zoom.top&&p.y<zoom.bottom){
    p.height=Math.max(0,Math.min(p.y+p.height,zoom.top-2)-p.y);p.roundBottom=0;
    if(p.clip)p.clip.height=Math.max(0,Math.min(p.clip.y+p.clip.height,p.y+p.height)-p.clip.y);
@@ -269,7 +269,7 @@
   if(m.flashOpen){globalThis.MouseDesktopSlide?.trace?.('layout.flash.begin');await flashUI?.layout({visible:!m.focusPane&&!m.focusAI,exclusions:[addressBounds,hint,feedback.bounds(),desktopUI?.bounds(),...(settingsOverlay.enabled?[]:quickPanels)]});globalThis.MouseDesktopSlide?.trace?.('layout.flash.end');}
   // A native layout ACK can arrive after the owner closes or switches a panel.
   // Read its current visibility here so an old rectangle cannot raise a stale shell.
-  await settingsOverlay.sync(panels,[roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressTools?.bounds():null].find(Boolean)||null);
+  await settingsOverlay.sync(panels,[roomTabsUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds(),notebookUI?.bounds(),addressOverlay?addressTools?.bounds():null,hintsOverlay?browsing.bounds():null].find(Boolean)||null);
   }finally{globalThis.MouseDesktopSlide?.trace?.('layout.end');}
  }
 

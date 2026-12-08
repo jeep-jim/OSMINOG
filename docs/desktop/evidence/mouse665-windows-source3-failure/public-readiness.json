@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-08T07:46:20.110672+00:00",
+  "website": {
+    "status": 200,
+    "ok": true
+  },
+  "identity": {
+    "status": 200,
+    "json": true,
+    "ok": true,
+    "pinnedIssuerMatches": true,
+    "connectionRequestsReady": true,
+    "avatarPresetsReady": true,
+    "persistentDeviceSessionsVersion": 1,
+    "persistentDeviceSessionsReady": true
+  },
+  "broker": {
+    "status": 404,
+    "json": true,
+    "ok": true
+  },
+  "stun": {
+    "host": "mouse.black",
+    "port": 3478,
+    "transport": "udp",
+    "ok": true,
+    "responseBytes": 40,
+    "attempts": 1
+  },
+  "connectionRequestsRequired": true,
+  "avatarPresetsRequired": true,
+  "persistentDeviceSessionsRequired": true,
+  "accountsCreated": 0,
+  "transferRoomsCreated": 0,
+  "filesUploaded": 0,
+  "ready": true,
+  "maxAttempts": 3,
+  "retryDelaySeconds": 10,
+  "probeAttempts": [
+    {
+      "attempt": 1,
+      "result": {
+        "schema": 1,
+        "checkedAt": "2026-12-08T07:46:20.110672+00:00",
+        "website": {
+          "status": 200,
+          "ok": true
+        },
+        "identity": {
+          "status": 200,
+          "json": true,
+          "ok": true,
+          "pinnedIssuerMatches": true,
+          "connectionRequestsReady": true,
+          "avatarPresetsReady": true,
+          "persistentDeviceSessionsVersion": 1,
+          "persistentDeviceSessionsReady": true
+        },
+        "broker": {
+          "status": 404,
+          "json": true,
+          "ok": true
+        },
+        "stun": {
+          "host": "mouse.black",
+          "port": 3478,
+          "transport": "udp",
+          "ok": true,
+          "responseBytes": 40,
+          "attempts": 1
+        },
+        "connectionRequestsRequired": true,
+        "avatarPresetsRequired": true,
+        "persistentDeviceSessionsRequired": true,
+        "accountsCreated": 0,
+        "transferRoomsCreated": 0,
+        "filesUploaded": 0,
+        "ready": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+test_actual_settings_entry_accepts_the65_runner_version_and_preserves_old_guards (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_actual_settings_entry_accepts_the65_runner_version_and_preserves_old_guards) ... ok
+test_manifest_requires_every_step_and_all_member_bytes (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_manifest_requires_every_step_and_all_member_bytes) ... ok
+test_platform_source_sandbox_and_native_claim_cannot_be_relabelled (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_platform_source_sandbox_and_native_claim_cannot_be_relabelled) ... ok
+test_rehashed_png_must_still_have_valid_crc_and_complete_payload (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_rehashed_png_must_still_have_valid_crc_and_complete_payload) ... ok
+test_room_capacity_replays_production_model_and_requires_actual_reply_and_room_boundaries (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_capacity_replays_production_model_and_requires_actual_reply_and_room_boundaries) ... ok
+test_room_dispatch_retains_capacity_preview_and_original_geometry_refusals (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_dispatch_retains_capacity_preview_and_original_geometry_refusals) ... ok
+test_room_matrix_and_dispatch_follow_actual_producer_record_order (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_matrix_and_dispatch_follow_actual_producer_record_order) ... ok
+test_room_matrix_keeps_exact_order_cardinality_and_unique_names (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_room_matrix_keeps_exact_order_cardinality_and_unique_names) ... ok
+test_runner_and_reader_hash_the_same_actual_source_closure (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_runner_and_reader_hash_the_same_actual_source_closure) ... ERROR
+test_settings_panel_hash_reads_actual_alpha_and_crop_not_a_pass_label (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_settings_panel_hash_reads_actual_alpha_and_crop_not_a_pass_label) ... ok
+test_unlisted_files_mixed_failures_and_symlinks_are_refused (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_unlisted_files_mixed_failures_and_symlinks_are_refused) ... ok
+test_windows_orchestrator_forwards_real_platform_to_retained_readers (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_windows_orchestrator_forwards_real_platform_to_retained_readers) ... ok
+
+======================================================================
+ERROR: test_runner_and_reader_hash_the_same_actual_source_closure (test_mouse665_windows_renderer_evidence.WindowsRendererEvidenceTest.test_runner_and_reader_hash_the_same_actual_source_closure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 193, in test_runner_and_reader_hash_the_same_actual_source_closure
+    result = subprocess.run(command, cwd=tree, check=True, capture_output=True, text=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '-e', "console.log(JSON.stringify(require('./tools/mouse665-windows-renderer.cjs').sourceFiles()))"]' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.440s
+
+FAILED (errors=1)

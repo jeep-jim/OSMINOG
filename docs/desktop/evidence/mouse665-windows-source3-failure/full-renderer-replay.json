@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "tools/mouse665-windows-renderer-evidence.py",
+    "--directory",
+    "/tmp/mouse65-windows-source3-failure/selected",
+    "--source-tree",
+    "/tmp/mouse65-windows-release",
+    "--source",
+    "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+    "--run",
+    "48013476242",
+    "--attempt",
+    "1",
+    "--output",
+    "/tmp/mouse65-windows-source3-failure/full-renderer-replay-acceptance.json"
+  ],
+  "cwd": "/tmp/mouse65-windows-source3-fix",
+  "startedAt": "2026-12-08T08:05:03.963699+00:00",
+  "readerCommit": "75846d754313a0b50df4e4f90f5137897901c2c5",
+  "readerSha256": "3892ca283e5c6c2e60389e33483bcee07b187ab58e78c0bc6b2223e526894a05",
+  "artifactId": 16146053692,
+  "archiveSha256": "a3ccff1429cc42d9e7c8f10c16281880628588201f69cf543c52955f8b88228d",
+  "sourceFilesVerifiedAgainstOriginalTree": 305,
+  "sourceTreePurpose": "Original Source3 fingerprints, not the changed verification code",
+  "browserRerun": false,
+  "nativeExecuted": false,
+  "newCiRun": false,
+  "exitCode": 0,
+  "seconds": 265.64938399400125,
+  "completedAt": "2026-12-08T08:09:29.615302+00:00",
+  "log": {
+    "path": "full-renderer-replay.log",
+    "size": 41,
+    "sha256": "d45b1c4c099059dd64c7c99a128689301d14fecd4750bd18b4d7934758a3e1f7"
+  }
+}

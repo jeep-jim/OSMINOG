@@ -182,6 +182,15 @@ def native_png(directory, filename, pid, account=False):
 
 
 class OwnerFeatureContracts(unittest.TestCase):
+    def test_source15_original_fractional_header_remains_refused_by_windows_reader(self):
+        fixture = json.loads(Path(__file__).with_name('fixtures').joinpath('mouse665-header-source15.json').read_text())
+        original = (Path(__file__).resolve().parents[1] / 'docs/desktop/evidence/mouse665-source15-owner-header/mouse665-fullscreen.json').read_bytes()
+        self.assertEqual(E.sha(original), fixture['originalReceiptSha256'])
+        self.assertEqual(fixture['hundred'], json.loads(original)['tabs']['hundred'])
+        self.assertIs(fixture['originalOwnerAccepted'], False)
+        with self.assertRaisesRegex(ValueError, 'not automatically exposed'):
+            load('mouse665-windows-fullscreen-evidence.py').header(fixture['hundred'], 100)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.directory = Path(self.temp.name); self.summary = process_fixture(self.directory)
         self.owners, self.entries, self.exits = E.verify_processes(self.directory, self.summary)

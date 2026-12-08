@@ -12,9 +12,16 @@
  }
  function tabstripFit(available,count,{single=false,groupGap=false,roomGrid=false}={}){
   available=Math.max(0,Number(available)||0);count=Math.max(0,Math.floor(Number(count)||0));
-  const gap=roomGrid?1:Math.min(4,available/Math.max(1,count*6)),group=groupGap?8:0,minWidth=single?28:0;
-  const width=Math.min(available,count*230+gap*Math.max(0,count-1)+group),tabWidth=count?Math.max(minWidth,(width-gap*(count-1)-group)/count):230;
-  return{width,gap,minWidth,tabWidth,overflow:count*tabWidth+gap*Math.max(0,count-1)+group>width+1/64,density:tabWidth<24?'micro':tabWidth<55?'icons':tabWidth<105?'compact':'normal'};
+  const gap=roomGrid?1:Math.min(4,available/Math.max(1,count*6)),group=groupGap?8:0,minWidth=single?28:0,endSpace=single&&count?1:0;
+  // CSSOM scroll extents are integer CSS pixels; the last flex tab can have
+  // a fractional edge. Real end padding leaves that edge room to scroll in.
+  const width=Math.min(available,count*230+gap*Math.max(0,count-1)+group+endSpace),tabWidth=count?Math.max(minWidth,(width-gap*(count-1)-group-endSpace)/count):230;
+  return{width,gap,minWidth,tabWidth,endSpace,overflow:count*tabWidth+gap*Math.max(0,count-1)+group+endSpace>width+1/64,density:tabWidth<24?'micro':tabWidth<55?'icons':tabWidth<105?'compact':'normal'};
+ }
+ function tabstripScrollPosition(position,bounds,tab){
+  if(tab.left<bounds.left)return Math.floor(position+tab.left-bounds.left);
+  if(tab.right>bounds.right)return Math.ceil(position+tab.right-bounds.right);
+  return position;
  }
  function moveLibraryControls(doc){const right=doc.querySelector('#footer-library'),ai=null;if(!right)return;for(const selector of ['#history-button','[data-action="bookmarks"]','#downloads-button','#flash-button','#screenshot-button']){const button=doc.querySelector(selector);if(button)right.insertBefore(button,ai);}}
  function tabstripAvailableWidth(toolbar,strip,readStyle=getComputedStyle){
@@ -26,7 +33,7 @@
   for(const child of toolbar.children){if(child===strip)continue;const style=readStyle(child);if(style.display==='none'||style.position==='absolute'||style.position==='fixed')continue;reserved+=child.getBoundingClientRect().width+(child.id==='room-tabs-button'?0:px(style.marginLeft))+px(style.marginRight);siblings++;}
   return Math.max(0,toolbar.clientWidth-px(s.paddingLeft)-px(s.paddingRight)-reserved-px(s.columnGap)*siblings-px(own.marginLeft)-px(own.marginRight));
  }
- const core={ordered,swapOrder,swapSlots,headerTabs,tabstripFit,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;
+ const core={ordered,swapOrder,swapSlots,headerTabs,tabstripFit,tabstripScrollPosition,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;
  moveLibraryControls(document);
  root.createMouseArrangement=({N,model:m,tabs,renderTabs,renderTree,layout,save,hideHints,preview,sidePreview=()=>null,moveSidePreview,changeDesk,returnToGrid,transfer,error=()=>{}})=>{
   const $=s=>document.querySelector(s),strip=$('#tabstrip'),L=root.MouseLayout;
@@ -38,9 +45,9 @@
   function vector(viewBox,path,rect){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',viewBox);svg.setAttribute('aria-hidden','true');if(rect){const r=document.createElementNS(ns,'rect');for(const [k,v]of Object.entries(rect))r.setAttribute(k,v);svg.append(r);}const p=document.createElementNS(ns,'path');p.setAttribute('d',path);svg.append(p);return svg;}
   function fit(){if(sizeFrame)return;sizeFrame=requestAnimationFrame(()=>{
    sizeFrame=0;const items=[...strip.querySelectorAll('.tab-item')].filter(e=>getComputedStyle(e).display!=='none'),single=!!(m.classicTabId||m.focusPane||m.focusAI),available=tabstripAvailableWidth($('.toolbar'),strip),result=tabstripFit(available,items.length,{single,groupGap:items.some(node=>node.dataset.roomGap==='true'),roomGrid:['darwin','win32'].includes(N.platform)&&!single});
-   strip.style.setProperty('--mouse-tab-gap',result.gap+'px');strip.style.setProperty('--mouse-tab-min-width',result.minWidth+'px');strip.style.width=result.width+'px';strip.dataset.density=result.density;strip.dataset.singleWindow=String(single);
+   strip.style.setProperty('--mouse-tab-gap',result.gap+'px');strip.style.setProperty('--mouse-tab-min-width',result.minWidth+'px');strip.style.setProperty('--mouse-tab-end-space',result.endSpace+'px');strip.style.width=result.width+'px';strip.dataset.density=result.density;strip.dataset.singleWindow=String(single);
    const selected=items.find(node=>node.classList.contains('active')),signature=JSON.stringify([selected?.dataset.tab,result.width,items.length,single,result.density]);
-   if(single&&selected&&signature!==fitSignature){const bounds=strip.getBoundingClientRect(),tab=selected.getBoundingClientRect();if(tab.left<bounds.left)strip.scrollLeft+=tab.left-bounds.left;else if(tab.right>bounds.right)strip.scrollLeft+=tab.right-bounds.right;}
+   if(single&&selected&&signature!==fitSignature)strip.scrollLeft=tabstripScrollPosition(strip.scrollLeft,strip.getBoundingClientRect(),selected.getBoundingClientRect());
    fitSignature=signature;
   });}
   function refresh(){

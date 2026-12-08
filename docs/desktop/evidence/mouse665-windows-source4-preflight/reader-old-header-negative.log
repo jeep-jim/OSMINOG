@@ -1,0 +1,146 @@
+test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) ... 
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb380>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb420>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb4c0>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb560>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb600>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb6a0>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb740>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb7e0>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb880>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb920>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb9c0>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fba60>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fbb00>) ... FAIL
+  test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fbba0>) ... FAIL
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb380>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb420>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb4c0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb560>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb600>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb6a0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb740>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb7e0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb880>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb920>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fb9c0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fba60>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fbb00>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges (old_header_regression.WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges) (change=<function WindowsRendererEvidenceTest.test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges.<locals>.<lambda> at 0x7fc7320fbba0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 141, in test_fractional_header_matrix_requires_all_widths_real_padding_and_visible_edges
+    with self.subTest(change=change), patch.object(reader, 'verify_classic_header'), self.assertRaises(ValueError):
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=14)

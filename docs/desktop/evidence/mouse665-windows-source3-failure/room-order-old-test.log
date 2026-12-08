@@ -1,0 +1,22 @@
+test_room_matrix_and_dispatch_follow_actual_producer_record_order (__main__.WindowsRendererEvidenceTest.test_room_matrix_and_dispatch_follow_actual_producer_record_order) ... ERROR
+
+======================================================================
+ERROR: test_room_matrix_and_dispatch_follow_actual_producer_record_order (__main__.WindowsRendererEvidenceTest.test_room_matrix_and_dispatch_follow_actual_producer_record_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 65, in test_room_matrix_and_dispatch_follow_actual_producer_record_order
+    result, capacity, scroll, header = self.verify_room_dispatch(value)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-windows-source3-fix/tools/test_mouse665_windows_renderer_evidence.py", line 60, in verify_room_dispatch
+    result = reader.verify_rooms(self.directory, self.directory, BINDING)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mouse65-windows-source3-fix/tools/mouse665-windows-renderer-evidence.py", line 271, in verify_rooms
+    need([row.get('name') for row in rows] == ROOM_CASES, 'all current room/100-tab/sidebar scenarios required')
+  File "/tmp/mouse65-windows-source3-fix/tools/mouse662-macos-native.py", line 43, in need
+    raise ValueError('Mac62 native: ' + message)
+ValueError: Mac62 native: all current room/100-tab/sidebar scenarios required
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (errors=1)

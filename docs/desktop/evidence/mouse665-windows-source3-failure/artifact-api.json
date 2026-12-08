@@ -1,0 +1,42 @@
+{
+  "artifacts": [
+    {
+      "id": 16146563225,
+      "name": "mouse65-windows-public-readiness-1",
+      "size_in_bytes": 686,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146563225",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146563225/zip",
+      "expired": false,
+      "created_at": "2026-12-08T07:46:21Z",
+      "expires_at": "2026-12-22T07:46:20Z",
+      "updated_at": "2026-12-08T07:46:21Z",
+      "digest": "sha256:faed12d56b3530d7a0288ef91b266d76861864bbc78c400a93a498295ff5efa8",
+      "workflow_run": {
+        "id": 48013476242,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/windows65-session-continuity",
+        "head_sha": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c"
+      }
+    },
+    {
+      "id": 16146053692,
+      "name": "mouse65-windows-ui-contracts-1",
+      "size_in_bytes": 39945527,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146053692",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/16146053692/zip",
+      "expired": false,
+      "created_at": "2026-12-08T07:55:00Z",
+      "expires_at": "2026-12-22T07:54:58Z",
+      "updated_at": "2026-12-08T07:55:00Z",
+      "digest": "sha256:a3ccff1429cc42d9e7c8f10c16281880628588201f69cf543c52955f8b88228d",
+      "workflow_run": {
+        "id": 48013476242,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/windows65-session-continuity",
+        "head_sha": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c"
+      }
+    }
+  ]
+}

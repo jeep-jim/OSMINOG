@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "artifactId": 16146563225,
+  "source": "7e57c791c1aff2c50a3f9d720f0caabefbd3cc0c",
+  "run": 48013476242,
+  "attempt": 1,
+  "archive": {
+    "size": 686,
+    "sha256": "faed12d56b3530d7a0288ef91b266d76861864bbc78c400a93a498295ff5efa8"
+  },
+  "members": [
+    {
+      "name": "mouse65-public-readiness.json",
+      "size": 1955,
+      "sha256": "866518102db6d04dd0196f74b2e47d669ec49ec3f26e237467096b58da1adbf6",
+      "crc": 1796035520
+    }
+  ],
+  "allMemberCrcVerified": true
+}

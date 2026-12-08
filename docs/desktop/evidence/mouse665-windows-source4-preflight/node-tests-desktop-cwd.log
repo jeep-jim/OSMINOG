@@ -1,0 +1,25 @@
+✔ actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request (9.39704ms)
+✔ single-window headers keep all 13 or 100 live tabs with placed windows first and one gap before outside windows (4.895576ms)
+✔ single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab (0.39194ms)
+✔ Source15 fractional final edge receives real end space and an outward scroll target; original visibility guard still rejects it (13.563598ms)
+✔ automatic tab reveal rounds toward the hidden edge and leaves already visible/manual positions unchanged (0.621895ms)
+✔ saved tab order uses live IDs and appends new tabs without duplication (0.567404ms)
+✔ pane drop exchanges occupied or empty slots without altering original layout (0.350468ms)
+✔ tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls (0.735376ms)
+✔ chrome-only changes preserve capture, wallet, privacy and fixed Dock controls (2.332049ms)
+✔ history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload (0.763729ms)
+✔ normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers (0.501424ms)
+✔ native screenshot requests the complete display including system menu and desktop without changing permission policy (2.508123ms)
+✔ Mac hints raise the existing shell over unchanged live native pages in single and split rooms (17.217136ms)
+✔ Windows, Linux and unavailable Mac compositor retain the original hint clip path (10.926821ms)
+✔ Windows address menus retain their existing compositor independently of the hint clip (3.138582ms)
+✔ an older native layout ACK cannot raise hints after the current owner closes them (5.571454ms)
+✔ the shell uses current hint bounds after the native ACK and preserves a different open owner (3.697614ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.750721

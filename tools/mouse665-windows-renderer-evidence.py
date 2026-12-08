@@ -51,7 +51,7 @@ ROOM_CAPACITY_CASES = ['ordinary-plus-zero-in-eight-outside-through-twelve-and-t
                        'ordinary-plus-preserves-all-pins-and-splits-only-unpinned-sibling',
                        'five-real-plus-clicks-with-out-of-order-host-replies-retain-every-placement-and-latest-focus',
                        'pending-new-tab-cannot-cross-room-switch']
-ROOM_CASES = [ROOM_BASE_CASES[0], *ROOM_CAPACITY_CASES, *ROOM_BASE_CASES[1:]]
+ROOM_CASES = [*ROOM_CAPACITY_CASES, *ROOM_BASE_CASES]
 AVATAR_CASES = ['first-run-opens-once-through-native-overlay-hold-and-loads-all-30-bundled-images',
                 'locked-rare-portraits-remain-browsable-with-real-condition-and-cannot-submit',
                 'keyboard-selection-submits-only-preset-id-and-completed-first-run-does-not-repeat',
@@ -202,6 +202,19 @@ def verify_room_header(row):
     ident = 'room-a-extra-88'; new_id = row.get('explicitlyClosedNewTab')
     verify_classic_header(row.get('hundred', {}), 100, ident)
     verify_classic_header(row.get('newest', {}), 101, new_id)
+    widths = row.get('fractionalWidths')
+    expected = [(total, width) for total in (100, 101) for width in (1000, 1015, 1016, 1017, 1024, 1440)]
+    need(type(widths) is list and len(widths) == len(expected), 'all twelve fractional header width observations required')
+    for value, (total, width) in zip(widths, expected):
+        need(type(value) is dict and type(value.get('total')) is int and value['total'] == total
+             and type(value.get('width')) is int and value['width'] == width
+             and type(value.get('endPadding')) is int and value['endPadding'] == 1,
+             'fractional header matrix or actual one-pixel end padding differs')
+        strip, active = room_rectangle(value.get('strip')), room_rectangle(value.get('active'))
+        need(active['width'] >= 27.5 and active['x'] >= strip['x'] - .01 and active['right'] <= strip['right'] + .01
+             and all(type(value.get(key)) is int and value[key] > 0 for key in ('scrollWidth', 'clientWidth'))
+             and value['scrollWidth'] > value['clientWidth'] and shared.number(value.get('scrollLeft')) and value['scrollLeft'] >= 0,
+             'fractional active/new tab is outside its measured strip or has no reachable overflow')
     need(row.get('roomPaneLimit') == 12 and row.get('iconHit') == {'id': ident, 'close': False, 'title': True},
          'favicon center selection must not hit the close overlay')
     drag = row.get('drag', {}); source = drag.get('source', {})
@@ -269,8 +282,8 @@ def verify_rooms(directory, tree, binding):
     need(value.get('pass') is True and value.get('pageErrors') == [], 'room UI errors or failure')
     rows = value.get('reports', [])
     need([row.get('name') for row in rows] == ROOM_CASES, 'all current room/100-tab/sidebar scenarios required')
-    capacity = verify_room_capacity(rows[1:6])
-    rows = [rows[0], *rows[6:]]
+    capacity = verify_room_capacity(rows[:5])
+    rows = rows[5:]
     need(value.get('sourceHashes') == {name: digest(Path(tree) / 'desktop/mouse' / name) for name in ROOM_SOURCES}, 'room runtime hashes differ')
     views = rows[0].get('views', [])
     need(rows[0].get('fixturePreview') is True and [view.get('mode') for view in views] == ['list', 'grid'], 'both room preview presentations required')

@@ -1,0 +1,26 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools",
+    "-p",
+    "test_mouse665_windows_renderer_evidence.py",
+    "-v"
+  ],
+  "cwd": "/tmp/mouse65-windows-source3-fix",
+  "exitCode": 0,
+  "seconds": 0.6386233509983867,
+  "log": {
+    "path": "room-order-focused-tests-attempt2.log",
+    "size": 2665,
+    "sha256": "f6dd28e66c3f6bba56dec7516b64c9b82a56f04fb5236f456bf779d1122283b8"
+  },
+  "previousAttempt": {
+    "exitCode": 1,
+    "reason": "The new sparse worktree omitted existing website source assets; actual source closure raised ENOENT website/favicon-dark.svg. Added unchanged committed website paths to sparse checkout; no source guard changed."
+  }
+}
