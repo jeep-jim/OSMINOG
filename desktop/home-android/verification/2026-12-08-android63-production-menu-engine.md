@@ -34,6 +34,14 @@ Producer `3c857a6d7858067aaccac401ef3893101d846bd5`, [run48035963867/1](https://
 
 App preparation `d74e7c8597c98351c09c85b561f1e721098e2a35` сохранена в `mouse/android63-production-app`; реальный engine pin заблокирован до получения проверенных артефактов.
 
+## Повторный production run и ограниченные повторы зависимости
+
+Producer `7aac732e8af07228bae83151bc3a105cda0a9880`, [run48037870781/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48037870781), общий BuildID20261208101552: ARM64/ARMv7 снова завершились FAIL на неизвестной причине разрешения exact plugin marker `org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.7.6`. В оригинальных логах нет HTTP/TLS/timeout cause; смена версии или repository policy этими данными не обоснована.
+
+В этом же run x86_64 фактически прошёл preflight за149.6128625s и начал whole C++ build10:24:01UTC. Это подтверждает исправление регистрации6fa3a721. Original prebuild artifact16158115840:24189B, полный digest сохранён в API и оригинальном monitor receipt. Artifact не является готовым движком или full acceptance. Общий producer из-за ARM failures не готов.
+
+Новый узкий producer delta допускает максимум3 попытки того же marker в общей фазе900s, паузы10/20s; --info на всех попытках, --refresh-dependencies только на повторах. Версии/repositories прежние. Только распознанный exact UnknownPluginException до proof допускает повтор; другие ошибки и истечение бюджета остаются отказом. Все исходные попытки сохраняются отдельно; итоговый phase JSON связан с фактическим exit code и wrapperFailure, который не допускается к успешному экспорту. 13 локальных actual-log/mocked-process/clock случаев прошли; Gradle в них не запускался. Source36 остальных функций/всеABI/config/enginepatch/app-gates не менялись. HTTP-причина по-прежнему неизвестна; успех нового запуска ещё не подтверждён.
+
 ## Оставшаяся приёмка
 
 Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.

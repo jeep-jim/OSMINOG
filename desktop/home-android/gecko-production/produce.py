@@ -352,13 +352,89 @@ def configure(source, state, evidence):
     resolved(source, evidence)
 
 
+def retryable_dependency_failure(evidence, label):
+    # Retry only the observed marker failure. A missing/partial/large report,
+    # another build failure, an interrupted process or any proof forbids retry.
+    if (evidence / "gradle-dependencies.json").exists():
+        return False
+    try:
+        log = evidence / (label + ".log")
+        phase = json.loads((evidence / ("phase-" + label + ".json")).read_text())
+        size = log.stat().st_size
+        if (not phase.get("finished") or type(phase.get("exitCode")) is not int
+                or phase["exitCode"] <= 0 or size > 2 * MIB or phase.get("logBytes") != size):
+            return False
+        text = log.read_text(errors="replace")
+    except (OSError, ValueError, KeyError):
+        return False
+    message = "Plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '6.7.6'] was not found in any of the following sources:"
+    summaries = re.findall(r"(?ms)^\* What went wrong:\s*\n(.*?)(?=^\* Try:|^\* Exception is:)", text)
+    return (re.findall(r"(?m)^FAILURE: (.*)$", text) == ["Build failed with an exception."]
+            and len(summaries) == 1 and summaries[0].lstrip().startswith(message)
+            and "org.gradle.api.plugins.UnknownPluginException: " + message in text
+            and "org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.7.6" in text
+            and "TaskSelectionException" not in text and "BUILD FAILED" in text)
+
+
 def dependencies(source, state, evidence):
-    assert_source(source, True)
-    command(["./mach", "--no-interactive", "gradle", "--no-daemon", "--no-configuration-cache",
-             "--console=plain", "--stacktrace", "--init-script", str(RECIPE / "production.init.gradle"),
-             ":geckoview:mouseProductionDependencyPreflight"], source, evidence, "dependency-preflight")
-    proof = json.loads((evidence / "gradle-dependencies.json").read_text())
-    require(proof["dependenciesResolved"] and proof["buildId"] == build_id() and proof["artifacts"], "Gradle preflight evidence missing")
+    started, started_utc = time.monotonic(), utc()
+    deadline = started + 900
+    canonical = evidence / "phase-dependency-preflight.json"
+    labels = ["dependency-preflight-attempt-" + str(n) for n in range(1, 4)]
+    reserved = [canonical, evidence / "gradle-dependencies.json"]
+    reserved += [evidence / name for label in labels for name in (label + ".log", "phase-" + label + ".json")]
+    require(not any(path.exists() or path.is_symlink() for path in reserved), "Fresh dependency evidence required")
+    base_args = ["./mach", "--no-interactive", "gradle", "--no-daemon", "--no-configuration-cache",
+                 "--console=plain", "--stacktrace", "--info", "--init-script", str(RECIPE / "production.init.gradle")]
+    attempts, last_phase, failure = [], {}, None
+    write_json(canonical, {"startedAtUtc": started_utc, "finished": False,
+                          "timeoutSeconds": 900, "maximumAttempts": 3, "attempts": []})
+    try:
+        for ordinal, label in enumerate(labels, 1):
+            assert_source(source, True)
+            remaining = deadline - time.monotonic()
+            # Reserve the existing command's terminate/kill cleanup allowance.
+            require(remaining > 10, "Dependency preflight shared deadline exhausted")
+            args = base_args + (["--refresh-dependencies"] if ordinal > 1 else [])
+            args += [":geckoview:mouseProductionDependencyPreflight"]
+            try:
+                command(args, source, evidence, label, timeout=remaining - 10)
+                proof = json.loads((evidence / "gradle-dependencies.json").read_text())
+                require(proof["dependenciesResolved"] and proof["buildId"] == build_id() and proof["artifacts"], "Gradle preflight evidence missing")
+                require(time.monotonic() < deadline, "Dependency preflight shared deadline exhausted")
+                failure = None
+            except Exception as error:
+                failure = error
+            phase_path, log_path = evidence / ("phase-" + label + ".json"), evidence / (label + ".log")
+            last_phase = json.loads(phase_path.read_text()) if phase_path.is_file() else {}
+            row = {"attempt": ordinal, "refreshDependencies": ordinal > 1,
+                   "phase": {"path": phase_path.name, **file_record(phase_path)} if phase_path.is_file() else None,
+                   "log": {"path": log_path.name, **file_record(log_path)} if log_path.is_file() else None,
+                   "retryablePluginMarkerFailure": failure is not None and retryable_dependency_failure(evidence, label),
+                   "backoffSeconds": 0}
+            attempts.append(row)
+            if failure is None or ordinal == 3 or not row["retryablePluginMarkerFailure"]:
+                break
+            backoff = 10 * ordinal
+            if deadline - time.monotonic() <= backoff + 10:
+                break
+            row["backoffSeconds"] = backoff
+            print("Retrying the same Kotlin DSL 6.7.6 marker resolution after " + str(backoff)
+                  + " seconds; original failure retained, underlying HTTP cause unproved", flush=True)
+            time.sleep(backoff)
+        if failure is not None:
+            raise failure
+    except Exception as error:
+        failure = error
+        raise
+    finally:
+        write_json(canonical, {"argv": last_phase.get("argv"), "startedAtUtc": started_utc,
+                  "finished": True, "exitCode": last_phase.get("exitCode"), "finishedAtUtc": utc(),
+                  "elapsedSeconds": time.monotonic() - started, "timeoutSeconds": 900,
+                  "maximumAttempts": 3, "attemptCount": len(attempts), "attempts": attempts,
+                  "logBytes": sum(row["log"]["bytes"] for row in attempts if row["log"]),
+                  "wrapperFailure": None if failure is None else type(failure).__name__,
+                  "pluginVersionsChanged": False, "repositoriesChanged": False})
 
 
 def stage(source, state, evidence):

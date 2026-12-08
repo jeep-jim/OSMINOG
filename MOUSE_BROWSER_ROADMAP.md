@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-Меню `c10ddfe9`:4 viewport PASS. Gecko3ABI `3c857a6d`/[48035963867/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48035963867):preflight FAIL; регистрация задачи исправлена. [Статус/FAIL](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md). 24/signed662→663/publish pending.
+Меню c10:4 viewport PASS. Gecko `7aac732e`/[48037870781/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48037870781):ARM preflight FAIL,x86 compile. Введены bounded retries. [Статус/FAIL](desktop/home-android/verification/2026-12-08-android63-production-menu-engine.md). 24/signed662→663/publish pending.
 
 ## Android62 — опубликован
 
