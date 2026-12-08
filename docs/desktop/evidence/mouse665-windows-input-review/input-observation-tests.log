@@ -1,0 +1,12 @@
+test_actual_capture_reader_accepts_source35_select_all_and_old_reader_refuses (test_mouse665_windows_input_observations.Windows65InputObservations.test_actual_capture_reader_accepts_source35_select_all_and_old_reader_refuses) ... ok
+test_actual_installed_character_function_and_source35_counterexample (test_mouse665_windows_input_observations.Windows65InputObservations.test_actual_installed_character_function_and_source35_counterexample) ... MOUSE65_INPUT_OBSERVATION_NODE {"accepted": 42, "actualCharacterFunction": true, "actualShellSelectAll": true, "nativeWindows65Verified": false, "oldSource35Refused": true, "refused": 31, "runtime": "v24.22.3"}
+ok
+test_actual_reader_accepts_both_representations_and_preserves_raw_step (test_mouse665_windows_input_observations.Windows65InputObservations.test_actual_reader_accepts_both_representations_and_preserves_raw_step) ... ok
+test_capture_reader_keeps_native_command_modifiers_focus_and_full_selection (test_mouse665_windows_input_observations.Windows65InputObservations.test_capture_reader_keeps_native_command_modifiers_focus_and_full_selection) ... ok
+test_typed_reader_keeps_current_field_visibility_source_and_consent_gates (test_mouse665_windows_input_observations.Windows65InputObservations.test_typed_reader_keeps_current_field_visibility_source_and_consent_gates) ... ok
+test_typed_reader_rejects_incorrect_or_missing_code_and_native_effect (test_mouse665_windows_input_observations.Windows65InputObservations.test_typed_reader_rejects_incorrect_or_missing_code_and_native_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.014s
+
+OK

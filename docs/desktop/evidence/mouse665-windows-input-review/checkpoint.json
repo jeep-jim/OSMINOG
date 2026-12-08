@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "kind": "current65-input-review-durable-checkpoint",
+  "baseDocumentationCommit": "ccc5e4d0d6c5284d9ac1efabf0b3a55c7372e524",
+  "scope": "Exactly4-file isolated proposal with full3preimages, tested4candidate files and original author/peer/root evidence; not a runnable source65 branch",
+  "sourceAccepted": false,
+  "files": [
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/input-manifest.json",
+      "size": 4467,
+      "sha256": "3575034e1a6f4c524e0fce61dc73efbce0bca016b1d9e98f4c89222b14fbfbd3"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/peer-review.json",
+      "size": 7665,
+      "sha256": "d157bdafffc20f7920f6d3ec25e5481702309327aa79085bc3626e5e76123b96"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/input-pins.json",
+      "size": 1027,
+      "sha256": "b27f95070e71e5bd90bbbf2acbde9fabcd10136b5706fb8469e230cda233845c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/source35-raw-samples.json",
+      "size": 5080,
+      "sha256": "b256f9fb54e146fbefb26d982bbef7736fd90fc43889067188442fc25c1a4822"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/pre-run-live-check-final.json",
+      "size": 1162,
+      "sha256": "8a1acb4cde0045d0769c80ce6b18720bb92653ecc4ac7134b897788ce0b46d67"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/final-live-check.json",
+      "size": 2100,
+      "sha256": "08f948e3f7cff7291a37a821c06bc656bc4ec3123bf045d30a8effc449afda7c"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/input-observation-tests.log",
+      "size": 1647,
+      "sha256": "b6e80a660de22c03a4d2ee83ee3182e8f3e0c1d953375f7b2108376c5c4739f1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/input-validation.json",
+      "size": 2130,
+      "sha256": "a316f72ea4de081120fc94fb07624453dd3b2bb3e30305386082e1158db4a2f1"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/mouse65-input-observations.patch",
+      "size": 31962,
+      "sha256": "1e08f15f379a4e4c738020235ac81835390885ec07848f3c2a23bca7bb0be385"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/candidate/desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "size": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/candidate/tools/mouse665-windows-notebook-evidence.py",
+      "size": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/candidate/tools/mouse665-windows-capture-evidence.py",
+      "size": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/candidate/tools/test_mouse665_windows_input_observations.py",
+      "size": 27905,
+      "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/before/desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "size": 14290,
+      "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/before/tools/mouse665-windows-notebook-evidence.py",
+      "size": 61035,
+      "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/before/tools/mouse665-windows-capture-evidence.py",
+      "size": 21428,
+      "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467"
+    },
+    {
+      "path": "docs/desktop/evidence/mouse665-windows-input-review/root-review.json",
+      "size": 3270,
+      "sha256": "fe98ef7823e60d480d4673ce68c7416218653804703b021e8deabc5447ca4a4f"
+    }
+  ]
+}

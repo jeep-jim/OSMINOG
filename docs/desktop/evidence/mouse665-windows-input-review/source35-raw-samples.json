@@ -1,0 +1,216 @@
+{
+  "source": "43de3ed40471356d8f10238249dc535978d53611",
+  "notebookSha256": "89b236d6fb7bdbbe68069a5601afe4db04af8ad2d90bf88c5001680ef8b67fde",
+  "captureSha256": "a01fee4c70dcc9256ddfa2ae0696c60e169ce2c3a391d12e32f41f13148f48c5",
+  "step": {
+    "index": 0,
+    "character": "g",
+    "expected": "g",
+    "pid": 7424,
+    "webContentsId": 3,
+    "source": "User32",
+    "startedAt": 1796702127784,
+    "before": {
+      "selector": "#typing-control",
+      "value": "",
+      "focused": true,
+      "rect": {
+        "x": 24,
+        "y": 340,
+        "width": 589,
+        "height": 56
+      },
+      "viewport": {
+        "width": 637,
+        "height": 752
+      },
+      "url": "http://127.0.0.1:60488/owned-profile",
+      "timeOrigin": 1796702098849.4,
+      "scrollX": 0,
+      "scrollY": 0,
+      "nestedScroll": 0,
+      "paint": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "filter": "none",
+          "backdropFilter": "none",
+          "mixBlendMode": "normal"
+        },
+        {
+          "background": "rgb(237, 241, 247)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "filter": "none",
+          "backdropFilter": "none",
+          "mixBlendMode": "normal"
+        },
+        {
+          "background": "rgb(237, 241, 247)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "filter": "none",
+          "backdropFilter": "none",
+          "mixBlendMode": "normal"
+        }
+      ]
+    },
+    "focused": true,
+    "posted": true,
+    "events": [
+      {
+        "at": 1796702127925,
+        "type": "keydown",
+        "trusted": true,
+        "matches": true,
+        "data": null,
+        "key": "g",
+        "code": "",
+        "inputType": null,
+        "isComposing": false,
+        "meta": false,
+        "control": false,
+        "alt": false,
+        "shift": false,
+        "value": "",
+        "focused": true
+      },
+      {
+        "at": 1796702127925,
+        "type": "beforeinput",
+        "trusted": true,
+        "matches": true,
+        "data": "g",
+        "key": null,
+        "code": null,
+        "inputType": "insertText",
+        "isComposing": false,
+        "meta": false,
+        "control": false,
+        "alt": false,
+        "shift": false,
+        "value": "",
+        "focused": true
+      },
+      {
+        "at": 1796702127926,
+        "type": "input",
+        "trusted": true,
+        "matches": true,
+        "data": "g",
+        "key": null,
+        "code": null,
+        "inputType": "insertText",
+        "isComposing": false,
+        "meta": false,
+        "control": false,
+        "alt": false,
+        "shift": false,
+        "value": "g",
+        "focused": true
+      },
+      {
+        "at": 1796702127926,
+        "type": "keyup",
+        "trusted": true,
+        "matches": true,
+        "data": null,
+        "key": "g",
+        "code": "",
+        "inputType": null,
+        "isComposing": false,
+        "meta": false,
+        "control": false,
+        "alt": false,
+        "shift": false,
+        "value": "g",
+        "focused": true
+      }
+    ],
+    "after": {
+      "selector": "#typing-control",
+      "value": "g",
+      "focused": true,
+      "rect": {
+        "x": 24,
+        "y": 340,
+        "width": 589,
+        "height": 56
+      },
+      "viewport": {
+        "width": 637,
+        "height": 752
+      },
+      "url": "http://127.0.0.1:60488/owned-profile",
+      "timeOrigin": 1796702098849.4,
+      "scrollX": 0,
+      "scrollY": 0,
+      "nestedScroll": 0,
+      "paint": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "filter": "none",
+          "backdropFilter": "none",
+          "mixBlendMode": "normal"
+        },
+        {
+          "background": "rgb(237, 241, 247)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "filter": "none",
+          "backdropFilter": "none",
+          "mixBlendMode": "normal"
+        },
+        {
+          "background": "rgb(237, 241, 247)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "filter": "none",
+          "backdropFilter": "none",
+          "mixBlendMode": "normal"
+        }
+      ]
+    },
+    "completedAt": 1796702127971
+  },
+  "selectAll": {
+    "source": "User32",
+    "posted": true,
+    "pid": 7424,
+    "nativeEvents": [
+      {
+        "type": "keyDown",
+        "key": "Control",
+        "code": "",
+        "meta": false,
+        "control": true,
+        "alt": false,
+        "shift": false
+      },
+      {
+        "type": "keyDown",
+        "key": "a",
+        "code": "",
+        "meta": false,
+        "control": true,
+        "alt": false,
+        "shift": false
+      }
+    ],
+    "selection": {
+      "focused": true,
+      "start": 0,
+      "end": 8,
+      "length": 8
+    }
+  }
+}

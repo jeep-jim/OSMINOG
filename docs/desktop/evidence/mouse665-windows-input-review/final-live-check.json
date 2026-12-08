@@ -1,0 +1,57 @@
+{
+  "observedAt": "2026-12-08T04:13:46.565800+00:00",
+  "beforeHEAD": "1abacc29783c15f096522ee3d243c6360c820a2a",
+  "afterHEAD": "1abacc29783c15f096522ee3d243c6360c820a2a",
+  "targets": [
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "baseBytes": 14290,
+      "baseSha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf",
+      "bytes": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec",
+      "liveMatchesBase": true,
+      "liveMatchesCurrentHEAD": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "baseBytes": 61035,
+      "baseSha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132",
+      "bytes": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+      "liveMatchesBase": true,
+      "liveMatchesCurrentHEAD": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "baseBytes": 21428,
+      "baseSha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+      "liveMatchesBase": true,
+      "liveMatchesCurrentHEAD": true
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "tools/mouse665-windows-common.py",
+      "bytes": 20029,
+      "sha256": "96f23c4bcc600f29bba78ad883786d4f3ab34fbf44682ce458095d65efbbbb31",
+      "matchesLive": true
+    },
+    {
+      "path": "desktop/mouse-shell.cjs",
+      "bytes": 8909,
+      "sha256": "c1d0543f28e5c8578a6ca7364aa896fb68263083c8b4d9ef2524bbd6469ba781",
+      "matchesLive": true
+    }
+  ],
+  "newTestAlreadyInLive": false,
+  "workflow": {
+    "path": "/tmp/mouse65-windows-release/.github/workflows/mouse-windows-ui65.yml",
+    "bytes": 15691,
+    "sha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12",
+    "mandatoryDiscoveryLine": "python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v",
+    "modifiedByThisAgent": false
+  },
+  "liveTreeModified": false
+}

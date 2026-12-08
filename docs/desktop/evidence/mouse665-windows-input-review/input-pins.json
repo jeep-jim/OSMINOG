@@ -1,0 +1,27 @@
+{
+  "beforeHEAD": "495546cd5134c765f4b45b9bef3268355c084222",
+  "afterHEAD": "495546cd5134c765f4b45b9bef3268355c084222",
+  "targets": [
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "bytes": 14290,
+      "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "bytes": 61035,
+      "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "bytes": 21428,
+      "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467"
+    }
+  ],
+  "readOnlySource35Raw": {
+    "notebook": "/workspace/scratch/45f4a6378df3/mouse64-root/source35-archive/raw/mouse64-native/notebook/notebook-write.json",
+    "capture": "/workspace/scratch/45f4a6378df3/mouse64-root/source35-archive/raw/mouse64-native/notebook/tools64-capture.json"
+  },
+  "sourceAccepted": false,
+  "native65Verified": false
+}

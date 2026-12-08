@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "root-current65-input-observation-review",
+  "status": "PASS_SCOPED_SOURCE_REVIEW_NATIVE_PENDING",
+  "createdAtUTC": "2026-12-08 04:18:31 UTC",
+  "scope": {
+    "implementationFiles": 3,
+    "newMandatoryTestFiles": 1,
+    "legacy64SourceChanged": false,
+    "physicalGOrLayoutProofChanged": false
+  },
+  "basis": {
+    "originalFailureCheckpoint": "d93e81cb4e7c22f3c450721c539826d55ff56de7",
+    "source35": "43de3ed40471356d8f10238249dc535978d53611",
+    "rawFirstOrdinaryG": "trusted ordered4events, no modifiers, keyg, emptyDOMcode, beforeempty and afterg",
+    "rawCaptureSelectAll": "User32 ownPID7424, keya/codeempty/controlonly, focused0to8 selection"
+  },
+  "reviewed": [
+    "Complete3predicate implementation diff and all surrounding unchanged ordinary input/native guards",
+    "Full new mandatory test actual require(...).fixtures.validateCharacter, exactold gate counterexample and complete actual Python functions selected by AST",
+    "All modeled full contexts/geometry boundary explicitly declared; exact raw35 subobjects independently compared against original hashed members",
+    "Independent frozen Mac peer report, original one-run stdout and runtime",
+    "Fresh livebefore/afterHEAD+three completepreimages+new testpathabsence"
+  ],
+  "conclusion": [
+    "Ordinary characters require exactlogicalkey/data/inputType/text effect and allow only observed emptyphysicalcode or exactexpectedcode. Missing/null/wrongnonemptycodes remain refused.",
+    "CaptureCtrl+A matches the actual shell logical/physical command predicate while preservingCtrl-only/owner/focus/fullselection and following edit effects.",
+    "Actual physical-G and OS layout tests remain separate and unchanged. No raw35 failure is relabeled as native65 evidence."
+  ],
+  "validation": {
+    "authorExecutions": 1,
+    "result": "6/6 PASS; unittest1.014s",
+    "nodeAccepted": 42,
+    "nodeRefused": 31,
+    "python": "3.12.16",
+    "node": "24.22.3",
+    "rootReruns": 0,
+    "peerReruns": 0
+  },
+  "liveReadback": {
+    "headBefore": "1abacc29783c15f096522ee3d243c6360c820a2a",
+    "headAfter": "1abacc29783c15f096522ee3d243c6360c820a2a",
+    "targets": [
+      {
+        "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+        "bytes": 14290,
+        "sha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf",
+        "matchesBaseline": true
+      },
+      {
+        "path": "tools/mouse665-windows-notebook-evidence.py",
+        "bytes": 61035,
+        "sha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132",
+        "matchesBaseline": true
+      },
+      {
+        "path": "tools/mouse665-windows-capture-evidence.py",
+        "bytes": 21428,
+        "sha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467",
+        "matchesBaseline": true
+      },
+      {
+        "path": "tools/test_mouse665_windows_input_observations.py",
+        "newPathAbsent": true
+      }
+    ],
+    "source35EmbeddedObservationsValueExact": true,
+    "nativeRun": false,
+    "testRerun": false
+  },
+  "integration": {
+    "appliedToLiveWorktree": false,
+    "sourceRefActivated": false,
+    "wholeNative65Accepted": false,
+    "publicationAllowed": false,
+    "recheckBeforeIntegration": true
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "task": "Current Windows65 typed-character and capture Select All observation predicates",
+  "createdAt": "2026-12-08T04:13:46.568626+00:00",
+  "sourceBaseAtCopy": "495546cd5134c765f4b45b9bef3268355c084222",
+  "sourceBaseAtFinalCheck": "1abacc29783c15f096522ee3d243c6360c820a2a",
+  "liveTreeModified": false,
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "baseBytes": 14290,
+      "baseSha256": "3546fbd7b263bb1fc1f09a79565f866d8313505d3902975bb595ade9c1b2a0cf",
+      "bytes": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec",
+      "liveMatchesBase": true,
+      "liveMatchesCurrentHEAD": true
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "baseBytes": 61035,
+      "baseSha256": "90d8a2e35d78018cc4974ffac9ef1f68e1ce073eb52f12c37647168625caf132",
+      "bytes": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161",
+      "liveMatchesBase": true,
+      "liveMatchesCurrentHEAD": true
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "baseBytes": 21428,
+      "baseSha256": "06359f2c83b9672035e2d8223c5b4b3727fa6b033f5b801d8e9758bcb6247467",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386",
+      "liveMatchesBase": true,
+      "liveMatchesCurrentHEAD": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_input_observations.py",
+      "baseBytes": 0,
+      "baseSha256": null,
+      "bytes": 27905,
+      "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a",
+      "newFile": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "input-pins.json",
+      "bytes": 1027,
+      "sha256": "b27f95070e71e5bd90bbbf2acbde9fabcd10136b5706fb8469e230cda233845c"
+    },
+    {
+      "path": "source35-raw-samples.json",
+      "bytes": 5080,
+      "sha256": "b256f9fb54e146fbefb26d982bbef7736fd90fc43889067188442fc25c1a4822"
+    },
+    {
+      "path": "pre-run-live-check-final.json",
+      "bytes": 1162,
+      "sha256": "8a1acb4cde0045d0769c80ce6b18720bb92653ecc4ac7134b897788ce0b46d67"
+    },
+    {
+      "path": "final-live-check.json",
+      "bytes": 2100,
+      "sha256": "08f948e3f7cff7291a37a821c06bc656bc4ec3123bf045d30a8effc449afda7c"
+    },
+    {
+      "path": "input-observation-tests.log",
+      "bytes": 1647,
+      "sha256": "b6e80a660de22c03a4d2ee83ee3182e8f3e0c1d953375f7b2108376c5c4739f1"
+    },
+    {
+      "path": "input-validation.json",
+      "bytes": 2130,
+      "sha256": "a316f72ea4de081120fc94fb07624453dd3b2bb3e30305386082e1158db4a2f1"
+    },
+    {
+      "path": "mouse65-input-observations.patch",
+      "bytes": 31962,
+      "sha256": "1e08f15f379a4e4c738020235ac81835390885ec07848f3c2a23bca7bb0be385"
+    }
+  ],
+  "validation": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "/tmp/mouse65-peer-input/tools",
+      "-p",
+      "test_mouse665_windows_input_observations.py",
+      "-v"
+    ],
+    "runtime": {
+      "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "pythonVersion": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "nodeVersion": "v24.22.3"
+    },
+    "exitCode": 0,
+    "unittestMethodsPassed": 6,
+    "actualProducerObservationsAccepted": 42,
+    "actualProducerMutationsRejected": 31,
+    "fullLog": "input-observation-tests.log"
+  },
+  "source35": {
+    "commit": "43de3ed40471356d8f10238249dc535978d53611",
+    "runId": 47977373021,
+    "attempt": 1,
+    "fullSourceAccepted": false,
+    "nativeRawUnchanged": true,
+    "notebookWrite": {
+      "bytes": 564817,
+      "sha256": "89b236d6fb7bdbbe68069a5601afe4db04af8ad2d90bf88c5001680ef8b67fde"
+    },
+    "capture": {
+      "bytes": 135580,
+      "sha256": "a01fee4c70dcc9256ddfa2ae0696c60e169ce2c3a391d12e32f41f13148f48c5"
+    }
+  },
+  "proofLimits": {
+    "nativeWindows65Verified": false,
+    "sourceAccepted": false,
+    "publicationAllowed": false,
+    "modeledCompletionsAreNotNativeEvidence": true,
+    "physicalGLayoutProofChanged": false,
+    "windows64SourceChanged": false
+  },
+  "peerReview": "Pending independent final static peer; no peer execution represented here."
+}

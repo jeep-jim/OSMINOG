@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "scope": "Isolated current65 ordinary typed-key and capture Select All observation predicates",
+  "startedAt": "2026-12-08T04:12:37.207530+00:00",
+  "finishedAt": "2026-12-08T04:12:38.293471+00:00",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/mouse65-peer-input/tools",
+    "-p",
+    "test_mouse665_windows_input_observations.py",
+    "-v"
+  ],
+  "cwd": "/tmp/mouse65-peer-input",
+  "runtime": {
+    "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "pythonVersion": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "nodeVersion": "v24.22.3"
+  },
+  "exitCode": 0,
+  "elapsedSeconds": 1.0859255219984334,
+  "originalOutput": {
+    "path": "/tmp/mouse65-peer-input/input-observation-tests.log",
+    "bytes": 1647,
+    "sha256": "b6e80a660de22c03a4d2ee83ee3182e8f3e0c1d953375f7b2108376c5c4739f1"
+  },
+  "sources": [
+    {
+      "path": "desktop/mouse-665-windows-input-typing-smoke.cjs",
+      "bytes": 14500,
+      "sha256": "243e9159cff114145eaaaa6d2a96bba55cb84cab41611499b2dc30f16565a1ec"
+    },
+    {
+      "path": "tools/mouse665-windows-notebook-evidence.py",
+      "bytes": 61039,
+      "sha256": "5a56cb231f3a625b6141ac696eb5e3fd86f3a8fabba00e78584d7d282bf94161"
+    },
+    {
+      "path": "tools/mouse665-windows-capture-evidence.py",
+      "bytes": 21460,
+      "sha256": "44203222f9b8343ae449d4e48e9b7c59a2740551ffe96278db04f477cdd93386"
+    },
+    {
+      "path": "tools/test_mouse665_windows_input_observations.py",
+      "bytes": 27905,
+      "sha256": "135b94b04313b48d148a04a2e43f5efc1ac647362c13d3e528510928a6d76c8a"
+    }
+  ],
+  "preRunLiveCheck": "pre-run-live-check-final.json",
+  "liveTreeModified": false,
+  "nativeWindows65Verified": false,
+  "sourceAccepted": false,
+  "fixtureLimit": "Actual validators and unchanged Source35 raw subobjects; remaining completed contexts are modeled, not native65 proof."
+}
