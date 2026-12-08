@@ -86,3 +86,15 @@ test('avatar preparation shares the actual page holes before showModal and resto
  avatar=false;await overlay.sync(panels);assert.equal(classes.get('avatar-overlay-open'),false);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true,'Closing the picker leaves the original Settings composition open');assert.equal(underlay.style.clipPath,holes);
  model.settingsOpen=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,false);assert.deepEqual(panels,before);
 });
+
+test('live Nora and held room peek reuse exact native page holes and restore the prior compositor owner',async()=>{
+ const calls=[],classes=new Map(),underlay={style:{},setAttribute(){}},workspace={getBoundingClientRect:()=>({x:0,y:40,width:1000,height:720}),prepend:node=>assert.equal(node,underlay)};let nora=false;
+ const doc={defaultView:{innerWidth:1000,innerHeight:760},body:{dataset:{},classList:{toggle:(key,value)=>classes.set(key,value)}},createElement:()=>underlay,querySelectorAll:()=>[],querySelector:selector=>selector==='#workspace'?workspace:selector==='#settings-button'?{getBoundingClientRect:()=>({x:950,y:720,width:30,height:30})}:selector==='#desktop-tray[data-native-page-overlay]'&&nora?{}:null};
+ const panels=[{id:'first',x:0,y:74,width:498,height:686,roundBottom:12},{id:'second',x:504,y:74,width:496,height:686,roundBottom:12}],before=plain(panels),model={settingsOpen:false,flashOpen:false,state:{tabs:[]}};
+ const overlay=createMouseSettingsOverlay({N:{settingsOverlay:async value=>{calls.push(value);return true;}},model,document:doc});
+ nora=true;await overlay.sync(panels);assert.equal(classes.get('desktop-overlay-open'),true);assert.equal(calls.at(-1).open,true);const holes=underlay.style.clipPath;
+ for(const panel of panels){const native=actualLayout({...panel,id:'owned'});assert.ok(native.page.visible);assert.ok(holes.includes(panelHolePath(native.dom,workspace.getBoundingClientRect())));}
+ nora=false;doc.body.dataset.desktopGestureHeld='true';await overlay.sync(panels);assert.equal(underlay.style.clipPath,holes);assert.equal(calls.at(-1).open,true,'the held peek keeps identical native geometry');
+ delete doc.body.dataset.desktopGestureHeld;await overlay.sync(panels);assert.equal(classes.get('desktop-overlay-open'),false);assert.equal(calls.at(-1).open,false);assert.deepEqual(panels,before);
+ model.settingsOpen=true;await overlay.sync(panels);nora=true;await overlay.sync(panels);nora=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,true,'closing Nora never releases a still-open Settings owner');
+});

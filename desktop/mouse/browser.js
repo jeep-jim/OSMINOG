@@ -252,7 +252,7 @@
   if(addressBounds&&!addressOverlay){for(const p of panels){if(p.x<addressBounds.right&&p.x+p.width>addressBounds.left&&p.y<addressBounds.bottom&&p.y+p.height>addressBounds.top){const bottom=p.y+p.height;p.y=Math.min(bottom,Math.ceil(addressBounds.bottom)+2);p.height=Math.max(0,bottom-p.y);p.roundBottom=0;}}}
   const hint=browsing.bounds();
   if(hint){for(const p of panels){if(p.x<hint.right&&p.x+p.width>hint.left&&p.y<hint.bottom&&p.y+p.height>hint.top){const top=Math.min(p.y+p.height,hint.bottom);p.clip={x:p.x,y:top,width:p.width,height:Math.max(0,p.y+p.height-top)};}}}
-  for(const r of [feedback.bounds(),noraHeld?null:desktopUI?.bounds()].filter(Boolean)){
+  for(const r of [feedback.bounds(),noraHeld||desktopUI?.usesLivePages?null:desktopUI?.bounds()].filter(Boolean)){
    for(const p of panels){const clip=p.clip||p;if(p.x<r.right&&p.x+p.width>r.left&&clip.y+clip.height>r.top&&clip.y<r.bottom){p.clip={x:clip.x,y:clip.y,width:clip.width,height:Math.max(0,Math.min(clip.y+clip.height,r.top-2)-clip.y)};}}
   }
   // macOS uses the existing transparent shell above the live native pages.
@@ -317,7 +317,7 @@
   try{m.switching=true;clearTimeout(m.saveTimer);if(!keepDrag)arrangement?.cancel();addressTools?.close();browsing.hideHints();if(!keepOpen)browsing.close();feedback.hide();}catch(error){globalThis.MouseDesktopSlide?.trace?.('switch.end');throw error;}
   const operation=(async()=>{
    if(!keepOpen)await desktopUI?.close({immediate:true});await zoomUI?.close();await overlays.sync();
-   const lease=keepOpen?desktopUI.transitionLease():null;if(keepOpen&&!lease)throw Error('Фон рабочего стола ещё не готов. Повторите переключение.');
+   const lease=keepOpen?desktopUI.transitionLease():null;if(keepOpen&&!lease&&!desktopUI.usesLivePages)throw Error('Фон рабочего стола ещё не готов. Повторите переключение.');
    if(!keepOpen&&(m.focusPane||m.focusAI)){restorePane();await N.window('pane-restore');}
    const order=m.state.desktops?.items||[],direction=add?1:(order.findIndex(d=>d.id===id)>=order.findIndex(d=>d.id===m.desktopId)?1:-1);
    await MouseDesktopSlide.run({N,workspace:$('#workspace'),model:m,layout:layoutNow,direction,lease,change:async()=>{
@@ -356,7 +356,7 @@
  aiPreviewUI=createMouseAIPreviewUI({model:m,tab,favicon,beginDrag,save,layout:requestLayout,navigate:(id,url)=>N.browser('navigate',{id,url}),move:moveAIPreview,error:setStatus});
  addressTools.bind($('#ai-preview-pane .pane-head'),()=>tab(m.aiPreviewId));
  arrangement=createMouseArrangement({N,model:m,returnToGrid,changeDesk:(id,options)=>switchDesktop(id,false,options),transfer:async args=>{m.classicTabId='';return mutateDesktopTabs('move-tab',args);},tabs:mainTabs,renderTabs,renderTree,layout:requestLayout,save,hideHints:()=>browsing.hideHints(),preview:id=>N.desktops('thumbnail',{id}),sidePreview:()=>tab(m.aiPreviewId),moveSidePreview:(id,pane)=>moveAIPreview(pane,id),error:setStatus});
- desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},status:setStatus});
+ desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},showLive:settingsOverlay.enabled?(dialog,options)=>overlays.show(dialog,options):null,status:setStatus});
  if(N.platform==='darwin'){
   let activation=0,refresh=0;
   const tray=MouseNotificationTray.create({button:desktopUI.button,model:m,native:N,status:setStatus,activate:async({desk,id})=>{

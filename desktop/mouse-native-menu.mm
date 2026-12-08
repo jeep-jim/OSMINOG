@@ -10,6 +10,9 @@
 #include "mouse-native/pane-corner-gradient-napi.h"
 void installMouseInputLanguage(napi_env env,napi_value exports);
 static void clearPaneTrim();
+static void observeMouseScroll();
+static void clearMouseScroll();
+static void cancelMouseScroll();
 #include <initializer_list>
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
@@ -153,16 +156,17 @@ static napi_value install(napi_env e,napi_callback_info info){
  if(!NSThread.isMainThread||n!=1){napi_throw_error(e,nullptr,"Main UI thread and native handle required");return nullptr;}
  NSWindow* w=windowFrom(e,args[0]);if(!w){napi_throw_error(e,nullptr,"Invalid native window");return nullptr;}
  clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
- observeAccountMouse();
+ observeAccountMouse();observeMouseScroll();
  NSNotificationCenter* c=NSNotificationCenter.defaultCenter;
  [observers addObject:[c addObserverForName:NSApplicationDidUpdateNotification object:NSApp queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(titleDiagnosticsEnabled)titleUpdateNotifications++;queueTitleChrome();}]];
 
+ [observers addObject:[c addObserverForName:NSWindowDidResignKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){cancelMouseScroll();}]];
  [observers addObject:[c addObserverForName:NSWindowWillEnterFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){savedOptions=NSApp.presentationOptions;hasSaved=YES;}]];
  [observers addObject:[c addObserverForName:NSWindowDidEnterFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){dispatch_async(dispatch_get_main_queue(),^{ensureSystemMenu();});}]];
  [observers addObject:[c addObserverForName:NSWindowDidBecomeKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){ensureSystemMenu();}]];
  [observers addObject:[c addObserverForName:NSWindowWillExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){restoreHover();}]];
  [observers addObject:[c addObserverForName:NSWindowDidExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){menuHeld=NO;windowCorners();if(hasSaved){@try{NSApp.presentationOptions=savedOptions;}@catch(NSException* e){}hasSaved=NO;}}]];
- [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
+ [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearMouseScroll();clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
  return state(e,info);
 }
 static napi_value reveal(napi_env e,napi_callback_info info){
@@ -722,11 +726,12 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
  if(failure){napi_throw_error(e,nullptr,failure);return nullptr;}return result;
 }
 #include "mouse-native/color-sampler-napi.h"
+#include "mouse-native/desktop-wheel-napi.h"
 static napi_value init(napi_env e,napi_value exports){
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
- napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"wheelState",0,wheelState,0,0,0,napi_default,0},{"testScroll",0,testScroll,0,0,0,napi_default,0},{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

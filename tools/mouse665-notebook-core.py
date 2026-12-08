@@ -139,7 +139,7 @@ def native_select_all_observed(row, platform='darwin'):
     need(platform in ('darwin', 'win32'), 'reviewed native keyboard platform required')
     selection = row.get('selection', {})
     selected, other = ('meta', 'control') if platform == 'darwin' else ('control', 'meta')
-    return (any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get(selected) is True
+    return (any(event.get('type') == 'keyDown' and (event.get('code') == 'KeyA' or platform == 'win32' and event.get('code') == '' and event.get('key') in ('a', 'A')) and event.get(selected) is True
                 and all(event.get(modifier) is False for modifier in (other, 'alt', 'shift')) for event in row.get('nativeEvents', []))
             and selection.get('focused') is True and selection.get('start') == 0
             and type(selection.get('length')) is int and selection['length'] >= 0 and selection.get('end') == selection['length'])

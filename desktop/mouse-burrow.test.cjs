@@ -369,11 +369,22 @@ test('close, release and reduced motion cancel every pending preparation stage',
 test('desktop preview IPC and image insertion wait for a completed opening and matching generation',async()=>{
  const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);assert.ok(start>=0&&end>start);
  for(const scenario of ['open','cancelled','stale','reverse','late-hint','cancelled-hint']){
-  let finish,finishHint;const hintReady=scenario.endsWith('hint')?new Promise(resolve=>{finishHint=resolve;}):Promise.resolve();const calls=[],motionDone=new Promise(resolve=>{finish=resolve;}),tray={hidden:scenario!=='reverse',open:scenario==='reverse',showModal(){this.open=true;},focus(){}},ctx={opening:false,epoch:0,beforeOpen:null,gesture:{ready:hintReady},tray,content:{inert:false},button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},backdrop:{show:async()=>true},motion:{goal:0,open:()=>{calls.push('motion');return motionDone;}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:ticket=>calls.push('preview '+ticket),close:async()=>{},status:message=>{throw Error(message);}};
+  let finish,finishHint;const hintReady=scenario.endsWith('hint')?new Promise(resolve=>{finishHint=resolve;}):Promise.resolve();const calls=[],motionDone=new Promise(resolve=>{finish=resolve;}),tray={hidden:scenario!=='reverse',open:scenario==='reverse',showModal(){this.open=true;},focus(){}},ctx={opening:false,epoch:0,livePresentation:false,beforeOpen:null,gesture:{ready:hintReady},tray,content:{inert:false},button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},backdrop:{show:async()=>true},motion:{goal:0,open:()=>{calls.push('motion');return motionDone;}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:ticket=>calls.push('preview '+ticket),close:async()=>{},status:message=>{throw Error(message);}};
   vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
   if(finishHint){assert.equal(tray.hidden,true,'Hint state must resolve before the final contour is measured');assert.equal(calls.includes('motion'),false);if(scenario==='cancelled-hint')ctx.epoch++;finishHint();await new Promise(setImmediate);if(scenario==='cancelled-hint'){await opened;assert.equal(calls.length,0);continue;}}
   assert.ok(calls.includes('motion'),scenario+' reaches its deferred motion');assert.equal(calls.some(call=>call.startsWith('preview')),false,'starting motion must not request or render fresh images');
   if(scenario==='stale')ctx.epoch++;finish(scenario!=='cancelled');await opened;
   assert.equal(calls.filter(call=>call.startsWith('preview')).length,['open','reverse','late-hint'].includes(scenario)?1:0,'only the completed current opening may refresh its preview');
  }
+});
+
+test('live Nora starts the unchanged player before any preview and never waits for a snapshot capture',async()=>{
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);
+ const calls=[],tray={hidden:true,open:false,focus(){}},content={inert:true};let finishMotion;
+ const ctx={opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},
+  backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-ack');tray.open=true;return true;},
+  motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
+ vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
+ assert.equal(tray.hidden,false);assert.equal(tray.open,true);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('motion'));assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
+ finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
 });

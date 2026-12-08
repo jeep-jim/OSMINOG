@@ -90,12 +90,16 @@ class DesktopPreviews{
   const src=this.imageSource(id,entry);
   return src?{src,capturedAt:entry.capturedAt,url:entry.url}:empty;
  }
- snapshot(){
+ peek(desk){
+  if(this.disposed||this.locked||this.browser.disposed||!this.bank.items.some(item=>item.id===desk))return null;
+  return this.snapshot({imagesFor:desk,encode:false}).items.find(item=>item.id===desk)||null;
+ }
+ snapshot({imagesFor=null,encode=true}={}){
   const tabs=this.state().tabs,liveIds=new Set(tabs.map(t=>t.id));for(const [id,entry]of this.cache)if(!liveIds.has(id)||!this.valid(id,entry))this.cache.delete(id);
   const described=this.bank.describe(tabs);
   return{...described,items:described.items.map(d=>{
    const desk=this.bank.items.find(x=>x.id===d.id),own=this.bank.ordered(d.id,tabs),byId=new Map(own.map(t=>[t.id,t]));
-   const info=(id,includeImage=true)=>{const t=byId.get(id);if(!t)return{id:'',title:'Свободное окно',url:'',site:'',favicon:'',internal:false,lane:'main',src:'',capturedAt:0};const image=includeImage&&!this.locked&&!this.disposed&&!t.internal?this.cache.get(id):null;return{id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),site:site(t.url),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',src:this.imageSource(id,image),capturedAt:image?.capturedAt||0};};
+   const info=(id,includeImage=true)=>{const t=byId.get(id);if(!t)return{id:'',title:'Свободное окно',url:'',site:'',favicon:'',internal:false,lane:'main',src:'',capturedAt:0};const image=includeImage&&(imagesFor===null||imagesFor===d.id)&&!this.locked&&!this.disposed&&!t.internal?this.cache.get(id):null;return{id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),site:site(t.url),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',src:encode?this.imageSource(id,image):image?.src||'',capturedAt:image?.capturedAt||0};};
    const panes=L.leaves(desk.layout.tree).map(pane=>({pane,...info(desk.layout.slots[pane])}));
    if(desk.layout.aiOpen&&desk.layout.aiId){panes.push({pane:'ai',...info(desk.layout.aiId)});const preview=own.find(t=>t.previewOf===desk.layout.aiId);if(preview)panes.push({pane:'ai-preview',...info(preview.id)});}
    const used=new Set(panes.map(p=>p.id)),ordered=own.map(t=>{const {src,capturedAt,...rest}=info(t.id,false);return{...rest,placed:used.has(t.id)};}),extraTabs=ordered.filter(t=>!t.placed);

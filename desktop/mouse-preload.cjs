@@ -29,7 +29,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
   ipcRenderer.send('mouse:document-drop',paths);
  },onDocumentsOpened:cb=>on('mouse:documents-opened',cb)}:{}),
  desktops:(action,args)=>ipcRenderer.invoke('mouse:desktops',action,args),
- desktopGesture:(action,args)=>ipcRenderer.invoke('mouse:desktop-gesture',action,args),onDesktopSwipe:cb=>on('mouse:desktop-swipe',cb),
+ desktopGesture:(action,args)=>ipcRenderer.invoke('mouse:desktop-gesture',action,args),onDesktopSwipe:cb=>on('mouse:desktop-swipe',cb),onDesktopGestureFeedback:cb=>on('mouse:desktop-gesture-feedback',cb),
  progress:(action,args)=>ipcRenderer.invoke('mouse:progress',action,args),onProgress:cb=>on('mouse:progress-state',cb),
  onPreviewsCleared:cb=>on('mouse:previews-cleared',cb),
  zoom:(action,args)=>ipcRenderer.invoke('mouse:zoom',action,args),onZoom:cb=>on('mouse:zoom-state',cb),

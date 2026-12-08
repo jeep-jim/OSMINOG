@@ -103,7 +103,7 @@ function mouseFloatingBackdrop(N,m,restore){
   ...(trace?{note:phase=>record(phase),diagnostics:()=>({owner,epoch,heldToken:!!heldToken,images:images.length,events:trace.map(event=>({...event,...(event.requestedIds?{requestedIds:[...event.requestedIds]}:{}),...(event.returnedIds?{returnedIds:[...event.returnedIds]}:{})}))})}:{})
  };
 }
-globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,layout,restoreNative=async()=>layout(),beforeOpen=null,status})=>{
+globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,restoreLayout,moveTab,closeTab,activateTab,createRoomWindow=null,layout,restoreNative=async()=>layout(),showLive=null,beforeOpen=null,status})=>{
  const wordsForMac=text=>globalThis.MouseLocale?.canonical(text,N.platform)??text;
  const localized=text=>globalThis.MouseLocale?.label(text,{platform:N.platform,locale:m.locale})??text;
  const roomName=room=>globalThis.MouseLocale?.roomName(room,{platform:N.platform,locale:m.locale})??room?.name??'';
@@ -120,7 +120,8 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
  const content=tray.querySelector('.desk-content');content.inert=true;let motion=null;
  function shapeBurrow(){motion?.sync();}
  const history=createMouseLayoutHistory({N,model:m,header:content.querySelector(':scope>header'),before:modes,restore:restoreLayout,status,show:()=>{closePeek();showModes(false);},changed:()=>{shapeBurrow();layout();}});
- motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,preparePaint:()=>backdrop.present('desktops'),fitContent:N.platform==='darwin'?availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);}:null,settled:opened=>{if(opened&&document.activeElement===tray)modeButton.focus({preventScroll:true});}});
+ const livePresentation=typeof showLive==='function'&&['darwin','win32'].includes(N.platform);
+ motion=createMouseBurrowMotion({tray,content,footer:document.querySelector('#statusbar'),button,trace:N.test===true,preparePaint:()=>livePresentation?true:backdrop.present('desktops'),fitContent:N.platform==='darwin'?availableHeight=>{if(!peek.hidden)MouseDesktopPreview.fitRoomGrid(peek.querySelector('.desk-preview-room-grid'),content,availableHeight);}:null,settled:opened=>{if(opened&&document.activeElement===tray)modeButton.focus({preventScroll:true});}});
  const gesture=globalThis.createMouseDesktopGesture?.({N,tray,content,model:m,disabled:()=>opening||!motion.isSettled,switchClosed:async id=>{if(opening||!tray.hidden||tray.open)return false;await switchDesktop(id);render(m.state.desktops);return m.desktopId===id;},switchBehind:async id=>{if(tray.hidden||!tray.open||motion.goal!==1)return false;await switchDesktop(id,false,{keepNora:true});render(m.state.desktops);return m.desktopId===id;},changed:()=>{shapeBurrow();layout();},status});
  const rename=document.createElement('dialog');rename.id='desktop-rename';rename.innerHTML='<form><header><strong>Название рабочего стола</strong><button type="button" aria-label="Закрыть">×</button></header><label>Название<input maxlength="60" required></label><footer><button type="submit">Сохранить</button></footer></form>';document.body.append(rename);let renameId='';
  rename.querySelector('header button').onclick=()=>rename.close();rename.addEventListener('close',layout);
@@ -189,15 +190,25 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
   try{
    await gesture?.ready;if(ticket!==epoch)return;
    if(beforeOpen)await beforeOpen();if(ticket!==epoch)return;
-   if(!await backdrop.show('desktops')||ticket!==epoch)return;
-   tray.hidden=false;content.inert=true;tray.showModal();tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
+   if(livePresentation){
+    // The existing transparent shell compositor keeps every native page live.
+    // Await its hierarchy ACK, never page capture/decode, before the first
+    // moving frame. Unsupported shells retain the exact surface handoff below.
+    tray.hidden=false;content.inert=true;render(m.state.desktops||state);
+    if(!await showLive(tray,{isCurrent:()=>ticket===epoch})||ticket!==epoch)return;
+   }else{
+    if(!await backdrop.show('desktops')||ticket!==epoch)return;
+    tray.hidden=false;content.inert=true;tray.showModal();
+   }
+   tray.focus({preventScroll:true});button.setAttribute('aria-expanded','true');
    render(m.state.desktops||state);layout();const done=await motion.open();if(done&&ticket===epoch)void refreshPreviews(ticket);
   }catch(error){await close({immediate:true}).catch(()=>{});status(error.message);}finally{if(ticket===epoch)opening=false;}
  }
  function clearPreviewDOM(){previewState=null;tray.querySelector('.desktop-list').replaceChildren();peek.querySelector('.desk-peek-image').replaceChildren();peek.querySelector('.desk-peek-tabs').replaceChildren();}
  async function finishClose(){
   motion.release();history.hide();closePeek();showModes(false);
-  if(tray.open)tray.close();tray.hidden=true;button.setAttribute('aria-expanded','false');clearPreviewDOM();await backdrop.hide('desktops');layout();
+  if(tray.open)tray.close();tray.hidden=true;button.setAttribute('aria-expanded','false');clearPreviewDOM();
+  if(livePresentation){tray.removeAttribute('data-native-page-overlay');await restoreNative();}else await backdrop.hide('desktops');layout();
  }
  function close({immediate=false}={}){
   const ticket=++epoch;opening=false;button.setAttribute('aria-expanded','false');clearChipDrag();
@@ -226,7 +237,7 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
  if(N.platform==='darwin')globalThis.MouseLocale?.onChange(()=>render(m.state.desktops||state));
  document.addEventListener('pointerdown',e=>{if(tray.hidden)return;const r=tray.getBoundingClientRect(),outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(outside&&!button.contains(e.target)){const b=button.getBoundingClientRect();if(motion.goal===0&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)void open();else void close();}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden){e.preventDefault();e.stopImmediatePropagation();if(peekId)closePeek();else void close();}},true);
- return{button,render,open,close,showPeek,history,motion,gesture,get isOpen(){return tray.open&&!tray.hidden&&motion.goal===1;},get isPreparing(){return opening;},get holdsNative(){return tray.open&&!tray.hidden&&backdrop.held('desktops');},transitionLease:()=>backdrop.lease('desktops',()=>close({immediate:true})),add:()=>choose('',true),bounds:()=>tray.hidden?null:tray.getBoundingClientRect(),...(N.test===true?{diagnostics:()=>backdrop.diagnostics()}:{})};
+ return{button,render,open,close,showPeek,history,motion,gesture,presentation:livePresentation?'live-overlay':'snapshot',get usesLivePages(){return livePresentation;},get isOpen(){return tray.open&&!tray.hidden&&motion.goal===1;},get isPreparing(){return opening;},get holdsNative(){return tray.open&&!tray.hidden&&backdrop.held('desktops');},transitionLease:()=>backdrop.lease('desktops',()=>close({immediate:true})),add:()=>choose('',true),bounds:()=>tray.hidden?null:tray.getBoundingClientRect(),...(N.test===true?{diagnostics:()=>({...backdrop.diagnostics(),presentation:livePresentation?'live-overlay':'snapshot'})}:{})};
 };
 
 globalThis.createMouseZoomUI=({N,layout,status,beforeOpen})=>{

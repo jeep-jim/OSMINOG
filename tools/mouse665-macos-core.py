@@ -586,7 +586,17 @@ def home_layout(snapshot, room):
          'Home snapshot must retain all five rooms')
     return next(row for row in rows if row['id'] == room)
 
+def verify_home_presentation(value):
+    need(isinstance(value, dict) and set(value) == {'kind', 'usesLivePages', 'holdsNative', 'heldToken', 'backdropImages', 'domSnapshots'}
+         and value.get('kind') == 'live-overlay' and value.get('usesLivePages') is True
+         and value.get('holdsNative') is False and value.get('heldToken') is False
+         and type(value.get('backdropImages')) is int and value['backdropImages'] == 0
+         and type(value.get('domSnapshots')) is int and value['domSnapshots'] == 0,
+         'Mac65 Home must use live native pages without a held screenshot backdrop')
+
+
 def verify_home_capacity(value, layout, outside):
+    verify_home_presentation(value.get('presentation'))
     leaves = home_leaves(layout['tree'])
     placed = [layout['slots'].get(pane, '') for pane in leaves]
     grid, cells, tray, viewport = value.get('grid', {}), value.get('cells', []), value.get('tray'), value.get('viewport', {})

@@ -16,7 +16,7 @@ async function readClipboardPNG(clipboard){
 }
 function nativeSelectAllObserved(events,selection,platform=process.platform){
  assert.ok(['darwin','win32'].includes(platform));
- return events.some(event=>event.type==='keyDown'&&event.code==='KeyA'
+ return events.some(event=>event.type==='keyDown'&&(event.code==='KeyA'||platform==='win32'&&event.code===''&&['a','A'].includes(event.key))
   &&(platform==='darwin'?event.meta===true&&event.control===false:event.control===true&&event.meta===false)
   &&event.alt===false&&event.shift===false)&&selection.focused===true&&selection.start===0
   &&Number.isSafeInteger(selection.length)&&selection.length>=0&&selection.end===selection.length;

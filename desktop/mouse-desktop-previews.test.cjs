@@ -155,3 +155,12 @@ test('normal, private and fresh account workspaces never share same-ID cached th
  assert.deepEqual(normal.previews.roomThumbnail('same','desk-3'),normalImage);normal.previews.clear();
  assert.deepEqual(normal.previews.roomThumbnail('same','desk-3'),{src:'',capturedAt:0,url:''});
 });
+
+test('gesture peek only reads an encoded last-visible neighbor without capture, encoding, resizing or waking',async()=>{
+ const f=fixture();f.add('a');f.bank.savePreferences({tree:L.preset(1),slots:{p1:'a'}});f.previews.enableDiagnostics();await f.previews.capture();
+ const unencoded=f.previews.peek('desk-3');assert.equal(unencoded.preview.panes[0].src,'');assert.equal(f.previews.diagnostics().jpegEncodes,0,'the input path cannot encode a pending bitmap');
+ const cached=f.previews.snapshot().items[2].preview.panes[0].src;assert.ok(cached);f.bank.select('desk-1');f.browser.tabs.get('a').visible=false;
+ const before=f.previews.diagnostics(),captures=f.captures.slice(),page=f.browser.tabs.get('a');
+ const next=f.previews.peek('desk-3');assert.equal(next.preview.panes[0].src,cached);assert.deepEqual(f.previews.diagnostics(),before);assert.deepEqual(f.captures,captures);assert.equal(f.browser.tabs.get('a'),page);assert.equal(page.visible,false);
+ page.navigationEpoch++;assert.equal(f.previews.peek('desk-3').preview.panes[0].src,'','navigation invalidates the cached neighbor');f.previews.lock();assert.equal(f.previews.peek('desk-3'),null);
+});

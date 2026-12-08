@@ -39,7 +39,7 @@ async function harness({app,win,report}){
  return{js,until,click,pickerReady};
 }
 async function normal(context){
- if(!require('./mouse-662-welcome-smoke.cjs').enabled()||FLAGS.some(flag=>process.argv.includes(flag)))return false;
+ if(!require('./mouse-665-welcome-smoke.cjs').enabled()||FLAGS.some(flag=>process.argv.includes(flag)))return false;
  check(context);const {app,win,profileService,profileContext}=context,before=await profileService.state();
  if(!before.avatarChoicePending)return false;
  const selectorBefore=await readPrivateJSON(profileContext.marker,4096);

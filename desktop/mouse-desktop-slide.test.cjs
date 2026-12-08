@@ -131,7 +131,7 @@ test('presentation records the two existing callback timestamps and callback-ent
 });
 
 function diagnosticRenderer(extra={}){
- const events=[],context=vm.createContext({roomTabsUI:null,notebookUI:null,settingsOverlay:{enabled:true,sync:async()=>{}},module:{exports:{}},MouseNative:{test:true},addressTools:null,flashUI:null,__mouse631Frames:{switchTrace:{record:phase=>events.push(phase)}},...extra});vm.runInContext(source,context);context.MouseDesktopSlide=context.module.exports;
+ const events=[],context=vm.createContext({htmlFullscreen:null,roomTabsUI:null,notebookUI:null,settingsOverlay:{enabled:true,sync:async()=>{}},module:{exports:{}},MouseNative:{test:true},addressTools:null,flashUI:null,__mouse631Frames:{switchTrace:{record:phase=>events.push(phase)}},...extra});vm.runInContext(source,context);context.MouseDesktopSlide=context.module.exports;
  const script=fs.readFileSync('mouse/browser.js','utf8');
  return{context,events,load(start,end){const a=script.indexOf(start),b=script.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(script.slice(a,b),context);}};
 }

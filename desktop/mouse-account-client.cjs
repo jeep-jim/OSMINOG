@@ -146,7 +146,19 @@ class MouseAccountClient{
   if(this.tokens.accessExpiresAt<=this.now()+30000)await abortable(this.refresh(),signal);current();
   const tokens=this.tokens;
   try{const value=await this.raw(method,endpoint,body,tokens.accessToken,{signal});current();return value;}
-  catch(error){if(error.status===401)await this.rejectSession(error,serial,id,tokens);throw error;}
+  catch(error){
+   if(error.status!==401)throw error;current();
+   // A committed refresh whose response was lost invalidates the old access
+   // token while its local deadline is still fresh. Prove device possession
+   // once before treating that stale bearer as a rejected device session.
+   // A separate login has a different family; an older request must not use
+   // or reject it. Concurrent refreshes in this family share refresh().
+   if(this.tokens.refreshToken!==tokens.refreshToken)throw error;
+   if(this.tokens===tokens){try{await abortable(this.refresh(),signal);}catch(refreshError){throw refreshError.status===401?error:refreshError;}}current();
+   const retryTokens=this.tokens;if(retryTokens.refreshToken!==tokens.refreshToken)throw error;
+   try{const value=await this.raw(method,endpoint,body,retryTokens.accessToken,{signal});current();return value;}
+   catch(retryError){if(retryError.status===401){current();await this.rejectSession(retryError,serial,id,retryTokens);}throw retryError;}
+  }
  }
  async restore(){await this.ready;if(this.tokens&&(this.tokens.accessExpiresAt<=this.now()+30000||!this.snapshot())){try{await this.refresh();}catch{} }return this.state();}
  async startupAccess(activeId,{retry=false}={}){

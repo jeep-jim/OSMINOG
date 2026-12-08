@@ -1,11 +1,12 @@
 'use strict';
-// Current Mac62 Home acceptance, inside the existing installed UI process.
+// Current Mac65 Home acceptance, inside the existing installed UI process.
 // Preparation and cleanup use an isolated room; accepted actions are native.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
 const L=require('./mouse/layout.js'),copy=value=>JSON.parse(JSON.stringify(value)),sha=bytes=>createHash('sha256').update(bytes).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function readHome(){
- const tray=document.querySelector('#desktop-tray'),content=tray.querySelector('.desk-content'),grid=tray.querySelector('.desk-preview-room-grid'),row=tray.querySelector('.desk-peek-tabs'),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},style=getComputedStyle(grid),motion=MouseTest.desktopUI.motion.sample();
+ const tray=document.querySelector('#desktop-tray'),content=tray.querySelector('.desk-content'),grid=tray.querySelector('.desk-preview-room-grid'),row=tray.querySelector('.desk-peek-tabs'),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},style=getComputedStyle(grid),motion=MouseTest.desktopUI.motion.sample(),backdrop=MouseTest.desktopUI.diagnostics();
  return{theme:MouseTest.model.theme,active:MouseTest.model.desktopId,room:grid.dataset.room,open:tray.open,phase:tray.dataset.motion,viewport:{width:innerWidth,height:innerHeight},tray:rect(tray),fits:motion.fits,
+  presentation:{kind:MouseTest.desktopUI.presentation,usesLivePages:MouseTest.desktopUI.usesLivePages,holdsNative:MouseTest.desktopUI.holdsNative,heldToken:backdrop.heldToken,backdropImages:backdrop.images,domSnapshots:document.querySelectorAll('.mouse-floating-snapshot').length},
   motion,content:{bounds:rect(content),clientHeight:content.clientHeight,scrollHeight:content.scrollHeight,scrollTop:content.scrollTop},trayScroll:{clientHeight:tray.clientHeight,scrollHeight:tray.scrollHeight,scrollTop:tray.scrollTop},
   grid:{bounds:rect(grid),display:style.display,columns:style.gridTemplateColumns,rows:style.gridTemplateRows},
   cells:Array.from(grid.children,cell=>{const image=cell.querySelector('.desk-page-image');return{position:Number(cell.dataset.position),pane:cell.dataset.pane,id:cell.dataset.tab,empty:cell.classList.contains('desk-cell-empty'),disabled:cell.disabled,aria:cell.getAttribute('aria-label'),text:cell.textContent.trim(),bounds:rect(cell),image:image?{src:image.getAttribute('src')||'',complete:image.complete,width:image.naturalWidth,height:image.naturalHeight,fit:getComputedStyle(image).objectFit,position:getComputedStyle(image).objectPosition,bounds:rect(image)}:null};}),
@@ -25,6 +26,7 @@ async function waitForHome({read,until,record}){
 function assertCapacity(value,layout,expectedOutside){
  const leaves=L.leaves(layout.tree),placed=leaves.map(pane=>layout.slots[pane]||'');
  assert.equal(value.open,true);assert.equal(value.phase,'open');assert.equal(value.fits,true);assert.equal(value.grid.display,'grid');
+ assert.deepEqual(value.presentation,{kind:'live-overlay',usesLivePages:true,holdsNative:false,heldToken:false,backdropImages:0,domSnapshots:0});
  assert.equal(value.grid.columns.trim().split(/\s+/).length,6);assert.equal(value.grid.rows.trim().split(/\s+/).length,2);assert.equal(value.cells.length,12);assert.ok(value.grid.bounds.height>=150);
  assert.deepEqual(value.small.map(cell=>cell.pane),leaves,'Small cards retain the actual layout');
  assert.deepEqual(value.chips.map(chip=>chip.id),expectedOutside);assert.equal(value.chipsHidden,expectedOutside.length===0);

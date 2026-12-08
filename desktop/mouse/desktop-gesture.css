@@ -14,3 +14,17 @@
 @keyframes mouse-two-finger-hint{0%,12%,100%{transform:translateX(0)}28%{transform:translateX(-15px)}44%,56%{transform:translateX(0)}72%{transform:translateX(15px)}88%{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#desktop-tray .desktop-gesture-hand{animation:none;will-change:auto}}
 @media(max-width:900px){#desktop-tray .desktop-gesture-hint{gap:9px;margin-top:10px;font-size:10px}#desktop-tray .desktop-gesture-art{flex-basis:84px;height:60px}#desktop-tray .desktop-gesture-hand{width:52px;height:50px}#desktop-tray .desktop-gesture-copy strong{font-size:11px}}
+
+/* A transient label stays inside the shell toolbar when the live-page overlay
+   is released. The small neighbor uses only its cached last-visible image. */
+#desktop-gesture-status{position:fixed;z-index:1200;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:min(560px,65vw);padding:5px 13px;border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 2px 12px #0002;pointer-events:none;opacity:1;font-size:12px;line-height:20px;white-space:nowrap}
+#desktop-gesture-status span,#desktop-gesture-status strong{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+#desktop-gesture-status .current{font-weight:650}
+#desktop-gesture-status[data-state=fading]{opacity:0;transition:opacity 200ms ease-out}
+#desktop-gesture-peek{position:fixed;z-index:1100;width:176px;min-height:108px;padding:10px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px #0002;pointer-events:none;overflow:hidden;transition:transform 80ms linear;will-change:transform}
+#desktop-gesture-peek[data-direction=left]{right:0;transform:translateX(calc(100% - var(--gesture-peek,12px)))}
+#desktop-gesture-peek[data-direction=right]{left:0;transform:translateX(calc(-100% + var(--gesture-peek,12px)))}
+#desktop-gesture-peek>strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;margin-bottom:7px}
+#desktop-gesture-peek .desktop-gesture-peek-frame{height:108px;overflow:hidden}
+#desktop-gesture-peek img{object-fit:contain!important}
+@media(prefers-reduced-motion:reduce){#desktop-gesture-peek,#desktop-gesture-status{transition:none!important}}

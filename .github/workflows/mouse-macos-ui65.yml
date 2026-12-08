@@ -273,6 +273,7 @@ jobs:
         if-no-files-found: warn
         retention-days: 14
     - name: Verify actual published64 to65 profile upgrade and native Update button
+      id: installed-upgrade
       if: ${{ !cancelled() && (steps.installed-owner.outcome == 'success' || steps.installed-owner.outcome == 'failure') }}
       run: |
         mkdir -p mouse65-proof/upgrades/mac64
@@ -280,12 +281,21 @@ jobs:
         python3 "$GITHUB_WORKSPACE/tools/mouse665-upgrade.py" "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --from-version 6.0.64
         python3 "$GITHUB_WORKSPACE/tools/mouse665-update-button.py" "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --from-version 6.0.64
         python3 "$GITHUB_WORKSPACE/tools/mouse665-upgrade-evidence.py" --directory "$PWD" --platform darwin --previous 6.0.64 --package "$GITHUB_WORKSPACE/desktop/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/upgrade-acceptance.json"
+    - name: Verify actual signed-in published64 profile and v1 password vault migrate to65
+      if: ${{ !cancelled() && (steps.installed-upgrade.outcome == 'success' || steps.installed-upgrade.outcome == 'failure') }}
+      run: >-
+        python3 ../tools/mouse665-account-upgrade.py
+        "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg"
+        --output "$PWD/mouse65-proof/upgrades/account64"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Bind candidate bytes and actual installed native evidence
       run: |
         python3 ../tools/mouse665-macos-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-native" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
         python3 ../tools/mouse665-notebook-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-notebook" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
         python3 ../tools/mouse665-documents-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-documents" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
         python3 ../tools/mouse665-owner-native.py --verify-only --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --output "$PWD/mouse65-proof/mouse65-owner" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        python3 ../tools/mouse665-account-upgrade-evidence.py "$PWD/mouse65-proof/upgrades/account64" --package "$PWD/dist-mouse/Mouse-Browser-6.0.65-mac-arm64.dmg" --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
         python3 - <<'PY'
         import hashlib, json, os
         from pathlib import Path
@@ -313,15 +323,19 @@ jobs:
         upgrade = json.loads(upgrade_proof.read_text())
         if upgrade.get('passed') is not True or upgrade.get('actual64Upgrade') is not True or upgrade.get('physicalUserDeviceVerified') is not False:
             raise ValueError('Actual64 to65 upgrade evidence did not pass')
+        account_upgrade_proof = Path('mouse65-proof/upgrades/account64/account665-upgrade.json')
+        account_upgrade = json.loads(account_upgrade_proof.read_text())
+        if account_upgrade.get('passed') is not True or account_upgrade.get('actualSignedIn64Upgrade') is not True or account_upgrade.get('fixtureOnly') is not True or account_upgrade.get('package') != identity(package):
+            raise ValueError('Actual signed-in64 to65 account and v1 vault evidence did not pass')
         value = {'version': '6.0.65', 'displayName': 'Mouse', 'source': os.environ['GITHUB_SHA'],
                  'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
                  'platform': 'darwin', 'arch': 'arm64', 'package': identity(package),
                  'packages': [identity(file) for file in files], 'nativeProof': identity(proof),
-                 'notebookProof': identity(notebook_proof), 'documentsProof': identity(documents_proof), 'upgradeProof': identity(upgrade_proof), 'ownerProof': identity(owner_proof),
+                 'notebookProof': identity(notebook_proof), 'documentsProof': identity(documents_proof), 'upgradeProof': identity(upgrade_proof), 'ownerProof': identity(owner_proof), 'accountUpgradeProof': identity(account_upgrade_proof),
                  'signing': 'ad-hoc', 'notarized': False, 'actualInstalled': True,
-                 'physicalTVVerified': False, 'actual64Upgrade': True,
+                 'physicalTVVerified': False, 'actual64Upgrade': True, 'actualSignedIn64Upgrade': True,
                  'publicChannelDownloadVerified': False, 'freshPublisherInstallVerified': False,
-                 'scope': 'Installed Mac65 account continuity, save-without-key password vault, HTML fullscreen and tab layout; retained color/capture/extension, input correction, rooms, profiles, archive, documents and file-only Flash; immutable published64 to65 replacement and actual native Update button verified.'}
+                 'scope': 'Installed Mac65 account continuity, save-without-key password vault, HTML fullscreen and tab layout; retained color/capture/extension, input correction, rooms, profiles, archive, documents and file-only Flash; immutable published64 to65 signed-in profile/v1-vault migration, guest replacement and actual native Update button verified.'}
         (package.parent / 'mouse-build.json').write_text(json.dumps(value, indent=2) + '\n')
         (package.parent / 'SHA256SUMS').write_text(''.join(identity(file)['sha256'] + '  ' + file.name + '\n' for file in files))
         print('MOUSE_665_MACOS_CANDIDATE_BYTES_BOUND')

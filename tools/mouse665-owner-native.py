@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Install the exact Mac65 DMG and replay owned account/vault/fullscreen evidence.
+
+Every app PID, including the real logout/relaunch child, waits for an external
+ps acknowledgement. The IdentityService and credentials remain private local
+fixtures. Archives contain only sanitized request/status ledgers and raw UI proof.
+"""
+from __future__ import annotations
+import argparse
+from datetime import datetime, timezone
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import tempfile
+import time
+import urllib.request
+
+
+def load(filename):
+    spec = importlib.util.spec_from_file_location('mouse665_owner_' + filename.replace('-', '_').replace('.', '_'), Path(__file__).with_name(filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+support = load('mouse665-macos-native.py')
+need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
+VERSION = '6.0.65'
+MODES = ('write', 'read', 'guest-read')
+MAX_FILES = 100
+MAX_BYTES = 128 * 1024**2
+
+
+def execution_identity(binding, environment):
+    execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
+    source = environment.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG' and environment.get('GITHUB_REF') == 'refs/heads/' + support.SOURCE_BRANCH and execution == binding
+    publisher = environment.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG-Releases' and environment.get('GITHUB_REF') == 'refs/heads/' + support.PUBLISHER_BRANCH
+    need(source or publisher, 'exact source or frozen publisher context required for installed65 owner fixture')
+    return execution
+
+
+def source_hashes(tree):
+    tree = Path(tree)
+    names = set(support.OWNED_FILES)
+    names.update(str(path.relative_to(tree)) for path in (tree / 'services/mouse-identity').glob('*.cjs'))
+    names.update(('tools/mouse665-owner-native.py', 'tools/mouse665-owner-evidence.py', 'tools/mouse665-owner-fixture.cjs'))
+    return {name: digest(tree / name) for name in sorted(names)}
+
+
+def inventory(output):
+    paths = sorted(Path(output).iterdir())
+    need(len(paths) <= MAX_FILES and all(path.is_file() and not path.is_symlink() for path in paths), 'bounded ordinary owner evidence files required')
+    paths = [path for path in paths if path.name != 'owner-summary.json']
+    need(sum(path.stat().st_size for path in paths) <= MAX_BYTES, 'owner evidence exceeded its complete byte bound')
+    return [identity(path) for path in paths]
+
+
+def parse_process(raw, pid, executable):
+    matched = re.fullmatch(r'\s*(\d+)\s+(\d+)\s+(.+?)\s*', raw)
+    need(matched and int(matched[1]) == pid and int(matched[2]) > 0 and matched[3] == str(executable), 'observed PID is not the exact installed executable')
+    return {'pid': pid, 'ppid': int(matched[2]), 'executable': str(executable)}
+
+
+def observe_entry(output, mode, executable, summary, initial_pid=None):
+    file = output / ('owner-' + mode + '-entry.json')
+    if not file.exists():
+        return None
+    need(file.is_file() and not file.is_symlink() and 0 < file.stat().st_size < 32768, 'ordinary bounded process entry required')
+    row = read(file)
+    need(row.get('schema') == 1 and row.get('version') == VERSION and row.get('mode') == mode
+         and type(row.get('pid')) is int and row['pid'] > 0 and row.get('source') == summary['source']
+         and row.get('execution') == summary['execution'] and row.get('package') == summary['package']
+         and row.get('installed') == summary['installed'] and row.get('executable') == str(executable)
+         and row.get('executableSha256') == summary['installed']['executableSha256'], 'process entry belongs to another source/package/run')
+    if initial_pid is not None:
+        need(row['pid'] == initial_pid, 'initial process PID differs from actual Popen child')
+    observed_file = output / ('owner-' + mode + '-observed.json')
+    if not observed_file.exists():
+        raw = subprocess.check_output(['/bin/ps', '-p', str(row['pid']), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'], text=True, timeout=5)
+        observed = {**parse_process(raw, row['pid'], executable), 'mode': mode, 'source': 'ps', 'raw': raw, 'observedAt': int(time.time() * 1000), 'entrySha256': digest(file)}
+        write(observed_file, observed)
+    return row
+
+
+def drive(executable, mode, output, environment, summary):
+    flag = '--mouse-665-owner-' + mode
+    log = output / ('owner-' + mode + '.log')
+    started = time.monotonic()
+    modes = ('write',) if mode == 'write' else ('read', 'guest-read')
+    seen = {}
+    with log.open('x', encoding='utf-8') as stream:
+        child = subprocess.Popen([str(executable), flag], cwd=output, env=environment, stdout=stream, stderr=subprocess.STDOUT)
+        try:
+            # The fullscreen helper owns its original 300-second budget in
+            # addition to the preceding real account and password scenarios.
+            deadline = time.monotonic() + (600 if mode == 'write' else 240)
+            while time.monotonic() < deadline:
+                for phase in modes:
+                    if phase not in seen:
+                        row = observe_entry(output, phase, executable, summary, child.pid if phase == mode else None)
+                        if row:
+                            seen[phase] = row
+                    failed = output / ('owner-' + phase + '-failure.json')
+                    need(not failed.exists(), 'installed65 helper failed in ' + phase + '; inspect its raw failure receipt')
+                code = child.poll()
+                need(code in (None, 0), 'installed65 initial process exited with failure')
+                if all(phase in seen and (output / ('owner-' + phase + '-exit.json')).is_file() for phase in modes) and code == 0:
+                    break
+                time.sleep(.05)
+            else:
+                raise RuntimeError('installed65 owner process/relaunch acknowledgement exceeded its fixed deadline')
+            need(child.wait(timeout=5) == 0, 'installed65 actual initial process exit differs')
+            for phase in modes:
+                entry = seen[phase]
+                ended = read(output / ('owner-' + phase + '-exit.json'))
+                need(ended.get('pid') == entry['pid'] and ended.get('code') == 0 and type(ended.get('code')) is int and ended.get('completed') is True,
+                     'installed65 helper did not complete and exit successfully')
+                # A real relaunched child is not Python's direct child. Observe its
+                # termination separately; never fabricate a subprocess returncode.
+                if phase == 'guest-read':
+                    gone = False
+                    for _ in range(100):
+                        check = subprocess.run(['/bin/ps', '-p', str(entry['pid']), '-o', 'comm='], capture_output=True, text=True, timeout=5)
+                        if check.returncode == 1 and not check.stdout.strip():
+                            gone = True
+                            break
+                        need(check.returncode == 0 and check.stdout.strip() == str(executable), 'logout child process identity changed')
+                        time.sleep(.05)
+                    need(gone, 'real logout child did not terminate after its native exit receipt')
+                    write(output / 'owner-guest-read-termination.json', {'pid': entry['pid'], 'executable': str(executable), 'source': 'ps', 'absent': True, 'observedAt': int(time.time() * 1000)})
+            return {'pid': child.pid, 'exitCode': child.returncode, 'flag': flag, 'log': log.name, 'logSha256': digest(log),
+                    'elapsedMs': round((time.monotonic() - started) * 1000), 'phases': list(modes), 'observedPids': {key: value['pid'] for key, value in seen.items()}}
+        finally:
+            # Cleanup is limited to independently observed exact app processes.
+            for entry in seen.values():
+                if entry['pid'] == child.pid and child.poll() is not None:
+                    continue
+                raw = subprocess.run(['/bin/ps', '-p', str(entry['pid']), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'], capture_output=True, text=True, timeout=5)
+                if raw.returncode == 0:
+                    parse_process(raw.stdout, entry['pid'], executable)
+                    os.kill(entry['pid'], signal.SIGTERM)
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    child.kill(); child.wait(timeout=5)
+
+
+def verify(output, package, tree, binding, execution):
+    output, package, tree = Path(output), Path(package), Path(tree)
+    summary = read(output / 'owner-summary.json')
+    need(summary.get('schema') == 1 and summary.get('version') == VERSION and summary.get('passed') is True
+         and summary.get('actualInstalled') is True and summary.get('fixtureOnly') is True
+         and summary.get('physicalUserDeviceVerified') is False and summary.get('source') == binding
+         and summary.get('execution') == execution and summary.get('package') == identity(package), 'exact installed65 owner summary binding required')
+    for value in (binding, execution):
+        need(value == support.source_identity(value.get('sha'), value.get('runId'), value.get('attempt')), 'complete source and execution identity required')
+    need(summary.get('sourceFileHashes') == source_hashes(tree) and summary.get('artifacts') == inventory(output), 'owner source or archived bytes differ')
+    inspection = read(output / 'package-inspection.json')
+    need(inspection.get('pass') is True and inspection.get('sourceFileHashes') == {name.removeprefix('desktop/'): digest(tree / name) for name in support.packaged_source_files()}, 'owner installed ASAR/source files differ')
+    need(inspection.get('generatedPagePreload') == support.generated_preload_identity(tree)
+         and inspection.get('installedAsar', {}).get('sha256') == summary['installed']['asarSha256'], 'owner installed package/preload differs')
+    support.verify_display_preflights(output)
+    load('mouse665-owner-evidence.py').verify(output, summary)
+    return summary
+
+
+def run(args):
+    need(sys_platform() == ('darwin', 'arm64') and os.environ.get('CI') == 'true', 'real native unprivileged macOS arm64 CI required')
+    package, output, tree = Path(args.package).resolve(), Path(args.output).resolve(), Path(args.source_tree).resolve()
+    binding = support.source_identity(args.source, args.run, args.attempt)
+    execution = execution_identity(binding, os.environ)
+    need(package.name == support.PACKAGE and subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source, 'exact65 source checkout and DMG required')
+    need(not output.exists(), 'fresh owner evidence directory required')
+    output.mkdir(parents=True, mode=0o700)
+    root = Path(tempfile.mkdtemp(prefix='mouse65-owner-', dir=os.environ['RUNNER_TEMP']))
+    env = {key: value for key, value in os.environ.items() if not key.endswith(('_TOKEN', '_SECRET', '_PASSWORD')) and key not in ('NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE', 'APPIMAGE', 'APPDIR')}
+    summary = {'schema': 1, 'version': VERSION, 'passed': False, 'fixtureOnly': True, 'actualInstalled': True, 'physicalUserDeviceVerified': False,
+               'source': binding, 'execution': execution, 'package': identity(package), 'sourceFileHashes': source_hashes(tree), 'processes': {}}
+    fixture = None
+    try:
+        for suffix, options in (('', []), ('python-', ['--python-loopback-fixture'])):
+            support.command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', *options, '--output', output / (suffix + 'display-preflight.json')], tree, env, output, suffix + 'display-preflight', 45)
+        support.verify_display_preflights(output)
+        target, executable = support.install(package, root)
+        inspected = support.inspect_package(target, tree, output)
+        summary['installed'] = {'executableSha256': digest(executable), 'asarSha256': inspected['installedAsar']['sha256'], 'nativeAddonSha256': digest(target / 'Contents/Resources/app.asar.unpacked/mouse-native-menu.node')}
+        descriptor = root / 'identity-private.json'
+        with (output / 'owner-fixture.log').open('x') as stream:
+            fixture = subprocess.Popen(['node', str(tree / 'tools/mouse665-owner-fixture.cjs'), str(root), str(descriptor), str(output)], cwd=tree, env=env, stdout=stream, stderr=subprocess.STDOUT)
+        deadline = time.monotonic() + 20
+        while not descriptor.exists() and fixture.poll() is None and time.monotonic() < deadline:
+            time.sleep(.05)
+        service = read(descriptor)
+        need(fixture.poll() is None and service.get('pid') == fixture.pid and service.get('version') == VERSION and service.get('fixtureOnly') is True
+             and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}', service.get('origin', '')), 'owned actual identity fixture failed to start')
+        profile = root / 'Profile'; profile.mkdir(mode=0o700)
+        config_file = root / 'owner-private.json'
+        config = {'schema': 1, 'fixtureOnly': True, 'profile': str(profile), 'output': str(output), 'source': binding, 'execution': execution,
+                  'package': summary['package'], 'installed': summary['installed'], 'accountFixture': service}
+        config_file.write_text(json.dumps(config), encoding='utf-8'); config_file.chmod(0o600)
+        env.update({'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile), 'MOUSE_665_OWNER_CONFIG': str(config_file), 'MOUSE_ACCOUNT_ORIGIN': service['origin'], 'MOUSE_ACCOUNT_PUBLIC_KEY': service['publicKey']})
+        summary['processes']['write'] = drive(executable, 'write', output, env, summary)
+        need(fixture.poll() is None, 'identity fixture exited between actual app processes')
+        request = urllib.request.Request(service['controlURL'], data=b'{"deny":true}', headers={'Authorization': 'Bearer ' + service['controlToken'], 'Content-Type': 'application/json'}, method='POST')
+        with urllib.request.urlopen(request, timeout=5) as response:
+            need(response.status == 200 and json.loads(response.read()) == {'ok': True, 'deny': True}, 'cold restart network-denial control failed')
+        summary['processes']['read'] = drive(executable, 'read', output, env, summary)
+        fixture.terminate(); need(fixture.wait(timeout=10) == 0, 'identity fixture did not close cleanly'); fixture = None
+        summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
+        write(output / 'owner-summary.json', summary)
+        verify(output, package, tree, binding, execution)
+        print('MOUSE_665_OWNER_NATIVE_PASS', args.source, args.run, args.attempt)
+    except Exception as error:
+        summary['passed'] = False; summary['failure'] = str(error); summary['artifacts'] = inventory(output)
+        write(output / 'owner-summary.json', summary)
+        raise
+    finally:
+        if fixture is not None and fixture.poll() is None:
+            fixture.terminate()
+            try:
+                fixture.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                fixture.kill(); fixture.wait(timeout=5)
+        shutil.rmtree(root)
+
+
+def sys_platform():
+    import sys
+    return sys.platform, platform.machine()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('package', 'output', 'source-tree', 'source', 'run', 'attempt'):
+        parser.add_argument('--' + name, required=True)
+    parser.add_argument('--verify-only', action='store_true')
+    args = parser.parse_args()
+    if args.verify_only:
+        binding = support.source_identity(args.source, args.run, args.attempt)
+        verify(args.output, args.package, args.source_tree, binding, execution_identity(binding, os.environ))
+        print('MOUSE_665_OWNER_EVIDENCE_PASS')
+    else:
+        run(args)
+
+if __name__ == '__main__':
+    main()

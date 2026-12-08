@@ -1,0 +1,138 @@
+"""Mutation regressions for the independent signed profile/v1-vault reader."""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+spec = importlib.util.spec_from_file_location('account65_evidence', Path(__file__).with_name('mouse665-account-upgrade-evidence.py'))
+reader = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reader)
+
+
+def fixture():
+    binding = {'sha': 'a' * 40, 'runId': '101', 'attempt': '1'}
+    execution = {'sha': 'b' * 40, 'runId': '102', 'attempt': '2'}
+    package = {'name': reader.PACKAGE, 'size': 140000000, 'sha256': 'c' * 64}
+    old_package = {key: reader.BASELINE[key] for key in ('name', 'size', 'sha256')}
+    origin, owner = 'http://127.0.0.1:17891', 2
+    directory = '/private/runner/signed/Profile/mouse-accounts/2'
+    executable = '/private/runner/signed/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser'
+    account = {'phase': 'authenticated', 'accountId': owner, 'recoveryPending': False, 'busy': False}
+    vault = {'configured': True, 'accountBound': True, 'accountId': owner, 'unlocked': False}
+    blob = lambda char: {'size': 1400, 'sha256': char * 64, 'format': 1, 'accountId': owner}
+    process = lambda pid, at: {'pid': pid, 'parentPid': 90, 'executable': executable, 'raw': f'{pid} 90 {executable}', 'observedAt': at}
+    documents = [{'id': 'tab-' + str(i), 'targetId': 'old-' + str(i), 'url': origin + '/fixture/chat?i=' + str(i), 'timeOrigin': 110 + i,
+                  'localSha256': 'f' * 64, 'cookieSha256': 'e' * 64, 'draftSha256': 'd' * 64} for i in range(4)]
+    cold = [{**row, 'targetId': 'new-' + str(i), 'timeOrigin': 310 + i} for i, row in enumerate(documents)]
+    rooms = {'active': 'room1', 'items': [{'id': 'room1', 'name': 'Room', 'tree': {'id': 'p1'}, 'slots': {'p1': 'tab-0'}}]}
+
+    def offer(username, locked):
+        return {'origin': origin, 'username': username, 'saved': True, 'lockedBefore': locked, 'lockedAfter': locked,
+                'method': 'trusted CDP page input and the real Save button', 'prompt': {'open': True, 'inputs': 0, 'managerOpen': False},
+                'events': [{'type': 'input', 'id': name, 'trusted': True} for name in ('owned65-user', 'owned65-password')]
+                + [{'type': 'submit', 'id': 'owned65-form', 'trusted': True}]}
+
+    def raw(mode, version, pid, started, finished, package_fact, asar):
+        installed = {'executableSha256': '1' * 64, 'asarSha256': asar * 64, 'nativeAddonSha256': '3' * 64}
+        observed = {name: {'size': 1000, 'sha256': installed[key]} for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256'))}
+        return {'schema': 1, 'fixtureOnly': True, 'physicalUserInputVerified': False, 'ok': True, 'mode': mode, 'version': version,
+                'platform': 'darwin', 'arch': 'arm64', 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed,
+                'identity': {'version': version, 'platform': 'darwin', 'arch': 'arm64', 'test': True}, 'installedObserved': observed,
+                'process': process(pid, started + 20), 'nativeExit': {'code': 0, 'signal': None}, 'startedAt': started, 'completedAt': finished,
+                'workspaceClosed': {'size': 1600, 'sha256': '5' * 64}, 'primaryBefore': blob('6'), 'primaryClosed': blob('7'),
+                'profileBase': '/private/runner/signed/Profile', 'directory': directory, 'selector': {'version': 3, 'accountId': owner},
+                'account': account, 'vaultBefore': vault, 'markerSha256': 'f' * 64}
+
+    old = raw('write', '6.0.64', 103, 100, 200, old_package, '2')
+    old.update(before=documents, after=copy.deepcopy(documents), roomsBefore=rooms, roomsAfter=copy.deepcopy(rooms), saved=offer('mouse665-upgrade-old', False), controls=[],
+               registration={'accountId': owner, 'original': process(101, 105), 'originalExit': {'code': 0, 'signal': None}, 'relaunched': process(102, 115), 'relaunchedQuitObserved': True})
+    new = raw('read', '6.0.65', 104, 300, 400, package, '4')
+    new.update(primaryBefore=blob('7'), primaryAfterLockedSave=blob('7'), primaryAfterExplicitKey=blob('8'), primaryClosed=blob('8'),
+               cold=cold, after=copy.deepcopy(cold), coldRooms=copy.deepcopy(rooms), roomsAfter=copy.deepcopy(rooms),
+               coldAt=330, noAutomaticAuth={'login': False, 'unlock': False, 'welcomeTargets': 0}, networkEnabled={'deny': False, 'at': 340},
+               controls=[{'deny': False, 'at': 340}], savedWhileLocked=offer('mouse665-upgrade-new', True),
+               pending={'size': 900, 'sha256': '9' * 64, 'plaintextPresent': False}, singleExplicitUnlock=True, accountAfter=copy.deepcopy(account),
+               reveal=[{'entryId': entry, 'username': username, 'matches': True, 'length': 32} for entry, username in [('id-old', 'mouse665-upgrade-old'), ('id-new', 'mouse665-upgrade-new'), ('id-old', 'mouse665-upgrade-old')]])
+    closed = {key: old['primaryClosed'][key] for key in ('size', 'sha256')}
+    summary = {'schema': 1, 'version': '6.0.65', 'passed': True, 'actualSignedIn64Upgrade': True, 'fixtureOnly': True,
+               'physicalUserDeviceVerified': False, 'source': binding, 'execution': execution, 'package': package, 'baseline': reader.BASELINE,
+               'installed64': old['installed'], 'installed65': new['installed'], 'replacement': {'before': closed, 'after': copy.deepcopy(closed), 'accountId': owner, 'directory': directory, 'at': 250},
+               'coldNetworkDeniedAt': 290, 'completedAt': 420}
+    server = {'schema': 1, 'version': '6.0.65', 'fixtureOnly': True, 'origin': origin, 'completed': True, 'persistentDeviceSessions': 1,
+              'issuerSha256': 'a' * 64, 'activeSessions': 1, 'controls': [{'deny': True, 'at': 289}, {'deny': False, 'at': 339}],
+              'requests': [{'method': 'POST', 'pathname': '/v1/accounts/register', 'status': 200, 'denied': False, 'at': 110},
+                           {'method': 'GET', 'pathname': '/v1/accounts/me', 'status': 503, 'denied': True, 'at': 315}], 'startedAt': 90, 'completedAt': 410}
+    return summary, old, new, server, binding, execution
+
+
+class SignedAccountUpgradeEvidenceTests(unittest.TestCase):
+    def test_complete_bounded_owned_example_passes(self):
+        self.assertTrue(reader.verify_facts(*fixture()))
+
+    def rejected(self, mutate):
+        values = copy.deepcopy(fixture())
+        mutate(*values)
+        with self.assertRaises((ValueError, KeyError, TypeError)):
+            reader.verify_facts(*values)
+
+    def test_wrong_candidate_source_and_execution_each_fail(self):
+        for field in ('source', 'execution'):
+            self.rejected(lambda s, o, n, f, b, e: n.__setitem__(field, {'sha': '0' * 40, 'runId': '1', 'attempt': '1'}))
+
+    def test_guest_profile_is_not_a_signed_in_upgrade(self):
+        self.rejected(lambda s, o, n, f, b, e: n['account'].__setitem__('phase', 'guest'))
+        self.rejected(lambda s, o, n, f, b, e: n.__setitem__('directory', n['profileBase'] + '/mouse-guest'))
+
+    def test_wrong_process_bytes_or_abnormal_exit_fail(self):
+        self.rejected(lambda s, o, n, f, b, e: n['process'].__setitem__('raw', '999 90 /other/app'))
+        self.rejected(lambda s, o, n, f, b, e: n['installedObserved']['asar'].__setitem__('sha256', '0' * 64))
+        self.rejected(lambda s, o, n, f, b, e: o.__setitem__('nativeExit', {'code': None, 'signal': 'SIGTERM'}))
+
+    def test_missing_actual64_registration_relaunch_fails(self):
+        self.rejected(lambda s, o, n, f, b, e: o['registration'].__setitem__('relaunchedQuitObserved', False))
+        self.rejected(lambda s, o, n, f, b, e: f.__setitem__('requests', []))
+
+    def test_changed_cookie_chat_room_or_live_document_fails(self):
+        self.rejected(lambda s, o, n, f, b, e: n['cold'][0].__setitem__('cookieSha256', '0' * 64))
+        self.rejected(lambda s, o, n, f, b, e: n['after'][0].__setitem__('timeOrigin', 999))
+        self.rejected(lambda s, o, n, f, b, e: n['coldRooms'].__setitem__('active', 'other'))
+
+    def test_network_success_before_cold_owner_or_password_gate_fails(self):
+        self.rejected(lambda s, o, n, f, b, e: f['requests'][1].update(status=200, denied=False))
+        self.rejected(lambda s, o, n, f, b, e: f['controls'][1].__setitem__('at', 310))
+        self.rejected(lambda s, o, n, f, b, e: n['noAutomaticAuth'].__setitem__('welcomeTargets', 1))
+
+    def test_key_required_on_save_or_missing_trusted_form_fails(self):
+        self.rejected(lambda s, o, n, f, b, e: n['savedWhileLocked'].__setitem__('lockedBefore', False))
+        self.rejected(lambda s, o, n, f, b, e: n['savedWhileLocked']['prompt'].__setitem__('inputs', 1))
+        self.rejected(lambda s, o, n, f, b, e: n['savedWhileLocked'].__setitem__('events', []))
+
+    def test_legacy_primary_replaced_early_or_incorrect_reveal_fails(self):
+        self.rejected(lambda s, o, n, f, b, e: n['primaryAfterLockedSave'].__setitem__('sha256', '0' * 64))
+        self.rejected(lambda s, o, n, f, b, e: n['reveal'][0].__setitem__('matches', False))
+        self.rejected(lambda s, o, n, f, b, e: n.__setitem__('singleExplicitUnlock', False))
+
+    def test_plaintext_secret_fields_and_private_archive_files_fail(self):
+        self.rejected(lambda s, o, n, f, b, e: n.__setitem__('refreshToken', 'private'))
+        with tempfile.TemporaryDirectory() as temporary:
+            (Path(temporary) / 'identity-private.json').write_text('{}')
+            with self.assertRaises(ValueError):
+                reader.inventory(temporary)
+
+    def test_persistent_device_capability_requires_integer_one(self):
+        for value in (True, False, '1', 1.0, None, 0, 2):
+            self.rejected(lambda s, o, n, f, b, e: f.__setitem__('persistentDeviceSessions', value))
+
+    def test_duplicate_or_nonfinite_json_fails(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            file = Path(temporary) / 'raw.json'
+            for text in ('{"ok":false,"ok":true}', '{"time":NaN}'):
+                file.write_text(text)
+                with self.assertRaises(ValueError):
+                    reader.read(file)
+
+
+if __name__ == '__main__':
+    unittest.main()

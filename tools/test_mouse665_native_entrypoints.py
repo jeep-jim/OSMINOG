@@ -30,6 +30,11 @@ class Mac65Entrypoints(unittest.TestCase):
                 self.assertFalse(helper({**row, 'nativeEvents': [{**row['nativeEvents'][0], **changed}]}, platform))
             for changed in ({'focused': False}, {'end': 11}, {'start': 1}, {'length': -1}):
                 self.assertFalse(helper({**row, 'selection': {**selection, **changed}}, platform))
+        logical = {'nativeEvents': [{**event, 'code': '', 'key': 'a', 'control': True}], 'selection': selection}
+        self.assertTrue(helper(logical, 'win32'))
+        for change in ({'key': 'q'}, {'code': 'KeyQ'}, {'code': None}, {'control': False}, {'meta': True}, {'alt': True}, {'shift': True}, {'type': 'keyUp'}):
+            self.assertFalse(helper({**logical, 'nativeEvents': [{**logical['nativeEvents'][0], **change}]}, 'win32'))
+        self.assertFalse(helper({**logical, 'nativeEvents': [{**logical['nativeEvents'][0], 'control': False, 'meta': True}]}, 'darwin'))
 
     def test_versions_are_bound_in_executed_functions_not_only_wrapper_exports(self):
         current = load('mouse665-macos-native')

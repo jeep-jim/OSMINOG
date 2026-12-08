@@ -18,3 +18,11 @@ test('successful Select All requires keyDown KeyA and the actual complete focuse
  for(const changed of [{focused:false},{start:1},{end:11},{length:-1}])assert.equal(nativeSelectAllObserved([proper],{...selection,...changed},'win32'),false);
  assert.equal(nativeSelectAllObserved([],selection,'win32'),false);
 });
+test('Windows Electron logical a with an empty physical code is accepted only with the exact native chord and selection',()=>{
+ const logical={...event,code:'',key:'a',control:true};
+ assert.equal(nativeSelectAllObserved([logical],selection,'win32'),true);
+ assert.equal(nativeSelectAllObserved([{...logical,key:'A'}],selection,'win32'),true);
+ for(const changed of [{key:'q'},{code:'KeyQ'},{code:undefined},{control:false},{meta:true},{alt:true},{shift:true},{type:'keyUp'}])assert.equal(nativeSelectAllObserved([{...logical,...changed}],selection,'win32'),false);
+ assert.equal(nativeSelectAllObserved([{...logical,control:false,meta:true}],selection,'darwin'),false);
+ assert.equal(nativeSelectAllObserved([logical],{...selection,end:11},'win32'),false);
+});

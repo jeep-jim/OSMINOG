@@ -97,6 +97,99 @@ test('losing a refresh response preserves local identity and the same device can
   await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
 });
 
+test('a stale but locally unexpired bearer recovers from a lost refresh response without another login or profile activation', async t => {
+  const f = await environment(t); let passwordHooks = 0, activations = 0;
+  const client = f.client('lost-fresh-access', {onPasswordAuthenticated: async () => { passwordHooks++; }, onActivate: async () => { activations++; }});
+  await create(client); await client.operation('ack-recovery');
+  const access = client.tokens.accessToken, refresh = client.tokens.refreshToken; let lost = false; const ledger = [];
+  client.transport = async options => {
+    let response;
+    try { response = await nativeJSON(options); } catch (error) { ledger.push([options.pathname, error.status || error.code]); throw error; }
+    ledger.push([options.pathname, 200]);
+    if (!lost && options.pathname.endsWith('/refresh')) { lost = true; throw Object.assign(Error('owned lost refresh response'), {code: 'ACCOUNT_NETWORK'}); }
+    return response;
+  };
+  await assert.rejects(client.refresh(), code('ACCOUNT_NETWORK'));
+  assert.equal(client.tokens.accessToken, access); assert.ok(client.tokens.accessExpiresAt > f.clock.value + 30000);
+  ledger.length = 0;
+  assert.equal((await client.request('GET', '/me')).account.id, 2);
+  assert.deepEqual(ledger, [['/v1/accounts/me', 401], ['/v1/accounts/challenge', 200], ['/v1/accounts/refresh', 200], ['/v1/accounts/me', 200]]);
+  assert.notEqual(client.tokens.accessToken, access); assert.equal(client.tokens.refreshToken, refresh);
+  assert.equal(client.state().phase, 'authenticated'); assert.equal(client.state().sessionIssue, '');
+  assert.equal(passwordHooks, 1); assert.equal(activations, 1);
+  await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
+});
+
+test('offline recovery after a stale bearer leaves its protected family available for a cold automatic retry', async t => {
+  const f = await environment(t), first = f.client('lost-fresh-offline'); await create(first); await first.operation('ack-recovery');
+  const saved = await fs.readFile(first.filename), refresh = first.tokens.refreshToken; let lost = false;
+  first.transport = async options => {
+    const response = await nativeJSON(options);
+    if (!lost && options.pathname.endsWith('/refresh')) { lost = true; throw Object.assign(Error('owned lost refresh response'), {code: 'ACCOUNT_NETWORK'}); }
+    return response;
+  };
+  await assert.rejects(first.refresh(), code('ACCOUNT_NETWORK'));
+  first.transport = options => options.pathname.endsWith('/challenge') ? Promise.reject(Object.assign(Error('owned offline recovery'), {code: 'ACCOUNT_NETWORK'})) : nativeJSON(options);
+  await assert.rejects(first.request('GET', '/me'), code('ACCOUNT_NETWORK'));
+  assert.equal(first.state().phase, 'authenticated'); assert.equal(first.state().connection, 'offline');
+  assert.equal(first.tokens.refreshToken, refresh); assert.deepEqual(await fs.readFile(first.filename), saved);
+  await assert.rejects(fs.stat(first.rejectedFile), {code: 'ENOENT'}); first.dispose();
+  let activations = 0, passwordHooks = 0;
+  const reopened = f.client('lost-fresh-offline', {onActivate: async () => { activations++; }, onPasswordAuthenticated: async () => { passwordHooks++; }});
+  assert.equal((await reopened.startupAccess(2)).allowed, true);
+  assert.equal((await reopened.request('GET', '/me')).account.id, 2);
+  assert.equal(reopened.tokens.refreshToken, refresh); assert.equal(activations, 0); assert.equal(passwordHooks, 0);
+  await assert.rejects(fs.stat(reopened.rejectedFile), {code: 'ENOENT'});
+});
+
+test('concurrent stale-bearer requests share one signed refresh and retry independently', async t => {
+  const f = await environment(t), client = f.client('lost-fresh-concurrent'); await create(client); await client.operation('ack-recovery');
+  const oldAccess = client.tokens.accessToken; let lost = false;
+  client.transport = async options => {
+    const response = await nativeJSON(options);
+    if (!lost && options.pathname.endsWith('/refresh')) { lost = true; throw Object.assign(Error('owned lost refresh response'), {code: 'ACCOUNT_NETWORK'}); }
+    return response;
+  };
+  await assert.rejects(client.refresh(), code('ACCOUNT_NETWORK'));
+  let rejected = 0, refreshes = 0, release; const bothRejected = new Promise(resolve => { release = resolve; });
+  client.transport = async options => {
+    if (options.pathname.endsWith('/refresh')) refreshes++;
+    try { return await nativeJSON(options); } catch (error) {
+      if (options.pathname.endsWith('/me') && options.bearer === oldAccess && error.status === 401) {
+        if (++rejected === 2) release(); await bothRejected;
+      }
+      throw error;
+    }
+  };
+  const results = await Promise.all([client.request('GET', '/me'), client.request('GET', '/me')]);
+  assert.deepEqual(results.map(value => value.account.id), [2, 2]); assert.equal(rejected, 2); assert.equal(refreshes, 1);
+  await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
+});
+
+test('explicit logout cancels stale-bearer recovery before another challenge can be sent', async t => {
+  const f = await environment(t), client = f.client('lost-fresh-logout'); await create(client); await client.operation('ack-recovery');
+  let lost = false;
+  client.transport = async options => {
+    const response = await nativeJSON(options);
+    if (!lost && options.pathname.endsWith('/refresh')) { lost = true; throw Object.assign(Error('owned lost refresh response'), {code: 'ACCOUNT_NETWORK'}); }
+    return response;
+  };
+  await assert.rejects(client.refresh(), code('ACCOUNT_NETWORK'));
+  let release, arrived, challenges = 0; const ready = new Promise(resolve => { arrived = resolve; });
+  const released = new Promise(resolve => { release = resolve; });
+  client.transport = async options => {
+    if (options.pathname.endsWith('/challenge')) challenges++;
+    try { return await nativeJSON(options); } catch (error) {
+      if (options.pathname.endsWith('/me') && error.status === 401) { arrived(); await released; }
+      throw error;
+    }
+  };
+  const pending = assert.rejects(client.request('GET', '/me'), code('ACCOUNT_CANCELLED'));
+  await ready; await client.logout(); release(); await pending;
+  assert.equal(challenges, 0); assert.equal(client.state().phase, 'guest'); assert.equal(client.tokens, null);
+  await assert.rejects(fs.stat(client.filename), {code: 'ENOENT'});
+});
+
 test('verified password hook runs before profile activation and never receives an unverified login', async t => {
   const f = await environment(t), events = [];
   const first = f.client('vault-hook', {

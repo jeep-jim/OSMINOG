@@ -198,3 +198,12 @@ test('a superseded avatar preparation cannot release the newer modal owner',asyn
  second.resolve();assert.equal(await next,true);await f.flush();assert.equal(dialog.open,true);assert.equal(f.view.visible,true);assert.equal(f.calls.length,0);
  dialog.close();await f.flush();assert.equal(f.overlays.active(),false);assert.equal(f.counts().restores,1);
 });
+
+test('Mac and Windows Nora wait for the existing transparent compositor ACK while the real native modal gate retains live pages',async()=>{
+ for(const platform of ['darwin','win32']){
+  const surface=deferred(),f=fixture({platform,preservePages:()=>surface.promise});await f.ready();const dialog=f.document.createElement('dialog');dialog.id='desktop-tray';f.document.body.append(dialog);const roots=f.win.contentView.children.slice(),page=f.page;
+  const opening=f.overlays.show(dialog);await f.flush();assert.equal(dialog.open,false,'no initial blank modal can cover the native pages');assert.equal(dialog.getAttribute('data-native-page-overlay'),'true');assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);
+  surface.resolve();assert.equal(await opening,true);await f.flush();assert.equal(dialog.open,true);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.equal(f.page,page);assert.ok(f.calls.every(call=>call.blocked===false));
+  dialog.close();await f.flush();assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.equal(f.overlays.active(),false);
+ }
+});

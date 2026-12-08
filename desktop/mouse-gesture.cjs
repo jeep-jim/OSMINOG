@@ -8,8 +8,9 @@ const CHANNEL='mouse:desktop-gesture';
 const EVENT='mouse:desktop-swipe';
 const PAGE_CHANNEL='mouse:desktop-wheel',PAGE_RECOGNIZER='horizontal-wheel-and-desktop-controls';
 const {accumulator}=require('./mouse/desktop-wheel.js');
+const Feedback=require('./mouse-gesture-feedback.cjs');
 
-async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,readNativePhase=()=>null,powerMonitor=null,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
  // The native BrowserWindow getter is unavailable once 'closed' is emitted.
  // Keep the live emitter so teardown can always remove both shell listeners.
  const shellContents=win.webContents,intent=accumulator({now});
@@ -17,21 +18,25 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,no
  let learned=saved[KEY]?.completed===true,armed=null,pending=null,serial=0,disposed=false,lastWheel=-Infinity;
  const privateLearned=new WeakSet();
  const supported=true;
+ const feedback=Feedback.create({send:packet=>{if(!disposed&&!win.isDestroyed()&&!shellContents.isDestroyed())shellContents.send(Feedback.EVENT,packet);},context,readNativePhase,now,setTimer,clearTimer});
  function context(){
+  if(disposed||win.isDestroyed())return null;
   const value=getContext();
   if(!value)return null;
-  const state=value.desktopService?.state();
+  const bank=value.desktopService?.bank;
+  // Polling physical release must not clone/reconcile a hundred live tabs.
+  const state=bank?{desktopId:bank.active,desktops:{active:bank.active,items:bank.items}}:value.desktopService?.state();
   if(!state)return null;
-  return{identity:value.privateMode||store,privateMode:value.privateMode||null,busy:!!value.busy,browser:value.browser,active:state.desktopId||state.desktops?.active,items:state.desktops?.items||[]};
+  return{identity:value.privateMode||store,privateMode:value.privateMode||null,busy:!!value.busy||!enabled()||win.isFocused?.()===false||!!value.browser?.mouseHtmlFullscreen?.owns(value.browser),browser:value.browser,previews:value.desktopService.previews,active:state.desktopId||state.desktops?.active,items:state.desktops?.items||[]};
  }
  function state(current=context()){
   return{supported:supported&&enabled(),enabled:enabled(),learned:current?.privateMode?privateLearned.has(current.privateMode):learned,recognizer:'two-finger-or-wheel'};
  }
  function clearPending(){if(pending?.timer)clearTimer(pending.timer);pending=null;}
- function reset(){armed=null;clearPending();intent.reset();}
+ function reset(){armed=null;clearPending();intent.reset();feedback.reset();}
  function wheel(direction){
   const current=context(),time=now();
-  if(disposed||!enabled()||!current||current.busy||armed!==current.identity||pending||time-lastWheel<180)return false;
+  if(disposed||!enabled()||!current||current.busy||armed!==current.identity||pending||feedback.locked()||time-lastWheel<180)return false;
   if(win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
   const index=current.items.findIndex(item=>item.id===current.active);
   const next=index<0?null:current.items[index+(direction==='left'?1:-1)];
@@ -39,6 +44,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,no
   lastWheel=time;
   const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface:'nora',expires:time+5000,timer:null};
   pending=request;
+  feedback.commit(request);
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
   shellContents.send(EVENT,{id:request.id,direction,from:request.from,to:request.to,source:'nora-wheel'});
   return true;
@@ -49,10 +55,12 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,no
   const current=context();
   if(disposed||!enabled()||!current||current.busy||armed===current.identity||win.isDestroyed()||shellContents.isDestroyed()||win.isFocused?.()===false)return false;
   if(!value||typeof value!=='object'||![value.deltaX,value.deltaY].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1024))return false;
+  if(feedback.input(value,surface))return false;
   const gesture=intent.push({...value,scope:surface});if(!gesture||pending)return false;
   const index=current.items.findIndex(item=>item.id===current.active),next=index<0?null:current.items[index+(gesture.direction==='left'?1:-1)];
   if(!next||next.id===current.active)return false;
   const request={id:'wheel-'+(++serial),identity:current.identity,from:current.active,to:next.id,surface,expires:now()+5000,timer:null};pending=request;
+  feedback.commit(request);
   request.timer=setTimer(()=>{if(pending===request)clearPending();},5000);request.timer?.unref?.();
   shellContents.send(EVENT,{id:request.id,direction:gesture.direction,from:request.from,to:request.to,source:'trusted-wheel',surface,tabId,gesture});return true;
  }
@@ -70,6 +78,15 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,no
   if(!args||typeof args!=='object'||Array.isArray(args))throw Error('Некорректный запрос жеста');
   const current=context();
   if(action==='state')return state(current);
+  if(action==='feedback'){
+   if(typeof args.enabled!=='boolean')throw Error('Некорректное состояние индикатора');
+   feedback.enable(args.enabled);return state(current);
+  }
+  if(action==='cancel-feedback'){feedback.reset();return state(current);}
+  if(action==='progress'){
+   if(armed!==current?.identity||current.busy||!enabled()||!['deltaX','deltaY'].every(key=>typeof args[key]==='number'&&Number.isFinite(args[key])&&Math.abs(args[key])<=1024))return{accepted:false};
+   feedback.input(args,'nora');return{accepted:true};
+  }
   if(action==='wheel'){
    if(args.scope!==undefined){
     if(!['control','panel'].includes(args.scope))throw Error('Некорректная область жеста');
@@ -81,7 +98,7 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,no
   if(action==='context'){
    if(typeof args.open!=='boolean')throw Error('Некорректное состояние Норы');
    const next=args.open&&supported&&enabled()&&current&&!current.busy?current.identity:null;
-   if(armed!==next){clearPending();intent.reset();armed=next;}
+   if(armed!==next){clearPending();intent.reset();feedback.reset();armed=next;}
    return state(current);
   }
   if(action==='finish'){
@@ -95,15 +112,17 @@ async function install({win,store,ipcMain,trusted,getContext,enabled=()=>true,no
     if(current.privateMode)privateLearned.add(current.privateMode);
     else if(!learned){await store.set({[KEY]:{completed:true}});learned=true;}
    }
+   feedback.complete();
    return{...state(current),accepted:true,completed:!!completed};
   }
   throw Error('Неизвестная команда жеста');
  }
- const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{clearPending();intent.reset();};
- const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);};
+ const navigation=(_event,_url,_inPlace,isMainFrame)=>{if(isMainFrame!==false)reset();},blur=()=>{clearPending();intent.reset();feedback.reset();};
+ const dispose=()=>{if(disposed)return;disposed=true;reset();win.removeListener('closed',dispose);win.removeListener('blur',blur);shellContents.removeListener('did-start-navigation',navigation);shellContents.removeListener('render-process-gone',reset);ipcMain.removeListener(PAGE_CHANNEL,pageWheel);powerMonitor?.removeListener('lock-screen',reset);powerMonitor?.removeListener('unlock-screen',reset);};
  ipcMain.handle(CHANNEL,command);
  ipcMain.on(PAGE_CHANNEL,pageWheel);win.once('closed',dispose);win.on('blur',blur);
  shellContents.on('did-start-navigation',navigation);shellContents.on('render-process-gone',reset);
+ powerMonitor?.on('lock-screen',reset);powerMonitor?.on('unlock-screen',reset);
  return{dispose,reset};
 }
 
