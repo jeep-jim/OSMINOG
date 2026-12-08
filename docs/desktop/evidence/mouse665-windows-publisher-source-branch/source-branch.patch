@@ -1,0 +1,39 @@
+diff --git a/tools/mouse665-windows-pin.json b/tools/mouse665-windows-pin.json
+index acbaade..a0b1989 100644
+--- a/tools/mouse665-windows-pin.json
++++ b/tools/mouse665-windows-pin.json
+@@ -10,7 +10,7 @@
+   "source": null,
+   "workflow": ".github/workflows/mouse-windows-ui65.yml",
+   "workflowSha256": null,
+-  "branch": "mouse/windows-parity65",
++  "branch": "mouse/windows65-session-continuity",
+   "run": null,
+   "attempt": null,
+   "jobs": {},
+diff --git a/tools/mouse665-windows-publication-contract.md b/tools/mouse665-windows-publication-contract.md
+index 852c892..86b808c 100644
+--- a/tools/mouse665-windows-publication-contract.md
++++ b/tools/mouse665-windows-publication-contract.md
+@@ -10,7 +10,7 @@ The publisher consists of five required jobs: `preflight`, `prepare`, `fresh-win
+ 
+ ## Exact source and complete archives
+ 
+-The source repository is `jeep-jim/OSMINOG`, branch `mouse/windows-parity65`, workflow `.github/workflows/mouse-windows-ui65.yml`. The whole exact source run and attempt must succeed, including all four jobs:
++The source repository is `jeep-jim/OSMINOG`, branch `mouse/windows65-session-continuity`, workflow `.github/workflows/mouse-windows-ui65.yml`. The whole exact source run and attempt must succeed, including all four jobs:
+ 
+ | Job key | Required job name | Runner |
+ | --- | --- | --- |
+diff --git a/tools/mouse665-windows-publish.py b/tools/mouse665-windows-publish.py
+index cb3f08e..c669880 100644
+--- a/tools/mouse665-windows-publish.py
++++ b/tools/mouse665-windows-publish.py
+@@ -24,7 +24,7 @@ VERSION = '6.0.65'
+ BRANCH = 'mouse/publish65-windows-parity'
+ WORKFLOW = '.github/workflows/publish-mouse665-windows.yml'
+ SOURCE_WORKFLOW = '.github/workflows/mouse-windows-ui65.yml'
+-SOURCE_BRANCH = 'mouse/windows-parity65'
++SOURCE_BRANCH = 'mouse/windows65-session-continuity'
+ PIN_PATH = 'tools/mouse665-windows-pin.json'
+ KINDS = {'windows': {'platform': 'win32', 'arch': 'x64', 'runner': 'windows-latest',
+     'package': 'Mouse-Browser-6.0.65-Windows-x64.exe', 'manifest': 'mouse-windows-build.json',

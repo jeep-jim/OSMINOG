@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "scope": "Windows65 publisher actual source-branch correction; three literals only.",
+  "base": "7b50b6fbd8d2b7b08e6a9f0ed41b9013c28b2518",
+  "product": "11c5b516963b9fecbc56479cd810d286061545ed",
+  "productTree": "60a2b3cf3adf1493758306c443dba27a022ea1d1",
+  "changedPaths": [
+    "tools/mouse665-windows-pin.json",
+    "tools/mouse665-windows-publish.py",
+    "tools/mouse665-windows-publication-contract.md"
+  ],
+  "oldBranch": "mouse/windows-parity65",
+  "sourceBranch": "mouse/windows65-session-continuity",
+  "template": true,
+  "readiness": "NOT_READY",
+  "unchanged": "Every other byte in the three files, all null anchors, every validator predicate, publisher workflow, fixtures and other parent leaves.",
+  "validation": {
+    "method": "test_mouse665_windows_publish.PublisherRefusals.test_closed_pin_requires_both_native_runners_every_archive_and_final_mac",
+    "executions": 1,
+    "passed": 1,
+    "failed": 0,
+    "nativeAcceptance": false
+  },
+  "originalFiles": [
+    {
+      "file": "validator-focused.log",
+      "bytes": 300,
+      "sha256": "3f800c4229180df8aa8b80da24c58feee28f06003809272a6613d6a59554efc7"
+    },
+    {
+      "file": "validator-focused-execution.json",
+      "bytes": 862,
+      "sha256": "9c47ec4e1277ed969b91c72eb70ecc42e3eab87739cc344ae9028afd1a3249ad"
+    },
+    {
+      "file": "static-inspection.json",
+      "bytes": 1939,
+      "sha256": "586e267899e6c6ad71c63ae7ae7fb79e4dd7f3b7e11ee8ebf44f7e76dbc7ca76"
+    },
+    {
+      "file": "source-branch.patch",
+      "bytes": 2053,
+      "sha256": "6e1e90c5ab856e9a0c5b04524ba54eb9e35ed974945c2f94e78c7c309db8e1f0"
+    }
+  ],
+  "peerReview": {
+    "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+    "blockers": [],
+    "product": "11c5b516963b9fecbc56479cd810d286061545ed",
+    "file": "independent-review.json",
+    "bytes": 3210,
+    "sha256": "359e91beb9bb15ead5390ee75b35488933c7b349ba6108e452118cc08d7d73aa",
+    "reviewerReranTests": false
+  },
+  "ownershipTaskCommit": "8e7143417f1887109d4211055869a7efbaa4ba24",
+  "limitations": [
+    "No source or publisher ref activation.",
+    "No actual source/native/publication acceptance established by this portable validator control.",
+    "Current publisher owner retains integration and READY-pin/publication responsibility."
+  ],
+  "evidenceHistory": {
+    "originalEvidenceCommit": "a98c56f436eaa149e4f45823296c262bb4d50293",
+    "originalReceiptBytes": 2101,
+    "originalReceiptSHA256": "d9ca70d1a7ca42b248f30fbde1c1c5f1da27b684d6e34f63a61e2ac359e8668c",
+    "originalLogsAndPatchUnchanged": true
+  }
+}

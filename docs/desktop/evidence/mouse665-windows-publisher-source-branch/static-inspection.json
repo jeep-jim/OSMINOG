@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "base": "7b50b6fbd8d2b7b08e6a9f0ed41b9013c28b2518",
+  "product": "11c5b516963b9fecbc56479cd810d286061545ed",
+  "tree": "60a2b3cf3adf1493758306c443dba27a022ea1d1",
+  "paths": [
+    {
+      "path": "tools/mouse665-windows-pin.json",
+      "before_sha256": "320280002f822b698f21e4442b18ebfffacedf733e4f52bf2c6ba92a0852adae",
+      "after_sha256": "1a1d8f5838d551536996ec0fe70f0291e83d772031c301e0713bea8d71b4989e",
+      "bytes": 2174,
+      "one_literal_only": true
+    },
+    {
+      "path": "tools/mouse665-windows-publish.py",
+      "before_sha256": "30fc647cfcdbbf8b3dc3a4d11fedbd9fb6a3397a2ec9887e3dd553675aa7be8c",
+      "after_sha256": "8bf85a9036370f67f1d52de0276b73660ec81080dcb45d20ef81507d62bf604b",
+      "bytes": 67625,
+      "one_literal_only": true
+    },
+    {
+      "path": "tools/mouse665-windows-publication-contract.md",
+      "before_sha256": "e1b9787d64f8a10d45608e5202cd0bde743fdcb0778ff49875fe3fb5e4a955bc",
+      "after_sha256": "6d894dbf8d7a93ff3e39008ed3d17a6080f492db5690ebfb2180169296f4bb66",
+      "bytes": 8834,
+      "one_literal_only": true
+    }
+  ],
+  "protected_unchanged": [
+    "tools/test_mouse665_windows_publish.py",
+    ".github/workflows/publish-mouse665-windows.yml"
+  ],
+  "pin_only_branch_changed": true,
+  "template": true,
+  "readiness": "NOT_READY",
+  "null_fields": [
+    "source",
+    "workflowSha256",
+    "run",
+    "attempt",
+    "macosPublished"
+  ],
+  "source_authority": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "line": 4,
+    "branch": "mouse/windows65-session-continuity",
+    "remote_file_read": true
+  },
+  "patch": {
+    "bytes": 2053,
+    "sha256": "6e1e90c5ab856e9a0c5b04524ba54eb9e35ed974945c2f94e78c7c309db8e1f0"
+  },
+  "scope": "Three source-branch literals only; validation predicates, workflow and fixtures unchanged; no activation."
+}

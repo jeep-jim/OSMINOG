@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE_IMPLEMENTATION",
+  "blockers": [],
+  "reviewer": "audit_requested_fixes",
+  "source": "11c5b516963b9fecbc56479cd810d286061545ed",
+  "tree": "60a2b3cf3adf1493758306c443dba27a022ea1d1",
+  "parent": "7b50b6fbd8d2b7b08e6a9f0ed41b9013c28b2518",
+  "worktree": "/tmp/mouse65-windows-publisher-source-branch",
+  "changedPaths": [
+    {
+      "path": "tools/mouse665-windows-pin.json",
+      "gitBlob": "a0b19893f1010d892e2a9261f583dec7dc05d443",
+      "sha256": "1a1d8f5838d551536996ec0fe70f0291e83d772031c301e0713bea8d71b4989e"
+    },
+    {
+      "path": "tools/mouse665-windows-publication-contract.md",
+      "gitBlob": "86b808cfc5f972aecc9e139991a0f3dd7b79f0fb",
+      "sha256": "6d894dbf8d7a93ff3e39008ed3d17a6080f492db5690ebfb2180169296f4bb66"
+    },
+    {
+      "path": "tools/mouse665-windows-publish.py",
+      "gitBlob": "c6698802720ab0bee7dcd044ca6801630544a73e",
+      "sha256": "8bf85a9036370f67f1d52de0276b73660ec81080dcb45d20ef81507d62bf604b"
+    }
+  ],
+  "correction": {
+    "from": "mouse/windows-parity65",
+    "to": "mouse/windows65-session-continuity",
+    "exactlyOneLiteralPerFile": true,
+    "allOtherBytesPreserved": true
+  },
+  "actualSourceWorkflow": {
+    "commit": "80c234a6dbcadcae319e8167ab5ee4f2de2bef8f",
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+    "pushBranch": "mouse/windows65-session-continuity"
+  },
+  "preserved": {
+    "pinTemplate": true,
+    "pinReadiness": "NOT_READY",
+    "nullFields": [
+      "source",
+      "workflowSha256",
+      "run",
+      "attempt",
+      "macosPublished"
+    ],
+    "emptyMaps": [
+      "jobs",
+      "artifacts",
+      "files",
+      "protectedFeeds"
+    ],
+    "fullAcceptance": false,
+    "physicalPhoneVerified": false,
+    "publisherBranch": "mouse/publish65-windows-parity",
+    "publisherWorkflowByteExact": true,
+    "existingTestFileByteExact": true,
+    "allPublisherFunctionBodiesByteExact": true,
+    "publisherFunctionCount": 51,
+    "configureSourceEqualityRetained": true,
+    "sourceProvenanceRunBranchEqualityRetained": true,
+    "MacPublicationAndAllOtherPinChecksRetained": true
+  },
+  "validation": {
+    "method": "Read original single existing validator test log; no rerun.",
+    "test": "PublisherRefusals.test_closed_pin_requires_both_native_runners_every_archive_and_final_mac",
+    "passed": 1,
+    "failed": 0,
+    "rawLog": {
+      "path": "/tmp/mouse65-windows-publisher-source-branch-validation/validator-focused.log",
+      "bytes": 300,
+      "sha256": "3f800c4229180df8aa8b80da24c58feee28f06003809272a6613d6a59554efc7"
+    }
+  },
+  "limits": [
+    "Publisher still refuses the checked-in NOT_READY template.",
+    "This corrects source branch identity only; no source run, installed acceptance, completed Mac publication or Windows publication is established.",
+    "No activating ref, workflow or source branch was changed by this peer."
+  ],
+  "reviewerActions": {
+    "canonicalWrites": false,
+    "testsRun": 0,
+    "ciRuns": 0,
+    "networkMutations": false
+  },
+  "worktreeHeadAtReview": "a98c56f436eaa149e4f45823296c262bb4d50293",
+  "worktreeStatusAtReview": ""
+}
