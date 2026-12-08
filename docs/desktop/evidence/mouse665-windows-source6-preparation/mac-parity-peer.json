@@ -1,0 +1,831 @@
+{
+  "schema": 1,
+  "reviewer": "recover_local",
+  "createdAt": "2026-12-08T09:53:32.795967+00:00",
+  "verdict": "NO_MISSING_SHARED_PRODUCTION_DELTA_IN_CHECKED_CURRENT_PREP",
+  "snapshots": {
+    "windows": {
+      "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+      "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+      "worktree": "/mouse65-artifacts/windows65-integration",
+      "status": "?? desktop/node_modules\n"
+    },
+    "macSource16": {
+      "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+      "tree": "0dad531a91774cb4f75921321e5f4fd6d1da692d"
+    },
+    "macPrepInitial": "037be56306354b29fd3c73175d2f9bc1c8a9c2cc",
+    "macPrepFinalBoundedUpdate": {
+      "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+      "tree": "25794607737e292e97393c9c5d84a0176d87e694",
+      "worktree": "/mouse65-artifacts/source17-prep",
+      "status": "",
+      "oneTimeUpdateFromInitial": [
+        "desktop/mouse/notebook.css",
+        "desktop/mouse/notebook.js",
+        "docs/desktop/evidence/mouse665-source16-originals/README.md",
+        "docs/desktop/evidence/mouse665-source16-originals/artifacts.json",
+        "docs/desktop/evidence/mouse665-source16-originals/jobs.json",
+        "docs/desktop/evidence/mouse665-source16-originals/keychain-readonly-review.json",
+        "docs/desktop/evidence/mouse665-source16-originals/manifest.json",
+        "docs/desktop/evidence/mouse665-source16-originals/native-job-147334010080.log",
+        "docs/desktop/evidence/mouse665-source16-originals/native-members.json",
+        "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-checkpoint.json",
+        "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-focused.log",
+        "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-original-negative.log",
+        "docs/desktop/evidence/mouse665-source16-originals/native-menu-root-review.json",
+        "docs/desktop/evidence/mouse665-source16-originals/native-verification.json",
+        "docs/desktop/evidence/mouse665-source16-originals/notebook-capture-original.json",
+        "docs/desktop/evidence/mouse665-source16-originals/notebook-diagnosis.json",
+        "docs/desktop/evidence/mouse665-source16-originals/notebook-native-menu-original.json",
+        "docs/desktop/evidence/mouse665-source16-originals/notebook-original-verification.json",
+        "docs/desktop/evidence/mouse665-source16-originals/notebook-source-binding.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-archive-verification.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-fullscreen-original.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-independent-component-review.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-members.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-review.md",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-independent-premul.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-mismatches.json",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-premul-replay.py",
+        "docs/desktop/evidence/mouse665-source16-originals/owner-write-failure.json",
+        "docs/desktop/evidence/mouse665-source16-originals/public-independent-review.json",
+        "docs/desktop/evidence/mouse665-source16-originals/public-members.json",
+        "docs/desktop/evidence/mouse665-source16-originals/renderer-independent-review.json",
+        "docs/desktop/evidence/mouse665-source16-originals/renderer-independent.json",
+        "docs/desktop/evidence/mouse665-source16-originals/renderer-members.json",
+        "docs/desktop/evidence/mouse665-source16-originals/run.json",
+        "docs/desktop/evidence/mouse665-source16-originals/signed-upgrade-keychain.json",
+        "docs/desktop/evidence/mouse665-source16-originals/signed-upgrade-original.json",
+        "docs/desktop/evidence/mouse665-source16-originals/signed65-original.json",
+        "docs/desktop/evidence/mouse665-source16-originals/signed65-startup-app.log",
+        "docs/desktop/evidence/mouse665-source16-originals/signed65-startup.sample.txt",
+        "docs/desktop/evidence/mouse665-source16-originals/ui-archive-verification.json",
+        "docs/desktop/evidence/mouse665-source16-originals/ui-components-independent-review.json",
+        "docs/desktop/evidence/mouse665-source16-originals/ui-inventory-first-refusal.json",
+        "docs/desktop/evidence/mouse665-source16-originals/ui-members.json",
+        "docs/desktop/evidence/mouse665-source16-originals/ui-root-inventory-tests.log",
+        "docs/desktop/evidence/mouse665-source16-ui-inventory/README.md",
+        "tools/mouse-notebook-ui-check.cjs"
+      ]
+    }
+  },
+  "checkedContentAnchors": {
+    "mac14": "0852c806a29cb039fbd018058efd0ae15647c0e5",
+    "mac15": "2c7708b3149533c07d11645795cb6e005ec77911",
+    "mac16": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "mac17Preparation": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+    "reviewedMacNoBadge": "ecf6b712f3719e86092b29610e0617b0c4b6773c",
+    "reviewedWindowsNoBadge": "d5bd379a8c7db38b434e07202b7fada0d9bf48e8"
+  },
+  "sharedProductionAlreadyPresent": [
+    {
+      "path": "desktop/mouse-global-capture.cjs",
+      "period": "Mac14→15",
+      "purpose": "Post-acquire and rejected-acquire new-menu lifetime guard; picker rechecks current owned menu.",
+      "mac": {
+        "path": "desktop/mouse-global-capture.cjs",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 17451,
+        "sha256": "1af32d0c40427717bfb6d00fd8a176a82737633180d802dfaefa544b04421475",
+        "gitBlob": "cf31fef67cb5f641299dfe2c0dafc4f7c8dec1b0"
+      },
+      "windows": {
+        "path": "desktop/mouse-global-capture.cjs",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 17640,
+        "sha256": "2068e025aa92f9244fe482dddc0c4a2f3acd56da2638791730fe90d13ba527bd",
+        "gitBlob": "6eb0444218ec0fa56b5d29d15672d0a11610db7a"
+      },
+      "byteIdentical": false,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Only Windows adapter installation predicate/factory differs.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/browsing.js",
+      "period": "Mac14→15",
+      "purpose": "Preserve actual visible address hints during capture; ignore asynchronous suggestion completion during capture.",
+      "mac": {
+        "path": "desktop/mouse/browsing.js",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 31024,
+        "sha256": "36b93f3d099ed94db8ffdfb14732704c571c507b702deca1206ef746766f0b2a",
+        "gitBlob": "dac3a2d7cca00969f36c449180dc62bb695e1c9a"
+      },
+      "windows": {
+        "path": "desktop/mouse/browsing.js",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 31114,
+        "sha256": "82fd71b7b184264f0d64b87018816cfc74fee480006aecd2009c2367dca0b012",
+        "gitBlob": "606883f2d8ccd1b01f22b2a66b8c5fd4022e4799"
+      },
+      "byteIdentical": false,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Only existing Windows platform admission guards differ.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/mouse-613-ui.js",
+      "period": "Mac14→16",
+      "purpose": "Capture keeps address editing; exact 1px classic-tab end space and directed scroll rounding.",
+      "mac": {
+        "path": "desktop/mouse/mouse-613-ui.js",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 25029,
+        "sha256": "a7d97cb6b2dd23ba5adc36ebdbad58026e2854f706d8fdc24599fa8b1c50dae8",
+        "gitBlob": "e64c0f5cff29ade9b02a51b4546cf1dc9bdb8fd3"
+      },
+      "windows": {
+        "path": "desktop/mouse/mouse-613-ui.js",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 25119,
+        "sha256": "3fea4509c38c94c1d9e4d24dbc2fee26b83aac16a63c12ff94fe3bc7d4ec6264",
+        "gitBlob": "4e4dc6666f61cc00577db450bd4cc2d415b25867"
+      },
+      "byteIdentical": false,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Only existing Windows platform admission/roomGrid guards differ.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/mouse-613.css",
+      "period": "Mac15→16",
+      "purpose": "Actual inline end padding for fractional classic-tab extent.",
+      "mac": {
+        "path": "desktop/mouse/mouse-613.css",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 4404,
+        "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40",
+        "gitBlob": "71a6f731fa042740627784621268ba6fb01690bd"
+      },
+      "windows": {
+        "path": "desktop/mouse/mouse-613.css",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 4404,
+        "sha256": "ccb7c37e715a225c3c7a3c9aa968df3c9ed6cd8c9080cf4ecb991088a0ca0e40",
+        "gitBlob": "71a6f731fa042740627784621268ba6fb01690bd"
+      },
+      "byteIdentical": true,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Byte-identical.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "period": "Mac15→16",
+      "purpose": "Restore persisted glass selection and integrate Mac hints compositor.",
+      "mac": {
+        "path": "desktop/mouse/browser.js",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 83693,
+        "sha256": "526143c3c6fe1dd77e79652be93e427c9946b3f5bd4553589e563672067d535f",
+        "gitBlob": "1dbd9d2d5f9cf4b5b7106cf20f871b0e88522653"
+      },
+      "windows": {
+        "path": "desktop/mouse/browser.js",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 83930,
+        "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e",
+        "gitBlob": "a8125adcdc23f616b7cf5235b5e58b0697de3664"
+      },
+      "byteIdentical": false,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Existing Windows guards retained; Windows address menus use compositor, hints retain native clip; Mac hints use compositor.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/appearance.js",
+      "period": "Mac15→16",
+      "purpose": "Independent light/dark/glass tone banks, selected-theme lookup, legacy migration and validation.",
+      "mac": {
+        "path": "desktop/mouse/appearance.js",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 22599,
+        "sha256": "240ac5ca92dd5a68a54cb1fd021f624a635172b2526b706ed74e0fd18b98a6f2",
+        "gitBlob": "487c693b4e1e264816d1ea9cd3ecdf00703e09be"
+      },
+      "windows": {
+        "path": "desktop/mouse/appearance.js",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 22671,
+        "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35",
+        "gitBlob": "bc2a72bfb18fa331331942d40222c555c923108e"
+      },
+      "byteIdentical": false,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Only four Windows platform-admission occurrences differ.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse/temperature.js",
+      "period": "Mac15→16",
+      "purpose": "Actual tone controls read and update selected theme bank.",
+      "mac": {
+        "path": "desktop/mouse/temperature.js",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+        "gitBlob": "fe1d898227072568c46b4da79ccc58a2b38ccf71"
+      },
+      "windows": {
+        "path": "desktop/mouse/temperature.js",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 9298,
+        "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051",
+        "gitBlob": "fe1d898227072568c46b4da79ccc58a2b38ccf71"
+      },
+      "byteIdentical": true,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Byte-identical.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse-config-sync.cjs",
+      "period": "Mac15→16",
+      "purpose": "Sync carries theme tone settings with retained workspace semantics.",
+      "mac": {
+        "path": "desktop/mouse-config-sync.cjs",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+        "gitBlob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+      },
+      "windows": {
+        "path": "desktop/mouse-config-sync.cjs",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 21231,
+        "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa",
+        "gitBlob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8"
+      },
+      "byteIdentical": true,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Byte-identical.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    },
+    {
+      "path": "desktop/mouse-sync-schema.cjs",
+      "period": "Mac15→16",
+      "purpose": "Theme-tone schema validation.",
+      "mac": {
+        "path": "desktop/mouse-sync-schema.cjs",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+        "gitBlob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+      },
+      "windows": {
+        "path": "desktop/mouse-sync-schema.cjs",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 11038,
+        "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7",
+        "gitBlob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4"
+      },
+      "byteIdentical": true,
+      "equalAfterOnlyListedPlatformExceptions": true,
+      "exceptions": "Byte-identical.",
+      "action": "Keep current Windows bytes; no additional shared runtime port required for this checked path."
+    }
+  ],
+  "notebookAlreadyPorted": [
+    {
+      "path": "desktop/mouse/notebook.js",
+      "mac": {
+        "path": "desktop/mouse/notebook.js",
+        "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+        "bytes": 20373,
+        "sha256": "a9691e278b46c99169431cf2c3d0f37a44d2e69c66becc66bcc8dcab4e4dc1a1",
+        "gitBlob": "d84f363cd190529a0d3d58c4dba7134473101203"
+      },
+      "windows": {
+        "path": "desktop/mouse/notebook.js",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 20771,
+        "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0",
+        "gitBlob": "7b8e7590195aa0cd871f5da3b51beac16bf46e57"
+      },
+      "macEqualsReviewedEcf": true,
+      "windowsEqualsReviewedD5bd": true,
+      "action": "Already integrated on both sides; preserve Windows selectors and existing Windows UI-check differences."
+    },
+    {
+      "path": "desktop/mouse/notebook.css",
+      "mac": {
+        "path": "desktop/mouse/notebook.css",
+        "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+        "bytes": 10410,
+        "sha256": "c657c604e0f8086346dbb605c9a50e7a14902cbb1698bb1b25bc53fd0893ac62",
+        "gitBlob": "af5478a145242ebfd41bb86a1cffe7410b7c4d97"
+      },
+      "windows": {
+        "path": "desktop/mouse/notebook.css",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 12516,
+        "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346",
+        "gitBlob": "12d171011ab2776e41462822cd64965cd417bda0"
+      },
+      "macEqualsReviewedEcf": true,
+      "windowsEqualsReviewedD5bd": true,
+      "action": "Already integrated on both sides; preserve Windows selectors and existing Windows UI-check differences."
+    },
+    {
+      "path": "tools/mouse-notebook-ui-check.cjs",
+      "mac": {
+        "path": "tools/mouse-notebook-ui-check.cjs",
+        "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+        "bytes": 32782,
+        "sha256": "3be4776130644015fada8db81a16ce82a098958798f74f7b9ae98356881dc3ba",
+        "gitBlob": "ca36514497dff12229e7dbefb4ba06ad9128edb5"
+      },
+      "windows": {
+        "path": "tools/mouse-notebook-ui-check.cjs",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 33016,
+        "sha256": "5eb2f5f56500ee5e4cf6da64e62953d52ba46f1c57b632e7ad020a0fc1bd23a5",
+        "gitBlob": "9eb4f93bd07e900df44c0d0f0bb05599e66fcb15"
+      },
+      "macEqualsReviewedEcf": true,
+      "windowsEqualsReviewedD5bd": true,
+      "action": "Already integrated on both sides; preserve Windows selectors and existing Windows UI-check differences."
+    }
+  ],
+  "macHostOnlySupportNotAWindowsPort": [
+    {
+      "path": "desktop/mouse-native-build.cjs",
+      "mac": {
+        "path": "desktop/mouse-native-build.cjs",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 5227,
+        "sha256": "7ef151a3def2362d63f7b3869db0e8f6cce4f31942f4e84c828567c858553b9d",
+        "gitBlob": "6c359f818b4915dc815253a889fb9907dc443ec9"
+      },
+      "action": "Mac host-native diagnostic/clock/clip support; do not replace Windows native adapter/build admission with this file.",
+      "windows": {
+        "path": "desktop/mouse-native-build.cjs",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 5471,
+        "sha256": "df20a51a92d70b1d085a137d43ef0017ce48515adc9c5035e9238799b1621954",
+        "gitBlob": "bd3160f64898007e3767e6c50b2e9dc7b3899922"
+      }
+    },
+    {
+      "path": "desktop/mouse-native-menu.mm",
+      "mac": {
+        "path": "desktop/mouse-native-menu.mm",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 70669,
+        "sha256": "cf2544aa4155ad523db87ea1947ab2c2135902f5876a87f9fefa8c543b2b4a3f",
+        "gitBlob": "92a88cae31d9b122140c989413656959e010c160"
+      },
+      "action": "Mac host-native diagnostic/clock/clip support; do not replace Windows native adapter/build admission with this file.",
+      "windows": {
+        "path": "desktop/mouse-native-menu.mm",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 70485,
+        "sha256": "82183debfcdd22899d1ae6888fac24ac4dfcd25c03a890feae5715c0a6a6f3e7",
+        "gitBlob": "0373aca50424d641f9278d1ff52292a7aeae424b"
+      }
+    },
+    {
+      "path": "desktop/mouse-native/test-window-clip.h",
+      "mac": {
+        "path": "desktop/mouse-native/test-window-clip.h",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 5578,
+        "sha256": "e943d7b614ccea373f8a8d6ec3c1afc96a35084f2f077f666bf5a869167b541c",
+        "gitBlob": "26c6a40a7f58d6760aac4b3478c65999b3b121d0"
+      },
+      "action": "Mac host-native diagnostic/clock/clip support; do not replace Windows native adapter/build admission with this file.",
+      "windows": null
+    },
+    {
+      "path": "desktop/mouse-native/capture-priority-napi.h",
+      "mac": {
+        "path": "desktop/mouse-native/capture-priority-napi.h",
+        "commit": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+        "bytes": 13309,
+        "sha256": "f9bb8ef5fa77b86589fd4ee1084de3baf3e3c177e2c4a399cea18f15bdf77b84",
+        "gitBlob": "40f317fe18c566ad7c30f4c9cd0413150bea8cc1"
+      },
+      "action": "Mac host-native diagnostic/clock/clip support; do not replace Windows native adapter/build admission with this file.",
+      "windows": {
+        "path": "desktop/mouse-native/capture-priority-napi.h",
+        "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+        "bytes": 12850,
+        "sha256": "0a048866e3598382ed3ed9b902c986caf0ad927f86ae7ccc3800d5f77a1b0ff7",
+        "gitBlob": "262a58d5e50a1cdeb7241a1f062b434615b64767"
+      }
+    }
+  ],
+  "currentPrepDelta": {
+    "base": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+    "tip": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+    "fileCount": 54,
+    "documentationCount": 45,
+    "sharedProductFilesRequiringNewPort": [],
+    "files": [
+      {
+        "path": "desktop/mouse-665-native-capture-priority.test.cjs",
+        "kind": "Mac native-menu diagnostic observer regression",
+        "gitBlob": "032bc8b179dad9f6b2ad55dacd3032abfefdcac8",
+        "bytes": 36996
+      },
+      {
+        "path": "desktop/mouse-665-native-menu-capture-smoke.cjs",
+        "kind": "Mac CGEvent/native-clock diagnostic wrapper, not product GlobalCapture",
+        "gitBlob": "b0d042ca25fb0098ee728b33f52f518595c69b2d",
+        "bytes": 17030
+      },
+      {
+        "path": "desktop/mouse/notebook.css",
+        "kind": "Shared no-badge production delta, already ported",
+        "gitBlob": "af5478a145242ebfd41bb86a1cffe7410b7c4d97",
+        "bytes": 10410
+      },
+      {
+        "path": "desktop/mouse/notebook.js",
+        "kind": "Shared no-badge production delta, already ported",
+        "gitBlob": "d84f363cd190529a0d3d58c4dba7134473101203",
+        "bytes": 20373
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/README.md",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "49fe2fbaa304819e3bc73aab9a3ae75fc6a0cda5",
+        "bytes": 8116
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/artifacts.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "c905763b6f05fa0cc59453ed9fb8b440b612c5d9",
+        "bytes": 5102
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/jobs.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "18f0232eb67c15b5e342de28d9a38d57518f5d38",
+        "bytes": 16775
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/keychain-readonly-review.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "202157ad97371f1c01eaf0f32ae3ee67f8b30658",
+        "bytes": 14364
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/manifest.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "6143a668b5e2562ff760d4e2f62a61b2420b573e",
+        "bytes": 12212
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-job-147334010080.log",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "778a87c5b9f27fcd01ef854355df86a9bb7ff37f",
+        "bytes": 321867
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-members.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "7ea59dd3e3d857177a115d97d600aee9af88199c",
+        "bytes": 63788
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-checkpoint.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "2ae7802933ba604e150185ef9d266ab84ded7fe1",
+        "bytes": 2853
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-focused.log",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "891498da2f8992b98deb513aea5bbb8dd6a5e7c8",
+        "bytes": 1535
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-observer-original-negative.log",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "0144df7dbf060f1979e43d621d29358723bdc75a",
+        "bytes": 5753
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-menu-root-review.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "666348f3300bc804705ad1120aca3ab4d3d3611d",
+        "bytes": 1446
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/native-verification.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "d81ddcd088d4855e117374e1f6a84c8f4d38cbda",
+        "bytes": 434
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-capture-original.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "0370e4ad5672371d990b6112c24bde0cca52b436",
+        "bytes": 410242
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-diagnosis.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "eb4cf37b375a9920992999c0e60a786690a972f6",
+        "bytes": 23701
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-native-menu-original.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "f4bcebd7d4dd712526c599f167e0c358b2b185e5",
+        "bytes": 19894
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-original-verification.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "26784410994245ba7445b09626709182b0255f66",
+        "bytes": 29466
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/notebook-source-binding.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "5f62a17b96596bd2f0d6b7352f6af2b1f448f9d3",
+        "bytes": 1610
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-archive-verification.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "c8e7b913119b8af8ebe001226d550e8ffa346127",
+        "bytes": 642
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-fullscreen-original.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "cc6565c551d33aad1b703c60139187a5daa4d13f",
+        "bytes": 650401
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-independent-component-review.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "9d88ad55a93e564c88e90c49e102a890f98786a5",
+        "bytes": 6857
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-members.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "312d9557222281243fb334a0607f8028ea5c0060",
+        "bytes": 9864
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-review.md",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "648933e2e9fa1ec07ef8a565945772720adb6c95",
+        "bytes": 5253
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-independent-premul.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "966405f5391d757e62db2f16fc963997b43aea27",
+        "bytes": 11791
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-mismatches.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "2ca8f48bad3b16abe3aa27bade57cbdae59ea65d",
+        "bytes": 20335
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-sidebar-premul-replay.py",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "2425e88a3360d300abaa513f0e398ee553a43604",
+        "bytes": 7290
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/owner-write-failure.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "024e93e76f29efb36480e78f70ad06e07cf54c28",
+        "bytes": 1335
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/public-independent-review.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "b5349c54c708349716811c10de7d5a333b748f13",
+        "bytes": 3074
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/public-members.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "a9c52710228bd2f1406dc69bc40201e826c733fe",
+        "bytes": 210
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/renderer-independent-review.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "53247686250c19742dc3e4d8a5e7a6f4b9dad33e",
+        "bytes": 11084
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/renderer-independent.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "6312d5b2d13fb1460b728082eef2385c6419cffb",
+        "bytes": 62542
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/renderer-members.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "296b0bd40cc92178dcb4a2e479f25ecd5aa5ec7a",
+        "bytes": 72526
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/run.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "c956323af98f6ba2f1dedddb2d896bc7fb679ac7",
+        "bytes": 11886
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/signed-upgrade-keychain.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "fe7ade8f2e948abea0bbf0ca480d3767b252d5e7",
+        "bytes": 556
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/signed-upgrade-original.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "bcbd9b3c6406bfd3e679708602bcb3d32d9f6598",
+        "bytes": 7811
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/signed65-original.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "45a5c261f667242c6bfded983b5f1ad237f7d5b7",
+        "bytes": 4684
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/signed65-startup-app.log",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "3c05d8aea0d9de298ee046ca0c2d73431c022c02",
+        "bytes": 447
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/signed65-startup.sample.txt",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "931248e13fe0edf713349ec1fbdbd3b6a0a33d15",
+        "bytes": 250637
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/ui-archive-verification.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "a8c49a8d9893b63a7f7910a94a3a3c49cb17924e",
+        "bytes": 1278
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/ui-components-independent-review.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "9b85b50997a5959edd5e251dec14a825ceb5059f",
+        "bytes": 25852
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/ui-inventory-first-refusal.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "1ae7a398be09e0c9fe617f4460cc4afe1461471e",
+        "bytes": 761
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/ui-members.json",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "4cbb75d3bcdee4c4637225c14e847717f9aab4cf",
+        "bytes": 27231
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-originals/ui-root-inventory-tests.log",
+        "kind": "Mac source16 original evidence retained in canonical commit",
+        "gitBlob": "5c03b333ebf4492005632f604351459320d351f7",
+        "bytes": 1002
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-ui-inventory/README.md",
+        "kind": "Mac source evidence documentation",
+        "gitBlob": "85dbba6a84ad7015b087de17f134d2eacf244c9c",
+        "bytes": 4365
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-ui-inventory/receipt.json",
+        "kind": "Mac source evidence receipt",
+        "gitBlob": "707e5953ed812cb5e48f5f931f3b8c10c3d64ebd",
+        "bytes": 1991
+      },
+      {
+        "path": "docs/desktop/evidence/mouse665-source16-ui-inventory/replay.py",
+        "kind": "Mac inventory evidence replay, not product",
+        "gitBlob": "f93fb4759f5c68f7cd4409cf0c8fbb499ae280d8",
+        "bytes": 4657
+      },
+      {
+        "path": "tools/fixtures/mouse665-ui-source16-inventory.json",
+        "kind": "Mac130-file inventory fixture",
+        "gitBlob": "5cfd4921392f206262696833b51d01ad1312ff4d",
+        "bytes": 29906
+      },
+      {
+        "path": "tools/mouse-notebook-ui-check.cjs",
+        "kind": "Shared no-badge renderer checker, already adapted on Windows",
+        "gitBlob": "ca36514497dff12229e7dbefb4ba06ad9128edb5",
+        "bytes": 32782
+      },
+      {
+        "path": "tools/mouse665-macos-core.py",
+        "kind": "Mac native UI inventory cap 100+(4+5)*2+2*3+2*3=130",
+        "gitBlob": "1ece0fade2aabeaf72558aab62dfe8d981af7f8d",
+        "bytes": 128049
+      },
+      {
+        "path": "tools/mouse665-macos-native.py",
+        "kind": "Mac source fingerprint additions",
+        "gitBlob": "d80a89f9da1548b29e00fe4747ed9f96f6f2b80c",
+        "bytes": 11285
+      },
+      {
+        "path": "tools/test_mouse665_ui_inventory.py",
+        "kind": "Mac inventory regression",
+        "gitBlob": "dbd9be4c135d3dd9d38042f4f94188f84cca07a7",
+        "bytes": 5657
+      }
+    ]
+  },
+  "knownPlatformValidationToPreserve": [
+    "Windows owner WRITE/READ temperature producer, strict paired reader and 637/638/642/643 selected-map retained adapters already in b360.",
+    "Windows owner upper bound149 files/128MiB with source-required temperature originals; Mac native UI inventory130 is a different output graph.",
+    "Windows HWND/process creation/kernel observers, User32 input/ACK and directed clock boundaries; the Mac NSDate/CGEvent diagnostic schema is not reused as Windows proof.",
+    "Windows capture priority adapter/platform-windows/build and current native routing, DPAPI/session/profile paths and AppID.",
+    "Windows source workflow and mandatory portable/installed tests, Mac-only AppKit smoke/readers and source workflow remain separate.",
+    "Windows notebook CSS platform selectors, notebook local-host labels and checker Windows branches retained by the reviewed three-file port."
+  ],
+  "ancestryObservation": {
+    "repositoryShallow": true,
+    "localMergeBaseExit": 1,
+    "localMergeBaseStdout": "",
+    "completeHistoricalAncestryEstablished": false,
+    "note": "This local absence of a merge base is not proof of unrelated complete histories. No history was downloaded or altered. Content comparisons above use exact available objects."
+  },
+  "minimalIntegrationPlan": [
+    {
+      "step": 1,
+      "action": "When canonical Mac17 is activated, record its exact commit/tree/parents and read only the new delta bd55c7d0→actualMac17. If the final accepted Mac source changes again, refresh this boundary."
+    },
+    {
+      "step": 2,
+      "action": "Classify that final delta by callable shared production, platform-native implementation, smoke/reader/workflow and evidence. Port any new shared production changes with the matching Windows platform guards; the checked current prep needs no additional shared code."
+    },
+    {
+      "step": 3,
+      "action": "Use b360f4ec or its reviewed Windows successor as the first-parent content base. Preserve all Windows native/runtime/temperature/no-badge and retained641 corrections. Record explicit resolutions for shared paths; do not overwrite complete files from the Mac tree."
+    },
+    {
+      "step": 4,
+      "action": "Create the planned integration commit with actual Windows parent and the exact canonical Mac source as second parent only after the content resolution is reviewed. Verify exact parent list, tree, and both ancestor relations; a parent link alone does not substitute for the content inventory."
+    },
+    {
+      "step": 5,
+      "action": "Bind the resulting Windows source and proofs to that immutable merged tree. Existing mandatory Windows build/portable/installed/upgrade gates and Mac-first publication remain required; this read-only report creates no acceptance or publication claim."
+    }
+  ],
+  "boundaries": {
+    "source17NotFinalOrAcceptedHere": true,
+    "fullRepositoryHistoricalParityAudit": false,
+    "scope": "Bounded Mac14→16 shared production delta plus complete Mac16→bd55 preparation delta and reviewed no-badge port. Earlier Windows-specific changes are preserved, not independently re-certified.",
+    "codeEdited": false,
+    "testsRun": false,
+    "nativeRun": false,
+    "downloaded": false,
+    "ciOrRefAction": false,
+    "otherOwnerWorktreeEdited": false
+  },
+  "instructions": [
+    {
+      "path": "AGENTS.md",
+      "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+      "bytes": 8453,
+      "sha256": "b592f5aa1dafedff16df67066ca5055aa86ef39c0c0cb6691f286758766627c9",
+      "gitBlob": "02de612d3998d19ff2d281e3b7f870a9409b8ab4"
+    },
+    {
+      "path": "desktop/AGENTS.md",
+      "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+      "bytes": 23358,
+      "sha256": "186bd1f0e0645e1d9319c7b8ef75aabad948a810a982744c0cb419fda47efbc3",
+      "gitBlob": "d7bb4c72b94b429059af5188f4901d3511294444"
+    },
+    {
+      "path": "AGENTS.md",
+      "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+      "bytes": 8453,
+      "sha256": "b592f5aa1dafedff16df67066ca5055aa86ef39c0c0cb6691f286758766627c9",
+      "gitBlob": "02de612d3998d19ff2d281e3b7f870a9409b8ab4"
+    },
+    {
+      "path": "desktop/AGENTS.md",
+      "commit": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+      "bytes": 23358,
+      "sha256": "186bd1f0e0645e1d9319c7b8ef75aabad948a810a982744c0cb419fda47efbc3",
+      "gitBlob": "d7bb4c72b94b429059af5188f4901d3511294444"
+    }
+  ]
+}

@@ -1,0 +1,734 @@
+{
+  "schema": 1,
+  "purpose": "Immutable Windows65 Source6 transport preparation; pending canonical Mac parent and shared delta",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/windows65-session-continuity",
+  "worktree": "/mouse65-artifacts/windows65-integration",
+  "base": {
+    "commit": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "tree": "93ca87e6ec28c772e55e79336684417f67037a76",
+    "origin": "Actual Windows Source5 run48024764129/1; no new remote-ref read in this local preparation"
+  },
+  "candidate": {
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "headUnchanged": true,
+    "trackedWorktreeUnchanged": true,
+    "commitsSinceBase": [
+      "39da781b33e25ff0a2444387ba82f4eca221c0a7",
+      "eaf4b778642537195bd24530c23fed5e73264f65",
+      "cf39e725179031464beb96b6cec8beacd007543a",
+      "709085cd9d505df5cc2202d54486cd868660bf61",
+      "f9f4c525188ee22290aaadca3ff189f00149a83d",
+      "a0ca15eb75a4ff5eb206ea237d2d93a0e2d438fe",
+      "990462b82992c9da7804f77a93bd1730ac011c35",
+      "a19e80a77add3d001a6c56f4d8a5fd1b6aca04a2",
+      "ee88b669f884e90bc9521e58b3bab20e1342d9ee",
+      "9f4e7cdf9777c1c642ff6de6c2fb0e2ff3dbece7",
+      "6f1e8685f1d05ca5b39be96d6e3abc75d34a4f45",
+      "1c1f58e6769f4e0a6503a4eb608236d4e178dfd4",
+      "a9033e82a9651fee6a12af7b534c3c09af447614",
+      "f646324d535044031847b1f68d869a67b8ddd63d",
+      "b929f95a2a4c89d9f0353030323ba166752271c1",
+      "c63ac730638173fda88d4e296021261ecbef55eb",
+      "f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca",
+      "b360f4ec74012c562073057ec0e8082f0173576d"
+    ]
+  },
+  "treeProof": {
+    "independentlySerialisedBaseTree": "93ca87e6ec28c772e55e79336684417f67037a76",
+    "independentlySerialisedCandidateTree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "independentlySerialisedOverlayTree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "everySubtreeMatchesGit": true,
+    "baseSubtrees": 319,
+    "candidateSubtrees": 329,
+    "allUnchangedBaseLeavesExact": true,
+    "allBasePathsRetained": true
+  },
+  "counts": {
+    "changed": 167,
+    "added": 139,
+    "modified": 28,
+    "deleted": 0,
+    "modeChanges": 0,
+    "baseLeaves": 3465,
+    "candidateLeaves": 3604,
+    "unchangedBaseLeaves": 3437,
+    "codeFiles": 38,
+    "codeBytes": 1051034,
+    "docsFiles": 129,
+    "docsBytes": 4737368,
+    "changedBytes": 5788402,
+    "uniqueChangedBlobs": 159,
+    "uniqueChangedBlobBytes": 4712538,
+    "blobsAlreadyInBaseTree": 2,
+    "encodings": {
+      "utf-8": 167
+    },
+    "transportChunks": 356,
+    "maxTransportChunkBytes": 20459,
+    "transportChunkByteLimit": 20480,
+    "sourceFingerprintLeaves": 2196
+  },
+  "workflow": {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "mode": "100644",
+    "gitBlob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+    "size": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+    "workflowIdFromExistingSource": 445037273,
+    "currentRemoteStateQueried": false
+  },
+  "scope": {
+    "codePaths": [
+      ".github/workflows/mouse-windows-ui65.yml",
+      "desktop/mouse-665-theme-tones.test.cjs",
+      "desktop/mouse-665-windows-owner-smoke.cjs",
+      "desktop/mouse-665-windows-owner.test.cjs",
+      "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+      "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs",
+      "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+      "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+      "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+      "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+      "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+      "desktop/mouse-665-windows-window-capture.test.cjs",
+      "desktop/mouse-config-sync.cjs",
+      "desktop/mouse-settings-ui.test.cjs",
+      "desktop/mouse-sync-schema.cjs",
+      "desktop/mouse/appearance.js",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/notebook.css",
+      "desktop/mouse/notebook.js",
+      "desktop/mouse/temperature.js",
+      "desktop/mouse665-windows-build.test.cjs",
+      "tools/mouse-notebook-ui-check.cjs",
+      "tools/mouse665-windows-native.py",
+      "tools/mouse665-windows-owner-evidence.py",
+      "tools/mouse665-windows-owner-native.py",
+      "tools/mouse665-windows-retained-637-appearance-evidence.py",
+      "tools/mouse665-windows-retained-638-acceptance.py",
+      "tools/mouse665-windows-retained-642-controls-acceptance.py",
+      "tools/mouse665-windows-retained-643-polish-acceptance.py",
+      "tools/mouse665-windows-theme-temperatures-evidence.py",
+      "tools/test_mouse665_windows_owner_evidence.py",
+      "tools/test_mouse665_windows_owner_foundation.py",
+      "tools/test_mouse665_windows_polish_restart.py",
+      "tools/test_mouse665_windows_retained638_temperatures.py",
+      "tools/test_mouse665_windows_retained_temperatures.py",
+      "tools/test_mouse665_windows_theme_temperatures.py"
+    ],
+    "docsPaths": [
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/README.md",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/after.json",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/before.json",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/capture-reader.log",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/driver.log",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/entrypoints.log",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/integration-peer.json",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/public-probe.log",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/readers.log",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/receipt.json",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/retained-renderer.log",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/run.py",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/step7.sh",
+      "docs/desktop/evidence/mouse665-windows-integrated-preflight/ui.log",
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/README.md",
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/notebook-core-tests.log",
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/receipt.json",
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/root-peer.json",
+      "docs/desktop/evidence/mouse665-windows-notebook-no-badge/test-command.json",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/README.md",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-node.log",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-source4-owner-failure.log",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-temperatures.log",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after.json",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/before-node.log",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/before.json",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final-owners.log",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final-package.log",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final.json",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/receipt.json",
+      "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/root-peer.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/README.md",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/check.py",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/checks.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/focused-final.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-flat-assertion.cjs",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-flat-assertion.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-selected-readiness.cjs",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-selected-readiness.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-color-readback.cjs",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-color-readback.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-reader.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-manifest.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/owner-inventory-review.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/portable-producer-observations.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/receipt.json",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/retained-runtime-contracts-tap.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/retained-runtime-contracts.log",
+      "docs/desktop/evidence/mouse665-windows-retained-temperatures/root-peer.json",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/README.md",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-historical-readers.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-node-original.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-node-resolved.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/changed-js-syntax.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/changed-python-syntax.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/controls.json",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/exact-old-producer-negative.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/exact-old-reader-negative.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-final.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-first-unit-host-failure.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-second.log",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/receipt.json",
+      "docs/desktop/evidence/mouse665-windows-retained638-temperatures/root-peer.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/README.md",
+      "docs/desktop/evidence/mouse665-windows-source5-641/actual-source-bindings.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node-final.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node-final.tap",
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node.tap",
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-reader.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-reader.log",
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-artifacts.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-jobs.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-run.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-source-commit.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/independent-peer.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-631-workspace641-write-geometry.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-http-write.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace-write.log",
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/native-artifact-proof.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/native-summary.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-complete.tap",
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-final.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-final.tap",
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative.tap",
+      "docs/desktop/evidence/mouse665-windows-source5-641/receipt.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/retained-verification.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/runtime.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/scope.json",
+      "docs/desktop/evidence/mouse665-windows-source5-641/windows-primary.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/README.md",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/assemble_manifest.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/candidate.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port-tracked.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-candidate.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-manifest.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/independent-peer.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/manifest.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/opening.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/originals-index.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-adoption.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-workflow.patch",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/port_core.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/preservation-notes.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-counterexample.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-recovery.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate.py",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/execution.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-after.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-before.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stdout.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stdout.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/source-reconstruction.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/window-capture-tested-source.cjs",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/execution.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-after.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-before.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stdout.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/execution.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-after.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-before.json",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stderr.log",
+      "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stdout.log"
+    ],
+    "unexpectedDeletion": false,
+    "unexpectedMode": false,
+    "allChangedCodeFingerprintBound": true,
+    "untrackedPathsObserved": [
+      "?? desktop/node_modules"
+    ],
+    "untrackedPathsIncluded": []
+  },
+  "preflight": {
+    "source": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "tree": "b23576870b4b9d824534128cb350a72f8a93759a",
+    "exitCode": 0,
+    "elapsedSeconds": 120.713,
+    "receiptPath": "docs/desktop/evidence/mouse665-windows-integrated-preflight/after.json",
+    "receiptGitBlob": "edaf9a8cf4201b000aacf61a326fb0bc63aa90d0",
+    "receiptSha256": "621939d5713d172d3754db86316fd005de3b214430997b69fce96454fcfec157",
+    "all2196FingerprintsMatchFrozenCandidate": true,
+    "newTestsRunByPreparation": false,
+    "nativeExecutedByPreparation": false
+  },
+  "activation": {
+    "status": "BLOCKED_PENDING_CANONICAL_MAC_PARENT_AND_SHARED_DELTA",
+    "uploadPerformed": false,
+    "remoteCommitCreated": false,
+    "refUpdatePerformed": false,
+    "ciDispatched": false,
+    "publicationPerformed": false,
+    "rootOnlyFinalCAS": true,
+    "newRemoteRefReadRequired": true,
+    "canonicalMac17Commit": null,
+    "requiredParentSemantics": "The final source must retain the current Windows lineage and have the actual canonical accepted Mac source as a real ancestor, including its reviewed shared changes. Adding a parent alone is not a parity claim.",
+    "mustRegenerateIfSharedCodeOrTreeChanges": true,
+    "remoteCommitPayloadPrepared": false,
+    "inactivePreparation": {
+      "permittedToRoot": true,
+      "snapshotTree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+      "soleParent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+      "activeSourceRefChangeAllowed": false,
+      "childRemoteWriteAllowed": false
+    },
+    "finalAcceptedSource": false,
+    "macFirstPublicationRequired": true
+  },
+  "transport": {
+    "completeContent": true,
+    "allChunksReconstructedAndHashed": true,
+    "noLossyReduction": true,
+    "utf8Rule": "Decode strictly and round-trip exactly, without newline/BOM/Unicode normalization; files containing NUL use base64.",
+    "base64Rule": "Standard padded base64 in complete 4-character groups; decode with validation.",
+    "chunkJoinRule": "Use ascending index per gitBlob; verify every raw byteOffset/byteLength/SHA256, then whole size/SHA256/Git blob ID.",
+    "deduplicateByGitBlob": true,
+    "rawPayloadsAreNotActivationPermission": true
+  },
+  "rawSnapshotFiles": {
+    "baseCommit": {
+      "path": "raw/base-commit.txt",
+      "size": 1403,
+      "sha256": "1c7c9a6fde3a7c9021ac1d4c94040068054cbb34b820c5f3554d2df9f58bf030"
+    },
+    "candidateCommit": {
+      "path": "raw/candidate-commit.txt",
+      "size": 268,
+      "sha256": "e2e2f3de830769e732b5389821c8a5d6ae3920c3efc1bf5b20fb9ab52dc55d04"
+    },
+    "baseLsTree": {
+      "path": "raw/base-ls-tree.z",
+      "size": 333058,
+      "sha256": "95986b92a5a92089501b61df1d75f17fd103fa2aef624cf142657b19a6334fc7"
+    },
+    "candidateLsTree": {
+      "path": "raw/candidate-ls-tree.z",
+      "size": 351412,
+      "sha256": "2570f2769f97b8b24b3d13011da45476ae650a602e012b3d0ffa75a901bf9cbc"
+    },
+    "rawDiff": {
+      "path": "raw/changes.z",
+      "size": 28709,
+      "sha256": "0181db788b424b92c7476f4bb4272334eb1bf31ba2ac6d86711e240c6a66581f"
+    },
+    "baseRootTreeBody": {
+      "path": "raw/base-root-tree.bin",
+      "size": 11330,
+      "sha256": "998ed4b6eabe936a5f5206a84ec4abb2b6e5bfb33120e307c6dd4e27bbdd464d"
+    },
+    "candidateRootTreeBody": {
+      "path": "raw/candidate-root-tree.bin",
+      "size": 11330,
+      "sha256": "e5ae6af4dbea84b17c167b5e381bd4ea34f2c3cab92ab1e798648732b4862a95"
+    }
+  },
+  "inventories": {
+    "changes": {
+      "path": "inventories/changes.json",
+      "size": 76955,
+      "sha256": "5da5b67ceba144d8879738cd2367cdb28bb4abdfdf7f15009c26aeb69a001ca6"
+    },
+    "baseLeaves": {
+      "path": "inventories/base-leaves.json",
+      "size": 642756,
+      "sha256": "520a2795b39abf24f524b28e5f36b06e8fc67044d8bd5f04817ac3d0c3f9dfc7"
+    },
+    "candidateLeaves": {
+      "path": "inventories/candidate-leaves.json",
+      "size": 673504,
+      "sha256": "21c972e85b3eca7412306988d6b9e4fdd33cbff17a2f27ef3317f853784d47ff"
+    },
+    "unchangedBaseLeaves": {
+      "path": "inventories/unchanged-base-leaves.json",
+      "size": 574415,
+      "sha256": "e3153782b713775de8b36c26fe1a43369ccd3a099f6d4eece49aaa56bdc4c13b"
+    },
+    "serialisedTrees": {
+      "path": "inventories/independently-serialised-trees.json",
+      "size": 170087,
+      "sha256": "ea67a882be5550a46e37abc389b404a507f2595905a9eabcf991a8ae64cb8265"
+    },
+    "fingerprints": {
+      "path": "inventories/preflight-source-fingerprints.json",
+      "size": 250274,
+      "sha256": "d5120f342377dc17b63d3d12bb40e340b9bc3bb722eff608d99276c385ca826b"
+    },
+    "transport": {
+      "path": "transport/index.json",
+      "size": 196802,
+      "sha256": "e01da5e5d78c55f7fb9dfcfc69a7af619b41d1914a7ce6ea0c00afc17a6e2102"
+    },
+    "gitTreePayload": {
+      "path": "transport/tree-payload.json",
+      "size": 34298,
+      "sha256": "38db4c7a0f3c4396a99082b798588d83a591d503bff293d0e5d03e69de11d864"
+    }
+  },
+  "metadataChunks": {
+    "changes": [
+      {
+        "path": "chunks/changes/0000.json",
+        "size": 20256,
+        "sha256": "d0d4a97fdc6f6a41110d7029fef041a67b749ec809ef3cf3b3e5622518335e9c"
+      },
+      {
+        "path": "chunks/changes/0001.json",
+        "size": 20428,
+        "sha256": "c5c6dc29ecc69d0db74b155f35b87046f005353ab81245135f147a7f2c42673a"
+      },
+      {
+        "path": "chunks/changes/0002.json",
+        "size": 20429,
+        "sha256": "62561a9ff581c1c95d32fb16acda75d7af2aa851216341246ab80f6805fdc076"
+      },
+      {
+        "path": "chunks/changes/0003.json",
+        "size": 15851,
+        "sha256": "c5a2529bb1704a0211e6077d17baa0ea7982773bd94e76ac8ddd4e8cd48b0389"
+      }
+    ],
+    "unchangedBaseLeaves": [
+      {
+        "path": "chunks/unchanged-base-leaves/0000.json",
+        "size": 20410,
+        "sha256": "ae50ba8fc07b2ffd47250d9b832df2b09de0303724c8e2432078aef80a4e75aa"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0001.json",
+        "size": 20354,
+        "sha256": "447fd7ab5e04edae688abb4fdb8058493d2a5e3d24f2ebcbcaf9b3e02897fe87"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0002.json",
+        "size": 20445,
+        "sha256": "770785324bb56518478783f0eab7d53b2414e3e5c44348877540d1d7f11d6cb1"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0003.json",
+        "size": 20337,
+        "sha256": "a470f61375379665baa0ed869c8d769868c1f0102df7540c6c7cee01bfb848e5"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0004.json",
+        "size": 20410,
+        "sha256": "861d43a4e838c4e7b78e1993d976b40de5c7fb42ec90296bc79e5d2a887af254"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0005.json",
+        "size": 20369,
+        "sha256": "13acea6370b6124e88af53a5a9612099b072c54f8f6ffe3586490b644e40b39b"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0006.json",
+        "size": 20432,
+        "sha256": "c17be5160b4a26c03062cc7f25ce69dda8a28d52624e2a285998bc5b03d578f9"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0007.json",
+        "size": 20379,
+        "sha256": "f2d634b3dfa5af5060383ee5500b90e04097358539a7407105f7e15861b03fc4"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0008.json",
+        "size": 20465,
+        "sha256": "0b75d2f2183790e8b2525878233af82afce3c20c573916c6d82500a0904f2e0e"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0009.json",
+        "size": 20434,
+        "sha256": "2b11191dbba8dc9d11ffad88553d6ed71f9a3d4b5dfee9651abbde912c6bbc68"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0010.json",
+        "size": 20353,
+        "sha256": "8593aafedbc1feb879a71b740f43666c7bcc85a914b66f711d8c9db7cc48bbab"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0011.json",
+        "size": 20422,
+        "sha256": "a6dee03b2b2b9fe13aafa112298bbf29a03a4698f122553f0c5c2b69929705cb"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0012.json",
+        "size": 20372,
+        "sha256": "dbebd75664c6e073678ade2588afd9480ed90964c4534e4a8f51269908399382"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0013.json",
+        "size": 20449,
+        "sha256": "10516bc258fed8a2f3f5596528acd94038bf2e61816c345dfa0bca4d59d14d3b"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0014.json",
+        "size": 20336,
+        "sha256": "c99dad58b892fdfc21df121cb68da242c60657f27c1025d396668f0de5d9961f"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0015.json",
+        "size": 20369,
+        "sha256": "d93815c17efdb3fb3dcef4e58cb08899a074ef5990ca5289885086cac0047a60"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0016.json",
+        "size": 20457,
+        "sha256": "e3c1de042b1dab66639cc7175a4d6f0f6765e555c01f5b80d4fd88640cca697b"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0017.json",
+        "size": 20466,
+        "sha256": "ef9555eae4da3886a051a079b25984cafb2b66e20497d082ef578a71b19819f8"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0018.json",
+        "size": 20357,
+        "sha256": "fd4d3013bd494ed29e854b80858464437036053b4832b0df6a31a88f60b9bc3a"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0019.json",
+        "size": 20382,
+        "sha256": "18fff1ca6b7dbaa6332b01e70247fa37e5a0e8c36cb6e92755d316ac01d952d8"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0020.json",
+        "size": 20336,
+        "sha256": "feeb6c1a0e6c82a0bbf6b79a65436b901d6d917fd88321b6fa1142224a762938"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0021.json",
+        "size": 20466,
+        "sha256": "465778e014f47c9c5cd3775a5c983ab2d2834d779929365977e1437591e8ac35"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0022.json",
+        "size": 20409,
+        "sha256": "0a7181215d8ee915b1cce554924b53eb34c091be29242a6b36bd7dac4551657e"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0023.json",
+        "size": 20378,
+        "sha256": "4e946fab5fbfc3229c5ade288ef7ef909326c313ea34654d9b28d595796f411d"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0024.json",
+        "size": 20457,
+        "sha256": "4349fcb1c5e768f9b98e1e5b801b3d2e94632011a38bfbe1f2e9a70817bb252a"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0025.json",
+        "size": 20438,
+        "sha256": "a921bc89cd5c9ac5719887f1db7eb09506c263925e77923809232cd9e554ecce"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0026.json",
+        "size": 20415,
+        "sha256": "8d0f47960d3144e61e5db60cb8e8d2ca062da0ef0ad6312eb88528b704f2c0fc"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0027.json",
+        "size": 20400,
+        "sha256": "d5d84796850081b855fa7193e760e0b74c5e5ac46e515dfc67af80b7c379226b"
+      },
+      {
+        "path": "chunks/unchanged-base-leaves/0028.json",
+        "size": 3202,
+        "sha256": "94e1ec2288d208b26c91356fb56ffa8d48724e8ee7acfb79e2d3e431d18c9bab"
+      }
+    ],
+    "treeEntries": [
+      {
+        "path": "chunks/tree-entries/0000.json",
+        "size": 20295,
+        "sha256": "d9c7cb86dbcae9bd9bd8abc0331264f2d2367651be71d6854e26970667a4fd9b"
+      },
+      {
+        "path": "chunks/tree-entries/0001.json",
+        "size": 11927,
+        "sha256": "73f8b8bf9879d358757f0310196d296c8eb186532ea253367a221dc63342f161"
+      }
+    ],
+    "fingerprints": [
+      {
+        "path": "chunks/fingerprints/0000.json",
+        "size": 20315,
+        "sha256": "587b2d0d826873c499928227ac1c6b767e5e8f9431e1186c6521153a6f1a482c"
+      },
+      {
+        "path": "chunks/fingerprints/0001.json",
+        "size": 20401,
+        "sha256": "8f40fd323c2068f1d58331bd756fade50e61efe055583fee14b3106f0bfaa990"
+      },
+      {
+        "path": "chunks/fingerprints/0002.json",
+        "size": 20461,
+        "sha256": "bf64c449083905d4975fdb9d0f50374c25eec4dd7060d86a7e6eada1a8cb992c"
+      },
+      {
+        "path": "chunks/fingerprints/0003.json",
+        "size": 20458,
+        "sha256": "f2a7c62aa66f8be0af1aa27778812e19d55b99fd59fcf66effb03c06623a9470"
+      },
+      {
+        "path": "chunks/fingerprints/0004.json",
+        "size": 20411,
+        "sha256": "68d8b54803cf197821680b79073d8c9d0ca457e9118300e39b17c3cef46b0353"
+      },
+      {
+        "path": "chunks/fingerprints/0005.json",
+        "size": 20367,
+        "sha256": "b7fc81717a300f7a279ddcf0cec4c382986ac8a87625523f9618a491ad0926d2"
+      },
+      {
+        "path": "chunks/fingerprints/0006.json",
+        "size": 20472,
+        "sha256": "48ac10634be0eb51b1753a0adb0b7dedae82032fa10689120cff515a7f866ad4"
+      },
+      {
+        "path": "chunks/fingerprints/0007.json",
+        "size": 20402,
+        "sha256": "8d9e56d8561c1287f6094cc92d8ab8dd760d8cd8334905fc2e6199fbc60e9ce3"
+      },
+      {
+        "path": "chunks/fingerprints/0008.json",
+        "size": 20476,
+        "sha256": "1a6dac8ea5bbfd889bc2f151cfb20ed48c51a3d0fd77eac8681a39395b1e9d68"
+      },
+      {
+        "path": "chunks/fingerprints/0009.json",
+        "size": 20422,
+        "sha256": "4fa6bde5d445d6d9dd0cec87c5515603a480ed198476966d4d4a090d96e4566e"
+      },
+      {
+        "path": "chunks/fingerprints/0010.json",
+        "size": 20388,
+        "sha256": "f5605a2a7127fbe0772d7e90a65ec202a62c80ea3870a209257bb939c7e0b034"
+      },
+      {
+        "path": "chunks/fingerprints/0011.json",
+        "size": 20369,
+        "sha256": "a6dc7e889705365a6b41da5e620936957a49b310edda30803f8592bb093e9105"
+      },
+      {
+        "path": "chunks/fingerprints/0012.json",
+        "size": 20403,
+        "sha256": "04e12af43fea69777fd2d31132b28d583b17450ad00439a20cd971c28c1374ce"
+      },
+      {
+        "path": "chunks/fingerprints/0013.json",
+        "size": 20441,
+        "sha256": "ce1666002dc8d5c3d0c43d89e73c5ba91a12d07c83edd3d9b81cf789578f399a"
+      },
+      {
+        "path": "chunks/fingerprints/0014.json",
+        "size": 20443,
+        "sha256": "59c9211636be8fd8e5211d0b3a37275f14f0e37641b0dc71a851fb86b5588fec"
+      },
+      {
+        "path": "chunks/fingerprints/0015.json",
+        "size": 14362,
+        "sha256": "d66242788755cf96406fa01152b39c79ac3bdc43c614eb3db609424c4c014aaa"
+      }
+    ],
+    "blobIndex": [
+      {
+        "path": "chunks/blob-index/0000.json",
+        "size": 20440,
+        "sha256": "25a7fa8b5590ca79ed33fb303928b7dea67099c355d44be52d75da82d6b4544a"
+      },
+      {
+        "path": "chunks/blob-index/0001.json",
+        "size": 20204,
+        "sha256": "a20299db576c3ff7a1e9f84cf070f5091b763691852a00a7016b3ec9e1d06c98"
+      },
+      {
+        "path": "chunks/blob-index/0002.json",
+        "size": 20424,
+        "sha256": "0d6cd1ad9641ba597ac63aa68030ff47e4406105773b891f5680285678fc1ea4"
+      },
+      {
+        "path": "chunks/blob-index/0003.json",
+        "size": 385,
+        "sha256": "83c3f79fc2b6d23fc303990a17fbf13a61983185da1d2ae5e1ed32ef1832fb67"
+      }
+    ],
+    "transportIndex": [
+      {
+        "path": "chunks/transport-index/0000.json",
+        "size": 20249,
+        "sha256": "beccae2d9fa75eae9291a93867ffa682491d6335aa9b01c0c0b90a0ad5079da7"
+      },
+      {
+        "path": "chunks/transport-index/0001.json",
+        "size": 20457,
+        "sha256": "66ff8ecb8d00cf0fb5066b8954a12154568299e16a2b71f230e578abbb7629a9"
+      },
+      {
+        "path": "chunks/transport-index/0002.json",
+        "size": 20038,
+        "sha256": "82db9b626cfa7ff6c159599fb08a77afdd012e784a72cbf4fca0a7ce572f1247"
+      },
+      {
+        "path": "chunks/transport-index/0003.json",
+        "size": 20370,
+        "sha256": "223fd734ea38a3543333b62f81b35f2aedf8da47bee9d29d7c4c988db3b341d2"
+      },
+      {
+        "path": "chunks/transport-index/0004.json",
+        "size": 19975,
+        "sha256": "a2b688a8974c0b4ad5a03a0be5277a92e5b95248a8c8dd06f27596b91f55d5a6"
+      },
+      {
+        "path": "chunks/transport-index/0005.json",
+        "size": 20341,
+        "sha256": "e642af5d7ca815a4736d700f2fd215f9499407b1cbb24e15f577b2b3b81d1769"
+      },
+      {
+        "path": "chunks/transport-index/0006.json",
+        "size": 20245,
+        "sha256": "eb3d195eefd354722d574c1e141b8bfa4b53d2b428bbda70ad2f3b810a8d8098"
+      },
+      {
+        "path": "chunks/transport-index/0007.json",
+        "size": 20309,
+        "sha256": "d227f652439b0257861576d5afc4102ff074d17a32bd4c6c23efdf5e109b431a"
+      },
+      {
+        "path": "chunks/transport-index/0008.json",
+        "size": 20428,
+        "sha256": "de44678763a236d10c8c2e46c8b5554c18ab2b4fb0fff7e7db909c84605c4ab5"
+      },
+      {
+        "path": "chunks/transport-index/0009.json",
+        "size": 1554,
+        "sha256": "a894154f3ec9bbe52e63eb6b753a9dfcb832a93094150d292d047e04fcb51eba"
+      }
+    ]
+  },
+  "readbackRequirements": [
+    "Read fresh remote target and applicable instructions before any authorized write.",
+    "Resolve and review the actual canonical Mac parent and shared delta; regenerate the final full-tree plan.",
+    "Preserve every untouched leaf and refuse unreviewed deletions or mode changes.",
+    "For every prepared remote blob, verify exact decoded bytes, size, SHA256 and Git blob ID.",
+    "Read the full recursive remote tree and exact commit parent list before root CAS.",
+    "After root CAS, read the ref back and bind the actual push run/attempt to that exact commit.",
+    "Do not mix attempts or infer native/publication acceptance from this local packet."
+  ]
+}

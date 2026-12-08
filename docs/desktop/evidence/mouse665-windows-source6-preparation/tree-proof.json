@@ -1,0 +1,11 @@
+{
+  "remoteBaseTree": "93ca87e6ec28c772e55e79336684417f67037a76",
+  "remoteTree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+  "baseLeaves": 3465,
+  "candidateLeaves": 3604,
+  "unchangedBaseLeaves": 3437,
+  "changedEntries": 167,
+  "allBasePathsRetained": true,
+  "allModesAndBlobsEqual": true,
+  "all167ContentReadbacksVerified": true
+}

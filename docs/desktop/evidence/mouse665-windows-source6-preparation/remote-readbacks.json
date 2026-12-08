@@ -1,0 +1,1171 @@
+[
+  {
+    "path": ".github/workflows/mouse-windows-ui65.yml",
+    "blob": "0dc2eeb34528c2b86417acc5f3eb4faee6084988",
+    "mode": "100644",
+    "size": 16919,
+    "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+  },
+  {
+    "path": "desktop/mouse-665-theme-tones.test.cjs",
+    "blob": "272f89f3e39059ff1433e8b37662fc424cfcfe99",
+    "mode": "100644",
+    "size": 13254,
+    "sha256": "968225f7a9e6501ba5eb376bb43e6f6a87a0f982d576d150f6053611f53c90cd"
+  },
+  {
+    "path": "desktop/mouse-665-windows-owner-smoke.cjs",
+    "blob": "b6046e9e35fe1dfda9c704fd2902e0dd216d6fa4",
+    "mode": "100644",
+    "size": 7304,
+    "sha256": "f8628eef2adabd287c311f3314c1b4c3e91d9725865e40b744258c55796d96ee"
+  },
+  {
+    "path": "desktop/mouse-665-windows-owner.test.cjs",
+    "blob": "3c678fa05ed2c2c9d67f18b1a5d5a2d2ee4ff371",
+    "mode": "100644",
+    "size": 17311,
+    "sha256": "d22f1455e56cbc50f8763cba994621269ec8ccf78e03751658f1eab5a6a6c41f"
+  },
+  {
+    "path": "desktop/mouse-665-windows-retained-637-features-smoke.cjs",
+    "blob": "ccaee5be84b7ab6200a0000093d875a2f014c44e",
+    "mode": "100644",
+    "size": 49842,
+    "sha256": "9b8cd2d83a24a1c66a1dae3df052ae8495a676d53cb1ecc31ff0f9540cf930be"
+  },
+  {
+    "path": "desktop/mouse-665-windows-retained-637-update-ui-smoke.cjs",
+    "blob": "4aea8b13657f8ff771fa3ca853c1153872cb68dc",
+    "mode": "100644",
+    "size": 18955,
+    "sha256": "88da4b7e74363c4931d5d7af13798b2670bc502f21f4949fb7dbec077811f625"
+  },
+  {
+    "path": "desktop/mouse-665-windows-retained-638-feedback-smoke.cjs",
+    "blob": "38fcb741ed897dbc94a4c97ae3527547a87cd8e1",
+    "mode": "100644",
+    "size": 33364,
+    "sha256": "3cad89fe3dbda806f6d8c2bbf179b0d761e4164251836be261cbf8734eee1f98"
+  },
+  {
+    "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+    "blob": "fa4852be9cf6f8aeafce1317c1b5f29c018cbebd",
+    "mode": "100644",
+    "size": 39574,
+    "sha256": "829ca4d4f7f79b88b85e8f61ab42a9884ad532fd332eff24587d5588b36a2031"
+  },
+  {
+    "path": "desktop/mouse-665-windows-retained-642-controls-smoke.cjs",
+    "blob": "2db3db07a0f8f034dfe29e3b0a371c9dce2400ae",
+    "mode": "100644",
+    "size": 29667,
+    "sha256": "a3054256d77c17a386e2142d5fb2a64ae19115f23f1a95e1912a30499141f7a4"
+  },
+  {
+    "path": "desktop/mouse-665-windows-retained-643-polish-smoke.cjs",
+    "blob": "032b8aae2ca8eca4f9194c2a7a132cb65835d9f6",
+    "mode": "100644",
+    "size": 44185,
+    "sha256": "246bdf3d7fcbaf102202b8b7051cd9077364caa1c1425611037881621ccd8392"
+  },
+  {
+    "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+    "blob": "f3bbb432123da4eb34561a25b7dee7f22aa13e0c",
+    "mode": "100644",
+    "size": 17065,
+    "sha256": "3793526099316d7eaf160dbca77f4da06087d60b954797abed5e9df5bf807ed8"
+  },
+  {
+    "path": "desktop/mouse-665-windows-theme-temperatures-smoke.cjs",
+    "blob": "5d8f52637b618d202c85b37e4ee1288133029c34",
+    "mode": "100644",
+    "size": 20116,
+    "sha256": "ac4041b649809c98f8edd38b0ed6e8f3d060e9e2300ee2560b8a47b86dd43249"
+  },
+  {
+    "path": "desktop/mouse-665-windows-theme-temperatures-smoke.test.cjs",
+    "blob": "155618103b0b44142dcc3fc8e3cf4d99376a9a66",
+    "mode": "100644",
+    "size": 9262,
+    "sha256": "d89f5a1b2904769509351ecb3549b57c2c30ca26764721ad5e8eaf3b11ac6158"
+  },
+  {
+    "path": "desktop/mouse-665-windows-window-capture.test.cjs",
+    "blob": "1e1746e85f244ad342bf5a05ceeab305cdaf6579",
+    "mode": "100644",
+    "size": 49787,
+    "sha256": "297b3bbb202e88ab65b87040b2e1cad6ca894cd623856d0530b77d0deb6f8714"
+  },
+  {
+    "path": "desktop/mouse-config-sync.cjs",
+    "blob": "a199ce229e76620195b5e83ac93997dd3ef5d6b8",
+    "mode": "100644",
+    "size": 21231,
+    "sha256": "806ad2291a606e1fa14eef8b2ed2ba74d31b6787e3718c97e980d8b887258eaa"
+  },
+  {
+    "path": "desktop/mouse-settings-ui.test.cjs",
+    "blob": "d78de94ac6fe75694c9cdd80bf43342493f607ba",
+    "mode": "100644",
+    "size": 65488,
+    "sha256": "2d44a01fc09cb6d96c815864df3789cd4ce7208494eede72b3083b24d7dbea93"
+  },
+  {
+    "path": "desktop/mouse-sync-schema.cjs",
+    "blob": "b97441ab96a64722cf5668a4e42f5e3f4f41cef4",
+    "mode": "100644",
+    "size": 11038,
+    "sha256": "c8ec1dd4a8afe80541af44d09228bddba2b4f1bbd41e4c8ed26504747f10f3e7"
+  },
+  {
+    "path": "desktop/mouse/appearance.js",
+    "blob": "bc2a72bfb18fa331331942d40222c555c923108e",
+    "mode": "100644",
+    "size": 22671,
+    "sha256": "a3592478d696d8799dcfa52b13151b42c491ea446e83d33204575d2384599d35"
+  },
+  {
+    "path": "desktop/mouse/browser.js",
+    "blob": "a8125adcdc23f616b7cf5235b5e58b0697de3664",
+    "mode": "100644",
+    "size": 83930,
+    "sha256": "8e8e951828ea7c6cd80e44c15ee6c0c91d848c4776ae622143e260871c043f0e"
+  },
+  {
+    "path": "desktop/mouse/notebook.css",
+    "blob": "12d171011ab2776e41462822cd64965cd417bda0",
+    "mode": "100644",
+    "size": 12516,
+    "sha256": "b2ba8aaf885592647ff2f37881bb4f3371e4f4ef7aff421cc64b773a93dc4346"
+  },
+  {
+    "path": "desktop/mouse/notebook.js",
+    "blob": "7b8e7590195aa0cd871f5da3b51beac16bf46e57",
+    "mode": "100644",
+    "size": 20771,
+    "sha256": "104393975a1a186b8fce7745dd6232506119863dcb6fb575af93393745eb6ff0"
+  },
+  {
+    "path": "desktop/mouse/temperature.js",
+    "blob": "fe1d898227072568c46b4da79ccc58a2b38ccf71",
+    "mode": "100644",
+    "size": 9298,
+    "sha256": "41337f70349cdd71825d0071a8f3fa1373706b4a048dbf8a7a68ce36f9176051"
+  },
+  {
+    "path": "desktop/mouse665-windows-build.test.cjs",
+    "blob": "cb33c5a8472cb8ba0c93aa5742f672fd275c8add",
+    "mode": "100644",
+    "size": 2392,
+    "sha256": "4a7f4878d5ee7d2debca9994254cd5112b387546af4331a747c748c9663deeb2"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/README.md",
+    "blob": "f7120ab223d2a829fc5add2bba5906ab2cb005bc",
+    "mode": "100644",
+    "size": 1127,
+    "sha256": "b762a9d02e2d834f27cfd9cfdfbef908aaf559871f6f945847d6a2b7f0b0d203"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/after.json",
+    "blob": "edaf9a8cf4201b000aacf61a326fb0bc63aa90d0",
+    "mode": "100644",
+    "size": 256573,
+    "sha256": "621939d5713d172d3754db86316fd005de3b214430997b69fce96454fcfec157"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/before.json",
+    "blob": "2031f0841b3d5d46fb0f91c20d2c239cbbce9240",
+    "mode": "100644",
+    "size": 255498,
+    "sha256": "3df0ade4b2c3b16fe9e0ed34107357fd42bf7da68f5483eddfeb04e6214553ea"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/capture-reader.log",
+    "blob": "d607b63e4f32e56f7675d526d99676893640a210",
+    "mode": "100644",
+    "size": 1873,
+    "sha256": "fb8af4fca1482abe01ea635826535ec5f6fc848d0077c0f96ab446b4e54c8a97"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/driver.log",
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/entrypoints.log",
+    "blob": "de31a114c7d7ae24545ab328cff2bc64e480d816",
+    "mode": "100644",
+    "size": 1983,
+    "sha256": "b1cb27921f3e74eb432546e0c264fab09ab0f47c5027c8cffcbfd18a6517b1af"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/integration-peer.json",
+    "blob": "87584acc726b76f10df1401ecccc0cb3f2ef1714",
+    "mode": "100644",
+    "size": 39355,
+    "sha256": "1dda768e0e18b247aafe825ef59f1306642d13f8abd60f9639064fc7d372d87a"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/public-probe.log",
+    "blob": "5669db944cf579eeed5a85ad0cd46b4d5a5a886c",
+    "mode": "100644",
+    "size": 1943,
+    "sha256": "7c3215cacd1f88a508c522ac9fcc2082170a0f9a7092b7346e6a4703584459a8"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/readers.log",
+    "blob": "ffdb82b5182e4c7e6e52895c0a320ad9d67533a5",
+    "mode": "100644",
+    "size": 79015,
+    "sha256": "59a1d0ae5fa740566934041f89dfbf48f331f9ac8b5265e6e45726c543fb4ddb"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/receipt.json",
+    "blob": "2d2099cb839243aa2971c6ff15c9ec79b7eb9e89",
+    "mode": "100644",
+    "size": 4045,
+    "sha256": "698b09d1ff48b174dfab49080087664ea5063e4a287200a753394aef3eb108a9"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/retained-renderer.log",
+    "blob": "8513d2e185c35c6cf8bdd8c59bbd63b6cc48c3e1",
+    "mode": "100644",
+    "size": 2619,
+    "sha256": "fa45b1800af37a0d29b1490014cd363dc122f878ca597db80806da0cb4587b1d"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/run.py",
+    "blob": "8bb1f7b404bbe8f9044ba0640f9c809a5b02806b",
+    "mode": "100644",
+    "size": 3499,
+    "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/step7.sh",
+    "blob": "67489c67eb11ea697b75b53123a45e0f3cb33f94",
+    "mode": "100644",
+    "size": 2894,
+    "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-integrated-preflight/ui.log",
+    "blob": "544f55018c2db073108d7f82eda2e8485adb00f5",
+    "mode": "100644",
+    "size": 105779,
+    "sha256": "94033e335ffddc0bc5236bf923964d0602a70eb990632c5586d70d0505dadccc"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-notebook-no-badge/README.md",
+    "blob": "28958a95bd6a5e30a198e609e3188b262374ffb6",
+    "mode": "100644",
+    "size": 736,
+    "sha256": "88ec1cdfa8ba5d8fe52d0258943a13ffbf110d1968af7752956a9461856f321d"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-notebook-no-badge/notebook-core-tests.log",
+    "blob": "1834b559cf4daf831e828bd4ec1f8fcd0d1fdcbc",
+    "mode": "100644",
+    "size": 7830,
+    "sha256": "c8c46913b544703c7509dd51f82cb727261b371f88a65d6fecf99390dc525d99"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-notebook-no-badge/receipt.json",
+    "blob": "dcf213f270c96d91220d973f92597942322c813f",
+    "mode": "100644",
+    "size": 2538,
+    "sha256": "c4b489768bf965ecfe1aa1ca14b33f90e24da0f54de5b7c4443274495d004219"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-notebook-no-badge/root-peer.json",
+    "blob": "69addbbec290d0a7a2e0d25a84901f52eb8f7485",
+    "mode": "100644",
+    "size": 2857,
+    "sha256": "5bc145e9fce542d59bd2eb86fbd950e58ea3c84b82d75f3c1cfd36ed1690e934"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-notebook-no-badge/test-command.json",
+    "blob": "47903dd56db5196714142c40a9baad63fe4a6ebe",
+    "mode": "100644",
+    "size": 435,
+    "sha256": "9c6cadbd361fb1932cdca33805df4fb7c8a6966fe4d1322607786db5c10affc5"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/README.md",
+    "blob": "75cda90241fef3a8069b781a8396ee910747b9b9",
+    "mode": "100644",
+    "size": 2397,
+    "sha256": "6dd63b8bb71cd6141829e1696e1d99a3a165a19b38fda7480c832ac789be9489"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-node.log",
+    "blob": "ec2d46f82e5d1976b03f5e39481efcb8d97d3027",
+    "mode": "100644",
+    "size": 15692,
+    "sha256": "3a268543f07f8e329ad6a9dbd3c2eae26e83b29dd9b7b3e4f6e6b50b865b654b"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-source4-owner-failure.log",
+    "blob": "8ce7724b2b341383986b7988c5d592740fbe4e0b",
+    "mode": "100644",
+    "size": 5152,
+    "sha256": "383ffc2957c7cc72db67ee12073143123e68fc5d3943d2fe24092d4d9df50082"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after-temperatures.log",
+    "blob": "ca7f0aee1e04db4d7c16c4462778516c5cf2536e",
+    "mode": "100644",
+    "size": 2356,
+    "sha256": "2dab6b08c3f3f869c28f45aa54d92544f78e2eb9cc0af4042f8767b889a1e369"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/after.json",
+    "blob": "e5cb765c2274e8d0e0b0f652dde78360d445cf22",
+    "mode": "100644",
+    "size": 2126,
+    "sha256": "49ee1fba13919621e6c7221acd93fbc45bef1f5ec1c96ed5196942e72001454f"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/before-node.log",
+    "blob": "56a92a5c18357ec2505c967baf4e04927d73158b",
+    "mode": "100644",
+    "size": 13975,
+    "sha256": "b59cb1dfdd3c2be660ff6dc010eabbb45002e83fb7935738c4c3adac86a03758"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/before.json",
+    "blob": "a2b67852f0de7ef5c81d283e9a923babe909f65c",
+    "mode": "100644",
+    "size": 252045,
+    "sha256": "87d7eb0c24c52f7ddf9753fcad266e685d91209e0b300c4cf51d673e491d13fb"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final-owners.log",
+    "blob": "4f32cf52b66159923db185cf02faa134a2cfaad2",
+    "mode": "100644",
+    "size": 4014,
+    "sha256": "ff3bb7ebf4aca45d7ba7f1ed114bde4c4742612df90dd8dd3b26e72d022e37d5"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final-package.log",
+    "blob": "e2cac8e3414c86896778824eac60d92ebb7d35f7",
+    "mode": "100644",
+    "size": 345,
+    "sha256": "7d842ac52ef9e9a9681764213b87854704c9d4cdca59455817fd48f76a643a77"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/final.json",
+    "blob": "ffacd2869590fbf2789e7a4a37314c4833405e2f",
+    "mode": "100644",
+    "size": 2594,
+    "sha256": "98eb511050529180faca6dc61c9d844adf65947d30324965a17178648fc6d930"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/receipt.json",
+    "blob": "82c024e7450f9d1801f2f63e33e656e4df1e1ad9",
+    "mode": "100644",
+    "size": 7666,
+    "sha256": "ec3832dd510eefb4a445e103f19934ce36b17a64033f4bdfa05a48bcc52649f9"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-owner-temperatures-port/root-peer.json",
+    "blob": "cf52ea7077545ca1f0f91cb769c5aeec04cc25ef",
+    "mode": "100644",
+    "size": 10001,
+    "sha256": "e6bc1046b1e24daaff183f18d2b7007e3cf296aa3c730b036027f50969f3f11d"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/README.md",
+    "blob": "f5e903935f08e4f1a1ec0227f23b7e5489b6472f",
+    "mode": "100644",
+    "size": 1811,
+    "sha256": "336d1baa7d4dfbc0923e6505666d2912678ce0d7360b90939173a9a61c4b877e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/check.py",
+    "blob": "90e5801fe7a1f466d651bc73927855656f3fb26d",
+    "mode": "100644",
+    "size": 5821,
+    "sha256": "0ea3ea77d7dc26281bfe392053a452c06c92dafe1cfc4f7ffdb6ef566348a3e9"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/checks.json",
+    "blob": "e8634b8693e9e1068595abab3df307b2def360b8",
+    "mode": "100644",
+    "size": 3387,
+    "sha256": "f1073d6abf2ad9566f27a0a4e18e65e232bab97c1c991eb106348ceffba37a84"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/focused-final.log",
+    "blob": "2d6c0768397c02ced0d39187a6ab72f24826ec0b",
+    "mode": "100644",
+    "size": 1828,
+    "sha256": "d79565c933c8baad4eb4c7c92ac987d28a72a1815c24fd0dc1866d6526a3afc8"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-flat-assertion.cjs",
+    "blob": "e65a0df435cb64f36f1d2d78aaba593f0c4c259e",
+    "mode": "100644",
+    "size": 12587,
+    "sha256": "02c77a2e3fb89f9cd667935c7ac5cb986c4a8b893fb422dc4321e5120e5c770c"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-flat-assertion.log",
+    "blob": "bc2eb1041befe544e79d6d9f51d87a42de9bd8ba",
+    "mode": "100644",
+    "size": 666,
+    "sha256": "0225b76eff34138889e12719a3b58873f93a3fedd2b3b7076622cf10bc5237cb"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-selected-readiness.cjs",
+    "blob": "eed15354b05b3dbbc37beff36f06703c18cfaa19",
+    "mode": "100644",
+    "size": 11998,
+    "sha256": "7e2e39e473a2efb92892b61b3c298fc8a070f8ec63fce890505c295a21a40cee"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-637-selected-readiness.log",
+    "blob": "5e81904a4208ce0ac459ab5edc274b93266b9575",
+    "mode": "100644",
+    "size": 211,
+    "sha256": "f4ceb1c503b72f094b0b9c44b71e772eafa6c7728927e5836d2f767ba8fc1bf7"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-color-readback.cjs",
+    "blob": "c33aa516dbcd97d4b7eaf59f37d5a661e088d448",
+    "mode": "100644",
+    "size": 13095,
+    "sha256": "2ed4d4ed988c2c80f80545892a6b52a40de6b94ff8407bb2e65667c18e6e53d5"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-color-readback.log",
+    "blob": "e9df454fb6762cba97e25ca2e627e27678087749",
+    "mode": "100644",
+    "size": 251,
+    "sha256": "b8ae7ccece7008bc0cc304267b85e578c75cd6184e25af67e2a025bb1af2ffae"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-642-reader.log",
+    "blob": "b930af1df08086b53de8fe47d5348e5c97754a34",
+    "mode": "100644",
+    "size": 856,
+    "sha256": "a9983d19e0e4533ed3d942bba6a15996da089f0d5d7644caf9605e1f2f19ec13"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/original-manifest.json",
+    "blob": "44bafdb07ba43cddd4d8b0d8bb5357fa2422a15b",
+    "mode": "100644",
+    "size": 2363,
+    "sha256": "8bc1de0db631e4acc7df31c156cde9a4fa95329b3e4adcaa1320da6a571c9379"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/owner-inventory-review.json",
+    "blob": "5bff9c0fae14e316595643c1954e72d912734f64",
+    "mode": "100644",
+    "size": 15654,
+    "sha256": "4b8fc30d5d811fa035c433e95b520680b896e6ac4827f148dd0c63e06306bc93"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/portable-producer-observations.json",
+    "blob": "8eabfce15d5022645ab8ab0c221092c52e3ac9af",
+    "mode": "100644",
+    "size": 167880,
+    "sha256": "e7cd7e18f02e7e3af2b718df124098544341fe21d76bb242ac8c6b84272b2dc6"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/receipt.json",
+    "blob": "f8ed38785a2a1dc3e24fc0cdd234c81f9042d930",
+    "mode": "100644",
+    "size": 6419,
+    "sha256": "015405cac367d23cf27cbeebbdad7f979185647a3574dac019c793883ed8f71e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/retained-runtime-contracts-tap.log",
+    "blob": "b97a431fb39704556c07fb0bc51625cd10c7e404",
+    "mode": "100644",
+    "size": 3754,
+    "sha256": "5dd28e2f8415e73afd3b53d1ff4b67ddbd5a82d0e722351b668b61fa5e1d9d6e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/retained-runtime-contracts.log",
+    "blob": "8227e1df00da4fcc96757ee19db44f314857e5cd",
+    "mode": "100644",
+    "size": 1706,
+    "sha256": "b3d4df9c507b1e67bacd9e19e58d7f84292c3fe37978023db6af63fa595bca91"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained-temperatures/root-peer.json",
+    "blob": "81371f96400eda243b9b749d4d499607b40beba2",
+    "mode": "100644",
+    "size": 7396,
+    "sha256": "c29660eb9aa4c188e4fdefb94f52ac66e20d8aa8116d385fbe9acd0cc60b177e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/README.md",
+    "blob": "520658953c1634ab9203b8df1a8236da515cd632",
+    "mode": "100644",
+    "size": 2300,
+    "sha256": "3714a51c41402d16e576645a599e350e70cc526d2a40e7f42d56caeb174d1ee5"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-historical-readers.log",
+    "blob": "a2b7995be84bfb9928be244b4d45b7672bc97c8d",
+    "mode": "100644",
+    "size": 2991,
+    "sha256": "116c6791a2eeeddbad1072543c3f1676e770beb38a89958bd208a7eeb3829f26"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-node-original.log",
+    "blob": "ff6609436776f3816a4e68a28b58016d390c2882",
+    "mode": "100644",
+    "size": 4284,
+    "sha256": "32dc868373730827cdb76ef0b55919c04516c1015c7f095da22a59e7f9b79ae9"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/before-node-resolved.log",
+    "blob": "bc9c3c5c3b90b93904be1c4f15afdb5eb389b92c",
+    "mode": "100644",
+    "size": 3969,
+    "sha256": "5eb767c7a8565e9eb419b5f59467b996a98f73b369dedaa23baef44a0d100eee"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/changed-js-syntax.log",
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/changed-python-syntax.log",
+    "blob": "5488fa0fffb760a9a10a9397bd6c52a32910d55d",
+    "mode": "100644",
+    "size": 33,
+    "sha256": "a6f2ccdbac450310282fe57fb617977a15313da1160ae89524dc00d56271b7c0"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/controls.json",
+    "blob": "5d5a89e3bf8d97a39abb9a1477d99a2de1c8cf2b",
+    "mode": "100644",
+    "size": 4371,
+    "sha256": "3f5e8bb1ab3fad5fc45da94339c653eec132aac9f310f51c73dda6f505af5ea8"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/exact-old-producer-negative.log",
+    "blob": "da1594c079754e9709112356effb0a48563e4860",
+    "mode": "100644",
+    "size": 525,
+    "sha256": "7e303ca971d21feec9cddbf6f029a02b72fc313f1243161047047d758d6d7350"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/exact-old-reader-negative.log",
+    "blob": "5b8921138cc182cd704d1c9418ff13d315d905ec",
+    "mode": "100644",
+    "size": 607,
+    "sha256": "4ecc3d406b359a62ba197c587ac85cdd24b38895afb153bd7af42b7b8da48833"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-final.log",
+    "blob": "8dbd21db5082bdfe6fc9f363700681d99f4fbf97",
+    "mode": "100644",
+    "size": 1832,
+    "sha256": "963d615171dc5ede94be3ffb3858697bb7a60f6e4733f2e47b0397c7698b20ae"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-first-unit-host-failure.log",
+    "blob": "8a1d6e2efb4e585edf5d96b89f0253d9f8f67d61",
+    "mode": "100644",
+    "size": 38812,
+    "sha256": "5482d994acfce41386181ff22c72d5f74c35d3ab9c4e1035fa04dce8297484c6"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/focused-second.log",
+    "blob": "5de451b12870a2038f1fe367b49a1882cb6d50b3",
+    "mode": "100644",
+    "size": 1832,
+    "sha256": "fe782b31f707fcebcf424db8ebb4b2ece1bc2b7081a85bf2d2165e9aa8649853"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/receipt.json",
+    "blob": "2900cdc88e52bb11a0b894bdec0c77f2fc0cf021",
+    "mode": "100644",
+    "size": 7537,
+    "sha256": "dc336b9e009f93da81da8b1f7219710ddc7c219570dd15acaee8da6387f7c602"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-retained638-temperatures/root-peer.json",
+    "blob": "b3a75642329f8c06cd555f4fd190914c60186ace",
+    "mode": "100644",
+    "size": 8019,
+    "sha256": "28845cd2c4bfc6409cb0a263326bbfce977a652c0182e0c48e8d2ec9c0a6d896"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/README.md",
+    "blob": "defd6ed788e37894795e58c0f0b141c210dfcb1a",
+    "mode": "100644",
+    "size": 6963,
+    "sha256": "57b727455b7e9189126affbadf1699de14c9f34aae09471f23947b91a0ca138b"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/actual-source-bindings.json",
+    "blob": "756b7194977265d11c2e214fa1cad1843a3f344f",
+    "mode": "100644",
+    "size": 1539,
+    "sha256": "7f3be6dece87cdce494262324bd00a05c69f31eee3ccca147165747761a833a9"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/after-node-final.json",
+    "blob": "e8d437633c45700a8fb43d77b8c198ba288d16ff",
+    "mode": "100644",
+    "size": 559,
+    "sha256": "b2e920b452e137b7e74e5588f7cca1339e3713130afe1d886625bdd17924855a"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/after-node-final.tap",
+    "blob": "1b9da81eedf1c30e473703bf23779ed133ce393e",
+    "mode": "100644",
+    "size": 2836,
+    "sha256": "e769a714f43f1ff33e8988d4248eea070b6f2eee9f8f9041c569646672242a20"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/after-node.json",
+    "blob": "ff776a4b784a0ac37ad2edf1201bbae840f3bb1b",
+    "mode": "100644",
+    "size": 381,
+    "sha256": "49d3bd5b78452c777a204fcacbeffbe0eb7b314de4b8299960bc2cba2f686010"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/after-node.tap",
+    "blob": "113cb789ec8ee61e1d19286ea5205fd46ad46b22",
+    "mode": "100644",
+    "size": 4964,
+    "sha256": "f845467e24e8a6ade52292d1f3639ce3463d1bc6c53e66021bd282f62404e983"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/after-reader.json",
+    "blob": "2721ba5e672d3fc7893316407487ff646f6f84fa",
+    "mode": "100644",
+    "size": 439,
+    "sha256": "b5bf178030e1b80354d6a75bbeab42f8da9396a0600d92bf4ead8522a1beea04"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/after-reader.log",
+    "blob": "5fb1e3aa9c0495fc22c7734d0d93914e42a706bd",
+    "mode": "100644",
+    "size": 2672,
+    "sha256": "9ae30cebb9ecb87ca3d9e49268ac57153bc7cb525757c7651dd49ca3107829e0"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/github-artifacts.json",
+    "blob": "f939806845565b86f807948a6ba265a0088600c4",
+    "mode": "100644",
+    "size": 2526,
+    "sha256": "ec98ae6ff24d3c37dcf7033b9f101f6278c893f25f1cbc7a0f8b4107640a6983"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/github-jobs.json",
+    "blob": "8c8e8543318ed709783ebd26295561f0942d81bc",
+    "mode": "100644",
+    "size": 11040,
+    "sha256": "69f36ff33b9a69200b6dc41a30aca90ae73e5b2bc476ee1b57abc2bc982bfe8b"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/github-run.json",
+    "blob": "5dff6936f733855e62b712e6c7be2b44e3dcf3c4",
+    "mode": "100644",
+    "size": 12948,
+    "sha256": "11579d7f0412501e4524679d5e7729e0f2ad602b407b9e1c9fd5df54a8bd30d3"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/github-source-commit.json",
+    "blob": "63c7baf380e63bc79ec2c43c642006b0cb03be45",
+    "mode": "100644",
+    "size": 2435,
+    "sha256": "1d09f02d6181d572d64e92ed2b1ae1865a97c5b4c5ce991e8c18c7806c272b69"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/independent-peer.json",
+    "blob": "5a9d4f3e7db96cfd200d8aba4c217dcb9188714d",
+    "mode": "100644",
+    "size": 10088,
+    "sha256": "6074953199a89adc062451597a3b3ee063c4c1705e675a465ac6bd067eb57f7f"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/mouse-631-workspace641-write-geometry.json",
+    "blob": "62982e80bbd210880afc5972259cc2450b379e83",
+    "mode": "100644",
+    "size": 1874,
+    "sha256": "ecc1b703cf0160cfb369938db4cd28389541080d6786d2bdf6a305373a17d144"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-http-write.json",
+    "blob": "80fce3a59cb115843a6ff7876ef5e81edf8767df",
+    "mode": "100644",
+    "size": 20210,
+    "sha256": "a28ffc7ce2b5db7bd209bb077ff1d625b0fbd79cc5d8133859191eea15f3bdba"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace-write.log",
+    "blob": "a1e4b4a48ac1d15d6c6c69ffa5cccbc0e0dcbd1b",
+    "mode": "100644",
+    "size": 5146,
+    "sha256": "8ff509180a73c3af7759fdb6820d588b3cce4709205eb0e039bb741757d723b2"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace.json",
+    "blob": "b463fd7a49c2bb1a07d6c231c47d6313f38574a3",
+    "mode": "100644",
+    "size": 56971,
+    "sha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/native-artifact-proof.json",
+    "blob": "ae32645a3d70fc1e8cec5c6c7858ae16819df6e3",
+    "mode": "100644",
+    "size": 86415,
+    "sha256": "9e39ac1a21a1888a2eedde360ce0a28dd3e0e64aadbb65718e9c4503732146d2"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/native-summary.json",
+    "blob": "8d37a508918e2103e47882e035b21426111b0778",
+    "mode": "100644",
+    "size": 319782,
+    "sha256": "024923109f178d2e038f7c1690d4cb80ee26283ac488ee2dbbf164dfa712392c"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-complete.tap",
+    "blob": "4e6eafdb57be29bc65fbcbb47f25d4c19b1de247",
+    "mode": "100644",
+    "size": 1576,
+    "sha256": "c09c79d6f87372b72fc501f39e49d289e1a09ae2140944600bb79ba9774d1295"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-final.json",
+    "blob": "3484d889320d0c86a8853e4060ea2f5a8429c767",
+    "mode": "100644",
+    "size": 861,
+    "sha256": "6b30b968c334f19387ac959fef91be765549ec1cbe77e7eb6cfc6c92487ac0ce"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-final.tap",
+    "blob": "8a14c88e06e227469ad927dbb4d0a649069b57c1",
+    "mode": "100644",
+    "size": 1576,
+    "sha256": "58a685083d9302cbf41667ece42483719541675d5d2614d87bbcf32eef905036"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/original-negative.json",
+    "blob": "413130fbf2c62add12acce5b4de61bbeb722740d",
+    "mode": "100644",
+    "size": 768,
+    "sha256": "9d92ac097a1ce5bd993b7e9855f33dcc8af29c43d3e4528d256b1e5e71984f22"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/original-negative.tap",
+    "blob": "f08dd68e5d668a19c84790365108d0923b10addf",
+    "mode": "100644",
+    "size": 1495,
+    "sha256": "ff4bc8d648962840167a4a251efd41e8325c0b71bb773457a1fe5aaabdede088"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/receipt.json",
+    "blob": "d871346d8048a28c78ac2ee67a627f5859432b2d",
+    "mode": "100644",
+    "size": 10871,
+    "sha256": "7e811e7fde972a6bf8d443d53285dcc3c3a412e7d9e2718e55f5eca412ae288f"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/retained-verification.json",
+    "blob": "d983f8cd4ffbefc85e226888f0b317a14657d57f",
+    "mode": "100644",
+    "size": 7228,
+    "sha256": "6611b1849b2aa3e58d239e29a840c4d5f77215a461be6799d9f3ad7afbfabf79"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/runtime.json",
+    "blob": "e820e186ca385dcfc5bbefaed085f06c6add8f4e",
+    "mode": "100644",
+    "size": 766,
+    "sha256": "a537c3ac46ce425a1eeac04fc8492c9259ffd3936876e26b2bd35a69226f8d69"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/scope.json",
+    "blob": "8cc191c6076f1c32a6c29d69ecb3f29c1523522f",
+    "mode": "100644",
+    "size": 1618,
+    "sha256": "9cd68ec9fb2285b268c6cf53273545b433a4c97e49c02aefc07ec741cb5ba90d"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-source5-641/windows-primary.log",
+    "blob": "e4a486c8d22f4c443bb299fcb823346685d589a4",
+    "mode": "100644",
+    "size": 110802,
+    "sha256": "9af0f1e0a566576dbcddde1a85eb5c00ef4c3db88234d53e52bc9dbefbea7e5f"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/README.md",
+    "blob": "20cbe4844376959411db3e5a4f3fa0c985b9dec7",
+    "mode": "100644",
+    "size": 5354,
+    "sha256": "0bd7d170c48ae65b5705a60e6b1221a2b5bddaa5e12287e72ffcd9d8b6f9ee4a"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/assemble_manifest.py",
+    "blob": "6bdad599d1b920d9952e57b52e21737d93c534fa",
+    "mode": "100644",
+    "size": 11110,
+    "sha256": "2729c416d94d0653543b872b4a4ff342ebf34ff87710b1011a4b9c4a7aaa6c74"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/candidate.patch",
+    "blob": "7847d3f5e7f934960a57a2abad525638a713e895",
+    "mode": "100644",
+    "size": 111106,
+    "sha256": "e03bb14e791b1f36fdc2061221113e9d662484e80153fa08aee1c2daaef156bb"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port-tracked.patch",
+    "blob": "5ccb6a8549c24a89f789aaf44b7c7fe3eeba617d",
+    "mode": "100644",
+    "size": 47319,
+    "sha256": "eea20de3b928e7af2cac2db3e309c9c605923ee1e7033b4554b0377552c776d0"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/core-port.json",
+    "blob": "c615e473d747e3b58a7f38a541b6826c3e819c8a",
+    "mode": "100644",
+    "size": 3747,
+    "sha256": "9f72f070a275fd785de6025e99b1e698206cf89303a10712d41b1168d30f948e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-candidate.patch",
+    "blob": "a63ec5d61243367da832b66f7dfebfb6d113a3e6",
+    "mode": "100644",
+    "size": 115544,
+    "sha256": "6975f4e4d17fcfab7a9cabbe7971b1887dc5f1e6524a7c876ec102befc0f61b4"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/final-manifest.json",
+    "blob": "17b3cd7c14f986a56de66fc7a7dd3e00f9186181",
+    "mode": "100644",
+    "size": 23962,
+    "sha256": "c1d7c0fc67fc21af40fd6730853772b7d3c1915cb8ef0189f60b5d80e6ce9493"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/independent-peer.json",
+    "blob": "e5f60dd2d605f454fb1e8d572b3ed88bdcee3264",
+    "mode": "100644",
+    "size": 30678,
+    "sha256": "e348fc8a731aed69b5be6bec674f394cf3f41286c764e221a75672cf00da42c1"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/manifest.json",
+    "blob": "c3ca29df638badec79d034ed569537c30a47ae61",
+    "mode": "100644",
+    "size": 21229,
+    "sha256": "29768b2ea5cb1aa02d16c64f1d538a993f0de493803bf91d82f39349eabe9ff1"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/opening.json",
+    "blob": "69885d01e4168d9691cbc17419d2d43c1fcd1845",
+    "mode": "100644",
+    "size": 547,
+    "sha256": "7621aec93ef6d2cad1914e8ec66f3ff4dff7977ee2e8c507cf48805ce00540c3"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/originals-index.json",
+    "blob": "653667c14b205fd8867a5f6956ad58cb7cccb820",
+    "mode": "100644",
+    "size": 9765,
+    "sha256": "471f689d1b643eebb2e7dfc4b6fe3c9a7b8e8c1311cb913fb4fce6767902ebf0"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-adoption.json",
+    "blob": "6b9c7d82a7489dfc825fc320b1113e8bc6fe914e",
+    "mode": "100644",
+    "size": 768,
+    "sha256": "c31db896db490f937009a0a9fd048432a42ac0f3b0f851bd818c3c543ee588f6"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/owner-3713-workflow.patch",
+    "blob": "e47f8a996b6bfedb0bccede65e0885f04fe081ad",
+    "mode": "100644",
+    "size": 841,
+    "sha256": "9ece84cb56d50bcb52ac185ee2b17219339db6d59ad1bf8c2d6208e503c9c525"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/port_core.py",
+    "blob": "9af6772900c05b4578c33bebd95655f1a62f0a8a",
+    "mode": "100644",
+    "size": 5424,
+    "sha256": "de57d0937154360fb5563bdd9dd7a6010876d61a15cc4bea9ace699bb3bbcc6e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/preservation-notes.json",
+    "blob": "1953405620ce1a166308ee9cd4db5458beb81a26",
+    "mode": "100644",
+    "size": 945,
+    "sha256": "790e2838ab537d997058e4f9c48405079deeb853bd1f81b93a2a4835fe7bf56e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-counterexample.py",
+    "blob": "093e99a9a6217f4dd71f962cecb4516498028b7f",
+    "mode": "100644",
+    "size": 3476,
+    "sha256": "b62dbf0f2cd40cfd370f66c2c9db7d8b0e763b99765dcf90fbb4aef4cec43379"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate-recovery.py",
+    "blob": "ef29acfe809e6a988c1cd93fbdea67c995c73b46",
+    "mode": "100644",
+    "size": 3335,
+    "sha256": "4c12398df31f6fa2e389f41e136ae92c62c3527e54393892f604c634209d4a07"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validate.py",
+    "blob": "69eb41b3972bcc6ba620fb5e53485fbc349a5f45",
+    "mode": "100644",
+    "size": 3652,
+    "sha256": "c3212411b90f1e7f6e759878e165da18d98810dc69c125eb393e92214ce8ed99"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/execution.json",
+    "blob": "2cd4d5678d8dbe22ef599b86f4495026ea8c3a15",
+    "mode": "100644",
+    "size": 3184,
+    "sha256": "e718673f300efddfe654cd1d4a3583c1a4e15d95a234a1e73104a5805cb8705e"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-after.json",
+    "blob": "d158dc490421b234fc7099af7853021d43c3fd23",
+    "mode": "100644",
+    "size": 358621,
+    "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/inputs-before.json",
+    "blob": "d158dc490421b234fc7099af7853021d43c3fd23",
+    "mode": "100644",
+    "size": 358621,
+    "sha256": "153bde1ce6cb571120dc8a21cfe79eb5a70f22fec82c825b7bafdc77f86cf6c8"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stderr.log",
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/node-stdout.log",
+    "blob": "70e7f2a6cabb52096942acea99b1b9f336e431e7",
+    "mode": "100644",
+    "size": 15462,
+    "sha256": "3a4d286f4e5b9b0e705d681883dd577f3660dd7e7e03c6d9d6d73d5b6076d9e6"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stderr.log",
+    "blob": "abfbc8c7c3d0c90683c517dc8213e7a08a50adb9",
+    "mode": "100644",
+    "size": 2319,
+    "sha256": "70e86c9098a8a89460678f735a0bfcc06338dbb8af3648f55df9ce67e567068f"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/python-stdout.log",
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/source-reconstruction.json",
+    "blob": "36140e81061622a3a077cf809f646c5972f28bdc",
+    "mode": "100644",
+    "size": 380,
+    "sha256": "43ef8aecf1c35a607bca4d67b7bf279dc3deeceb61b09a3fcb489088676673db"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt1/window-capture-tested-source.cjs",
+    "blob": "76a22a08885926514f29b810ed6fd6a30a9c496e",
+    "mode": "100644",
+    "size": 49463,
+    "sha256": "0e4713e960cadb93945a91f72765a980a470a40b9c620ccca1c68cff2ffb1e0c"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/execution.json",
+    "blob": "b2916efedea774fa4fd057f0cf2cb72ae0440560",
+    "mode": "100644",
+    "size": 1220,
+    "sha256": "9587904e637f59d85f95b38bd4da3214ca4aab4c8081828f57a032152fdb7ac3"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-after.json",
+    "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29",
+    "mode": "100644",
+    "size": 358621,
+    "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/inputs-before.json",
+    "blob": "9efd70117c4b2cce6d124dad35b01c6cbb54eb29",
+    "mode": "100644",
+    "size": 358621,
+    "sha256": "f0a3c6c0bccef957a1ac11ac4ac7af0dcd848f144f647f4dd40200ffcbe63288"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stderr.log",
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt2/node-window-capture-stdout.log",
+    "blob": "90920f02ab26908086c76ddf423563dee8d7210d",
+    "mode": "100644",
+    "size": 1969,
+    "sha256": "53b168bb76aadac34dbbdfac53ae4a2afa89f44e3f8e067a8a5ed30130d17d94"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/execution.json",
+    "blob": "c87e6e1cd796af220957828d1a58cf4d5855a3fa",
+    "mode": "100644",
+    "size": 1407,
+    "sha256": "87bca57ed3736fd590fab45e451f3e4a29583f9b94c7bdab38f42af0aa6271e3"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-after.json",
+    "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46",
+    "mode": "100644",
+    "size": 358622,
+    "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/inputs-before.json",
+    "blob": "b1199dcef6cfce30a76b4122440bcbb4c8596a46",
+    "mode": "100644",
+    "size": 358622,
+    "sha256": "1db12249c730bad58488e1afa5c8d4eea97544e71c355593ee9b64d54ea6e2cb"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stderr.log",
+    "blob": "0e24f558e3ac6f96dbd78851355367d933df0d19",
+    "mode": "100644",
+    "size": 328,
+    "sha256": "193dba6caec91405df06d57fcc2502fed4795aec155a97f7b35e66bb1b585c36"
+  },
+  {
+    "path": "docs/desktop/evidence/mouse665-windows-theme-tones-port/validation-attempt3/python-old-restart-counterexample-stdout.log",
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "mode": "100644",
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "tools/mouse-notebook-ui-check.cjs",
+    "blob": "9eb4f93bd07e900df44c0d0f0bb05599e66fcb15",
+    "mode": "100644",
+    "size": 33016,
+    "sha256": "5eb2f5f56500ee5e4cf6da64e62953d52ba46f1c57b632e7ad020a0fc1bd23a5"
+  },
+  {
+    "path": "tools/mouse665-windows-native.py",
+    "blob": "3cc82ee7743e088b914471ccddc93fd4e8c84db7",
+    "mode": "100644",
+    "size": 28628,
+    "sha256": "650c1700eb3970243630aa7ad91624e45306682c48e36febc8e1a89e3a998131"
+  },
+  {
+    "path": "tools/mouse665-windows-owner-evidence.py",
+    "blob": "13a98111d890f5e7c7a9068993301e298382b57c",
+    "mode": "100644",
+    "size": 47779,
+    "sha256": "a0223a76a19129f98a3e52af20d1287a5340c79552927d053455397a57ef7083"
+  },
+  {
+    "path": "tools/mouse665-windows-owner-native.py",
+    "blob": "fc45a261eb52cd530607c92368a8c9b34d22ab8a",
+    "mode": "100644",
+    "size": 23648,
+    "sha256": "1ebe9545dd325b02e8c3fd36583bc4a3905fdf3681bbe4da4f9ec854a9195d60"
+  },
+  {
+    "path": "tools/mouse665-windows-retained-637-appearance-evidence.py",
+    "blob": "e53ea4ef2946d7bcfdd33981d4fcdf31f43837bb",
+    "mode": "100644",
+    "size": 21085,
+    "sha256": "de87f6a1b4114c9cfcd92487783961a721deb37fc986707e7434131ca07faf12"
+  },
+  {
+    "path": "tools/mouse665-windows-retained-638-acceptance.py",
+    "blob": "10ffcb54c142b558b3a0aa9a658f365853b8d879",
+    "mode": "100644",
+    "size": 50635,
+    "sha256": "79302a26952e45e2d5ec32dcf5955aba7c723d635c53007232b4a7f7aee38a11"
+  },
+  {
+    "path": "tools/mouse665-windows-retained-642-controls-acceptance.py",
+    "blob": "c0fb43311d5fd4c692a850fdda2b0acd3b095314",
+    "mode": "100644",
+    "size": 34094,
+    "sha256": "9a7e154253fad4bd4a81c73d7576ca460cb0344bad67934e8353a216a10200dc"
+  },
+  {
+    "path": "tools/mouse665-windows-retained-643-polish-acceptance.py",
+    "blob": "60a082c02f380c500aee704547bd4c94a2e46a1c",
+    "mode": "100644",
+    "size": 50405,
+    "sha256": "006d8649696b76eed38f60f93d26071b5d51b7e4ce3269d4972ed3bd34e8cc9e"
+  },
+  {
+    "path": "tools/mouse665-windows-theme-temperatures-evidence.py",
+    "blob": "9b0f3789c8356f02abb934e321bd862f4f6c350d",
+    "mode": "100644",
+    "size": 26421,
+    "sha256": "ea2235ab6168929b268722564ce09adeb40996019757faf38a76dbfef72999a2"
+  },
+  {
+    "path": "tools/test_mouse665_windows_owner_evidence.py",
+    "blob": "86fb61643a0f5b9ba0f7b26bc81073b1f404b90b",
+    "mode": "100644",
+    "size": 25131,
+    "sha256": "fe9a27bf457b7c8e012b7a138dd88c3c4ca65b48a1f8558bd7bd5b4434df8f1d"
+  },
+  {
+    "path": "tools/test_mouse665_windows_owner_foundation.py",
+    "blob": "0043e32851e836e67178df245f9c9235c9ef4ea5",
+    "mode": "100644",
+    "size": 18317,
+    "sha256": "1493ca88540d9fcb76e8e21b68e6d2be0929de0789670f4a39720a8e37f2a34d"
+  },
+  {
+    "path": "tools/test_mouse665_windows_polish_restart.py",
+    "blob": "5f5280bca35df5934fdd20214a77c6a9248bec31",
+    "mode": "100644",
+    "size": 10025,
+    "sha256": "14abe17578e81147b8c4ab37c8bb46c095ac606b7aa6edcd6bf1c1de8e2f0a65"
+  },
+  {
+    "path": "tools/test_mouse665_windows_retained638_temperatures.py",
+    "blob": "83a133c0ab6290c3fd696705df6365d61b1c459f",
+    "mode": "100644",
+    "size": 18210,
+    "sha256": "802611f3ea5f99f9af0ee4969a60fd49ff343b6a8ebb184b2dfcb9dd258c814e"
+  },
+  {
+    "path": "tools/test_mouse665_windows_retained_temperatures.py",
+    "blob": "f14cea5ba31f531500fd36a10e394a20d3e0639d",
+    "mode": "100644",
+    "size": 24867,
+    "sha256": "7152755881e612c071d458558ec6cff07a6102361b699f930d5035bf6d37d885"
+  },
+  {
+    "path": "tools/test_mouse665_windows_theme_temperatures.py",
+    "blob": "040997a9f67d8f1d7a52ddf2319e95a24ac834aa",
+    "mode": "100644",
+    "size": 22833,
+    "sha256": "d115035d1ebea0f10f8470e46c4664c7802ae3949061e178282ad709234ee99c"
+  }
+]

@@ -1,0 +1,346 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "scope": "Closing local integration content and original portable preflight only; no installed-native or publication acceptance",
+  "snapshot": {
+    "source": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "testedSource": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "testedTree": "b23576870b4b9d824534128cb350a72f8a93759a",
+    "priorReviewedSource": "b929f95a2a4c89d9f0353030323ba166752271c1",
+    "actualSource5Base": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "trackedWorktreeUnchanged": true
+  },
+  "delta": {
+    "641ApprovedCommit": "117802c2fb17e7245fce6c1989dbd3106bd16a2a",
+    "641Code": {
+      "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs": {
+        "bytes": 39574,
+        "sha256": "829ca4d4f7f79b88b85e8f61ab42a9884ad532fd332eff24587d5588b36a2031",
+        "gitObject": "fa4852be9cf6f8aeafce1317c1b5f29c018cbebd",
+        "approvedCommit": "117802c2fb17e7245fce6c1989dbd3106bd16a2a"
+      },
+      "desktop/mouse-665-windows-room-capacity.test.cjs": {
+        "bytes": 17065,
+        "sha256": "3793526099316d7eaf160dbca77f4da06087d60b954797abed5e9df5bf807ed8",
+        "gitObject": "f3bbb432123da4eb34561a25b7dee7f22aa13e0c",
+        "approvedCommit": "117802c2fb17e7245fce6c1989dbd3106bd16a2a"
+      }
+    },
+    "sinceTestedSource": "43 added evidence files only:14 preflight +29 retained641; no source changes",
+    "preflightEvidenceCommit": "f8c8327f750cfa7af72db0cb74b5a5e37c1a5fca",
+    "641OriginalsCommit": "7eef1d31ffc1450f10a0a360885c54233e7fa50c",
+    "641EvidenceFiles": {
+      "docs/desktop/evidence/mouse665-windows-source5-641/README.md": {
+        "bytes": 6963,
+        "sha256": "57b727455b7e9189126affbadf1699de14c9f34aae09471f23947b91a0ca138b",
+        "gitObject": "defd6ed788e37894795e58c0f0b141c210dfcb1a"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/actual-source-bindings.json": {
+        "bytes": 1539,
+        "sha256": "7f3be6dece87cdce494262324bd00a05c69f31eee3ccca147165747761a833a9",
+        "gitObject": "756b7194977265d11c2e214fa1cad1843a3f344f"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node-final.json": {
+        "bytes": 559,
+        "sha256": "b2e920b452e137b7e74e5588f7cca1339e3713130afe1d886625bdd17924855a",
+        "gitObject": "e8d437633c45700a8fb43d77b8c198ba288d16ff"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node-final.tap": {
+        "bytes": 2836,
+        "sha256": "e769a714f43f1ff33e8988d4248eea070b6f2eee9f8f9041c569646672242a20",
+        "gitObject": "1b9da81eedf1c30e473703bf23779ed133ce393e"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node.json": {
+        "bytes": 381,
+        "sha256": "49d3bd5b78452c777a204fcacbeffbe0eb7b314de4b8299960bc2cba2f686010",
+        "gitObject": "ff776a4b784a0ac37ad2edf1201bbae840f3bb1b"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-node.tap": {
+        "bytes": 4964,
+        "sha256": "f845467e24e8a6ade52292d1f3639ce3463d1bc6c53e66021bd282f62404e983",
+        "gitObject": "113cb789ec8ee61e1d19286ea5205fd46ad46b22"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-reader.json": {
+        "bytes": 439,
+        "sha256": "b5bf178030e1b80354d6a75bbeab42f8da9396a0600d92bf4ead8522a1beea04",
+        "gitObject": "2721ba5e672d3fc7893316407487ff646f6f84fa"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/after-reader.log": {
+        "bytes": 2672,
+        "sha256": "9ae30cebb9ecb87ca3d9e49268ac57153bc7cb525757c7651dd49ca3107829e0",
+        "gitObject": "5fb1e3aa9c0495fc22c7734d0d93914e42a706bd"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-artifacts.json": {
+        "bytes": 2526,
+        "sha256": "ec98ae6ff24d3c37dcf7033b9f101f6278c893f25f1cbc7a0f8b4107640a6983",
+        "gitObject": "f939806845565b86f807948a6ba265a0088600c4"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-jobs.json": {
+        "bytes": 11040,
+        "sha256": "69f36ff33b9a69200b6dc41a30aca90ae73e5b2bc476ee1b57abc2bc982bfe8b",
+        "gitObject": "8c8e8543318ed709783ebd26295561f0942d81bc"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-run.json": {
+        "bytes": 12948,
+        "sha256": "11579d7f0412501e4524679d5e7729e0f2ad602b407b9e1c9fd5df54a8bd30d3",
+        "gitObject": "5dff6936f733855e62b712e6c7be2b44e3dcf3c4"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/github-source-commit.json": {
+        "bytes": 2435,
+        "sha256": "1d09f02d6181d572d64e92ed2b1ae1865a97c5b4c5ce991e8c18c7806c272b69",
+        "gitObject": "63c7baf380e63bc79ec2c43c642006b0cb03be45"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/independent-peer.json": {
+        "bytes": 10088,
+        "sha256": "6074953199a89adc062451597a3b3ee063c4c1705e675a465ac6bd067eb57f7f",
+        "gitObject": "5a9d4f3e7db96cfd200d8aba4c217dcb9188714d"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-631-workspace641-write-geometry.json": {
+        "bytes": 1874,
+        "sha256": "ecc1b703cf0160cfb369938db4cd28389541080d6786d2bdf6a305373a17d144",
+        "gitObject": "62982e80bbd210880afc5972259cc2450b379e83"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-http-write.json": {
+        "bytes": 20210,
+        "sha256": "a28ffc7ce2b5db7bd209bb077ff1d625b0fbd79cc5d8133859191eea15f3bdba",
+        "gitObject": "80fce3a59cb115843a6ff7876ef5e81edf8767df"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace-write.log": {
+        "bytes": 5146,
+        "sha256": "8ff509180a73c3af7759fdb6820d588b3cce4709205eb0e039bb741757d723b2",
+        "gitObject": "a1e4b4a48ac1d15d6c6c69ffa5cccbc0e0dcbd1b"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace.json": {
+        "bytes": 56971,
+        "sha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6",
+        "gitObject": "b463fd7a49c2bb1a07d6c231c47d6313f38574a3"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/native-artifact-proof.json": {
+        "bytes": 86415,
+        "sha256": "9e39ac1a21a1888a2eedde360ce0a28dd3e0e64aadbb65718e9c4503732146d2",
+        "gitObject": "ae32645a3d70fc1e8cec5c6c7858ae16819df6e3"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/native-summary.json": {
+        "bytes": 319782,
+        "sha256": "024923109f178d2e038f7c1690d4cb80ee26283ac488ee2dbbf164dfa712392c",
+        "gitObject": "8d37a508918e2103e47882e035b21426111b0778"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-complete.tap": {
+        "bytes": 1576,
+        "sha256": "c09c79d6f87372b72fc501f39e49d289e1a09ae2140944600bb79ba9774d1295",
+        "gitObject": "4e6eafdb57be29bc65fbcbb47f25d4c19b1de247"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-final.json": {
+        "bytes": 861,
+        "sha256": "6b30b968c334f19387ac959fef91be765549ec1cbe77e7eb6cfc6c92487ac0ce",
+        "gitObject": "3484d889320d0c86a8853e4060ea2f5a8429c767"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative-final.tap": {
+        "bytes": 1576,
+        "sha256": "58a685083d9302cbf41667ece42483719541675d5d2614d87bbcf32eef905036",
+        "gitObject": "8a14c88e06e227469ad927dbb4d0a649069b57c1"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative.json": {
+        "bytes": 768,
+        "sha256": "9d92ac097a1ce5bd993b7e9855f33dcc8af29c43d3e4528d256b1e5e71984f22",
+        "gitObject": "413130fbf2c62add12acce5b4de61bbeb722740d"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/original-negative.tap": {
+        "bytes": 1495,
+        "sha256": "ff4bc8d648962840167a4a251efd41e8325c0b71bb773457a1fe5aaabdede088",
+        "gitObject": "f08dd68e5d668a19c84790365108d0923b10addf"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/receipt.json": {
+        "bytes": 10871,
+        "sha256": "7e811e7fde972a6bf8d443d53285dcc3c3a412e7d9e2718e55f5eca412ae288f",
+        "gitObject": "d871346d8048a28c78ac2ee67a627f5859432b2d"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/retained-verification.json": {
+        "bytes": 7228,
+        "sha256": "6611b1849b2aa3e58d239e29a840c4d5f77215a461be6799d9f3ad7afbfabf79",
+        "gitObject": "d983f8cd4ffbefc85e226888f0b317a14657d57f"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/runtime.json": {
+        "bytes": 766,
+        "sha256": "a537c3ac46ce425a1eeac04fc8492c9259ffd3936876e26b2bd35a69226f8d69",
+        "gitObject": "e820e186ca385dcfc5bbefaed085f06c6add8f4e"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/scope.json": {
+        "bytes": 1618,
+        "sha256": "9cd68ec9fb2285b268c6cf53273545b433a4c97e49c02aefc07ec741cb5ba90d",
+        "gitObject": "8cc191c6076f1c32a6c29d69ecb3f29c1523522f"
+      },
+      "docs/desktop/evidence/mouse665-windows-source5-641/windows-primary.log": {
+        "bytes": 110802,
+        "sha256": "9af0f1e0a566576dbcddde1a85eb5c00ef4c3db88234d53e52bc9dbefbea7e5f",
+        "gitObject": "e4a486c8d22f4c443bb299fcb823346685d589a4"
+      }
+    }
+  },
+  "fingerprints": {
+    "count": 2196,
+    "totalSourceBytes": 58701899,
+    "canonicalMapSha256": "687451b3c362ebe5ed30c8e20d197b40e88d49e9fce9b3a04d9da7fc0e61bf3d",
+    "freshCurrentEqualsRecordedBeforeAfter": true,
+    "everyHashEqualsImmutableTestedGitBlob": true,
+    "workflow": {
+      "bytes": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8"
+    },
+    "exactSixCommandScript": {
+      "bytes": 2894,
+      "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548"
+    },
+    "driverNote": "run.py recomputes fingerprints after execution and compares them; after.json retains the original map plus the comparison result. This review independently re-read every current file and tested Git blob."
+  },
+  "originalPreflight": {
+    "receipt": {
+      "bytes": 4045,
+      "sha256": "698b09d1ff48b174dfab49080087664ea5063e4a287200a753394aef3eb108a9"
+    },
+    "files": {
+      "run.py": {
+        "bytes": 3499,
+        "sha256": "310f3baff401a9fbf9531255b49077eaccfa6aaee5a7222bb4321c6db439bc38",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/run.py",
+        "committedGitObject": "8bb1f7b404bbe8f9044ba0640f9c809a5b02806b"
+      },
+      "step7.sh": {
+        "bytes": 2894,
+        "sha256": "6b6b252644c3d8e0446a60c6e369be6a9fffc94eb11418de9d15b264b686d548",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/step7.sh",
+        "committedGitObject": "67489c67eb11ea697b75b53123a45e0f3cb33f94"
+      },
+      "before.json": {
+        "bytes": 255498,
+        "sha256": "3df0ade4b2c3b16fe9e0ed34107357fd42bf7da68f5483eddfeb04e6214553ea",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/before.json",
+        "committedGitObject": "2031f0841b3d5d46fb0f91c20d2c239cbbce9240"
+      },
+      "after.json": {
+        "bytes": 256573,
+        "sha256": "621939d5713d172d3754db86316fd005de3b214430997b69fce96454fcfec157",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/after.json",
+        "committedGitObject": "edaf9a8cf4201b000aacf61a326fb0bc63aa90d0"
+      },
+      "driver.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/driver.log",
+        "committedGitObject": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "capture-reader.log": {
+        "bytes": 1873,
+        "sha256": "fb8af4fca1482abe01ea635826535ec5f6fc848d0077c0f96ab446b4e54c8a97",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/mouse65-windows-unit-logs/capture-reader.log",
+        "committedGitObject": "d607b63e4f32e56f7675d526d99676893640a210"
+      },
+      "entrypoints.log": {
+        "bytes": 1983,
+        "sha256": "b1cb27921f3e74eb432546e0c264fab09ab0f47c5027c8cffcbfd18a6517b1af",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/mouse65-windows-unit-logs/entrypoints.log",
+        "committedGitObject": "de31a114c7d7ae24545ab328cff2bc64e480d816"
+      },
+      "public-probe.log": {
+        "bytes": 1943,
+        "sha256": "7c3215cacd1f88a508c522ac9fcc2082170a0f9a7092b7346e6a4703584459a8",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/mouse65-windows-unit-logs/public-probe.log",
+        "committedGitObject": "5669db944cf579eeed5a85ad0cd46b4d5a5a886c"
+      },
+      "readers.log": {
+        "bytes": 79015,
+        "sha256": "59a1d0ae5fa740566934041f89dfbf48f331f9ac8b5265e6e45726c543fb4ddb",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/mouse65-windows-unit-logs/readers.log",
+        "committedGitObject": "ffdb82b5182e4c7e6e52895c0a320ad9d67533a5"
+      },
+      "retained-renderer.log": {
+        "bytes": 2619,
+        "sha256": "fa45b1800af37a0d29b1490014cd363dc122f878ca597db80806da0cb4587b1d",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/mouse65-windows-unit-logs/retained-renderer.log",
+        "committedGitObject": "8513d2e185c35c6cf8bdd8c59bbd63b6cc48c3e1"
+      },
+      "ui.log": {
+        "bytes": 105779,
+        "sha256": "94033e335ffddc0bc5236bf923964d0602a70eb990632c5586d70d0505dadccc",
+        "original": "/mouse65-artifacts/windows65-integrated-preflight/mouse65-windows-unit-logs/ui.log",
+        "committedGitObject": "544f55018c2db073108d7f82eda2e8485adb00f5"
+      },
+      "integration-peer.json": {
+        "bytes": 39355,
+        "sha256": "1dda768e0e18b247aafe825ef59f1306642d13f8abd60f9639064fc7d372d87a",
+        "original": "/mouse65-artifacts/windows65-integration-review/receipt.json",
+        "committedGitObject": "87584acc726b76f10df1401ecccc0cb3f2ef1714"
+      }
+    },
+    "exitCode": 0,
+    "elapsedSeconds": 120.713,
+    "node": {
+      "tests": 951,
+      "pass": 948,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 3,
+      "todo": 0
+    },
+    "nodeSkipLines": [
+      "\ufe63 the Windows PowerShell driver parses and its public native ABI compiles (0.281954ms) # SKIP",
+      "\ufe63 actual Windows addon refuses malformed and foreign HWNDs before installing any hook (0.145739ms) # SKIP",
+      "\ufe63 actual Windows addon rejects malformed or foreign owner handles before showing a sampler (0.164187ms) # SKIP"
+    ],
+    "python": {
+      "readers.log": 343,
+      "retained-renderer.log": 12,
+      "capture-reader.log": 10,
+      "entrypoints.log": 9,
+      "public-probe.log": 11
+    },
+    "pythonTotal": 385,
+    "passedTotal": 1333,
+    "exactWorkflowCommands": [
+      "node --test mouse-613.test.cjs mouse-665-hints-compositor.test.cjs mouse-665-native-capture-priority.test.cjs mouse-665-windows-capture-input.test.cjs mouse-665-windows-native-menu-capture.test.cjs mouse-665-windows-workspace-restore-smoke.test.cjs mouse-windows-capture-priority.test.cjs mouse-665-workspace-restore.test.cjs mouse-665-capture-preservation.test.cjs mouse-665-windows-capture-preservation.test.cjs mouse-665-room-capacity.test.cjs mouse-665-windows-room-capacity.test.cjs mouse-global-capture.test.cjs mouse-input-correction.test.cjs mouse-638-start-paint.test.cjs mouse-665-start-icons.test.cjs mouse-641-appearance.test.cjs mouse-665-theme-tones.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-662-archive-edit.test.cjs mouse-664-appearance-ui.test.cjs mouse-context-menu.test.cjs mouse-document-drop.test.cjs mouse-document-images.test.cjs mouse-extensions-ui.test.cjs mouse-input-language.test.cjs mouse-notification-tray.test.cjs mouse-overlay-metadata.test.cjs mouse-page-theme.test.cjs mouse-private.test.cjs mouse-room-tabs.test.cjs mouse-web-store-manager.test.cjs mouse-room-surface.test.cjs mouse-chrome-material.test.cjs mouse-windows-chrome-material.test.cjs mouse-color-picker.test.cjs mouse-664-capture.test.cjs mouse-645-windows-preload.test.cjs mouse-library-icons.test.cjs mouse-main-window.test.cjs mouse-windows-runtime.test.cjs mouse-settings-overlay.test.cjs mouse-settings-ui.test.cjs mouse-desktops.test.cjs mouse-windows-color-picker.test.cjs mouse-665-windows-connections.test.cjs mouse-665-windows-documents.test.cjs mouse-664-windows-input.test.cjs mouse-665-windows-window-capture.test.cjs mouse665-windows-build.test.cjs mouse-665-windows-owner.test.cjs mouse-665-windows-theme-temperatures-smoke.test.cjs mouse-665-windows-account-acceptance.test.cjs mouse-665-windows-account-smoke.test.cjs mouse-html-fullscreen.test.cjs mouse-gesture.test.cjs mouse-workspace-gestures.test.cjs mouse-burrow.test.cjs mouse-desktop-slide.test.cjs mouse-password-device-save.test.cjs > \"$RUNNER_TEMP/mouse65-windows-unit-logs/ui.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse665_windows*.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/readers.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse662_renderer_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/retained-renderer.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse664_capture_evidence.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/capture-reader.log\" 2>&1",
+      "python -B -m unittest discover -s ../tools -p 'test_mouse664_native_entrypoints.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/entrypoints.log\" 2>&1",
+      "python -B -m unittest discover -s ../infra/mouse-services -p 'test_public_probe65.py' -v > \"$RUNNER_TEMP/mouse65-windows-unit-logs/public-probe.log\" 2>&1"
+    ],
+    "environment": {
+      "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "node": "v24.22.3",
+      "python": "3.12.16",
+      "CI": null,
+      "deps": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+      "localDependencyLink": "/mouse65-artifacts/windows65-integration/desktop/node_modules",
+      "actualWindows": false,
+      "nativeExecuted": false,
+      "ciExecuted": false
+    }
+  },
+  "preservation": {
+    "previousPeerExactOriginal": {
+      "bytes": 39355,
+      "sha256": "1dda768e0e18b247aafe825ef59f1306642d13f8abd60f9639064fc7d372d87a"
+    },
+    "all29Source5_641EvidenceBlobsExactAuthor": true,
+    "all28_641ReceiptFileHashesVerified": true,
+    "untrackedDependencyLink": {
+      "path": "/mouse65-artifacts/windows65-integration/desktop/node_modules",
+      "target": "/workspace/scratch/14a9143b77c0/OSMINOG/desktop/node_modules",
+      "excludedFromSourceInventory": true
+    }
+  },
+  "actions": {
+    "testsRun": false,
+    "nativeRun": false,
+    "buildRun": false,
+    "downloads": false,
+    "integrationMutations": false,
+    "refsChanged": false
+  },
+  "pending": [
+    "Final accepted Mac source must be a genuine ancestor of final Windows source",
+    "Actual Windows source renderer and both installed native jobs",
+    "Independent source/fresh/public review and Mac-first publication"
+  ]
+}

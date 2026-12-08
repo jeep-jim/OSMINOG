@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "verdict": "SCOPED_APPROVE",
+  "scope": "Exact inactive transport bytes/tree and named inactive branch admission; no remote snapshot/ref or final source acceptance",
+  "repository": "jeep-jim/OSMINOG",
+  "base": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "localCandidate": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "baseTree": "93ca87e6ec28c772e55e79336684417f67037a76",
+  "candidateTree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+  "compactManifest": {
+    "size": 4518,
+    "sha256": "7b40d88cc925e0aff3268419c9805cb65493d745654661bb5a96cdf04491f767"
+  },
+  "plan": {
+    "size": 34410,
+    "sha256": "a2a25aaeaa036eebb932d43605debf0e130bc303eb2324b6fdb9e6c39a527948"
+  },
+  "packetFilesVerified": 440,
+  "counts": {
+    "changed": 167,
+    "added": 139,
+    "modified": 28,
+    "deleted": 0,
+    "modeChanges": 0,
+    "baseLeaves": 3465,
+    "candidateLeaves": 3604,
+    "unchangedBaseLeaves": 3437,
+    "codeFiles": 38,
+    "codeBytes": 1051034,
+    "docsFiles": 129,
+    "docsBytes": 4737368,
+    "changedBytes": 5788402,
+    "uniqueChangedBlobs": 159,
+    "uniqueChangedBlobBytes": 4712538,
+    "blobsAlreadyInBaseTree": 2,
+    "encodings": {
+      "utf-8": 167
+    },
+    "transportChunks": 356,
+    "maxTransportChunkBytes": 20459,
+    "transportChunkByteLimit": 20480,
+    "sourceFingerprintLeaves": 2196
+  },
+  "transportVerification": {
+    "uniqueBlobs": 159,
+    "chunks": 356,
+    "allChunksExactOffsetsAndHashes": true,
+    "allWholeBytesEqualGit": true,
+    "allGitBlobIDsRecomputed": true,
+    "all167PathsCoveredExactlyOnce": true,
+    "allMetadataChunksReassembled": true,
+    "maxChunkBytes": 20459,
+    "limit": 20480,
+    "utf8NormalizationPerformed": false,
+    "blobDetails": {
+      "path": "blobs.json",
+      "size": 56356,
+      "sha256": "2147ead6491988e049a2e0826ed1d11d4ef89753f4d5001d356e618b13244485"
+    }
+  },
+  "treeVerification": {
+    "baseSubtrees": 319,
+    "candidateSubtrees": 329,
+    "allSubtreesIndependentlySerializedAndMatchGit": true,
+    "overlayMatchesCandidate": true,
+    "all3437UnchangedLeavesRetained": true,
+    "deletedPaths": 0,
+    "modeChanges": 0
+  },
+  "inactiveSnapshot": {
+    "branch": "mouse/prepare65-windows-parity-source6-b360f4ec",
+    "nameProvidedSeparatelyByRoot": true,
+    "soleParent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+    "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "remoteCommitId": null,
+    "requiresRootFreshAbsenceRead": true,
+    "requiresFullRemoteBlobTreeAndParentReadback": true
+  },
+  "windowsWorkflowAdmission": [
+    {
+      "path": ".github/workflows/light-storage.yml",
+      "size": 4138,
+      "sha256": "fd575af826290ffd9fdbb0df4065aaa7389c9479c04a1ea6361d26a12d6a4289",
+      "pushBranches": [],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "pull_request",
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-desktop56.yml",
+      "size": 36431,
+      "sha256": "4ba5942ea36514dd2966780b325e9fbcf6555f4c8d58ee8fed0fb356a5a94359",
+      "pushBranches": [
+        "mouse/desktop56"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-flash-macos47.yml",
+      "size": 4945,
+      "sha256": "2e085821125a76bfa196ca39ae55da674d26f22b6f4c29753306f990b26664b6",
+      "pushBranches": [
+        "mouse/macos-47"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-flash.yml",
+      "size": 36825,
+      "sha256": "a45923651dd75c8d3dff4c60ddd0766a640685b05de6c3b94500e95a29b10f29",
+      "pushBranches": [
+        "mouse/flash-direct-transfer",
+        "mouse/645-flash-identity",
+        "mouse/645-windows-parity",
+        "mouse/646-account-flash-polish",
+        "mouse/646-native-input-observation-fix"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-macos.yml",
+      "size": 33258,
+      "sha256": "5961dea96f6acc19002ea1b248171bd50992f37b3837aebf9cded51fe27ff2f5",
+      "pushBranches": [
+        "mouse/macos-47"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "pull_request",
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-website.yml",
+      "size": 8496,
+      "sha256": "ccd70fd6fd3206bef8f258fbd198f12903092de0f4ddadb10e87726326e0efff",
+      "pushBranches": [
+        "main"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "pull_request",
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui64.yml",
+      "size": 15376,
+      "sha256": "2591265e0028a32c9d0d1f6a72071b3e27df2433ce180d1777328527da73fa74",
+      "pushBranches": [
+        "mouse/windows-parity64"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-windows-ui65.yml",
+      "size": 16919,
+      "sha256": "ed4c7a78fe77f4f574e19a8858e8947ac06b98c54e390129a06c61e826f7b8d8",
+      "pushBranches": [
+        "mouse/windows65-session-continuity"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-windows-update-helper.yml",
+      "size": 10596,
+      "sha256": "fc0cf5fab8522248cfb66d364627599e25e3a0cce9c1a3efd6d8cc5ee630ebaf",
+      "pushBranches": [],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "pull_request",
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-windows.yml",
+      "size": 13904,
+      "sha256": "e79c30d6310b7f4e81403a161a99d60d90fcec543054223e39c2b51bbe652eb5",
+      "pushBranches": [],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "pull_request",
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/mouse-windows64-native-probe.yml",
+      "size": 2894,
+      "sha256": "64307ef3b3b3f46aeb712613caaeff72ad6c17bb0a27056d68f53f0377269dba",
+      "pushBranches": [
+        "mouse/windows64-native-probe"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "path": ".github/workflows/windows-preview.yml",
+      "size": 5633,
+      "sha256": "ba2503656c23af0f4aef6b8a5054cd4eeebdf10fce01a4d633632da1731ca1eb",
+      "pushBranches": [
+        "desktop/windows-foundation",
+        "codex/local-browser-20261013",
+        "codex/browser-workspace-030",
+        "codex/trader-os-foundation"
+      ],
+      "inactivePushAdmitted": false,
+      "otherEvents": [
+        "pull_request",
+        "workflow_dispatch"
+      ]
+    }
+  ],
+  "activeSource": {
+    "branch": "mouse/windows65-session-continuity",
+    "ready": false,
+    "refUpdateAllowedByThisReview": false,
+    "canonicalMac17Commit": null,
+    "sharedResolutionPending": true,
+    "genuineMacAncestorAndRegeneratedFinalPlanRequired": true,
+    "macFirstPublicationRequired": true
+  },
+  "priorClosingReview": {
+    "size": 19172,
+    "sha256": "5befff9961652ecc04034524a356ca31657a63f9c4bcdfd07282a73ec6baa487"
+  },
+  "sourceFingerprintCount": 2196,
+  "fingerprintMapEqualsPriorClosingReview": true,
+  "actions": {
+    "testsRun": false,
+    "nativeRun": false,
+    "buildRun": false,
+    "downloads": false,
+    "integrationEdits": false,
+    "remoteWrites": false,
+    "refUpdates": false
+  }
+}

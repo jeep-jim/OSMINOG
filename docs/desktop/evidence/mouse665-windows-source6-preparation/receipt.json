@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-08 10:05:28 UTC",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/prepare65-windows-parity-source6-b360f4ec",
+  "source": "af38806152291dfa60a6f8ed305e5a2260b56749",
+  "localSource": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "parent": "71abc086ce584a3b3da14e8fed21038137f3bc4e",
+  "tree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+  "treeAndContent": {
+    "remoteBaseTree": "93ca87e6ec28c772e55e79336684417f67037a76",
+    "remoteTree": "7e17c1bb18d5433c0821dcca8b017c89a7eedf53",
+    "baseLeaves": 3465,
+    "candidateLeaves": 3604,
+    "unchangedBaseLeaves": 3437,
+    "changedEntries": 167,
+    "allBasePathsRetained": true,
+    "allModesAndBlobsEqual": true,
+    "all167ContentReadbacksVerified": true
+  },
+  "uploadedBlobs": {
+    "uploaded": 153,
+    "verified-main-proof": 4,
+    "base-tree": 2
+  },
+  "originalPacket": {
+    "compactManifest": {
+      "bytes": 4518,
+      "sha256": "7b40d88cc925e0aff3268419c9805cb65493d745654661bb5a96cdf04491f767"
+    },
+    "fullPreparationReceipt": {
+      "bytes": 85867,
+      "sha256": "cfc303b07a2863a378abfecc220d4023a80297b17e83141c55f4e5067aabd710"
+    }
+  },
+  "portable": {
+    "source": "c63ac730638173fda88d4e296021261ecbef55eb",
+    "nodePassed": 948,
+    "nodeSkipped": 3,
+    "pythonPassed": 385,
+    "totalPassed": 1333,
+    "sourceFingerprintCount": 2196,
+    "nativeExecuted": false
+  },
+  "writeHistory": {
+    "initialUpdateRef": "GitHub 422: Reference does not exist; no ref changed",
+    "createBranch": "Explicit create_branch at the same reviewed exact commit, following fresh absence read",
+    "readback": "Exact branch/commit/tree plus full content reads of all167 changed paths",
+    "approvalRejection": false
+  },
+  "scope": "Inactive reviewed preparation only; no source65/native workflow or publisher activated",
+  "currentCanonicalMacAtObservation": "a72dcbd306abd3969b5366917fdba0dd3cb436fd",
+  "reviewedMacPreparation": "bd55c7d0e1eb495805f1d33c6829e9fbf0775598",
+  "finalAcceptedSource": false,
+  "remaining": [
+    "Actual canonical final Mac source as a real ancestor, with reviewed shared delta",
+    "Whole final Windows source renderer and both installed native jobs",
+    "Mac publication first, then Windows source/fresh/publication reviews"
+  ],
+  "files": {
+    "plan.json": {
+      "bytes": 34410,
+      "sha256": "a2a25aaeaa036eebb932d43605debf0e130bc303eb2324b6fdb9e6c39a527948"
+    },
+    "integration-peer.json": {
+      "bytes": 19172,
+      "sha256": "5befff9961652ecc04034524a356ca31657a63f9c4bcdfd07282a73ec6baa487"
+    },
+    "transport-peer.json": {
+      "bytes": 7611,
+      "sha256": "ba154771e707c27d1126073c3d12b24fccdc44dfdb6117e74a0868baa1ae10b0"
+    },
+    "mac-parity-peer.json": {
+      "bytes": 39659,
+      "sha256": "20fb21fa40c81ccd86415591eb237479f941a4488671c3205cb9f71518bfa84e"
+    },
+    "source-commit.json": {
+      "bytes": 1418,
+      "sha256": "819811b028f9f8e0b676955c2a1d95911cf668b31614054c8d5c939ebf063778"
+    },
+    "source-ref.json": {
+      "bytes": 476,
+      "sha256": "9238f00869bc91c797e326f26cce04f1837560362aa830e074159d85774db9ad"
+    },
+    "tree-proof.json": {
+      "bytes": 339,
+      "sha256": "fd570f223c1315d4cc071e4bfdd9213e28d98450331aa067dfef3599101af4e1"
+    },
+    "remote-readbacks.json": {
+      "bytes": 45793,
+      "sha256": "5eb05ee23473a64c03c588976410fff30758cece67c38b0c271b72a75a6c03d9"
+    },
+    "inactive-runs.json": {
+      "bytes": 26,
+      "sha256": "70ec735ad150567865276fca143f06a38cf203f39febb4d4e6454478c381fc1a"
+    },
+    "initial-update-ref-error.json": {
+      "bytes": 391,
+      "sha256": "4af3c704aa6850a08299a7c963c4228cc56cd1bc4d0f8569ef379896abe7c933"
+    }
+  }
+}
