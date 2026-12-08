@@ -1,0 +1,57 @@
+name: Mouse Android63 Gecko reference
+
+on:
+  push:
+    branches: [mouse/android63-gecko-reference]
+    paths:
+      - .github/workflows/mouse-android63-gecko-reference.yml
+      - tools/home63-gecko-reference.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mouse-android63-gecko-reference-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-gecko-reference'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out only the inspector and dependency declarations
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/home63-gecko-reference.py
+            /desktop/home-android/settings.gradle
+            /desktop/home-android/app/build.gradle
+
+      - name: Select Java 17 for static class inspection
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Inspect the exact public original AAR
+        timeout-minutes: 11
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/home63-gecko-reference.py \
+            --source-root "$GITHUB_WORKSPACE" \
+            --output "$RUNNER_TEMP/gecko-original-reference"
+
+      - name: Preserve bounded static reference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-gecko-original-reference-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gecko-original-reference/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6

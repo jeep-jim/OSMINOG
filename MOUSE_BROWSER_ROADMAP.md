@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Gecko source proof](desktop/home-android/verification/2026-12-08-gecko-rgba-source-build.md): `e09ed902`/48012911542/1 потерял runner,0artifacts. Повтор: j2/12GiB RAM и ранние evidence. UI меню/24native/подпись/publish pending.
+[Gecko reference](desktop/home-android/verification/2026-12-08-gecko-original-reference.md) CI готов. c10ddfe9/48028528473: меню native pending. Gecko44fd/48023262899: runner shutdown, AAR нет; release pending.
 
 ## Android62 — опубликован
 
