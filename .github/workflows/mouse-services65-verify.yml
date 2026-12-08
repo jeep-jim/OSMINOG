@@ -1,0 +1,87 @@
+name: Mouse65 — independently verify the installed identity release
+on:
+  push:
+    branches: ['mouse/665-identity-verification']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mouse-645-services
+  cancel-in-progress: false
+jobs:
+  verify-existing-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: osminog-reg
+    env:
+      MOUSE_IDENTITY_SOURCE: 9fdbe348c4dae889f26fcd107c74badefe4d00c4
+      MOUSE_IDENTITY_BUNDLE_SHA256: 9e83b8ff2fd9e5fc0cec019a634b9ab71eb60c456160ef7cc63ad552f536a834
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the local read-only inspector contracts
+        run: python3 -B -m unittest discover -s infra/mouse-services -p 'test_*65*.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47966271535
+          name: mouse65-identity-reviewed-bundle
+          path: ${{ runner.temp }}/exact-identity65
+      - name: Inspect the exact running identity; do not restart services or migrate data
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mouse65_key=$(mktemp); mouse65_hosts=$(mktemp)
+          trap 'rm -f "$mouse65_key" "$mouse65_hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$mouse65_key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$mouse65_key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$mouse65_hosts"
+          mouse65_ssh=(-i "$mouse65_key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$mouse65_hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          mouse65_inspector_sha=$(sha256sum infra/mouse-services/install65-identity.py | cut -d ' ' -f 1)
+          mouse65_remote="/opt/osminog/mouse-identity65-inspect-$GITHUB_SHA.py"
+          ssh "${mouse65_ssh[@]}" osminog@151.248.113.177 "set -e; umask 077; test \"\$(id -un)\" = osminog; test \"\$(id -u)\" -ne 0; test ! -L /opt/osminog; test ! -L '$mouse65_remote'; mouse65_temporary=\$(mktemp '/opt/osminog/.mouse-identity65-inspect-XXXXXXXX'); trap 'rm -f \"\$mouse65_temporary\"' EXIT; cat > \"\$mouse65_temporary\"; printf '%s  %s\\n' '$mouse65_inspector_sha' \"\$mouse65_temporary\" | sha256sum --check --status; chmod 600 \"\$mouse65_temporary\"; mv -T \"\$mouse65_temporary\" '$mouse65_remote'" < infra/mouse-services/install65-identity.py
+          timeout 90 ssh "${mouse65_ssh[@]}" osminog@151.248.113.177 "PYTHONDONTWRITEBYTECODE=1 python3 '$mouse65_remote' --inspect-only --expected-identity-source '$MOUSE_IDENTITY_SOURCE'" | tee "$RUNNER_TEMP/mouse65-identity-exact-inspection.txt"
+      - name: Bind observed running bytes to the original reviewed service bundle
+        shell: python
+        run: |
+          import hashlib,json,os,tarfile
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          bundle=root/'exact-identity65/mouse-services.tar.gz'
+          digest=hashlib.file_digest(bundle.open('rb'),'sha256').hexdigest()
+          assert digest==os.environ['MOUSE_IDENTITY_BUNDLE_SHA256']
+          with tarfile.open(bundle,'r:gz') as archive:
+              raw=archive.extractfile('manifest.json').read()
+          manifest=json.loads(raw)
+          rows=[json.loads(line.split(' ',1)[1]) for line in (root/'mouse65-identity-exact-inspection.txt').read_text().splitlines() if line.startswith('MOUSE_665_IDENTITY_INSPECTION ')]
+          assert len(rows)==1
+          observed=rows[0]
+          assert observed['identitySource']==manifest['source']==os.environ['MOUSE_IDENTITY_SOURCE']
+          assert observed['identityManifestSHA256']==hashlib.sha256(raw).hexdigest()
+          assert observed['identityExecutableSHA256']==manifest['files']['runtime/bin/node']['sha256']
+          assert observed['identityVerifiedFiles']==len(manifest['files'])
+          assert observed['public']['persistentDeviceSessions']==1
+          report={'schema':1,'source':manifest['source'],'bundleSHA256':digest,'manifestSHA256':observed['identityManifestSHA256'],'runningExecutableSHA256':observed['identityExecutableSHA256'],'verifiedFiles':observed['identityVerifiedFiles'],'readOnly':True,'servicesRestarted':0,'accountMutations':0,'passed':True}
+          (root/'mouse65-identity-exact-review.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(report))
+      - name: Verify pinned public capabilities, website and file rendezvous
+        run: python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --require-persistent-device-sessions --output "$RUNNER_TEMP/mouse65-identity-public-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse65-identity-exact-public-verification
+          path: |
+            ${{ runner.temp }}/mouse65-identity-exact-inspection.txt
+            ${{ runner.temp }}/mouse65-identity-exact-review.json
+            ${{ runner.temp }}/mouse65-identity-public-probe.json
+          if-no-files-found: error

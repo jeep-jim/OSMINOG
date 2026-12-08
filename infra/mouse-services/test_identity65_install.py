@@ -1,7 +1,10 @@
 import importlib.util
+import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('mouse_identity65_install', Path(__file__).with_name('install65-identity.py'))
 install = importlib.util.module_from_spec(spec)
@@ -61,6 +64,44 @@ class IdentityOnlyInstallTests(unittest.TestCase):
             linked.symlink_to(unit)
             with self.assertRaises(RuntimeError):
                 install.own_path(linked)
+
+    def test_running_release_requires_exact_process_arguments_and_every_reviewed_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = '1' * 40
+            release = root / 'releases' / source
+            units = root / 'units'
+            units.mkdir()
+            files = {}
+            for name in ['runtime/bin/node', 'services/mouse-identity/main.cjs'] + ['services/mouse-identity/fixture' + str(i) + '.cjs' for i in range(38)]:
+                file = release / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                data = name.encode()
+                install.atomic_private(file, data)
+                files[name] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+            manifest = {'schema': 1, 'source': source, 'features': install.FEATURES, 'files': files}
+            install.atomic_private(release / 'manifest.json', json.dumps(manifest).encode())
+            unit = install.identity_unit(existing(root), release, root)
+            install.atomic_private(units / 'mouse-identity.service', unit.encode())
+            snapshot = {'units': {'mouse-identity': {'MainPID': '123'}}, 'public': {'persistentDeviceSessions': 1}}
+            original_read = Path.read_bytes
+            argv = [str(release / 'runtime/bin/node').encode(), b'--max-old-space-size=96', str(release / 'services/mouse-identity/main.cjs').encode()]
+
+            def read(file):
+                return b'\0'.join(argv) + b'\0' if str(file) == '/proc/123/cmdline' else original_read(file)
+
+            with patch.object(install.os, 'readlink', return_value=str(release / 'runtime/bin/node')), patch.object(Path, 'read_bytes', read):
+                proof = install.verify_running_release(snapshot, source, root, units)
+                self.assertEqual(proof['identityVerifiedFiles'], 40)
+                self.assertEqual(proof['identitySource'], source)
+                self.assertEqual((units / 'mouse-identity.service').read_text(), unit)
+                argv[2] = b'/another/main.cjs'
+                with self.assertRaises(RuntimeError):
+                    install.verify_running_release(snapshot, source, root, units)
+                argv[2] = str(release / 'services/mouse-identity/main.cjs').encode()
+                (release / 'services/mouse-identity/main.cjs').write_bytes(b'changed')
+                with self.assertRaises(RuntimeError):
+                    install.verify_running_release(snapshot, source, root, units)
 
 
 if __name__ == '__main__':
