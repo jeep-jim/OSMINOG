@@ -25,27 +25,42 @@ test('pre-configuration, out-of-order, substituted chunks and excessive payload 
   for(const invalid of [{part:1,parts:2},{parts:44},{sequence:0},{pts:-1},{data:'='},{key:'true'},{extra:true}]) { const receiver=new ScreenFrames();receiver.accept(config());assert.throws(()=>receiver.accept({...chunk('x'),...invalid})); }
   const receiver=new ScreenFrames();receiver.accept(config());receiver.accept(chunk('a',{parts:2}));assert.throws(()=>receiver.accept(chunk('b',{part:1,parts:2,pts:13})));
 });
-async function fixture(t) {
+async function fixture(t, options = {}) {
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-port-lan-')),resources=path.join(root,'resources'),dir=path.join(resources,'port-tools');await fs.mkdir(dir,{recursive:true});
   const unsigned=Buffer.from('Owned APK transport fixture, not installable.');await fs.writeFile(path.join(dir,'companion-unsigned.apk'),unsigned);
-  await fs.writeFile(path.join(dir,'companion-build.json'),JSON.stringify({schema:1,packageName:'black.mouse.port',versionCode:652,versionName:'6.0.52',apk:{file:'companion-unsigned.apk',bytes:unsigned.length,sha256:sha(unsigned)}}));
+  await fs.writeFile(path.join(dir,'companion-build.json'),JSON.stringify({schema:1,packageName:'black.mouse.port',versionCode:653,versionName:'6.0.53',apk:{file:'companion-unsigned.apk',bytes:unsigned.length,sha256:sha(unsigned)}}));
   let allowed=true;const signed=Buffer.concat([unsigned,Buffer.from('owned signer fixture')]);
   // Use owned loopback listeners and a synthetic LAN advertisement. This
   // executes real HTTP/TCP/crypto; it does not claim Wi-Fi or a physical phone.
   const lan=new PortLan({resourcesPath:resources,directory:path.join(root,'identity'),isAllowed:()=>allowed,
     interfaces:()=>({en0:[{address:'192.168.4.2',internal:false}]}),
     listenServer:(server,host)=>{assert.equal(host,'192.168.4.2');return new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>{server.off('error',reject);resolve(server.address().port);});});},
-    async sign(input){await fs.writeFile(input.outputApk,signed);return {signedApk:input.outputApk,bytes:signed.length,sha256:sha(signed),certificateSha256:'a'.repeat(64),unsignedSha256:sha(unsigned)};}});
+    async sign(input){await fs.writeFile(input.outputApk,signed);return {signedApk:input.outputApk,bytes:signed.length,sha256:sha(signed),certificateSha256:'a'.repeat(64),unsignedSha256:sha(unsigned)};},...options});
   t.after(async()=>{lan.dispose();await fs.rm(root,{recursive:true,force:true});});return {lan,root,signed,revoke(){allowed=false;}};
 }
 test('real HTTP install page serves only token/Host-bound exact APK bytes and expires on stop',async t=>{
-  const f=await fixture(t);await f.lan.start();const url=f.lan.state().qrPayload.replace('192.168.4.2','127.0.0.1'),headers={Host:`192.168.4.2:${f.lan.httpPort}`};
-  const page=await request(url,headers);assert.equal(page.status,200);assert.equal(page.headers['referrer-policy'],'no-referrer');assert.match(page.bytes.toString(),/mouse-port:\/\/connect/);
-  const apk=await request(url+'/Port.apk',headers);assert.deepEqual(apk.bytes,f.signed);
+  const f=await fixture(t);await f.lan.start();const url=f.lan.state().qrPayload.replace('192.168.4.2','127.0.0.1').split('#')[0],headers={Host:`192.168.4.2:${f.lan.httpPort}`};
+  const page=await request(url,headers);assert.equal(page.status,200);assert.equal(new URL(f.lan.state().qrPayload).hash,'#port='+f.lan.tcpPort);assert.equal(page.headers['referrer-policy'],'no-referrer');assert.match(page.bytes.toString(),/mouse-port:\/\/connect/);
+  const apk=await request(url+'/Port.apk',headers);assert.deepEqual(apk.bytes,f.signed);assert.equal(apk.headers['content-disposition'],'attachment; filename="Mouse-Home-6.0.53.apk"');
   assert.equal((await request(url.replace(/\/s\/.+$/,'/s/'+'f'.repeat(64)),headers)).status,404);
   assert.equal((await request(url,{Host:'untrusted.example'})).status,404);
   assert.deepEqual(await fs.readdir(path.join(f.root,'identity','install')),[]);
   f.lan.stop();assert.equal(f.lan.state().qrPayload,null);assert.equal(f.lan.token,null);assert.equal(f.lan.apk,null);
+});
+test('integrated Mouse route uses the current signed-app landing and exact package without preparing the old companion',async t=>{
+  const f=await fixture(t,{homeApp:true,sign:()=>{throw Error('The legacy APK signer must not run for integrated Mouse');}});
+  await f.lan.start();const url=f.lan.state().qrPayload.replace('192.168.4.2','127.0.0.1').split('#')[0],headers={Host:`192.168.4.2:${f.lan.httpPort}`};
+  for (const locale of ['ru','en']) {
+    const result=await request(url,{...headers,'Accept-Language':locale}); const page=result.bytes.toString();
+    assert.equal(result.status,200);assert.equal(result.headers['referrer-policy'],'no-referrer');
+    assert.ok(page.includes(`href="https://mouse.black/${locale}/#downloads"`));
+    assert.ok(page.includes('package=black.mouse.home;end'));assert.ok(page.includes('rel="noopener noreferrer"'));
+    assert.equal(page.includes('package=black.mouse.port;end'),false);
+    assert.equal(page.includes('/Port.apk'),false);assert.equal(/Дом Мауса|Mouse Home/.test(page),false);
+  }
+  assert.equal((await request(url+'/Port.apk',headers)).status,404);
+  assert.equal((await request(url,{Host:'untrusted.example'})).status,404);
+  assert.equal(f.lan.apk,null);assert.equal(await fs.stat(path.join(f.root,'identity','install')).then(()=>true,()=>false),false);
 });
 test('wrong QR token cannot claim a session or reach the SAS handshake',async t=>{
   const f=await fixture(t);await f.lan.start();const socket=net.connect({host:'127.0.0.1',port:f.lan.tcpPort});t.after(()=>socket.destroy());

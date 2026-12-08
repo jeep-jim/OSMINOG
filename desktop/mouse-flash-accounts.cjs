@@ -17,10 +17,12 @@ function checkedAvatar(value, expected) {
   try { return avatarHash(value) === expected ? value : null; } catch { return null; }
 }
 class FlashAccounts {
-  constructor({provider, identity, broker, assertLive, isListening = () => true, ownsInvite = () => true}) {
+  constructor({provider, identity, broker, assertLive, isListening = () => true, ownsInvite = () => true, connectionDirectory = null, capabilities = ['files']}) {
     this.provider = provider; this.identity = identity; this.broker = broker; this.assertLive = assertLive;
     this.isListening = isListening; this.ownsInvite = ownsInvite;
+    this.capabilities = capabilities;
     this.choices = new Map(); this.avatars = new Map(); this.seen = new Map(); this.rates = new Map(); this.polling = false;
+    this.connections = connectionDirectory && require('./mouse-flash-requests.cjs').supported(provider) ? new (require('./mouse-flash-requests.cjs').ConnectionRequests)({accounts:this,directory:connectionDirectory}) : null;
   }
   rate(name, milliseconds) {
     const now = Date.now(); if ((this.rates.get(name) || 0) > now) return false;
@@ -62,7 +64,9 @@ class FlashAccounts {
         if (claims.deviceId === this.identity.identity.deviceId) continue;
         const avatar = checkedAvatar(result.account?.avatar, claims.avatarHash);
         const deviceName = typeof item.name === 'string' && item.name.length <= 100 && !/[\x00-\x1f\x7f]/.test(item.name) ? item.name : 'Устройство Mouse';
-        const record = {accountId: id, deviceId: claims.deviceId, name: claims.name, deviceName, avatar, certificate: item.certificate};
+        const capabilities = item.capabilities === undefined ? ['files'] : item.capabilities;
+        need(Array.isArray(capabilities) && capabilities.length <= 2 && capabilities.every(value => ['files','screen'].includes(value)) && new Set(capabilities).size === capabilities.length, 'Invalid device connection capabilities');
+        const record = {accountId: id, deviceId: claims.deviceId, name: claims.name, deviceName, avatar, certificate: item.certificate, capabilities};
         this.choices.set(claims.deviceId, {...record, encryptionKey: claims.encryptionKey, expiresAt: Math.min(Date.now() + 90000, claims.expiresAt)});
         this.cacheAvatar(claims.deviceId, claims.avatarHash, avatar);
         devices.push(record);
@@ -86,7 +90,7 @@ class FlashAccounts {
   }
   async presence() {
     if (!this.isListening() || !this.rate('presence', 30000) || !await this.snapshot()) return {ok: true, listening: false};
-    const result = await this.provider.presence(); this.assertLive(); return result;
+    const result = await this.provider.presence(this.connections ? {capabilities:this.capabilities} : undefined); this.assertLive(); return result;
   }
   async incoming() {
     if (!this.isListening() || this.polling || !this.rate('poll', 3000) || !await this.snapshot()) return {invitations: []};

@@ -40,8 +40,10 @@ function assertHeader(pane){
 }
 const order=state=>L.leaves(state.tree).map(id=>state.slots[id]||'');
 
-module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hit,capture,nativeInput,source,until,js,inputProbe,stage=()=>{},remainingMs=()=>15000}){
+module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hit,capture,nativeInput,source,until,js,inputProbe,stage=()=>{},remainingMs=()=>15000,insertionMode='unplaced-tab',selectTheme=null}){
  const {app,win,browser}=ctx,report={schema:1,source:'Installed native split, chooser, held drag and divider controls',ok:false,headers:[]};
+ const reorderPlaced=insertionMode==='placed-tab-reorder';assert.ok(reorderPlaced||insertionMode==='unplaced-tab');
+ if(reorderPlaced){assert.equal(process.platform,'win32');assert.equal(app.getVersion(),'6.0.64');}
  part.layout=report;
  const mark=(name,detail={})=>{report.stage=name;stage(name,detail);};
  const nativeButton=process.platform==='darwin'?require('./mouse-native-menu.node'):require('./mouse-platform.node');
@@ -92,21 +94,29 @@ module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hi
  async function divider(path,point){return drag('.divider[data-path="'+path+'"]',null,absolute(point),{arrangement:false});}
  const before=await grid(),originDesk=before.desktopId,third=await fixture.open(part.origin+'/page/4/',4);report.fixture={originDesk,third:await fixture.identity(third)};
  // A new blank pane must offer the familiar home and an explicit tab choice.
- await click('.pane[data-pane="p1"] .pane-address input');const splitInput=await click('#footer-left [data-action="split-x"]');let empty;
+ const activationInput=await click('.pane[data-pane="'+(reorderPlaced?'p2':'p1')+'"] .pane-address input'),splitBefore=reorderPlaced?await grid():null;
+ const splitInput=await click('#footer-left [data-action="split-x"]');let empty;
  await until(async()=>{const state=await grid();empty=state.panes.find(p=>!state.slots[p.id]);return empty?.home.visible;},'641 new empty pane is home');
  report.empty={input:splitInput,after:await grid(),paneId:empty.id,home:empty.home,capture:await capture('empty-pane')};
+ if(reorderPlaced){assert.deepEqual(order(splitBefore),records.map(record=>record.id));assert.deepEqual(order(report.empty.after),[...order(splitBefore),'']);Object.assign(report.empty,{before:splitBefore,activationInput});}
  assert.equal(empty.home.search,true);assert.equal(empty.home.favorites,true);assert.ok(empty.home.tabs.some(t=>t.id===third.id&&t.visible));
  const choice=await click('.pane[data-pane="'+empty.id+'"] [data-home-tab="'+third.id+'"]');await until(async()=>(await grid()).slots[empty.id]===third.id,'641 chooser uses existing page');
  report.chooser={input:choice,selectedId:third.id,paneId:empty.id,after:await grid(),identity:await fixture.identity(third)};fixture.assertIdentity(report.fixture.third,report.chooser.identity);
- // Restore the two-pane fixture, then drag an unplaced top tab into the seam.
- await fixture.setLayout(records);const insertedBefore=await grid(),target=insertedBefore.panes.find(p=>p.id==='p2'),to=absolute({x:target.bounds.x+2,y:target.bounds.y+target.bounds.height/2});
+ // Current Windows room tabs show only placed pages. Keep the native split and
+ // chooser result, then move its rightmost live tab into the earlier seam.
+ // Legacy callers retain their existing unplaced-tab insertion fixture.
+ if(!reorderPlaced)await fixture.setLayout(records);
+ const insertedBefore=await grid(),target=insertedBefore.panes.find(p=>p.id==='p2'),to=absolute({x:target.bounds.x+2,y:target.bounds.y+target.bounds.height/2});
+ const insertionPages=[...records,third],identitiesBefore=reorderPlaced?await Promise.all(insertionPages.map(fixture.identity)):null;
+ if(reorderPlaced){assert.deepEqual(order(insertedBefore),insertionPages.map(record=>record.id));assert.deepEqual(insertedBefore.tree,report.chooser.after.tree);assert.deepEqual(insertedBefore.slots,report.chooser.after.slots);}
  let insertionDuring,insertionCapture;
  const insertInput=await drag('.tab-item[data-tab="'+third.id+'"] .tab-title',null,to,{during:async()=>{
   await until(async()=>{insertionDuring=await js('('+dragReadback.toString()+')()');return insertionDuring.affordance.visible&&insertionDuring.affordance.target==='p2'&&insertionDuring.affordance.edge==='left'&&!!insertionDuring.affordance.neighbor;},'641 visible split-gap insertion affordance');
   assert.equal(nativeButton.primaryDown(),true);insertionCapture=await capture('insert-gap-held');
  }});
- await until(async()=>{const value=await grid();return order(value).length===3&&order(value)[1]===third.id;},'641 insertion adds pane between two existing panes');
+ await until(async()=>{const value=await grid();return order(value).length===3&&order(value)[1]===third.id;},reorderPlaced?'641 placed tab moves between two existing panes':'641 insertion adds pane between two existing panes');
  const inserted=await grid();report.insertion={input:insertInput,insertedId:third.id,before:insertedBefore,after:inserted,beforeOrder:order(insertedBefore),afterOrder:order(inserted),affordance:insertionDuring.affordance,whileHeld:insertionDuring,capture:insertionCapture,afterCapture:await capture('inserted-pane')};assert.deepEqual(order(inserted),[records[0].id,third.id,records[1].id]);
+ if(reorderPlaced){const identitiesAfter=await Promise.all(insertionPages.map(fixture.identity));for(let i=0;i<insertionPages.length;i++)fixture.assertIdentity(identitiesBefore[i],identitiesAfter[i]);Object.assign(report.insertion,{mode:insertionMode,identitiesBefore,identitiesAfter});}
  // Start a real HTML drag in empty website content and exchange page placement.
  mark('blank-drag-setup');await fixture.setLayout(records);const blankBefore=await fixture.identity(records[0]),blankGrid=await grid();
  const blankInput=await drag('#blank-drag',records[0],absolute(await panePoint('p2')));let blankAfter;
@@ -141,12 +151,13 @@ module.exports=async function layoutFlow({ctx,fixture,records,part,grid,click,hi
  // Both width and height are reduced with actual dividers, in each theme.
  const tree={axis:'x',ratio:.5,a:{id:'p1'},b:{axis:'y',ratio:.5,a:{id:'p2'},b:{id:'p3'}}},slots={p1:records[0].id,p2:records[1].id,p3:third.id};
  for(const theme of ['light','dark']){
-  if(await js('MouseTest.model.theme')!==theme)await click('#theme-button');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'641 header theme');
+  const themeSelection=selectTheme?await selectTheme(theme):null;
+  if(!selectTheme){if(await js('MouseTest.model.theme')!==theme)await click('#theme-button');await until(()=>js('MouseTest.model.theme==='+JSON.stringify(theme)),'641 header theme');}
   await js(`Object.assign(MouseTest.model,{tree:${JSON.stringify(tree)},slots:${JSON.stringify(slots)},active:'p3',classicTabId:'',aiOpen:false,focusPane:'',focusAI:false});MouseTest.renderTree();MouseTest.applySide();MouseTest.requestLayout();MouseTest.save();`);await fixture.frame();
   const stage=await js('(()=>{const r=document.querySelector("#stage").getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()');
   const tinyInputs=[await divider('',{x:stage.x+stage.width-140,y:stage.y+stage.height/2}),await divider('b',{x:stage.x+stage.width-70,y:stage.y+stage.height-100})];await fixture.frame();
-  let state=await grid(),pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);assert.ok(pane.bounds.width<=150&&pane.bounds.height<=110);report.headers.push({theme,stage:'tiny',inputs:tinyInputs,pane,native:fixture.nativeState(third),capture:await capture('header-tiny-'+theme)});
-  const resizedInputs=[await divider('',{x:stage.x+stage.width-210,y:stage.y+stage.height/2}),await divider('b',{x:stage.x+stage.width-105,y:stage.y+stage.height-140})];await fixture.frame();state=await grid();pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);report.headers.push({theme,stage:'resized',inputs:resizedInputs,pane,native:fixture.nativeState(third),capture:await capture('header-resized-'+theme)});
+  let state=await grid(),pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);assert.ok(pane.bounds.width<=150&&pane.bounds.height<=110);report.headers.push({theme,...(themeSelection?{themeSelection}:{}),stage:'tiny',inputs:tinyInputs,pane,native:fixture.nativeState(third),capture:await capture('header-tiny-'+theme)});
+  const resizedInputs=[await divider('',{x:stage.x+stage.width-210,y:stage.y+stage.height/2}),await divider('b',{x:stage.x+stage.width-105,y:stage.y+stage.height-140})];await fixture.frame();state=await grid();pane=state.panes.find(p=>p.id==='p3');assertHeader(pane);report.headers.push({theme,...(themeSelection?{themeSelection}:{}),stage:'resized',inputs:resizedInputs,pane,native:fixture.nativeState(third),capture:await capture('header-resized-'+theme)});
  }
  await fixture.setLayout(records);report.ok=true;return report;
 };

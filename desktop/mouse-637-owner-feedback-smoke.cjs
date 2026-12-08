@@ -56,7 +56,7 @@ module.exports=async ctx=>{
  try{
   assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));
   assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
-  assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),process.platform==='darwin'?'6.0.47':'6.0.46');assert.equal(app.getName(),['darwin','win32'].includes(process.platform)&&['6.0.46','6.0.47'].includes(app.getVersion())?'Mouse':'Mouse Browser');
+  assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),(['darwin','win32'].includes(process.platform)?'6.0.56':'6.0.46'));assert.equal(app.getName(),['darwin','win32'].includes(process.platform)&&['6.0.46','6.0.47','6.0.56'].includes(app.getVersion())?'Mouse':'Mouse Browser');
   assert.ok([['darwin','arm64'],['win32','x64'],['linux','x64']].some(([platform,arch])=>platform===process.platform&&arch===process.arch));facts.profileIsolated=true;
   nativeInput=ctx.nativeInput||(process.platform==='darwin'?require('./mouse-native-menu.node'):process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-linux-input.cjs').createLinuxInput());
   fixture=await createFixture({...ctx,nativeInput},'owner636',budgetMs);

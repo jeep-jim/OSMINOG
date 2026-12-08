@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-test('Owner-approved Mac647 keeps Windows646 and Linux642 unchanged',()=>{
- assert.equal(require('./mouse-build.cjs').extraMetadata.version,'6.0.47');
- assert.equal(require('./mouse-windows-build.cjs').extraMetadata.version,'6.0.46');
+test('Owner-approved desktop56 updates Mac and Windows while keeping Linux642 unchanged',()=>{
+ assert.equal(require('./mouse-build.cjs').extraMetadata.version,'6.0.56');
+ assert.equal(require('./mouse-windows-build.cjs').extraMetadata.version,'6.0.56');
  assert.equal(require('./mouse-linux-build.cjs').extraMetadata.version,'6.0.42');
  for(const name of ['mouse-windows.yml','mouse-windows-update-helper.yml']){
   const source=fs.readFileSync(path.join(__dirname,'../.github/workflows',name),'utf8');

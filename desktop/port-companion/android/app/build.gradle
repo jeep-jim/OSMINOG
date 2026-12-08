@@ -8,8 +8,8 @@ android {
         applicationId 'black.mouse.port'
         minSdk 26
         targetSdk 35
-        versionCode 652
-        versionName '6.0.52'
+        versionCode 653
+        versionName '6.0.53'
     }
     buildTypes {
         release {
@@ -26,6 +26,10 @@ android {
     }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/flash-assets')
 }
+
+// QR decoding only. Camera access is owned by the visible native scanner;
+// the library has no network, account or background-service integration.
+dependencies { implementation 'com.google.zxing:core:3.5.3' }
 
 def flashSource = file('../../../mouse/flash/transfer.js')
 def generatedAssets = layout.buildDirectory.dir('generated/flash-assets')

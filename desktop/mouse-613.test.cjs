@@ -1,6 +1,36 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {ordered,swapOrder,swapSlots,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
+const {ordered,swapOrder,swapSlots,headerTabs,tabstripFit,moveLibraryControls,tabstripAvailableWidth}=require('./mouse/mouse-613-ui.js');
+test('actual classic-tab transition captures only the still-visible prior page and rejects a stale room/request',async()=>{
+ const vm=require('node:vm'),source=fs.readFileSync(require('node:path').join(__dirname,'mouse/browser.js'),'utf8'),line=source.split('\n').find(line=>line.includes('async function showClassic('));
+ for(const stale of ['', 'room', 'request', 'visible']){
+  let release;const events=[],m={classicTabId:'old',desktopId:'room-a',viewRequest:1},tabs=[{id:'old'},{id:'next'}];
+  const scope={m,tab:id=>tabs.find(tab=>tab.id===id),rememberClassicPreview:()=>{events.push({action:'capture',visible:m.classicTabId});return new Promise(resolve=>release=resolve);},renderTree:()=>events.push({action:'render',visible:m.classicTabId}),applySide(){},restorePane(){},N:{window:async()=>{}}};
+  vm.runInNewContext(line+';globalThis.go=showClassic;',scope);const pending=scope.go('next');assert.equal(m.classicTabId,'old');assert.deepEqual(events,[{action:'capture',visible:'old'}]);
+  if(stale==='room')m.desktopId='room-b';if(stale==='request')m.viewRequest++;if(stale==='visible')m.classicTabId='another';release();
+  assert.equal(await pending,!stale);assert.equal(events.filter(row=>row.action==='render').length,stale?0:1);if(!stale)assert.equal(m.classicTabId,'next');
+ }
+});
+test('single-window headers keep all 13 or 100 live tabs with placed windows first and one gap before outside windows',()=>{
+ const L=require('./mouse/layout.js');
+ for(const count of [13,100]){
+  const tabs=Array.from({length:count},(_,index)=>({id:'tab-'+index,lane:'main',document:'unchanged-'+index})),tree=L.preset(12),leaves=L.leaves(tree),slots=Object.fromEntries(leaves.map((pane,index)=>[pane,tabs[(index*7)%count].id]));
+  const model={tree,slots,desktopId:'room',state:{desktopId:'room'},classicTabId:tabs.at(-1).id},before=structuredClone({model,tabs}),ids=new Set(Object.values(slots));
+  for(const focus of ['classicTabId','focusPane','focusAI']){
+   const m={...model,classicTabId:'',focusPane:'',focusAI:false,[focus]:focus==='focusPane'?leaves[0]:focus==='focusAI'?true:tabs.at(-1).id},header=headerTabs(m,L,tabs,true);
+   assert.equal(header.tabs.length,count);assert.equal(new Set(header.tabs.map(tab=>tab.id)).size,count);assert.ok(header.tabs.includes(tabs.at(-1)));
+   const placed=tabs.filter(tab=>ids.has(tab.id)),outside=tabs.filter(tab=>!ids.has(tab.id));assert.deepEqual(header.tabs,[...placed,...outside]);assert.equal(header.firstOutside,outside[0].id);assert.deepEqual(header.placedIds,placed.map(tab=>tab.id));
+   assert.ok(header.tabs.every(tab=>tabs.includes(tab)),'Header keeps the existing tab objects');
+  }
+  const grid=headerTabs({...model,classicTabId:''},L,tabs,true);assert.equal(grid.tabs.length,12);assert.equal(grid.firstOutside,'');assert.equal(L.leaves(model.tree).length,12);assert.deepEqual({model,tabs},before);
+  assert.equal(headerTabs({...model,desktopId:'other'},L,tabs,true).tabs.length,0,'Old room state cannot leak into a new room header');
+ }
+});
+test('single-window fitting retains real favicon width and scrolls overflow instead of hiding the 100th tab',()=>{
+ const thirteen=tabstripFit(1000,13,{single:true,groupGap:true}),hundred=tabstripFit(1000,100,{single:true,groupGap:true});
+ assert.equal(thirteen.overflow,false);assert.ok(thirteen.tabWidth>55);assert.equal(hundred.width,1000);assert.equal(hundred.minWidth,28);assert.equal(hundred.tabWidth,28);assert.equal(hundred.density,'icons');assert.equal(hundred.overflow,true);
+ assert.equal(tabstripFit(1000,12,{roomGrid:true}).minWidth,0);assert.equal(tabstripFit(1000,12,{roomGrid:true}).gap,1);
+});
 test('saved tab order uses live IDs and appends new tabs without duplication',()=>{const tabs=['a','b','c'].map(id=>({id}));assert.deepEqual(ordered(tabs,['b','missing','b']).map(t=>t.id),['b','a','c']);assert.deepEqual(ordered(tabs,null).map(t=>t.id),['a','b','c']);assert.deepEqual(swapOrder(tabs,[],'a','c'),['c','b','a']);assert.deepEqual(swapOrder(tabs,[],'a','unknown'),['a','b','c']);assert.deepEqual(tabs.map(t=>t.id),['a','b','c']);});
 test('pane drop exchanges occupied or empty slots without altering original layout',()=>{const slots={p1:'a',p2:'b',p3:''};assert.deepEqual(swapSlots(slots,'p1','p2'),{p1:'b',p2:'a',p3:''});assert.deepEqual(swapSlots(slots,'p1','p3'),{p1:'',p2:'b',p3:'a'});assert.deepEqual(slots,{p1:'a',p2:'b',p3:''});});
 test('tab fitting reserves the drag grip, sibling margins and gaps while ignoring overlays and display-none controls',()=>{
@@ -13,9 +43,12 @@ test('tab fitting reserves the drag grip, sibling margins and gaps while ignorin
  grip.style.visibility='hidden';assert.equal(available(),702,'Invisible in-flow chrome still occupies its space');
  grip.style.display='none';assert.equal(available(),740,'Removing the grip frees its outer width and one gap');
  hidden.style.display='block';assert.equal(available(),696,'A newly shown control consumes its width and another gap');
+ const counter=node(30,{marginLeft:'260px',marginRight:'3px'});counter.id='room-tabs-button';toolbar.children.push(counter);
+ assert.equal(available(),659,'The far-right room counter reserves its size but not its automatic spacer');
+ toolbar.clientWidth=1000;counter.style.marginLeft='460px';assert.equal(available(),859,'More toolbar space remains available to grow the strip');
  toolbar.clientWidth=50;assert.equal(available(),0,'Fixed chrome cannot produce a negative tab width');
 });
-test('chrome-only changes preserve capture, wallet, privacy and fixed Dock controls',()=>{const ui=fs.readFileSync('mouse/mouse-613-ui.js','utf8'),css=fs.readFileSync('mouse/mouse-613.css','utf8'),app=fs.readFileSync('mouse/browser.js','utf8');assert.doesNotMatch(ui,/loadURL|\.reload\(|location\s*=|innerHTML\s*=|require\(['"]electron|wallet|clearStorage/);assert.match(ui,/pointercancel/);assert.match(ui,/swapSlots\(m.slots,a,b\)/);assert.match(app,/m\.swapDrag\|\|otherModal\|\|\(!noraHeld&&overlays\.active\(\)\)/);assert.doesNotMatch(app,/Mouse Browser готов/);assert.match(css,/:is\(#ai-panel,#ai-chat-pane\)>\.ai-controls\{height:28px;min-height:28px/);assert.match(css,/\.pane-head\.address-editing/);assert.match(fs.readFileSync('mouse/index.html','utf8'),/mouse\.black/);});
+test('chrome-only changes preserve capture, wallet, privacy and fixed Dock controls',()=>{const ui=fs.readFileSync('mouse/mouse-613-ui.js','utf8'),css=fs.readFileSync('mouse/mouse-613.css','utf8'),app=fs.readFileSync('mouse/browser.js','utf8');assert.doesNotMatch(ui,/loadURL|\.reload\(|location\s*=|innerHTML\s*=|require\(['"]electron|wallet|clearStorage/);assert.match(ui,/pointercancel/);assert.match(ui,/swapSlots\(m.slots,a,b\)/);assert.match(app,/m\.swapDrag\|\|otherModal\|\|\(!noraHeld&&overlays\.blocksPages\(\)\)/);assert.doesNotMatch(app,/Mouse Browser готов/);assert.match(css,/:is\(#ai-panel,#ai-chat-pane\)>\.ai-controls\{height:28px;min-height:28px/);assert.match(css,/\.pane-head\.address-editing/);assert.match(fs.readFileSync('mouse/index.html','utf8'),/mouse\.black/);});
 test('history bookmarks downloads and screenshot move intact into their separate footer group, without duplicates on reload',()=>{const ai={name:'ai'},history={name:'history',onclick:()=>1},bookmarks={name:'bookmarks'},downloads={name:'downloads'},screenshot={name:'screenshot'},nodes={'#ai-toggle':ai,'#history-button':history,'[data-action="bookmarks"]':bookmarks,'#downloads-button':downloads,'#screenshot-button':screenshot};const children=[],right={insertBefore(node,before){const previous=children.indexOf(node);if(previous>=0)children.splice(previous,1);children.splice(before===null?children.length:children.indexOf(before),0,node);}};nodes['#footer-library']=right;const doc={querySelector:s=>nodes[s]||null};const click=history.onclick;moveLibraryControls(doc);moveLibraryControls(doc);assert.deepEqual(children,[history,bookmarks,downloads,screenshot]);assert.equal(history.onclick,click);assert.doesNotThrow(()=>moveLibraryControls({querySelector:()=>null}));});
 test('normalizing existing footer controls keeps Flash after downloads without replacing nodes or click handlers',()=>{
  const selectors=['#emoji-button','#global-zoom-button','#history-button','[data-action="bookmarks"]','#downloads-button','#flash-button','#screenshot-button'];

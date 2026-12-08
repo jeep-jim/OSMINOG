@@ -18,7 +18,10 @@ napi_value mouseLaunchUpdateHelper(napi_env env,napi_callback_info info);
 napi_value mouseUpdateHelperStatus(napi_env env,napi_callback_info info);
 napi_value mouseStopUpdateHelper(napi_env env,napi_callback_info info);
 napi_value mouseReleaseUpdateHelper(napi_env env,napi_callback_info info);
+napi_value mouseDecodeImage(napi_env env,napi_callback_info info);
+napi_value mouseWindowMaterialState(napi_env env,napi_callback_info info);
 void installMouseInputLanguage(napi_env env,napi_value exports);
+void installMouseColorSampler(napi_env env,napi_value exports);
 
 namespace {
 constexpr ULONG kOpen=1,kCreate=2,kSynchronous=0x20,kNonDirectory=0x40,kDeleteOnClose=0x1000,kReparse=0x200000;
@@ -140,6 +143,8 @@ napi_value openRead(napi_env env,napi_callback_info info){
 napi_value primaryDown(napi_env env,napi_callback_info){return boolean(env,(GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0);}
 }
 
+void installMousePrivateStorage(napi_env env,napi_value exports);
+
 napi_value init(napi_env env,napi_value exports){
  HMODULE ntdll=GetModuleHandleW(L"ntdll.dll");ntCreate=reinterpret_cast<NtCreate>(GetProcAddress(ntdll,"NtCreateFile"));ntError=reinterpret_cast<NtError>(GetProcAddress(ntdll,"RtlNtStatusToDosError"));
  if(!ntCreate||!ntError)return fail(env,"Required Windows filesystem APIs unavailable");
@@ -148,6 +153,8 @@ napi_value init(napi_env env,napi_value exports){
   {"holdDirectory",nullptr,holdDirectory,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"openRead",nullptr,openRead,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"primaryDown",nullptr,primaryDown,nullptr,nullptr,nullptr,napi_default,nullptr},
+  {"decodeImage",nullptr,mouseDecodeImage,nullptr,nullptr,nullptr,napi_default,nullptr},
+  {"windowMaterialState",nullptr,mouseWindowMaterialState,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"paneCorners",nullptr,mousePaneCorners,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"paneCornersState",nullptr,mousePaneCornersState,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"launchUpdateHelper",nullptr,mouseLaunchUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr},
@@ -155,6 +162,6 @@ napi_value init(napi_env env,napi_value exports){
   {"stopUpdateHelper",nullptr,mouseStopUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"releaseUpdateHelper",nullptr,mouseReleaseUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr}
  };
- napi_define_properties(env,exports,sizeof(properties)/sizeof(properties[0]),properties);installMouseInputLanguage(env,exports);return exports;
+ napi_define_properties(env,exports,sizeof(properties)/sizeof(properties[0]),properties);installMouseInputLanguage(env,exports);installMousePrivateStorage(env,exports);installMouseColorSampler(env,exports);return exports;
 }
 NAPI_MODULE(NODE_GYP_MODULE_NAME,init)

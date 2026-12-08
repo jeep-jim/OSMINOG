@@ -47,7 +47,9 @@ test('all Mouse packages omit retired Agent code, dependencies and vendor assets
   const build=require('./'+config),files=build.files.filter(file=>typeof file==='string'&&!file.startsWith('!'));
   for(const retired of retiredFiles)assert.ok(!files.includes(retired),config+': '+retired);
   assert.ok(!files.some(file=>/^(?:mouse-agent|runtime-chat)\//.test(file)),config);
-  assert.deepEqual(build.extraResources,[],config+' must not bundle a private Agent runtime');
+  const portResources=[{from:'port-vendor/runtime',to:'port-tools',filter:['**/*']}];
+  assert.deepEqual(build.extraResources,config==='mouse-windows-build.cjs'?portResources:[],config+' may bundle only the pinned Port tools, never a private Agent runtime');
+  if(config==='mouse-build.cjs')assert.deepEqual(build.mac.extraResources,portResources,'Mac resources contain only the same pinned Port tool boundary');
   assert.doesNotMatch(build.extraMetadata.description,/agent/i);
   for(const retained of ['browser.cjs','mouse-main.cjs','mouse-preload.cjs','mouse-update.cjs','mouse-install-update.cjs','mouse-progress.cjs','mouse-capture-archive.cjs'])assert.ok(files.includes(retained),retained);
   if(config==='mouse-build.cjs')assert.ok(!build.asarUnpack.includes('mouse-platform.node'));

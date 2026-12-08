@@ -1,6 +1,8 @@
 'use strict';
 // A bounded, on-demand timeline: no page captures and no background polling.
 globalThis.createMouseLayoutHistory=({N,model,header,before,restore,status,changed,show})=>{
+ const localized=text=>globalThis.MouseLocale?.label(text,{platform:N.platform,locale:model.locale})??text;
+ const roomName=room=>globalThis.MouseLocale?.roomName(room,{platform:N.platform,locale:model.locale})??room?.name??localized('Текущий стол');
  const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const controls=make('div','desk-history-controls');controls.innerHTML='<button id="desk-history-back" type="button" aria-label="Вернуть предыдущую сетку" title="Предыдущая сетка" disabled>←</button><button id="desk-history-button" type="button" aria-controls="desk-history-panel" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3h18v5H3zM3 12h7v9H3zM14 12h7v9h-7z"/></svg><span>История сетки</span></button><button id="desk-history-forward" type="button" aria-label="Повторить изменение сетки" title="Повторить изменение" disabled>→</button>';
  header.firstElementChild.after(controls);
@@ -12,7 +14,7 @@ globalThis.createMouseLayoutHistory=({N,model,header,before,restore,status,chang
  let info=null,busy=false,request=0,key='';
  function buttons(){back.disabled=busy||!info?.canUndo;forward.disabled=busy||!info?.canRedo;toggle.disabled=busy;for(const card of list.children)card.querySelector('.desk-history-restore').disabled=busy||card.dataset.position==='current';back.title=info?.canUndo?'Предыдущая сетка · '+(reasons[info.undoReason]||'Изменение'):'Предыдущих сеток пока нет';forward.title=info?.canRedo?'Повторить изменение · '+(reasons[info.redoReason]||'Изменение'):'Повторять пока нечего';}
  function draw(next){
-  info=next;buttons();title.textContent='История сетки · '+(model.state.desktops?.items.find(d=>d.id===model.desktopId)?.name||'Текущий стол');
+  info=next;buttons();const titleText=localized('История сетки')+' · '+roomName(model.state.desktops?.items.find(d=>d.id===model.desktopId));if(['darwin','win32'].includes(N.platform)&&globalThis.MouseLocale?.literalText)MouseLocale.literalText(title,titleText);else title.textContent=titleText;
   if(!next?.entries)return;list.replaceChildren();
   for(const entry of next.entries){
    const card=make('article','desk-history-entry');card.dataset.historyId=entry.id;card.dataset.position=entry.position;card.setAttribute('role','listitem');
@@ -30,6 +32,7 @@ globalThis.createMouseLayoutHistory=({N,model,header,before,restore,status,chang
  async function change(action,id){if(busy)return;busy=true;buttons();try{const result=await restore(action,id);if(result?.history)draw(result.history);if(!panel.hidden)await refresh();}catch(error){status(error.message);}finally{busy=false;buttons();}}
  function hide(){++request;panel.hidden=true;toggle.setAttribute('aria-expanded','false');changed();}
  toggle.onclick=()=>{if(!panel.hidden){hide();return;}show?.();panel.hidden=false;toggle.setAttribute('aria-expanded','true');changed();void refresh(true);};close.onclick=hide;back.onclick=()=>void change('undo');forward.onclick=()=>void change('redo');
+ if(['darwin','win32'].includes(N.platform))globalThis.MouseLocale?.onChange(()=>{if(info&&!panel.hidden)draw(info);});
  function render(state){const next=state?.layoutHistory||state?.items?.find(d=>d.id===model.desktopId)?.history;const nextKey=JSON.stringify([model.desktopId,next?.currentId,next?.undoCount,next?.redoCount]);if(next)info=next;buttons();if(nextKey!==key){key=nextKey;if(!panel.hidden)void refresh();}}
  return{render,hide,refresh,panel};
 };

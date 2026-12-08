@@ -19,6 +19,12 @@ const INPUT_PERMISSION_DIAGNOSTIC = Buffer.from('[server] ERROR: Make sure you h
 const SERIAL = /^[A-Za-z0-9_.:=+\[\]%-]{1,200}$/;
 const QUALITY = Object.freeze({economy: {maxSize: 1024, bitRate: 2_000_000, maxFps: 30}, balanced: {maxSize: 1600, bitRate: 6_000_000, maxFps: 60}, detail: {maxSize: 2560, bitRate: 12_000_000, maxFps: 60}});
 const CONNECTION_STAGES = Object.freeze(['preparing', 'device', 'push', 'forward', 'server', 'video', 'control', 'first-frame', 'ready']);
+const HOME_PACKAGE = 'black.mouse.home';
+const HOME_PORT_ACTIVITY = 'black.mouse.home.port.PortActivity';
+const HOME_PORT_COMPONENT = HOME_PACKAGE + '/' + HOME_PORT_ACTIVITY;
+const HOME_PORT_MIN_VERSION = 655;
+const LEGACY_PORT_COMPONENT = 'black.mouse.port/.MainActivity';
+const HOME_PORT_UPDATE_MESSAGE = 'Обновите Mouse на телефоне до версии 6.0.55 или новее и разрешите его запуск. Порт уже находится внутри Mouse.';
 const CONNECTION_MESSAGES = Object.freeze({
   'android-preparing-failed': 'Не удалось подготовить подключение Android. Повторите подключение.',
   'android-device-failed': 'Не удалось проверить Android. Разблокируйте телефон, разрешите отладку и повторите подключение.',
@@ -53,6 +59,41 @@ function connectionError(stage, error) {
 }
 function shellQuote(value) { return "'" + String(value).replace(/'/g, "'\\''") + "'"; }
 function safeURL(value) { const u = new URL(value); if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password || u.href.length > 8192) throw fail('Недопустимая ссылка.'); return u.href; }
+function installedHome(output) {
+  // PackageManager's FILTER is a substring match: .debug or another suffix
+  // must never be mistaken for the production application.
+  const lines = output.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (lines.length > 100 || lines.some(line => !/^package:[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(line))
+      || new Set(lines).size !== lines.length) throw fail(HOME_PORT_UPDATE_MESSAGE);
+  return lines.includes('package:' + HOME_PACKAGE);
+}
+function compatibleHomePort(output) {
+  // This is an OS registry compatibility check, not a signer attestation.
+  // AOSP ResolveInfo.dump includes distinct ActivityInfo/ApplicationInfo
+  // sections. Read those actual fields, never paths, labels or signature hashes.
+  const headers = [...output.matchAll(/^\s*(ActivityInfo|ApplicationInfo):\s*$/gm)];
+  if (headers.length !== 2 || headers[0][1] !== 'ActivityInfo' || headers[1][1] !== 'ApplicationInfo') return false;
+  const activity = output.slice(headers[0].index + headers[0][0].length, headers[1].index);
+  const application = output.slice(headers[1].index + headers[1][0].length);
+  const field = (section, key) => {
+    const values = [...section.matchAll(new RegExp('^\\s*' + key + '=([^\\s]+)\\s*$', 'gm'))];
+    return values.length === 1 ? values[0][1] : null;
+  };
+  if (field(activity, 'name') !== HOME_PORT_ACTIVITY || field(activity, 'packageName') !== HOME_PACKAGE
+      || field(application, 'packageName') !== HOME_PACKAGE) return false;
+  const activityState = [...activity.matchAll(/^\s*enabled=(true|false) exported=(true|false)(?:[ \t]+[^\r\n]*)?$/gm)];
+  const appState = [...application.matchAll(/^\s*enabled=(true|false)[ \t]+[^\r\n]*\bversionCode=(\d+)(?:[ \t]+[^\r\n]*)?$/gm)];
+  if (activityState.length !== 1 || activityState[0][1] !== 'true' || activityState[0][2] !== 'true'
+      || appState.length !== 1 || appState[0][1] !== 'true') return false;
+  const version = Number(appState[0][2]);
+  if (!Number.isSafeInteger(version) || version < HOME_PORT_MIN_VERSION) return false;
+  // Port has no caller permission and is not an alias. Never work around a
+  // permission/disabled component by changing Android settings or installing
+  // a second companion. Session/camera/capture grants stay on the phone.
+  if (/^\s*permission=/m.test(activity) || /^\s*permission=/m.test(application)) return false;
+  const targets = [...activity.matchAll(/\btargetActivity=([^\s]+)/g)];
+  return targets.length === 1 && targets[0][1] === 'null';
+}
 function parseDevices(output) {
   if (typeof output !== 'string' || !/^List of devices attached\s*$/m.test(output)) throw fail('ADB не вернул список устройств.');
   const rows = [], ids = new Set();
@@ -101,7 +142,7 @@ class AdbRunner {
           if (done) return;
           if (code !== 0 || termSignal) {
             const signatureMismatch = /INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures?.*do not match/i.test(Buffer.concat([...out, ...err]).toString('utf8'));
-            finish(fail(signatureMismatch ? 'Компаньон подписан другим Mac. Автоматическая замена и удаление данных отключены.' : 'Команда ADB не выполнена. Проверьте подключение и разрешение на телефоне.'));
+            finish(fail(signatureMismatch ? 'Компаньон подписан другим компьютером. Автоматическая замена и удаление данных отключены.' : 'Команда ADB не выполнена. Проверьте подключение и разрешение на телефоне.'));
           }
           else finish(null, {stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8')});
         });
@@ -113,19 +154,20 @@ class AdbRunner {
   }
 }
 
-async function findTools({resourcesPath = process.resourcesPath, runner = new AdbRunner(), home = homedir(), files = fs} = {}) {
-  const roots = [resourcesPath && path.join(resourcesPath, 'port-tools'), '/opt/homebrew/bin', '/usr/local/bin', path.join(home, 'Library/Android/sdk/platform-tools')].filter(Boolean);
+async function findTools({resourcesPath = process.resourcesPath, runner = new AdbRunner(), home = homedir(), files = fs, platform = process.platform} = {}) {
+  const paths = platform === 'win32' ? path.win32 : path;
+  const roots = [resourcesPath && paths.join(resourcesPath, 'port-tools'), ...(platform === 'win32' ? [paths.join(home, 'AppData', 'Local', 'Android', 'Sdk', 'platform-tools')] : ['/opt/homebrew/bin', '/usr/local/bin', paths.join(home, 'Library/Android/sdk/platform-tools')])].filter(Boolean);
   let adb;
   for (const root of roots) {
-    const candidate = path.join(root, 'adb');
+    const candidate = paths.join(root, platform === 'win32' ? 'adb.exe' : 'adb');
     try {
-      await files.access(candidate, constants.X_OK);
+      await files.access(candidate, platform === 'win32' ? constants.F_OK : constants.X_OK);
       const value = await runner.run(candidate, ['version'], {timeout: 5000, maxBytes: 8192});
       if (/^Android Debug Bridge version 1\.0\.41\s*$/m.test(value.stdout)) { adb = candidate; break; }
     } catch {}
   }
-  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse для Mac.', 'android-adb-unavailable');
-  const servers = [resourcesPath && path.join(resourcesPath, 'port-tools/scrcpy-server.jar'), '/opt/homebrew/share/scrcpy/scrcpy-server', '/usr/local/share/scrcpy/scrcpy-server'].filter(Boolean);
+  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse.', 'android-adb-unavailable');
+  const servers = [resourcesPath && paths.join(resourcesPath, 'port-tools', 'scrcpy-server.jar'), ...(platform === 'win32' ? [] : ['/opt/homebrew/share/scrcpy/scrcpy-server', '/usr/local/share/scrcpy/scrcpy-server'])].filter(Boolean);
   let server;
   for (const candidate of servers) {
     try {
@@ -439,8 +481,34 @@ class AndroidPort extends EventEmitter {
     const forwards = new Set();
     return {
       launch: async () => {
-        const result = await this._run(s, ['shell', 'am', 'start', '-n', 'black.mouse.port/.MainActivity'], {timeout: 10000});
-        if (/\b(?:Error|Exception):/i.test(result.stdout + '\n' + result.stderr)) throw fail('Установите компаньон Port на телефоне.');
+        const probe = async args => {
+          try {
+            const result = await this._run(s, ['shell', ...args], {timeout: 5000, maxBytes: 32768});
+            if (result.stderr.trim()) throw fail(HOME_PORT_UPDATE_MESSAGE);
+            return result.stdout;
+          } catch (error) {
+            this._assert(s);
+            throw fail(HOME_PORT_UPDATE_MESSAGE);
+          }
+        };
+        // Fix every query and launch to the same currently selected Android
+        // user; do not inspect or launch another profile's copy of Home.
+        const user = (await probe(['am', 'get-current-user'])).trim();
+        if (!/^(?:0|[1-9]\d{0,8})$/.test(user)) throw fail(HOME_PORT_UPDATE_MESSAGE);
+        const hasHome = installedHome(await probe(['pm', 'list', 'packages', '--user', user, HOME_PACKAGE]));
+        const component = hasHome ? HOME_PORT_COMPONENT : LEGACY_PORT_COMPONENT;
+        if (hasHome && !compatibleHomePort(await probe(['cmd', 'package', 'resolve-activity', '--user', user, '-n', component]))) {
+          throw fail(HOME_PORT_UPDATE_MESSAGE);
+        }
+        if ((await probe(['am', 'get-current-user'])).trim() !== user) throw fail('Пользователь Android изменился. Подключите телефон снова.');
+        const launchMessage = hasHome ? HOME_PORT_UPDATE_MESSAGE : 'Установите Mouse 6.0.55 или новее на телефоне.';
+        try {
+          const result = await this._run(s, ['shell', 'am', 'start', '--user', user, '-n', component], {timeout: 10000});
+          if (/\b(?:Error|[\w.]*Exception):/i.test(result.stdout + '\n' + result.stderr)) throw fail(launchMessage);
+        } catch (error) {
+          this._assert(s);
+          throw fail(launchMessage);
+        }
       },
       forward: async () => {
         const port = await this._forward(s, 'tcp:37547');

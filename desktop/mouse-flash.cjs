@@ -18,13 +18,16 @@ function stunOnly(values) {
   });
 }
 class FlashService {
-  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null}) {
+  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, onReceivedFiles = null, receivedFiles = ['darwin','win32'].includes(process.platform), getLocale = () => 'ru', surface = 'files', openSurface = null, connectionDirectory = null}) {
+    need(surface === 'files', 'Only file transfer is supported');
     this.e = electron; this.directory = directory; this.canOpen = canOpen;
     this.broker = broker; this.stunServers = stunOnly(stunServers); this.allowLoopback = allowLoopback;
     this.providedIdentity = identity; this.choosePaths = choosePaths; this.beforeLoad = beforeLoad; this.account = account;
-    this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload;
+    this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload; this.onReceivedFiles = onReceivedFiles; this.receivedFiles = receivedFiles === true;
+    this.getLocale = getLocale; this.surface = surface; this.openSurface = openSurface; this.connectionDirectory = connectionDirectory;
     this.contacts = new (require('./mouse-flash-contacts.cjs').FlashContacts)({directory});
-    this.channel = CHANNEL + ':' + randomBytes(16).toString('hex');
+    this.channelPrefix = CHANNEL;
+    this.channel = this.channelPrefix + ':' + randomBytes(16).toString('hex');
     this.entry = pathToFileURL(path.join(__dirname, 'mouse/flash/index.html')).href;
     this.window = null; this.context = null; this.opening = null; this.stopping = null; this.disposed = false;
     this.e.ipcMain.handle(this.channel, (event, action, payload) => this.handle(event, action, payload));
@@ -47,6 +50,7 @@ class FlashService {
     }
     if (this.window && !this.window.isDestroyed()) {
       if (options.parentWindow) need(this.window.parentWindow === options.parentWindow, 'Flash belongs to another window');
+      if (this.receivedFiles) await this.recoverDownloads(this.context);
       if (options.bounds) this.setPanelBounds(options.bounds);
       if (options.theme) this.setAppearance(options.theme);
       this.window.show(); this.window.focus(); return {ok: true};
@@ -71,11 +75,17 @@ class FlashService {
     if (this.window && !this.window.isDestroyed()) this.window.webContents.send(this.channel + ':appearance', {theme});
     return {ok: true};
   }
+  createHost({parentWindow, bounds, webPreferences}) {
+    return parentWindow ? new (require('./mouse-flash-panel.cjs').FlashPanelHost)({electron: this.e, parentWindow, webPreferences, bounds}) :
+      new this.e.BrowserWindow({title: 'Mouse Flash', width: 900, height: 830, minWidth: 620, minHeight: 560,
+        show: false, backgroundColor: '#10151e', autoHideMenuBar: true, webPreferences});
+  }
+  configureHost() {}
   async _open({parentWindow = null, bounds = null, theme = 'dark'} = {}) {
     await this.stopping;
     need(!this.disposed && this.canOpen(), 'Flash is unavailable in this browser mode');
     const identity = await this.device();
-    const files = await new FlashFiles({stateDirectory: path.join(this.directory, 'transfers')}).initialize();
+    const files = await new FlashFiles({stateDirectory: path.join(this.directory, 'transfers'), downloadHistory: this.receivedFiles}).initialize();
     let signal;
     try {
       const {NativeSignalClient} = require('./mouse-flash-signaling.cjs');
@@ -88,21 +98,21 @@ class FlashService {
       // No HTTP/file navigation or renderer fetch is needed: the bounded native proxy owns signaling.
       ses.webRequest.onBeforeRequest({urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*']}, (_details, done) => done({cancel: true}));
       // The native channel is a capability scoped to this particular local view.
-      this.e.ipcMain.removeHandler(this.channel); this.channel = CHANNEL + ':' + randomBytes(16).toString('hex');
+      this.e.ipcMain.removeHandler(this.channel); this.channel = this.channelPrefix + ':' + randomBytes(16).toString('hex');
       this.e.ipcMain.handle(this.channel, (event, action, payload) => this.handle(event, action, payload));
       const webPreferences = {preload: path.join(__dirname, 'mouse-flash-preload.cjs'), partition,
           additionalArguments: ['--mouse-flash-channel=' + this.channel],
           sandbox: true, nodeIntegration: false, contextIsolation: true, webSecurity: true, webviewTag: false};
-      const win = parentWindow ? new (require('./mouse-flash-panel.cjs').FlashPanelHost)({electron: this.e, parentWindow, webPreferences, bounds}) :
-        new this.e.BrowserWindow({title: 'Mouse Flash', width: 900, height: 830, minWidth: 620, minHeight: 560,
-          show: false, backgroundColor: '#10151e', autoHideMenuBar: true, webPreferences});
+      const win = this.createHost({parentWindow, bounds, webPreferences});
       this.theme = ['light', 'dark'].includes(theme) ? theme : 'dark';
       const context = {window: win, files, identity, signal, signalIds: new Set(), sourceIds: new Set(), receiveIds: new Set(),
-        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), downloads: new Map()};
+        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), provenTranscripts: new Map(), downloads: new Map()};
       this.window = win; this.context = context;
+      this.configureHost(context);
+      if (this.receivedFiles) await this.recoverDownloads(context);
       context.accounts = new (require('./mouse-flash-accounts.cjs').FlashAccounts)({provider: this.account, identity, broker: this.broker,
         assertLive: () => this.assertLive(context), isListening: () => !win.parentWindow || win.visible,
-        ownsInvite: invite => context.hostRoomId === invite.roomId});
+        ownsInvite: invite => context.hostRoomId === invite.roomId, connectionDirectory: this.connectionDirectory, capabilities: ['files']});
       win.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
       win.webContents.on('will-navigate', event => event.preventDefault());
       win.webContents.on('will-redirect', event => event.preventDefault());
@@ -124,7 +134,7 @@ class FlashService {
   releaseAwake(context) {
     if (context.blocker != null) { this.e.powerSaveBlocker.stop(context.blocker); context.blocker = null; }
   }
-  downloadEvent(context, state, fileId, status) {
+  downloadEvent(context, state, fileId, status, publish = true) {
     if (!this.onDownload || !this.live(context)) return;
     const file = state.filesById.get(fileId); if (!file) return;
     const id = 'flash:' + state.manifest.transferId + ':' + fileId, previous = context.downloads.get(id), now = Date.now();
@@ -139,12 +149,37 @@ class FlashService {
       context.downloads.delete(removable[0]);
     }
     // The shelf is presentation only; a UI failure cannot invalidate saved bytes.
-    try { Promise.resolve(this.onDownload({...event})).catch(() => {}); } catch {}
+    if (publish) try { Promise.resolve(this.onDownload({...event})).catch(() => {}); } catch {}
+  }
+  async recoverDownloads(context, transferId = null) {
+    if (!this.receivedFiles || !this.onReceivedFiles) return;
+    // A second explicit open/resume retries only history after a failed flush.
+    // Queue the whole operation: concurrent opens must never acknowledge a
+    // receipt while another Library write is still pending.
+    const operation = (context.downloadRecovery || Promise.resolve()).catch(() => {}).then(async () => {
+      this.assertLive(context);
+      const receipts = await context.files.pendingDownloadReceipts(transferId);
+      for (const receipt of receipts) {
+        this.assertLive(context);
+        const events = receipt.downloads.map(file => ({id: 'flash:' + receipt.transferId + ':' + file.id,
+          source: 'flash', transferId: receipt.transferId, fileId: file.id, name: path.basename(file.path),
+          path: path.join(receipt.folder, ...file.path.split('/')), state: 'completed',
+          receivedBytes: file.size, totalBytes: file.size, startedAt: receipt.completedAt, updatedAt: receipt.completedAt}));
+        // Main owns both the receipt paths and Library; a renderer can neither
+        // submit paths nor claim completion. A failed flush remains pending.
+        await this.onReceivedFiles(events); this.assertLive(context);
+        await context.files.markDownloadsRecorded(receipt.transferId, receipt.manifestHash);
+      }
+    });
+    context.downloadRecovery = operation;
+    try { await operation; }
+    catch (cause) { const error = new Error('Файлы сохранены, но историю «Загрузок» не удалось записать. Откройте Флэш снова: повторная передача файлов не нужна.', {cause}); error.code = 'MOUSE_FLASH_DOWNLOAD_HISTORY'; throw error; }
+    finally { if (context.downloadRecovery === operation) context.downloadRecovery = null; }
   }
   interruptDownloads(context) {
     if (!this.onDownload || !this.live(context)) return;
     for (const [id, previous] of context.downloads) {
-      if (previous.state !== 'progressing') continue;
+      if (previous.state !== 'progressing' && !(this.receivedFiles && previous.state === 'completed')) continue;
       const event = {...previous, state: 'interrupted', updatedAt: Date.now()}; context.downloads.set(id, event);
       try { Promise.resolve(this.onDownload({...event})).catch(() => {}); } catch {}
     }
@@ -181,8 +216,38 @@ class FlashService {
     } finally { context.pending--; }
   }
   async dispatch(context, action, payload) {
-    if (action === 'config') return {device: context.identity.identity, broker: this.broker, stunServers: this.stunServers,
-      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot()};
+    if (action === 'open-surface') {
+      need(Object.keys(payload).length === 1 && payload.surface === 'files' && this.openSurface, 'Invalid connection surface request');
+      return this.openSurface(payload.surface);
+    }
+    if (action === 'open-received-folder') {
+      need(this.receivedFiles && Object.keys(payload).length === 1 && typeof payload.transferId === 'string', 'Invalid received folder request');
+      const folder = await context.files.completedFolder(payload.transferId); this.assertLive(context);
+      const error = await this.e.shell.openPath(folder); this.assertLive(context); if (error) throw Error(error);
+      return {ok: true};
+    }
+    if (action === 'config') return {device: context.identity.identity, broker: this.broker, stunServers: this.stunServers, surface: this.surface,
+      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),
+      ...(['darwin','win32'].includes(process.platform) ? {platform:process.platform,locale:this.getLocale()==='en'?'en':'ru',flashPerformance:{version:1}} : {}), ...(this.receivedFiles ? {receivedFolder: true} : {}), ...(context.accounts.connections ? {connectionRequests:{version:1}} : {})};
+    if (['account-request-create','account-requests','account-request-decision','account-request-cancel','account-request-bind','account-policy'].includes(action)) {
+      const requests = context.accounts.connections; need(requests, 'Подключение по Mouse ID сейчас недоступно. Используйте код приглашения.');
+      if (action === 'account-request-create') {
+        need(payload.purpose === 'files', 'Откройте нужное окно подключения.');
+        return requests.create(payload);
+      }
+      if (action === 'account-requests') { need(!Object.keys(payload).length, 'Invalid connection inbox request'); return requests.list(); }
+      if (action === 'account-policy') { need(!Object.keys(payload).length, 'Invalid connection policy request'); return requests.policy(); }
+      if (action === 'account-request-decision') return requests.decision(payload,{purpose:'files'});
+      if (action === 'account-request-bind') {
+        const verified=context.verifiedPeers.get(payload.peerDeviceId),proven=context.provenPeers.get(payload.peerDeviceId),roomId=context.activeRoomId;
+        need(verified&&proven===verified.publicKey&&context.provenTranscripts.get(payload.peerDeviceId)===payload.transcriptHash&&context.activeRoomId,'Подключение не подтвердило этот RTC-сеанс.');
+        if(context.requestBinding)need(context.requestBinding.requestId===payload.requestId&&context.requestBinding.transcriptHash===payload.transcriptHash&&context.requestBinding.peerDeviceId===payload.peerDeviceId,'RTC-сеанс уже связан с другим подключением.');
+        const result=await requests.bind(payload,{roomId,peerPublicKey:proven,purpose:'files'});this.assertLive(context);
+        need(context.activeRoomId===roomId&&context.provenPeers.get(payload.peerDeviceId)===proven&&context.provenTranscripts.get(payload.peerDeviceId)===payload.transcriptHash&&context.verifiedPeers.get(payload.peerDeviceId)===verified,'Подключение изменилось до подтверждения RTC-сеанса.');
+        context.requestBinding={requestId:payload.requestId,peerDeviceId:payload.peerDeviceId,transcriptHash:payload.transcriptHash};return result;
+      }
+      return requests.cancel(payload);
+    }
     if (action === 'account-devices') return context.accounts.lookup(payload.accountId);
     if (action === 'account-send') return context.accounts.send(payload);
     if (action === 'account-presence') return context.accounts.presence();
@@ -197,7 +262,7 @@ class FlashService {
     if (action === 'identity-sign') return context.identity.sign(payload.transcriptHash);
     if (action === 'identity-verify') {
       const result = require('./mouse-flash-identity.cjs').verify(payload);
-      if (result.ok) context.provenPeers.set(result.deviceId, payload.identity.publicKey);
+      if (result.ok) { context.provenPeers.set(result.deviceId, payload.identity.publicKey); context.provenTranscripts.set(result.deviceId,payload.transcriptHash); }
       return result;
     }
     if (action === 'copy-invite') {
@@ -208,28 +273,36 @@ class FlashService {
       need(context.signal, 'Flash invitation service is not configured');
       const opening = ['create', 'join'].includes(payload.operation);
       if (opening) need(context.signalIds.size === 0 && !context.signalOpening && !context.transferring, 'Pause the previous Flash connection first');
-      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); }
+      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); context.provenTranscripts.clear(); context.activeRoomId=null; context.requestBinding=null; }
       let result;
       try { result = await context.signal.call(payload); } finally { if (opening) context.signalOpening = false; }
       if (['create', 'join'].includes(payload.operation)) {
         if (!this.live(context)) { await context.signal.call({operation: 'close', signalId: result.signalId}).catch(() => {}); throw new Error('Flash is paused'); }
         context.signalIds.add(result.signalId);
+        context.activeRoomId=result.roomId;
         if (payload.operation === 'create') context.hostRoomId = result.roomId;
       } else if (payload.operation === 'close') { context.signalIds.delete(payload.signalId); context.hostRoomId = null; }
       return result;
     }
     if (action === 'list-resumable') return context.files.listResumable();
     if (action === 'list-completed') return context.files.listCompleted();
-    if (action === 'forget-transfer') return context.files.forget(payload);
+    if (action === 'forget-transfer') {
+      if (context.downloadRecovery) await context.downloadRecovery;
+      this.assertLive(context); return context.files.forget(payload);
+    }
     if (action === 'choose-source' || action === 'choose-folder' || action === 'resume-source') {
       need(context.sourceIds.size === 0 && context.receiveIds.size === 0, 'Pause the previous selection first');
+      const selected = action === 'resume-source' ? null : await this.select(context, action === 'choose-folder' ? 'folder' : 'source');
+      const started = ['darwin','win32'].includes(process.platform) ? performance.now() : 0;
       const result = action === 'resume-source' ? await context.files.resumeSource(payload.transferId) :
-        await context.files.prepareSource(await this.select(context, action === 'choose-folder' ? 'folder' : 'source'));
-      context.sourceIds.add(result.sourceId); return result;
+        await context.files.prepareSource(selected);
+      context.sourceIds.add(result.sourceId);
+      return ['darwin','win32'].includes(process.platform) ? {...result,preparationMs:Math.max(0,performance.now()-started)} : result;
     }
     if (action === 'choose-destination') {
       need(context.receiveIds.size === 0 && context.sourceIds.size === 0, 'Pause the previous receive first');
       validateManifest(payload.manifest, FREE_LIMIT);
+      if (this.receivedFiles) await this.recoverDownloads(context, payload.manifest.transferId);
       let destination;
       if (payload.resume === true) destination = await context.files.resumeDestination({transferId: payload.manifest.transferId, manifestHash: payload.manifestHash, peerDeviceId: payload.peerDeviceId});
       else if (payload.chooseDirectory !== true) destination = this.getDownloadDirectory ? await this.getDownloadDirectory() : this.e.app?.getPath('downloads');
@@ -249,14 +322,20 @@ class FlashService {
     const state = payload.receiveId ? context.files.receiver(payload.receiveId) : context.files.source(payload.sourceId);
     const alreadyComplete = action === 'complete-file' && state.complete.has(payload.fileId);
     const result = await context.files[method](payload);
-    if (action === 'write-block') this.downloadEvent(context, state, payload.fileId, 'progressing');
-    if (action === 'complete-file' && !alreadyComplete) this.downloadEvent(context, state, payload.fileId, 'completed');
-    if (action === 'finish') await this.rememberPeer(context, state);
-    if (action === 'pause' && payload.receiveId) this.interruptDownloads(context);
-    if (action === 'bind-peer') { context.transferring = true; this.keepAwake(context); }
-    if (action === 'finish' || action === 'pause') {
-      context.sourceIds.delete(payload.sourceId); context.receiveIds.delete(payload.receiveId);
-      if (!context.sourceIds.size && !context.receiveIds.size) { context.transferring = false; this.releaseAwake(context); }
+    try {
+      if (action === 'write-block') this.downloadEvent(context, state, payload.fileId, 'progressing');
+      if (action === 'complete-file' && !alreadyComplete) this.downloadEvent(context, state, payload.fileId, 'completed', !this.receivedFiles);
+      if (action === 'finish' && payload.receiveId && this.receivedFiles) await this.recoverDownloads(context, state.manifest.transferId);
+      if (action === 'finish') await this.rememberPeer(context, state);
+      if (action === 'pause' && payload.receiveId) this.interruptDownloads(context);
+      if (action === 'bind-peer') { context.transferring = true; this.keepAwake(context); }
+    } finally {
+      // File completion already revoked its capability. A failed Library flush
+      // must not leave a stale receive ID or suspension blocker behind.
+      if (action === 'finish' || action === 'pause') {
+        context.sourceIds.delete(payload.sourceId); context.receiveIds.delete(payload.receiveId);
+        if (!context.sourceIds.size && !context.receiveIds.size) { context.transferring = false; this.releaseAwake(context); }
+      }
     }
     return result;
   }
@@ -264,6 +343,8 @@ class FlashService {
     const context = this.context;
     if (!context) return this.stopping || Promise.resolve();
     this.interruptDownloads(context);
+    // A crashed renderer must never prevent revocation of native capabilities.
+    if (!context.window.isDestroyed() && !context.window.webContents.isDestroyed?.()) try { context.window.webContents.send(this.channel + ':pause', {stopped: true}); } catch {}
     context.active = false; this.context = null; this.window = null;
     if (!context.window.isDestroyed()) context.window.destroy(); this.releaseAwake(context);
     this.stopping = Promise.allSettled([context.files.close(), context.signal?.dispose()])

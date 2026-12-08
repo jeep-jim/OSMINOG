@@ -1,0 +1,1079 @@
+#!/usr/bin/env python3
+"""Run real Android instrumentation and preserve visible Home60 acceptance evidence."""
+import argparse
+import hashlib
+import binascii
+import zlib
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import struct
+import subprocess
+import tempfile
+import time
+import urllib.parse
+import xml.etree.ElementTree as ET
+
+
+def command(*arguments, timeout=120, check=True):
+    return subprocess.run(arguments, check=check, timeout=timeout, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+
+def wait_for_launcher_home(output, deadline, boot_read):
+    """Observe the SDK image's automatic first-boot handoff; never complete setup."""
+    attempts = []
+    evidence = output / 'boot-home-readiness.json'
+
+    def persist():
+        evidence.write_text(json.dumps(attempts, indent=2) + '\n')
+
+    def read(*arguments):
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, 'Launcher HOME readiness deadline exceeded'
+        return boot_read(*arguments, timeout=min(10, remaining))
+
+    while True:
+        home = read('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
+                    '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME')
+        attempt = {'attempt': len(attempts) + 1, 'resolveHome': home,
+                   'remainingSeconds': max(0, round(deadline - time.monotonic(), 3)), 'provisioning': {}}
+        attempts.append(attempt)
+        persist()
+        components = [line.strip() for line in home.splitlines()
+                      if re.fullmatch(r'[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+', line.strip())]
+        launcher = len(components) == 1 and re.fullmatch(r'com\.android\.launcher3/[^\s]+', components[0])
+        setup = components == ['com.android.sdksetup/.DefaultActivity']
+        attempt['state'] = 'launcher' if launcher else 'sdk_setup' if setup else 'unexpected'
+        persist()
+        for name, arguments in (
+                ('sys.boot_completed', ('getprop', 'sys.boot_completed')),
+                ('device_provisioned', ('settings', 'get', 'global', 'device_provisioned')),
+                ('user_setup_complete', ('settings', 'get', 'secure', 'user_setup_complete'))):
+            attempt['provisioning'][name] = read('adb', 'shell', *arguments)
+            persist()
+        assert launcher or setup, 'Unexpected resolved HOME before app tests: ' + home
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, 'Launcher HOME readiness deadline exceeded'
+        if launcher:
+            return components[0]
+        # Source6 observed this exact SDKSetup component six seconds after boot.
+        # Give its own asynchronous setup time to finish within the original budget.
+        # Do not write provisioned settings, start a replacement HOME or accept dialogs.
+        time.sleep(min(1, remaining))
+
+
+def platform_helper():
+    file = Path(__file__).with_name('home60-android-platform.py')
+    spec = importlib.util.spec_from_file_location('home60_android_platform', file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def prepare_emulator(output):
+    """Require a responsive owned AVD before interpreting app test results."""
+    deadline = time.monotonic() + 120
+    transport_failures = []
+    def boot_read(*arguments, timeout=30):
+        # Boot can briefly restart adbd/logd after sys.boot_completed. Retry
+        # only read-only preparation, never installation or application tests.
+        for attempt in range(3):
+            remaining = deadline - time.monotonic()
+            assert remaining > 0, 'Boot transport readiness deadline exceeded'
+            try:
+                result = command(*arguments, timeout=min(timeout, remaining), check=False)
+                if result.returncode == 0:
+                    return result.stdout
+                diagnostic = result.stdout
+                code = result.returncode
+            except subprocess.TimeoutExpired as error:
+                raw = error.stdout or b''
+                diagnostic = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else raw
+                code = -1
+            state = command('adb', 'get-state', timeout=max(1, min(5, deadline - time.monotonic())), check=False)
+            transport_failures.append({'command': list(arguments), 'attempt': attempt + 1, 'exitCode': code,
+                                       'output': diagnostic[-32768:], 'deviceState': state.stdout.strip()})
+            (output / 'boot-transport-failures.json').write_text(json.dumps(transport_failures, indent=2) + '\n')
+            transport_error = state.returncode != 0 or state.stdout.strip() != 'device' or re.search(
+                r'offline|waiting for device|device .*not found|no devices|closed|unexpected EOF|transport', diagnostic, re.I)
+            assert transport_error and attempt < 2, diagnostic
+            command('adb', 'reconnect', 'offline', timeout=max(1, min(10, deadline - time.monotonic())), check=False)
+            command('adb', 'wait-for-device', timeout=max(1, min(30, deadline - time.monotonic())), check=False)
+        raise AssertionError('Boot transport did not recover')
+
+    assert boot_read('adb', 'shell', 'getprop', 'sys.boot_completed').strip() == '1'
+    command('adb', 'shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
+    command('adb', 'shell', 'wm', 'dismiss-keyguard')
+    (output / 'boot-logcat.txt').write_text(boot_read('adb', 'logcat', '-d', '-b', 'all'))
+    (output / 'boot-last-anr.txt').write_text(boot_read('adb', 'shell', 'dumpsys', 'activity', 'lastanr'))
+    home = wait_for_launcher_home(output, deadline, boot_read)
+    recovered = False
+    healthy = 0
+    for index in range(40):
+        if time.monotonic() >= deadline:
+            break
+        remote = f'/sdcard/mouse54-boot-{index}.xml'
+        command('adb', 'shell', 'rm', '-f', remote)
+        try:
+            dump = command('adb', 'shell', 'uiautomator', 'dump', remote,
+                           timeout=min(30, max(1, int(deadline - time.monotonic()))), check=False)
+            (output / f'boot-dump-{index}.txt').write_text(dump.stdout)
+        except subprocess.TimeoutExpired:
+            (output / f'boot-dump-{index}.txt').write_text('Fresh boot hierarchy dump timed out.\n')
+            healthy = 0
+            continue
+        result = command('adb', 'shell', 'cat', remote, check=False)
+        if result.returncode != 0:
+            healthy = 0
+            time.sleep(1)
+            continue
+        xml = result.stdout
+        (output / f'boot-window-{index}.xml').write_text(xml)
+        try:
+            nodes = list(ET.fromstring(xml).iter('node'))
+        except ET.ParseError:
+            healthy = 0
+            time.sleep(1)
+            continue
+        if not nodes:
+            healthy = 0
+            time.sleep(1)
+            continue
+        titles = [n.get('text') for n in nodes if n.get('resource-id') == 'android:id/alertTitle']
+        close = [n for n in nodes if n.get('resource-id') == 'android:id/aerr_close']
+        if titles:
+            # The API35 launcher can ANR during first boot. Preserve evidence,
+            # close that exact observed boot dialog once, never an app failure.
+            assert titles == ["Quickstep isn't responding"] and len(close) == 1 and not recovered, titles
+            capture = subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
+            assert capture.startswith(b'\x89PNG\r\n\x1a\n')
+            (output / 'boot-launcher-anr.png').write_bytes(capture)
+            bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', close[0].get('bounds', ''))
+            assert bounds
+            x1, y1, x2, y2 = map(int, bounds.groups())
+            assert x2 > x1 and y2 > y1
+            command('adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+            restarted = command('adb', 'shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN',
+                                '-c', 'android.intent.category.HOME', '-n', home, timeout=45).stdout
+            (output / 'boot-home-restart.txt').write_text(restarted)
+            assert 'Status: ok' in restarted and 'Error:' not in restarted, restarted
+            recovered = True
+            healthy = 0
+        else:
+            assert not close and not any(n.get('package') == 'android' for n in nodes), 'Unexpected system dialog before tests'
+            assert any(n.get('package') == 'com.android.launcher3' for n in nodes), 'Launcher is not visibly ready'
+            healthy += 1
+            if healthy == 2:
+                (output / 'emulator-ready.json').write_text(json.dumps({'responsiveDumps': 2, 'bootLauncherRecovered': recovered}) + '\n')
+                # Preserve the emulator's own SystemUI/cutout geometry before
+                # installing Home, so clipped status icons cannot be attributed
+                # to application chrome without an independent baseline.
+                image = subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
+                assert image.startswith(b'\x89PNG\r\n\x1a\n')
+                (output / 'boot-before-app.png').write_bytes(image)
+                (output / 'boot-display-windows.txt').write_text(
+                    command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30).stdout)
+                platform_helper().capture_platform(output, 'mouse-home60-source')
+                platform_helper().prepare_software_keyboard(output, 'mouse-home60-source')
+                return
+        time.sleep(1)
+    raise AssertionError('Emulator did not become responsive before app testing')
+
+
+def instrument_group(output, package, class_name, file_name, expected, minimum=False):
+    result = command('adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class', class_name,
+                     package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=1000, check=False)
+    (output / file_name).write_text(result.stdout)
+    match = re.search(r'OK \((\d+) tests?\)', result.stdout)
+    count = int(match.group(1)) if match else 0
+    assert result.returncode == 0 and (count >= expected if minimum else count == expected), result.stdout[-5000:]
+    assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
+    return count
+
+
+def verify_flash(output, package):
+    root = Path(__file__).resolve().parents[1]
+    temporary = tempfile.TemporaryDirectory(prefix='mouse54-native-flash-')
+    fixture_root = Path(temporary.name)
+    descriptor = fixture_root / 'fixture.json'
+    env = {**os.environ, 'NODE_PATH': str(root / 'desktop/node_modules'),
+           'MOUSE_HOME54_FLASH_ROOT': str(fixture_root.resolve()),
+           'MOUSE_HOME54_FLASH_DESCRIPTOR': str(descriptor.resolve())}
+    log = (output / 'desktop-flash.txt').open('w')
+    process = subprocess.Popen(['xvfb-run', '-a', str(root / 'desktop/node_modules/electron/dist/electron'),
+                                str(root / 'tools/home60-flash-desktop-fixture.cjs')],
+                               cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        deadline = time.monotonic() + 90
+        while not descriptor.exists() and time.monotonic() < deadline:
+            assert process.poll() is None, 'Desktop Flash fixture exited before readiness'
+            time.sleep(.2)
+        assert descriptor.is_file(), 'Desktop Flash fixture did not become ready'
+        fixture = json.loads(descriptor.read_text())
+        for key in ('control', 'broker'):
+            parsed = urllib.parse.urlsplit(fixture[key])
+            assert parsed.scheme == 'http' and parsed.hostname == '127.0.0.1' and parsed.port
+            command('adb', 'reverse', 'tcp:' + str(parsed.port), 'tcp:' + str(parsed.port))
+        stun = fixture['stun']
+        assert re.fullmatch(r'stun:127\.0\.0\.1:[0-9]{1,5}', stun)
+        result = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
+                         '-e', 'class', 'black.mouse.home.flash.FlashNativeInteropTest',
+                         '-e', 'flashControl', fixture['control'], '-e', 'flashToken', fixture['token'],
+                         '-e', 'flashBroker', fixture['broker'],
+                         '-e', 'flashStun', stun.replace('127.0.0.1', '10.0.2.2'),
+                         package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=1000, check=False)
+        (output / 'flash-instrumentation.txt').write_text(result.stdout)
+        match = re.search(r'OK \((\d+) tests?\)', result.stdout)
+        assert result.returncode == 0 and match and int(match.group(1)) >= 6, result.stdout[-5000:]
+        assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
+        return int(match.group(1))
+    finally:
+        try: os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError: pass
+        try: process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL); process.wait(timeout=5)
+        log.close()
+        if (fixture_root / 'evidence').is_dir():
+            shutil.copytree(fixture_root / 'evidence', output / 'desktop-flash', dirs_exist_ok=True)
+        # Source payloads, local fixture keys and rendezvous tokens are temporary.
+        temporary.cleanup()
+
+
+HTTPS_PAGE = 'https://www.google.com/robots.txt'
+HTTPS_ICON = 'https://www.google.com/favicon.ico'
+FAVICON_FILES = ('home60-favicon-network.ico', 'home60-favicon-bitmap.argb')
+
+
+def require_glass(value, message):
+    assert value, message
+
+
+def glass_rectangle(value):
+    require_glass(type(value) is list and len(value) == 4 and all(type(n) is int for n in value), 'Integer glass bounds required')
+    require_glass(value[0] >= 0 and value[1] >= 0 and value[2] > value[0] and value[3] > value[1], 'Nonempty actual glass bounds required')
+    return value
+
+
+def _glass_need(value, message):
+    require_glass(value, message)
+
+
+def compositor_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def compositor_rectangle(value):
+    _glass_need(type(value) is list and len(value) == 4 and all(type(n) is int for n in value)
+                and value[0] >= 0 and value[1] >= 0 and value[2] > value[0] and value[3] > value[1],
+                'Actual nonempty compositor rectangle required')
+    return value
+
+
+def validate_compositor_metadata(row):
+    value = row.get('compositorProof')
+    _glass_need(type(value) is dict and value.get('frameCommitted') is True
+                and value.get('screenshot') == 'home60-page-' + row['theme'] + '.png',
+                'A committed actual page compositor capture is required')
+    page, address = compositor_rectangle(row['pageBounds']), compositor_rectangle(row['addressBounds'])
+    width, height = page[2:]
+    _glass_need(page[:2] == [0, 0] and 300 <= width <= 8192 and 600 <= height <= 8192,
+                'The compositor page must own the entire bounded screenshot')
+    _glass_need(type(value.get('referenceY')) is int and value['referenceY'] == height // 3,
+                'The unchanged upper-page stripe reference is required')
+    expected_y = [height * 70 // 100, height * 82 // 100, height - 8]
+    bands = value.get('pageBands')
+    _glass_need(type(bands) is list and len(bands) == 3 and [band.get('y') for band in bands] == expected_y,
+                'Both lower-page bands and the transparent navigation edge must be measured')
+    for band in bands:
+        _glass_need(type(band.get('samples')) is int and band['samples'] == 10
+                    and type(band.get('matched')) is int and 9 <= band['matched'] <= 10
+                    and compositor_number(band.get('ratio')) and band['ratio'] == band['matched'] / 10,
+                    'Exact bounded compositor page pixel counts required')
+    bounds = compositor_rectangle(value.get('glassBounds'))
+    _glass_need(address[0] <= bounds[0] < bounds[2] <= address[2]
+                and address[1] <= bounds[1] < bounds[3] <= address[3]
+                and page[0] <= address[0] < address[2] <= width
+                and page[1] <= address[1] < address[3] <= height,
+                'The sampled glass capsule must belong to the actual address controls and page')
+    _glass_need(type(value.get('glassSampleY')) is int
+                and value['glassSampleY'] == bounds[1] + (bounds[3] - bounds[1]) // 8,
+                'Use the owned blank upper interior of the real capsule')
+    points = value.get('glassSamples')
+    expected_x = [width * 35 // 100, width * 65 // 100]
+    _glass_need(type(points) is list and len(points) == 2 and [point.get('x') for point in points] == expected_x,
+                'Both spatially distinct fixture colors must appear inside the real capsule')
+    for point in points:
+        _glass_need(type(point.get('argb')) is int and -(2**31) <= point['argb'] < 2**31
+                    and bounds[0] + (bounds[2] - bounds[0]) // 5 <= point['x']
+                    < bounds[2] - (bounds[2] - bounds[0]) // 5,
+                    'The exact native ARGB sample must lie clear of capsule controls and edges')
+    surface = value.get('surface')
+    _glass_need(type(surface) is dict and all(surface.get(key) == page for key in
+                ('viewBounds', 'globalVisibleBounds', 'rootBounds', 'holderFrame'))
+                and 'clipBounds' in surface and surface['clipBounds'] in (None, page),
+                'Actual SurfaceView, holder, visible region and root must cover the full page')
+    ime = value.get('ime')
+    _glass_need(type(ime) is dict and ime.get('visible') is False and type(ime.get('bottom')) is int
+                and ime['bottom'] == 0, 'No visible or retained IME inset may crop the accepted page')
+    viewport = value.get('viewport')
+    fields = ('innerWidth', 'innerHeight', 'clientWidth', 'clientHeight', 'bodyHeight',
+              'scrollHeight', 'visualHeight', 'devicePixelRatio', 'scrollY')
+    _glass_need(type(viewport) is dict and all(compositor_number(viewport.get(key)) for key in fields),
+                'Observed live document and visual viewport numbers are required')
+    ratio = viewport['devicePixelRatio']
+    _glass_need(0 < ratio <= 8 and viewport['scrollY'] == 0 and viewport['bodyHeight'] > 0
+                and viewport['scrollHeight'] >= viewport['innerHeight'] - 2,
+                'Preserve the real short document at its original scroll position')
+    tolerance = max(4, ratio)
+    _glass_need(all(abs(viewport[key] * ratio - width) <= tolerance for key in ('innerWidth', 'clientWidth'))
+                and all(abs(viewport[key] * ratio - height) <= tolerance for key in ('innerHeight', 'clientHeight', 'visualHeight')),
+                'The live Gecko CSS viewport must match the actual full-height native page')
+
+
+def validate_system_bar_observation(value, previous_frames, expected_dark=True):
+    expected = (expected_dark, expected_dark) if type(expected_dark) is bool else expected_dark
+    _glass_need(type(expected) is tuple and len(expected) == 2 and all(type(flag) is bool for flag in expected),
+                'Each actual system edge needs an explicit measured contrast expectation')
+    _glass_need(type(value) is dict and value.get('statusDarkIcons') is expected[0]
+                and value.get('navigationDarkIcons') is expected[1],
+                'Actual system icon contrast must follow the observed website rather than the app theme')
+    _glass_need(all(compositor_number(value.get(key)) and (.6 < value[key] <= 1 if dark else 0 <= value[key] < .16)
+                    for key, dark in zip(('topLuminance', 'bottomLuminance'), expected)),
+                'Both actual website edges must independently prove their expected underlay')
+    _glass_need(type(value.get('framesBefore')) is int and value['framesBefore'] >= previous_frames
+                and type(value.get('frames')) is int and value['frames'] > value['framesBefore'],
+                'Each page theme requires a fresh bounded system-bar background observation')
+    _glass_need(type(value.get('samples')) is int and type(value.get('maxSamplePixels')) is int
+                and 0 < value['samples'] <= value['maxSamplePixels'] <= 64 * 8 * 2,
+                'System-bar contrast must use only the bounded two-edge pixel sample')
+    return value['frames']
+
+
+def compositor_rgb(image, x, y):
+    _glass_need(type(x) is int and type(y) is int and 0 <= x < image['width'] and 0 <= y < image['height'],
+                'Compositor sample must lie inside its actual PNG')
+    start = (y * image['width'] + x) * 4
+    rgba = image['data'][start:start + 4]
+    _glass_need(rgba[3] == 255, 'The final compositor screenshot must contain opaque actual display pixels')
+    return tuple(rgba[:3])
+
+
+def compositor_argb(rgb):
+    unsigned = (255 << 24) | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]
+    return unsigned - 2**32
+
+
+def measure_compositor_page_bands(image):
+    """Reject the actual Source9 black lower901px without relying on any receipt flag."""
+    width, height = image['width'], image['height']
+    _glass_need(300 <= width <= 8192 and 600 <= height <= 8192, 'Actual bounded native page PNG required')
+    xs = [width * (5 + 10 * index) // 100 for index in range(10)]
+    reference_y = height // 3
+    colors = [(255, 17, 17), (17, 17, 255)]
+    references = [compositor_rgb(image, x, reference_y) for x in xs]
+    def difference(a, b):
+        return max(abs(a[index] - b[index]) for index in range(3))
+    classes = [min(range(2), key=lambda index: difference(rgb, colors[index])) for rgb in references]
+    _glass_need(set(classes) == {0, 1} and all(difference(rgb, colors[kind]) <= 16
+                for rgb, kind in zip(references, classes)), 'The original sharp red/blue fixture reference is absent')
+    bands = []
+    for y in (height * 70 // 100, height * 82 // 100, height - 8):
+        matched = sum(difference(compositor_rgb(image, x, y), ref) <= 16 for x, ref in zip(xs, references))
+        _glass_need(matched >= 9, 'Actual page pixels stop before the lower page/navigation edge: y=' + str(y))
+        bands.append({'y': y, 'samples': 10, 'matched': matched, 'ratio': matched / 10})
+    return bands
+
+
+def measure_compositor_capsule(image, bounds, sample_y):
+    width = image['width']
+    xs = [width * 35 // 100, width * 65 // 100]
+    samples = [compositor_rgb(image, x, sample_y) for x in xs]
+    red, blue = samples
+    _glass_need(red[0] - red[2] >= 40 and red[0] - red[1] >= 30
+                and blue[2] - blue[0] >= 40 and blue[2] - blue[1] >= 30,
+                'The actual capsule must show both corresponding website colors, not a solid gray/purple fill')
+    left = bounds[0] + (bounds[2] - bounds[0]) // 5
+    right = bounds[2] - (bounds[2] - bounds[0]) // 5
+    _glass_need(right - left >= 32, 'A bounded unobstructed capsule sample line is required')
+    def roughness(y):
+        points = [compositor_rgb(image, x, y) for x in range(left, right)]
+        total = sum(abs(a[channel] - b[channel]) for a, b in zip(points, points[1:]) for channel in range(3))
+        return total / ((len(points) - 1) * 3)
+    original, displayed = roughness(image['height'] // 3), roughness(sample_y)
+    _glass_need(original > 1 and displayed < original * .35,
+                'Final compositor glass pixels must blur the actual sharp fixture, not merely tint it')
+    return {'glassSamples': [{'x': x, 'argb': compositor_argb(rgb)} for x, rgb in zip(xs, samples)],
+            'referenceAdjacentRgbMean': original, 'glassAdjacentRgbMean': displayed,
+            'sampleLinePixels': right - left}
+
+
+def verify_compositor_image(row, raw):
+    validate_compositor_metadata(row)
+    image = decode_compositor_png(raw)
+    _glass_need([0, 0, image['width'], image['height']] == row['pageBounds'],
+                'Compositor PNG dimensions differ from the actual full page')
+    value = row['compositorProof']
+    bands = measure_compositor_page_bands(image)
+    _glass_need(value['pageBands'] == bands, 'Reported page counts differ from the actual compositor PNG')
+    capsule = measure_compositor_capsule(image, value['glassBounds'], value['glassSampleY'])
+    _glass_need(value['glassSamples'] == capsule['glassSamples'], 'Reported capsule pixels differ from the actual compositor PNG')
+    return {'pageBands': bands, **capsule}
+
+
+def decode_compositor_png(raw):
+    """Decode bounded noninterlaced RGB8/RGBA8 PNGs, checking every CRC/filter."""
+    _glass_need(isinstance(raw, bytes) and 8 < len(raw) <= 16 * 1024**2
+         and raw[:8] == b'\x89PNG\r\n\x1a\n', 'bounded complete PNG required')
+    at, header, compressed, ended = 8, None, [], False
+    while at < len(raw):
+        _glass_need(at + 12 <= len(raw), 'truncated PNG chunk')
+        length = struct.unpack('>I', raw[at:at + 4])[0]
+        end = at + length + 12
+        _glass_need(end <= len(raw), 'truncated PNG payload')
+        kind, chunk = raw[at + 4:at + 8], raw[at + 8:at + 8 + length]
+        _glass_need(binascii.crc32(kind + chunk) & 0xffffffff == struct.unpack('>I', raw[at + 8 + length:end])[0],
+             'PNG CRC differs')
+        _glass_need(header is not None or kind == b'IHDR', 'PNG must start with IHDR')
+        if kind == b'IHDR':
+            _glass_need(header is None and length == 13, 'ambiguous PNG header')
+            width, height, depth, color, compression, filtering, interlace = struct.unpack('>IIBBBBB', chunk)
+            channels = {2: 3, 6: 4}.get(color)
+            _glass_need(channels and depth == 8 and compression == filtering == interlace == 0
+                 and 1 <= width <= 8192 and 1 <= height <= 8192 and width * height * 4 <= 64 * 1024**2,
+                 'unsupported PNG format')
+            header = width, height, channels
+        elif kind == b'IDAT':
+            compressed.append(chunk)
+        elif kind == b'IEND':
+            _glass_need(length == 0 and end == len(raw), 'invalid PNG end')
+            ended = True
+            break
+        else:
+            _glass_need(kind != b'tRNS' and (kind == b'PLTE' or kind[0] & 32), 'unsupported PNG critical chunk')
+        at = end
+    _glass_need(ended and header and compressed, 'incomplete PNG')
+    width, height, channels = header
+    stride, expected = width * channels, (width * channels + 1) * height
+    inflater = zlib.decompressobj()
+    try:
+        inflated = inflater.decompress(b''.join(compressed), expected + 1)
+    except zlib.error as error:
+        raise ValueError('Mouse glass compositor: invalid PNG deflate stream') from error
+    _glass_need(len(inflated) == expected and inflater.eof and not inflater.unused_data and not inflater.unconsumed_tail,
+         'invalid PNG deflate length')
+    rows = bytearray(stride * height)
+    for y in range(height):
+        start, row = y * (stride + 1), y * stride
+        filter_type = inflated[start]
+        _glass_need(filter_type <= 4, 'invalid PNG row filter')
+        for x in range(stride):
+            a = rows[row + x - channels] if x >= channels else 0
+            b = rows[row + x - stride] if y else 0
+            c = rows[row + x - stride - channels] if y and x >= channels else 0
+            predictor = 0
+            if filter_type == 1:
+                predictor = a
+            elif filter_type == 2:
+                predictor = b
+            elif filter_type == 3:
+                predictor = (a + b) // 2
+            elif filter_type == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                predictor = a if pa <= pb and pa <= pc else b if pb <= pc else c
+            rows[row + x] = (inflated[start + 1 + x] + predictor) & 255
+    if channels == 4:
+        data = bytes(rows)
+    else:
+        rgba = bytearray(width * height * 4)
+        for index in range(width * height):
+            rgba[index * 4:index * 4 + 3] = rows[index * 3:index * 3 + 3]
+            rgba[index * 4 + 3] = 255
+        data = bytes(rgba)
+    return {'width': width, 'height': height, 'channels': channels, 'data': data}
+
+def contrast_luminance(rgb):
+    def channel(value):
+        value = value / 255
+        return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
+    return sum(weight * channel(value) for weight, value in zip((.2126, .7152, .0722), rgb))
+
+
+def contrast_argb_rgb(value):
+    _glass_need(type(value) is int and -(2**31) <= value < 2**31 and (value & 0xff000000) == 0xff000000,
+                'Actual opaque signed ARGB system-bar samples required')
+    return (value >> 16 & 255, value >> 8 & 255, value & 255)
+
+
+def contrast_median(values):
+    values = sorted(values)
+    return (values[3] + values[4]) / 2
+
+
+def contrast_dark_icons(luminance):
+    _glass_need(compositor_number(luminance) and (0 <= luminance < .16 or .6 < luminance <= 1),
+                'The actual page edge must clearly establish a dark or bright background')
+    return luminance > .6
+
+
+def contrast_bar_bounds(row):
+    page = compositor_rectangle(row.get('pageBounds'))
+    width, height = page[2:]
+    _glass_need(page[:2] == [0, 0] and 300 <= width <= 8192 and 600 <= height <= 8192,
+                'System-bar evidence must belong to the actual full bounded page')
+    value = row.get('pageBackdrop')
+    _glass_need(type(value) is dict, 'Actual final-page background samples required')
+    status = compositor_rectangle(value.get('statusBounds'))
+    navigation = compositor_rectangle(value.get('navigationBounds'))
+    _glass_need(status[0] == navigation[0] == 0 and status[2] == navigation[2] == width
+                and status[1] == 0 and 8 <= status[3] <= height // 4
+                and navigation[3] == height and height * 3 // 4 <= navigation[1] <= height - 8,
+                'Observed status and navigation strips must own the top and bottom window edges')
+    return page, status, navigation
+
+
+def validate_page_backdrop(row):
+    page, status, navigation = contrast_bar_bounds(row)
+    value = row['pageBackdrop']
+    _glass_need(type(value.get('x')) is int and value['x'] == page[2] - 4,
+                'Use the fixed unobstructed actual right-edge sample column')
+    expected = []
+    for samples_key, luminance_key, bounds in (('topSamples', 'topLuminance', status),
+                                               ('bottomSamples', 'bottomLuminance', navigation)):
+        samples = value.get(samples_key)
+        ys = [bounds[1] + (bounds[3] - bounds[1]) * (2 * index + 1) // 16 for index in range(8)]
+        _glass_need(type(samples) is list and len(samples) == 8
+                    and all(type(sample) is dict and type(sample.get('y')) is int for sample in samples)
+                    and [sample['y'] for sample in samples] == ys,
+                    'Exactly eight canonical samples inside each actual system strip required')
+        median = contrast_median([contrast_luminance(contrast_argb_rgb(sample.get('argb'))) for sample in samples])
+        _glass_need(compositor_number(value.get(luminance_key))
+                    and abs(value[luminance_key] - median) <= 1e-8,
+                    'Declared page-edge luminance must match its actual ARGB samples')
+        expected.append(contrast_dark_icons(median))
+    return tuple(expected)
+
+
+def measure_page_backdrop(row, image):
+    validate_page_backdrop(row)
+    _glass_need(row['pageBounds'] == [0, 0, image['width'], image['height']],
+                'The page backdrop must be measured in its exact full compositor PNG')
+    value = row['pageBackdrop']
+    measured = {'statusBounds': value['statusBounds'], 'navigationBounds': value['navigationBounds'], 'x': value['x']}
+    for samples_key, luminance_key in (('topSamples', 'topLuminance'), ('bottomSamples', 'bottomLuminance')):
+        samples = [{'y': sample['y'], 'argb': compositor_argb(compositor_rgb(image, value['x'], sample['y']))}
+                   for sample in value[samples_key]]
+        _glass_need(samples == value[samples_key], 'Reported page-edge ARGB differs from the actual final PNG')
+        measured[samples_key] = samples
+        measured[luminance_key] = contrast_median([contrast_luminance(contrast_argb_rgb(sample['argb'])) for sample in samples])
+    return measured
+
+
+def verify_page_backdrop_image(row, raw):
+    return measure_page_backdrop(row, decode_compositor_png(raw))
+
+
+CONTRAST_GLYPHS = (
+    ('status-clock', 'com.android.systemui:id/clock', 'statusBounds'),
+    ('status-icons', 'com.android.systemui:id/system_icons', 'statusBounds'),
+    ('navigation-back', 'com.android.launcher3:id/back', 'navigationBounds'),
+    ('navigation-home', 'com.android.launcher3:id/home', 'navigationBounds'),
+    ('navigation-recents', 'com.android.launcher3:id/recent_apps', 'navigationBounds'),
+)
+
+
+def validate_system_glyph_metadata(row):
+    page, status, navigation = contrast_bar_bounds(row)
+    value = row.get('systemBarPixels')
+    stem = 'home60-contrast-' + row['theme'] + '-' + row['pageTone']
+    _glass_need(type(value) is dict and value.get('statusBounds') == status and value.get('navigationBounds') == navigation
+                and type(value.get('backgroundArgb')) is int
+                and value['backgroundArgb'] == (-1 if row['pageTone'] == 'light' else -16777216)
+                and value.get('hierarchy') == stem + '.xml',
+                'Actual system-glyph measurements must use the owned page tone, strips and paired hierarchy')
+    glyphs = value.get('glyphs')
+    _glass_need(type(glyphs) is list and all(type(glyph) is dict for glyph in glyphs) and [glyph.get('role') for glyph in glyphs] == [item[0] for item in CONTRAST_GLYPHS],
+                'All actual status and three-button navigation glyphs must be measured')
+    for glyph, (role, resource, group) in zip(glyphs, CONTRAST_GLYPHS):
+        _glass_need(glyph.get('resourceId') == resource, 'System glyph must have its actual native resource identity')
+        bounds = compositor_rectangle(glyph.get('bounds')); strip = value[group]
+        _glass_need(strip[0] <= bounds[0] < bounds[2] <= strip[2]
+                    and strip[1] <= bounds[1] < bounds[3] <= strip[3],
+                    'The actual glyph must lie inside its observed system strip')
+        area = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
+        sampled, ink, background = (glyph.get(key) for key in ('sampledPixels', 'inkPixels', 'backgroundPixels'))
+        _glass_need(all(type(n) is int for n in (sampled, ink, background)) and 16 <= area <= 1024 * 1024
+                    and sampled == area and 16 <= ink <= sampled and background * 2 > sampled
+                    and ink + background <= sampled,
+                    'Every glyph requires visible contrasting ink and majority transparent page background')
+
+
+def validate_controlled_contrast(proof):
+    rows = proof.get('pageContrastProof')
+    expected = [('light', 'dark'), ('light', 'light'), ('dark', 'dark'), ('dark', 'light')]
+    _glass_need(type(rows) is list and all(type(row) is dict for row in rows) and [(row.get('theme'), row.get('pageTone')) for row in rows] == expected,
+                'Both controlled page tones must be proven in both app themes, ending on white in dark Home theme')
+    reference = urllib.parse.urlsplit(proof['themes'][0]['pageUrl'])
+    previous = proof['httpsFaviconProof']['observations'][-1]['systemBars']['frames']
+    for row in rows:
+        stem = 'home60-contrast-' + row['theme'] + '-' + row['pageTone']
+        _glass_need(row.get('frameCommitted') is True and row.get('screenshot') == stem + '.png'
+                    and type(row.get('pageUrl')) is str, 'Each controlled page needs its own committed native PNG')
+        url = urllib.parse.urlsplit(row['pageUrl'])
+        _glass_need(url.scheme == reference.scheme == 'http' and url.hostname == reference.hostname == '127.0.0.1'
+                    and url.port == reference.port and url.port is not None and 0 < url.port <= 65535
+                    and url.path == '/contrast/' + row['pageTone'] and not url.query and not url.fragment
+                    and url.username is None and url.password is None,
+                    'Contrast pages must use the same actual owned loopback fixture')
+        _glass_need(row.get('pageBounds') == proof['themes'][0]['pageBounds'],
+                    'Controlled contrast cannot replace the full-page viewport with a cropped capture')
+        expected_icons = validate_page_backdrop(row)
+        _glass_need(expected_icons == (row['pageTone'] == 'light',) * 2,
+                    'The final PNG page edges must establish the exact controlled black or white page')
+        color = (255, 255, 255) if row['pageTone'] == 'light' else (0, 0, 0)
+        _glass_need(all(max(abs(channel - target) for channel, target in zip(contrast_argb_rgb(sample['argb']), color)) <= 16
+                        for key in ('topSamples', 'bottomSamples') for sample in row['pageBackdrop'][key]),
+                    'The explicit controlled page must continue through every sampled system-edge pixel')
+        previous = validate_system_bar_observation(row.get('systemBars'), previous, expected_dark=expected_icons)
+        validate_system_glyph_metadata(row)
+    return previous
+
+
+def verify_controlled_contrast_image(row, raw, hierarchy):
+    validate_system_glyph_metadata(row)
+    image = decode_compositor_png(raw)
+    backdrop = measure_page_backdrop(row, image)
+    _glass_need(type(hierarchy) is bytes and 0 < len(hierarchy) <= 256 * 1024
+                and b'<!DOCTYPE' not in hierarchy.upper() and b'<!ENTITY' not in hierarchy.upper(),
+                'A bounded actual native hierarchy without external/entity declarations is required')
+    xml = ET.fromstring(hierarchy)
+    nodes = list(xml.iter('node'))
+    _glass_need(xml.tag == 'hierarchy' and 0 < len(nodes) <= 4096, 'Actual bounded UiDevice system hierarchy required')
+    background = contrast_argb_rgb(row['systemBarPixels']['backgroundArgb'])
+    expected_dark = row['pageTone'] == 'light'
+    counts, luminances = [], {}
+    for glyph, (_, resource, _) in zip(row['systemBarPixels']['glyphs'], CONTRAST_GLYPHS):
+        selected = [node for node in nodes if node.get('resource-id') == resource and node.get('visible-to-user') == 'true']
+        _glass_need(len(selected) == 1 and selected[0].get('package') == resource.split(':', 1)[0],
+                    'Each measured glyph must identify one actual native hierarchy node')
+        text = selected[0].get('bounds', '')
+        match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', text)
+        _glass_need(match is not None and list(map(int, match.groups())) == glyph['bounds'],
+                    'Glyph pixel rectangle must exactly match its actual native hierarchy bounds')
+        left, top, right, bottom = glyph['bounds']; ink = underlay = 0
+        for y in range(top, bottom):
+            for x in range(left, right):
+                rgb = compositor_rgb(image, x, y)
+                if rgb not in luminances:
+                    luminances[rgb] = contrast_luminance(rgb)
+                lum = luminances[rgb]
+                ink += lum < .16 if expected_dark else lum > .6
+                underlay += max(abs(rgb[index] - background[index]) for index in range(3)) <= 16
+        measured = {'role': glyph['role'], 'resourceId': resource, 'bounds': glyph['bounds'],
+                    'sampledPixels': (right - left) * (bottom - top), 'inkPixels': ink, 'backgroundPixels': underlay}
+        _glass_need(all(measured[key] == glyph[key] for key in ('sampledPixels', 'inkPixels', 'backgroundPixels')),
+                    'Reported system-glyph counts differ from the actual final PNG')
+        _glass_need(ink >= 16 and underlay * 2 > measured['sampledPixels'],
+                    'Actual system glyph contrast or transparent page continuation is missing')
+        counts.append(measured)
+    return {'pageBackdrop': backdrop, 'glyphs': counts, 'hierarchySha256': hashlib.sha256(hierarchy).hexdigest()}
+
+
+def verify_https_favicon_proof(proof):
+    value = proof.get('httpsFaviconProof')
+    require_glass(type(value) is dict and value.get('pageUrl') == value.get('currentUrl') == HTTPS_PAGE
+         and value.get('iconUrl') == HTTPS_ICON and value.get('securePage') is True
+         and value.get('redirectsFollowed') is False and value.get('bitmapMatchesNetworkIcon') is True,
+         'Actual same-origin HTTPS favicon and unchanged TLS/redirect policy required')
+    require_glass(type(value.get('httpStatus')) is int and value['httpStatus'] == 200
+         and type(value.get('networkBytes')) is int and 0 < value['networkBytes'] <= 262144,
+         'Bounded successful real favicon response required')
+    require_glass(isinstance(value.get('mime'), str) and value['mime'].split(';', 1)[0].strip().lower()
+         in ('image/x-icon', 'image/vnd.microsoft.icon', 'image/png', 'image/webp', 'image/avif', 'image/jpeg'),
+         'The observed favicon response must be an image')
+    for key in ('networkSha256', 'bitmapPixelsSha256'):
+        require_glass(isinstance(value.get(key), str) and re.fullmatch('[0-9a-f]{64}', value[key]),
+             'Actual network and cached pixel digests required')
+    require_glass(all(type(value.get(key)) is int and 0 < value[key] <= 2048 for key in ('bitmapWidth', 'bitmapHeight')),
+         'Bounded actual decoded favicon dimensions required')
+    observations = value.get('observations')
+    require_glass(type(observations) is list and [row.get('theme') for row in observations] == ['light', 'dark'],
+         'Real favicon pixels must be visible in both themes')
+    previous_system_frames = 0
+    for row in observations:
+        observed_edges = validate_page_backdrop(row)
+        previous_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_system_frames, expected_dark=observed_edges)
+        require_glass(row.get('currentUrl') == HTTPS_PAGE and row.get('securePage') is True and row.get('frameCommitted') is True
+             and row.get('screenshot') == 'home60-favicon-' + row['theme'] + '.png',
+             'The native favicon observation must belong to the actual secure page')
+        page, icon = glass_rectangle(row.get('pageBounds')), glass_rectangle(row.get('faviconBounds'))
+        require_glass(page[0] == page[1] == 0 and page[0] <= icon[0] < icon[2] <= page[2]
+             and page[1] <= icon[1] < icon[3] <= page[3], 'Actual favicon must lie inside the full-height page')
+        drawn, sampled, matched = (row.get(key) for key in ('drawnSizePx', 'sampledPixels', 'matchedPixels'))
+        require_glass(type(drawn) is int and 0 < drawn <= min(icon[2] - icon[0], icon[3] - icon[1])
+             and type(sampled) is int and type(matched) is int and 0 < sampled <= drawn * drawn
+             and 0 <= matched <= sampled, 'Actual bounded native favicon pixel counts required')
+        ratio = row.get('matchRatio')
+        require_glass(type(ratio) in (int, float) and math.isfinite(ratio) and .80 <= ratio <= 1
+             and abs(ratio - matched / sampled) <= 1e-9,
+             'Native screenshot pixels must match the decoded cached favicon')
+
+
+def verify_favicon_files(proof, read_bytes):
+    value = proof['httpsFaviconProof']
+    expected = ((FAVICON_FILES[0], value['networkBytes'], value['networkSha256']),
+                (FAVICON_FILES[1], value['bitmapWidth'] * value['bitmapHeight'] * 4, value['bitmapPixelsSha256']))
+    records = []
+    for name, size, digest in expected:
+        data = read_bytes(name)
+        require_glass(type(data) is bytes and len(data) == size and hashlib.sha256(data).hexdigest() == digest,
+             'Archived HTTPS favicon or actual cached ARGB pixels differ')
+        records.append({'file': name, 'size': size, 'sha256': digest})
+    return records
+
+
+def verify_glass_proof(proof):
+    assert proof.get('schema') == 'mouse-home60-glass/v1'
+    assert proof.get('fixture') is True and proof.get('physicalPhoneVerified') is False and proof.get('passed') is True
+    assert [row.get('theme') for row in proof.get('themes', [])] == ['light', 'dark']
+    verify_https_favicon_proof(proof)
+    previous_page = None
+    previous_frames = 0
+    previous_http_system_frames = 0
+    for row in proof['themes']:
+        validate_compositor_metadata(row)
+        previous_http_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_http_system_frames, expected_dark=False)
+        assert all(row.get(key) is True for key in ('pageEdgeToEdge', 'systemBarsTransparent', 'homeMenuHidden',
+            'tvPageControlsAbsent', 'addressIconVisible', 'httpIconUnavailable', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
+        assert row.get('iconKind') == 'fallback' and 'addressFaviconVisible' not in row
+        assert type(row.get('pageUrl')) is str
+        url = urllib.parse.urlsplit(row['pageUrl'])
+        assert url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port is not None
+        assert 0 < url.port <= 65535 and url.path == '/glass' and not url.query and not url.fragment
+        assert url.username is None and url.password is None
+        assert previous_page is None or row['pageUrl'] == previous_page
+        previous_page = row['pageUrl']
+        for key in ('pageBounds', 'addressBounds', 'drawerBounds'):
+            value = row[key]
+            assert isinstance(value, list) and len(value) == 4 and all(type(n) is int for n in value)
+            assert value[0] >= 0 and value[1] >= 0 and value[2] > value[0] and value[3] > value[1]
+        page, bar, drawer = (row[key] for key in ('pageBounds', 'addressBounds', 'drawerBounds'))
+        assert page[0] == page[1] == 0 and page[0] <= bar[0] < bar[2] <= page[2]
+        assert page[1] <= bar[1] < bar[3] <= page[3] and drawer[1] < bar[1] < drawer[3]
+        assert type(row['roomWindows']) is int and type(row['accountWindows']) is int
+        assert 0 < row['roomWindows'] < row['accountWindows']
+        for key in ('frames', 'samplePixels', 'maxSamplePixels'):
+            assert type(row[key]) is int and row[key] > 0
+        assert type(row.get('framesBeforeTheme')) is int and row['framesBeforeTheme'] >= previous_frames
+        assert row['frames'] > row['framesBeforeTheme']
+        previous_frames = row['frames']
+        assert row['samplePixels'] <= row['maxSamplePixels'] <= 384 * 192
+        source, blurred = row['sourceRoughness'], row['blurredRoughness']
+        assert type(source) in (int, float) and type(blurred) in (int, float)
+        assert math.isfinite(source) and math.isfinite(blurred) and source > 2 and 0 <= blurred < source * .35
+    assert all(proof.get(key) is True for key in ('passwordEyeVerified', 'passwordMaskedOnBackground',
+        'passwordWindowSecure', 'passwordDialogSecure', 'searchCatalogVerified', 'portComponentsAbsent'))
+    matrix_frames = validate_controlled_contrast(proof)
+    restored = proof.get('homeSystemBarsRestored')
+    _glass_need(type(restored) is dict and restored.get('theme') == 'dark'
+                and restored.get('statusDarkIcons') is False and restored.get('navigationDarkIcons') is False
+                and type(restored.get('samplesBefore')) is int and restored['samplesBefore'] > 0 and restored['samplesBefore'] >= matrix_frames
+                and type(restored.get('samplesAfter')) is int and restored['samplesAfter'] == restored['samplesBefore'],
+                'Returning from the white page to dark Home must stop page sampling and restore native icon contrast')
+    flags = proof.get('passwordDialogFlags')
+    assert type(flags) is int and -(2**31) <= flags < 2**31 and flags & 8192 == 8192
+    assert type(proof.get('searchProviderCount')) is int and proof['searchProviderCount'] == 12
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--apks', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    all_apks = list(args.apks.rglob('*.apk'))
+    application = [p for p in all_apks if p.name == 'app-debug.apk']
+    tests = [p for p in all_apks if p.name == 'app-debug-androidTest.apk']
+    assert len(application) == len(tests) == 1
+    package = 'black.mouse.home.debug'
+    receipt = {'schema': 'mouse-home-android-native/v1', 'source': os.environ.get('GITHUB_SHA'),
+               'run': os.environ.get('GITHUB_RUN_ID'), 'attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
+               'physicalPhoneVerified': False, 'passed': False,
+               'apkSha256': hashlib.sha256(application[0].read_bytes()).hexdigest()}
+    failures = []
+    def gate(name, operation):
+        try:
+            operation()
+            return True
+        except Exception as error:
+            failures.append(name)
+            # Keep independent classes running for complete diagnostics. A
+            # single failed gate still makes the entire native job fail.
+            (args.output / (name + '-failure.txt')).write_text(type(error).__name__ + ': ' + str(error)[-5000:] + '\n')
+            print('Native gate failed:', name, flush=True)
+            return False
+
+    def welcome_tests():
+        receipt['welcomeTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeWelcomeNativeTest',
+                                                   'welcome-instrumentation.txt', 3, minimum=True)
+
+    def layout_tests():
+        receipt['layoutTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeLayoutNativeTest',
+                                                 'layout-instrumentation.txt', 3)
+        receipt['referenceLayoutVerified'] = True
+
+    def avatar_tests():
+        receipt['avatarTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeAvatarNativeTest',
+                                                 'avatar-instrumentation.txt', 2)
+        receipt['avatarChoiceVerified'] = True
+
+    def home_tests():
+        receipt['instrumentedTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeNativeTest',
+                                                       'instrumentation.txt', 6, minimum=True)
+
+    def process_restart():
+        (args.output / 'screens').mkdir(exist_ok=True)
+        command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence', str(args.output / 'screens'))
+        expectations = list((args.output / 'screens').rglob('restart-expectation.json'))
+        assert len(expectations) == 1
+        expected = json.loads(expectations[0].read_text())
+        assert re.fullmatch(r'(?:account-[0-9]+|guest-[a-f0-9-]{36})', expected['profile'])
+        command('adb', 'shell', 'am', 'force-stop', package)
+        command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
+        time.sleep(2)
+        screenshot = subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
+        assert screenshot.startswith(b'\x89PNG\r\n\x1a\n')
+        (args.output / 'after-process-restart.png').write_bytes(screenshot)
+        command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-restart.xml')
+        hierarchy = command('adb', 'shell', 'cat', '/sdcard/mouse54-restart.xml').stdout
+        (args.output / 'after-process-restart.xml').write_text(hierarchy)
+        assert package in hierarchy and 'home_address' in hierarchy
+        persisted = json.loads(command('adb', 'shell', 'run-as', package, 'cat',
+                                       'files/home/' + expected['profile'] + '.json').stdout)
+        actual_windows = {row['id']: row['url'] for row in persisted['windows']}
+        expected_windows = {row['id']: row['url'] for row in expected['windows']}
+        assert actual_windows == expected_windows and persisted['activeWindow'] == expected['activeWindow']
+        assert expected['url'] in actual_windows.values() and len(actual_windows) >= 2
+        assert persisted['theme'] == expected['theme']
+        receipt['normalWorkspaceSurvivesProcessDeath'] = True
+        receipt['themeSurvivesProcessDeath'] = True
+        receipt['processRestartVisible'] = True
+
+    def credential_tests():
+        command('adb', 'shell', 'dpm', 'set-device-owner',
+                package + '/black.mouse.home.identity.CredentialFixtureAdmin')
+        receipt['credentialTests'] = instrument_group(args.output, package, 'black.mouse.home.identity.GeckoCredentialTest',
+                                                      'credential-instrumentation.txt', 3)
+        receipt['credentialSaveFillVerified'] = True
+
+    def web_file_tests():
+        receipt['webFileTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeFileInteractionTest',
+                                                  'web-file-instrumentation.txt', 2)
+        receipt['webFileInteractionsVerified'] = True
+
+    def flash_tests():
+        receipt['flashNativeTests'] = verify_flash(args.output, package)
+        receipt['directFlashVerified'] = True
+        def observed(name):
+            return json.loads(command('adb', 'shell', 'cat', '/sdcard/Android/data/' + package + '/files/home54-evidence/' + name + '.json').stdout)
+        boundary = observed('home60-surface-files')
+        assert boundary['surface'] == 'files' and all(boundary.get(key) is True for key in
+            ('screenCapabilityAbsent', 'retiredActionsRejected', 'oneFacade'))
+        receipt['retiredScreenBridgeRefused'] = True
+        downloads = observed('flash-unified-downloads'); completed = observed('flash-desktop-to-android')
+        expected_files = [item for item in completed['verifiedFiles'] if item.get('directory') is not True]
+        assert downloads['fixture'] is True and downloads['source'] == 'Flash'
+        assert type(downloads['receivedDownloadCount']) is int and downloads['receivedDownloadCount'] == len(expected_files) == 3
+        assert downloads['nativeFileActionVerified'] is True and downloads['nativeFolderActionVerified'] is True
+        assert completed['receivedFolderActionVerified'] is True and completed['receivedDownloadCount'] == 3
+        assert len(downloads['verifiedFiles']) == 3
+        assert {item['name']: (item['size'], item['sha256']) for item in downloads['verifiedFiles']} == {
+            item['path']: (item['size'], item['sha256']) for item in expected_files}
+        assert all(urllib.parse.urlparse(item['uri']).scheme == 'content' and
+                   urllib.parse.urlparse(item['uri']).netloc == 'black.mouse.home.test.flash.files' for item in downloads['verifiedFiles'])
+        receipt['receivedFlashDownloadsVerified'] = True
+
+    def glass_tests():
+        receipt['glassTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeGlassNativeTest',
+                                                 'glass-instrumentation.txt', 1)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home60-glass.json').stdout
+        proof = json.loads(raw)
+        verify_glass_proof(proof)
+        (args.output / 'home60-glass.json').write_text(raw)
+        captured = []
+        for theme in ('light', 'dark'):
+            for surface in ('page', 'drawer', 'favicon'):
+                name = 'home60-' + surface + '-' + theme + '.png'
+                data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+                assert data.startswith(b'\x89PNG\r\n\x1a\n') and data[12:16] == b'IHDR'
+                width, height = struct.unpack('>II', data[16:24])
+                assert len(data) > 2048 and width >= 300 and height >= 600
+                if surface == 'favicon':
+                    observation = next(row for row in proof['httpsFaviconProof']['observations'] if row['theme'] == theme)
+                    assert observation['pageBounds'][2] <= width and observation['pageBounds'][3] <= height
+                (args.output / name).write_bytes(data)
+                record = {'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
+                          'size': len(data), 'width': width, 'height': height}
+                if surface == 'page':
+                    theme_proof = next(row for row in proof['themes'] if row['theme'] == theme)
+                    record['compositor'] = verify_compositor_image(theme_proof, data)
+                elif surface == 'favicon':
+                    record['pageBackdrop'] = verify_page_backdrop_image(observation, data)
+                captured.append(record)
+        hierarchy_files = []
+        for observation in proof['pageContrastProof']:
+            name = observation['screenshot']; hierarchy_name = observation['systemBarPixels']['hierarchy']
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            hierarchy = subprocess.check_output(['adb', 'exec-out', 'cat', base + hierarchy_name], timeout=30)
+            assert len(data) > 2048
+            measured = verify_controlled_contrast_image(observation, data, hierarchy)
+            (args.output / name).write_bytes(data); (args.output / hierarchy_name).write_bytes(hierarchy)
+            width, height = struct.unpack('>II', data[16:24])
+            captured.append({'file': name, 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data),
+                             'width': width, 'height': height, 'contrast': measured})
+            hierarchy_files.append({'file': hierarchy_name, 'size': len(hierarchy), 'sha256': hashlib.sha256(hierarchy).hexdigest()})
+        def read_favicon(name):
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            (args.output / name).write_bytes(data)
+            return data
+        receipt['faviconEvidenceFiles'] = verify_favicon_files(proof, read_favicon)
+        receipt['contrastHierarchyFiles'] = hierarchy_files
+        receipt['glassScreenshots'] = captured
+        receipt['glassEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+        receipt['glassPageNativeVerified'] = True
+        receipt['screenSharingRemoved'] = True
+        receipt['searchAndPasswordEyeVerified'] = True
+
+    def update_policy_tests():
+        receipt['updatePolicyTests'] = instrument_group(args.output, package, 'black.mouse.home.update.HomeUpdatePolicyNativeTest',
+                                                      'update-policy-instrumentation.txt', 3)
+
+    def update_button_tests():
+        file = Path(__file__).with_name('home60-updater-native.py')
+        spec = importlib.util.spec_from_file_location('home60_updater_native', file)
+        updater = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(updater)
+        proof = updater.verify_update(args.output, args.apks, command)
+        assert proof['passed'] is True and proof['actualSettingsUpdateVerified'] is True and proof['updatePreservesHome'] is True
+        receipt['updateButtonTests'] = 1
+        receipt['actualSettingsUpdateVerified'] = True
+        receipt['updatePreservesHome'] = True
+        receipt['updateFixtureOnly'] = True
+        receipt['updateFromCode'] = 660
+        receipt['updateToCode'] = 661
+        receipt['updateCandidateSha256'] = proof['candidate']['sha256']
+
+    def tv_tests():
+        receipt['tvPortTests'] = instrument_group(args.output, package, 'black.mouse.home.tv.TvPortNativeTest',
+                                                 'tv-port-instrumentation.txt', 3)
+        receipt['oldPhonePortRetired'] = True
+        receipt['tvSenderNativeFixtureVerified'] = True
+        receipt['physicalTvVerified'] = False
+
+    def icon_tests():
+        receipt['iconDecodeTests'] = instrument_group(args.output, package, 'black.mouse.home.engine.HomeSiteIconTest',
+                                                      'icon-instrumentation.txt', 3)
+
+    def durability_tests():
+        receipt['flashDurabilityTests'] = instrument_group(args.output, package, 'black.mouse.home.flash.FlashDurabilityTest',
+                                                           'flash-durability-instrumentation.txt', 3, minimum=True)
+
+    def flash_process_restart():
+        classname = 'black.mouse.home.flash.FlashProcessRestartTest'
+        instrument_group(args.output, package, classname + '#prepareTransferCheckpoint',
+                         'flash-process-prepare-instrumentation.txt', 1)
+        evidence = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        prepared = json.loads(command('adb', 'shell', 'cat', evidence + 'flash-process-prepare.json').stdout)
+        assert prepared['fixture'] is True and prepared['pid'] > 0
+        command('adb', 'shell', 'am', 'force-stop', package)
+        stopped = command('adb', 'shell', 'pidof', package, check=False)
+        assert stopped.returncode in (0, 1) and not stopped.stdout.strip(), stopped.stdout
+        (args.output / 'flash-process-stop.json').write_text(json.dumps({
+            'processBefore': prepared['pid'], 'pidofExitCode': stopped.returncode,
+            'pidofOutput': stopped.stdout.strip(), 'forceStopSucceeded': True}) + '\n')
+        instrument_group(args.output, package, classname + '#resumeAfterProcessDeath',
+                         'flash-process-restore-instrumentation.txt', 1)
+        resumed = json.loads(command('adb', 'shell', 'cat', evidence + 'flash-process-restart.json').stdout)
+        assert resumed['fixture'] is True and resumed['processBefore'] == prepared['pid']
+        assert resumed['processAfter'] > 0 and resumed['processBefore'] != resumed['processAfter']
+        assert resumed['resumedOffset'] == prepared['checkpointBytes'] > 0
+        assert resumed['verifiedBytes'] == prepared['totalBytes'] > resumed['resumedOffset']
+        assert resumed['sha256'] == prepared['sha256'] and re.fullmatch(r'[a-f0-9]{64}', resumed['sha256'])
+        assert all(resumed[key] is True for key in ('freshSourceCapability', 'freshReceiveCapability', 'newPeerApprovalRequired'))
+        assert resumed['automaticReconnect'] is False
+        assert prepared['completedDownloadCount'] == 1 and resumed['receivedDownloadCount'] == 2
+        assert all(resumed.get(key) is True for key in ('receivedDownloadsSurviveProcessDeath', 'receivedDownloadUrisVerified'))
+        receipt['flashProcessRestartTests'] = 2
+        receipt['flashCheckpointSurvivesProcessDeath'] = True
+        receipt['flashResumeRequiresNewConsent'] = True
+        receipt['receivedFlashDownloadsSurviveProcessDeath'] = True
+
+    try:
+        command('adb', 'wait-for-device')
+        assert command('adb', 'shell', 'getprop', 'ro.kernel.qemu').stdout.strip() == '1', 'Native fixture requires an ephemeral emulator'
+        assert command('adb', 'shell', 'getprop', 'ro.build.version.sdk').stdout.strip() == '36'
+        command('adb', 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0')
+        command('adb', 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
+        command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
+        # Use the Pixel 6 AVD's own display geometry; post-boot overrides can
+        # clip SystemUI even while application insets are correct.
+        (args.output / 'device-display.txt').write_text(
+            command('adb', 'shell', 'wm', 'size').stdout + command('adb', 'shell', 'wm', 'density').stdout)
+        prepare_emulator(args.output)
+        command('adb', 'install', '-r', '-t', str(application[0]))
+        command('adb', 'install', '-r', '-t', str(tests[0]))
+        command('adb', 'logcat', '-c')
+        launch = command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
+        (args.output / 'initial-launch.txt').write_text(launch.stdout)
+        assert 'Status: ok' in launch.stdout, launch.stdout
+        gate('welcome', welcome_tests)
+        gate('avatars', avatar_tests)
+        # Inspect the actual compositor before slower independent groups. A failed
+        # glass gate stops here but still archives all diagnostics in finally.
+        if not gate('glass', glass_tests):
+            receipt['failedStages'] = failures
+            raise AssertionError('Native glass gate failed before remaining required groups')
+        gate('layout', layout_tests)
+        if gate('home', home_tests):
+            gate('process-restart', process_restart)
+        gate('credentials', credential_tests)
+        gate('web-files', web_file_tests)
+        gate('tv-port', tv_tests)
+        gate('icons', icon_tests)
+        gate('update-policy', update_policy_tests)
+        gate('flash-durability', durability_tests)
+        gate('flash-process-restart', flash_process_restart)
+        gate('flash', flash_tests)
+        # This final gate replaces the installed debug package with a same-source
+        # CI fixture661 through Android's real installer. All app tests run on660.
+        gate('update-button', update_button_tests)
+        receipt['failedStages'] = failures
+        assert not failures, 'Native gates failed: ' + ', '.join(failures)
+        receipt['passed'] = True
+    finally:
+        (args.output / 'screens').mkdir(exist_ok=True)
+        command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence',
+                str(args.output / 'screens'), check=False)
+        command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-final.xml', check=False)
+        (args.output / 'final-window.xml').write_text(command('adb', 'shell', 'cat', '/sdcard/mouse54-final.xml', check=False).stdout)
+        capture = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+        if capture.stdout.startswith(b'\x89PNG\r\n\x1a\n'): (args.output / 'final-window.png').write_bytes(capture.stdout)
+        (args.output / 'final-display-windows.txt').write_text(
+            command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30, check=False).stdout)
+        log = command('adb', 'logcat', '-d', '-s', 'AndroidRuntime:E', 'Gecko:E', timeout=30, check=False).stdout
+        (args.output / 'runtime-errors.txt').write_text(log)
+        (args.output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    print(json.dumps(receipt))
+
+
+if __name__ == '__main__':
+    main()
+

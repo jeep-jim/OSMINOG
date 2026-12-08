@@ -9,7 +9,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-const versionFor = platform => platform === 'darwin' ? '6.0.47' : '6.0.46';
+const versionFor = platform => ['darwin','win32'].includes(platform) ? '6.0.56' : null;
 const VERSION = versionFor(process.platform);
 const FLAG = '--mouse-645-account-smoke';
 const STAGE_FILE = 'mouse-645-account-stage.json';
@@ -399,6 +399,7 @@ function installAccountClickTrace({selector, point, observePointer = false}, sco
     const model = scope.MouseTest?.model, settings = document.querySelector('#settings-dialog');
     const rect = expected?.getBoundingClientRect(), css = expected ? scope.getComputedStyle(expected) : null;
     return {focused: document.hasFocus(), visibility: document.visibilityState,
+      targetCurrent: !!expected && document.querySelector(selector) === expected,
       bodyClass: String(document.body?.className || '').slice(0, 500),
       rootClass: String(document.documentElement?.className || '').slice(0, 500),
       activeElement: node(document.activeElement), target: node(expected),
@@ -433,7 +434,8 @@ function installAccountClickTrace({selector, point, observePointer = false}, sco
     for (const type of types) scope.removeEventListener(type, listener, true);
     if (timer !== undefined) scope.clearTimeout(timer);
   }
-  const trace = {read() { collectCancellation(); return {events: events.slice(), dropped, state: state()}; },
+  const trace = {currentTarget: () => !!expected && document.querySelector(selector) === expected,
+    read() { collectCancellation(); return {events: events.slice(), dropped, state: state()}; },
     dispose() { stop(); if (scope.__mouse647AccountClick === trace) delete scope.__mouse647AccountClick; }};
   scope.__mouse647AccountClick = trace;
   for (const type of types) scope.addEventListener(type, listener, {capture: true, passive: true});
@@ -475,12 +477,45 @@ function accountHitReadback(element, hit) {
     style: style ? {displayed: style.display !== 'none', visible: style.visibility !== 'hidden',
       pointerEnabled: style.pointerEvents !== 'none', opacity: number(Number(style.opacity))} : null};
 }
-async function postNativeClick({selector, win, nativeInput, js, until, ledger, readinessLedger, readinessContext,
+// Opt-in installed59 presentation check. A restored Cocoa frame can precede
+// Chromium's visible viewport and the native page layout. Read them together;
+// never focus/reflow the product or manufacture input to make them agree.
+async function nativeClickPresentation({selector, win, browser, js}) {
+  const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
+  const native = () => ({contentBounds: win.getContentBounds(), zoom: win.webContents.getZoomFactor(), visible: win.isVisible(),
+    shell: win.mouseShellView ? win.mouseShellView.getBounds() : null,
+    shellVisible: win.mouseShellView ? win.mouseShellView.getVisible() : true});
+  const before = native();
+  const dom = await js('(()=>{const element=document.querySelector(' + JSON.stringify(selector) + '),hit=(' + nativeHitTarget.toString() + ')(element),r=element?.getBoundingClientRect();'
+    + 'const pane=element?.closest(".pane"),test=globalThis.MouseTest,id=pane&&test?.paneTabId?.(pane.dataset.pane),tab=test?.model?.state?.tabs?.find(t=>t.id===id),slot=pane?.querySelector(".page-slot")?.getBoundingClientRect();'
+    + 'return{visibility:document.visibilityState,viewport:{width:innerWidth,height:innerHeight},hit,target:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null,'
+    + 'targetCurrent:globalThis.__mouse647AccountClick?.currentTarget?.()??true,pane:tab&&!tab.internal&&slot?{id,x:slot.x,y:slot.y,width:slot.width,height:slot.height}:null};})()');
+  const after = native(), {contentBounds: bounds, zoom, shell} = after;
+  const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 1;
+  let ready = equal(before, after) && after.visible === true && after.shellVisible === true && Number.isFinite(zoom) && zoom > 0 && dom.visibility === 'visible'
+    && near(dom.viewport.width * zoom, bounds.width) && near(dom.viewport.height * zoom, bounds.height)
+    && (!shell || shell.x === 0 && shell.y === 0 && shell.width === bounds.width && shell.height === bounds.height);
+  let pane = null;
+  if (dom.pane && browser) {
+    const r = dom.pane, page = browser.tabs.get(r.id), actual = page?.view?.getBounds(), parent = page?.clipView?.getBounds();
+    const expected = {x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.x + r.width) - Math.round(r.x), height: Math.round(r.y + r.height) - Math.round(r.y)};
+    const nativeBounds = actual ? {x: actual.x + (parent?.x || 0), y: actual.y + (parent?.y || 0), width: actual.width, height: actual.height} : null;
+    pane = {id: r.id, expected, logical: page?.bounds || null, native: nativeBounds};
+    ready = ready && equal(expected, pane.logical) && equal(expected, nativeBounds);
+  }
+  const state = {native: after, visibility: dom.visibility, viewport: dom.viewport, target: dom.target,
+    point: dom.hit.ready ? {x: dom.hit.x, y: dom.hit.y} : null, pane};
+  return {ready: ready && dom.hit.ready === true, hit: dom.hit, targetCurrent: dom.targetCurrent,
+    signature: JSON.stringify(state), state};
+}
+async function postNativeClick({selector, win, nativeInput, js, until, ledger, readinessLedger, readinessContext, settlePresentation,
   now = Date.now, beforePost = () => {}, platform = process.platform}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
-  let hit;
+  const settle = platform === 'darwin' && typeof settlePresentation === 'function';
+  let hit, presentation, previousPresentation;
   const readiness = Array.isArray(readinessLedger) ? {selector, kind: 'pre-native-hit-readiness', diagnosticOnly: true,
     startedAt: now(), samples: 0, first: null, last: null, completed: false} : null;
   if (readiness) {
@@ -489,6 +524,12 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, r
   }
   try {
     await until(async () => {
+      if (settle) {
+        presentation = await settlePresentation(selector); hit = presentation.hit;
+        const same = presentation.ready && presentation.signature === previousPresentation;
+        previousPresentation = presentation.ready ? presentation.signature : undefined;
+        return same;
+      }
       if (readiness) {
         // One existing renderer evaluation; diagnostics neither add a state IPC
         // nor change the original hit predicate, polling budget or native input.
@@ -509,13 +550,14 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, r
     if (readiness) {readiness.finishedAt = now();readiness.elapsedMs = readiness.finishedAt - readiness.startedAt;}
   }
   await js('__mouse633Input.begin(' + JSON.stringify(selector) + ')');
-  const contentBounds = win.getContentBounds(), zoom = win.webContents.getZoomFactor();
+  let contentBounds = win.getContentBounds(), zoom = win.webContents.getZoomFactor();
   assert.ok(Number.isFinite(zoom) && zoom > 0);
-  const clientPoint = {x: hit.x, y: hit.y};
-  const point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};
+  let clientPoint = {x: hit.x, y: hit.y};
+  let point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};
   const row = {selector, source: platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
+  if (settle) row.presentationReadiness = {initial: presentation.state, final: presentation.state, retargets: 0};
   const mac = platform === 'darwin', deadline = row.at + 12000;
   let finished = false;
   const timeout = label => Error('Account fixture timeout: ' + label);
@@ -536,7 +578,7 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, r
   // Quartz cursor warping does not deliver a mouse event. On Mac, observe one
   // real move at the final rounded screen point before the one unchanged click.
   // Movement and click share the original 12-second budget, including late reads.
-  const pointerPoint = {x: (point.x - contentBounds.x) / zoom, y: (point.y - contentBounds.y) / zoom};
+  let pointerPoint = {x: (point.x - contentBounds.x) / zoom, y: (point.y - contentBounds.y) / zoom};
   const delivery = row.delivery = {nativeEvents: [], nativeDropped: 0};
   const boundedDiagnostic = async (key, operation) => {
     let timer;
@@ -564,20 +606,50 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, r
     } } catch (error) { delivery.nativeObserverError = {error: error.name || 'Error'}; }
     delivery.nativeObserverInstalled = nativeListening;
     if (mac) {
-      const readiness = row.pointerReadiness = {source: 'CGEvent', action: 'move', point: {...point}, clientPoint: pointerPoint,
-        tolerance: 1 / zoom, deadlineAt: deadline, budgetMs: 12000, events: [], postedAt: now(), completed: false};
-      readiness.posted = await input(() => nativeInput.testPointer(point.x, point.y), 'account native pointer post ' + selector);
-      assert.equal(readiness.posted?.warpResult, 0, 'Native account pointer warp succeeded');
-      assert.equal(readiness.posted?.postAccess, true, 'Native account pointer posting is permitted');
+      const move = async () => {
+        const readiness = row.pointerReadiness = {source: 'CGEvent', action: 'move', point: {...point}, clientPoint: pointerPoint,
+          tolerance: 1 / zoom, deadlineAt: deadline, budgetMs: 12000, events: [], postedAt: now(), completed: false};
+        readiness.posted = await input(() => nativeInput.testPointer(point.x, point.y), 'account native pointer post ' + selector);
+        assert.equal(readiness.posted?.warpResult, 0, 'Native account pointer warp succeeded');
+        assert.equal(readiness.posted?.postAccess, true, 'Native account pointer posting is permitted');
+      };
+      await move();
+      let pendingPresentation;
       await wait(async () => {
         const observed = await js('globalThis.__mouse647AccountClick?.read()');
         assert.ok(Array.isArray(observed?.events), 'Native account pointer observer is available');
+        if (settle) {
+          const fresh = await settlePresentation(selector);
+          if (!fresh.ready) { pendingPresentation = undefined; return false; }
+          if (fresh.signature !== presentation.signature || !fresh.targetCurrent || observed.state?.targetCurrent !== true) {
+            // Two agreeing readbacks before another move. No click has been
+            // posted, and the original absolute deadline never moves forward.
+            if (pendingPresentation !== fresh.signature) { pendingPresentation = fresh.signature; return false; }
+            const previous = row.pointerReadiness;
+            previous.events = observed.events.filter(event => event.type === 'pointermove');
+            (row.pointerAttempts ||= []).push(previous);
+            assert.ok(row.pointerAttempts.length <= 48, 'Native target remained bounded while settling');
+            presentation = fresh; hit = fresh.hit;
+            contentBounds = win.getContentBounds(); zoom = win.webContents.getZoomFactor();
+            assert.ok(Number.isFinite(zoom) && zoom > 0);
+            clientPoint = {x: hit.x, y: hit.y};
+            point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};
+            pointerPoint = {x: (point.x - contentBounds.x) / zoom, y: (point.y - contentBounds.y) / zoom};
+            Object.assign(row, {point, clientPoint, contentBounds, zoom});
+            row.presentationReadiness.retargets++;
+            await bounded(() => js('__mouse633Input.begin(' + JSON.stringify(selector) + ')'), 'account native target generation ' + selector);
+            delivery.beforeDOM = await bounded(installTrace, 'account native pointer observer ' + selector);
+            await move(); pendingPresentation = undefined; return false;
+          }
+          row.presentationReadiness.final = fresh.state;
+        }
+        const readiness = row.pointerReadiness;
         readiness.events = observed.events.filter(event => event.type === 'pointermove');
         return readiness.events.some(event => event.trusted === true && event.matches === true && event.at >= readiness.postedAt
           && Number.isFinite(event.x) && Number.isFinite(event.y)
           && Math.abs(event.x - pointerPoint.x) <= readiness.tolerance && Math.abs(event.y - pointerPoint.y) <= readiness.tolerance);
       }, 'account trusted native pointer ' + selector);
-      readiness.observedAt = now(); readiness.completed = true;
+      row.pointerReadiness.observedAt = now(); row.pointerReadiness.completed = true;
     }
     row.posted = await input(() => nativeInput.testClick(point.x, point.y), 'account native click post ' + selector);
     assert.equal(row.posted, true, 'A single native account-fixture click was posted');
@@ -684,7 +756,7 @@ async function recordInteractiveStartupGuard({app, profileContext, accountState,
   const {pathToFileURL} = require('node:url');
   const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
   const staged = await readPrivateJSON(path.join(profileContext.base, STAGE_FILE), 8192);
-  assert.equal(process.platform, 'darwin');
+  assert.ok(['darwin', 'win32'].includes(process.platform));
   assert.ok(staged?.index === 12 && staged.device === 1 && staged.fixtureOnly === true);
   const output = path.resolve(process.env.MOUSE_645_ACCOUNT_OUTPUT || '');
   assert.equal(output, staged.output); assert.ok(path.isAbsolute(staged.output));
@@ -745,7 +817,7 @@ async function recordInteractiveStartupGuard({app, profileContext, accountState,
   await until(async () => gate.isVisible() && gate.isFocused() && gate.webContents.isFocused()
     && await js('globalThis.MouseWelcome?.isOpen()===true&&document.visibilityState==="visible"&&document.hasFocus()'), 'visible welcome-only renderer');
   await js('(' + require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString() + ')()');
-  const nativeInput = require('./mouse-native-menu.node'), ledger = [], originalGuest = onboarding.onGuest;
+  const nativeInput = process.platform === 'win32' ? require('./mouse-windows-input.cjs').createWindowsInput() : require('./mouse-native-menu.node'), ledger = [], originalGuest = onboarding.onGuest;
   let release, reject, entered = null;
   const permit = new Promise((resolve, fail) => { release = resolve; reject = fail; }); permit.catch(() => {});
   // Hold only the CI transition after the real renderer event until its exact
@@ -875,7 +947,7 @@ async function smoke(ctx) {
     try { facts.nativePresentationFailure = nativePresentation(); }
     catch (cause) { facts.nativePresentationError = String(cause.message || cause).slice(0, 300); }
     try {
-      const sensitive = accountService.recoveryPending || await js('!!document.querySelector("#mouse-recovery-key")?.textContent || [...document.querySelectorAll("[data-account-secret]")].some(input=>!!input.value)');
+      const sensitive = accountService.recoveryPending || await js('!!document.querySelector("#mouse-recovery-key")?.textContent || [...document.querySelectorAll("[data-account-secret], #mouse-password-dialog input[type=password], #mouse-password-dialog .password-revealed")].some(input=>!!(input.value || input.textContent))');
       if (sensitive) facts.failureCaptureSuppressed = 'sensitive-account-ui';
       else { const capture = await captureWriterFailure({failed: true, index: spec.index, globalCapture, win, screen, nativeImage, output});
         if (capture) facts.failureCapture = capture; }
@@ -1320,6 +1392,7 @@ async function smoke(ctx) {
       if (spec.index === 1) facts.profileControls = await profileControls();
       facts.written = await writeWorkspace(spec.index === 1 ? 'A' : 'B');
       facts.sync = await sync();
+      if(spec.index===1){facts.vault656=await require('./mouse-656-vault-smoke.cjs')({...ctx,nativeInput,accountPassword:PASSWORDS.A,output,runId:staged.runId,profileBase:base,accountDirectory:app.getPath('userData')});await save();}
       if (spec.index === 1) {
         const previous = facts.written.workspace;
         libraryService.library.bookmark(staged.browserOrigin + '/bookmark/A-final', FIXTURES.A.name + ' final bookmark');
@@ -1334,6 +1407,7 @@ async function smoke(ctx) {
     } else if (spec.index === 2) {
       facts.cleanGuest = await freshGuest(); facts.legacy = await legacyPreserved();
       facts.dirtyGuest = await dirtyGuest();
+      facts.vault656Boundary=await require('./mouse-656-vault-smoke.cjs').profileBoundary({...ctx,nativeInput,output,runId:staged.runId,profileBase:base,accountDirectory:app.getPath('userData')});await save();
       await register('B');
     } else if ([4, 6, 12].includes(spec.index)) {
       facts.cleanGuest = await freshGuest(); facts.legacy = await legacyPreserved();
@@ -1390,6 +1464,7 @@ module.exports.postNativeClick = postNativeClick;
 module.exports.installAccountClickTrace = installAccountClickTrace;
 module.exports.accountClickNativeState = accountClickNativeState;
 module.exports.accountHitReadback = accountHitReadback;
+module.exports.nativeClickPresentation = nativeClickPresentation;
 module.exports.selectNativeDesktop = selectNativeDesktop;
 module.exports.installAccountInputObserver = installAccountInputObserver;
 module.exports.replaceAccountControlText = replaceAccountControlText;

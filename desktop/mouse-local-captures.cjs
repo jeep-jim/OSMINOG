@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs/promises');
 const {CaptureArchive,readBounded,MAX_IMAGE,MAX_TEXT,IMAGE}=require('./mouse-capture-archive.cjs');
 let activeArchive=null;
 async function recordExport(data){const a=activeArchive;if(!a?.enabled||a.paused())return;try{await a.add({type:'image',data,source:'browser-screenshot'},a.epoch);}catch(error){a.error=error.message;a.emit();}}
-async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test=false}){
+async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test=false,platform=process.platform}){
  let locked=false;const paused=()=>locked||isPrivate(),root=test?path.join(app.getPath('userData'),'capture-archive-test'):path.join(app.getPath('home'),'Mouse Captures');
  let blockedError='';
  const archive=new CaptureArchive({root,clipboard:e.clipboard,nativeImage:e.nativeImage,paused,notify:()=>{if(!win.isDestroyed()&&!isPrivate())win.webContents.send('mouse:library-changed');}});
@@ -31,12 +31,21 @@ async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test
   }
   if(command==='list')return archive.list(args.query,args.offset);
   if(command==='preview')return archive.preview(args.id);
+  if(command==='original'&&['darwin','win32'].includes(platform))return archive.preview(args.id,{original:true});
+  if(command==='edited-copy'&&['darwin','win32'].includes(platform)){
+   const row=archive.items.find(x=>x.id===args.id);if(!row||row.type!=='image')throw Error('Исходный снимок не найден');
+   if(typeof args.src!=='string'||args.src.length>MAX_IMAGE*4/3+100||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(args.src))throw Error('Нужен снимок PNG');
+   const data=Buffer.from(args.src.slice(args.src.indexOf(',')+1),'base64');if(data.length>MAX_IMAGE)throw Error('Снимок слишком большой');
+   const decoded=e.nativeImage.createFromBuffer(data);if(decoded.isEmpty())throw Error('Не удалось прочитать PNG');const epoch=archive.epoch,valid=()=>epoch===archive.epoch&&archive.items.includes(row)&&!paused();
+   const saved=await archive.add({type:'image',data,title:row.title.replace(/\.png$/i,'')+' — правки',source:'edited-copy'},null,{valid});deny();if(!valid())throw Error('Контекст архива изменился');
+   return{ok:true,id:saved?.id||row.id,unchanged:!saved};
+  }
   if(command==='context-menu'||command==='drag'){
    const row=archive.items.find(x=>x.id===args.id);if(!row)throw Error('Копия не найдена');
    const valid=()=>archive.items.includes(row)&&!paused()&&!archive.closed;
    if(command==='drag')return fileActions.drag({filename:path.parse(row.title).name+(row.type==='text'?'.txt':'.png'),read:()=>readBounded(path.join(root,row.file),row.type==='text'?MAX_TEXT:MAX_IMAGE),valid});
    const locale=(await store.get('quadroPreferences')).quadroPreferences?.locale||'ru',en=locale==='en';deny();
-   return fileActions.menu({row,kind:'captures',locale,x:args.x,y:args.y,valid,actions:[{id:'preview',label:en?'Preview':'Просмотр'},{id:'copy',label:en?'Copy':'Копировать'},{id:'remove',label:en?'Delete local copy':'Удалить локальную копию'}]});
+   return fileActions.menu({row,kind:'captures',locale,x:args.x,y:args.y,valid,actions:[{id:'preview',label:en?'Preview':'Просмотр'},...(['darwin','win32'].includes(platform)?[{id:'edit',label:en?'Edit':'Редактировать'}]:[]),{id:'copy',label:en?'Copy':'Копировать'},{id:'remove',label:en?'Delete local copy':'Удалить локальную копию'}]});
   }
   if(command==='remove'||command==='remove-selected'){
    const ids=command==='remove'?archive.selected({ids:[args.id]}):archive.selected(args);if(!ids.length)return{cleared:false,count:0};
@@ -50,7 +59,7 @@ async function install({e,app,win,store,ipcMain,trusted,isPrivate=()=>false,test
   }
   throw Error('Unsupported local capture action');
  }
- ipcMain.handle('mouse:archive',async(event,command,args={})=>{trusted(event);if(!args||typeof args!=='object'||JSON.stringify(args).length>160000)throw Error('Invalid local archive request');return action(command,args);});
+ ipcMain.handle('mouse:archive',async(event,command,args={})=>{trusted(event);if(!args||typeof args!=='object'||JSON.stringify(args).length>(command==='edited-copy'&&['darwin','win32'].includes(platform)?MAX_IMAGE*4/3+1000:160000))throw Error('Invalid local archive request');return action(command,args);});
  const lock=()=>{locked=true;archive.epoch++;archive.wasPaused=true;archive.emit();},unlock=()=>{locked=false;archive.wasPaused=true;archive.emit();};
  e.powerMonitor.on('lock-screen',lock);e.powerMonitor.on('unlock-screen',unlock);e.powerMonitor.on('suspend',lock);e.powerMonitor.on('resume',unlock);
  archive.folder=settings.folder;

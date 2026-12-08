@@ -65,4 +65,36 @@ test('the shipped overlay uses normalized holes without changing panel descripto
  assert.equal(created[0].style.clipPath,'path(evenodd, "M0 0H1000V720H0ZM0 34H598V708A12 12 0 0 1 586 720H12A12 12 0 0 1 0 708ZM750.25 20.5h249.5v600.25h-249.5Z")');
  assert.deepEqual(panels,before);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true);
  model.settingsOpen=false;await overlay.sync(panels);assert.equal(classes.get('settings-overlay-open'),false);assert.equal(calls.at(-1).open,false);
+ const quick={x:610,y:400,width:375,height:310};
+ await overlay.sync(panels,quick);
+ assert.equal(classes.get('quick-overlay-open'),true);assert.equal(classes.get('settings-overlay-open'),false,'A quick panel must not enable the Settings scrim');
+ assert.deepEqual(calls.at(-1),{open:true,anchor:{x:797.5,y:555}});assert.deepEqual(panels,before);
+ model.settingsOpen=true;await overlay.sync(panels);assert.equal(classes.get('quick-overlay-open'),false);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true,'Switching owners retains the existing shell composition');
+ model.settingsOpen=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,false);assert.equal(classes.get('quick-overlay-open'),false);
+});
+
+test('avatar preparation shares the actual page holes before showModal and restores the existing Settings owner',async()=>{
+ const calls=[],classes=new Map(),underlay={style:{},setAttribute(){}},workspace={getBoundingClientRect:()=>({x:0,y:40,width:1000,height:720}),prepend:node=>assert.equal(node,underlay)};
+ let avatar=false;
+ const doc={defaultView:{innerWidth:1000,innerHeight:760},body:{classList:{toggle:(key,value)=>classes.set(key,value)}},createElement:()=>underlay,querySelectorAll:()=>[],querySelector:selector=>selector==='#workspace'?workspace:selector==='#settings-button'?{getBoundingClientRect:()=>({x:950,y:720,width:30,height:30})}:selector==='#mouse-avatar-picker[data-native-page-overlay]'&&avatar?{}:null};
+ const model={settingsOpen:false,flashOpen:false,state:{tabs:[]}},overlay=createMouseSettingsOverlay({N:{settingsOverlay:async value=>{calls.push(value);return true;}},model,document:doc});
+ const panels=[{id:'external',x:0,y:74,width:70,height:686,roundBottom:12},{id:'partial',x:76,y:74,width:924,height:686,roundBottom:12}],before=plain(panels);
+ avatar=true;await overlay.sync(panels);const holes=underlay.style.clipPath;
+ assert.equal(classes.get('avatar-overlay-open'),true);assert.equal(classes.get('settings-overlay-open'),false);assert.equal(calls.at(-1).open,true,'First-run avatar can raise the shell without opening Settings');
+ assert.equal(holes,'path(evenodd, "M0 0H1000V720H0ZM0 34H70V708A12 12 0 0 1 58 720H12A12 12 0 0 1 0 708ZM76 34H1000V708A12 12 0 0 1 988 720H88A12 12 0 0 1 76 708Z")');
+ model.settingsOpen=true;await overlay.sync(panels);assert.equal(underlay.style.clipPath,holes);assert.equal(classes.get('settings-overlay-open'),true);
+ avatar=false;await overlay.sync(panels);assert.equal(classes.get('avatar-overlay-open'),false);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true,'Closing the picker leaves the original Settings composition open');assert.equal(underlay.style.clipPath,holes);
+ model.settingsOpen=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,false);assert.deepEqual(panels,before);
+});
+
+test('live Nora and held room peek reuse exact native page holes and restore the prior compositor owner',async()=>{
+ const calls=[],classes=new Map(),underlay={style:{},setAttribute(){}},workspace={getBoundingClientRect:()=>({x:0,y:40,width:1000,height:720}),prepend:node=>assert.equal(node,underlay)};let nora=false;
+ const doc={defaultView:{innerWidth:1000,innerHeight:760},body:{dataset:{},classList:{toggle:(key,value)=>classes.set(key,value)}},createElement:()=>underlay,querySelectorAll:()=>[],querySelector:selector=>selector==='#workspace'?workspace:selector==='#settings-button'?{getBoundingClientRect:()=>({x:950,y:720,width:30,height:30})}:selector==='#desktop-tray[data-native-page-overlay]'&&nora?{}:null};
+ const panels=[{id:'first',x:0,y:74,width:498,height:686,roundBottom:12},{id:'second',x:504,y:74,width:496,height:686,roundBottom:12}],before=plain(panels),model={settingsOpen:false,flashOpen:false,state:{tabs:[]}};
+ const overlay=createMouseSettingsOverlay({N:{settingsOverlay:async value=>{calls.push(value);return true;}},model,document:doc});
+ nora=true;await overlay.sync(panels);assert.equal(classes.get('desktop-overlay-open'),true);assert.equal(calls.at(-1).open,true);const holes=underlay.style.clipPath;
+ for(const panel of panels){const native=actualLayout({...panel,id:'owned'});assert.ok(native.page.visible);assert.ok(holes.includes(panelHolePath(native.dom,workspace.getBoundingClientRect())));}
+ nora=false;doc.body.dataset.desktopGestureHeld='true';await overlay.sync(panels);assert.equal(underlay.style.clipPath,holes);assert.equal(calls.at(-1).open,true,'the held peek keeps identical native geometry');
+ delete doc.body.dataset.desktopGestureHeld;await overlay.sync(panels);assert.equal(classes.get('desktop-overlay-open'),false);assert.equal(calls.at(-1).open,false);assert.deepEqual(panels,before);
+ model.settingsOpen=true;await overlay.sync(panels);nora=true;await overlay.sync(panels);nora=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,true,'closing Nora never releases a still-open Settings owner');
 });

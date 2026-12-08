@@ -171,10 +171,10 @@ async function targetPath(root, relative, createParents = false) {
   return path.join(actual, base);
 }
 class FlashFiles {
-  constructor({stateDirectory, maxTransferBytes = FREE_LIMIT, publishLink = (...args) => fsp.link(...args), fault = null}) {
+  constructor({stateDirectory, maxTransferBytes = FREE_LIMIT, publishLink = (...args) => fsp.link(...args), fault = null, downloadHistory = false}) {
     need(path.isAbsolute(stateDirectory), 'An absolute private state directory is required');
     this.stateDirectory = stateDirectory; this.maxTransferBytes = maxTransferBytes;
-    this.publishLink = publishLink; this.fault = fault;
+    this.publishLink = publishLink; this.fault = fault; this.downloadHistory = downloadHistory === true;
     this.sources = new Map(); this.receivers = new Map(); this.preparing = new Set(); this.preparingSources = new Set(); this.closed = false;
   }
   async initialize() {
@@ -195,6 +195,16 @@ class FlashFiles {
     'Invalid or expired completion receipt');
     const ids = new Set();
     for (const item of saved.hashes) { need(item && HEX.test(item.id) && !ids.has(item.id) && HASH.test(item.sha256), 'Invalid completion receipt checksum'); ids.add(item.id); }
+    if (saved.downloads !== undefined) {
+      need(Array.isArray(saved.downloads) && saved.downloads.length === Math.min(300, saved.fileCount) && typeof saved.historyRecorded === 'boolean', 'Invalid completed download history');
+      const files = new Set(), names = new Set(); let bytes = 0;
+      for (const file of saved.downloads) {
+        need(file && ids.has(file.id) && !files.has(file.id) && integer(file.size), 'Invalid completed download file');
+        relativeName(file.path); need(!names.has(file.path), 'Duplicate completed download file');
+        files.add(file.id); names.add(file.path); bytes += file.size;
+      }
+      need(integer(bytes) && bytes <= saved.totalBytes, 'Invalid completed download sizes');
+    }
     return saved;
   }
   async pruneCompleted() {
@@ -227,6 +237,32 @@ class FlashFiles {
       } catch { /* Invalid receipts never authorize a completed receive. */ }
     }
     return result;
+  }
+  async completedFolder(transferId) {
+    const saved = await this.readReceipt(transferId); need(saved, 'Завершённая передача не найдена.');
+    await this.checkReceivePaths({...saved, receipt: true}); return saved.folder;
+  }
+  async pendingDownloadReceipts(transferId = null) {
+    need(!this.closed, 'Flash is closed');
+    const ids = transferId === null ? (await fsp.readdir(this.stateDirectory)).flatMap(name => {
+      const match = /^([a-f0-9]{32})\.complete\.json$/.exec(name); return match ? [match[1]] : [];
+    }) : [transferId];
+    const result = [];
+    for (const id of ids) {
+      let saved;
+      try { saved = await this.readReceipt(id); }
+      catch (error) { if (transferId !== null) throw error; continue; }
+      if (saved?.downloads && saved.historyRecorded === false) result.push(saved);
+    }
+    return result.sort((a, b) => a.completedAt - b.completedAt);
+  }
+  async markDownloadsRecorded(transferId, manifestHash) {
+    need(!this.closed, 'Flash is closed'); const saved = await this.readReceipt(transferId);
+    // An explicit deletion never recreates the completion record.
+    if (!saved) return false;
+    need(saved.manifestHash === manifestHash && Array.isArray(saved.downloads), 'Completed history identity changed');
+    if (!saved.historyRecorded) { saved.historyRecorded = true; await atomicJSON(this.receiptPath(transferId), saved); }
+    return true;
   }
   async resumeDestination({transferId, manifestHash, peerDeviceId}) {
     need(HEX.test(transferId) && HASH.test(manifestHash) && HEX.test(peerDeviceId), 'Invalid saved receive');
@@ -620,6 +656,9 @@ class FlashFiles {
       const receipt = {v: 1, transferId: state.manifest.transferId, manifestHash: state.manifestHash, peerDeviceId: state.peerDeviceId,
         folder: state.folder, folderIdentity: state.folderIdentity, partialIdentity: state.partialIdentity, hashes: [...state.complete].map(([id, sha256]) => ({id, sha256})),
         fileCount: state.manifest.files.length, totalBytes: state.manifest.totalBytes, completedAt: Date.now()};
+      // Local shelf recovery only; never sent to a peer or used to republish
+      // payload bytes. Match the existing unified Downloads retention bound.
+      if (this.downloadHistory) Object.assign(receipt, {downloads: state.manifest.files.slice(-300).map(({id, path, size}) => ({id, path, size})), historyRecorded: false});
       // The receipt is durable BEFORE deleting any receive checkpoints or acknowledging finish.
       await atomicJSON(this.receiptPath(state.manifest.transferId), receipt);
       if (this.fault) await this.fault('completion-receipt-durable');

@@ -50,7 +50,7 @@ public final class PortAccessibility extends AccessibilityService {
             text(ticket,input,result);
         }catch(Exception error){result.accept("unsupported");}
     }
-    private static boolean protectedPackage(CharSequence value){String name=value==null?"":value.toString();return name.equals("black.mouse.port")||name.equals("com.android.settings")||name.equals("com.android.systemui")||name.equals("com.android.permissioncontroller")||name.equals("com.google.android.permissioncontroller")||name.equals("com.android.packageinstaller")||name.equals("com.google.android.packageinstaller");}
+    private boolean protectedPackage(CharSequence value){String name=value==null?"":value.toString();return name.equals(getPackageName())||name.equals("black.mouse.port")||name.equals("com.android.settings")||name.equals("com.android.systemui")||name.equals("com.android.permissioncontroller")||name.equals("com.google.android.permissioncontroller")||name.equals("com.android.packageinstaller")||name.equals("com.google.android.packageinstaller");}
     private static boolean secure(AccessibilityNodeInfo node){
         if(node.isPassword()||Build.VERSION.SDK_INT>=34&&node.isAccessibilityDataSensitive())return true;
         int type=node.getInputType(),kind=type&InputType.TYPE_MASK_CLASS,variation=type&InputType.TYPE_MASK_VARIATION;
@@ -80,19 +80,37 @@ public final class PortAccessibility extends AccessibilityService {
         gesture=new GestureRun(ticket,points,input.durationMs,result);gesture.next();
     }
     private static TextEdits.Value textValue(AccessibilityNodeInfo node){return TextEdits.accessibilityValue(node.getText(),node.isShowingHintText(),node.getTextSelectionStart(),node.getTextSelectionEnd());}
+    private final class TextTarget implements FocusedInput.Target {
+        final AccessibilityNodeInfo node;
+        TextTarget(AccessibilityNodeInfo node){this.node=node;}
+        @Override public boolean refresh(){
+            AccessibilityNodeInfo focused=findFocus(AccessibilityNodeInfo.FOCUS_INPUT),root=null;
+            if(focused==null)return false;
+            try{
+                // findFocus may return a cached previous focus. Refresh it
+                // before comparing identity, then refresh the retained target.
+                if(!focused.refresh()||!focused.isFocused()||!focused.equals(node))return false;
+                root=getRootInActiveWindow();
+                return root!=null&&root.getWindowId()==node.getWindowId()&&node.refresh();
+            }finally{focused.recycle();if(root!=null)root.recycle();}
+        }
+        @Override public boolean protectedField(){return secure(node)||protectedPackage(node.getPackageName());}
+        @Override public boolean focused(){return node.isFocused();}
+        @Override public boolean editable(){return node.isEditable();}
+        @Override public boolean enabled(){return node.isEnabled();}
+        @Override public boolean visible(){return node.isVisibleToUser();}
+    }
     private void text(PortService.InputTicket ticket,InputProtocol.Request input,Consumer<String> result){
         AccessibilityNodeInfo node=findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
         if(node==null){result.accept("unsupported");return;}
         try{
-            if(protectedPackage(node.getPackageName())||secure(node)){result.accept("secure-field");return;}
-            if(!node.isEditable()||!node.isEnabled()||!node.isVisibleToUser()){result.accept("unsupported");return;}
+            TextTarget target=new TextTarget(node);String denied=FocusedInput.check(target,ticket::reason);
+            if(!denied.equals("ok")){result.accept(denied);return;}
             if(input.kind.equals("key")&&input.key.equals("enter")&&Build.VERSION.SDK_INT>=30&&node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER)){
-                result.accept(node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId())?"ok":"unsupported");return;
+                result.accept(FocusedInput.perform(target,ticket::reason,()->target.node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId())?"ok":"unsupported"));return;
             }
             if(input.kind.equals("key")&&input.key.equals("enter")&&!node.isMultiLine()){result.accept("unsupported");return;}
-            TextEdits.Value value=textValue(node);
-            TextEdits.Edit change=TextEdits.create(value.text,value.start,value.end,input.key,input.kind.equals("text")?input.text:null);
-            PendingEdit pending=new PendingEdit(ticket,node,change,result);edit=pending;node=null;pending.start();
+            PendingEdit pending=new PendingEdit(ticket,target,input,result);edit=pending;node=null;pending.start();
         }finally{if(node!=null)node.recycle();}
     }
     @SuppressWarnings("deprecation") private void touch(PortService.InputTicket ticket,InputProtocol.Request input,Consumer<String> result){
@@ -111,25 +129,37 @@ public final class PortAccessibility extends AccessibilityService {
         if(live==null)live=new LiveTouch(ticket,x,y);live.command(ticket,input.action,x,y,result);
     }
     private final class PendingEdit {
-        final PortService.InputTicket ticket;final AccessibilityNodeInfo node;final TextEdits.Edit change;final Consumer<String> result;boolean done=false,selectionSent=false;int attempts;
-        PendingEdit(PortService.InputTicket ticket,AccessibilityNodeInfo node,TextEdits.Edit change,Consumer<String> result){this.ticket=ticket;this.node=node;this.change=change;this.result=result;}
-        void start(){String denied=ticket.reason();if(!denied.equals("ok")){finish(denied);return;}
-            if(change.changed){Bundle args=new Bundle();args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,change.text);if(!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,args)){finish("unsupported");return;}}
-            verify();
+        final PortService.InputTicket ticket;final TextTarget target;final AccessibilityNodeInfo node;final InputProtocol.Request input;final Consumer<String> result;TextEdits.Edit change;boolean done=false,selectionSent=false;int attempts;
+        PendingEdit(PortService.InputTicket ticket,TextTarget target,InputProtocol.Request input,Consumer<String> result){this.ticket=ticket;this.target=target;this.node=target.node;this.input=input;this.result=result;}
+        void start(){try{
+            String applied=FocusedInput.perform(target,ticket::reason,()->{
+                // Calculate from the fresh value and caret inside the guarded
+                // action, never from the earlier findFocus snapshot.
+                TextEdits.Value value=textValue(node);
+                change=TextEdits.create(value.text,value.start,value.end,input.key,input.kind.equals("text")?input.text:null);
+                if(!change.changed)return "ok";
+                Bundle args=new Bundle();args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,change.text);
+                return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,args)?"ok":"unsupported";
+            });
+            if(!applied.equals("ok")){finish(applied);return;}verify();
+        }catch(Exception error){finish("unsupported");}
         }
-        void verify(){if(done)return;String denied=ticket.reason();if(!denied.equals("ok")){finish(denied);return;}
-            if(!node.refresh()||secure(node)||protectedPackage(node.getPackageName())||!node.isFocused()){finish("secure-field");return;}
+        void verify(){if(done)return;String denied=FocusedInput.check(target,ticket::reason);if(!denied.equals("ok")){finish(denied);return;}
             TextEdits.Value observed=textValue(node);
             // ACTION_SET_TEXT already moves the caret to the end. TextView
             // returns false for a redundant ACTION_SET_SELECTION; only the
             // independently refreshed value/caret determine success.
             if(observed.matches(change)){finish("ok");return;}
             if(observed.text.equals(change.text)&&!selectionSent){
-                Bundle args=new Bundle();args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT,change.start);args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT,change.end);selectionSent=true;
-                boolean accepted=node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION,args);
-                if(!node.refresh()||secure(node)||protectedPackage(node.getPackageName())||!node.isFocused()){finish("secure-field");return;}
+                String applied=FocusedInput.perform(target,ticket::reason,()->{
+                    if(!textValue(node).text.equals(change.text))return "cancelled";
+                    Bundle args=new Bundle();args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT,change.start);args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT,change.end);selectionSent=true;
+                    return node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION,args)?"ok":"unsupported";
+                });
+                if(!applied.equals("ok")&&!applied.equals("unsupported")){finish(applied);return;}
+                denied=FocusedInput.check(target,ticket::reason);if(!denied.equals("ok")){finish(denied);return;}
                 if(textValue(node).matches(change)){finish("ok");return;}
-                if(!accepted){finish("unsupported");return;}
+                if(!applied.equals("ok")){finish(applied);return;}
             }
             if(++attempts>=8){finish("unsupported");return;}ticket.service.main.postDelayed(this::verify,40);
         }

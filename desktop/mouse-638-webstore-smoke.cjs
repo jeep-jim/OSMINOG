@@ -6,7 +6,43 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const {detailID}=require('./mouse-web-store.cjs');
 const {bounded}=require('./mouse-631-smoke-helpers.cjs');
 const ID='eimadpbcbfnmbkopoojfekhnkhdbieeh',STORE_URL='https://chromewebstore.google.com/detail/dark-reader/'+ID+'?hl=en';
+const STORE_ROOT='https://chromewebstore.google.com/';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+function storeDocumentReadback(){return{url:location.href,readyState:document.readyState,timeOrigin:performance.timeOrigin};}
+async function navigateStoreDetail({browser,record,fixture,show,out,save,now=()=>performance.now()}){
+ const page=record.page,wc=page.view.webContents,started=now(),deadline=started+45000;
+ const value=out.navigation={requestedURL:STORE_URL,priorRequestedURL:page.url,tabId:record.id,webContentsId:wc.id,startedAt:Date.now(),events:[],droppedEvents:0};
+ const owned=()=>browser.tabs.get(record.id)===page&&page.view.webContents===wc&&!wc.isDestroyed();
+ const remaining=()=>{const ms=deadline-now();assert.ok(ms>0,'638 live Chrome Web Store detail within the existing 45 second budget');return ms;};
+ const observe=(type,data={})=>{if(value.events.length<32)value.events.push({type,...data,elapsedMs:now()-started});else value.droppedEvents++;};
+ const start=(_event,url,inPage,main)=>{if(main)observe('did-start-navigation',{url,inPage});};
+ const fail=(_event,errno,code,url,main)=>{if(main)observe('did-fail-load',{errno,code,url});};
+ const finish=()=>observe('did-finish-load',{url:wc.getURL()});
+ wc.on('did-start-navigation',start);wc.on('did-fail-load',fail);wc.on('did-finish-load',finish);
+ try{
+  assert.equal(value.priorRequestedURL,STORE_ROOT,'The owned tab was opened by the production Store button');
+  assert.ok(owned(),'638 original Store WebContents is still owned');
+  try{const ms=remaining();await bounded(browser.command('navigate',{id:record.id,url:STORE_URL}),ms,'638 Store detail navigation');}
+  catch(error){
+   value.rejection={errno:error.errno,code:error.code,url:error.url,message:String(error.message).slice(0,2048)};
+   // Electron44's loadURL listener also sees the prior main-frame load's late
+   // cancellation. Only that observed root cancellation may continue to the
+   // real current-document gate; a detail/network failure still rejects.
+   const initialAbort=error.errno===-3&&['','ERR_ABORTED'].includes(error.code)&&error.url===STORE_ROOT&&owned()&&value.events.some(event=>event.type==='did-fail-load'&&event.errno===-3&&event.code===error.code&&event.url===STORE_ROOT);
+   value.observedInitialLoadAbort=initialAbort;if(!initialAbort)throw error;
+  }
+  const showMs=remaining();await bounded(show(record),showMs,'638 visible Store detail');remaining();
+  await fixture.until(async()=>{
+   assert.ok(owned(),'638 Store tab and WebContents remain unchanged');
+   const frame=wc.mainFrame,url=wc.getURL();
+   value.current={url,frameURL:frame?.url,frameDetached:frame?.detached!==false,mainFrame:!!frame&&!frame.parent,pageLoading:page.loading,mainFrameLoading:wc.isLoadingMainFrame()};
+   if(detailID(url)!==ID||value.current.frameURL!==url||value.current.frameDetached||!value.current.mainFrame||value.current.pageLoading||value.current.mainFrameLoading)return false;
+   const ms=remaining(),document=await bounded(fixture.pageJS(record,`(${storeDocumentReadback.toString()})()`),ms,'638 current Store document');remaining();value.document=document;
+   return owned()&&wc.mainFrame===frame&&!frame.detached&&frame.url===url&&wc.getURL()===url&&!page.loading&&!wc.isLoadingMainFrame()&&document.url===url&&document.readyState==='complete'&&Number.isFinite(document.timeOrigin)&&document.timeOrigin>0;
+  },'638 live Chrome Web Store detail',remaining());
+  remaining();value.completedAt=Date.now();value.elapsedMs=now()-started;
+ }finally{wc.removeListener('did-start-navigation',start);wc.removeListener('did-fail-load',fail);wc.removeListener('did-finish-load',finish);await save();}
+}
 const readRuntime=()=>({url:location.href,title:document.title,mode:document.documentElement.getAttribute('data-darkreader-mode'),scheme:document.documentElement.getAttribute('data-darkreader-scheme'),styles:[...document.querySelectorAll('style.darkreader')].map(s=>({className:s.className,bytes:s.textContent.length})),background:getComputedStyle(document.querySelector('#owned-white')).backgroundColor,color:getComputedStyle(document.querySelector('#owned-white')).color,originalBackground:document.querySelector('#owned-white').style.backgroundColor,text:document.querySelector('#owned-white').textContent});
 function popupReadback(){
  const element=document.querySelector('.loader'),style=element&&getComputedStyle(element),loader=element?{className:element.className,hidden:!!element.hidden,display:style.display,visibility:style.visibility,opacity:style.opacity,backgroundColor:style.backgroundColor}:null,buttons=document.querySelectorAll('button').length,text=document.body.innerText;
@@ -133,7 +169,7 @@ module.exports=async ctx=>{
    assert.equal(entry(),undefined,'Dedicated owned CI profile must not already have the live fixture installed');
    await openManager();const before=new Set(browser.tabs.keys());out.openStoreInput=await click('#mouse-extensions-store');
    let record;await fixture.until(()=>{const page=[...browser.tabs.values()].find(p=>!before.has(p.id)&&!p.managedExtension);if(page)record={id:page.id,page,index:100,desk:fixture.bank.active};return!!record;},'638 store opens from browser extension menu');rememberPages();
-   await browser.command('navigate',{id:record.id,url:STORE_URL});await show(record);await fixture.until(()=>detailID(record.page.view.webContents.getURL())===ID&&!record.page.loading,'638 live Chrome Web Store detail',45000);
+   await navigateStoreDetail({browser,record,fixture,show,out,save});
    // Google's server-rendered Chrome eligibility is diagnostic only. Mouse's
    // production control installs from this owned detail page without claiming
    // another browser identity or replacing Google's document/package.
@@ -169,4 +205,4 @@ module.exports=async ctx=>{
   finally{await save();}
  }
 };
-module.exports.fixtures={storeReadback,installControlReadback,installProgressReadback,popupReadback};
+module.exports.fixtures={storeReadback,installControlReadback,installProgressReadback,popupReadback,storeDocumentReadback,navigateStoreDetail};

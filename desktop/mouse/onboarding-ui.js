@@ -37,7 +37,7 @@
        <button type="button" class="onboarding-primary onboarding-wide" data-ob="continue"><span data-copy="continue"></span><span aria-hidden="true">→</span></button>
        <button type="button" class="onboarding-primary onboarding-wide" data-ob="show-login" data-copy="signIn"></button>
        <button type="button" class="onboarding-secondary" data-ob="retry" data-copy="retry"></button>
-       <button type="button" class="onboarding-link" data-ob="switch-user" data-copy="switchUser"></button>
+       <button type="button" class="onboarding-link" data-ob="switch-user" data-copy="switchUser"></button><button type="button" class="onboarding-link" data-ob="logout"></button>
       </div>
       <form class="onboarding-form" data-ob="login-form" autocomplete="off" hidden>
        <label for="onboarding-id"><span data-copy="idLabel"></span><input id="onboarding-id" name="username" type="text" inputmode="numeric" autocomplete="username" pattern="[1-9][0-9]{0,14}" required maxlength="15" placeholder="2"></label>
@@ -66,6 +66,10 @@
    ru: {spaceTitle:'Ваше пространство — с вами',spaceBody:'Вкладки, рабочие столы и настройки сохраняются на этом устройстве.',languageEyebrow:'ЗНАКОМСТВО · 1 ИЗ 2',languageTitle:'На каком языке?',languageBody:'Выберите язык Mouse. Мы запомним его для всех ваших профилей.',next:'Продолжить',accountEyebrow:'MOUSE ID · 2 ИЗ 2',accountTitle:'Добро пожаловать в Mouse',accountBody:'Войдите в своё пространство или начните без аккаунта.',continue:'Продолжить в своём профиле',signIn:'Войти с Mouse ID',retry:'Повторить проверку',switchUser:'Войти с другим Mouse ID',idLabel:'Mouse ID — ваш номер',passwordLabel:'Пароль',forgot:'Не помню пароль',back:'Назад',recoveryCode:'Код восстановления',newPassword:'Новый пароль',confirmPassword:'Повторите новый пароль',recover:'Восстановить доступ',saveCode:'Сохраните новый код',saveCodeBody:'Предыдущий код больше не действует. Этот код нужен, если вы забудете пароль.',copy:'Скопировать',download:'Сохранить TXT',savedCode:'Я сохранил новый код восстановления',openProfile:'Открыть мой профиль',guest:'Продолжить без аккаунта',changeLanguage:'Язык: Русский',privateNote:'Mouse ID необязателен',close:'Продолжить без изменения существующих данных',hidePassword:'Скрыть пароль',showPassword:'Показать пароль',guestTitle:'Ваш локальный профиль',guestId:'Без аккаунта',ready:'Готово',locked:'Защищён',guestNote:'Существующие данные сохранятся. Откроется отдельный локальный профиль.',localNote:'Можно войти в Mouse ID позже в настройках.',checking:'Проверяем доступ…',opening:'Открываем профиль…',copied:'Код скопирован.',downloaded:'Код сохранён в Загрузки.',invalidId:'Введите свой числовой Mouse ID.',passwordLength:'Пароль должен содержать от 15 до 128 символов.',passwordMismatch:'Пароли не совпадают.',recoveryInvalid:'Введите код восстановления Mouse ID.',failure:'Не удалось выполнить действие. Попробуйте ещё раз.',saveFirst:'Сначала сохраните код восстановления.',network:'Нет связи с Mouse ID. Сохранённый аккаунт и данные остались на месте. Повторите проверку после подключения к сети.',storage:'Не удалось открыть защищённую запись входа. Данные профиля сохранены. Разрешите доступ в системном окне macOS, если оно появится, затем повторите проверку.',expired:'Срок входа истёк. Войдите снова, чтобы открыть сохранённый профиль.',authentication:'Подтвердите вход в Mouse ID. Сохранённый профиль останется закрытым до проверки.',mismatch:'На этом устройстве выбран другой защищённый профиль. Войдите в нужный Mouse ID.',recovery:'Доступ восстановлен. Сначала сохраните новый код восстановления.',verified:'Ваш вход подтверждён. Откроется прежний профиль со всеми локальными данными.'},
    en: {spaceTitle:'Your space stays with you',spaceBody:'Tabs, desktops and settings stay saved on this device.',languageEyebrow:'WELCOME · 1 OF 2',languageTitle:'Choose your language',languageBody:'Choose a language for Mouse. We will remember it across all your profiles.',next:'Continue',accountEyebrow:'MOUSE ID · 2 OF 2',accountTitle:'Welcome to Mouse',accountBody:'Sign in to your space or continue without an account.',continue:'Continue to my profile',signIn:'Sign in with Mouse ID',retry:'Check again',switchUser:'Use a different Mouse ID',idLabel:'Mouse ID — your number',passwordLabel:'Password',forgot:'Forgot your password?',back:'Back',recoveryCode:'Recovery code',newPassword:'New password',confirmPassword:'Confirm new password',recover:'Recover access',saveCode:'Save your new code',saveCodeBody:'The previous code no longer works. Keep this code in case you forget your password.',copy:'Copy code',download:'Save TXT',savedCode:'I saved my new recovery code',openProfile:'Open my profile',guest:'Continue without an account',changeLanguage:'Language: English',privateNote:'Mouse ID is optional',close:'Continue without changing existing data',hidePassword:'Hide password',showPassword:'Show password',guestTitle:'Your local profile',guestId:'No account',ready:'Ready',locked:'Protected',guestNote:'Existing data stays saved. A separate local profile will open.',localNote:'You can sign in later in Settings.',checking:'Checking access…',opening:'Opening your profile…',copied:'Code copied.',downloaded:'Code saved to Downloads.',invalidId:'Enter your numeric Mouse ID.',passwordLength:'Use a password with 15 to 128 characters.',passwordMismatch:'The passwords do not match.',recoveryInvalid:'Enter your Mouse ID recovery code.',failure:'Could not complete the action. Please try again.',saveFirst:'Save the recovery code first.',network:'Mouse ID is offline. Your saved account and data are still here. Reconnect and check again.',storage:'The protected sign-in record could not be opened. Your profile data is saved. Allow access in the macOS system prompt, if shown, then check again.',expired:'Your sign-in has expired. Sign in again to open your saved profile.',authentication:'Confirm your Mouse ID sign-in. The saved profile stays closed until verification.',mismatch:'Another protected profile is selected on this device. Sign in to the Mouse ID you want to use.',recovery:'Access recovered. Save your new recovery code first.',verified:'Your sign-in is verified. Your existing profile and local data will open.'}
   };
+  if (N.platform === 'win32') {
+   words.ru.storage = 'Windows не смогла открыть защищённую запись входа. Данные профиля сохранены. Повторите проверку или подтвердите вход в Mouse ID.';
+   words.en.storage = 'Windows could not open the protected sign-in record. Your profile data is saved. Retry the check or confirm your Mouse ID sign-in.';
+  }
   let state = null, selectedLocale = locale() === 'en' ? 'en' : 'ru', page = 'language', mode = 'entry';
   let opened = false, disposed = false, busy = false, ticket = 0, stateVersion = 0, recoveryKey = '', recoveryPending = false;
   const tr = key => words[selectedLocale][key];
@@ -102,7 +106,9 @@
    field('entry-actions').hidden = mode !== 'entry' || recovery;
    field('continue').hidden = blocked || !known;
    field('show-login').hidden = !blocked && known;
-   field('switch-user').hidden = !known;
+   field('switch-user').hidden = true;
+   field('logout').hidden = !known && !blocked; field('logout').textContent = selectedLocale === 'en' ? 'Sign out of Mouse ID' : 'Выйти из Mouse ID';
+   field('guest-section').hidden = known || blocked;
    field('retry').hidden = !blocked || state?.access?.retryable !== true;
    field('login-form').hidden = mode !== 'login' || recovery;
    field('recover-form').hidden = mode !== 'recover' || recovery;
@@ -112,7 +118,7 @@
    for (const button of host.querySelectorAll('button')) button.disabled = busy || state?.busy === true;
    for (const input of host.querySelectorAll('input')) input.disabled = busy || state?.busy === true;
    // The user can always close/cancel a pending network operation. Native main
-   // decides whether that means current-profile continue or a clean guest.
+   // decides whether the current profile is available; close never signs out.
    field('dismiss').disabled = false;
    for (const key of ['show-login','switch-user']) field(key).disabled ||= account.available !== true;
    for (const form of [field('login-form'),field('recover-form')]) form.querySelector('button[type="submit"]').disabled ||= account.available !== true;
@@ -179,6 +185,7 @@
   field('continue').onclick = () => native('continue');
   field('guest').onclick = () => native(state?.blocked || state?.account?.accountId ? 'guest' : 'continue');
   field('retry').onclick = () => native('retry'); field('dismiss').onclick = dismiss;
+  field('logout').onclick = () => accountAction('logout');
   field('show-login').onclick = () => showLogin(); field('switch-user').onclick = () => showLogin({different: true});
   field('forgot').onclick = () => { clearSecrets(); $('#onboarding-recover-id').value = $('#onboarding-id').value; mode = 'recover'; notice(); render(); $('#onboarding-recovery-code').focus(); };
   for (const button of host.querySelectorAll('[data-ob="back"]')) button.onclick = () => { clearSecrets(); mode = 'entry'; notice(); render(); };

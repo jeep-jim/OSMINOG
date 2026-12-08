@@ -3,7 +3,11 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
- ...(process.platform==='darwin'?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb),portBridge:(action,args)=>ipcRenderer.invoke('mouse:port-bridge',action,args),port:(action,args)=>ipcRenderer.invoke('mouse:port',action,args),onPort:cb=>on('mouse:port-state',cb),onPortVideo:cb=>on('mouse:port-video',cb),onPortEvent:cb=>on('mouse:port-event',cb),portDropFiles:(files,args)=>ipcRenderer.invoke('mouse:port','file-native',{id:args?.id,captureId:args?.captureId,action:'prepare-drop',payload:{paths:Array.from(files||[]).slice(0,100).map(file=>webUtils.getPathForFile(file)).filter(Boolean)}})}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{pickColor:()=>ipcRenderer.invoke('mouse:pick-color'),colorClipboard:(action,value)=>ipcRenderer.invoke('mouse:color-clipboard',action,value)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
+ ...(['darwin','win32'].includes(process.platform)?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),settingsReady:()=>ipcRenderer.invoke('mouse:settings-ready'),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{profile:(action,args)=>ipcRenderer.invoke('mouse:profile',action,args),account:(action,args)=>ipcRenderer.invoke('mouse:account',action,args),onAccount:cb=>on('mouse:account-state',cb),flashPanel:(action,args)=>ipcRenderer.invoke('mouse:flash-panel',action,args),openFlash:()=>ipcRenderer.invoke('mouse:open-flash')}:{}),
  version:process.argv.find(x=>x.startsWith('--mouse-version='))?.split('=').slice(1).join('=')||'6.0.0',
  test:process.argv.includes('--mouse-test'),
@@ -17,8 +21,15 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  adBlockSubscriptions:(action,args)=>ipcRenderer.invoke('mouse:adblock-subscriptions',action,args),
  import:(action,args)=>ipcRenderer.invoke('mouse:import',action,args),
  documents:(action,args)=>ipcRenderer.invoke('mouse:documents',action,args),onDocuments:cb=>on('mouse:documents-state',cb),
+ ...(['darwin','win32'].includes(process.platform)?{dropDocuments:files=>{
+  if(!Array.isArray(files)||!files.length||files.length>6)throw Error('Перетащите от одного до шести файлов');
+  // Electron validates native File objects. A constructed File has no path;
+  // paths never cross the bridge back into the document or website DOM.
+  const paths=files.map(file=>webUtils.getPathForFile(file));if(paths.some(path=>!path))throw Error('Нужны файлы, перетащенные из '+(process.platform==='win32'?'Проводника':'Finder'));
+  ipcRenderer.send('mouse:document-drop',paths);
+ },onDocumentsOpened:cb=>on('mouse:documents-opened',cb)}:{}),
  desktops:(action,args)=>ipcRenderer.invoke('mouse:desktops',action,args),
- desktopGesture:(action,args)=>ipcRenderer.invoke('mouse:desktop-gesture',action,args),onDesktopSwipe:cb=>on('mouse:desktop-swipe',cb),
+ desktopGesture:(action,args)=>ipcRenderer.invoke('mouse:desktop-gesture',action,args),onDesktopSwipe:cb=>on('mouse:desktop-swipe',cb),onDesktopGestureFeedback:cb=>on('mouse:desktop-gesture-feedback',cb),
  progress:(action,args)=>ipcRenderer.invoke('mouse:progress',action,args),onProgress:cb=>on('mouse:progress-state',cb),
  onPreviewsCleared:cb=>on('mouse:previews-cleared',cb),
  zoom:(action,args)=>ipcRenderer.invoke('mouse:zoom',action,args),onZoom:cb=>on('mouse:zoom-state',cb),
@@ -26,7 +37,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  emoji:(action,target)=>ipcRenderer.invoke('mouse:emoji',action,target),
  privacy:()=>ipcRenderer.invoke('mouse:privacy'),init:()=>ipcRenderer.invoke('mouse:init'),save:(p,history)=>ipcRenderer.invoke('mouse:save',p,history),
  address:(action,args)=>ipcRenderer.invoke('mouse:address',action,args),
- browser:(action,args)=>ipcRenderer.invoke('mouse:browser',action,args),theme:t=>ipcRenderer.invoke('mouse:theme',t),appearance:value=>ipcRenderer.invoke('mouse:appearance',value),
+ browser:(action,args)=>ipcRenderer.invoke('mouse:browser',action,args),theme:(t,panels)=>ipcRenderer.invoke('mouse:theme',t,panels),appearance:value=>ipcRenderer.invoke('mouse:appearance',value),
  globalCapture:(action,args)=>ipcRenderer.invoke('mouse:global-capture-admin',action,args),onGlobalCapture:cb=>on('mouse:global-capture-state',cb),
  capture:(action,args)=>ipcRenderer.invoke('mouse:capture',action,args),
  aiIcon:args=>ipcRenderer.invoke('mouse:ai-icon',args),favicon:id=>ipcRenderer.invoke('mouse:favicon',id),chrome:()=>ipcRenderer.invoke('mouse:chrome'),onChrome:cb=>on('mouse:chrome',cb),

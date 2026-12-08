@@ -5,7 +5,7 @@ const L=require('./mouse/layout.js');
 const Modes=require('./mouse/modes.js');
 const {DesktopPreviews}=require('./mouse-desktop-previews.cjs');
 const {DesktopSurfaces}=require('./mouse-surfaces.cjs');
-const {randomUUID}=require('node:crypto');
+const {randomUUID,createHash}=require('node:crypto');
 const KEY='mouseDesktopsV1',MAX_DESKS=5,HISTORY_LIMIT=30,HISTORY_BYTES=512*1024;
 const layoutKeys=['tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiPreviewRatio','aiId','aiSessions','mode','presetTabs'];
 // Retired profile keys must never become global preferences when layout fields change.
@@ -16,6 +16,8 @@ const blank=()=>({tree:L.preset(1),slots:{},active:'p1',tabOrder:[],aiOpen:false
 // Their values still travel with a real layout checkpoint.
 const layoutSignature=p=>JSON.stringify([p.tree,p.slots,p.tabOrder,p.aiOpen,p.aiWidth,L.previewRatio(p.aiPreviewRatio),p.aiId,p.mode]);
 const sameLayout=(a,b)=>layoutSignature(a)===layoutSignature(b);
+const roomMembers=(desk,tabs,members)=>tabs.filter(t=>members[t.id]===desk).map(t=>[t.id,t.lane||'main',t.previewOf||'']).sort((a,b)=>a[0].localeCompare(b[0]));
+const roomStructure=p=>[p.tree,L.leaves(p.tree).map(pane=>[pane,p.slots[pane]||'']),L.pins(p)];
 function historyMeta(value,reason='layout'){
  return{id:typeof value?.id==='string'&&/^[a-z\d_-]{1,100}$/i.test(value.id)?value.id:randomUUID(),createdAt:Number.isSafeInteger(value?.createdAt)&&value.createdAt>=0?value.createdAt:Date.now(),reason:typeof value?.reason==='string'&&value.reason.trim()?value.reason.trim().slice(0,80):reason};
 }
@@ -70,7 +72,7 @@ function layout(value={}){
  return out;
 }
 class DesktopBank{
- constructor(saved,preferences={}){
+ constructor(saved,preferences={},platform=process.platform){
   this.members=Object.create(null);this.items=[];this.active='desk-3';this.global={};this.recovery=null;this.historyGroups=new Map();this.historyLiveKey='';
   if([1,2].includes(saved?.schema)&&Array.isArray(saved.items)){
    // Forty was the previous release's hard limit. Fold old overflow into the
@@ -88,7 +90,8 @@ class DesktopBank{
    if(activeOverflow){fifth.layout=clone(activeOverflow.layout);fifth.history=clone(activeOverflow.history);this.active=fifth.id;}
    fifth.layout.tabOrder=[...new Set([...fifth.layout.tabOrder,...combined])];this.items=this.items.slice(0,MAX_DESKS);
   }
-  for(let n=1;this.items.length<MAX_DESKS;n++){const id='desk-'+n;if(!this.items.some(d=>d.id===id))this.items.push({id,name:'Стол '+(this.items.length+1),layout:blank(),history:readHistory()});}
+  // New Mac defaults must match their IDs for the display-only room alias.
+  for(let n=1;this.items.length<MAX_DESKS;n++){const id='desk-'+n;if(!this.items.some(d=>d.id===id))this.items.push({id,name:'Стол '+(['darwin','win32'].includes(platform)?n:this.items.length+1),layout:blank(),history:readHistory()});}
   if(!this.items.some(x=>x.id===this.active))this.active=this.items[0].id;
   for(const [k,v]of Object.entries(preferences))if(!layoutKeys.includes(k)&&!retiredLayoutKeys.has(k)&&k!=='desktopId'&&v!==undefined)this.global[k]=clone(v);
  }
@@ -233,23 +236,28 @@ class DesktopBank{
  }
  select(id){if(!this.items.some(x=>x.id===id))throw Error('Рабочий стол не найден');this.finishHistoryGroup();this.active=id;return this.preferences();}
  add(tabs=[]){this.sync(tabs);const empty=this.items.filter(d=>!tabs.some(t=>this.members[t.id]===d.id)),desk=empty.find(d=>d.id!==this.active)||empty[0];if(!desk)throw Error('Все пять столов заняты. Освободите один из них.');return desk.id;}
- describe(tabs){this.sync(tabs);return{active:this.active,items:this.items.map(d=>{const own=this.ordered(d.id,tabs),count=own.reduce((n,t)=>n+unread(t.title),0),placed=this.placed(d.id,tabs),paneCount=placed.size;return{id:d.id,name:d.name,mode:d.layout.mode,history:this.historyState(d.id),unread:Math.min(999999,count),count:own.length,paneCount,hiddenCount:own.length-paneCount,tree:clone(d.layout.tree),slots:{...d.layout.slots},aiOpen:d.layout.aiOpen,aiId:d.layout.aiId,tabs:own.map(t=>({id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),placed:placed.has(t.id)})),panes:Object.fromEntries(Object.entries(d.layout.slots).map(([p,id])=>[p,own.find(t=>t.id===id)?.title||''])),active:d.id===this.active};})};}
+ describe(tabs){this.sync(tabs);return{active:this.active,items:this.items.map(d=>{const own=this.ordered(d.id,tabs),count=own.reduce((n,t)=>n+unread(t.title),0),placed=this.placed(d.id,tabs),paneCount=placed.size;return{id:d.id,name:d.name,mode:d.layout.mode,history:this.historyState(d.id),unread:Math.min(999999,count),count:own.length,paneCount,hiddenCount:own.length-paneCount,tree:clone(d.layout.tree),slots:{...d.layout.slots},aiOpen:d.layout.aiOpen,aiId:d.layout.aiId,...(this.roomSlotKey?{roomSlotKey:this.roomSlotKey(d,tabs)}:{}),tabs:own.map(t=>({id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',...(t.previewOf?{previewOf:t.previewOf}:{}),...(this.trayUnread?{trayUnread:this.trayUnread(t)}:{}),placed:placed.has(t.id)})),panes:Object.fromEntries(Object.entries(d.layout.slots).map(([p,id])=>[p,own.find(t=>t.id===id)?.title||''])),active:d.id===this.active};})};}
  snapshot(){return{schema:2,active:this.active,items:clone(this.items),members:{...this.members},...(this.recovery?{recovery:clone(this.recovery)}:{})};}
 }
-async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen}){
- const saved=await store.get([KEY,'quadroPreferences']);const bank=new DesktopBank(saved[KEY],saved.quadroPreferences||{});
+async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen,platform=process.platform,canCreateRoomWindow=()=>true}){
+ const saved=await store.get([KEY,'quadroPreferences']);const bank=new DesktopBank(saved[KEY],saved.quadroPreferences||{},platform);
  const rawState=browser.state.bind(browser),oldSave=browser.save.bind(browser),oldCommand=browser.command.bind(browser),oldMake=browser.make.bind(browser),oldLayout=browser.layout.bind(browser),oldDispose=browser.dispose.bind(browser);
- const stateEpoch=randomUUID();let stateRevision=0;
- let queue=Promise.resolve(),switchQueue=Promise.resolve(),creationDesk='',disposed=false,lastPersisted='',pendingPersist=null,persistRunning=false;
+ const shellContents=win.webContents,stateEpoch=randomUUID();let stateRevision=0,roomContext=0;
+ let queue=Promise.resolve(),switchQueue=Promise.resolve(),creationDesk='',roomCreation=null,pendingRoomTab='',disposed=false,lastPersisted='',pendingPersist=null,persistRunning=false;
  function rawLiveState(){
   const raw=rawState(),seen=new Set(),tabs=raw.tabs.filter(t=>{const page=browser.tabs.get(t.id),wc=page?.view?.webContents;return !seen.has(t.id)&&seen.add(t.id)&&!page?.provider&&!page?.ephemeral&&(t.internal||wc&&!wc.isDestroyed?.());});
   bank.reconcile(tabs);return{...raw,tabs};
  }
  rawLiveState();
+ if(['darwin','win32'].includes(platform)){
+  bank.roomSlotKey=(d,tabs)=>createHash('sha256').update(JSON.stringify([stateEpoch,roomContext,bank.active,d.id,roomStructure(d.layout),roomMembers(d.id,tabs,bank.members)])).digest('hex');
+  bank.trayUnread=tab=>!previews.locked&&!tab.internal&&browser.mouseTrayNotifications?.enabled(tab.url)===true?unread(tab.title):0;
+ }
  const previews=new DesktopPreviews({browser,bank,state:rawLiveState});
  const surfaces=new DesktopSurfaces({browser,bank,win,screen,onImage:(id,image,pin)=>previews.rememberImage(id,image,pin)}),clearPreviews=previews.clear.bind(previews);
- previews.clear=()=>{clearPreviews();surfaces.clear();};
+ previews.clear=()=>{roomContext++;clearPreviews();surfaces.clear();};
  const lock=()=>{previews.lock();surfaces.lock();},unlock=()=>{previews.unlock();surfaces.unlock();};powerMonitor?.on('lock-screen',lock);powerMonitor?.on('unlock-screen',unlock);
+ const navigation=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace)roomContext++;};if(['darwin','win32'].includes(platform))shellContents.on?.('did-start-navigation',navigation);
  function persist(){
   rawLiveState();const value=bank.snapshot(),preferences=bank.preferences(),signature=JSON.stringify([value,preferences]);
   if(signature===lastPersisted)return queue;
@@ -265,11 +273,13 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen}){
  }
  function state(){const raw=rawLiveState();return{...raw,tabs:raw.tabs.filter(t=>bank.members[t.id]===bank.active),desktops:bank.describe(raw.tabs),desktopId:bank.active,layoutHistory:bank.historyState(),snapshot:{epoch:stateEpoch,revision:++stateRevision}};}
  browser.state=state;
- browser.mouseAssignDesk=id=>bank.assign(id,creationDesk||bank.active);
- browser.make=(...args)=>{const t=oldMake(...args);bank.assign(t.id,creationDesk||bank.active);return t;};
+ const assign=id=>{bank.assign(id,creationDesk||bank.active);roomCreation?.assign(id);};
+ browser.mouseAssignDesk=assign;
+ browser.make=(...args)=>{const t=oldMake(...args);assign(t.id);return t;};
  browser.save=()=>Promise.all([oldSave(),persist()]);
  browser.layout=panels=>oldLayout((Array.isArray(panels)?panels:[]).filter(p=>bank.members[p.id]===bank.active));
  browser.command=async(action,args={})=>{
+  if(pendingRoomTab&&args.id===pendingRoomTab&&['close','navigate','back','forward','reload','mute'].includes(action))throw Error('Создание окна ещё выполняется');
   if(['close','navigate','back','forward','reload','mute'].includes(action)&&bank.members[args.id]!==bank.active)throw Error('Вкладка принадлежит другому рабочему столу');
   if(action==='close')bank.assertTabUnpinned(args.id);
   const targetDesk=creationDesk||bank.active;
@@ -292,6 +302,66 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen}){
 
  function serial(run){const result=switchQueue.then(run);switchQueue=result.catch(()=>{});return result;}
  function validatePreferences(p){if(!p||typeof p!=='object'||Array.isArray(p)||JSON.stringify(p).length>100000)throw Error('Invalid desktop preferences');L.validate(p.tree);}
+ function roomCreationAvailable(event,from,context){
+  trusted(event);
+  if(disposed||browser.disposed||win.isDestroyed?.()||win.isVisible?.()===false||previews.locked||canCreateRoomWindow()!==true)throw Error('Создание окна сейчас недоступно');
+  if(from!==bank.active||context!==roomContext)throw Error('Комната уже изменилась. Откройте её предпросмотр снова.');
+ }
+ async function openRoomSlot(event,args){
+  if(typeof args.desk!=='string'||typeof args.from!=='string'||typeof args.key!=='string'||!/^[a-f0-9]{64}$/.test(args.key)||!Number.isInteger(args.position)||args.position<0||args.position>=L.LIMIT)throw Error('Некорректное место окна');
+  const context=roomContext;roomCreationAvailable(event,args.from,context);
+  const tabs=rawLiveState().tabs,d=bank.items.find(item=>item.id===args.desk);
+  if(!d||args.key!==bank.roomSlotKey(d,tabs))throw Error('Комната уже изменилась. Откройте её предпросмотр снова.');
+  // A Home click never imports an old renderer layout while placing a window.
+  // The regular Home preview refresh already flushes current-room preferences.
+  if(args.preferences){validatePreferences(args.preferences);const p=layout(args.preferences);if(args.preferences.desktopId!==bank.active||!sameLayout(p,bank.current().layout)||JSON.stringify(L.pins(p))!==JSON.stringify(L.pins(bank.current().layout)))throw Error('Раскладка комнаты уже изменилась. Откройте её предпросмотр снова.');}
+  const next=clone(d.layout),panes=L.leaves(next.tree),pins=L.pins(next);let pane=panes[args.position];
+  if(pane){
+   if(next.slots[pane])throw Error('Это окно уже занято');
+   if(Object.hasOwn(pins,pane))throw Error('Сначала открепите пустое окно');
+  }else{
+   const source=panes.slice().reverse().find(id=>!Object.hasOwn(pins,id));
+   if(panes.length>=L.LIMIT||!source)throw Error('В комнате нет свободного места для нового окна');
+   const bounds=L.pixelLayout(next.tree,1200,800).panes.find(item=>item.id===source),split=L.split(next.tree,source,bounds.width>=bounds.height?'x':'y');
+   next.tree=L.validate(split.tree);pane=split.id;
+  }
+  L.assertPins(d.layout,next);
+  // The blank-page service registers its ID synchronously, before awaiting its
+  // save or emitting state. Place that same ID in the selected room in this hook.
+  // Desktop mutations share serial(); ordinary concurrent opens/closes remain
+  // live and are retained if this one blank-page transaction has to roll back.
+  const before=bank.items.map(item=>({id:item.id,layout:clone(item.layout),history:clone(item.history),members:JSON.stringify(roomMembers(item.id,tabs,bank.members))})),groups=new Map([...bank.historyGroups].map(([id,value])=>[id,clone(value)]));
+  const transaction={id:'',assign(id){if(this.id||tabs.some(tab=>tab.id===id))throw Error('Новое окно уже изменилось');this.id=id;pendingRoomTab=id;next.slots[pane]=id;next.active=pane;next.tabOrder=[...new Set([...next.tabOrder,id])];bank.setLayout(d,next,{reason:'room-window'});}};
+  try{
+   let opening;creationDesk=d.id;roomCreation=transaction;
+   try{opening=oldCommand('open',{url:'mouse://start',lane:'main'});}finally{roomCreation=null;creationDesk='';}
+   const opened=await opening;roomCreationAvailable(event,args.from,context);
+   if(!transaction.id||opened?.id!==transaction.id||bank.members[transaction.id]!==d.id||d.layout.slots[pane]!==transaction.id)throw Error('Новое окно уже изменилось');
+   const live=rawLiveState().tabs.find(tab=>tab.id===transaction.id);
+   if(!live?.internal||live.url!=='mouse://start'||live.lane==='side')throw Error('Новое окно уже изменилось');
+   await oldSave();await persist();roomCreationAvailable(event,args.from,context);
+   if(!rawLiveState().tabs.some(tab=>tab.id===transaction.id)||bank.members[transaction.id]!==d.id||d.layout.slots[pane]!==transaction.id)throw Error('Новое окно уже изменилось');
+   browser.emit();return{state:state(),preferences:bank.preferences(),previews:previews.snapshot(),created:{id:transaction.id,desk:d.id,pane,position:args.position}};
+  }catch(error){
+   if(transaction.id){
+    let cleanupError;try{await oldCommand('close',{id:transaction.id});}catch(failure){cleanupError=failure;}
+    previews.drop(transaction.id);const live=rawLiveState().tabs;
+    for(const saved of before){
+     const item=bank.items.find(room=>room.id===saved.id);item.layout=saved.layout;item.history=saved.history;bank.historyGroups.delete(item.id);
+     const group=groups.get(item.id);if(group)bank.historyGroups.set(item.id,{...group,entry:item.history.past.find(entry=>entry.id===group.entry.id)||group.entry});
+     if(saved.members!==JSON.stringify(roomMembers(item.id,live,bank.members))){
+      bank.finishHistoryGroup(item);item.layout=bank.liveLayout(item.layout,item.id,live);
+      for(const key of ['past','future'])for(const entry of item.history[key])entry.layout=bank.liveLayout(entry.layout,item.id,live);
+      bank.compactHistory(item);
+     }
+    }
+    try{await oldSave();await persist();}catch(failure){cleanupError ||= failure;}
+    if(!disposed&&!browser.disposed&&!win.isDestroyed?.())browser.emit();
+    if(live.some(tab=>tab.id===transaction.id)||cleanupError)throw new AggregateError([error,...(cleanupError?[cleanupError]:[])],'Не удалось создать окно: '+error.message);
+   }
+   throw error;
+  }finally{pendingRoomTab='';}
+ }
  function savePreferences(p,meta={}){
   validatePreferences(p);changeMeta(meta);
   return serial(async()=>{
@@ -315,6 +385,11 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen}){
    if(typeof args.id!=='string'||bank.members[args.id]!==bank.active)return{src:''};
    return previews.thumbnail(args.id);
   }
+  if(action==='room-thumbnail'){
+   if(!['darwin','win32'].includes(platform)||win.isDestroyed?.()||win.isVisible?.()===false)return{src:'',capturedAt:0,url:''};
+   return previews.roomThumbnail(args.id,args.desk);
+  }
+  if(action==='open-room-slot'){if(!['darwin','win32'].includes(platform))throw Error('Unknown desktop action');return serial(()=>openRoomSlot(event,args));}
   if(!['switch','add','rename','apply-mode','previews','remember-preview','move-tab','detach-preview','close-tab','pin-pane','history-state','undo','redo','restore-layout'].includes(action))throw Error('Unknown desktop action');
   // Validate a mode before accepting any accompanying preferences.
   const mode=action==='apply-mode'?Modes.get(args.mode):null;
@@ -382,12 +457,12 @@ async function install({browser,store,ipcMain,trusted,win,powerMonitor,screen}){
    await browser.mouseBeforeDesktopChange?.();
    // Switching is a selection operation, not a thumbnail request. Nora owns
    // its captures; the ordinary live path never waits for capturePage or disk.
-   oldLayout([]);bank.select(id);void persist();
+   oldLayout([]);bank.select(id);roomContext++;void persist();
    const result={state:state(),preferences:bank.preferences()};browser.emit();return result;
   };
   return serial(run);
  });
- const dispose=()=>{if(disposed)return;disposed=true;surfaces.dispose();previews.dispose();powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',unlock);};
+ const dispose=()=>{if(disposed)return;disposed=true;surfaces.dispose();previews.dispose();powerMonitor?.removeListener('lock-screen',lock);powerMonitor?.removeListener('unlock-screen',unlock);if(['darwin','win32'].includes(platform))shellContents.removeListener?.('did-start-navigation',navigation);};
  browser.dispose=()=>{dispose();oldDispose();};
  browser.mouseDesktops={bank,state,preferences:()=>bank.preferences(),previews,surfaces};
  await persist();

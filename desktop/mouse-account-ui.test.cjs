@@ -69,6 +69,15 @@ test('incognito clears pending recovery, password fields and account details wit
 test('locked state offers only supported local Touch ID and displays native sync failures honestly',async()=>{
  const f=fixture({state:{phase:'locked',available:true,accountId:7,touchIdAvailable:true,touchIdEnabled:false}});await f.ui.open();assert.equal(f.$('#mouse-account-unlock').hidden,false);assert.equal(f.$('#mouse-touch-unlock').hidden,true);f.emit({phase:'locked',available:true,accountId:7,touchIdAvailable:true,touchIdEnabled:true});assert.equal(f.$('#mouse-touch-unlock').hidden,false);f.click('#mouse-touch-unlock');await tick();assert.deepEqual(JSON.parse(JSON.stringify(f.calls.at(-1).payload)),{touchId:true});f.emit({phase:'authenticated',available:true,accountId:7,sync:{phase:'error'}});assert.match(f.$('#mouse-sync-status').textContent,/не завершена/);
 });
+test('offline or rejected network credentials retain the account view and never open a password form automatically',async()=>{
+ const state={phase:'authenticated',available:true,accountId:7,name:'Local owner',networkAuthenticated:false,sessionIssue:'authentication',connection:'offline'};
+ const f=fixture({state});await f.ui.open();assert.equal(f.$('#mouse-account-details').hidden,false);assert.equal(f.$('#mouse-account-form-card').hidden,true);assert.equal(f.$('#mouse-account-unlock').hidden,true);
+ assert.match(f.$('#mouse-account-title').textContent,/7/);assert.match(f.$('#mouse-sync-status').textContent,/остаёшься/);assert.equal(f.calls.length,1);
+ f.emit({...state,connection:'unknown'});assert.equal(f.$('#mouse-account-form-card').hidden,true);assert.match(f.$('#mouse-sync-status').textContent,/Профиль открыт/);
+ f.click('#mouse-account-reconnect');assert.equal(f.$('#mouse-account-unlock').hidden,false);assert.equal(f.calls.length,1,'only the explicit reconnect click opens a form, without starting authentication');
+ f.emit({...state,busy:true});assert.equal(f.$('#mouse-account-unlock').hidden,false,'native state updates retain the deliberately opened reconnect form');
+ f.ui.close();await f.ui.open();assert.equal(f.$('#mouse-account-unlock').hidden,true);
+});
 test('remote device names are plain text and disconnect targets only its exact native device id',async()=>{
  const f=fixture({state:{phase:'authenticated',available:true,accountId:3,devices:[{id:'local',name:'My Mac',current:true},{id:'other',name:'<img src=x onerror=alert(1)>',current:false}]}});await f.ui.open();const list=f.$('#mouse-account-devices');assert.equal(list.querySelectorAll('button').length,1);assert.equal(list.querySelectorAll('img').length,0);assert.match(list.textContent,/<img src=x/);await list.querySelector('button').onclick();assert.equal(f.calls.at(-1).action,'revoke-device');assert.equal(f.calls.at(-1).payload.deviceId,'other');
 });

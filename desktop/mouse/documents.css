@@ -9,3 +9,13 @@
 .document-pdf-text-layer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:1;user-select:text}.document-pdf-text-layer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text}.document-pdf-text-layer span.markedContent{top:0;height:0}.document-pdf-text-layer ::selection{background:#2388ff55}.document-pane[data-read-only=true] .word-readonly{cursor:text;user-select:text}
 
 .document-pdf-text-layer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}.document-pdf-text-layer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}.document-pdf-text-layer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+
+/* Mac image windows share the document pane, without a second native guest. */
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-viewer{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-tools{display:flex;align-items:center;gap:5px;padding:7px 10px;flex:none;background:var(--panel);border-bottom:1px solid var(--line);overflow:auto}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-tools button{flex:none;min-height:27px;padding:4px 8px;border-radius:13px;font-size:10px}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-tools button[aria-pressed=true]{background:color-mix(in srgb,#28b965 15%,var(--panel));border-color:#28b965}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-tools output{min-width:42px;text-align:center;font-size:10px;font-variant-numeric:tabular-nums}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-scroll{flex:1;min-height:0;min-width:0;overflow:auto;padding:16px;background:var(--bg)}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-stage{display:grid;place-items:center;width:max-content;height:max-content}
+:root:is([data-platform=darwin],[data-platform=win32]) .document-image-stage img{display:block;max-width:none;flex:none;object-fit:contain;background:repeating-conic-gradient(color-mix(in srgb,var(--muted) 12%,transparent) 0% 25%,transparent 0% 50%) 0 0/16px 16px;box-shadow:0 3px 18px #0002}

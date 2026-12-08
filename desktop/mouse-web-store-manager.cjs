@@ -6,7 +6,7 @@ const UUID=/^[a-f0-9-]{36}$/,HASH=/^[a-f0-9]{64}$/;
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const text=value=>typeof value==='string'&&value.length<=200&&!/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(value)?value:'';
 const strings=(v,key)=>{if(v===undefined)return[];if(!Array.isArray(v)||v.length>512||v.some(p=>typeof p!=='string'||p.length>1024))throw Error('Некорректные разрешения: '+key);return [...new Set(v)].sort();};
-function inspectStoreManifest(manifest,files=new Map()){
+function inspectStoreManifest(manifest,files=new Map(),{platform=process.platform}={}){
  if(!manifest||manifest.manifest_version!==3||!/^\d{1,5}(?:\.\d{1,5}){0,3}$/.test(manifest.version||'')||!text(manifest.name))throw Error('Поддерживаются расширения Chrome Manifest V3.');
  if(manifest.app||manifest.theme||manifest.plugins)throw Error('Темы, приложения Chrome и плагины не являются расширениями Mouse.');
  const permissions=strings(manifest.permissions,'permissions'),optional=strings(manifest.optional_permissions,'optional_permissions');
@@ -25,7 +25,17 @@ function inspectStoreManifest(manifest,files=new Map()){
  const relative=value=>typeof value==='string'&&value.length<=512&&!/[\\?#:\x00-\x20]/.test(value)&&!value.startsWith('/')&&!value.split('/').some(x=>!x||x==='.'||x==='..')?value:null;
  const popupRel=relative(manifest.action?.default_popup),optionsRel=relative(manifest.options_ui?.page||manifest.options_page);
  const iconRel=['32','48','16','128'].map(size=>manifest.icons?.[size]).find(value=>relative(value)&&/\.png$/i.test(value));
- let icon;const png=files.get(iconRel);if(png&&png.length>=33&&png.length<24000&&png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&png.toString('ascii',12,16)==='IHDR'&&png.readUInt32BE(16)>0&&png.readUInt32BE(16)<=256&&png.readUInt32BE(20)>0&&png.readUInt32BE(20)<=256)icon='data:image/png;base64,'+png.toString('base64');
+ // The action may have its own icon, or the first declared icon may be absent
+ // or too large. Read only resources from the already verified package and try
+ // the remaining declared PNGs instead of silently returning an empty icon.
+ const iconPaths=value=>typeof value==='string'?[value]:value&&typeof value==='object'&&!Array.isArray(value)?['32','48','16','64','128','256'].map(size=>value[size]):[];
+ const candidates=['darwin','win32'].includes(platform)?[...iconPaths(manifest.action?.default_icon),...iconPaths(manifest.icons)]:[iconRel];
+ let icon;
+ for(const candidate of [...new Set(candidates)]){
+  if(!relative(candidate)||!/\.png$/i.test(candidate))continue;
+  const png=files.get(candidate),limit=['darwin','win32'].includes(platform)?128*1024:24000;
+  if(png&&png.length>=33&&png.length<limit&&png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&png.toString('ascii',12,16)==='IHDR'&&png.readUInt32BE(16)>0&&png.readUInt32BE(16)<=256&&png.readUInt32BE(20)>0&&png.readUInt32BE(20)<=256){icon='data:image/png;base64,'+png.toString('base64');break;}
+ }
  return{name,version:manifest.version,permissions,optionalPermissions:optional,sites,optionalSites,action:!!manifest.action,popupRel:files.has(popupRel)?popupRel:null,optionsRel:files.has(optionsRel)?optionsRel:null,...(icon?{icon}:{})};
 }
 function permissionText(info){
@@ -34,14 +44,14 @@ function permissionText(info){
   'Разрешения: '+(info.permissions.join(', ')||'нет')+'\n'+(info.optionalPermissions.length||info.optionalSites.length?'Дополнительный доступ — только после отдельного запроса.\n':'')+
   'Расширение работает в обычном профиле. Доступ к локальным файлам и приватным окнам выключен. Некоторые API Google Chrome в Mouse могут быть недоступны.';
 }
-function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onUnload=()=>{},onChanged=()=>{},chromeVersion=process.versions.chrome,request}){
+function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onUnload=()=>{},onChanged=()=>{},chromeVersion=process.versions.chrome,request,platform=process.platform}){
  const root=path.join(storage,'web-store'),packages=path.join(root,'packages'),registry=path.join(root,'registry.json');
  const fetchStore=createStoreFetch({session,request});
  let entries=[],initialized=false,queue=Promise.resolve();const loaded=new Map();
  const serial=fn=>{const result=queue.then(fn);queue=result.catch(()=>{});return result;};
  const allowed=()=>{if(!isAvailable())throw Error('Расширения доступны только в обычном режиме');};
  const notify=()=>{try{onChanged();}catch{}};
- const state=()=>isAvailable()?entries.map(e=>({id:e.id,name:e.info?.name||'Расширение Chrome Web Store',version:e.info?.version||e.version,enabled:loaded.has(e.id),pinned:e.pinned,actionPopup:!!e.info?.popupRel,browserAction:!!e.info?.action,source:'chrome-web-store',...(e.info?.icon?{icon:e.info.icon}:{}),...(e.error?{error:'load_failed'}:{})})):[];
+ const state=()=>isAvailable()?entries.map(e=>({id:e.id,name:e.info?.name||'Расширение Chrome Web Store',version:e.info?.version||e.version,enabled:loaded.has(e.id),pinned:e.pinned,actionPopup:!!e.info?.popupRel,browserAction:!!e.info?.action,source:'chrome-web-store',...(['darwin','win32'].includes(platform)?{optionsPage:!!e.info?.optionsRel}:{}),...(e.info?.icon?{icon:e.info.icon}:{}),...(e.error?{error:'load_failed'}:{})})):[];
  async function ensure(dir){await fs.mkdir(dir,{recursive:true,mode:0o700});const stat=await fs.lstat(dir);if(!stat.isDirectory()||stat.isSymbolicLink())throw Error('Недопустимая папка расширений');}
  async function init(){
   if(initialized)return;await ensure(root);await ensure(packages);
@@ -58,7 +68,7 @@ function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onU
   const bytes=await checkedFile(path.join(base,'extension.crx'),LIMITS.download);if(digest(bytes)!==e.crxSha256)throw Error('Пакет расширения изменился');const crx=verifyCrx(bytes,e.id),files=runtimeFiles(crx),manifest=JSON.parse(files.get('manifest.json').toString());
   const seen=new Set();async function walk(dir,relative=''){for(const name of await fs.readdir(dir)){const rel=relative?relative+'/'+name:name,target=path.join(dir,name),st=await fs.lstat(target);if(st.isSymbolicLink())throw Error('Ссылки в папке расширения не поддерживаются');if(st.isDirectory()){await walk(target,rel);continue;}const expected=files.get(rel);if(!st.isFile()||!expected||st.size!==expected.length||!(await checkedFile(target,LIMITS.file)).equals(expected))throw Error('Файлы расширения изменились; установите его заново из магазина');seen.add(rel);}}
   await walk(folder(e));if(seen.size!==files.size)throw Error('Не все файлы расширения доступны');
-  e.info=inspectStoreManifest(manifest,files);e.version=e.info.version;
+  e.info=inspectStoreManifest(manifest,files,{platform});e.version=e.info.version;
   let receipt;try{receipt=JSON.parse((await checkedFile(path.join(base,'receipt.json'),256*1024)).toString());}catch{}
   e.evidence={...crx.evidence,source:'chrome-web-store',version:e.version,...(receipt?.sha256===crx.evidence.sha256?{requestedURL:receipt.requestedURL,downloadURL:receipt.downloadURL,redirects:receipt.redirects,downloadedAt:receipt.downloadedAt}:{}),installedFilesVerified:files.size};return folder(e);
  }
@@ -76,7 +86,7 @@ function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onU
    allowed();await init();if(!ID.test(id))throw Error('Некорректный ID расширения');const guard=()=>{allowed();if(!valid()||signal?.aborted)throw Error('Страница установки изменилась. Повторите установку из магазина.');};guard();
    const old=entries.find(e=>e.id===id);if(old&&loaded.has(id)){onCommit();return state();}if(entries.length>=80&&!old)throw Error('Достигнут предел числа расширений');
    const crx=await downloadCrx({fetch:fetchStore,id,chromeVersion,signal});guard();
-   const files=runtimeFiles(crx),manifest=JSON.parse(files.get('manifest.json').toString()),info=inspectStoreManifest(manifest,files);
+   const files=runtimeFiles(crx),manifest=JSON.parse(files.get('manifest.json').toString()),info=inspectStoreManifest(manifest,files,{platform});
    const decision=await dialog.showMessageBox(win,{type:'question',title:'Установить расширение из Chrome Web Store?',message:info.name+' '+info.version,detail:permissionText(info),buttons:['Отмена','Установить расширение'],defaultId:0,cancelId:0,noLink:true});guard();
    if(decision.response!==1){const error=Error('Установка отменена');error.code='USER_CANCELLED';throw error;}
    const e={id,package:randomUUID(),crxSha256:crx.evidence.sha256,version:info.version,enabled:true,pinned:old?.pinned||false,info};const base=packagePath(e);await fs.mkdir(base,{mode:0o700});
@@ -96,7 +106,7 @@ function createStoreManager({session,dialog,win,storage,isAvailable=()=>true,onU
    try{await save();}catch(error){e.enabled=before;if(enabled&&!before)unload(e);if(!enabled&&before)await load(e).catch(()=>{});throw error;}notify();return state();}),
   setPinned:(id,value)=>serial(async()=>{allowed();await init();if(typeof value!=='boolean')throw Error('Неверное значение');const e=entry(id),before=e.pinned;e.pinned=value;try{await save();}catch(error){e.pinned=before;throw error;}notify();return state();}),
   remove:id=>serial(async()=>{allowed();await init();const e=entry(id),before=entries;unload(e);entries=entries.filter(x=>x!==e);try{await save();}catch(error){entries=before;if(e.enabled)await load(e).catch(()=>{});throw error;}notify();return state();}),
-  openPage:(id,openTrusted)=>serial(async()=>{allowed();await init();const e=entry(id);if(!loaded.has(id)||!e.enabled)throw Error('Сначала включите расширение');await verified(e);allowed();const ext=session.extensions.getExtension(id);if(!ext||path.resolve(ext.path)!==folder(e))throw Error('Расширение не загружено');const rel=e.info.popupRel||e.info.optionsRel;if(!rel)throw Error('У расширения нет страницы настроек');return openTrusted({url:'chrome-extension://'+id+'/'+rel,extensionId:id});})
+  openPage:(id,openTrusted,{kind='popup'}={})=>serial(async()=>{allowed();await init();const e=entry(id);if(!loaded.has(id)||!e.enabled)throw Error('Сначала включите расширение');await verified(e);allowed();const ext=session.extensions.getExtension(id);if(!ext||path.resolve(ext.path)!==folder(e))throw Error('Расширение не загружено');const rel=['darwin','win32'].includes(platform)&&kind==='options'?e.info.optionsRel:e.info.popupRel||e.info.optionsRel;if(!rel)throw Error('У расширения нет страницы настроек');return openTrusted({url:'chrome-extension://'+id+'/'+rel,extensionId:id});})
  });
 }
 module.exports={createStoreManager,inspectStoreManifest,permissionText};

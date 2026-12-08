@@ -49,8 +49,8 @@ class ScreenFrames {
   }
 }
 class PortLan extends EventEmitter {
-  constructor({resourcesPath, directory, sign, isAllowed = () => true, interfaces = os.networkInterfaces, listenServer = listen, companion = new PortCompanion(), now = Date.now} = {}) {
-    super(); Object.assign(this,{resourcesPath,directory,sign,isAllowed,interfaces,listenServer,companion,now}); this.generation = 0; this.sockets = new Set(); this.pending = new Map(); this.value = {available:true,status:'idle',qrPayload:null,expiresAt:0,message:''};
+  constructor({resourcesPath, directory, sign, homeApp = false, isAllowed = () => true, interfaces = os.networkInterfaces, listenServer = listen, companion = new PortCompanion(), now = Date.now} = {}) {
+    super(); Object.assign(this,{resourcesPath,directory,sign,homeApp:homeApp===true,isAllowed,interfaces,listenServer,companion,now}); this.generation = 0; this.sockets = new Set(); this.pending = new Map(); this.value = {available:true,status:'idle',qrPayload:null,expiresAt:0,message:''};
     companion.on('change', value => { if (!this.active) return; this.value.companion = value; if (value.status === 'error') this.fail(value.message); else this.publish(); });
     companion.on('screen', value => { try {
       need(this.active && this.isAllowed());
@@ -70,17 +70,22 @@ class PortLan extends EventEmitter {
   publish() { this.emit('change', this.state()); return this.state(); }
   guard(ticket) { need(this.active && ticket === this.generation && this.isAllowed(), 'Подключение телефона отменено.'); }
   async start() {
-    this.stop(); const ticket = this.generation; this.active = true; this.screenPaused = false; this.frames = new ScreenFrames(); this.value = {available:true,status:'preparing',qrPayload:null,expiresAt:0,message:'Подготавливаем приложение Port…',companion:this.companion.state()}; this.publish();
+    this.stop(); const ticket = this.generation; this.active = true; this.screenPaused = false; this.frames = new ScreenFrames(); this.value = {available:true,status:'preparing',qrPayload:null,expiresAt:0,message:'Подготавливаем Mouse…',companion:this.companion.state()}; this.publish();
     let output;
     try {
       const address = lanAddresses(this.interfaces())[0]?.address; need(address, 'Подключите Mac и телефон к одной сети Wi-Fi. Локальный адрес Mac не найден.');
-      need(typeof this.sign === 'function' && path.isAbsolute(this.directory || ''), 'Подпись приложения Port недоступна.');
+      // New Mac connections install the signed integrated Android app from
+      // Mouse's download page. The old locally signed companion is retained
+      // only for callers explicitly using that compatibility route.
+      if (!this.homeApp) {
+      need(typeof this.sign === 'function' && path.isAbsolute(this.directory || ''), 'Подпись Mouse недоступна.');
       const info = await packageInfo(this.resourcesPath); this.guard(ticket);
       const dir = path.join(this.directory,'install'); await fs.mkdir(dir,{recursive:true,mode:0o700}); this.guard(ticket);
       output = path.join(dir,'port-lan-' + randomUUID() + '.apk');
       const signed = await this.sign({...info,outputApk:output,isAllowed:() => this.active && ticket === this.generation && this.isAllowed()}); this.guard(ticket);
-      need(signed?.signedApk === output && Number.isSafeInteger(signed.bytes) && signed.bytes > 0 && signed.bytes <= MAX_APK + 1048576 && /^[a-f0-9]{64}$/.test(signed.sha256) && /^[a-f0-9]{64}$/.test(signed.certificateSha256) && signed.unsignedSha256 === info.expectedSha256, 'Не удалось проверить приложение Port.');
+      need(signed?.signedApk === output && Number.isSafeInteger(signed.bytes) && signed.bytes > 0 && signed.bytes <= MAX_APK + 1048576 && /^[a-f0-9]{64}$/.test(signed.sha256) && /^[a-f0-9]{64}$/.test(signed.certificateSha256) && signed.unsignedSha256 === info.expectedSha256, 'Не удалось проверить Mouse.');
       this.apk = await fs.readFile(output); this.guard(ticket); need(this.apk.length === signed.bytes && createHash('sha256').update(this.apk).digest('hex') === signed.sha256);
+      }
       this.token = randomBytes(32).toString('hex'); this.address = address;
       this.tcp = net.createServer(socket => this.join(socket)); this.tcp.maxConnections = 8;
       this.tcpPort = await this.listenServer(this.tcp,address); this.guard(ticket);
@@ -88,8 +93,8 @@ class PortLan extends EventEmitter {
       this.http.on('connection', socket => { this.sockets.add(socket); socket.on('close',()=>this.sockets.delete(socket)); });
       this.httpPort = await this.listenServer(this.http,address); this.guard(ticket);
       this.tcp.on('error',()=>this.fail('Не удалось открыть подключение по Wi-Fi.')); this.http.on('error',()=>this.fail('Страница подключения недоступна.'));
-      this.value = {available:true,status:'awaiting',qrPayload:`http://${address}:${this.httpPort}/s/${this.token}`,expiresAt:this.now()+TTL,message:'Откройте QR камерой телефона. Установите Port, затем нажмите «Открыть Port» на странице.',companion:this.companion.state()};
-      this.timer = setTimeout(()=>{ if (!this.claimed) this.fail('QR истёк. Нажмите «Новый QR».'); else this.closeInvite(); },TTL); this.timer.unref?.(); return this.publish();
+      this.value = {available:true,status:'awaiting',qrPayload:`http://${address}:${this.httpPort}/s/${this.token}#port=${this.tcpPort}`,expiresAt:this.now()+TTL,message:'Отсканируйте QR камерой телефона, скачайте Mouse и откройте его. Если приложение уже установлено, сканируйте QR внутри него.',companion:this.companion.state()};
+      this.timer = setTimeout(()=>{ if (!this.claimed) this.fail('QR истёк. Нажмите «Подключить телефон», чтобы получить новый.'); else this.closeInvite(); },TTL); this.timer.unref?.(); return this.publish();
     } catch (error) { if (ticket === this.generation) this.fail(error.message); throw error; }
     finally { if (output) await fs.unlink(output).catch(()=>{}); }
   }
@@ -97,10 +102,10 @@ class PortLan extends EventEmitter {
     const headers = {'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
     const prefix = `/s/${this.token}`;
     if (!this.active || !this.isAllowed() || !this.token || this.now() > this.value.expiresAt || req.headers.host !== `${this.address}:${this.httpPort}` || !['GET','HEAD'].includes(req.method) || ![prefix,prefix+'/Port.apk'].includes(req.url)) { res.writeHead(404,headers); res.end(); return; }
-    if (req.url.endsWith('/Port.apk')) { res.writeHead(200,{...headers,'Content-Type':'application/vnd.android.package-archive','Content-Disposition':'attachment; filename="Port-Mouse.apk"','Content-Length':this.apk.length}); res.end(req.method === 'HEAD' ? undefined : this.apk); return; }
+    if (req.url.endsWith('/Port.apk')) { if (this.homeApp || !this.apk) { res.writeHead(404,headers); res.end(); return; } res.writeHead(200,{...headers,'Content-Type':'application/vnd.android.package-archive','Content-Disposition':'attachment; filename="Mouse-Home-6.0.53.apk"','Content-Length':this.apk.length}); res.end(req.method === 'HEAD' ? undefined : this.apk); return; }
     const link = `mouse-port://connect?host=${this.address}&port=${this.tcpPort}&token=${this.token}`;
-    const intent = `intent://connect?host=${this.address}&port=${this.tcpPort}&token=${this.token}#Intent;scheme=mouse-port;package=black.mouse.port;end`;
-    const page = connectionPage({prefix,link,intent,acceptLanguage:req.headers['accept-language']});
+    const intent = `intent://connect?host=${this.address}&port=${this.tcpPort}&token=${this.token}#Intent;scheme=mouse-port;package=${this.homeApp ? 'black.mouse.home' : 'black.mouse.port'};end`;
+    const page = connectionPage({prefix,link,intent,homeApp:this.homeApp,acceptLanguage:req.headers['accept-language']});
     res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8','Vary':'Accept-Language'}); res.end(req.method === 'HEAD' ? undefined : page);
   }
   join(socket) {

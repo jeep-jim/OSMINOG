@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {argumentsFrom, physicalPower, parseUi, readFreshUiDump, target, bounds, nativeTouchState, forwards, nalTypes} = require('./mouse649-scrcpy-native.cjs');
+const {argumentsFrom, physicalPower, parseUi, readFreshUiDump, waitForNativeUi, target, bounds, nativeTouchState, forwards, nalTypes} = require('./mouse649-scrcpy-native.cjs');
 
 test('power oracle binds Off/On to the single physical display and excludes virtual display state', () => {
   const dump = 'Display 4619827677550801152\n    name="Internal display"\n    powerMode=Off\n\nVirtual Display 12345\n    name="scrcpy"\n    powerMode=On\n';
@@ -50,6 +50,59 @@ test('native UI reads require a successful receipt for this fresh path and never
     read: async file => { assert.equal(file, remoteFile); return expected; }});
   assert.deepEqual(requests, [['uiautomator', 'dump', '--compressed', remoteFile]]);
   assert.equal(xml, expected);
+});
+
+test('native UI observation retries only exact Android no-root/idle outputs within the original deadline and with fresh paths', async () => {
+  for (const diagnostic of ['ERROR: null root node returned by UiTestAutomationBridge.', 'ERROR: could not get idle state.']) {
+    let clock = 0, sequence = 0; const readPaths = [], dumpPaths = [];
+    const nodes = await waitForNativeUi({label: 'owned', timeout: 12000, now: () => clock,
+      pause: async ms => { clock += ms; }, predicate: value => value === 'fresh XML', snapshot: async timeout => {
+        const remoteFile = '/sdcard/mouse649-scrcpy-owned-' + ++sequence + '.xml';
+        return readFreshUiDump({remoteFile, timeout, now: () => clock, shell: async (args, options) => {
+          assert.equal(options.timeout, 12000 - clock); dumpPaths.push(args.at(-1));
+          return sequence === 1 ? {stdout: '', stderr: diagnostic + '\n'} : {stdout: 'UI hierchary dumped to: ' + remoteFile, stderr: ''};
+        }, read: async file => { readPaths.push(file); return 'fresh XML'; }});
+      }});
+    assert.equal(nodes, 'fresh XML'); assert.equal(sequence, 2);
+    assert.deepEqual(readPaths, ['/sdcard/mouse649-scrcpy-owned-2.xml']);
+    assert.equal(new Set(dumpPaths).size, 2); assert.equal(clock, 150);
+  }
+});
+
+test('native UI wait fails closed on unknown/wrong-path/malformed evidence and on exhausted original budget', async () => {
+  for (const output of [{stdout: '', stderr: ''}, {stdout: '', stderr: 'Permission denied'},
+    {stdout: 'UI hierchary dumped to: /sdcard/old.xml', stderr: ''}]) {
+    let attempts = 0, reads = 0;
+    await assert.rejects(waitForNativeUi({label: 'owned', snapshot: async () => {
+      attempts++; return readFreshUiDump({remoteFile: '/sdcard/new.xml', shell: async () => output,
+        read: async () => { reads++; return 'stale XML'; }});
+    }, predicate: () => true}), /fresh file/);
+    assert.equal(attempts, 1); assert.equal(reads, 0);
+  }
+  await assert.rejects(waitForNativeUi({label: 'owned', snapshot: async () => { throw Error('Independent XML parser rejected'); },
+    predicate: () => true}), /XML parser/);
+  let clock = 0, attempts = 0;
+  await assert.rejects(waitForNativeUi({label: 'owned', timeout: 12000, now: () => clock,
+    pause: async ms => { clock += ms; }, snapshot: async timeout => {
+      assert.equal(timeout, 12000); attempts++; clock += 12000;
+      throw Object.assign(Error('no root'), {code: 'NATIVE_UI_NOT_READY'});
+    }, predicate: () => true}), /did not reach required state/);
+  assert.equal(attempts, 1); assert.equal(clock, 12000);
+});
+
+test('fresh UI dump and XML read share one remaining observation deadline', async () => {
+  const remoteFile = '/sdcard/mouse649-scrcpy-owned-deadline.xml'; let clock = 1000, reads = 0;
+  const xml = await readFreshUiDump({remoteFile, timeout: 12000, deadline: 13000, now: () => clock,
+    shell: async (args, options) => { assert.equal(options.timeout, 12000); clock = 10000;
+      return {stdout: 'UI hierchary dumped to: ' + remoteFile, stderr: ''}; },
+    read: async (file, options) => { reads++; assert.equal(file, remoteFile); assert.equal(options.timeout, 3000); return 'fresh'; }});
+  assert.equal(xml, 'fresh'); assert.equal(reads, 1);
+  clock = 1000; reads = 0;
+  await assert.rejects(readFreshUiDump({remoteFile, timeout: 12000, deadline: 13000, now: () => clock,
+    shell: async () => { clock = 13000; return {stdout: 'UI hierchary dumped to: ' + remoteFile, stderr: ''}; },
+    read: async () => { reads++; return 'too late'; }}), /observation deadline expired/);
+  assert.equal(reads, 0);
+  assert.throws(() => parseUi('<hierarchy rotation="0"><node/></hierarchy>', {timeout: 0}), /observation deadline expired/);
 });
 
 test('live native touch readback and coordinates require explicit complete values', () => {

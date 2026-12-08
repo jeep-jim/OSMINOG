@@ -123,6 +123,14 @@ html[data-theme=dark] #workspace #settings-dialog {
   scrollbar-color: var(--settings-control-line) transparent;
   scroll-padding-block: 22px;
 }
+/* Mac's transparent shell is composed above live WebContentsViews. Retain a
+   raster layer for the already-built section content and prepare scrolling
+   before movement, instead of repeatedly promoting it as new rows enter. */
+:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-main{will-change:scroll-position}
+:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-sections{transform:translateZ(0);backface-visibility:hidden;content-visibility:visible}
+/* Scrolling controls use the panel's existing surface. Do not inherit the
+   global Mac button backdrop filter into each newly revealed control. */
+:root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-main :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
 #settings-dialog .settings-page-heading { margin: 0 0 20px; }
 #settings-dialog .settings-eyebrow {
   display: block;
@@ -656,4 +664,88 @@ html[data-theme=dark] #workspace #settings-dialog {
   #settings-dialog input[role=switch] { appearance: auto; -webkit-appearance: checkbox; forced-color-adjust: auto; background: Canvas; box-shadow: none; }
   #settings-dialog input[role=switch]::before { display: none; }
   #settings-dialog .settings-nav-item[aria-current=page] { border: 2px solid Highlight; }
+}
+
+/* Mac switches use the Settings colors and one thumb, including the smaller
+   archive control. Selection checkboxes keep their existing checkmark style. */
+:root:is([data-platform=darwin],[data-platform=win32]) {
+  --mouse-switch-off: #a0a8b5;
+  --mouse-switch-on: #23ad65;
+  --mouse-switch-focus: #137af0;
+}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark] {
+  --mouse-switch-off: #566174;
+  --mouse-switch-on: #2cbf77;
+  --mouse-switch-focus: #78b7ff;
+}
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch] {
+  --mouse-switch-width: 42px;
+  --mouse-switch-height: 24px;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  position: relative;
+  align-self: center;
+  flex: 0 0 var(--mouse-switch-width) !important;
+  width: var(--mouse-switch-width) !important;
+  min-width: var(--mouse-switch-width) !important;
+  max-width: var(--mouse-switch-width) !important;
+  height: var(--mouse-switch-height) !important;
+  min-height: var(--mouse-switch-height) !important;
+  max-height: var(--mouse-switch-height) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(0, 0, 0, .045) !important;
+  border-radius: 999px !important;
+  background: var(--mouse-switch-off) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .075) inset !important;
+  cursor: pointer;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+:root:is([data-platform=darwin],[data-platform=win32]) #library-dialog #capture-auto[role=switch] {
+  --mouse-switch-width: 30px;
+  --mouse-switch-height: 18px;
+  border: 1px solid rgba(0, 0, 0, .045) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .075) inset !important;
+}
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]::before {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--mouse-switch-height) - 6px) !important;
+  height: calc(var(--mouse-switch-height) - 6px) !important;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(9, 26, 45, .23), 0 0 0 .5px rgba(0, 0, 0, .035);
+  transform: translateX(0);
+  transition: transform .18s cubic-bezier(.2, .75, .25, 1);
+  pointer-events: none;
+}
+/* The legacy archive checkbox paints a thumb through ::after. */
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]::after { content: none !important; display: none !important; }
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:checked { background: var(--mouse-switch-on) !important; }
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:checked::before { transform: translateX(calc(var(--mouse-switch-width) - var(--mouse-switch-height))); }
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:hover:not(:disabled),
+:root:is([data-platform=darwin],[data-platform=win32]) #library-dialog #capture-auto[role=switch]:hover:not(:disabled) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mouse-switch-focus) 11%, transparent) !important; }
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:focus-visible { outline: 2px solid var(--mouse-switch-focus) !important; outline-offset: 3px; }
+:root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:disabled { opacity: .48 !important; cursor: not-allowed !important; }
+:root:is([data-platform=darwin],[data-platform=win32]) #library-capture-settings .capture-switch-label { align-items: center; gap: 9px; min-height: 18px; cursor: pointer; }
+:root:is([data-platform=darwin],[data-platform=win32]) #library-capture-settings .capture-switch-label > span { min-width: 0; line-height: 1.5; }
+:root:is([data-platform=darwin],[data-platform=win32]) label:has(>input[role=switch]:disabled) { cursor: not-allowed !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch],
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]::before { transition: none !important; }
+}
+@media (forced-colors: active) {
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch],
+  :root:is([data-platform=darwin],[data-platform=win32]) #library-dialog #capture-auto[role=switch] { appearance: auto !important; -webkit-appearance: checkbox !important; forced-color-adjust: auto; background: Canvas !important; border-color: ButtonText !important; box-shadow: none !important; }
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:checked { background: Canvas !important; }
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:hover:not(:disabled),
+  :root:is([data-platform=darwin],[data-platform=win32]) #library-dialog #capture-auto[role=switch]:hover:not(:disabled) { box-shadow: none !important; }
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]::before { display: none; }
+  :root:is([data-platform=darwin],[data-platform=win32]) input[role=switch]:focus-visible { outline-color: Highlight !important; }
 }

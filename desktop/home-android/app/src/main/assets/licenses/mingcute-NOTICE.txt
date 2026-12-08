@@ -1,0 +1,17 @@
+MingCute Icons by MingCute Design
+https://www.mingcute.com/
+https://github.com/mingcute-design/mingcute-icons
+
+Public Core Regular icons, release 3.1.0.
+Source commit: 9dc7d3ad074fb16477096a6a8109a6467d0e2fe3
+
+Used icons: usb_flash_disk, cast, contrast, classify_add_2.
+Modifications: SVG wrappers were converted to Android VectorDrawable resources.
+The original 24 x 24 path geometry is unchanged. The Mouse UI applies theme tint.
+
+Licensed under the Apache License, Version 2.0.
+The complete license accompanies this notice in mingcute-LICENSE.txt.
+
+This attribution notice was added by Mouse; it is not an upstream NOTICE file.
+
+Android60 also converts Core Regular business/ad_circle.svg and business/ad_circle_off.svg from the same pinned upstream commit; original SVG paths retained.

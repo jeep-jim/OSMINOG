@@ -9,8 +9,13 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const {FlashService} = require('../desktop/mouse-flash.cjs');
 const {loadIdentity} = require('../desktop/mouse-flash-identity.cjs');
+const {Store} = require('../desktop/storage.cjs');
+const {Library} = require('../desktop/mouse-library.cjs');
+const {DownloadActivity} = require('../desktop/mouse-download-activity.cjs');
+const {create: createNativeDownloads} = require('../desktop/mouse-646-downloads.cjs');
 const {createFlashBroker} = require('./mouse-flash-broker.cjs');
 const {startStunService} = require('./mouse-flash-stun-service.cjs');
+const {readRouteSnapshot, waitForDirectRoute} = require('./mouse-flash-rtc-route.cjs');
 const root = path.resolve(process.env.MOUSE_FLASH_SMOKE_ROOT || path.join(os.tmpdir(), 'mouse-flash-rtc-' + crypto.randomBytes(6).toString('hex')));
 const evidence = path.resolve(process.env.MOUSE_FLASH_EVIDENCE || path.join(root, 'evidence'));
 app.setPath('userData', path.join(root, 'electron-profile'));
@@ -24,6 +29,7 @@ let broker, stun, origin, host, join, savedFolder, totalBytes, manifest, sourceI
 const receipt = {schema: 1, platform: process.platform, architecture: process.arch, electron: process.versions.electron,
   realRTCDataChannel: true, sandbox: true, nodeIntegration: false, contextIsolation: true, noRelay: true,
   fixture: '48 MiB + 173 bytes, a text file, an empty file and empty directory; not a terabyte test', checks: []};
+const routeDiagnostics = [];
 const check = (name, detail = {}) => { receipt.checks.push({name, ...detail}); console.log('PASS ' + name); };
 function bounded(promise, label, milliseconds = 15000) {
   let timer; const expiry = new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error(label + ' timed out')), milliseconds); });
@@ -50,9 +56,15 @@ async function makeService(role) {
   console.log('PHASE open ' + role + ' window');
   const directory = path.join(root, role);
   const identity = await loadIdentity({directory: path.join(directory, 'identity'), name: role === 'host' ? 'Устройство отправителя (тест)' : 'Устройство получателя (тест)', protect, unprotect});
-  const downloads = [], pickerKinds = [];
+  const downloads = [], pickerKinds = [], libraryDirectory = path.join(directory, 'library');
+  const library = await new Library(new Store(libraryDirectory)).init();
+  const recordDownload = createNativeDownloads({library, activity: new DownloadActivity()});
   const service = new FlashService({electron, directory, broker: origin, stunServers: [stun.url], allowLoopback: true, identity,
-    getDownloadDirectory: () => path.join(root, 'received'), onDownload: event => downloads.push(event),
+    getDownloadDirectory: () => path.join(root, 'received'),
+    onDownload: event => { const recorded = recordDownload(event); downloads.push({...event}); return recorded; },
+    // Match the application's native sink: completed Mac receives publish only
+    // after the verified receipt is durably flushed into the common Library.
+    onReceivedFiles: async events => { await recordDownload.completed(events); downloads.push(...events.map(event => ({...event}))); },
     choosePaths: async kind => { pickerKinds.push(kind); return {canceled: false, filePaths: kind === 'folder' ? [path.join(root, 'source', 'Photos')] : [savedFolder || path.join(root, 'received')]}; },
     beforeLoad: async win => {
       const preferences = win.webContents.getLastWebPreferences();
@@ -68,6 +80,9 @@ async function makeService(role) {
   console.log('PHASE loaded ' + role + ' window');
   service.testCounts = {readBytes: 0, committedBytes: 0, offsets: []};
   service.testDownloads = downloads; service.testPickerKinds = pickerKinds;
+  service.testLibrary = library; service.testLibraryDirectory = libraryDirectory;
+  const dispose = service.dispose.bind(service);
+  service.dispose = async () => { await dispose(); await library.flush(); };
   const files = service.context.files;
   const read = files.readBlock.bind(files); files.readBlock = async args => { const value = await read(args); service.testCounts.readBytes += value.data.length; service.testCounts.offsets.push({id: args.fileId, offset: args.offset}); return value; };
   const write = files.writeBlock.bind(files); files.writeBlock = async args => { await delay(20); const value = await write(args); service.testCounts.committedBytes += args.data.length; return value; };
@@ -92,7 +107,14 @@ async function connect(resume) {
   assert.ok(a.length >= 16); assert.equal(a, b);
   assert.equal(host.testCounts.readBytes, 0); assert.equal(join.testCounts.committedBytes, 0);
   assert.equal(await run(join, "document.getElementById('incoming-panel').hidden"), true);
-  const stats = await run(host, `(async()=>{const result=[];for(const pc of __flashRTC.pcs){const stats=await pc.getStats();for(const item of stats.values())if(item.type==='candidate-pair'&&item.state==='succeeded'&&item.nominated){result.push({local:stats.get(item.localCandidateId)?.candidateType,remote:stats.get(item.remoteCandidateId)?.candidateType,state:pc.connectionState});}}return result;})()`);
+  let stats;
+  try {
+    const observation = await waitForDirectRoute({read: () => run(host, '(' + readRouteSnapshot.toString() + ')()')});
+    stats = observation.routes; routeDiagnostics.push({resume, ...observation.diagnostic});
+  } catch (error) {
+    if (error.diagnostic) routeDiagnostics.push({resume, ...error.diagnostic});
+    throw error;
+  }
   assert.ok(stats.length > 0); assert.ok(stats.every(item => item.state === 'connected' && item.local && item.remote && item.local !== 'relay' && item.remote !== 'relay'));
   check(resume ? 'fresh handshake after reopening both device stores' : 'actual RTC handshake, matching code, device proofs, direct candidate pair', {candidateTypes: stats});
   await checked(host, 'confirm-code'); await click(host, 'approve-host');
@@ -179,19 +201,26 @@ async function main() {
   const completedDownloads=[...firstDownloads,...join.testDownloads].filter(event=>event.state==='completed');
   assert.deepEqual([...new Set(completedDownloads.map(event=>event.fileId))].sort(),manifest.files.map(file=>file.id).sort());
   for(const event of completedDownloads){assert.equal(event.source,'flash');assert.equal(event.receivedBytes,event.totalBytes);assert.equal((await fs.stat(event.path)).size,event.totalBytes);}
+  await join.testLibrary.flush();
+  const reopenedLibrary = await new Library(new Store(join.testLibraryDirectory)).init();
+  const durableDownloads = reopenedLibrary.data.downloads.filter(row => row.source === 'flash' && row.state === 'completed');
+  assert.deepEqual(durableDownloads.map(row => row.id).sort(), manifest.files.map(file => 'flash:' + manifest.transferId + ':' + file.id).sort());
+  for(const row of durableDownloads){const event=completedDownloads.find(item=>item.id===row.id);assert.equal(row.path,event.path);assert.equal(row.received,event.totalBytes);assert.equal(row.total,event.totalBytes);}
   const success=await run(join,"({text:document.getElementById('progress-label').textContent,complete:document.getElementById('connection-panel').classList.contains('complete'),color:getComputedStyle(document.getElementById('progress-label')).color})");
   assert.equal(success.text,'Файлы успешно получены');assert.equal(success.complete,true);const successRGB=success.color.match(/\d+/g).map(Number);assert.ok(successRGB[1]>successRGB[0]&&successRGB[1]>successRGB[2]);
   await click(join,'close-session');await waitFor('explicit Close session resets completed UI',()=>run(join,"document.getElementById('connection-panel').hidden&&document.getElementById('close-session').hidden&&document.getElementById('session-status').textContent==='Сессия закрыта'"));
   await run(join,"document.querySelector('#resumable-list .remove-entry').click()");await waitFor('received history entry removed',async()=>(await join.context.files.listCompleted()).length===0);
   await waitFor('received history row disappears after deletion',()=>run(join,"!document.querySelector('#resumable-list .remove-entry')&&document.getElementById('error').hidden"));
   for(const file of manifest.files)assert.equal(await sha(path.join(savedFolder,...file.path.split('/'))),await sha(path.join(root,'source',...file.path.split('/'))));
-  check('native Downloads events, green success, explicit session close and history deletion preserve received files',{completedFiles:completedDownloads.length,success});
+  check('native Downloads events, green success, explicit session close and history deletion preserve received files',{completedFiles:completedDownloads.length,durableCompletedFiles:durableDownloads.length,commonDownloadsStoreReopened:true,success});
+  await fs.writeFile(path.join(evidence, 'mouse-flash-rtc-route-diagnostics.json'), JSON.stringify({schema: 1, observations: routeDiagnostics}, null, 2) + '\n');
   receipt.status = 'PASS'; await fs.writeFile(path.join(evidence, 'mouse-flash-rtc.json'), JSON.stringify(receipt, null, 2) + '\n');
   console.log('MOUSE_FLASH_REAL_RTC_PASS');
 }
 app.whenReady().then(main).then(async () => { await host?.dispose(); await join?.dispose(); await broker?.close(); await stun?.close(); app.exit(0); }).catch(async error => {
   console.error('MOUSE_FLASH_REAL_RTC_FAIL ' + error.stack);
   await fs.mkdir(evidence, {recursive: true}).catch(() => {});
+  await bounded(fs.writeFile(path.join(evidence, 'mouse-flash-rtc-route-diagnostics.json'), JSON.stringify({schema: 1, observations: routeDiagnostics}, null, 2) + '\n'), 'Route failure diagnostics', 3000).catch(() => {});
   for (const [name, service] of [['host', host], ['join', join]]) {
     if (service?.window && !service.window.isDestroyed()) {
       // Invitations contain secrets, so failure screenshots mask their fields before capture.

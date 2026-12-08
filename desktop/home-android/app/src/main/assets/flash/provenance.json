@@ -1,0 +1,65 @@
+{
+  "schema": 3,
+  "generator": "tools/home60-flash-bundle.cjs",
+  "retainedBaseline": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "6ebc2150562538ef6c60ed49a01ba13c432ef3e0",
+    "assetsPath": "desktop/home-android/app/src/main/assets/flash",
+    "scope": "File transport, crypto and base CSS remain byte-identical to Android55; Android60 removes screen sharing.",
+    "retainedAssets": [
+      "transfer.js",
+      "crypto.js",
+      "base.css"
+    ]
+  },
+  "changedRuntimeAssets": [
+    "flash.js",
+    "connection-ui.js"
+  ],
+  "removedRuntimeAssets": [
+    "home-share.js",
+    "home-share.css",
+    "port-viewer.js",
+    "port-viewer.css",
+    "../port/index.html",
+    "../port/peer.html",
+    "../port/peer.js",
+    "../port/zxing-LICENSE.txt"
+  ],
+  "files": {
+    "flash.js": {
+      "source": "desktop/mouse/flash/flash.js",
+      "sha256": "0a2adb4f3364a1bfc6adfac2c02cb3b05a68a72ea4763caf922ca5095d4b87a4"
+    },
+    "transfer.js": {
+      "source": "desktop/mouse/flash/transfer.js",
+      "sha256": "dd5ead8d534e44e8c4cf38efb70a56516e37998d7019cf96f4aabb595248e189"
+    },
+    "crypto.js": {
+      "source": "desktop/mouse-flash-crypto.js",
+      "sha256": "ba59b54a0714752d619077f8decd38d7adb59aad87c3349c77ad897f45035868"
+    },
+    "base.css": {
+      "source": "desktop/mouse/flash/flash.css",
+      "sha256": "ea586a34c513906c70dd82d0e3561b60c9e1699a1790cb8c8e0153bdbd09e776"
+    },
+    "connection-ui.js": {
+      "source": "desktop/mouse/flash/connection-ui.js",
+      "sha256": "8dffb00dc80a97a4e0199899de33578e2257c72955ee477fb1cc154de92d4c3a"
+    },
+    "connection-ui.css": {
+      "source": "desktop/mouse/flash/connection-ui.css",
+      "sha256": "2c2a8d81aa6e0237ba54b2d354dcb3b7b4bbdc6c276187be0e8f5a7f008cca40"
+    },
+    "chrome-icons.js": {
+      "source": "desktop/mouse/chrome-icons.js",
+      "sha256": "3b667a0f657dcb923204912c88ad9bb5af271f69c97a5e57f2e8d9a9472acb7b"
+    },
+    "index.html": {
+      "source": "desktop/mouse/flash/index.html",
+      "sha256": "bf74d44da9864500785fb7862bae391898e316c87d871a8a96bbdbf78c4687f7",
+      "packagedSha256": "8c655bf1e919f3841cfd1e0c451be757bf436e9645498bdbbcc9e7ba79a9e7be",
+      "adaptation": "Native file bridge, packaged resource paths and Android presentation labels"
+    }
+  }
+}

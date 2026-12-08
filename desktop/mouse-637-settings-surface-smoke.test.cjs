@@ -15,10 +15,16 @@ function splitSelectors(text){
 function expandIs(selector){
  const match=selector.match(/:is\(([^()]*)\)/);return match?splitSelectors(match[1]).flatMap(part=>expandIs(selector.replace(match[0],part))):[selector];
 }
-function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=version==='6.0.47'&&platform==='darwin',withoutSidebar=false,withoutGlass=false,changeCSS=(name,css)=>css}={}){
+function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=(version==='6.0.47'&&platform==='darwin')||(version==='6.0.56'&&['darwin','win32'].includes(platform)),withoutSidebar=false,withoutGlass=false,changeCSS=(name,css)=>css}={}){
  const html={tag:'html',id:'',classes:[],attrs:{'data-theme':theme,'data-platform':platform}},body={tag:'body',id:'',classes:overlay?['settings-overlay-open','sidebar-dimmed']:[],attrs:{},parent:html};
  body.classList={contains:name=>body.classes.includes(name)};
  const workspace={tag:'main',id:'workspace',classes:[],attrs:{},parent:body},settings={tag:'dialog',id:'settings-dialog',classes:[],attrs:{open:''},parent:workspace},toolbar={tag:'header',id:'',classes:['toolbar'],attrs:{},parent:body};
+ const settingsMain={tag:'div',id:'',classes:['settings-main'],attrs:{},parent:settings};
+ const settingsSidebar={tag:'aside',id:'',classes:['settings-sidebar'],attrs:{},parent:settings};
+ const controlBackdrops=(tag,parent=settingsMain)=>{
+  const values=declarations({tag,id:'',classes:[],attrs:{},parent});
+  return ['backdrop-filter','-webkit-backdrop-filter'].map(property=>values.get(property)?.value??'none');
+ };
  function simple(selector,node){
   if(!node)return false;let valid=true;
   selector=selector.replace(/:root/g,()=>{valid&&=node===html;return'';});
@@ -68,8 +74,22 @@ function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=versi
   return{backgroundImage:values.get('background-image')?.value??'none',backgroundColor:pseudo?backgroundColor.replace(/^rgba\(([^)]+)\)$/,(_,channels)=>'rgba('+channels.split(',').map(channel=>String(Number(channel.trim()))).join(', ')+')'):backgroundColor,backdropFilter:values.get('backdrop-filter')?.value??'none'};
  }
  const readback=()=>vm.runInNewContext('('+settingsSurfaceReadback.toString()+')()',{MouseNative:{version,platform},MouseTest:{model:{theme}},document:{body,querySelector:selector=>selector==='#settings-dialog'?settings:selector==='.toolbar'?toolbar:null},getComputedStyle:style});
- return{readback,check:()=>assertSettingsSurface(readback())};
+ return{readback,check:()=>assertSettingsSurface(readback()),controlBackdrops,
+  sidebarBackdrops:()=>controlBackdrops('button',settingsSidebar)};
 }
+
+test('Mac scrolling controls avoid their own backdrop layers while the panel and other platforms retain their surfaces',()=>{
+ for(const platform of ['darwin','win32','linux'])for(const theme of ['dark','light']){
+  const scene=cssScene({platform,theme,version:'6.0.64',overlay:platform!=='linux'});
+  const expected=platform==='darwin'?'none':'blur(14px) saturate(1.15)';
+  for(const tag of ['button','select'])assert.deepEqual(scene.controlBackdrops(tag),[expected,expected],platform+' '+theme+' '+tag);
+  assert.deepEqual(scene.controlBackdrops('input'),['none','none']);
+  assert.deepEqual(scene.sidebarBackdrops(),['blur(14px) saturate(1.15)','blur(14px) saturate(1.15)']);
+  const panel=scene.readback().settings;
+  assert.equal(panel.backdropFilter,platform==='linux'?'blur(28px) saturate(135%)':'none');
+  assert.equal(panel.backgroundColor,theme==='dark'?'rgba(21, 29, 42, .95)':'rgba(247, 249, 253, .94)');
+ }
+});
 
 test('loaded640 settings uses the designed translucent glass in both themes',()=>{
  for(const theme of ['dark','light']){
@@ -102,13 +122,14 @@ test('the surface reader rejects absent or malformed installed identities',()=>{
 });
 
 test('Mac47 loaded settings keeps its legible surface with exact theme half-opacity and no blur',()=>{
- for(const theme of ['light','dark']){
-  const scene=cssScene({version:'6.0.47',theme}),value=scene.readback();scene.check();
-  assert.equal(value.platform,'darwin');assert.equal(value.overlay,true);assert.equal(value.settings.backdropFilter,'none');
+ for(const [platform,version]of [['darwin','6.0.47'],['darwin','6.0.56'],['win32','6.0.56']])for(const theme of ['light','dark']){
+  const scene=cssScene({version,platform,theme}),value=scene.readback();scene.check();
+  assert.equal(value.platform,platform);assert.equal(value.overlay,true);assert.equal(value.settings.backdropFilter,'none');
   assert.equal(value.mask.backgroundColor,theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)');
   for(const change of [v=>v.overlay=false,v=>v.settings.backdropFilter='blur(28px)',v=>v.mask.backdropFilter='blur(6px)',v=>v.mask.backgroundColor='rgba(0, 0, 0, 0.14)',v=>v.mask.backgroundColor=theme==='light'?'rgba(0, 0, 0, 0.5)':'rgba(255, 255, 255, 0.5)',v=>v.settings.backgroundColor='rgba(21, 29, 42, 1)',v=>v.settings.backgroundColor=v.toolbar.backgroundColor]){
    const changed=structuredClone(value);change(changed);assert.throws(()=>assertSettingsSurface(changed),{code:'ERR_ASSERTION'});
   }
+  assert.throws(()=>cssScene({version,platform,theme,overlay:false}).check(),{code:'ERR_ASSERTION'});
  }
  assert.throws(()=>cssScene({version:'6.0.47',overlay:false}).check(),{code:'ERR_ASSERTION'});
  for(const platform of ['win32','linux']){

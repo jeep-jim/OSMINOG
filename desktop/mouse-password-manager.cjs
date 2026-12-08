@@ -8,8 +8,8 @@ const token=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(value);
 function cancelled(){const error=Error('Страница или доступ к паролям изменились. Повторите действие.');error.code='MOUSE_PASSWORD_CANCELLED';return error;}
 
 class PasswordManager{
- constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
-  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,isPrivate,now,setTimer,clearTimer});
+ constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,bindAccount=null,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,bindAccount,isPrivate,now,setTimer,clearTimer});
   this.disposed=false;this.systemLocked=false;this.suspended=false;this.generation=0;this.pages=new Map();this.pending=new Map();this.usernames=new Map();this.fills=new Map();this.handlers=new Map();this.cachedState=null;this.lastRecovery='';this.clipboardHash='';this.clipboardTimer=null;this.clipboardQueue=Promise.resolve();
   for(const channel of CHANNELS){const handler=(event,payload)=>{try{this.receive(channel,event,payload);}catch{}};this.handlers.set(channel,handler);ipcMain.on(channel,handler);}
   ipcMain.handle('mouse:passwords',(event,action,args={})=>{trusted(event);return this.call(action,args);});
@@ -22,7 +22,7 @@ class PasswordManager{
  emitContext(){const context=this.context();this.emit({kind:'form',origin:context.origin,hasPassword:context.hasForm});}
  async changed(){
   const epoch=this.generation;let state;try{state=await this.vault.status();this.guard(epoch);}catch{return;}
-  this.cachedState=state;for(const record of this.pages.values())this.policy(record);this.emit({kind:'state',state:{...state,context:this.context()}});
+  this.cachedState=state;for(const record of this.pages.values())this.policy(record);this.emit({kind:'state',state:{...state,accountLoginRequired:!!this.bindAccount&&!state.accountId,context:this.context()}});
  }
  track(wc,tab){
   if(this.disposed||!wc||this.pages.has(wc.id)||tab?.managedExtension)return;
@@ -70,12 +70,17 @@ class PasswordManager{
   const prior=this.usernames.get(record.origin),username=payload.username||(prior&&this.now()-prior.at<120000?prior.username:'');
   const credential={origin:record.origin,username,password:payload.password,title:cleanTitle(record.tab?.title)||record.origin};
   if(!validCredential(credential))return;
+  if(this.bindAccount&&!this.vault.state().accountId){
+   // A guest sees the account/local-storage explanation, not a second vault
+   // setup. Keep no reusable site secret while the owner signs into Mouse ID.
+   this.emit({kind:'save',id:randomUUID(),origin:credential.origin,username,title:credential.title,expiresAt:this.now()+120000,accountLoginRequired:true});credential.password='';return;
+  }
   // Keep only one bounded, short-lived candidate per origin. No disk write or
   // logger receives the password until an explicit shell Save action.
   for(const [id,item]of this.pending)if(item.credential.origin===credential.origin)this.forget(id);
   if(this.pending.size>=8)this.forget(this.pending.keys().next().value);
   const id=randomUUID(),expiresAt=this.now()+120000,timer=this.setTimer(()=>this.forget(id,true),120000);timer?.unref?.();
-  this.pending.set(id,{credential,expiresAt,timer});this.emit({kind:'save',id,origin:credential.origin,username,title:credential.title,expiresAt});
+  this.pending.set(id,{credential,expiresAt,timer});this.emit({kind:'save',id,origin:credential.origin,username,title:credential.title,expiresAt,accountLoginRequired:false});
  }
  forget(id,notify=false){const item=this.pending.get(id);if(!item)return;this.clearTimer(item.timer);item.credential.password='';this.pending.delete(id);if(notify)this.emit({kind:'expired',id});}
  rejectFills(wcId){for(const [id,entry]of this.fills)if(wcId===undefined||entry.wcId===wcId){this.fills.delete(id);this.clearTimer(entry.timer);entry.reject(cancelled());}}
@@ -103,9 +108,14 @@ class PasswordManager{
   if(action==='state'&&!this.allowed())return{available:false,private:true,configured:false,unlocked:false};
   this.guard();if(typeof action!=='string'||!args||typeof args!=='object'||Array.isArray(args)||Buffer.byteLength(JSON.stringify(args))>40000)throw Error('Некорректный запрос к паролям.');
   const epoch=this.generation;let result;
-  if(action==='state')result={...await this.vault.status(),context:this.context()};
-  else if(action==='configure')result=await this.vault.configure({password:args.password});
+  if(action==='state'){const state=await this.vault.status();result={...state,accountLoginRequired:!!this.bindAccount&&!state.accountId,context:this.context()};}
+  else if(action==='configure'||action==='bind-account'){
+   if(this.bindAccount)result=await this.bindAccount({password:args.password,auth:args.auth},()=>this.guard(epoch));
+   else if(action==='configure')result=await this.vault.configure({password:args.password});
+   else throw Error('Войдите в Mouse ID.');
+  }
   else if(action==='unlock')result=await this.vault.unlock(args);
+  else if(action==='lock-view'){this.lastRecovery='';this.vault.lock('view-closed');result=await this.vault.status();}
   else if(action==='lock'){this.cancel('user');return this.vault.status();}
   else if(action==='settings')result=await this.vault.setSettings(args);
   else if(action==='system-enabled')result=await this.vault.setSystemEnabled(args);
@@ -126,6 +136,7 @@ class PasswordManager{
   else if(action==='reveal')result={password:await this.vault.reveal(args.id)};
   else if(action==='remove')result=await this.vault.remove(args.id);
   else if(action==='save'){
+   if(this.bindAccount&&!this.vault.state().accountId)throw Object.assign(Error('Войдите в Mouse ID, чтобы сохранять пароли только на этом устройстве.'),{code:'MOUSE_PASSWORD_ACCOUNT'});
    const candidate=this.pending.get(args.id);if(!candidate||candidate.expiresAt<=this.now())throw Error('Предложение сохранить пароль истекло. Введите его на сайте ещё раз.');
    const value={...candidate.credential};try{result=await this.vault.upsert(value);this.guard(epoch);this.forget(args.id);}finally{value.password='';}
   }

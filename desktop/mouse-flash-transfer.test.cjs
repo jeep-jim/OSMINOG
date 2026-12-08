@@ -61,7 +61,7 @@ async function setup(t,{length=BLOCK_BYTES*5+37,writeGate=null,chooseGate=null,s
   const hostNative=async(action,args)=>{
     hostCalls.push({action,args});
     if(action==='read-block'){const data=payload.subarray(args.offset,args.offset+args.length);return{data,sha256:digest(data)};}
-    if(action==='source-hash'){if(sourceHashGate)await sourceHashGate.promise;const data=args.fileId===id(1)?payload:Buffer.alloc(0);return{sha256:badFinal?'0'.repeat(64):digest(data),size:data.length};}
+    if(action==='source-hash'){if(sourceHashGate)await sourceHashGate.promise;const data=payload.subarray(0,manifest.files.find(file=>file.id===args.fileId).size);return{sha256:badFinal?'0'.repeat(64):digest(data),size:data.length};}
     if(['bind-peer','pause','finish'].includes(action))return{ok:true};
     throw Error('Unexpected host action '+action);
   };
@@ -103,6 +103,10 @@ test('no content is read or sent until both approvals and destination consent re
   const approval=pair.join.approveReceiver();await until(()=>pair.joinCalls.some(x=>x.action==='choose-destination'),'folder prompt');
   assert.equal(pair.hostCalls.filter(x=>x.action==='read-block').length,0);assert.equal(pair.a.sent.filter(x=>typeof x!=='string').length,0);
   choose.resolve();await approval;await until(()=>pair.host.finished&&pair.join.finished,'completed transfer');
+  for(const events of [pair.hostEvents,pair.joinEvents]){
+    const progress=events.filter(e=>e.type==='progress');assert.equal(progress[0].transferred,0,'Timing must receive the zero-byte baseline before the first durable block');
+    assert.equal(progress.find(e=>e.transferred>0).transferred,BLOCK_BYTES);assert.equal(progress.at(-1).transferred-progress[0].transferred,pair.payload.length);
+  }
   assert.deepEqual(pair.incoming.get(id(1)),pair.payload);assert.equal(pair.hostEvents.filter(e=>e.type==='complete').length,1);assert.equal(pair.joinEvents.filter(e=>e.type==='complete').length,1);
   assert.equal(pair.hostCalls.at(-1).action,'finish');assert.equal(pair.joinCalls.at(-1).action,'finish');
   const frames=pair.a.sent.filter(x=>typeof x!=='string');assert.ok(frames.length>64);assert.ok(frames.every(x=>x.byteLength<=FRAME_BYTES));
@@ -122,9 +126,41 @@ test('four outstanding disk blocks bound memory and ACK waits for durable write 
 test('resume starts at confirmed offset and still verifies final file and empty file',async t=>{
   const pair=await setup(t,{length:BLOCK_BYTES*2+7,resumeOffset:BLOCK_BYTES});await approveHost(pair);await pair.join.approveReceiver({resume:true});
   await until(()=>pair.host.finished,'resumed transfer');
+  for(const events of [pair.hostEvents,pair.joinEvents]){
+    const progress=events.filter(e=>e.type==='progress');assert.equal(progress[0].transferred,BLOCK_BYTES,'Timing subtracts only the already durable resume offset');
+    assert.equal(progress.at(-1).transferred-progress[0].transferred,BLOCK_BYTES+7);
+  }
   const reads=pair.hostCalls.filter(x=>x.action==='read-block');assert.equal(reads[0].args.offset,BLOCK_BYTES);assert.equal(reads.length,2);
   assert.equal(pair.joinCalls.find(x=>x.action==='choose-destination').args.resume,true);
   assert.equal(pair.joinCalls.filter(x=>x.action==='complete-file').length,2);assert.deepEqual(pair.incoming.get(id(1)),pair.payload);
+});
+
+test('a batch of 17 small files pipelines at most four files without dropping durable checks',async t=>{
+  const complete=gate(),length=192*1024,files=Array.from({length:17},(_,i)=>({id:id(i+1),path:`photo-${String(i+1).padStart(2,'0')}.bin`,size:length}));
+  const manifest={v:1,transferId:id(701),files,directories:[],totalBytes:length*files.length};
+  const pair=await setup(t,{length,manifest,completeGate:complete,timeoutMs:80});
+  await approveHost(pair);await pair.join.approveReceiver();
+  await until(()=>pair.host.fileWaits.size===4&&pair.joinCalls.some(item=>item.action==='complete-file'),'bounded four-file pipeline');
+  assert.equal(controls(pair.a).filter(item=>item.type==='file-end').length,4);
+  assert.equal(pair.hostCalls.filter(item=>item.action==='read-block').length,4);
+  assert.equal(controls(pair.b).filter(item=>item.type==='file-ok').length,0);
+  assert.ok(pair.host.pending.size<=4);assert.ok(pair.join.queuedBytes<=4*BLOCK_BYTES+8*CONTROL_BYTES);
+  // Receiver publication can take longer than a block deadline. Queued blocks
+  // behind that publication must not fail solely because we now pipeline.
+  await new Promise(resolve=>setTimeout(resolve,160));assert.equal(pair.host.stopped,false);
+  complete.resolve();await until(()=>pair.host.finished&&pair.join.finished,'17 real payload checks');
+  assert.equal(controls(pair.b).filter(item=>item.type==='ack').length,17);
+  assert.equal(controls(pair.b).filter(item=>item.type==='file-ok').length,17);
+  for(const file of files)assert.deepEqual(pair.incoming.get(file.id),pair.payload);
+});
+
+test('out-of-order file acknowledgements are refused during a pipelined batch',async t=>{
+  const complete=gate(),files=Array.from({length:4},(_,i)=>({id:id(i+1),path:`file-${i}.bin`,size:13}));
+  const pair=await setup(t,{length:13,manifest:{v:1,transferId:id(702),files,directories:[],totalBytes:52},completeGate:complete});
+  await approveHost(pair);await pair.join.approveReceiver();await until(()=>pair.host.fileWaits.size===4,'queued file endings');
+  pair.b.send(JSON.stringify({v:1,type:'file-ok',fileId:files[1].id}));
+  await until(()=>pair.host.stopped,'invalid file ACK refused');
+  assert.equal(pair.host.finished,false);assert.equal(pair.hostCalls.filter(item=>item.action==='finish').length,0);
 });
 
 test('empty folders finish without content frames or synthetic files',async t=>{
@@ -175,7 +211,7 @@ test('long source hash, receiver hash and finish are not limited by block ACK ti
   await until(()=>pair.hostCalls.some(x=>x.action==='source-hash'),'source hashing');await new Promise(r=>setTimeout(r,160));
   assert.equal(pair.host.stopped,false);assert.equal(pair.host.pending.size,0);sourceHash.resolve();
   await until(()=>pair.joinCalls.some(x=>x.action==='complete-file'),'receiver full hash');await new Promise(r=>setTimeout(r,160));
-  assert.equal(pair.host.stopped,false);assert.ok(pair.host.fileWait);assert.equal(pair.host.finished,false);complete.resolve();
+  assert.equal(pair.host.stopped,false);assert.ok(pair.host.fileWaits.size);assert.equal(pair.host.finished,false);complete.resolve();
   await until(()=>pair.joinCalls.some(x=>x.action==='finish'),'receiver finalization');await new Promise(r=>setTimeout(r,160));
   assert.equal(pair.host.stopped,false);assert.ok(pair.host.finishWait);assert.equal(pair.host.finished,false);finish.resolve();
   await until(()=>pair.host.finished&&pair.join.finished,'long checks completed');

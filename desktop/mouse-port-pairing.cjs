@@ -33,9 +33,9 @@ const MESSAGES = Object.freeze({
   private: 'QR-сопряжение остановлено для приватного режима.',
   locked: 'QR-сопряжение остановлено при блокировке.',
   disposed: 'Подключение закрыто.',
-  unsupported: 'Автоматический поиск ADB доступен на macOS.',
-  missing: 'ADB не найден. Переустановите полный пакет Mouse для Mac.',
-  path: 'Выберите установленный исполняемый файл adb по абсолютному пути.',
+  unsupported: 'Автоматический поиск ADB доступен на macOS и Windows.',
+  missing: 'ADB не найден. Переустановите полный пакет Mouse.',
+  path: 'Выберите установленный исполняемый файл ADB по абсолютному пути.',
   version: 'Этот ADB не поддерживает безопасное беспроводное сопряжение. Нужны актуальные Android Platform Tools.',
   mdns: 'Обнаружение устройств mDNS недоступно. Проверьте Android Platform Tools и доступ к локальной сети.',
   timeout: 'ADB не ответил вовремя. QR не активен; можно начать заново.',
@@ -51,13 +51,19 @@ class PairingError extends Error {
 }
 const fault = code => new PairingError(code);
 
-function validPath(value) {
-  return typeof value === 'string' && value.length <= 4096 && path.isAbsolute(value)
-    && !/[\x00-\x1f\x7f]/.test(value) && path.basename(value) === 'adb';
+function validPath(value, platform = process.platform) {
+  const paths = platform === 'win32' ? path.win32 : path.posix;
+  return typeof value === 'string' && value.length <= 4096 && paths.isAbsolute(value)
+    && !/[\x00-\x1f\x7f]/.test(value) && paths.basename(value) === (platform === 'win32' ? 'adb.exe' : 'adb');
 }
-function knownPaths(home, resourcesPath = process.resourcesPath) {
-  return [...(typeof resourcesPath === 'string' && path.isAbsolute(resourcesPath) ? [path.join(resourcesPath, 'port-tools/adb')] : []), '/opt/homebrew/bin/adb', '/usr/local/bin/adb',
-    ...(typeof home === 'string' && path.isAbsolute(home) ? [path.join(home, 'Library/Android/sdk/platform-tools/adb')] : [])];
+function knownPaths(home, resourcesPath = process.resourcesPath, platform = process.platform) {
+  if (platform === 'win32') {
+    const paths = path.win32;
+    return [...(typeof resourcesPath === 'string' && paths.isAbsolute(resourcesPath) ? [paths.join(resourcesPath, 'port-tools', 'adb.exe')] : []),
+      ...(typeof home === 'string' && paths.isAbsolute(home) ? [paths.join(home, 'AppData', 'Local', 'Android', 'Sdk', 'platform-tools', 'adb.exe')] : [])];
+  }
+  return [...(typeof resourcesPath === 'string' && path.posix.isAbsolute(resourcesPath) ? [path.posix.join(resourcesPath, 'port-tools/adb')] : []), '/opt/homebrew/bin/adb', '/usr/local/bin/adb',
+    ...(typeof home === 'string' && path.posix.isAbsolute(home) ? [path.posix.join(home, 'Library/Android/sdk/platform-tools/adb')] : [])];
 }
 function supportedVersion(output) {
   const match = /^Android Debug Bridge version (\d+)\.(\d+)\.(\d+)\s*$/m.exec(output);
@@ -90,20 +96,20 @@ function matchingEndpoint(output, service) {
 }
 
 class AdbPairing {
-  #spawn; #access; #homedir; #platform; #now; #setTimeout; #clearTimeout; #randomBytes; #onChange; #env;
+  #spawn; #access; #homedir; #platform; #resourcesPath; #now; #setTimeout; #clearTimeout; #randomBytes; #onChange; #env;
   #selectedPath = null; #adb = null; #operation = null; #generation = 0; #disposed = false;
   #session = null; #ttlTimer = null; #pollTimer = null;
   #snapshot = { available: false, status: 'idle', qrPayload: null, expiresAt: null, message: MESSAGES.idle };
 
   constructor({ onChange = () => {}, adbPath = null, spawn = nativeSpawn, access = nativeAccess,
-    homedir = nativeHomedir, platform = process.platform, now = Date.now,
+    homedir = nativeHomedir, platform = process.platform, resourcesPath = process.resourcesPath, now = Date.now,
     setTimeout: schedule = globalThis.setTimeout, clearTimeout: unschedule = globalThis.clearTimeout,
     randomBytes = nativeRandomBytes, env = process.env } = {}) {
     for (const fn of [onChange, spawn, access, homedir, now, schedule, unschedule, randomBytes]) {
       if (typeof fn !== 'function') throw new TypeError('Invalid Android pairing dependency.');
     }
     this.#onChange = onChange; this.#spawn = spawn; this.#access = access; this.#homedir = homedir;
-    this.#platform = platform; this.#now = now; this.#setTimeout = schedule; this.#clearTimeout = unschedule;
+    this.#platform = platform; this.#resourcesPath = resourcesPath; this.#now = now; this.#setTimeout = schedule; this.#clearTimeout = unschedule;
     this.#randomBytes = randomBytes; this.#selectedPath = adbPath;
     this.#env = { ...env };
     // Use the local ADB server and do not enable ADB protocol/credential tracing.
@@ -249,14 +255,14 @@ class AdbPairing {
   async #probe(op) {
     this.#assert(op);
     const selected = this.#selectedPath;
-    if (selected !== null && selected !== undefined && !validPath(selected)) throw fault('path');
-    if (!selected && this.#platform !== 'darwin') throw fault('unsupported');
-    const candidates = selected ? [selected] : knownPaths(this.#homedir());
+    if (selected !== null && selected !== undefined && !validPath(selected, this.#platform)) throw fault('path');
+    if (!selected && !['darwin', 'win32'].includes(this.#platform)) throw fault('unsupported');
+    const candidates = selected ? [selected] : knownPaths(this.#homedir(), this.#resourcesPath, this.#platform);
     let last = 'missing';
     for (const candidate of candidates) {
       this.#assert(op);
       try {
-        await this.#wait(op, this.#access(candidate, constants.X_OK), this.#remaining(op, 1000));
+        await this.#wait(op, this.#access(candidate, this.#platform === 'win32' ? constants.F_OK : constants.X_OK), this.#remaining(op, 1000));
       } catch (error) {
         this.#assert(op);
         if (error?.code === 'timeout') last = 'timeout';

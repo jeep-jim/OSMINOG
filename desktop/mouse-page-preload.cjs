@@ -1,14 +1,26 @@
 'use strict';
 // The only page-visible API reports progress for this page. It grants no browser,
 // terminal, file, or other-tab access. Native image drag still requires a gesture.
-const {ipcRenderer,contextBridge,webFrame}=require('electron');
+const {ipcRenderer,contextBridge,webFrame,webUtils}=require('electron');
 // Install before page scripts/paint. This remains in the isolated preload and
 // changes only native scrollbars; no new bridge or page-callable method exists.
 if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&typeof webFrame?.insertCSS==='function'){
  webFrame.insertCSS(MouseScrollbarCSS,{cssOrigin:'user'});
 }
 if(process.isMainFrame){
- if(process.platform==='darwin'&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
+ // Finder drops belong to this real gesture, not to a page-callable bridge.
+ // Existing site upload targets and cancelled drop handlers retain ownership.
+ if(['darwin','win32'].includes(process.platform)&&typeof window!=='undefined'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol)){
+  const uploadTarget=event=>(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input,textarea,[contenteditable],[role="textbox"]'));
+  window.addEventListener('dragover',event=>{if(event.isTrusted&&!event.defaultPrevented&&!uploadTarget(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files'))event.preventDefault();});
+  window.addEventListener('drop',event=>{
+   if(!event.isTrusted||event.defaultPrevented||uploadTarget(event))return;
+   const files=Array.from(event.dataTransfer?.files||[]);if(!files.length)return;
+   event.preventDefault();
+   try{const paths=files.slice(0,7).map(file=>webUtils.getPathForFile(file));if(paths.every(path=>!!path))ipcRenderer.send('mouse:document-drop',paths);}catch{}
+  });
+ }
+ if(['darwin','win32'].includes(process.platform)&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
   let passwords=null;const beginPasswords=()=>{if(!passwords)passwords=MousePasswordPage.listen({document,window,send:(channel,value)=>ipcRenderer.send(channel,value),subscribe:receive=>{
    const policy=(_event,value)=>receive('policy',value),fill=(_event,value)=>receive('fill',value);ipcRenderer.on('mouse:password-policy',policy);ipcRenderer.on('mouse:password-fill',fill);return()=>{ipcRenderer.removeListener('mouse:password-policy',policy);ipcRenderer.removeListener('mouse:password-fill',fill);};
   }});};
@@ -16,13 +28,13 @@ if(process.isMainFrame){
  }
 
  if(typeof MousePageTheme!=='undefined'&&typeof window!=='undefined'&&typeof location!=='undefined'&&MousePageTheme.isSupported(location.href)){
-  MousePageTheme.listen({document,window,readState:()=>ipcRenderer.invoke('mouse:page-theme-state'),subscribe:receive=>{
+  MousePageTheme.listen({document,window,platform:process.platform,readState:()=>ipcRenderer.invoke('mouse:page-theme-state'),subscribe:receive=>{
    const listener=(_event,value)=>receive(value);ipcRenderer.on('mouse:page-theme-state',listener);return()=>ipcRenderer.removeListener('mouse:page-theme-state',listener);
   }});
  }
  if(typeof MouseInputCorrection!=='undefined'&&typeof window!=='undefined'&&/^https?:$/.test(location.protocol)){
   let correction=null;
-  const startCorrection=()=>{if(!correction)correction=MouseInputCorrection.listen({document,window,onSuggestion:value=>ipcRenderer.send('mouse:input-correction-proposal',value)});};
+  const startCorrection=()=>{if(!correction)correction=MouseInputCorrection.listen({document,window,anchored:['darwin','win32'].includes(process.platform),onSuggestion:value=>ipcRenderer.send('mouse:input-correction-proposal',value),onGeometry:value=>ipcRenderer.send('mouse:input-correction-geometry',value)});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startCorrection,{once:true});else startCorrection();
   window.addEventListener('pageshow',startCorrection);window.addEventListener('pagehide',()=>{correction?.dispose();correction=null;});
   document.addEventListener('focusin',event=>{
@@ -31,9 +43,9 @@ if(process.isMainFrame){
    if(target?.matches?.('input,textarea,[contenteditable="true"],[contenteditable=""]')||target?.isContentEditable)ipcRenderer.send('mouse:input-focus');
   },true);
   ipcRenderer.on('mouse:input-correction-command',(_event,value)=>{
-   if(!value||!['accept','reject'].includes(value.action)||typeof value.token!=='string')return;
+   if(!value||!['accept','reject',...(['darwin','win32'].includes(process.platform)?['invalidate']:[])].includes(value.action)||typeof value.token!=='string')return;
    let result={ok:false,reason:'stale-target'};
-   try{if(correction)result=correction[value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
+   try{if(correction)result=correction[value.action==='invalidate'?'cancel':value.action](value.token);}catch{result={ok:false,reason:'stale-target'};}
    if(value.requestId)ipcRenderer.send('mouse:input-correction-result',{token:value.token,requestId:value.requestId,result});
   });
  }

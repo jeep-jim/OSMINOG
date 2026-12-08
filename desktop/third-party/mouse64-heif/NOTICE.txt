@@ -1,0 +1,27 @@
+Mouse Windows HEIF decoding components
+
+The application includes the unmodified libheif-js 1.23.7 npm distribution
+(LGPL-3.0), with libheif 1.23.7 and its libde265 HEVC decoder. The exact npm
+integrity is recorded in desktop/package-lock.json. The original package
+license and the upstream combined LGPLv3/GPLv3 texts accompany this notice.
+
+Original projects, source and build instructions:
+https://github.com/catdad-experiments/libheif-js
+https://github.com/catdad-experiments/libheif-emscripten/tree/v1.23.7
+https://github.com/strukturag/libheif/tree/12a259a5882dd99d45ec5fc77e296a3b620d1e2e
+https://github.com/strukturag/libde265/tree/v1.0.15
+
+The upstream emscripten build at that tag uses Emscripten 3.1.61 and the
+libheif build-emscripten.sh script. The script enables libde265 1.0.15;
+AOM, WebCodecs and OpenJPEG are disabled by default in that build.
+
+The library files are ordinary replaceable files under the installed app's
+resources/app.asar.unpacked/node_modules/libheif-js directory. A compatible
+modified build can replace libheif-wasm/libheif.js and libheif-wasm/libheif.wasm.
+The Mouse adapter checks the 1.23.7 ABI and security/decoding structure versions;
+keep that compatible ABI when testing a modified library. Copyright and license
+terms of those components remain those of their upstream authors. The
+application's own JavaScript wrapper and color-profile writer are separate files.
+
+The decoder receives image bytes in a bounded local worker. It does not upload
+images. Native WIC performs final ICC-to-sRGB conversion and proportional scaling.

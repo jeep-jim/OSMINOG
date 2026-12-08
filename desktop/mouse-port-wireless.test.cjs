@@ -39,7 +39,8 @@ test('USB setup verifies network identity, persists only device metadata and red
   assert.deepEqual(f.state.commands.filter(v => v[2] === 'tcpip'), [['-s', 'USB123', 'tcpip', '5555']]);
   const stored = JSON.parse(await fs.readFile(f.store, 'utf8'));
   assert.deepEqual(stored, {version: 1, devices: [{id: stableId('USB123'), serial: 'USB123', name: 'Pixel 9', endpoint: '192.168.10.20:5555', transport: 'legacy'}]});
-  assert.equal((await fs.stat(f.store)).mode & 0o777, 0o600);
+  if (process.platform === 'win32') { const handle = await fs.open(f.store, 'r'); try { assert.equal((await require('./mouse-windows-private.cjs').file(handle, f.store)).private, true); } finally { await handle.close(); } }
+  else assert.equal((await fs.stat(f.store)).mode & 0o777, 0o600);
   f.state.devices.clear(); f.state.commands.length = 0;
   f.state.mdns = ['adb-USB123-new _adb-tls-connect._tcp 192.168.10.88:37895'];
   const fresh = new WirelessDevices(f.options); t.after(() => fresh.dispose());

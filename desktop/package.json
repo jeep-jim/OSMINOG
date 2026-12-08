@@ -1,6 +1,6 @@
 {
   "name": "trader-os-desktop",
-  "version": "5.0.2",
+  "version": "6.0.59",
   "private": true,
   "description": "Trader OS local-first trading browser preview",
   "author": "Trader OS",
@@ -112,7 +112,8 @@
   "dependencies": {
     "electron-chrome-extensions": "4.10.0",
     "electron-updater": "6.8.9",
-    "tldts": "7.5.5",
-    "werift": "0.29.1"
+    "libheif-js": "1.23.7",
+    "multicast-dns": "7.2.5",
+    "tldts": "7.5.5"
   }
 }

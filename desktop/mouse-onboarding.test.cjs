@@ -63,15 +63,14 @@ test('continue rechecks authentication after an earlier successful startup and n
   assert.equal(f.actions.some(value => value.continue), false);
 });
 
-test('closing a locked screen is a deliberate fresh guest transition while keeping the old profile on disk', async t => {
+test('closing an unavailable startup screen never signs out or selects a guest', async t => {
   const f = await fixture(t, {activeAccountId: 12}); const directory = f.context.directoryFor(12);
-  await fs.writeFile(path.join(directory, 'Cookies'), 'protected old account');
-  f.service.onGuest = async data => { assert.deepEqual(data, {reason: 'dismiss', preserveExisting: true}); await f.context.select(null, {isolateGuest: true, freshGuest: true}); };
-  const result = await f.service.call('dismiss');
-  assert.equal(result.closed, true); assert.equal(result.continuedAs, 'guest');
+  await fs.writeFile(path.join(directory, 'Cookies'), 'protected old account'); const selector = await fs.readFile(f.context.marker);
+  await assert.rejects(f.service.call('dismiss'), {code: 'ONBOARDING_AUTH_REQUIRED'});
+  assert.equal(f.actions.some(value => value.guest || value.continue), false);
   const reopened = new MouseProfileContext(f.base);
-  assert.equal(reopened.active, null); assert.notEqual(reopened.directory, directory);
-  assert.deepEqual(await fs.readdir(reopened.directory), []);
+  assert.equal(reopened.active, 12); assert.equal(reopened.directory, directory);
+  assert.deepEqual(await fs.readFile(f.context.marker), selector);
   assert.equal(await fs.readFile(path.join(directory, 'Cookies'), 'utf8'), 'protected old account');
 });
 
@@ -85,12 +84,23 @@ test('ordinary welcome close preserves an already authorized profile and never i
   const reopened = new MouseOnboarding({directory: f.context.control, activeAccountId: 12, account: f.account});
   await reopened.prepare(); assert.equal(reopened.state().languageChosen, true); assert.equal(reopened.state().required, false);
 });
+test('signup after welcome dismissal records the live owner without reopening onboarding or invoking logout', async t => {
+  const f = await fixture(t); await f.service.call('dismiss'); assert.equal(f.service.closed, true);
+  f.setAccess({allowed: true, accountId: 12, reason: 'verified'});
+  const state = await f.service.accountActivated(12);
+  assert.equal(state.required, false); assert.equal(state.blocked, false); assert.equal(state.access.accountId, 12);
+  assert.equal(f.service.closed, true); assert.equal(f.actions.some(value => value.guest), false);
+});
 
-test('explicit guest choice is distinguished from ordinary close and profile mutation remains a main callback', async t => {
-  const f = await fixture(t, {activeAccountId: 12, allowed: true}); const selector = await fs.readFile(f.context.marker);
-  const result = await f.service.call('guest'); assert.equal(result.continuedAs, 'guest');
+test('guest onboarding cannot sign an account out and an unowned guest continues without a relaunch', async t => {
+  const owner = await fixture(t, {activeAccountId: 12, allowed: true}), selector = await fs.readFile(owner.context.marker);
+  await assert.rejects(owner.service.call('guest'), {code: 'ONBOARDING_SIGNOUT_REQUIRED'});
+  assert.equal(owner.actions.some(value => value.guest || value.continue), false);
+  assert.deepEqual(await fs.readFile(owner.context.marker), selector);
+  const f = await fixture(t); const result = await f.service.call('guest'); assert.equal(result.continuedAs, 'guest');
   assert.deepEqual(f.actions.find(value => value.guest).guest, {reason: 'guest', preserveExisting: true});
-  assert.deepEqual(await fs.readFile(f.context.marker), selector);
+  assert.equal(f.actions.filter(value => value.continue).length, 1);
+  assert.equal(new MouseProfileContext(f.base).directory, f.base);
 });
 
 test('a selected language is required for continue, invalid payloads never persist, and preferences contain no account secrets', async t => {
@@ -124,7 +134,7 @@ test('duplicate continue clicks cannot invoke profile callbacks twice', async t 
 });
 
 test('failed preference persistence never transitions or destroys existing data', async t => {
-  const f = await fixture(t, {activeAccountId: 12});
+  const f = await fixture(t);
   await f.service.setLocale('ru'); const original = await fs.readFile(f.service.filename);
   const rename = fs.rename; t.mock.method(fs, 'rename', (from, to) => to === f.service.filename ? Promise.reject(Object.assign(Error('owned disk full'), {code: 'ENOSPC'})) : rename(from, to));
   await assert.rejects(f.service.call('guest'), {code: 'ENOSPC'});

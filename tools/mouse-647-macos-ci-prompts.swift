@@ -2,6 +2,7 @@
 // Mac run 46362386827. This is not part of Mouse and never grants permission.
 // Usage: xcrun swift tools/mouse-647-macos-ci-prompts.swift --self-test
 //        xcrun swift tools/mouse-647-macos-ci-prompts.swift --output receipt.json
+//        xcrun swift tools/mouse-647-macos-ci-prompts.swift --python-loopback-fixture --output python-receipt.json
 // Apple: AXIsProcessTrusted, AXUIElementSetMessagingTimeout, AXUIElementPerformAction.
 // UserNotificationCenter AX host reference: github.com/johncassil/dontallow
 // No observer, background agent, permission request, coordinate click or retry.
@@ -78,7 +79,7 @@ func checkedList<T>(_ items: [T]?, allowMissing: Bool, limit: Int) throws -> [T]
     try require(items.count <= limit, "AX element limit exceeded")
     return items
 }
-func appInQuestion(_ input: String) -> String? {
+func appInQuestion(_ input: String, fixturePython: Bool = false) -> String? {
     let text = normalized(input)
     // An AX static text may expose the title alone or title and exact body.
     for pair in [("“", "”"), ("\"", "\"")] {
@@ -88,16 +89,16 @@ func appInQuestion(_ input: String) -> String? {
             guard text.hasPrefix(prefix), text.hasSuffix(ending),
                   text.count > prefix.count + ending.count else { continue }
             let app = String(text.dropFirst(prefix.count).dropLast(ending.count))
-            if app == runnerAppName { return app }
+            if app == (fixturePython ? "Python" : runnerAppName) { return app }
         }
     }
     return nil
 }
-func matchPrompt(owner: OwnerSnapshot, window: WindowSnapshot) -> PromptMatch? {
+func matchPrompt(owner: OwnerSnapshot, window: WindowSnapshot, fixturePython: Bool = false) -> PromptMatch? {
     guard verifiedOwner(owner), window.role == "AXWindow", window.buttons.count == 2 else { return nil }
     var apps = Set<String>()
     for text in window.texts where normalized(text).contains(networkQuestion) {
-        guard let app = appInQuestion(text) else { return nil }
+        guard let app = appInQuestion(text, fixturePython: fixturePython) else { return nil }
         apps.insert(app)
     }
     guard apps.count == 1, let app = apps.first else { return nil }
@@ -124,6 +125,27 @@ func selfTests() throws -> Int {
         try require(condition, "Self-test failed: " + name); count += 1
     }
     try check(matchPrompt(owner: owner, window: fixture)?.app == "hosted-compute-", "observed prompt")
+    let pythonQuestion = "Allow “Python” " + networkQuestion
+    let python = WindowSnapshot(texts: [pythonQuestion, networkBody], buttons: buttons)
+    try check(matchPrompt(owner: owner, window: python) == nil, "Python is excluded without the explicit fixture option")
+    try check(matchPrompt(owner: owner, window: fixture, fixturePython: true) == nil, "Python-only pass cannot act on the runner prompt again")
+    try check(matchPrompt(owner: owner, window: python, fixturePython: true)?.app == "Python", "observed isolated fixture Python prompt")
+    var pythonReversed = python; pythonReversed.buttons.reverse()
+    try check(matchPrompt(owner: owner, window: pythonReversed, fixturePython: true)?.denyIndex == 1, "Python deny by label, never position")
+    for title in ["Allow \"Python\" " + networkQuestion, "Allow\n“Python”\n" + networkQuestion, pythonQuestion + "\n" + networkBody] {
+        try check(matchPrompt(owner: owner, window: WindowSnapshot(texts: [title], buttons: buttons), fixturePython: true) != nil,
+                  "Python paired quotes and exact AX whitespace")
+    }
+    for app in ["Mouse", "python", "Python3", "Python.app", "other-Python", "Python 3.13", "Pуthon"] {
+        try check(matchPrompt(owner: owner, window: WindowSnapshot(texts: ["Allow “" + app + "” " + networkQuestion], buttons: buttons), fixturePython: true) == nil,
+                  "Python opt-in cannot act on another application")
+    }
+    var pythonSpoof = owner; pythonSpoof.executablePath = "/tmp/UserNotificationCenter"
+    try check(matchPrompt(owner: pythonSpoof, window: python, fixturePython: true) == nil, "Python still requires the exact system owner")
+    var pythonChanged = python; pythonChanged.buttons[0].enabled = false
+    try check(matchPrompt(owner: owner, window: pythonChanged, fixturePython: true) == nil, "Python still requires an enabled deny action")
+    pythonChanged = python; pythonChanged.texts.append(question)
+    try check(matchPrompt(owner: owner, window: pythonChanged, fixturePython: true) == nil, "Python and runner titles in one window are ambiguous")
     for title in ["Allow \"hosted-compute-\" " + networkQuestion,
                   "Allow\n“hosted-compute-”\nto find devices on local networks?",
                   question + "\n" + networkBody] {
@@ -315,37 +337,50 @@ func readWindow(_ window: AXUIElement, ownerPID: Int32, deadline: TimeInterval) 
     try walk(window, depth: 0)
     return result
 }
-func runPreflight(report: inout [String: Any]) throws {
+func runPreflight(report: inout [String: Any], fixturePython: Bool = false) throws {
     try require(ciAllowed(ProcessInfo.processInfo.environment, platform: "macOS"),
                 "Live preflight requires CI=true, GITHUB_ACTIONS=true and RUNNER_OS=macOS")
     report["ciGuard"] = true
-    let processes = NSRunningApplication.runningApplications(withBundleIdentifier: ownerBundleID)
-    report["candidateOwners"] = processes.count
-    if processes.isEmpty { report["status"] = "no-owner"; report["ok"] = true; return }
-    try require(processes.count == 1, "System dialog owner is ambiguous; no action taken")
-    let process = processes[0], owner = currentOwner(process)
-    try require(verifiedOwner(owner), "System dialog owner identity not verified; no action taken")
-    report["ownerPID"] = Int(owner.pid); report["ownerBundleID"] = owner.bundleID
-    report["ownerBundlePath"] = owner.bundlePath; report["ownerExecutablePath"] = owner.executablePath
-    let trusted = AXIsProcessTrusted()
-    report["axTrusted"] = trusted
-    try require(trusted, "Accessibility preflight unavailable; permission was not requested")
-    let app = AXUIElementCreateApplication(owner.pid)
+    report["fixturePythonLoopback"] = fixturePython
+    report["expectedApp"] = fixturePython ? "Python" : runnerAppName
     let deadline = ProcessInfo.processInfo.systemUptime + scanSeconds
-    let windows = try elements(app, kAXWindowsAttribute, limit: 32, deadline: deadline)
-    report["windowsInspected"] = windows.count
-    var candidates: [(AXUIElement, WindowReadback, PromptMatch)] = []
-    for window in windows {
-        let readback = try readWindow(window, ownerPID: owner.pid, deadline: deadline)
-        if let match = matchPrompt(owner: owner, window: readback.snapshot) {
-            candidates.append((window, readback, match))
+    var selected: (OwnerSnapshot, AXUIElement, AXUIElement, WindowReadback, PromptMatch)?
+    var scanPasses = 0
+    while selected == nil {
+        scanPasses += 1; report["scanPasses"] = scanPasses
+        let processes = NSRunningApplication.runningApplications(withBundleIdentifier: ownerBundleID)
+        report["candidateOwners"] = processes.count
+        if processes.isEmpty { report["status"] = "no-owner" } else {
+            try require(processes.count == 1, "System dialog owner is ambiguous; no action taken")
+            let owner = currentOwner(processes[0])
+            try require(verifiedOwner(owner), "System dialog owner identity not verified; no action taken")
+            report["ownerPID"] = Int(owner.pid); report["ownerBundleID"] = owner.bundleID
+            report["ownerBundlePath"] = owner.bundlePath; report["ownerExecutablePath"] = owner.executablePath
+            let trusted = AXIsProcessTrusted(); report["axTrusted"] = trusted
+            try require(trusted, "Accessibility preflight unavailable; permission was not requested")
+            let app = AXUIElementCreateApplication(owner.pid)
+            let windows = try elements(app, kAXWindowsAttribute, limit: 32, deadline: deadline)
+            report["windowsInspected"] = windows.count
+            var candidates: [(AXUIElement, WindowReadback, PromptMatch)] = []
+            for window in windows {
+                let readback = try readWindow(window, ownerPID: owner.pid, deadline: deadline)
+                if let match = matchPrompt(owner: owner, window: readback.snapshot, fixturePython: fixturePython) {
+                    candidates.append((window, readback, match))
+                }
+            }
+            report["matchedWindows"] = candidates.count
+            try require(candidates.count <= 1, "Runner network prompt is ambiguous; no action taken")
+            if let candidate = candidates.first { selected = (owner, app, candidate.0, candidate.1, candidate.2); break }
+            report["status"] = "no-matching-prompt"
         }
+        // A Python prompt can be queued behind the separately handled runner
+        // prompt. Only read during this bounded wait; there is still one action.
+        let remaining = deadline - ProcessInfo.processInfo.systemUptime
+        if !fixturePython || remaining <= 0.25 { report["ok"] = true; return }
+        Thread.sleep(forTimeInterval: min(0.05, remaining))
     }
-    report["matchedWindows"] = candidates.count
-    if candidates.isEmpty { report["status"] = "no-matching-prompt"; report["ok"] = true; return }
-    try require(candidates.count == 1, "Runner network prompt is ambiguous; no action taken")
-    let (window, initial, match) = candidates[0]
-    report["promptKind"] = "runner-local-network"; report["app"] = match.app
+    guard let (owner, app, window, initial, match) = selected else { throw PreflightError(message: "Prompt selection is unavailable") }
+    report["promptKind"] = fixturePython ? "fixture-python-local-network" : "runner-local-network"; report["app"] = match.app; report["action"] = "deny"
     // Re-read both identity and the exact element before the sole action. No
     // stale title, old owner PID, or replacement button can authorize a press.
     guard let liveProcess = NSRunningApplication(processIdentifier: owner.pid) else {
@@ -356,7 +391,7 @@ func runPreflight(report: inout [String: Any]) throws {
     let currentWindows = try elements(app, kAXWindowsAttribute, limit: 32, deadline: deadline)
     try require(currentWindows.contains(where: { CFEqual($0, window) }), "Matched AX window disappeared before action")
     let fresh = try readWindow(window, ownerPID: owner.pid, deadline: deadline)
-    guard let freshMatch = matchPrompt(owner: liveOwner, window: fresh.snapshot), freshMatch.app == match.app else {
+    guard let freshMatch = matchPrompt(owner: liveOwner, window: fresh.snapshot, fixturePython: fixturePython), freshMatch.app == match.app else {
         throw PreflightError(message: "Matched prompt changed before action")
     }
     let deny = fresh.buttons[freshMatch.denyIndex]
@@ -404,12 +439,14 @@ func runPreflight(report: inout [String: Any]) throws {
 #endif
 
 let arguments = Array(CommandLine.arguments.dropFirst())
+let fixturePython = arguments.first == "--python-loopback-fixture"
+let outputArguments = fixturePython ? Array(arguments.dropFirst()) : arguments
 let startedAt = ProcessInfo.processInfo.systemUptime
-let output: URL? = arguments.count == 2 && arguments[0] == "--output"
-    ? URL(fileURLWithPath: arguments[1]) : nil
+let output: URL? = outputArguments.count == 2 && outputArguments[0] == "--output"
+    ? URL(fileURLWithPath: outputArguments[1]) : nil
 var report: [String: Any] = [
     "schema": 1, "version": "6.0.47", "kind": "macos-ci-runner-prompt-preflight", "ok": false,
-    "ciGuard": false, "axTrusted": NSNull(), "promptKind": NSNull(), "app": NSNull(),
+    "ciGuard": false, "axTrusted": NSNull(), "promptKind": NSNull(), "app": NSNull(), "action": NSNull(),
     "ownerPID": NSNull(), "pressAttempted": false, "press": false, "pressResult": NSNull(),
     "disappeared": NSNull(), "scanDeadlineSeconds": scanSeconds,
     "disappearanceDeadlineSeconds": disappearanceSeconds, "status": "not-run",
@@ -420,9 +457,9 @@ do {
     if arguments == ["--self-test"] {
         report["selfTests"] = try selfTests(); report["status"] = "self-test-passed"; report["ok"] = true
     } else {
-        try require(output != nil, "Usage: mouse-647-macos-ci-prompts.swift --self-test | --output receipt.json")
+        try require(output != nil, "Usage: mouse-647-macos-ci-prompts.swift --self-test | [--python-loopback-fixture] --output receipt.json")
         #if os(macOS)
-        try runPreflight(report: &report)
+        try runPreflight(report: &report, fixturePython: fixturePython)
         #else
         throw PreflightError(message: "Live preflight is restricted to macOS")
         #endif

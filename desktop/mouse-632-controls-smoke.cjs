@@ -2,12 +2,14 @@
 // Cross-platform footer actions through real renderer pointer input. The only
 // public destination is redirected to an owned HTTP fixture for this test.
 const assert=require('node:assert/strict'),http=require('node:http');
-module.exports=async({win,browser,js,click,until})=>{
+const roomRoute=require('./mouse-664-windows-retained-room-route.cjs');
+module.exports=async({win,browser,js,click,until,ownerScope})=>{
+ const nativeScope=roomRoute.nativeOwnerScope(require('electron').app,process.platform,ownerScope);
  const original=await js('JSON.parse(JSON.stringify({preferences:MouseTest.prefs(),classicTabId:MouseTest.model.classicTabId,focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,libraryOpen:MouseTest.model.libraryOpen}))');
  const pages=new Map(browser.state().tabs.map(t=>[t.id,{id:t.id,url:t.url,internal:!!t.internal,page:browser.tabs.get(t.id),wc:browser.tabs.get(t.id)?.view.webContents,epoch:browser.tabs.get(t.id)?.navigationEpoch||0}]));
  const startId=original.classicTabId;assert.ok(typeof startId==='string'&&startId&&pages.get(startId)?.internal,'Footer632 starts from its existing classic start tab');
  const ids=()=>browser.state().tabs.map(t=>t.id).sort(),beforeIds=ids(),command=browser.command;
- let requested=0,websiteId='',server;
+ let requested=0,websiteId='',server,roomReturn;
  const layout=()=>js('JSON.stringify((({mode,tree,slots,active,tabOrder,aiId,aiSessions,aiOpen,aiWidth})=>({mode,tree,slots,active,tabOrder,aiId,aiSessions,aiOpen,aiWidth}))(MouseTest.prefs()))');
  function retainedPages(){for(const [id,record]of pages){const current=browser.state().tabs.find(t=>t.id===id);assert.ok(current,'Existing tab survives a footer action');assert.equal(current.url,record.url);assert.equal(!!current.internal,record.internal);if(record.wc){const page=browser.tabs.get(id);assert.equal(page,record.page);assert.equal(page.view.webContents,record.wc);assert.equal(page.navigationEpoch||0,record.epoch);assert.equal(record.wc.isDestroyed(),false);}}}
  async function openSettings(){
@@ -27,7 +29,8 @@ module.exports=async({win,browser,js,click,until})=>{
   await js(`(async()=>{Object.assign(MouseTest.model,${JSON.stringify(original.preferences)});MouseTest.model.state=await MouseNative.browser('state');MouseTest.renderTree();MouseTest.renderAISites();MouseTest.applySide();await MouseTest.save();})()`);
   //641 keeps New Tab outside the saved grid. Return to that same owned tab
   // through the supplied renderer-pointer helper after restoring preferences.
-  await click('#tabstrip .tab-item[data-tab='+JSON.stringify(startId)+'] .tab-title');
+  if(roomRoute.isCurrentRoomOwner(nativeScope))roomReturn=await roomRoute.currentRoomAction({js,click,until,ownerScope:nativeScope,id:startId,action:'open'});
+  else await click('#tabstrip .tab-item[data-tab='+JSON.stringify(startId)+'] .tab-title');
   await until(()=>js(`(()=>{const m=MouseTest.model,id=${JSON.stringify(startId)},selected=m.state.tabs.find(t=>t.id===id),pane=document.querySelector('.pane.active'),home=pane?.querySelector('.home-page'),bounds=home?.getBoundingClientRect();return m.classicTabId===id&&selected?.internal===true&&pane?.dataset.pane==='p0'&&home?.isConnected===true&&bounds.width>0&&bounds.height>0&&getComputedStyle(home).display!=='none'&&getComputedStyle(home).visibility!=='hidden';})()`),'footer632 ordinary start page');
   assert.equal(await layout(),beforeCancel,'Selecting the retained start tab preserves the saved grid');retainedPages();
   const beforeSettings=await layout();await openSettings();await click('#settings-dialog [data-close-dialog]');await until(()=>js('!MouseTest.model.settingsOpen'),'browser settings close');assert.equal(await layout(),beforeSettings,'Settings keeps the complete browser layout');retainedPages();
@@ -37,7 +40,7 @@ module.exports=async({win,browser,js,click,until})=>{
   const shellFrameAfter=await frameIdentity();assert.ok(shellFrameAfter.timeOrigin>shellFrameBefore.timeOrigin,'A full shell reload creates a new document');
   const workspaceReload={pagesPreserved:true,layoutPreserved:true,shellFrames:{before:shellFrameBefore,after:shellFrameAfter}};assert.equal(await layout(),beforeSettings);
   console.log('MOUSE_632_WEBSITE_OFFER_NEW_TAB_PASS');
-  return{websiteOffer,workspaceReload};
+  return{websiteOffer,workspaceReload,...(roomReturn?{roomReturn}:{})};
  }finally{
   browser.command=command;
   await js('document.querySelector("#website-dialog").close();document.querySelector("#settings-dialog").close();MouseTest.desktopUI.close({immediate:true})').catch(()=>{});

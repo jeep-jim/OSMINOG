@@ -17,19 +17,31 @@ function mouseLanguageSearch(value){
  return mouseInterfaceLanguages().filter(x=>(x.label+' '+x.english+' '+x.russian+' '+x.code).toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'').includes(q));
 }
 if(typeof module==='object'&&module.exports)module.exports={mouseInterfaceLanguages,mouseLanguageSearch};
-globalThis.createMouseOverlays=({N,restore,error,prepare})=>{
- const held=new Set();let sequence=0,last=false;
+globalThis.createMouseOverlays=({N,restore,error,prepare,preservePages})=>{
+ const held=new Set(),live=new Set(),opening=new WeakMap();let sequence=0,last=false;
  const active=()=>held.size>0||!!document.querySelector('dialog[open]:not([data-nonmodal])');
- function publish(force=false){const blocked=active();if(!force&&blocked===last)return Promise.resolve();last=blocked;return N.overlay({sequence:++sequence,blocked}).catch(e=>{error(e.message);throw e;});}
- function reconcile(){const wasBlocked=last;return publish().then(()=>{if(wasBlocked&&!active())restore();});}
+ // The desktop avatar dialog uses the same raised shell as Settings. It remains
+ // modal for DOM input/shortcuts, while its native pages stay live underneath.
+ const blocksPages=()=>[...held].some(d=>!live.has(d))||[...document.querySelectorAll('dialog[open]:not([data-nonmodal])')].some(d=>!live.has(d));
+ function publish(force=false){const blocked=blocksPages();if(!force&&blocked===last)return Promise.resolve();last=blocked;return N.overlay({sequence:++sequence,blocked}).catch(e=>{error(e.message);throw e;});}
+ function release(d){held.delete(d);opening.delete(d);const wasLive=live.delete(d);if(wasLive)d.removeAttribute('data-native-page-overlay');return wasLive;}
+ function reconcile(wasLive=false){const wasBlocked=last;return publish().then(()=>{if(wasLive||wasBlocked&&!blocksPages())restore();});}
  function bind(d){if(d.dataset.overlayBound)return;d.dataset.overlayBound='true';
-  d.addEventListener('close',()=>{held.delete(d);void reconcile().catch(()=>{});});
+  d.addEventListener('close',()=>{void reconcile(release(d)).catch(()=>{});});
  }
- async function show(d){
+ async function show(d,{isCurrent=()=>true}={}){
+  const ticket={};opening.set(d,ticket);const owns=()=>opening.get(d)===ticket,current=()=>owns()&&d.isConnected&&isCurrent();
   if(prepare)await prepare();
+  if(!current()){if(owns())opening.delete(d);return false;}
   bind(d);held.add(d);
-  try{await publish(true);if(!d.open)d.showModal();d.querySelector('input,button,[tabindex]')?.focus();}
-  catch(e){held.delete(d);if(d.open)d.close();await publish(true).catch(()=>{});restore();throw e;}
+  const keepPages=typeof preservePages==='function'&&['darwin','win32'].includes(N.platform)&&['mouse-avatar-picker','desktop-tray'].includes(d.id);
+  if(keepPages){live.add(d);d.setAttribute('data-native-page-overlay','true');}
+  try{
+   if(keepPages){await publish();await preservePages();}else await publish(true);
+   if(!current()){if(owns())await reconcile(release(d));return false;}
+   if(!d.open)d.showModal();d.querySelector('input,button,[tabindex]')?.focus();opening.delete(d);return true;
+  }
+  catch(e){if(owns()){release(d);if(d.open)d.close();await publish(true).catch(()=>{});restore();}throw e;}
  }
  // Cover direct showModal(), newly inserted/nested dialogs and removal without
  // close(). Page titles, loading labels and progress text are not modal state:
@@ -41,8 +53,9 @@ globalThis.createMouseOverlays=({N,restore,error,prepare})=>{
   if(!changed.size)return;
   // A newly appended dialog may still be awaiting show()'s native hide ACK.
   // Only an actual open-attribute removal (or detachment) releases that hold.
-  for(const dialog of changed){if(dialog.isConnected)bind(dialog);if(!dialog.isConnected||closed.has(dialog))held.delete(dialog);}
-  void reconcile().catch(()=>{});
+  let wasLive=false;
+  for(const dialog of changed){if(dialog.isConnected)bind(dialog);if(!dialog.isConnected||closed.has(dialog))wasLive=release(dialog)||wasLive;}
+  void reconcile(wasLive).catch(()=>{});
  });
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
  document.querySelectorAll('dialog').forEach(bind);
@@ -107,5 +120,5 @@ globalThis.createMouseOverlays=({N,restore,error,prepare})=>{
  document.addEventListener('pointerdown',e=>{if(e.button===0&&e.target instanceof HTMLSelectElement)e.preventDefault();},true);
  document.addEventListener('click',e=>{if(e.button===0&&e.target instanceof HTMLSelectElement){e.preventDefault();void choose(e.target).catch(e=>error(e.message));}},true);
  document.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement&&[' ','Enter','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();void choose(e.target).catch(e=>error(e.message));}},true);
- return{show,active,choose,sync:()=>publish(true)};
+ return{show,active,blocksPages,choose,sync:()=>publish(true)};
 };

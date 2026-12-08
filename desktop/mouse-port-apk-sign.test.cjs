@@ -106,7 +106,8 @@ test('v2 signs all three ZIP sections, preserves input/alignment, and contains a
   const unsignedCentral = f.input.readUInt32LE(f.input.length - Buffer.byteLength('EOCD comment is signed') - 6);
   assert.deepEqual(bytes.subarray(0, p.start), f.input.subarray(0, unsignedCentral));
   const keyFile = path.join(f.identityDirectory, IDENTITY_FILE), saved = await fs.readFile(keyFile);
-  assert.equal((await fs.stat(keyFile)).mode & 0o777, 0o600);
+  if (process.platform === 'win32') { const handle = await fs.open(keyFile, 'r'); try { assert.equal((await require('./mouse-windows-private.cjs').file(handle, keyFile)).private, true); } finally { await handle.close(); } }
+  else assert.equal((await fs.stat(keyFile)).mode & 0o777, 0o600);
   const plain = JSON.parse(f.safeStorage.decryptString(saved.subarray(saved.indexOf(10) + 1)));
   assert.ok(!saved.includes(Buffer.from(plain.privateKey))); assert.ok(!saved.includes(Buffer.from('PRIVATE KEY'))); plain.privateKey = '';
 });
@@ -114,9 +115,17 @@ test('v2 signs all three ZIP sections, preserves input/alignment, and contains a
 test('OpenSSL parses DER, verifies its self-signature and confirms RSA/SHA256 and a century-spanning validity', async t => {
   const f = await fixture(t); await f.sign(); const p = parsed(await fs.readFile(f.outputApk)), derFile = path.join(f.directory, 'certificate.der'), pemFile = path.join(f.directory, 'certificate.pem');
   await fs.writeFile(derFile, p.certificate); await fs.writeFile(pemFile, new crypto.X509Certificate(p.certificate).toString());
-  const report = await run('openssl', ['x509', '-inform', 'DER', '-in', derFile, '-noout', '-text'], {timeout: 10000, maxBuffer: 65536});
+  const options = {timeout: process.platform === 'win32' ? 30000 : 10000, maxBuffer: 65536, windowsHide: true};
+  let binary = 'openssl';
+  if (process.platform === 'win32') {
+    const located = await run('where.exe', ['openssl'], options);
+    binary = located.stdout.split(/\r?\n/).find(line => line.trim())?.trim();
+    assert.ok(binary && path.win32.isAbsolute(binary), 'The actual Windows OpenSSL oracle must resolve to an absolute executable');
+  }
+  const version = await run(binary, ['version'], options); t.diagnostic('OpenSSL oracle: ' + binary + ' — ' + version.stdout.trim());
+  const report = await run(binary, ['x509', '-inform', 'DER', '-in', derFile, '-noout', '-text'], options);
   assert.match(report.stdout, /sha256WithRSAEncryption/); assert.match(report.stdout, /Public-Key: \(2048 bit\)/); assert.match(report.stdout, /Digital Signature/); assert.match(report.stdout, /CA:FALSE/);
-  const checked = await run('openssl', ['verify', '-check_ss_sig', '-CAfile', pemFile, pemFile], {timeout: 10000, maxBuffer: 65536}); assert.match(checked.stdout, /: OK/);
+  const checked = await run(binary, ['verify', '-check_ss_sig', '-CAfile', pemFile, pemFile], options); assert.match(checked.stdout, /: OK/);
   const x509 = new crypto.X509Certificate(p.certificate); assert.ok(Date.parse(x509.validTo) > Date.now() + 99 * 365 * 86400000);
 });
 

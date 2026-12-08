@@ -1,0 +1,74 @@
+// A user-initiated AppKit sampler. AppKit owns the pixel magnifier and the
+// selection/cancellation UI; no screen image or continuous capture is exposed.
+// https://developer.apple.com/documentation/appkit/nscolorsampler
+#include <memory>
+struct MouseColorSample {
+ bool cancelled=true,failed=false;
+ char hex[8]={};
+};
+struct MouseColorRequest { napi_deferred deferred; bool finishScheduled=false; };
+static void mouseColorResult(napi_env env,napi_value,void* context,void* raw){
+ auto* sample=static_cast<MouseColorSample*>(raw);
+ if(env&&context&&sample){
+  auto* request=static_cast<MouseColorRequest*>(context);
+  napi_value result;napi_create_object(env,&result);
+  if(sample->failed){
+   napi_value message,error;napi_create_string_utf8(env,"Не удалось получить цвет экрана",NAPI_AUTO_LENGTH,&message);
+   napi_create_error(env,nullptr,message,&error);napi_reject_deferred(env,request->deferred,error);
+  }else{
+   napi_value value;
+   if(sample->cancelled){napi_get_boolean(env,true,&value);napi_set_named_property(env,result,"cancelled",value);}
+   else{napi_create_string_utf8(env,sample->hex,NAPI_AUTO_LENGTH,&value);napi_set_named_property(env,result,"color",value);}
+   napi_resolve_deferred(env,request->deferred,result);
+  }
+ }
+ delete sample;
+}
+static napi_value pickColor(napi_env env,napi_callback_info){
+ if(!NSThread.isMainThread||!mouseWindow||!mouseWindow.keyWindow||!NSApp.active||mouseActiveColorSampler){
+  napi_throw_error(env,nullptr,"Пипетка доступна в активном окне Mouse");return nullptr;
+ }
+ auto request=std::make_shared<MouseColorRequest>();napi_value promise,name;
+ if(napi_create_promise(env,&request->deferred,&promise)!=napi_ok)return nullptr;
+ napi_create_string_utf8(env,"MouseColorSampler",NAPI_AUTO_LENGTH,&name);
+ napi_threadsafe_function completion=nullptr;
+ // The queued Node-API callback also handles environment teardown: env may
+ // be null, in which case only memory is released and no JS is entered.
+ auto* owner=new std::shared_ptr<MouseColorRequest>(request);
+ if(napi_create_threadsafe_function(env,nullptr,nullptr,name,1,1,owner,
+  [](napi_env,void* data,void*){delete static_cast<std::shared_ptr<MouseColorRequest>*>(data);},
+  request.get(),mouseColorResult,&completion)!=napi_ok){delete owner;napi_throw_error(env,nullptr,"Не удалось открыть пипетку");return nullptr;}
+ __block NSColorSampler* sampler=[NSColorSampler new];mouseActiveColorSampler=sampler;mouseColorSamplerActive=YES;
+ const uint64_t serial=++mouseColorSamplerRequestSerial;mouseColorSamplerDisposition="pending";
+ // Keep the request and sampler alive through AppKit's callback return. The
+ // next main-queue turn releases our ownership and only then queues JS delivery.
+ // This ordering does not claim that the system's visible loupe has vanished.
+ void(^finish)(MouseColorSample*)=^(MouseColorSample* sample){
+  if(request->finishScheduled){delete sample;return;}request->finishScheduled=true;
+  dispatch_async(dispatch_get_main_queue(),^{
+   if(mouseActiveColorSampler==sampler){mouseActiveColorSampler=nil;mouseColorSamplerActive=NO;}
+   sampler=nil; // Break callback ownership only after its AppKit invocation returned.
+   mouseColorSamplerCompletedSerial=serial;mouseColorSamplerDisposition=sample->failed?"error":sample->cancelled?"cancelled":"selected";
+   mouseColorSamplerCompletedAt=NSDate.date.timeIntervalSince1970*1000;
+   if(napi_call_threadsafe_function(completion,sample,napi_tsfn_nonblocking)!=napi_ok)delete sample;
+   napi_release_threadsafe_function(completion,napi_tsfn_release);
+  });
+ };
+ @try{
+  [sampler showSamplerWithSelectionHandler:^(NSColor* color){
+   auto* sample=new MouseColorSample();
+   if(color){
+    NSColor* rgb=[color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    if(rgb){
+     const auto byte=[](CGFloat value){return (unsigned)std::round(std::clamp((double)value,0.0,1.0)*255.0);};
+     snprintf(sample->hex,sizeof(sample->hex),"#%02X%02X%02X",byte(rgb.redComponent),byte(rgb.greenComponent),byte(rgb.blueComponent));
+     sample->cancelled=false;
+    }else sample->failed=true;
+   }
+   finish(sample);
+  }];
+ }@catch(NSException* exception){
+  (void)exception;auto* sample=new MouseColorSample();sample->failed=true;finish(sample);
+ }
+ return promise;
+}

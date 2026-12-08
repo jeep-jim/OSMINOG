@@ -42,6 +42,16 @@ test('new installs are local drafts; local numeric ID fields and forged certific
   const reopened = new MouseProfile(f.options), state = await reopened.state();
   assert.equal(state.name, 'Подмена'); assert.equal(state.mouseId, null); assert.equal(state.verified, false);
 });
+test('an expired online certificate does not hide the native local owner or turn display identity into fresh proof', async t => {
+  const f = await fixture(t); await f.profile.call('set', {name: 'Антон'});
+  const certificate = await f.certificate(); await f.profile.acceptCertificate(certificate);
+  t.mock.method(Date, 'now', () => certificate.claims.expiresAt + 1);
+  const ordinary = await f.profile.state(); assert.equal(ordinary.mouseId, null); assert.equal(ordinary.verified, false);
+  let signedIn = true;
+  const reopened = new MouseProfile({...f.options, getLocalIdentity: () => signedIn ? {accountId: 1} : null});
+  const local = await reopened.state(); assert.equal(local.mouseId, 1); assert.equal(local.localSignedIn, true); assert.equal(local.verified, false);
+  signedIn = false; assert.equal((await reopened.state()).mouseId, null);
+});
 test('saved presentation profile refuses a symbolic link before reading another file', async t => {
   const f = await fixture(t), outside = path.join(f.root, 'outside-profile.json');
   const contents = JSON.stringify({v: 1, name: 'Private outside profile', avatar: null, certificate: null});

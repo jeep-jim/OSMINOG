@@ -4,8 +4,9 @@ const {install,KEY,CHANNEL,EVENT,PAGE_CHANNEL,PAGE_RECOGNIZER}=require('./mouse-
 const {installIPCSwitch}=require('./mouse-private-core.cjs');
 const {createMouseDesktopGesture}=require('./mouse/desktop-gesture.js');
 const Wheel=require('./mouse/desktop-wheel.js');
+const Feedback=require('./mouse-gesture-feedback.cjs');
 
-async function fixture({completed=false,retiredCompleted=false,enabled=()=>true}={}){
+async function fixture({completed=false,retiredCompleted=false,enabled=()=>true,readNativePhase=()=>null,powerMonitor=null}={}){
  const handlers=new Map(),writes=[],sent=[],timers=new Map(),data={[KEY]:{completed},mouseDesktopGestureHintV1:{completed:retiredCompleted},unrelated:{keep:true}};
  const ipcMain=new EventEmitter();ipcMain.handle=(name,handler)=>handlers.set(name,handler);
  const win=new EventEmitter();win.webContents=new EventEmitter();win.isDestroyed=win.webContents.isDestroyed=()=>false;win.isFocused=()=>true;
@@ -16,13 +17,13 @@ async function fixture({completed=false,retiredCompleted=false,enabled=()=>true}
  const normalPage={id:'normal',visible:true,nativeVisible:true,view:{webContents:{mainFrame:{},isDestroyed:()=>false,getURL:()=> 'https://fixture.example/'}}};normalPage.view.getVisible=()=>normalPage.nativeVisible;
  const normalBrowser={tabs:new Map([[normalPage.id,normalPage]]),mouseDesktops:{bank:{members:{normal:'b'}}}};let browser=normalBrowser;
  const service={state:()=>({desktopId:active,desktops:{active,items:['a','b','c'].map(id=>({id,active:id===active}))}})};
- const controller=await install({win,store,ipcMain,enabled,trusted:e=>{if(e!==event)throw Error('Untrusted frame');},getContext:()=>({privateMode,busy,desktopService:service,browser}),now:()=>time,setTimer:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id)});
+ const controller=await install({win,store,ipcMain,enabled,readNativePhase,powerMonitor,trusted:e=>{if(e!==event)throw Error('Untrusted frame');},getContext:()=>({privateMode,busy,desktopService:service,browser}),now:()=>time,setTimer:fn=>{const id=++nextTimer;timers.set(id,fn);return id;},clearTimer:id=>timers.delete(id)});
  const command=(action,args)=>handlers.get(CHANNEL)(event,action,args);
  const wheel=direction=>command('wheel',{direction});
  const latest=()=>sent.filter(item=>item.channel===EVENT).at(-1)?.packet;
  const closedWheel=async(direction='left',scope='panel')=>{const deltaX=direction==='left'?56:-56;await command('wheel',{scope,deltaX,deltaY:0});time+=20;await command('wheel',{scope,deltaX,deltaY:0});};
  const pageWheel=(p=normalPage,args={deltaX:56,deltaY:0},frame=p.view.webContents.mainFrame)=>ipcMain.emit(PAGE_CHANNEL,{sender:p.view.webContents,senderFrame:frame},{scope:'page',...args});
- return{win,store,handlers,event,router,controller,command,wheel,closedWheel,pageWheel,normalPage,normalBrowser,ipcMain,latest,now:()=>time,sent,writes,timers,data,advance:ms=>{time+=ms;},active:()=>active,setActive:id=>{active=id;},setBusy:value=>{busy=value;},privateSession:value=>{privateMode=value;if(value){const p={id:'private',visible:true,view:{webContents:{mainFrame:{},isDestroyed:()=>false,getURL:()=> 'https://fixture.example/'},getVisible:()=>true}};browser={tabs:new Map([[p.id,p]]),mouseDesktops:{bank:{members:{private:'b'}}}};}else browser=normalBrowser;router.use(value?new Map([[CHANNEL,router.normal.get(CHANNEL)]]):null);return browser;}};
+ return{win,store,handlers,event,router,controller,command,wheel,closedWheel,pageWheel,normalPage,normalBrowser,ipcMain,latest,service,now:()=>time,sent,writes,timers,data,advance:ms=>{time+=ms;},active:()=>active,setActive:id=>{active=id;},setBusy:value=>{busy=value;},privateSession:value=>{privateMode=value;if(value){const p={id:'private',visible:true,view:{webContents:{mainFrame:{},isDestroyed:()=>false,getURL:()=> 'https://fixture.example/'},getVisible:()=>true}};browser={tabs:new Map([[p.id,p]]),mouseDesktops:{bank:{members:{private:'b'}}}};}else browser=normalBrowser;router.use(value?new Map([[CHANNEL,router.normal.get(CHANNEL)]]):null);return browser;}};
 }
 
 test('only trusted wheel requests while Nora is open dispatch the adjacent desktop',async()=>{
@@ -328,4 +329,60 @@ test('wheel preparation preserves the original sampling error instead of replaci
 
 test('control-center gesture switch disables both open-Nora and closed-page dispatch',async()=>{
  let allowed=true;const f=await fixture({enabled:()=>allowed});await f.command('context',{open:true});allowed=false;assert.equal((await f.command('state')).supported,false);assert.equal((await f.wheel('left')).accepted,false);await f.command('context',{open:false});await f.closedWheel();f.pageWheel();f.advance(25);f.pageWheel();assert.equal(f.sent.length,0);allowed=true;await f.command('context',{open:true});assert.equal((await f.wheel('left')).accepted,true);assert.equal(f.latest().to,'c');f.controller.dispose();
+});
+
+test('an accepted page drag holds room feedback through stationary fingers, switches once, then fades from native end despite momentum',async()=>{
+ let phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000,timestamp:1};
+ const f=await fixture({readNativePhase:()=>({...phase})});await f.command('feedback',{enabled:true});
+ const rows=()=>f.sent.filter(item=>item.channel===Feedback.EVENT).map(item=>item.packet),fire=()=>{const [id,run]=f.timers.entries().next().value;f.timers.delete(id);run();};
+ f.normalPage.nativeVisible=false;f.pageWheel();assert.equal(rows().length,0,'native phase alone cannot authorize an invisible guest');f.normalPage.nativeVisible=true;
+ f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});assert.equal(f.latest(),undefined,'the first small delta previews before the original switch threshold');assert.equal(rows().at(-1).state,'held');assert.equal(rows().at(-1).physical,true);assert.equal(rows().at(-1).progress,8/112);
+ f.advance(2400);fire();assert.equal(rows().at(-1).state,'held','2.4 seconds with stationary fingers is not physical release');
+ phase={...phase,phase:'changed',serial:2,at:f.now()};f.pageWheel();f.advance(20);phase.at=f.now();f.pageWheel();const request=f.latest();assert.equal(request.to,'c');f.setActive('c');assert.equal((await f.command('finish',{id:request.id,changed:true})).completed,true);
+ const selected=f.sent.filter(item=>item.channel===EVENT).length;f.advance(1500);phase.at=f.now();await f.command('wheel',{scope:'panel',deltaX:200,deltaY:0});assert.equal(f.sent.filter(item=>item.channel===EVENT).length,selected,'a held slow gesture cannot re-arm after the wheel quiet/cooldown intervals');
+ phase={...phase,held:false,phase:'ended',serial:3,at:f.now()};fire();const ended=rows().at(-1);assert.equal(ended.state,'released');assert.equal(ended.reason,'native-end');assert.equal(ended.releasedAt,f.now());
+ f.advance(700);phase={...phase,phase:'none',momentum:'changed',serial:4,at:f.now()};await f.command('wheel',{scope:'panel',deltaX:200,deltaY:0});assert.equal(rows().at(-1).releasedAt,ended.releasedAt,'inertia cannot restart the fade');assert.equal(f.sent.filter(item=>item.channel===EVENT).length,selected);
+ f.advance(300);fire();assert.equal(rows().at(-1).state,'hidden');assert.equal(f.now()-ended.releasedAt,1000);f.controller.dispose();
+});
+
+test('Nora wheel feedback uses current numbered room names before selection and quiet release only for a phaseless wheel',async()=>{
+ const f=await fixture();f.service.state=()=>({desktopId:f.active(),desktops:{active:f.active(),items:[{id:'a',name:'Личное'},{id:'b',name:'Проект'},{id:'c',name:'Видео'}]}});await f.command('feedback',{enabled:true});await f.command('context',{open:true});
+ await f.command('progress',{deltaX:0,deltaY:12});const rows=()=>f.sent.filter(item=>item.channel===Feedback.EVENT).map(item=>item.packet);assert.deepEqual(rows().at(-1).rooms,[{id:'b',number:2,name:'Проект'},{id:'c',number:3,name:'Видео'}]);assert.equal(rows().at(-1).physical,false);assert.equal(f.latest(),undefined);
+ f.advance(200);await f.command('progress',{deltaX:0,deltaY:36});f.wheel('left');f.setActive('c');await f.command('finish',{id:f.latest().id,changed:true});
+ f.advance(279);const fire=()=>{const [id,run]=f.timers.entries().next().value;f.timers.delete(id);run();};fire();assert.equal(rows().at(-1).state,'held');f.advance(1);fire();assert.equal(rows().at(-1).reason,'wheel-quiet');
+ f.controller.dispose();assert.equal(f.timers.size,0);
+});
+
+test('privacy, lock, focus loss and a renderer replacement clear the owned gesture before later native end can publish it',async()=>{
+ for(const reason of ['private','lock','blur','navigation']){
+  const power=new EventEmitter(),phase={attached:true,held:true,gesture:1,serial:1,phase:'began',momentum:'none',at:1000};
+  const f=await fixture({readNativePhase:()=>phase,powerMonitor:power});await f.command('feedback',{enabled:true});f.pageWheel(f.normalPage,{deltaX:8,deltaY:0});
+  if(reason==='private'){f.privateSession({});const [id,run]=f.timers.entries().next().value;f.timers.delete(id);run();}
+  else if(reason==='lock')power.emit('lock-screen');else if(reason==='blur')f.win.emit('blur');else f.win.webContents.emit('did-start-navigation',{},'file:///replacement',false,true);
+  assert.equal(f.sent.filter(item=>item.channel===Feedback.EVENT).at(-1).packet.state,'hidden',reason);assert.equal(f.timers.size,0,reason);assert.equal(f.sent.some(item=>item.channel===EVENT),false,reason);f.controller.dispose();assert.equal(power.listenerCount('lock-screen'),0);
+ }
+});
+
+test('the actual feedback DOM keeps named labels and peek for a held pause, releases native overlay immediately, and hides at one second',async()=>{
+ const {createMouseDesktopGestureFeedback}=require('./mouse/desktop-gesture-feedback.js'),prior={document:global.document,window:global.window};
+ class Node extends Element{
+  constructor(){super();this.dataset={};this.style={setProperty:(name,value)=>{this.style[name]=value;}};this.classList={toggle(){}};this.value='';}
+  append(...nodes){for(const node of nodes)super.append(node);}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  set textContent(value){this.value=value;this.children=[];}get textContent(){return this.value+this.children.map(node=>node.textContent).join('');}
+ }
+ const body=new Node(),documentListeners=new Map(),windowListeners=new Map(),timers=new Map();let time=1000,serial=0,receive,cleared,changed=0;
+ global.document={body,createElement:()=>new Node(),querySelector:()=>({getBoundingClientRect:()=>({x:0,y:46,width:1000,height:700})}),addEventListener:(key,run)=>documentListeners.set(key,run),removeEventListener:key=>documentListeners.delete(key)};
+ global.window={addEventListener:(key,run)=>windowListeners.set(key,run),removeEventListener:key=>windowListeners.delete(key)};
+ const N={test:true,platform:'darwin',desktopGesture:async()=>({}),onDesktopGestureFeedback:fn=>{receive=fn;return()=>{};},onPreviewsCleared:fn=>{cleared=fn;return()=>{};}};
+ const ui=createMouseDesktopGestureFeedback({N,tray:new Node(),model:{desktopId:'b',locale:'ru'},changed:()=>changed++,now:()=>time,setTimer:(run,delay)=>{const id=++serial;timers.set(id,{run,at:time+delay});return id;},clearTimer:id=>timers.delete(id)});
+ const advance=ms=>{time+=ms;for(const [id,row]of [...timers])if(row.at<=time){timers.delete(id);row.run();}};
+ const packet={id:'owned',state:'held',from:'b',to:'c',current:'b',direction:'left',physical:true,progress:.25,rooms:[{id:'b',number:2,name:'Проект'},{id:'c',number:3,name:'Видео'}]};
+ try{
+  receive(packet);assert.equal(ui.diagnostics().text,'2 · Проект→3 · Видео');assert.equal(ui.diagnostics().held,true);assert.equal(ui.diagnostics().peekVisible,true);assert.equal(body.children[1].style['--gesture-peek'],'19px');assert.equal(changed,1);
+  advance(2400);assert.equal(ui.diagnostics().visible,true);assert.equal(ui.diagnostics().state,'held');assert.equal(timers.size,0,'a held label has no UI expiry timer');
+  receive({...packet,state:'released',releasedAt:time,fadeMs:1000});assert.equal(ui.diagnostics().held,false);assert.equal(ui.diagnostics().peekVisible,false);assert.equal(changed,2,'native overlay is released at physical end, before the label fades');
+  advance(799);assert.equal(ui.diagnostics().state,'released');advance(1);assert.equal(ui.diagnostics().state,'fading');advance(199);assert.equal(ui.diagnostics().visible,true);advance(1);assert.equal(ui.diagnostics().visible,false);
+  receive({...packet,id:'next'});cleared();assert.equal(ui.diagnostics().visible,false);assert.equal(body.children[1].children[1].children.length,0,'privacy clearing removes cached neighboring pixels');
+ }finally{ui.dispose();global.document=prior.document;global.window=prior.window;}
 });

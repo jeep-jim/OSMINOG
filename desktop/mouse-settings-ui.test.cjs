@@ -3,7 +3,7 @@
 // geometry is outside this test; the checkbox, IPC replies and text are real.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const panel=fs.readFileSync(path.join(__dirname,'mouse/settings-panel.js'),'utf8'),surfaces=fs.readFileSync(path.join(__dirname,'mouse/chrome-surface-settings.js'),'utf8'),locale=fs.readFileSync(path.join(__dirname,'mouse/i18n.js'),'utf8');
-const MouseAppearance=require('./mouse/appearance.js'),MouseLayout=require('./mouse/layout.js');
+const MouseAppearance=require('./mouse/appearance.js'),MouseLayout=require('./mouse/layout.js');require('./mouse/mouse-616-ui.js');const MouseWindowIcons=globalThis.MouseWindowIcons;
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
 function dom(){
  const document={},descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
@@ -17,11 +17,13 @@ function dom(){
  class Element{
   constructor(tag){this.nodeType=1;this.tagName=tag.toUpperCase();this.children=[];this.parentElement=null;this.attrs={};this.dataset={};this.id='';this.className='';this.hidden=false;this.disabled=false;this.checked=false;this.open=false;this.events=new Map();this.clientWidth=1200;const styles=new Map();this.style={setProperty:(name,value)=>styles.set(name,String(value)),getPropertyValue:name=>styles.get(name)||'',removeProperty:name=>styles.delete(name)};}
   setAttribute(key,value){this.attrs[key]=String(value);if(key==='id'||key==='class')this[key==='class'?'className':'id']=String(value);else if(['hidden','disabled','checked'].includes(key))this[key]=true;else if(key.startsWith('data-'))this.dataset[key.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]=String(value);else if(key==='value')this.value=String(value);}
-  getAttribute(key){return this.attrs[key]??null;}hasAttribute(key){return Object.hasOwn(this.attrs,key);}
+  getAttribute(key){return this.attrs[key]??(key.startsWith('data-')?this.dataset[key.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]:undefined)??null;}hasAttribute(key){return this.getAttribute(key)!==null;}
   removeAttribute(key){delete this.attrs[key];if(['hidden','disabled','checked'].includes(key))this[key]=false;}
   get src(){return this.getAttribute('src')||'';}set src(value){this.setAttribute('src',value);}
   get firstElementChild(){return this.children.find(node=>node.nodeType===1)||null;}
-  get classList(){return{toggle:(name,force)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean)),enabled=force??!names.has(name);if(enabled)names.add(name);else names.delete(name);this.className=[...names].join(' ');return enabled;}};}
+  get classList(){return{contains:name=>this.className.split(/\s+/).includes(name),toggle:(name,force)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean)),enabled=force??!names.has(name);if(enabled)names.add(name);else names.delete(name);this.className=[...names].join(' ');return enabled;}};}
+  get tabIndex(){return Number(this.getAttribute('tabindex')||0);}set tabIndex(value){this.setAttribute('tabindex',String(value));}
+  get isConnected(){for(let node=this;node;node=node.parentElement)if(node===document.body)return true;return false;}
   get options(){return this.children.filter(node=>node.tagName==='OPTION');}
   get value(){return this._value??(this.tagName==='OPTION'?this.textContent:'');}set value(value){this._value=String(value);}
   get textContent(){return this.children.map(node=>node.nodeType===3?node.data:node.textContent).join('');}
@@ -37,7 +39,7 @@ function dom(){
   querySelectorAll(selector){return descendants(this).filter(node=>matches(node,selector));}querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
   closest(selector){for(let node=this;node;node=node.parentElement)if(matches(node,selector))return node;return null;}
   addEventListener(type,callback){if(!this.events.has(type))this.events.set(type,[]);this.events.get(type).push(callback);}
-  focus(){document.activeElement=this;}show(){this.open=true;}close(){this.open=false;for(const callback of this.events.get('close')||[])callback();}
+  focus(){document.activeElement=this;}show(){this.open=true;this.attrs.open='';}showModal(){this.show();}close(){this.open=false;delete this.attrs.open;for(const callback of this.events.get('close')||[])callback();}scrollIntoView(){}
  }
  document.body=new Element('body');document.documentElement=new Element('html');document.createElement=tag=>new Element(tag);
  document.querySelector=selector=>document.body.querySelector(selector);document.querySelectorAll=selector=>document.body.querySelectorAll(selector);
@@ -45,17 +47,17 @@ function dom(){
  document.body.innerHTML='<main id="workspace"></main><button id="settings-button"></button><dialog id="settings-dialog"><header></header><div class="dialog-content"></div></dialog>';
  return document;
 }
-function fixture({settings={},readState,settingsSet,profile,account,openFlash,withoutAdBlock=false,appearance=MouseAppearance.DEFAULTS}={}){
+function fixture({settings={},readState,settingsSet,profile,account,openFlash,settingsReady,show,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
  const document=dom(),model={theme:'dark',locale:'ru',appearance:MouseAppearance.normalize(appearance),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{...settings}},calls=[],toneCalls=[],errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};let changed;
  const N={version:'6.0.38',platform:'darwin',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),onZoom(){},onUpdate(){},onSettings(){},onLibrary(){},settings:async(action,args)=>{calls.push({action,args:{...args}});if(settingsSet)return settingsSet(action,args);return{...model.controlSettings,...args};}};
- if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;
+ if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;if(settingsReady)N.settingsReady=settingsReady;
  if(!withoutAdBlock){N.adBlockState=readState||(async()=>({enabled:false,phase:'off',lists:0,rules:0,updatedAt:null}));N.onAdBlockState=callback=>changed=callback;}
  document.documentElement.dataset.theme=model.theme;N.appearance=async value=>toneCalls.push(JSON.parse(JSON.stringify(value)));
- const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,m:model,N,settingsUI:null,toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
+ const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,getComputedStyle:()=>({gridTemplateColumns:'90px 90px 90px 90px 90px'}),m:model,N,settingsUI:null,roomTabsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);if(withAvatarPicker)vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/avatar-picker.js'),'utf8'),context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
- const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
+ const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,show:show||(async dialog=>dialog.showModal()),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
  function quickControls(){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup('quick');document.body.append(container);const controls=context.MouseToneControls.create({container,prefix:'quick',model,setAppearance});context.toneUI=controls;return controls;}
  return{ui,model,calls,toneCalls,errors,document,storage,quickControls,click:selector=>{const target=document.querySelector(selector);for(const callback of document.querySelector('#settings-dialog').events.get('click')||[])callback({target});},$:selector=>document.querySelector(selector),emit:state=>changed(state),locale:value=>context.MouseLocale.apply(value)};
 }
@@ -69,7 +71,7 @@ function renderFixture(f){
  const template=el('template');template.id='pane-template';template.content=el('div');template.content.innerHTML=markup;
  const stage=el('div');stage.id='stage';f.$('#workspace').append(stage);const select=el('select');select.id='layout-select';f.document.body.append(template,select);
  Object.assign(f.model,{pinnedPanes:{},slots:{},active:'p1'});let syncs=0,layouts=0;
- const context=vm.createContext({document:f.document,$:f.$,m:f.model,L:MouseLayout,el,addressTools:{isOpen:()=>false,bind(){},sync(){},close(){}},browsing:{hideHints(){},bind(){}},reconcile(){},syncView(){},visibleTree:()=>f.model.tree,paneChromeBounds:{disconnect(){},observe(){}},portUI:null,syncLayoutControl(){},renderTabs(){},arrangement:null,syncPaneLabels(){},settingsUI:{isOpen:f.ui.isOpen,sync(){syncs++;f.ui.sync();}},snapPaneLayout(){},requestLayout(){layouts++;}});
+ const context=vm.createContext({document:f.document,$:f.$,m:f.model,L:MouseLayout,MouseWindowIcons,el,addressTools:{isOpen:()=>false,bind(){},sync(){},close(){}},browsing:{hideHints(){},bind(){}},reconcile(){},syncView(){},visibleTree:()=>f.model.tree,paneChromeBounds:{disconnect(){},observe(){}},portUI:null,syncLayoutControl(){},renderTabs(){},arrangement:null,syncPaneLabels(){},settingsUI:{isOpen:f.ui.isOpen,sync(){syncs++;f.ui.sync();}},snapPaneLayout(){},requestLayout(){layouts++;}});
  vm.runInContext(source.slice(start,end),context);
  return{render:()=>context.renderTree(),get syncs(){return syncs;},get layouts(){return layouts;},stage};
 }
@@ -113,7 +115,7 @@ test('the real locale layer translates the switch, reload hint and each filter s
 test('settings open on a visible ad control and navigation isolates each category',async()=>{
  const f=fixture();await f.ui.open();
  assert.equal(f.$('[data-settings-section=privacy]').hidden,false);
- assert.equal(f.$('[data-settings-section=appearance]').hidden,true);
+ assert.equal(f.$('[data-settings-section=appearance]').hidden,false);assert.equal(f.$('[data-settings-theme=glass]').textContent,'Стекло');
  assert.equal(f.$('.settings-nav-item[data-settings-page=overview]').getAttribute('aria-current'),'page');
  f.click('.settings-nav-item[data-settings-page=appearance]');
  assert.equal(f.$('[data-settings-section=privacy]').hidden,true);
@@ -255,7 +257,7 @@ test('opening settings applies hidden model changes before showing the panel',as
  const dialog=f.$('#settings-dialog'),show=dialog.show.bind(dialog);let shown=0;
  dialog.show=()=>{
   assert.equal(f.$('#settings-layout').value,'12');assert.equal(f.$('#settings-ai-width').value,'670');
-  assert.equal(f.$('#settings-dark').checked,false);assert.equal(f.$('#settings-language').value,'en');
+  assert.equal(f.$('[data-settings-theme=light]').getAttribute('aria-pressed'),'true');assert.equal(f.$('[data-settings-theme=dark]').getAttribute('aria-pressed'),'false');assert.equal(f.$('#settings-language').value,'en');
   assert.equal(f.$('#settings-square-grid').checked,true);assert.equal(f.$('#settings-white-tone').value,'90');
   assert.equal(f.$('[data-setting=blockAds]').checked,true);assert.equal(f.$('[data-setting=blockAds]').disabled,true);assert.equal(f.$('[data-setting=showFavicons]').checked,false);
   shown++;show();
@@ -300,4 +302,194 @@ test('tone controls translate preset and range announcements without changing cu
  for(const group of f.document.querySelectorAll('[data-tone-kind=white]'))assert.equal(group.querySelector('[data-tone-preset=paper]').textContent,'Paper');
  assert.equal(input.value,'-70');assert.equal(f.$('#settings-white-tone').value,'80');assert.equal(f.toneCalls.length,0,'localization does not write appearance or notify pages');
  f.model.locale='ru';f.ui.sync();quick.sync();assert.equal(input.getAttribute('aria-valuetext'),'Холоднее 70');assert.equal(f.document.activeElement,input);
+});
+
+function avatarFixture({photo=false,skipped=false,fail=false,held,settingsReady,show}={}){
+ const catalogue=JSON.parse(fs.readFileSync(path.join(__dirname,'../shared/mouse-avatars/manifest.json'),'utf8'));
+ const original='data:image/png;base64,aGVsbG8=';let state={name:'Mouse Test',avatar:photo?original:null,avatarPresetId:null,avatarChoicePending:!photo&&!skipped,mouseId:7,verified:true},unlocked=false;const actions=[];
+ const f=fixture({withAvatarPicker:true,settingsReady,show,profile:async(action,args={})=>{
+  actions.push({action,args:JSON.parse(JSON.stringify(args))});
+  if(action==='state')return {...state};
+  if(action==='avatar-catalog')return {...catalogue,available:true,unlockedPresetIds:catalogue.items.filter(item=>item.rarity==='common'||unlocked).map(item=>item.presetId),achievements:[{id:'two-devices',unlocked,progress:unlocked?2:1,target:2}]};
+  if(action==='skip-avatar'){state.avatarChoicePending=false;return {...state};}
+  if(action==='select-avatar'){if(held)await held.promise;if(fail)throw Error('server refused');state={...state,avatar:original,avatarPresetId:args.presetId,avatarChoicePending:false};return {...state};}
+  if(action==='choose-avatar'){state={...state,avatar:original,avatarPresetId:null,avatarChoicePending:false};return {...state};}
+  throw Error('Unexpected owned fixture action '+action);
+ }});
+ f.model.ready=true;return {...f,actions,state:()=>({...state}),unlock:()=>unlocked=true};
+}
+// Real renderer prompt/picker plus the real native navigation guard. The window
+// compositor and DOM are controlled fixtures; installed User32 input remains a
+// separate required gate.
+function loadingAvatarFixture(){
+ const {EventEmitter}=require('node:events'),win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),writes=[];
+ const shell={setBackgroundColor:value=>writes.push(value)},page={id:'retained-page'},root={children:[shell,page],addChildView(view,index){this.children=this.children.filter(item=>item!==view);this.children.splice(index??this.children.length,0,view);}};
+ Object.assign(win,{webContents:wc,mouseShellView:shell,contentView:root,isDestroyed:()=>false,getContentSize:()=>[1280,900],setBackgroundColor:value=>writes.push(value)});
+ require('./mouse-settings-overlay.cjs').install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc)throw Error('Untrusted frame');}});
+ const open={open:true,anchor:{x:20,y:20}},invoke=(channel,...args)=>handlers.get(channel)(wc,...args);
+ wc.emit('did-start-navigation',{},'file://shell',false,true);
+ const f=avatarFixture({settingsReady:()=>invoke('mouse:settings-ready'),show:async dialog=>{invoke('mouse:settings-overlay',open);dialog.showModal();}});
+ return{...f,win,wc,handlers,writes,root,shell,page,forceOpen:()=>invoke('mouse:settings-overlay',open)};
+}
+test('automatic avatar offer waits for native did-finish-load and keeps the normal open guard',async()=>{
+ const f=loadingAvatarFixture(),before=f.state(),first=f.ui.promptAvatar(),duplicate=f.ui.promptAvatar();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(f.ui.avatarPicker.isOpen(),false);assert.deepEqual(f.actions,[]);assert.deepEqual(f.writes,[]);assert.deepEqual(f.root.children,[f.shell,f.page]);
+ assert.throws(f.forceOpen,/Settings document is navigating/);
+ f.wc.emit('did-start-navigation',{},'file://shell#hash',true,true);f.wc.emit('did-start-navigation',{},'https://owned.invalid',false,false);
+ await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(f.actions,[]);
+ f.wc.emit('did-finish-load');assert.equal(await first,true);assert.equal(await duplicate,false);
+ assert.equal(f.ui.avatarPicker.isOpen(),true);assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);assert.deepEqual(f.state(),before,'Readiness and opening cannot choose or skip an avatar');
+ assert.equal(f.actions.filter(call=>call.action==='avatar-catalog').length,1);assert.deepEqual(f.root.children,[f.page,f.shell]);assert.equal(await f.ui.promptAvatar(),false);
+ f.win.emit('closed');assert.equal(f.handlers.size,0);
+});
+test('a cancelled document readiness wait cannot open or consume the pending avatar offer',async()=>{
+ for(const reason of ['navigation','crash','load-failure','close','private']){
+  const f=loadingAvatarFixture(),before=f.state(),opening=f.ui.promptAvatar();await new Promise(resolve=>setImmediate(resolve));
+  if(reason==='navigation')f.wc.emit('did-start-navigation',{},'file://next-shell',false,true);
+  else if(reason==='crash')f.wc.emit('render-process-gone');
+  else if(reason==='load-failure')f.wc.emit('did-fail-load',{},-2,'Failed','file://shell',true);
+  else if(reason==='close')f.win.emit('closed');
+  else{f.model.privateMode=true;f.ui.sync();f.wc.emit('did-finish-load');}
+  assert.equal(await opening,false,reason);f.wc.emit('did-finish-load');await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.ui.avatarPicker.isOpen(),false,reason);assert.deepEqual(f.actions,[],reason);assert.deepEqual(f.state(),before,reason);assert.deepEqual(f.writes,[],reason);
+  if(reason==='navigation'){assert.equal(await f.ui.promptAvatar(),true,'A cancelled wait did not consume the one-shot offer');assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);}
+  if(reason!=='close')f.win.emit('closed');assert.equal(f.handlers.size,0);
+ }
+});
+test('first-run avatar choice shows all thirty characters, submits only the chosen ID, and does not repeat',async()=>{
+ const f=avatarFixture();assert.equal(await f.ui.promptAvatar(),true);assert.equal(f.ui.avatarPicker.isOpen(),true);
+ assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);
+ assert.equal(f.$('#mouse-avatar-title').textContent,'Выбери своего Мауса.');assert.equal(f.$('#mouse-avatar-description').textContent,'Он будет жить в твоем Доме');
+ f.$('[data-preset-id="mouse-m02-tobi"]').onclick();assert.equal(f.$('[data-preset-id="mouse-m02-tobi"]').getAttribute('aria-selected'),'true');
+ await f.$('[data-avatar-action="choose"]').onclick();assert.equal(f.ui.avatarPicker.isOpen(),false);assert.equal(f.state().avatarPresetId,'mouse-m02-tobi');
+ assert.deepEqual(f.actions.filter(call=>call.action==='select-avatar'),[{action:'select-avatar',args:{presetId:'mouse-m02-tobi'}}]);assert.equal(await f.ui.promptAvatar(),false);
+});
+test('rare avatars show the real requirement, cannot submit while locked, and refresh unlocks the selection',async()=>{
+ const f=avatarFixture();await f.ui.promptAvatar();f.$('[data-preset-id="mouse-m10-lev"]').onclick();
+ assert.equal(f.$('[data-avatar-action="choose"]').disabled,true);assert.match(f.$('#mouse-avatar-detail').textContent,/двух устройствах/);assert.equal(f.$('#mouse-avatar-progress').textContent,'Устройств: 1 / 2');
+ await f.$('[data-avatar-action="choose"]').onclick();assert.equal(f.actions.some(call=>call.action==='select-avatar'),false);
+ f.$('[data-avatar-filter="rare"]').onclick();assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,2);
+ f.unlock();await f.$('[data-avatar-action="refresh"]').onclick();assert.equal(f.$('[data-avatar-action="choose"]').disabled,false);assert.equal(f.$('#mouse-avatar-rarity').textContent,'Редкий · открыт');
+ await f.$('[data-avatar-action="choose"]').onclick();assert.equal(f.state().avatarPresetId,'mouse-m10-lev');
+});
+test('first-run skip persists once; existing custom photos and prior skips never auto-open the picker',async()=>{
+ const f=avatarFixture();await f.ui.promptAvatar();await f.$('[data-avatar-action="cancel"]').onclick();assert.equal(f.state().avatarChoicePending,false);assert.equal(f.state().avatar,null);assert.equal(f.actions.filter(call=>call.action==='skip-avatar').length,1);
+ for(const options of [{photo:true},{skipped:true}]){const old=avatarFixture(options);assert.equal(await old.ui.promptAvatar(),false);assert.equal(old.ui.avatarPicker.isOpen(),false);assert.equal(old.actions.some(call=>call.action==='avatar-catalog'),false);}
+});
+test('selection rejection leaves the dialog open and the previous avatar unchanged',async()=>{
+ const f=avatarFixture({fail:true});await f.ui.promptAvatar();await f.$('[data-avatar-action="choose"]').onclick();
+ assert.equal(f.ui.avatarPicker.isOpen(),true);assert.equal(f.state().avatar,null);assert.match(f.$('#mouse-avatar-notice').textContent,/Прежний аватар/);assert.equal(f.$('#mouse-avatar-notice').dataset.error,'true');assert.equal(f.$('[data-avatar-action="choose"]').disabled,false);
+});
+test('avatar keyboard navigation preserves one selected option and private mode discards a late reply',async()=>{
+ const held=deferred(),f=avatarFixture({held});await f.ui.promptAvatar();const first=f.$('[data-preset-id="mouse-m01-erik"]');let prevented=false;
+ for(const handler of f.$('#mouse-avatar-picker').events.get('keydown'))handler({key:'ArrowRight',target:first,preventDefault(){prevented=true;},stopPropagation(){}});
+ assert.equal(prevented,true);assert.equal(f.document.activeElement.dataset.presetId,'mouse-m02-tobi');assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[aria-selected="true"]').length,1);
+ const saving=f.$('[data-avatar-action="choose"]').onclick();f.model.privateMode=true;f.ui.sync();assert.equal(f.ui.avatarPicker.isOpen(),false);held.resolve();await saving;
+ assert.equal(f.ui.avatarPicker.isOpen(),false);assert.equal(f.$('#settings-profile-photo').getAttribute('src'),null);assert.equal(f.$('#settings-profile-name').textContent,'Инкогнито');
+});
+
+test('Windows shell keeps the Mouse title across locales and preserves functional Home and custom names',()=>{
+ const document=dom(),initialTitle=fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8').match(/<title>([^<]*)<\/title>/)?.[1];
+ assert.equal(initialTitle,'Mouse');document.title=initialTitle;
+ const home=document.createElement('h2'),custom=document.createElement('span');home.textContent='О браузере';custom.className='pane-title';custom.textContent='Mouse Browser — мой Дом';document.body.append(home,custom);
+ const context=vm.createContext({document,MouseNative:{platform:'win32'},NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask});vm.runInContext(locale,context);
+ for(const [value,label]of [['ru','О Доме'],['en','About Home'],['ru','О Доме']]){
+  context.MouseLocale.apply(value);assert.equal(document.title,'Mouse');assert.equal(document.documentElement.lang,value);assert.equal(home.textContent,label);assert.equal(custom.textContent,'Mouse Browser — мой Дом');
+ }
+});
+
+// Current Windows633 uses the shipped settings markup, handlers and browser
+// controllers below. The click callback is a unit harness, not native proof.
+function windows633ThemeFixture({theme='light',glass={top:false,bottom:false},clock=Date}={}){
+ const document=dom(),originalQuery=document.querySelector.bind(document),brand=document.createElement('span'),icon=document.createElement('img'),favicon=document.createElement('link');brand.className='brand';brand.append(icon);favicon.setAttribute('rel','icon');document.body.append(brand,favicon);
+ document.querySelector=selector=>selector==='.brand img'?icon:selector.startsWith('#settings-dialog ')?originalQuery('#settings-dialog').querySelector(selector.slice(17)):originalQuery(selector);
+ const model={theme,locale:'ru',appearance:MouseAppearance.normalize({glass}),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{}},errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};
+ const N={version:'6.0.64',platform:'win32',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),settings:async()=>({}),appearance:async()=>{},onZoom(){},onUpdate(){},onSettings(){},onLibrary(){}};
+ document.documentElement.dataset.theme=theme;document.documentElement.dataset.platform='win32';
+ const context={document,MouseAppearance:{...MouseAppearance,apply:(value,target=document.documentElement)=>MouseAppearance.apply(value,target),update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,getComputedStyle:()=>({gridTemplateColumns:'90px 90px 90px 90px 90px'}),m:model,N,MouseNative:N,settingsUI:null,roomTabsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},save(){},setStatus:value=>errors.push(value)};
+ vm.createContext(context);for(const file of ['mouse/temperature.js','mouse/chrome-surface-settings.js','mouse/account-ui.js','mouse/settings-panel.js','mouse/i18n.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context);
+ const browser=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8');for(const name of ['setAppearance','setTheme'])vm.runInContext(browser.split('\n').find(line=>line.startsWith(' function '+name+'(')),context);
+ const ui=context.createMouseSettings({N,model,show:async dialog=>dialog.show(),action(){},setTheme:theme=>context.setTheme(theme),setLocale(){},setAppearance:changes=>context.setAppearance(changes),changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:value=>errors.push(value)});context.settingsUI=ui;context.MouseTest={model,settingsUI:ui};
+ const file=path.join(__dirname,'mouse-664-windows-retained-633-smoke.cjs'),source=fs.readFileSync(file,'utf8'),module={exports:{}},processMock={platform:'win32',pid:63364};
+ Function('require','module','exports','process','Date',source)(id=>id==='electron'||id.startsWith('./')?{}:require(id),module,module.exports,processMock,clock);const helpers=module.exports.fixtures,inputs=[],rows=[];
+ const read=async expression=>JSON.parse(JSON.stringify(vm.runInContext(expression,context)));
+ const click=async selector=>{const button=document.querySelector(selector);assert.ok(button,'Actual installed control is absent: '+selector);assert.equal(button.disabled,false);await button.onclick();const row={selector,pid:processMock.pid,source:'User32',navigates:false,point:{x:30,y:40},at:clock.now(),events:[{type:'click',trusted:true,matches:true,selector}]};inputs.push(row);return row;};
+ const until=async(check,label,ms=10000)=>{assert.ok(ms>0&&ms<=10000);assert.equal(await check(),true,label);};
+ return{document,model,ui,helpers,source,context,inputs,rows,errors,processMock,read,click,until,options:{app:{getVersion:()=>N.version},read,click,until,remainingMs:()=>240000,record:row=>rows.push(row)}};
+}
+
+test('Windows633 actual current driver uses explicit settings buttons and restores the base theme',async()=>{
+ for(const [theme,glass]of [['light',{top:false,bottom:false}],['dark',{top:false,bottom:false}],['light',{top:true,bottom:true}],['dark',{top:true,bottom:false}]]){
+  const f=windows633ThemeFixture({theme,glass});await f.ui.open();const initial={theme};
+  const source=process.env.MOUSE_633_NATIVE_TEST_SOURCE?fs.readFileSync(process.env.MOUSE_633_NATIVE_TEST_SOURCE,'utf8'):f.source,start=source.indexOf("   await selectCategory('appearance');const themeBefore=initial.theme;"),end=source.indexOf('\n   const searchInput=',start);assert.ok(start>=0&&end>start);
+  const facts={},captures=[],scope={process:f.processMock,app:f.options.app,initial,facts,selectSettingsTheme:f.helpers.selectSettingsTheme,remaining:f.options.remainingMs,click:f.click,fixture:{js:f.read,until:f.until},selectCategory:async page=>f.ui.selectPage(page),screenCapture:async(name,kind)=>{const state=await f.read('('+f.helpers.settingsThemeReadback.toString()+')()');f.helpers.checkedSettingsTheme(state);captures.push({name,kind,state});}};
+  await Function(...Object.keys(scope),'return (async()=>{'+source.slice(start,end)+'})()')(...Object.values(scope));
+  assert.equal(facts.settingsThemeSelections.length,3);assert.deepEqual(facts.settingsThemeSelections.map(row=>row.requested),['light','dark',theme]);assert.ok(facts.settingsThemeSelections.every(row=>row.ok&&row.budgetMs===10000));
+  assert.deepEqual(captures.map(row=>[row.name,row.state.choice]),[['mouse-633-settings-light.png','light'],['mouse-633-settings-dark.png','dark']]);assert.equal(f.model.theme,theme);assert.deepEqual(MouseAppearance.glassSettings(f.model.appearance),{top:false,bottom:false});
+  assert.ok(f.inputs.every(row=>/^#settings-dialog \[data-settings-theme="(?:light|dark)"\]$/.test(row.selector)));assert.equal(f.document.querySelector('#settings-dark'),null);assert.equal(f.errors.length,0);
+ }
+});
+
+test('Windows633 native selection refuses mismatched controls, foreign input and original deadline overrun',async()=>{
+ for(const mutation of ['pressed','pid','trusted','deadline']){
+  let now=1000;const f=windows633ThemeFixture({clock:{now:()=>now}});await f.ui.open();f.ui.selectPage('appearance');const options={...f.options};
+  if(mutation==='pressed')options.read=async expression=>{const value=await f.read(expression);value.controls[0].pressed='false';return value;};
+  else options.click=async selector=>{const value=await f.click(selector);if(mutation==='pid')value.pid++;if(mutation==='trusted')value.events[0].trusted=false;if(mutation==='deadline')now+=10001;return value;};
+  await assert.rejects(f.helpers.selectSettingsTheme('dark',options));assert.equal(f.rows.length,1);assert.equal(f.rows[0].ok,false);assert.ok(f.rows[0].error);
+ }
+});
+
+test('Windows633 and640 exact overview contract follows the actual panel open and filter behavior',async()=>{
+ const f=windows633ThemeFixture();await f.ui.open();const visible=()=>f.document.querySelector('#settings-dialog').querySelectorAll('[data-settings-section]').filter(section=>!section.hidden).map(section=>section.dataset.settingsSection);
+ assert.deepEqual(visible(),['privacy','overview-links','appearance']);assert.deepEqual(f.helpers.overviewSections('win32','6.0.64'),visible());
+ f.ui.selectPage('appearance');assert.ok(!visible().includes('privacy')&&visible().includes('appearance'));f.ui.selectPage('overview');assert.deepEqual(visible(),['privacy','overview-links','appearance']);
+ for(const [platform,version]of [['darwin','6.0.64'],['win32','6.0.56'],['win32','6.0.64-beta'],[undefined,undefined]])assert.deepEqual(f.helpers.overviewSections(platform,version),['privacy','overview-links']);
+ const {assertOverview,PAGES}=require('./mouse-664-windows-retained-640-settings-smoke.cjs').fixtures;
+ const value={renderer:{platform:f.context.MouseNative.platform,version:f.context.MouseNative.version},theme:'light',open:true,selectedPage:'overview',query:'',sections:f.document.querySelector('#settings-dialog').querySelectorAll('[data-settings-section]').map(section=>({id:section.dataset.settingsSection,hidden:section.hidden})),main:{x:0,y:0,width:400,height:400,clientWidth:400,scrollWidth:400,scrollTop:0},navigation:PAGES.map((id,i)=>({id,label:id,icon:{tone:String(i),viewBox:'0 0 24 24',paths:1,background:'linear-gradient(unit)'}})),surface:{backdropFilter:'none',backgroundColor:'rgba(255,255,255,.9)'},toolbar:{backgroundColor:'rgb(216,216,216)'},overlay:{open:true,backdropFilter:'none',backgroundColor:'rgba(255, 255, 255, 0.5)'},adblock:{tag:f.document.querySelector('[data-setting="blockAds"]').tagName,type:f.document.querySelector('[data-setting="blockAds"]').getAttribute('type'),role:f.document.querySelector('[data-setting="blockAds"]').getAttribute('role'),visible:true,receivesPoint:true,bounds:{x:10,y:10,width:42,height:24},state:'off',fontSize:12}};
+ assertOverview(value,true,'win32','6.0.64');assert.throws(()=>assertOverview(value,true,'darwin','6.0.64'));
+ const hidden=structuredClone(value);hidden.sections.find(row=>row.id==='appearance').hidden=true;assert.throws(()=>assertOverview(hidden,true,'win32','6.0.64'));
+ await assert.rejects(f.click('#settings-dark'),/actual installed control is absent/i);assert.equal(f.inputs.length,0);
+});
+
+// The actual settings constructor supplies the input and all navigation. This
+// unit host models rectangles from the shipped switch rule; native pixels and
+// User32 events remain the installed application's separate acceptance gate.
+function windows640SwitchFixture(theme='light'){
+ const f=windows633ThemeFixture({theme}),helpers=require('./mouse-664-windows-retained-640-settings-smoke.cjs').fixtures,scope={platform:'win32',version:'6.0.64'};
+ const css=fs.readFileSync(path.join(__dirname,'mouse/settings-glass.css'),'utf8'),selector=':root:is([data-platform=darwin],[data-platform=win32]) input[role=switch] {',start=css.indexOf(selector);
+ assert.ok(start>=0);assert.match(fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8'),/href="settings-glass\.css"/);
+ const block=css.slice(start+selector.length,css.indexOf('}',start)),declarations=Object.fromEntries(block.split(';').filter(row=>row.trim()).map(row=>{const colon=row.indexOf(':');return[row.slice(0,colon).trim(),row.slice(colon+1).trim()];}));
+ const pixels=name=>{assert.match(declarations[name],/^\d+px$/);return Number(declarations[name].slice(0,-2));},size={width:pixels('--mouse-switch-width'),height:pixels('--mouse-switch-height')};
+ assert.deepEqual(size,{width:42,height:24});assert.equal(declarations['box-sizing'],'border-box !important');
+ for(const name of ['width','min-width','max-width'])assert.equal(declarations[name],'var(--mouse-switch-width) !important');
+ for(const name of ['height','min-height','max-height'])assert.equal(declarations[name],'var(--mouse-switch-height) !important');
+ assert.equal(declarations.flex,'0 0 var(--mouse-switch-width) !important');
+ const panel=f.document.querySelector('#settings-dialog'),main=panel.querySelector('.settings-main'),sidebar=panel.querySelector('.settings-sidebar'),input=panel.querySelector('[data-setting="blockAds"]'),toolbar=f.document.createElement('header'),rect=(x,y,width,height)=>({x,y,width,height,top:y,left:x,right:x+width,bottom:y+height}),hidden=node=>{for(let e=node;e;e=e.parentElement)if(e.hidden)return true;return false;};
+ toolbar.className='toolbar';f.document.body.append(toolbar);const geometry=new Map([[panel,rect(0,0,600,700)],[main,rect(180,50,400,600)],[sidebar,rect(0,50,170,600)]]);let blocked=false;
+ for(const node of f.document.querySelectorAll('*'))node.getBoundingClientRect=()=>hidden(node)?rect(0,0,0,0):node===input?rect(520,100,size.width,size.height):geometry.get(node)||rect(10,10,30,30);
+ Object.defineProperty(input,'type',{get:()=>input.getAttribute('type')});main.clientWidth=400;main.scrollWidth=400;main.scrollTop=0;
+ f.document.body.classList.toggle('settings-overlay-open',true);f.document.elementFromPoint=()=>blocked?f.document.body:input;
+ f.context.getComputedStyle=(node,pseudo)=>({visibility:hidden(node)?'hidden':'visible',fontSize:'12px',backgroundColor:node===f.document.body&&pseudo==='::after'?(theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)'):node===panel?(theme==='light'?'rgba(255, 255, 255, 0.9)':'rgba(20, 30, 40, 0.9)'):'rgb(216, 216, 216)',backgroundImage:'linear-gradient(white, black)',backdropFilter:'none'});
+ return{...f,helpers,scope,input,size,block:value=>blocked=value,readOverview:()=>f.read('('+helpers.readback.toString()+')('+JSON.stringify(scope)+')')};
+}
+
+test('Windows640 reads the actual labelled switch and shipped 42 by 24 rule in both themes',async()=>{
+ for(const theme of ['light','dark']){
+  const f=windows640SwitchFixture(theme);await f.ui.open();const value=await f.readOverview();
+  assert.deepEqual(value.renderer,f.scope);assert.deepEqual([value.adblock.tag,value.adblock.type,value.adblock.role],['INPUT','checkbox','switch']);assert.deepEqual([value.adblock.bounds.width,value.adblock.bounds.height],[42,24]);
+  assert.equal(f.input.closest('label').classList.contains('settings-switch-feature'),true);assert.equal(value.adblock.checked,false);assert.equal(value.adblock.disabled,false);
+  f.helpers.assertOverview(value,true,'win32','6.0.64');assert.deepEqual(f.errors,[]);
+ }
+});
+
+test('Windows640 refuses the retired width, hidden or blocked switches and foreign renderer identity',async()=>{
+ const f=windows640SwitchFixture();await f.ui.open();const valid=await f.readOverview(),check=value=>f.helpers.assertOverview(value,true,'win32','6.0.64');
+ for(const [width,height]of [[40,24],[44,24],[42,22],[42,26]]){Object.assign(f.size,{width,height});const value=await f.readOverview();assert.throws(()=>check(value),/42 by 24/);}Object.assign(f.size,{width:42,height:24});
+ f.input.hidden=true;const hidden=await f.readOverview();assert.equal(hidden.adblock.visible,false);assert.throws(()=>check(hidden));f.input.hidden=false;
+ f.block(true);const blocked=await f.readOverview();assert.equal(blocked.adblock.receivesPoint,false);assert.throws(()=>check(blocked));f.block(false);
+ for(const mutate of [v=>delete v.renderer,v=>v.renderer.platform='darwin',v=>v.renderer.version='6.0.63',v=>v.adblock.tag='SPAN',v=>v.adblock.type='text',v=>v.adblock.role='checkbox',v=>v.main.scrollTop=1,v=>v.adblock.bounds.x=v.main.x-1]){const value=structuredClone(valid);mutate(value);assert.throws(()=>check(value));}
+ for(const renderer of [{platform:'darwin',version:'6.0.64'},{platform:'win32',version:'6.0.63'},{platform:'win32',version:undefined}]){Object.assign(f.context.MouseNative,renderer);await assert.rejects(f.readOverview(),/renderer owner mismatch/);}Object.assign(f.context.MouseNative,f.scope);check(await f.readOverview());
+ const legacy=structuredClone(valid);delete legacy.renderer;legacy.sections.find(row=>row.id==='appearance').hidden=true;legacy.adblock.bounds.width=44;
+ f.helpers.assertOverview(legacy,true,'darwin','6.0.64');f.helpers.assertOverview(legacy,true,'win32','6.0.56');legacy.adblock.bounds.width=42;assert.throws(()=>f.helpers.assertOverview(legacy,true,'darwin','6.0.64'));
 });

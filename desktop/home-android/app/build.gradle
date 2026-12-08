@@ -1,0 +1,94 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+// Only the owned native updater gate builds this second debug APK. It can
+// never replace the reviewed release artifact or run outside that CI task.
+def updaterFixture = providers.gradleProperty('mouseHomeUpdateFixtureCode').orNull
+if (updaterFixture != null && (System.getenv('CI') != 'true' || updaterFixture != '661' ||
+        gradle.startParameter.taskNames != [':app:assembleDebug'])) {
+    throw new GradleException('Updater fixture requires the isolated CI debug assembly')
+}
+
+android {
+    namespace 'black.mouse.home'
+    // Gecko161's AAR requires Android 17 QPR2, including its minor SDK level.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    buildToolsVersion = '36.0.0'
+    defaultConfig {
+        applicationId 'black.mouse.home'
+        minSdk 26
+        targetSdk 35
+        versionCode(updaterFixture == null ? 660 : 661)
+        versionName(updaterFixture == null ? '6.0.60' : '6.0.61')
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        // Advertise only architectures that include the pinned Gecko engine.
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            debuggable false
+            minifyEnabled false
+            // The independent release publisher signs the verified artifact.
+            signingConfig null
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.java.srcDir '../../tv-link/src/main/java'
+        main.assets.srcDir layout.buildDirectory.dir('generated/mouseAvatarAssets').get().asFile
+    }
+    // Built-in Kotlin inherits Java's targetCompatibility; no kotlin-android plugin.
+    buildFeatures { compose true; buildConfig true }
+    packaging {
+        // Keep every Gecko ABI in the same APK; Android extracts compressed JNI at install.
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/versions/9/OSGI-INF/MANIFEST.MF'] }
+    }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+// The server, desktop and phone consume identical catalog PNG bytes and hashes.
+def prepareMouseAvatarAssets = tasks.register('prepareMouseAvatarAssets', Sync) {
+    from('../../../shared/mouse-avatars') { into 'mouse-avatars' }
+    into layout.buildDirectory.dir('generated/mouseAvatarAssets')
+}
+tasks.named('preBuild').configure { dependsOn prepareMouseAvatarAssets }
+
+dependencies {
+    // September stable UI 1.12.1 targets API 37.0; November UI 1.13 needs 37.1.
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.fragment:fragment-ktx:1.8.6'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.1'
+    implementation 'org.bouncycastle:bcprov-jdk15to18:1.87'
+    implementation 'com.google.zxing:core:3.5.3'
+    // Pinned from Mozilla's stable metadata on 2026-12-01. Never resolve '+' at build time.
+    implementation 'org.mozilla.geckoview:geckoview:161.0.20261118180411'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250107'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+    androidTestImplementation platform('androidx.compose:compose-bom:2026.09.00')
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}
+

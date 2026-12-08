@@ -54,7 +54,9 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
  }
  const icons=new Map(),iconQueue=[];let running=0;
  function queueIcon(item,box){
-  const initial=(new URL(item.url).hostname.replace(/^www\./,'')[0]||'').toUpperCase();box.textContent=initial;
+  const host=new URL(item.url).hostname.replace(/^www\./,'');
+  const initial=(host[0]||'').toUpperCase();box.textContent=initial;
+  if(['darwin','win32'].includes(N.platform)&&host==='mouse.black')box.dataset.mouseSite='true';
   const apply=src=>{if(!src||!box.isConnected)return;const image=make('img');image.alt='';globalThis.MouseIcons.watch(image);image.src=src;box.replaceChildren(image);};
   if(icons.has(item.url)){icons.get(item.url).then(apply);return;}
   let resolve;const promise=new Promise(r=>resolve=r);if(icons.size>600)icons.delete(icons.keys().next().value);icons.set(item.url,promise);promise.then(apply);

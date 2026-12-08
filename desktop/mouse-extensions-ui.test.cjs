@@ -21,7 +21,7 @@ test('build and IPC isolate the manager to the persistent page session and trust
  assert.match(preload,/extensions:\(action,args\)=>ipcRenderer\.invoke\('mouse:extensions',action,args\)/);
  assert.match(build,/'mouse-extensions\.cjs'/);
 });
-function storeManagerFixture(){
+function storeManagerFixture({platform='linux'}={}){
  const vm=require('node:vm');
  class Element{
   constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.textContent='';this.className='';this.isConnected=true;this.listeners={};this.open=false;}
@@ -29,7 +29,8 @@ function storeManagerFixture(){
   setAttribute(name,value){this.attributes[name]=value}addEventListener(event,fn){this.listeners[event]=fn}focus(){}cloneNode(){return new Element(this.tagName)}
   close(){this.open=false;this.listeners.close?.()}
   querySelector(selector){return this.querySelectorAll(selector)[0]||null}
-  querySelectorAll(selector){return this.children.flatMap(child=>[...(selector==='svg'?child.tagName==='SVG':child.className.split(' ').includes(selector.slice(1)))?[child]:[],...child.querySelectorAll(selector)])}
+  getBoundingClientRect(){return{x:40,y:50,width:100,height:30}}
+  querySelectorAll(selector){return this.children.flatMap(child=>[...(/^[a-z]+$/.test(selector)?child.tagName===selector.toUpperCase():child.className.split(' ').includes(selector.slice(1)))?[child]:[],...child.querySelectorAll(selector)])}
  }
  const nodes=new Map(['tray','button','pins','dialog','list','install','status','title','note'].map(id=>['mouse-extensions-'+id,new Element()]));
  nodes.get('mouse-extensions-button').append(new Element('svg'));
@@ -39,7 +40,7 @@ function storeManagerFixture(){
   result:{result:'user_cancelled',extensions:[]},flush:()=>new Promise(resolve=>setImmediate(resolve)),observe:()=>observer()};
  const context=vm.createContext({document,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
  vm.runInContext(read('mouse/extensions.js'),context);
- context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{extensions:async(action,args)=>{
+ context.createMouseExtensionsUI({currentTab:()=>f.tabId,showDialog:async modal=>{modal.open=true},N:{platform,extensions:async(action,args)=>{
   calls.push({action,args});if(action==='store-page')return typeof f.page==='function'?f.page(args):f.page;
   if(action==='install-store-page')return typeof f.result==='function'?f.result(args):f.result;
   return f.entries;
@@ -48,6 +49,30 @@ function storeManagerFixture(){
  f.open=async()=>{nodes.get('mouse-extensions-button').onclick();await f.flush()};
  return f;
 }
+for(const platform of ['darwin','win32']) test('Desktop installed cards retain a named icon and a separate action row; pinned icons use the same safe resource'+' · '+platform,async()=>{
+ const f=storeManagerFixture({platform}),icon='data:image/png;base64,'+'A'.repeat(50000);
+ f.entries.push({id:'a'.repeat(32),name:'Long extension name with visible identity',version:'12.3',source:'chrome-web-store',enabled:true,pinned:true,browserAction:true,optionsPage:true,icon});
+ await f.flush();await f.open();
+ const row=f.nodes.get('mouse-extensions-list').children[0],heading=row.querySelector('.mouse-extension-heading'),actions=row.querySelector('.mouse-extension-actions');
+ assert.ok(heading);assert.notEqual(heading,actions);assert.equal(heading.querySelector('strong').textContent,f.entries[0].name);
+ assert.equal(heading.querySelector('img').src,icon);assert.match(heading.querySelector('.mouse-extension-detail').textContent,/12\.3 · Chrome Web Store · Включено/);
+ const pin=f.nodes.get('mouse-extensions-pins').children[0];assert.equal(pin.querySelector('img').src,icon);assert.equal(pin.attributes['aria-label'],f.entries[0].name);
+ const options=actions.children.find(b=>b.dataset.action==='options');assert.ok(options);options.onclick();await f.flush();
+ const call=f.calls.find(c=>c.action==='open-page');assert.equal(call.args.id,f.entries[0].id);assert.equal(call.args.kind,'options');
+});
+for(const platform of ['darwin','win32']) test('Desktop icons fail to an explicit puzzle when a verified resource cannot decode, while remote image URLs never load'+' · '+platform,async()=>{
+ const f=storeManagerFixture({platform});f.entries.push({id:'a'.repeat(32),name:'Owned image fallback',enabled:true,pinned:true,icon:'https://untrusted.example/icon.png'});
+ await f.flush();await f.open();
+ let icon=f.nodes.get('mouse-extensions-list').children[0].querySelector('.mouse-extension-icon');assert.equal(icon.querySelector('img'),null);assert.equal(icon.dataset.fallback,'true');assert.ok(icon.querySelector('svg'));
+ f.nodes.get('mouse-extensions-dialog').close();f.entries[0].icon='data:image/png;base64,AAAA';await f.open();
+ icon=f.nodes.get('mouse-extensions-list').children[0].querySelector('.mouse-extension-icon');assert.ok(icon.querySelector('img'));icon.querySelector('img').onerror();assert.equal(icon.querySelector('img'),null);assert.equal(icon.dataset.fallback,'true');
+});
+for(const platform of ['darwin','win32']) test('Desktop disabled and failed extensions keep identity but cannot open or expose settings'+' · '+platform,async()=>{
+ const f=storeManagerFixture({platform});f.entries.push({id:'a'.repeat(32),name:'Owned disabled extension',version:'1',enabled:false,pinned:true,browserAction:true,optionsPage:true,source:'chrome-web-store'});
+ await f.flush();await f.open();const row=f.nodes.get('mouse-extensions-list').children[0],actions=row.querySelector('.mouse-extension-actions').children;
+ assert.equal(f.nodes.get('mouse-extensions-pins').children.length,0);assert.equal(row.querySelector('.mouse-extension-name').textContent,f.entries[0].name);
+ assert.equal(actions.some(b=>['options','activate'].includes(b.dataset.action)),false);assert.equal(actions.find(b=>b.dataset.action==='set-pinned').disabled,true);
+});
 test('the browser install control appears only for a verified current store page and reports the real result',async()=>{
  const f=storeManagerFixture();await f.flush();assert.equal(f.install.hidden,true);
  f.page=null;await f.open();assert.equal(f.install.hidden,true);
@@ -116,17 +141,20 @@ test('restoration errors remain distinct from disabled extensions and explain re
 });
 test('trusted managed extension guest reuses a pane tab and cannot persist, navigate or grant permissions',async()=>{
  const {EventEmitter}=require('node:events'),vm=require('node:vm');
+ const {retainExtensionPage}=require('./mouse-664-extensions-smoke.cjs').fixtures;
  const ext='a'.repeat(32),url='chrome-extension://'+ext+'/ui/page.html',persisted=[];
  const session={extensions:{getExtension:id=>id===ext?{id}:undefined},setPermissionCheckHandler(){},
   setPermissionRequestHandler(handler){this.permission=handler},on(){}};
+ let nextContentsId=1;
  class Guest extends EventEmitter{
-  constructor(){super();this.navigationHistory={canGoBack:()=>false,canGoForward:()=>false};this.url='';}
+  constructor(){super();this.id=nextContentsId++;this.navigationHistory={canGoBack:()=>false,canGoForward:()=>false};this.url='';}
   async loadURL(url){this.url=url}
   getURL(){return this.url} isDestroyed(){return !!this.closed} close(){this.closed=true}
   setWindowOpenHandler(handler){this.popup=handler}
  }
  class View{
-  constructor(options){this.options=options;this.webContents=new Guest();}
+  constructor(options){this.options=options;this.contents=new Guest();}
+  get webContents(){return this.contents.isDestroyed()?undefined:this.contents;}
   setBounds(){}setVisible(){}
  }
  const win=new EventEmitter();
@@ -141,7 +169,8 @@ test('trusted managed extension guest reuses a pane tab and cannot persist, navi
  assert.throws(()=>address(url),/HTTP/);
  assert.throws(()=>b.openManagedExtension({url:'https://example.com/ui/page.html',extensionId:ext}),/адрес/);
  const result=b.openManagedExtension({url,extensionId:ext});
- const tab=b.tabs.get(result.id),wc=tab.view.webContents;
+ const tab=b.tabs.get(result.id),wc=tab.view.webContents,retained=retainExtensionPage(tab,'owned-room');
+ assert.equal(retained.webContents,wc);assert.equal(retained.webContentsId,wc.id);assert.equal(retained.webContents.isDestroyed(),false);
  assert.equal(b.openManagedExtension({url,extensionId:ext}).id,result.id);
  assert.equal(tab.view.options.webPreferences.session,session);
  assert.equal(tab.view.options.webPreferences.sandbox,true);
@@ -156,6 +185,73 @@ test('trusted managed extension guest reuses a pane tab and cannot persist, navi
  await assert.rejects(b.command('navigate',{id:result.id,url:'https://example.com'}),/изменить нельзя/);
  await b.save();assert.equal(JSON.stringify(persisted).includes('chrome-extension:'),false);
  b.closeManagedExtension(ext);assert.equal(b.tabs.size,0);assert.equal(wc.closed,true);
+ assert.equal(tab.view.webContents,undefined,'The real close path invalidates the view getter in this regression fixture');
+ assert.throws(()=>tab.view.webContents.isDestroyed(),TypeError,'The previous acceptance expression fails after closing');
+ assert.equal(retained.webContents.isDestroyed(),true,'Destruction is observed on the same object retained while alive');
+ assert.equal(retained.webContentsId,wc.id);
+ const second=b.openManagedExtension({url,extensionId:ext}),secondRecord=retainExtensionPage(b.tabs.get(second.id),'owned-room');
+ assert.notEqual(secondRecord.id,retained.id);assert.notEqual(secondRecord.webContentsId,retained.webContentsId);
+ assert.equal(secondRecord.webContents.isDestroyed(),false);b.closeManagedExtension(ext);
+ assert.equal(secondRecord.page.view.webContents,undefined);assert.equal(secondRecord.webContents.isDestroyed(),true);
+ assert.equal(b.tabs.size,0);
  const privateBrowser=new BrowserWorkspace(win,null,{session,privateMode:true});privateBrowser.project='owned';
  assert.throws(()=>privateBrowser.openManagedExtension({url,extensionId:ext}),/недоступно/);
+});
+
+test('a missing extension view getter alone never proves destruction of its retained WebContents',()=>{
+ const {retainExtensionPage}=require('./mouse-664-extensions-smoke.cjs').fixtures;
+ let exposed=true,destroyed=false;
+ const contents={id:17,isDestroyed:()=>destroyed},page={id:'owned-extension',view:{get webContents(){return exposed?contents:undefined;}}};
+ const record=retainExtensionPage(page,'owned-room');exposed=false;
+ assert.equal(page.view.webContents,undefined);assert.equal(record.webContents.isDestroyed(),false);
+ assert.throws(()=>retainExtensionPage(page,'owned-room'),/exposes its live WebContents/);
+ destroyed=true;assert.equal(record.webContents.isDestroyed(),true);
+ exposed=true;assert.throws(()=>retainExtensionPage(page,'owned-room'),assert.AssertionError);
+});
+
+function windowsExtensionCaptureFixture(){
+ const vm=require('node:vm'),source=read('mouse-664-windows-tools-smoke.cjs');
+ const start=source.indexOf(' const capture=async('),end=source.indexOf('\n const chooseTheme=',start);
+ assert.ok(start>=0&&end>start,'Use the actual shared installed-Windows capture wrapper');
+ const bounds={x:20,y:30,width:1100,height:800},png=Buffer.from('owned acquisition fixture bytes'),nativeWindow={hwnd:'42',pid:123};
+ const f={acquisitions:0,writes:[],saves:0,facts:{screenshots:[]},png,nativeWindow};
+ const win={getContentBounds:()=>({...bounds}),webContents:{getZoomFactor:()=>1}},globalCapture={fixture:true};
+ const context=vm.createContext({assert,process:{pid:123},path:require('node:path'),config:{output:'/owned/windows-controls-proof'},win,globalCapture,facts:f.facts,
+  sha:bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex'),save:async()=>{f.saves++;},
+  fs:{async writeFile(file,bytes,options){assert.equal(options.flag,'wx');f.writes.push({file,bytes});}},
+  require(name){assert.equal(name,'./mouse-664-windows-window-capture.cjs');return{async captureOwnClient(owner,service){
+   assert.equal(owner,win);assert.equal(service,globalCapture);f.acquisitions++;if(f.fail)throw f.fail;
+   return{png,width:1100,height:800,source:'owned native acquisition fixture',window:nativeWindow};
+  }};}});
+ f.capture=vm.runInContext('(()=>{'+source.slice(start,end)+'return capture;})()',context);
+ const extensions=read('mouse-664-windows-extensions-smoke.cjs');
+ const card=extensions.match(/output\.captures\.push\((await capture\([^\n]+)\);/),pin=extensions.match(/output\.pinCapture=(await capture\([^\n]+);/);
+ assert.ok(card&&pin,'Exercise both actual extension screenshot call sites');
+ Object.assign(context,{capture:f.capture,id:'00000000-0000-4000-8000-000000000664'});
+ f.run=(kind,theme)=>{context.theme=theme;return vm.runInContext('(async()=>'+(kind==='card'?card[1]:pin[1])+')()',context);};
+ return f;
+}
+
+test('Windows extension card and pin calls use the strict native capture wrapper and its common ledger',async()=>{
+ // This is a caller/wrapper contract fixture. The actual User32, screen-pixel
+ // and image gates remain in the installed suite; this test does not claim them.
+ const f=windowsExtensionCaptureFixture(),names=[];
+ for(const [kind,theme,name]of [['card','dark','mouse-664-extensions-dark.png'],['card','light','mouse-664-extensions-light.png'],['pin',null,'mouse-664-extensions-pinned.png']]){
+  const row=await f.run(kind,theme);names.push(name);
+  assert.equal(row,f.facts.screenshots.at(-1));assert.equal(row.name,name);assert.equal(row.nativeCapture,f.nativeWindow);
+  assert.equal(row.source,'owned native acquisition fixture');assert.equal(row.pid,123);assert.equal(row.hwnd,'42');assert.equal(row.permissionRequested,false);
+  assert.equal(row.size,f.png.length);assert.equal(row.sha256,require('node:crypto').createHash('sha256').update(f.png).digest('hex'));
+  assert.equal(f.writes.at(-1).bytes,f.png);assert.equal(f.writes.at(-1).file,join('/owned/windows-controls-proof',name));
+ }
+ assert.deepEqual(f.facts.screenshots.map(row=>row.name),names);assert.equal(f.acquisitions,3);assert.equal(f.writes.length,3);assert.equal(f.saves,3);
+});
+
+test('Windows extension capture keeps option refusals and propagates native acquisition failure without evidence',async()=>{
+ const f=windowsExtensionCaptureFixture();
+ for(const options of [{meta:{kind:'owned-extension-card',theme:'dark',id:'00000000-0000-4000-8000-000000000664'}},{bounds:{x:0,y:0,width:1,height:1}},{permissionRequested:true}]){
+  await assert.rejects(f.capture('mouse-664-extensions-dark.png',options),assert.AssertionError);
+ }
+ assert.equal(f.acquisitions,0);assert.equal(f.writes.length,0);assert.equal(f.facts.screenshots.length,0);
+ f.fail=Error('Owned native acquisition refused');await assert.rejects(f.run('card','dark'),error=>error===f.fail);
+ assert.equal(f.acquisitions,1);assert.equal(f.writes.length,0);assert.equal(f.facts.screenshots.length,0);assert.equal(f.saves,0);
 });

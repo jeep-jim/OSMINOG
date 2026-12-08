@@ -62,3 +62,7 @@
  #update-dialog[data-details=true] .dialog-content>.hint{font-size:11px;line-height:1.45}
 }
 @media(prefers-reduced-motion:reduce){#update-dialog[data-phase] #update-mouse,#update-dialog #update-ring-meter{animation:none!important;transition:none}#update-dialog #update-mouse{transform:translate(-50%,-50%)!important}#update-dialog .update-orbit-control,#update-dialog .update-segment-surface{transition:none}}
+
+/* Mac header controls use the same annular text segments as the actions below. */
+:root:is([data-platform=darwin],[data-platform=win32]) #update-dialog[data-text-controls=true] :is(#update-details-toggle,#update-minimize,#update-close){position:absolute;display:block;min-width:0;min-height:0;margin:0;padding:0;transform:none;border:0;border-radius:0;background:none;color:var(--burrow-ink);outline:none;box-shadow:none}
+:root:is([data-platform=darwin],[data-platform=win32]) #update-dialog[data-text-controls=true][data-details=true]>.dialog-content{inset:22%;justify-content:safe center;text-align:center}

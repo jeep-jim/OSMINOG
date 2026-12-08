@@ -50,7 +50,7 @@ function settingsRestoreBarrier(expectedBounds,{settingsOpen=true}={}){
   stable=ready?stable+1:0;return{ready:stable>=6,stable};
  };
 }
-function settingsOverlay47(platform,version){return platform==='darwin'&&version==='6.0.47';}
+function settingsOverlay47(platform,version){return(platform==='darwin'&&version==='6.0.47')||(['darwin','win32'].includes(platform)&&version==='6.0.56');}
 function assertSettingsOverlayUnchanged(before,after,open){
  assert.equal(before.fullscreen,true);assert.equal(before.leftFullscreen,false);
  assert.equal(before.renderer.focusPane,'p3');assert.equal(before.renderer.focusAI,false);

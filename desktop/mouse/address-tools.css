@@ -26,3 +26,9 @@
 .mouse-address-more{flex:none;margin:3px 0 0;padding:7px;border:0;background:transparent;color:inherit;font-size:12px;}
 .mouse-address-more[hidden]{display:none;}
 @media (prefers-reduced-transparency:reduce){.mouse-address-pages{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none;}}
+
+/* Mac address menu overlays the page and uses a rounded focus field. */
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-address-pages .mouse-address-filter{box-sizing:border-box;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:9px;background:color-mix(in srgb,var(--text) 3%,transparent);outline:0;box-shadow:none;transition:border-color .12s ease,box-shadow .12s ease}
+html:is([data-platform=darwin],[data-platform=win32]) .mouse-address-pages .mouse-address-filter:focus,html:is([data-platform=darwin],[data-platform=win32]) .mouse-address-pages .mouse-address-filter:focus-visible{outline:0;border-color:color-mix(in srgb,var(--accent,#87aaff) 75%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#87aaff) 35%,transparent)}
+@media(forced-colors:active){html:is([data-platform=darwin],[data-platform=win32]) .mouse-address-pages .mouse-address-filter:focus-visible{outline:2px solid Highlight;outline-offset:-2px}}
+@media(prefers-reduced-motion:reduce){html:is([data-platform=darwin],[data-platform=win32]) .mouse-address-pages .mouse-address-filter{transition:none}}

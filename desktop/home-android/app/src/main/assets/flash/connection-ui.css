@@ -1,0 +1,29 @@
+:root[data-surface] .topbar{margin-bottom:18px}
+:root[data-surface] .brand svg{width:24px;height:24px;fill:currentColor;stroke:none;color:var(--accent)}
+:root[data-surface] #feature-description{font-size:13px;color:var(--muted);margin:7px 0 0}
+:root[data-surface] #account-route,:root[data-surface] #account-guest-note,:root[data-surface] #receive-panel,:root[data-surface] #invite-panel,:root[data-surface] #create-invite{display:none!important}
+:root[data-surface=files] #home-mode,:root[data-surface=files] #home-panel{display:none!important}
+:root[data-surface=files] .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-surface] #code-fallback{margin:14px 0;padding:12px 0;border-top:1px solid var(--line)}
+#code-fallback>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:5px 0}
+#code-fallback[open]>summary{margin-bottom:14px}
+#code-fallback textarea{min-height:64px;max-height:128px}
+#id-connection h2{margin-bottom:12px}
+.id-own{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:var(--muted)}
+.id-own label{margin:0;font-size:12px;font-weight:500}
+#id-own-number{width:10ch;min-width:0;border:0;background:none;color:var(--text);font:600 20px/1.3 ui-monospace,monospace;letter-spacing:1px;padding:4px 0}
+.id-target{display:flex;gap:8px}
+.id-target input{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text)}
+#id-policy,#id-request-status{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+#id-policy{color:var(--error)}
+#id-devices,#id-recent-list,#id-incoming-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.id-device,.id-recent-peer{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-width:0;text-align:left;padding:12px;background:transparent;border:1px solid var(--line);border-radius:10px}
+.id-device:hover,.id-recent-peer:hover{background:var(--accent-soft)}
+.id-peer-label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.id-peer-label strong{font-size:14px;overflow-wrap:anywhere}.id-peer-label small,.id-device>small{color:var(--muted);font-size:12px}
+#id-recent-list li{display:flex;align-items:center;gap:8px}.id-remove{flex:0 0 30px;background:transparent;border:0;border-radius:6px;padding:7px;color:var(--muted)}.id-remove:hover{background:var(--accent-soft)}
+#id-incoming-list li{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+#id-incoming-list p{font-size:13px;color:var(--muted);margin:9px 0 12px}
+.id-request-actions{display:flex;gap:8px;flex-wrap:wrap}.id-request-actions button{flex:1}
+#id-cancel,#id-reconnect{margin-top:12px}
+:root:not([data-surface]) #feature-description,:root:not([data-surface]) #code-fallback{display:none}

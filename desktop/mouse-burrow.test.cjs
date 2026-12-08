@@ -37,7 +37,7 @@ test('the fixed Nora arch keeps its original symmetric silhouette without self-i
  }
 });
 
-function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=false,timelineLag=0,startNow=0,trace=false,preparePaint}={}){
+function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=false,timelineLag=0,startNow=0,trace=false,preparePaint,fitContent}={}){
  let now=startNow,lag=timelineLag,footerTop=772,viewportWidth=1280,viewportHeight=800,contentHeight=440,reads=0,writes=0,clockReads=0,rafId=0,rafRequests=0;const created=[],animations=[],observers=[],listeners=new Map(),settled=[],rafs=new Map(),readiness=[];
  class Animation{
   constructor(node,frames,options){this.node=node;this.keyframes=frames;this.options=options;this.rate=1;this.pendingRate=null;this.hold=0;this.started=now;this.running=false;this.cancelled=false;this.keyframeUpdates=0;this.willChangeAtCreation=node.style.willChange;this.ready=deferReady?new Promise(resolve=>readiness.push(()=>resolve(this))):Promise.resolve(this);this.newFinished();this.effect={getComputedTiming:()=>({progress:this.effectState().progress}),getKeyframes:()=>this.keyframes.map(frame=>({...frame})),setKeyframes:frames=>{this.keyframes=frames.map(frame=>({...frame}));this.keyframeUpdates++;this.effectTime=this.effectIdle=undefined;this.effectTiming=null;}};animations.push(this);}
@@ -83,7 +83,7 @@ function controllerFixture({deferReady=false,deferPlay=false,effectTimingCache=f
  const media={matches:false,addEventListener(_type,fn){this.change=fn;}};
  const ctx={console,performance:{now(){clockReads++;return now;}},document:{body,timeline:{get currentTime(){return now-lag;}},createElementNS(){const node=new Node();created.push(node);return node;},createElement(){const node=new Node();created.push(node);return node;},querySelector:s=>s==='.toolbar'?toolbar:created.find(n=>'#'+n.id===s)},window:{addEventListener:(type,fn)=>listeners.set(type,fn)},matchMedia:()=>media,getComputedStyle:()=>{reads++;return{borderTopWidth:'1px'};},ResizeObserver:class{constructor(fn){observers.push(fn);}observe(){}},requestAnimationFrame(fn){rafRequests++;rafs.set(++rafId,fn);return rafId;},cancelAnimationFrame(id){rafs.delete(id);},innerWidth:viewportWidth,innerHeight:viewportHeight};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('./mouse/burrow-motion.js'),'utf8'),ctx);
- const motion=ctx.createMouseBurrowMotion({tray,content,footer,button,trace,preparePaint,settled:opened=>settled.push(opened)});
+ const motion=ctx.createMouseBurrowMotion({tray,content,footer,button,trace,preparePaint,fitContent,settled:opened=>settled.push(opened)});
  const at=async time=>{assert.ok(time>=now);now=time;for(const animation of animations){animation.advance();if(effectTimingCache)animation.effectState();}await Promise.resolve();};
  const paint=async(time=now)=>{await at(time);const pending=[...rafs.values()];rafs.clear();for(const callback of pending)callback(now);await Promise.resolve();};
  const warm=async()=>{await Promise.resolve();await Promise.resolve();await paint();await paint();};
@@ -143,6 +143,25 @@ test('unchanged sync does not remeasure; content expansion grows Nora above its 
 test('window resize changes fixed geometry once without replacing or rewinding the slide',async()=>{
  const f=controllerFixture(),opening=f.motion.open();await f.warm();await f.at(110);const before=f.motion.sample();f.resize({width:680,top:222,height:250});const next=f.motion.sample();near(next.progress,before.progress);assert.equal(next.height,170);assert.equal(next.contentHeight,440);assert.equal(next.fits,false);assert.equal(next.width,668);assert.equal(f.animations.length,2);assert.equal(next.geometryWrites,before.geometryWrites+1);await f.at(300);assert.equal(await opening,true);
  const writes=f.motion.sample().geometryWrites;f.changeContent(500);assert.equal(f.motion.sample().geometryWrites,writes);assert.equal(f.motion.sample().contentHeight,500,'Clamped content diagnostics remain current');assert.equal(f.motion.sample().fits,false);
+});
+
+test('Mac Home fits the observed eight-pixel overflow and restores its preferred grid size without resize feedback',async()=>{
+ const context={};vm.runInNewContext(fs.readFileSync(require.resolve('./mouse/desktop-previews.js'),'utf8'),context);
+ // Installed Source8: 605.484375px of content includes a230px grid; only598px
+ // fit above the fixed footer. Keep every other content measurement intact.
+ let otherHeight=375.484375,maximum='',styleWrites=0;
+ const grid={style:{},getBoundingClientRect:()=>({height:Math.min(230,maximum?parseFloat(maximum):Infinity)})};
+ Object.defineProperty(grid.style,'maxHeight',{get:()=>maximum,set:value=>{maximum=value;styleWrites++;}});
+ const f=controllerFixture({fitContent:available=>context.MouseDesktopPreview.fitRoomGrid(grid,f.content,available)});
+ f.content.getBoundingClientRect=()=>({height:otherHeight+grid.getBoundingClientRect().height});
+ f.resize({width:1024,top:650,height:678});const opening=f.motion.open();await f.warm();await f.at(300);await opening;
+ assert.equal(maximum,'222px');assert.equal(f.motion.sample().contentHeight,598);assert.equal(f.motion.sample().availableHeight,598);assert.equal(f.motion.sample().fits,true);assert.equal(otherHeight,375.484375);
+ const writes=styleWrites,players=[...f.animations];
+ for(let index=0;index<10;index++)f.changeContent(f.content.getBoundingClientRect().height);
+ assert.equal(styleWrites,writes,'Repeated final-size observations do not rewrite the maximum');assert.deepEqual(f.animations,players);
+ otherHeight+=20;f.changeContent(f.content.getBoundingClientRect().height);assert.equal(maximum,'202px');assert.equal(f.motion.sample().fits,true);
+ otherHeight-=20;f.changeContent(f.content.getBoundingClientRect().height);assert.equal(maximum,'222px');
+ f.resize({width:1280,top:772,height:800});assert.equal(grid.getBoundingClientRect().height,230,'Growing the window restores the CSS-preferred size');assert.equal(f.motion.sample().fits,true);assert.equal(f.motion.sample().height,606);assert.equal(f.motion.sample().baseline,772);assert.deepEqual(f.animations,players);
 });
 
 test('reduced motion settles immediately and interrupted release has no stale completion',async()=>{
@@ -350,11 +369,22 @@ test('close, release and reduced motion cancel every pending preparation stage',
 test('desktop preview IPC and image insertion wait for a completed opening and matching generation',async()=>{
  const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);assert.ok(start>=0&&end>start);
  for(const scenario of ['open','cancelled','stale','reverse','late-hint','cancelled-hint']){
-  let finish,finishHint;const hintReady=scenario.endsWith('hint')?new Promise(resolve=>{finishHint=resolve;}):Promise.resolve();const calls=[],motionDone=new Promise(resolve=>{finish=resolve;}),tray={hidden:scenario!=='reverse',open:scenario==='reverse',showModal(){this.open=true;},focus(){}},ctx={opening:false,epoch:0,beforeOpen:null,gesture:{ready:hintReady},tray,content:{inert:false},button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},backdrop:{show:async()=>true},motion:{goal:0,open:()=>{calls.push('motion');return motionDone;}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:ticket=>calls.push('preview '+ticket),close:async()=>{},status:message=>{throw Error(message);}};
+  let finish,finishHint;const hintReady=scenario.endsWith('hint')?new Promise(resolve=>{finishHint=resolve;}):Promise.resolve();const calls=[],motionDone=new Promise(resolve=>{finish=resolve;}),tray={hidden:scenario!=='reverse',open:scenario==='reverse',showModal(){this.open=true;},focus(){}},ctx={opening:false,epoch:0,livePresentation:false,beforeOpen:null,gesture:{ready:hintReady},tray,content:{inert:false},button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},backdrop:{show:async()=>true},motion:{goal:0,open:()=>{calls.push('motion');return motionDone;}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:ticket=>calls.push('preview '+ticket),close:async()=>{},status:message=>{throw Error(message);}};
   vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
   if(finishHint){assert.equal(tray.hidden,true,'Hint state must resolve before the final contour is measured');assert.equal(calls.includes('motion'),false);if(scenario==='cancelled-hint')ctx.epoch++;finishHint();await new Promise(setImmediate);if(scenario==='cancelled-hint'){await opened;assert.equal(calls.length,0);continue;}}
   assert.ok(calls.includes('motion'),scenario+' reaches its deferred motion');assert.equal(calls.some(call=>call.startsWith('preview')),false,'starting motion must not request or render fresh images');
   if(scenario==='stale')ctx.epoch++;finish(scenario!=='cancelled');await opened;
   assert.equal(calls.filter(call=>call.startsWith('preview')).length,['open','reverse','late-hint'].includes(scenario)?1:0,'only the completed current opening may refresh its preview');
  }
+});
+
+test('live Nora starts the unchanged player before any preview and never waits for a snapshot capture',async()=>{
+ const source=fs.readFileSync(require.resolve('./mouse/desktops.js'),'utf8'),start=source.indexOf(' async function open(){'),end=source.indexOf('\n function clearPreviewDOM',start);
+ const calls=[],tray={hidden:true,open:false,focus(){}},content={inert:true};let finishMotion;
+ const ctx={opening:false,epoch:0,livePresentation:true,beforeOpen:null,gesture:{ready:Promise.resolve()},tray,content,button:{setAttribute(){}},m:{state:{desktops:{items:[]}}},state:{items:[]},
+  backdrop:{show(){calls.push('capture');throw Error('The live entry must never capture');}},showLive:async(dialog,{isCurrent})=>{assert.equal(isCurrent(),true);assert.equal(dialog,tray);calls.push('native-live-ack');tray.open=true;return true;},
+  motion:{open:()=>{calls.push('motion');return new Promise(resolve=>{finishMotion=resolve;});}},render:()=>calls.push('render'),layout:()=>calls.push('layout'),refreshPreviews:()=>calls.push('preview'),close:async()=>{},status:message=>{throw Error(message);}};
+ vm.createContext(ctx);vm.runInContext(source.slice(start,end)+';globalThis.testOpen=open;',ctx);const opened=ctx.testOpen();await new Promise(setImmediate);
+ assert.equal(tray.hidden,false);assert.equal(tray.open,true);assert.ok(calls.indexOf('native-live-ack')<calls.indexOf('motion'));assert.equal(calls.includes('capture'),false);assert.equal(calls.includes('preview'),false,'thumbnail IPC cannot delay the first moving frame');
+ finishMotion(true);await opened;assert.equal(calls.at(-1),'preview');assert.equal(ctx.opening,false);
 });

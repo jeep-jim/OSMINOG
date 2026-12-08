@@ -90,6 +90,24 @@ function fixture(t, options = {}) {
   return { adapter, calls, accesses, states, time, randomness };
 }
 
+test('Windows resolves the bundled adb.exe before its SDK and keeps pairing stdin-only without a shell', async t => {
+  const executable = 'C:\\Program Files\\Mouse Browser\\resources\\port-tools\\adb.exe';
+  const f = fixture(t, {dependencies: {platform: 'win32', resourcesPath: 'C:\\Program Files\\Mouse Browser\\resources', homedir: () => 'C:\\Users\\owner'}, access: async value => { assert.equal(value, executable); }});
+  await f.adapter.start();
+  assert.equal(f.adapter.state().status, 'awaiting');
+  assert.deepEqual(f.accesses, [executable]);
+  for (const call of f.calls) { assert.equal(call.executable, executable); assert.equal(call.options.shell, false); assert.equal(call.options.windowsHide, true); }
+  f.adapter.stop(); assert.equal(f.adapter.state().qrPayload, null);
+});
+
+test('Windows rejects drive-relative, shell and non-executable ADB selections without falling back', async t => {
+  for (const value of ['C:adb.exe', 'adb.exe', 'C:\\Windows\\System32\\cmd.exe', 'C:\\Android\\adb']) {
+    const f = fixture(t, {dependencies: {platform: 'win32', adbPath: value}});
+    const state = await f.adapter.start(); assert.equal(state.available, false); assert.equal(state.qrPayload, null);
+    assert.equal(f.calls.length, 0); assert.equal(f.accesses.length, 0);
+  }
+});
+
 function parts(adapter) {
   const match = /^WIFI:T:ADB;S:(studio-[0-9a-f]{32});P:([0-9a-f]{48});;$/.exec(adapter.state().qrPayload);
   assert.ok(match, 'QR follows the actual Android ADB format with delimiter-safe random fields');

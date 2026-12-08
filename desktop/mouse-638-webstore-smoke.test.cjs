@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
-const {storeReadback,installControlReadback,popupReadback}=require('./mouse-638-webstore-smoke.cjs').fixtures;
+const {storeReadback,installControlReadback,popupReadback,navigateStoreDetail}=require('./mouse-638-webstore-smoke.cjs').fixtures;
 
 function fixture(){
  const nodes=[];
@@ -81,4 +81,76 @@ test('popup readback records loader diagnostics while real controls proceed to t
  style.display='none';value=read();assert.equal(value.ready,true);assert.equal(value.loader.display,'none');assert.equal(value.fontsStatus,'loaded');assert.equal(value.id,'owned');assert.equal(value.version,'4.9.135');
  style.display='block';style.visibility='hidden';assert.equal(read().ready,true);style.visibility='visible';loader.hidden=true;assert.equal(read().ready,true);loader=null;assert.equal(read().ready,true);
  context.document.querySelectorAll=()=>[];assert.equal(read().ready,false);context.document.querySelectorAll=()=>[{}];context.document.body.innerText='Loading';assert.equal(read().ready,false);
+});
+
+function navigationFixture(){
+ const {EventEmitter}=require('node:events'),root='https://chromewebstore.google.com/',target=root+'detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh?hl=en';
+ const wc=new EventEmitter(),frame={url:root,detached:false,parent:null},page={url:root,loading:true,view:{webContents:wc}},record={id:'owned-store',page};
+ const f={root,target,wc,frame,page,record,clock:0,url:root,loading:true,destroyed:false,reads:0,shown:0,saves:0,commands:0,out:{},document:{url:target,readyState:'complete',timeOrigin:1796196777500},emitFailure:true};
+ Object.assign(wc,{id:638,mainFrame:frame,getURL:()=>f.url,isDestroyed:()=>f.destroyed,isLoadingMainFrame:()=>f.loading});
+ f.browser={tabs:new Map([[record.id,page]]),command:async(action,args)=>{
+  f.commands++;assert.equal(action,'navigate');assert.deepEqual(args,{id:record.id,url:target});page.url=target;
+  wc.emit('did-start-navigation',{},target,false,true);
+  if(f.error&&f.emitFailure){const observed=f.observedError||f.error;wc.emit('did-fail-load',{},observed.errno,observed.code,observed.url,f.mainFailure!==false);}
+  f.url=frame.url=target;f.loading=page.loading=false;f.afterNavigation?.();wc.emit('did-finish-load');
+  if(f.error)throw f.error;return{};
+ }};
+ f.fixture={until:async(check,_label,ms)=>{f.readinessBudget=ms;for(let i=0;i<2;i++)if(await check())return;throw Error('current document did not become ready');},pageJS:async(input,source)=>{
+  assert.equal(input,record);f.reads++;const value=vm.runInNewContext(source,{location:{href:f.document.url},document:{readyState:f.document.readyState},performance:{timeOrigin:f.document.timeOrigin}});f.afterRead?.();return value;
+ }};
+ f.run=()=>navigateStoreDetail({browser:f.browser,record,fixture:f.fixture,show:async input=>{assert.equal(input,record);f.shown++;f.afterShow?.();},out:f.out,save:async()=>{f.saves++;},now:()=>f.clock});
+ f.errorFor=(errno=-3,code='',url=root)=>Object.assign(Error(`${code} (${errno}) loading '${url}'`),{errno,code,url});
+ f.assertClean=()=>{for(const event of ['did-start-navigation','did-fail-load','did-finish-load'])assert.equal(wc.listenerCount(event),0);assert.equal(f.saves,1);assert.equal(f.commands,1);};
+ return f;
+}
+
+test('Store navigation requires the current owned native frame and complete document before installation',async()=>{
+ const f=navigationFixture();await f.run();f.assertClean();assert.equal(f.reads,1);assert.equal(f.shown,1);
+ const value=f.out.navigation;assert.equal(value.requestedURL,f.target);assert.equal(value.priorRequestedURL,f.root);assert.equal(value.webContentsId,638);assert.equal(value.current.url,f.target);assert.equal(value.current.frameURL,f.target);assert.equal(value.document.url,f.target);assert.equal(value.document.readyState,'complete');assert.equal(value.rejection,undefined);assert.equal(typeof value.completedAt,'number');assert.equal(f.readinessBudget,45000);
+});
+
+test('the observed initial Store root cancellation may finish only at the real requested detail document',async()=>{
+ for(const code of ['', 'ERR_ABORTED']){
+  const f=navigationFixture();f.error=f.errorFor(-3,code);await f.run();f.assertClean();assert.equal(f.reads,1);assert.equal(f.out.navigation.observedInitialLoadAbort,true);assert.equal(f.out.navigation.rejection.code,code);assert.equal(f.out.navigation.rejection.url,f.root);assert.equal(f.out.navigation.document.url,f.target);assert.equal(typeof f.out.navigation.completedAt,'number');
+ }
+});
+
+test('Store navigation never converts another error or an unobserved cancellation into readiness',async()=>{
+ for(const configure of [
+  f=>{f.error=f.errorFor(-105);},f=>{f.error=f.errorFor(-3,'ERR_FAILED');},f=>{f.error=f.errorFor(-3,undefined);delete f.error.code;},
+  f=>{f.error=f.errorFor(-3,'',f.target);},f=>{f.error=f.errorFor(-3,'','https://example.com/');},
+  f=>{f.error=f.errorFor();f.emitFailure=false;},f=>{f.error=f.errorFor();f.mainFailure=false;},
+  f=>{f.error=f.errorFor();f.observedError=f.errorFor(-3,'ERR_ABORTED');},f=>{f.error=f.errorFor();f.observedError=f.errorFor(-3,'',f.target);},
+  f=>{f.error=f.errorFor();f.afterNavigation=()=>f.browser.tabs.delete(f.record.id);}
+ ]){
+  const f=navigationFixture();configure(f);await assert.rejects(f.run(),error=>error===f.error);f.assertClean();assert.equal(f.reads,0);assert.equal(f.shown,0);assert.equal(f.out.navigation.completedAt,undefined);
+ }
+});
+
+test('a root cancellation cannot bypass final URL, main frame, loading, document or ownership guards',async()=>{
+ for(const configure of [
+  f=>{f.afterNavigation=()=>{f.url=f.frame.url='http://chromewebstore.google.com/detail/'+ 'eimadpbcbfnmbkopoojfekhnkhdbieeh';};},
+  f=>{f.afterNavigation=()=>{f.url=f.frame.url='https://chromewebstore.google.com.evil.test/detail/eimadpbcbfnmbkopoojfekhnkhdbieeh';};},
+  f=>{f.afterNavigation=()=>{f.url=f.frame.url=f.root+'detail/'+'a'.repeat(32);};},
+  f=>{f.afterNavigation=()=>{f.frame.url=f.root;};},f=>{f.afterNavigation=()=>{f.frame.parent={};};},f=>{f.afterNavigation=()=>{f.frame.detached=true;};},
+  f=>{f.afterNavigation=()=>{f.page.loading=true;};},f=>{f.afterNavigation=()=>{f.loading=true;};},
+  f=>{f.document.url=f.root;},f=>{f.document.readyState='loading';},f=>{f.document.timeOrigin=0;},
+  f=>{f.afterRead=()=>f.browser.tabs.delete(f.record.id);},f=>{f.afterRead=()=>{f.wc.mainFrame={...f.frame};};},
+  f=>{f.afterRead=()=>{f.url=f.root;};},f=>{f.afterRead=()=>{f.frame.detached=true;};},f=>{f.afterRead=()=>{f.page.loading=true;};},
+  f=>{f.afterRead=()=>{f.destroyed=true;};},f=>{f.afterRead=()=>{f.page.view.webContents=new (require('node:events').EventEmitter)();};}
+ ]){
+  const f=navigationFixture();f.error=f.errorFor();configure(f);await assert.rejects(f.run());f.assertClean();assert.equal(f.out.navigation.completedAt,undefined);
+ }
+});
+
+test('navigation, visibility and document read share one unchanged 45 second Store deadline',async()=>{
+ for(const phase of ['navigate','show','document']){
+  const f=navigationFixture();f.error=f.errorFor();f.afterNavigation=()=>{f.clock=phase==='navigate'?45000:44000;};
+  if(phase==='show')f.afterShow=()=>{f.clock=45000;};
+  if(phase==='document')f.afterRead=()=>{f.clock=45001;};
+  await assert.rejects(f.run(),/existing 45 second budget/);f.assertClean();assert.equal(f.out.navigation.completedAt,undefined);
+  if(phase==='navigate')assert.equal(f.shown,0);
+ }
+ const f=navigationFixture();f.error=f.errorFor();f.afterNavigation=()=>{f.clock=43000;};f.afterShow=()=>{f.clock=44000;};f.afterRead=()=>{f.clock=44999;};
+ await f.run();f.assertClean();assert.equal(f.readinessBudget,1000);assert.equal(f.out.navigation.elapsedMs,44999);
 });

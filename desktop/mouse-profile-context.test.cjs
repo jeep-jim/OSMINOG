@@ -4,6 +4,44 @@ const {MouseProfileContext,readPrivateJSON,writePrivateJSON,prepareWindowsEncryp
 const {exportWorkspace}=require('./mouse-config-sync.cjs');
 async function fixture(t){const base=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-profile-context-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));return base;}
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
+test('verified guest adoption retains the exact open directory and bytes across restart',async t=>{
+ const base=await fixture(t),context=new MouseProfileContext(base),stale=new MouseProfileContext(base);
+ const cookie=path.join(base,'Cookies'),workspace=path.join(base,'workspace.json');
+ await fs.writeFile(cookie,'four live chat sessions');await fs.writeFile(workspace,JSON.stringify({rooms:['one','two','three','four']}));
+ const before=await fs.stat(cookie),bytes=await fs.readFile(workspace);
+ assert.deepEqual(await context.activate(12),{accountId:12,directory:base,adopted:true});
+ assert.equal(context.directory,base);assert.equal(context.directoryFor(12),base);assert.equal(context.active,12);
+ assert.equal((await fs.stat(cookie)).ino,before.ino);assert.deepEqual(await fs.readFile(workspace),bytes);
+ const reopened=new MouseProfileContext(base);assert.equal(reopened.active,12);assert.equal(reopened.directory,base);
+ assert.deepEqual(await reopened.activate(12),{accountId:12,directory:base,adopted:false});
+ await assert.rejects(stale.activate(13),{code:'ACCOUNT_PROFILE_OWNED'});
+ await assert.rejects(reopened.activate(13),{code:'ACCOUNT_PROFILE_OWNED'});assert.throws(()=>reopened.assertActivation(null),{code:'ACCOUNT_PROFILE_OWNED'});
+ assert.deepEqual(await fs.readFile(workspace),bytes);
+});
+test('explicit logout allocates an empty guest and a different account can claim only that unowned storage',async t=>{
+ const base=await fixture(t),alice=new MouseProfileContext(base);await fs.writeFile(path.join(base,'Cookies'),'Alice private session');await alice.activate(12);
+ await alice.select(null,{isolateGuest:true,freshGuest:true});const guest=new MouseProfileContext(base);
+ assert.equal(guest.active,null);assert.notEqual(guest.directory,base);assert.deepEqual(await fs.readdir(guest.directory),[]);
+ const current=guest.directory;await fs.writeFile(path.join(current,'Cookies'),'Bob live guest session');await guest.activate(13);
+ assert.equal(guest.directory,current);assert.equal(new MouseProfileContext(base).directory,current);
+ assert.equal(guest.directoryFor(12),base);assert.equal(await fs.readFile(path.join(base,'Cookies'),'utf8'),'Alice private session');
+ await guest.select(null,{isolateGuest:true,freshGuest:true});const next=new MouseProfileContext(base);assert.notEqual(next.directory,current);assert.deepEqual(await fs.readdir(next.directory),[]);
+ await next.activate(12);assert.equal(next.directoryFor(12),next.directory);assert.notEqual(next.directory,base);
+ assert.equal(await fs.readFile(path.join(base,'Cookies'),'utf8'),'Alice private session');assert.equal(await fs.readFile(path.join(current,'Cookies'),'utf8'),'Bob live guest session');
+ const bindings=JSON.parse(await fs.readFile(next.marker)).bindings;assert.equal(bindings.length,3);assert.equal(new Set(bindings.map(x=>x.storage)).size,3);
+});
+test('ownership commit failure leaves the live guest and durable selector untouched',async t=>{
+ const base=await fixture(t),context=new MouseProfileContext(base),rename=fs.rename;
+ t.mock.method(fs,'rename',async(...args)=>{if(args[1]===context.marker)throw Object.assign(Error('owned disk refusal'),{code:'EIO'});return rename(...args);});
+ await assert.rejects(context.activate(12),{code:'EIO'});assert.equal(context.active,null);assert.equal(context.directory,base);assert.equal(new MouseProfileContext(base).active,null);
+});
+test('binding records reject path aliases, duplicate owners and an owned directory selected as guest',async t=>{
+ const base=await fixture(t),context=new MouseProfileContext(base),baseRecord={v:4,accountId:12,guestIsolated:true,guestGeneration:null};
+ for(const bindings of [[{accountId:12,storage:'../foreign'}],[{accountId:12,storage:'mouse-accounts/13'}],[{accountId:12,storage:'base'},{accountId:13,storage:'base'}],[{accountId:12,storage:'mouse-guests/'+('A'.repeat(32))}]]){
+  await fs.writeFile(context.marker,JSON.stringify({...baseRecord,bindings}));assert.throws(()=>new MouseProfileContext(base));
+ }
+ await fs.writeFile(context.marker,JSON.stringify({...baseRecord,accountId:null,bindings:[{accountId:12,storage:'mouse-guest'}]}));assert.throws(()=>new MouseProfileContext(base));
+});
 test('private JSON atomically replaces the exact record after transient Windows rename denials',async t=>{
  const base=await fixture(t),file=path.join(base,'receipt.json'),old={completed:false},next={completed:true,version:'6.0.46'};await fs.writeFile(file,JSON.stringify(old));const rename=fs.rename;let attempts=0;
  t.mock.method(fs,'rename',async(source,target)=>{if(target===file){attempts++;assert.deepEqual(await read(file),old);if(attempts<3)throw Object.assign(Error('injected Windows sharing denial'),{code:attempts===1?'EPERM':'EBUSY'});}return rename(source,target);});

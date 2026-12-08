@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,onSidebar})=>{
+globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,onSidebar,notebook=null,editCapture=null})=>{
  const $=s=>document.querySelector(s),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
  const tr=(ru,en)=>locale()==='en'?en:ru;
  const d=make('dialog','library-dialog');d.id='library-dialog';d.dataset.nonmodal='true';d.setAttribute('aria-label','Библиотека');
@@ -15,6 +15,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  async function fileAction(rowKind,item,action){
   if(kind!==rowKind||!d.open||!rowRecords.has(item.id)||rowKind==='captures'&&document.documentElement.dataset.private==='true')return;
   if(action==='preview'&&rowKind==='captures')return previewCapture(item);
+  if(action==='edit'&&rowKind==='captures'&&['darwin','win32'].includes(N.platform))return item.type==='text'?previewCapture(item):editCaptureItem(item);
   if(action==='copy'&&rowKind==='captures')return N.archive('copy',{id:item.id});
   if(action==='remove'){const result=await library('remove',{kind:rowKind,id:item.id});if(result?.cleared===false)return;selection.delete(item.id);excluded.delete(item.id);await render();return;}
   if(rowKind==='downloads'&&['open','show','pause','resume','cancel','retry'].includes(action))return N.library('download',{id:item.id,action});
@@ -26,10 +27,30 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
   row.oncontextmenu=context;label.onkeydown=event=>{if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')context(event);else if(event.key==='Enter'||event.key===' ')dragged=false;};
   label.draggable=rowKind==='captures'||item.state==='completed';label.ondragstart=event=>{event.preventDefault();event.stopPropagation?.();event.dataTransfer?.clearData();if(event.isTrusted!==true||!label.draggable)return;dragged=true;void run(()=>library('drag',{kind:rowKind,id:item.id}));};
  }
- const preview=make('dialog','local-preview-dialog');preview.id='local-preview-dialog';preview.innerHTML='<header><strong id="local-preview-title"></strong><button type="button" aria-label="Закрыть">×</button></header><div class="local-preview-body"></div>';document.body.append(preview);preview.querySelector('button').onclick=()=>preview.close();preview.addEventListener('close',()=>{if(stalePreviewCloses)stalePreviewCloses--;else previewGeneration++;restore()});
- async function previewCapture(item){const serial=++previewGeneration,result=await N.archive('preview',{id:item.id});if(serial!==previewGeneration||kind!=='captures'||!d.open||document.documentElement.dataset.private==='true'||!rowRecords.has(item.id))return;const body=preview.querySelector('.local-preview-body');previewContentSerial=serial;body.replaceChildren();preview.querySelector('strong').textContent=result.title;if(result.type==='text')body.append(make('pre','local-text-full',result.text));else{const img=make('img');img.src=result.src;img.alt=result.title;body.append(img);}if(!preview.open)await show(preview);
-  // Native overlay preparation is asynchronous too. An obsolete show must not
-  // reopen a closed/private library or dismiss a newer preview's content.
+ const preview=make('dialog','local-preview-dialog');preview.id='local-preview-dialog';preview.innerHTML='<header><strong id="local-preview-title"></strong><button type="button" aria-label="Закрыть">×</button></header><div class="local-preview-body"></div>';document.body.append(preview);preview.querySelector('button').onclick=()=>preview.close();let previewItem=null;
+ preview.addEventListener('close',()=>{const stale=stalePreviewCloses>0;if(stale)stalePreviewCloses--;if(preview.open)return;if(!stale)previewGeneration++;previewItem=null;preview.querySelector('.local-preview-body').replaceChildren();restore()});
+ const previewValid=(item,serial)=>serial===previewGeneration&&kind==='captures'&&d.open&&document.documentElement.dataset.private!=='true'&&rowRecords.has(item.id);
+ async function editCaptureItem(item){
+  if(typeof editCapture!=='function')return;const serial=++previewGeneration,result=await N.archive('original',{id:item.id});if(!previewValid(item,serial))return;
+  if(preview.open)preview.close();await editCapture({...result,id:item.id});
+ }
+ if(['darwin','win32'].includes(N.platform)){
+  const actions=make('div','local-preview-actions');actions.setAttribute('role','toolbar');actions.setAttribute('aria-label',tr('Действия со снимком','Image actions'));
+  for(const [name,ru,en]of [['copy','Скопировать','Copy'],['edit','Редактировать','Edit'],['remove','Удалить','Delete']]){
+   const b=button(tr(ru,en),async()=>{const item=previewItem;if(!item)return;if(name==='edit')return editCaptureItem(item);const serial=previewGeneration,result=await N.archive(name,{id:item.id});if(!previewValid(item,serial)||previewItem?.id!==item.id)return;if(name==='copy')status(tr('Скопировано','Copied'));else if(result.cleared){preview.close();await render();}});b.dataset.previewAction=name;actions.append(b);
+  }
+  preview.querySelector('header').after(actions);
+  const header=preview.querySelector('header');let moving=null;header.style.cursor='move';
+  header.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('button'))return;const r=preview.getBoundingClientRect();event.preventDefault();header.setPointerCapture(event.pointerId);moving={id:event.pointerId,x:event.clientX,y:event.clientY,left:r.left,top:r.top};Object.assign(preview.style,{position:'fixed',margin:'0',left:r.left+'px',top:r.top+'px'});});
+  header.addEventListener('pointermove',event=>{if(moving?.id!==event.pointerId)return;const r=preview.getBoundingClientRect();preview.style.left=Math.max(8,Math.min(innerWidth-r.width-8,moving.left+event.clientX-moving.x))+'px';preview.style.top=Math.max(8,Math.min(innerHeight-r.height-8,moving.top+event.clientY-moving.y))+'px';});
+  for(const type of ['pointerup','pointercancel'])header.addEventListener(type,()=>moving=null);
+  N.onPreviewsCleared?.(()=>{previewGeneration++;previewItem=null;if(preview.open)preview.close();preview.querySelector('.local-preview-body').replaceChildren();});
+ }
+ async function previewCapture(item){
+  const serial=++previewGeneration;
+  if(['darwin','win32'].includes(N.platform)&&item.type==='text'&&notebook){await notebook.openArchive(item,{valid:()=>previewValid(item,serial)});return;}
+  const result=await N.archive('preview',{id:item.id});if(!previewValid(item,serial))return;const body=preview.querySelector('.local-preview-body');previewContentSerial=serial;previewItem=item;body.replaceChildren();preview.querySelector('strong').textContent=result.title;
+  if(result.type==='text')body.append(make('pre','local-text-full',result.text));else{const img=make('img');img.src=result.src;img.alt=result.title;body.append(img);}if(!preview.open){preview.style.removeProperty('left');preview.style.removeProperty('top');preview.style.removeProperty('margin');await show(preview);}
   const invalidContext=kind!=='captures'||!d.open||document.documentElement.dataset.private==='true';
   if(invalidContext||previewContentSerial===serial&&(serial!==previewGeneration||!rowRecords.has(item.id))){body.replaceChildren();preview.querySelector('strong').textContent='';if(preview.open){stalePreviewCloses++;preview.close();}}
  }
@@ -52,7 +73,11 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  function forget(record){observer.unobserve(record.img);iconTasks.delete(record.img);record.iconVersion=(record.iconVersion||0)+1;}
  function clearRows(){for(const record of rowRecords.values())forget(record);rowRecords.clear();dayRecords.clear();renderedKind='';}
  function reconcile(list,nodes){const wanted=new Set(nodes);for(const child of [...list.children])if(!wanted.has(child))child.remove();let next=list.firstChild;for(const node of nodes){if(node===next)next=next.nextSibling;else list.insertBefore(node,next);}}
- function downloadProgress(row,item){const detail=row.querySelector('.library-detail'),state={completed:tr('Готово','Complete'),paused:tr('Пауза','Paused'),progressing:tr('Скачивается','Downloading'),cancelled:tr('Отменено','Cancelled'),interrupted:tr('Прервано','Interrupted')}[item.state]||item.state,text=state+' · '+bytes(item.received)+(item.total?' / '+bytes(item.total):'');if(detail.textContent!==text)detail.textContent=text;const progress=row.querySelector('progress');if(!progress)return;if(Number.isFinite(item.total)&&item.total>0){progress.max=item.total;progress.value=Math.min(item.total,Math.max(0,item.received||0));progress.removeAttribute('aria-valuetext');}else{progress.removeAttribute('value');progress.setAttribute('aria-valuetext',tr('Размер файла неизвестен','File size is unknown'));}}
+ function downloadProgress(row,item){
+  const complete=item.state==='completed',size=row.querySelector('.library-file-size'),sizeText=complete?bytes(item.received||item.total):bytes(item.received)+(item.total?' / '+bytes(item.total):'');if(size.textContent!==sizeText)size.textContent=sizeText;
+  const detail=row.querySelector('.library-detail'),state=complete?'':({paused:tr('Пауза','Paused'),progressing:tr('Скачивается','Downloading'),cancelled:tr('Отменено','Cancelled'),interrupted:tr('Прервано','Interrupted')}[item.state]||item.state),text=[['darwin','win32'].includes(N.platform)&&item.source==='flash'?tr('Флэш','Flash'):'',state].filter(Boolean).join(' · ');if(detail.textContent!==text)detail.textContent=text;detail.hidden=!text;
+  const progress=row.querySelector('progress');if(!progress)return;if(Number.isFinite(item.total)&&item.total>0){progress.max=item.total;progress.value=Math.min(item.total,Math.max(0,item.received||0));progress.removeAttribute('aria-valuetext');}else{progress.removeAttribute('value');progress.setAttribute('aria-valuetext',tr('Размер файла неизвестен','File size is unknown'));}
+ }
  function resetSelection(){allSelected=false;selection.clear();excluded.clear();}
  const checked=id=>allSelected?!excluded.has(id):selection.has(id);
  function controls(){
@@ -79,18 +104,17 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
    if(date!==day){day=date;const key=day+':'+days.size;days.add(key);let heading=dayRecords.get(key);if(!heading){heading=make('h3','library-day',day);dayRecords.set(key,heading);}nodes.push(heading);}
    const shape=JSON.stringify(rowKind==='downloads'?{...item,received:undefined,total:undefined}:item)+'|'+locale();let record=rowRecords.get(item.id);
    if(record&&record.shape===shape){record.item=item;if(rowKind==='downloads')downloadProgress(record.row,item);nodes.push(record.row);if(item.url||['downloads','captures'].includes(rowKind))icons.push(record);continue;}
-   const row=record?.row||make('article','library-row');row.dataset.id=item.id;const body=make('div','library-body'),actions=make('div','library-actions'),fileRow=['captures','downloads'].includes(rowKind),contentOnly=rowKind==='captures'||rowKind==='downloads'&&item.state==='completed';row.classList.toggle('library-file-row',fileRow);row.classList.toggle('library-content-only',contentOnly);
-   const title=String(item.title||item.query||item.filename||item.url||'');
+   const row=record?.row||make('article','library-row');row.dataset.id=item.id;const body=make('div','library-body'),actions=make('div','library-actions'),fileRow=['captures','downloads'].includes(rowKind),receivedFlash=rowKind==='downloads'&&['darwin','win32'].includes(N.platform)&&item.source==='flash'&&item.state==='completed',contentOnly=rowKind==='captures'||rowKind==='downloads'&&item.state==='completed'&&!receivedFlash;row.classList.toggle('library-file-row',fileRow);row.classList.toggle('library-content-only',contentOnly);
+   const title=String(rowKind==='downloads'?(item.filename||item.title||item.url||''):(item.title||item.query||item.filename||item.url||'')),fileSize=rowKind==='downloads'?make('small','library-file-size'):null;
    const visual=make('span','library-visual'),img=record?.img||make('img','library-icon');if(!record){img.alt='';img.draggable=false;img.src=['downloads','captures'].includes(rowKind)?fileFallback:'globe.svg';}visual.append(img);
    if(rowKind==='downloads'){const ext=(item.filename||'').match(/\.([\p{L}\p{N}]{1,8})$/u)?.[1]||'FILE';visual.append(make('small','library-extension',ext.toUpperCase()));}
    const label=rowKind==='captures'?button('',()=>previewCapture(item),'library-name library-file-open'):rowKind==='downloads'?(contentOnly?button('',()=>N.library('download',{id:item.id,action:'open'}),'library-name library-file-open'):make('strong','library-name',title)):button(title,async()=>{await openPage(item.url||item.query);restore()},'library-name');label.title=title;label.setAttribute('aria-label',title||tr('Открыть файл','Open file'));body.append(label);
    if(rowKind==='captures'){
     if(item.type==='text'){label.classList.add('library-text-preview');label.textContent=item.snippet;visual.hidden=true;}else{visual.classList.add('library-capture-image');label.append(visual);}
    }else if(rowKind==='downloads'){
-    const state={completed:tr('Готово','Complete'),paused:tr('Пауза','Paused'),progressing:tr('Скачивается','Downloading'),cancelled:tr('Отменено','Cancelled'),interrupted:tr('Прервано','Interrupted')}[item.state]||item.state;
-    body.append(make('small','library-detail',state+' · '+bytes(item.received)+(item.total?' / '+bytes(item.total):'')));
+    body.append(make('small','library-detail'));
     if(['progressing','paused'].includes(item.state)){const progress=make('progress');progress.setAttribute('aria-label',title);if(Number.isFinite(item.total)&&item.total>0){progress.max=item.total;progress.value=Math.min(item.total,Math.max(0,item.received||0));}else{progress.removeAttribute('value');progress.setAttribute('aria-valuetext',tr('Размер файла неизвестен','File size is unknown'));}body.append(progress);if(item.source==='flash')actions.append(button(tr('Флэш','Flash'),()=>N.openFlash()));else actions.append(button(item.state==='paused'?tr('Продолжить','Resume'):tr('Пауза','Pause'),()=>N.library('download',{id:item.id,action:item.state==='paused'?'resume':'pause'})),button(tr('Отменить','Cancel'),()=>N.library('download',{id:item.id,action:'cancel'})));}
-    else if(item.state==='completed')label.append(visual);
+    else if(item.state==='completed'){if(receivedFlash)actions.append(button(tr('Открыть','Open'),()=>N.library('download',{id:item.id,action:'open'})),button(tr('Открыть папку','Open folder'),()=>N.library('download',{id:item.id,action:'show'})));else label.append(visual,make('span','library-filename',title));}
     else if(item.url)actions.append(button(tr('Повторить','Retry'),()=>N.library('download',{id:item.id,action:'retry'})));
    }else body.append(make('small','library-detail',item.url||date));
    let checkbox;if(!['progressing','paused'].includes(item.state)){
@@ -98,7 +122,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
     checkbox=record?.checkbox||make('input','library-check');checkbox.type='checkbox';checkbox.dataset.id=item.id;checkbox.setAttribute('aria-label',tr('Выделить: ','Select: ')+title);checkbox.onchange=()=>{if(allSelected){if(checkbox.checked)excluded.delete(item.id);else excluded.add(item.id)}else if(checkbox.checked)selection.add(item.id);else selection.delete(item.id);controls()};
    }
    if(fileRow)fileControls(row,label,rowKind,item);
-   reconcile(row,[...(checkbox?[checkbox]:[]),...(!contentOnly||visual.hidden?[visual]:[]),body,...(actions.children.length?[actions]:[])]);record=Object.assign(record||{row,img},{item,shape,checkbox});rowRecords.set(item.id,record);nodes.push(row);if(item.url||['downloads','captures'].includes(rowKind))icons.push(record);
+   reconcile(row,[...(fileSize?[fileSize]:[]),...(checkbox?[checkbox]:[]),...(!contentOnly||visual.hidden?[visual]:[]),body,...(actions.children.length?[actions]:[])]);if(rowKind==='downloads')downloadProgress(row,item);record=Object.assign(record||{row,img},{item,shape,checkbox});rowRecords.set(item.id,record);nodes.push(row);if(item.url||['downloads','captures'].includes(rowKind))icons.push(record);
   }
   for(const key of dayRecords.keys())if(!days.has(key))dayRecords.delete(key);reconcile(list,nodes);list.scrollTop=scrollTop;if(anchor?.isConnected)list.scrollTop+=anchor.getBoundingClientRect().top-anchorTop;for(const record of icons)setIcon(record,rowKind);
   $('#library-count').textContent=rows.length+' / '+total+' · '+names[kind]();$('#library-more').hidden=rows.length>=total;$('#library-more').textContent=tr('Показать все','Show all');controls();

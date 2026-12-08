@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MingCute Icons 3.1.0, Core Regular, by MingCute Design. Apache-2.0.
+    Source: assets/svg/core/regular/devices/usb_flash_disk.svg
+    Upstream commit: 9dc7d3ad074fb16477096a6a8109a6467d0e2fe3
+    Modified: SVG wrapper converted to Android VectorDrawable; pathData is unchanged.
+    The UI applies its theme tint. License: assets/licenses/mingcute-LICENSE.txt.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M15 7h-2V5h2Zm-4 0H9V5h2ZM6 8V4c.042-1.135.865-1.958 2-2h8c.645.024 1.244.307 1.624.838.246.343.361.743.376 1.162v4h1l.259.034c.453.122.711.515.741.966v7c-.023.968-.271 1.914-.81 2.727C18.246 20.152 16.699 20.96 15 21H9c-2.814-.066-4.934-2.186-5-5V9c.03-.451.288-.844.741-.966L5 8Zm12 2H6v5.971c.017.585.151 1.138.468 1.636.567.891 1.522 1.363 2.561 1.393h5.942c1.736-.05 2.979-1.293 3.029-3.029ZM8.006 4.006 8 8h8l-.006-3.994Z" />
+</vector>

@@ -4,19 +4,20 @@ const I=require('./mouse-input-language.cjs'),C=require('./mouse/input-correctio
 const token='44b5536c-a89c-4487-80ee-224ad61f88c0';
 const value=()=>({token,original:'ghbdtn',replacement:'привет',from:'en',to:'ru'});
 const sources=current=>({available:true,currentId:current,layouts:[{id:'en',label:'English',language:'en-US'},{id:'ru',label:'Русская',language:'ru-RU'}]});
-function fixture(){
+function fixture({platform='linux'}={}){
  let time=1000,focused=true,transition=false,currentBrowser;const calls=[],messages=[],handlers=new Map(),timers=new Map();let nextTimer=0;
  const ipc=new EventEmitter();ipc.handle=(channel,fn)=>handlers.set(channel,fn);ipc.removeHandler=channel=>handlers.delete(channel);
  function contents(id,url){const wc=new EventEmitter();wc.id=id;wc.url=url;wc.dead=false;wc.mainFrame={url,detached:false,send:(channel,data)=>calls.push({kind:'frame',id,channel,data})};wc.isDestroyed=()=>wc.dead;wc.getURL=()=>wc.url;wc.focus=()=>calls.push({kind:'focus',id});wc.send=(channel,data)=>messages.push({id,channel,data});return wc;}
- const shell=contents(1,'file:///owned/mouse/index.html'),wc=contents(2,'https://example.test/form');
+ const shell=contents(1,'file:///owned/mouse/index.html'),wc=contents(2,'https://example.test/form');shell.getZoomFactor=wc.getZoomFactor=()=>1;wc.isFocused=()=>true;
  const win=new EventEmitter();win.webContents=shell;win.isDestroyed=()=>false;win.isFocused=()=>focused;win.getNativeWindowHandle=()=>Buffer.alloc(8);win.focus=()=>{focused=true;};
  const page={id:'page-a',project:'owned',visible:true,navigationEpoch:1,view:{webContents:wc,getVisible:()=>true}};
+ page.view.getBounds=()=>({x:400,y:100,width:400,height:300});win.contentView={children:[page.view]};win.getContentSize=()=>[1200,800];const powerMonitor=new EventEmitter(),repeats=new Map();
  const browser={project:'owned',tabs:new Map([[page.id,page]]),providers:new Map(),mouseDesktops:{bank:{active:'desk-a',members:{'page-a':'desk-a'}}}};currentBrowser=browser;
  let nativeCurrent='en';const adapter={state:()=>I.cleanState(sources(nativeCurrent),'darwin'),select:async id=>{calls.push({kind:'select',id});nativeCurrent=id;return{...adapter.state(),ok:true};}};
  const setTimer=(fn,ms)=>{const key=++nextTimer;timers.set(key,{fn,ms});return key;},clearTimer=key=>timers.delete(key);
- const service=I.install({win,ipcMain:ipc,trusted:event=>{if(event.sender!==shell||event.senderFrame!==shell.mainFrame)throw Error('Untrusted frame');},getBrowser:()=>currentBrowser,isTransition:()=>transition,adapter,convert:C.convert,now:()=>time,setTimer,clearTimer,setRepeat:()=>99,clearRepeat:()=>{}});
+ const service=I.install({win,ipcMain:ipc,trusted:event=>{if(event.sender!==shell||event.senderFrame!==shell.mainFrame)throw Error('Untrusted frame');},getBrowser:()=>currentBrowser,isTransition:()=>transition,platform,powerMonitor,adapter,convert:C.convert,now:()=>time,setTimer,clearTimer,setRepeat:(fn,ms)=>{const id=++nextTimer;repeats.set(id,{fn,ms});return id;},clearRepeat:id=>repeats.delete(id)});
  const event={sender:wc,senderFrame:wc.mainFrame},trusted={sender:shell,senderFrame:shell.mainFrame};
- return{service,ipc,handlers,win,shell,wc,page,browser,event,trusted,calls,messages,timers,advance:ms=>{time+=ms;},transition:value=>{transition=value;},focused:value=>{focused=value;},browserChanged:()=>{currentBrowser={...browser,tabs:new Map()};},command:(action,args)=>handlers.get(I.CONTROL)(trusted,action,args),proposal:(input=value())=>ipc.emit(I.PROPOSAL,event,input)};
+ return{service,ipc,handlers,win,shell,wc,page,browser,event,trusted,calls,messages,timers,powerMonitor,repeats,advance:ms=>{time+=ms;},transition:value=>{transition=value;},focused:value=>{focused=value;},browserChanged:()=>{currentBrowser={...browser,tabs:new Map()};},command:(action,args)=>handlers.get(I.CONTROL)(trusted,action,args),proposal:(input=value())=>ipc.emit(I.PROPOSAL,event,input)};
 }
 test('OS metadata is independent from UI locale and current state cannot be fabricated',()=>{
  assert.deepEqual(I.cleanState({available:true,currentId:'ru',layouts:[{id:'en',label:'English',language:'en'}]},'darwin'),{available:false,platform:'darwin',currentId:'',layouts:[{id:'en',label:'English',language:'en',active:false}],reason:'input-sources-unavailable'});
@@ -130,4 +131,66 @@ test('a visible proposal has no timer dismissal and survives window blur and she
 });
 test('successive trusted proposals replace the visible value without a null IPC flash',()=>{
  const f=fixture();f.proposal();const next={...value(),token:'54b5536c-a89c-4487-80ee-224ad61f88c0',original:'ghbdtn vbh',replacement:'привет мир'};f.proposal(next);const notifications=f.messages.filter(x=>x.channel===I.SUGGESTION);assert.deepEqual(notifications.map(x=>x.data?.replacement),['привет','привет мир']);f.service.dispose();
+});
+const rawAnchor=()=>({x:40,y:160,width:220,height:40,viewportWidth:400,viewportHeight:300,offsetX:0,offsetY:0,scale:1});
+test('Mac anchor conversion uses real clipped view, guest zoom and shell CSS coordinates',()=>{
+ const raw=rawAnchor(),shape={view:{x:-20,y:-50,width:800,height:600},parent:{x:400,y:100,width:760,height:500},viewport:{x:0,y:0,width:1600,height:900},zoom:2,shellZoom:1.25};
+ assert.deepEqual(I.projectAnchor(raw,shape),{field:{x:368,y:296,width:352,height:64},viewport:{x:320,y:80,width:608,height:400}});
+ assert.equal(I.projectAnchor({...raw,viewportWidth:399},shape)?.field.x,368);
+ for(const anchor of [{...raw,viewportWidth:350},{...raw,x:2000},{...raw,width:0},{...raw,x:NaN},{...raw,extra:1}])assert.equal(I.projectAnchor(anchor,shape),null);
+ assert.deepEqual(I.projectAnchor({...raw,x:100,offsetX:60,scale:1.5},shape)?.field,{x:400,y:424,width:528,height:56});
+});
+for(const platform of ['darwin','win32']) test('Desktop page geometry moves a one-use offer without changing its token or another pane'+' · '+platform,async()=>{
+ const f=fixture({platform}),raw=rawAnchor();f.proposal({...value(),anchor:raw});const first=f.messages.at(-1).data;
+ assert.equal(first.pageId,'page-a');assert.equal(first.desktopId,'desk-a');assert.deepEqual(first.anchor,{field:{x:440,y:260,width:220,height:40},viewport:{x:400,y:100,width:400,height:300}});
+ f.ipc.emit(I.GEOMETRY,f.event,{token,anchor:{...raw,y:100}});assert.equal(f.messages.at(-1).data.anchor.field.y,200);assert.equal(f.messages.at(-1).data.token,token);
+ const count=f.messages.length;f.ipc.emit(I.GEOMETRY,{...f.event,senderFrame:{}},{token,anchor:raw});f.ipc.emit(I.GEOMETRY,f.event,{token:'54b5536c-a89c-4487-80ee-224ad61f88c0',anchor:raw});assert.equal(f.messages.length,count);
+ f.page.view.getBounds=()=>({x:20,y:400,width:400,height:300});for(const item of f.repeats.values())if(item.ms===100)item.fn();assert.equal(f.messages.at(-1).data.anchor.field.x,60);assert.equal(f.messages.at(-1).data.anchor.field.y,500);
+ // The shell may own native focus for Apply; DOM authority remains the same.
+ f.wc.isFocused=()=>false;const pending=f.command('accept',{token}),command=f.calls.find(x=>x.kind==='frame'&&x.data.action==='accept').data;f.ipc.emit(I.RESULT,f.event,{...command,result:{ok:true,from:'en',to:'ru',undoPreserved:true}});assert.equal((await pending).ok,true);assert.equal([...f.repeats.values()].some(item=>item.ms===100),false);f.service.dispose();
+});
+for(const platform of ['darwin','win32']) test('Desktop stale/offscreen geometry hides its own offer and cannot be accepted at the footer'+' · '+platform,async()=>{
+ const f=fixture({platform});f.proposal({...value(),anchor:rawAnchor()});f.ipc.emit(I.GEOMETRY,f.event,{token,anchor:{...rawAnchor(),y:-500}});assert.equal(f.messages.at(-1).data,null);assert.equal((await f.command('accept',{token})).ok,false);assert.equal(f.calls.some(x=>x.kind==='frame'&&x.data.action==='accept'),false);f.service.dispose();
+ const g=fixture({platform});g.proposal({...value(),anchor:rawAnchor()});g.proposal({...value(),token:'54b5536c-a89c-4487-80ee-224ad61f88c0',anchor:{...rawAnchor(),y:5000}});assert.equal(g.messages.at(-1).data,null,'An offscreen successor cannot leave the earlier offer painted');g.service.dispose();
+});
+for(const platform of ['darwin','win32']) test('Desktop disallows detached/background fields and invalidates consent on lock, account or room changes'+' · '+platform,async()=>{
+ for(const change of [f=>{f.wc.isFocused=()=>false;},f=>{f.win.contentView.children=[];},f=>{f.page.clipView={children:[],getVisible:()=>true};f.win.contentView.children=[f.page.clipView];}]){const f=fixture({platform});change(f);f.proposal({...value(),anchor:rawAnchor()});assert.equal(f.messages.some(row=>row.channel===I.SUGGESTION&&row.data),false);f.service.dispose();}
+ for(const [blocked,change]of [[true,f=>f.powerMonitor.emit('lock-screen')],[true,f=>f.transition(true)],[false,f=>{f.browser.mouseDesktops.bank.active='another';}]]){const f=fixture({platform});f.proposal({...value(),anchor:rawAnchor()});change(f);f.service.refresh();assert.equal(f.messages.filter(row=>row.channel===I.SUGGESTION).at(-1).data,null);if(blocked)await assert.rejects(f.command('accept',{token}),/unavailable/);else assert.equal((await f.command('accept',{token})).ok,false);f.service.dispose();}
+});
+test('Mac bubble is ten CSS pixels above its own field or stays inside its own pane',()=>{
+ const {placeMouseInputBubble:place}=require('./mouse/input-language-ui.js'),viewport={x:500,y:50,width:420,height:500},screen={width:1200,height:800},size={width:360,height:160};
+ const above=place({field:{x:550,y:330,width:300,height:40},viewport},size,screen);assert.equal(above.y+size.height,320);assert.equal(above.placement,'above');
+ const below=place({field:{x:550,y:70,width:300,height:40},viewport},size,screen);assert.equal(below.y,120);assert.equal(below.placement,'below');
+ for(const y of [50,180,480]){const p=place({field:{x:510,y,width:80,height:50},viewport:{...viewport,height:200}},size,screen);if(y>250){assert.equal(p,null);continue;}assert.ok(p.x>=508&&p.x+p.width<=912&&p.y>=58&&p.y+Math.min(size.height,p.maxHeight)<=242);}
+ assert.equal(place({field:{x:0,y:200,width:100,height:40},viewport},size,screen),null);
+});
+test('Windows controls fixture keeps the real anchored offer clear of both live capture regions and pointer parking',()=>{
+ // Run the shipped HTML producers without starting their native smoke process.
+ const load=(name,resolve)=>{const module={exports:{}};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,name),'utf8'),{module,require:resolve});return module.exports;};
+ const builtins=name=>name.startsWith('node:')?require(name):{};
+ const helpers=load('mouse-631-smoke-helpers.cjs',builtins),controls=load('mouse-664-windows-retained-642-controls-smoke.cjs',name=>name==='./mouse-631-smoke-helpers.cjs'?helpers:builtins(name));
+ const original=helpers.pageHTML(0),html=controls.fixtures.controlsPageHTML(original),fieldTag=html.match(/<input\b[^>]*\bid="field"[^>]*>/)[0];
+ const style=Object.fromEntries(fieldTag.match(/style="([^"]+)"/)[1].split(';').map(value=>value.split(':'))),number=key=>Number.parseFloat(style[key]);assert.equal(style.position,'fixed');
+ const region=original.match(/\.region\{([^}]+)\}/)[1],top=Number(region.match(/top:(\d+)px/)[1]),height=Number(region.match(/height:(\d+)px/)[1]),widthFraction=Number(region.match(/width:(\d+)%/)[1])/100,inputFraction=Number(original.match(/input\{width:(\d+)%/)[1])/100;
+ assert.equal(html.replace(fieldTag,original.match(/<input\b[^>]*\bid="field"[^>]*>/)[0]),original,'Only this fixture field placement changes; both colored regions and page identity remain intact');
+ const {placeMouseInputBubble:place}=require('./mouse/input-language-ui.js'),overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+ // Source8 measured page/field and 360x172 popup reproduce the real left-strip occlusion.
+ const oldViewport={x:0,y:74,width:1200,height:712},old=place({field:{x:14,y:106,width:879,height:21},viewport:oldViewport},{width:360,height:172},{width:1200,height:820});
+ assert.ok(overlap({...old,height:172},{x:96,y:152,width:432,height:34}));assert.equal(old.placement,'below');
+ // Actual Source8 size and the 800x600 window's smaller page; taller text remains clear too.
+ for(const [width,pageHeight]of [[1200,712],[800,492]])for(const fieldHeight of [20,32])for(const bubbleHeight of [172,220]){
+  const viewport={x:0,y:74,width,height:pageHeight},field={x:number('left'),y:viewport.y+pageHeight-number('bottom')-fieldHeight,width:width*inputFraction,height:fieldHeight};
+  const placed=place({field,viewport},{width:360,height:bubbleHeight},{width,height:pageHeight+108});assert.ok(placed);assert.equal(placed.placement,'above');
+  const bubble={...placed,height:Math.min(bubbleHeight,placed.maxHeight)};assert.ok(bubble.y>=viewport.y+top+height+32,'Whole popup and shadow margin stay below both live color regions');
+  for(const left of [.08,.56])assert.equal(overlap(bubble,{x:width*left,y:viewport.y+top,width:width*widthFraction,height}),false);
+  assert.equal(overlap(field,{x:width/2,y:viewport.y+pageHeight-24,width:1,height:1}),false,'Native pointer parking remains outside the focused input');
+  assert.ok(field.y>=viewport.y&&field.y+field.height<=viewport.y+pageHeight);
+ }
+});
+for(const platform of ['darwin','win32']) test('Desktop forwards a bubble wheel only into the exact current visible page without focusing it'+' · '+platform,async()=>{
+ const f=fixture({platform}),posted=[];f.wc.sendInputEvent=value=>posted.push(value);f.proposal({...value(),anchor:rawAnchor()});
+ assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(posted,[{type:'mouseWheel',x:50,y:250,deltaX:-0,deltaY:-60}]);assert.equal(f.calls.length,0);
+ for(const patch of [{x:200},{token:'54b5536c-a89c-4487-80ee-224ad61f88c0'}])assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60,...patch})).ok,false);
+ await assert.rejects(f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:Infinity}),/Invalid/);f.page.visible=false;assert.equal((await f.command('scroll',{token,x:450,y:350,deltaX:0,deltaY:60})).ok,false);assert.equal(posted.length,1);f.service.dispose();
+ const zoomed=fixture({platform}),events=[];zoomed.wc.getZoomFactor=()=>2;zoomed.wc.sendInputEvent=value=>events.push(value);zoomed.proposal({...value(),anchor:{...rawAnchor(),viewportWidth:200,viewportHeight:150,y:60,width:100}});assert.equal((await zoomed.command('scroll',{token,x:750,y:350,deltaX:0,deltaY:60})).ok,true);assert.deepEqual(events,[{type:'mouseWheel',x:350,y:250,deltaX:-0,deltaY:-60}]);zoomed.service.dispose();
 });

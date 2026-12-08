@@ -37,6 +37,9 @@ public final class Readback extends Instrumentation {
             if (request == null || !request.matches("[a-f0-9]{32}")) {
                 throw new IllegalArgumentException("A fresh host request is required");
             }
+            // Bind failed observations too: a later host retry must never
+            // accept an earlier instrumentation response as fresh evidence.
+            result.putString("mouseReadbackRequest", request);
             UiAutomation observer = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
             if (observer == null) throw new IllegalStateException("Native UiAutomation unavailable");
             AccessibilityServiceInfo info = observer.getServiceInfo();
@@ -60,11 +63,21 @@ public final class Readback extends Instrumentation {
             if (bytes.length == 0 || bytes.length > 4 * 1024 * 1024) {
                 throw new IllegalStateException("Native hierarchy exceeded bounds");
             }
-            result.putString("mouseReadbackRequest", request);
             result.putString("mouseReadbackXml", Base64.encodeToString(bytes, Base64.NO_WRAP));
             finish(Activity.RESULT_OK, result);
         } catch (Exception error) {
-            result.putString("mouseReadbackError", error.getClass().getSimpleName() + ": " + error.getMessage());
+            // Return only fixed categories; exception messages can contain
+            // observed UI values. Only these two read-only transition states
+            // may be retried by the host, within its independent deadline.
+            String category = "observer-failure";
+            if (error instanceof java.util.concurrent.TimeoutException
+                    && "No idle state with idle timeout: 200 within global timeout: 5000".equals(error.getMessage())) {
+                category = "idle-timeout";
+            } else if (error instanceof IllegalStateException
+                    && "No active native window".equals(error.getMessage())) {
+                category = "no-active-window";
+            }
+            result.putString("mouseReadbackErrorCategory", category);
             finish(Activity.RESULT_CANCELED, result);
         }
     }

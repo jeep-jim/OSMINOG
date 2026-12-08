@@ -2,7 +2,7 @@
 // Desktop thumbnails never leave RAM. Hidden pages are represented by their last
 // visible capture, not woken or navigated just to paint a preview.
 const L=require('./mouse/layout.js');
-const MAX_IMAGES=60,MAX_BYTES=256*1024,MAX_EDGE=400,MAX_CACHE_BYTES=16*1024*1024,MIN_CAPTURE_INTERVAL=750,MAX_CAPTURES=2,MAX_CAPTURE_QUEUE=12;
+const MAX_IMAGES=120,MAX_BYTES=512*1024,MAX_EDGE=800,MAX_CACHE_BYTES=64*1024*1024,MIN_CAPTURE_INTERVAL=750,MAX_CAPTURES=2,MAX_CAPTURE_QUEUE=12;
 const site=url=>{try{return new URL(url).hostname||'Новая вкладка';}catch{return'';}};
 class DesktopPreviews{
  constructor({browser,bank,state,now=Date.now,fromBitmap=(bitmap,size)=>require('electron').nativeImage.createFromBitmap(bitmap,size)}){Object.assign(this,{browser,bank,state,now,fromBitmap});this.cache=new Map();this.pending=new Map();this.attempts=new Map();this.captureWaiters=[];this.activeCaptures=0;this.generation=0;this.disposed=false;this.locked=false;this.diagnostic=null;}
@@ -26,7 +26,7 @@ class DesktopPreviews{
   // Keep only this small copied bitmap, never the full captured viewport.
   // JPEG is made lazily when a thumbnail is actually requested, outside the
   // outgoing/incoming PNG preparation on the desktop transition's path.
-  if(trace)trace.resizes++;const reduced=image.resize({width,height});
+  if(trace)trace.resizes++;const reduced=image.resize({width,height,quality:'best'});
   if(trace)trace.bitmapCopies++;const bitmap=reduced.toBitmap({scaleFactor:1});if(trace)trace.resizeMs+=performance.now()-started;
   if(!Buffer.isBuffer(bitmap)||bitmap.length!==width*height*4)return;
   this.attempts.delete(id);this.attempts.set(id,{page:pin.page,epoch:pin.epoch,url:pin.url,desk:pin.desk,at});this.cache.delete(id);this.cache.set(id,{page:pin.page,epoch:pin.epoch,url:pin.url,desk:pin.desk,bitmap,width,height,bytes:bitmap.length,src:'',capturedAt:at});
@@ -38,7 +38,7 @@ class DesktopPreviews{
   if(!entry.bitmap)return'';
   const trace=this.diagnostic,started=trace?performance.now():0;
   try{
-   if(trace)trace.jpegEncodes++;const bytes=this.fromBitmap(entry.bitmap,{width:entry.width,height:entry.height,scaleFactor:1}).toJPEG(70);
+   if(trace)trace.jpegEncodes++;const bytes=this.fromBitmap(entry.bitmap,{width:entry.width,height:entry.height,scaleFactor:1}).toJPEG(90);
    if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>MAX_BYTES){this.cache.delete(id);return'';}
    entry.src='data:image/jpeg;base64,'+bytes.toString('base64');entry.bytes=entry.src.length*2;delete entry.bitmap;this.trim();return entry.src;
   }catch{this.cache.delete(id);return'';}finally{if(trace)trace.jpegMs+=performance.now()-started;}
@@ -77,12 +77,29 @@ class DesktopPreviews{
   const entry=this.cache.get(id);
   return{src:!this.disposed&&!this.locked&&generation===this.generation&&desk===this.bank.active&&live.t.visible?this.imageSource(id,entry):''};
  }
- snapshot(){
+ roomThumbnail(id,desk){
+  const empty={src:'',capturedAt:0,url:''};
+  if(this.disposed||this.locked||this.browser.disposed||typeof id!=='string'||!id||id.length>100||typeof desk!=='string'||!desk||desk.length>100||desk!==this.bank.active||this.bank.members[id]!==desk)return empty;
+  const live=this.live(id),room=this.bank.items.find(item=>item.id===desk);
+  if(!live||!room||live.t.project!==this.browser.project||(live.t.lane||'main')!=='main'||live.t.provider||live.t.ephemeral||live.t.internal||Object.values(room.layout.slots).includes(id))return empty;
+  const entry=this.cache.get(id);
+  if(!entry||typeof entry.url!=='string'||entry.url.length>8192||!Number.isFinite(entry.capturedAt)||entry.capturedAt<=0)return empty;
+  // An outside window may be hidden. Only reuse its last visible frame; never
+  // capture, reveal, resize or navigate a guest for a drawer thumbnail. The
+  // existing image reader still checks page identity, navigation and room.
+  const src=this.imageSource(id,entry);
+  return src?{src,capturedAt:entry.capturedAt,url:entry.url}:empty;
+ }
+ peek(desk){
+  if(this.disposed||this.locked||this.browser.disposed||!this.bank.items.some(item=>item.id===desk))return null;
+  return this.snapshot({imagesFor:desk,encode:false}).items.find(item=>item.id===desk)||null;
+ }
+ snapshot({imagesFor=null,encode=true}={}){
   const tabs=this.state().tabs,liveIds=new Set(tabs.map(t=>t.id));for(const [id,entry]of this.cache)if(!liveIds.has(id)||!this.valid(id,entry))this.cache.delete(id);
   const described=this.bank.describe(tabs);
   return{...described,items:described.items.map(d=>{
    const desk=this.bank.items.find(x=>x.id===d.id),own=this.bank.ordered(d.id,tabs),byId=new Map(own.map(t=>[t.id,t]));
-   const info=(id,includeImage=true)=>{const t=byId.get(id);if(!t)return{id:'',title:'Свободное окно',url:'',site:'',favicon:'',internal:false,lane:'main',src:'',capturedAt:0};const image=includeImage&&!this.locked&&!this.disposed&&!t.internal?this.cache.get(id):null;return{id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),site:site(t.url),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',src:this.imageSource(id,image),capturedAt:image?.capturedAt||0};};
+   const info=(id,includeImage=true)=>{const t=byId.get(id);if(!t)return{id:'',title:'Свободное окно',url:'',site:'',favicon:'',internal:false,lane:'main',src:'',capturedAt:0};const image=includeImage&&(imagesFor===null||imagesFor===d.id)&&!this.locked&&!this.disposed&&!t.internal?this.cache.get(id):null;return{id:t.id,title:String(t.title||t.url||'Новая вкладка').slice(0,1000),url:String(t.url||'').slice(0,8192),site:site(t.url),favicon:String(t.favicon||'').slice(0,200000),internal:!!t.internal,lane:t.lane||'main',src:encode?this.imageSource(id,image):image?.src||'',capturedAt:image?.capturedAt||0};};
    const panes=L.leaves(desk.layout.tree).map(pane=>({pane,...info(desk.layout.slots[pane])}));
    if(desk.layout.aiOpen&&desk.layout.aiId){panes.push({pane:'ai',...info(desk.layout.aiId)});const preview=own.find(t=>t.previewOf===desk.layout.aiId);if(preview)panes.push({pane:'ai-preview',...info(preview.id)});}
    const used=new Set(panes.map(p=>p.id)),ordered=own.map(t=>{const {src,capturedAt,...rest}=info(t.id,false);return{...rest,placed:used.has(t.id)};}),extraTabs=ordered.filter(t=>!t.placed);

@@ -36,29 +36,47 @@ async function atomicWrite(file,bytes,before,check=()=>{},onCommit=()=>{}){
  finally{await handle?.close().catch(()=>{});await fs.unlink(temporary).catch(()=>{});}
 }
 class DocumentService{
- constructor({win,dialog,trusted,ipcMain,isPrivate=()=>false,codec,emit,readOnly=false}){Object.assign(this,{win,dialog,trusted,isPrivate,readOnly});this.codec=codec;this.records=new Map();this.listeners=new Set();this.epoch=0;this.queue=Promise.resolve();this.disposed=false;this.emit=emit||(()=>{});if(ipcMain)ipcMain.handle('mouse:documents',(event,action,args)=>{trusted(event);return this.handle(action,args);});}
+ constructor({win,dialog,trusted,ipcMain,isPrivate=()=>false,codec,emit,readOnly=false,platform=process.platform,decodeImage}){Object.assign(this,{win,dialog,trusted,isPrivate,readOnly,platform,decodeImage});this.codec=codec;this.records=new Map();this.listeners=new Set();this.epoch=0;this.queue=Promise.resolve();this.disposed=false;this.emit=emit||(()=>{});if(ipcMain)ipcMain.handle('mouse:documents',(event,action,args)=>{trusted(event);return this.handle(action,args);});}
  zip(){return this.codec||(this.codec=require('./mouse-document-zip.cjs'));}
- describe(r){return{id:r.id,name:r.name,kind:r.kind,size:r.bytes.length,revision:r.revision,dirty:r.dirty,hasSavedCopy:!!r.savedPath,private:r.private,readOnly:this.readOnly};}
+ describe(r){return{id:r.id,name:r.name,kind:r.kind,size:r.bytes.length,revision:r.revision,dirty:r.dirty,hasSavedCopy:!!r.savedPath,private:r.private,readOnly:this.readOnly||r.kind==='image'};}
  state(){return{documents:[...this.records.values()].map(r=>this.describe(r))};}
  subscribe(listener){this.listeners.add(listener);return()=>this.listeners.delete(listener);}
  changed(){if(this.disposed)return;const state=this.state();this.emit(state);for(const listener of this.listeners)listener(state);}
  own(id){if(this.disposed||typeof id!=='string')throw Error('Документ закрыт');const r=this.records.get(id);if(!r||r.private!==!!this.isPrivate())throw Error('Документ недоступен в этом сеансе');return r;}
  guard(r,revision=r.revision){const epoch=this.epoch,editGeneration=r.editGeneration;return()=>{if(this.disposed||this.epoch!==epoch||this.records.get(r.id)!==r||r.private!==!!this.isPrivate()||r.revision!==revision||r.editGeneration!==editGeneration)throw error('MOUSE_DOCUMENT_STALE','Документ или режим изменился. Откройте его снова.');};}
- async open(){
-  if(this.disposed)throw Error('Редактор закрыт');if(this.records.size>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');const epoch=this.epoch,privateMode=!!this.isPrivate();
-  const selected=await this.dialog.showOpenDialog(this.win,{title:'Открыть документ в Mouse',properties:['openFile'],filters:[{name:'Документы',extensions:['pdf','docx','xlsx','txt','md','csv','tsv','json']},{name:'PDF',extensions:['pdf']},{name:'Word',extensions:['docx']},{name:'Excel',extensions:['xlsx']}]});
-  if(selected.canceled||!selected.filePaths?.length)return null;if(epoch!==this.epoch||privateMode!==!!this.isPrivate()||this.disposed)throw Error('Режим изменился');
-  const file=await fs.realpath(selected.filePaths[0]),kind=FORMATS[path.extname(file).toLowerCase()];if(!kind)throw Error('Поддерживаются PDF, DOCX, XLSX и текстовые файлы');
-  const existing=[...this.records.values()].find(r=>(r.originalPath===file||r.savedPath===file)&&r.private===privateMode);if(existing)return this.describe(existing);
-  const data=await readRegular(file);if(epoch!==this.epoch||privateMode!==!!this.isPrivate()||this.disposed)throw Error('Режим изменился');
-  if([...this.records.values()].reduce((n,r)=>n+r.bytes.length,0)+data.bytes.length>MAX_TOTAL)throw Error('Закройте другие документы: общий размер открытых файлов ограничен 96 МБ');
-  let archive;if(kind==='docx'||kind==='xlsx'){archive=this.zip().read(data.bytes);if(archive.kind!==kind)throw Error('Содержимое документа не совпадает с расширением файла');}else if(kind==='pdf'&&!data.bytes.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('Файл не является PDF');
-  const r={id:crypto.randomUUID(),name:path.basename(file),kind,originalPath:file,originalHash:data.hash,bytes:data.bytes,archive,revision:0,editGeneration:0,dirty:false,draft:null,private:privateMode,savedPath:'',savedHash:''};this.records.set(r.id,r);this.changed();return this.describe(r);
+ openingGuard(check=()=>{}){const epoch=this.epoch,privateMode=!!this.isPrivate();return()=>{if(this.disposed||this.epoch!==epoch||privateMode!==!!this.isPrivate())throw error('MOUSE_DOCUMENT_STALE','Режим изменился');check();};}
+ async selectedFile(selected,check,staged=[]){
+  check();
+  const file=await fs.realpath(selected);check();const extension=path.extname(file).toLowerCase(),images=['darwin','win32'].includes(this.platform)?require('./mouse-document-images.cjs'):null,kind=FORMATS[extension]||(images?.MIME[extension]?'image':'');
+  if(!kind)throw Error(['darwin','win32'].includes(this.platform)?'Поддерживаются PDF, DOCX, XLSX, текст и изображения. Старые DOC и XLS сохраните в DOCX или XLSX':'Поддерживаются PDF, DOCX, XLSX и текстовые файлы');
+  const current=[...this.records.values(),...staged],privateMode=!!this.isPrivate(),existing=current.find(r=>(r.originalPath===file||r.savedPath===file)&&r.private===privateMode);if(existing)return existing;
+  if(this.records.size+staged.length>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');
+  const data=await readRegular(file);check();const size=r=>r.bytes.length+(r.image?.converted?.length||0),used=[...this.records.values(),...staged].reduce((n,r)=>n+size(r),0);if(used+data.bytes.length>MAX_TOTAL)throw Error('Закройте другие документы: общий размер открытых файлов ограничен 96 МБ');let archive,image;
+  if(kind==='docx'||kind==='xlsx'){archive=this.zip().read(data.bytes);if(archive.kind!==kind)throw Error('Содержимое документа не совпадает с расширением файла');}else if(kind==='pdf'&&!data.bytes.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('Файл не является PDF');
+  else if(kind==='image')image=await images.prepareAsync(data.bytes,extension,this.decodeImage);
+  if(used+data.bytes.length+(image?.converted?.length||0)>MAX_TOTAL)throw Error('Закройте другие документы: общий размер открытых файлов ограничен 96 МБ');check();
+  return{id:crypto.randomUUID(),name:path.basename(file),kind,originalPath:file,originalHash:data.hash,bytes:data.bytes,archive,image,revision:0,editGeneration:0,dirty:false,draft:null,private:privateMode,savedPath:'',savedHash:''};
  }
- read(id){const r=this.own(id);return{...this.describe(r),...(r.archive?this.zip().snapshot(r.archive):{bytes:new Uint8Array(r.bytes)}),draft:r.draft?structuredClone(r.draft):null};}
- draft(id,value,expectedRevision){if(this.readOnly)throw error('MOUSE_DOCUMENT_READ_ONLY','Документы открываются только для просмотра');const r=this.own(id),wasDirty=r.dirty;if(expectedRevision!==undefined&&(!Number.isInteger(expectedRevision)||expectedRevision!==r.revision))throw error('MOUSE_DOCUMENT_STALE','Версия документа изменилась');if(value!==undefined){if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Неверный черновик');const encoded=JSON.stringify(value);if(encoded.length>MAX_DRAFT)throw Error('Черновик слишком большой');const next=JSON.parse(encoded);if(isDeepStrictEqual(r.draft,next))return this.describe(r);r.draft=next;}r.editGeneration++;r.dirty=true;if(!wasDirty)this.changed();return this.describe(r);}
+ async open(){
+  if(this.disposed)throw Error('Редактор закрыт');if(this.records.size>=MAX_OPEN)throw Error('Сначала закройте один из шести документов');const check=this.openingGuard(),images=['darwin','win32'].includes(this.platform)?Object.keys(require('./mouse-document-images.cjs').MIME).map(x=>x.slice(1)):[];
+  const selected=await this.dialog.showOpenDialog(this.win,{title:'Открыть документ в Mouse',properties:['openFile'],filters:[{name:images.length?'Документы и изображения':'Документы',extensions:['pdf','docx','xlsx','txt','md','csv','tsv','json',...images]},{name:'PDF',extensions:['pdf']},{name:'Word',extensions:['docx']},{name:'Excel',extensions:['xlsx']},...(images.length?[{name:'Изображения',extensions:images}]:[])]});
+  if(selected.canceled||!selected.filePaths?.length)return null;check();const r=await this.selectedFile(selected.filePaths[0],check);check();if(!this.records.has(r.id)){this.records.set(r.id,r);this.changed();}return this.describe(r);
+ }
+ // Host-only entry: never add a path-taking action to the renderer API. Both
+ // callers obtain paths from real File objects in the isolated native preload.
+ async openDropped(paths,contextCheck){
+  if(!['darwin','win32'].includes(this.platform)||typeof contextCheck!=='function'||!Array.isArray(paths)||!paths.length||paths.length>MAX_OPEN||paths.some(file=>typeof file!=='string'||!path.isAbsolute(file)||file.length>4096||file.includes('\0')))throw Error('Некорректные файлы для открытия');
+  if(this.preparing)throw Error('Завершите выбор сохранения документов');const check=this.openingGuard(contextCheck);check();
+  const run=async()=>{check();if(this.preparing)throw Error('Завершите выбор сохранения документов');const staged=[],opened=[];
+   for(const file of new Set(paths)){const r=await this.selectedFile(file,check,staged);if(!this.records.has(r.id)&&!staged.includes(r))staged.push(r);if(!opened.includes(r))opened.push(r);}
+   check();for(const r of opened)if(!staged.includes(r)&&this.records.get(r.id)!==r)throw error('MOUSE_DOCUMENT_STALE','Документ уже закрыт');
+   for(const r of staged)this.records.set(r.id,r);if(staged.length)this.changed();return opened.map(r=>this.describe(r));
+  };const result=this.queue.then(run);this.queue=result.catch(()=>{});return result;
+ }
+ read(id){const r=this.own(id);return{...this.describe(r),...(r.archive?this.zip().snapshot(r.archive):{bytes:new Uint8Array(r.image?.converted||r.bytes)}),...(r.image?{mime:r.image.mime,format:r.image.format,width:r.image.width,height:r.image.height}:{}),draft:r.draft?structuredClone(r.draft):null};}
+ draft(id,value,expectedRevision){if(this.readOnly||this.records.get(id)?.kind==='image')throw error('MOUSE_DOCUMENT_READ_ONLY','Документы открываются только для просмотра');const r=this.own(id),wasDirty=r.dirty;if(expectedRevision!==undefined&&(!Number.isInteger(expectedRevision)||expectedRevision!==r.revision))throw error('MOUSE_DOCUMENT_STALE','Версия документа изменилась');if(value!==undefined){if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Неверный черновик');const encoded=JSON.stringify(value);if(encoded.length>MAX_DRAFT)throw Error('Черновик слишком большой');const next=JSON.parse(encoded);if(isDeepStrictEqual(r.draft,next))return this.describe(r);r.draft=next;}r.editGeneration++;r.dirty=true;if(!wasDirty)this.changed();return this.describe(r);}
  async save(args={}){
-  if(this.readOnly)throw error('MOUSE_DOCUMENT_READ_ONLY','Документы открываются только для просмотра');
+  if(this.readOnly||this.records.get(args.id)?.kind==='image')throw error('MOUSE_DOCUMENT_READ_ONLY','Документы открываются только для просмотра');
   const r=this.own(args.id);if(!Number.isInteger(args.expectedRevision)||args.expectedRevision!==r.revision)throw error('MOUSE_DOCUMENT_STALE','Версия документа изменилась');const check=this.guard(r),kind=r.kind;let bytes;
   if(r.archive){if(!args.parts||typeof args.parts!=='object'||Array.isArray(args.parts)||Object.keys(args.parts).length>256)throw Error('Неверные изменения документа');const allowed=kind==='docx'?/^word\/(?:document|header\d*|footer\d*)\.xml$/:/^(?:xl\/workbook\.xml|xl\/worksheets\/[^/]+\.xml)$/;for(const [part,value]of Object.entries(args.parts)){if(!allowed.test(part)||typeof value!=='string'||value.length>16*1024*1024||/<!DOCTYPE|<!ENTITY/i.test(value))throw Error('Неподдерживаемая часть документа');}bytes=this.zip().save(r.archive,args.parts);}
   else{if(!(args.bytes instanceof Uint8Array))throw Error('Нужны байты документа');bytes=Buffer.from(args.bytes);if(kind==='pdf'&&!bytes.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('Неверный PDF');}

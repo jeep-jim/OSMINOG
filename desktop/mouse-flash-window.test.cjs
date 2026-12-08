@@ -11,11 +11,13 @@ const gate=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{promi
 function electronFixture(){
   const handlers=new Map(),windows=[],views=[],sessions=[],clipboard=[];
   class BrowserWindow extends EventEmitter{
-    constructor(options){super();this.options=options;this.destroyed=false;this.webContents=new EventEmitter();this.webContents.mainFrame={processId:17,routingId:windows.length+1,url:'',detached:false};this.webContents.setWindowOpenHandler=handler=>this.openHandler=handler;this.webContents.send=(...args)=>{this.lastSend=args;};windows.push(this);}
+    constructor(options){super();this.options=options;this.destroyed=false;this.bounds={x:40,y:50,width:options.width||900,height:options.height||830};this.full=false;this.webContents=new EventEmitter();this.webContents.mainFrame={processId:17,routingId:windows.length+1,url:'',detached:false};this.webContents.setWindowOpenHandler=handler=>this.openHandler=handler;this.webContents.send=(...args)=>{this.lastSend=args;};windows.push(this);}
     isDestroyed(){return this.destroyed;}
     async loadURL(url){this.loaded=url;this.webContents.mainFrame.url=url;}
     show(){this.shown=true;}
     focus(){this.focused=true;}
+    isVisible(){return this.shown===true;}isFocused(){return this.focused===true;}isFullScreen(){return this.full;}
+    getBounds(){return{...this.bounds};}setBounds(value){this.bounds={...value};}isMaximized(){return false;}setFullScreen(value){this.fullscreenRequested=value;}
     destroy(){if(this.destroyed)return;this.destroyed=true;this.emit('closed');}
   }
   class WebContentsView extends EventEmitter{
@@ -35,7 +37,8 @@ async function setup(t,options={}){
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-flash-window-test-')),fixture=electronFixture();
   const device={identity:{deviceId:'a'.repeat(32),name:'Synthetic Mac',publicKey:'cHVibGlj'},sign:()=>({signature:'c2lnbmF0dXJl'})};
   let allowed=true;
-  const service=new FlashService({electron:fixture.electron,directory,identity:device,canOpen:()=>allowed,...options});
+  const Service=options.Service||FlashService;
+  const service=new Service({electron:fixture.electron,directory,identity:device,canOpen:()=>allowed,receivedFiles:false,surface:'files',...options});
   t.after(async()=>{await service.dispose();await fs.rm(directory,{recursive:true,force:true});});
   const event=()=>({sender:service.window.webContents,senderFrame:{...service.window.webContents.mainFrame}});
   return{...fixture,directory,service,event,setAllowed:value=>allowed=value};
@@ -149,9 +152,9 @@ test('TURN and untrusted schemes are refused before window or network creation',
 
 test('sandbox preload exposes only allowlisted calls in main frame and keeps unique channel internal',async()=>{
   const code=await fs.readFile(path.join(__dirname,'mouse-flash-preload.cjs'),'utf8'),channel='mouse:flash-native:'+'a'.repeat(32),calls=[];
-  function load(main,args){
+  function load(main,args,platform='linux'){
     let exposed;
-    vm.runInNewContext(code,{process:{isMainFrame:main,argv:args},require:name=>{
+    vm.runInNewContext(code,{process:{isMainFrame:main,argv:args,platform},require:name=>{
       assert.equal(name,'electron');
       return{contextBridge:{exposeInMainWorld:(name,api)=>exposed={name,api}},ipcRenderer:{invoke:(...values)=>{calls.push(values);return Promise.resolve({ok:true});}}};
     }});
@@ -162,6 +165,8 @@ test('sandbox preload exposes only allowlisted calls in main frame and keeps uni
   await exposed.api.call('config');assert.equal(calls.length,1);assert.equal(calls[0][0],channel);assert.equal(calls[0][1],'config');
   await assert.rejects(exposed.api.call('read-any-path',{path:'/tmp/private'}),/Unsupported/);assert.equal(calls.length,1);
   await assert.rejects(load(true,[]).api.call('config'),/not configured/);assert.equal(calls.length,1);
+  await assert.rejects(exposed.api.call('open-received-folder',{transferId:'b'.repeat(32)}),/Unsupported/);
+  await load(true,['--mouse-flash-channel='+channel],'darwin').api.call('open-received-folder',{transferId:'b'.repeat(32)});assert.equal(calls.length,2);assert.equal(calls[1][1],'open-received-folder');
 });
 
 function parentWindow(f){
@@ -254,4 +259,124 @@ test('contacts require native certificate binding, device-key possession and a s
   const saved=await new FlashContacts({directory:f.directory}).list();assert.equal(saved.length,1);assert.equal(saved[0].accountId,42);assert.equal(saved[0].name,'Synthetic contact');
   await f.service.handle(f.event(),'remove-contact',{accountId:42});assert.deepEqual(await new FlashContacts({directory:f.directory}).list(),[]);
   await assert.rejects(f.service.handle(f.event(),'remember-contact',{accountId:99,name:'Unverified'}),/Unsupported/);
+});
+
+async function downloadFixture(t,{onCompleted=null}={}){
+  const {Store}=require('./storage.cjs'),{Library}=require('./mouse-library.cjs'),{DownloadActivity}=require('./mouse-download-activity.cjs'),{create}=require('./mouse-646-downloads.cjs');
+  let record,library,store,callbacks=0;
+  const f=await setup(t,{receivedFiles:true,onDownload:event=>record(event),onReceivedFiles:async events=>{callbacks++;if(onCompleted)await onCompleted(events);await record.completed(events);}});
+  const reopenLibrary=async()=>{store=new Store(path.join(f.directory,'library'));library=await new Library(store).init();record=create({library,activity:new DownloadActivity()});};
+  await reopenLibrary();const destination=path.join(f.directory,'received');await fs.mkdir(destination);f.service.getDownloadDirectory=()=>destination;
+  const opened=[];f.electron.shell={openPath:async folder=>{opened.push(folder);return '';}};
+  t.after(()=>library.flush());
+  return Object.assign(f,{reopenLibrary,opened,getLibrary:()=>library,getStore:()=>store,callbacks:()=>callbacks});
+}
+async function completeDownloadFile(f){
+  const {hashManifest}=require('./mouse-flash-files.cjs'),crypto=require('node:crypto'),bytes=Buffer.from('Verified fixture: received through the real Flash file bridge.');
+  const manifest={v:1,transferId:'a1'.repeat(16),files:[{id:'b2'.repeat(16),path:'received.txt',size:bytes.length}],directories:[],totalBytes:bytes.length};
+  await f.service.open();const event=f.event(),native=(action,payload)=>f.service.handle(event,action,payload);
+  const receive=await native('choose-destination',{manifest,manifestHash:hashManifest(manifest),peerDeviceId:'c3'.repeat(16),resume:false}),folder=f.service.context.files.receiver(receive.receiveId).folder,sha256=crypto.createHash('sha256').update(bytes).digest('hex');
+  await native('write-block',{receiveId:receive.receiveId,fileId:manifest.files[0].id,offset:0,data:bytes,sha256});
+  await native('complete-file',{receiveId:receive.receiveId,fileId:manifest.files[0].id,sha256});
+  return{bytes,manifest,receive,folder,filename:path.join(folder,'received.txt'),native};
+}
+
+test('verified Mac Flash completion waits for persisted Downloads and survives native/Library reopen without duplicates',async t=>{
+  const reached=gate(),release=gate(),f=await downloadFixture(t,{onCompleted:async()=>{reached.resolve();await release.promise;}});
+  const timeout=setTimeout(()=>{reached.resolve();release.resolve();},5000);t.after(()=>{clearTimeout(timeout);release.resolve();});
+  const received=await completeDownloadFile(f),{manifest,receive,folder,filename,native}=received;
+  assert.equal(f.getLibrary().data.downloads[0].state,'progressing');assert.deepEqual(await fs.readFile(filename),received.bytes);
+  let finished=false;const finishing=native('finish',{receiveId:receive.receiveId}).then(value=>{finished=true;return value;});await reached.promise;
+  const receipts=await f.service.context.files.pendingDownloadReceipts(manifest.transferId);assert.equal(receipts.length,1);assert.equal(receipts[0].historyRecorded,false);assert.equal(finished,false);
+  const opens=[f.service.open(),f.service.open()];release.resolve();await Promise.all([finishing,...opens]);assert.equal(f.callbacks(),1);assert.equal(finished,true);
+  assert.equal(f.service.context.receiveIds.size,0);assert.equal(f.service.context.blocker,null);
+  const expected={id:'flash:'+manifest.transferId+':'+manifest.files[0].id,source:'flash',filename:'received.txt',path:filename,state:'completed',received:received.bytes.length,total:received.bytes.length};
+  for(const [key,value]of Object.entries(expected))assert.equal(f.getLibrary().data.downloads[0][key],value);
+  assert.equal((await f.service.context.files.readReceipt(manifest.transferId)).historyRecorded,true);
+  await native('open-received-folder',{transferId:manifest.transferId});assert.deepEqual(f.opened,[folder]);
+  await assert.rejects(native('open-received-folder',{transferId:manifest.transferId,path:f.directory}),/Invalid received folder request/);
+  await assert.rejects(native('open-received-folder',{transferId:'d4'.repeat(16)}),/Завершённая передача не найдена/);assert.equal(f.opened.length,1);
+  await f.service.pause();await f.reopenLibrary();await f.service.open();assert.equal(f.callbacks(),1);assert.equal(f.getLibrary().data.downloads.length,1);
+  for(const [key,value]of Object.entries(expected))assert.equal(f.getLibrary().data.downloads[0][key],value);
+  f.getLibrary().remove('downloads',expected.id);await f.getLibrary().flush();await f.service.pause();await f.reopenLibrary();await f.service.open();
+  assert.equal(f.getLibrary().data.downloads.length,0,'An explicitly removed history entry is not resurrected by a completed receipt');assert.equal(f.callbacks(),1);assert.deepEqual(await fs.readFile(filename),received.bytes);
+  await fs.rename(folder,folder+'-moved');await fs.symlink(f.directory,folder,'dir');
+  await assert.rejects(f.service.handle(f.event(),'open-received-folder',{transferId:manifest.transferId}),/directory|changed|substitut|folder/i);assert.equal(f.opened.length,1,'A replaced destination never opens an unrelated folder');
+});
+
+test('failed Mac Downloads flush recovers only history after reopen and never republishes completed bytes',async t=>{
+  const f=await downloadFixture(t),received=await completeDownloadFile(f),{manifest,receive,filename,native}=received,store=f.getStore(),set=store.set.bind(store);
+  let fail=true;store.set=async values=>{if(fail&&values.quadroLibrary?.downloads.some(row=>row.state==='completed'))throw Error('Fixture disk write failure');return set(values);};
+  const before=await fs.stat(filename,{bigint:true});await assert.rejects(native('finish',{receiveId:receive.receiveId}),error=>error.code==='MOUSE_FLASH_DOWNLOAD_HISTORY'&&/повторная передача файлов не нужна/.test(error.message));
+  assert.equal(f.callbacks(),1);assert.equal(f.service.context.receiveIds.size,0);assert.equal(f.service.context.blocker,null);assert.equal((await f.service.context.files.readReceipt(manifest.transferId)).historyRecorded,false);
+  // Retry in the same running app must flush the already-completed in-memory
+  // row, even though the normal duplicate callback deliberately returns false.
+  fail=false;await f.service.open();assert.equal(f.callbacks(),2);assert.equal(f.getLibrary().data.downloads.length,1);assert.equal((await f.service.context.files.readReceipt(manifest.transferId)).historyRecorded,true);
+  const after=await fs.stat(filename,{bigint:true});assert.equal(after.ino,before.ino);assert.equal(after.mtimeNs,before.mtimeNs);assert.deepEqual(await fs.readFile(filename),received.bytes);
+  await f.service.pause();await f.reopenLibrary();await f.service.open();assert.equal(f.callbacks(),2);assert.equal(f.getLibrary().data.downloads[0].state,'completed');
+});
+
+test('an unrecorded durable receipt restores Downloads after a fresh file bridge and Store are created',async t=>{
+  const f=await downloadFixture(t),received=await completeDownloadFile(f),{manifest,receive,filename,native}=received;
+  const store=f.getStore(),set=store.set.bind(store);store.set=values=>values.quadroLibrary?.downloads.some(row=>row.state==='completed')?Promise.reject(Error('Fixture storage offline')):set(values);
+  await assert.rejects(native('finish',{receiveId:receive.receiveId}),{code:'MOUSE_FLASH_DOWNLOAD_HISTORY'});
+  await f.getLibrary().flush().catch(()=>{});const before=await fs.stat(filename,{bigint:true});
+  await f.service.pause();await f.reopenLibrary();assert.equal(f.getLibrary().data.downloads.some(row=>row.state==='completed'),false);
+  await f.service.open();assert.equal(f.callbacks(),2);assert.equal(f.getLibrary().data.downloads.length,1);assert.equal(f.getLibrary().data.downloads[0].source,'flash');assert.equal(f.getLibrary().data.downloads[0].path,filename);assert.equal(f.getLibrary().data.downloads[0].state,'completed');
+  assert.equal((await f.service.context.files.readReceipt(manifest.transferId)).historyRecorded,true);const after=await fs.stat(filename,{bigint:true});assert.equal(after.ino,before.ino);assert.equal(after.mtimeNs,before.mtimeNs);assert.deepEqual(await fs.readFile(filename),received.bytes);
+});
+
+
+test('retired capture and viewer actions issue no capability even after a valid peer proof',async t=>{
+  const crypto=require('node:crypto'),keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'});
+  const identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Verified old peer'},calls=[];
+  let selected;const f=await setup(t,{choosePaths:async()=>({canceled:false,filePaths:[selected]}),homeShare:{start(){calls.push('capture');},stop(){calls.push('stop');},frame(){calls.push('frame');}},showHome(){calls.push('reveal');},openSurface:async surface=>{calls.push(surface);return{ok:true};}});
+  selected=path.join(f.directory,'retained-file.txt');await fs.writeFile(selected,'Files remain available');await f.service.open();
+  const event=f.event(),config=await f.service.handle(event,'config',{}),transcriptHash='4'.repeat(64);
+  assert.equal(config.surface,'files');assert.equal(Object.hasOwn(config,'homeShare'),false);assert.equal(Object.hasOwn(f.service,'homeShare'),false);assert.deepEqual(f.service.context.accounts.capabilities,['files']);
+  const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
+  await f.service.handle(event,'identity-verify',{identity,transcriptHash,signature});assert.equal(f.service.context.provenPeers.get(identity.deviceId),identity.publicKey);
+  const auth={peerDeviceId:identity.deviceId,transcriptHash,sessionHash:crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex'),grantId:'5'.repeat(32)};
+  for(const action of ['home-share-ready','home-share-confirmed','home-share-start','home-share-frame','home-share-preview','home-share-stop','home-share-end','viewer-state','viewer-fullscreen']){
+    await assert.rejects(f.service.handle(event,action,auth),/Unsupported Flash action/);
+    assert.equal(f.service.context.pending,0);assert.equal(Object.hasOwn(f.service.context,'homeSession'),false);
+  }
+  for(const surface of ['port','legacy','screen'])await assert.rejects(f.service.handle(event,'open-surface',{surface}),/Invalid connection surface request/);
+  assert.deepEqual(calls,[]);assert.equal(f.service.context.blocker,null);
+  await f.service.handle(event,'open-surface',{surface:'files'});assert.deepEqual(calls,['files']);
+  const file=await f.service.handle(event,'choose-source',{});assert.equal(file.manifest.files[0].path,'retained-file.txt');assert.equal(f.service.context.sourceIds.has(file.sourceId),true);
+  await f.service.handle(event,'pause',{sourceId:file.sourceId});assert.equal(f.service.context.sourceIds.size,0);
+});
+
+test('retired Port or legacy surfaces are refused before native handlers or windows are created',()=>{
+  for(const surface of ['port','legacy','screen']){
+    const f=electronFixture();assert.throws(()=>new FlashService({electron:f.electron,directory:'/unused-fixture',surface}),/Only file transfer/);
+    assert.equal(f.handlers.size,0);assert.equal(f.windows.length,0);assert.equal(f.sessions.length,0);
+  }
+});
+
+test('Files request bridge rejects screen creation and binds every decision and RTC proof to files',async t=>{
+  const f=await setup(t);await f.service.open();const calls=[],context=f.service.context,event=f.event();
+  context.accounts.connections={create:async payload=>{calls.push(['create',payload]);return{ok:true};},decision:async(payload,options)=>{calls.push(['decision',payload,options]);return{ok:true};},bind:async(payload,options)=>{calls.push(['bind',payload,options]);return{ok:true};}};
+  for(const purpose of ['screen','mouse-home-share-v1',null,undefined])await assert.rejects(f.service.handle(event,'account-request-create',{accountId:2,deviceId:'b'.repeat(32),purpose,intent:'send',invite:'fixture'}),/нужное окно/);
+  assert.deepEqual(calls,[]);
+  await f.service.handle(event,'account-request-create',{accountId:2,deviceId:'b'.repeat(32),purpose:'files',intent:'receive'});assert.equal(calls[0][0],'create');assert.equal(calls[0][1].purpose,'files');
+  const input={requestId:'R'.repeat(43),decision:'accept'};await f.service.handle(event,'account-request-decision',input);assert.deepEqual(calls[1],['decision',input,{purpose:'files'}]);
+  const binding={requestId:'R'.repeat(43),peerDeviceId:'b'.repeat(32),transcriptHash:'c'.repeat(64)},verified={publicKey:'fixture-proven-key'};
+  context.verifiedPeers.set(binding.peerDeviceId,verified);context.provenPeers.set(binding.peerDeviceId,verified.publicKey);context.provenTranscripts.set(binding.peerDeviceId,binding.transcriptHash);context.activeRoomId='fixture-room';
+  await f.service.handle(event,'account-request-bind',binding);assert.deepEqual(calls[2],['bind',binding,{roomId:'fixture-room',peerPublicKey:verified.publicKey,purpose:'files'}]);
+});
+
+test('production preloads expose Files and screenshot APIs without Port or Home Share capability',async()=>{
+  const main=await fs.readFile(path.join(__dirname,'mouse-preload.cjs'),'utf8'),flash=await fs.readFile(path.join(__dirname,'mouse-flash-preload.cjs'),'utf8'),channel='mouse:flash-native:'+'a'.repeat(32);
+  for(const platform of ['darwin','win32','linux']){
+    const exposed={},calls=[],electron={contextBridge:{exposeInMainWorld:(name,value)=>{exposed[name]=value;}},ipcRenderer:{invoke:(...args)=>{calls.push(args);return Promise.resolve({ok:true});},on(){},removeListener(){}}};
+    const context={process:{platform,arch:'arm64',isMainFrame:true,argv:['--mouse-version=6.0.60','--mouse-flash-channel='+channel]},require:name=>{assert.equal(name,'electron');return electron;}};
+    vm.runInNewContext(main,context);for(const name of ['openPort','homeShare','onHomeShare'])assert.equal(name in exposed.MouseNative,false);
+    assert.equal(typeof exposed.MouseNative.capture,'function');assert.equal(typeof exposed.MouseNative.globalCapture,'function');
+    if(platform!=='linux'){assert.equal(typeof exposed.MouseNative.openFlash,'function');assert.equal(typeof exposed.MouseNative.account,'function');}
+    vm.runInNewContext(flash,{...context});assert.equal(exposed.MousePortNative,undefined);
+    for(const action of ['home-share-ready','home-share-start','home-share-frame','home-share-stop','home-share-end','viewer-state','viewer-fullscreen'])await assert.rejects(exposed.MouseFlashNative.call(action,{}),/Unsupported Flash action/);
+    assert.deepEqual(calls,[]);await exposed.MouseFlashNative.call('config');assert.deepEqual(JSON.parse(JSON.stringify(calls)),[[channel,'config',{}]]);
+  }
 });

@@ -6,7 +6,7 @@
 })(typeof globalThis==='object'?globalThis:this,()=>{
   'use strict';
   const BLOCK_BYTES=1048576,FRAME_BYTES=16384,HEADER_BYTES=16,CONTROL_BYTES=16384;
-  const HIGH_WATER=4*1048576,LOW_WATER=1048576,MAX_PENDING=4,MAX_PAGE_ITEMS=1000;
+  const HIGH_WATER=4*1048576,LOW_WATER=1048576,MAX_PENDING=4,MAX_PENDING_FILES=4,MAX_PAGE_ITEMS=1000;
   const MAX_FILES=250000,MAX_DIRECTORIES=250000,MAX_MANIFEST_BYTES=64*1048576;
   const MAGIC=0x4d464c31,encoder=new TextEncoder(),HASH=/^[a-f0-9]{64}$/;
   const ID=/^[a-f0-9]{32}$/,DEVICE=/^[a-f0-9]{32}$/;
@@ -110,7 +110,7 @@
       this.role=role;this.channel=channel;this.callNative=callNative;this.source=source;this.peerDeviceId=peerDeviceId;
       this.expectedHash=manifestHash;this.onEvent=onEvent;this.timeoutMs=timeoutMs;this.stopped=false;this.finished=false;this.receive=null;
       this.phase=role==='host'?'host-approval':'waiting-manifest';this.manifest=source?validateManifest(source.manifest):null;
-      this.pending=new Map();this.nextBlock=1;this.lastReceivedBlock=0;this.activeBlock=null;this.offsets=new Map();this.completedFiles=new Set();
+      this.pending=new Map();this.fileWaits=new Map();this.nextBlock=1;this.lastReceivedBlock=0;this.activeBlock=null;this.offsets=new Map();this.completedFiles=new Set();
       this.serial=Promise.resolve();this.queuedBytes=0;this.queuedMessages=0;this.cleanups=new Set();this.readyParts=null;this.manifestParts=null;
       channel.binaryType='arraybuffer';channel.bufferedAmountLowThreshold=LOW_WATER;
       this.messageListener=event=>this._enqueue(event.data);
@@ -213,11 +213,14 @@
       if(m.type==='ack'){
         const item=this.pending.get(m.id);requireThat(this.phase==='sending'&&item&&m.fileId===item.fileId&&m.offset===item.end,'BAD_ACK','Неверное подтверждение сохранённого блока.');
         requireThat(this.offsets.get(item.fileId)===item.start,'BAD_ACK','Блоки подтверждены в неверном порядке.');
-        this.offsets.set(item.fileId,item.end);this.pending.delete(m.id);item.wait.resolve();this._progress();return;
+        this.offsets.set(item.fileId,item.end);this.pending.delete(m.id);clearTimeout(item.timer);item.wait.resolve();this._progress();return;
       }
       if(m.type==='file-ok'){
-        requireThat(this.phase==='sending'&&this.fileWait&&m.fileId===this.fileWait.fileId,'BAD_ACK','Неожиданное подтверждение файла.');
-        this.completedFiles.add(m.fileId);this.fileWait.wait.resolve();this.fileWait=null;this._progress();return;
+        const item=this.fileWaits.get(m.fileId);
+        requireThat(this.phase==='sending'&&item&&m.fileId===this.fileWaits.keys().next().value&&this.offsets.get(m.fileId)===item.size,'BAD_ACK','Неожиданное подтверждение файла.');
+        this.completedFiles.add(m.fileId);this.fileWaits.delete(m.fileId);item.wait.resolve();
+        for(const block of this.pending.values())if(block.afterFileId===m.fileId)this._armBlockDeadline(block);
+        this._progress();return;
       }
       if(m.type==='finish-ok'){
         requireThat(this.phase==='finishing'&&this.finishWait,'BAD_ACK','Неожиданное завершение передачи.');this.finishWait.resolve();return;
@@ -271,8 +274,20 @@
       this.offsets.set(block.fileId,receipt.offset);this.activeBlock=null;this._progress();
       await this._sendControl({type:'ack',id:block.id,fileId:block.fileId,offset:receipt.offset});
     }
+    _armBlockDeadline(item){
+      // An ordered receiver may still be publishing the preceding file. Its
+      // full hash/provider operation has no block timeout, just as in v1's
+      // serial sender. Start this block's deadline only after that file's ACK.
+      if(item.timer===null&&(!item.afterFileId||this.completedFiles.has(item.afterFileId)))
+        item.timer=setTimeout(()=>item.wait.reject(error('TIMEOUT','Сохранение блока не подтверждено. Передача приостановлена.')),this.timeoutMs);
+    }
     async _sendFiles(){
+      let previousFile=null;
       for(const file of this.manifest.files){
+        // Keep small-file batches in flight instead of paying two complete
+        // round trips for every file. The on-wire v1 messages are unchanged;
+        // old receivers already process this ordered stream serially.
+        while(this.fileWaits.size>=MAX_PENDING_FILES){await this.fileWaits.values().next().value.wait.promise;this._ensure();}
         let offset=this.offsets.get(file.id);
         while(offset<file.size){
           this._ensure();while(this.pending.size>=MAX_PENDING){await Promise.race(Array.from(this.pending.values(),x=>x.wait.promise));this._ensure();}
@@ -280,20 +295,20 @@
           const block=await this.callNative('read-block',{sourceId:this.source.sourceId,fileId:file.id,offset,length});this._ensure();
           const data=bytes(block.data);requireThat(data.length===length&&HASH.test(block.sha256),'BAD_SOURCE','Выбранный файл изменился или недоступен.');
           const id=this.nextBlock++;requireThat(id<=0xffffffff,'BLOCK_LIMIT','Исчерпан диапазон блоков этой передачи.');
-          const wait=deferred(this.timeoutMs,'Сохранение блока не подтверждено. Передача приостановлена.');
-          this.pending.set(id,{fileId:file.id,start:offset,end:offset+length,wait});
+          const wait=deferred(null),item={fileId:file.id,start:offset,end:offset+length,wait,timer:null,afterFileId:previousFile};
+          this.pending.set(id,item);this._armBlockDeadline(item);
           await this._sendControl({type:'block',id,fileId:file.id,offset,length,sha256:block.sha256});
           for(let at=0;at<length;at+=FRAME_BYTES-HEADER_BYTES){this._ensure();await this._send(makeFrame(id,at,data.subarray(at,Math.min(length,at+FRAME_BYTES-HEADER_BYTES))));}
           offset+=length;
         }
-        await Promise.all(Array.from(this.pending.values(),x=>x.wait.promise));this._ensure();
         const full=await this.callNative('source-hash',{sourceId:this.source.sourceId,fileId:file.id});this._ensure();
         requireThat(full?.size===file.size&&HASH.test(full.sha256),'BAD_SOURCE','Выбранный файл изменился.');
         // Full native hashing of a TB file can outlast a block-ACK deadline.
         // The live channel and explicit cancellation own this wait instead.
-        const wait=deferred(null);this.fileWait={fileId:file.id,wait};
-        await this._sendControl({type:'file-end',fileId:file.id,sha256:full.sha256});await wait.promise;this._ensure();
+        const wait=deferred(null);this.fileWaits.set(file.id,{size:file.size,wait});
+        await this._sendControl({type:'file-end',fileId:file.id,sha256:full.sha256});this._ensure();previousFile=file.id;
       }
+      await Promise.all([...Array.from(this.pending.values(),x=>x.wait.promise),...Array.from(this.fileWaits.values(),x=>x.wait.promise)]);this._ensure();
       this._setPhase('finishing');const wait=deferred(null);this.finishWait=wait;
       await this._sendControl({type:'finish'});await wait.promise;this._ensure();
       await this.callNative('finish',{sourceId:this.source.sourceId});this._ensure();
@@ -303,8 +318,8 @@
     async _stop(phase,message){
       if(this.stopped||this.finished)return;this.stopped=true;this.phase=phase;
       const reason=error('STOPPED',message);
-      for(const item of this.pending.values())item.wait.reject(reason);this.pending.clear();
-      this.fileWait?.wait.reject(reason);this.fileWait=null;this.finishWait?.reject(reason);this.finishWait=null;
+      for(const item of this.pending.values()){clearTimeout(item.timer);item.wait.reject(reason);}this.pending.clear();
+      for(const item of this.fileWaits.values())item.wait.reject(reason);this.fileWaits.clear();this.finishWait?.reject(reason);this.finishWait=null;
       for(const cancel of Array.from(this.cleanups))cancel();this._detach();this.activeBlock=null;this.manifestParts=null;this.readyParts=null;
       try{this.channel.close();}catch{}
       try{await this.callNative('pause',this.role==='host'?{sourceId:this.source?.sourceId}:{receiveId:this.receive?.receiveId});}catch{}
@@ -318,5 +333,5 @@
     }
   }
   return{Transfer,FlashError,canonicalManifest,validateManifest,hashManifest,sha256,makeFrame,readFrame,validateOffsets,directCandidatePair,
-    constants:Object.freeze({BLOCK_BYTES,FRAME_BYTES,HEADER_BYTES,CONTROL_BYTES,HIGH_WATER,LOW_WATER,MAX_PENDING,MAX_PAGE_ITEMS,MAX_FILES,MAX_DIRECTORIES,MAX_MANIFEST_BYTES})};
+    constants:Object.freeze({BLOCK_BYTES,FRAME_BYTES,HEADER_BYTES,CONTROL_BYTES,HIGH_WATER,LOW_WATER,MAX_PENDING,MAX_PENDING_FILES,MAX_PAGE_ITEMS,MAX_FILES,MAX_DIRECTORIES,MAX_MANIFEST_BYTES})};
 });

@@ -1,0 +1,403 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+package black.mouse.home.ui
+
+import android.view.accessibility.AccessibilityEvent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.semantics.stateDescription
+import android.graphics.Rect
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import black.mouse.home.MainActivity
+import black.mouse.home.R
+import black.mouse.home.model.HomeState
+import black.mouse.home.model.HomeUrls
+import black.mouse.home.model.HomeWindow
+import black.mouse.home.model.SearchEngines
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.isActive
+
+/** Owner's center reference: five tools, rooms, twelve window slots, bottom search. */
+@Composable internal fun HomeHeader(activity: MainActivity, overview: Boolean, open: (HomePanel) -> Unit) {
+    val s = activity.home; val c = activity.controller
+    val account by activity.account.state.collectAsStateWithLifecycle()
+    val focus = LocalFocusManager.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    val caption = if (s.privateMode) s.text("Инкогнито", "Incognito")
+        else if (account.phase == "authenticated" && account.accountId != null) "id: ${account.accountId}" else "Mouse ID"
+    val height = if (LocalConfiguration.current.fontScale > 1.3f) 84.dp else 72.dp
+    Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar").padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu",
+            onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
+            ProfileAvatar(activity, Modifier.size(30.dp))
+        }
+        HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode,
+            onClick = { open(HomePanel.NONE); activity.openFlash() }) {
+            Icon(painterResource(R.drawable.home_flash), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
+        }
+        HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview,
+            onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(34.dp, 29.dp)) }
+        HeaderAction(s.text("ТВ", "TV"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode,
+            onClick = { open(HomePanel.NONE); activity.openTv() }) {
+            Icon(painterResource(R.drawable.home_cast), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
+        }
+        HeaderAction(s.text("Тема", "Theme"), s.text("Сменить тему", "Change theme"), "home_quick_theme",
+            onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
+            Icon(painterResource(R.drawable.home_theme), null, Modifier.size(28.dp), tint = ink)
+        }
+    }
+}
+
+@Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, enabled: Boolean = true,
+    isSelected: Boolean = false, onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
+    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).testTag(tag)
+        .semantics(mergeDescendants = true) { contentDescription = description; selected = isSelected }
+        .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) { icon() }
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = (if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+            .copy(alpha = if (enabled) 1f else .38f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable internal fun HomeRoomStrip(activity: MainActivity, open: (HomePanel) -> Unit) {
+    val s = activity.home; val c = activity.controller
+    val focus = LocalFocusManager.current
+    if (s.privateMode) {
+        Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(s.text("Окна инкогнито", "Incognito windows"), Modifier.weight(1f), fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton({ open(HomePanel.WINDOWS) }) { Text(s.text("Управлять", "Manage"), fontSize = 12.sp) }
+        }
+        return
+    }
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val largeText = LocalConfiguration.current.fontScale > 1.3f
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("home_rooms_strip").padding(horizontal = 16.dp)) {
+        val width = ((maxWidth - 24.dp) / 5).coerceAtLeast(if (largeText) 84.dp else 56.dp)
+        Row(Modifier.horizontalScroll(rememberScrollState()).height(48.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            // Existing room names/IDs stay intact. Missing rooms are created only on a tap.
+            repeat(maxOf(5, s.rooms.size)) { index ->
+                val room = s.rooms.getOrNull(index)
+                val label = room?.let { stateRoomName(s, it) } ?: s.text("Комната ${index + 1}", "Room ${index + 1}")
+                val active = room?.id == s.activeRoomId
+                Box(Modifier.width(width).height(48.dp).testTag("home_room_$index")
+                    .semantics(mergeDescendants = true) { contentDescription = label; selected = active }
+                    .combinedClickable(role = Role.Tab,
+                        enabled = room != null || (s.rooms.size < 5 && s.windows.size + index + 1 - s.rooms.size < 1000),
+                        onClick = {
+                            focus.clearFocus()
+                            if (room != null) c.selectRoom(room.id) else {
+                                while (s.rooms.size <= index && s.rooms.size < 5)
+                                    s.addRoom(s.text("Комната ${s.rooms.size + 1}", "Room ${s.rooms.size + 1}"))
+                                c.activate()
+                            }
+                            c.showOverview()
+                        }, onLongClick = { open(HomePanel.ROOMS) }), contentAlignment = Alignment.Center) {
+                    val color = if (active) {
+                        if (dark) Color(0xFF595A60) else Color.White.copy(alpha = .8f)
+                    } else if (dark) Color(0xFF1D1F22).copy(alpha = .72f) else Color.White.copy(alpha = .30f)
+                    Box(Modifier.fillMaxWidth().heightIn(min = 34.dp).clip(RoundedCornerShape(12.dp)).background(color).padding(horizontal = 4.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center) {
+                        Text(label, fontSize = 11.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable internal fun HomeOverview(activity: MainActivity, onAdd: () -> Unit, open: (HomePanel) -> Unit) {
+    val s = activity.home; val c = activity.controller
+    val gridState = rememberLazyGridState()
+    val itemViewConfiguration = LocalViewConfiguration.current
+    val viewportViewConfiguration = remember(itemViewConfiguration) {
+        object : ViewConfiguration by itemViewConfiguration {
+            override val minimumTouchTargetSize = DpSize.Zero
+        }
+    }
+    val host = LocalView.current
+    LaunchedEffect(gridState, host) {
+        var announcedPosition: Pair<Int, Int>? = null
+        snapshotFlow { Triple(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset, gridState.isScrollInProgress) }
+            .filter { !it.third }
+            .collect { (index, offset, _) ->
+                val position = index to offset
+                if (announcedPosition != null && announcedPosition != position) {
+                    // The lazy grid can paint its new rows while Android services retain
+                    // the previous virtual children. Announce the actual settled subtree,
+                    // after placement, without altering nodes, focus or the scroll itself.
+                    host.post {
+                        if (isActive && host.isAttachedToWindow && host.isShown && host.hasWindowFocus() &&
+                            !gridState.isScrollInProgress && gridState.firstVisibleItemIndex == index &&
+                            gridState.firstVisibleItemScrollOffset == offset) {
+                            host.parent?.notifySubtreeAccessibilityStateChanged(
+                                host, host, AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE)
+                        }
+                    }
+                }
+                announcedPosition = position
+            }
+    }
+    // A new/empty document is represented by the add slot, never a fake website tile.
+    val windows = s.visibleWindows.filter { it.url != HomeUrls.START }
+    val slots = maxOf(12, ((windows.size + 1 + 2) / 3) * 3)
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val empty = if (dark) Color(0xFF202124).copy(alpha = .78f) else Color.White.copy(alpha = .26f)
+    val add = if (dark) Color(0xFF45454F).copy(alpha = .72f) else Color.White.copy(alpha = .54f)
+    val edge = if (dark) Color.White.copy(alpha = .20f) else Color.White.copy(alpha = .66f)
+    val focus = LocalFocusManager.current
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("home_grid").padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp)) {
+        val gap = 10.dp
+        val tileWidth = (maxWidth - gap * 2) / 3
+        val tileHeight = ((maxHeight - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * 1.50f)
+        // Only the scroll viewport clamps expanded touch bounds at its physical edge.
+        // Every item restores the owner's configuration and its normal touch targets.
+        CompositionLocalProvider(LocalViewConfiguration provides viewportViewConfiguration) {
+            LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize().clipToBounds(),
+                horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
+                items(slots, key = { index -> if (index == 0) "add" else windows.getOrNull(index - 1)?.id ?: "empty_$index" }) { index ->
+                    CompositionLocalProvider(LocalViewConfiguration provides itemViewConfiguration) {
+                        val window = windows.getOrNull(index - 1)
+                        Box(Modifier.fillMaxWidth().height(tileHeight).testTag("home_grid_slot_$index")) {
+                            if (window != null) HomeWindowTile(activity, window,
+                                onClick = { focus.clearFocus(); c.select(window.id) }, onLongClick = { open(HomePanel.WINDOWS) })
+                            else {
+                                val first = index == 0
+                                val shape = RoundedCornerShape(24.dp)
+                                Box(Modifier.fillMaxSize().clip(shape).background(if (first) add else empty)
+                                    .then(if (first) Modifier.border(.7.dp, Brush.linearGradient(listOf(edge, edge.copy(alpha = .03f), edge.copy(alpha = .1f))), shape) else Modifier)
+                                    .testTag(if (first) "home_grid_add" else "home_grid_empty_$index")
+                                    .semantics { contentDescription = s.text("Новое окно", "New window") }
+                                    .combinedClickable(role = Role.Button, enabled = s.windows.size < 1000, onClick = onAdd),
+                                    contentAlignment = Alignment.Center) {
+                                    if (first) Icon(painterResource(R.drawable.home_add_window), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun HomeWindowTile(activity: MainActivity, window: HomeWindow, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val s = activity.home
+    val preview = activity.controller.previews[window.id]
+    val active = window.id == s.activeWindowId
+    val shape = RoundedCornerShape(24.dp)
+    val title = window.title.ifBlank { HomeUrls.host(window.url) }
+    Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f))
+        .border(if (active) 1.dp else .5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = if (active) .32f else .06f), shape)
+        .testTag("home_grid_window_${window.id}")
+        .semantics(mergeDescendants = true) { contentDescription = title; selected = active }
+        .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)) {
+        if (preview != null) Image(preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+        else Box(Modifier.fillMaxSize().padding(bottom = 34.dp), contentAlignment = Alignment.Center) {
+            SiteIcon(activity, window.url, Modifier.size(28.dp))
+        }
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (preview == null) .3f else .83f))))
+            .padding(start = 10.dp, end = 10.dp, top = 18.dp, bottom = 12.dp)) {
+            Text(title, color = if (preview != null) Color.White else MaterialTheme.colorScheme.onSurface,
+                fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
+    onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit) {
+    val s = activity.home; val c = activity.controller; val page = s.current
+    var value by remember { mutableStateOf("") }
+    var focused by remember { mutableStateOf(false) }
+    var normalBeforePrivate by remember(s.profileKey) { mutableStateOf(s.current?.takeUnless { it.privateMode }?.id) }
+    var privateBeforeNormal by remember(s.profileKey) { mutableStateOf(s.current?.takeIf { it.privateMode }?.id) }
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    val backdrop = rememberPageGlass(activity, bounds, enabled = !overview)
+    val requester = remember { FocusRequester() }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val glass = if (dark) Color(0xFF29282F).copy(alpha = .48f) else Color.White.copy(alpha = .46f)
+    val edge = if (dark) Color.White.copy(alpha = .17f) else Color.White.copy(alpha = .70f)
+    val ink = MaterialTheme.colorScheme.onSurface
+    val shape = RoundedCornerShape(28.dp)
+    val engines = SearchEngines.choices(s.ru)
+    val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
+    // Read on each composition so closing the site sheet immediately refreshes the icon.
+    val adsBlocked = s.blockAds && !c.filter.isSiteExcluded(page?.url.orEmpty())
+    LaunchedEffect(page?.id, page?.url, overview, focused) {
+        if (!focused) value = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }.orEmpty()
+    }
+    LaunchedEffect(page?.id, s.privateMode) {
+        if (s.privateMode) privateBeforeNormal = page?.id else normalBeforePrivate = page?.id
+    }
+    LaunchedEffect(focusRequest) {
+        if (focusRequest) {
+            requester.requestFocus(); keyboard?.show()
+            // Home and page compose separate bars. A handled Add-window request
+            // must not replay when returning to Home or closing its drawer.
+            onFocusRequestConsumed()
+        }
+    }
+    fun submit() {
+        c.open(value, newWindow = overview && page?.url != HomeUrls.START)
+        focus.clearFocus(); keyboard?.hide()
+    }
+    Row(Modifier.fillMaxWidth().height(64.dp).testTag("home_address_bar")
+        .onGloballyPositioned { coordinates ->
+            val r = coordinates.boundsInWindow()
+            bounds = Rect(r.left.roundToInt(), r.top.roundToInt(), r.right.roundToInt(), r.bottom.roundToInt())
+        }.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (overview && !focused) {
+            IconButton(onClick = {
+                c.captureCurrentPreview()
+                if (s.privateMode) privateBeforeNormal = s.activeWindowId else normalBeforePrivate = s.activeWindowId
+                val previous = if (s.privateMode) normalBeforePrivate else privateBeforeNormal
+                val target = s.windows.firstOrNull { it.id == previous && it.privateMode != s.privateMode }
+                    ?: s.windows.lastOrNull { it.privateMode != s.privateMode && it.roomId == s.activeRoomId }
+                if (target != null) c.select(target.id) else c.newWindow(!s.privateMode)
+                c.showOverview()
+            }, Modifier.size(48.dp).clip(CircleShape).background(glass)
+                .then(if (s.privateMode) Modifier.border(1.dp, Color(0xFFA855F7), CircleShape) else Modifier)
+                .testTag("home_private_toggle").semantics { selected = s.privateMode }) {
+                Image(painterResource(R.drawable.home_private_glasses), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
+                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 18.dp))
+            }
+        } else if (!overview && !focused) {
+            IconButton({ open(HomePanel.SITE) }, Modifier.size(48.dp).clip(CircleShape)
+                .glassBackdrop(backdrop, glass).border(.7.dp, edge, CircleShape).testTag("home_site")
+                .semantics { stateDescription = s.text(if (adsBlocked) "Реклама заблокирована" else "Реклама разрешена",
+                    if (adsBlocked) "Ads blocked" else "Ads allowed") }) {
+                Icon(painterResource(if (adsBlocked) R.drawable.home_ad_circle_off else R.drawable.home_ad_circle),
+                    s.text("Защита от рекламы — меню сайта", "Ad protection — site menu"), Modifier.size(24.dp), tint = ink)
+            }
+        }
+        Row(Modifier.weight(1f).fillMaxHeight().clip(shape)
+            .then(if (overview) Modifier.background(glass) else Modifier.glassBackdrop(backdrop, glass))
+            .border(if (focused) 1.dp else .7.dp, if (focused) MaterialTheme.colorScheme.primary.copy(alpha = .7f) else edge, shape)
+            .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
+            if (!focused) {
+                if (overview) {
+                    IconButton({ open(HomePanel.SEARCH) }, Modifier.size(48.dp).testTag("home_search_provider")) {
+                        if (s.searchEngine == "google") Image(painterResource(R.drawable.home_google), providerName, Modifier.size(22.dp))
+                        else Icon(Icons.Outlined.Search, providerName, Modifier.size(22.dp), tint = ink)
+                    }
+                } else Box(Modifier.size(40.dp).testTag("home_address_favicon"), contentAlignment = Alignment.Center) {
+                    SiteIcon(activity, page?.url.orEmpty(), Modifier.size(21.dp))
+                }
+            } else Spacer(Modifier.width(16.dp))
+            BasicTextField(value, { value = it }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
+                .focusRequester(requester).onFocusChanged { focused = it.isFocused },
+                singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = ink),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
+                keyboardActions = KeyboardActions(onGo = { submit() }),
+                decorationBox = { field -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) Text(s.text("Поиск или адрес", "Search or address"), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    field()
+                } })
+            if (focused || !overview) IconButton({
+                if (focused) submit() else if (c.currentStatus.loading) c.stop() else { page?.let { c.close(it.id) } }
+            }, Modifier.size(48.dp).testTag("home_reload")) {
+                Icon(if (focused) Icons.AutoMirrored.Outlined.ArrowForward else Icons.Outlined.Close,
+                    if (focused) s.text("Открыть", "Open") else if (c.currentStatus.loading) s.text("Остановить загрузку", "Stop loading") else s.text("Закрыть окно", "Close window"), Modifier.size(20.dp), tint = ink)
+            } else Spacer(Modifier.width(16.dp))
+        }
+        if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).clip(CircleShape)
+            .glassBackdrop(backdrop, glass).testTag("home_close_search")) {
+            Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
+        } else if (!overview) IconButton({ c.captureCurrentPreview(); open(HomePanel.WINDOWS) }, Modifier.size(48.dp).clip(CircleShape)
+            .glassBackdrop(backdrop, glass).border(.7.dp, edge, CircleShape).testTag("home_windows")) {
+            Text(s.visibleWindows.size.coerceAtMost(999).toString(), fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                color = ink, modifier = Modifier.semantics { contentDescription = s.text("Окна текущей комнаты", "Current room windows") })
+        }
+    }
+}
+
+/** Translate only the old generated desk IDs/names for presentation. Storage, sync and custom names stay intact. */
+internal fun stateRoomName(state: HomeState, room: black.mouse.home.model.HomeRoom): String {
+    val number = room.id.removePrefix("desk-").toIntOrNull()
+    return if (number != null && number in 1..18 && room.id == "desk-$number" && room.name in setOf("Стол $number", "Desk $number"))
+        state.text("Комната $number", "Room $number") else room.name
+}
+
+@Composable internal fun homeBackdrop(s: HomeState): Brush {
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val colors = if (s.background == "plain" || s.privateMode) listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)
+    else if (dark) when (s.background) {
+        "sea" -> listOf(Color(0xFF233239), Color(0xFF1D303B))
+        "aurora" -> listOf(Color(0xFF292D38), Color(0xFF2C2B40))
+        else -> listOf(Color(0xFF25272C), Color(0xFF282632))
+    } else when (s.background) {
+        "sea" -> listOf(Color(0xFFCAE2E8), Color(0xFF9DBFCB), Color(0xFF7999AF))
+        "aurora" -> listOf(Color(0xFFD9E1EC), Color(0xFFADBCCF), Color(0xFF9B9CB9))
+        else -> listOf(Color(0xFFF1D7D0), Color(0xFFD4C1D0), Color(0xFFA4B0C8), Color(0xFF94A3BB))
+    }
+    return Brush.verticalGradient(colors)
+}

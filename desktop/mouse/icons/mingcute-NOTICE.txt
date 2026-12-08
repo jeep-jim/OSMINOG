@@ -1,0 +1,8 @@
+MingCute Icons Core Regular 3.1.0 by MingCute Design
+https://github.com/mingcute-design/mingcute-icons
+Pinned source: 9dc7d3ad074fb16477096a6a8109a6467d0e2fe3
+License: Apache License 2.0 (mingcute-LICENSE.txt).
+The path elements are copied without geometric modification from the pinned SVGs.
+Mouse wraps these static paths in a local SVG registry and applies theme tint, size and accessibility attributes.
+Source paths and original SVG digests: mingcute-sources.json.
+Original Mouse artwork and macOS window controls remain separate assets.

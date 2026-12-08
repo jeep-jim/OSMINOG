@@ -12,6 +12,7 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  let learned=false,supported=false,disposed=false,contextOpen=null,revision=0,running=false,currentId='',lastResult=null;
  let wheelTotal=0,wheelAxis='',wheelLatched=false,lastWheelAt=-Infinity,lastInput=null;
  const received=new Set();
+ const feedback=globalThis.createMouseDesktopGestureFeedback?.({N,tray,model,changed});
  const visible=()=>tray.open===true&&!tray.hidden;
  const active=()=>model.desktopId||model.state?.desktopId||model.state?.desktops?.active||'';
  const tools=typeof MouseDesktopWheel!=='undefined'?MouseDesktopWheel:typeof module==='object'?require('./desktop-wheel.js'):null;
@@ -41,6 +42,10 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
   if(!axis||(axis==='y'&&!target?.closest?.('.desktop-list,.desktop-gesture-hint')))return;
   if(event.cancelable)event.preventDefault();
   event.stopPropagation?.();
+  if(typeof N.onDesktopGestureFeedback==='function'){
+   const scale=mode===1?16:mode===2?Math.max(48,content.clientWidth||480):1,clamp=value=>Math.max(-1024,Math.min(1024,value*scale));
+   void N.desktopGesture('progress',{deltaX:clamp(dx),deltaY:clamp(dy)}).catch(error=>{if(!disposed)status(error.message);});
+  }
   const at=now(),idle=at-lastWheelAt>280;
   if(idle&&!running&&!model.switching){wheelTotal=0;wheelAxis='';wheelLatched=false;}
   lastWheelAt=at;
@@ -92,10 +97,10 @@ function createMouseDesktopGesture({N,tray,content,model,switchBehind,switchClos
  const unsubscribe=N.onDesktopSwipe(packet=>{void receive(packet);});
  const ready=N.desktopGesture('state').then(value=>{apply(value);return sync();}).catch(error=>{if(!disposed)status(error.message);});
  function dispose(){
-  if(disposed)return;disposed=true;revision++;resetWheel();closedWheel?.dispose();observer.disconnect();unsubscribe?.();content.removeEventListener('wheel',onWheel);hint.querySelector('details').removeEventListener('toggle',onToggle);hint.remove();
+  if(disposed)return;disposed=true;revision++;resetWheel();feedback?.dispose();closedWheel?.dispose();observer.disconnect();unsubscribe?.();content.removeEventListener('wheel',onWheel);hint.querySelector('details').removeEventListener('toggle',onToggle);hint.remove();
   void N.desktopGesture('context',{open:false}).catch(()=>{});
  }
- return{ready,sync,dispose,...(N.test===true?{diagnostics:()=>({supported,learned,running,currentId,hintVisible:visible()&&!hint.hidden,lastResult,lastInput})}:{})};
+ return{ready,sync,dispose,...(N.test===true?{diagnostics:()=>({supported,learned,running,currentId,hintVisible:visible()&&!hint.hidden,lastResult,lastInput,feedback:feedback?.diagnostics()||null})}:{})};
 }
 
 if(typeof module==='object'&&module.exports)module.exports={createMouseDesktopGesture};

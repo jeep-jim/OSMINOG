@@ -64,5 +64,19 @@
 .input-correction-copy>blockquote{max-height:82px;overflow:auto;margin:0;padding:9px 11px;border-radius:9px;background:var(--bg);color:var(--text);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .input-correction-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:11px}
 .input-correction-actions>button{min-width:62px;min-height:29px;font-size:11px;border-radius:8px}
+/* Mac corrections belong to the focused field and its native pane. */
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field]{box-sizing:border-box;border:0;border-radius:20px;background:#e8dafa;color:#2d2145;box-shadow:0 8px 28px #25103826;padding:13px 15px}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark] .mouse-input-bubble[data-anchor=field]{background:#4a3567;color:#f7f0ff;box-shadow:0 8px 28px #0004}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field]::after{content:none;display:none}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] .input-correction-copy>p{color:inherit;opacity:.92}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] .input-correction-copy>blockquote{background:#ffffff26;color:inherit}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] [data-input-correction]{border:0;box-shadow:none;font-weight:600;padding-inline:12px;min-height:32px}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] [data-input-correction=accept]{background:#b9e1c8;color:#173c27}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] [data-input-correction=reject]{background:#f3ceb0;color:#563215}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark] .mouse-input-bubble[data-anchor=field] [data-input-correction=accept]{background:#8ec8a5;color:#153521}
+:root:is([data-platform=darwin],[data-platform=win32])[data-theme=dark] .mouse-input-bubble[data-anchor=field] [data-input-correction=reject]{background:#dfb189;color:#452913}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] [data-input-correction]:hover{filter:brightness(1.04)}
+:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] [data-input-correction]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(forced-colors:active){:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}:root:is([data-platform=darwin],[data-platform=win32]) .mouse-input-bubble[data-anchor=field] [data-input-correction]{background:ButtonFace;color:ButtonText;outline:1px solid ButtonText}}
 @media(max-height:620px){.mouse-quick-panel{padding:12px}.mouse-tone-controls .mouse-tone-group{padding:11px}.mouse-tone-help{margin-block:8px}.mouse-tone-range{margin-top:8px}}
 @media(forced-colors:active){#settings-dialog .settings-field>select{appearance:auto;background-image:none}.mouse-tone-swatch{border-color:CanvasText}}

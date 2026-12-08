@@ -8,6 +8,20 @@ const {createHash} = require('node:crypto');
 const {envelope} = require('./testfixtures/mouse-645-account-evidence.cjs');
 const S = require('../tools/mouse-645-account-verify.cjs');
 const smoke = require('./mouse-645-account-smoke.cjs');
+test('synthetic Mac account evidence keeps its POSIX welcome URL under a Windows host URL default', () => {
+  const filename = path.join(__dirname, '../tools/mouse-645-account-verify.cjs');
+  const nativeRequire = require('node:module').createRequire(filename), url = require('node:url');
+  const loaded = {exports: {}}, calls = [];
+  const windowsDefaultRequire = name => name === 'node:url' ? {...url, pathToFileURL(file, options) {
+    calls.push(options);
+    return url.pathToFileURL(file, {windows: true, ...options});
+  }} : nativeRequire(name);
+  new Function('require', 'module', 'exports', '__dirname', '__filename', fs.readFileSync(filename, 'utf8').replace(/^#![^\n]*\n/, ''))(
+    windowsDefaultRequire, loaded, loaded.exports, path.dirname(filename), filename);
+  const fixture = envelope({platform: 'darwin'});
+  assert.equal(loaded.exports.verify(fixture.read).status, 'PASS');
+  assert.deepEqual(calls, [{windows: false}]);
+});
 test('native recovery clipboard validation awaits real text and completes owned cleanup',async()=>{
  const key='synthetic-recovery-code';let release,readCount=0,cleared=false,settled=false;
  const read=new Promise(resolve=>release=resolve),clipboard={readText:()=>++readCount===1?read:Promise.resolve(key),clear:async()=>{await new Promise(setImmediate);cleared=true;}};
@@ -262,6 +276,12 @@ test('read-only AppKit presentation probe is restricted to exact account CI and 
     .replace(/\[NSProcessInfo\.processInfo\.arguments containsObject:@"([^"]+)"\]/g, (_, flag) => 'args.includes(' + JSON.stringify(flag) + ')');
   const allowed = vm.runInNewContext('(ci,profile,args)=>!!(' + expression + ')');
   assert.equal(allowed('true', '/owned/profile', [smoke.constants.FLAG]), true);
+  for (const flag of ['--mouse-662-notebook-smoke', '--mouse-662-notebook-read']) {
+    assert.equal(allowed('true', '/owned/profile', [flag]), true);
+    assert.equal(allowed('false', '/owned/profile', [flag]), false);
+    assert.equal(allowed('true', 'relative', [flag]), false);
+    assert.equal(allowed('true', '/owned/profile', [flag + '-extra']), false);
+  }
   for (const ci of [null, '', 'false', 'TRUE', '1']) assert.equal(allowed(ci, '/owned/profile', [smoke.constants.FLAG]), false);
   for (const profile of [null, '', 'relative', 'C:\\profile']) assert.equal(allowed('true', profile, [smoke.constants.FLAG]), false);
   for (const args of [[], ['--mouse-645-smoke'], ['--mouse-645-account-smoke-extra'], ['--mouse-645-account-smoke=1']]) assert.equal(allowed('true', '/owned/profile', args), false);
@@ -274,6 +294,15 @@ test('read-only AppKit presentation probe is restricted to exact account CI and 
   assert.doesNotMatch(traversal, /\b(?:setNeedsDisplay|setFrame|setHidden|setAlphaValue)\b/);
   assert.match(body, /NSEvent\.mouseLocation/); assert.match(body, /view&&depth<8/);
   assert.doesNotMatch(body, /CGEventPost|CGWarpMouseCursorPosition|sendEvent:|makeFirstResponder:/);
+  const metadata = code.match(/static napi_value presentationWindowMetadata\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  assert.match(metadata, /windowNumber<=0\|\|static_cast<unsigned long long>\(windowNumber\)>UINT32_MAX/);
+  assert.match(metadata, /CGWindowListCopyWindowInfo\(kCGWindowListOptionIncludingWindow,static_cast<CGWindowID>\(windowNumber\)\)/);
+  assert.match(metadata, /rows\.count!=1/); assert.match(metadata, /integerValue\]!=windowNumber/);
+  assert.match(metadata, /kCGWindowOwnerPID/); assert.match(metadata, /MIN\(owner\.length,\(NSUInteger\)128\)/);
+  assert.doesNotMatch(metadata, /kCGWindowName\b|kCGNullWindowID|kCGWindowListOptionAll|kCGWindowListOptionOnScreenOnly|CGRequest\w*Access|CGEventPost|CGWarpMouseCursorPosition|setHidden|makeKeyAndOrderFront|\.title\b/);
+  assert.match(body, /"windowServerOwn",presentationWindowMetadata\(e,w\?w.windowNumber:0\)/);
+  assert.match(body, /"windowServerTarget",presentationWindowMetadata\(e,targetWindowNumber\)/);
+  assert.match(body, /"opaque",w\.opaque/); assert.match(body, /"ignoresMouseEvents",w\.ignoresMouseEvents/);
   const monitor = code.match(/static void observeAccountMouse\(\)\{([\s\S]*?)\n\}/)[1];
   assert.match(monitor, /clearAccountMouseMonitor\(\);\s*if\(!nativePresentationProbeAllowed\(\)\)return;/);
   assert.match(monitor, /NSEventMaskLeftMouseDown\|NSEventMaskLeftMouseUp/);

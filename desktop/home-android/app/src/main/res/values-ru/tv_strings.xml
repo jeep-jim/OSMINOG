@@ -1,0 +1,9 @@
+<resources>
+    <string name="tv_scan_qr">Сканировать QR Mouse TV</string>
+    <string name="tv_scanner_hint">Откройте «Подключить телефон» в Mouse TV и наведите камеру на QR.</string>
+    <string name="tv_scanner_privacy">Кадры камеры остаются на телефоне и не сохраняются.</string>
+    <string name="tv_cancel">Отмена</string>
+    <string name="tv_camera_permission_help">Разрешите камеру для сканирования или вставьте ссылку подключения на экране «Телевизор».</string>
+    <string name="tv_camera_unavailable">Камера недоступна. Можно вставить ссылку подключения.</string>
+    <string name="tv_invalid_qr">Это не QR подключения Mouse TV. Откройте новый QR на телевизоре.</string>
+</resources>

@@ -16,7 +16,7 @@
  const api={contour};
  if(typeof module!=='undefined')module.exports=api;
  root.MouseBurrowGeometry=api;
- root.createMouseBurrowMotion=({tray,content,footer,button,settled,preparePaint,trace=false})=>{
+ root.createMouseBurrowMotion=({tray,content,footer,button,settled,preparePaint,fitContent=null,trace=false})=>{
   const local=tray.querySelector('.desk-burrow-shape'),outline=local.querySelector(':scope>path'),clip=local.querySelector('clipPath path');
   const panel=document.createElement('div');panel.className='desk-burrow-panel';
   local.id='mouse-dock-surface';outline.id='mouse-dock-outline';
@@ -58,6 +58,7 @@
    measurements++;
    const r=footer.getBoundingClientRect(),line=parseFloat(getComputedStyle(footer).borderTopWidth)||0,baseline=r.top,top=toolbar?.getBoundingClientRect().bottom||40;
    const width=Math.max(1,tray.getBoundingClientRect().width),availableHeight=Math.max(1,baseline-top-12);
+   fitContent?.(availableHeight);
    const contentHeight=Math.max(1,Math.ceil(content.getBoundingClientRect().height));
    const height=Math.min(contentHeight,availableHeight);
    return{width,height,targetHeight:height,contentHeight,availableHeight,fits:contentHeight<=availableHeight,baseline,left:(innerWidth-width)/2,center:innerWidth/2,bottom:innerHeight-baseline,viewportWidth:innerWidth,viewportHeight:innerHeight,line};

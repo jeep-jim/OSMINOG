@@ -8,7 +8,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'desktop/port-companion/android/p
 SPEC = importlib.util.spec_from_file_location('mouse647_port_package', SCRIPT)
 P = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(P)
-PACKAGE = "package: name='black.mouse.port' versionCode='652' versionName='6.0.52' platformBuildVersionName='15' compileSdkVersion='35'\n"
+PACKAGE = "package: name='black.mouse.port' versionCode='653' versionName='6.0.53' platformBuildVersionName='15' compileSdkVersion='35'\n"
 
 
 def badging(label='minSdkVersion'):
@@ -20,7 +20,7 @@ class PortPackageMetadata(unittest.TestCase):
         for label in ('minSdkVersion', 'sdkVersion'):
             with self.subTest(label=label):
                 result = P.validate_badging(badging(label))
-                self.assertEqual(result, {'packageName': 'black.mouse.port', 'versionCode': 652, 'versionName': '6.0.52',
+                self.assertEqual(result, {'packageName': 'black.mouse.port', 'versionCode': 653, 'versionName': '6.0.53',
                                          'minSdkVersion': 26, 'targetSdkVersion': 35, 'minSdkLabel': label, 'debuggable': False})
 
     def test_crlf_and_whitespace_do_not_change_manifest_meaning(self):
@@ -41,16 +41,16 @@ class PortPackageMetadata(unittest.TestCase):
             with self.subTest(extra=extra), self.assertRaises(ValueError): P.validate_badging(badging() + extra)
 
     def test_package_version_and_nondebuggable_gates_remain_exact(self):
-        values = [badging().replace('black.mouse.port', 'black.mouse.other'), badging().replace("versionCode='652'", "versionCode='646'"),
-                  badging().replace("versionName='6.0.52'", "versionName='6.0.52-preview'"),
-                  badging() + PACKAGE, badging().replace("versionName='6.0.52'", "versionName='6.0.52' versionName='6.0.46'"),
+        values = [badging().replace('black.mouse.port', 'black.mouse.other'), badging().replace("versionCode='653'", "versionCode='646'"),
+                  badging().replace("versionName='6.0.53'", "versionName='6.0.53-preview'"),
+                  badging() + PACKAGE, badging().replace("versionName='6.0.53'", "versionName='6.0.53' versionName='6.0.46'"),
                   badging() + 'application-debuggable\n']
         for index, value in enumerate(values):
             with self.subTest(index=index), self.assertRaises(ValueError): P.validate_badging(value)
 
-    def test_previous_published_651_package_is_not_a_652_candidate(self):
-        previous = badging().replace("versionCode='652' versionName='6.0.52'",
-                                    "versionCode='651' versionName='6.0.51'")
+    def test_previous_published_652_package_is_not_a_653_candidate(self):
+        previous = badging().replace("versionCode='653' versionName='6.0.53'",
+                                    "versionCode='652' versionName='6.0.52'")
         with self.assertRaisesRegex(ValueError, 'Package identity/version mismatch'):
             P.validate_badging(previous)
 

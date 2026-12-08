@@ -24,7 +24,7 @@
  function draw(ctx,op){
   ctx.save();ctx.strokeStyle=op.color;ctx.fillStyle=op.color;ctx.lineWidth=op.width;ctx.lineCap='round';ctx.lineJoin='round';
   const a=op.points[0],b=op.points[op.points.length-1];ctx.beginPath();
-  if(op.tool==='text'){ctx.font=`${op.font||24}px -apple-system,Arial,sans-serif`;ctx.textBaseline='top';String(op.text||'').split('\n').slice(0,20).forEach((s,i)=>ctx.fillText(s.slice(0,200),a.x,a.y+i*(op.font||24)*1.2));}
+  if(op.tool==='text'){ctx.font=`${op.font||24}px -apple-system,Arial,sans-serif`;ctx.textBaseline='top';(op.inline?inlineText(op.text):String(op.text||'')).split('\n').slice(0,20).forEach((s,i)=>ctx.fillText(s.slice(0,op.inline?500:200),a.x,a.y+i*(op.font||24)*1.2));}
   else if(op.tool==='rect')ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
   else if(op.tool==='ellipse'){ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2);ctx.stroke()}
   else{
@@ -39,7 +39,7 @@
   if(!op?.points?.length)return null;
   const pad=Math.max(3,(op.width||1)*(op.tool==='marker'?2:1));
   if(op.tool==='text'){
-   const font=op.font||24,lines=String(op.text||'').split('\n').slice(0,20),width=Math.max(8,...lines.map(s=>measure?measure(s.slice(0,200),font):s.length*font*.65));
+   const font=op.font||24,lines=(op.inline?inlineText(op.text):String(op.text||'')).split('\n').slice(0,20),width=Math.max(8,...lines.map(s=>measure?measure(s.slice(0,op.inline?500:200),font):s.length*font*.65));
    return{x:op.points[0].x-pad,y:op.points[0].y-pad,width:width+pad*2,height:lines.length*font*1.2+pad*2};
   }
   const xs=op.points.map(p=>p.x),ys=op.points.map(p=>p.y);
@@ -50,8 +50,14 @@
   return -1;
  }
  function translate(op,dx,dy){if(!Number.isFinite(dx)||!Number.isFinite(dy))throw Error('Invalid annotation movement');return{...op,points:op.points.map(p=>({x:p.x+dx,y:p.y+dy}))};}
+ function inlineText(value){return String(value??'').replace(/\r\n?/g,'\n').slice(0,500).split('\n').slice(0,20).join('\n');}
+ function pixelWindow(point,width,height,span=11){
+  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||!Number.isInteger(span)||span<3||span>31||span%2===0||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))throw Error('Invalid pixel window');
+  const x=Math.max(0,Math.min(width-1,Math.floor(point.x))),y=Math.max(0,Math.min(height-1,Math.floor(point.y))),half=Math.floor(span/2),left=x-half,top=y-half,sx=Math.max(0,left),sy=Math.max(0,top);
+  return{x,y,span,sx,sy,dx:sx-left,dy:sy-top,width:Math.min(width,left+span)-sx,height:Math.min(height,top+span)-sy};
+ }
  function normalizeColor(value){if(typeof value!=='string')return null;let v=value.trim().toLowerCase();if(/^[0-9a-f]{3}$|^[0-9a-f]{6}$/.test(v))v='#'+v;if(/^#[0-9a-f]{3}$/.test(v))v='#'+[...v.slice(1)].map(n=>n+n).join('');return /^#[0-9a-f]{6}$/.test(v)?v:null;}
  function colorToHSV(value,fallbackHue=0){const hex=normalizeColor(value);if(!hex)throw Error('Invalid color');const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),v=Math.max(r,g,b),delta=v-Math.min(r,g,b);let h=fallbackHue;if(delta){h=v===r?(g-b)/delta+(g<b?6:0):v===g?(b-r)/delta+2:(r-g)/delta+4;h*=60;}return{h,s:v?delta/v:0,v};}
  function colorFromHSV({h,s,v}){if(![h,s,v].every(Number.isFinite))throw Error('Invalid color');h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));v=Math.max(0,Math.min(1,v));const chroma=v*s,x=chroma*(1-Math.abs((h/60)%2-1)),m=v-chroma,rgb=h<60?[chroma,x,0]:h<120?[x,chroma,0]:h<180?[0,chroma,x]:h<240?[0,x,chroma]:h<300?[x,0,chroma]:[chroma,0,x];return'#'+rgb.map(n=>Math.round((n+m)*255).toString(16).padStart(2,'0')).join('');}
- const api={rect,draw,bounds,hit,translate,normalizeColor,colorToHSV,colorFromHSV,layerGeometry,drawLayer};if(typeof module!=='undefined')module.exports=api;else root.MouseCaptureCore=api;
+ const api={rect,draw,bounds,hit,translate,normalizeColor,colorToHSV,colorFromHSV,layerGeometry,drawLayer,inlineText,pixelWindow};if(typeof module!=='undefined')module.exports=api;else root.MouseCaptureCore=api;
 })(globalThis);

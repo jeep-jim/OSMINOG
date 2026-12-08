@@ -115,7 +115,7 @@ async function parkCapturePointer(fixture,win,geometry){
   await fixture.frame();return{cssPoint,point,native,event};
  }finally{await fixture.js('globalThis.__mouse634CapturePointer?.dispose()');}
 }
-async function runCaptureCorners({win,browser,overlayGate,fixture,click,screenCapture,targets}){
+async function runCaptureCorners({win,browser,overlayGate,fixture,click,screenCapture,targets,selectTheme=null}){
  const {nativeImage}=require('electron'),facts={schema:1,ok:false,source:'Native screenshot-button input, actual composed editor canvas and OS before/after captures',physicalUserDeviceVerified:false,radius:RADIUS,gap:GAP,targets:structuredClone(targets),scenes:[],captures:[],identityRestored:false};
  assert.ok(Array.isArray(targets)&&targets.length>0&&new Set(targets.map(target=>target.id)).size===targets.length);
  const records=targets.map(target=>{const record=fixture.records.find(value=>value.id===target.id);assert.ok(record,'Every target belongs to the owned native fixture');return record;}),originalTheme=await fixture.js('MouseTest.model.theme');
@@ -132,8 +132,12 @@ async function runCaptureCorners({win,browser,overlayGate,fixture,click,screenCa
  try{
   for(const theme of ['light','dark']){
    const scene={theme,stage:'before'};facts.scenes.push(scene);
-   if(await fixture.js('MouseTest.model.theme')!==theme)scene.themeInput=await click('#statusbar [data-action="theme"]');
-   await fixture.until(()=>fixture.js('MouseTest.model.theme==='+JSON.stringify(theme)),'634 capture theme '+theme);await fixture.frame();
+   if(selectTheme)scene.themeSelection=await selectTheme(theme);
+   else{
+    if(await fixture.js('MouseTest.model.theme')!==theme)scene.themeInput=await click('#statusbar [data-action="theme"]');
+    await fixture.until(()=>fixture.js('MouseTest.model.theme==='+JSON.stringify(theme)),'634 capture theme '+theme);
+   }
+   await fixture.frame();
    assert.equal(overlayGate.blocked,false);scene.before={geometry:await geometry(),native:nativeState(browser,win,targets),identities:await identities()};validateGeometry(scene.before.geometry,scene.before.native);
    const points=capturePoints(scene.before.geometry,scene.before.native),prefix='mouse-634-capture-corners-'+theme;
    scene.before.capture=(await pixels(await screenCapture(prefix+'-before.png','634 corners before browser capture'),points,'before',theme)).filename;

@@ -70,3 +70,20 @@ test('Mac retained629 to647 applies only its already-declared schema defaults',(
  const record=freeze(saved()),actual=freeze(migrated(record));assertProfilePreferences(record,'6.0.47',actual);
  for(const key of Object.keys(actual)){const missing=structuredClone(actual);delete missing[key];assert.throws(()=>assertProfilePreferences(record,'6.0.47',missing));}
 });
+
+test('retained629 to656 applies only the declared migrations and rejects all other loss or additions',()=>{
+ const record=freeze(saved()),actual=freeze(migrated(record)),before=structuredClone(record),observed=structuredClone(actual);
+ assertProfilePreferences(record,'6.0.56',actual);assert.deepEqual(record,before);assert.deepEqual(actual,observed);
+ for(const key of Object.keys(actual)){const missing=structuredClone(actual);delete missing[key];assert.throws(()=>assertProfilePreferences(record,'6.0.56',missing));}
+ for(const change of [value=>{value.agentOpen=false;},value=>{value.settingsWidth=759;},value=>{value.appearance.whiteTone=54;},value=>{value.tabOrder.reverse();},value=>{value.slots.p1='lost-page';},value=>{value.futureRetainedField.bytes[1]=9;},value=>{value.unrequestedField=true;}]){
+  const changed=structuredClone(actual);change(changed);assert.throws(()=>assertProfilePreferences(record,'6.0.56',changed));
+ }
+});
+test('645 and later to656, including same656 restart, preserve every field without applying defaults',()=>{
+ for(const version of ['6.0.45','6.0.46','6.0.52','6.0.55','6.0.56']){
+  const record=saved(version);record.preferences=migrated({...record,version:'6.0.29'});record.preferences.appearance={paneMode:'square',whiteTone:73};record.preferences.flashWidth=537;
+  const actual=structuredClone(record.preferences);assertProfilePreferences(record,'6.0.56',actual);assert.deepEqual(expectedProfilePreferences(record,'6.0.56'),record.preferences);
+  for(const key of Object.keys(actual)){const missing=structuredClone(actual);delete missing[key];assert.throws(()=>assertProfilePreferences(record,'6.0.56',missing));}
+  for(const key of ['settingsWidth','appearance','flashWidth']){const incompleteRecord=structuredClone(record);delete incompleteRecord.preferences[key];assert.throws(()=>assertProfilePreferences(incompleteRecord,'6.0.56',actual));}
+ }
+});

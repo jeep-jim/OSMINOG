@@ -1,12 +1,23 @@
-# Port for Android — Mouse 6.0.49
+# Дом Мауса / Mouse Home — Android 6.0.53
 
-The primary Mouse49 Android route now uses scrcpy with physical-display power control and a local WebRTC bridge. It has separate one-time USB authorization and remembered Wi-Fi setup. See the [current Port implementation task](../../../docs/desktop/2026-11-30-mouse649-port-control.md). This document covers the retained QR companion alternative, whose MediaProjection/input session requires an unlocked phone with its display on.
+Mouse Home is the Android companion for **Port → Connect phone** in Mouse. It keeps the existing package **`black.mouse.port`**, versionCode **653**, versionName **6.0.53**, minimum Android **8/API26** and each Mac installation’s persistent signing identity. An unsigned build is not directly installable: the updated Mouse serves an APK signed by the same Mac through its short-lived local QR page. Do not replace that identity with a global or debug signature.
 
-This separate application is `black.mouse.port`, versionCode **649**, versionName **6.0.49**, Android **8/API26 or newer**. It is the Android companion for the Mac Port. It does not implement an iOS controller, a notification fixture, a camera sender, or an ADB substitute for WebRTC file transport.
+## First connection
+
+1. Connect the Mac and phone to the same Wi-Fi. Open **Port → Connect phone** in Mouse. The regular phone camera can open the QR page to download/install the signed APK; return to that page and tap **Open Mouse Home** afterward.
+2. Once installed, **Scan QR in Mouse** uses the in-app camera. **Connect with a link** is an explicit paste fallback. Camera access is requested only after tapping Scan; denial offers app settings and the link fallback.
+3. Compare the six-digit code and approve it on both screens.
+4. The main button guides the user to Android Accessibility, then asks for control consent for this connection. Android 13+ restricted-settings recovery is visible next to the action; no unavailable control checkbox is shown as the main action.
+5. **Show screen on Mac** opens the actual Android MediaProjection prompt. A visible, optional **Keep screen awake while sharing** choice prevents the display timeout during the session; the physical display remains on.
+6. After screen/control are ready, **Open phone home screen** leaves this protected permission screen so the first remote-input test takes place on the launcher or an ordinary app. A stop button and connection options remain available in Mouse Home.
+
+The same QR is `http://<private-ipv4>:<http-port>/s/<64-hex-token>#port=<tcp-port>`. A normal camera opens the existing install page; the native scanner validates the exact private endpoint and joins the encrypted protocol directly without HTTP, redirects, HTML parsing, arbitrary navigation, or stored QR credentials. Existing `mouse-port://connect?...` links remain supported. Scanning uses the platform camera and pinned **`com.google.zxing:core:3.5.3`**; frames stay in memory and camera access is released on pause. The upstream license is bundled as `assets/zxing-LICENSE.txt`. Sources: [ZXing release](https://github.com/zxing/zxing/releases/tag/zxing-3.5.3), [artifact](https://central.sonatype.com/artifact/com.google.zxing/core/3.5.3).
+
+This first route needs an unlocked phone with its display on. It does not promise hardware display-off, keyguard bypass, arbitrary protected-field input, audio, seamless rotation, or a finished mobile browser. Those are separate capabilities. App name and all strings are localized for Russian and English; the existing Mouse mark is retained.
 
 ## Build
 
-The project pins Android Gradle Plugin **8.9.2**, compile/target SDK **35**, Build Tools **35.0.0**, and Java language level **11**. CI supplies **JDK17** and **Gradle8.11.1**. These versions match the [official AGP8.9 compatibility table](https://developer.android.com/build/releases/agp-8-9-0-release-notes). There are no AndroidX, WebRTC native, Gradle runtime library, or test-library dependencies. The system Android WebView supplies WebRTC.
+The project pins Android Gradle Plugin **8.9.2**, compile/target SDK **35**, Build Tools **35.0.0**, and Java language level **11**. CI supplies **JDK17** and **Gradle8.11.1**. These versions match the [official AGP8.9 compatibility table](https://developer.android.com/build/releases/agp-8-9-0-release-notes). The only app library is ZXing core 3.5.3 for local QR decoding. There are no AndroidX or native WebRTC dependencies. The system Android WebView supplies WebRTC.
 
 From this directory:
 

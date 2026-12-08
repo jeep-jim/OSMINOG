@@ -39,6 +39,8 @@ function fixture(options = {}) {
   const zoom = options.zoom || 1, origin = options.origin || {x: 4, y: 29};
   const expectedPoint = {x: Math.round(origin.x + 810 * zoom), y: Math.round(origin.y + 325 * zoom)};
   const expectedClient = {x: (expectedPoint.x - origin.x) / zoom, y: (expectedPoint.y - origin.y) / zoom};
+  const coordinates = () => {const point = {x: Math.round(origin.x + (rect.x + rect.width / 2) * zoom), y: Math.round(origin.y + (rect.y + rect.height / 2) * zoom)};
+    return {point, client: {x: (point.x - origin.x) / zoom, y: (point.y - origin.y) / zoom}};};
   const webContents = Object.assign(new EventEmitter(), {id: 9, getZoomFactor: () => zoom, isFocused: () => true});
   const shell = {webContents, getBounds: () => ({x: 0, y: 0, width: 1200, height: 794}), getVisible: () => true};
   const guest = {webContents: {id: 10}, getBounds: () => ({x: 0, y: 28, width: 600, height: 698}), getVisible: () => true};
@@ -46,8 +48,8 @@ function fixture(options = {}) {
     getBounds: () => ({x: 4, y: 4, width: 1200, height: 819}),
     getContentBounds: () => ({...origin, width: 1200, height: 794}), isVisible: () => true, isFocused: () => true};
   function emit(type, detail = {}) {
-    const event = {type, target: options.matches === false ? wrong : button, isTrusted: options.trusted !== false,
-      clientX: 810, clientY: 325, button: 0, buttons: type.endsWith('down') ? 1 : 0, eventPhase: 1,
+    const event = {type, target: options.matches === false ? wrong : document.querySelector(selector), isTrusted: options.trusted !== false,
+      clientX: coordinates().client.x, clientY: coordinates().client.y, button: 0, buttons: type.endsWith('down') ? 1 : 0, eventPhase: 1,
       defaultPrevented: false, preventDefault() { prevented++; this.defaultPrevented = true; }, ...detail};
     for (const callback of windowListeners.get(type) || []) callback(event);
     if (options.swallow && type === 'click') { event.defaultPrevented = true; return; }
@@ -55,20 +57,21 @@ function fixture(options = {}) {
   }
   const nativeInput = {testWindowPresentation: () => ({visible: true, key: true, hitClass: 'RenderWidgetHostViewCocoa'}),
     testPointer(x, y) {
-      moves++; assert.deepEqual({x, y}, expectedPoint);
+      moves++; const current = coordinates(); assert.deepEqual({x, y}, current.point);
       if (options.pointerFailure) throw Error('owned pointer post failed');
       if (options.pointerDelivered !== false) emit('pointermove', {isTrusted: options.pointerTrusted !== false,
-        target: options.pointerMatches === false ? wrong : button,
-        clientX: expectedClient.x + (options.pointerDX || 0), clientY: expectedClient.y + (options.pointerDY || 0)});
+        target: options.pointerMatches === false ? wrong : document.querySelector(selector),
+        clientX: current.client.x + (options.pointerDX || 0), clientY: current.client.y + (options.pointerDY || 0)});
+      options.afterPointer?.(moves);
       return options.pointerResult || {warpResult: 0, postAccess: true};
     },
     testClick(x, y) {
-      posts++; assert.deepEqual({x, y}, expectedPoint);
+      posts++; assert.deepEqual({x, y}, coordinates().point);
       assert.equal(webContents.listenerCount('before-mouse-event'), 1);
       assert.ok(scope.__mouse647AccountClick, 'Window observer exists before the one OS post');
       if (options.nativeDelivered !== false) for (const type of ['mouseDown', 'mouseUp']) {
         webContents.emit('before-mouse-event', {defaultPrevented: false, preventDefault() { prevented++; }},
-          {type, x: 810, y: 325, globalX: x, globalY: y, button: 'left', clickCount: 1, value: 'do not retain this secret'});
+          {type, x: coordinates().client.x, y: coordinates().client.y, globalX: x, globalY: y, button: 'left', clickCount: 1, value: 'do not retain this secret'});
       }
       if (options.delivered !== false) for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) emit(type);
       return true;
@@ -95,7 +98,7 @@ function fixture(options = {}) {
     for (let i = 0; i < 3; i++) if (await check()) return;
     throw Error('Account fixture timeout: ' + label);
   };
-  return {args: {selector, win, nativeInput, js, until, ledger, platform: options.platform || 'win32', now: () => clock}, scope, webContents, win, emit, timers, ledger, calls, deadlineLabels, readbackStarted,
+  return {args: {selector, win, nativeInput, js, until, ledger, platform: options.platform || 'win32', now: () => clock}, scope, webContents, win, rect, emit, timers, ledger, calls, deadlineLabels, readbackStarted,
     posts: () => posts, moves: () => moves, prevented: () => prevented, expectedPoint, expectedClient,
     advance: milliseconds => { clock += milliseconds; }, pointerReadPending: () => !!releasePointerRead, releasePointerRead: () => releasePointerRead(),
     listeners: () => [...windowListeners.values()].reduce((sum, values) => sum + values.size, 0)};
@@ -372,4 +375,90 @@ test('Mac pointer trace stays bounded and releases pending event references on r
   assert.ok(read.events.every(event => event.defaultPreventedAtRead === false));
   for (const callback of [...f.timers.values()]) callback();
   assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0); trace.dispose();
+});
+
+test('installed59 presentation refuses hidden documents, stale viewports and stale native shell bounds before any input', async () => {
+  for (const change of [f => { f.scope.document.visibilityState = 'hidden'; },
+    f => { f.scope.innerWidth = 1440; }, f => { f.win.mouseShellView.getBounds = () => ({x: 0, y: 0, width: 1440, height: 960}); }]) {
+    const f = fixture({platform: 'darwin'}); change(f);
+    f.args.settlePresentation = selector => smoke.nativeClickPresentation({...f.args, selector});
+    await assert.rejects(smoke.postNativeClick(f.args), /account native hit target/);
+    assert.equal(f.moves(), 0); assert.equal(f.posts(), 0); assert.deepEqual(f.ledger, []);
+  }
+});
+
+test('installed59 presentation waits for actual native pane bounds, independently of the logical layout receipt', async () => {
+  const f = fixture({platform: 'darwin'}), button = f.scope.document.querySelector(f.args.selector);
+  const expected = {x: 0, y: 68, width: 509, height: 576}, old = {x: 0, y: 68, width: 717, height: 610};
+  button.closest = selector => selector === '.pane' ? {dataset: {pane: 'p1'}, querySelector: () => ({getBoundingClientRect: () => expected})} : null;
+  f.scope.MouseTest.paneTabId = () => 'owned-tab'; f.scope.MouseTest.model.state = {tabs: [{id: 'owned-tab', internal: false}]};
+  let actual = old;
+  const page = {bounds: expected, view: {getBounds: () => actual}}, browser = {tabs: new Map([['owned-tab', page]])};
+  const read = () => smoke.nativeClickPresentation({...f.args, browser});
+  const before = await read(); assert.equal(before.ready, false); assert.deepEqual(before.state.pane.native, old);
+  actual = expected; const after = await read(); assert.equal(after.ready, true);
+  page.bounds = old; assert.equal((await read()).ready, false);
+  assert.equal(f.moves(), 0); assert.equal(f.posts(), 0);
+});
+
+test('installed59 acquires the new target only after the fullscreen document becomes visible and agrees with its native frame', async () => {
+  const f = fixture({platform: 'darwin'}); let reads = 0;
+  f.scope.document.visibilityState = 'hidden'; f.scope.innerWidth = 1440;
+  f.args.settlePresentation = async selector => {
+    const sample = await smoke.nativeClickPresentation({...f.args, selector});
+    if (++reads === 1) {
+      f.scope.document.visibilityState = 'visible'; f.scope.innerWidth = 1200;
+      Object.assign(f.rect, {x: 582, left: 582, right: 622});
+    }
+    return sample;
+  };
+  const row = await smoke.postNativeClick(f.args);
+  assert.equal(row.clientPoint.x, 602); assert.equal(row.presentationReadiness.initial.visibility, 'visible');
+  assert.equal(row.presentationReadiness.initial.viewport.width, 1200);
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 1); assert.equal(row.pointerReadiness.completed, true);
+  assert.equal(row.presentationReadiness.retargets, 0);
+});
+
+test('installed59 remeasures a moved target after trusted pointer delivery and proves a fresh move before its one click', async () => {
+  const options = {platform: 'darwin'}, f = fixture(options);
+  f.args.settlePresentation = selector => smoke.nativeClickPresentation({...f.args, selector});
+  options.afterPointer = count => { if (count === 1) Object.assign(f.rect, {x: 582, left: 582, right: 622}); };
+  const row = await smoke.postNativeClick(f.args);
+  assert.equal(f.moves(), 2); assert.equal(f.posts(), 1); assert.equal(row.presentationReadiness.retargets, 1);
+  assert.equal(row.pointerAttempts.length, 1); assert.equal(row.pointerAttempts[0].clientPoint.x, 810);
+  assert.equal(row.pointerAttempts[0].completed, false); assert.equal(row.pointerAttempts[0].events[0].matches, true);
+  assert.equal(row.clientPoint.x, 602); assert.equal(row.pointerReadiness.clientPoint.x, 602);
+  assert.equal(row.pointerReadiness.events[0].x, 602); assert.equal(row.pointerReadiness.completed, true);
+  assert.equal(row.pointerReadiness.deadlineAt, row.at + 12000); assert.equal(row.events[0].matches, true);
+  assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
+});
+
+test('installed59 replaced target at unchanged coordinates needs a new generation and fresh trusted move', async () => {
+  const options = {platform: 'darwin'}, f = fixture(options);
+  f.args.settlePresentation = selector => smoke.nativeClickPresentation({...f.args, selector});
+  options.afterPointer = count => { if (count === 1) {
+    const old = f.scope.document.querySelector(f.args.selector), replacement = {...old, id: 'new-owned-button'};
+    replacement.contains = element => element === replacement;
+    const query = f.scope.document.querySelector;
+    f.scope.document.querySelector = selector => selector === f.args.selector ? replacement : query(selector);
+    f.scope.document.elementFromPoint = () => replacement;
+  } };
+  const row = await smoke.postNativeClick(f.args);
+  assert.equal(f.moves(), 2); assert.equal(f.posts(), 1); assert.equal(row.presentationReadiness.retargets, 1);
+  assert.deepEqual(row.pointerAttempts[0].point, row.pointerReadiness.point);
+  assert.equal(row.pointerReadiness.events[0].target.id, 'new-owned-button');
+  assert.equal(row.events.some(event => event.type === 'click' && event.trusted && event.matches), true);
+});
+
+test('installed59 retargeting cannot extend the original pointer deadline or click after the deadline', async () => {
+  const options = {platform: 'darwin'}, f = fixture(options);
+  f.args.settlePresentation = selector => smoke.nativeClickPresentation({...f.args, selector});
+  options.afterPointer = count => {
+    if (count === 1) { Object.assign(f.rect, {x: 582, left: 582, right: 622}); f.advance(11000); }
+    else f.advance(1000);
+  };
+  await assert.rejects(smoke.postNativeClick(f.args), /account native pointer post/);
+  assert.equal(f.moves(), 2); assert.equal(f.posts(), 0);
+  assert.equal(f.ledger[0].pointerReadiness.deadlineAt, f.ledger[0].at + 12000);
+  assert.equal(f.ledger[0].posted, false); assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
 });

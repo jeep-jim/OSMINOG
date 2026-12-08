@@ -2,7 +2,7 @@
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {randomUUID}=require('node:crypto');
-const ACTIONS=new Set(['state','login','unlock','recover','cancel','ack-recovery','copy-recovery','download-recovery']);
+const ACTIONS=new Set(['state','login','unlock','recover','cancel','ack-recovery','copy-recovery','download-recovery','logout']);
 
 // The welcome window is the only window before the profile is unlocked. Its
 // destruction must not trigger Electron's default quit while main is still

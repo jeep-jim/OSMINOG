@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "purpose": "portable preflight for diagnostic Windows65 source CI; not installed acceptance or publication",
+  "repository": "jeep-jim/OSMINOG",
+  "targetBranch": "mouse/windows65-session-continuity",
+  "testedFoundation": "495546cd5134c765f4b45b9bef3268355c084222",
+  "candidateAfterOwnerBaselineFix": "1abacc29783c15f096522ee3d243c6360c820a2a",
+  "ownerBaselineOriginal": "c2a65ccb9a33a261e54dd4c6bb2d19b38d8e4b96",
+  "freshMainReviewed": "ccc5e4d0d6c5284d9ac1efabf0b3a55c7372e524",
+  "workflow": ".github/workflows/mouse-windows-ui65.yml",
+  "workflowSha256": "1fbf6c0f41b6b51166644379abf9c8f346c89e9d60867c1235d6ee34b3e87d12",
+  "runtime": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "platform": "linux"
+  },
+  "checks": {
+    "node": {
+      "total": 686,
+      "passed": 684,
+      "failed": 0,
+      "skipped": 2,
+      "source": "testedFoundation",
+      "command": "Exact node --test file list in .github/workflows/mouse-windows-ui65.yml before owner baseline delta"
+    },
+    "python": [
+      {
+        "pattern": "test_mouse665_windows*.py",
+        "passed": 160
+      },
+      {
+        "pattern": "test_mouse662_renderer_evidence.py",
+        "passed": 12
+      },
+      {
+        "pattern": "test_mouse664_capture_evidence.py",
+        "passed": 10
+      },
+      {
+        "pattern": "test_mouse664_native_entrypoints.py",
+        "passed": 9
+      }
+    ],
+    "ownerBaselinePeer": {
+      "passed": 14,
+      "failed": 0,
+      "command": "node --test desktop/mouse-665-windows-account-smoke.test.cjs desktop/mouse-665-windows-owner.test.cjs",
+      "raw": "owner-baseline.tap",
+      "nativeExecution": false
+    }
+  },
+  "parallelFoundation": {
+    "sha": "ca4053854d4083a3b7dfab40275f342a88cb995e",
+    "action": "preserved separately; not merged wholesale",
+    "comparison": "parallel-foundation-paths.tsv",
+    "sameProduction": [
+      "desktop/mouse-config-sync.cjs",
+      "desktop/mouse-config-sync.test.cjs",
+      "desktop/mouse/account-ui.js",
+      "desktop/mouse/mac-workspace-polish.css",
+      "desktop/mouse/mouse-613.css"
+    ],
+    "differentProduction": {
+      "desktop/mouse-main.cjs": "Keep reviewed Windows routes and accountSync passed to the owner context; parallel branch omits that required context. Its additional native-phase argument is Mac-only.",
+      "desktop/mouse-settings-overlay.cjs": "Both keep document waiters and committed DOM boundary; queue and close ordering differ. Keep reviewed Windows29-test implementation.",
+      "desktop/mouse-native-menu.mm": "Parallel branch retains additional canonical Mac native-phase implementation; Windows build does not compile this Objective-C module."
+    },
+    "missingRequiredUpgradeGate": {
+      "source": "f06489dd555879a661cae4eb73d73f49d4b9487e",
+      "paths": [
+        "tools/mouse665-windows-account-upgrade.cjs",
+        "tools/mouse665-windows-account-upgrade.py",
+        "tools/mouse665-windows-account-upgrade-evidence.py",
+        "tools/test_mouse665_windows_account_upgrade.py"
+      ],
+      "status": "Must integrate and pass before Windows publication; current56 profile replacement/Update and65 owner continuity do not prove signed56 account/v1-vault migration."
+    }
+  },
+  "commandFailures": [
+    {
+      "command": "git push --dry-run origin 495546cd5134c765f4b45b9bef3268355c084222:refs/heads/mouse/windows65-session-continuity",
+      "exitCode": 128,
+      "reason": "Git CLI has no HTTPS write credential; authenticated GitHub Git-data connector will be used."
+    },
+    {
+      "command": "git diff --cached --check after copying raw logs",
+      "exitCode": 2,
+      "reason": "Three original unittest stdout lines end with a space; raw log bytes and their SHA256 are deliberately preserved. Code-only whitespace validation passed."
+    }
+  ],
+  "limits": {
+    "installedWindowsVerified": false,
+    "actualChromiumRasterVerified": false,
+    "physicalTouchpadReleaseVerified": false,
+    "noraGlass": "opaque-fallback with zero masks; native top/bottom bars checked separately",
+    "publicationAllowedByThisEvidence": false
+  },
+  "raw": [
+    {
+      "file": "ui.log",
+      "bytes": 78079,
+      "sha256": "ea0fa011409902851e8856657e494d65d39025e23eacf893a0b29ac63508bcb4"
+    },
+    {
+      "file": "readers.log",
+      "bytes": 33278,
+      "sha256": "2aee0b1777130a78f9b70600d09b1d491421bbef32e170b34f1dce121c816bf8"
+    },
+    {
+      "file": "retained-renderer.log",
+      "bytes": 2619,
+      "sha256": "aec1eac66ce636fbc55959b1a709ad4d5af701a9dae836fc440004747e42182f"
+    },
+    {
+      "file": "capture-reader.log",
+      "bytes": 1873,
+      "sha256": "a23bbcbe3a5daec903e01a8c816483bbe176b8cecaf2e2ce50e5984bdadbb144"
+    },
+    {
+      "file": "entrypoints.log",
+      "bytes": 1983,
+      "sha256": "4088876f126a2504ee7fd08ab7199e1afbc1fdba1d1d7644a28027e3a10a5a9e"
+    },
+    {
+      "file": "owner-baseline.tap",
+      "bytes": 1611,
+      "sha256": "cfb651d49f2d2fd87b1dac7136fc85ceac2a78031571e63858fe6189575ab706"
+    }
+  ]
+}

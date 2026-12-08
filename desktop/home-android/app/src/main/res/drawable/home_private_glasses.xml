@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Exact existing Mouse desktop toolbar glasses, without the mascot body.
+    Source: desktop/mouse/index.html, #private-button SVG, commit 22c3bb33d13f6a422a8e86e9f80a27cf52e65591.
+    Colors: desktop/mouse/mouse-635-controls.css, purple #A855F7 and white.
+    Modified: SVG wrapper converted to VectorDrawable; paths and 24 x 14 viewport unchanged.
+    Keep original colors and aspect ratio. Do not apply a monochrome theme tint.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="14dp"
+    android:viewportWidth="24"
+    android:viewportHeight="14">
+    <path android:fillColor="#A855F7" android:pathData="M1 2h22v3h-2v4h-2v2h-6V7h-2v4H5V9H3V5H1Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M5 4h2v2H5zm2 2h2v2H7zm8-2h2v2h-2zm2 2h2v2h-2z" />
+</vector>

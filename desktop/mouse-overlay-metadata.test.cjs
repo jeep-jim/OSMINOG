@@ -2,9 +2,69 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {OverlayGate}=require('./mouse-overlays.cjs');
 
+// Match the browser's same-value class writes: DOMTokenList.add still queues
+// an attribute mutation when its token already exists. This model drives the
+// shipped decorator's real body observer, rather than calling a copied rule.
+function chromeMetadataFixture(platform){
+ const document=require('./testfixtures/mouse-account-dom.cjs')(),icons=require('./mouse/chrome-icons.js'),observers=[];
+ const proto=Object.getPrototypeOf(document.body),contains=(parent,node)=>{for(let at=node;at;at=at.parentElement)if(at===parent)return true;return false;};
+ function notify(record){for(const observer of observers){
+  const options=observer.options;if(!options||!(observer.target===record.target||options.subtree&&contains(observer.target,record.target)))continue;
+  if(!options[record.type]||record.type==='attributes'&&options.attributeFilter&&!options.attributeFilter.includes(record.attributeName))continue;
+  observer.records.push(record);if(observer.queued)continue;observer.queued=true;queueMicrotask(()=>{observer.queued=false;const batch=observer.records.splice(0);if(batch.length)observer.callback(batch);});
+ }}
+ const setAttribute=proto.setAttribute,append=proto.append,querySelector=proto.querySelector;
+ proto.setAttribute=function(name,value){const oldValue=this.getAttribute(name);setAttribute.call(this,name,value);notify({type:'attributes',target:this,attributeName:name,oldValue});};
+ proto.append=function(...nodes){append.apply(this,nodes);if(nodes.length)notify({type:'childList',target:this,addedNodes:nodes,removedNodes:[]});};
+ proto.replaceChildren=function(...nodes){const removedNodes=this.children.slice();for(const node of removedNodes)node.parentElement=null;this.children=[];append.apply(this,nodes);notify({type:'childList',target:this,addedNodes:nodes,removedNodes});};
+ proto.prepend=function(node){if(node.parentElement)node.parentElement.children=node.parentElement.children.filter(child=>child!==node);node.parentElement=this;this.children.unshift(node);notify({type:'childList',target:this,addedNodes:[node],removedNodes:[]});};
+ proto.querySelector=function(selector){if(selector===':scope>svg')return this.children.find(node=>node.tagName==='SVG')||null;if(selector===':scope>.library-glyph>svg')return this.children.find(node=>node.className==='library-glyph')?.children.find(node=>node.tagName==='SVG')||null;return querySelector.call(this,selector);};
+ Object.defineProperty(proto,'firstElementChild',{get(){return this.children.find(node=>node.nodeType===1)||null;}});
+ Object.defineProperty(proto,'classList',{get(){const node=this;return{contains:name=>node.className.split(/\s+/).includes(name),add(...names){node.setAttribute('class',[...new Set([...node.className.split(/\s+/).filter(Boolean),...names])].join(' '));},remove(...names){node.setAttribute('class',node.className.split(/\s+/).filter(name=>name&&!names.includes(name)).join(' '));}};}});
+ class MutationObserver{constructor(callback){this.callback=callback;this.records=[];observers.push(this);}observe(target,options){Object.assign(this,{target,options});}disconnect(){this.options=null;this.records.length=0;}}
+ document.getElementById=id=>document.querySelector('#'+id);
+ document.body.innerHTML='<main id="stage">'+[1,2,3,4].map(index=>'<section class="pane" data-pane="p'+index+'"><span class="pane-title">Track '+index+'</span><button data-pane-action="reload"><svg><path d="M0 0"/></svg></button></section>').join('')+'</main>';
+ const context=vm.createContext({document,MouseNative:{platform,version:'6.0.64'},MouseChromeIcons:icons,MutationObserver,queueMicrotask});
+ vm.runInContext(fs.readFileSync('mouse/chrome-icons-ui.js','utf8'),context);
+ const mutations=[],observer=new MutationObserver(batch=>mutations.push(...batch));observer.observe(document.getElementById('stage'),{subtree:true,childList:true,attributes:true,characterData:true});
+ return{document,icons,context,mutations,async flush(){for(let i=0;i<24;i++)await Promise.resolve();},clear(){mutations.length=0;}};
+}
+
+for(const platform of ['win32','darwin'])test('title-only metadata never writes another pane through the actual chrome icon observer · '+platform,async()=>{
+ const f=chromeMetadataFixture(platform);await f.flush();const panes=f.document.querySelectorAll('.pane'),buttons=panes.map(pane=>pane.querySelector('button')),svgs=buttons.map(button=>button.querySelector('svg')),paths=svgs.map(svg=>svg.querySelector('path'));
+ for(const svg of svgs){assert.equal(svg.dataset.mingcute,'reload');assert.equal(svg.classList.contains('mouse-reload-glyph'),true);}
+ f.clear();panes[0].querySelector('.pane-title').textContent='Mouse632 Track 1 · local artist';await f.flush();
+ assert.ok(f.mutations.some(record=>record.type==='childList'&&record.target===panes[0].querySelector('.pane-title')));
+ assert.deepEqual(f.mutations.filter(record=>record.target.closest('.pane')!==panes[0]),[],'Unrelated panes receive zero mutations from title-triggered decoration');
+ for(const [index,button]of buttons.entries()){assert.equal(button.querySelector('svg'),svgs[index]);assert.equal(svgs[index].querySelector('path'),paths[index]);}
+ f.clear();f.context.MouseChromeIconsUI.apply();await f.flush();assert.deepEqual(f.mutations,[],'An identical decoration pass performs zero DOM writes');
+ // The guard must still repair a missing class on the next observed update.
+ svgs[2].classList.remove('mouse-reload-glyph');await f.flush();f.clear();panes[0].querySelector('.pane-title').textContent='Mouse632 Track 2';await f.flush();
+ assert.equal(svgs[2].classList.contains('mouse-reload-glyph'),true);assert.equal(f.mutations.filter(record=>record.type==='attributes'&&record.attributeName==='class'&&record.target===svgs[2]).length,1);
+ assert.ok(f.mutations.every(record=>[panes[0],panes[2]].includes(record.target.closest('.pane'))));
+ // A replacement SVG and a newly inserted control retain the first-use path.
+ const replacement=f.document.createElement('svg');buttons[1].replaceChildren(replacement);await f.flush();assert.equal(buttons[1].querySelector('svg'),replacement);assert.equal(replacement.dataset.mingcute,'reload');assert.equal(replacement.classList.contains('mouse-reload-glyph'),true);assert.ok(replacement.querySelector('path'));
+ const added=f.document.createElement('button');added.setAttribute('data-pane-action','reload');panes[3].append(added);await f.flush();assert.equal(added.querySelector('svg').dataset.mingcute,'reload');assert.equal(added.querySelector('svg').classList.contains('mouse-reload-glyph'),true);
+ const fullscreen=f.document.createElement('svg');fullscreen.setAttribute('data-fullscreen-icon','expand');panes[3].append(fullscreen);await f.flush();assert.equal(fullscreen.dataset.mingcute,'expand');fullscreen.setAttribute('data-fullscreen-icon','restore');await f.flush();assert.equal(fullscreen.dataset.mingcute,'restore');
+ assert.deepEqual(fullscreen.querySelectorAll('path').map(node=>node.getAttribute('d')),[...f.icons.paths.restore.matchAll(/\bd="([^"]+)"/g)].map(match=>match[1]));
+});
+
+test('the installed media scenario saves bounded failure evidence before enforcing full DOM isolation',async()=>{
+ const source=fs.readFileSync('mouse-632-media-smoke.cjs','utf8'),begin=source.indexOf('  async function scenario('),end=source.indexOf("  await scenario('native site next-button'",begin);assert.ok(begin>=0&&end>begin);
+ const records=[1,2,3,4].map(index=>({id:'tab-'+index})),music=records[0],facts={scenarios:[]},saved=[];music.page={title:'Mouse632 Track 1 · local artist'};
+ const mutations=Array.from({length:257},()=>({pane:'p1',type:'childList',attribute:null,tag:'SPAN'}));mutations.push({pane:'p4',type:'attributes',attribute:'class',tag:'svg'});
+ let advanced=false;const context=vm.createContext({assert,facts,records,music,mutations,activeScenario:null,titleEvents:0,settle:async()=>{},mediaState:async()=>({track:advanced?1:0,paused:false,events:[{source:'site-button'}]}),save:async()=>saved.push(JSON.parse(JSON.stringify(facts)))});context.operations=vm.runInContext('[]',context);
+ context.fixture={identity:async record=>({id:record.id,token:'same-'+record.id}),nativeState:record=>({id:record.id,visible:true}),assertIdentity:(before,after)=>assert.deepEqual(after,before),js:async script=>script==='__mouse632Media.records.slice()'?mutations:script.startsWith('Object.keys(')?'p1':null,until:async predicate=>assert.equal(await predicate(),true)};
+ context.trigger=async()=>{advanced=true;context.titleEvents++;};
+ await assert.rejects(vm.runInContext('(async()=>{'+source.slice(begin,end)+'\nawait scenario("owned failing scenario",trigger);})()',context),/Unrelated pane subtrees receive no media-title DOM mutations/);
+ assert.equal(saved.length,1);const pending=saved[0].pendingScenario;assert.equal(pending.diagnosticOnly,true);assert.equal(pending.musicPane,'p1');assert.equal(pending.mutationCount,258);assert.equal(pending.mutationLimit,256);assert.equal(pending.mutations.length,256);assert.equal(pending.mutationsTruncated,true);assert.deepEqual(pending.identitiesAfter,pending.identitiesBefore);assert.deepEqual(pending.nativeAfter,pending.nativeBefore);assert.equal(pending.identitiesBefore.length,4);assert.deepEqual(facts.scenarios,[]);
+ assert.equal(mutations.length,258,'The bounded diagnostic must not truncate the array examined by the original gate');
+ mutations.splice(0,mutations.length,{pane:'p1',type:'childList',attribute:null,tag:'SPAN'});advanced=false;context.titleEvents=0;await vm.runInContext('(async()=>{'+source.slice(begin,end)+'\nawait scenario("owned successful scenario",trigger);})()',context);assert.equal(facts.scenarios.length,1);assert.equal(Object.hasOwn(facts,'pendingScenario'),false);assert.equal(saved.at(-1).scenarios[0].mutations.length,1);
+});
+
 // Real renderer observer and host gate with a small DOM mutation model. Native
 // installed stress remains the OS frame/latency proof; this checks causality.
-function fixture(){
+function fixture(options={}){
  const observers=[],mutations=[],calls=[],errors=[];let restores=0,layouts=0,metadataRenders=0;
  const descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
  function matches(node,selector){
@@ -60,8 +120,8 @@ function fixture(){
  const page={id:'a',view,visible:true},win={contentView:{children:[view],addChildView(node){if(!this.children.includes(node))this.children.push(node);},removeChildView(node){this.children=this.children.filter(child=>child!==node);}},webContents:{focus(){}}};
  const panels=[{id:'a',x:0,y:50,width:400,height:300}],browser={tabs:new Map([['a',page]]),providers:new Map(),make(){},layout(next){layouts++;page.visible=next.some(panel=>panel.id==='a');view.setVisible(page.visible);}};
  const gate=new OverlayGate(browser,win);browser.layout(panels);
- const N={overlay:async state=>{calls.push({...state});return gate.set(state);}},context={document,MutationObserver,HTMLSelectElement:class{},innerWidth:1200,innerHeight:800,Event:class{constructor(type,options={}){Object.assign(this,{type,...options});}}};vm.createContext(context);vm.runInContext(fs.readFileSync('mouse/overlays.js','utf8'),context);
- const overlays=context.createMouseOverlays({N,restore(){restores++;browser.layout(panels);},error:error=>errors.push(error)});
+ const N={platform:options.platform||'darwin',overlay:async state=>{calls.push({...state});return gate.set(state);}},context={document,MutationObserver,HTMLSelectElement:class{},innerWidth:1200,innerHeight:800,Event:class{constructor(type,options={}){Object.assign(this,{type,...options});}}};vm.createContext(context);vm.runInContext(fs.readFileSync('mouse/overlays.js','utf8'),context);
+ const overlays=context.createMouseOverlays({N,restore(){restores++;browser.layout(panels);},error:error=>errors.push(error),preservePages:options.preservePages});
  const labels={tab:document.createElement('span'),pane:document.createElement('span'),progress:document.createElement('span')};document.body.append(...Object.values(labels));
  const model={ready:true,desktopId:'desk-3',switching:false,state:{tabs:[{id:'a',title:'First',loading:false,internal:false}]},slots:{p1:'a'},aiId:'',aiPreviewId:''};
  const previewNodes=new Map(['#ai-preview-pane','#ai-panel','#ai-preview-title','[data-action=ai-preview-back]','[data-action=ai-preview-forward]'].map(selector=>[selector,document.createElement('span')])),previewClasses=new Set();previewNodes.get('#ai-panel').classList={toggle(name,on){if(previewClasses.has(name)===on)return;on?previewClasses.add(name):previewClasses.delete(name);previewNodes.get('#ai-panel').setAttribute('class',[...previewClasses].join(' '));}};document.body.append(...previewNodes.values());
@@ -150,4 +210,60 @@ test('one Escape dismisses a searched chooser and releases its native hold witho
  for(const extra of [{isComposing:true},{defaultPrevented:true}]){const event=key(extra);await f.flush();assert.equal(chooser.open,true);assert.equal(f.view.visible,false);assert.equal(event.propagationStopped,undefined);}
  const event=key();await f.flush();assert.equal(chooser.open,false);assert.equal(event.defaultPrevented,true,'Cancel the search field clear-only default');assert.equal(event.propagationStopped,true,'Do not close underlying settings or exit fullscreen');
  assert.equal(search.value,'японский');assert.equal(f.overlays.active(),false);assert.equal(f.view.visible,true);assert.equal(f.page,originalPage);assert.deepEqual(f.calls.map(call=>call.blocked),[false]);assert.equal(f.counts().restores,1);
+});
+
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
+for(const platform of ['darwin','win32']) test('Desktop avatar waits for the raised live shell before modal input and keeps native pages through content changes'+' · '+platform,async()=>{
+ const surface=deferred(),f=fixture({platform,preservePages:()=>surface.promise});await f.ready();
+ const dialog=f.document.createElement('dialog');dialog.id='mouse-avatar-picker';f.document.body.append(dialog);await f.flush();
+ const roots=f.win.contentView.children.slice(),page=f.page,showing=f.overlays.show(dialog);await f.flush();
+ assert.equal(dialog.open,false,'No modal is displayed before native shell elevation is acknowledged');
+ assert.equal(f.overlays.active(),true,'Pending and shown avatars retain the general modal input guard');assert.equal(f.overlays.blocksPages(),false);
+ assert.equal(dialog.getAttribute('data-native-page-overlay'),'true');assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.equal(f.calls.length,0);
+ surface.resolve();assert.equal(await showing,true);await f.flush();assert.equal(dialog.open,true);f.reset();
+ const grid=f.document.createElement('section');dialog.append(grid);
+ for(let i=0;i<30;i++){const card=f.document.createElement('button');grid.replaceChildren(card);card.textContent='Avatar '+i;card.setAttribute('aria-selected',String(i%2===0));await f.flush();}
+ assert.deepEqual(f.counts(),{restores:0,layouts:0,metadataRenders:0});assert.equal(f.calls.length,0);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);
+ assert.equal(f.page,page);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);
+ dialog.close();await f.flush();assert.equal(f.overlays.active(),false);assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.counts().restores,1);assert.equal(f.calls.length,0);assert.equal(f.view.visible,true);
+});
+
+for(const platform of ['darwin','win32']) test('avatar live composition requires a supported desktop and cannot release another ordinary modal barrier'+' · '+platform,async()=>{
+ for(const options of [{platform:'linux'},{platform:'darwin',id:'ordinary-dialog'},{platform:'win32',id:'ordinary-dialog'}]){
+  let surfaces=0;const f=fixture({...options,preservePages:async()=>{surfaces++;}});await f.ready();const dialog=f.document.createElement('dialog');dialog.id=options.id||'mouse-avatar-picker';f.document.body.append(dialog);
+  await f.overlays.show(dialog);await f.flush();assert.equal(surfaces,0);assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.overlays.blocksPages(),true);assert.equal(f.view.visible,false);
+  dialog.close();await f.flush();assert.equal(f.view.visible,true);
+ }
+ const f=fixture({platform,preservePages:async()=>{}});await f.ready();const avatar=f.document.createElement('dialog'),other=f.document.createElement('dialog');avatar.id='mouse-avatar-picker';f.document.body.append(avatar,other);
+ await f.overlays.show(avatar);await f.overlays.show(other);await f.flush();assert.equal(f.view.visible,false);assert.equal(f.overlays.blocksPages(),true);f.reset();
+ other.close();await f.flush();assert.equal(avatar.open,true);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.equal(f.counts().restores,1,'The remaining live avatar needs its page holes restored after the other modal');
+ avatar.close();await f.flush();assert.equal(f.overlays.active(),false);
+});
+
+for(const platform of ['darwin','win32']) test('cancelled, detached or failed avatar preparation cannot display a stale modal or leave a live-shell marker'+' · '+platform,async()=>{
+ for(const mode of ['cancel','remove','failure']){
+  const surface=deferred(),f=fixture({platform,preservePages:()=>surface.promise});await f.ready();const dialog=f.document.createElement('dialog');dialog.id='mouse-avatar-picker';f.document.body.append(dialog);let current=true;
+  const showing=f.overlays.show(dialog,{isCurrent:()=>current});await f.flush();const roots=f.win.contentView.children.slice();
+  if(mode==='cancel')current=false;if(mode==='remove'){dialog.remove();await f.flush();}
+  if(mode==='failure'){const error=Error('Owned compositor unavailable');surface.reject(error);await assert.rejects(showing,value=>value===error);}else{surface.resolve();assert.equal(await showing,false);}
+  await f.flush();assert.equal(dialog.open,false);assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.overlays.active(),false);assert.equal(f.overlays.blocksPages(),false);
+  assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.ok(f.calls.every(call=>call.blocked===false));assert.equal(f.counts().restores,1);
+ }
+});
+
+for(const platform of ['darwin','win32']) test('a superseded avatar preparation cannot release the newer modal owner'+' · '+platform,async()=>{
+ const first=deferred(),second=deferred();let calls=0;const f=fixture({platform,preservePages:()=>++calls===1?first.promise:second.promise});await f.ready();
+ const dialog=f.document.createElement('dialog');dialog.id='mouse-avatar-picker';f.document.body.append(dialog);const old=f.overlays.show(dialog);await f.flush();const next=f.overlays.show(dialog);await f.flush();
+ first.resolve();assert.equal(await old,false);await f.flush();assert.equal(dialog.open,false);assert.equal(f.overlays.active(),true);assert.equal(dialog.getAttribute('data-native-page-overlay'),'true');assert.equal(f.counts().restores,0);
+ second.resolve();assert.equal(await next,true);await f.flush();assert.equal(dialog.open,true);assert.equal(f.view.visible,true);assert.equal(f.calls.length,0);
+ dialog.close();await f.flush();assert.equal(f.overlays.active(),false);assert.equal(f.counts().restores,1);
+});
+
+test('Mac and Windows Nora wait for the existing transparent compositor ACK while the real native modal gate retains live pages',async()=>{
+ for(const platform of ['darwin','win32']){
+  const surface=deferred(),f=fixture({platform,preservePages:()=>surface.promise});await f.ready();const dialog=f.document.createElement('dialog');dialog.id='desktop-tray';f.document.body.append(dialog);const roots=f.win.contentView.children.slice(),page=f.page;
+  const opening=f.overlays.show(dialog);await f.flush();assert.equal(dialog.open,false,'no initial blank modal can cover the native pages');assert.equal(dialog.getAttribute('data-native-page-overlay'),'true');assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);
+  surface.resolve();assert.equal(await opening,true);await f.flush();assert.equal(dialog.open,true);assert.equal(f.overlays.active(),true);assert.equal(f.overlays.blocksPages(),false);assert.equal(f.view.visible,true);assert.equal(f.page,page);assert.ok(f.calls.every(call=>call.blocked===false));
+  dialog.close();await f.flush();assert.equal(dialog.getAttribute('data-native-page-overlay'),null);assert.equal(f.view.visible,true);assert.deepEqual(f.win.contentView.children,roots);assert.equal(f.overlays.active(),false);
+ }
 });

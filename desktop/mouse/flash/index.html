@@ -6,20 +6,21 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Mouse Flash</title>
   <link rel="stylesheet" href="flash.css">
+  <link rel="stylesheet" href="connection-ui.css">
 </head>
 <body>
   <main>
     <header class="topbar">
-      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2 6 18h9l-2 12 13-17h-9z"/></svg><span>Mouse <strong>Flash</strong></span></div>
+      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2 6 18h9l-2 12 13-17h-9z"/></svg><span>Mouse <strong id="feature-name">Flash</strong></span></div>
     </header>
     <section class="intro">
-      <h1>Передать файлы</h1>
+      <h1 id="feature-title">Флэш</h1><p id="feature-description" hidden></p>
     </section>
     <div id="unavailable" class="notice" role="status" hidden>Flash готовится к подключению. Сервис приглашений пока недоступен.</div>
     <div id="error" class="error" role="alert" hidden></div>
-    <nav class="modes" aria-label="Действие с файлами">
+    <nav class="modes" aria-label="Действие Флэш">
       <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
-      <button id="receive-mode" type="button" aria-pressed="false">Получить</button>
+      <button id="receive-mode" type="button" aria-pressed="false">Принять</button>
     </nav>
     <section id="send-panel" class="card" aria-labelledby="source-title">
       <div class="section-title"><h2 id="source-title">Что отправить</h2><span id="limit" class="quiet">До 100 ГБ за передачу</span></div>
@@ -36,23 +37,43 @@
         <button id="create-invite" type="button" class="primary">Создать приглашение</button>
         <p id="account-guest-note" class="quiet">По приглашению можно отправить без Mouse ID.</p>
       </div>
-      <div id="invite-panel" class="invite" hidden>
+
+    </section>
+    <section id="receive-panel" class="card" aria-labelledby="receive-title" hidden>
+      <h2 id="receive-title">Приглашение</h2>
+      <label for="join-text">Вставьте приглашение целиком</label>
+      <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
+      <button id="join" type="button" class="primary">Подключиться</button>
+      <p class="quiet">По приглашению можно принять файлы.</p>
+    </section>
+      <div id="invite-panel" class="card invite" hidden>
         <label for="invite-text">Приглашение для одного получателя</label>
         <textarea id="invite-text" readonly rows="3" spellcheck="false" aria-describedby="invite-help"></textarea>
         <div class="button-row"><button id="copy-invite" type="button" class="secondary">Скопировать приглашение</button><span id="copy-status" class="quiet" role="status"></span></div>
         <p id="invite-help" class="quiet">Отправьте приглашение только получателю.</p>
       </div>
-    </section>
-    <section id="receive-panel" class="card" aria-labelledby="receive-title" hidden>
-      <h2 id="receive-title">Приглашение от отправителя</h2>
-      <label for="join-text">Вставьте приглашение целиком</label>
-      <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
-      <button id="join" type="button" class="primary">Подключиться</button>
-      <p class="quiet">Перед получением вы увидите список файлов.</p>
-    </section>
     <section id="invitations-panel" class="card" hidden aria-labelledby="invitations-title">
       <h2 id="invitations-title">Входящие приглашения</h2><ul id="incoming-invitations" class="incoming-invitations"></ul>
     </section>
+    <section id="id-connection" class="card" hidden aria-labelledby="id-heading">
+      <h2 id="id-heading">Подключиться по Mouse ID</h2>
+      <p id="id-account-required" class="quiet" hidden>Войдите в Mouse ID в настройках Дома, чтобы подключаться без пересылки приглашения. Подключение по коду доступно ниже.</p>
+      <div id="id-controls">
+        <div class="id-own"><label for="id-own-number">Ваш Mouse ID</label><input id="id-own-number" readonly aria-label="Ваш Mouse ID"></div>
+        <label for="id-recipient">Mouse ID собеседника</label>
+        <div class="id-target"><input id="id-recipient" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Введите ID"><button id="id-send" class="primary" type="button">Подключиться</button></div>
+        <p id="id-policy" role="status" hidden></p><ul id="id-devices"></ul>
+        <p id="id-request-status" role="status" hidden></p><button id="id-cancel" class="secondary" type="button" hidden>Отменить запрос</button><button id="id-reconnect" class="secondary" type="button" hidden>Подключиться снова</button>
+        <section id="id-recent" hidden><h3>Недавние подключения</h3><ul id="id-recent-list"></ul></section>
+      </div>
+    </section>
+    <section id="id-incoming" class="card" hidden aria-labelledby="id-incoming-heading"><h2 id="id-incoming-heading">Запрос на подключение</h2><ul id="id-incoming-list"></ul></section>
+    <details id="code-fallback" hidden>
+      <summary>Подключиться по коду</summary>
+      <button id="id-code-create" class="secondary" type="button">Создать приглашение</button>
+      <div id="id-code-out" hidden><label for="id-code-value">Передайте приглашение собеседнику</label><textarea id="id-code-value" readonly rows="3" spellcheck="false"></textarea><button id="id-code-copy" class="secondary" type="button">Скопировать</button></div>
+      <label for="id-code-input">Или вставьте полученное приглашение</label><textarea id="id-code-input" maxlength="8192" rows="3" spellcheck="false" autocomplete="off"></textarea><button id="id-code-join" class="primary" type="button">Подключиться</button>
+    </details>
     <section id="connection-panel" class="card connection" aria-labelledby="connection-title" hidden>
       <div class="section-title"><h2 id="connection-title">Соединение</h2><span id="connection-status" class="status" role="status">Подключаемся…</span></div>
       <div id="peer-panel" hidden>
@@ -71,6 +92,7 @@
       <div id="progress-panel" hidden>
         <p id="progress-label" class="summary" role="status"></p><progress id="progress" max="1" value="0" aria-label="Сохранённые данные"></progress>
         <p id="progress-detail" class="quiet"></p>
+        <button id="open-received-folder" type="button" class="secondary" hidden>Открыть папку</button>
       </div>
       <div class="button-row"><button id="pause" type="button" class="secondary">Приостановить</button><button id="new-transfer" type="button" class="secondary" hidden>Новая передача</button></div>
     </section>
@@ -82,6 +104,8 @@
   </main>
   <script src="../../mouse-flash-crypto.js"></script>
   <script src="transfer.js"></script>
+  <script src="../chrome-icons.js"></script>
+  <script src="connection-ui.js"></script>
   <script src="flash.js"></script>
 </body>
 </html>

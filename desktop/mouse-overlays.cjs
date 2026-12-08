@@ -16,6 +16,7 @@ class OverlayGate {
  }
  pages(){return [...this.browser.tabs.values(),...this.browser.providers.values()];}
  hide(){
+  if(this.browser.mouseHtmlFullscreen?.owns(this.browser))this.browser.mouseHtmlFullscreen.cancel('modal-overlay',{relayout:false});
   // Nora owns decoded page pixels while the native views are held. Keep the
   // selected hidden views at their real incoming desktop bounds so capturePage
   // can prepare a switch behind the still-open dialog. Ordinary modal dialogs

@@ -8,17 +8,21 @@ const {IdentityError, fail, record, integer} = require('./errors.cjs');
 const {PasswordHasher} = require('./passwords.cjs');
 const {RateLimiter} = require('./limits.cjs');
 const {avatar} = require('./avatar.cjs');
+const {AvatarCatalog, COLLECTION: AVATAR_COLLECTION, ACHIEVEMENT: AVATAR_ACHIEVEMENT, TARGET: AVATAR_TARGET} = require('./avatar-catalog.cjs');
+const {ConnectionRequests, sealedEnvelope, capabilities, PURPOSES} = require('./connections.cjs');
 const proof = require('../../desktop/mouse-account-proof.cjs');
 const {verify: verifyDevice} = require('../../desktop/mouse-flash-identity.cjs');
 
 const ACCESS_TTL_MS = 10 * 60 * 1000;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// A device remains signed in until logout, revocation or account recovery.
+// This finite wire value is exactly representable by every supported client.
+const DEVICE_SESSION_EXPIRES_AT = Number.MAX_SAFE_INTEGER;
 const INVITE_TTL_MS = 5 * 60 * 1000;
 const PRESENCE_TTL_MS = 90 * 1000;
 const MAX_CHALLENGES = 1024;
 const MAX_DEVICES = 32;
 const MAX_INVITATIONS = 512;
-const MAX_INVITE_BYTES = 16 * 1024;
 function token() { return randomBytes(32).toString('base64url'); }
 function digest(namespace, value) { return createHash('sha256').update(namespace + ':' + value).digest('hex'); }
 function equal(a, b) { return typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b)); }
@@ -52,12 +56,13 @@ function cleanError(error) {
 
 class IdentityService {
   constructor({directory, issuerPrivateKey, ownerBootstrapSecret, now = Date.now, maxAccounts = 4096,
-    passwordHasher} = {}) {
+    passwordHasher, avatarCatalogDirectory} = {}) {
     if (!issuerPrivateKey || issuerPrivateKey.type !== 'private' || issuerPrivateKey.asymmetricKeyType !== 'ed25519') fail('ISSUER_UNAVAILABLE', 503);
     this.now = now; this.signer = issuerPrivateKey; this.maxAccounts = integer(maxAccounts, 2, 1000000);
     this.serverPublicKey = createPublicKey(issuerPrivateKey).export({type: 'spki', format: 'der'}).toString('base64');
     this.issuerKeyId = proof.publicKey(this.serverPublicKey).keyId;
     this.passwords = passwordHasher || new PasswordHasher();
+    this.avatarCatalog = new AvatarCatalog(avatarCatalogDirectory);
     this.rates = new RateLimiter({now}); this.challenges = new Map(); this.presence = new Map(); this.invitations = new Map(); this.closed = false;
     this.db = new DatabaseSync(privateDatabase(directory));
     this.statements = new Map();
@@ -89,6 +94,7 @@ class IdentityService {
           access_hash TEXT NOT NULL UNIQUE, refresh_hash TEXT NOT NULL UNIQUE,
           access_expires INTEGER NOT NULL, refresh_expires INTEGER NOT NULL,
           created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, revoked_at INTEGER, refresh_count INTEGER NOT NULL DEFAULT 0,
+          persistent INTEGER NOT NULL DEFAULT 0 CHECK(persistent IN (0,1)),
           FOREIGN KEY(account_id,device_id) REFERENCES devices(account_id,device_id)
         ) STRICT;
         CREATE INDEX IF NOT EXISTS sessions_account_device ON sessions(account_id,device_id);
@@ -101,10 +107,19 @@ class IdentityService {
           schema_version INTEGER NOT NULL, document TEXT NOT NULL, updated_at INTEGER NOT NULL,
           updated_by TEXT NOT NULL
         ) STRICT;
+        CREATE TABLE IF NOT EXISTS avatar_achievements (
+          account_id INTEGER NOT NULL REFERENCES accounts(id),
+          achievement_id TEXT NOT NULL CHECK(achievement_id='two-devices'),
+          earned_at INTEGER NOT NULL,
+          PRIMARY KEY(account_id, achievement_id)
+        ) STRICT;
       `);
       this.transaction(() => {
         if (!this.all('PRAGMA table_info(sessions)').some(column => column.name === 'refresh_count')) {
           this.db.exec('ALTER TABLE sessions ADD COLUMN refresh_count INTEGER NOT NULL DEFAULT 0');
+        }
+        if (!this.all('PRAGMA table_info(sessions)').some(column => column.name === 'persistent')) {
+          this.db.exec('ALTER TABLE sessions ADD COLUMN persistent INTEGER NOT NULL DEFAULT 0 CHECK(persistent IN (0,1))');
         }
         const version = this.get('SELECT value FROM meta WHERE key=?', 'schema_version');
         if (version && version.value !== '1') fail('STORAGE_SCHEMA_UNSUPPORTED', 503);
@@ -123,7 +138,14 @@ class IdentityService {
         const bootstrapHash = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
         if (bootstrapHash && ownerBootstrapSecret !== undefined
           && !equal(bootstrapHash, digest('MouseOwnerBootstrap:v1:' + this.registryId, proof.token(ownerBootstrapSecret)))) fail('BOOTSTRAP_MISMATCH', 503);
+        // Additive migration: grant existing accounts with two currently active
+        // registered device keys. No profile, credential or older table changes.
+        this.run(`INSERT OR IGNORE INTO avatar_achievements(account_id,achievement_id,earned_at)
+          SELECT a.id,?,? FROM accounts a JOIN devices d ON d.account_id=a.id
+          WHERE a.status='active' AND d.revoked_at IS NULL GROUP BY a.id HAVING count(*)>=?`,
+        AVATAR_ACHIEVEMENT, this.now(), AVATAR_TARGET);
       });
+      this.connections = new ConnectionRequests(this);
       // SQLite creates sidecars using the database's permissions. Recheck now as
       // well as at open, independently of the process umask.
       privateDatabase(directory);
@@ -139,7 +161,12 @@ class IdentityService {
     catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }
   available() { if (this.closed) fail('SERVICE_UNAVAILABLE', 503); }
-  info() { return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey}; }
+  info() {
+    let avatarPresets = 0;
+    try { this.avatarCatalog.entries(); avatarPresets = 1; } catch { /* Existing account discovery remains available if the bundle is damaged. */ }
+    return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey,
+      connectionRequests: {version: 1, purposes: [...PURPOSES]}, avatarPresets, persistentDeviceSessions: 1};
+  }
   rate(context, operation, accountId) {
     const ip = context?.ip || 'internal';
     this.rates.take('requests', ip, 600, 60000);
@@ -151,12 +178,13 @@ class IdentityService {
   }
   prune() {
     const now = this.now();
+    this.connections?.prune(now);
     for (const [key, value] of this.challenges) if (value.expiresAt <= now) this.challenges.delete(key);
     for (const [key, value] of this.presence) if (value.expiresAt <= now) this.presence.delete(key);
     for (const [key, value] of this.invitations) if (value.expiresAt <= now) this.invitations.delete(key);
     if (!this.lastPrune || now - this.lastPrune > 60000) {
       this.run('DELETE FROM used_refresh WHERE expires_at<=?', now);
-      this.run('DELETE FROM sessions WHERE refresh_expires<=?', now);
+      this.run('DELETE FROM sessions WHERE refresh_expires<=? OR revoked_at<=?', now, now - REFRESH_TTL_MS);
       this.rates.prune(now); this.lastPrune = now;
     }
   }
@@ -199,6 +227,11 @@ class IdentityService {
       VALUES(?,?,?,?,?,?,?,NULL) ON CONFLICT(account_id,device_id) DO UPDATE SET
       encryption_key=excluded.encryption_key,name=excluded.name,last_seen_at=excluded.last_seen_at,revoked_at=NULL`,
     accountId, challenge.identity.deviceId, challenge.identity.publicKey, challenge.encryptionKey, challenge.identity.name, now, now);
+    // putDevice runs in the successful authentication transaction. A failed
+    // login, a repeated key, or another account's devices cannot earn this grant.
+    this.run(`INSERT OR IGNORE INTO avatar_achievements(account_id,achievement_id,earned_at)
+      SELECT ?,?,? WHERE (SELECT count(*) FROM devices WHERE account_id=? AND revoked_at IS NULL)>=?`,
+    accountId, AVATAR_ACHIEVEMENT, now, accountId, AVATAR_TARGET);
     return this.device(accountId, challenge.identity.deviceId);
   }
   certificate(account, device) {
@@ -213,11 +246,11 @@ class IdentityService {
     // A fresh password login supersedes this device's old family. Its hashes
     // are no longer useful for replay detection once the entire family ends.
     this.run('DELETE FROM sessions WHERE account_id=? AND device_id=?', account.id, device.device_id);
-    this.run(`INSERT INTO sessions(id,account_id,device_id,access_hash,refresh_hash,access_expires,refresh_expires,created_at,updated_at)
-      VALUES(?,?,?,?,?,?,?,?,?)`, token(), account.id, device.device_id, digest('access', accessToken), digest('refresh', refreshToken),
-    now + ACCESS_TTL_MS, now + REFRESH_TTL_MS, now, now);
+    this.run(`INSERT INTO sessions(id,account_id,device_id,access_hash,refresh_hash,access_expires,refresh_expires,created_at,updated_at,persistent)
+      VALUES(?,?,?,?,?,?,?,?,?,1)`, token(), account.id, device.device_id, digest('access', accessToken), digest('refresh', refreshToken),
+    now + ACCESS_TTL_MS, DEVICE_SESSION_EXPIRES_AT, now, now);
     return {account: this.publicAccount(account), certificate: this.certificate(account, device), accessToken, refreshToken,
-      accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: now + REFRESH_TTL_MS, ...(recoveryCode ? {recoveryCode} : {})};
+      accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: DEVICE_SESSION_EXPIRES_AT, ...(recoveryCode ? {recoveryCode} : {})};
   }
   async register(body, context, {owner = false} = {}) {
     this.available(); record(body, ['challengeId', 'signature', 'password', 'avatar'], owner ? ['ownerBootstrapSecret'] : []);
@@ -236,6 +269,7 @@ class IdentityService {
       return this.transaction(() => {
         const current = this.account(registered.account_id);
         if (!current || current.password_version !== account.password_version) fail('AUTH_FAILED', 401);
+        this.authorizeAvatarHash(image.avatarHash, current.id);
         this.run('UPDATE accounts SET recovery_hash=?,updated_at=? WHERE id=?', digest('recovery', recoveryCode), this.now(), current.id);
         return this.issueSession(this.account(current.id), this.putDevice(current.id, challenge), recoveryCode);
       });
@@ -252,6 +286,9 @@ class IdentityService {
     try {
       return this.transaction(() => {
         if (this.get('SELECT request_hash FROM registrations WHERE request_hash=?', requestHash)) fail('REGISTRATION_RETRY', 409);
+        // A newly registered account has no earned achievement. This also
+        // closes the raw-PNG bypass through legacy clients and owner activation.
+        this.authorizeAvatarHash(image.avatarHash, null);
         let id;
         if (owner) {
           const stored = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
@@ -333,7 +370,7 @@ class IdentityService {
     const session = this.get('SELECT * FROM sessions WHERE refresh_hash=?', hash);
     if (!session) {
       const used = this.get('SELECT s.* FROM used_refresh u JOIN sessions s ON s.id=u.session_id WHERE u.hash=? AND u.expires_at>?', hash, now);
-      if (used && used.account_id === challenge.accountId && used.device_id === challenge.identity.deviceId) {
+      if (used && !used.persistent && used.account_id === challenge.accountId && used.device_id === challenge.identity.deviceId) {
         this.run('UPDATE sessions SET revoked_at=? WHERE id=?', now, used.id); this.clearAddressing(used.account_id, used.device_id);
       }
       fail('AUTH_FAILED', 401);
@@ -341,17 +378,19 @@ class IdentityService {
     const account = this.account(session.account_id), device = this.device(session.account_id, session.device_id);
     if (!account || !device || session.revoked_at !== null || session.refresh_expires <= now || session.account_id !== challenge.accountId
       || session.device_id !== challenge.identity.deviceId || device.public_key !== challenge.identity.publicKey
-      || device.encryption_key !== challenge.encryptionKey || session.refresh_count >= 8192) fail('AUTH_FAILED', 401);
-    const accessToken = token(), refreshToken = token();
+      || device.encryption_key !== challenge.encryptionKey) fail('AUTH_FAILED', 401);
+    const accessToken = token(), refreshToken = body.refreshToken;
     return this.transaction(() => {
-      // Keep the original family expiry: rotating a dormant credential never
-      // turns a thirty-day sign-in into an indefinitely valid credential.
-      this.run('INSERT INTO used_refresh(hash,session_id,expires_at) VALUES(?,?,?)', hash, session.id, session.refresh_expires);
-      this.run('UPDATE sessions SET access_hash=?,refresh_hash=?,access_expires=?,updated_at=?,refresh_count=refresh_count+1 WHERE id=? AND revoked_at IS NULL',
-        digest('access', accessToken), digest('refresh', refreshToken), now + ACCESS_TTL_MS, now, session.id);
+      // The refresh secret is device-bound by the freshly signed challenge.
+      // Keeping it stable makes a lost response recoverable without accepting
+      // an expired/revoked session, replayed challenge or another device key.
+      // A legacy family migrates only after every existing proof check passes.
+      this.run('UPDATE sessions SET access_hash=?,access_expires=?,refresh_expires=?,persistent=1,updated_at=?,refresh_count=MIN(refresh_count+1,9007199254740991) WHERE id=? AND revoked_at IS NULL',
+        digest('access', accessToken), now + ACCESS_TTL_MS, DEVICE_SESSION_EXPIRES_AT, now, session.id);
+      this.run('DELETE FROM used_refresh WHERE session_id=?', session.id);
       this.run('UPDATE devices SET last_seen_at=? WHERE account_id=? AND device_id=?', now, account.id, device.device_id);
       return {account: this.publicAccount(account), certificate: this.certificate(account, device), accessToken, refreshToken,
-        accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: session.refresh_expires};
+        accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: DEVICE_SESSION_EXPIRES_AT};
     });
   }
   me(auth) {
@@ -362,9 +401,40 @@ class IdentityService {
   updateProfile(auth, body) {
     const {account, device} = this.current(auth); record(body, ['name', 'avatar']);
     const image = avatar(body.avatar), profile = proof.normalizeAccountProfile({name: body.name, avatarHash: image.avatarHash});
-    this.run('UPDATE accounts SET name=?,avatar=?,avatar_hash=?,updated_at=? WHERE id=?', profile.name, image.avatar, image.avatarHash, this.now(), account.id);
-    const current = this.account(account.id);
-    return {account: this.publicAccount(current), certificate: this.certificate(current, device)};
+    return this.transaction(() => {
+      this.current(auth);
+      this.authorizeAvatarHash(image.avatarHash, account.id);
+      this.run('UPDATE accounts SET name=?,avatar=?,avatar_hash=?,updated_at=? WHERE id=?', profile.name, image.avatar, image.avatarHash, this.now(), account.id);
+      const current = this.account(account.id);
+      return {account: this.publicAccount(current), certificate: this.certificate(current, device)};
+    });
+  }
+  hasAvatarAchievement(accountId, achievementId) {
+    return accountId !== null && !!this.get('SELECT 1 FROM avatar_achievements WHERE account_id=? AND achievement_id=?', accountId, achievementId);
+  }
+  authorizeAvatarHash(hash, accountId) {
+    const item = this.avatarCatalog.byHash(hash);
+    if (item?.achievementId && !this.hasAvatarAchievement(accountId, item.achievementId)) fail('AVATAR_LOCKED', 403);
+  }
+  avatars(auth) {
+    const {account} = this.current(auth);
+    const items = this.avatarCatalog.entries();
+    const unlocked = this.hasAvatarAchievement(account.id, AVATAR_ACHIEVEMENT);
+    const count = this.get('SELECT count(*) AS count FROM devices WHERE account_id=? AND revoked_at IS NULL', account.id).count;
+    return {schemaVersion: 1, collection: AVATAR_COLLECTION,
+      unlockedPresetIds: items.filter(item => !item.achievementId || unlocked).map(item => item.presetId),
+      achievements: [{id: AVATAR_ACHIEVEMENT, unlocked, progress: Math.min(count, AVATAR_TARGET), target: AVATAR_TARGET}]};
+  }
+  selectAvatarPreset(auth, body) {
+    const {account, device} = this.current(auth); record(body, ['presetId']);
+    const item = this.avatarCatalog.preset(body.presetId);
+    return this.transaction(() => {
+      this.current(auth);
+      this.authorizeAvatarHash(item.avatarHash, account.id);
+      this.run('UPDATE accounts SET avatar=?,avatar_hash=?,updated_at=? WHERE id=?', item.avatar, item.avatarHash, this.now(), account.id);
+      const current = this.account(account.id);
+      return {account: this.publicAccount(current), certificate: this.certificate(current, device)};
+    });
   }
   devices(auth) {
     const {account, device} = this.current(auth);
@@ -450,14 +520,15 @@ class IdentityService {
       if ((value.fromAccountId === accountId && (!deviceId || value.fromDeviceId === deviceId))
         || (value.recipientAccountId === accountId && (!deviceId || value.recipientDeviceId === deviceId))) this.invitations.delete(key);
     }
+    this.connections?.clearAddressing(accountId, deviceId);
   }
   flashPresence(auth, body) {
-    const {account, device} = this.current(auth); record(body); this.prune();
+    const {account, device} = this.current(auth); record(body, [], ['capabilities']); const supported = capabilities(body.capabilities); this.prune();
     this.rates.take('presence', account.id + ':' + device.device_id, 6, 60000);
     const key = account.id + ':' + device.device_id;
     if (!this.presence.has(key) && this.presence.size >= 2048) fail('FLASH_BUSY', 503);
     const expiresAt = this.now() + PRESENCE_TTL_MS;
-    this.presence.set(key, {accountId: account.id, deviceId: device.device_id, expiresAt});
+    this.presence.set(key, {accountId: account.id, deviceId: device.device_id, expiresAt, capabilities: supported});
     this.run('UPDATE devices SET last_seen_at=? WHERE account_id=? AND device_id=?', this.now(), account.id, device.device_id);
     return {expiresAt, certificate: this.certificate(account, device)};
   }
@@ -470,7 +541,7 @@ class IdentityService {
     for (const presence of this.presence.values()) {
       if (presence.accountId !== accountId) continue;
       const device = this.device(accountId, presence.deviceId);
-      if (device) devices.push({deviceId: device.device_id, name: device.name, certificate: this.certificate(account, device), expiresAt: presence.expiresAt});
+      if (device) devices.push({deviceId: device.device_id, name: device.name, certificate: this.certificate(account, device), expiresAt: presence.expiresAt, capabilities: [...presence.capabilities]});
     }
     return {account: devices.length ? this.publicAccount(account) : null, devices};
   }
@@ -478,11 +549,7 @@ class IdentityService {
     const {account, device} = this.current(auth); record(body, ['recipientAccountId', 'recipientDeviceId', 'envelope']);
     integer(body.recipientAccountId); this.prune();
     if (typeof body.recipientDeviceId !== 'string' || !/^[a-f0-9]{32}$/.test(body.recipientDeviceId)) fail('INVALID_REQUEST');
-    record(body.envelope, ['v', 'ephemeralKey', 'nonce', 'ciphertext']);
-    if (body.envelope.v !== 1 || JSON.stringify(body.envelope).length > MAX_INVITE_BYTES) fail('INVALID_REQUEST');
-    try { proof.encryptionPublicKey(body.envelope.ephemeralKey); proof.bytes64(body.envelope.nonce, 12); } catch { fail('INVALID_REQUEST'); }
-    const encoded = body.envelope.ciphertext;
-    if (typeof encoded !== 'string' || encoded.length < 24 || encoded.length > MAX_INVITE_BYTES || Buffer.from(encoded, 'base64').toString('base64') !== encoded) fail('INVALID_REQUEST');
+    sealedEnvelope(body.envelope); this.connections.requireAllowed(account.id);
     this.rates.take('invite-sender', account.id, 12, 60000);
     this.rates.take('invite-target', body.recipientAccountId + ':' + body.recipientDeviceId, 20, 60000);
     const presence = this.presence.get(body.recipientAccountId + ':' + body.recipientDeviceId);
@@ -508,6 +575,12 @@ class IdentityService {
     }
     return {invitations};
   }
+  connectionCreate(auth, body) { return this.connections.create(this.current(auth), body); }
+  connectionList(auth) { return this.connections.list(this.current(auth)); }
+  connectionGet(auth, id) { return this.connections.get(this.current(auth), id); }
+  connectionDecide(auth, id, body) { return this.connections.decide(this.current(auth), id, body); }
+  connectionCancel(auth, id, body) { return this.connections.cancel(this.current(auth), id, body); }
+  connectionPolicy(auth) { const {account} = this.current(auth); return {policy: this.connections.policy(account.id), serverTime: this.now()}; }
   close() {
     if (this.closed) return;
     this.closed = true; this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();
@@ -516,4 +589,4 @@ class IdentityService {
 }
 
 module.exports = {IdentityService, IdentityError, cleanError, privateDirectory, token,
-  ACCESS_TTL_MS, REFRESH_TTL_MS, INVITE_TTL_MS, PRESENCE_TTL_MS};
+  ACCESS_TTL_MS, REFRESH_TTL_MS, DEVICE_SESSION_EXPIRES_AT, INVITE_TTL_MS, PRESENCE_TTL_MS};

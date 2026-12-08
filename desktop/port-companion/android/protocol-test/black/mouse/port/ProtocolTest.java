@@ -56,6 +56,29 @@ public final class ProtocolTest {
             for(String host:new String[]{"127.0.0.1","8.8.8.8","localhost","mouse.black","192.168.1.255","192.168.01.2","172.32.0.1","10.0.0.0","[::1]"})rejects(()->LanEndpoint.parse("mouse-port://connect?host="+host+tail));
             for(String value:new String[]{"https://connect?host=10.0.0.2"+tail,"mouse-port://connect/path?host=10.0.0.2"+tail,"mouse-port://user@connect?host=10.0.0.2"+tail,"mouse-port://connect?host=10.0.0.2"+tail+"&host=10.0.0.3","mouse-port://connect?host=10.0.0.2"+tail+"#secret","mouse-port://connect?host=10.0.0.2&port=65536&token="+"ab".repeat(32),"mouse-port://connect?host=10.0.0.2&port=80&token="+"ab".repeat(32)})rejects(()->LanEndpoint.parse(value));
         });
+        test("home-camera-qr-selects-same-encrypted-endpoint-as-app-link",()->{
+            String token="ab".repeat(32);
+            LanEndpoint qr=LanEndpoint.parseQr("http://192.168.1.8:42817/s/"+token+"#port=37548");
+            LanEndpoint link=LanEndpoint.parseQr("mouse-port://connect?host=192.168.1.8&port=37548&token="+token);
+            check(qr.host.equals(link.host)&&qr.port==link.port&&qr.token.equals(link.token));
+        });
+        test("home-camera-qr-never-selects-web-address-or-ambiguous-port",()->{
+            String path="/s/"+"ab".repeat(32);
+            for(String value:new String[]{
+                    "https://192.168.1.8:42817"+path+"#port=37548",
+                    "http://user@192.168.1.8:42817"+path+"#port=37548",
+                    "http://8.8.8.8:42817"+path+"#port=37548",
+                    "http://localhost:42817"+path+"#port=37548",
+                    "http://192.168.1.8:042817"+path+"#port=37548",
+                    "http://192.168.1.8:80"+path+"#port=37548",
+                    "http://192.168.1.8:42817"+path+"?host=10.0.0.1#port=37548",
+                    "http://192.168.1.8:42817"+path+"#port=80",
+                    "http://192.168.1.8:42817"+path+"#port=65536",
+                    "http://192.168.1.8:42817"+path+"#port=37548&port=37549",
+                    "http://192.168.1.8:42817"+path+"/../other#port=37548",
+                    "http://192.168.1.8:42817"+path,
+                    "file:///s/"+"ab".repeat(32)+"#port=37548"})rejects(()->LanEndpoint.parseQr(value));
+        });
         test("screen-frame-chunks-roundtrip-through-real-crypto",()->{
             byte[] original=new byte[ScreenFrames.MAX_FRAME_BYTES];for(int i=0;i<original.length;i++)original[i]=(byte)(i*31);
             java.io.ByteArrayOutputStream output=new java.io.ByteArrayOutputStream();java.util.List<Map<String,Object>> messages=new java.util.ArrayList<>();

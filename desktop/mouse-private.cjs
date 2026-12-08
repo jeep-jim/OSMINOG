@@ -33,10 +33,11 @@ class PrivateMode {
   const remember=(target,event)=>{const before=target.listeners(event);return()=>{for(const fn of target.listeners(event))if(!before.includes(fn))listeners.push([target,event,fn]);};};
   const collect=[remember(win,'resize'),remember(win,'closed'),remember(win.webContents,'did-start-navigation')];
   const browser=new (require('./browser.cjs').BrowserWorkspace)(win,store,{session:ses,privateMode:true});browser.mouseRoundedPanes=true;browser.mouseTrackPage=wc=>this.trackAdBlockPage?.(wc);browser.mouseAdBlockExceptions=this.adBlockExceptions;browser.mouseAdBlockEnabled=this.adBlockEnabled;
+  normalBrowser.mouseHtmlFullscreen?.attach(browser);
   require('./mouse-page-tone.cjs').install(browser);
   require('./mouse-page-theme.cjs').install(browser,{ipcMain:this.e.ipcMain,enabled:normalBrowser.mousePageTheme?.enabled!==false});
   if(process.platform==='darwin'){browser.mouseCornerMask=this.cornerMask?rects=>this.cornerMask(rects,browser):rects=>require('./mouse-native-menu.node').paneCorners(rects);}
-  else if(process.platform==='win32'){browser.mouseCornerMask=rects=>{if(!win.isDestroyed())require('./mouse-platform.node').paneCorners(win.getNativeWindowHandle(),rects);};}
+  else if(process.platform==='win32'){browser.mouseCornerMask=this.cornerMask?rects=>this.cornerMask(rects,browser):rects=>{if(!win.isDestroyed())require('./mouse-platform.node').paneCorners(win.getNativeWindowHandle(),rects);};}
   else if(process.platform==='linux')require('./mouse-linux-corners.cjs').install(win,browser);
   require('./mouse-stability.cjs').installWorkspace(browser);
   require('./mouse-637-sidebar-dim.cjs').install(browser);
@@ -45,6 +46,7 @@ class PrivateMode {
   // report no owning BrowserWindow while native fullscreen reparents them.
   const makePrivate=browser.make.bind(browser);
   browser.make=(...args)=>{const page=makePrivate(...args);page.view.webContents.on('before-input-event',(event,input)=>{
+   if(browser.mouseHtmlFullscreen?.active)return;
    if(input.type==='keyDown'&&input.key==='Escape'&&this.paneFocus?.active){event.preventDefault();this.paneFocus.leave();}
   });return page;};
   collect.forEach(fn=>fn());
@@ -55,7 +57,7 @@ class PrivateMode {
    const send=name=>{if(!win.isDestroyed())win.webContents.send('mouse:menu',name);};
    require('./mouse-shell.cjs').install({win,browser,ipcMain:register,trusted,send,test,captureScreen:()=>this.globalCapture.request(),reuseChrome:win.mouseChromeGuard});
    register.handle('mouse:overlay',(event,state)=>{trusted(event);return gate.set(state,event.senderFrame);});
-   const libraryService=await require('./mouse-browsing.cjs').install({app:this.e.app,win,browser,store,ipcMain:register,trusted,shell:this.e.shell,dialog:this.e.dialog,test,searchEngine:normalBrowser.mouseSearch?.state().engine,isAvailable:()=>!this.busy&&this.current?.browser===browser});
+   const libraryService=await require('./mouse-browsing.cjs').install({app:this.e.app,win,browser,store,ipcMain:register,trusted,shell:this.e.shell,dialog:this.e.dialog,test,searchEngine:normalBrowser.mouseSearch?.state().engine,isAvailable:()=>!this.busy&&this.current?.browser===browser&&this.canCreateRoomWindow?.()!==false});
    current.libraryService=libraryService;
    // Do not even keep private visit/search/closed lists in the library UI.
    for(const name of ['visit','title','input','closed'])libraryService.library[name]=()=>{};
@@ -68,7 +70,7 @@ class PrivateMode {
    const initialTab=await browser.command('open',{url:'mouse://start',lane:'main'});
    const initialPreferences=(await store.get('quadroPreferences')).quadroPreferences||{};
    await store.set({quadroPreferences:{...initialPreferences,slots:{p1:initialTab.id},active:'p1',tabOrder:[initialTab.id]}});
-   const desktopService=await require('./mouse-desktops.cjs').install({win,browser,store,ipcMain:register,trusted,powerMonitor:this.e.powerMonitor,screen:this.e.screen});
+   const desktopService=await require('./mouse-desktops.cjs').install({win,browser,store,ipcMain:register,trusted,powerMonitor:this.e.powerMonitor,screen:this.e.screen,canCreateRoomWindow:()=>!this.busy&&this.current?.browser===browser&&this.canCreateRoomWindow?.()!==false});
    current.desktopService=desktopService;current.pageZoom=await require('./mouse-zoom.cjs').install({win,browser,store,ipcMain:register,trusted});
    register.handle('mouse:init',async event=>{trusted(event);return{privateMode:true,state:browser.state(),preferences:desktopService.preferences()};});
    register.handle('mouse:save',async(event,p,history)=>{trusted(event);if(!p||typeof p!=='object'||JSON.stringify(p).length>100000)throw Error('Invalid private preferences');require('./mouse/layout.js').validate(p.tree);return desktopService.savePreferences(p,history);});
@@ -76,7 +78,6 @@ class PrivateMode {
    register.handle('mouse:browser',(event,action,args={})=>{trusted(event);if(!allowed.has(action))throw Error('Unsupported private action');return browser.command(action,args);});
    for(const name of ['mouse:privacy','mouse:window','mouse:theme','mouse:appearance','mouse:address','mouse:documents','mouse:desktop-gesture','mouse:adblock-state','mouse:adblock-subscriptions','mouse:adblock-exceptions','mouse:page-arrange-control','mouse:input-language'])handlers.set(name,router.normal.get(name));
    handlers.set('mouse:global-capture-admin',(event,action,args)=>{trusted(event);if(!['state','request','permission'].includes(action))throw Error('Настройки системного сочетания меняются в обычном режиме');return router.normal.get('mouse:global-capture-admin')(event,action,args);});
-   if(router.normal.has('mouse:port'))handlers.set('mouse:port',(event,action)=>{trusted(event);if(action!=='state')throw Error('Порт доступен в обычном режиме');return router.normal.get('mouse:port')(event,'state');});
    // Presentation only: the same shell/window overlays the current private
    // workspace. This channel cannot read account, page or credential data.
    if(router.normal.has('mouse:settings-overlay'))handlers.set('mouse:settings-overlay',router.normal.get('mouse:settings-overlay'));

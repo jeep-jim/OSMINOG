@@ -31,8 +31,8 @@ function assertOverview(value,overlay=false){
  const b=value.adblock.bounds,m=value.main;assert.ok(b.x>=m.x&&b.y>=m.y&&b.x+b.width<=m.x+m.width+1&&b.y+b.height<=m.y+m.height+1,'AdBlock is visible without scrolling');assert.equal(value.main.scrollTop,0);
 }
 module.exports=async function settingsAcceptance({win,fixture,click,text,capture,theme,facts}){
- const overlay=process.platform==='darwin';
- const report={schema:1,overlay,version:process.platform==='darwin'?'6.0.47':'6.0.46',source:'Installed app, trusted native controls and actual OS captures',samples:[],ok:false};facts.settings640=report;
+ const overlay=['darwin','win32'].includes(process.platform);
+ const report={schema:1,overlay,version:(['darwin','win32'].includes(process.platform)?'6.0.56':'6.0.46'),source:'Installed app, trusted native controls and actual OS captures',samples:[],ok:false};facts.settings640=report;
  const originalWidth=await fixture.js('MouseTest.model.settingsWidth');
  const read=()=>fixture.js('('+readback.toString()+')()');
  async function captureSettings(name,state){

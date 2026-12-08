@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {install,iconBitmap,args}=require('./mouse-context-menu.cjs'),{Library}=require('./mouse-library.cjs'),Layout=require('./mouse/layout.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture(t,{privateMode=false,platform='darwin',dispose}={}){
+async function fixture(t,{privateMode=false,platform='darwin',dispose,isAvailable=()=>true}={}){
  const sent=[],handlers=new Map(),token={},saved={},store={get:async keys=>Object.fromEntries((Array.isArray(keys)?keys:[keys]).map(key=>[key,structuredClone(saved[key])])),set:async value=>Object.assign(saved,structuredClone(value))},library=await new Library(store).init();
  const wc=new EventEmitter();Object.assign(wc,{mainFrame:{processId:1,routingId:2},send:(...values)=>sent.push(values),isDestroyed:()=>false});const win=Object.assign(new EventEmitter(),{webContents:wc,isDestroyed:()=>false,getContentBounds:()=>({x:3,y:4,width:800,height:600})});
  const prefs={locale:'ru',tree:Layout.preset(2),slots:{p1:'a',p2:'home'},active:'p1'},bank={active:'desk',members:{a:'desk',b:'desk',side:'desk',home:'desk',doc:'desk',other:'other'}};
@@ -11,20 +11,20 @@ async function fixture(t,{privateMode=false,platform='darwin',dispose}={}){
  for(const id of ['a','b','side','other']){const row=descriptors.get(id),contents={audioMuted:false,isAudioMuted:()=>contents.audioMuted,setAudioMuted:value=>{contents.audioMuted=value;},getURL:()=>row.url,isDestroyed:()=>!!contents.dead,close(options){contents.dead=true;contents.closeOptions=options;}},page={...row,project:'mouse',visible:id!=='b',navigationEpoch:1,view:{webContents:contents,getVisible:()=>page.visible}};browser.tabs.set(id,page);}
  class FakeMenu extends EventEmitter{constructor(items){super();this.items=items;}popup(options){this.options=options;this.shown=true;this.emit('menu-will-show');}closePopup(){this.shown=false;this.emit('menu-will-close');}getMenuItemById(id){const find=items=>{for(const row of items){if(row.id===id)return row;if(row.submenu){const hit=find(row.submenu);if(hit)return hit;}}};return find(this.items);}static buildFromTemplate(items){return new FakeMenu(items);}}
  const images=[],nativeImage={createFromBitmap:(data,options)=>{const image={data:Buffer.from(data),...options,template:false,setTemplateImage(value){this.template=value;}};images.push(image);return image;}},ipcMain={handle:(name,fn)=>handlers.set(name,fn),removeHandler:name=>handlers.delete(name)};
- const service=await install({win,browser,store,library,ipcMain,trusted:event=>{assert.equal(event,token,'trusted shell required');},notify:()=>sent.push(['library-changed']),Menu:FakeMenu,nativeImage,platform});
+ const service=await install({win,browser,store,library,ipcMain,trusted:event=>{assert.equal(event,token,'trusted shell required');},notify:()=>sent.push(['library-changed']),isAvailable,Menu:FakeMenu,nativeImage,platform});
  t.after(()=>{browser.dispose();clearTimeout(library.timer);});return{service,browser,library,store,saved,bank,prefs,descriptors,win,wc,sent,images,handlers,open:value=>handlers.get('mouse:context-menu')(token,value),guest:(id,legacy=[])=>browser.mouseContextMenu(browser.tabs.get(id),{},legacy),item:id=>service.lastMenu.getMenuItemById(id)};
 }
 test('native Mouse menu adds current-page favorites and retains legacy link/image/edit callbacks',async t=>{
  const f=await fixture(t),calls=[],legacy=require('./context-menu.cjs').template({copyImageAt:(x,y)=>calls.push(['image',x,y]),downloadURL:url=>calls.push(['download',url]),paste:()=>calls.push(['paste'])},{linkURL:'https://a.test/file',mediaType:'image',srcURL:'https://a.test/image',x:4,y:7,isEditable:true,editFlags:{canPaste:true}},{clipboard:{writeText:value=>calls.push(['clipboard',value])},open:url=>calls.push(['open',url])});
  assert.deepEqual(f.guest('a',legacy),{shown:true,id:'a',pane:'p1'});assert.deepEqual(f.service.lastTarget,{id:'a',pane:'p1',desk:'desk',source:'guest'});
- assert.deepEqual(f.service.lastMenu.items.slice(0,7).map(item=>item.id||item.type),['mouse-context-bookmark','mouse-context-mute','separator','mouse-context-pin','mouse-context-split-x','mouse-context-split-y','mouse-context-grid']);
+ assert.deepEqual(f.service.lastMenu.items.slice(0,8).map(item=>item.id||item.type),['mouse-context-bookmark','mouse-context-mute','mouse-context-tray-notifications','separator','mouse-context-pin','mouse-context-split-x','mouse-context-split-y','mouse-context-grid']);
  f.item('mouse-context-bookmark').click();await f.library.flush();await settle();assert.equal(f.saved.quadroLibrary.bookmarks[0].url,'https://a.test/');assert.equal(f.saved.quadroLibrary.bookmarks[0].title,'Owned page');assert.ok(f.sent.some(row=>row[0]==='library-changed'));
  f.service.lastMenu.items.find(row=>row.label==='Копировать изображение').click();f.service.lastMenu.items.find(row=>row.label==='Вставить').click();f.service.lastMenu.items.find(row=>row.label==='Открыть ссылку в новой вкладке').click();await settle();assert.deepEqual(calls,[['image',4,7],['paste'],['open','https://a.test/file']]);
  f.guest('a');assert.equal(f.item('mouse-context-bookmark').enabled,false);assert.equal(f.item('mouse-context-bookmark').label,'Уже в избранном');assert.ok(f.images.every(image=>image.template));
 });
 test('home, document and empty panes offer targeted split/grid with both two-pane orientations',async t=>{
  const f=await fixture(t);assert.equal(f.open({id:'home',pane:'p2',x:42,y:90}).shown,true);assert.equal(f.item('mouse-context-bookmark').enabled,false);f.item('mouse-context-split-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'home',pane:'p2',action:'split-y'}]);
- f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:42,y:90});f.item('mouse-context-layout-2-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'doc',pane:'p2',action:'layout',count:2,axis:'y'}]);assert.equal(f.item('mouse-context-grid').submenu.length,9);
+ f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:42,y:90});f.item('mouse-context-layout-2-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'doc',pane:'p2',action:'layout',count:2,axis:'y'}]);assert.equal(f.item('mouse-context-grid').submenu.length,10);
  f.prefs.slots.p2='';f.open({pane:'p2',x:799.9,y:599.9});assert.equal(f.item('mouse-context-bookmark').enabled,false);assert.equal(f.service.lastMenu.options.x,799);f.item('mouse-context-split-x').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'',pane:'p2',action:'split-x'}]);
 });
 test('unplaced tabs remain actionable; AI side lane cannot split or replace the main layout',async t=>{
@@ -50,9 +50,9 @@ test('menu icons are small grayscale coverage bitmaps with distinct visible grid
 });
 test('layout-only popup reports its actual preset, preserves tab order and settles only when native menu closes',async t=>{
  const f=await fixture(t);let settled=false;const result=f.open({kind:'layout',x:40,y:560}).then(value=>{settled=true;return value;});await settle();assert.equal(settled,false);
- assert.equal(f.service.lastTarget.kind,'layout');assert.equal(f.service.lastMenu.items.length,9);assert.ok(f.service.lastMenu.items.every(item=>item.id.startsWith('mouse-context-layout-')));assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-x']);
+ assert.equal(f.service.lastTarget.kind,'layout');assert.equal(f.service.lastMenu.items.length,10);assert.ok(f.service.lastMenu.items.every(item=>item.id.startsWith('mouse-context-layout-')));assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-x']);
  f.item('mouse-context-layout-2-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'',pane:'p1',action:'layout',count:2,axis:'y',preserveOrder:true}]);f.service.lastMenu.closePopup();assert.deepEqual(await result,{shown:true,closed:true});
- f.prefs.tree.ratio=.42;const custom=f.open({kind:'layout',x:40,y:560});assert.equal(f.service.lastMenu.items.filter(item=>item.checked).length,0);f.service.lastMenu.closePopup();await custom;
+ f.prefs.tree.ratio=.42;const custom=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(f.item('mouse-context-layout-custom').label,'Своя сетка');assert.equal(f.item('mouse-context-layout-custom').enabled,false);f.service.lastMenu.closePopup();await custom;
  for(const value of [{kind:'unknown',x:1,y:2},{kind:'layout',id:'a',x:1,y:2},{kind:'layout',pane:'p1',x:1,y:2}])assert.throws(()=>f.open(value),/Некорректная/);
 });
 test('native pin command follows the selected pane and disables actions that would change its geometry',async t=>{
@@ -75,3 +75,87 @@ test('closed native window cleanup avoids its destroyed getter and still closes 
 });
 
 test('tab mute changes only its live WebContents and a stale menu cannot mute a newly navigated page',async t=>{const f=await fixture(t);f.guest('a');const control=f.item('mouse-context-mute'),wc=f.browser.tabs.get('a').view.webContents;assert.equal(control.checked,false);control.click();await settle();assert.equal(wc.isAudioMuted(),true);assert.equal(f.browser.tabs.get('b').view.webContents.isAudioMuted(),false);f.guest('a');const stale=f.item('mouse-context-mute');f.descriptors.get('a').url='https://next.test/';stale.click();await settle();assert.equal(wc.isAudioMuted(),true);f.guest('a');f.item('mouse-context-mute').click();await settle();assert.equal(wc.isAudioMuted(),false);});
+for(const platform of ['darwin','win32']) test('Desktop tray checkbox persists per site beside mute and does not alter audio or another profile'+' · '+platform,async t=>{
+ const f=await fixture(t,{platform}),privateWindow=await fixture(t,{platform,privateMode:true}),{KEY}=require('./mouse-tray-notifications.cjs');f.guest('a');const control=f.item('mouse-context-tray-notifications');assert.equal(control.type,'checkbox');assert.equal(control.checked,true);assert.equal(control.label,'Показывать уведомления в трее');control.click();await f.service.flush();
+ assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/another'),false);assert.deepEqual(f.saved[KEY],{schema:1,disabledSites:['a.test']});assert.equal(f.browser.tabs.get('a').view.webContents.isAudioMuted(),false);assert.ok(f.sent.some(row=>row[0]==='browser:state'));
+ f.guest('a');assert.equal(f.item('mouse-context-tray-notifications').checked,false);f.descriptors.get('b').url='https://a.test/second-window';f.open({id:'b',x:30,y:10});assert.equal(f.item('mouse-context-tray-notifications').checked,false);
+ privateWindow.guest('a');assert.equal(privateWindow.item('mouse-context-tray-notifications').checked,true);assert.equal(privateWindow.saved[KEY],undefined);f.prefs.locale='en';f.guest('a');assert.equal(f.item('mouse-context-tray-notifications').label,'Show notifications in tray');f.item('mouse-context-tray-notifications').click();await f.service.flush();assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),true);
+});
+for(const platform of ['darwin','win32']) test('Desktop tray checkbox refuses stale URL, room, shell and privacy targets and is absent for internal pages or other platforms'+' · '+platform,async t=>{
+ let available=true;const f=await fixture(t,{platform,isAvailable:()=>available}),{KEY}=require('./mouse-tray-notifications.cjs');
+ for(const mutate of [()=>{f.descriptors.get('a').url='https://changed.test/';},()=>{f.bank.active='other';},()=>{f.wc.emit('did-start-navigation',{},'about:blank',false,true);},()=>{available=false;}]){
+  f.bank.active='desk';f.descriptors.get('a').url='https://a.test/';available=true;f.guest('a');const item=f.item('mouse-context-tray-notifications');mutate();item.click();await settle();assert.equal(f.saved[KEY],undefined);
+ }
+ assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),false);available=true;assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),true);
+ f.bank.active='desk';f.open({id:'home',pane:'p2',x:2,y:2});assert.equal(f.item('mouse-context-tray-notifications'),undefined);f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:2,y:2});assert.equal(f.item('mouse-context-tray-notifications'),undefined);
+ for(const platform of ['linux']){const other=await fixture(t,{platform});other.guest('a');assert.equal(other.item('mouse-context-tray-notifications'),undefined);assert.equal(other.browser.mouseTrayNotifications,undefined);assert.equal(other.item('mouse-context-layout-custom'),undefined);assert.equal(other.item('mouse-context-grid').submenu.length,9);assert.equal(other.saved[KEY],undefined);}
+});
+for(const platform of ['darwin','win32']) test('Desktop grid selection follows actual preset geometry and orientation regardless of leaf IDs, with one custom indicator'+' · '+platform,async t=>{
+ const f=await fixture(t,{platform}),{GRID}=require('./mouse-context-menu.cjs');
+ for(const preset of GRID){let serial=70;const rename=node=>node.id?{id:'p'+(++serial)}:{...node,a:rename(node.a),b:rename(node.b)};const tree=Layout.preset(preset.count);if(preset.count===2)tree.axis=preset.axis;f.prefs.tree=rename(tree);f.prefs.slots={};f.prefs.active=Layout.leaves(f.prefs.tree)[0];
+  const menu=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-'+preset.count+(preset.axis?'-'+preset.axis:'')]);assert.equal(f.item('mouse-context-layout-custom').enabled,false);f.service.lastMenu.closePopup();await menu;
+ }
+ for(const tree of [{axis:'x',ratio:.42,a:{id:'p71'},b:{id:'p72'}},Layout.preset(5)]){f.prefs.tree=tree;f.prefs.active=Layout.leaves(tree)[0];const menu=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(f.item('mouse-context-layout-custom').click,undefined);f.service.lastMenu.closePopup();await menu;}
+});
+
+// Run the installed retained observers against the actual production menu
+// builders. Only Electron's object defaults are represented by this test host;
+// native input, popup rendering and persistence remain separate CI gates.
+function retainedMenuObserver(name){
+ const fs=require('node:fs'),filename=require.resolve(name),module={exports:{}};
+ const source=fs.readFileSync(filename,'utf8');
+ Function('require','module','exports',source)(id=>id==='electron'||['./mouse-631-smoke-helpers.cjs','./mouse-633-smoke-helpers.cjs'].includes(id)?{}:require(id),module,module.exports);
+ return module.exports;
+}
+const retained633=retainedMenuObserver('./mouse-633-context-smoke.cjs'),retained635=retainedMenuObserver('./mouse-635-layout-smoke.cjs'),retainedMenu=require('./mouse-664-windows-retained-menu-contract.cjs');
+const WIN64_MENU=Object.freeze({platform:'win32',version:'6.0.64'});
+function nativeMenuItems(templates){return templates.map(item=>{
+ const image=item.icon;
+ return{...item,id:item.id||'',type:item.type||(item.submenu?'submenu':'normal'),enabled:item.enabled!==false,visible:item.visible!==false,role:item.role||'',...(item.type==='checkbox'?{checked:item.checked===true}:{}),...(image?{icon:{isEmpty:()=>false,getSize:()=>({width:image.width/image.scaleFactor,height:image.height/image.scaleFactor})}}:{}),...(item.submenu?{submenu:{items:nativeMenuItems(item.submenu)}}:{})};
+});}
+function retainedGuestRows(items){return items.map(item=>({...retained633.menuItemReadback(item),...(item.icon?{icon:{logicalSize:item.icon.getSize()}}:{}),...(item.submenu?{submenu:retainedGuestRows(item.submenu.items)}:{})}));}
+async function retainedMenuFixture(t,{platform='win32',privateMode=false}={}){
+ const state={available:true,globalEnabled:false,back:false,forward:false},f=await fixture(t,{platform,privateMode,isAvailable:()=>state.available});
+ const {AdBlockExceptions}=require('./mouse-adblock-exceptions.cjs');f.browser.mouseAdBlockExceptions=await new AdBlockExceptions({store:f.store,isPrivate:()=>f.browser.privateMode}).initialize();f.browser.mouseAdBlockEnabled=()=>state.globalEnabled;
+ const wc=f.browser.tabs.get('a').view.webContents;wc.navigationHistory={canGoBack:()=>state.back,canGoForward:()=>state.forward};
+ const scope={platform,version:'6.0.64'};
+ function guest(){const legacy=require('./context-menu.cjs').template(wc,{});assert.equal(f.guest('a',legacy).shown,true);return{items:retainedGuestRows(nativeMenuItems(f.service.lastMenu.items)),controls:retained633.contextControls(f.browser,wc,scope)};}
+ async function footer(){const closed=f.open({kind:'layout',x:40,y:560}),row={target:f.service.lastTarget,items:nativeMenuItems(f.service.lastMenu.items).map(item=>retained635.layoutMenuReadback(item,scope)),controls:retainedMenu.layoutControls(f.browser,{preserveOrder:true})};f.service.lastMenu.closePopup();await closed;return row;}
+ return{...f,state,wc,scope,guest,footer};
+}
+test('Windows64 retained guest inventory follows the complete production menu and independent live controls',async t=>{
+ const f=await retainedMenuFixture(t),check=()=>{const value=f.guest();retained633.assertGuestMenu(value.items,value.controls,f.scope);return value;};
+ let value=check();assert.equal(value.items.length,13);assert.deepEqual(value.items.slice(9).map(item=>item.label),['','Назад','Вперёд','Обновить']);assert.equal(value.items[2].checked,true);assert.equal(value.items[3].checked,false);assert.equal(value.items[3].enabled,false);
+ f.item('mouse-context-bookmark').click();await f.library.flush();value=check();assert.equal(value.items[0].enabled,false);assert.equal(value.items[0].label,'Уже в избранном');
+ f.item('mouse-context-tray-notifications').click();await f.service.flush();f.wc.audioMuted=true;f.state.globalEnabled=true;value=check();assert.equal(value.items[1].checked,true);assert.equal(value.items[2].checked,false);assert.equal(value.items[3].checked,true);
+ await f.browser.mouseAdBlockExceptions.add('https://a.test/other');value=check();assert.equal(value.items[3].checked,false);assert.equal(value.items[3].enabled,true);
+ f.state.available=false;value=check();assert.equal(value.items[2].checked,false);assert.equal(value.items[2].enabled,false);f.state.available=true;
+ f.prefs.locale='en';f.state.back=true;f.state.forward=true;value=check();assert.deepEqual(value.items.slice(10).map(item=>item.label),['Back','Forward','Reload']);assert.deepEqual(value.items.slice(10).map(item=>item.enabled),[true,true,true]);
+ const privateWindow=await retainedMenuFixture(t,{privateMode:true});privateWindow.state.globalEnabled=true;const privateValue=privateWindow.guest();retained633.assertGuestMenu(privateValue.items,privateValue.controls,privateWindow.scope);assert.equal(privateValue.items[2].checked,true);assert.equal(privateValue.items[3].checked,true);assert.equal(privateValue.items[3].enabled,false);assert.equal(privateValue.controls.adBlock.privateMode,true);assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),false);
+});
+test('Windows64 retained guest inventory refuses missing, reordered, stale or malformed current menu evidence',async t=>{
+ const f=await retainedMenuFixture(t),value=f.guest(),reject=change=>{const altered=structuredClone(value);change(altered);assert.throws(()=>retained633.assertGuestMenu(altered.items,altered.controls,f.scope),assert.AssertionError);};
+ for(const change of [
+  v=>v.items.splice(2,1),v=>v.items.push({...v.items[12]}),v=>[v.items[2],v.items[3]]=[v.items[3],v.items[2]],v=>v.items[2].id='mouse-context-mute',
+  v=>v.items[2].checked=false,v=>v.items[2].enabled=false,v=>delete v.items[2].checked,v=>v.items[2].type='normal',v=>v.items[2].visible=false,v=>v.items[2].role='copy',
+  v=>v.items[1].checked=true,v=>v.items[3].checked=true,v=>v.items[3].enabled=true,v=>v.items[4].type='normal',v=>delete v.items[0].icon,v=>v.items[5].icon.logicalSize.width=32,
+  v=>v.items[8].submenu.pop(),v=>v.items[8].submenu[0].id='mouse-context-layout-2-x',v=>v.items[8].submenu[1].checked=false,v=>v.items[8].submenu[2].checked=true,
+  v=>v.items[8].submenu[9].checked=true,v=>v.items[8].submenu[9].enabled=true,v=>v.items[8].submenu[9].icon={logicalSize:{width:16,height:16}},v=>v.items[8].submenu[9].type='normal',
+  v=>delete v.items[8].submenu[3].icon,v=>v.items[8].submenu[3].icon.logicalSize.height=32,v=>v.controls.layout.preferences.tree.ratio=.53,
+  v=>v.items[9].type='normal',v=>v.items[10].enabled=true,v=>[v.items[10],v.items[11]]=[v.items[11],v.items[10]]
+ ])reject(change);
+});
+test('Windows64 retained footer and guest readers follow all actual presets, custom resize and pin geometry',async t=>{
+ const f=await retainedMenuFixture(t),presets=[{count:1},{count:2,axis:'x'},{count:2,axis:'y'},{count:3},{count:4},{count:6},{count:8},{count:9},{count:12}];
+ const setTree=tree=>{f.prefs.tree=tree;const panes=Layout.leaves(tree);f.prefs.slots=Object.fromEntries(panes.map((id,n)=>[id,n===0?'a':n===1?'home':'']));f.prefs.active=panes[0];f.prefs.pinnedPanes={};};
+ for(const preset of presets){let serial=40;const rename=node=>node.id?{id:'p'+(++serial)}:{...node,a:rename(node.a),b:rename(node.b)},tree=Layout.preset(preset.count);if(preset.axis)tree.axis=preset.axis;setTree(rename(tree));const footer=await f.footer();retained635.assertFooterMenu(footer,f.scope);assert.deepEqual(footer.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-'+preset.count+(preset.axis?'-'+preset.axis:'')]);assert.ok(footer.items.slice(0,9).every(item=>item.hasIcon));assert.equal(footer.items[9].hasIcon,false);const guest=f.guest();retained633.assertGuestMenu(guest.items,guest.controls,f.scope);}
+ for(const tree of [{axis:'x',ratio:.53,a:{id:'p1'},b:{id:'p2'}},Layout.preset(5)]){setTree(tree);const footer=await f.footer();retained635.assertFooterMenu(footer,f.scope);assert.deepEqual(footer.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(footer.items[9].enabled,false);const guest=f.guest();retained633.assertGuestMenu(guest.items,guest.controls,f.scope);const forged=structuredClone(footer);forged.items[9].checked=false;assert.throws(()=>retained635.assertFooterMenu(forged,f.scope),assert.AssertionError);}
+ setTree(Layout.preset(2));f.prefs.pinnedPanes={p1:'a'};const pinned=await f.footer();retained635.assertFooterMenu(pinned,f.scope);assert.equal(pinned.items[1].enabled,true);assert.equal(pinned.items[4].enabled,false);const guest=f.guest();retained633.assertGuestMenu(guest.items,guest.controls,f.scope);assert.equal(guest.items[6].enabled,false);assert.equal(guest.items[7].enabled,false);
+ for(const change of [v=>v.items.pop(),v=>v.items[9].enabled=true,v=>v.items[9].hasIcon=true,v=>v.items[0].hasIcon=false,v=>v.items[4].enabled=true,v=>v.items[0].role='copy',v=>v.items[0].visible=false]){const forged=structuredClone(pinned);change(forged);assert.throws(()=>retained635.assertFooterMenu(forged,f.scope),assert.AssertionError);}
+});
+test('Windows64 retained menu routing preserves historical inventories outside the exact platform and version',async t=>{
+ const f=await retainedMenuFixture(t,{platform:'linux'}),value=f.guest(),footer=await f.footer();
+ assert.equal(value.items.length,12);assert.equal(value.items[7].submenu.length,9);assert.equal(footer.items.length,9);
+ for(const scope of [undefined,{platform:'win32',version:'6.0.63'},{platform:'darwin',version:'6.0.64'},{platform:'linux',version:'6.0.64'}]){assert.deepEqual(retained633.contextControls(f.browser,f.wc,scope),value.controls);retained633.assertGuestMenu(value.items,value.controls,scope);retained635.assertFooterMenu(footer,scope);}
+ assert.throws(()=>retained633.assertGuestMenu(value.items,value.controls,WIN64_MENU),assert.AssertionError);assert.throws(()=>retained635.assertFooterMenu(footer,WIN64_MENU),assert.AssertionError);
+});

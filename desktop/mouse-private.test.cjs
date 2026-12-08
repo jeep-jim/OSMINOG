@@ -60,3 +60,22 @@ test('privacy entry and exit wait for pending secret cleanup before navigating, 
   assert.equal(mode.busy,false);assert.equal(mode.current,original);
  }
 });
+
+for(const platform of ['darwin','win32'])test('private workspace binds its own compositor owner before installing native surfaces · '+platform,async()=>{
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),source=fs.readFileSync(require.resolve('./mouse-private.cjs'),'utf8');
+ const module={exports:{}},calls=[],stop=Error('Reached surface installation boundary');let browser;
+ class Workspace{constructor(){browser=this;}}
+ vm.runInNewContext(source,{module,exports:module.exports,process:{platform},require(name){
+  if(name==='node:crypto')return require(name);if(name==='./mouse-private-core.cjs')return require(name);
+  if(name==='./browser.cjs')return{BrowserWorkspace:Workspace};
+  if(['./mouse-page-tone.cjs','./mouse-page-theme.cjs'].includes(name))return{install(){}};
+  if(name==='./mouse-stability.cjs')return{installWorkspace(){throw stop;}};
+  assert.fail('The supplied compositor must own native corner painting: '+name);
+ }});
+ const win=new EventEmitter();win.webContents=new EventEmitter();win.webContents.executeJavaScript=async()=>{};win.loadURL=async()=>{};
+ const normalBrowser={save:async()=>{},saveQueue:Promise.resolve(),emit(){}},normalGate={hide(){}},store=new MemoryStore({});
+ const mode=new module.exports.PrivateMode({win,normalBrowser,normalGate,normalStore:store,e:{session:{fromPartition:()=>({isPersistent:()=>false})}},cornerMask:(rects,owner)=>{calls.push({rects,owner});return'owned-painted';}});
+ await assert.rejects(mode.enter(),error=>error===stop);
+ const rects=[{x:7,y:13,width:201,height:111}];assert.equal(browser.mouseCornerMask(rects),'owned-painted');
+ assert.equal(calls.length,1);assert.equal(calls[0].rects,rects);assert.equal(calls[0].owner,browser);assert.notEqual(calls[0].owner,normalBrowser);
+});

@@ -1,0 +1,125 @@
+name: Mouse60 Android glass pages and screen retirement
+on:
+  push:
+    branches: [mouse/ui60-port-retirement]
+    paths: ['shared/mouse-avatars/**', 'desktop/**', 'tools/**', 'infra/mouse-services/**', 'services/mouse-identity/**', '.github/workflows/mouse-*60.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mouse-home60-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Android Mouse source, filters, vault and APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.6.0', cache-read-only: false}
+      - name: Install pinned Android build tools
+        run: |
+          "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
+          "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - name: Verify explicit60 file-only Flash asset derivation
+        run: node tools/home60-flash-bundle.cjs --check
+      - name: Verify desktop filters, direct Flash and local account vault
+        run: node --test tools/home54-filter.test.cjs tools/home54-flash.test.cjs tools/home54-flash-signal.test.cjs tools/home58-flash.test.cjs tools/home60-android-bridge.test.cjs tools/home59-flash-observer.test.cjs desktop/mouse-659-connections-ui.test.cjs desktop/mouse-flash-transfer.test.cjs desktop/mouse-flash-ui.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-password-vault.test.cjs desktop/mouse-password-manager.test.cjs desktop/mouse-account-client.test.cjs
+      - name: Verify regional search and password visibility contracts
+        run: node --test desktop/mouse-search.test.cjs desktop/mouse-search-international.test.cjs desktop/mouse-search-sync-compat.test.cjs desktop/mouse-account-ui.test.cjs
+      - name: Verify strict TV media discovery and protocol fixture
+        run: node --test tools/home59-dlna.test.cjs
+      - name: Verify retired screen manifest and retired control exclusions
+        run: python3 -B tools/test_mouse660_package.py -q
+      - name: Verify strict native updater UI selectors and preservation readback
+        run: python3 -B tools/test_home60_updater_native.py -q
+      - name: Verify bounded native AVD boot readiness and refusals
+        run: python3 -B tools/test_home60_boot_native.py -q
+      - name: Verify exact native SDK image and archived provenance refusals
+        run: python3 -B tools/test_home60_android_platform.py -q
+      - name: Verify measured glass evidence refuses cropped or unblurred pages
+        run: python3 -B tools/test_home60_glass_evidence.py -q
+      - name: Compile, unit test and lint the actual app
+        working-directory: desktop/home-android
+        run: gradle --no-daemon --stacktrace --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+      - name: Bind release bytes and package metadata to source
+        run: python3 -B tools/mouse660-package.py --sdk "$ANDROID_HOME" --output "$RUNNER_TEMP/mouse-home60"
+      - name: Preserve the tested baseline before the isolated updater fixture build
+        run: |
+          mkdir -p "$RUNNER_TEMP/mouse-home60-test-apks"
+          cp desktop/home-android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/mouse-home60-test-apks/app-debug.apk"
+          cp desktop/home-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/mouse-home60-test-apks/app-debug-androidTest.apk"
+      - name: Build same-signer CI upgrade for the real Android update button
+        working-directory: desktop/home-android
+        run: gradle --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" -PmouseHomeUpdateFixtureCode=661 :app:assembleDebug
+      - name: Verify the isolated upgrade package and its unchanged debug signer
+        run: python3 -B tools/home60-updater-fixture.py --baseline "$RUNNER_TEMP/mouse-home60-test-apks/app-debug.apk" --candidate desktop/home-android/app/build/outputs/apk/debug/app-debug.apk --sdk "$ANDROID_HOME" --output "$RUNNER_TEMP/mouse-home60-test-apks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-home60-unsigned
+          path: ${{ runner.temp }}/mouse-home60/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-home60-test-apks
+          path: ${{ runner.temp }}/mouse-home60-test-apks/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-home60-build-reports-${{ github.run_attempt }}
+          path: |
+            desktop/home-android/app/build/reports/
+            desktop/home-android/app/build/test-results/
+          retention-days: 14
+  native:
+    name: Actual Android TV controller and retained Home
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install the pinned desktop Flash peer
+        working-directory: desktop
+        run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: mouse-home60-test-apks
+          path: ${{ runner.temp }}/mouse-home60-apks
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          system-image-api-level: 36
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          avd-name: mouse-home60-source
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          script: python3 -B tools/mouse660-android-native.py --apks "$RUNNER_TEMP/mouse-home60-apks" --output "$RUNNER_TEMP/mouse-home60-native"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-home60-native-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse-home60-native/
+          if-no-files-found: warn
+          retention-days: 14
+

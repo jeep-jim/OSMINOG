@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {randomUUID}=require('node:crypto');
-const {exportWorkspace,importWorkspace,mergeWorkspace,MouseConfigSync,CACHE,PROJECT}=require('./mouse-config-sync.cjs');
+const {exportWorkspace,importWorkspace,mergeWorkspace,restoreWorkspaceAtStartup,MouseConfigSync,CACHE,PROJECT}=require('./mouse-config-sync.cjs');
 const {validateSyncState,MAX_BYTES}=require('./mouse-sync-schema.cjs');
 const L=require('./mouse/layout.js');
 const clone=x=>structuredClone(x),blank=()=>exportWorkspace({});
@@ -73,6 +73,88 @@ test('two real sync engines converge without one inactive device wiping remote c
 test('cloud pull stays pending during browsing; next startup applies it without page disruption',async()=>{
  const initial=blank(),remote={revision:1,state:initial},store=new MemoryStore(importWorkspace({},initial)),sync=new MouseConfigSync({store,account:account(remote)});await sync.tick({apply:true});remote.state={...clone(initial),preferences:{...initial.preferences,theme:'dark'}};remote.revision++;
  await sync.tick();assert.equal(store.value.quadroPreferences.theme,'light');assert.equal(sync.state().phase,'pending');await sync.tick({apply:true});assert.equal(store.value.quadroPreferences.theme,'dark');
+});
+function retainedStartupFixture(){
+ const state=blank(),desk=state.desktops.items[2],other=state.desktops.items[4],ids=Array.from({length:6},()=>randomUUID());
+ state.tabs=[{id:ids[0],url:'https://chat.example.test/one',lane:'main'},{id:ids[1],url:'https://chat.example.test/two',lane:'main'},{id:ids[4],url:'mouse://start',lane:'main'}];
+ state.desktops.members={[ids[0]]:desk.id,[ids[1]]:desk.id,[ids[4]]:other.id};
+ const data=importWorkspace({},state),room=data.mouseDesktopsV1.items[2],last=data.mouseDesktopsV1.items[4];
+ room.name='Рабочие чаты';room.layout={...room.layout,tree:L.preset(4),slots:{p1:ids[0],p2:ids[2],p3:ids[3],p4:ids[1]},active:'p3',tabOrder:ids.slice(0,4),pinnedPanes:{p1:ids[0],p2:ids[2],p3:ids[3]}};
+ room.history={schema:1,current:{id:'local-current',createdAt:10,reason:'pin'},past:[{id:'local-before',createdAt:9,reason:'layout',layout:clone(room.layout)}],future:[]};
+ last.name='Следующая комната';last.layout={...last.layout,tree:L.preset(2),slots:{p1:ids[4]},active:'p1',tabOrder:[ids[4]],pinnedPanes:{p2:''}};
+ data.mouseDesktopsV1.members[ids[2]]=desk.id;data.mouseDesktopsV1.members[ids[3]]=desk.id;data.mouseDesktopsV1.members[ids[5]]=desk.id;
+ data.mouseDesktopsV1.recovery={reason:'local recovery',items:[]};
+ data.quadroPreferences={...data.quadroPreferences,...clone(room.layout),desktopId:desk.id,localOnlyPreference:'retained'};
+ delete data.quadroPreferences.aiPreviewRatio;
+ data.browserSessions[PROJECT][0].thread={draft:'local draft metadata'};
+ data.browserSessions[PROJECT].push({id:ids[2],url:'file:///Users/owner/local-document.pdf',lane:'main',title:'Local document'},
+  {id:ids[3],url:'https://site.example.test/callback?access_token=LOCAL-ONLY-SECRET',lane:'main',title:'Callback'},
+  {id:ids[5],url:'https://provider.example.test/',provider:'local-provider',lane:'side',previewOf:ids[0],thread:{draft:'provider draft'}});
+ data.browserSessions['other-project']=[{id:'other',url:'https://other.example.test/',untouched:true}];
+ data.quadroStartTabs[0].localMetadata={createdAt:123};
+ data.mouseSyncLayoutAlternatives=[{id:'sync-local-history',desktopId:desk.id,layout:clone(state.desktops.items[2].layout)}];
+ return{data,ids};
+}
+test('cold startup retains exact local rooms, raw pages, positions, pins, history and active pane when cloud replaces or deletes them',()=>{
+ const {data,ids}=retainedStartupFixture(),before=clone(data),base=exportWorkspace(data);
+ for(const mode of ['replace-layout','delete-room']){
+  const remote=clone(base),d=remote.desktops.items[2];
+  d.name='Remote room';d.layout={...d.layout,tree:L.preset(2),slots:{},active:'p1',tabOrder:[],pinnedPanes:{}};
+  remote.tabs=remote.tabs.filter(t=>t.id!==ids[1]);delete remote.desktops.members[ids[1]];
+  remote.desktops.active=remote.desktops.items[0].id;
+  if(mode==='delete-room'){
+   remote.desktops.items=remote.desktops.items.filter(x=>x.id!==d.id);
+   for(const [id,owner]of Object.entries(remote.desktops.members))if(owner===d.id)remote.desktops.members[id]=remote.desktops.active;
+   remote.layoutAlternatives=[];
+  }
+  remote.preferences.theme='dark';remote.bookmarks=[bookmark('remote bookmark')];
+  const restored=restoreWorkspaceAtStartup(data,base,remote).data;
+  for(const key of ['mouseDesktopsV1','browserSessions','quadroStartTabs','mouseSyncLayoutAlternatives'])assert.deepEqual(restored[key],before[key],mode+' '+key);
+  for(const key of ['desktopId','tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiId','aiSessions','mode'])assert.deepEqual(restored.quadroPreferences[key],before.quadroPreferences[key],mode+' '+key);
+  assert.equal(Object.hasOwn(restored.quadroPreferences,'aiPreviewRatio'),false,'Missing local layout fields stay absent');
+  assert.equal(restored.quadroPreferences.theme,'dark');assert.equal(restored.quadroPreferences.localOnlyPreference,'retained');
+  assert.deepEqual(restored.quadroLibrary.bookmarks,remote.bookmarks);assert.deepEqual(data,before,'Input is not mutated');
+  const wire=JSON.stringify(exportWorkspace(restored));assert(!wire.includes('LOCAL-ONLY-SECRET'));assert(!wire.includes('local-document.pdf'));assert(!wire.includes('provider draft'));
+ }
+});
+test('pristine startup adopts remote rooms, while an empty customized room or local-only page remains local',()=>{
+ const base=blank(),remote=clone(base),id=randomUUID(),d=remote.desktops.items[1];
+ remote.tabs=[{id,url:'https://remote.example.test/',lane:'main'}];remote.desktops.active=d.id;remote.desktops.members={[id]:d.id};d.name='Remote';d.layout={...d.layout,slots:{p1:id},tabOrder:[id]};
+ for(const data of [{},importWorkspace({},base)])assert.deepEqual(exportWorkspace(restoreWorkspaceAtStartup(data,base,remote).data),validateSyncState(remote));
+ const customized=importWorkspace({},base);customized.mouseDesktopsV1.items[0].name='My empty room';
+ assert.deepEqual(restoreWorkspaceAtStartup(customized,base,remote).data.mouseDesktopsV1,customized.mouseDesktopsV1);
+ const localOnly={browserSessions:{[PROJECT]:[{id:randomUUID(),url:'file:///tmp/local.pdf',lane:'main'}]},quadroPreferences:{tree:L.preset(2),slots:{},active:'p2'}};
+ const restored=restoreWorkspaceAtStartup(localOnly,base,remote).data;assert.deepEqual(restored.browserSessions,localOnly.browserSessions);
+ assert.equal(Object.hasOwn(restored,'mouseDesktopsV1'),false);assert.equal(Object.hasOwn(restored,'quadroStartTabs'),false);assert.equal(Object.hasOwn(restored,'mouseSyncLayoutAlternatives'),false);
+ assert.equal(Object.hasOwn(restored.quadroPreferences,'desktopId'),false);assert.deepEqual(restored.quadroPreferences.tree,localOnly.quadroPreferences.tree);assert.equal(restored.quadroPreferences.active,'p2');
+});
+test('a retained startup baseline stages the remote layout without repeatedly overwriting either device on polling',async()=>{
+ const {data}=retainedStartupFixture(),base=exportWorkspace(data),cloud=clone(base);
+ cloud.desktops.items[2].name='Remote change';cloud.desktops.items[2].layout={...cloud.desktops.items[2].layout,tree:L.preset(2),slots:{},active:'p1',pinnedPanes:{}};cloud.preferences.theme='dark';
+ const result=restoreWorkspaceAtStartup(data,base,cloud),restored=result.data,remote={revision:7,state:validateSyncState(cloud)},initialRemote=clone(remote);
+ restored[CACHE]={schema:1,accountId:2,revision:7,local:result.baseline,cloud:clone(remote.state)};
+ const store=new MemoryStore(restored),sync=new MouseConfigSync({store,account:account(remote)});
+ for(let i=0;i<3;i++)await sync.tick();
+ assert.deepEqual(remote,initialRemote,'No PUT may replace the other device workspace');assert.deepEqual(store.value,restored,'Polling must not write into retained local pages');
+ assert.equal(sync.state().phase,'pending');assert.equal(sync.state().pendingRemote,true);
+});
+test('cold startup still uploads genuine offline tabs and bookmarks without importing or deleting remote pages locally',async()=>{
+ const {data}=retainedStartupFixture(),base=exportWorkspace(data),cloud=clone(base),localId=randomUUID(),remoteId=randomUUID();
+ const localBookmark=bookmark('offline local bookmark'),remoteBookmark=bookmark('remote bookmark');
+ data.browserSessions[PROJECT].push({id:localId,url:'https://local-offline.example.test/',lane:'main',thread:{draft:'offline'}});
+ data.mouseDesktopsV1.members[localId]='desk-3';data.mouseDesktopsV1.items[2].layout.tabOrder.push(localId);data.quadroPreferences.tabOrder.push(localId);
+ data.quadroLibrary.bookmarks.push(localBookmark);
+ cloud.tabs.push({id:remoteId,url:'https://remote-new.example.test/',lane:'main'});cloud.desktops.members[remoteId]='desk-1';cloud.desktops.items[0].layout.tabOrder.push(remoteId);
+ cloud.desktops.items[2].name='Remote name';cloud.bookmarks.push(remoteBookmark);cloud.preferences.theme='dark';
+ const result=restoreWorkspaceAtStartup(data,base,cloud),restored=result.data,remote={revision:7,state:validateSyncState(cloud)};
+ restored[CACHE]={schema:1,accountId:2,revision:7,local:result.baseline,cloud:clone(remote.state)};
+ const store=new MemoryStore(restored),sync=new MouseConfigSync({store,account:account(remote)});await sync.tick();
+ assert.equal(remote.revision,8,'An actual offline edit is uploaded once');
+ assert(remote.state.tabs.some(t=>t.id===localId));assert(remote.state.tabs.some(t=>t.id===remoteId));
+ assert.deepEqual(new Set(remote.state.bookmarks.map(b=>b.id)),new Set([localBookmark.id,remoteBookmark.id]));
+ assert.equal(remote.state.desktops.items[2].name,'Remote name','An unchanged local name must not overwrite a remote rename');
+ assert.deepEqual(store.value.mouseDesktopsV1,data.mouseDesktopsV1);assert.deepEqual(store.value.browserSessions,data.browserSessions);
+ await sync.tick();assert.equal(remote.revision,8,'No repeated PUT after the real local edit is observed');assert.equal(sync.state().pendingRemote,true);
 });
 test('offline failure and CAS race never rewrite local data or claim successful sync',async()=>{
  const store=new MemoryStore(importWorkspace({},blank())),before=clone(store.value);let mode='offline';const acc={snapshot:()=>({accountId:2}),request:async method=>{if(mode==='offline')throw Error('offline');if(method==='GET')return{revision:1,state:null};throw Object.assign(Error(),{status:409});}};const sync=new MouseConfigSync({store,account:acc});await sync.tick();assert.deepEqual(store.value,before);assert.equal(sync.state().phase,'error');mode='conflict';await sync.tick();assert.deepEqual(store.value,before);assert.equal(sync.state().phase,'retry');

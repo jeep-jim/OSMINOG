@@ -14,7 +14,7 @@ module.exports=async ctx=>{
  try{
   assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));
   assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
-  assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),process.platform==='darwin'?'6.0.47':'6.0.46');assert.equal(app.getName(),['darwin','win32'].includes(process.platform)&&['6.0.46','6.0.47'].includes(app.getVersion())?'Mouse':'Mouse Browser');
+  assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),(['darwin','win32'].includes(process.platform)?'6.0.56':'6.0.46'));assert.equal(app.getName(),['darwin','win32'].includes(process.platform)&&['6.0.46','6.0.47','6.0.56'].includes(app.getVersion())?'Mouse':'Mouse Browser');
   assert.ok((['win32','linux'].includes(process.platform)&&process.arch==='x64')||(process.platform==='darwin'&&process.arch==='arm64'));
   assert.equal(win.isVisible(),true);assert.equal(await win.webContents.executeJavaScript('document.documentElement.dataset.mouseReady'),'true');
   const shared={...ctx,nativeInput:process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():process.platform==='linux'?require('./mouse-linux-input.cjs').createLinuxInput():require('./mouse-native-menu.node')};

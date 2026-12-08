@@ -7,11 +7,13 @@ const {DesktopBank}=require('./mouse-desktops.cjs');
 const A=require('./mouse/appearance.js');
 const Controls=require('./mouse-settings.cjs');
 const L=require('./mouse/layout.js');
+const Search=require('./mouse-search.cjs');
 const clone=x=>x===undefined?undefined:structuredClone(x);
 const tabID=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
 const PROJECT='trader-os-main',CACHE='mouseAccountSyncV1';
 const SYNC_STORE_KEYS=['mouseDesktopsV1','quadroPreferences','browserSessions','quadroStartTabs','quadroLibrary',
  'mouseAppearance','mouseControlSettings','mouseSyncLayoutAlternatives','quadroStartPage','mouseSearch','mouseGlobalZoom'];
+const WORKSPACE_PREF_KEYS=['desktopId','tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiPreviewRatio','aiId','aiSessions','mode','presetTabs'];
 const SYNC_PREF_KEYS=new Set(['theme','locale','libraryWidth','settingsWidth','flashWidth','aiSites','appearance','desktopId',
  'tree','slots','pinnedPanes','active','tabOrder','aiOpen','aiWidth','aiPreviewRatio','aiId','aiSessions','mode','presetTabs','agentOpen','agentPreviewId']);
 
@@ -39,14 +41,17 @@ function exportWorkspace(data){
  const width=(x,min,fallback)=>Math.max(min,Math.min(1600,Number(x)||fallback));
  return validateSyncState({schema:1,desktops:{active:bank.active,items,members},tabs,bookmarks,
   preferences:{theme:p.theme==='dark'?'dark':'light',locale:p.locale==='en'?'en':'ru',libraryWidth:width(p.libraryWidth,300,380),settingsWidth:width(p.settingsWidth,340,760),flashWidth:width(p.flashWidth,300,420),aiSites:aiSites.slice(0,12)},
-  appearance:A.normalize(data.mouseAppearance||p.appearance),settings:Controls.normalize(data.mouseControlSettings),
+  appearance:(()=>{const value=A.normalize(data.mouseAppearance||p.appearance);delete value.glass;return value;})(),settings:Controls.normalize(data.mouseControlSettings),
   start:{background:['dusk','sea','aurora','plain'].includes(data.quadroStartPage?.background)?data.quadroStartPage.background:'dusk',showRecent:data.quadroStartPage?.showRecent!==false},
-  search:{engine:require('./mouse-search.cjs').ENGINES.some(e=>e.id===data.mouseSearch?.engine)?data.mouseSearch.engine:'google'},
+   search:{engine:Search.syncEngineFor(data)},
   zoom:Math.max(.25,Math.min(5,Number(data.mouseGlobalZoom)||1)),...(Array.isArray(data.mouseSyncLayoutAlternatives)&&data.mouseSyncLayoutAlternatives.length?{layoutAlternatives:clone(data.mouseSyncLayoutAlternatives)}:{})});
 }
 
 function importWorkspace(data,raw){
  const state=validateSyncState(raw),out=clone(data),byId=new Map((data.mouseDesktopsV1?.items||[]).map(x=>[x.id,x]));
+ // Native Mac material is a device-local choice. Keep the deployed sync wire
+ // unchanged and retain that choice when ordinary colors/layout arrive.
+ const localGlass=A.glassSettings(data.mouseAppearance||data.quadroPreferences?.appearance),localAppearance=A.normalize({...state.appearance,...(localGlass.top||localGlass.bottom?{glass:localGlass}:{})});
  const items=state.desktops.items.map(d=>({...clone(d),...(equal(byId.get(d.id)?.layout,d.layout)&&byId.get(d.id)?.history?{history:clone(byId.get(d.id).history)}:{})}));
  for(const item of items){const alternatives=(state.layoutAlternatives||[]).filter(x=>x.desktopId===item.id);if(alternatives.length){item.history||={schema:1,current:{id:randomUUID(),createdAt:Date.now(),reason:'sync'},past:[],future:[]};const seen=new Set([...item.history.past,...item.history.future].map(x=>x.id));for(const alt of alternatives)if(!seen.has(alt.id))item.history.past.push({id:alt.id,createdAt:Date.now(),reason:'Другой вариант с устройства',layout:clone(alt.layout)});item.history.past=item.history.past.slice(-30);}}
  const localTabs=(data.browserSessions?.[PROJECT]||[]).filter(t=>tabID(t.id)&&(t.provider||!maybeURL(t.url,true))),localIDs=new Set(localTabs.map(t=>t.id));
@@ -57,17 +62,17 @@ function importWorkspace(data,raw){
  out.mouseDesktopsV1={schema:2,active:state.desktops.active,items,members};
  const current=items.find(d=>d.id===state.desktops.active);
  const localPreferences=Object.fromEntries(Object.entries(data.quadroPreferences||{}).filter(([key])=>!SYNC_PREF_KEYS.has(key)));
- out.quadroPreferences={...localPreferences,...state.preferences,...clone(current.layout),desktopId:current.id,appearance:clone(state.appearance)};
+ out.quadroPreferences={...localPreferences,...state.preferences,...clone(current.layout),desktopId:current.id,appearance:clone(localAppearance)};
  out.browserSessions={...(out.browserSessions||{}),[PROJECT]:[...state.tabs.filter(t=>t.url!=='mouse://start'&&!localIDs.has(t.id)).map(t=>({...t})),...clone(localTabs)]};
  out.quadroStartTabs=state.tabs.filter(t=>t.url==='mouse://start').map(t=>({id:t.id}));
  // Downloads, history, captured text, credentials and files never enter state.
  // Keep all existing local stores while replacing only the approved settings.
  const localOnly=(data.quadroLibrary?.bookmarks||[]).filter(b=>!maybeURL(b.url)),localBookmarkIDs=new Set(localOnly.map(b=>b.id));
  out.quadroLibrary={...(out.quadroLibrary||{}),bookmarks:[...clone(state.bookmarks.filter(b=>!localBookmarkIDs.has(b.id))),...localOnly]};
- out.mouseAppearance=clone(state.appearance);out.mouseControlSettings={...(data.mouseControlSettings||{}),...state.settings};
+ out.mouseAppearance=clone(localAppearance);out.mouseControlSettings={...(data.mouseControlSettings||{}),...state.settings};
  out.mouseSyncLayoutAlternatives=clone(state.layoutAlternatives||[]);
  if(state.start)out.quadroStartPage={...state.start,...(data.quadroStartPage?.background==='custom'&&state.start.background==='dusk'?{background:'custom'}:{})};
- if(state.search)out.mouseSearch={...state.search};if(state.zoom!==undefined)out.mouseGlobalZoom=state.zoom;
+  if(state.search)out.mouseSearch=Search.importSyncedSearch(data,state.search);if(state.zoom!==undefined)out.mouseGlobalZoom=state.zoom;
  return out;
 }
 
@@ -129,6 +134,35 @@ function mergeWorkspace(base,local,remote){
  return validateSyncState(out);
 }
 
+function restoreWorkspaceAtStartup(data,base,cloud){
+ const local=exportWorkspace(data),merged=mergeWorkspace(base,local,cloud),out=importWorkspace(data,merged),baseline=validateSyncState(cloud||local);
+ // A restart restores this device's working rooms. An unchanged local grid
+ // is not permission for another device to close, move or unpin its pages.
+ // Check raw local tabs too: documents, auth callbacks and provider sessions
+ // intentionally do not appear in the privacy-filtered sync representation.
+ const saved=data.mouseDesktopsV1,hasLocalTabs=(Array.isArray(data.browserSessions?.[PROJECT])&&data.browserSessions[PROJECT].length>0)||(Array.isArray(data.quadroStartTabs)&&data.quadroStartTabs.length>0);
+ const hasHistory=!!saved?.recovery||(Array.isArray(saved?.items)&&saved.items.some(d=>d?.history?.past?.length||d?.history?.future?.length));
+ const existing=hasLocalTabs||hasHistory||Object.keys(saved?.members||{}).length>0||!equal(local.desktops,exportWorkspace({}).desktops);
+ // Only a pristine browsing workspace may adopt cloud rooms automatically.
+ // Global preferences and bookmarks still sync on an established device; the
+ // full remote workspace remains in CACHE.cloud for explicit later review.
+ if(existing){
+  for(const key of ['mouseDesktopsV1','browserSessions','quadroStartTabs','mouseSyncLayoutAlternatives']){
+   if(Object.hasOwn(data,key))out[key]=clone(data[key]);else delete out[key];
+  }
+  for(const key of WORKSPACE_PREF_KEYS){
+   if(Object.hasOwn(data.quadroPreferences||{},key))out.quadroPreferences[key]=clone(data.quadroPreferences[key]);else delete out.quadroPreferences[key];
+  }
+  // Preserve the previous workspace observation, so edits made offline still
+  // upload. Imported metadata uses the cloud baseline for the same reason:
+  // an actual local bookmark/theme edit remains different until it is sent.
+  const previous=base?validateSyncState(base):exportWorkspace({});
+  baseline.desktops=clone(previous.desktops);baseline.tabs=clone(previous.tabs);
+  if(Object.hasOwn(previous,'layoutAlternatives'))baseline.layoutAlternatives=clone(previous.layoutAlternatives);else delete baseline.layoutAlternatives;
+ }
+ return{data:out,baseline:validateSyncState(baseline)};
+}
+
 class MouseConfigSync{
  constructor({store,account,onState=()=>{},beforeRead=async()=>{},canSync=()=>true,now=Date.now}){Object.assign(this,{store,account,onState,beforeRead,canSync,now});this.timer=null;this.work=null;this.controller=null;this.generation=0;this.closed=false;this.phase='idle';this.lastSyncedAt=null;this.error='';this.pendingRemote=false;}
  state(){return{phase:this.phase,lastSyncedAt:this.lastSyncedAt,error:this.error,pendingRemote:this.pendingRemote};}
@@ -179,8 +213,8 @@ class MouseConfigSync{
    guard();this.pendingRemote=!equal(cloud,observed);this.phase=this.pendingRemote?'pending':'synced';this.lastSyncedAt=syncedAt;this.emit();return this.state();
   })().catch(error=>{if(!current()){if(generation===this.generation&&!this.closed){this.phase='idle';this.error='';this.emit();}return this.state();}this.phase='error';this.error=error.code==='SYNC_FORMAT'?'Рабочее пространство превышает лимит синхронизации или содержит недопустимое поле.':'Синхронизация временно недоступна. Локальные настройки сохранены.';this.emit();return this.state();}).finally(()=>{if(this.controller===controller)this.controller=null;this.work=null;});return this.work;
  }
- start(){if(this.timer)return;this.closed=false;this.generation++;this.timer=setInterval(()=>void this.tick(),30000);this.timer.unref?.();}
+ start(){if(this.timer)return;this.closed=false;this.generation++;this.timer=setInterval(()=>void (async()=>{try{await this.account.restore?.();if(!this.closed)await this.tick();}catch{}})(),30000);this.timer.unref?.();}
  async flush(){return this.tick();}
  async stop(){this.closed=true;this.generation++;this.controller?.abort();clearInterval(this.timer);this.timer=null;this.phase='idle';this.emit();await this.work;}
 }
-module.exports={exportWorkspace,importWorkspace,mergeWorkspace,MouseConfigSync,CACHE,PROJECT};
+module.exports={exportWorkspace,importWorkspace,mergeWorkspace,restoreWorkspaceAtStartup,MouseConfigSync,CACHE,PROJECT};

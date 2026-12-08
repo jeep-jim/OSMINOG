@@ -1,7 +1,7 @@
 'use strict';
 const {contextBridge, ipcRenderer} = require('electron');
 const onboardingActions = new Set(['state', 'set-language', 'retry', 'continue', 'guest', 'dismiss']);
-const accountActions = new Set(['state', 'login', 'unlock', 'recover', 'cancel', 'ack-recovery', 'copy-recovery', 'download-recovery']);
+const accountActions = new Set(['state', 'login', 'unlock', 'recover', 'cancel', 'ack-recovery', 'copy-recovery', 'download-recovery', 'logout']);
 function invoke(channel, allowed, action, payload = {}) {
   if (!allowed.has(action)) return Promise.reject(new Error('Unsupported welcome action'));
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return Promise.reject(new Error('Invalid welcome payload'));

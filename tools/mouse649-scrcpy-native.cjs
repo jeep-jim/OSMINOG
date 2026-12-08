@@ -80,12 +80,13 @@ function physicalPower(dump) {
   return displays[0];
 }
 
-function parseUi(xml) {
+function parseUi(xml, {timeout = 5000} = {}) {
   need(typeof xml === 'string' && xml.length <= 4 * 1024 * 1024 && !/<!DOCTYPE|<!ENTITY/i.test(xml), 'Invalid native UI XML');
+  need(Number.isFinite(timeout) && timeout > 0, 'Native UI parser observation deadline expired');
   // A separate standard XML parser preserves Cyrillic, supplementary Unicode
   // and XML escapes; a regex over XML text is not an independent value read.
   const script = 'import sys,json,xml.etree.ElementTree as E\nr=E.fromstring(sys.stdin.buffer.read())\nassert r.tag=="hierarchy"\nprint(json.dumps({"rotation":r.get("rotation"),"nodes":[dict(n.attrib) for n in r.iter("node")]},ensure_ascii=False))';
-  const out = spawnSync('python3', ['-c', script], {input: xml, encoding: 'utf8', timeout: 5000,
+  const out = spawnSync('python3', ['-c', script], {input: xml, encoding: 'utf8', timeout: Math.min(5000, timeout),
     maxBuffer: 8 * 1024 * 1024, shell: false});
   need(!out.error && out.status === 0, 'Independent XML parser rejected the UI dump');
   const result = JSON.parse(out.stdout);
@@ -93,15 +94,51 @@ function parseUi(xml) {
   return result.nodes;
 }
 
-async function readFreshUiDump({shell, read, remoteFile}) {
-  const output = await shell(['uiautomator', 'dump', '--compressed', remoteFile], {timeout: 20000});
+async function readFreshUiDump({shell, read, remoteFile, timeout = 20000, now = Date.now, deadline = now() + timeout}) {
+  const dumpRemaining = deadline - now();
+  need(dumpRemaining > 0, 'Native UI dump observation deadline expired');
+  const output = await shell(['uiautomator', 'dump', '--compressed', remoteFile], {timeout: Math.min(timeout, dumpRemaining)});
+  const stdout = typeof output === 'string' ? output : output?.stdout;
+  const stderr = typeof output === 'string' ? '' : output?.stderr;
   // Android15 DumpCommand returns normally on null-root/idle failures without
   // creating a file. Require its success receipt for this unique read before
   // opening the path; an earlier XML must never become new evidence.
   // frameworks/base/cmds/uiautomator/cmds/uiautomator/src/com/android/commands/uiautomator/DumpCommand.java
-  need(typeof output === 'string' && output.split(/\r?\n/).some(line =>
-    line.trim() === 'UI hierchary dumped to: ' + remoteFile), 'Native UI dump did not confirm the requested fresh file');
-  return await read(remoteFile);
+  need(typeof stdout === 'string' && typeof stderr === 'string', 'Native UI dump output is missing');
+  if (!stdout.split(/\r?\n/).some(line => line.trim() === 'UI hierchary dumped to: ' + remoteFile)) {
+    // These are the two explicit no-file returns in Android15 DumpCommand.
+    // Only a new unique-path observation may be attempted within waitUi's
+    // existing deadline; arbitrary failures and wrong-path receipts are fatal.
+    const diagnostic = (stdout + '\n' + stderr).trim();
+    const transient = ['ERROR: null root node returned by UiTestAutomationBridge.',
+      'ERROR: could not get idle state.'].includes(diagnostic);
+    throw Object.assign(new Error('Native UI dump did not confirm the requested fresh file; stdout=' +
+      JSON.stringify(stdout.slice(0, 2000)) + '; stderr=' + JSON.stringify(stderr.slice(0, 2000))),
+      {code: transient ? 'NATIVE_UI_NOT_READY' : 'NATIVE_UI_DUMP_FAILED'});
+  }
+  const readRemaining = deadline - now();
+  need(readRemaining > 0, 'Native UI read observation deadline expired');
+  return await read(remoteFile, {timeout: Math.min(15000, readRemaining)});
+}
+
+async function waitForNativeUi({snapshot, predicate, label, timeout = 12000, guard = () => {}, now = Date.now, pause = delay}) {
+  const end = now() + timeout; let lastNotReady;
+  do {
+    guard();
+    const remaining = end - now();
+    if (remaining <= 0) break;
+    try {
+      const nodes = await snapshot(Math.min(20000, remaining), end);
+      guard();
+      if (now() <= end && predicate(nodes)) return nodes;
+    } catch (error) {
+      if (!['NATIVE_TARGET_MISSING', 'NATIVE_UI_NOT_READY'].includes(error.code)) throw error;
+      lastNotReady = error;
+    }
+    if (now() >= end) break;
+    await pause(Math.min(150, end - now())); guard();
+  } while (now() < end);
+  throw Error('Native UI did not reach required state: ' + label + (lastNotReady ? '; ' + lastNotReady.message : ''));
 }
 
 function target(nodes, description) {
@@ -191,23 +228,29 @@ async function main(argv = process.argv.slice(2)) {
     if (packetFailure) throw packetFailure;
   };
   const save = async (name, data) => { await fs.writeFile(path.join(config.output, name), data); return name; };
-  const adbRun = async (args, {timeout = 15000, maxBytes = 8 * 1024 * 1024, cleanup = false} = {}) => {
+  const adbRun = async (args, {timeout = 15000, maxBytes = 8 * 1024 * 1024, cleanup = false, fullOutput = false} = {}) => {
     if (!cleanup) guard();
     const result = await runner.run(adb, args, {timeout, maxBytes, signal: cleanup ? undefined : abort.signal});
     if (!cleanup) guard();
-    return result.stdout;
+    return fullOutput ? result : result.stdout;
   };
   const shell = (args, options) => adbRun(['-s', SERIAL, 'shell', ...args], options);
   const listForwards = async cleanup => forwards(await adbRun(['forward', '--list'], {cleanup}));
-  const snapshotUi = async label => {
+  const snapshotUi = async (label, timeout, observationDeadline) => {
     need(uiReadSequence < 256, 'Native UI snapshot limit exceeded');
     const remoteFile = remoteXmlPrefix + '-' + ++uiReadSequence + '.xml';
     remoteXmlFiles.add(remoteFile);
     try {
-      const xml = await readFreshUiDump({shell, remoteFile,
-        read: file => adbRun(['-s', SERIAL, 'exec-out', 'cat', file])});
+      const xml = await readFreshUiDump({remoteFile, timeout, deadline: observationDeadline,
+        shell: async (args, options) => {
+          const result = await shell(args, {...options, fullOutput: true});
+          await save(label + '-dump-' + uiReadSequence + '.json', JSON.stringify({remoteFile,
+            stdout: result.stdout.slice(0, 8192), stderr: result.stderr.slice(0, 8192)}) + '\n');
+          return result;
+        },
+        read: (file, options) => adbRun(['-s', SERIAL, 'exec-out', 'cat', file], options)});
       await save(label + '.xml', xml);
-      return parseUi(xml);
+      return parseUi(xml, {timeout: observationDeadline - Date.now()});
     } finally {
       try {
         await shell(['rm', '-f', remoteFile], {cleanup: true, timeout: 3000});
@@ -215,16 +258,8 @@ async function main(argv = process.argv.slice(2)) {
       } catch { /* Retry only owned paths in the bounded final cleanup. */ }
     }
   };
-  const waitUi = async (label, predicate, timeout = 12000) => {
-    const end = Date.now() + timeout;
-    do {
-      const nodes = await snapshotUi(label);
-      try { if (predicate(nodes)) return nodes; }
-      catch (error) { if (error.code !== 'NATIVE_TARGET_MISSING') throw error; }
-      await delay(150); guard();
-    } while (Date.now() < end);
-    throw Error('Native UI did not reach required state: ' + label);
-  };
+  const waitUi = (label, predicate, timeout = 12000) => waitForNativeUi({label, predicate, timeout, guard,
+    snapshot: (remaining, deadline) => snapshotUi(label, remaining, deadline)});
   const power = async (label, expected, {cleanup = false} = {}) => {
     const end = Date.now() + 7000, observations = [];
     let observed;
@@ -435,5 +470,5 @@ async function main(argv = process.argv.slice(2)) {
   return receipt;
 }
 
-module.exports = {argumentsFrom, physicalPower, parseUi, readFreshUiDump, target, bounds, nativeTouchState, forwards, nalTypes, PIN, main};
+module.exports = {argumentsFrom, physicalPower, parseUi, readFreshUiDump, waitForNativeUi, target, bounds, nativeTouchState, forwards, nalTypes, PIN, main};
 if (require.main === module) main().catch(error => { process.stderr.write(String(error.message) + '\n'); process.exitCode = 1; });

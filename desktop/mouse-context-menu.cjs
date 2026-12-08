@@ -26,7 +26,7 @@ function paneIds(preferences){try{return Layout.leaves(Layout.validate(preferenc
 function args(value,bounds){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['id','pane','x','y','kind'].includes(key))||!['x','y'].every(key=>Number.isFinite(value[key])&&value[key]>=0&&value[key]<(key==='x'?bounds.width:bounds.height))||value.kind!==undefined&&(value.kind!=='layout'||value.id!==undefined||value.pane!==undefined)||value.id!==undefined&&(typeof value.id!=='string'||value.id.length>100)||value.pane!==undefined&&(typeof value.pane!=='string'||value.pane!==''&&!/^p\d{1,8}$/.test(value.pane)))throw Error('Некорректная цель контекстного меню');return{...(value.kind?{kind:value.kind}:{}),id:value.id||'',pane:value.pane||'',x:Math.min(Math.floor(bounds.width)-1,Math.round(value.x)),y:Math.min(Math.floor(bounds.height)-1,Math.round(value.y))};}
 function gridLabel(item,en){if(item.count===2)return en?'2 panes · '+(item.axis==='x'?'side by side':'stacked'):'2 окна · '+(item.axis==='x'?'рядом':'друг над другом');return en?item.count+' '+(item.count===1?'pane':'panes'):item.count+' '+(item.count===1?'окно':item.count<=4?'окна':'окон');}
 
-async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},Menu,nativeImage,platform=process.platform}){
+async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},isAvailable=()=>true,Menu,nativeImage,platform=process.platform}){
  if(!Menu||!nativeImage){const electron=require('electron');Menu??=electron.Menu;nativeImage??=electron.nativeImage;}
  // Keep the shell reference while the native window is alive. The window's
  // webContents getter may throw from its closed event, before guest disposal.
@@ -35,6 +35,8 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  const frame=()=>{try{const value=shellContents.mainFrame;return{processId:value.processId,routingId:value.routingId};}catch{return null;}};
  const current=()=>!disposed&&!browser.disposed&&!win.isDestroyed()&&!shellContents.isDestroyed();
  const report=error=>{if(current())shellContents.send('browser:error',String(error?.message||error));};
+ const tray=['darwin','win32'].includes(platform)?await new (require('./mouse-tray-notifications.cjs').TrayNotifications)({store,isAvailable:()=>current()&&isAvailable()===true,notify:()=>{if(current())browser.emit();},report}).initialize():null;
+ if(tray)browser.mouseTrayNotifications=tray;
  function invalidate(){generation++;try{lastMenu?.closePopup(win);}catch{}}
  shellContents.on('did-start-navigation',invalidate);
  function resolve(input,source,nativePage){
@@ -57,12 +59,14 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  const guarded=(target,work)=>()=>{if(!valid(target))return;try{Promise.resolve(work()).catch(report);}catch(error){report(error);}};
  function gridItems(target,{preserveOrder=false}={}){
   const p=preferences(),en=p.locale==='en',active=Layout.currentPreset(p.tree),canLayout=target.lane!=='side';
-  return GRID.map(item=>{
+  const items=GRID.map(item=>{
    const tree=Layout.preset(item.count);if(item.count===2&&item.axis==='y')tree.axis='y';
    const ordered=Layout.leaves(p.tree).map(id=>p.slots?.[id]).filter(Boolean);if(!preserveOrder&&target.id){const at=ordered.indexOf(target.id);if(at>=0)ordered.splice(at,1);ordered.unshift(target.id);}
    const candidate={tree,slots:Object.fromEntries(Layout.leaves(tree).map((id,i)=>[id,ordered[i]||'']))};
    return{id:'mouse-context-layout-'+item.count+(item.axis?'-'+item.axis:''),label:gridLabel(item,en),icon:icon('grid',item),type:'checkbox',checked:!!active&&active.count===item.count&&active.axis===item.axis,enabled:canLayout&&Layout.preservesPins(p,candidate),click:guarded(target,()=>shellContents.send('mouse:context-action',{desk:target.desk,id:preserveOrder?'':target.id,pane:target.pane,action:'layout',...item,...(preserveOrder?{preserveOrder:true}:{})}))};
   });
+  if(['darwin','win32'].includes(platform))items.push({id:'mouse-context-layout-custom',label:en?'Custom grid':'Своя сетка',type:'checkbox',checked:!active,enabled:false});
+  return items;
  }
  function template(target,legacy=[]){
   const p=preferences(),en=p.locale==='en',url=target.internal?'':webURL(target.url),saved=!!url&&library.data.bookmarks.some(row=>row.url===url),canLayout=target.lane!=='side',pinned=Object.hasOwn(Layout.pins(p),target.pane),emit=(action,extra={})=>shellContents.send('mouse:context-action',{desk:target.desk,id:target.id,pane:target.pane,action,...extra});
@@ -70,6 +74,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
   const items=[bookmark,{type:'separator'},{id:'mouse-context-pin',label:en?(pinned?'Unpin pane':'Pin pane'):(pinned?'Открепить окно':'Закрепить окно'),icon:icon('pin',{filled:pinned}),enabled:canLayout&&!!target.pane,click:guarded(target,()=>emit(pinned?'unpin':'pin'))},{id:'mouse-context-split-x',label:en?'Split to the right':'Разделить справа',icon:icon('split-x'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-x'))},{id:'mouse-context-split-y',label:en?'Split below':'Разделить снизу',icon:icon('split-y'),enabled:canLayout&&!pinned&&target.panes<Layout.LIMIT,click:guarded(target,()=>emit('split-y'))},{id:'mouse-context-grid',label:en?'Pane layout':'Расположение окон',icon:icon('grid',{count:4}),enabled:canLayout,submenu:gridItems(target)}];
   const adBlock=require('./mouse-adblock-exceptions.cjs').contextItem({service:browser.mouseAdBlockExceptions,wc:target.native?.view?.webContents,getEnabled:browser.mouseAdBlockEnabled,locale:p.locale,valid:()=>valid(target),onError:report});if(adBlock&&url)items.splice(1,0,adBlock);
   if(target.native?.view?.webContents&&!target.internal){const wc=target.native.view.webContents;items.splice(1,0,{id:'mouse-context-mute',type:'checkbox',label:en?'Mute tab':'Выключить звук вкладки',checked:wc.isAudioMuted(),click:guarded(target,()=>{wc.setAudioMuted(!wc.isAudioMuted());browser.emit();})});}
+  if(tray&&url){const enabled=tray.enabled(url),revision=tray.revision,guard=()=>valid(target)&&isAvailable()===true&&revision===tray.revision;items.splice(2,0,{id:'mouse-context-tray-notifications',type:'checkbox',label:en?'Show notifications in tray':'Показывать уведомления в трее',checked:enabled,enabled:isAvailable()===true,click:guarded(target,()=>{if(!guard())return;return tray.setEnabled(url,!enabled,{guard});})});}
   if(legacy.length){items.push({type:'separator'});for(const item of legacy)items.push({...item,...(en&&item.label?{label:EN[item.label]||item.label}:{}),...(typeof item.click==='function'?{click:guarded(target,item.click)}:{})});}
   return items;
  }
@@ -83,7 +88,7 @@ async function install({win,browser,store,library,ipcMain,trusted,notify=()=>{},
  const previousContext=browser.mouseContextMenu;browser.mouseContextMenu=(page,params,legacy)=>{try{return popup({id:page.id},'guest',legacy,page);}catch(error){report(error);return{shown:false};}};
  ipcMain.handle('mouse:context-menu',(event,value)=>{trusted(event);if(!current())throw Error('Окно закрыто');const input=args(value,win.getContentBounds());return popup(input,'shell');});
  const originalDispose=browser.dispose.bind(browser);browser.dispose=(...values)=>{dispose();return originalDispose(...values);};
- function dispose(){if(disposed)return;disposed=true;invalidate();shellContents.removeListener('did-start-navigation',invalidate);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:context-menu');}
- return{get lastMenu(){return lastMenu;},get lastTarget(){return lastTarget?{...lastTarget}:null;},dispose};
+ function dispose(){if(disposed)return;disposed=true;invalidate();tray?.dispose();if(browser.mouseTrayNotifications===tray)delete browser.mouseTrayNotifications;shellContents.removeListener('did-start-navigation',invalidate);if(browser.mouseContextMenu!==previousContext)browser.mouseContextMenu=previousContext;ipcMain.removeHandler?.('mouse:context-menu');}
+ return{get lastMenu(){return lastMenu;},get lastTarget(){return lastTarget?{...lastTarget}:null;},flush:()=>tray?.flush()||Promise.resolve(),dispose};
 }
 module.exports={install,GRID,iconBitmap,args};

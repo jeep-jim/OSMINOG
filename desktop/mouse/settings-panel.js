@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status})=>{
+globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
  const shapes={
   overview:'<rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect>',
@@ -23,16 +23,16 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  const svg=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${shapes[name]||shapes.settings}</svg>`;
  const icon=(name,tone)=>`<span class="settings-icon" data-icon="${name}" data-tone="${tone}">${svg(name)}</span>`;
  const pages=[
-  {id:'overview',title:'Основное',description:'Главные настройки — всегда под рукой.',icon:'overview',tone:'blue'},
+  {id:'overview',title:'Общие',description:'Главные настройки — всегда под рукой.',icon:'overview',tone:'blue'},
   {id:'appearance',title:'Оформление',description:'Тема, цвета и детали интерфейса.',icon:'appearance',tone:'purple'},
   MouseChromeSurfaceSettings.page,
-  {id:'workspace',title:'Окна и столы',description:'Удобное пространство для ваших задач.',icon:'workspace',tone:'blue'},
+  {id:'workspace',title:'Комнаты и окна',description:'Удобное пространство для ваших задач.',icon:'workspace',tone:'blue'},
   {id:'privacy',title:'Приватность',description:'Реклама, инкогнито и история просмотра.',icon:'privacy',tone:'green'},
   {id:'imports',title:'Пароли и перенос',description:'Ваши закладки и пароли из другого браузера.',icon:'key',tone:'amber'},
   {id:'capture',title:'Снимки и архив',description:'Скриншоты, сочетания клавиш и локальный архив.',icon:'capture',tone:'pink'},
   {id:'downloads',title:'Загрузки',description:'Уведомления о скачанных файлах.',icon:'downloads',tone:'cyan'},
   {id:'documents',title:'Документы',description:'Просмотр файлов внутри Mouse.',icon:'documents',tone:'orange'},
-  {id:'about',title:'О браузере',description:'Версия, обновления и полезные сочетания.',icon:'about',tone:'slate'}
+  {id:'about',title:'О Доме',description:'Версия, обновления и полезные сочетания.',icon:'about',tone:'slate'}
  ];
  const heading=(name,tone,title,hint='')=>`<div class="settings-card-heading">${icon(name,tone)}<div><h3>${title}</h3>${hint?`<p>${hint}</p>`:''}</div></div>`;
  const toggle=(key,label,hint='',featured=false)=>`<label class="settings-switch${featured?' settings-switch-feature':''}"><span class="settings-control-copy"><strong>${label}</strong>${hint?'<small>'+hint+'</small>':''}</span><input type="checkbox" role="switch" data-setting="${key}"></label>`;
@@ -55,14 +55,14 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
    </div>
   </aside>
   <div class="settings-main" role="region" aria-labelledby="settings-page-title" tabindex="-1">
-   <div class="settings-page-heading"><h2 id="settings-page-title">Основное</h2><p id="settings-page-description">Главные настройки — всегда под рукой.</p></div>
+   <div class="settings-page-heading"><h2 id="settings-page-title">Общие</h2><p id="settings-page-description">Главные настройки — всегда под рукой.</p></div>
    <p id="settings-private-note" class="settings-notice" hidden>Инкогнито. Часть настроек недоступна; изменения оформления действуют только в этой сессии.</p>
    <p id="settings-message" role="status" aria-live="polite" hidden></p>
    <div id="settings-empty" hidden>${icon('search','slate')}<h3>Ничего не найдено</h3><p>Попробуйте «реклама», «тема» или «снимки».</p><button type="button" id="settings-search-reset">Сбросить поиск</button></div>
    <section id="settings-account-panel" hidden></section>
    <div id="settings-profile-editor" class="settings-profile-editor" data-account-profile-editor hidden>
     <label id="settings-profile-name-label" for="settings-profile-name-input">Имя</label><input id="settings-profile-name-input" type="text" maxlength="80" autocomplete="nickname" placeholder="Твоё имя">
-    <div class="settings-profile-avatar-actions"><button id="settings-profile-avatar-choose" type="button">Выбрать фото</button><button id="settings-profile-avatar-remove" type="button" hidden>Убрать фото</button></div>
+    <div class="settings-profile-avatar-actions"><button id="settings-profile-mouse-choose" type="button">Выбрать Мауса</button><button id="settings-profile-avatar-choose" type="button">Выбрать фото</button><button id="settings-profile-avatar-remove" type="button" hidden>Убрать фото</button></div>
     <p id="settings-profile-local-note">Имя и фото сохраняются на этом устройстве.</p>
     <div class="settings-profile-editor-actions"><button id="settings-profile-save" type="button">Сохранить</button><button id="settings-profile-cancel" type="button">Отмена</button></div>
    </div>
@@ -73,18 +73,18 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
      <div class="settings-status-row" data-state="off"><span class="settings-status-dot" aria-hidden="true"></span><strong id="settings-blockads-label">Выключена</strong><small id="settings-adblock-state" role="status" aria-live="polite" hidden></small></div><button type="button" class="settings-exceptions-link" data-settings-page="privacy" data-settings-target="adblock-exclusions">Исключения сайтов ${svg('chevron')}</button>
     </section>
     <section class="settings-overview-links" data-settings-section="overview-links" data-pages="overview" data-settings-searchable="false">
-     <h3>Настройте под себя</h3><div class="settings-quick-grid">${quick('appearance','Тема, цвета и масштаб')}${quick('workspace','Сетка и рабочие столы')}${quick('capture','Снимки и горячие клавиши')}${quick('imports','Закладки и пароли')}</div>
+     <h3>Настройте под себя</h3><div class="settings-quick-grid">${quick('appearance','Тема, цвета и масштаб')}${quick('workspace','Комнаты и расположение окон')}${quick('capture','Снимки и горячие клавиши')}${quick('imports','Закладки и пароли')}</div>
      <p class="settings-autosave">${svg('check')}<span>Изменения сохраняются автоматически.</span></p>
     </section>
-    <section class="settings-card" data-settings-section="appearance" data-pages="appearance" data-keywords="theme dark light color white black temperature тёмная темная светлая цвет белый чёрный черный оттенок температура теплый тёплый холодный apple стекло" hidden>
+    <section class="settings-card" data-settings-section="appearance" data-pages="overview appearance" data-keywords="theme dark light color white black temperature тёмная темная светлая цвет белый чёрный черный оттенок температура теплый тёплый холодный apple стекло" hidden>
      ${heading('appearance','purple','Тема и цвета')}
-     <label class="settings-switch"><span class="settings-control-copy"><strong>Тёмная тема</strong><small>Тёмное стекло и мягкий светлый текст.</small></span><input id="settings-dark" type="checkbox" role="switch"></label>
+     <div class="settings-theme-switch" role="group" aria-label="Тема Дома"><button type="button" data-settings-theme="light" aria-pressed="false">Светлая</button><button type="button" data-settings-theme="dark" aria-pressed="false">Тёмная</button><button type="button" data-settings-theme="glass" data-mac-glass aria-pressed="false">Стекло</button></div><p id="settings-material-note" class="hint" data-mac-glass>Стекло сохраняет выбранные цвета верхней и нижней панелей.</p>
      ${toggle('syncWebsiteTheme','Синхронизировать тему сайтов','Сайты следуют теме Mouse через системное предпочтение и поддерживаемые переключатели оформления. Настройки аккаунтов не меняются.')}
      <label class="settings-switch"><span class="settings-control-copy"><strong>Прямоугольная сетка</strong><small>Без скруглений, с тонкими разделителями между окнами.</small></span><input id="settings-square-grid" type="checkbox" role="switch"></label>
      <div class="mouse-tone-controls">${MouseToneControls.markup('settings')}</div>
      <p id="settings-appearance-private" class="hint" hidden>В инкогнито изменения действуют только до выхода.</p>
     </section>
-    ${MouseChromeSurfaceSettings.markup({heading})}
+    ${MouseChromeSurfaceSettings.markup({heading,platform:N.platform})}
     <section class="settings-card" data-settings-section="interface" data-pages="appearance" data-keywords="язык русский english language logo favicon" hidden>
      ${heading('settings','blue','Детали интерфейса')}
      <label class="settings-field"><span>Язык интерфейса</span><select id="settings-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
@@ -97,34 +97,34 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
     </section>
     <section class="settings-card" data-settings-section="workspace" data-pages="workspace" data-keywords="окна рабочий стол сетка layout grid ai ии жест gesture" hidden>
      ${heading('workspace','blue','Рабочее пространство')}
-     <label class="settings-field"><span>Окон на столе</span><select id="settings-layout"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>9</option><option>12</option></select></label>
+     <label class="settings-field"><span>Окон в комнате</span><select id="settings-layout"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>9</option><option>12</option></select></label>
      <label class="settings-field"><span>Ширина панели ИИ</span><input id="settings-ai-width" type="range" min="240" max="800" step="10"></label>
-     ${toggle('desktopGestures','Переключать столы жестом','Два пальца по горизонтали или колесо в Норе.')}
-     <div class="dialog-actions"><button type="button" data-settings-action="desktops">Рабочие столы</button><button type="button" data-settings-action="new-desktop">Добавить стол</button></div>
+     ${toggle('desktopGestures','Переключать комнаты жестом','Два пальца по горизонтали или колесо в Норе.')}
+     <div class="dialog-actions"><button type="button" data-settings-action="desktops">Комнаты</button><button type="button" data-settings-action="new-desktop">Добавить комнату</button></div>
     </section>
     <section class="settings-card" data-settings-section="imports" data-pages="imports" data-keywords="import chrome chromium safari html json csv перенос закладк пароль password" hidden>
      ${heading('imports','amber','Перенос данных','Из другого браузера в Mouse')}
      <p class="hint">Выберите файл экспорта из другого браузера. Исходные данные остаются на месте.</p>
      <div class="dialog-actions"><button type="button" id="settings-import-bookmarks">Импорт закладок</button><button type="button" id="settings-import-passwords">Импорт паролей CSV</button></div>
      <p id="settings-import-state" class="hint"></p>
-     <details class="settings-details"><summary>Форматы и хранение данных</summary><p class="hint">Закладки: HTML или Chromium JSON. Пароли сохраняются локально в защищённом хранилище. На Mac сначала создайте или разблокируйте его; затем выберите CSV-файл для импорта.</p></details>
+     <details class="settings-details"><summary>Форматы и хранение данных</summary><p class="hint" id="settings-import-password-help">Закладки: HTML или Chromium JSON. Пароли: CSV. Войдите в Mouse ID и откройте сохранённые пароли тем же паролем Mouse ID. Импортированные записи останутся только на этом устройстве.</p></details>
     </section>
     <section class="settings-card" data-settings-section="passwords" data-pages="imports" data-keywords="password credential пароль пароли логин copy" hidden>
      ${heading('key','amber','Ваши пароли')}
-     <div id="settings-local-passwords" hidden><p class="hint">Логины и пароли сайтов хранятся только на этом Mac. Заполнение и просмотр защищены главным паролем или доступным системным подтверждением.</p><button type="button" data-settings-action="passwords">Открыть хранилище и защиту</button></div>
+     <div id="settings-local-passwords" hidden><p class="hint">Пароли сайтов хранятся только на этом устройстве. Их открывает тот же пароль, который вы указали при регистрации Mouse ID.</p><button id="settings-password-manager" type="button" data-settings-action="passwords">Управлять паролями</button></div>
      <details id="settings-passwords" class="settings-details"><summary>Сохранённые пароли</summary><input id="settings-password-query" type="search" placeholder="Сайт или логин" autocomplete="off" aria-label="Найти сохранённый пароль"><div id="settings-password-list"></div><button type="button" id="settings-password-more" hidden>Показать ещё</button></details>
     </section>
     <section class="settings-card" data-settings-section="adblock-subscriptions" data-pages="privacy" data-keywords="adblock subscriptions easylist ruadlist фильтры списки обновление подписки url реклама" hidden></section>
     <section class="settings-card" data-settings-section="adblock-exclusions" data-pages="privacy" data-keywords="adblock exception allowlist сайт исключения домен адрес url www реклама" hidden></section>
     <section class="settings-card" data-settings-section="private-browsing" data-pages="privacy" data-keywords="private incognito history bookmarks инкогнито приватность история закладки" hidden>
      ${heading('privacy','slate','История и приватный режим')}
-     <div class="dialog-actions" data-vault-entry hidden><button type="button" data-settings-action="passwords">Пароли и защита на этом Mac</button></div>
+     <div class="dialog-actions" data-vault-entry hidden><button type="button" data-settings-action="passwords">Пароли и защита на этом компьютере</button></div>
      <div class="dialog-actions"><button type="button" data-settings-action="privacy">Открыть инкогнито</button><button type="button" data-settings-action="history">История</button><button type="button" data-settings-action="bookmarks">Закладки</button></div>
      <p class="hint">В истории можно найти и удалить выбранные записи. Данные обычного профиля не переносятся в инкогнито.</p>
     </section>
     <section class="settings-card" data-settings-section="capture" data-pages="capture" data-keywords="screenshot screen capture archive control ctrl снимок снимки скриншот экран архив буфер горячие клавиши" hidden>
      ${heading('capture','pink','Снимки и локальный архив')}
-     <label class="settings-switch"><span class="settings-control-copy"><strong>Автосбор снимков и текста</strong><small>Из буфера и выбранной папки, пока браузер открыт.</small></span><input id="settings-archive" type="checkbox" role="switch"></label>
+     <label class="settings-switch"><span class="settings-control-copy"><strong>Автосбор снимков и текста</strong><small>Из буфера и выбранной папки, пока Дом открыт.</small></span><input id="settings-archive" type="checkbox" role="switch"></label>
      <p id="settings-archive-state" class="hint"></p><div class="dialog-actions"><button type="button" data-settings-action="captures">Открыть архив</button><button type="button" id="settings-archive-folder">Папка скриншотов</button><button type="button" data-settings-action="screenshot">Сделать снимок</button></div>
     </section>
     <section class="settings-card" data-settings-section="downloads" data-pages="downloads" data-keywords="download скачивание файлы уведомления" hidden>
@@ -137,29 +137,30 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
      ${heading('update','blue','Обновления')}<p>Версия <strong id="settings-version"></strong></p><p id="settings-update-state" class="hint"></p><progress id="settings-update-progress" max="100" hidden></progress><div class="dialog-actions"><button type="button" data-settings-update="check">Проверить обновления</button><button type="button" data-settings-update="download" hidden>Скачать</button><button type="button" data-settings-update="install" hidden>Установить и перезапустить</button><button type="button" data-settings-update="open" hidden>Открыть установщик</button></div>
     </section>
     <section class="settings-card" data-settings-section="about" data-pages="about" data-keywords="mouse browser сайт website shortcuts сочетания клавиш" hidden>
-     ${heading('about','slate','О браузере')}<p><strong>mouse.black</strong></p><p class="hint" id="settings-shortcuts"></p><div class="dialog-actions"><button type="button" data-settings-action="website">Открыть сайт</button></div>
+     ${heading('about','slate','О Доме')}<p><strong>mouse.black</strong></p><p class="hint" id="settings-shortcuts"></p><div class="dialog-actions"><button type="button" data-settings-action="website">Открыть сайт</button></div>
     </section>
    </div>
   </div>
  </div>`;
  document.querySelector('#workspace').append(d);
  const $=s=>d.querySelector(s);let opened=false,serial=0,queryTimer,credentialOffset=0,adBlockSerial=0,selectedPage='overview',lastAdBlockState;
- let profileState=null,profileSerial=0,profileBusy=false,profileEditing=false,profilePrivate=!!m.privateMode;
+ let profileState=null,profileSerial=0,profileBusy=false,profileEditing=false,profilePrivate=!!m.privateMode,avatarPrompted=false;
  $('[data-setting="blockAds"]').setAttribute('aria-describedby','settings-adblock-state');
- const surfaceSettingsUI=MouseChromeSurfaceSettings.create({dialog:d,model:m,setAppearance,setTheme});
+ const surfaceSettingsUI=MouseChromeSurfaceSettings.create({dialog:d,model:m,setAppearance,setTheme,N,status});
  const toneControls=MouseToneControls.create({container:$('.mouse-tone-controls'),prefix:'settings',model:m,setAppearance});
  const adBlockExceptionsUI=globalThis.createMouseAdBlockExceptions?.({N,model:m,container:$('[data-settings-section=adblock-exclusions]'),status});
  const adBlockSubscriptionsUI=globalThis.createMouseAdBlockSubscriptions?.({N,model:m,container:$('[data-settings-section=adblock-subscriptions]'),status});
  const message=(value,error=false)=>{const node=$('#settings-message');node.hidden=!value;node.textContent=value;node.dataset.error=String(error);};
  const run=fn=>Promise.resolve().then(fn).catch(e=>{message(e.message,true);status(e.message);});
- const accountUI=typeof N.account==='function'?globalThis.createMouseAccountUI?.({N,model:m,container:$('#settings-account-panel'),status,onProfile:options=>{if(options?.edit){profileEditing=true;renderProfile();$('#settings-profile-name-input').focus({preventScroll:true});}else void refreshProfile();}}):null;
+ const accountUI=typeof N.account==='function'?globalThis.createMouseAccountUI?.({N,model:m,container:$('#settings-account-panel'),status,onProfile:options=>{if(options?.avatar)return openAvatar();if(options?.edit){profileEditing=true;renderProfile();$('#settings-profile-name-input').focus({preventScroll:true});}else void refreshProfile();}}):null;
+ const avatarPicker=globalThis.createMouseAvatarPicker?.({N,model:m,show,status,onChange:value=>{if(m.privateMode)return;profileState=profileValue(value);renderProfile();}});
  if(accountUI)$('#mouse-account-profile-slot').append($('#settings-profile-editor'));
  const profileText=(ru,en)=>m.locale==='en'?en:ru;
  function profileValue(value){
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const name=typeof value.name==='string'?value.name.trim().slice(0,80):'';
   const avatar=typeof value.avatar==='string'&&value.avatar.length<=2*1024*1024&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value.avatar)?value.avatar:null;
-  return{name,avatar,mouseId:value.verified===true&&Number.isSafeInteger(value.mouseId)&&value.mouseId>0?value.mouseId:null,verified:value.verified===true,flashAvailable:value.flashAvailable===true};
+  return{name,avatar,avatarPresetId:typeof value.avatarPresetId==='string'?value.avatarPresetId:null,avatarChoicePending:value.avatarChoicePending===true,mouseId:(value.verified===true||value.localSignedIn===true)&&Number.isSafeInteger(value.mouseId)&&value.mouseId>0?value.mouseId:null,verified:value.verified===true,localSignedIn:value.localSignedIn===true,flashAvailable:value.flashAvailable===true};
  }
  function renderProfile(){
   const available=typeof N.profile==='function',privateMode=!!m.privateMode,state=privateMode?null:profileState;
@@ -178,7 +179,8 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   $('#settings-profile-editor').hidden=!opened||!profileEditing||privateMode||!state;
   $('#mouse-account-edit-profile')?.setAttribute('aria-expanded',String(profileEditing&&!privateMode));
   if(!profileEditing)$('#settings-profile-name-input').value=state?.name||'';
-  for(const id of ['settings-profile-name-input','settings-profile-avatar-choose','settings-profile-avatar-remove','settings-profile-save','settings-profile-cancel'])$('#'+id).disabled=profileBusy||privateMode||!state;
+  for(const id of ['settings-profile-name-input','settings-profile-mouse-choose','settings-profile-avatar-choose','settings-profile-avatar-remove','settings-profile-save','settings-profile-cancel'])$('#'+id).disabled=profileBusy||privateMode||!state;
+  $('#settings-profile-mouse-choose').hidden=!avatarPicker;$('#settings-profile-mouse-choose').textContent=profileText('Выбрать Мауса','Choose a Mouse');
   $('#settings-profile-avatar-remove').hidden=!avatar;
   $('#settings-profile-name-label').textContent=profileText('Имя','Name');$('#settings-profile-name-input').setAttribute('placeholder',profileText('Твоё имя','Your name'));
   $('#settings-profile-avatar-choose').textContent=profileText('Выбрать фото','Choose photo');$('#settings-profile-avatar-remove').textContent=profileText('Убрать фото','Remove photo');
@@ -189,7 +191,18 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  }
  function syncProfile(){
   if(profilePrivate!==!!m.privateMode){profilePrivate=!!m.privateMode;profileSerial++;profileBusy=false;profileEditing=false;profileState=null;if(opened&&!profilePrivate)queueMicrotask(()=>void refreshProfile());}
-  renderProfile();
+  avatarPicker?.sync();renderProfile();
+ }
+ async function openAvatar(){
+  if(!opened||m.privateMode||profileBusy||!avatarPicker)return false;
+  if(!profileState)await refreshProfile();if(!profileState||m.privateMode)return false;
+  return avatarPicker.open({profile:profileState});
+ }
+ async function promptAvatar(){
+  if(avatarPrompted||m.privateMode||!m.ready||!avatarPicker)return false;
+  const ticket=profileSerial;
+  try{await N.settingsReady?.();if(avatarPrompted||ticket!==profileSerial||m.privateMode||!m.ready)return false;avatarPrompted=true;const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode||!value?.avatarChoicePending||value.avatar)return false;profileState=value;renderProfile();return await avatarPicker.open({profile:value,firstRun:true});}
+  catch{return false;}
  }
  async function refreshProfile(){
   if(!opened||m.privateMode||typeof N.profile!=='function'){renderProfile();return;}
@@ -209,10 +222,13 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   finally{if(ticket===profileSerial){profileBusy=false;renderProfile();if(action==='set'&&!profileEditing)focusProfile();}}
  }
  function sync(){
-  $('#settings-local-passwords').hidden=typeof N.passwords!=='function';for(const entry of d.querySelectorAll('[data-vault-entry]'))entry.hidden=typeof N.passwords!=='function'||m.privateMode;$('#settings-passwords').hidden=typeof N.passwords==='function';
+  $('#settings-local-passwords').hidden=typeof N.passwords!=='function'||m.privateMode;for(const entry of d.querySelectorAll('[data-vault-entry]'))entry.hidden=typeof N.passwords!=='function'||m.privateMode;$('#settings-passwords').hidden=typeof N.passwords==='function';
+  $('#settings-local-passwords').querySelector('p').textContent=profileText('Пароли сайтов хранятся только на этом устройстве. Их открывает тот же пароль, который вы указали при регистрации Mouse ID.','Website passwords stay on this device. Unlock them with the same password you chose when creating your Mouse ID.');
+  $('#settings-import-password-help').textContent=profileText('Закладки: HTML или Chromium JSON. Пароли: CSV. Войдите в Mouse ID и откройте сохранённые пароли тем же паролем Mouse ID. Импортированные записи останутся только на этом устройстве.','Bookmarks: HTML or Chromium JSON. Passwords: CSV. Sign in to Mouse ID and unlock saved passwords with that same Mouse ID password. Imported entries stay on this device.');
+  for(const button of d.querySelectorAll('[data-settings-action="passwords"]')){button.textContent=profileText('Управлять паролями','Manage passwords');button.disabled=!!m.privateMode;}
 
   if(m.privateMode&&selectedPage==='account')selectPage('overview');
-  $('#settings-dark').checked=m.theme==='dark';$('#settings-language').value=m.locale;
+  for(const button of d.querySelectorAll('[data-settings-theme]'))button.setAttribute('aria-pressed',String(button.dataset.settingsTheme===MouseAppearance.themeChoice(m.theme,m.appearance)));$('#settings-language').value=m.locale;const glass=MouseAppearance.glassSettings(m.appearance);$('#settings-material-note').textContent=m.materialState?.reducedTransparency&&(glass.top||glass.bottom)?profileText('В macOS включено уменьшение прозрачности. Цвета сохранены.','Reduce transparency is enabled in macOS. Your colors are preserved.'):profileText('Стекло сохраняет выбранные цвета верхней и нижней панелей.','Glass keeps your chosen top and bottom bar colors.');
   const appearance=MouseAppearance.normalize(m.appearance);$('#settings-square-grid').checked=appearance.paneMode==='square';toneControls.sync();$('#settings-appearance-private').hidden=!m.privateMode;
   const count=String(MouseLayout.leaves(m.tree).length),select=$('#settings-layout');if(![...select.options].some(option=>option.value===count)){const option=document.createElement('option');option.value=count;option.textContent=count;select.append(option);}select.value=count;$('#settings-ai-width').max=Math.max(240,document.querySelector('#workspace').clientWidth-280);$('#settings-ai-width').value=m.aiWidth;
   for(const input of d.querySelectorAll('[data-setting]')){const key=input.dataset.setting;input.checked=key==='blockAds'?m.controlSettings?.[key]===true:m.controlSettings?.[key]!==false;input.disabled=!!m.privateMode;}
@@ -273,10 +289,16 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   if(!result.total){const p=document.createElement('p');p.className='hint';p.textContent='Сохранённых паролей пока нет.';list.append(p);}
  }
  async function open(){if(opened)return close();opened=true;message('');if(selectedPage==='account'&&!m.privateMode)filter();else selectPage('overview');sync();if(!d.open)d.show();onSidebar(true);document.querySelector('#settings-button')?.setAttribute('aria-expanded','true');$('#settings-search').focus({preventScroll:true});await Promise.allSettled([N.zoom('state').then(zoomState),N.update('state').then(updateState),archiveState(),importState(),refreshAdBlockState(),adBlockExceptionsUI?.refresh(),adBlockSubscriptionsUI?.refresh(),refreshProfile()]);}
- function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
+ async function openAccount(mode){
+  if(m.privateMode||!accountUI||!['login','register'].includes(mode))return false;
+  if(!opened)await open();if(!opened||m.privateMode)return false;
+  selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;
+  await accountUI.open({mode});return opened&&!m.privateMode;
+ }
+ function close(){opened=false;surfaceSettingsUI.cancel();serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
  d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
- $('#settings-dark').onchange=e=>{setTheme(e.target.checked?'dark':'light');sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
+ for(const button of d.querySelectorAll('[data-settings-theme]'))button.onclick=()=>{setTheme(button.dataset.settingsTheme);sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
  $('#settings-square-grid').onchange=e=>setAppearance({paneMode:e.target.checked?'square':'rounded'});
  $('#settings-layout').onchange=e=>run(()=>changeLayout(Number(e.target.value)));$('#settings-ai-width').oninput=e=>{m.aiWidth=Number(e.target.value);applySide();save();};
  for(const input of d.querySelectorAll('[data-setting]'))input.onchange=()=>run(async()=>{try{m.controlSettings=await N.settings('set',{[input.dataset.setting]:input.checked});}finally{sync();}});
@@ -287,10 +309,10 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  for(const b of d.querySelectorAll('[data-settings-update]'))b.onclick=()=>run(async()=>updateState(await N.update(b.dataset.settingsUpdate)));
  $('#settings-profile-open').onclick=()=>{if(m.privateMode||profileBusy||!profileState&&!accountUI)return;if(accountUI){selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;renderProfile();return;}profileEditing=!profileEditing;renderProfile();if(profileEditing)$('#settings-profile-name-input').focus({preventScroll:true});};
  $('#settings-profile-save').onclick=()=>editProfile('set',{name:$('#settings-profile-name-input').value});$('#settings-profile-cancel').onclick=()=>closeProfileEditor(true);
- $('#settings-profile-avatar-choose').onclick=()=>editProfile('choose-avatar');$('#settings-profile-avatar-remove').onclick=()=>editProfile('remove-avatar');
+ $('#settings-profile-mouse-choose').onclick=()=>openAvatar();$('#settings-profile-avatar-choose').onclick=()=>editProfile('choose-avatar');$('#settings-profile-avatar-remove').onclick=()=>editProfile('remove-avatar');
  $('#settings-profile-photo').onerror=()=>{$('#settings-profile-photo').hidden=true;$('#settings-profile-initials').hidden=false;};
  $('#settings-profile-editor').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!profileBusy)closeProfileEditor(true);}else if(e.key==='Enter'&&e.target===$('#settings-profile-name-input')){e.preventDefault();void editProfile('set',{name:e.target.value});}};
  $('#settings-profile-flash').onclick=()=>run(async()=>{if(m.privateMode||!profileState?.flashAvailable)return;if(typeof N.flashPanel==='function'){close();return action('flash');}if(typeof N.openFlash==='function'){await N.openFlash();close();}});
  N.onZoom(zoomState);N.onUpdate(updateState);N.onSettings?.(sync);N.onAdBlockState?.(s=>{adBlockSerial++;adBlockState(s);});N.onLibrary(()=>{if(opened)void run(archiveState);});
- return{open,close,sync,isOpen:()=>opened,filter,account:accountUI};
+ return{open,close,openAccount,promptAvatar,selectPage,sync,isOpen:()=>opened,filter,account:accountUI,avatarPicker};
 };

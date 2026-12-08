@@ -1,0 +1,20 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+test('Windows65 extends the exact64 package without changing the installed profile, native codecs or updater identity',()=>{
+ const previous=require('./mouse664-windows-build.cjs'),current=require('./mouse665-windows-build.cjs');
+ const additions=['mouse-html-fullscreen.cjs','mouse-password-device-store.cjs','mouse-gesture-feedback.cjs','mouse-665-*.cjs','!mouse-665-*.test.cjs'];
+ assert.deepEqual(current,{...previous,extraMetadata:{...previous.extraMetadata,version:'6.0.65'},files:[...previous.files,...additions],publish:null});
+ assert.equal(current.appId,'black.mouse.browser.windows');assert.equal(current.productName,'Mouse Browser');
+ assert.equal(current.extraMetadata.main,'mouse-main.cjs');assert.equal(current.nsis.deleteAppDataOnUninstall,false);
+ assert.equal(current.nsis.perMachine,false);assert.equal(current.nsis.allowElevation,false);
+ assert.ok(current.files.includes('mouse-platform.node'));assert.ok(!current.files.includes('mouse-native-menu.node'));
+});
+test('all newly required main-process modules are actually admitted by the65 package rules',()=>{
+ const fs=require('node:fs'),path=require('node:path'),current=require('./mouse665-windows-build.cjs');
+ const match=(name,pattern)=>new RegExp('^'+pattern.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$').test(name);
+ const includes=name=>current.files.some(pattern=>!pattern.startsWith('!')&&match(name,pattern))&&!current.files.some(pattern=>pattern.startsWith('!')&&match(name,pattern.slice(1)));
+ for(const name of ['mouse-html-fullscreen.cjs','mouse-password-device-store.cjs','mouse-gesture-feedback.cjs','mouse-665-smoke-frames.cjs','mouse-665-windows-owner-smoke.cjs','mouse-665-windows-gesture-smoke.cjs']){
+  assert.equal(fs.existsSync(path.join(__dirname,name)),true,name+' source is present');assert.equal(includes(name),true,name+' is packaged');
+ }
+ assert.equal(includes('mouse-665-windows-owner.test.cjs'),false);
+});

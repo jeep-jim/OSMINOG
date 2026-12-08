@@ -1,10 +1,12 @@
 #import <Cocoa/Cocoa.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <ImageIO/ImageIO.h>
 #include <node_api.h>
 #include <cstring>
 #include <cstdlib>
 #include <cmath>
 #include <cctype>
+#include <algorithm>
 #include "mouse-native/pane-corner-gradient-napi.h"
 void installMouseInputLanguage(napi_env env,napi_value exports);
 static void clearPaneTrim();
@@ -12,6 +14,11 @@ static void clearPaneTrim();
 static __weak NSWindow* mouseWindow=nil;
 static NSMutableArray* observers;
 static BOOL hasSaved=NO,menuHeld=NO;
+static NSColorSampler* mouseActiveColorSampler=nil;
+static BOOL mouseColorSamplerActive=NO;
+static uint64_t mouseColorSamplerRequestSerial=0,mouseColorSamplerCompletedSerial=0;
+static const char* mouseColorSamplerDisposition="none";
+static double mouseColorSamplerCompletedAt=0;
 static NSApplicationPresentationOptions savedOptions,hoverOptions;
 static NSHashTable<NSView*>* hiddenTitleViews;
 static NSHashTable<NSWindow*>* hiddenTitleWindows;
@@ -132,7 +139,7 @@ static void boolean(napi_env e,napi_value o,const char* k,bool x){napi_value v;n
 static void number(napi_env e,napi_value o,const char* k,double x){napi_value v;napi_create_double(e,x,&v);napi_set_named_property(e,o,k,v);}
 static napi_value state(napi_env e,napi_callback_info info){
  suppressTitleChrome();napi_value o;napi_create_object(e,&o);NSWindow* w=mouseWindow;auto p=NSApp.currentSystemPresentationOptions;
- boolean(e,o,"attached",w!=nil);boolean(e,o,"fullscreen",fullscreen());boolean(e,o,"appActive",NSApp.active);boolean(e,o,"keyWindow",w.keyWindow);boolean(e,o,"held",menuHeld);boolean(e,o,"titled",(w.styleMask&NSWindowStyleMaskTitled)!=0);number(e,o,"styleMask",w.styleMask);
+ boolean(e,o,"colorSamplerActive",mouseColorSamplerActive);boolean(e,o,"attached",w!=nil);boolean(e,o,"fullscreen",fullscreen());boolean(e,o,"appActive",NSApp.active);boolean(e,o,"keyWindow",w.keyWindow);boolean(e,o,"held",menuHeld);boolean(e,o,"titled",(w.styleMask&NSWindowStyleMaskTitled)!=0);number(e,o,"styleMask",w.styleMask);
  boolean(e,o,"menuVisible",NSMenu.menuBarVisible);boolean(e,o,"menuHidden",(p&NSApplicationPresentationHideMenuBar)!=0);boolean(e,o,"appleMenuDisabled",(p&NSApplicationPresentationDisableAppleMenu)!=0);
  boolean(e,o,"systemDark",[[NSUserDefaults.standardUserDefaults stringForKey:@"AppleInterfaceStyle"] isEqualToString:@"Dark"]);
  number(e,o,"presentation",NSApp.presentationOptions);number(e,o,"systemPresentation",p);number(e,o,"activationPolicy",NSApp.activationPolicy);
@@ -184,6 +191,17 @@ static bool nativeInputProbeAllowed(){
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-647-welcome-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-656-flash-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-658-flash-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-read"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-documents-smoke"]||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-connections-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-connections-read"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-read"])||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-631-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-633-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-634-smoke"]||
@@ -208,7 +226,14 @@ static bool nativeInputProbeAllowed(){
 }
 static bool nativePresentationProbeAllowed(){
  const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
- return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"];
+ return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
+  ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-read"]||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-read"]));
 }
 static void presentationViews(napi_env e,NSView* view,napi_value list,uint32_t& count,int depth,int parent){
  if(!view||depth>6||count>=64)return;
@@ -222,6 +247,153 @@ static void presentationViews(napi_env e,NSView* view,napi_value list,uint32_t& 
  number(e,item,"layerZPosition",layer?layer.zPosition:0);number(e,item,"layerSiblingIndex",layerIndex==NSNotFound?-1:(double)layerIndex);
  napi_set_element(e,list,index,item);for(NSView* child in view.subviews)presentationViews(e,child,list,count,depth+1,(int)index);
 }
+static void materialViews(napi_env e,NSView* view,napi_value list,uint32_t& count,unsigned& visited,unsigned depth,bool& truncated){
+ if(!view)return;if(depth>16||visited>=1024){truncated=true;return;}visited++;
+ if([view isKindOfClass:NSVisualEffectView.class]){
+  NSVisualEffectView* effect=(NSVisualEffectView*)view;napi_value item;napi_create_object(e,&item);
+  boolean(e,item,"underWindow",effect.material==NSVisualEffectMaterialUnderWindowBackground);
+  boolean(e,item,"behindWindow",effect.blendingMode==NSVisualEffectBlendingModeBehindWindow);
+  boolean(e,item,"followsWindow",effect.state==NSVisualEffectStateFollowsWindowActiveState);
+  boolean(e,item,"inMouseWindow",effect.window==mouseWindow);boolean(e,item,"hidden",effect.hiddenOrHasHiddenAncestor);
+  number(e,item,"material",effect.material);number(e,item,"alpha",effect.alphaValue);
+  number(e,item,"width",NSWidth(effect.bounds));number(e,item,"height",NSHeight(effect.bounds));
+  napi_set_element(e,list,count++,item);
+ }
+ for(NSView* child in view.subviews)materialViews(e,child,list,count,visited,depth+1,truncated);
+}
+// Inspect only this application's attached window. No pixels, titles from
+// other windows, permission request or UI mutation is involved.
+static napi_value testMaterial(napi_env e,napi_callback_info info){
+ if(!nativeInputProbeAllowed()||!NSThread.isMainThread||
+    !(([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"])||([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"]))){napi_throw_error(e,nullptr,"Material probe is installed Mac59 CI-only on the main thread");return nullptr;}
+ napi_value result,views;napi_create_object(e,&result);napi_create_array(e,&views);uint32_t count=0;unsigned visited=0;bool truncated=false;
+ boolean(e,result,"attached",mouseWindow!=nil);boolean(e,result,"reducedTransparency",NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());
+ number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);number(e,result,"windowNumber",mouseWindow.windowNumber);
+ materialViews(e,mouseWindow.contentView,views,count,visited,0,truncated);napi_set_named_property(e,result,"views",views);boolean(e,result,"truncated",truncated);
+ return result;
+}
+// Inspect only the two window IDs already observed by the own-window pointer
+// probe. No other windows, titles or content are enumerated or captured here.
+static napi_value presentationWindowMetadata(napi_env e,NSInteger windowNumber){
+ napi_value result;napi_create_object(e,&result);number(e,result,"requestedWindowNumber",windowNumber);boolean(e,result,"querySucceeded",false);boolean(e,result,"found",false);
+ if(windowNumber<=0||static_cast<unsigned long long>(windowNumber)>UINT32_MAX)return result;
+ @try{
+  NSArray* rows=CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionIncludingWindow,static_cast<CGWindowID>(windowNumber)));
+  boolean(e,result,"querySucceeded",rows!=nil);number(e,result,"resultCount",rows.count);
+  if(rows.count!=1)return result;
+  NSDictionary* row=rows.firstObject;
+  if(![row isKindOfClass:NSDictionary.class]||[row[(__bridge NSString*)kCGWindowNumber] integerValue]!=windowNumber)return result;
+  boolean(e,result,"found",true);number(e,result,"windowNumber",windowNumber);
+  for(NSString* key in @[@"ownerPID",@"layer",@"alpha"]){
+   NSString* source=[@{@"ownerPID":(__bridge NSString*)kCGWindowOwnerPID,@"layer":(__bridge NSString*)kCGWindowLayer,@"alpha":(__bridge NSString*)kCGWindowAlpha} objectForKey:key];
+   NSNumber* value=row[source];if([value isKindOfClass:NSNumber.class])number(e,result,key.UTF8String,value.doubleValue);
+  }
+  NSNumber* pid=row[(__bridge NSString*)kCGWindowOwnerPID];if([pid isKindOfClass:NSNumber.class])boolean(e,result,"ownedByCurrentProcess",pid.intValue==NSProcessInfo.processInfo.processIdentifier);
+  NSNumber* onScreen=row[(__bridge NSString*)kCGWindowIsOnscreen];if([onScreen isKindOfClass:NSNumber.class])boolean(e,result,"onScreen",onScreen.boolValue);
+  NSString* owner=row[(__bridge NSString*)kCGWindowOwnerName];
+  if([owner isKindOfClass:NSString.class]){napi_value value;napi_create_string_utf8(e,[owner substringToIndex:MIN(owner.length,(NSUInteger)128)].UTF8String?:"",NAPI_AUTO_LENGTH,&value);napi_set_named_property(e,result,"ownerName",value);}
+  NSDictionary* bounds=row[(__bridge NSString*)kCGWindowBounds];CGRect frame;
+  if([bounds isKindOfClass:NSDictionary.class]&&CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)bounds,&frame)){
+   napi_value value;napi_create_object(e,&value);number(e,value,"x",frame.origin.x);number(e,value,"y",frame.origin.y);number(e,value,"width",frame.size.width);number(e,value,"height",frame.size.height);napi_set_named_property(e,result,"bounds",value);
+  }
+ }@catch(NSException* error){boolean(e,result,"queryFailed",true);}
+ return result;
+}
+static bool colorSamplerPresentationProbeAllowed(){
+ const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
+ return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
+  [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"];
+}
+static NSString* colorSamplerProcessExecutable(pid_t pid){
+ if(pid<=0)return nil;
+ NSRunningApplication* application=[NSRunningApplication runningApplicationWithProcessIdentifier:pid];
+ if(!application||application.processIdentifier!=pid||application.terminated||!application.executableURL.isFileURL)return nil;
+ return application.executableURL.path.stringByResolvingSymlinksInPath;
+}
+// Installed notebook CI only. Observe one requested point inside our own
+// content without moving the pointer. Only windows whose public executable
+// identity matches the installed AppKit helper are retained from the on-screen
+// list. Visibility is not an acknowledgement of input delivery.
+static napi_value testColorSamplerPresentation(napi_env e,napi_callback_info info){
+ if(!colorSamplerPresentationProbeAllowed()||!NSThread.isMainThread||!mouseWindow||!mouseWindow.contentView){napi_throw_error(e,nullptr,"Color sampler presentation probe is owned notebook CI-only on the main thread");return nullptr;}
+ size_t n=3;napi_value args[3];double x=0,y=0;
+ if(napi_get_cb_info(e,info,&n,args,nullptr,nullptr)!=napi_ok||n!=2||napi_get_value_double(e,args[0],&x)!=napi_ok||napi_get_value_double(e,args[1],&y)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)){napi_throw_error(e,nullptr,"Invalid color sampler presentation point");return nullptr;}
+ NSWindow* w=mouseWindow;
+ const CGFloat primaryTop=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
+ const NSRect contentScreen=[w convertRectToScreen:[w.contentView convertRect:w.contentView.bounds toView:nil]];
+ const CGRect ownBounds=CGRectMake(NSMinX(contentScreen),primaryTop-NSMaxY(contentScreen),NSWidth(contentScreen),NSHeight(contentScreen));
+ if(!CGRectContainsPoint(ownBounds,CGPointMake(x,y))){napi_throw_error(e,nullptr,"Color sampler presentation point is outside the owned content");return nullptr;}
+ napi_value result,point,bounds,pointer;napi_create_object(e,&result);napi_create_object(e,&point);napi_create_object(e,&bounds);napi_create_object(e,&pointer);
+ number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);number(e,result,"windowNumber",w.windowNumber);number(e,result,"at",NSDate.date.timeIntervalSince1970*1000);
+ boolean(e,result,"active",mouseColorSamplerActive);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());
+ napi_value completion;napi_create_object(e,&completion);number(e,completion,"requestSerial",mouseColorSamplerRequestSerial);number(e,completion,"completedSerial",mouseColorSamplerCompletedSerial);
+ napi_value disposition;napi_create_string_utf8(e,mouseColorSamplerDisposition,NAPI_AUTO_LENGTH,&disposition);napi_set_named_property(e,completion,"disposition",disposition);
+ number(e,completion,"at",mouseColorSamplerCompletedAt);napi_set_named_property(e,result,"completion",completion);
+ number(e,point,"x",x);number(e,point,"y",y);napi_set_named_property(e,result,"point",point);
+ number(e,bounds,"x",ownBounds.origin.x);number(e,bounds,"y",ownBounds.origin.y);number(e,bounds,"width",ownBounds.size.width);number(e,bounds,"height",ownBounds.size.height);napi_set_named_property(e,result,"ownBounds",bounds);
+ const NSPoint current=NSEvent.mouseLocation;number(e,pointer,"x",current.x);number(e,pointer,"y",primaryTop-current.y);napi_set_named_property(e,result,"pointer",pointer);
+ const NSInteger targetWindowNumber=[NSWindow windowNumberAtPoint:NSMakePoint(x,primaryTop-y) belowWindowWithWindowNumber:0];
+ napi_value target=presentationWindowMetadata(e,targetWindowNumber);
+ // Bind the process returned for this exact WindowServer window to its real
+ // executable. A process name, a requested-active flag or an unrelated Apple
+ // helper cannot substitute for this path readback.
+ int32_t ownerPID=0;napi_value owner;napi_get_named_property(e,target,"ownerPID",&owner);napi_get_value_int32(e,owner,&ownerPID);
+ // Retain the baseline's own target only. A different hit target may be an
+ // unrelated application, whose identity is not part of this fixture.
+ if(ownerPID!=NSProcessInfo.processInfo.processIdentifier){napi_create_object(e,&target);number(e,target,"requestedWindowNumber",targetWindowNumber);boolean(e,target,"found",false);boolean(e,target,"unrelatedOwner",true);}
+ NSString* actual=ownerPID==NSProcessInfo.processInfo.processIdentifier?colorSamplerProcessExecutable(ownerPID):nil;
+ napi_value actualPath;napi_create_string_utf8(e,actual.UTF8String?:"",NAPI_AUTO_LENGTH,&actualPath);napi_set_named_property(e,target,"ownerExecutablePath",actualPath);
+ boolean(e,target,"ownerExecutableQuerySucceeded",actual.length>0);
+ napi_set_named_property(e,result,"target",target);
+ // Read the installed AppKit resource through NSBundle; never construct an
+ // expected executable from a process name or assume a framework version.
+ // A changed/missing resource produces false/empty diagnostics and fails the
+ // caller's gate. This does not connect to, start, stop or message any service.
+ NSBundle* appKit=[NSBundle bundleForClass:NSColorSampler.class];
+ NSString* appKitPath=appKit.bundleURL.path.stringByResolvingSymlinksInPath;
+ NSString* appKitExecutable=appKit.executableURL.path.stringByResolvingSymlinksInPath;
+ NSString* resource=appKitExecutable.length?[[appKitExecutable stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"XPCServices/ColorSampler.xpc"]:nil;
+ NSBundle* helper=resource?[NSBundle bundleWithPath:resource]:nil;
+ NSString* helperPath=helper.bundleURL.path.stringByResolvingSymlinksInPath;
+ NSString* expected=helper.executableURL.path.stringByResolvingSymlinksInPath;
+ const BOOL insideAppKit=appKitPath.length&&helperPath.length&&[helperPath hasPrefix:[appKitPath stringByAppendingString:@"/"]];
+ const BOOL insideHelper=helperPath.length&&expected.length&&[expected hasPrefix:[helperPath stringByAppendingString:@"/"]];
+ const BOOL exists=insideAppKit&&insideHelper&&[NSFileManager.defaultManager isExecutableFileAtPath:expected];
+ NSDictionary* strings=@{@"appKitBundlePath":appKitPath?:@"",@"appKitBundleIdentifier":appKit.bundleIdentifier?:@"",@"appKitExecutablePath":appKitExecutable?:@"",@"expectedBundlePath":helperPath?:@"",@"expectedBundleIdentifier":helper.bundleIdentifier?:@"",@"expectedExecutablePath":expected?:@""};
+ for(NSString* key in strings){napi_value value;napi_create_string_utf8(e,[strings[key] UTF8String]?:"",NAPI_AUTO_LENGTH,&value);napi_set_named_property(e,result,key.UTF8String,value);}
+ boolean(e,result,"expectedExecutableExists",exists);boolean(e,result,"expectedResourceWithinAppKit",insideAppKit&&insideHelper);
+ napi_value helpers;napi_create_array(e,&helpers);uint32_t count=0;boolean(e,result,"helpersQuerySucceeded",false);boolean(e,result,"helpersTruncated",false);
+ if(exists){
+  @try{
+   // windowNumberAtPoint deliberately skips transparent/ignoresMouseEvents
+   // windows. A sampler can use such a window, so its presentation must be
+   // observed independently of hit testing. Never persist other owners,
+   // window titles or pixel content from this metadata-only list.
+   NSArray* rows=CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly|kCGWindowListExcludeDesktopElements,kCGNullWindowID));
+   boolean(e,result,"helpersQuerySucceeded",rows!=nil);boolean(e,result,"helpersTruncated",rows.count>512);
+   if(rows.count<=512)for(NSDictionary* row in rows){
+    if(![row isKindOfClass:NSDictionary.class])continue;
+    NSNumber* pid=row[(__bridge NSString*)kCGWindowOwnerPID];
+    if(![pid isKindOfClass:NSNumber.class]||pid.intValue<=0||pid.intValue==NSProcessInfo.processInfo.processIdentifier)continue;
+    NSString* executablePath=colorSamplerProcessExecutable(pid.intValue);
+    if(!executablePath.length||![executablePath isEqualToString:expected])continue;
+    NSNumber* window=row[(__bridge NSString*)kCGWindowNumber],*alpha=row[(__bridge NSString*)kCGWindowAlpha],*layer=row[(__bridge NSString*)kCGWindowLayer],*onScreen=row[(__bridge NSString*)kCGWindowIsOnscreen];
+    NSDictionary* frameRow=row[(__bridge NSString*)kCGWindowBounds];CGRect frame;
+    if(![window isKindOfClass:NSNumber.class]||window.longLongValue<=0||window.unsignedLongLongValue>UINT32_MAX||![alpha isKindOfClass:NSNumber.class]||![layer isKindOfClass:NSNumber.class]||![onScreen isKindOfClass:NSNumber.class]||!onScreen.boolValue||alpha.doubleValue<=0||![frameRow isKindOfClass:NSDictionary.class]||!CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)frameRow,&frame))continue;
+    if(!std::isfinite(frame.origin.x)||!std::isfinite(frame.origin.y)||!std::isfinite(frame.size.width)||!std::isfinite(frame.size.height)||frame.size.width<=0||frame.size.height<=0)continue;
+    if(count>=16){boolean(e,result,"helpersTruncated",true);break;}
+    napi_value item,frameValue,pathValue;napi_create_object(e,&item);napi_create_object(e,&frameValue);
+    number(e,item,"windowNumber",window.doubleValue);number(e,item,"ownerPID",pid.doubleValue);number(e,item,"alpha",alpha.doubleValue);number(e,item,"layer",layer.doubleValue);
+    boolean(e,item,"onScreen",true);boolean(e,item,"ownerExecutableQuerySucceeded",true);
+    napi_create_string_utf8(e,executablePath.UTF8String,NAPI_AUTO_LENGTH,&pathValue);napi_set_named_property(e,item,"ownerExecutablePath",pathValue);
+    number(e,frameValue,"x",frame.origin.x);number(e,frameValue,"y",frame.origin.y);number(e,frameValue,"width",frame.size.width);number(e,frameValue,"height",frame.size.height);napi_set_named_property(e,item,"bounds",frameValue);
+    napi_set_element(e,helpers,count++,item);
+   }
+  }@catch(NSException* error){boolean(e,result,"helpersQuerySucceeded",false);}
+ }
+ napi_set_named_property(e,result,"helpers",helpers);
+ return result;
+}
 // CI account-fixture observation only. Unlike state(), this never alters title
 // chrome, view geometry, focus, layers, scheduling or window presentation.
 static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
@@ -229,6 +401,7 @@ static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
  napi_value result,views;napi_create_object(e,&result);napi_create_array(e,&views);NSWindow* w=mouseWindow;uint32_t count=0;
  boolean(e,result,"attached",w!=nil);boolean(e,result,"appActive",NSApp.active);boolean(e,result,"visible",w.visible);boolean(e,result,"keyWindow",w.keyWindow);boolean(e,result,"mainWindow",w.mainWindow);boolean(e,result,"miniaturized",w.miniaturized);boolean(e,result,"onActiveSpace",w.onActiveSpace);
  number(e,result,"occlusionState",w.occlusionState);boolean(e,result,"occlusionVisible",(w.occlusionState&NSWindowOcclusionStateVisible)!=0);number(e,result,"alpha",w.alphaValue);number(e,result,"windowLevel",w.level);
+ number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);boolean(e,result,"opaque",w.opaque);boolean(e,result,"ignoresMouseEvents",w.ignoresMouseEvents);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());number(e,result,"parentWindowNumber",w.parentWindow?w.parentWindow.windowNumber:0);
  number(e,result,"titleUpdateNotifications",titleUpdateNotifications);number(e,result,"titleDispatchRuns",titleDispatchRuns);
  napi_value mouseEvents;napi_create_array(e,&mouseEvents);uint32_t eventIndex=0;
  for(NSDictionary* row in accountMouseEvents){
@@ -272,7 +445,10 @@ static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
  const CGFloat primaryTop=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
  number(e,pointer,"screenX",screenPoint.x);number(e,pointer,"screenY",primaryTop-screenPoint.y);
  number(e,pointer,"windowNumber",w?w.windowNumber:0);
- number(e,pointer,"frontWindowNumber",[NSWindow windowNumberAtPoint:screenPoint belowWindowWithWindowNumber:0]);
+ const NSInteger targetWindowNumber=[NSWindow windowNumberAtPoint:screenPoint belowWindowWithWindowNumber:0];
+ number(e,pointer,"frontWindowNumber",targetWindowNumber);
+ napi_set_named_property(e,pointer,"windowServerOwn",presentationWindowMetadata(e,w?w.windowNumber:0));
+ napi_set_named_property(e,pointer,"windowServerTarget",presentationWindowMetadata(e,targetWindowNumber));
  number(e,pointer,"pressedMouseButtons",NSEvent.pressedMouseButtons);
  @try{
   NSView* root=w.contentView;
@@ -370,7 +546,11 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  else if(!std::strcmp(key,"LEFT"))code=123;else if(!std::strcmp(key,"RIGHT"))code=124;
  else if(!std::strcmp(key,"DOWN"))code=125;else if(!std::strcmp(key,"UP"))code=126;
  else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;
- else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}else valid=false;
+ else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"PASTE")){code=9;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"COPY")){code=8;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"SAVE")){code=1;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"FIND")){code=3;modifiers=kCGEventFlagMaskCommand;}else valid=false;
  if(!valid){napi_throw_error(e,nullptr,"Unsupported native menu key");return nullptr;}
  // Create the complete pair before posting: a failed allocation must never
  // leave a modifier-bearing key down without its matching release.
@@ -378,6 +558,28 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  if(!events[0]||!events[1]){for(CGEventRef event:events)if(event)CFRelease(event);napi_throw_error(e,nullptr,"Native key event unavailable");return nullptr;}
  for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
+}
+static bool nativeTypingProbeAllowed(){
+ const char* typing=std::getenv([NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] isEqualToString:@"6.0.64"]?"MOUSE_664_NATIVE_TYPING":"MOUSE_663_NATIVE_TYPING");
+ return nativeInputProbeAllowed()&&typing&&std::strcmp(typing,"1")==0&&
+  [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]&&
+  NSThread.isMainThread&&NSApp.isActive&&mouseWindow&&mouseWindow.isKeyWindow&&NSApp.keyWindow==mouseWindow;
+}
+static napi_value testCharacter(napi_env e,napi_callback_info info){
+ if(!nativeTypingProbeAllowed()){napi_throw_error(e,nullptr,"Character probe is Mac63 notebook CI-only in its focused window");return nullptr;}
+ size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char text[3];
+ if(n!=1||napi_get_value_string_utf8(e,args[0],text,sizeof(text),&size)!=napi_ok||size!=1||!(text[0]==' '||(text[0]>='a'&&text[0]<='z'))){napi_throw_error(e,nullptr,"Character probe requires one lowercase fixture letter or space");return nullptr;}
+ if(!CGPreflightPostEventAccess()){napi_throw_error(e,nullptr,"Character event access was not previously granted");return nullptr;}
+ static const CGKeyCode letters[26]={0,11,8,2,14,3,5,4,34,38,40,37,46,45,31,35,12,15,1,17,32,9,13,7,16,6};
+ const CGKeyCode code=text[0]==' '?49:letters[text[0]-'a'];const UniChar character=static_cast<UniChar>(text[0]);
+ CGEventRef events[2]={CGEventCreateKeyboardEvent(nullptr,code,true),CGEventCreateKeyboardEvent(nullptr,code,false)};
+ if(!events[0]||!events[1]){for(CGEventRef event:events)if(event)CFRelease(event);napi_throw_error(e,nullptr,"Native character pair unavailable");return nullptr;}
+ // A real Quartz key pair, never paste or a DOM InputEvent. Apple documents
+ // that frameworks may translate the keycode themselves, so the fixture must
+ // independently observe the actual trusted character and field readback.
+ // https://developer.apple.com/documentation/coregraphics/cgevent/keyboardsetunicodestring(stringlength:unicodestring:)?language=objc
+ for(CGEventRef event:events){CGEventSetFlags(event,0);CGEventKeyboardSetUnicodeString(event,1,&character);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}
+ napi_value value;napi_get_boolean(e,true,&value);return value;
 }
 // A noninteractive native chrome overlay paints only the tiny corner cut-outs.
 // It sits above Chromium's compositor, not in the website DOM, and never changes
@@ -466,8 +668,57 @@ static napi_value testMouse(napi_env e,napi_callback_info info){
  if(n!=3||napi_get_value_double(e,a[0],&x)!=napi_ok||napi_get_value_double(e,a[1],&y)!=napi_ok||napi_get_value_int32(e,a[2],&kind)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)||kind<0||kind>2){napi_throw_error(e,nullptr,"Invalid mouse probe");return nullptr;}
  CGPoint p=CGPointMake(x,y);CGEventType type=kind==0?kCGEventLeftMouseDown:kind==1?kCGEventLeftMouseDragged:kCGEventLeftMouseUp;CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}napi_value value;napi_get_boolean(e,true,&value);return value;
 }
+// Byte-only image decoding for explicitly opened local documents/thumbnails.
+// Header dimensions are bounded before ImageIO allocates decoded pixels. No
+// paths, temporary files, IPC or renderer capability are exposed by this API.
+static napi_value decodeImage(napi_env e,napi_callback_info info){
+ size_t count=2,length=0;napi_value args[2];void* bytes=nullptr;bool buffer=false;
+ if(napi_get_cb_info(e,info,&count,args,nullptr,nullptr)!=napi_ok||count<1||napi_is_buffer(e,args[0],&buffer)!=napi_ok||!buffer||napi_get_buffer_info(e,args[0],&bytes,&length)!=napi_ok||length==0||length>32*1024*1024){napi_throw_error(e,nullptr,"A bounded image Buffer is required");return nullptr;}
+ double maxWidth=16384,maxHeight=16384;
+ if(count==2){
+  napi_valuetype type;if(napi_typeof(e,args[1],&type)!=napi_ok||type!=napi_object){napi_throw_error(e,nullptr,"Invalid image bounds");return nullptr;}
+  for(const char* key : {"maxWidth","maxHeight"}){
+   bool present=false;napi_value value;double limit;
+   if(napi_has_named_property(e,args[1],key,&present)!=napi_ok){napi_throw_error(e,nullptr,"Invalid image bounds");return nullptr;}
+   if(present){if(napi_get_named_property(e,args[1],key,&value)!=napi_ok||napi_get_value_double(e,value,&limit)!=napi_ok||!std::isfinite(limit)||limit<1||limit>16384||std::floor(limit)!=limit){napi_throw_error(e,nullptr,"Image bounds must be integer pixels from 1 to 16384");return nullptr;}if(std::strcmp(key,"maxWidth")==0)maxWidth=limit;else maxHeight=limit;}
+  }
+ }
+ CFDataRef data=nullptr;CGImageSourceRef source=nullptr;CFDictionaryRef properties=nullptr;CGImageRef image=nullptr;CFMutableDataRef encoded=nullptr;CGImageDestinationRef destination=nullptr;
+ napi_value result=nullptr;const char* failure=nullptr;
+ @try{
+  do{
+   data=CFDataCreate(kCFAllocatorDefault,(const UInt8*)bytes,(CFIndex)length);if(!data){failure="Cannot allocate image input";break;}
+   source=CGImageSourceCreateWithData(data,(__bridge CFDictionaryRef)@{(__bridge NSString*)kCGImageSourceShouldCache:@NO});
+   if(!source||CGImageSourceGetCount(source)<1){failure="Unsupported or damaged image";break;}
+   properties=CGImageSourceCopyPropertiesAtIndex(source,0,(__bridge CFDictionaryRef)@{(__bridge NSString*)kCGImageSourceShouldCache:@NO});
+   if(!properties){failure="Image dimensions are unavailable";break;}
+   NSDictionary* header=(__bridge NSDictionary*)properties;id widthValue=header[(__bridge NSString*)kCGImagePropertyPixelWidth],heightValue=header[(__bridge NSString*)kCGImagePropertyPixelHeight],orientationValue=header[(__bridge NSString*)kCGImagePropertyOrientation];
+   if(![widthValue isKindOfClass:NSNumber.class]||![heightValue isKindOfClass:NSNumber.class]||(orientationValue&&![orientationValue isKindOfClass:NSNumber.class])){failure="Invalid image dimensions";break;}
+   const double sourceWidth=[widthValue doubleValue],sourceHeight=[heightValue doubleValue],orientation=orientationValue?[orientationValue doubleValue]:1;
+   if(!std::isfinite(sourceWidth)||!std::isfinite(sourceHeight)||sourceWidth<1||sourceHeight<1||sourceWidth>16384||sourceHeight>16384||std::floor(sourceWidth)!=sourceWidth||std::floor(sourceHeight)!=sourceHeight||sourceWidth*sourceHeight>40000000||!std::isfinite(orientation)||orientation<1||orientation>8||std::floor(orientation)!=orientation){failure="Image exceeds 40 million pixels or 16384 pixels per side";break;}
+   const bool rotated=orientation>=5;const double displayWidth=rotated?sourceHeight:sourceWidth,displayHeight=rotated?sourceWidth:sourceHeight;
+   const double scale=std::min({1.0,maxWidth/displayWidth,maxHeight/displayHeight});const size_t edge=(size_t)std::max(1.0,std::floor(std::max(displayWidth,displayHeight)*scale));
+   NSDictionary* options=@{(__bridge NSString*)kCGImageSourceCreateThumbnailFromImageAlways:@YES,(__bridge NSString*)kCGImageSourceCreateThumbnailWithTransform:@YES,(__bridge NSString*)kCGImageSourceThumbnailMaxPixelSize:@(edge),(__bridge NSString*)kCGImageSourceShouldCacheImmediately:@YES};
+   image=CGImageSourceCreateThumbnailAtIndex(source,0,(__bridge CFDictionaryRef)options);if(!image){failure="ImageIO cannot decode this image";break;}
+   const size_t width=CGImageGetWidth(image),height=CGImageGetHeight(image);
+   if(!width||!height||width>maxWidth||height>maxHeight||width>displayWidth||height>displayHeight||width*height>40000000){failure="Decoded image bounds differ";break;}
+   encoded=CFDataCreateMutable(kCFAllocatorDefault,0);if(!encoded){failure="Cannot allocate image output";break;}
+   destination=CGImageDestinationCreateWithData(encoded,CFSTR("public.png"),1,nullptr);if(!destination){failure="PNG encoder is unavailable";break;}
+   CGImageDestinationAddImage(destination,image,(__bridge CFDictionaryRef)@{(__bridge NSString*)kCGImagePropertyOrientation:@1});
+   if(!CGImageDestinationFinalize(destination)||CFDataGetLength(encoded)<1||CFDataGetLength(encoded)>32*1024*1024){failure="Decoded PNG exceeds 32 MiB";break;}
+   napi_value png;if(napi_create_buffer_copy(e,(size_t)CFDataGetLength(encoded),CFDataGetBytePtr(encoded),nullptr,&png)!=napi_ok||napi_create_object(e,&result)!=napi_ok){failure="Cannot copy decoded image";break;}
+   napi_set_named_property(e,result,"png",png);number(e,result,"width",width);number(e,result,"height",height);number(e,result,"sourceWidth",sourceWidth);number(e,result,"sourceHeight",sourceHeight);number(e,result,"orientation",orientation);
+  }while(false);
+ }@catch(NSException* exception){(void)exception;failure="Image decoder failed";}
+ if(destination)CFRelease(destination);if(encoded)CFRelease(encoded);if(image)CGImageRelease(image);if(properties)CFRelease(properties);if(source)CFRelease(source);if(data)CFRelease(data);
+ if(failure){napi_throw_error(e,nullptr,failure);return nullptr;}return result;
+}
+#include "mouse-native/color-sampler-napi.h"
 static napi_value init(napi_env e,napi_value exports){
- napi_property_descriptor d[]={{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
+ napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
+ napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
+ napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testCharacter",0,testCharacter,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)
