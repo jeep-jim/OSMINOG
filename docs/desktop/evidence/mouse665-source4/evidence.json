@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "source": "5b69ea2cf97f09442115d27156c8681addcf3031",
+  "run": 47976891924,
+  "attempt": 1,
+  "conclusion": "failure",
+  "artifact": {
+    "id": 16130023224,
+    "size": 10772538,
+    "sha256": "1e84e251de122d8b02a2e3e6c70d67d92ad877320946cce12c0510bf2816edae",
+    "completeDownloadVerified": true,
+    "zipCRCVerified": true
+  },
+  "jobs": {
+    "publicReadiness": {
+      "id": 147176365810,
+      "conclusion": "success"
+    },
+    "contractsAndRenderer": {
+      "id": 147176365460,
+      "conclusion": "failure"
+    },
+    "installedMac": {
+      "id": 147178096269,
+      "conclusion": "skipped"
+    }
+  },
+  "failedGate": "Chromium blends both bar edges and the selected tab into the actual workspace paint",
+  "failedCase": "chrome-edges-light-rounded-dpr1-explicit-bars",
+  "actual": [
+    255,
+    255,
+    255,
+    255
+  ],
+  "expected": [
+    247,
+    249,
+    254,
+    255
+  ],
+  "roomTabsRendererPassed": true,
+  "roomTabsReports": 15,
+  "nativeAcceptance": false,
+  "publicationAcceptance": false
+}

@@ -1,6 +1,7 @@
 /* 643 shared Mac and Windows presentation. Each component owns its paint;
    changing a bar color preserves OS controls, tab labels and Nora's image. */
-:root:is([data-platform=darwin],[data-platform=win32]){
+:root:is([data-platform=darwin],[data-platform=win32]) .toolbar{
+ /* Resolve against this bar's local palette, including custom header colors. */
  --mouse-active-tab-surface:var(--bg);
  --mouse-active-tab-ink:var(--text);
 }
@@ -20,7 +21,7 @@
  opacity:1;
 }
 :root[data-platform=darwin][data-theme]:not([data-glass-top=true]) .toolbar #tabstrip .tab-item.active .tab-title{font-weight:600}
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom]{--mouse-active-tab-surface:var(--panel)}
+:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar{--mouse-active-tab-surface:var(--panel)}
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-item :is(.tab-title,.tab-close,.tab-mute){color:inherit}
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar #tabstrip .tab-title{background:transparent!important;box-shadow:none}
 :root:is([data-platform=darwin],[data-platform=win32])[data-pane-mode=square] .toolbar #tabstrip .tab-item,
@@ -80,7 +81,7 @@
 :root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){
  background:color-mix(in srgb,var(--panel) 50%,transparent)!important;background-image:none!important;
 }
-:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid]{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 50%,transparent)}
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar{--mouse-active-tab-surface:color-mix(in srgb,var(--panel) 50%,transparent)}
 /* Compose the existing MingCute T and plus without replacing either asset. */
 :root[data-platform=darwin] #statusbar #footer-library>#global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px;min-width:25px;padding:0}
 :root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus{display:inline-flex;align-items:center;width:8px;height:8px;margin-left:-2px;align-self:flex-start;margin-top:3px;pointer-events:none}
