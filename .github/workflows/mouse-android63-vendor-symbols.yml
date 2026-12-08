@@ -1,0 +1,54 @@
+name: Capture exact Source28 SDK module identities
+'on':
+  workflow_dispatch: {}
+  push:
+    branches: [mouse/android63-renderer-probe]
+    paths:
+      - .github/workflows/mouse-android63-vendor-symbols.yml
+      - tools/home63-vendor-symbols.py
+permissions:
+  contents: read
+concurrency:
+  group: mouse63-source28-sdk-module-capture
+  cancel-in-progress: false
+jobs:
+  modules:
+    if: github.repository == 'jeep-jim/OSMINOG'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Enable the existing hosted emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Boot the pinned image and read only the five recorded modules
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          system-image-api-level: 36
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          avd-name: mouse-home60-source
+          force-avd-creation: true
+          emulator-boot-timeout: 240
+          emulator-options: -no-window -no-snapshot -wipe-data -gpu swangle -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: python3 -B tools/home63-vendor-symbols.py --output "$RUNNER_TEMP/source28-vendor-modules"
+      - name: Preserve bounded diagnostic module archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-home63-source28-vendor-modules-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source28-vendor-modules.zip
+          if-no-files-found: warn
+          retention-days: 14
