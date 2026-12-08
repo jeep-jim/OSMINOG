@@ -11,7 +11,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: mouse63-renderer-diagnostic
+  group: mouse63-host-mesa-repair
   cancel-in-progress: false
 jobs:
   renderer:
@@ -23,12 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - renderer: lavapipe-vulkan
-            emulator_gpu: lavapipe
           - renderer: host-mesa
             emulator_gpu: host
-          - renderer: functional-swangle
-            emulator_gpu: swangle
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -111,7 +107,15 @@ jobs:
           import json, os, shutil, subprocess, time
           from pathlib import Path
           output = Path(os.environ['RUNNER_TEMP']) / 'renderer-probe'
-          assert shutil.which('Xvfb') and shutil.which('xdpyinfo'), 'Host Mesa requires the runner Xvfb tools'
+          tools = {name: shutil.which(name) for name in ('Xvfb', 'xdpyinfo', 'glxinfo')}
+          (output / 'xvfb-tools-before.json').write_text(json.dumps(tools, indent=2) + '\n')
+          subprocess.run(['sudo', 'apt-get', 'update', '-qq'], check=True, timeout=90)
+          subprocess.run(['sudo', 'apt-get', 'install', '-y', '--no-install-recommends',
+                          'xvfb', 'x11-utils', 'libgl1-mesa-dri', 'libglx-mesa0',
+                          'libegl-mesa0', 'mesa-utils'], check=True, timeout=90)
+          tools = {name: shutil.which(name) for name in ('Xvfb', 'xdpyinfo', 'glxinfo')}
+          (output / 'xvfb-tools-after.json').write_text(json.dumps(tools, indent=2) + '\n')
+          assert all(tools.values()), 'Host Mesa requires Xvfb, xdpyinfo and glxinfo'
           assert not Path('/tmp/.X99-lock').exists() and not Path('/tmp/.X11-unix/X99').exists(), 'Diagnostic X11 display is already owned'
           with (output / 'xvfb.log').open('w') as log:
               process = subprocess.Popen(['Xvfb', ':99', '-screen', '0', '1280x1024x24', '-nolisten', 'tcp', '-noreset'],
@@ -127,6 +131,11 @@ jobs:
                   time.sleep(.25)
               else:
                   raise AssertionError('Owned Xvfb did not become ready within 10 seconds')
+              mesa_environment = dict(os.environ, DISPLAY=':99', LIBGL_ALWAYS_SOFTWARE='1', GALLIUM_DRIVER='llvmpipe')
+              graphics = subprocess.run(['glxinfo', '-B'], capture_output=True, text=True,
+                                        timeout=15, env=mesa_environment)
+              (output / 'host-mesa-glxinfo.txt').write_text(graphics.stdout + graphics.stderr)
+              assert graphics.returncode == 0 and 'llvmpipe' in graphics.stdout.lower(), 'Host Mesa llvmpipe was not observed'
               fields = Path('/proc/' + str(process.pid) + '/stat').read_text().rsplit(')', 1)[1].split()
               (output / 'xvfb-owner.json').write_text(json.dumps({'pid': process.pid, 'startTicks': int(fields[19])}) + '\n')
               with Path(os.environ['GITHUB_ENV']).open('a') as env:
