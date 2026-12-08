@@ -517,3 +517,12 @@ CLI push первоначально был отклонён auto-review из-з�
 Canonical independent review now APPROVES5cb1348a+dfe347779cac67f798a6d88768a7656de257ca18 as a pair. Follow-up dfe has exactly four scoped files and sole parent5cb. Its actual JS/Python guards require all four original RGBA bytes to equal the underlying pixel at derived factor0. Original15 full PNG and JS controls pass; both previously accepted full-PNG green/alpha endpoint mutants now refuse specifically at that guard. Prior5cb BLOCK remains recorded. Receipt /tmp/mouse65-glass15-endpoint-dfe-review.json (3576 bytes, SHA2560aa14f3f95e0c7add0ffaa21ecdab28e6284208eb1401aea4d02397d496107d8) preserves the independent scope; no native acceptance is inferred.
 
 Both commits are integrated into canonical preparation asac0ceb0b+1906ba3d, after native-menu clock9430108e. Root's integrated Glass Node suite passes14/14; independent Python controls are completing. The new temperature runtimeeb1f0ff27a10e0f846df1447176079bb7f0e24ed is observed committed on92ff20c5 and is under separate read-only review; the temperature native/reader work remains with its original owner. No branch activation or pin has occurred.
+
+
+#### Canonical independent temperature runtime review
+
+Owner_fullscreen_restore independently reviewed immutableeb1f0ff27a10e0f846df1447176079bb7f0e24ed and found no concrete runtime blocker. The five focused tests pass; an independent old92ff20c5/new differential replay of30 legacy combinations preserves normalization, CSS/datasets, pageTone and three surface colors exactly. Theme selection, migration/defaults, selected-theme presets/reset persistence, private/profile routing and legacy sync wirev1 were checked read-only. The five product files are already source-bound and packaged.
+
+Before source activation, the combined native/integration handoff must also add desktop/mouse-665-theme-tones.test.cjs and changed desktop/mouse-settings-ui.test.cjs to OWNED_FILES, and run the new test in the mandatory workflow command; these were absent from exacteb1f. Canonical native_capture_menu is separately reviewing the original owner's new installed producer/reader and will report the full original-file inventory required by source and fresh publisher. No native temperature acceptance is claimed by this runtime review.
+
+Integrated Glass follow-up now also passes root's14 Node and10 Python controls. Canonical Source16 remains unactivated while the new temperature acceptance handoff is finalized.
