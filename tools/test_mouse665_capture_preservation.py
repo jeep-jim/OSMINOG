@@ -1,0 +1,172 @@
+"""Portable refusal tests. These generated ledgers are never native acceptance."""
+from pathlib import Path
+import binascii
+import copy
+import hashlib
+import importlib.util
+import json
+import struct
+import tempfile
+import unittest
+from unittest.mock import patch
+import zlib
+
+
+spec = importlib.util.spec_from_file_location('capture_preservation65', Path(__file__).with_name('mouse665-capture-preservation-evidence.py'))
+reader = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reader)
+ROOT = Path(__file__).resolve().parents[1]
+sha = lambda data: hashlib.sha256(data).hexdigest()
+
+
+def image_bytes(color=(30, 60, 90, 255), changed=None):
+    rows = bytearray()
+    for y in range(64):
+        rows.append(0)
+        for x in range(64):
+            rows.extend((230, 10, 90, 255) if changed == (x, y) else color)
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', binascii.crc32(kind + data) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 64, 64, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
+
+
+def file_row(directory, name, origin, raw=None):
+    raw = raw or image_bytes()
+    (directory / name).write_bytes(raw)
+    image = reader.pixels.decode_png(raw)
+    bgra = bytearray(image['data'])
+    bgra[0::4], bgra[2::4] = image['data'][2::4], image['data'][0::4]
+    return {'name': name, 'source': origin, 'size': len(raw), 'sha256': sha(raw), 'width': 64, 'height': 64, 'pixelsSha256': sha(bgra)}
+
+
+def source(selector):
+    return {'panel': {'selector': selector, 'open': True, 'hidden': False, 'visible': True,
+                      'rect': {'x': 0, 'y': 0, 'width': 48, 'height': 48}},
+            'focus': {'id': 'fixture', 'tag': 'INPUT', 'start': 2, 'end': 5},
+            'workspace': {'desktopId': 'owned', 'tree': {'id': 'p1'}, 'slots': {'p1': 'tab-1'}, 'active': 'p1', 'ids': ['tab-1']},
+            'viewport': {'width': 64, 'height': 64},
+            'witnesses': [{'bounds': {'x': x, 'y': x, 'width': 8, 'height': 8}, 'color': [30, 60, 90]} for x in (2, 14)],
+            'captureOpen': False}
+
+
+def fixture(directory):
+    binding = {'sha': 'a' * 40, 'runId': '1', 'attempt': '1'}
+    notebook = {'pid': 77, 'source': binding, 'execution': binding, 'package': {'sha256': 'b' * 64},
+                'installed': {'executableSha256': 'c' * 64, 'asarSha256': 'd' * 64, 'nativeAddonSha256': 'e' * 64}}
+    proof = {**notebook, 'schema': 'mouse65-capture-preservation-native/v1', 'passed': True, 'actualInstalled': True,
+             'fixtureOnly': True, 'physicalUserDeviceVerified': False, 'platform': 'darwin', 'arch': 'arm64', 'version': '6.0.65', 'rows': []}
+    content = {'x': 100, 'y': 200, 'width': 64, 'height': 64}
+    for scene, theme, selector in reader.SCENES:
+        for trigger in ('button', 'shortcut'):
+            before = source(selector)
+            row = {'scene': scene, 'theme': theme, 'selector': selector, 'trigger': trigger, 'before': before,
+                   'startedAt': 1000, 'completedAt': 1010, 'acquisition': {'before': copy.deepcopy(before), 'after': copy.deepcopy(before), 'startedAt': 1002, 'completedAt': 1003},
+                   'suspended': {'panel': {'open': True, 'hidden': False}, 'workspace': before['workspace']}, 'restored': copy.deepcopy(before),
+                   'nativeBefore': [{'id': 'tab-1', 'webContentsId': 20, 'visible': True, 'viewVisible': True, 'parentVisible': True, 'attached': True}],
+                   'cancel': {'source': 'CGEvent', 'key': 'ESC', 'pid': 77, 'posted': True}, 'closed': {'panel': {'open': False}}}
+            row['nativeAfter'] = copy.deepcopy(row['nativeBefore'])
+            prefix = 'capture65-' + scene + '-' + trigger
+            row['shell'] = file_row(directory, prefix + '-shell.png', 'original production shell acquisition' if trigger == 'button' else 'shell readback after immutable first OS acquisition')
+            row['frozen'] = file_row(directory, prefix + '-frozen.png', 'production capture editor original bitmap')
+            row['input'] = {'source': 'CGEvent', 'type': trigger, 'pid': 77, 'posted': True}
+            if trigger == 'button':
+                row['input'].update({'target': {'rect': {'x': 48, 'y': 48, 'width': 8, 'height': 8}, 'x': 52, 'y': 52, 'direct': True},
+                                     'point': {'x': 152, 'y': 252}, 'content': content, 'zoom': 1, 'pointer': {'postAccess': True, 'warpResult': 0},
+                                     'events': [{'type': 'pointerdown', 'route': 'button', 'button': 0, 'trusted': True, 'x': 52, 'y': 52}]})
+                row['pixels'] = {'opaque': 48 * 48, 'mismatched': 0, 'matched': True}
+            else:
+                row['input'].update({'key': 'CAPTURE', 'requests': {'before': 5, 'after': 6}, 'captures': {'before': 4, 'after': 5}})
+                row['acquisition'].update({'afterShell': copy.deepcopy(before), 'shellStartedAt': 1004, 'shellCompletedAt': 1005,
+                                            'backend': 'desktopCapturer', 'contentBounds': content, 'display': {'bounds': content}, 'zoom': 1})
+                row['screen'] = file_row(directory, prefix + '-screen.png', 'first production globalCapture.acquire(display) frame')
+                row['pixels'] = {'tolerance': 2, 'minimumInk': 16, 'rows': [{**w, 'ink': 64, 'missing': 0, 'eligible': True} for w in before['witnesses']], 'matched': True}
+            proof['rows'].append(row)
+    return proof, notebook
+
+
+class NativeRefusals(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='capture65-reader-')
+        self.directory = Path(self.temp.name)
+        self.proof, self.notebook = fixture(self.directory)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def check(self):
+        (self.directory / 'capture-preservation65.json').write_text(json.dumps(self.proof))
+        return reader.verify_native(self.directory, self.notebook)
+
+    def test_complete_native_matrix_and_actual_pngs(self):
+        self.assertEqual(self.check()['caseCount'], 14)
+
+    def test_refuses_missing_scenes_fake_input_bindings_and_cancel_losses(self):
+        edits = [lambda p: p['rows'].pop(), lambda p: p.update(pid=78), lambda p: p.update(actualInstalled=False),
+                 lambda p: p['rows'][0]['input'].update(posted=False), lambda p: p['rows'][0]['input']['events'][0].update(trusted=False),
+                 lambda p: p['rows'][0]['input']['point'].update(x=153), lambda p: p['rows'][1]['input']['captures'].update(after=6),
+                 lambda p: p['rows'][0]['acquisition']['before']['panel'].update(open=False), lambda p: p['rows'][0]['restored']['focus'].update(start=0),
+                 lambda p: p['rows'][0]['nativeAfter'][0].update(webContentsId=99), lambda p: p['rows'][1]['acquisition'].update(shellStartedAt=1001),
+                 lambda p: p['rows'][1]['acquisition'].update(backend=''), lambda p: p['rows'][0]['closed']['panel'].update(open=True)]
+        baseline = copy.deepcopy(self.proof)
+        for edit in edits:
+            with self.subTest(edit=edits.index(edit)):
+                self.proof = copy.deepcopy(baseline)
+                edit(self.proof)
+                with self.assertRaises((ValueError, AssertionError)):
+                    self.check()
+
+    def test_refuses_local_page_pixels_overwriting_an_open_panel(self):
+        row = self.proof['rows'][0]
+        row['frozen'] = file_row(self.directory, row['frozen']['name'], row['frozen']['source'], image_bytes(changed=(2, 2)))
+        with self.assertRaisesRegex(ValueError, 'pixels'):
+            self.check()
+
+    def test_refuses_native_screenshot_missing_glyph_even_when_editor_matches_it(self):
+        row = self.proof['rows'][1]
+        for kind in ('screen', 'frozen'):
+            row[kind] = file_row(self.directory, row[kind]['name'], row[kind]['source'], image_bytes(changed=(2, 2)))
+        with self.assertRaisesRegex(ValueError, 'pixels'):
+            self.check()
+
+    def test_refuses_tampered_png_and_decoded_identity(self):
+        self.proof['rows'][0]['shell']['pixelsSha256'] = 'f' * 64
+        with self.assertRaisesRegex(ValueError, 'pixels'):
+            self.check()
+
+
+class RendererSchemaRefusals(unittest.TestCase):
+    def test_real_input_matrix_focus_and_outside_dismissal_are_mandatory(self):
+        binding = {'sha': 'a' * 40, 'runId': '1', 'attempt': '1'}
+        value = {'schema': 'mouse65-capture-preservation-renderer/v1', 'passed': True, 'actualInstalled': False, 'chromiumSandbox': True,
+                 'source': binding, 'sourceFiles': {name: sha((ROOT / name).read_bytes()) for name in reader.SOURCES},
+                 'fixtureBoundaries': ['native host transport', 'global shortcut delivery', 'frame acquisition'], 'errors': [],
+                 'composite': {'below': [0, 0, 255, 255], 'above': [128, 0, 127, 255]}, 'reports': []}
+        for platform in ('darwin', 'win32'):
+            for scene, theme, selector in reader.SCENES:
+                if platform == 'win32' and scene == 'room-tabs':
+                    continue
+                for trigger in ('button', 'keyboard-command'):
+                    before = source(selector)
+                    value['reports'].append({'platform': platform, 'scene': scene, 'theme': theme, 'selector': selector, 'trigger': trigger,
+                                             'before': before, 'restored': before, 'acquisition': {'before': before, 'after': before, 'image': {}}, 'frozen': {},
+                                             'suspended': {'panel': {'open': True, 'hidden': False}, 'workspace': before['workspace']},
+                                             'inputs': [{'route': 'button', 'type': 'pointerdown', 'button': 0, 'trusted': True}],
+                                             'keyEvents': [{'trusted': True, 'key': 'a' if platform == 'darwin' else 's', 'control': True, 'alt': platform == 'win32', 'meta': False, 'shift': False}],
+                                             'dismiss': {'panel': {'open': False}}})
+        # Raw PNG and pixel rejection are exercised above; this isolates the
+        # renderer matrix/refusal contract without 52 large bitmap decodes.
+        with tempfile.TemporaryDirectory(prefix='capture65-renderer-schema-') as tmp, patch.object(reader, 'png', return_value={'width': 1440, 'height': 960, 'data': b'fixture-only'}):
+            file = Path(tmp) / 'summary.json'
+            file.write_text(json.dumps(value))
+            self.assertEqual(reader.verify_renderer(Path(tmp), ROOT, binding)['caseCount'], 26)
+            for edit in (lambda p: p['reports'][0]['inputs'][0].update(trusted=False), lambda p: p['reports'][1]['keyEvents'][0].update(control=False),
+                         lambda p: p['reports'][0]['dismiss']['panel'].update(open=True), lambda p: p['composite'].update(above=[0, 0, 255, 255])):
+                changed = copy.deepcopy(value)
+                edit(changed)
+                file.write_text(json.dumps(changed))
+                with self.assertRaises(ValueError):
+                    reader.verify_renderer(Path(tmp), ROOT, binding)
+
+
+if __name__ == '__main__':
+    unittest.main()

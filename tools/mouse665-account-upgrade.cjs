@@ -30,6 +30,14 @@ function registrationState(response){
  return{accountId:state.accountId,phase:state.phase,recoveryPending:state.recoveryPending};
 }
 function registrationExpression(payload){return'MouseNative.account("register",'+JSON.stringify(payload)+').then('+registrationState.toString()+')';}
+function failureFrames(error){
+ // Retain the actual assertion location without copying an exception's values,
+ // private paths or account data into the diagnostic frame list.
+ return String(error?.stack||'').split('\n').slice(1).flatMap(line=>{
+  const match=/([^/\\\s():]+\.c?js):(\d+):(\d+)\)?$/.exec(line);
+  return match?[{file:match[1],line:Number(match[2]),column:Number(match[3])}]:[];
+ }).slice(0,8);
+}
 async function privateJSON(file,value){const handle=await fs.open(file,'w',0o600);try{await handle.writeFile(JSON.stringify(value)+'\n');await handle.sync();}finally{await handle.close();}}
 function isGone(pid){try{process.kill(pid,0);return false;}catch(error){if(error.code==='ESRCH')return true;throw error;}}
 async function main(){
@@ -54,8 +62,24 @@ async function main(){
  const targets=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);return response.json();};
  const debuggerPID=async()=>{const response=await fetch('http://127.0.0.1:'+port+'/json/version',{signal:AbortSignal.timeout(1500)});assert.equal(response.ok,true);const browser=await connect((await response.json()).webSocketDebuggerUrl);try{const list=(await browser.send('SystemInfo.getProcessInfo')).processInfo.filter(row=>row.type==='browser');assert.equal(list.length,1);assert.ok(Number.isSafeInteger(list[0].id)&&list[0].id>0);return list[0].id;}finally{browser.close();}};
  const processFact=async pid=>{const raw=cp.execFileSync('/bin/ps',['-p',String(pid),'-o','pid=','-o','ppid=','-o','comm=','-ww'],{encoding:'utf8',timeout:5000}).trim();const match=/^(\d+)\s+(\d+)\s+(.+)$/.exec(raw);assert.ok(match);assert.equal(Number(match[1]),pid);assert.equal(match[3],input.executable);return{pid,parentPid:Number(match[2]),executable:match[3],raw,observedAt:Date.now()};};
+ const startupDiagnostic=async expectedPid=>{
+  const diagnostic={at:Date.now(),readOnly:true,targets:[]};
+  try{diagnostic.targets=(await targets()).slice(0,100).map(row=>({type:String(row.type||'').slice(0,32),page:/\/mouse\/index\.html$/.test(row.url)?'shell':/\/mouse\/welcome\.html$/.test(row.url)?'welcome':String(row.url||'').startsWith(origin+'/fixture/')?'owned-fixture':'other'}));}catch(error){diagnostic.targetReadError=error.name;}
+  const owned=sessions.find(row=>row.child.pid===expectedPid&&!row.closed);
+  if(owned){
+   try{
+    const fact=await processFact(expectedPid),uid=cp.execFileSync('/bin/ps',['-p',String(expectedPid),'-o','uid='],{encoding:'utf8',timeout:2000}).trim();assert.equal(uid,String(process.getuid()));
+    const name='account-upgrade'+input.version.split('.').at(-1)+'-'+owned.label+'-startup.sample.txt';
+    const sample=cp.execFileSync('/usr/bin/sample',[String(expectedPid),'1','1'],{encoding:'utf8',timeout:5000,maxBuffer:4*1024*1024});
+    assert.equal(owned.closed,false);await processFact(expectedPid);
+    await fs.writeFile(path.join(input.output,name),sample,{flag:'wx',mode:0o600});diagnostic.process={pid:fact.pid,sameOwnedExecutable:true,sameUID:true};diagnostic.sample={name,...await fileFact(path.join(input.output,name))};
+   }catch(error){diagnostic.sampleError=error.name;}
+  }
+  report.startupDiagnostic=diagnostic;await save();
+ };
  const attach=async expectedPid=>{
-  const target=await until(async()=>{const values=await targets();return values.find(row=>/\/mouse\/index\.html$/.test(row.url));},'installed Mouse shell');const shell=await connect(target.webSocketDebuggerUrl);clients.push(shell);
+  let target;try{target=await until(async()=>{const values=await targets();return values.find(row=>/\/mouse\/index\.html$/.test(row.url));},'installed Mouse shell');}catch(error){await startupDiagnostic(expectedPid);throw error;}
+  const shell=await connect(target.webSocketDebuggerUrl);clients.push(shell);
   await checkpoint('attach:shell-ready');
   await until(()=>evaluate(shell,'document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'installed shell ready');
   await checkpoint('attach:preload-identity');
@@ -65,7 +89,7 @@ async function main(){
  const launch=async label=>{
   await checkpoint(label+':launch');
   const logName='account-upgrade'+input.version.split('.').at(-1)+'-'+label+'-app.log',log=sync.createWriteStream(path.join(input.output,logName),{flags:'wx'});
-  const child=cp.spawn(input.executable,['--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
+  const child=cp.spawn(input.executable,['--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1',...(input.mode==='read'?['--mouse-665-signed-upgrade-probe']:[])],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false});
   const row={label,child,log,logName,closed:false};row.exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>{row.closed=true;row.exit={code,signal};resolve(row.exit);});});sessions.push(row);live=await attach(child.pid);row.observation=live;return row;
  };
  const waitExit=async row=>{let timer;const value=await Promise.race([row.exited,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Native installed lifecycle did not exit')),25000);})]).finally(()=>clearTimeout(timer));assert.deepEqual(value,{code:0,signal:null});await until(()=>isGone(row.child.pid),'native direct process exit',5000);return value;};
@@ -92,9 +116,11 @@ async function main(){
   try{
    await evaluate(entry.client,'globalThis.__mouse665Input=[];document.addEventListener("input",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);document.addEventListener("submit",e=>__mouse665Input.push({type:e.type,id:e.target.id,trusted:e.isTrusted}),true);true');
    await click(entry.client,'#owned65-user');await entry.client.send('Input.insertText',{text:username});await click(entry.client,'#owned65-password');await entry.client.send('Input.insertText',{text:password});await click(entry.client,'#owned65-submit');
-   const offer=await until(()=>evaluate(live.shell,'globalThis.__mouse665SaveOffer'),'real page save candidate');assert.equal(offer.origin,origin);assert.equal(offer.username,username);assert.equal(offer.accountLoginRequired,false);
-   const events=await evaluate(entry.client,'globalThis.__mouse665Input');assert.ok(events.some(e=>e.type==='submit'&&e.trusted));for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted));
-   const prompt=await evaluate(live.shell,'(()=>{const d=document.querySelector("#password-save-prompt");return{open:!!d?.open,inputs:d?.querySelectorAll("input").length,managerOpen:document.querySelector("#mouse-password-dialog")?.open===true};})()');assert.equal(prompt.open,true);assert.equal(prompt.inputs,0);assert.equal(prompt.managerOpen,false);
+   const offer=await until(()=>evaluate(live.shell,'globalThis.__mouse665SaveOffer'),'real page save candidate');assert.equal(offer.origin,origin,'Save candidate has the owned origin');assert.equal(offer.username,username,'Save candidate has the submitted username');assert.equal(offer.accountLoginRequired,false,'Signed predecessor can offer password saving');
+   const events=await evaluate(entry.client,'globalThis.__mouse665Input');report.saveFormObservation={stage:'trusted-input',events};await save();assert.ok(events.some(e=>e.type==='submit'&&e.trusted),'Real submitted form has a trusted submit event');for(const id of ['owned65-user','owned65-password'])assert.ok(events.some(e=>e.type==='input'&&e.id===id&&e.trusted),'Real submitted form has trusted input for '+id);
+   // The main-owned candidate event precedes the renderer's asynchronous overlay
+   // acquisition. Observe the real dialog opening before inspecting/clicking it.
+   const prompt=await until(async()=>{const value=await evaluate(live.shell,'(()=>{const d=document.querySelector("#password-save-prompt");return{open:!!d?.open,inputs:d?.querySelectorAll("input").length,managerOpen:document.querySelector("#mouse-password-dialog")?.open===true};})()');return value.open?value:null;},'actual password save dialog');assert.equal(prompt.open,true);assert.equal(prompt.inputs,0,'Save offer does not ask for the vault key');assert.equal(prompt.managerOpen,false,'Save offer does not open the password manager');
    // The existing Save button consumes the main-owned form candidate through
    // real native IPC. Waiting for its dismissal also proves the write finished.
    await click(live.shell,'#password-save-now');await until(()=>evaluate(live.shell,'!document.querySelector("#password-save-prompt").open'),'explicit save acknowledgement');
@@ -152,12 +178,12 @@ async function main(){
   await checkpoint('signed:save-and-native-quit');await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
   if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;await privateJSON(input.state,next);}
   report.controls=controls;report.ok=true;report.completedAt=Date.now();await save();console.log('MOUSE_665_SIGNED_UPGRADE_'+input.mode.toUpperCase()+'_PASS');
- }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800)};report.completedAt=Date.now();await save();throw error;}
+ }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800),frames:failureFrames(error)};report.completedAt=Date.now();await save();throw error;}
  finally{
   for(const client of clients)client.close();
   for(const row of sessions){if(!row.closed){row.child.kill('SIGTERM');await Promise.race([row.exited,sleep(3000)]);if(!row.closed){row.child.kill('SIGKILL');await row.exited;}}if(!row.log.writableEnded)await new Promise(resolve=>row.log.end(resolve));}
   if(live?.pid&&!isGone(live.pid)){try{process.kill(live.pid,'SIGTERM');await until(()=>isGone(live.pid),'owned relaunch cleanup',5000);}catch{try{process.kill(live.pid,'SIGKILL');}catch{}}}
  }
 }
-module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression};
+module.exports={names,slimAccount,slimRooms,sameDocuments,sameLiveDocuments,primaryFact,registrationState,registrationExpression,failureFrames};
 if(require.main===module)main().catch(error=>{console.error(error.name+': '+error.message);process.exitCode=1;});

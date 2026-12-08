@@ -100,15 +100,28 @@ def sample_points(tab, viewport, width, height):
     return points
 
 
-def paint_color(tab, scrim):
+def scrim_gain(scrim):
     if scrim is None:
-        return tab['paintRGBA'][:3]
+        return 1
     need(type(scrim) is dict and scrim.get('position') == 'fixed' and scrim.get('opacity') == 1
          and scrim.get('image') == 'none' and scrim.get('backdrop') == 'none'
          and all(scrim.get(edge) == '0px' for edge in ('top','right','bottom','left'))
          and scrim.get('background') == 'rgba(0, 0, 0, 0.5)' and scrim.get('rgba') == [0,0,0,128],
          'actual dark Settings scrim geometry/color differs')
-    return [color*(1-128/255) for color in tab['paintRGBA'][:3]]
+    return 1-css_color(scrim['background'])[3]/255
+
+
+def paint_color(tab, scrim):
+    return [color*scrim_gain(scrim) for color in css_color(GRADIENT.fullmatch(tab['image'])[1])[:3]]
+
+
+def dither_byte(point):
+    # Independent replay of Skia's fixed GPU RGBA8 ordered-dither A8 LUT.
+    # The offset changes premultiplied RGB before source-over; never alpha.
+    # https://skia.googlesource.com/skia/+/084fa9d8601a7f7895fc64efad3035098107d319/src/gpu/DitherUtils.cpp
+    x, y = point['x'], point['y']
+    m = ((y&1)<<5)|((x&1)<<4)|((y&2)<<2)|((x&2)<<1)|((y&4)>>1)|((x&4)>>2)
+    return math.floor((m+.5)*255/64+.5)/255-.5
 
 
 def verify(case, directory, mode, pid, used=None):
@@ -137,7 +150,7 @@ def verify(case, directory, mode, pid, used=None):
     need(width == images['under']['width'] and height == images['under']['height'], 'capture pair dimensions differ')
     viewport = proof.get('viewport', {})
     need('scrim' in proof, 'actual upper compositor observation missing')
-    color = paint_color(tab, proof['scrim'])
+    color, gain = css_color(GRADIENT.fullmatch(tab['image'])[1]), scrim_gain(proof['scrim'])
     points = sample_points(tab, viewport, width, height)
     need(set(proof.get('samples', {})) == set(points), 'complete fade pixel samples required')
     paint_height = tab['bounds']['height']-tab['borderTop']-tab['borderBottom']
@@ -150,8 +163,9 @@ def verify(case, directory, mode, pid, used=None):
         need(sample.get('actual') == actual and sample.get('under') == under, 'declared samples differ from raw PNG bytes')
         y = (point['y']+.5)/(height/viewport['height'])-tab['bounds']['y']-tab['borderTop']
         factor = max(0, min(1, (end-y)/(end-start)))
-        alpha, below = tab['paintRGBA'][3]/255*factor, under[3]/255
+        alpha, below = color[3]/255*factor, under[3]/255
         out_alpha = alpha+below*(1-alpha)
-        need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(actual[i]*actual[3]/255 - (color[i]*alpha+under[i]*below*(1-alpha))) <= 1 for i in range(3)),
+        source = [max(0, min(alpha*255, value*alpha+dither_byte(point)))*gain for value in color[:3]]
+        need(abs(actual[3]-out_alpha*255) <= 1 and all(abs(actual[i]*actual[3]/255 - (source[i]+under[i]*below*(1-alpha))) <= 1 for i in range(3)),
              'actual midpoint fade pixels differ: ' + key)
     return proof

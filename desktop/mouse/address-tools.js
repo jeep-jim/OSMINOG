@@ -67,9 +67,9 @@
    prop(record.menu,'title',tr('Открытые и недавние страницы','Open and recent pages'));attribute(record.menu,'aria-label',record.menu.title);
    prop(record.copy,'disabled',!webAddress(record.getTab()?.url));if(!record.copy.dataset.copied)prop(record.copy,'title',tr('Скопировать адрес','Copy address'));attribute(record.copy,'aria-label',record.copy.title);
   }
-  doc.addEventListener('pointerdown',event=>{if(owner&&!popup.contains(event.target)&&event.target!==owner.menu&&!owner.menu.contains(event.target))close();},true);
-  doc.addEventListener('focusin',event=>{if(owner&&!popup.contains(event.target)&&!owner.head.contains(event.target))close();});
-  window.addEventListener('resize',()=>{if(isOpen())position();});window.addEventListener('blur',()=>close());
+  doc.addEventListener('pointerdown',event=>{if(root.MouseCapturePriority?.active())return;if(owner&&!popup.contains(event.target)&&event.target!==owner.menu&&!owner.menu.contains(event.target))close();},true);
+  doc.addEventListener('focusin',event=>{if(root.MouseCapturePriority?.active())return;if(owner&&!popup.contains(event.target)&&!owner.head.contains(event.target))close();});
+  window.addEventListener('resize',()=>{if(isOpen())position();});window.addEventListener('blur',()=>{if(!root.MouseCapturePriority?.active())close();});
   return{bind,sync,close,bounds,isOpen};
  };
 })(globalThis);

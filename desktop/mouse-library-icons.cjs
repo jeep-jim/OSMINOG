@@ -31,6 +31,12 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
   const fallback=new URL('/favicon.ico',url).href;
   return cached('site:'+(known||fallback),async()=>{const value=known?await fetchIcon(known).catch(()=> ''):'';return value||(known!==fallback?await fetchIcon(fallback):'');});
  }
+ async function provider(id){
+  // The renderer selects a known provider ID, never a caller-supplied URL.
+  const engine=require('./mouse-search.cjs').ENGINES.find(row=>row.id===id);
+  if(!engine)return '';
+  return cached('provider:'+engine.id,()=>fetchIcon(new URL('/favicon.ico',engine.home).href));
+ }
  async function download(id){
   const row=(library.data.downloads||[]).find(x=>x.id===id);
   if(!row||row.state!=='completed'||!row.path||typeof app.getFileIcon!=='function')return '';
@@ -61,6 +67,6 @@ function createIcons({app,browser,library,nativeImage,platform=process.platform,
    const scale=Math.min(1,480/s.width,320/s.height);return image.resize({width:Math.max(1,Math.round(s.width*scale)),height:Math.max(1,Math.round(s.height*scale))}).toDataURL();
   });
  }
- return{site,download,preview};
+ return{site,provider,download,preview};
 }
 module.exports={createIcons,iconURL};

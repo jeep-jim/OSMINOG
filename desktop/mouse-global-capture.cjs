@@ -12,7 +12,7 @@ class GlobalCapture {
   this.platform=platform;this.isWindows=platform==='win32';this.isMac=platform==='darwin';this.shortcut=this.isMac?SHORTCUT:WINDOWS_SHORTCUT;
   this.nativeCapture=null;if(platform==='darwin'){try{this.nativeCapture=require('./mouse-screen-capture.node')}catch{}}
   this.dir=entryDirectory;this.test=test;this.enabled=true;this.registered=false;this.busy=false;
-  this.editor=null;this.pending=null;this.lastError='';this.captureCount=0;this.requests=0;
+  this.editor=null;this.pending=null;this.lastError='';this.captureCount=0;this.requests=0;this.sessionSerial=0;this.activeSession=0;
   this.editorEntry=pathToFileURL(path.join(this.dir,'mouse/capture-global.html')).href;
  }
  async init() {
@@ -82,10 +82,14 @@ class GlobalCapture {
   if(!frame){this.lastError='';return null;}
   require('./mouse-shell.cjs').pngBuffer(frame.base);this.captureCount++;return frame;
  }
+ captureSession(active,id=this.activeSession){
+  if(active)this.activeSession=id;else if(this.activeSession===id)this.activeSession=0;else return;
+  if(!this.main.isDestroyed())this.main.webContents.send('mouse:capture-session',{id,active});
+ }
  async request(choose=false){
   this.requests++;
   if(this.editor&&!this.editor.isDestroyed()){this.editor.show();this.editor.focus();return;}
-  if(this.busy)return;this.busy=true;
+  if(this.busy)return;this.busy=true;const session=++this.sessionSerial;this.captureSession(true,session);
   try{
    // Select the display containing the pointer BEFORE any Mouse window moves focus.
    const display=this.e.screen.getDisplayNearestPoint(this.e.screen.getCursorScreenPoint());
@@ -101,19 +105,19 @@ class GlobalCapture {
     const result=await this.e.dialog.showMessageBox({type:'warning',title:'Mouse Browser — скриншот',message:denied?'macOS не предоставила доступ к экрану':'Не удалось получить снимок',detail:this.lastError+(this.isMac&&error.nativeCode?'\nКод macOS: '+error.nativeCode:''),buttons:!this.isMac?['Закрыть']:['Закрыть','Настройки записи экрана'],defaultId:0,cancelId:0,noLink:true});
     if(this.isMac&&result.response===1)await this.e.shell.openExternal(SETTINGS_URL);
    }
-  }finally{this.busy=false;this.publish();}
+  }finally{this.busy=false;if(!this.editor||this.editor.isDestroyed())this.captureSession(false,session);this.publish();}
  }
  async openEditor(display){
   // This remains a normal browser app, never a menu-less UIElement helper.
   if(process.platform==='darwin')this.app.setActivationPolicy('regular');
   const b=display.workArea;
   const editor=new this.e.BrowserWindow({title:'Mouse Browser — Скриншот',x:b.x,y:b.y,width:b.width,height:b.height,minWidth:480,minHeight:360,frame:false,show:false,backgroundColor:'#151a23',alwaysOnTop:true,skipTaskbar:false,minimizable:false,fullscreenable:false,webPreferences:{preload:path.join(this.dir,'mouse-capture-preload.cjs'),additionalArguments:[`--mouse-capture-theme=${this.e.nativeTheme.shouldUseDarkColors?'dark':'light'}`,...(this.test?['--mouse-capture-test']:[])],sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false}});
-  this.editor=editor;
+  this.editor=editor;const session=this.activeSession;
   if(this.platform==='darwin')editor.setVisibleOnAllWorkspaces(true,{visibleOnFullScreen:true,skipTransformProcessType:true});
   if(process.platform==='darwin')this.app.setActivationPolicy('regular');
   editor.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   editor.webContents.on('will-navigate',(e,url)=>{if(url!==this.editorEntry)e.preventDefault();});
-  editor.on('closed',()=>{this.pending=null;if(this.editor===editor)this.editor=null;if(process.platform==='darwin'&&!this.main.isDestroyed())this.app.setActivationPolicy('regular');});
+  editor.on('closed',()=>{this.pending=null;if(this.editor===editor)this.editor=null;this.captureSession(false,session);if(process.platform==='darwin'&&!this.main.isDestroyed())this.app.setActivationPolicy('regular');});
   await editor.loadURL(this.editorEntry);
   await editor.webContents.executeJavaScript(`new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{if(document.documentElement.dataset.captureReady==='true'){clearInterval(t);resolve()}else if(document.documentElement.dataset.captureReady==='error'||++n>100){clearInterval(t);reject(Error('Не удалось подготовить редактор скриншота'))}},50)})`);
   if(!editor.isDestroyed()){editor.show();editor.focus();await editor.webContents.executeJavaScript('globalThis.MouseCaptureFeedback?.()');}
@@ -121,7 +125,7 @@ class GlobalCapture {
  dispose(){
   this.nativeCapture?.cancel();this.app.removeListener('activate',this.onActivate);this.main.removeListener('focus',this.onActivate);
   if(this.registered)this.e.globalShortcut.unregister(this.shortcut);this.registered=false;
-  this.pending=null;if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;
+  this.pending=null;if(this.editor&&!this.editor.isDestroyed())this.editor.destroy();this.editor=null;if(this.activeSession)this.captureSession(false);
  }
 }
 module.exports={GlobalCapture,SHORTCUT,WINDOWS_SHORTCUT,SETTINGS_URL};

@@ -549,6 +549,7 @@ static napi_value testRightClick(napi_env e,napi_callback_info info){
  for(CGEventType type : {kCGEventMouseMoved,kCGEventRightMouseDown,kCGEventRightMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonRight);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
+#include "mouse-native/test-escape-observer.h"
 static napi_value testKey(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()){napi_throw_error(e,nullptr,"Key probe is CI smoke-only");return nullptr;}
  size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char key[16];
@@ -559,16 +560,18 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  else if(!std::strcmp(key,"DOWN"))code=125;else if(!std::strcmp(key,"UP"))code=126;
  else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;
  else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"CAPTURE")){code=0;modifiers=kCGEventFlagMaskControl;}
  else if(!std::strcmp(key,"PASTE")){code=9;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"COPY")){code=8;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"SAVE")){code=1;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"NEW_TAB")){code=17;modifiers=kCGEventFlagMaskCommand;}
  else if(!std::strcmp(key,"FIND")){code=3;modifiers=kCGEventFlagMaskCommand;}else valid=false;
  if(!valid){napi_throw_error(e,nullptr,"Unsupported native menu key");return nullptr;}
  // Create the complete pair before posting: a failed allocation must never
  // leave a modifier-bearing key down without its matching release.
  CGEventRef events[2]={CGEventCreateKeyboardEvent(nullptr,code,true),CGEventCreateKeyboardEvent(nullptr,code,false)};
  if(!events[0]||!events[1]){for(CGEventRef event:events)if(event)CFRelease(event);napi_throw_error(e,nullptr,"Native key event unavailable");return nullptr;}
- for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
+ for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);markMouseEscapePost(events[index]);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 static bool nativeTypingProbeAllowed(){
@@ -728,6 +731,7 @@ static napi_value decodeImage(napi_env e,napi_callback_info info){
 #include "mouse-native/color-sampler-napi.h"
 #include "mouse-native/desktop-wheel-napi.h"
 static napi_value init(napi_env e,napi_value exports){
+ napi_property_descriptor escapeProbe={"testEscapeTrace",0,testEscapeTrace,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&escapeProbe);
  napi_property_descriptor sampler={"pickColor",0,pickColor,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&sampler);
  napi_property_descriptor samplerProbe={"testColorSamplerPresentation",0,testColorSamplerPresentation,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&samplerProbe);
  napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);

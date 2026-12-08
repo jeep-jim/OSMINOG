@@ -2,13 +2,13 @@
 
 08.12.2026 KRAT. **Поручение65: сохранять вход/живые страницы/пароли; исправить fullscreen, вкладки, превью, жесты и открытие Дома; выпустить Mac→Windows.** [Задача65](docs/desktop/2026-12-08-mouse665-session-vault-fullscreen.md). Публичные Mac64/Win56 сохранены; отдельный Windows64 не публиковать.
 
-Mac65 Source8 50c75ef2/[47986331926/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47986331926): native проверки идут. Source9: live Nora без скрытия страниц, сохранён PNG-контроль вкладок, восстановлен owner cleanup; local24 Node/137 reader PASS. Source6/7 FAIL сохранены; pin NOT_READY.
+Mac65 Source9 af03b3c6/[47987376220/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987376220): FAIL; public/contracts PASS, native: Glass/ESC/signed64. Новая вкладка, capture,12 окон, ручное восстановление объединены; local275 Node/156 reader PASS, native pending. Source6–9 FAIL сохранены. Pin NOT_READY.
 
 **Опубликованный Mac64 и сохранённая подготовка Windows64.** [Mac: изменения и проверки](docs/desktop/2026-12-07-macos-colors-capture-extensions.md), [audit](docs/desktop/evidence/mouse664-macos-publication.json), [Windows: перенос и история](docs/desktop/2026-12-07-windows64-parity.md).
 
 Mac source e5c7d8a/run47779692131: весь source/native SUCCESS. Publisher e7189de4/[47783699273/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47783699273):5/5 SUCCESS. Чистая установка,63→64, кнопка Update, independent readers, полные GitHub/site GET и HEAD/Range PASS. Release472043820; feed13ed6ddd. [DMG](https://mouse.black/downloads/Mouse-Browser-6.0.64-mac-arm64.dmg). Ad-hoc; физический Mac не проверен.
 
-Windows Source35 43de3ed4/[47977373021/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47977373021): IN_PROGRESS; исправлен native modal receipt. Local2/2 и peer PASS; Source33 FAIL сохранён. Whole/fresh/public pending; Win56, pin NOT_READY.
+Windows65 Source1 ff96e4b0/[47987054655/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47987054655): IN_PROGRESS; signed56 gate добавляется.16 правок3a309c15 на review-ветке:198 Python PASS, Node recovery. История Source35 FAIL сохранена; публичный Win56, pin NOT_READY.
 
 [Предыдущий Mac63](docs/desktop/2026-12-07-macos-input-correction-stability.md).
 

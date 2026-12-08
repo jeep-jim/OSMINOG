@@ -269,16 +269,20 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
    await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close placed-tab drawer');
    await js('MouseTest.changeLayout(2);true');await until(()=>js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'outside tab retained after reducing the table');
    assert.deepEqual((await state()).layout,before.layout);
-   // A normal plus creates another outside tab. Closing just that row leaves
-   // the saved table and the persistent outside HTTP page intact.
-   await click('#new-tab');await until(()=>js('document.querySelector("#room-tabs-button").dataset.count==="2"&&!!MouseTest.model.classicTabId'),'ordinary new tab remains outside');
-   const added=await state(),ephemeralId=added.classic;assert.ok(!before.ids.includes(ephemeralId));assert.deepEqual(added.layout,before.layout);assert.equal(desktopService.bank.members[ephemeralId],'desk-3');
-   await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from new outside tab');
+   // Ordinary plus remains a classic view while adding only the new tab to
+   // an available room pane. The existing outside HTTP page stays outside.
+   await click('#new-tab');await until(()=>js('document.querySelector("#room-tabs-button").dataset.count==="1"&&!!MouseTest.model.classicTabId&&Object.values(MouseTest.model.slots).includes(MouseTest.model.classicTabId)'),'ordinary new tab is placed in the room');
+   const added=await state(),ephemeralId=added.classic;assert.ok(!before.ids.includes(ephemeralId));assert.equal(added.layout.slots.p1,before.layout.slots.p1);assert.equal(added.layout.slots.p2,before.layout.slots.p2);assert.equal(added.layout.slots.p3,ephemeralId);assert.equal(desktopService.bank.members[ephemeralId],'desk-3');
+   await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from the new placed tab');
+   // Two ordinary layout choices retain the original pages first, returning
+   // the temporary page outside so its existing native close gate still runs.
+   await js('MouseTest.changeLayout(2,{firstTab:'+JSON.stringify(before.layout.slots.p2)+'});MouseTest.changeLayout(2,{firstTab:'+JSON.stringify(before.layout.slots.p1)+'});true');
+   const released=await state();assert.deepEqual(released.layout,before.layout);assert.equal(released.count,2);
    await open();assert.equal(await js('document.querySelector("#room-tabs-panel .room-tab-row:last-child").dataset.tab'),ephemeralId);
    await click('#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]');await until(async()=>!browser.tabs.has(ephemeralId)&&await js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'close only the selected outside tab');
    await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close outside drawer after removal');
    await flush();const after=await state();assert.deepEqual(after,before);assert.ok(desktopService.bank.preferences().tabOrder.includes(config.outsideId));assert.equal(desktopService.bank.members[config.outsideId],'desk-3');
-   return{actualCGEvent:true,outsideId:config.outsideId,afterRelaunch:mode==='read',before,preview,outsideShown,cachedPreview,views,placed,added,closedId:ephemeralId,after,preservedOutside:true};
+   return{actualCGEvent:true,outsideId:config.outsideId,afterRelaunch:mode==='read',before,preview,outsideShown,cachedPreview,views,placed,added,released,closedId:ephemeralId,after,preservedOutside:true};
   };
   const switchesAndArchive=async()=>{
    const archiveBefore=await js('MouseNative.archive("state")'),appearanceBefore=await js('structuredClone(MouseTest.model.appearance)'),cases=[];
@@ -336,6 +340,9 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   report.checks.updaterUI.push(await updaterUI('light',lightGrid));
   await chooseTheme('dark');
   report.checks.roomTabs=await roomTabs();
+  const beforeCapacity=(await js('('+readGridLayout.toString()+')()')).layout;
+  await require('./mouse-665-room-capacity-smoke.cjs')({js,until,click,nativeInput,browser,desktopService,flush,capture,report,mode,persist});
+  await waitForNativeGrid({expected:beforeCapacity,until,label:'restored native grid after room capacity',read:async()=>({before:await nativeWorkspaceSnapshot(),dom:await js('('+readGridLayout.toString()+')()')})});
   report.checks.switchesAndArchive=await switchesAndArchive();
   const beforeHome=(await js('('+readGridLayout.toString()+')()')).layout;
   await require('./mouse-665-home-smoke.cjs')({expectedVersion,app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report});

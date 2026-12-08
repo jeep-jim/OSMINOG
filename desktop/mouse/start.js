@@ -4,7 +4,7 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const roots=new Map();let data=null,generation=0,refreshTimer=0;
  let searchClient=0;
- const providerGlyph=globalThis.MouseSearchSuggestions.providerGlyph;
+ const startIcons=globalThis.MouseStartIcons.create({request:(action,args)=>N.start(action,args),watch:globalThis.MouseIcons.watch,platform:N.platform});
  const run=fn=>Promise.resolve().then(fn).catch(e=>status(e.message));
  const button=(label,fn,cls)=>{const b=make('button',cls,label);b.type='button';b.onclick=()=>run(fn);return b;};
  const edit=make('dialog','home-dialog');edit.id='start-bookmark-dialog';
@@ -44,38 +44,28 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
      try{await N.start('preferences',{searchEngine:engine.id});await refresh();if(searchPicker.open)searchPicker.close();}finally{searchChoosing=false;buttons.forEach(b=>b.disabled=false);}
     });
     option.dataset.searchEngine=engine.id;option.setAttribute('role','option');option.setAttribute('aria-selected',String(engine.id===data.search.engine));
-    const icon=make('span','home-search-provider-icon',providerGlyph(engine.id));icon.dataset.provider=engine.id;icon.setAttribute('aria-hidden','true');
+    const icon=make('span','home-search-provider-icon');startIcons.provider(engine.id,icon);icon.setAttribute('aria-hidden','true');
     const check=make('span','home-search-engine-check',engine.id===data.search.engine?'✓':'');check.setAttribute('aria-hidden','true');option.append(icon,make('span','home-search-provider-label',engine.name),check);list.append(option);
    }
-   const r=anchor.getBoundingClientRect(),width=Math.min(innerWidth-24,Math.max(170,r.width)),height=Math.min(data.search.engines.length*36+12,innerHeight-24);
+   const r=anchor.getBoundingClientRect(),width=Math.min(innerWidth-24,Math.max(230,r.width)),height=Math.min(data.search.engines.length*44+12,innerHeight-24);
    searchPicker.style.width=width+'px';searchPicker.style.maxHeight=height+'px';searchPicker.style.left=Math.max(12,Math.min(innerWidth-width-12,r.right-width))+'px';searchPicker.style.top=(r.top>innerHeight/2?Math.max(12,r.top-height-6):Math.min(innerHeight-height-12,r.bottom+6))+'px';
    await overlays.show(searchPicker);anchor.setAttribute('aria-expanded','true');searchPicker.querySelector('[aria-selected="true"]')?.focus();
   }finally{searchOpening=false;}
  }
- const icons=new Map(),iconQueue=[];let running=0;
- function queueIcon(item,box){
-  const host=new URL(item.url).hostname.replace(/^www\./,'');
-  const initial=(host[0]||'').toUpperCase();box.textContent=initial;
-  if(N.platform==='darwin'&&host==='mouse.black')box.dataset.mouseSite='true';
-  const apply=src=>{if(!src||!box.isConnected)return;const image=make('img');image.alt='';globalThis.MouseIcons.watch(image);image.src=src;box.replaceChildren(image);};
-  if(icons.has(item.url)){icons.get(item.url).then(apply);return;}
-  let resolve;const promise=new Promise(r=>resolve=r);if(icons.size>600)icons.delete(icons.keys().next().value);icons.set(item.url,promise);promise.then(apply);
-  iconQueue.push(async()=>{try{resolve(await N.start('icon',{url:item.url}));}catch{resolve('');}});pump();
- }
- function pump(){while(running<3&&iconQueue.length){running++;iconQueue.shift()().finally(()=>{running--;pump();});}}
+ const queueIcon=(item,box)=>startIcons.site(item,box);
  function tile(item,pane,recent=false){
   const wrapper=make('article',recent?'recent-tile':'favorite-tile');wrapper.dataset.bookmark=item.id;
   const open=button('',()=>navigate(item.url,pane),recent?'recent-open':'favorite-open');open.title=item.url;
-  const icon=make('span','home-site-icon'),label=make('span','home-site-label',item.title||new URL(item.url).hostname);queueIcon(item,icon);open.append(icon,label);wrapper.append(open);
-  if(recent)open.append(make('small','home-site-host',new URL(item.url).hostname));
-  else{const more=button('⋯',()=>editBookmark(item),'favorite-edit');more.title=tr('Изменить закладку','Edit bookmark');more.setAttribute('aria-label',more.title);wrapper.append(more);}
+  const icon=make('span','home-site-icon'),label=make('span','home-site-label',item.title||new URL(item.url).hostname);icon.setAttribute('aria-hidden','true');queueIcon(item,icon);open.append(icon);wrapper.append(open);
+  if(recent){const copy=make('span','home-link-copy');copy.append(label,make('small','home-site-host',new URL(item.url).hostname.replace(/^www\./,'')));open.append(copy);}
+  else{open.append(label);const more=button('⋯',()=>editBookmark(item),'favorite-edit');more.title=tr('Изменить закладку','Edit bookmark');more.setAttribute('aria-label',more.title);wrapper.append(more);}
   return wrapper;
  }
  function paintTabs(root,info){
-  const section=root.querySelector('.home-open-tabs');if(!section)return;const items=currentTabs().filter(t=>!t.internal),key=JSON.stringify([locale(),items.map(t=>[t.id,t.title,t.url])]);
+  const section=root.querySelector('.home-open-tabs');if(!section)return;const items=currentTabs().filter(t=>!t.internal),key=JSON.stringify([locale(),items.map(t=>[t.id,t.title,t.url,t.favicon||''])]);
   if(info.tabsKey===key)return;info.tabsKey=key;section.hidden=!items.length;section.querySelector('h2').textContent=tr('Открытые вкладки','Open tabs');section.querySelector('.home-open-tabs-hint').textContent=tr('Выберите вкладку для этого окна','Choose a tab for this pane');
   const list=section.querySelector('.home-open-tabs-list');list.replaceChildren();
-  for(const item of items){const control=button('',()=>chooseTab(item.id,info.pane),'home-open-tab');control.dataset.homeTab=item.id;control.title=item.url;const icon=make('span','home-open-tab-icon');icon.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M2 7h16M5 5h.01M8 5h.01"/></svg>';const copy=make('span','home-open-tab-copy'),name=make('strong','',item.title||item.url),host=make('small');try{host.textContent=new URL(item.url).hostname;}catch{host.textContent=item.url;}copy.append(name,host);const arrow=make('span','home-open-tab-arrow');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg>';control.append(icon,copy,arrow);list.append(control);}
+  for(const item of items){const control=button('',()=>chooseTab(item.id,info.pane),'home-open-tab');control.dataset.homeTab=item.id;control.title=item.url;const icon=make('span','home-site-icon home-open-tab-icon');icon.setAttribute('aria-hidden','true');queueIcon(item,icon);const copy=make('span','home-open-tab-copy'),name=make('strong','',item.title||item.url),host=make('small');try{host.textContent=new URL(item.url).hostname;}catch{host.textContent=item.url;}copy.append(name,host);const arrow=make('span','home-open-tab-arrow');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg>';control.append(icon,copy,arrow);list.append(control);}
  }
  function syncTabs(){for(const [node,info]of roots){if(!node.isConnected){info.suggestions?.destroy();roots.delete(node);continue;}paintTabs(node,info);}}
  function paint(root,info,items=data?.bookmarks.items||[]){
@@ -84,17 +74,17 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   if(info.background!==background){root.style.backgroundImage=background;info.background=background;}
   // Downloads and visits notify the same library. Keep existing bookmark DOM,
   // image decodes and focused controls when none of their own data changed.
-  const bookmarkKey=JSON.stringify([locale(),items.map(({id,url,title})=>({id,url,title}))]);
+  const bookmarkKey=JSON.stringify([locale(),items.map(({id,url,title,favicon})=>({id,url,title,favicon}))]);
   if(info.bookmarkKey!==bookmarkKey){
    const grid=root.querySelector('.favorites-grid');grid.replaceChildren();for(const item of items)grid.append(tile(item,info.pane));
    const add=button('',()=>editBookmark(null),'favorite-open favorite-add');add.append(make('span','home-site-icon','＋'),make('span','home-site-label',tr('Добавить сайт','Add website')));grid.append(add);info.bookmarkKey=bookmarkKey;
   }
   root.querySelector('.home-favorites-title').textContent=tr('Избранное','Favorites');root.querySelector('.home-welcome').textContent=tr('Новая вкладка','New tab');root.querySelector('.home-query').placeholder=tr('Поиск или адрес сайта','Search or enter website');
   const engineButton=root.querySelector('.home-search-engine');engineButton.disabled=!data.search;engineButton.querySelector('.home-search-engine-name').textContent=data.search?.name||'Google';engineButton.dataset.searchEngine=data.search?.engine||'google';engineButton.setAttribute('aria-label',tr('Поисковик: ','Search engine: ')+(data.search?.name||'Google'));engineButton.title=tr('Выбрать поисковик: ','Choose search engine: ')+(data.search?.name||'Google');
-  const providerIcon=engineButton.querySelector('.home-search-provider-icon');providerIcon.textContent=providerGlyph(data.search?.engine);providerIcon.dataset.provider=data.search?.engine||'google';
+  startIcons.provider(data.search?.engine,engineButton.querySelector('.home-search-provider-icon'));
   root.querySelector('.home-query').setAttribute('aria-label',tr('Поиск или адрес сайта','Search or enter website'));root.querySelector('.home-search-submit').setAttribute('aria-label',tr('Открыть','Open'));info.suggestions?.sync();
   const more=root.querySelector('.home-more');more.hidden=items.length>=data.bookmarks.total;more.textContent=tr('Показать ещё','Show more');info.items=items;
-  const recentKey=JSON.stringify([locale(),data.recent.map(({id,url,title})=>({id,url,title}))]);
+  const recentKey=JSON.stringify([locale(),data.recent.map(({id,url,title,favicon})=>({id,url,title,favicon}))]);
   if(info.recentKey!==recentKey){const recent=root.querySelector('.recent-grid');recent.replaceChildren();for(const item of data.recent)recent.append(tile(item,info.pane,true));info.recentKey=recentKey;}
   const section=root.querySelector('.home-recent');section.hidden=!pref.showRecent||!data.recent.length;root.querySelector('.home-recent-title').textContent=tr('Недавно посещённые','Recently visited');
   root.querySelector('.home-customize').textContent=tr('⚙ Настроить страницу','⚙ Customize start page');
@@ -105,7 +95,7 @@ globalThis.createMouseStart=({N,overlays,navigate,locale,status,currentTabs=()=>
   if(!enabled){if(root){roots.get(root)?.suggestions?.destroy();roots.delete(root);root.remove();}if(empty)empty.hidden=false;return;}
   if(empty)empty.hidden=true;if(root)return;
   root=make('section','home-page');root.setAttribute('aria-label',tr('Новая вкладка','New tab'));
-  root.innerHTML='<div class="home-content"><div class="private-welcome"><div class="private-intro"><img class="private-mascot" src="mouse-private.svg" alt="Маскот в пиксельных очках"><h1 class="private-pixel-title"><img src="incognito-title.svg" alt="Инкогнито"></h1></div><p>Посещения, поиск, cookies и данные сайтов этой сессии не сохраняются в профиль. Закройте браузер или выйдите из инкогнито, чтобы очистить сессию.</p><p class="private-note">Сохранённые вами файлы, скриншоты и буфер обмена остаются. Это не анонимность перед сайтами, сетью или '+(N.platform==='win32'?'Windows':N.platform==='linux'?'Linux':'macOS')+'.</p></div><p class="home-welcome">Новая вкладка</p><div class="home-search-row"><form class="home-search"><button type="button" class="home-search-engine" aria-haspopup="listbox" aria-expanded="false" aria-controls="start-search-engine-dialog" disabled><span class="home-search-provider-icon" data-provider="google" aria-hidden="true">G</span><span class="home-search-engine-name">Google</span><svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input class="home-query" aria-label="Поиск или адрес сайта" placeholder="Поиск или адрес сайта" autocomplete="off" spellcheck="false" maxlength="8192"><button class="home-search-submit" type="submit" aria-label="Открыть"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button></form><div class="home-search-popover" hidden><div class="home-search-suggestions" role="listbox"></div><small class="home-search-caption"></small></div><span class="home-search-live" role="status" aria-live="polite" aria-atomic="true"></span></div><section class="home-favorites"><h2 class="home-favorites-title">Избранное</h2><div class="favorites-grid"></div><button class="home-more" hidden>Показать ещё</button></section><section class="home-open-tabs" hidden><div class="home-open-tabs-heading"><h2>Открытые вкладки</h2><small class="home-open-tabs-hint"></small></div><div class="home-open-tabs-list"></div></section><section class="home-recent" hidden><h2 class="home-recent-title">Недавно посещённые</h2><div class="recent-grid"></div></section></div><div class="home-bottom"><button class="home-customize">⚙ Настроить страницу</button></div>';
+  root.innerHTML='<div class="home-content"><div class="private-welcome"><div class="private-intro"><img class="private-mascot" src="mouse-private.svg" alt="Маскот в пиксельных очках"><h1 class="private-pixel-title"><img src="incognito-title.svg" alt="Инкогнито"></h1></div><p>Посещения, поиск, cookies и данные сайтов этой сессии не сохраняются в профиль. Закройте браузер или выйдите из инкогнито, чтобы очистить сессию.</p><p class="private-note">Сохранённые вами файлы, скриншоты и буфер обмена остаются. Это не анонимность перед сайтами, сетью или '+(N.platform==='win32'?'Windows':N.platform==='linux'?'Linux':'macOS')+'.</p></div><p class="home-welcome">Новая вкладка</p><div class="home-search-row"><form class="home-search"><button type="button" class="home-search-engine" aria-haspopup="listbox" aria-expanded="false" aria-controls="start-search-engine-dialog" disabled><span class="home-search-provider-icon" data-provider="google" aria-hidden="true"><img src="search-providers/google.svg" alt="" draggable="false"></span><span class="home-search-engine-name">Google</span><svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input class="home-query" aria-label="Поиск или адрес сайта" placeholder="Поиск или адрес сайта" autocomplete="off" spellcheck="false" maxlength="8192"><button class="home-search-submit" type="submit" aria-label="Открыть"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button></form><div class="home-search-popover" hidden><div class="home-search-suggestions" role="listbox"></div><small class="home-search-caption"></small></div><span class="home-search-live" role="status" aria-live="polite" aria-atomic="true"></span></div><section class="home-favorites"><h2 class="home-favorites-title">Избранное</h2><div class="favorites-grid"></div><button class="home-more" hidden>Показать ещё</button></section><section class="home-open-tabs" hidden><div class="home-open-tabs-heading"><h2>Открытые вкладки</h2><small class="home-open-tabs-hint"></small></div><div class="home-open-tabs-list"></div></section><section class="home-recent" hidden><h2 class="home-recent-title">Недавно посещённые</h2><div class="recent-grid"></div></section></div><div class="home-bottom"><button class="home-customize">⚙ Настроить страницу</button></div>';
   root.querySelector('.private-mascot').src=document.documentElement.dataset.theme==='light'?'mouse-private-light.svg':'mouse-private.svg';
   slot.append(root);const info={pane,items:[]};roots.set(root,info);
   const client='home-'+(++searchClient),submit=q=>run(()=>navigate(q,pane));

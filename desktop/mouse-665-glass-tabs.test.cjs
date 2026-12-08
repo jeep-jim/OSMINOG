@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {assertTabs,points,paintColor,assertPixels}=require('./mouse-665-glass-tabs.cjs');
+const {assertTabs,points,cssColor,ditherByte,paintColor,assertPixels}=require('./mouse-665-glass-tabs.cjs');
 const clone=value=>structuredClone(value);
 function tabs(){return[
  {index:0,active:true,hovered:false,background:'rgba(0, 0, 0, 0)',image:'linear-gradient(rgba(25, 37, 50, 0.16) 50%, rgba(0, 0, 0, 0) calc(100% - 1px))',
@@ -53,4 +53,22 @@ test('65 native entry uses its successor while the65 package excludes its test m
  const fs=require('node:fs'),path=require('node:path'),build=require('./mouse665-build.cjs');
  assert.ok(build.files.includes('mouse-665-*.cjs')&&build.files.includes('!mouse-665-*.test.cjs'));
  const source=fs.readFileSync(path.join(__dirname,'mouse-665-ui-smoke.cjs'),'utf8');assert.match(source,/require\('\.\/mouse-665-glass-smoke\.cjs'\)/);assert.doesNotMatch(source,/require\('\.\/mouse-660-glass-smoke\.cjs'\)/);
+});
+test('Source8 and Source9 original failure samples retain the one-byte bound with device-coordinate dithering',()=>{
+ const raw=require('../tools/fixtures/mouse665-glass-source8-source9.json');
+ assert.deepEqual(raw.cases.map(row=>row.sourceNumber),[8,9]);
+ for(const row of raw.cases){
+  const tab=row.tabs.find(tab=>tab.active);assertTabs(row.tabs);assertPixels(tab,row.tabPaint);
+  assert.deepEqual(tab.paintRGBA,[25,31,44,41],'Original low-alpha Canvas readback remains unchanged');
+  const exact=cssColor(tab.image.match(/(color\(srgb [^)]+\))/)[1]);assert.ok(Math.abs(exact[1]-33)<.001);assert.equal(exact[3],40.800000000000004);
+  // A real beyond-bound paint change still fails; these historical samples
+  // exercise the observer and do not convert either failed run to acceptance.
+  for(const key of ['upper','fade','lower','bottom']){const bad=clone(row.tabPaint);bad.samples[key].actual[0]+=5;assert.throws(()=>assertPixels(tab,bad),/fade color/);}
+ }
+});
+test('the fixed Skia dither LUT repeats every eight device pixels without changing alpha or tolerance',()=>{
+ assert.equal(ditherByte({x:160,y:28}),10/255-.5);
+ assert.equal(ditherByte({x:160,y:32}),2/255-.5);
+ let sum=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const value=ditherByte({x,y});assert.equal(value,ditherByte({x:x+8,y:y+16}));assert.ok(Math.abs(value)<.5);sum+=value;}
+ assert.ok(Math.abs(sum)<1e-12);
 });

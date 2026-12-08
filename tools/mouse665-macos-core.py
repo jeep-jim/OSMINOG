@@ -36,6 +36,9 @@ PUBLISHER_BRANCH = 'mouse/publish65-macos-session'
 _glass_spec = importlib.util.spec_from_file_location('mouse665_glass_evidence', Path(__file__).with_name('mouse665-glass-evidence.py'))
 glass_tabs = importlib.util.module_from_spec(_glass_spec)
 _glass_spec.loader.exec_module(glass_tabs)
+_capacity_spec = importlib.util.spec_from_file_location('mouse665_room_capacity_evidence', Path(__file__).with_name('mouse665-room-capacity-evidence.py'))
+room_capacity = importlib.util.module_from_spec(_capacity_spec)
+_capacity_spec.loader.exec_module(room_capacity)
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-main-window.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs', 'desktop/mouse-desktops.cjs', 'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse660-build.cjs', 'desktop/mouse-660-ui-smoke.cjs', 'desktop/mouse-660-glass-smoke.cjs', 'desktop/mouse-662-welcome-smoke.cjs', 'desktop/mouse-660-glass-capture.cjs', 'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-smoke-hit-target.cjs', 'desktop/mouse-633-smoke-helpers.cjs', 'desktop/mouse/index.html', 'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js', 'desktop/mouse/appearance.js', 'desktop/mouse/chrome-glass.js', 'desktop/mouse/chrome-glass.css', 'desktop/mouse/room-surface.js', 'desktop/mouse/room-surface.css', 'desktop/mouse/chrome-surface-settings.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/mouse-616-ui.js', 'desktop/mouse/mac-workspace-polish.css', 'desktop/mouse/settings-overlay.js', 'desktop/mouse/settings-overlay.css', 'desktop/package-lock.json', 'tools/mouse662-macos-native.py', 'desktop/mouse-662-connections-smoke.cjs', 'desktop/mouse-flash.cjs', 'desktop/mouse-flash-preload.cjs', 'desktop/mouse-flash-files.cjs', 'desktop/mouse-flash-accounts.cjs', 'desktop/mouse-flash-contacts.cjs', 'desktop/mouse-flash-inbox.cjs', 'desktop/mouse-flash-request-crypto.cjs', 'desktop/mouse-flash-request-store.cjs', 'desktop/mouse-flash-requests.cjs', 'desktop/mouse-account-client.cjs', 'desktop/mouse-646-downloads.cjs', 'desktop/mouse-browsing.cjs', 'desktop/mouse/browsing.js', 'desktop/mouse-settings-overlay.cjs', 'desktop/mouse-config-sync.cjs', 'desktop/mouse-sync-schema.cjs', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/i18n.js', 'desktop/mouse/layout-history.js', 'desktop/mouse/address-tools.js', 'desktop/mouse/chrome-icons.js', 'desktop/mouse/chrome-icons-ui.js', 'desktop/mouse/icons/mingcute-sources.json', 'desktop/mouse/icons/mingcute-LICENSE.txt', 'desktop/mouse/icons/mingcute-NOTICE.txt', 'desktop/mouse/connections-inbox.js', 'desktop/mouse/connections-inbox.css', 'desktop/mouse/flash/flash.js', 'desktop/mouse/flash/index.html', 'desktop/mouse/flash/connection-ui.js', 'desktop/mouse/flash/connection-ui.css', 'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-fixture.cjs', 'desktop/mouse-search.cjs', 'desktop/mouse-search-suggestions.cjs', 'desktop/mouse/account-ui.js', 'desktop/mouse/search-suggestions.js', 'desktop/mouse/start.js']
 RETIRED_RUNTIME = re.compile(r'^/(?:mouse-(?:port|tv|home-share)[^/]*|mouse/(?:port[^/]*|home-share-indicator[^/]*)(?:/|$)|mouse/tv(?:[-.]|/|$)|mouse/flash/(?:home-share|port-viewer)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
 
@@ -1163,7 +1166,7 @@ def verify(output, package=None, source_tree=None, expected=None):
                  and returned.get('description', {}).get('open') is False,
                  'native updater information/back action did not restore the normal view')
         outside = checks.get('roomTabs', {})
-        before, preview, placed, added = (outside.get(key, {}) for key in ('before', 'preview', 'placed', 'added'))
+        before, preview, placed, added, released = (outside.get(key, {}) for key in ('before', 'preview', 'placed', 'added', 'released'))
         outside_id, closed_id = outside.get('outsideId'), outside.get('closedId')
         need(outside.get('actualCGEvent') is True and outside.get('preservedOutside') is True
              and outside.get('afterRelaunch') is (mode == 'read') and before == outside.get('after'),
@@ -1186,9 +1189,15 @@ def verify(output, package=None, source_tree=None, expected=None):
              and placed.get('layout', {}).get('slots') == {**slots, 'p3': outside_id},
              'native move onto an empty pane replaced or lost an existing tab')
         need(type(closed_id) is str and closed_id not in ids and added.get('classic') == closed_id
-             and added.get('count') == 2 and added.get('layout') == layout
+             and added.get('count') == 1 and added.get('layout', {}).get('slots') == {**slots, 'p3': closed_id}
+             and added['layout'].get('active') == 'p3' and added['layout'].get('pins') == layout.get('pins')
+             and len(room_capacity.leaves(added['layout'].get('tree'))) == 3
              and len(added.get('ids', [])) == 4 and set(added['ids']) == set(ids) | {closed_id},
-             'normal new-tab/individual outside close native evidence differs')
+             'normal new-tab must occupy the available room capacity without moving old outside tabs')
+        need(released.get('layout') == layout and released.get('count') == 2 and released.get('classic') == ''
+             and released.get('ids') == added['ids'] and released.get('header') == before['header'],
+             'temporary new tab was not explicitly moved outside before its native close')
+        room_capacity.verify(checks.get('roomCapacity', {}), report, mode)
         verify_room_views(outside, output, mode, checks['legacyPaneReconciled'].get('roomName'),
                           checks['profilePersistence'].get('urlSha256'))
         verify_switches_and_archive(checks.get('switchesAndArchive', {}))
@@ -1368,6 +1377,7 @@ def verify(output, package=None, source_tree=None, expected=None):
                                    '[data-room-tab-open]': 1, '[data-room-tab-place]': 1,
                                    '#return-to-grid': 2, '#room-tabs-close': 4, '#new-tab': 1,
                                    '#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]': 1})
+        required_selectors.update({'#new-tab': 15})
         required_selectors.update({'#settings-button': 2, '#settings-sidebar-update': 2,
                                    '#update-details-toggle': 4, '#update-close': 2, '#settings-dialog .settings-close': 2})
         required_selectors.update({'.pane.active .pane-address-menu': 4})
@@ -1394,6 +1404,7 @@ def verify(output, package=None, source_tree=None, expected=None):
                                  for panel in ('temperature-panel', 'global-zoom-panel', 'input-language-menu', 'room-tabs-panel', 'mouse-address-pages'))
         expected_captures.update(mode + '-updater-' + theme + '-' + state + '.png' for theme in ('dark', 'light') for state in ('normal', 'details'))
         expected_captures.update(mode + '-room-tabs-' + theme + '-' + view + '.png' for theme in ('dark', 'light') for view in ('grid', 'list'))
+        expected_captures.update(mode + '-room-capacity-' + str(count) + '.png' for count in (1, 12, 13))
         expected_captures.update(mode + '-switches-' + theme + '-' + state + '.png' for theme in ('dark', 'light') for state in ('normal', 'archive'))
         expected_captures.update(mode + '-home-' + state + '.png' for state in ('dark', 'light', 'created', 'notification'))
         need(len(report['screenshots']) == len(expected_captures) and {row.get('name') for row in report['screenshots']} == expected_captures, 'scenario captures differ')

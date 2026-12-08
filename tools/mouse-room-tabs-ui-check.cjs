@@ -6,12 +6,13 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=path.resolve(__dirname,'../desktop/mouse');
 const {DesktopBank}=require('../desktop/mouse-desktops.cjs');
 const L=require('../desktop/mouse/layout.js');
+const capacity=require('../desktop/mouse-665-room-capacity-smoke.cjs').fixtures;
 const clone=value=>structuredClone(value);
 const output=path.resolve(process.env.MOUSE_ROOM_TABS_UI_OUTPUT||path.join(os.tmpdir(),'mouse-room-tabs-ui'));
 
 class RoomHost {
  constructor({placed=12,panes=placed,extra=3,foreignExtra=4,pinned=[],platform='darwin',roomName,saved}={}){
-  this.platform=platform;this.epoch=crypto.randomUUID();this.revision=0;this.sequence=0;this.calls=[];this.frames=new Map();this.previewJPEG='';
+  this.platform=platform;this.epoch=crypto.randomUUID();this.revision=0;this.sequence=0;this.calls=[];this.frames=new Map();this.previewJPEG='';this.holdOpens=false;this.pendingOpens=[];
   if(saved){this.tabs=clone(saved.tabs);this.bank=new DesktopBank(clone(saved.bank),clone(saved.preferences),platform);this.bank.reconcile(this.tabs);return;}
   this.tabs=[];this.bank=new DesktopBank(undefined,{theme:'light',locale:'ru'},platform);
   const make=(id,title,internal=false,lane='main')=>({id,title,url:internal?'mouse://start':'https://'+id+'.invalid/',internal,lane,loading:false,back:false,forward:false,favicon:'',audible:false,muted:false});
@@ -42,7 +43,7 @@ class RoomHost {
   if(operation==='browser'){
    const {action,payload={}}=args;
    if(action==='state')return{value:this.state()};
-   if(action==='open'){const value=this.add({internal:payload.url==='mouse://start',lane:payload.lane});return{value,state:this.state(),emit:true};}
+   if(action==='open'){const value=this.add({internal:payload.url==='mouse://start',lane:payload.lane}),reply={value,state:this.state(),emit:true};return this.holdOpens?new Promise(resolve=>this.pendingOpens.push({id:value.id,resolve:()=>resolve(reply)})):reply;}
    if(action==='close'){if(this.bank.members[payload.id]!==this.bank.active)throw Error('Fixture rejected cross-room close');this.close(payload.id);return{value:true,state:this.state(),emit:true};}
    if(action==='mute'){const tab=this.tabs.find(item=>item.id===payload.id);if(tab)tab.muted=payload.muted===true;return{value:true,state:this.state(),emit:true};}
    return{value:this.state()};
@@ -70,6 +71,7 @@ class RoomHost {
    const state=this.state();return{value:{state,preferences:this.preferences(),previews:{}},state,emit:true};
   }
   if(operation==='fixture-add'){const value=this.add(args);return{value,state:this.state(),emit:true};}
+  if(operation==='fixture-pending-opens')return{value:this.pendingOpens.map(row=>row.id)};
   if(operation==='fixture-snapshot')return{value:{state:this.state(),preferences:this.preferences(),saved:this.saved()}};
   throw Error('Unexpected room host operation: '+operation);
  }
@@ -89,7 +91,8 @@ function fixtureSource(){
  native.platform=new URLSearchParams(location.search).get('platform')||'darwin';native.version='6.0.62';
  const call=async(operation,args={})=>{const reply=await window.__mouseRoomHost(operation,args);if(reply.emit)integration.emit('onState',reply.state);return reply.value;};
  native.init=()=>call('init');native.save=(preferences,history)=>{integration.calls.push({method:'save',value:structuredClone(preferences)});return call('save',{preferences,history});};
- native.browser=(action,payload={})=>{integration.calls.push({method:'browser',action,args:structuredClone(payload)});if(action==='layout'){integration.layouts.push(structuredClone(payload));return Promise.resolve(true);}return call('browser',{action,payload});};
+ integration.openReplies=[];
+ native.browser=(action,payload={})=>{integration.calls.push({method:'browser',action,args:structuredClone(payload)});if(action==='layout'){integration.layouts.push(structuredClone(payload));return Promise.resolve(true);}return call('browser',{action,payload}).then(value=>{if(action==='open')integration.openReplies.push(value.id);return value;});};
  native.desktops=(action,payload={})=>call('desktops',{action,payload});
  native.theme=async(theme,flags={top:false,bottom:false})=>({theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null});
  native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value:structuredClone(value)});return true;};
@@ -232,6 +235,50 @@ async function main(){
    await page.goto('http://127.0.0.1:'+server.address().port+'/?case='+(++caseNumber)+'&platform='+host.platform);
    await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');await settle(page);
   };
+  const newRoomTab=async()=>{
+   const before=await page.evaluate(capacity.readback);await page.locator('#new-tab').click();
+   await page.waitForFunction(ids=>{const m=MouseTest.model;return !ids.includes(m.classicTabId)&&m.state.tabs.some(t=>t.id===m.classicTabId)&&!!document.querySelector('#stage .pane[data-pane="p0"] .home-page');},before.ids);
+   await page.evaluate(()=>MouseFlush());const after=await page.evaluate(capacity.readback),id=after.classic;
+   const placement=capacity.assertTransition(before,after,id);assert.equal(host.bank.members[id],before.desktopId);
+   assert.deepEqual(host.preferences().tree,after.tree);assert.deepEqual(host.preferences().slots,after.slots);assert.equal(host.preferences().active,after.active);
+   return{before,after,id,placement};
+  };
+
+  await fresh({placed:0,panes:1,extra:8});const zero=await page.evaluate(capacity.readback),growth=[];
+  assert.equal(zero.placed.length,0);assert.equal(zero.outside.length,8);const retained=clone(host.tabs);
+  for(let i=1;i<=13;i++){const value=await newRoomTab();growth.push(value);assert.equal(value.after.placed.length,Math.min(i,12));assert.equal(value.after.outside.length,i<=12?8:9);}
+  assert.deepEqual(host.tabs.filter(tab=>retained.some(old=>old.id===tab.id)),retained,'Every earlier outside, side and foreign room tab remains unchanged');
+  await page.screenshot({path:path.join(output,'room-capacity-thirteen.png'),scale:'css'});
+  record('ordinary-plus-zero-in-eight-outside-through-twelve-and-thirteenth-outside',{initial:zero,growth});
+  const twelfth=growth[11].id;await page.evaluate(id=>MouseTest.mutateDesktopTabs('close-tab',{id}),twelfth);
+  const emptyTwelfth=await newRoomTab();assert.equal(L.leaves(emptyTwelfth.before.tree).length,12);assert.equal(emptyTwelfth.before.placed.length,11);assert.equal(emptyTwelfth.placement.placed,true);
+  record('ordinary-plus-reuses-empty-twelfth-pane',{case:emptyTwelfth});
+
+  await fresh({placed:2,extra:8,pinned:['p1','p2']});const allPinned=await newRoomTab();assert.equal(allPinned.placement.placed,false);
+  await page.evaluate(()=>MouseTest.pinPane('p2',false));const sibling=await newRoomTab();assert.equal(sibling.placement.placed,true);
+  assert.equal(L.preservesPins({tree:sibling.before.tree,slots:sibling.before.slots,pinnedPanes:sibling.before.pins},{tree:sibling.after.tree,slots:sibling.after.slots}),true);
+  record('ordinary-plus-preserves-all-pins-and-splits-only-unpinned-sibling',{allPinned,sibling});
+
+  await fresh({placed:0,panes:1,extra:8});host.holdOpens=true;
+  const rapidBefore=await page.evaluate(capacity.readback);for(let i=0;i<5;i++)await page.locator('#new-tab').click();
+  await page.waitForFunction(async()=> (await integration.roomHost('fixture-pending-opens')).length===5);
+  const pending=[...host.pendingOpens],newestId=pending[4].id;
+  for(const [order,index]of [4,1,0,3,2].entries()){
+   pending[index].resolve();await page.waitForFunction(count=>Object.values(MouseTest.model.slots).filter(Boolean).length===count,order+1);
+  }
+  await page.waitForFunction(id=>MouseTest.model.classicTabId===id,newestId);await page.evaluate(()=>MouseFlush());
+  const rapidAfter=await page.evaluate(capacity.readback);assert.deepEqual(rapidAfter.outside,rapidBefore.outside);assert.equal(rapidAfter.classic,newestId);assert.equal(rapidAfter.slots[rapidAfter.active],newestId);
+  assert.deepEqual(rapidAfter.placed,[...pending.map(value=>value.id)].sort());assert.deepEqual(rapidAfter.header.slice().sort(),rapidAfter.main);assert.deepEqual(host.preferences().slots,rapidAfter.slots);
+  record('five-real-plus-clicks-with-out-of-order-host-replies-retain-every-placement-and-latest-focus',{before:rapidBefore,after:rapidAfter,resolutionOrder:[4,1,0,3,2]});
+
+  await fresh({placed:2,extra:8});host.holdOpens=true;await page.locator('#new-tab').click();
+  await page.waitForFunction(async()=> (await integration.roomHost('fixture-pending-opens')).length===1);
+  const oldOpen=host.pendingOpens[0];await page.evaluate(()=>MouseTest.switchDesktop('desk-4'));const foreignBefore=await page.evaluate(capacity.readback);
+  oldOpen.resolve();await page.waitForFunction(id=>integration.openReplies.includes(id),oldOpen.id);await settle(page);await page.evaluate(()=>MouseFlush());
+  assert.deepEqual(await page.evaluate(capacity.readback),foreignBefore,'A delayed old-room open cannot alter the newly selected room');assert.equal(host.bank.members[oldOpen.id],'desk-3');
+  assert.equal(host.tabs.some(tab=>tab.id===oldOpen.id),true,'The real created tab keeps its native room membership');
+  record('pending-new-tab-cannot-cross-room-switch',{pendingId:oldOpen.id,owner:host.bank.members[oldOpen.id],otherRoom:foreignBefore});
+
   await fresh({placed:12,extra:3});
   assert.equal(await page.locator('#room-tabs-button').isVisible(),true);await count(page,3);
   await headerGeometry(page);

@@ -8,6 +8,7 @@ const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');
 const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
+const {assertEscapeObserved}=require('./mouse-665-escape-evidence.cjs');
 const L=require('./mouse/layout.js');
 const FULL_RGB=[38,78,126],VIDEO_RGB=[44,102,70],CORNERS=[[213,47,71],[42,146,81],[47,103,209],[225,158,38]];
 const clone=value=>structuredClone(value);
@@ -97,7 +98,16 @@ module.exports=async function fullscreenSmoke(ctx){
    row.posted=await native.testClick(point.x,point.y);assert.equal(row.posted,true);
    await until(async()=>{row.events=await evaluate('__mouse633Input.read()');return row.events.some(event=>event.type==='click'&&event.trusted&&event.matches);},'665 trusted click '+selector);row.observedAt=Date.now();await save();return row;
   }
-  async function press(key,record){await focus(record);const row={action:'key',key,tabId:record?.id||null,webContentsId:(record?record.page.view.webContents:win.webContents).id,source:process.platform==='darwin'?'CGEvent':'User32',pid:process.pid,at:Date.now(),posted:await native.testKey(key)};facts.nativeInputs.push(row);assert.equal(row.posted,true);await save();return row;}
+  async function press(key,record){
+   await focus(record);const row={action:'key',key,tabId:record?.id||null,webContentsId:(record?record.page.view.webContents:win.webContents).id,source:process.platform==='darwin'?'CGEvent':'User32',pid:process.pid,at:Date.now(),posted:false};facts.nativeInputs.push(row);
+   const observe=process.platform==='darwin'&&key==='ESC'&&!!record;let active=false;
+   try{
+    if(observe){native.testEscapeTrace('begin');active=true;}
+    row.at=Date.now();row.posted=await native.testKey(key);assert.equal(row.posted,true);
+    if(observe)await until(()=>{row.nativeKey=native.testEscapeTrace('read');return row.nativeKey.events.length===2;},'actual AppKit Escape down/up delivery');
+   }finally{if(active)row.nativeKey=native.testEscapeTrace('end');row.observedAt=Date.now();await save();}
+   return row;
+  }
   async function park(){const b=win.getContentBounds(),point={x:Math.floor(b.x+b.width*.25),y:Math.floor(b.y+b.height*.72)},result=await native.testPointer(point.x,point.y);assert.equal(result.warpResult,0);assert.equal(result.postAccess,true);await currentFrames();return{point,result,actual:screen.getCursorScreenPoint()};}
   async function capture(name,{expectedRGB,regions=[],extraProbes=[]}={}){
    assert.equal(globalCapture.permission(),process.platform==='darwin'?'granted':'not-required');const parking=await park(),contentBounds=win.getContentBounds(),display=screen.getDisplayMatching(win.getBounds()),theme=regions.length?await js(`(${staticThemeProbe.toString()})()`):null,background=theme?{...theme,...cornerBackground(theme.css)}:null;
@@ -153,7 +163,7 @@ module.exports=async function fullscreenSmoke(ctx){
    row.after={window:win.getBounds(),content:win.getContentBounds(),native:records.slice(0,4).map(fixture.nativeState),shell:await js(`(${chromeReadback.toString()})()`),pages:await identities(),nativeFullscreen:win.isFullScreen(),paneFocus:paneFocus.active,shellVisible:win.mouseShellView.getVisible(),events:facts.events.slice(start)};
    assert.deepEqual(row.after.window,before.window);assert.deepEqual(row.after.content,before.content);assert.deepEqual(row.after.shell.room,before.shell.room);assert.equal(row.after.shell.htmlFullscreen,false);assert.equal(win.mouseShellView.getVisible(),true);assert.equal(row.after.nativeFullscreen,before.nativeFullscreen);assert.equal(row.after.paneFocus,before.paneFocus);retained(before.pages,row.after.pages);
    assert.ok(row.after.events.some(event=>event.event==='leave-html-full-screen'&&event.tabId===record.id));if(before.nativeFullscreen)assert.equal(row.after.events.some(event=>event.event==='leave-full-screen'),false);
-   if(exit==='escape')assert.ok(row.after.events.some(event=>event.event==='before-input-event'&&event.type==='keyDown'&&event.key==='Escape'&&event.tabId===record.id));row.passed=true;await save();
+   if(exit==='escape')assertEscapeObserved({platform:process.platform,pid:process.pid,input:row.exitInput,events:row.after.events,tabId:record.id,webContentsId:record.page.view.webContents.id});row.passed=true;await save();
    if(paneBefore){await js('MouseTest.restorePane();MouseNative.window("pane-restore")');}else if(nativeBefore)paneFocus.setWindowFullscreen(false);
    if(paneBefore||nativeBefore){await until(()=>!win.isFullScreen()&&noTransition()&&JSON.stringify(win.getBounds())===JSON.stringify(normalBounds),'restore outer native presentation');await fixture.frame();assert.deepEqual(win.getContentBounds(),normalContent);}
   }

@@ -50,6 +50,27 @@ def fixture(root, scale=1, scrim=None, foreground=None):
 
 
 class GlassEvidence(unittest.TestCase):
+    def test_source8_and_source9_extracted_pixels_replay_without_increasing_one_byte_limit(self):
+        rows=json.loads((Path(__file__).parent/'fixtures/mouse665-glass-source8-source9.json').read_text())['cases']
+        self.assertEqual([row['sourceNumber'] for row in rows],[8,9])
+        for row in rows:
+            # Re-encode only the recorded failure samples in synthetic PNGs.
+            # Full original PNGs are independently re-read in the investigation;
+            # this regression is not a replacement installed acceptance receipt.
+            with self.subTest(source=row['sourceNumber']),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);case=copy.deepcopy(row);proof=case['tabPaint'];width,height=proof['paint']['width'],proof['paint']['height']
+                buffers={phase:bytearray(width*height*4) for phase in ('paint','under')}
+                for sample in proof['samples'].values():
+                    at=(sample['point']['y']*width+sample['point']['x'])*4
+                    buffers['paint'][at:at+4]=bytes(sample['actual']);buffers['under'][at:at+4]=bytes(sample['under'])
+                def save(phase):
+                    raw=png(width,height,buffers[phase]);(root/proof[phase]['name']).write_bytes(raw)
+                    proof[phase].update(size=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+                save('paint');save('under');R.verify(case,root,'write',proof['pid'])
+                sample=proof['samples']['fade'];sample['actual'][0]+=5
+                at=(sample['point']['y']*width+sample['point']['x'])*4;buffers['paint'][at:at+4]=bytes(sample['actual']);save('paint')
+                with self.assertRaisesRegex(ValueError,'fade pixels'):R.verify(case,root,'write',proof['pid'])
+
     def test_upper_scrim_and_visible_foreground_are_independently_replayed(self):
         scrim={'background':'rgba(0, 0, 0, 0.5)','rgba':[0,0,0,128],'image':'none','opacity':1,'position':'fixed','top':'0px','right':'0px','bottom':'0px','left':'0px','backdrop':'none'}
         foreground=[{'kind':'element','bounds':{'x':193,'y':7,'width':14,'height':14}},{'kind':'text','bounds':{'x':40,'y':12,'width':120,'height':14}}]

@@ -91,6 +91,6 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
   if(action==='download')return download(args.action,args.id);
   throw Error('Unsupported library action');
  });
- return{library,search,flush:()=>Promise.all([library.flush(),search.flush(),contextMenu.flush()]),live,activity,contextMenu,fileActions,recordNativeDownload,recordReceivedFiles:recordNativeDownload.completed,icon:icons.site};
+ return{library,search,flush:()=>Promise.all([library.flush(),search.flush(),contextMenu.flush()]),live,activity,contextMenu,fileActions,recordNativeDownload,recordReceivedFiles:recordNativeDownload.completed,icon:icons.site,providerIcon:icons.provider};
 }
 module.exports={install};

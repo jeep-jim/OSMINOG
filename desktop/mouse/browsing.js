@@ -152,12 +152,12 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  }
  function bind(input){if(input.dataset.hints)return;input.dataset.hints='true';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls','address-suggestions');input.setAttribute('aria-expanded','false');
   input.addEventListener('input',()=>{clearTimeout(delay);delay=setTimeout(()=>run(()=>suggest(input)),90)});
-  input.addEventListener('focus',()=>{clearTimeout(delay);delay=setTimeout(()=>run(()=>suggest(input)),100)});
-  input.addEventListener('blur',()=>{setTimeout(()=>{if(anchor===input&&document.activeElement!==input)hideHints()},120)});
+  input.addEventListener('focus',()=>{if(globalThis.MouseCapturePriority?.active())return;clearTimeout(delay);delay=setTimeout(()=>run(()=>suggest(input)),100)});
+  input.addEventListener('blur',()=>{setTimeout(()=>{if(!globalThis.MouseCapturePriority?.active()&&anchor===input&&document.activeElement!==input)hideHints()},120)});
   input.addEventListener('keydown',e=>{if(anchor!==input||!pop.matches(':popover-open'))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;highlight()}else if(e.key==='Enter'&&active>=0){e.preventDefault();void run(()=>choose(active))}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hideHints()}});
   input.form?.addEventListener('submit',()=>hideHints());
  }
- document.addEventListener('pointerdown',e=>{if(anchor&&e.target!==anchor&&!pop.contains(e.target))hideHints()});window.addEventListener('resize',hideHints);
+ document.addEventListener('pointerdown',e=>{if(globalThis.MouseCapturePriority?.active())return;if(anchor&&e.target!==anchor&&!pop.contains(e.target))hideHints()});window.addEventListener('resize',hideHints);
  async function action(name){if(names[name])return open(name);if(name==='bookmark'){const t=selected();if(!t||t.internal){status(tr('Сначала откройте сайт','Open a site first'));return}await N.library('bookmark',{id:t.id});status(tr('Добавлено в закладки','Bookmark saved'));return}if(name==='reopen'){const item=await N.library('reopen');if(item)await openPage(item.url);else status(tr('Нет закрытых вкладок','No recently closed tabs'));return}}
  return{action,bind,hideHints,bounds,open,render,close:()=>{if(d.open)d.close()},isOpen:()=>d.open};
 };

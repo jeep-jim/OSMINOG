@@ -51,7 +51,7 @@ function createMouseInputCorrectionTools(){
   if(!target||target.total<4||!target.strong||target.ratio<.62||target.unknownSingles||target.count*2<target.words)return null;
   return value.proposal;
  }
- function listen({document:doc,window:win,onSuggestion=()=>{},anchored=false,onGeometry=()=>{}}){
+ function listen({document:doc,window:win,onSuggestion=()=>{},anchored=false,onGeometry=()=>{},suspended=()=>false}){
   if(!doc||!win)throw new TypeError('A live document and window are required');
   let pending=null,disposed=false,active=true,applying=false,composing=false,compositionBlocked=false,observer=null;
   const listeners=[],dismissed=anchored?new WeakMap():new WeakSet();let geometryFrame=null,inputFrame=null,inputRevision=0,lastGeometry='';
@@ -310,14 +310,14 @@ function createMouseInputCorrectionTools(){
   on(doc,'compositionstart',()=>{composing=true;compositionBlocked=true;if(anchored)clear();else stale();});
   on(doc,'compositionend',()=>{composing=false;compositionBlocked=true;if(anchored)clear();else stale();});
   on(doc,'keydown',event=>{
-   if(event.isTrusted!==true||event.isComposing||event.keyCode===229||event.key==='Process')return;
+   if(suspended()||event.isTrusted!==true||event.isComposing||event.keyCode===229||event.key==='Process')return;
    if(!composing)compositionBlocked=false;
    if(event.key==='Escape'){inputRevision++;dismiss();clear();}else if(event.key==='Tab')stale();
   });
-  const selection=()=>{if(!applying&&pending&&!valid(pending))stale();};
+  const selection=()=>{if(!applying&&pending&&(suspended()?!same(pending.snapshot,read(pending.target)):!valid(pending)))stale();};
   on(doc,'selectionchange',selection);on(doc,'select',selection);
-  on(doc,'focusin',event=>{if(pending&&elementFor(event.composedPath?.()[0]||event.target)!==pending.target){inputRevision++;if(anchored)clear();else stale();}});
-  on(doc,'focusout',event=>{if(pending&&event.relatedTarget&&event.relatedTarget!==pending.target){inputRevision++;if(anchored)clear();else stale();}});
+  on(doc,'focusin',event=>{if(suspended())return;if(pending&&elementFor(event.composedPath?.()[0]||event.target)!==pending.target){inputRevision++;if(anchored)clear();else stale();}});
+  on(doc,'focusout',event=>{if(suspended())return;if(pending&&event.relatedTarget&&event.relatedTarget!==pending.target){inputRevision++;if(anchored)clear();else stale();}});
   on(win,'pagehide',()=>{active=false;clear();});
   on(win,'beforeunload',()=>{active=false;clear();});
   if(anchored){on(doc,'scroll',refreshGeometry);on(win,'resize',refreshGeometry);if(win.visualViewport){on(win.visualViewport,'resize',refreshGeometry);on(win.visualViewport,'scroll',refreshGeometry);}}

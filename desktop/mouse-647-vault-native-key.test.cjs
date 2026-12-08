@@ -28,9 +28,9 @@ using napi_env=void*;using napi_callback_info=void*;using napi_value=Value*;
 using CGKeyCode=unsigned short;using CGEventFlags=unsigned long long;
 struct Event {CGKeyCode code;bool down;CGEventFlags flags=~0ULL;};
 using CGEventRef=Event*;constexpr int napi_ok=0,kCGHIDEventTap=0;
-constexpr CGEventFlags kCGEventFlagMaskCommand=1ULL<<20;
+constexpr CGEventFlags kCGEventFlagMaskCommand=1ULL<<20,kCGEventFlagMaskControl=1ULL<<18;
 Value argument,answer;bool allowed=true,postAccess=true;size_t argc=1;
-int argumentReads=0,creates=0,releases=0,failCreate=0;std::vector<Event> posts;
+int argumentReads=0,creates=0,releases=0,failCreate=0,observations=0;std::vector<Event> posts;
 bool nativeInputProbeAllowed(){return allowed;}
 void napi_throw_error(napi_env,void*,const char* message){throw std::runtime_error(message);}
 void napi_get_cb_info(napi_env,napi_callback_info,size_t* n,napi_value* args,void*,void*){++argumentReads;*n=argc;args[0]=&argument;}
@@ -38,16 +38,18 @@ int napi_get_value_string_utf8(napi_env,napi_value value,char* buffer,size_t max
 void napi_get_boolean(napi_env,bool value,napi_value* out){answer.flag=value;*out=&answer;}
 CGEventRef CGEventCreateKeyboardEvent(void* source,CGKeyCode code,bool down){assert(!source);++creates;if(creates==failCreate)return nullptr;return new Event{code,down};}
 void CGEventSetFlags(CGEventRef event,CGEventFlags flags){event->flags=flags;}
+void markMouseEscapePost(CGEventRef event){assert(event);++observations;}
 void CGEventPost(int tap,CGEventRef event){assert(tap==kCGHIDEventTap&&creates==2);posts.push_back(*event);}
 void CFRelease(CGEventRef event){assert(event);++releases;delete event;}
 bool CGPreflightPostEventAccess(){return postAccess;}
 `;
   const checks = String.raw`
-void reset(const std::string& key){argument.text=key;allowed=postAccess=true;argc=1;argumentReads=creates=releases=failCreate=0;posts.clear();}
+void reset(const std::string& key){argument.text=key;allowed=postAccess=true;argc=1;argumentReads=creates=releases=failCreate=observations=0;posts.clear();}
 void rejects(const char* expected){bool failed=false;try{testKey(nullptr,nullptr);}catch(const std::runtime_error& error){failed=std::string(error.what()).find(expected)!=std::string::npos;}assert(failed);}
 int main(){
- for(const auto& entry:std::vector<std::pair<std::string,CGKeyCode>>{{"SELECT_ALL",0},{"PASTE",9},{"SAVE",1},{"FIND",3}}){
-  reset(entry.first);assert(testKey(nullptr,nullptr)->flag);assert(posts.size()==2&&releases==2);
+ reset("CAPTURE");assert(testKey(nullptr,nullptr)->flag);assert(posts.size()==2&&releases==2&&posts[0].code==0&&posts[0].down&&posts[0].flags==kCGEventFlagMaskControl&&!posts[1].down&&posts[1].flags==0);
+ for(const auto& entry:std::vector<std::pair<std::string,CGKeyCode>>{{"SELECT_ALL",0},{"PASTE",9},{"SAVE",1},{"FIND",3},{"NEW_TAB",17}}){
+  reset(entry.first);assert(testKey(nullptr,nullptr)->flag);assert(posts.size()==2&&releases==2&&observations==2);
   assert(posts[0].code==entry.second&&posts[0].down&&posts[0].flags==kCGEventFlagMaskCommand);
   assert(posts[1].code==entry.second&&!posts[1].down&&posts[1].flags==0);
  }

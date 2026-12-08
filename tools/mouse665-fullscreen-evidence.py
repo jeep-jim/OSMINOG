@@ -190,6 +190,53 @@ def native_views(values, pages):
              and all(type(row.get(key)) is bool for key in ('visible', 'parentVisible', 'cachedVisible')), 'native view hierarchy or visibility differs')
 
 
+def escape_delivery(case, pid):
+    value, events = case.get('exitInput', {}), case.get('after', {}).get('events', [])
+    tab, wc = case.get('tabId'), case.get('webContentsId')
+    need(value.get('action') == 'key' and value.get('key') == 'ESC' and value.get('source') == 'CGEvent'
+         and value.get('pid') == pid and value.get('posted') is True and value.get('tabId') == tab
+         and value.get('webContentsId') == wc and number(value.get('at')) and number(value.get('observedAt')),
+         'actual owning native Escape post required')
+    leaves = [event for event in events if event.get('event') == 'leave-html-full-screen'
+              and event.get('tabId') == tab and event.get('webContentsId') == wc
+              and number(event.get('at')) and event['at'] >= value['at']]
+    need(len(leaves) == 1, 'native Escape must precede exactly one actual owning HTML fullscreen exit')
+    trace = value.get('nativeKey', {})
+    need(trace.get('source') == 'NSEvent local monitor' and trace.get('pid') == pid and trace.get('stopped') is True
+         and type(trace.get('windowNumber')) is int and trace['windowNumber'] > 0
+         and type(trace.get('token')) is int and trace['token'] > 0
+         and all(number(trace.get(key)) for key in ('startedAt', 'observedAt'))
+         and trace['startedAt'] <= value['at'] + 1 <= trace['observedAt'] + 1
+         and trace['observedAt'] <= value['observedAt'] + 1,
+         'bounded stopped AppKit Escape observer for the installed process required')
+    posts, observed = trace.get('posts'), trace.get('events')
+    need(isinstance(posts, list) and isinstance(observed, list) and len(posts) == len(observed) == 2,
+         'one original native Escape pair and its two actual AppKit deliveries required')
+    for index, (post, event) in enumerate(zip(posts, observed)):
+        kind = 10 + index
+        need(post.get('type') == event.get('type') == event.get('quartzType') == kind
+             and post.get('keyCode') == event.get('keyCode') == 53
+             and post.get('token') == event.get('token') == trace['token']
+             and post.get('flags') == event.get('flags') == 0
+             and event.get('windowNumber') == trace['windowNumber']
+             and all(event.get(key) is True for key in ('matchesMouseWindow', 'quartzAvailable'))
+             and event.get('isRepeat') is False
+             and number(post.get('at')) and number(event.get('at')) and number(event.get('timestamp'))
+             and value['at'] <= post['at'] <= event['at'] <= trace['observedAt'],
+             'Escape delivery is foreign, duplicated, modified, synthetic-only or out of order')
+        if index == 0:
+            need(all(event.get(key) is True for key in ('matchesFirstResponder', 'appActive', 'keyWindow'))
+                 and event['at'] <= leaves[0]['at'] + 1,
+                 'original Escape keyDown did not reach the already focused Mouse responder before fullscreen exit')
+        else:
+            need(event['timestamp'] >= observed[0]['timestamp'] and event['at'] >= observed[0]['at'],
+                 'Escape release predates its keyDown')
+    need(any(event.get('event') == 'before-input-event' and event.get('type') == 'keyUp'
+             and event.get('key') == 'Escape' and event.get('tabId') == tab and event.get('webContentsId') == wc
+             and number(event.get('at')) and value['at'] <= event['at'] <= value['observedAt'] + 1000 for event in events),
+         'original native Escape release did not reach the owning WebContents')
+
+
 def inputs(row):
     values = row.get('nativeInputs')
     need(isinstance(values, list) and 12 <= len(values) <= 40, 'actual fullscreen/header/sidebar input ledger required')
@@ -331,8 +378,7 @@ def verify(directory, summary, owner, account):
              and any(event.get('event') == 'enter-html-full-screen' and event.get('tabId') == case['tabId'] for event in events)
              and any(event.get('event') == 'leave-html-full-screen' and event.get('tabId') == case['tabId'] for event in events), 'actual Electron HTML fullscreen enter/leave events required')
         if index in (1, 3):
-            need(leave.get('action') == 'key' and leave.get('key') == 'ESC'
-                 and any(event.get('event') == 'before-input-event' and event.get('type') == 'keyDown' and event.get('key') == 'Escape' and event.get('tabId') == case['tabId'] for event in events), 'actual native Escape did not exit HTML fullscreen')
+            escape_delivery(case, row['pid'])
         else:
             need(leave.get('selector') == ('#site-exit' if index == 0 else '#design-exit'), 'explicit page exitFullscreen control was not clicked')
         if index < 2:

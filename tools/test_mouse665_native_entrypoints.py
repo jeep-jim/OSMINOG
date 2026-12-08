@@ -69,6 +69,7 @@ class Mac65Entrypoints(unittest.TestCase):
         for kind in ('macos-native', 'avatar-native', 'notebook-native', 'documents-native', 'renderer-evidence'):
             self.assertIn('tools/mouse665-' + kind + '.py', names)
         installed = set(module.packaged_source_files())
+        self.assertIn('desktop/mouse-665-workspace-restore.cjs', installed)
         self.assertIn('desktop/mouse-665-welcome-smoke.cjs', installed)
         self.assertIn('desktop/mouse-665-input-typing-smoke.cjs', installed)
         self.assertIn('desktop/mouse/appearance.css', installed)

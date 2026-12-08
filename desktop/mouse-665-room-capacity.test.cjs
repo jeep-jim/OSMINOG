@@ -1,0 +1,123 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const L=require('./mouse/layout.js'),Room=require('./mouse/room-tabs.js'),Appearance=require('./mouse/appearance.js');
+const source=fs.readFileSync('mouse/browser.js','utf8'),clone=value=>structuredClone(value),turn=()=>new Promise(resolve=>setImmediate(resolve));
+function model(placed=0,outside=0,panes=Math.max(1,placed)){
+ const tabs=Array.from({length:placed+outside},(_,i)=>({id:'old-'+i,lane:'main',url:'https://owned.test/'+i,draft:'retained draft '+i,webContentsId:i+100}));
+ return{desktopId:'desk-3',tree:L.preset(panes),slots:Object.fromEntries(L.leaves(L.preset(panes)).map((pane,i)=>[pane,i<placed?tabs[i].id:''])),pinnedPanes:{},active:'p1',classicTabId:'',ready:true,switching:false,state:{desktopId:'desk-3',tabs,snapshot:{epoch:'owned-room',revision:1}}};
+}
+const size={width:1200,height:800,gap:6};
+const add=(m,id)=>m.state.tabs.push({id,lane:'main',url:'mouse://start',internal:true});
+
+test('new placement at zero in/eight outside fills only the new tab and is pure',()=>{
+ const m=model(0,8);add(m,'new');const before=clone(m),next=Room.newPlacement(m,L,'new',size);
+ assert.deepEqual(next,{tree:{id:'p1'},slots:{p1:'new'},active:'p1'});assert.deepEqual(m,before);
+ assert.deepEqual(Room.partition({...m,...next},L,m.state.tabs).outside.map(tab=>tab.id),before.state.tabs.slice(0,8).map(tab=>tab.id));
+});
+test('automatic placement grows one through twelve and the thirteenth stays outside',()=>{
+ const m=model();
+ for(let i=1;i<=13;i++){
+  const id='new-'+i;add(m,id);const before=clone(m),next=Room.newPlacement(m,L,id,size);
+  if(i===13){assert.equal(next,null);assert.deepEqual(m,before);continue;}
+  assert.ok(next);Object.assign(m,next);assert.equal(L.leaves(m.tree).length,i);assert.equal(Object.values(m.slots).filter(Boolean).length,i);assert.equal(m.slots[m.active],id);
+  assert.deepEqual(Object.values(m.slots).sort(),Array.from({length:i},(_,n)=>'new-'+(n+1)).sort());
+ }
+ assert.equal(Room.partition(m,L,m.state.tabs).outside[0].id,'new-13');
+});
+test('split uses the largest actual unpinned leaf, not the current tiny classic selection',()=>{
+ const m=model(2);m.tree={axis:'x',ratio:.8,a:{id:'p1'},b:{id:'p2'}};m.active='p2';m.classicTabId='old-1';add(m,'new');
+ const next=Room.newPlacement(m,L,'new',size),expected=L.split(m.tree,'p1','x');
+ assert.deepEqual(next.tree,expected.tree);assert.deepEqual(next.slots,{...m.slots,[expected.id]:'new'});
+ m.pinnedPanes={p1:m.slots.p1};const pinned=Room.newPlacement(m,L,'new',size);
+ assert.deepEqual(pinned.tree,L.split(m.tree,'p2','y').tree);assert.equal(L.preservesPins(m,pinned),true);
+ const old=L.pixelLayout(m.tree,size.width,size.height,size.gap).panes.find(p=>p.id==='p1');
+ assert.deepEqual(L.pixelLayout(pinned.tree,size.width,size.height,size.gap).panes.find(p=>p.id==='p1'),old);
+ m.pinnedPanes.p2=m.slots.p2;assert.equal(Room.newPlacement(m,L,'new',size),null);
+});
+test('an empty twelfth pane fills without another split; an empty pin stays empty',()=>{
+ const m=model(11,8,12);add(m,'new');const next=Room.newPlacement(m,L,'new',size);
+ assert.deepEqual(next.tree,m.tree);assert.deepEqual(next.slots,{...m.slots,p12:'new'});
+ m.pinnedPanes={p12:''};assert.equal(Room.newPlacement(m,L,'new',size),null);
+});
+test('automatic placement rejects stale/side/missing or already placed tabs and invalid split dimensions',()=>{
+ const m=model(1);assert.equal(Room.newPlacement(m,L,'old-0',size),null);assert.equal(Room.newPlacement(m,L,'missing',size),null);
+ m.state.tabs.push({id:'side',lane:'side'});assert.equal(Room.newPlacement(m,L,'side',size),null);
+ add(m,'new');m.state.desktopId='desk-4';assert.equal(Room.newPlacement(m,L,'new',size),null);m.state.desktopId='desk-3';
+ for(const dimensions of [{width:0,height:800},{width:NaN,height:800},{width:1200,height:0}])assert.throws(()=>Room.newPlacement(m,L,'new',dimensions),/размер|dimension|pixel/i);
+});
+
+function section(start,end){const from=source.indexOf(start),to=source.indexOf(end,from+start.length);assert.ok(from>=0&&to>from,start);return source.slice(from,to);}
+function deferred(){let resolve;return{promise:new Promise(done=>{resolve=done;}),resolve:value=>resolve(value)};}
+function renderer({placed=0,outside=8,panes=Math.max(1,placed),classic=false,preview}={}){
+ const m=model(placed,outside,panes);if(classic)m.classicTabId=m.state.tabs.at(-1)?.id||'';
+ const requests=[],opens=[],renders=[],saves=[],nativeTabs=[...m.state.tabs];let revision=1,api;
+ const state=()=>({desktopId:m.desktopId,tabs:[...nativeTabs],snapshot:{epoch:'owned-room',revision:++revision}});
+ const N={browser:async(action,args)=>{
+  requests.push({action,args});if(action==='open'){const gate=deferred(),id='new-'+(opens.length+1),desk=m.desktopId;nativeTabs.push({id,lane:'main',url:args.url,internal:true,webContentsId:1000+opens.length});opens.push({id,desk,...gate});api.stateReceiver.refresh(state(),desk);return gate.promise;}
+  if(action==='state')return state();throw Error('Unexpected '+action);
+ },window:async()=>true};
+ const text=section(' function createStateReceiver(','\n const settingsOverlay')+'\n'+section(' function placementPane(','\n function setActive')+'\n'+section(' async function showClassic(','\n function returnToGrid')+'\n'+section(' async function openPage(','\n async function navigateStart')+'\nstateReceiver.init(m.state,m.desktopId);return{openPage,stateReceiver};';
+ api=new Function('m','N','L','MouseRoomTabs','MouseAppearance','$','tab','renderTree','renderTabs','applySide','save','setStatus','rememberClassicPreview','restorePane','deskSwitch',text)(
+  m,N,L,Room,Appearance,selector=>{assert.equal(selector,'#stage');return{getBoundingClientRect:()=>size};},id=>m.state.tabs.find(t=>t.id===id),
+  ()=>renders.push({kind:'tree',classic:m.classicTabId}),()=>renders.push({kind:'tabs',classic:m.classicTabId}),()=>{},reason=>saves.push({reason,slots:clone(m.slots)}),()=>{},preview||(()=>Promise.resolve()),()=>{m.focusAI=false;m.focusPane='';},Promise.resolve());
+ return{...api,m,requests,opens,renders,saves,nativeTabs,resolve(index){const value=opens[index];value.resolve({id:value.id});}};
+}
+
+test('ordinary + from classic or grid fills the room and shows only the new classic tab',async()=>{
+ for(const classic of [false,true]){
+  const f=renderer({classic}),old=[...f.m.state.tabs],before=clone(old),pending=f.openPage('mouse://start');await turn();assert.equal(f.opens.length,1);f.resolve(0);await pending;
+  assert.equal(f.m.classicTabId,'new-1');assert.deepEqual(f.m.slots,{p1:'new-1'});assert.equal(f.m.active,'p1');assert.equal(f.saves.length,1);
+  assert.deepEqual(f.m.state.tabs.slice(0,8),before);for(let i=0;i<8;i++)assert.equal(f.m.state.tabs[i],old[i]);
+  assert.deepEqual(Room.partition(f.m,L,f.m.state.tabs).outside.map(t=>t.id),before.map(t=>t.id));
+ }
+});
+test('rapid + requests all create/place their tab even when responses finish out of order',async()=>{
+ const f=renderer({placed:1,outside:8,classic:true});f.m.pinnedPanes={p1:'old-0'};f.m.tree=L.preset(2);f.m.slots.p2='';
+ const before=clone(f.m),pending=Array.from({length:5},()=>f.openPage('mouse://start'));await turn();assert.equal(f.opens.length,5);
+ for(const index of [4,1,0,3,2]){f.resolve(index);await pending[index];}
+ assert.equal(f.m.classicTabId,'new-5');assert.equal(f.m.slots[f.m.active],'new-5');assert.equal(f.saves.length,5);
+ assert.equal(L.preservesPins(before,f.m),true);assert.deepEqual(Object.values(f.m.slots).filter(id=>id.startsWith('new-')).sort(),['new-1','new-2','new-3','new-4','new-5']);
+ assert.deepEqual(Room.partition(f.m,L,f.m.state.tabs).outside.map(t=>t.id),before.state.tabs.slice(1).map(t=>t.id));
+});
+test('a later view change prevents stale focus but does not lose a newly created room placement',async()=>{
+ const f=renderer({placed:1,outside:1}),pending=f.openPage('mouse://start');await turn();f.m.viewRequest++;f.m.classicTabId='old-1';const active=f.m.active;f.resolve(0);await pending;
+ assert.equal(f.m.classicTabId,'old-1');assert.equal(f.m.active,active);assert.ok(Object.values(f.m.slots).includes('new-1'));assert.equal(f.saves.length,1);
+});
+test('room and snapshot changes refuse stale placement without touching another room',async()=>{
+ for(const kind of ['room','epoch']){
+  const f=renderer({placed:1}),pending=f.openPage('mouse://start');await turn();
+  if(kind==='room'){f.m.desktopId='desk-4';f.m.state.desktopId='desk-4';}else f.m.state.snapshot.epoch='another-profile';
+  const before=clone({tree:f.m.tree,slots:f.m.slots,active:f.m.active,classic:f.m.classicTabId});f.resolve(0);const result=await pending;
+  assert.equal(result.id,'new-1');assert.deepEqual({tree:f.m.tree,slots:f.m.slots,active:f.m.active,classic:f.m.classicTabId},before);assert.equal(f.saves.length,0);assert.equal(f.opens[0].desk,'desk-3');
+ }
+ const waiting=deferred(),f=renderer({preview:()=>waiting.promise}),pending=f.openPage('mouse://start');await turn();f.m.desktopId='desk-4';f.m.state.desktopId='desk-4';waiting.resolve();assert.equal(await pending,null);assert.equal(f.opens.length,0);
+});
+test('explicit pane replacement and explicit classic p0 keep their previous semantics',async()=>{
+ for(const pane of ['p1','p0']){
+  const f=renderer({placed:1,outside:1}),tree=clone(f.m.tree),pending=f.openPage('mouse://start',pane);await turn();f.resolve(0);await pending;
+  assert.deepEqual(f.m.tree,tree);assert.equal(f.m.slots.p1,pane==='p1'?'new-1':'old-0');assert.equal(f.m.classicTabId,pane==='p0'?'new-1':'');assert.ok(f.m.state.tabs.some(t=>t.id==='old-0'));
+ }
+ for(const pane of ['p1','p0']){
+  const gate=deferred(),f=renderer({placed:1,preview:()=>gate.promise}),pending=f.openPage('mouse://start',pane);await turn();f.m.viewRequest++;gate.resolve();
+  assert.equal(await pending,null);assert.equal(f.opens.length,0,'A cancelled explicit pane request must retain its old pre-creation guard');
+ }
+});
+
+test('delayed renderer host replies preserve creation-room ownership and real captured reply order',async()=>{
+ const {RoomHost}=require('../tools/mouse-room-tabs-ui-check.cjs'),host=new RoomHost({placed:0,panes:1,extra:8});host.holdOpens=true;
+ const pending=Array.from({length:3},()=>host.invoke('browser',{action:'open',payload:{url:'mouse://start',lane:'main'}}));
+ assert.equal(host.pendingOpens.length,3);const created=host.pendingOpens.map(row=>row.id);
+ host.bank.select('desk-4');for(const index of [2,0,1])host.pendingOpens[index].resolve();
+ const replies=await Promise.all(pending);assert.deepEqual(replies.map(reply=>reply.value.id),created);
+ assert.ok(replies.every(reply=>reply.state.desktopId==='desk-3'));assert.ok(created.every(id=>host.bank.members[id]==='desk-3'));
+ assert.equal(host.state().tabs.some(tab=>created.includes(tab.id)),false);assert.equal(host.tabs.filter(tab=>created.includes(tab.id)).length,3);
+});
+
+test('installed capacity shortcut binds the guarded native Cmd+T pair to the existing menu action',()=>{
+ const native=fs.readFileSync('mouse-native-menu.mm','utf8'),key=native.slice(native.indexOf('static napi_value testKey('),native.indexOf('static bool nativeTypingProbeAllowed('));
+ assert.match(key,/if\(!nativeInputProbeAllowed\(\)\)/);assert.match(key,/key,"NEW_TAB"\)\)\{code=17;modifiers=kCGEventFlagMaskCommand;\}/);
+ assert.match(key,/CGEventCreateKeyboardEvent\(nullptr,code,true\),CGEventCreateKeyboardEvent\(nullptr,code,false\)/);
+ assert.match(key,/CGEventSetFlags\(events\[index\],index==0\?modifiers:0\)/);
+ const menu=fs.readFileSync('mouse-main.cjs','utf8');assert.match(menu,/accelerator:'CommandOrControl\+T',click:\(\)=>send\('new-tab'\)/);assert.match(source,/if\(name==='new-tab'\)return openPage\('mouse:\/\/start'\)/);
+ const scenario=fs.readFileSync('mouse-665-room-capacity-smoke.cjs','utf8');assert.match(scenario,/nativeInput\.testKey\('NEW_TAB'\)/);assert.match(scenario,/MouseNative\.onMenu/);
+});

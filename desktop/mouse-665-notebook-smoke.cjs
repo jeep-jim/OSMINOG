@@ -21,7 +21,7 @@ function nativeSelectAllObserved(events,selection,platform=process.platform){
   &&event.alt===false&&event.shift===false)&&selection.focused===true&&selection.start===0
   &&Number.isSafeInteger(selection.length)&&selection.length>=0&&selection.end===selection.length;
 }
-module.exports=async function notebookSmoke({app,win,browser,store,desktopService,notebookService,localCaptures,extensions,expectedVersion='6.0.65'}){
+module.exports=async function notebookSmoke({app,win,browser,store,desktopService,notebookService,localCaptures,extensions,globalCapture,expectedVersion='6.0.65'}){
  const mode=process.argv.includes('--mouse-662-notebook-read')?'read':'write';
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.ok(['6.0.65'].includes(expectedVersion));assert.equal(app.getVersion(),expectedVersion);
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&path.isAbsolute(process.env.MOUSE_662_NOTEBOOK_CONFIG||''));
@@ -163,6 +163,7 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
    await click('#library-close');await until(()=>js('!document.querySelector("#library-dialog").open'),'close native archive');await openNotebook();await click('#mouse-notebook [data-note="'+noteId+'"]');await click('#mouse-notebook [data-note-view="preview"]');await minimize();
    report.checks.inputCorrection=await require('./mouse-665-input-smoke.cjs')({win,browser,pageId:config.pageId,native,clipboard,js,until,click,capture,chooseTheme,stableGrid,report,output:config.output});
    if(expectedVersion==='6.0.65')await require('./mouse-665-tools-smoke.cjs')({app,win,browser,extensions,config});
+   if(expectedVersion==='6.0.65')await require('./mouse-665-capture-preservation-smoke.cjs')({app,win,browser,globalCapture,config,installed:report.installed,js,until,native,click,paste,chooseTheme});
   }else{
    const prior=JSON.parse(await fs.readFile(path.join(config.output,'notebook-write.json'),'utf8'));assert.equal(prior.passed,true);assert.notEqual(prior.pid,process.pid);assert.deepEqual(prior.source,config.source);assert.deepEqual(prior.execution,config.execution);assert.deepEqual(prior.after,report.before);
    const persistedRect=require('./mouse-notebook.cjs').preferences({rect:prior.checks.notebook.moved}).rect;assert.deepEqual(prior.checks.notebook.persistedRect,persistedRect);assert.deepEqual(report.before.ui.rect,persistedRect);

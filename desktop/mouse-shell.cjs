@@ -22,27 +22,58 @@ function imageData(image){
  const data=image.toPNG();pngBuffer('data:image/png;base64,'+data.toString('base64'));
  return 'data:image/png;base64,'+data.toString('base64');
 }
-async function captureBrowser(win,browser){
- const [width,height]=win.getContentSize(),pages=()=>[...browser.tabs.values(),...browser.providers.values(),...(browser.mouseAdditionalCapturePages?.()||[])].filter(t=>t.visible&&!t.view.webContents.isDestroyed());
- const geometry=t=>layerGeometry({...t.bounds,...t.captureGeometry});
- const pins=pages().map(page=>({page,wc:page.view.webContents,epoch:page.navigationEpoch||0,geometry:geometry(page)}));
- const current=()=>{
-  if(win.isDestroyed?.()||browser.disposed)return false;
-  const size=win.getContentSize(),live=pages();
-  return size[0]===width&&size[1]===height&&live.length===pins.length&&pins.every(pin=>live.includes(pin.page)&&pin.page.view.webContents===pin.wc&&(pin.page.navigationEpoch||0)===pin.epoch&&JSON.stringify(geometry(pin.page))===JSON.stringify(pin.geometry));
- };
- const check=()=>{if(!current())throw Error('Окно изменилось во время снимка. Повторите снимок.');};
- // BrowserWindow.capturePage delegates to the shell WebContents. Native page
- // readbacks are separate rectangular layers, so retain their actual clip and
- // corner policy instead of painting over the shell's rounded cutouts.
- const options={stayHidden:true,stayAwake:false},base=imageData(await win.capturePage(undefined,options)),layers=[];check();
- for(const pin of pins){
-  if(!pin.geometry)continue;
-  const image=await pin.wc.capturePage(undefined,options);check();
-  const {bounds,clip,roundBottom}=pin.geometry;
-  layers.push({src:imageData(image),...bounds,clip:{...clip},...(pin.geometry.roundTop!==undefined?{roundTop:pin.geometry.roundTop}:{}),roundBottom});
+function captureScene(win,browser){
+ const [width,height]=win.getContentSize(),pages=[...browser.tabs.values(),...browser.providers.values(),...(browser.mouseAdditionalCapturePages?.()||[])].filter(page=>page.visible&&!page.view.webContents.isDestroyed());
+ const shell=win.mouseShellView,root=win.contentView,byView=new Map(pages.map(page=>[page.view,page])),items=[];
+ const add=(view,page,geometry,kind='page')=>items.push({view,page,wc:view.webContents,geometry,kind,url:view.webContents.getURL?.()||'',epoch:page?.navigationEpoch||0});
+ if(shell&&Array.isArray(root?.children)){
+  const intersection=(a,b)=>{const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y),right=Math.min(a.x+a.width,b.x+b.width),bottom=Math.min(a.y+a.height,b.y+b.height);return right>x&&bottom>y?{x,y,width:right-x,height:bottom-y}:null;};
+  const known=new Set([...browser.tabs.values(),...browser.providers.values(),...(browser.mouseAdditionalCapturePages?.()||[])].map(page=>page.view));
+  const visit=(view,parent,clip)=>{
+   if(view.getVisible?.()===false)return;
+   const r=view.getBounds(),bounds={x:parent.x+r.x,y:parent.y+r.y,width:r.width,height:r.height},visible=intersection(bounds,clip);if(!visible)return;
+   if(view===shell){add(view,null,null,'shell');return;}
+   if(view.webContents&&!view.webContents.isDestroyed()){
+    const page=byView.get(view);if(known.has(view)&&!page)return;
+    // Flash and other owned native sidebars are real sibling Views too. Include
+    // their visible pixels at their actual position in this window's stack.
+    const policy=page?.captureGeometry||{},clip=intersection(visible,policy.clip||visible);if(!clip)return;
+    const geometry=layerGeometry({...bounds,...policy,clip});
+    if(geometry)add(view,page||null,geometry);
+   }
+   for(const child of view.children||[])visit(child,bounds,visible);
+  };
+  for(const child of root.children)visit(child,{x:0,y:0},{x:0,y:0,width,height});
+ }else{
+  // Older BrowserWindow platforms have no separately reorderable shell View.
+  items.push({view:null,page:null,wc:win.webContents,geometry:null,kind:'shell',url:win.webContents?.getURL?.()||'',epoch:0});
+  for(const page of pages){const geometry=layerGeometry({...page.bounds,...page.captureGeometry});if(geometry)add(page.view,page,geometry);}
  }
- check();return{base,width,height,layers,kind:'browser'};
+ if(items.length>128)throw Error('Слишком много слоёв снимка');
+ return{width,height,items};
+}
+async function captureBrowser(win,browser){
+ const scene=captureScene(win,browser),{width,height,items}=scene;
+ let invalidated=false;const listeners=[];
+ for(const {wc}of items){const changed=()=>{invalidated=true;};if(wc?.on){wc.on('did-start-navigation',changed);wc.on('render-process-gone',changed);listeners.push(()=>{wc.removeListener('did-start-navigation',changed);wc.removeListener('render-process-gone',changed);});}}
+ const check=()=>{
+  if(invalidated||win.isDestroyed?.()||browser.disposed)throw Error('Окно изменилось во время снимка. Повторите снимок.');
+  const current=captureScene(win,browser);
+  if(current.width!==width||current.height!==height||current.items.length!==items.length||!items.every((item,index)=>{const next=current.items[index];return next.view===item.view&&next.page===item.page&&next.wc===item.wc&&next.kind===item.kind&&next.url===item.url&&next.epoch===item.epoch&&JSON.stringify(next.geometry)===JSON.stringify(item.geometry);}))throw Error('Окно изменилось во время снимка. Повторите снимок.');
+ };
+ try{
+  // Read the unchanged shell first. Native pixels are immutable layer images;
+  // neither focus nor visibility/layout is changed to obtain any of them.
+  const options={stayHidden:true,stayAwake:false},base=imageData(await win.capturePage(undefined,options)),layers=[];check();
+  let shellIndex=0,shellVisible=false;
+  for(const item of items){
+   if(item.kind==='shell'){shellIndex=layers.length;shellVisible=true;continue;}
+   const image=await item.wc.capturePage(undefined,options);check();
+   const {bounds,clip,roundBottom}=item.geometry;
+   layers.push({src:imageData(image),...bounds,clip:{...clip},...(item.geometry.roundTop!==undefined?{roundTop:item.geometry.roundTop}:{}),roundBottom});
+  }
+  check();return{base,width,height,layers,kind:'browser',shellIndex,shellVisible};
+ }finally{for(const off of listeners)off();}
 }
 async function boundedBody(response,limit){
  if(!response.ok||Number(response.headers.get('content-length'))>limit)throw Error('Icon unavailable');
@@ -111,4 +142,4 @@ function install({win,browser,ipcMain,trusted,send,test=false,captureScreen,reus
  const make=browser.make.bind(browser);browser.make=(...args)=>{const t=make(...args);t.view.webContents.on('before-input-event',shortcut);return t};
  return{capture,chrome};
 }
-module.exports={install,pngBuffer,exportPNG,captureShortcut,captureBrowser};
+module.exports={install,pngBuffer,exportPNG,captureShortcut,captureBrowser,captureScene};

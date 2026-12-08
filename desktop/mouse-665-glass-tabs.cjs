@@ -58,31 +58,49 @@ function points(tab,viewport,width,height){
  return Object.fromEntries(Object.entries(rows).map(([key,y])=>[key,{x,y}]));
 }
 
-function paintColor(tab,scrim){
- if(scrim===null)return tab.paintRGBA.slice(0,3);
+function cssColor(text){
+ assert.equal(typeof text,'string');let match=text.match(/^rgba?\(([^()]+)\)$/),value;
+ if(match){const parts=match[1].split(',').map(Number);assert.ok(parts.length===3||parts.length===4);value=[...parts.slice(0,3),(parts[3]??1)*255];}
+ else{match=text.match(/^color\(srgb ([^()]+)\)$/);assert.ok(match,'The observed gradient endpoint is computed sRGB');const parts=match[1].split('/');assert.ok(parts.length===1||parts.length===2);value=[...parts[0].trim().split(/\s+/).map(n=>Number(n)*255),Number(parts[1]??1)*255];}
+ assert.ok(value.length===4&&value.every(n=>Number.isFinite(n)&&n>=0&&n<=255));return value;
+}
+function endpoint(tab){const match=tab.image.match(gradient);assert.ok(match);return cssColor(match[1]);}
+function scrimGain(scrim){
+ if(scrim===null)return 1;
  assert.ok(scrim&&scrim.position==='fixed'&&scrim.opacity===1&&scrim.image==='none'&&scrim.backdrop==='none');
  for(const edge of ['top','right','bottom','left'])assert.equal(scrim[edge],'0px');
  assert.equal(scrim.background,'rgba(0, 0, 0, 0.5)','Only the actual dark Settings scrim is composed above these dark Glass states');
  assert.deepEqual(scrim.rgba,[0,0,0,128]);
  // The under PNG already includes the upper scrim. Tint the new tab
  // contribution by that same scrim before composing it over this baseline.
- return tab.paintRGBA.slice(0,3).map((n,i)=>n*(1-scrim.rgba[3]/255)+scrim.rgba[i]*scrim.rgba[3]/255);
+ return 1-cssColor(scrim.background)[3]/255;
+}
+function paintColor(tab,scrim){return endpoint(tab).slice(0,3).map(n=>n*scrimGain(scrim));}
+function ditherByte({x,y}){
+ // Skia GPU RGBA8 uses a fixed 8x8 A8 LUT, sampled at device coordinates.
+ // Its offset is applied to premultiplied RGB before source-over, not alpha.
+ // https://skia.googlesource.com/skia/+/084fa9d8601a7f7895fc64efad3035098107d319/src/gpu/DitherUtils.cpp
+ const m=((y&1)<<5)|((x&1)<<4)|((y&2)<<2)|((x&2)<<1)|((y&4)>>1)|((x&4)>>2);
+ return Math.round((m+.5)*255/64)/255-.5;
 }
 
 function assertPixels(tab,proof){
  const expectedPoints=points(tab,proof.viewport,proof.paint.width,proof.paint.height),sy=proof.paint.height/proof.viewport.height;
- const color=paintColor(tab,proof.scrim);
+ const color=endpoint(tab),gain=scrimGain(proof.scrim);
  assert.deepEqual(Object.keys(proof.samples).sort(),Object.keys(expectedPoints).sort());
  const height=tab.bounds.height-tab.borderTop-tab.borderBottom,start=height*.5,end=height-1;
  for(const [key,point]of Object.entries(expectedPoints)){
   const sample=proof.samples[key];assert.deepEqual(sample.point,point);
   for(const color of [sample.actual,sample.under])assert.ok(Array.isArray(color)&&color.length===4&&color.every(n=>Number.isInteger(n)&&n>=0&&n<=255));
-  const y=(point.y+.5)/sy-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=tab.paintRGBA[3]/255*factor;
+  const y=(point.y+.5)/sy-tab.bounds.y-tab.borderTop,factor=Math.max(0,Math.min(1,(end-y)/(end-start))),alpha=color[3]/255*factor;
   const underAlpha=sample.under[3]/255,outAlpha=alpha+underAlpha*(1-alpha);
   assert.ok(Math.abs(sample.actual[3]-outAlpha*255)<=1,key+' actual fade alpha differs');
   // Compare premultiplied channels, preserving a one-byte tolerance when the
   // shell PNG itself is translucent; unpremultiplication magnifies rounding.
-  for(let channel=0;channel<3;channel++)assert.ok(Math.abs(sample.actual[channel]*sample.actual[3]/255-(color[channel]*alpha+sample.under[channel]*underAlpha*(1-alpha)))<=1,key+' actual fade color differs');
+  for(let channel=0;channel<3;channel++){
+   const source=Math.max(0,Math.min(alpha*255,color[channel]*alpha+ditherByte(point)))*gain;
+   assert.ok(Math.abs(sample.actual[channel]*sample.actual[3]/255-(source+sample.under[channel]*underAlpha*(1-alpha)))<=1,key+' actual fade color differs');
+  }
  }
 }
 
@@ -108,4 +126,4 @@ async function capture({win,js,output,name,observation,record={}}){
  for(const [key,point]of Object.entries(samplePoints))proof.samples[key]={point,actual:actual[key],under:below[key]};
  assertPixels(tab,proof);return proof;
 }
-module.exports={observe,assertTabs,points,paintColor,assertPixels,capture};
+module.exports={observe,assertTabs,points,cssColor,ditherByte,paintColor,assertPixels,capture};
