@@ -54,6 +54,14 @@ ARM64job147392117854 compile step завершился FAILURE10:52:13UTC; бо�
 
 После восстановления среды пользователя новые собственные checkout получены из точных17eed/d74commits. Private /work и /tmp отсутствовали; сохранённые workspace и Git intact. Новая полная recovery-попытка меняет только комментарий workflow для push-trigger и Android-документы. Все исполняемые workflow bytes после нового комментария,8recipe files, версии/source/patch/ABI/flags и gates неизменны. Это один повтор для выхода из неготовогоcohort без доступного причинного лога, не доказательство устранения причины. Existing cancel-in-progress заменит предыдущую группу; исходный ARM64 stepfailure сохраняется отдельно от последующей отмены. Новый actual run/BuildID фиксируется после APIнаблюдения; предыдущиеABIbytes не смешиваются.
 
+## Резерв подкачки на трёх disposable CI исполнителях
+
+Terminal annotation ARM64job147392117854 в предыдущем17eed подтвердила hosted runner lost communication; underlying cause не установлена. Annotation453B SHA256 `a1fc55320b4d7d710358c1bbc986634475f00cd33cc3d98fe23c06245750f1ea`. В восстановленных исходных snapshots ARM64 SwapTotal=0, у ARMv7/x86 около3GiB; все3 имели16464277504B RAM и4CPU. Это различие ресурсов, не доказательство OOM. В итоге17eed run CANCELLED; ARM64 job FAILURE, две другие ABI отменены при замене группы, финальногоengine нет.
+
+Recovery7fdd1b1ce6facd2c02a4eda82f057101e4d7cc91/[48051494541/1](https://github.com/jeep-jim/OSMINOG/actions/runs/48051494541) фактически стартовал11:42UTC с BuildID20261208114211; к11:48 все3configurePASS, dependency preflight выполнялся. До длинной компиляции добавляется только ресурсная настройка workflow: каждому native job новый собственный файл4GiB под RUNNER_TEMP,0600, sudo-n mkswap/swapon с bounded timeout; существующая подкачка сохраняется. Проверяются identity/size/inode/permissions, active entry4GiB−headerpage и соответствующий рост SwapTotal. Прежний preflight затем измеряет ресурсы с прежними RAM/disk gates. Package/identity jobs и все8recipefiles/source/patch/versions/nativeflags неизменны.
+
+YAML/embedded Python syntax/bash-n и exact3 одинаковых вставки проверены; удаление новых шагов возвращает весь прежний workflow. Root/GPU/Glass static review не выявил конкретного блока. Actual swapon будет проверен только новым CI. Настройка не объявляется доказанным исправлением потери связи или успехомengine. Это новый общий cohort:7fdd не используется как набор готовыхABI, publication/application gates прежние.
+
 ## Оставшаяся приёмка
 
 Общая3ABI сборка движка, штатный полный source/native run с24 группами, подпись ровно проверенного APK, сохранение данных при настоящем signed662→663 и публикация с полным сравнением public bytes ещё не завершены. AVD не является физическим телефоном. Публичным проверенным Android остаётся6.0.62/code662. Не объявлять menu-only/producer success успехом всего выпуска.

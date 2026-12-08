@@ -71,6 +71,92 @@ jobs:
                 assert path.is_absolute() and '\n' not in value and '\r' not in value
                 output.write(f'{key}={value}\n')
         PY_PATHS
+    - name: Enable owned 4 GiB swap
+      timeout-minutes: 2
+      shell: bash
+      run: |-
+        set -euo pipefail
+        python3 - <<'PY_SWAP'
+        import json, os, stat, subprocess
+        from pathlib import Path
+
+
+        def require(condition, message):
+            if not condition:
+                raise RuntimeError(message)
+
+
+        def swap_total_bytes():
+            for line in Path('/proc/meminfo').read_text().splitlines():
+                if line.startswith('SwapTotal:'):
+                    return int(line.split()[1]) * 1024
+            raise RuntimeError('Kernel SwapTotal is unavailable')
+
+
+        def active_swaps():
+            rows = {}
+            for line in Path('/proc/swaps').read_text().splitlines()[1:]:
+                fields = line.split()
+                require(len(fields) == 5, 'Unexpected kernel swap row')
+                rows[fields[0]] = (fields[1], int(fields[2]) * 1024)
+            return rows
+
+
+        require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
+                and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
+                'Owned native GitHub job required for swap setup')
+        raw_root = Path(os.environ['RUNNER_TEMP'])
+        temp_root = raw_root.resolve(strict=True)
+        require(raw_root.is_absolute() and raw_root == temp_root and temp_root.is_dir()
+                and not raw_root.is_symlink() and not any(c.isspace() or c == chr(92) for c in str(temp_root)),
+                'Canonical owned RUNNER_TEMP directory required')
+        swap_file = temp_root / 'mouse-gecko-production-owned-swap-4g'
+        size = 4 * 1024**3
+        page_size = os.sysconf('SC_PAGE_SIZE')
+        require(size % page_size == 0 and page_size >= 1024, 'Unexpected system page size')
+        before = active_swaps()
+        before_total = swap_total_bytes()
+        require(str(swap_file) not in before, 'Owned swap path is already active')
+        print(json.dumps({'requestedFileBytes': size, 'pageSizeBytes': page_size,
+                          'swapTotalBeforeBytes': before_total, 'existingSwapEntries': len(before)}), flush=True)
+        # O_EXCL and O_NOFOLLOW refuse any pre-existing path, including a symlink.
+        fd = os.open(swap_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+            created = os.fstat(fd)
+        finally:
+            os.close(fd)
+
+
+        def verify_owned_file(expected_size):
+            current = swap_file.lstat()
+            require(stat.S_ISREG(current.st_mode) and stat.S_IMODE(current.st_mode) == 0o600
+                    and current.st_uid == os.getuid() and current.st_nlink == 1
+                    and (current.st_dev, current.st_ino) == (created.st_dev, created.st_ino)
+                    and current.st_size == expected_size, 'Owned swap file identity, mode or size changed')
+
+
+        verify_owned_file(0)
+        subprocess.run(['fallocate', '-l', str(size), str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        subprocess.run(['sudo', '-n', 'mkswap', '--', str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        subprocess.run(['sudo', '-n', 'swapon', '--', str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        after = active_swaps()
+        after_total = swap_total_bytes()
+        # Linux reserves one page for the swap header; the file itself is exactly 4 GiB.
+        usable = size - page_size
+        require(after.get(str(swap_file)) == ('file', usable), 'Owned 4 GiB swap is not active at the expected usable capacity')
+        require(all(after.get(name) == row for name, row in before.items()), 'Existing active swap entries changed')
+        require(after_total >= before_total + usable, 'Kernel SwapTotal did not increase by the owned usable capacity')
+        print(json.dumps({'ownedSwapFile': str(swap_file), 'fileBytes': size, 'mode': '0600',
+                          'usableSwapBytes': usable, 'swapTotalBeforeBytes': before_total,
+                          'swapTotalAfterBytes': after_total, 'existingSwapEntriesRetained': len(before),
+                          'verifiedActive': True}), flush=True)
+        PY_SWAP
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
@@ -171,6 +257,92 @@ jobs:
                 assert path.is_absolute() and '\n' not in value and '\r' not in value
                 output.write(f'{key}={value}\n')
         PY_PATHS
+    - name: Enable owned 4 GiB swap
+      timeout-minutes: 2
+      shell: bash
+      run: |-
+        set -euo pipefail
+        python3 - <<'PY_SWAP'
+        import json, os, stat, subprocess
+        from pathlib import Path
+
+
+        def require(condition, message):
+            if not condition:
+                raise RuntimeError(message)
+
+
+        def swap_total_bytes():
+            for line in Path('/proc/meminfo').read_text().splitlines():
+                if line.startswith('SwapTotal:'):
+                    return int(line.split()[1]) * 1024
+            raise RuntimeError('Kernel SwapTotal is unavailable')
+
+
+        def active_swaps():
+            rows = {}
+            for line in Path('/proc/swaps').read_text().splitlines()[1:]:
+                fields = line.split()
+                require(len(fields) == 5, 'Unexpected kernel swap row')
+                rows[fields[0]] = (fields[1], int(fields[2]) * 1024)
+            return rows
+
+
+        require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
+                and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
+                'Owned native GitHub job required for swap setup')
+        raw_root = Path(os.environ['RUNNER_TEMP'])
+        temp_root = raw_root.resolve(strict=True)
+        require(raw_root.is_absolute() and raw_root == temp_root and temp_root.is_dir()
+                and not raw_root.is_symlink() and not any(c.isspace() or c == chr(92) for c in str(temp_root)),
+                'Canonical owned RUNNER_TEMP directory required')
+        swap_file = temp_root / 'mouse-gecko-production-owned-swap-4g'
+        size = 4 * 1024**3
+        page_size = os.sysconf('SC_PAGE_SIZE')
+        require(size % page_size == 0 and page_size >= 1024, 'Unexpected system page size')
+        before = active_swaps()
+        before_total = swap_total_bytes()
+        require(str(swap_file) not in before, 'Owned swap path is already active')
+        print(json.dumps({'requestedFileBytes': size, 'pageSizeBytes': page_size,
+                          'swapTotalBeforeBytes': before_total, 'existingSwapEntries': len(before)}), flush=True)
+        # O_EXCL and O_NOFOLLOW refuse any pre-existing path, including a symlink.
+        fd = os.open(swap_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+            created = os.fstat(fd)
+        finally:
+            os.close(fd)
+
+
+        def verify_owned_file(expected_size):
+            current = swap_file.lstat()
+            require(stat.S_ISREG(current.st_mode) and stat.S_IMODE(current.st_mode) == 0o600
+                    and current.st_uid == os.getuid() and current.st_nlink == 1
+                    and (current.st_dev, current.st_ino) == (created.st_dev, created.st_ino)
+                    and current.st_size == expected_size, 'Owned swap file identity, mode or size changed')
+
+
+        verify_owned_file(0)
+        subprocess.run(['fallocate', '-l', str(size), str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        subprocess.run(['sudo', '-n', 'mkswap', '--', str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        subprocess.run(['sudo', '-n', 'swapon', '--', str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        after = active_swaps()
+        after_total = swap_total_bytes()
+        # Linux reserves one page for the swap header; the file itself is exactly 4 GiB.
+        usable = size - page_size
+        require(after.get(str(swap_file)) == ('file', usable), 'Owned 4 GiB swap is not active at the expected usable capacity')
+        require(all(after.get(name) == row for name, row in before.items()), 'Existing active swap entries changed')
+        require(after_total >= before_total + usable, 'Kernel SwapTotal did not increase by the owned usable capacity')
+        print(json.dumps({'ownedSwapFile': str(swap_file), 'fileBytes': size, 'mode': '0600',
+                          'usableSwapBytes': usable, 'swapTotalBeforeBytes': before_total,
+                          'swapTotalAfterBytes': after_total, 'existingSwapEntriesRetained': len(before),
+                          'verifiedActive': True}), flush=True)
+        PY_SWAP
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
@@ -271,6 +443,92 @@ jobs:
                 assert path.is_absolute() and '\n' not in value and '\r' not in value
                 output.write(f'{key}={value}\n')
         PY_PATHS
+    - name: Enable owned 4 GiB swap
+      timeout-minutes: 2
+      shell: bash
+      run: |-
+        set -euo pipefail
+        python3 - <<'PY_SWAP'
+        import json, os, stat, subprocess
+        from pathlib import Path
+
+
+        def require(condition, message):
+            if not condition:
+                raise RuntimeError(message)
+
+
+        def swap_total_bytes():
+            for line in Path('/proc/meminfo').read_text().splitlines():
+                if line.startswith('SwapTotal:'):
+                    return int(line.split()[1]) * 1024
+            raise RuntimeError('Kernel SwapTotal is unavailable')
+
+
+        def active_swaps():
+            rows = {}
+            for line in Path('/proc/swaps').read_text().splitlines()[1:]:
+                fields = line.split()
+                require(len(fields) == 5, 'Unexpected kernel swap row')
+                rows[fields[0]] = (fields[1], int(fields[2]) * 1024)
+            return rows
+
+
+        require(os.environ.get('CI') == 'true' and os.environ.get('GITHUB_ACTIONS') == 'true'
+                and os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/mouse/android63-gecko-production'
+                and os.environ.get('GITHUB_JOB') in ('native_armv7', 'native_arm64', 'native_x86_64'),
+                'Owned native GitHub job required for swap setup')
+        raw_root = Path(os.environ['RUNNER_TEMP'])
+        temp_root = raw_root.resolve(strict=True)
+        require(raw_root.is_absolute() and raw_root == temp_root and temp_root.is_dir()
+                and not raw_root.is_symlink() and not any(c.isspace() or c == chr(92) for c in str(temp_root)),
+                'Canonical owned RUNNER_TEMP directory required')
+        swap_file = temp_root / 'mouse-gecko-production-owned-swap-4g'
+        size = 4 * 1024**3
+        page_size = os.sysconf('SC_PAGE_SIZE')
+        require(size % page_size == 0 and page_size >= 1024, 'Unexpected system page size')
+        before = active_swaps()
+        before_total = swap_total_bytes()
+        require(str(swap_file) not in before, 'Owned swap path is already active')
+        print(json.dumps({'requestedFileBytes': size, 'pageSizeBytes': page_size,
+                          'swapTotalBeforeBytes': before_total, 'existingSwapEntries': len(before)}), flush=True)
+        # O_EXCL and O_NOFOLLOW refuse any pre-existing path, including a symlink.
+        fd = os.open(swap_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+            created = os.fstat(fd)
+        finally:
+            os.close(fd)
+
+
+        def verify_owned_file(expected_size):
+            current = swap_file.lstat()
+            require(stat.S_ISREG(current.st_mode) and stat.S_IMODE(current.st_mode) == 0o600
+                    and current.st_uid == os.getuid() and current.st_nlink == 1
+                    and (current.st_dev, current.st_ino) == (created.st_dev, created.st_ino)
+                    and current.st_size == expected_size, 'Owned swap file identity, mode or size changed')
+
+
+        verify_owned_file(0)
+        subprocess.run(['fallocate', '-l', str(size), str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        subprocess.run(['sudo', '-n', 'mkswap', '--', str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        subprocess.run(['sudo', '-n', 'swapon', '--', str(swap_file)], check=True, timeout=30)
+        verify_owned_file(size)
+        after = active_swaps()
+        after_total = swap_total_bytes()
+        # Linux reserves one page for the swap header; the file itself is exactly 4 GiB.
+        usable = size - page_size
+        require(after.get(str(swap_file)) == ('file', usable), 'Owned 4 GiB swap is not active at the expected usable capacity')
+        require(all(after.get(name) == row for name, row in before.items()), 'Existing active swap entries changed')
+        require(after_total >= before_total + usable, 'Kernel SwapTotal did not increase by the owned usable capacity')
+        print(json.dumps({'ownedSwapFile': str(swap_file), 'fileBytes': size, 'mode': '0600',
+                          'usableSwapBytes': usable, 'swapTotalBeforeBytes': before_total,
+                          'swapTotalAfterBytes': after_total, 'existingSwapEntriesRetained': len(before),
+                          'verifiedActive': True}), flush=True)
+        PY_SWAP
     - name: Verify identity, inputs and measured resources
       timeout-minutes: 5
       run: python3 desktop/home-android/gecko-production/produce.py preflight
