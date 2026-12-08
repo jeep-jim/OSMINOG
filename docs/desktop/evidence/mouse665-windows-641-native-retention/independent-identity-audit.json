@@ -1,0 +1,156 @@
+{
+  "observedAt": "2026-12-08T10:24:48.113513+00:00",
+  "commit": "f12ee364a946b10fbd7590f2115b5fc08f2fad37",
+  "tree": "3d394b27c7f73e6eb29fd2b176069a3c02ef3d6d",
+  "parent": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "changedPaths": [
+    "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+    "desktop/mouse-665-windows-room-capacity.test.cjs",
+    "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+    "tools/test_mouse665_windows_retained_641_workspace.py"
+  ],
+  "files": [
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "size": 47447,
+      "sha256": "3e715ecb21926787dbc336aa1dd9d458cd4233be1bfcd9b940d3dc82399be90f",
+      "blob": "4f24e498ca829a37c6a382ba067e4288ede11b27",
+      "testedCopyExact": true
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "size": 29897,
+      "sha256": "338ba5ba5d42a9a91124ece8f5b03f3f6470234de20c093265f3302cbf14bed1",
+      "blob": "aa6a4e9cdb2eea58d408d4e8f5ec591a69c4e97b",
+      "testedCopyExact": true
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "size": 80416,
+      "sha256": "2cff357a2c8106f017aa9c2c22ee3981dceb391d5929004f73fe4ca43ccf817c",
+      "blob": "09dcb320ece9654688ae878ccbf0c05003410b1c",
+      "testedCopyExact": true
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "size": 27091,
+      "sha256": "388de63dda2e93fae11cc508e0c5b1c64dd19b877947f92d6bf3f054c1307beb",
+      "blob": "376f9267c3de41ef726c60ea15cb36af5776539b",
+      "testedCopyExact": true
+    }
+  ],
+  "all18ExecutionInputsExactAtCommit": true,
+  "fourTestedCopiesExact": true,
+  "14ProtectedInputsExactBase": true,
+  "readerFunctionsUnchanged": [
+    "version_for",
+    "need",
+    "sha",
+    "same_grid",
+    "same_page",
+    "classic",
+    "input_receipt",
+    "verify_settings_url_input",
+    "key_receipt",
+    "windows_html_drag",
+    "windows_held_drag",
+    "absent_player",
+    "verify_stationary_removal",
+    "verify_media_removal",
+    "verify_ai_link_routes",
+    "screen_capture",
+    "settings_workspace_backing",
+    "library_material",
+    "gradient",
+    "gradient_pixel",
+    "verify_corners",
+    "windows_placed_insertion",
+    "verify_layout",
+    "run"
+  ],
+  "readerExistingFunctionsChanged": [
+    "verify_classic_return",
+    "verify"
+  ],
+  "readerFunctionsAdded": [
+    "verify_native_retention",
+    "native_retention_observation"
+  ],
+  "pythonExistingTestBodiesUnchanged": [
+    "WindowsPlacedInsertion.test_complete_split_choice_and_existing_page_reorder",
+    "WindowsPlacedInsertion.test_layout_owner_must_bind_actual_installed_and_renderer_version",
+    "WindowsPlacedInsertion.test_windows_cannot_relabel_old_unplaced_insertion_as_current_proof",
+    "WindowsPlacedInsertion.test_native_split_must_add_only_the_empty_rightmost_pane",
+    "WindowsPlacedInsertion.test_chooser_cannot_select_another_page_or_reset_the_saved_grid",
+    "WindowsPlacedInsertion.test_claimed_order_cannot_hide_noop_different_or_duplicate_tree",
+    "WindowsPlacedInsertion.test_all_three_page_identities_remain_bound_to_original_live_pages",
+    "WindowsPlacedInsertion.test_each_native_action_requires_own_pid_trust_and_original_ledger",
+    "WindowsPlacedInsertion.test_held_affordance_must_be_the_original_p1_p2_seam",
+    "WindowsPlacedInsertion.test_later_native_html_drag_and_header_gates_still_run",
+    "WindowsPlacedInsertion.test_other_platforms_keep_the_existing_unplaced_route",
+    "WindowsClassicNewTab.test_actual_third_pane_return_then_exact_owned_cleanup",
+    "WindowsClassicNewTab.test_missing_or_forged_placement_and_fixture_cleanup_are_refused"
+  ],
+  "pythonTestsOldNew": [
+    13,
+    17
+  ],
+  "nodeExistingTestBodiesUnchanged": [
+    "Windows shortcut posts literal Ctrl+T once and observes the ordinary menu even without renderer keydown",
+    "one posted shortcut waits for its asynchronous menu delivery without another input or command",
+    "native refusal, missing menu, a foreign action or duplicate menu cannot pass and always detach observers",
+    "actual production placement fills the new tab, grows to twelve, and retains the thirteenth outside",
+    "the producer rejects the legacy outside auto-fill and any changes to pinned content or its geometry",
+    "Windows capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map",
+    "Windows capacity cleanup refuses original IDs and a changed room or profile before closing anything",
+    "Windows capacity cleanup rejects an acknowledged close that leaves its logical start tab present",
+    "retained641 logical membership refuses mixed ownership, duplicate IDs and incomplete active-room snapshots"
+  ],
+  "nodeExistingTestChanged": [
+    "retained641 literal collectors include the real internal start owner and preserve every other room"
+  ],
+  "nodeTestsOldNew": [
+    10,
+    15
+  ],
+  "oldReaderLiteralExact": true,
+  "source5Raw": {
+    "gitPath": "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace.json",
+    "size": 56971,
+    "sha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6",
+    "caseKinds": [
+      "link",
+      "blank-link",
+      "window-open"
+    ],
+    "threeOriginalNativeRowsValueExact": true
+  },
+  "authorManifest": {
+    "path": "/tmp/mouse65-641-native-retention-author/code-manifest.json",
+    "size": 2008,
+    "sha256": "654e93f1e95137ed96069952d17f28e7a671e6fec901417a63816e80301bce9a"
+  },
+  "execution": {
+    "path": "/tmp/mouse65-641-native-retention-author/validation-attempt2/execution.json",
+    "size": 9503,
+    "sha256": "6e4691ed047b865adc86a01051d87ec501147cd05069db427c87a63af69d275e"
+  },
+  "logs": [
+    {
+      "path": "/tmp/mouse65-641-native-retention-author/validation-attempt2/node-room-capacity.log",
+      "size": 1910,
+      "sha256": "5d5019143b6fa1e71ae2bbda86aa52d7c91e751935e658deaa57b95768517072"
+    },
+    {
+      "path": "/tmp/mouse65-641-native-retention-author/validation-attempt2/python-workspace.log",
+      "size": 3532,
+      "sha256": "37dad763bf04e27b60e4eef0cbed141c603beed852001e52424a6b720bb195a2"
+    }
+  ],
+  "firstSetupFailure": {
+    "path": "/tmp/mouse65-641-native-retention-author/validation-attempt1/preflight-failure.json",
+    "size": 822,
+    "sha256": "e623c4179ef5ae62466a6abc04757d0c6e9a79b91e3ee250190d6b93e4ce5110"
+  },
+  "suiteExecutedByReviewer": false
+}

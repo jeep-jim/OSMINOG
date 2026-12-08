@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-08T10:01:18.769493+00:00",
+  "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+  "files": [
+    {
+      "path": "desktop/browser.cjs",
+      "bytes": 31687,
+      "sha256": "514f1386a10fde3cd7c85aa6e4922b8df4d91ebd07e0bfb136ccea3b0dee4ee2",
+      "blob": "a38818b632aa7a1e88dd5396a4a5916574d4dd02"
+    },
+    {
+      "path": "desktop/mouse-desktops.cjs",
+      "bytes": 44125,
+      "sha256": "b4e2a3a5a3d309ac00b70fd84cd631ae4f717086aa95dde57aa51738941ba6cc",
+      "blob": "64254f4df3611b3933d2d64ee454efae85f163ae"
+    },
+    {
+      "path": "desktop/mouse-start.cjs",
+      "bytes": 8758,
+      "sha256": "d8c691ccf336f7b9344c3b26688c3a94b9fef094c8f8b191ac701dcbc0a00219",
+      "blob": "45282c2d9ca738594f48bb06f044c1831d319d8f"
+    },
+    {
+      "path": "desktop/mouse-stability.cjs",
+      "bytes": 3751,
+      "sha256": "f3591ed5aa46d575ac0c2417eeeaa588ce17b524be7776e7368a560c6543f855",
+      "blob": "43f49b4d68f4208ad99f16f6c8ed70f4c9e1d7e0"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "bytes": 75376,
+      "sha256": "3faef0a136ca66f1a7935088a806ad633cdf48a35f3861a33adb9c01e37d0479",
+      "blob": "1ac028001817d92e64de98d6076507fe2b8c4880"
+    },
+    {
+      "path": "desktop/mouse-641-layout-flow.cjs",
+      "bytes": 22160,
+      "sha256": "e345a5672c8e0899411bf3beb57bec25f3712adacc511622bfaa5ac7e591f24e",
+      "blob": "110a874b1d2f15c736935a077c46907bcaa64138"
+    },
+    {
+      "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "bytes": 39574,
+      "sha256": "829ca4d4f7f79b88b85e8f61ab42a9884ad532fd332eff24587d5588b36a2031",
+      "blob": "fa4852be9cf6f8aeafce1317c1b5f29c018cbebd"
+    },
+    {
+      "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "bytes": 71293,
+      "sha256": "505d5b76a6587e6586b64bbc166fa58d8e3b7068bd26c0b2ee93b7d2b6fdf1d2",
+      "blob": "8192018a85293fec83e985485b565014e04f5844"
+    },
+    {
+      "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "bytes": 17065,
+      "sha256": "3793526099316d7eaf160dbca77f4da06087d60b954797abed5e9df5bf807ed8",
+      "blob": "f3bbb432123da4eb34561a25b7dee7f22aa13e0c"
+    },
+    {
+      "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+      "bytes": 15146,
+      "sha256": "774e484f10857c5795ce7762dcf962c3d17f9b3e17ab49ec41ead15564b14f42",
+      "blob": "2e37c7ffb66f239f67176446870003bf727baf4c"
+    }
+  ]
+}

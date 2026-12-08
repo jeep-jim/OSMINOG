@@ -112,7 +112,119 @@ def verify_settings_url_input(typed, platform, pid, inputs, text_inputs=None):
          'empty-field insertion lacks a new trusted input on the prepared target')
 
 
-def verify_classic_return(row, initial, platform, pid, inputs):
+def native_retention_observation(value, owner, scope):
+    """Read the complete same-snapshot room inventory and actual native map."""
+    integer = lambda n: type(n) is int and 0 <= n <= 9007199254740991
+    need(isinstance(value, dict) and integer(value.get('at')) and value['at'] > 0
+         and isinstance(value.get('project'), str), 'native retention observation/time/project absent')
+    state = value.get('state', {}); snapshot = state.get('snapshot', {}); desktops = state.get('desktops', {})
+    need(snapshot.get('epoch') == owner.get('epoch') and isinstance(snapshot.get('epoch'), str) and snapshot['epoch']
+         and integer(snapshot.get('revision')) and snapshot['revision'] > 0
+         and state.get('desktopId') == desktops.get('active') == owner.get('desktopId'),
+         'native retention logical snapshot has another room/profile/revision')
+    rooms, logical, active = set(), {}, None
+    items = desktops.get('items')
+    need(isinstance(items, list) and items, 'native retention needs every logical room')
+    for room in items:
+        need(isinstance(room, dict) and isinstance(room.get('id'), str) and room['id'] and room['id'] not in rooms,
+             'native retention contains a missing/duplicate room')
+        rooms.add(room['id'])
+        need(type(room.get('active')) is bool and room['active'] == (room['id'] == state['desktopId'])
+             and isinstance(room.get('tabs'), list), 'native retention room selection/tabs differ')
+        for tab in room['tabs']:
+            need(isinstance(tab, dict) and isinstance(tab.get('id'), str) and tab['id'] and tab['id'] not in logical
+                 and isinstance(tab.get('url'), str) and type(tab.get('internal')) is bool,
+                 'native retention logical ID/URL/classification is missing or duplicated')
+            logical[tab['id']] = (room['id'], tab)
+        if room['active']:
+            active = sorted(tab['id'] for tab in room['tabs'])
+    tabs = state.get('tabs'); ids = value.get('ids')
+    need(active is not None and isinstance(tabs, list)
+         and all(isinstance(tab, dict) and isinstance(tab.get('id'), str) for tab in tabs)
+         and sorted(tab['id'] for tab in tabs) == active and ids == sorted(logical) and logical,
+         'native retention lost the complete logical inventory or active-room binding')
+    pages = value.get('pages')
+    need(isinstance(pages, list) and pages and type(value.get('nativeCount')) is int and value['nativeCount'] == len(pages),
+         'native retention whole-map count is missing')
+    native, contents = {}, set()
+    for page in pages:
+        need(isinstance(page, dict) and isinstance(page.get('key'), str) and page['key']
+             and page['key'] == page.get('id') and page['key'] not in native,
+             'native retention map key/page ID is missing or duplicated')
+        wc = page.get('webContentsId')
+        need(integer(wc) and wc > 0 and wc != scope['shellWebContentsId'] and wc not in contents
+             and integer(page.get('navigationEpoch')), 'native retention WebContents/epoch is invalid or duplicated')
+        contents.add(wc); native[page['key']] = page
+        need(all(type(page.get(key)) is bool for key in ('loading', 'mainFrameLoading', 'destroyed', 'samePage', 'sameWebContents'))
+             and page['destroyed'] is False and page['samePage'] is True and page['sameWebContents'] is True
+             and 'observationError' not in page, 'an old native Page/WebContents was replaced, destroyed or unobserved')
+        need(all(isinstance(page.get(key), str) for key in ('project', 'requestedURL', 'url', 'error')) and page['requestedURL'],
+             'native retention actual URL/error/project fields missing')
+        need(page.get('roomId') == (logical[page['key']][0] if page['key'] in logical else None)
+             and (page['project'] != value['project'] or page['key'] in logical),
+             'native retention lost the page room/logical binding')
+    need([page['key'] for page in pages] == sorted(native), 'native retention map rows are not in canonical order')
+    for tab_id, (_, tab) in logical.items():
+        kind = 'native-page' if tab_id in native else 'internal-start' if tab['internal'] and tab['url'] == 'mouse://start' else 'logical-only'
+        need(tab.get('kind') == kind, 'native retention logical/native classification differs from its map')
+    return native, logical
+
+
+def verify_native_retention(row, initial, pid, prior_native):
+    placement = row['newTabPlacement']; proof = placement.get('nativeRetention', {}); scope = proof.get('scope', {})
+    need(proof.get('schema') == 1 and type(proof.get('schema')) is int
+         and proof.get('source') == 'browser.tabs + same-snapshot desktop logical state' and proof.get('complete') is True
+         and scope.get('platform') == 'win32' and scope.get('version') == VERSION
+         and type(scope.get('pid')) is int and scope['pid'] == pid
+         and type(scope.get('shellWebContentsId')) is int and 0 < scope['shellWebContentsId'] <= 9007199254740991,
+         'new-tab native retention lacks its completed actual Windows65 owner')
+    phases = ('before', 'after', 'returned', 'cleanup'); values = [proof.get(phase, {}) for phase in phases]
+    parsed = [native_retention_observation(value, placement['before'], scope) for value in values]
+    ids = (placement['idsBefore'], placement['idsAfter'], placement['idsAfter'], placement['cleanup']['idsAfter'])
+    for phase, value, (native, logical), expected in zip(phases, values, parsed, ids):
+        need(value['ids'] == expected, 'native retention is not bound to placement IDs at '+phase)
+        renderer = placement['before' if phase in ('before', 'cleanup') else 'after']
+        need(sorted(tab['id'] for tab in value['state']['tabs']) == sorted(renderer['ids']),
+             'native retention active room differs from the actual renderer placement at '+phase)
+        need(row['active'] not in native, 'the internal new tab unexpectedly materialized a native page')
+        if phase in ('after', 'returned'):
+            tab = logical.get(row['active'], (None, {}))
+            need(tab[0] == placement['before']['desktopId'] and tab[1].get('kind') == 'internal-start'
+                 and tab[1].get('url') == 'mouse://start' and tab[1].get('internal') is True,
+                 'the added logical tab is not the actual owned internal start')
+    before = parsed[0][0]
+    need(len(initial) == 2 and len(prior_native) == 3
+         and len({page.get('id') for page in list(initial)+list(prior_native)}) == 5,
+         'native retention must include both original pages and the three preceding linked pages')
+    for old in list(initial)+list(prior_native):
+        need(type(old.get('webContentsId')) is int and 0 < old['webContentsId'] <= 9007199254740991,
+             'previously observed native WebContents identity is not an exact integer')
+        observed = before.get(old.get('id'), {})
+        for key in ('id', 'webContentsId', 'url'):
+            need(key in old and observed.get(key) == old[key], 'native retention omitted/changed the previously observed page '+key)
+    for old in initial:
+        observed = before[old['id']]
+        need(type(old.get('navigationEpoch')) is int and 0 <= old['navigationEpoch'] <= 9007199254740991
+             and observed['navigationEpoch'] == old['navigationEpoch'] and observed['roomId'] == old.get('desk'),
+             'native retention initial page epoch/room differs')
+    times = (values[0]['at'], row['input'].get('at'), values[1]['at'], row['returnInput'].get('at'), values[2]['at'], values[3]['at'])
+    need(all(type(at) is int and 0 < at <= 9007199254740991 for at in times)
+         and list(times) == sorted(times), 'native retention snapshots do not bracket the actual native inputs')
+    for index in range(1, len(values)):
+        old_value, value = values[index-1:index+1]; old_pages, pages = parsed[index-1][0], parsed[index][0]
+        need(list(pages) == list(before) and value['project'] == old_value['project']
+             and value['state']['snapshot']['revision'] > old_value['state']['snapshot']['revision'],
+             'new-tab/return/cleanup changed the whole native map or reordered its observations')
+        for tab_id, old in old_pages.items():
+            page = pages[tab_id]
+            for key in ('key', 'id', 'project', 'roomId', 'requestedURL', 'webContentsId', 'navigationEpoch', 'error'):
+                need(page[key] == old[key], 'an old native page changed '+key)
+            need(not page['mainFrameLoading'] or old['mainFrameLoading'], 'new-tab started another old-page navigation')
+            need(page['url'] == old['url'] or (old['mainFrameLoading'] and page['url'] == old['requestedURL']),
+                 'old native URL changed beyond completion of its already-running exact target')
+
+
+def verify_classic_return(row, initial, platform, pid, inputs, prior_native=()):
     if row.get('kind') == 'new-tab' and platform == 'win32':
         placement = row.get('newTabPlacement', {})
         for grid, snapshot in ((row['before'], placement.get('before', {})), (row['state'], placement.get('after', {}))):
@@ -136,6 +248,7 @@ def verify_classic_return(row, initial, platform, pid, inputs):
         for old, new in zip(initial, cleanup['identities']):
             same_page(old, new)
         input_receipt(row['input'], platform, pid, inputs, selector='#new-tab')
+        verify_native_retention(row, initial, pid, prior_native)
     else:
         need('newTabPlacement' not in row, 'unrelated classic navigation cannot claim new-tab placement')
         same_grid(row['before'], row['state'])
@@ -735,6 +848,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     write, restart = facts['write'], facts['restart']; inputs = write['inputs']
     need(len(inputs) >= 35, 'required native641 control sequence was not executed')
     rows = write.get('classic', {}).get('cases', [])
+    need('pending' not in write.get('classic', {}), 'a failed/pending new-tab observation cannot be accepted')
     need([row.get('kind') for row in rows] == ['link', 'blank-link', 'window-open', 'new-tab', 'top-tab'], 'ordinary link, new-window link, new tab and top tab must each activate classic view')
     initial = write.get('identitiesBefore', [])
     need(len(initial) == 2 and len({row.get('webContentsId') for row in initial}) == 2, 'two original live grid pages are required')
@@ -743,8 +857,9 @@ def verify(read, expected_platform=None, expected_arch=None):
          and urlsplit(write.get('origin', '')).hostname == '127.0.0.1'
          and urlsplit(external_origin).port == urlsplit(write['origin']).port,
          'native cross-site link must use a distinct real loopback hostname')
+    prior_native = []
     for row in rows:
-        verify_classic_return(row, initial, platform, pid, inputs)
+        verify_classic_return(row, initial, platform, pid, inputs, prior_native)
         need(row.get('capture') in captures, '641 classic capture missing')
         if row['kind'] == 'new-tab':
             home = row['state']['panes'][0].get('home', {}); need(home.get('visible') is home.get('search') is home.get('favorites') is True, 'classic new tab lost its homepage')
@@ -752,6 +867,7 @@ def verify(read, expected_platform=None, expected_arch=None):
             need(len(row.get('native', [])) == 1 and row['native'][0].get('id') == row['active'] and row['native'][0].get('attached') is True, 'classic activation left a grid of native pages visible')
             if row['kind'] in ('link', 'blank-link', 'window-open'):
                 need(row['native'][0].get('url') == external_origin + '/page/' + {'link': '3', 'blank-link': '2', 'window-open': '5'}[row['kind']] + '/', 'real native link opened another URL')
+                prior_native.append(row['native'][0])
     same = write.get('sameSite', {})
     before_same, after_same = same.get('before', {}), same.get('after', {})
     need(before_same.get('url') == write['origin'] + '/page/4/'

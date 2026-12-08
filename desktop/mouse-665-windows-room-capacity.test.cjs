@@ -59,9 +59,9 @@ test('the producer rejects the legacy outside auto-fill and any changes to pinne
 });
 
 async function installedStartOwnership(){
- const vm=require('node:vm'),module={exports:{}},pages=Array.from({length:3},(_,i)=>({id:'retained-'+i,lane:'main',url:'http://127.0.0.1/owned-'+i,view:{webContents:{id:100+i}}}));
+ const vm=require('node:vm'),module={exports:{}},pages=Array.from({length:3},(_,i)=>{const page={id:'retained-'+i,project:'unit-project',lane:'main',url:'http://127.0.0.1/owned-'+i,loading:false,error:'',navigationEpoch:1};page.view={webContents:{id:100+i,isDestroyed:()=>false,getURL:()=>page.url,isLoadingMainFrame:()=>false}};return page;});
  let saved={},desk='desk-3',epoch='owned-start-map',revision=0;const native=new Map(pages.map(page=>[page.id,page]));
- const browser={tabs:native,state:()=>({desktopId:desk,snapshot:{epoch,revision:++revision},tabs:pages.map(({id,lane,url})=>({id,lane,url}))}),save:async()=>{},command:async()=>{throw Error('Original native pages must not be closed');},emit(){}};
+ const browser={tabs:native,project:'unit-project',state:()=>({desktopId:desk,snapshot:{epoch,revision:++revision},tabs:pages.map(({id,lane,url})=>({id,lane,url}))}),save:async()=>{},command:async()=>{throw Error('Original native pages must not be closed');},emit(){}};
  // Execute the real start-page owner. Only Electron/IPC/persistence are fixtures;
  // its internal Map, browser.state/open/close wrappers and persisted IDs are real.
  vm.runInNewContext(fs.readFileSync(require.resolve('./mouse-start.cjs'),'utf8'),{module,exports:module.exports,require:id=>id==='electron'?{nativeImage:{}}:require(id)});
@@ -121,22 +121,24 @@ async function installedClassicMembership(){
 
 test('retained641 literal collectors include the real internal start owner and preserve every other room',async()=>{
  const f=await installedClassicMembership(),file=require.resolve('./mouse-665-windows-retained-641-workspace-smoke.cjs'),source=fs.readFileSync(file,'utf8'),retained=require(file).fixtures;
- const begin=source.indexOf('    const before=await grid(),beforeIds='),end=source.indexOf('    const input=',begin),afterBegin=source.indexOf('    if(placement){placement.after=',end),afterEnd=source.indexOf('    const active=',afterBegin);
+ const begin=source.indexOf("    const pending=kind==='new-tab'?"),end=source.indexOf('    const input=',begin),afterBegin=source.indexOf('    if(placement){pending.state=',end),afterEnd=source.indexOf('    const active=',afterBegin);
  assert.ok(begin>=0&&end>begin&&afterBegin>end&&afterEnd>afterBegin);
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
- const collectBefore=new AsyncFunction('grid','browser','js','kind','require','logicalTabIds',source.slice(begin,end)+';return {before,beforeIds,capacity,placement};');
- const runAfter=new AsyncFunction('browser','js','placement','capacity','state','before','kind','assertClassicNavigation','logicalTabIds',source.slice(afterBegin,afterEnd));
+ const collectBefore=new AsyncFunction('grid','browser','js','kind','require','classic','nativeScope','beginNativeRetention',source.slice(begin,end)+';return {before,beforeIds,capacity,placement,pending,retained};');
+ const runAfter=new AsyncFunction('browser','js','placement','capacity','state','before','kind','assertClassicNavigation','pending','retained','checkNativeRetention',source.slice(afterBegin,afterEnd));
  const beforeValue=f.read(),beforeGlobal=f.browser.state().desktops.items.flatMap(room=>room.tabs.map(tab=>tab.id)).sort(),nativeBefore=[...f.browser.tabs.entries()];
  assert.ok(beforeGlobal.includes(f.foreign)&&beforeGlobal.includes(f.pages[2].id));assert.ok(!beforeValue.ids.includes(f.foreign)&&!beforeValue.ids.includes(f.pages[2].id),'The actual renderer state filters the other room');
- const context=await collectBefore(()=>f.grid(beforeValue),f.browser,async()=>beforeValue,'new-tab',require,retained.logicalTabIds),active=await f.open(),afterValue=f.read(),state=f.grid(afterValue);
+ const classic={cases:[]},scope={platform:'win32',version:'6.0.65',pid:4242,shellWebContentsId:99};
+ const context=await collectBefore(()=>f.grid(beforeValue),f.browser,async()=>beforeValue,'new-tab',require,classic,scope,retained.beginNativeRetention),active=await f.open(),afterValue=f.read(),state=f.grid(afterValue);
  assert.equal(f.browser.tabs.has(active),false);assert.equal(f.service.tabs.has(active),true,'The ordinary start owner retains the new logical tab without a WebContents');
- await runAfter(f.browser,async()=>afterValue,context.placement,context.capacity,state,context.before,'new-tab',retained.assertClassicNavigation,retained.logicalTabIds);
+ await runAfter(f.browser,async()=>afterValue,context.placement,context.capacity,state,context.before,'new-tab',retained.assertClassicNavigation,context.pending,context.retained,retained.checkNativeRetention);
+ assert.equal(classic.pending.newTabPlacement,context.placement);retained.checkNativeRetention(f.browser,context.retained,'returned');
  assert.deepEqual(context.placement.idsBefore,beforeGlobal);assert.deepEqual(context.placement.idsAfter,[...beforeGlobal,active].sort());assert.deepEqual([...f.browser.tabs.entries()],nativeBefore);
- const predicate=source.match(/await until\(\(\)=>([^\n]+?),'owned new tab closes'\)/)?.[1],cleanup=source.match(/placement\.cleanup=\{closedId:active,idsAfter:([^\n]+?),grid:await grid\(\)/)?.[1];assert.ok(predicate&&cleanup);
- const closed=new Function('browser','active','placement','logicalTabIds','return '+predicate),cleanupIds=new Function('browser','placement','logicalTabIds','return '+cleanup);
+ const predicate=source.match(/await until\(\(\)=>([^\n]+?),'owned new tab closes'\)/)?.[1],cleanup=source.match(/placement\.cleanup\.idsAfter=([^;\n]+);/)?.[1];assert.ok(predicate&&cleanup);
+ const closed=new Function('browser','active','placement','logicalTabIds','return '+predicate),cleanupIds=new Function('browser','retained','checkNativeRetention','return '+cleanup);
  assert.equal(closed(f.browser,active,context.placement,retained.logicalTabIds),false,'A missing native-map entry is not a closed start tab');
  await f.browser.command('close',{id:active});assert.equal(closed(f.browser,active,context.placement,retained.logicalTabIds),true);
- assert.deepEqual(cleanupIds(f.browser,context.placement,retained.logicalTabIds),beforeGlobal);assert.deepEqual([...f.browser.tabs.entries()],nativeBefore);
+ assert.deepEqual(cleanupIds(f.browser,context.retained,retained.checkNativeRetention),beforeGlobal);assert.deepEqual([...f.browser.tabs.entries()],nativeBefore);
  assert.equal(f.service.tabs.has(f.foreign),true);assert.equal(f.service.tabs.has(f.outside),true);
 });
 
@@ -153,4 +155,118 @@ test('retained641 logical membership refuses mixed ownership, duplicate IDs and 
   value=>active(value).tabs.pop(),
  ]){const bad=structuredClone(initial);change(bad);assert.throws(()=>logicalTabIds(bad,owner),assert.AssertionError);}
  const foreign=structuredClone(owner);foreign.epoch='';assert.throws(()=>logicalTabIds(initial,foreign),assert.AssertionError);
+});
+
+// Exact b360 installed collector fragments, not a reimplementation.
+const OLD_641_COLLECTORS={"before": "    const before=await grid(),beforeIds=new Set(browser.tabs.keys()),capacity=kind==='new-tab'?require('./mouse-665-windows-room-capacity-smoke.cjs').fixtures:null,placement=capacity?{before:await js('('+capacity.readback.toString()+')()')}:undefined;\n    if(placement)placement.idsBefore=logicalTabIds(browser.state(),placement.before);\n", "after": "    if(placement){placement.after=await js('('+capacity.readback.toString()+')()');placement.idsAfter=logicalTabIds(browser.state(),placement.before);}assertClassicNavigation(kind,before,state,placement);\n"};
+const OLD_641_COLLECTORS_SHA256={"before": "c85c4d9a1589532a9f6ca29f837de05da1bee9591c4cc0d97b73dd5b0ccfdd65", "after": "94cb72009293faa04f158daf3ce03b7a07086abec632d3d7b10ad659e1cb2277"};
+
+function native641Blocks(){
+ const file=require.resolve('./mouse-665-windows-retained-641-workspace-smoke.cjs'),source=fs.readFileSync(file,'utf8'),proof=require(file).fixtures,AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const begin=source.indexOf("    const pending=kind==='new-tab'?"),end=source.indexOf('    const input=',begin),after=source.indexOf('    if(placement){pending.state=',end),last=source.indexOf('    const active=',after);
+ assert.ok(begin>=0&&end>begin&&after>end&&last>after);
+ return{proof,source,
+  before:new AsyncFunction('grid','browser','js','kind','require','classic','nativeScope','beginNativeRetention',source.slice(begin,end)+';return {before,beforeIds,capacity,placement,pending,retained};'),
+  after:new AsyncFunction('browser','js','placement','capacity','state','before','kind','assertClassicNavigation','pending','retained','checkNativeRetention',source.slice(after,last))};
+}
+const NATIVE_641_SCOPE={platform:'win32',version:'6.0.65',pid:4242,shellWebContentsId:99};
+
+test('retained641 native observation spans every room and permits only completion of the same already-running page',async()=>{
+ const f=await installedClassicMembership(),{proof}=native641Blocks(),owner=f.read(),page=f.pages[2],wc=page.view.webContents;
+ let currentURL='',loading=true;page.loading=true;wc.getURL=()=>currentURL;wc.isLoadingMainFrame=()=>loading;
+ // This extra actual Map entry belongs to another project, so it is absent
+ // from the current DesktopBank inventory. Its object still must survive.
+ const foreign={...f.pages[1],id:'other-project-page',project:'other-project',view:{webContents:{...f.pages[1].view.webContents,id:190}}};f.browser.tabs.set(foreign.id,foreign);
+ const ledger={},retained=proof.beginNativeRetention(f.browser,owner,NATIVE_641_SCOPE,ledger);
+ assert.equal(ledger.before.pages.length,4);assert.equal(ledger.before.pages.find(row=>row.key===foreign.id).roomId,null);
+ const native=ledger.before.pages.find(row=>row.key===page.id);assert.equal(native.roomId,'desk-4');assert.equal(native.mainFrameLoading,true);assert.equal(native.url,'');
+ const id=await f.open();currentURL=page.url;loading=false;page.loading=false;
+ proof.checkNativeRetention(f.browser,retained,'after');proof.checkNativeRetention(f.browser,retained,'returned');
+ await f.browser.command('close',{id});proof.checkNativeRetention(f.browser,retained,'cleanup');
+ assert.equal(ledger.after.pages.find(row=>row.key===page.id).url,page.url);assert.deepEqual(ledger.cleanup.ids,ledger.before.ids);
+ assert.equal(ledger.after.state.desktops.items.find(row=>row.active).tabs.find(row=>row.id===id).kind,'internal-start');
+ assert.equal(ledger.after.pages.some(row=>row.id===id),false);assert.equal(f.browser.tabs.get(foreign.id),foreign);
+});
+
+test('retained641 all-map object, epoch, error, URL and ownership refusals include an inactive native page',async()=>{
+ const {proof}=native641Blocks();
+ const changes={
+  page:f=>f.browser.tabs.set(f.pages[2].id,{...f.pages[2]}),
+  webContents:f=>f.pages[2].view.webContents={...f.pages[2].view.webContents},
+  missing:f=>f.browser.tabs.delete(f.pages[2].id),
+  extra:f=>f.browser.tabs.set('extra',{...f.pages[2],id:'extra'}),
+  duplicateWC:f=>f.pages[2].view.webContents.id=f.pages[0].view.webContents.id,
+  destroyed:f=>f.pages[2].view.webContents.isDestroyed=()=>true,
+  epoch:f=>f.pages[2].navigationEpoch++,
+  malformedEpoch:f=>f.pages[2].navigationEpoch=NaN,
+  requestedURL:f=>f.pages[2].url='https://unexpected.test/',
+  observedURL:f=>f.pages[2].view.webContents.getURL=()=>'https://unexpected.test/',
+  newNavigation:f=>f.pages[2].view.webContents.isLoadingMainFrame=()=>true,
+  failedLoad:f=>{f.pages[2].error='ERR_FAILED';f.pages[2].loading=false;},
+  movedRoom:f=>{const tabs=f.browser.state().desktops.items.flatMap(room=>room.tabs),moved=f.bank.move(f.pages[2].id,'desk-3',undefined,tabs);assert.equal(moved.from,'desk-4');assert.equal(f.bank.members[f.pages[2].id],'desk-3');},
+  changedProject:f=>f.pages[2].project='other-project',
+  wrongMapKey:f=>{f.browser.tabs.delete(f.pages[2].id);f.browser.tabs.set('wrong',f.pages[2]);},
+ };
+ for(const [name,change]of Object.entries(changes)){
+  const f=await installedClassicMembership(),ledger={},retained=proof.beginNativeRetention(f.browser,f.read(),NATIVE_641_SCOPE,ledger);
+  change(f);assert.throws(()=>proof.checkNativeRetention(f.browser,retained,'after'),assert.AssertionError,name);
+  assert.ok(ledger.after.state&&Array.isArray(ledger.after.ids)&&Array.isArray(ledger.after.pages),'The refused actual observation remains serializable: '+name);
+ }
+ for(const change of [scope=>scope.version='6.0.64',scope=>scope.platform='darwin',scope=>scope.pid=0,scope=>scope.shellWebContentsId=100]){
+  const f=await installedClassicMembership(),scope={...NATIVE_641_SCOPE};change(scope);assert.throws(()=>proof.beginNativeRetention(f.browser,f.read(),scope,{}),assert.AssertionError);
+ }
+ for(const mutation of ['third-url','epoch','error']){
+  const f=await installedClassicMembership(),page=f.pages[2],wc=page.view.webContents;let loading=true,url='';page.loading=true;wc.isLoadingMainFrame=()=>loading;wc.getURL=()=>url;
+  const ledger={},retained=proof.beginNativeRetention(f.browser,f.read(),NATIVE_641_SCOPE,ledger);loading=false;page.loading=false;url=mutation==='third-url'?'https://different.test/':page.url;
+  if(mutation==='epoch')page.navigationEpoch++;if(mutation==='error')page.error='render-process-gone';
+  assert.throws(()=>proof.checkNativeRetention(f.browser,retained,'after'),assert.AssertionError,mutation);
+ }
+});
+
+test('retained641 exact old collector misses same-ID native replacement while the installed guard preserves failed observations',async()=>{
+ const f=await installedClassicMembership(),blocks=native641Blocks(),{proof}=blocks,classic={cases:[]},before=f.read();
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ for(const key of ['before','after'])assert.equal(require('node:crypto').createHash('sha256').update(OLD_641_COLLECTORS[key]).digest('hex'),OLD_641_COLLECTORS_SHA256[key]);
+ const oldBefore=new AsyncFunction('grid','browser','js','kind','require','logicalTabIds',OLD_641_COLLECTORS.before+';return {before,beforeIds,capacity,placement};');
+ const oldAfter=new AsyncFunction('browser','js','placement','capacity','state','before','kind','assertClassicNavigation','logicalTabIds',OLD_641_COLLECTORS.after);
+ const old=await oldBefore(()=>f.grid(before),f.browser,async()=>before,'new-tab',require,proof.logicalTabIds);
+ const current=await blocks.before(()=>f.grid(before),f.browser,async()=>before,'new-tab',require,classic,NATIVE_641_SCOPE,proof.beginNativeRetention);
+ const id=await f.open(),after=f.read(),state=f.grid(after),page=f.pages[2];f.browser.tabs.set(page.id,{...page});
+ await oldAfter(f.browser,async()=>after,old.placement,old.capacity,state,old.before,'new-tab',proof.assertClassicNavigation,proof.logicalTabIds);
+ assert.equal(old.placement.result.placed,true,'Exact old installed logical gate accepts the unchanged IDs despite a replaced native page');
+ await assert.rejects(blocks.after(f.browser,async()=>after,current.placement,current.capacity,state,current.before,'new-tab',proof.assertClassicNavigation,current.pending,current.retained,proof.checkNativeRetention),/old native page object was replaced/);
+ const observed=classic.pending.newTabPlacement.nativeRetention.after;
+ assert.ok(observed.ids.includes(id));assert.equal(observed.pages.find(row=>row.key===page.id).samePage,false);
+ assert.equal(observed.pages.find(row=>row.key===page.id).sameWebContents,true);assert.deepEqual(classic.pending.state,state);assert.deepEqual(current.placement.after,after);
+ const begin=blocks.source.indexOf('if(part?.classic?.pending){'),end=blocks.source.indexOf('if(fixture)',begin);assert.ok(begin>=0&&end>begin);
+ const markFailure=new Function('part','cause',blocks.source.slice(begin,end));classic.pending.stage='after';const cause=Error('actual controlled identity refusal');
+ markFailure({classic},cause);assert.equal(classic.pending.failed,true);assert.deepEqual(classic.pending.failure,{stage:'after',message:cause.message});
+ assert.doesNotThrow(()=>JSON.stringify({classic}));assert.equal(classic.cases.length,0,'The failed current placement was not fabricated as a completed case');
+});
+
+test('retained641 pending ledger is attached even when an actual native getter refuses the first snapshot',async()=>{
+ const f=await installedClassicMembership(),blocks=native641Blocks(),classic={cases:[]},before=f.read(),page=f.pages[0];
+ page.view.webContents.getURL=()=>{throw Error('controlled disposed WebContents getter');};
+ await assert.rejects(blocks.before(()=>f.grid(before),f.browser,async()=>before,'new-tab',require,classic,NATIVE_641_SCOPE,blocks.proof.beginNativeRetention),/controlled disposed WebContents getter/);
+ const observed=classic.pending.newTabPlacement.nativeRetention.before;
+ assert.ok(observed.ids.includes(f.foreign));assert.equal(observed.pages[0].observationError.message,'controlled disposed WebContents getter');
+ assert.equal(classic.pending.stage,'before');assert.equal(classic.pending.newTabPlacement.nativeRetention.complete,false);assert.doesNotThrow(()=>JSON.stringify({classic}));
+});
+
+test('retained641 stores the actual returned scene before unchanged return assertions can refuse it',async()=>{
+ const f=await installedClassicMembership(),blocks=native641Blocks(),{proof}=blocks,classic={cases:[]},before=f.read();
+ const context=await blocks.before(()=>f.grid(before),f.browser,async()=>before,'new-tab',require,classic,NATIVE_641_SCOPE,proof.beginNativeRetention);
+ const active=await f.open(),after=f.read(),state=f.grid(after);
+ await blocks.after(f.browser,async()=>after,context.placement,context.capacity,state,context.before,'new-tab',proof.assertClassicNavigation,context.pending,context.retained,proof.checkNativeRetention);
+ const start=blocks.source.indexOf('    const row={kind,input,before,active,state,'),end=blocks.source.indexOf('\n    if(placement){',start);assert.ok(start>=0&&end>start);
+ const returned={...structuredClone(state),mode:'grid',classicTabId:'',slots:{...state.slots,p1:'wrong-returned-page'}};
+ const host={kind:'new-tab',input:{controlled:true},before:context.before,active,state,placement:context.placement,committed:undefined,
+  nativePages:()=>[],capture:async()=> 'controlled.png',click:async()=>({controlled:true}),until:async check=>{assert.equal(await check(),true);},grid:async()=>returned,
+  win:{isVisible:()=>true,isMinimized:()=>false},sameGrid:proof.sameGrid,fixture:{identity:async()=>({}),assertIdentity(){}},records:[],part:{identitiesBefore:[]},classic,
+  pending:context.pending,browser:f.browser,retained:context.retained,checkNativeRetention:proof.checkNativeRetention,assert};
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor,run=new AsyncFunction(...Object.keys(host),blocks.source.slice(start,end));
+ await assert.rejects(run(...Object.values(host)),/Classic navigation preserves grid slots/);
+ assert.equal(classic.pending.stage,'returned');assert.equal(classic.pending.case.returned,returned);assert.equal(classic.pending.returned,returned);
+ assert.equal(classic.pending.case.newTabPlacement,context.placement);assert.ok(context.placement.nativeRetention.returned.ids.includes(active));
+ assert.equal(classic.cases.length,0);assert.doesNotThrow(()=>JSON.stringify({classic}));
 });

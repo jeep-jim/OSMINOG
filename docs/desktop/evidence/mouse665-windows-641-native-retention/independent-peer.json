@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T10:26:27.043022+00:00",
+  "reviewer": "/root/macos_audit",
+  "verdict": "SCOPED_PEER_PASS",
+  "scope": "Independent source/lifecycle, producer-reader linkage, exact old counterexamples, meaningful portable controls, original evidence and immutable four-file identity review. No suite rerun, no installed Windows acceptance.",
+  "immutable": {
+    "commit": "f12ee364a946b10fbd7590f2115b5fc08f2fad37",
+    "tree": "3d394b27c7f73e6eb29fd2b176069a3c02ef3d6d",
+    "parent": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "changedPaths": [
+      "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+      "desktop/mouse-665-windows-room-capacity.test.cjs",
+      "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+      "tools/test_mouse665_windows_retained_641_workspace.py"
+    ],
+    "files": [
+      {
+        "path": "desktop/mouse-665-windows-retained-641-workspace-smoke.cjs",
+        "size": 47447,
+        "sha256": "3e715ecb21926787dbc336aa1dd9d458cd4233be1bfcd9b940d3dc82399be90f",
+        "blob": "4f24e498ca829a37c6a382ba067e4288ede11b27",
+        "testedCopyExact": true
+      },
+      {
+        "path": "desktop/mouse-665-windows-room-capacity.test.cjs",
+        "size": 29897,
+        "sha256": "338ba5ba5d42a9a91124ece8f5b03f3f6470234de20c093265f3302cbf14bed1",
+        "blob": "aa6a4e9cdb2eea58d408d4e8f5ec591a69c4e97b",
+        "testedCopyExact": true
+      },
+      {
+        "path": "tools/mouse665-windows-retained-641-workspace-acceptance.py",
+        "size": 80416,
+        "sha256": "2cff357a2c8106f017aa9c2c22ee3981dceb391d5929004f73fe4ca43ccf817c",
+        "blob": "09dcb320ece9654688ae878ccbf0c05003410b1c",
+        "testedCopyExact": true
+      },
+      {
+        "path": "tools/test_mouse665_windows_retained_641_workspace.py",
+        "size": 27091,
+        "sha256": "388de63dda2e93fae11cc508e0c5b1c64dd19b877947f92d6bf3f054c1307beb",
+        "blob": "376f9267c3de41ef726c60ea15cb36af5776539b",
+        "testedCopyExact": true
+      }
+    ]
+  },
+  "summary": "No remaining concrete blocker found in exact f12ee364. The new-tab pending record preserves observations before the relevant guards; complete all-room/native-map retention checks keep every prior actual Page/WebContents owner, permit only the explicitly bounded already-running load completion, and independently bind the original linked-page anchors. Existing logical placement, original document identities, actual input/capture/geometry/deadline and cleanup gates remain.",
+  "sourceLifecycle": {
+    "commit": "b360f4ec74012c562073057ec0e8082f0173576d",
+    "report": {
+      "path": "/tmp/mouse65-peer-641-native-retention/source-lifecycle-audit.json",
+      "size": 7139,
+      "sha256": "d44b991848e141236ca408136fcb10f6f867e1a4d1ec1d2dca2a860fd52635af"
+    },
+    "basis": [
+      "BrowserWorkspace.make assigns requested page.url and actual WC; main-frame did-start-navigation increments navigationEpoch. Loading completion does not by itself increment epoch.",
+      "did-fail-load/preload-error/render-process-gone can change error/loading without changing the page/WC owner. The candidate records and compares actual error, not just loading flags.",
+      "browser.tabs is the full native map; desktop state.tabs is active-room filtered. Internal start tabs belong to the real start owner and can exist without a native page."
+    ]
+  },
+  "producerReview": [
+    "classic.pending is attached before awaited new-tab collectors. Native observations attach raw state/IDs/pages before assertions; getter failure fields remain partial actual observations. The catch records the original cause in pending.failure and preserves the existing failure capture/cleanup path.",
+    "New-tab return row is attached as pending.case before the return wait and existing returnedWindow/sameGrid/identity guards. Returned raw snapshot and native retention snapshot are saved before those guards; cleanup object is attached before sequential awaited field population.",
+    "Native retention observes every browser.tabs entry, including hidden rooms and other-project map entries. Actual page/WC references are held separately, with exact keys, IDs, project, room, WebContents ID, requested URL, current URL, navigationEpoch, loading/mainFrameLoading, destroyed and error values.",
+    "After/returned/cleanup require the exact same old native map and object references. New epoch/target/error/replacement/destruction/main-frame start refuses. Current URL may change only from an already-main-frame-loading observation to its unchanged requested target at the same epoch.",
+    "The new internal start remains in the logical inventory and absent from the native map. Existing placement/capacity/grid/old-two-document/native inputs/captures remain; no new input, retry, sleep, timeout or tolerance was added.",
+    "complete is set only after the unchanged successful fixture cleanup checks, then pending is removed. Failed partial observations are not fabricated as completed cases."
+  ],
+  "readerReview": [
+    "Independent parser checks all four ordered snapshots, strict scalar types, actual Windows65 scope/PID/shell, complete room inventory, canonical native-map order, unique WC ownership, room membership and renderer active-room IDs.",
+    "The full verifier supplies exactly the three already verified prior link/blank-link/window-open native rows. Both original page identities and these prior anchors bind the new before snapshot; old-side WC IDs and initial epoch now use exact integer types.",
+    "Input and return timestamps bracket the observations using actual integer Date.now values. State revisions increase; source owner, full native map, epoch/error/target and the same limited loading relation are checked independently.",
+    "An outstanding pending record refuses final acceptance. Existing pixel, source, native input, geometry, document identity, capacity and restart gates remain. Only verify_classic_return and verify changed among the old top-level reader functions; 24 others are byte-identical, with two new helper functions."
+  ],
+  "reviewFindingsResolvedBeforeRun": [
+    {
+      "id": "prior-anchor-types",
+      "original": "Python equality allowed prior raw webContentsId/navigationEpoch float or bool aliases against strict new integers.",
+      "resolution": "Exact old-side integer types and ranges added; raw-anchor float/bool negative controls included."
+    },
+    {
+      "id": "returned-preassert-raw",
+      "original": "Returned raw scene could be lost if an old return guard failed before the completed row was appended.",
+      "resolution": "Actual pending.case/returned and incremental cleanup attachment precede the relevant old guards/awaits. The actual installed return fragment is tested with the unchanged sameGrid refusal."
+    },
+    {
+      "id": "moved-room-negative-noop",
+      "original": "Draft negative used DesktopBank.assign on an existing membership; actual assign is a no-op there.",
+      "resolution": "Before the affected suite, author changed only that mutation to actual DesktopBank.move and asserts both prior room and changed member. Runtime/reader files were unaffected by this test correction."
+    }
+  ],
+  "controlsReview": {
+    "node": "Actual exported retention helpers and exact installed before/after/return fragments execute with real MouseStart/DesktopBank/Room constructors. Electron/WC objects, delivery, loading state and native process values are explicitly modeled. Positive same-load completion and hidden/other-project retention coexist with object replacement, WC replacement, missing/extra map, duplicate WC, destroyed, epoch/URL/error/new-navigation/room/project/scope refusals.",
+    "oldCounterexamples": {
+      "node": "Exact b360 before338B/c85c4d9a and after205B/94cb7200 collectors accept same-ID page replacement which new installed guard refuses; hashes and literal bytes independently checked.",
+      "python": "Exact b360 verify_classic_return3024B/1564c6a9 accepts absent/replaced hidden-native proof; new actual verifier refuses. Counterexample scope is this reader function, not full native/pixel replay."
+    },
+    "python": "Actual independent functions consume a complete modeled four-snapshot ledger, copied original completed native anchor rows and strict mutation cases. This is portable reader proof, not manufactured installed evidence.",
+    "existingCoverage": {
+      "python": {
+        "unchangedExistingTestBodies": 13,
+        "newTestMethods": 4,
+        "totalAffectedTests": 17
+      },
+      "node": {
+        "unchangedExistingTestBodies": 9,
+        "existingCollectorTestAdapted": 1,
+        "newTests": 5,
+        "totalAffectedTests": 15
+      }
+    },
+    "oldLiteralVerification": {
+      "path": "/tmp/mouse65-peer-641-native-retention/draft-review2/exact-old-counterexample-pins.json",
+      "size": 537,
+      "sha256": "f520e47c169734735c6ff309e1b9e78ff9be1dcc55a990646388564b38dfe5ed"
+    }
+  },
+  "originalSource5Evidence": {
+    "gitPath": "docs/desktop/evidence/mouse665-windows-source5-641/mouse-641-workspace.json",
+    "size": 56971,
+    "sha256": "b496d1193b0c60913b5136935c64bf036d7a82b4653f2bb8a309bb64c782e1d6",
+    "caseKinds": [
+      "link",
+      "blank-link",
+      "window-open"
+    ],
+    "threeOriginalNativeRowsValueExact": true,
+    "readFrom": "/tmp/mouse65-windows-source5-failure/selected/mouse65-native/retained/mouse-641-workspace.json",
+    "independentlyMatchedBaseGitBytes": true,
+    "limit": "Only three completed native rows exist for link, blank-link and window-open. The actual failure is the earlier new-tab logical membership assertion. Its failed new-tab observation/identity was not saved and is not reconstructed or retroaccepted. New retention snapshots are modeled test data."
+  },
+  "actualAuthorExecution": {
+    "runtime": {
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "node": "v24.22.3"
+    },
+    "runRecord": {
+      "path": "/tmp/mouse65-641-native-retention-author/validation-attempt2/execution.json",
+      "size": 9503,
+      "sha256": "6e4691ed047b865adc86a01051d87ec501147cd05069db427c87a63af69d275e"
+    },
+    "inputSnapshots": "18 selected tracked inputs were captured before/after the actual execution; all identical. Independently matched final commit/current/tested-copy bytes; 14 protected inputs also match b360. This is not a claim that all repository files were runtime-hashed.",
+    "commands": [
+      {
+        "name": "node-room-capacity",
+        "command": [
+          "node",
+          "--test",
+          "desktop/mouse-665-windows-room-capacity.test.cjs"
+        ],
+        "startedAt": "2026-12-08T10:21:04.851320+00:00",
+        "finishedAt": "2026-12-08T10:21:05.282643+00:00",
+        "elapsedMs": 431,
+        "exitCode": 0,
+        "stdout": {
+          "path": "node-room-capacity.stdout",
+          "size": 1910,
+          "sha256": "5d5019143b6fa1e71ae2bbda86aa52d7c91e751935e658deaa57b95768517072"
+        },
+        "stderr": {
+          "path": "node-room-capacity.stderr",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "combinedLog": {
+          "path": "node-room-capacity.log",
+          "size": 1910,
+          "sha256": "5d5019143b6fa1e71ae2bbda86aa52d7c91e751935e658deaa57b95768517072"
+        },
+        "combinedLogOrder": "stdout then stderr; original streams retained separately"
+      },
+      {
+        "name": "python-workspace",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_mouse665_windows_retained_641_workspace.py",
+          "-v"
+        ],
+        "startedAt": "2026-12-08T10:21:05.282934+00:00",
+        "finishedAt": "2026-12-08T10:21:05.522836+00:00",
+        "elapsedMs": 240,
+        "exitCode": 0,
+        "stdout": {
+          "path": "python-workspace.stdout",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "python-workspace.stderr",
+          "size": 3532,
+          "sha256": "37dad763bf04e27b60e4eef0cbed141c603beed852001e52424a6b720bb195a2"
+        },
+        "combinedLog": {
+          "path": "python-workspace.log",
+          "size": 3532,
+          "sha256": "37dad763bf04e27b60e4eef0cbed141c603beed852001e52424a6b720bb195a2"
+        },
+        "combinedLogOrder": "stdout then stderr; original streams retained separately"
+      }
+    ],
+    "observedResults": {
+      "node": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "skipped": 0,
+        "reportedDurationMs": 321.890723
+      },
+      "python": {
+        "tests": 17,
+        "pass": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "reportedDurationSeconds": 0.059
+      }
+    },
+    "executionCount": "One actual Node test command and one actual Python unittest command in attempt2. Reviewer did not repeat either.",
+    "priorSetupFailure": {
+      "record": {
+        "path": "/tmp/mouse65-641-native-retention-author/validation-attempt1/preflight-failure.json",
+        "size": 822,
+        "sha256": "e623c4179ef5ae62466a6abc04757d0c6e9a79b91e3ee250190d6b93e4ce5110"
+      },
+      "testCommandsExecuted": false,
+      "cause": "Before launching either suite, the first runner referenced nonexistent tools/mouse641-workspace-acceptance.py in its input manifest. Exact error excerpt/runner identity were preserved; this is not a separately captured original stderr stream. The corrected existing path is tools/mouse-641-workspace-acceptance.py."
+    },
+    "originalStreamsRehashedAndCombinedOrderVerified": true
+  },
+  "mandatoryWiring": {
+    "record": {
+      "path": "/tmp/mouse65-peer-641-native-retention/final/workflow-binding.json",
+      "size": 910,
+      "sha256": "257401ccb747b8ec972e1382b207010c312d859b9a16e0d1fbe6d5bfc76b22cd"
+    },
+    "finding": "Unchanged Windows65 workflow explicitly includes the existing dedicated Node room-capacity test at line60; line61 unittest pattern test_mouse665_windows*.py includes the existing Python file. No workflow or source inventory additions are needed for these four existing paths. Native core npm test remains unchanged."
+  },
+  "identityAudit": {
+    "path": "/tmp/mouse65-peer-641-native-retention/final/identity-audit.json",
+    "size": 6458,
+    "sha256": "b166c9ec8bad7bb3817ea88adc9bb022780333c12bf8887ad5395844383151ec"
+  },
+  "authorManifest": {
+    "path": "/tmp/mouse65-641-native-retention-author/code-manifest.json",
+    "size": 2008,
+    "sha256": "654e93f1e95137ed96069952d17f28e7a671e6fec901417a63816e80301bce9a"
+  },
+  "draftHistory": {
+    "path": "/tmp/mouse65-peer-641-native-retention/draft-review1/review.json",
+    "size": 4050,
+    "sha256": "d5480cd8097c9357092a4d3d19ee1501ec361d0e683e36fd228174987c18cd12"
+  },
+  "limits": {
+    "reviewerTestsRun": 0,
+    "nativeRuns": 0,
+    "newOriginalLogsOrArchiveDownloads": 0,
+    "ownerSourceIndexOrRefWrites": false,
+    "fullNativeReaderReplay": false,
+    "actualWindowsSourceAccepted": false,
+    "publicationAllowed": false,
+    "source5Retroaccepted": false,
+    "otherWorktreeOrMovingSuccessorReviewed": false
+  },
+  "handoff": "Exact immutable f12ee364 four-file proposal is approved in this bounded static/portable scope. Preserve original failed Source5 and all actual validation records. Installed Windows behavior and any source acceptance remain for the authorized complete native workflow."
+}

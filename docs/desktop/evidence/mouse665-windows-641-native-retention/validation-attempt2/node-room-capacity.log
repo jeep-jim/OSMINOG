@@ -1,0 +1,23 @@
+✔ Windows shortcut posts literal Ctrl+T once and observes the ordinary menu even without renderer keydown (4.290587ms)
+✔ one posted shortcut waits for its asynchronous menu delivery without another input or command (1.284853ms)
+✔ native refusal, missing menu, a foreign action or duplicate menu cannot pass and always detach observers (6.041132ms)
+✔ actual production placement fills the new tab, grows to twelve, and retains the thirteenth outside (7.499537ms)
+✔ the producer rejects the legacy outside auto-fill and any changes to pinned content or its geometry (1.563693ms)
+✔ Windows capacity cleanup closes all twenty internal start fixtures absent from the native WebContents map (14.68534ms)
+✔ Windows capacity cleanup refuses original IDs and a changed room or profile before closing anything (5.216071ms)
+✔ Windows capacity cleanup rejects an acknowledged close that leaves its logical start tab present (1.713479ms)
+✔ retained641 literal collectors include the real internal start owner and preserve every other room (24.644529ms)
+✔ retained641 logical membership refuses mixed ownership, duplicate IDs and incomplete active-room snapshots (6.721606ms)
+✔ retained641 native observation spans every room and permits only completion of the same already-running page (5.90087ms)
+✔ retained641 all-map object, epoch, error, URL and ownership refusals include an inactive native page (76.358658ms)
+✔ retained641 exact old collector misses same-ID native replacement while the installed guard preserves failed observations (3.703984ms)
+✔ retained641 pending ledger is attached even when an actual native getter refuses the first snapshot (2.294994ms)
+✔ retained641 stores the actual returned scene before unchanged return assertions can refuse it (3.449752ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 321.890723

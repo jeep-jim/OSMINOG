@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "pre-execution input-manifest failure",
+  "command": [
+    "python",
+    "/tmp/mouse65-641-native-retention-author/validate_affected.py"
+  ],
+  "execCommandChunkId": "36eafd",
+  "exitCode": 1,
+  "testCommandsExecuted": false,
+  "errorType": "FileNotFoundError",
+  "missingPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-641-native-retention/tools/mouse641-workspace-acceptance.py",
+  "originalToolErrorExcerpt": "FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/45f4a6378df3/mouse65-windows-641-native-retention/tools/mouse641-workspace-acceptance.py'",
+  "limitation": "The tool returned the traceback; this JSON preserves its exact terminal error excerpt and execution identity, not a separately captured stderr stream. No Node or unittest suite started."
+}
