@@ -5,6 +5,7 @@
 // input is explicitly distinct from the separate native User32 owner gate.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs'),path=require('node:path');
 const cp=require('node:child_process'),net=require('node:net'),crypto=require('node:crypto');
+const appearanceUpgrade=require('./mouse665-windows-appearance-upgrade.cjs');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const MAGIC='MOUSE-PASSWORD-VAULT-1\n';
@@ -133,12 +134,18 @@ async function main(){
    await quit(live.shell);await witnessedExit(relaunched);report.registration={accountId,original:nativeProcess(registration.observation),originalExit:registrationExit,relaunched:nativeProcess(relaunched),relaunchedQuitObserved:true};
    directory=path.join(input.profile,'mouse-accounts',String(accountId));
   }
-  const run=await launch(input.mode==='write'?'signed-write':'signed-read');await closeAvatar();report.process=nativeProcess(live);report.identity=live.identity;report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
+  const run=await launch(input.mode==='write'?'signed-write':'signed-read');report.process=nativeProcess(live);report.identity=live.identity;
+  report.appearanceMigration=appearanceUpgrade.begin('signed-account',input.mode,input.version);
+  // launch already awaited the actual ready API and held-process identity.
+  // Observe cold appearance before even this fixture's avatar cancel input.
+  if(input.mode==='read')await appearanceUpgrade.cold(expression=>evaluate(live.shell,expression),report.appearanceMigration,prior.appearanceMigration);
+  await closeAvatar();report.account=await account();assert.deepEqual(report.account,{phase:'authenticated',accountId,recoveryPending:false,busy:false});
   report.directory=directory;report.profileBase=input.profile;const selector=JSON.parse(await fs.readFile(path.join(input.profile,'mouse-account/active-profile.json'),'utf8'));assert.equal(selector.accountId,accountId);report.selector={version:selector.v,accountId};
   const primary=path.join(directory,'mouse-credentials.enc');report.primaryBefore=await primaryFact(primary);assert.equal(report.primaryBefore.accountId,accountId);
   const state=await vault();assert.equal(state.accountId,accountId);assert.equal(state.configured,true);assert.equal(state.accountBound,true);assert.equal(state.unlocked,false);report.vaultBefore={configured:state.configured,accountBound:state.accountBound,accountId:state.accountId,unlocked:state.unlocked};
   let pages,marker;
   if(input.mode==='write'){
+   await appearanceUpgrade.seed(expression=>evaluate(live.shell,expression),report.appearanceMigration);
    pages=[];marker=crypto.randomBytes(24).toString('hex');await evaluate(live.shell,'MouseTest.changeLayout(4);true');
    for(let i=0;i<4;i++){const url=origin+'/fixture/chat?i='+i,opened=await evaluate(live.shell,'MouseTest.openPage('+JSON.stringify(url)+','+JSON.stringify('p'+(i+1))+')');assert.ok(opened?.id);pages.push({id:opened.id,url});const entry=await page(url);await evaluate(entry.client,'localStorage.setItem("mouse665upgrade",'+JSON.stringify(marker)+');document.cookie='+JSON.stringify('mouse665upgrade='+marker+'; Path=/; Max-Age=86400; SameSite=Lax')+';document.querySelector("#mouse665-draft").value="";true');entry.client.close();}
    await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');report.before=await snapshot(pages);report.roomsBefore=await rooms();
@@ -162,8 +169,11 @@ async function main(){
    await evaluate(live.shell,'MouseNative.passwords("lock").then(()=>true)');report.after=await snapshot(pages);sameLiveDocuments(report.cold,report.after);report.roomsAfter=await rooms();assert.deepEqual(report.roomsAfter,prior.rooms);
   }
   report.markerSha256=sha(marker);for(const page of report.after){assert.equal(page.localSha256,sha(marker));assert.equal(page.cookieSha256,sha('mouse665upgrade='+marker));}
-  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
-  if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;await privateJSON(input.state,next);}
+  // Cold account/vault/document/room checks above complete before the first
+  // deliberate current-theme edit; their original observations stay intact.
+  if(input.mode==='read')await appearanceUpgrade.firstEdit(expression=>evaluate(live.shell,expression),report.appearanceMigration);
+  await evaluate(live.shell,'MouseTest.save().then(()=>MouseFlush()).then(()=>true)');await appearanceUpgrade.saved(expression=>evaluate(live.shell,expression),report.appearanceMigration);await quit(live.shell);report.nativeExit=await waitExit(run);report.primaryClosed=await primaryFact(primary);report.workspaceClosed=await fileFact(path.join(directory,'workspace.json'));
+  if(input.mode==='write'){const next=JSON.parse(await fs.readFile(input.state,'utf8'));next.primaryClosed=report.primaryClosed;next.appearanceMigration=report.appearanceMigration;await privateJSON(input.state,next);}
   report.controls=controls;report.ok=true;report.completedAt=Date.now();await save();console.log('MOUSE_665_WINDOWS_SIGNED_UPGRADE_'+input.mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:String(error.message).slice(0,800)};report.completedAt=Date.now();await save();throw error;}
  finally{

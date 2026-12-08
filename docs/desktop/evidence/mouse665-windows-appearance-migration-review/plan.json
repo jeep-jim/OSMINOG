@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-08T09:09:27.126348+00:00",
+  "status": "READ_ONLY_PLAN_NO_IMPLEMENTATION",
+  "base": "2006c714a4a7ece9d34cc61db8a34a2850fbfe97",
+  "publishedPredecessor": {
+    "source": "c258f519821f5d3240463145c27f5c893dbf83a2",
+    "version": "6.0.56",
+    "name": "Mouse-Browser-6.0.56-Windows-x64.exe",
+    "tag": "mouse-windows-v6.0.56-x64",
+    "size": 123386906,
+    "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+  },
+  "publishedSources": [
+    {
+      "path": "desktop/mouse/appearance.js",
+      "size": 15016,
+      "sha256": "5efb3b2693f8ed7f40d6c9ef03955967b89b4d61b467dbe0a07e81cb6b236399",
+      "blob": "877ad6b9521e0448513a318aa5e0ec90013572d4",
+      "localPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse/appearance.js"
+    },
+    {
+      "path": "desktop/mouse/browser.js",
+      "size": 76755,
+      "sha256": "09b07cafde1982a6e9a339fdd99e309d733631a567266d35290deecd8cb4c72d",
+      "blob": "fe835f87c64cc1686e805e6807afc95f1de4cdc7",
+      "localPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse/browser.js"
+    },
+    {
+      "path": "desktop/mouse-main.cjs",
+      "size": 60259,
+      "sha256": "08d6bb45419309a543dfa5b7414ee38ed27538305d15f0ed707ec2a04450456d",
+      "blob": "067b1e0a0f04f1d00050ec61d1a7fa60b3bb3810",
+      "localPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse-main.cjs"
+    },
+    {
+      "path": "desktop/mouse-preload.cjs",
+      "size": 5844,
+      "sha256": "1e4391f8d00c0ed9b7a42a77ed4e35f5b4ecca8812735cd83fd04827d2b5b8ae",
+      "blob": "03f985bce6f62c0605eef805980d9c6400f550ad",
+      "localPath": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade-proof/published56-source/desktop/mouse-preload.cjs"
+    }
+  ],
+  "legacySchema": {
+    "required": [
+      "paneMode",
+      "whiteTone"
+    ],
+    "optional": [
+      "surfaces",
+      "tones"
+    ],
+    "tones": {
+      "whiteTemperature": [
+        -100,
+        100
+      ],
+      "blackTone": [
+        0,
+        100
+      ],
+      "blackTemperature": [
+        -100,
+        100
+      ]
+    },
+    "themeTones": false,
+    "glass": false
+  },
+  "currentSemantics": {
+    "legacyFieldsRemainCanonical": true,
+    "effectiveThemes": [
+      "light",
+      "dark",
+      "glass"
+    ],
+    "bankCreated": "first actual MouseAppearance.toneChanges(current,changes,theme), then MouseTest.setAppearance",
+    "startupDoesNotEagerlyCreateBank": true
+  },
+  "observedOwnerHeads": {
+    "/tmp/mouse65-windows-source4-fix": "060dd0270348413d3d4283d6ce4a680de4c286a3",
+    "/tmp/mouse65-windows-release": "cf600e31089c30b4764c9b9587522799068bec47"
+  },
+  "observedOwnerFindings": "Both clean; six existing planned targets byte-identical to base; no themeTones/appearanceMigration/legacyAppearance/toneMigration in inspected four upgrade implementation files. No owner edits.",
+  "plannedPaths": [
+    {
+      "path": "tools/mouse665-windows-profile-upgrade.cjs",
+      "exists": true,
+      "size": 29138,
+      "sha256": "7bb127646ba1818ea8fa426d35a091552c120f979728482ab8b8aacc2af16f8d",
+      "blob": "da69529ad4e555ef291cd3a66cd0499a386be29f"
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade.cjs",
+      "exists": true,
+      "size": 28936,
+      "sha256": "52755badcdb14e2d261989721b6675ced86a690b36dde7733e919e385430420b",
+      "blob": "2fdc553f7ea1192e923dc6fdc419c286a1aba881"
+    },
+    {
+      "path": "tools/mouse665-windows-upgrade-evidence.py",
+      "exists": true,
+      "size": 11689,
+      "sha256": "e0d01b681999c6539d401c47c5f7f13199008fadaf9f2d2a9cd16775e089fb0e",
+      "blob": "aa36aabfdbb35f20089da784bed3dcdb78e65d42"
+    },
+    {
+      "path": "tools/mouse665-windows-account-upgrade-evidence.py",
+      "exists": true,
+      "size": 27007,
+      "sha256": "ca882c5bc3d5c2b61bc9ef88093b39398b70287d96df809c0b88ac0ef5961a55",
+      "blob": "af17f4ddf2d7e889c70cd9e86383f7960656ecd8"
+    },
+    {
+      "path": "tools/test_mouse665_windows_upgrade.py",
+      "exists": true,
+      "size": 54491,
+      "sha256": "9c987a5fbff6c2325293b98687c072fe47241195d1cc457600801419419d76a4",
+      "blob": "a80620d4524d98b6b6646d927911de2711e5105d"
+    },
+    {
+      "path": "tools/test_mouse665_windows_account_upgrade.py",
+      "exists": true,
+      "size": 26117,
+      "sha256": "0cb66c85fa08f388b27ec5182fe8a20f1bd5325e60b7ea82b27cd70a2abc0e2d",
+      "blob": "c06047260a442b64ad39192e90d81cc0318c288a"
+    },
+    {
+      "path": "tools/mouse665-windows-appearance-upgrade.cjs",
+      "exists": false
+    },
+    {
+      "path": "tools/mouse665-windows-appearance-upgrade-evidence.py",
+      "exists": false
+    },
+    {
+      "path": "tools/test_mouse665_windows_appearance_upgrade.py",
+      "exists": false
+    },
+    {
+      "path": "tools/fixtures/mouse665-windows-appearance56.json",
+      "exists": false
+    }
+  ],
+  "contract": {
+    "routes": [
+      "profile production Update button",
+      "profile independent NSIS replacement",
+      "signed account/v1-vault NSIS replacement"
+    ],
+    "legacySeed": {
+      "paneMode": "rounded",
+      "whiteTone": 80,
+      "tones": {
+        "whiteTemperature": 50,
+        "blackTone": 85,
+        "blackTemperature": -40
+      }
+    },
+    "oldWrite": "Actual old installed setAppearance/save/MouseFlush; read actual model, localStorage and MouseNative.init().preferences; retain observed seed across the remaining existing fixture.",
+    "newColdRead": "Read actual model/cache/native preferences before fixture mutation; require exact measured old legacy appearance and theme, independently fixed seed, actual win32/x64/version/test identity, ordinary profile.",
+    "newFirstEdit": {
+      "api": "MouseAppearance.toneChanges + MouseTest.setAppearance + existing save/flush",
+      "theme": "dark",
+      "changes": {
+        "whiteTemperature": -60
+      },
+      "expected": "All four fields of light and glass inherit actual legacy values; dark differs only in designated whiteTemperature; legacy fields unchanged; actual native/cache persistence equals model."
+    },
+    "evidence": "Add observations to existing raw reports outside profile equality object; no new native files, no synthetic values backfilled into old archived evidence.",
+    "readers": "Independent typed Python verifier called by both existing dedicated readers after their original outer identity/lifecycle/bytes gates; exact route/phase/owner/value checks; account source closure extended to new dependencies.",
+    "preserved": [
+      "all account/vault/process/executable/profile/SID/source/native exit guards",
+      "existing page/cookie/bookmark/room preservation",
+      "existing updater selection/download/install verification",
+      "legacy/Mac shared readers and product source",
+      "native deadlines/input counts and evidence artifact names"
+    ]
+  },
+  "validationPlan": [
+    "New mandatory Python-discovered regression executes actual Node helper, immutable public56 Appearance/update/setAppearance source and shipped65 functions using explicitly modeled IPC/storage boundaries.",
+    "Independent Python exact numeric/identity/phase/route/value refusal cases, including bool/null/missing/foreign/current defaults replacing seed and cross-theme bank mutations.",
+    "Run affected existing profile/account reader suites once with augmented clearly modeled fixtures; preserve original stdout/stderr/runtime/argv/input inventories and any initial failure."
+  ],
+  "limits": [
+    "No actual56/65 appearance native run performed by this plan.",
+    "No installer/ZIP/log downloaded.",
+    "Per-theme banking is not claimed to exist in public56.",
+    "No owner worktree/index/ref, CI, publisher or READY changes."
+  ]
+}

@@ -411,8 +411,11 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.65'
         result = {'from': '6.0.56', 'to': '6.0.65', 'platform': 'win32', 'publicChannelDownloadVerified': False}
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            (directory / 'mouse-637-update-button-native.json').write_text(json.dumps({
-                'oldProcess': {'installerSha256': reader.U.INSTALLER_SHA256}}))
+            reports, _ = self.process_identity_fixture(reader)
+            self.write_process_identity_fixture(directory, reports)
+            result['raw'] = [{'file': name, 'bytes': (directory / name).stat().st_size,
+                              'sha256': hashlib.sha256((directory / name).read_bytes()).hexdigest()}
+                             for name in ('mouse-637-update-button.json', 'mouse-637-upgrade.json')]
             with patch.object(reader.U, 'candidate_identity', return_value={'name': 'owned fixture'}), \
                     patch.object(reader.base, 'verify', return_value=result) as raw:
                 value = reader.compute(directory, directory / 'fixture.exe')
@@ -454,7 +457,13 @@ for(const [version,platform]of [['6.0.46','win32'],['6.0.63','darwin'],['6.0.65'
                                  'terminationUsed': False, 'method': 'production native quit accelerator'}
             return value
         def profile(index, scope, mode, version):
+            route = 'mouse-637-update-button-profile' if scope is scopes['update'] else 'mouse-637-upgrade'
+            # Explicit portable modeled observations, not reconstructed native data.
+            modeled = json.loads((Path(__file__).with_name('fixtures') / 'mouse665-windows-appearance56.json').read_text(encoding='utf-8'))['modeled'][mode]
+            modeled['route'] = route
             return {'ok': True, 'mode': mode, 'version': version, 'platform': 'win32', 'arch': 'x64',
+                    'reportPrefix': route, 'identity': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True},
+                    'appearanceMigration': modeled,
                     'pid': pids[index], 'launcherPid': pids[index],
                     'nativeExit': {'code': 0, 'signal': None},
                     'processLifecycle': {'exitSaved': True, 'quit': True},

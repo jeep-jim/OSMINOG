@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-08T09:36:02.494795+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_appearance_upgrade.AppearanceMigrationContracts.test_current_phase_cold_read_and_post_account_edit_call_order_is_fixed"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade/tools",
+  "python": "Python 3.12.16",
+  "node": "v24.22.3",
+  "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "base": "1b69c1886da5300f5518d7a8c1cc4172fe1c9141",
+  "sourceInputCount": 2192,
+  "nativeAcceptance": false,
+  "scope": "Affected portable appearance migration/reader/identity controls only; modeled IPC and fixture records. No installed executable run.",
+  "returncode": 0,
+  "elapsedMs": 164.57308,
+  "completedAt": "2026-12-08T09:36:02.672588+00:00",
+  "inputsStable": true,
+  "artifacts": {
+    "inputs-after.json": {
+      "size": 333988,
+      "sha256": "0d6725b3023e76a296654cb9b1adcb452c8a0faa39fe0a162c69dc9463e6ac43"
+    },
+    "inputs-before.json": {
+      "size": 333988,
+      "sha256": "0d6725b3023e76a296654cb9b1adcb452c8a0faa39fe0a162c69dc9463e6ac43"
+    },
+    "stdout.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "candidate.patch": {
+      "size": 4121,
+      "sha256": "ea51e7dd900497ee81cb41bf0e6767c874701d04226e77c6ea3ddd5ebbfa8249"
+    },
+    "stderr.log": {
+      "size": 318,
+      "sha256": "a30efd85dec31be38403d11f77b8aa638bcff6128426f4878a19dd2466f6d212"
+    },
+    "execution-start.json": {
+      "size": 840,
+      "sha256": "0cc3ac5d90b3d53251b0b46bfadd11c136038a27fe2dee1ccc4d726cb3a92500"
+    }
+  }
+}

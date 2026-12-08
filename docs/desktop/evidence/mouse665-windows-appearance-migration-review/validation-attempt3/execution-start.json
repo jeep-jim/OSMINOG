@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-08T09:36:02.494795+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_mouse665_windows_appearance_upgrade.AppearanceMigrationContracts.test_current_phase_cold_read_and_post_account_edit_call_order_is_fixed"
+  ],
+  "cwd": "/workspace/scratch/45f4a6378df3/mouse65-windows-tone-upgrade/tools",
+  "python": "Python 3.12.16",
+  "node": "v24.22.3",
+  "nodeExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "base": "1b69c1886da5300f5518d7a8c1cc4172fe1c9141",
+  "sourceInputCount": 2192,
+  "nativeAcceptance": false,
+  "scope": "Affected portable appearance migration/reader/identity controls only; modeled IPC and fixture records. No installed executable run."
+}

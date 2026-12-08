@@ -188,7 +188,11 @@ def fixture():
     def raw(mode, version, pid, started, finished, package_fact, asar):
         installed = {'executableSha256': '1' * 64, 'asarSha256': asar * 64, 'nativeAddonSha256': '3' * 64}
         observed = {name: {'size': 1000, 'sha256': installed[key]} for name, key in (('executable', 'executableSha256'), ('asar', 'asarSha256'), ('nativeAddon', 'nativeAddonSha256'))}
+        # Independent literal fixture values; these are not installed observations.
+        modeled = json.loads((Path(__file__).with_name('fixtures') / 'mouse665-windows-appearance56.json').read_text(encoding='utf-8'))['modeled'][mode]
+        modeled['route'] = 'signed-account'
         return {'schema': 1, 'fixtureOnly': True, 'physicalUserInputVerified': False, 'ok': True, 'mode': mode, 'version': version,
+                'appearanceMigration': modeled,
                 'platform': 'win32', 'arch': 'x64', 'source': binding, 'execution': execution, 'package': package_fact, 'installed': installed,
                 'identity': {'version': version, 'platform': 'win32', 'arch': 'x64', 'test': True}, 'installedObserved': observed,
                 'process': process(pid, started + 20, 'signed-write' if mode == 'write' else 'signed-read'), 'nativeExit': {'code': 0, 'signal': None}, 'startedAt': started, 'completedAt': finished,
