@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {generateKeyPairSync, randomBytes} = require('node:crypto');
-const {IdentityService, ACCESS_TTL_MS, REFRESH_TTL_MS} = require('../service.cjs');
+const {IdentityService, ACCESS_TTL_MS, REFRESH_TTL_MS, DEVICE_SESSION_EXPIRES_AT} = require('../service.cjs');
 const {PasswordHasher, passwordBytes} = require('../passwords.cjs');
 const {RateLimiter} = require('../limits.cjs');
 const proof = require('../../../desktop/mouse-account-proof.cjs');
@@ -105,12 +105,16 @@ test('wrong, short and nonexistent-account passwords give the same authenticatio
 });
 
 test('recovery is one-use, rotates password/code and revokes every previous device session', async t => {
-  const f = setup(t), a = await register(f), other = await login(f, device(), a.account.id), dev = device('Recovered Mac');
+  const f = setup(t), a = await register(f), otherDevice = device(), other = await login(f, otherDevice, a.account.id), dev = device('Recovered Mac');
   const c = challenge(f.service, dev, 'recover', {id: a.account.id, context: f.context()});
   const recovered = await f.service.recover({challengeId: c.challengeId, signature: c.signature, recoveryCode: a.recoveryCode,
     newPassword: 'this is a replacement mountain passphrase'}, f.context());
   assert.equal(recovered.account.id, a.account.id); assert.notEqual(recovered.recoveryCode, a.recoveryCode);
   assert.throws(() => auth(f, a), code('AUTH_REQUIRED')); assert.throws(() => auth(f, other), code('AUTH_REQUIRED'));
+  for (const revoked of [a, {...other, dev: otherDevice}]) {
+    const refresh = challenge(f.service, revoked.dev, 'refresh', {id: a.account.id, context: f.context()});
+    assert.throws(() => f.service.refresh({challengeId: refresh.challengeId, signature: refresh.signature, refreshToken: revoked.refreshToken}, f.context()), code('AUTH_FAILED'));
+  }
   assert.equal(f.service.devices(auth(f, recovered)).devices.length, 1);
   const replay = challenge(f.service, dev, 'recover', {id: a.account.id, context: f.context()});
   await assert.rejects(f.service.recover({challengeId: replay.challengeId, signature: replay.signature, recoveryCode: a.recoveryCode,
@@ -119,18 +123,56 @@ test('recovery is one-use, rotates password/code and revokes every previous devi
   assert.equal((await login(f, device(), a.account.id, 'this is a replacement mountain passphrase')).account.id, a.account.id);
 });
 
-test('refresh rotates both tokens; reuse revokes only the proven device family and survives restart', async t => {
+test('a persistent device refresh survives a lost response and restart without reusing a challenge', async t => {
   const f = setup(t), a = await register(f), other = await login(f, device(), a.account.id);
+  assert.equal(f.service.info().persistentDeviceSessions, 1);
   const c = challenge(f.service, a.dev, 'refresh', {id: a.account.id, context: f.context()});
   const renewed = f.service.refresh({challengeId: c.challengeId, signature: c.signature, refreshToken: a.refreshToken}, f.context());
-  assert.notEqual(renewed.accessToken, a.accessToken); assert.notEqual(renewed.refreshToken, a.refreshToken);
-  assert.equal(renewed.refreshExpiresAt, a.refreshExpiresAt);
+  assert.notEqual(renewed.accessToken, a.accessToken); assert.equal(renewed.refreshToken, a.refreshToken);
+  assert.equal(renewed.refreshExpiresAt, DEVICE_SESSION_EXPIRES_AT);
+  assert.throws(() => f.service.refresh({challengeId: c.challengeId, signature: c.signature, refreshToken: a.refreshToken}, f.context()), code('AUTH_FAILED'));
   assert.throws(() => auth(f, a), code('AUTH_REQUIRED'));
   f.reopen(); assert.equal(f.service.me(auth(f, renewed)).account.id, a.account.id);
-  const replay = challenge(f.service, a.dev, 'refresh', {id: a.account.id, context: f.context()});
-  assert.throws(() => f.service.refresh({challengeId: replay.challengeId, signature: replay.signature, refreshToken: a.refreshToken}, f.context()), code('AUTH_FAILED'));
-  assert.throws(() => auth(f, renewed), code('AUTH_REQUIRED'));
+  // The first response was lost: the device still has the original protected
+  // secret and proves its key with a new challenge after a service restart.
+  const again = challenge(f.service, a.dev, 'refresh', {id: a.account.id, context: f.context()});
+  const received = f.service.refresh({challengeId: again.challengeId, signature: again.signature, refreshToken: a.refreshToken}, f.context());
+  assert.equal(received.refreshToken, a.refreshToken); assert.equal(f.service.me(auth(f, received)).account.id, a.account.id);
   assert.equal(f.service.me(auth(f, other)).account.id, a.account.id);
+  f.clock.value += 5 * 365 * 24 * 60 * 60 * 1000;
+  assert.throws(() => auth(f, received), code('AUTH_REQUIRED')); f.service.prune();
+  const dormant = challenge(f.service, a.dev, 'refresh', {id: a.account.id, context: f.context()});
+  const current = f.service.refresh({challengeId: dormant.challengeId, signature: dormant.signature, refreshToken: a.refreshToken}, f.context());
+  assert.equal(current.accessExpiresAt, f.clock.value + ACCESS_TTL_MS); assert.equal(current.refreshExpiresAt, DEVICE_SESSION_EXPIRES_AT);
+  assert.equal(f.service.me(auth(f, current)).account.id, a.account.id);
+});
+
+test('only an unexpired nonrevoked legacy family with the original device proof migrates', async t => {
+  const f = setup(t), a = await register(f), bad = device();
+  f.service.run('UPDATE sessions SET persistent=0,refresh_expires=? WHERE account_id=?', f.clock.value + REFRESH_TTL_MS, a.account.id);
+  const wrong = challenge(f.service, bad, 'refresh', {id: a.account.id, context: f.context()});
+  assert.throws(() => f.service.refresh({challengeId: wrong.challengeId, signature: wrong.signature, refreshToken: a.refreshToken}, f.context()), code('AUTH_FAILED'));
+  assert.equal(f.service.get('SELECT persistent FROM sessions WHERE account_id=?', a.account.id).persistent, 0);
+  const own = challenge(f.service, a.dev, 'refresh', {id: a.account.id, context: f.context()});
+  const migrated = f.service.refresh({challengeId: own.challengeId, signature: own.signature, refreshToken: a.refreshToken}, f.context());
+  assert.equal(migrated.refreshToken, a.refreshToken); assert.equal(migrated.refreshExpiresAt, DEVICE_SESSION_EXPIRES_AT);
+  assert.equal(f.service.get('SELECT persistent FROM sessions WHERE account_id=?', a.account.id).persistent, 1);
+  const expired = await register(f);
+  f.service.run('UPDATE sessions SET persistent=0,refresh_expires=? WHERE account_id=?', f.clock.value, expired.account.id);
+  const old = challenge(f.service, expired.dev, 'refresh', {id: expired.account.id, context: f.context()});
+  assert.throws(() => f.service.refresh({challengeId: old.challengeId, signature: old.signature, refreshToken: expired.refreshToken}, f.context()), code('AUTH_FAILED'));
+});
+test('opening the prior SQLite schema preserves its session and adds the persistent policy column without granting it', async t => {
+  const f = setup(t), a = await register(f), expiry = f.clock.value + REFRESH_TTL_MS;
+  f.service.run('UPDATE sessions SET refresh_expires=? WHERE account_id=?', expiry, a.account.id);
+  f.service.db.exec('ALTER TABLE sessions DROP COLUMN persistent');
+  const before = f.service.get('SELECT id,account_id,device_id,access_hash,refresh_hash,refresh_expires FROM sessions WHERE account_id=?', a.account.id);
+  f.reopen();
+  assert.deepEqual(f.service.get('SELECT id,account_id,device_id,access_hash,refresh_hash,refresh_expires FROM sessions WHERE account_id=?', a.account.id), before);
+  assert.equal(f.service.get('SELECT persistent FROM sessions WHERE account_id=?', a.account.id).persistent, 0);
+  const c = challenge(f.service, a.dev, 'refresh', {id: a.account.id, context: f.context()});
+  const migrated = f.service.refresh({challengeId: c.challengeId, signature: c.signature, refreshToken: a.refreshToken}, f.context());
+  assert.equal(migrated.refreshToken, a.refreshToken); assert.equal(migrated.refreshExpiresAt, DEVICE_SESSION_EXPIRES_AT);
 });
 
 test('expiry, logout, wrong-device refresh and interrupted challenge cannot resurrect a session', async t => {
