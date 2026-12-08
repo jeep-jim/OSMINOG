@@ -1,0 +1,332 @@
+{
+  "schema": 2,
+  "state": "CONDITIONAL_PREPARATION_ONLY",
+  "releaseRepository": "jeep-jim/OSMINOG-Releases",
+  "codeRepository": "jeep-jim/OSMINOG",
+  "notes": {
+    "commit": "08109caf186093de86adff734a3fd40d953fca58",
+    "branch": "fix/mouse65-windows-final-notes-20261208",
+    "pinPath": "tools/mouse665-windows-pin.json",
+    "pinField": "changes",
+    "entries": 12,
+    "readiness": "NOT_READY"
+  },
+  "sourceReviewer": {
+    "commit": "b7c88b3d8c6d10bda914726b69aa5120e607eae1",
+    "handoffBranch": "fix/mouse65-windows-final-source-review-20261208",
+    "laterExecutionBranch": "mouse/review65-windows-source"
+  },
+  "publicationReviewer": {
+    "commit": "688fc21a7ccb68bcd2828f97f223273601a226c1",
+    "handoffBranch": "fix/mouse65-windows-final-publication-review-20261208",
+    "laterExecutionBranch": "mouse/review65-windows-publication"
+  },
+  "finalAudit": {
+    "localCommit": "4f84a4518c1ef26aec6fe1e382a47558d1bfc47b",
+    "tree": "1a490e4c3319b4934ad6393d9b340a05571f589d",
+    "actualRemoteCommit": "98a35bc900708e041860475a60822389dc2b5028",
+    "actualRemoteReadbackPending": false,
+    "handoffBranch": "fix/mouse65-windows-final-audit-20261208",
+    "ref": "refs/heads/fix/mouse65-windows-final-audit-20261208",
+    "localCommitIsNotRemoteAuthority": true
+  },
+  "windowsSource": {
+    "canonicalCommit": "f9448d9d741d7e432004980e0fc583facb0b08a6",
+    "stagedTree": "1afb60f8f51b55ce1793bec5b09a8016cad09e6b",
+    "laterExecutionBranch": "mouse/windows65-session-continuity",
+    "actualFinalSourceCommit": null,
+    "actualAcceptedPublishedMacAncestor": null
+  },
+  "publisher": {
+    "laterExecutionBranch": "mouse/publish65-windows-session",
+    "pinMustEqualActualR4AcceptedPin": true
+  },
+  "requiredOrder": [
+    "Observe and independently accept the actual Mac source and published release, with exact source/run/attempt/archive/feed anchors.",
+    "Review any actual accepted Mac delta against Windows applicationf944/tree1afb. Before the four Windows jobs, form the reviewed final Windows source with that actual accepted published Mac source as a real Git ancestor, using a fresh active-ref comparison.",
+    "Complete and independently accept all four Windows source jobs and five original archives for that exact new source commit; retain primary/modern native, owner, actual56 and signed56 proofs.",
+    "Execute R4b7 with publisher reader081, actual source/run/attempt and fresh Mac/protected-feed bindings. Only its complete successful output supplies accepted-pin with all twelve notes.",
+    "Use that exact accepted-pin for the Windows publisher and complete all five publisher jobs, including fresh installed and original public/site evidence.",
+    "Execute Q4688 against actual publisher/source-review observations; preserve complete activated-pin versus accepted-pin equality and all original-byte/native/public checks.",
+    "Use T498 with complete actual R4/Q4 outputs and original API/log evidence. Missing evidence must stay PENDING_EVIDENCE; never fill it with preparation or controlled-test results."
+  ],
+  "sourceAccepted": false,
+  "publicationAccepted": false,
+  "nativeExecution": false,
+  "physicalDeviceVerified": false,
+  "actualFinalPreparationBase": {
+    "commit": "98a35bc900708e041860475a60822389dc2b5028",
+    "tree": "1a490e4c3319b4934ad6393d9b340a05571f589d",
+    "supersedes": "080938dd32ea0d3b3147b8bfbd2175e73b296844",
+    "scope": "Final release-note template and reviewer/audit metadata only; application source f944 and staged application tree1afb remain unchanged."
+  },
+  "recordedRemoteAuthorities": {
+    "notes": {
+      "commit": "08109caf186093de86adff734a3fd40d953fca58",
+      "tree": "8b3f2ed9915d105f5a311fb0da9f874a1eddcf72",
+      "parents": [
+        "33b10bf4efbc762ea76bef7729665c4cf8769734"
+      ],
+      "ref": "refs/heads/fix/mouse65-windows-final-notes-20261208",
+      "branch": "fix/mouse65-windows-final-notes-20261208",
+      "commitReadback": {
+        "input": "notes.commit",
+        "selector": null
+      },
+      "refReadback": {
+        "input": "notes.ref",
+        "selector": "structuredContent.content.object.sha"
+      },
+      "observedPushRuns": {
+        "input": "notes.runs",
+        "count": 0,
+        "observationOnly": true
+      },
+      "fileReadbacks": {
+        "tools/mouse665-windows-pin.json": {
+          "blob": "1f18e09126104c4048d833b05ae9e371082c20ca",
+          "bytes": 4349,
+          "sha256": "5f4ddfa4e0731defcd47376ac7a9747e58b161c117eb62d42e964bdc37e7d2b7",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/08109caf186093de86adff734a3fd40d953fca58/tools/mouse665-windows-pin.json"
+        }
+      }
+    },
+    "r4": {
+      "commit": "b7c88b3d8c6d10bda914726b69aa5120e607eae1",
+      "tree": "23db7610ccfa557b216296ab30101c8a4481043c",
+      "parents": [
+        "08109caf186093de86adff734a3fd40d953fca58"
+      ],
+      "ref": "refs/heads/fix/mouse65-windows-final-source-review-20261208",
+      "branch": "fix/mouse65-windows-final-source-review-20261208",
+      "commitReadback": {
+        "input": "r4.readbacks",
+        "selector": "commit"
+      },
+      "refReadback": {
+        "input": "r4.ref",
+        "selector": "structuredContent.content.object.sha"
+      },
+      "observedPushRuns": {
+        "input": "r4.runs",
+        "count": 0,
+        "observationOnly": true
+      },
+      "fileReadbacks": {
+        ".github/workflows/review-mouse665-windows-source.yml": {
+          "blob": "b4bf1dd1ee5ed9ccd5892a6d8933fcd522b2f574",
+          "bytes": 2760,
+          "sha256": "c6cf761de3c58d3d05535d8ee0815ea08a6b12c75383c9b7bf4d2d6a10d923e4",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/b7c88b3d8c6d10bda914726b69aa5120e607eae1/.github/workflows/review-mouse665-windows-source.yml"
+        },
+        "tools/mouse665-windows-source-review.py": {
+          "blob": "463d5c098368f5d21c236f423d81880b8df5fa46",
+          "bytes": 32029,
+          "sha256": "4b012189ec92a5d65e2e0ce186deb606abaedd8acdf8834460081fe3babb54b2",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/b7c88b3d8c6d10bda914726b69aa5120e607eae1/tools/mouse665-windows-source-review.py"
+        },
+        "tools/test_mouse665_windows_source_review.py": {
+          "blob": "fdb348ab27c7ca95d82d9c88e9f8d1ed1f6f9dec",
+          "bytes": 9098,
+          "sha256": "5e38140cbdfb8ef9dc24b9cd111390984b6ba582099a582e041756712a729240",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/b7c88b3d8c6d10bda914726b69aa5120e607eae1/tools/test_mouse665_windows_source_review.py"
+        },
+        "verify-mouse665-windows-publisher-proofs.py": {
+          "blob": "5f62ad905f932a5ca24ad41ffad2e4dabfc7e8ea",
+          "bytes": 12810,
+          "sha256": "c02b077d110d69f1fe8def59ee47ec8e49f795cf6fedcb5cad4f5208fe82e4e0",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/b7c88b3d8c6d10bda914726b69aa5120e607eae1/verify-mouse665-windows-publisher-proofs.py"
+        }
+      }
+    },
+    "q4": {
+      "commit": "688fc21a7ccb68bcd2828f97f223273601a226c1",
+      "tree": "e6c4539955f77de14e349e2930c8ec4112575db4",
+      "parents": [
+        "b7c88b3d8c6d10bda914726b69aa5120e607eae1"
+      ],
+      "ref": "refs/heads/fix/mouse65-windows-final-publication-review-20261208",
+      "branch": "fix/mouse65-windows-final-publication-review-20261208",
+      "commitReadback": {
+        "input": "q4.readbacks",
+        "selector": "commit"
+      },
+      "refReadback": {
+        "input": "q4.ref",
+        "selector": "structuredContent.content.object.sha"
+      },
+      "observedPushRuns": {
+        "input": "q4.runs",
+        "count": 0,
+        "observationOnly": true
+      },
+      "fileReadbacks": {
+        ".github/workflows/review-mouse665-windows-publication.yml": {
+          "blob": "ec39554ed5aca55a142e1b11d4f7b6c6aee507e1",
+          "bytes": 3529,
+          "sha256": "57a105e4441371cf26d2f3343b29db933d987d264eda45971a8c9a5cf69b6f2a",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/688fc21a7ccb68bcd2828f97f223273601a226c1/.github/workflows/review-mouse665-windows-publication.yml"
+        },
+        "tools/mouse665-windows-publication-review.py": {
+          "blob": "189ce30a8d70ffce5ba0791fcf8a18c857292f34",
+          "bytes": 37832,
+          "sha256": "ea7194e048b6f8dbd75eb19606d13d608ca17e2a4747194708dda6dcea4fc0a1",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/688fc21a7ccb68bcd2828f97f223273601a226c1/tools/mouse665-windows-publication-review.py"
+        },
+        "tools/test_mouse665_windows_publication_review.py": {
+          "blob": "15778b2c1eda53d64757a9a91c9de31f6e2370fb",
+          "bytes": 11252,
+          "sha256": "98e1a11a0eed2fd71364ed4d5b1d86213c499766f7a7d994a48c82e06a18cee5",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/688fc21a7ccb68bcd2828f97f223273601a226c1/tools/test_mouse665_windows_publication_review.py"
+        }
+      }
+    },
+    "t4": {
+      "commit": "98a35bc900708e041860475a60822389dc2b5028",
+      "tree": "1a490e4c3319b4934ad6393d9b340a05571f589d",
+      "parents": [
+        "688fc21a7ccb68bcd2828f97f223273601a226c1"
+      ],
+      "ref": "refs/heads/fix/mouse65-windows-final-audit-20261208",
+      "branch": "fix/mouse65-windows-final-audit-20261208",
+      "commitReadback": {
+        "input": "t4.readbacks",
+        "selector": "commit"
+      },
+      "refReadback": {
+        "input": "t4.ref",
+        "selector": "structuredContent.content.object.sha"
+      },
+      "observedPushRuns": {
+        "input": "t4.runs",
+        "count": 0,
+        "observationOnly": true
+      },
+      "fileReadbacks": {
+        "tools/mouse665-windows-final-audit.cjs": {
+          "blob": "ce923d674cd66e90d5d974bc5e1cb740225bd82b",
+          "bytes": 63491,
+          "sha256": "8484a30879648c05d957ca8f76b200c683812d6381651fea8b53018d0bc0279a",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/98a35bc900708e041860475a60822389dc2b5028/tools/mouse665-windows-final-audit.cjs"
+        },
+        "tools/mouse665-windows-final-audit.md": {
+          "blob": "3bdc00c3db0d72075b3224a1cebf374f2c021a27",
+          "bytes": 16309,
+          "sha256": "0ee598f6a47e4fb4d41a6a3155a40e9c43a96c1111e6edf38e1ae9afd4f06e02",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/98a35bc900708e041860475a60822389dc2b5028/tools/mouse665-windows-final-audit.md"
+        },
+        "tools/mouse665-windows-final-audit.test.cjs": {
+          "blob": "bbf366b1b9e35a564f06fd8f5357121b186895c4",
+          "bytes": 37586,
+          "sha256": "d67fa0c3af58ea14c06170b07053ba654cbd7544cd1bda5a53b029de9f400988",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/98a35bc900708e041860475a60822389dc2b5028/tools/mouse665-windows-final-audit.test.cjs"
+        },
+        "tools/mouse665-windows-final-report-contract.json": {
+          "blob": "a0585e96933124c6803f3b2b13c299b0bdd3f2a2",
+          "bytes": 36409,
+          "sha256": "8c2353406baafc271576b2ad28908c71a32186d18b79d44d9d708bfb0c29e4ff",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/98a35bc900708e041860475a60822389dc2b5028/tools/mouse665-windows-final-report-contract.json"
+        },
+        "tools/mouse665-windows-pin.json": {
+          "blob": "1f18e09126104c4048d833b05ae9e371082c20ca",
+          "bytes": 4349,
+          "sha256": "5f4ddfa4e0731defcd47376ac7a9747e58b161c117eb62d42e964bdc37e7d2b7",
+          "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/98a35bc900708e041860475a60822389dc2b5028/tools/mouse665-windows-pin.json"
+        }
+      }
+    }
+  },
+  "recordedReadbackInputs": {
+    "notes.commit": {
+      "path": "/mouse65-artifacts/windows65-notes-final-staging/commit-readback.json",
+      "bytes": 3212,
+      "sha256": "bd35282a3d9c8fd470920cd008cb8e24b17639b5568a36e8c669d20c6e129f58"
+    },
+    "notes.pin": {
+      "path": "/mouse65-artifacts/windows65-notes-final-staging/pin-readback.json",
+      "bytes": 4818,
+      "sha256": "741bd2696b76da972cfec2429dd45ba3e92c46f1405cce4ff5c762c53abd6f97"
+    },
+    "notes.ref": {
+      "path": "/mouse65-artifacts/windows65-notes-final-staging/post-branch.json",
+      "bytes": 1676,
+      "sha256": "cc1ba96257534b284e11a7dd71be7c44af4bc427b674c8a7a29d34ebbd84691e"
+    },
+    "notes.runs": {
+      "path": "/mouse65-artifacts/windows65-notes-final-staging/workflow-runs.json",
+      "bytes": 113,
+      "sha256": "76ca35d28fcc05dc0adc4718e486068596c9c1afa13ecb1ee0b53d25ad9ef6ec"
+    },
+    "r4.readbacks": {
+      "path": "/mouse65-artifacts/windows65-source-review-final-staging/all-readbacks.json",
+      "bytes": 63925,
+      "sha256": "14329ad74fbd4d91eec9c33d0cf9dc6a26be570fba53e2ca0297ee8d8f0ae673"
+    },
+    "r4.ref": {
+      "path": "/mouse65-artifacts/windows65-source-review-final-staging/post-branch.json",
+      "bytes": 1776,
+      "sha256": "cbade106b4cc5d9ea2da8b8fc19d03f627082f26ff838bdd1ca966f3c89fa23d"
+    },
+    "r4.runs": {
+      "path": "/mouse65-artifacts/windows65-source-review-final-staging/workflow-runs.json",
+      "bytes": 113,
+      "sha256": "76ca35d28fcc05dc0adc4718e486068596c9c1afa13ecb1ee0b53d25ad9ef6ec"
+    },
+    "q4.readbacks": {
+      "path": "/mouse65-artifacts/windows65-publication-review-final-staging/all-readbacks.json",
+      "bytes": 59225,
+      "sha256": "203a7fea3cc2fa34110eacb34a22d47c05a8cb7380da68a71724b7041b18b369"
+    },
+    "q4.ref": {
+      "path": "/mouse65-artifacts/windows65-publication-review-final-staging/post-branch.json",
+      "bytes": 1840,
+      "sha256": "8dd2b791cb4a9733bf68b3e4151f92fb913366f0cb50fe1678a0871914f1d70c"
+    },
+    "q4.runs": {
+      "path": "/mouse65-artifacts/windows65-publication-review-final-staging/workflow-runs.json",
+      "bytes": 113,
+      "sha256": "76ca35d28fcc05dc0adc4718e486068596c9c1afa13ecb1ee0b53d25ad9ef6ec"
+    },
+    "t4.readbacks": {
+      "path": "/mouse65-artifacts/windows65-final-audit-final-staging/all-readbacks.json",
+      "bytes": 168159,
+      "sha256": "bee78d3c6e2ef9b6bcbe77040a32332f4b979a64fbfb94ab10e205a7331ede62"
+    },
+    "t4.ref": {
+      "path": "/mouse65-artifacts/windows65-final-audit-final-staging/post-branch.json",
+      "bytes": 1676,
+      "sha256": "d14265288d1215aed3ead30190e4a05064065d9fea26b0a23e10b9b8aa3aeb58"
+    },
+    "t4.runs": {
+      "path": "/mouse65-artifacts/windows65-final-audit-final-staging/workflow-runs.json",
+      "bytes": 113,
+      "sha256": "76ca35d28fcc05dc0adc4718e486068596c9c1afa13ecb1ee0b53d25ad9ef6ec"
+    }
+  },
+  "closedTemplatePin": {
+    "path": "tools/mouse665-windows-pin.json",
+    "blob": "1f18e09126104c4048d833b05ae9e371082c20ca",
+    "bytes": 4349,
+    "sha256": "5f4ddfa4e0731defcd47376ac7a9747e58b161c117eb62d42e964bdc37e7d2b7",
+    "immutableURL": "https://github.com/jeep-jim/OSMINOG-Releases/blob/98a35bc900708e041860475a60822389dc2b5028/tools/mouse665-windows-pin.json",
+    "entries": 12,
+    "template": true,
+    "readiness": "NOT_READY",
+    "source": null,
+    "run": null,
+    "attempt": null
+  },
+  "prerequisiteState": {
+    "actualMacAcceptedPublished": "PENDING",
+    "actualFinalWindowsSourceNative": "PENDING",
+    "actualWindowsPublisherFreshNative": "PENDING",
+    "actualWindowsRelease": "PENDING"
+  },
+  "scopeNotes": [
+    "Only existing stored root readbacks were read; no new remote observation or test was performed.",
+    "Observed empty push-run arrays belong to the preserved handoff observations; this is not a claim about future runs.",
+    "The new preparation base98 supersedes080 for reviewer metadata and final notes only; it does not replace application sourcef944.",
+    "All original frozen maps/evidence remain unchanged.",
+    "Mac publication precedes Windows source/publisher activation; source and release proof fields remain unfilled."
+  ]
+}
