@@ -33,12 +33,13 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     /** The real website surface runs behind the edge fades and floating search.
      * Insets describe reachable controls, not a cropped rendering rectangle.
      * Document end spacing is supplied by the isolated built-in content script;
-     * Gecko's expanded-toolbar viewport keeps bottom-fixed controls above search;
-     * end spacing covers its larger, full-surface normal-flow scroll range.
+     * Gecko's toolbar viewport protects the page's lower edge. The separate
+     * scroll overlap keeps normal-flow content reachable above native chrome.
      */
     fun setBrowserInsets(topPx: Int, leftPx: Int, rightPx: Int, bottomOverlayPx: Int,
-                         endScrollGapPx: Int = 0, protectTopFade: Boolean = false) {
-        requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx, endScrollGapPx)
+                         endScrollGapPx: Int = 0, protectTopFade: Boolean = false,
+                         scrollOverlayPx: Int = bottomOverlayPx) {
+        requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx, endScrollGapPx, scrollOverlayPx)
         this.protectTopFade = protectTopFade
         applyBrowserInsets()
     }

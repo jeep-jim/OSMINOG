@@ -8,7 +8,7 @@ Source `2035505a`/[47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/ru
 
 ## Android63 — в работе
 
-[Gecko RGBA proof](desktop/home-android/verification/2026-12-08-gecko-rgba-source-build.md): probe3 `fa56efd7`/48006536738/1 — motion FAIL21/40. Точный C++ patch; отдельная x86_64 сборка pending. Gates/подпись/данные сохраняются; signed662→663/publish pending.
+[Нижнее меню](desktop/home-android/verification/2026-12-08-bottom-menu-layout.md): меню сайта у нижнего fade, поиск/кнопки10dp выше; viewportv2 diagnostic готов. Gecko44fd/48023262899 компилируется. 24native/подпись/publish pending.
 
 ## Android62 — опубликован
 

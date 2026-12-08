@@ -41,26 +41,35 @@ def png(w, h, header, footer, kind):
             + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
 
 
-def fixture():
+def fixture(density=1):
     proof = dict(schema=R.SCHEMA, fixture=True, physicalPhoneVerified=False, passed=True, cases=[])
     files = {}
     for orientation in ('portrait', 'landscape'):
         w, h = (400, 800) if orientation == 'portrait' else (800, 400)
         extent = min(max(h * 70 / 1280, 24 * 1.4), h / 3)
-        top = math.ceil(extent); bottom = 100
+        top = math.ceil(extent); bottom = math.ceil(min(max(h * 70 / 1280, 24 * 1.4), h / 3))
+        control_bottom = h-bottom-48-math.floor(10*density+.5)
+        control_top = control_bottom-math.floor(48*density+.5)
+        padding = math.floor(8*density+.5)
         native = dict(rootBounds=[0, 0, w, h], hostBounds=[0, 0, w, h], surfaceBounds=[0, 0, w, h],
             holderFrame=[0, 0, w, h], documentBounds=[0, top, w, h-bottom],
-            addressBounds=[8, h-bottom-8, w-8, h-24], addressControlBounds=[16, h-bottom, w-16, h-32],
-            systemTop=24, safeLeft=0, safeRight=0, topProtection=top, bottomProtection=bottom,
-            endScrollGapPx=32, fadeExtentPx=extent, density=1, imeVisible=False, imeBottom=0, surfaceValid=True, sessionBound=True)
+            addressBounds=[8, control_top-padding, w-8, control_bottom+padding],
+            addressControlBounds=[80, control_top, w-80, control_bottom],
+            siteControlBounds=[16, control_top, 64, control_bottom],
+            windowsControlBounds=[w-64, control_top, w-16, control_bottom],
+            systemTop=24, systemBottom=24, safeLeft=0, safeRight=0, topProtection=top, bottomProtection=bottom,
+            endScrollGapPx=math.floor(32*density+.5), fadeExtentPx=extent, density=density,
+            imeVisible=False, imeBottom=0, surfaceValid=True, sessionBound=True)
         for kind in ('fixed', 'sticky'):
             ident = orientation + '-' + kind
             row = dict(id=ident, orientation=orientation, kind=kind, swipes=1, passed=True)
             proof['cases'].append(row)
             elements = dict(header=[0, top, w, top+48], footer=[0, h-bottom-48, w, h-bottom],
+                bottomNav=[0, h-bottom-48, w, h-bottom],
                 viewportLayer=[0, 0, w, h-bottom], nestedSticky=[20, 100, w-20, 120], localFixed=[20, 180, 120, 200])
             styles = {key: dict(position=value, top=0) for key, value in
                       dict(header=kind, nestedSticky='sticky', localFixed='fixed', viewportLayer='fixed').items()}
+            styles['bottomNav'] = dict(position=kind, bottom=0)
             image = png(w, h, elements['header'], elements['footer'], kind)
             for phase in ('initial', 'scrolled'):
                 stem = 'home63-viewport-' + ident + '-' + phase
@@ -73,7 +82,8 @@ def fixture():
                                            clientX=(box[0]+box[2])/2, clientY=(box[1]+box[3])/2))
                 before = dict(id=ident, sequence=seq, observedAtMs=seq*200, devicePixelRatio=1,
                     visualWidth=w, visualHeight=h-bottom, innerHeight=h-bottom, clientHeight=h-bottom,
-                    scrollY=0 if phase == 'initial' else 120, rootPaddingTop=top, rootPaddingBottom=bottom+32,
+                    scrollY=0 if phase == 'initial' else 120, rootPaddingTop=top,
+                    rootPaddingBottom=h-control_top+native['endScrollGapPx'],
                     elements=copy.deepcopy(elements), styles=copy.deepcopy(styles),
                     clicks=dict(header=0 if phase == 'initial' else 1, footer=0 if phase == 'initial' else 1), events=events)
                 after = copy.deepcopy(before); after.update(sequence=seq+1, observedAtMs=(seq+1)*200)
@@ -104,6 +114,26 @@ class ViewportEvidence(unittest.TestCase):
         self.assertEqual(len(result['captures']), 16); self.assertEqual(len(result['observations']), 8)
         self.assertEqual({row['file'] for row in result['captures']}, set(files))
         self.assertEqual(proof, before)
+
+    def test_old_layout_schema_and_nonmatching_bottom_navigation_are_refused(self):
+        self.refuse(lambda p,f:p.update(schema='mouse-home63-viewport-v1'))
+        self.refuse(lambda p,f:edit_raw(p,f,lambda v:v.update(schema='mouse-home63-viewport-capture-v1')))
+        self.refuse(lambda p,f:edit_raw(p,f,lambda v:v['domAfter']['styles']['bottomNav'].update(position='fixed'), case=1))
+        self.refuse(lambda p,f:edit_raw(p,f,lambda v:v['domAfter']['elements']['bottomNav'].__setitem__(1,0)))
+
+    def test_ten_dp_clearance_uses_density_and_all_actual_native_controls(self):
+        proof, files = fixture(density=2)
+        self.assertTrue(R.verify_viewport(proof, files.__getitem__, decode)['passed'])
+        def ten_physical_instead_of_ten_dp(value):
+            for key in ('addressBounds', 'addressControlBounds', 'siteControlBounds', 'windowsControlBounds'):
+                value['native'][key][1] += 10; value['native'][key][3] += 10
+            for key in ('domBefore', 'domAfter'):
+                value[key]['rootPaddingBottom'] -= 10
+        edit_raw(proof, files, ten_physical_instead_of_ten_dp)
+        with self.assertRaisesRegex(ValueError, 'ten-dp'):
+            R.verify_viewport(proof, files.__getitem__, decode)
+        for key in ('siteControlBounds', 'windowsControlBounds'):
+            self.refuse(lambda p,f,key=key:edit_raw(p,f,lambda v:v['native'][key].__setitem__(3,v['native'][key][3]+8)))
 
     def test_missing_duplicate_foreign_or_physical_scope_refused(self):
         for mutate in (lambda p,f:p['cases'].pop(), lambda p,f:p['cases'].__setitem__(1, copy.deepcopy(p['cases'][0])),

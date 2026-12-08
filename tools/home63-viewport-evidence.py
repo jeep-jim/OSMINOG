@@ -11,18 +11,19 @@ import math
 import re
 
 
-SCHEMA = 'mouse-home63-viewport-v1'
-RAW_SCHEMA = 'mouse-home63-viewport-capture-v1'
+SCHEMA = 'mouse-home63-viewport-v2'
+RAW_SCHEMA = 'mouse-home63-viewport-capture-v2'
 IDS = {orientation + '-' + kind for orientation in ('portrait', 'landscape') for kind in ('fixed', 'sticky')}
 PHASES = ('initial', 'scrolled')
 NATIVE_KEYS = {'rootBounds', 'hostBounds', 'surfaceBounds', 'holderFrame', 'documentBounds',
-               'addressBounds', 'addressControlBounds', 'systemTop', 'safeLeft', 'safeRight',
+               'addressBounds', 'addressControlBounds', 'siteControlBounds', 'windowsControlBounds',
+               'systemTop', 'systemBottom', 'safeLeft', 'safeRight',
                'topProtection', 'bottomProtection', 'endScrollGapPx', 'fadeExtentPx', 'density',
                'imeVisible', 'imeBottom', 'surfaceValid', 'sessionBound'}
 DOM_KEYS = {'id', 'sequence', 'observedAtMs', 'devicePixelRatio', 'visualWidth', 'visualHeight',
             'innerHeight', 'clientHeight', 'scrollY', 'rootPaddingTop', 'rootPaddingBottom',
             'elements', 'styles', 'clicks', 'events'}
-ELEMENTS = {'header', 'footer', 'viewportLayer', 'nestedSticky', 'localFixed'}
+ELEMENTS = {'header', 'footer', 'bottomNav', 'viewportLayer', 'nestedSticky', 'localFixed'}
 
 
 def need(value, message):
@@ -87,9 +88,9 @@ def decode_json(raw):
 def native_geometry(value, orientation):
     fields(value, NATIVE_KEYS, 'native')
     for key in ('rootBounds', 'hostBounds', 'surfaceBounds', 'holderFrame', 'documentBounds',
-                'addressBounds', 'addressControlBounds'):
+                'addressBounds', 'addressControlBounds', 'siteControlBounds', 'windowsControlBounds'):
         rect(value[key], key)
-    for key in ('systemTop', 'safeLeft', 'safeRight', 'topProtection', 'bottomProtection', 'endScrollGapPx', 'imeBottom'):
+    for key in ('systemTop', 'systemBottom', 'safeLeft', 'safeRight', 'topProtection', 'bottomProtection', 'endScrollGapPx', 'imeBottom'):
         integer(value[key], key)
     density = number(value['density'], 'density', .1, 8)
     root, host, surface, holder, document, address, control = (value[key] for key in (
@@ -107,12 +108,18 @@ def native_geometry(value, orientation):
     need(abs(extent - expected_extent) <= .01 and value['topProtection'] == math.ceil(extent),
          'top protection must be the measured existing fade extent')
     need(0 < value['bottomProtection'] < height(surface) - value['topProtection'], 'nonempty protected viewport required')
+    bottom_extent = min(max(height(host) * 70 / 1280, value['systemBottom'] * 1.4), height(host) / 3)
+    need(value['bottomProtection'] == math.ceil(bottom_extent),
+         'site navigation must use the measured bottom fade/system edge, independent of native chrome')
     need(document == [surface[0], surface[1] + value['topProtection'], surface[2], surface[3] - value['bottomProtection']],
          'interactive document edges differ from native protection')
-    need(inside(host, address) and inside(address, control) and document[3] == control[1],
-         'bottom-fixed edge must meet the actual control row inside the glass bounds')
-    need(abs(control[1] - address[1] - math.floor(8 * density + .5)) <= 1,
-         'address top padding differs from the native eight-dp inset')
+    need(inside(host, address), 'native address row must remain inside the observed host')
+    for key in ('addressControlBounds', 'siteControlBounds', 'windowsControlBounds'):
+        actual = value[key]
+        need(inside(address, actual), 'each actual native control must remain inside its whole row')
+        need(abs(actual[1] - address[1] - math.floor(8 * density + .5)) <= 1
+             and abs(address[3] - actual[3] - math.floor(8 * density + .5)) <= 1,
+             'whole native row must preserve both eight-dp paddings')
     need(value['endScrollGapPx'] == math.floor(32 * density + .5), 'normal-flow scroll reserve must stay32dp')
     return value
 
@@ -140,18 +147,27 @@ def dom_geometry(value, native, case_id, phase):
              for key in ('visualHeight', 'innerHeight', 'clientHeight')), 'layout/visual viewport differs from native toolbar protection')
     need(abs(value['rootPaddingTop'] * scale - native['topProtection']) <= 4,
          'document top padding differs from measured fade clearance')
-    need(abs(value['rootPaddingBottom'] * scale - native['bottomProtection'] - native['endScrollGapPx']) <= 4,
-         'document scroll padding must include chrome and separate32dp reserve')
+    flow_overlap = surface[3] - native['addressControlBounds'][1]
+    need(abs(value['rootPaddingBottom'] * scale - flow_overlap - native['endScrollGapPx']) <= 4,
+         'normal-flow padding must include actual native chrome overlap and separate32dp reserve')
     fields(value['elements'], ELEMENTS, 'DOM elements')
     for name, box in value['elements'].items():
         rect(box, 'DOM ' + name, css=True)
-    for name in ('header', 'footer'):
+    for name in ('header', 'footer', 'bottomNav'):
         need(inside(document, physical(value, native, name), 2), name + ' is covered by physical system/glass edges')
     need(abs(physical(value, native, 'header')[1] - document[1]) <= 2,
          'fixed/sticky header must meet the readable top edge')
     need(abs(physical(value, native, 'footer')[3] - document[3]) <= 2,
-         'fixed footer must meet the native control row without the old floating gap')
-    fields(value['styles'], ('header', 'nestedSticky', 'localFixed', 'viewportLayer'), 'computed styles')
+         'site footer must meet the measured lower fade edge')
+    footer, menu, header = (physical(value, native, key) for key in ('footer', 'bottomNav', 'header'))
+    need(all(abs(a - b) <= 2 for a, b in zip(footer, menu)),
+         'actual footer button must occupy the reported semantic navigation bounds')
+    gap = math.floor(10 * native['density'] + .5)
+    for key in ('addressControlBounds', 'siteControlBounds', 'windowsControlBounds'):
+        control = native[key]
+        need(header[3] <= control[1] + 2 and abs(footer[1] - control[3] - gap) <= 2,
+             'every actual native control must clear the header and sit ten-dp above site navigation')
+    fields(value['styles'], ('header', 'bottomNav', 'nestedSticky', 'localFixed', 'viewportLayer'), 'computed styles')
     positions = {'header': case_id.split('-')[1], 'nestedSticky': 'sticky', 'localFixed': 'fixed', 'viewportLayer': 'fixed'}
     for name, expected in positions.items():
         style = fields(value['styles'][name], ('position', 'top'), 'style ' + name)
@@ -159,6 +175,10 @@ def dom_geometry(value, native, case_id, phase):
         top = number(style['top'], name + '.top')
         if name != 'header':
             need(abs(top) <= .01, 'local sticky/fixed or full-viewport layer was incorrectly moved')
+    menu_style = fields(value['styles']['bottomNav'], ('position', 'bottom'), 'bottom navigation style')
+    need(menu_style['position'] == case_id.split('-')[1]
+         and abs(number(menu_style['bottom'], 'bottomNav.bottom')) <= .01,
+         'actual site navigation must retain the fixture fixed/sticky bottom anchor')
     layer = value['elements']['viewportLayer']
     need(abs(layer[1]) * scale <= 2 and abs(height(layer) - value['visualHeight']) * scale <= 2,
          'author fixed100dvh viewport layer must keep its original extent')
@@ -244,7 +264,7 @@ def verify_viewport(proof, read_file, decode_png):
                  'fresh before/after DOM observations must bracket the original screenshot')
             need(before['devicePixelRatio'] == after['devicePixelRatio']
                  and all(abs(before['elements'][name][axis] - after['elements'][name][axis]) * after['devicePixelRatio'] <= 2
-                         for name in ('header', 'footer', 'viewportLayer') for axis in range(4)),
+                         for name in ('header', 'footer', 'bottomNav', 'viewportLayer') for axis in range(4)),
                  'screen capture must bracket stable measured anchored-control geometry')
             if phase == 'initial':
                 initial_after = after
@@ -260,5 +280,5 @@ def verify_viewport(proof, read_file, decode_png):
             observations.append({'id': ident, 'phase': phase, 'pixels': measurements})
     need(seen == IDS and width(roots['portrait']) == height(roots['landscape'])
          and height(roots['portrait']) == width(roots['landscape']), 'both rotations of the same native display required')
-    return {'schema': 'mouse-home63-viewport-review/v1', 'passed': True, 'physicalPhoneVerified': False,
+    return {'schema': 'mouse-home63-viewport-review/v2', 'passed': True, 'physicalPhoneVerified': False,
             'caseCount': 4, 'captures': captures, 'observations': observations}

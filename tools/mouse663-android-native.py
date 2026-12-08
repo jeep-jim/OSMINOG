@@ -1017,6 +1017,8 @@ def finish_native_diagnostics(output, package, receipt, failures, environment):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only-viewport63-diagnostic', action='store_true',
+                        help='Run only the original viewport63 group; never full native acceptance')
     parser.add_argument('--apks', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -1030,6 +1032,10 @@ def main():
                'run': os.environ.get('GITHUB_RUN_ID'), 'attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
                'physicalPhoneVerified': False, 'passed': False,
                'apkSha256': hashlib.sha256(application[0].read_bytes()).hexdigest()}
+    if args.only_viewport63_diagnostic:
+        receipt.update(schema='mouse-home63-viewport-diagnostic/v1', diagnosticOnly=True,
+                       fullAcceptance=False, requestedGroups=['viewport63'],
+                       testApkSha256=hashlib.sha256(tests[0].read_bytes()).hexdigest())
     failures = []
     environment = None
     def gate(name, operation):
@@ -1503,6 +1509,14 @@ def main():
         launch = command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
         (args.output / 'initial-launch.txt').write_text(launch.stdout)
         assert 'Status: ok' in launch.stdout, launch.stdout
+        if args.only_viewport63_diagnostic:
+            if not gate('viewport63', viewport63_tests):
+                receipt['failedStages'] = failures
+                raise AssertionError('Native viewport63 diagnostic failed')
+            # This early return still runs the original final diagnostic cleanup.
+            # A successful single group must never set the complete-source pass.
+            receipt['failedStages'] = failures
+            return
         gate('welcome', welcome_tests)
         gate('avatars', avatar_tests)
         # Source4 isolated the remaining failure to this short component gate.
@@ -1561,6 +1575,8 @@ def main():
         receipt['passed'] = True
     finally:
         finish_native_diagnostics(args.output, package, receipt, failures, environment)
+        if args.only_viewport63_diagnostic:
+            print(json.dumps(receipt))
     print(json.dumps(receipt))
 
 

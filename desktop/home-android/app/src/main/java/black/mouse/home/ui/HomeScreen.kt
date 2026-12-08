@@ -286,10 +286,18 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     val endScrollGapPx = if (c.fullScreen) 0 else with(density) { 32.dp.roundToPx() }
     val addressTopPaddingPx = with(density) { 8.dp.roundToPx() }
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
+    val menu = if (!overview && !c.fullScreen && !keyboard && suggestionsEnabled) c.pageBottomMenu.current() else null
+    val menuEdge = menu?.takeIf { pageBounds?.height() == it.height }?.let {
+        kotlin.math.ceil(black.mouse.home.engine.browserEdgeFadeExtent(it.height.toFloat(), bottomSafe).toDouble()).toInt()
+    }
+    // The row's visible48dp controls end8dp above its outer bottom. Move the
+    // entire column (including both side controls/player), not just the editor.
+    val menuLiftPx = if (menuEdge == null) 0 else (menuEdge + menu!!.extentFromBottomPx +
+        with(density) { 10.dp.roundToPx() } - bottomSafe - addressTopPaddingPx).coerceAtLeast(0)
     // Before the measured bounds arrive, reserve the same two 48dp rows plus
     // 12dp inner and 4dp outer padding as the supported seek player.
     val mediaFallbackPx = if (visibleMedia == null) 0 else with(density) { (if (mediaHasSeek) 112.dp else 68.dp).roundToPx() }
-    val fallbackBottom = with(density) { 64.dp.roundToPx() } + bottomSafe + mediaFallbackPx -
+    val fallbackBottom = with(density) { 64.dp.roundToPx() } + bottomSafe + mediaFallbackPx + menuLiftPx -
         if (visibleMedia == null) addressTopPaddingPx else 0
     val bottomOverlay = if (c.fullScreen) 0 else addressBounds?.let { bar ->
         // Keep the entire surface behind both controls, while the real document
@@ -298,6 +306,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         val overlayTop = if (visibleMedia == null) addressTop else minOf(addressTop, mediaBounds?.top ?: (bar.top - mediaFallbackPx))
         pageBounds?.let { page -> (page.bottom - overlayTop).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
     } ?: fallbackBottom
+    val fixedBottom = if (c.fullScreen) 0 else menuEdge ?: bottomOverlay
     val glassBounds = addressBounds?.let { bar -> Rect(bar).apply {
         if (visibleMedia != null) mediaBounds?.let { union(it) }
     } }
@@ -341,8 +350,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         key(expectedSession) {
                             AndroidView(factory = { context -> HomeGeckoView(context).apply {
                                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-                                onBrowserInsetsChanged = { insets, width -> c.filter.setPageInsets(insets.top, insets.scrollBottom, width) }
-                                setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay, endScrollGapPx, !c.fullScreen)
+                                onBrowserInsetsChanged = { insets, width ->
+                                    c.filter.setPageInsets(insets.top, insets.scrollBottom, width)
+                                    c.pageBottomMenu.configure(this, insets, width, !keyboard && suggestionsEnabled && !c.fullScreen)
+                                }
+                                setBrowserInsets(topSafe, leftSafe, rightSafe, fixedBottom, endScrollGapPx, !c.fullScreen, bottomOverlay)
                                 c.attachView(this)
                                 // Replacing a focused page host can otherwise move Android
                                 // focus into the bottom address editor. Hand it to the newly
@@ -363,7 +375,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                                 update = { view ->
                                     c.attachView(view)
                                     if (view.session !== expectedSession) { view.releaseSession(); if (expectedSession != null) view.setSession(expectedSession) }
-                                    view.setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay, endScrollGapPx, !c.fullScreen)
+                                    view.onBrowserInsetsChanged = { insets, width ->
+                                        c.filter.setPageInsets(insets.top, insets.scrollBottom, width)
+                                        c.pageBottomMenu.configure(view, insets, width, !keyboard && suggestionsEnabled && !c.fullScreen)
+                                    }
+                                    view.setBrowserInsets(topSafe, leftSafe, rightSafe, fixedBottom, endScrollGapPx, !c.fullScreen, bottomOverlay)
                                 },
                                 onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
                         }
@@ -373,7 +389,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             if (!c.fullScreen) PageEdgeFade(topSafe, bottomSafe, Modifier.matchParentSize().imePadding())
             if (!c.fullScreen) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
-                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                    .padding(bottom = with(density) { menuLiftPx.toDp() })) {
                     visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false,
                         glassFrame = controlsGlass.player, onBoundsChanged = { bounds -> mediaBounds = bounds }) }
                     HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,

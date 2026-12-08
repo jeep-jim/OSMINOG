@@ -36,12 +36,23 @@ test('a resource or iframe cannot impersonate an excluded top site during naviga
  assert.equal(adapter.decision(engine,c,s,{url:'https://ad.example/x',type:'script',tabId:1,frameId:2,documentUrl:'https://excluded.example/',frameAncestors:[{frameId:0,url:'https://site.example/'}]}),true);
  c.removed(1);assert.equal(c.current.size,0);assert.equal(c.pending.size,0);
 });
-test('private protection has no content-native bridge or navigation-history cache',()=>{
- const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');assert.ok(!manifest.permissions.includes('nativeMessagingFromContent'));
- assert.deepEqual(manifest.content_scripts,[{matches:['http://*/*','https://*/*'],js:['page-insets.js'],run_at:'document_start',all_frames:false}]);
+test('content geometry has a separate scoped native channel and cannot enter private policy or history storage',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');assert.ok(manifest.permissions.includes('nativeMessagingFromContent'));
+ assert.deepEqual(manifest.content_scripts,[{matches:['http://*/*','https://*/*'],js:['page-insets.js','page-bottom-menu.js'],run_at:'document_start',all_frames:false}]);
  assert.ok(!manifest.externally_connectable);
  const insets=fs.readFileSync(path.join(dir,'page-insets.js'),'utf8');
  assert.doesNotMatch(insets,/\b(fetch|XMLHttpRequest|WebSocket|sendNativeMessage|connectNative|postMessage|localStorage|sessionStorage)\s*[.(]/);
+ const geometry=fs.readFileSync(path.join(dir,'page-bottom-menu.js'),'utf8');
+ assert.deepEqual([...geometry.matchAll(/connectNative\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match=>match[1]),['mouse_page_geometry']);
+ assert.doesNotMatch(geometry,/\b(fetch|XMLHttpRequest|WebSocket|sendNativeMessage|localStorage|sessionStorage|textContent|innerHTML|outerHTML)\b/);
+ assert.doesNotMatch(geometry,/mouse_filters/);
+ const policy=fs.readFileSync(path.join(root,'desktop/home-android/app/src/main/java/black/mouse/home/filter/FilterController.java'),'utf8');
+ assert.match(policy,/if\(candidate\.sender\.session!=null\|\|!ID\.equals\(candidate\.sender\.webExtension\.id\)\)\{candidate\.disconnect\(\);return;\}/);
+ assert.match(policy,/\},"mouse_filters"\)/);
+ const owner=fs.readFileSync(path.join(root,'desktop/home-android/app/src/main/java/black/mouse/home/engine/HomePageBottomMenu.kt'),'utf8');
+ assert.match(owner,/sender\.session\s*!==\s*session/);assert.match(owner,/!sender\.isTopLevel/);
+ assert.match(owner,/sender\.environmentType\s*!=\s*WebExtension\.MessageSender\.ENV_TYPE_CONTENT_SCRIPT/);
+ assert.match(owner,/source\s*!==\s*active\.port\s*\|\|\s*currentOwner\(\)\s*!=\s*active\.owner/);
  const script=fs.readFileSync(path.join(dir,'background.js'),'utf8');assert.equal((script.match(/storage\.local\.set/g)||[]).length,1);assert.match(script,/storage\.local\.set\(\{lists:records,checkedAt:/);assert.doesNotMatch(script,/tabs\.onUpdated.*storage/);
 });
 test('bundled production filters compile and preserve media request handling',()=>{
