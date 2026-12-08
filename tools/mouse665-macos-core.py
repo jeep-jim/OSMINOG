@@ -39,6 +39,9 @@ _glass_spec.loader.exec_module(glass_tabs)
 _capacity_spec = importlib.util.spec_from_file_location('mouse665_room_capacity_evidence', Path(__file__).with_name('mouse665-room-capacity-evidence.py'))
 room_capacity = importlib.util.module_from_spec(_capacity_spec)
 _capacity_spec.loader.exec_module(room_capacity)
+_temperature_spec = importlib.util.spec_from_file_location('mouse665_theme_temperatures_evidence', Path(__file__).with_name('mouse665-theme-temperatures-evidence.py'))
+theme_temperatures = importlib.util.module_from_spec(_temperature_spec)
+_temperature_spec.loader.exec_module(theme_temperatures)
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-main-window.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs', 'desktop/mouse-desktops.cjs', 'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse660-build.cjs', 'desktop/mouse-660-ui-smoke.cjs', 'desktop/mouse-660-glass-smoke.cjs', 'desktop/mouse-662-welcome-smoke.cjs', 'desktop/mouse-660-glass-capture.cjs', 'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-smoke-hit-target.cjs', 'desktop/mouse-633-smoke-helpers.cjs', 'desktop/mouse/index.html', 'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js', 'desktop/mouse/appearance.js', 'desktop/mouse/chrome-glass.js', 'desktop/mouse/chrome-glass.css', 'desktop/mouse/room-surface.js', 'desktop/mouse/room-surface.css', 'desktop/mouse/chrome-surface-settings.js', 'desktop/mouse/settings-panel.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/mouse-616-ui.js', 'desktop/mouse/mac-workspace-polish.css', 'desktop/mouse/settings-overlay.js', 'desktop/mouse/settings-overlay.css', 'desktop/package-lock.json', 'tools/mouse662-macos-native.py', 'desktop/mouse-662-connections-smoke.cjs', 'desktop/mouse-flash.cjs', 'desktop/mouse-flash-preload.cjs', 'desktop/mouse-flash-files.cjs', 'desktop/mouse-flash-accounts.cjs', 'desktop/mouse-flash-contacts.cjs', 'desktop/mouse-flash-inbox.cjs', 'desktop/mouse-flash-request-crypto.cjs', 'desktop/mouse-flash-request-store.cjs', 'desktop/mouse-flash-requests.cjs', 'desktop/mouse-account-client.cjs', 'desktop/mouse-646-downloads.cjs', 'desktop/mouse-browsing.cjs', 'desktop/mouse/browsing.js', 'desktop/mouse-settings-overlay.cjs', 'desktop/mouse-config-sync.cjs', 'desktop/mouse-sync-schema.cjs', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/i18n.js', 'desktop/mouse/layout-history.js', 'desktop/mouse/address-tools.js', 'desktop/mouse/chrome-icons.js', 'desktop/mouse/chrome-icons-ui.js', 'desktop/mouse/icons/mingcute-sources.json', 'desktop/mouse/icons/mingcute-LICENSE.txt', 'desktop/mouse/icons/mingcute-NOTICE.txt', 'desktop/mouse/connections-inbox.js', 'desktop/mouse/connections-inbox.css', 'desktop/mouse/flash/flash.js', 'desktop/mouse/flash/index.html', 'desktop/mouse/flash/connection-ui.js', 'desktop/mouse/flash/connection-ui.css', 'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-fixture.cjs', 'desktop/mouse-search.cjs', 'desktop/mouse-search-suggestions.cjs', 'desktop/mouse/account-ui.js', 'desktop/mouse/search-suggestions.js', 'desktop/mouse/start.js']
 RETIRED_RUNTIME = re.compile(r'^/(?:mouse-(?:port|tv|home-share)[^/]*|mouse/(?:port[^/]*|home-share-indicator[^/]*)(?:/|$)|mouse/tv(?:[-.]|/|$)|mouse/flash/(?:home-share|port-viewer)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
 
@@ -291,7 +294,8 @@ def inventory(output):
             continue
         need(file.is_file() and file.stat().st_size <= 64 * 1024**2, 'unbounded proof file')
         rows.append({'file': file.relative_to(output).as_posix(), **identity(file)})
-    need(1 <= len(rows) <= 100, 'missing/bloated proof inventory')
+    # Three temperature-profile frames in each existing WRITE/READ process.
+    need(1 <= len(rows) <= 106, 'missing/bloated proof inventory')
     return rows
 
 def command(argv, cwd, env, output, name, timeout, marker=None):
@@ -1396,6 +1400,9 @@ def verify(output, package=None, source_tree=None, expected=None):
             need(event.get('source') == 'CGEvent' and event.get('pid') == process['pid'] and event.get('posted') is True
                  and any(row.get('type') == 'click' and row.get('trusted') is True and row.get('matches') is True
                          and row.get('selector') == event.get('selector') for row in event.get('events', [])), 'native click was not observed by actual target')
+        temperature_proof = checks.get('themeTemperatures', {})
+        theme_temperatures.validate(temperature_proof, report)
+        theme_temperatures.verify_images(temperature_proof, output)
         need(report.get('screenshots'), 'actual UI captures missing')
         expected_captures = {mode + '-' + name + '.png' for name in ('desktop-dark', 'desktop-light')}
         expected_captures.add(mode + '-password-eye-masked.png')
@@ -1416,6 +1423,7 @@ def verify(output, package=None, source_tree=None, expected=None):
             need(800 <= image['width'] <= 8192 and 600 <= image['height'] <= 8192
                  and image.get('source') == 'installed shell WebContents.capturePage', 'screenshot dimensions/origin differ')
             validate_png(file.read_bytes(), image['width'], image['height'])
+    theme_temperatures.verify_restart(reports['write']['checks']['themeTemperatures'], reports['read']['checks']['themeTemperatures'])
     need(reports['write']['checks']['profilePersistence']['pageId'] == reports['read']['checks']['profilePersistence']['pageId']
          and reports['write']['checks']['profilePersistence']['marker'] == reports['read']['checks']['profilePersistence']['marker']
          and reports['write']['checks']['profilePersistence']['urlSha256'] == reports['read']['checks']['profilePersistence']['urlSha256']

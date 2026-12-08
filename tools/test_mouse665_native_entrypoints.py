@@ -80,6 +80,11 @@ class Mac65Entrypoints(unittest.TestCase):
             self.assertIn(name, names)
         self.assertIn('desktop/mouse-665-window-clip.cjs', installed)
         self.assertNotIn('desktop/mouse-native/test-window-clip.h', installed)
+        for name in ('desktop/mouse-665-theme-tones.test.cjs', 'desktop/mouse-665-theme-temperatures-smoke.cjs',
+                     'desktop/mouse-665-theme-temperatures-smoke.test.cjs', 'tools/mouse665-theme-temperatures-evidence.py',
+                     'tools/test_mouse665_theme_temperatures.py'):
+            self.assertIn(name, names)
+            self.assertEqual(name in installed, name == 'desktop/mouse-665-theme-temperatures-smoke.cjs')
 
 
 def chrome_case(theme='light', mode='rounded', dpr=1, definition='default'):

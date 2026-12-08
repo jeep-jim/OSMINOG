@@ -67,8 +67,8 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   await until(()=>win.isVisible()&&win.isFocused()&&win.webContents.isFocused(),'focused installed window');
   await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
   const nativeInput=require('./mouse-native-menu.node');
-  const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');const driver=require('./mouse-645-account-smoke.cjs');return driver.postNativeClick({selector,win,nativeInput,js,until,ledger:report.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win,browser,js})});};
-  const capture=async name=>{const image=await win.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize();assert.ok(bytes.length>10000&&size.width>=800&&size.height>=600);const filename=mode+'-'+name+'.png';await fs.writeFile(path.join(config.output,filename),bytes);report.screenshots.push({name:filename,sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'installed shell WebContents.capturePage'});};
+  const click=async(selector,ledger=report.nativeInputs)=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');const driver=require('./mouse-645-account-smoke.cjs');return driver.postNativeClick({selector,win,nativeInput,js,until,ledger,settlePresentation:()=>driver.nativeClickPresentation({selector,win,browser,js})});};
+  const capture=async(name,ledger=report.screenshots)=>{const image=await win.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize();assert.ok(bytes.length>10000&&size.width>=800&&size.height>=600);const filename=mode+'-'+name+'.png';await fs.writeFile(path.join(config.output,filename),bytes);ledger.push({name:filename,sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'installed shell WebContents.capturePage'});};
   const chooseTheme=async theme=>{
    await click('#temperature-button');await until(()=>js('document.querySelector("#temperature-panel").open'),'explicit theme chooser');
    await click('[data-tone-theme="'+theme+'"]');await until(()=>js(`MouseTest.model.theme===${JSON.stringify(theme)}&&document.documentElement.dataset.nativeGlass==="false"`),'explicit native theme change');
@@ -316,6 +316,11 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
    assert.deepEqual(archiveAfter,archiveBefore);assert.deepEqual(appearanceAfter,appearanceBefore);
    return{actualCGEvent:true,archiveRemainedDisabled:true,archiveBefore,archiveAfter,appearanceBefore,appearanceAfter,cases};
   };
+  const themeTemperatures=require('./mouse-665-theme-temperatures-smoke.cjs');
+  if(mode==='read'){
+   const previous=JSON.parse(await fs.readFile(path.join(config.output,'installed-write.json'),'utf8')).checks.themeTemperatures;
+   report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,previous,persist});
+  }
   await flush();
   const bank=desktopService.bank.snapshot(),saved=await store.get(null);
   assert.equal(bank.active,'desk-3');assert.equal(bank.items.find(x=>x.id==='desk-3').name,config.roomName);
@@ -369,6 +374,9 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   const cookies=await browser.session.cookies.get({url:config.url,name:'mouse660Owned'});assert.equal(cookies.length,1);assert.equal(cookies[0].value,config.marker);
   assert.equal(await page.view.webContents.executeJavaScript('localStorage.getItem("mouse660Owned")'),config.marker);
   report.checks.profilePersistence={cookie:true,localStorage:true,pageId:config.pageId,urlSha256:sha(Buffer.from(config.url)),marker:config.marker,afterRelaunch:mode==='read'};
+  if(mode==='write'){
+   report.checks.themeTemperatures={};await themeTemperatures({mode,js,until,click,capture,flush,nativeInput,proof:report.checks.themeTemperatures,persist});
+  }
   await flush();report.pass=true;await persist();console.log('MOUSE_660_UI_NATIVE_'+mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:error.message};await persist();console.error('MOUSE_660_DESKTOP_NATIVE_FAILED',mode,error.name,error.message);app.exit(1);return;}
  app.exit(0);

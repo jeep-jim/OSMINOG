@@ -83,6 +83,11 @@ base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
     'desktop/mouse-665-native-capture-priority.test.cjs', 'desktop/mouse-665-native-menu-capture-smoke.cjs',
     'tools/mouse665-native-menu-capture-evidence.py',
 ]))
+base.OWNED_FILES = list(dict.fromkeys(base.OWNED_FILES + [
+    'desktop/mouse-665-theme-tones.test.cjs',
+    'desktop/mouse-665-theme-temperatures-smoke.cjs', 'desktop/mouse-665-theme-temperatures-smoke.test.cjs',
+    'tools/mouse665-theme-temperatures-evidence.py', 'tools/test_mouse665_theme_temperatures.py',
+]))
 
 def packaged_source_files():
     # Native source is fingerprinted with the full source, while its compiled
