@@ -1,0 +1,199 @@
+# Diagnostic only: the deliberate exit-23 job makes the whole run fail.
+name: Mouse Android63 background step capability
+'on':
+  push:
+    branches: [mouse/android63-background-capability]
+    paths: [.github/workflows/mouse-android63-background-capability.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  positive_overlap:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-background-capability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - name: Keep one direct worker alive until the checkpoint upload completes
+      id: overlap_worker
+      background: true
+      timeout-minutes: 2
+      run: |
+        python3 - <<'PY'
+        import json, os, time
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-positive'
+        root.mkdir()
+        def put(name, value):
+            tmp = root / (name + '.tmp')
+            tmp.write_text(json.dumps(value, sort_keys=True) + '\n')
+            tmp.replace(root / name)
+        started = time.monotonic_ns()
+        put('started.json', {'startedNs': started, 'source': os.environ['GITHUB_SHA'], 'runId': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT']})
+        while time.monotonic_ns() - started < 40_000_000_000:
+            path = root / 'release.json'
+            if path.exists():
+                release = json.loads(path.read_text())
+                finished = time.monotonic_ns()
+                assert started < release['beforeUploadNs'] < release['afterUploadNs'] < finished
+                assert finished - started < 40_000_000_000
+                assert release['artifactId'].isdigit() and int(release['artifactId']) > 0
+                put('finished.json', {'finishedNs': finished, 'exitCode': 0})
+                print('BACKGROUND_CAPABILITY_POSITIVE_WORKER_EXIT=0', flush=True)
+                break
+            time.sleep(0.05)
+        else:
+            raise TimeoutError('foreground upload handshake exceeded 40 seconds')
+        PY
+    - name: Create an immutable foreground checkpoint while the worker is waiting
+      timeout-minutes: 2
+      run: |
+        python3 - <<'PY'
+        import json, os, time
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-positive'
+        deadline = time.monotonic() + 10
+        while not (root / 'started.json').exists():
+            if time.monotonic() >= deadline:
+                raise TimeoutError('background worker did not start')
+            time.sleep(0.05)
+        value = json.loads((root / 'started.json').read_text())
+        value.update(beforeUploadNs=time.monotonic_ns(), diagnosticOnly=True, fullAcceptance=False)
+        assert not (root / 'finished.json').exists()
+        assert 0 < value['beforeUploadNs'] - value['startedNs'] < 40_000_000_000
+        checkpoint = root / 'checkpoint'
+        checkpoint.mkdir()
+        (checkpoint / 'checkpoint.json').write_text(json.dumps(value, sort_keys=True) + '\n')
+        print(json.dumps(value, sort_keys=True), flush=True)
+        PY
+    - name: Upload the foreground checkpoint before releasing the worker
+      id: checkpoint_upload
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-background-positive-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-background-positive/checkpoint
+        if-no-files-found: error
+        retention-days: 7
+    - name: Release the worker only after an actual successful upload
+      timeout-minutes: 2
+      env:
+        CHECKPOINT_ARTIFACT_ID: ${{ steps.checkpoint_upload.outputs.artifact-id }}
+      run: |
+        python3 - <<'PY'
+        import json, os, time
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-positive'
+        value = json.loads((root / 'checkpoint/checkpoint.json').read_text())
+        value.update(afterUploadNs=time.monotonic_ns(), artifactId=os.environ['CHECKPOINT_ARTIFACT_ID'])
+        assert value['artifactId'].isdigit() and int(value['artifactId']) > 0
+        assert not (root / 'finished.json').exists()
+        assert value['afterUploadNs'] - value['startedNs'] < 40_000_000_000
+        tmp = root / 'release.json.tmp'
+        tmp.write_text(json.dumps(value, sort_keys=True) + '\n')
+        tmp.replace(root / 'release.json')
+        PY
+    - name: Wait for the exact successful worker
+      wait: overlap_worker
+      timeout-minutes: 2
+    - name: Require the actual worker outcome and ordered overlap observations
+      timeout-minutes: 2
+      env:
+        WORKER_OUTCOME: ${{ steps.overlap_worker.outcome }}
+      run: |
+        python3 - <<'PY'
+        import json, os
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-positive'
+        value = json.loads((root / 'release.json').read_text())
+        value.update(json.loads((root / 'finished.json').read_text()))
+        assert os.environ['WORKER_OUTCOME'] == 'success'
+        assert value['exitCode'] == 0
+        assert value['startedNs'] < value['beforeUploadNs'] < value['afterUploadNs'] < value['finishedNs']
+        assert value['finishedNs'] - value['startedNs'] < 40_000_000_000
+        value.update(schema='mouse-background-capability-positive/v1', workerOutcome='success', diagnosticOnly=True, fullAcceptance=False)
+        (root / 'result.json').write_text(json.dumps(value, sort_keys=True) + '\n')
+        print(json.dumps(value, sort_keys=True), flush=True)
+        PY
+    - name: Preserve the positive result
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-background-positive-result-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-background-positive/result.json
+        if-no-files-found: error
+        retention-days: 7
+  negative_exit:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/android63-background-capability'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - name: Exit 23 only after the foreground releases this worker
+      id: failing_worker
+      background: true
+      timeout-minutes: 2
+      run: |
+        python3 - <<'PY'
+        import json, os, time
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-negative'
+        root.mkdir()
+        started = time.monotonic_ns()
+        (root / 'started').write_text(str(started))
+        while time.monotonic_ns() - started < 20_000_000_000:
+            if (root / 'release').exists():
+                value = {'source': os.environ['GITHUB_SHA'], 'runId': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'startedNs': started, 'finishedNs': time.monotonic_ns(), 'exitCode': 23, 'diagnosticOnly': True, 'fullAcceptance': False}
+                (root / 'exit.json').write_text(json.dumps(value, sort_keys=True) + '\n')
+                print('BACKGROUND_CAPABILITY_NEGATIVE_WORKER_EXIT=23', flush=True)
+                raise SystemExit(23)
+            time.sleep(0.05)
+        raise TimeoutError('negative foreground handshake exceeded 20 seconds')
+        PY
+    - name: Prove foreground progress and release the deliberate failure
+      timeout-minutes: 2
+      run: |
+        python3 - <<'PY'
+        import os, time
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-negative'
+        deadline = time.monotonic() + 10
+        while not (root / 'started').exists():
+            if time.monotonic() >= deadline:
+                raise TimeoutError('negative worker did not start')
+            time.sleep(0.05)
+        (root / 'release').write_text('foreground reached\n')
+        print('BACKGROUND_CAPABILITY_NEGATIVE_FOREGROUND_REACHED', flush=True)
+        PY
+    - name: This exact wait must fail because its worker exited 23
+      wait: failing_worker
+      timeout-minutes: 2
+    - name: This ordinary step must be skipped after the failed wait
+      timeout-minutes: 2
+      run: |
+        echo 'BACKGROUND_CAPABILITY_UNEXPECTED_WAIT_SUCCESS'
+        exit 99
+    - name: Record the actual negative result without masking the failed job
+      if: always()
+      timeout-minutes: 2
+      env:
+        WORKER_OUTCOME: ${{ steps.failing_worker.outcome }}
+      run: |
+        python3 - <<'PY'
+        import json, os
+        from pathlib import Path
+        root = Path(os.environ['RUNNER_TEMP']) / 'mouse-background-negative'
+        value = json.loads((root / 'exit.json').read_text())
+        assert os.environ['WORKER_OUTCOME'] == 'failure' and value['exitCode'] == 23
+        assert 0 < value['finishedNs'] - value['startedNs'] < 20_000_000_000
+        value.update(schema='mouse-background-capability-negative/v1', workerOutcome='failure', expectedJobConclusion='failure')
+        (root / 'result.json').write_text(json.dumps(value, sort_keys=True) + '\n')
+        print(json.dumps(value, sort_keys=True), flush=True)
+        PY
+    - name: Preserve available negative observations
+      if: always()
+      timeout-minutes: 2
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: mouse-background-negative-result-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/mouse-background-negative/*.json
+        if-no-files-found: error
+        retention-days: 7
